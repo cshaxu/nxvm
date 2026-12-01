@@ -20,7 +20,7 @@ using explicit budgets set before qualification.
 
 ## Dependencies
 
-Accepted ROM DOS and the [performance usability gate](m5-ob300-performance.md).
+Accepted ROM DOS and the [performance usability gate](../history/M5-T593-ob300-performance-proposal.md).
 [T592 closure](../history/M5-T592-ob300-product-qualification.md) hands off
 x86 Standard/Off completion and real desktop/RDP verification alongside the
 original Windows installation and persistence cases below.

@@ -13,7 +13,7 @@ latency gates remain open and transfer within T593.
 [S1](../history/M5-T593-S1-ob300-performance-baseline.md),
 [S2](../history/M5-T593-S2-ob300-indexed-timing.md) and
 [S3](../history/M5-T593-S3-ob300-shared-clocks.md) are closed.
-The [performance proposal](../proposals/m5-ob300-performance.md) owns
+The [performance proposal](M5-T593-ob300-performance-proposal.md) owns
 the original usability goals. The 0.5.0592 release is the measurement baseline.
 
 | Task | Status |
@@ -28,7 +28,7 @@ the original usability goals. The 0.5.0592 release is the measurement baseline.
 | Objective | Use decoded opcode to avoid impossible specialized 386 timing evaluations, preserving formula order. Complete receiving and MyOB300 usability qualification. |
 | Non-goals | No changes to memory routing, guest clocks, timing formulas or grades, public ABI, decoder, protected media or release budgets. |
 | Reference Baseline | a1e0e1b86 and [S3 qualification](../etc/evidence/t593-s3-release-qualification.md). |
-| Candidate Proposal | [Performance S sequence](../proposals/m5-ob300-performance.md), S4. |
+| Candidate Proposal | [Performance S sequence](M5-T593-ob300-performance-proposal.md), S4. |
 | Files And ABI Surface | Private Core timing selector, source manifest, existing CPU timing tests, NXVM evidence and required deployed artifacts. |
 | Applicable Rules | NXVM task reading set, shared execution, architecture, coding and documentation, Core local contract and NXVM media policy. |
 | Verification | Derive supported opcode predicates from the evaluator owners first. Use existing per-profile timing and semantics tests on both widths. Only when batching retained changes run the cached receiving matrix, original DOS and sustained input/redraw checks. |

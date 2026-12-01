@@ -1,7 +1,7 @@
 # M5 T593: OmniBook 300: execution and interaction performance
 
 Owner queued this work on 2026-11-19 and admitted M5 T593 on 2026-11-21. [Queue](../states/QUEUE.md) owns priority;
-[family research and shared boundaries](m5-omnibook-emulator.md) apply.
+[family research and shared boundaries](../proposals/m5-omnibook-emulator.md) apply.
 
 ## Objective and scope
 
@@ -104,7 +104,7 @@ propose host code generation or changing the reported timing grade.
 
 ## T588 handoff
 
-Consume the [OB300 design](m5-ob300-architecture.md), including its O01-O12
+Consume the [OB300 design](../proposals/m5-ob300-architecture.md), including its O01-O12
 owner/proof table, external System Card contract and numeric usability gates.
 The reset experiment reaches the first FBh write only; no hardware, DOS or
 Windows completion is inherited from design closure. Reconcile the complete

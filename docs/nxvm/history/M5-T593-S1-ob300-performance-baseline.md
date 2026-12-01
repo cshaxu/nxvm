@@ -16,7 +16,7 @@ unchanged by S1.
 # M5 T593 S1 - Active: OmniBook execution and interaction baseline
 
 The owner closed [T592](../history/M5-T592-ob300-product-qualification.md)
-and admitted [OmniBook performance](../proposals/m5-ob300-performance.md).
+and admitted [OmniBook performance](M5-T593-ob300-performance-proposal.md).
 MyOB300 retains the published 0.5.0592 x64/x86 pair during the baseline.
 Original ROM Windows qualification remains queued behind performance.
 
@@ -34,7 +34,7 @@ Original ROM Windows qualification remains queued behind performance.
 | Objective | Measure actual OB300 startup and interaction, and locate where elapsed time accumulates before proposing changes. |
 | Non-goals | No production, timing-model or ABI changes in S1, no target relaxation, no Windows installation or RDP qualification claim. |
 | Reference Baseline | Git 597aad29d, current 0.5.0592 release pair, T591 S4 controlled DOS baseline, and T592 S3 native DOS and Program Manager observations. |
-| Candidate Proposal | [Performance scope and S sequence](../proposals/m5-ob300-performance.md). |
+| Candidate Proposal | [Performance scope and S sequence](M5-T593-ob300-performance-proposal.md). |
 | Files And ABI Surface | NXVM evidence and disposable profiling probes only. No runtime, build or artifact changes in S1. |
 | Applicable Rules | NXVM guide and Contributing, Roadmap, design architecture/layout, source policy, shared Execution/Documentation/Architecture/Coding. |
 | Verification | Reuse cached GCC Release configurations. Sequence fixed-input x64 and x86 runs. Measure cold ROM DOS, ten key echoes and DIR-to-ready, plus separate Windows first-draw, interaction-ready and switch-response checkpoints where observable. Compare guest progress and attributable host cost before choosing changes. |

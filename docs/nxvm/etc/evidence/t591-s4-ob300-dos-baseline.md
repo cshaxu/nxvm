@@ -73,7 +73,7 @@ The sequential successful runs supply the reported timing baseline.
 The headless baseline does not establish desktop responsiveness,
 complete power-management behavior, or Windows application operation.
 Startup and DIR misses go to the queued
-[performance receiver](../../proposals/m5-ob300-performance.md) after
+[performance receiver](../../history/M5-T593-ob300-performance-proposal.md) after
 [product assembly](../../history/M5-T592-ob300-product-qualification-proposal.md).
 The product receiver retains the same lifecycle and storage acceptance.
 

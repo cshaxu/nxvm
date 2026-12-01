@@ -16,7 +16,7 @@ App-only path change and the hashes of the final deployed pair.
 
 ## Open receivers
 
-- [T593 performance](../proposals/m5-ob300-performance.md) receives the original
+- [T593 performance](M5-T593-ob300-performance-proposal.md) receives the original
   DOS boot and DIR budget misses, interactive Windows readiness latency, and the
   time from a delivered switch event to a visible power response. The 50.156 s
   between observed Program Manager and the first observed File selection is an

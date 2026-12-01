@@ -16,7 +16,7 @@ within T593. This review does not qualify the original usability target.
 
 [S1 is closed](../history/M5-T593-S1-ob300-performance-baseline.md).
 [S2 is closed](../history/M5-T593-S2-ob300-indexed-timing.md).
-The [performance proposal](../proposals/m5-ob300-performance.md) owns
+The [performance proposal](M5-T593-ob300-performance-proposal.md) owns
 the original usability goals. The 0.5.0592 release is the measurement baseline.
 
 | Task | Status |
@@ -31,7 +31,7 @@ the original usability goals. The 0.5.0592 release is the measurement baseline.
 | Objective | Reduce duplicate byte-route checks and skip unnecessary optional-device and Turbo host pacing work. Prove exact chip and scheduler behavior with focused Release benchmarks. Batch retained changes before original DOS qualification. |
 | Non-goals | Preserve guest cycles, provider precedence and faults, the scheduler, timing levels and public ABI. No dynamic cache or OB300-specific branch. |
 | Reference Baseline | 168f253bc and the [S2 measurements](../etc/evidence/t593-s2-ob300-indexed-timing.md). |
-| Candidate Proposal | [Performance S sequence](../proposals/m5-ob300-performance.md), S3. |
+| Candidate Proposal | [Performance S sequence](M5-T593-ob300-performance-proposal.md), S3. |
 | Files And ABI Surface | Private Core memory routing, scheduler and timeline, X86 NXVM RTC clock arithmetic, board advance/deadline and pacing, applicable manifests, existing regressions and NXVM evidence. |
 | Applicable Rules | NXVM reading set, shared Execution/Architecture/Coding/Documentation, NXVM source policy and component contracts. |
 | Verification | Both widths: route precedence, partial overlap, faults, aliases and board deadline contracts; RTC phase and IRQ, followed by one original DOS replay per width for the accepted batch. Retained production changes require cached repository build, units, integrations and sixteen verified releases. |

@@ -1517,3 +1517,36 @@ The qualification does not cover RDP or interactive Windows use.
 | unit-x86.log | `cd740f1f3928f813ffb61f0346abdf368a856f06ade17f07c6c5973bd0d921ba` |
 | integration-x86.log | `e0abcb5508223430e71bafe15b483185680c9e170e7c7683d780136490cf5cae` |
 | ordered-x86-candidate.log | `83f3be9aa46d8d7519967d3774766c7c30128a28db9568894d19d49eb3a54a29` |
+
+### Stage closure and held board experiments
+
+The final P46 release passed native key echo and paint on a private
+Windows desktop on both widths. Ten keys per width were observed.
+Time to the painted DOS prompt was 49.609 s on x64 and 55.672 s on x86.
+The slowest observed key-to-paint interval was 31 ms on each width.
+RDP, physical scanout and interactive Windows were outside this check.
+
+The combined 8042 and RTC candidate passed eight board checks across
+both widths: keyboard cadence, RTC/storage readiness, arbitration and
+timeline. Chip tests confirmed fewer keyboard endpoint observations
+and matched 24,576 RTC phases per width and variant. The four DOS runs
+used identical read-only media and fresh CMOS. Key echo and pause passed.
+
+| Host | Cold through VER, stock / candidate | DIR to prompt, stock / candidate |
+| --- | ---: | ---: |
+| x64 | 49.177 / 42.923 s | 4.149 / 4.430 s |
+| x86 | 55.611 / 58.497 s | 4.924 / 6.173 s |
+
+DIR was slower on both widths despite slightly lower guest work at the
+sampled prompt boundary. Each variant ran once per width, so the result
+does not identify the source of the difference. The batch was held.
+The DMA candidate also stayed outside the release. Its two x86
+comparisons gave opposing results (4.892 to 5.141 s, then 5.605 to
+4.730 s with order reversed and identical executable hashes).
+
+| Board replay transcript | SHA-256 |
+| --- | --- |
+| x64-baseline.log | 0adae66c29b1a1f32ea8c927a46696c8f4186a73ddb909b6264723aa7e9cf071 |
+| x64-candidate.log | 6a724adfabf0f7eb1628d4a55288586647d75cf763ac7bca0d76c9deb811e89c |
+| x86-baseline.log | 4104b16ac9886b3ac21204bf9b209ea6a592ce619e89342d6cb1015d2f477431 |
+| x86-candidate.log | 543334f33a446d3560cd4f9ad5e9377b53539cdd7425db204d348afa8c82c7dc |

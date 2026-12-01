@@ -10,7 +10,7 @@ Both configurations accept and echo ten neutral host keys within
 
 [Controlled baseline](../etc/evidence/t591-s4-ob300-dos-baseline.md).
 Startup and DIR exceed their unchanged usability targets. Their timing
-work transfers to the [performance receiver](../proposals/m5-ob300-performance.md).
+work transfers to the [performance receiver](M5-T593-ob300-performance-proposal.md).
 The [product receiver](M5-T592-ob300-product-qualification-proposal.md)
 takes the exact original-ROM configuration, desktop verification and
 the executable release. Windows remains in its own planned receiver.

@@ -57,7 +57,7 @@ authorize embedding the combined Microsoft-bearing card into published EXEs.
 
 1. [Hardware, ROM and execution design](m5-ob300-design.md).
 2. [Real firmware and ROM DOS](m5-ob300-rom-dos.md).
-3. [Execution and interaction performance](m5-ob300-performance.md).
+3. [Execution and interaction performance](../history/M5-T593-ob300-performance-proposal.md).
 4. [Original ROM Windows](m5-ob300-rom-windows.md).
 5. [Complete product qualification](../history/M5-T592-ob300-product-qualification-proposal.md).
 

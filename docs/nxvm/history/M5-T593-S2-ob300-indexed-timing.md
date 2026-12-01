@@ -11,7 +11,7 @@ S3 receives the shared memory and board performance investigation.
 # M5 T593 S2 - Active: Exact CPU timing and clock hot paths
 
 [S1 is closed](../history/M5-T593-S1-ob300-performance-baseline.md).
-The [performance proposal](../proposals/m5-ob300-performance.md) owns
+The [performance proposal](M5-T593-ob300-performance-proposal.md) owns
 the original usability goals. The 0.5.0592 release is the measurement baseline.
 
 | Task | Status |
@@ -26,7 +26,7 @@ the original usability goals. The 0.5.0592 release is the measurement baseline.
 | Objective | Directly index fixed source timing by the existing form. Check the independently justified exact fractional conversion. Measure both against unchanged guest outcomes. |
 | Non-goals | No new dispatch path, preview cache, timing downgrade, phase approximation, or public ABI. |
 | Reference Baseline | S1 evidence at f45c34b85 and current 0.5.0592 releases. |
-| Candidate Proposal | [Performance scope and S sequence](../proposals/m5-ob300-performance.md), S2. |
+| Candidate Proposal | [Performance scope and S sequence](M5-T593-ob300-performance-proposal.md), S2. |
 | Files And ABI Surface | Shared X86 Core timing and clock internals, their manifest, relevant existing tests, NXVM static test and evidence. Shared sources trigger 16 release EXEs with one target per P. |
 | Applicable Rules | NXVM reading set, shared Execution/Architecture/Coding/Documentation, X86 Core local guidance and source policy. |
 | Verification | Check all old table cells and missing forms; reuse both-width timing/clock coverage and compare isolated changes on original DOS. Build, unit, integration and 16-artifact qualification through the cached graphs if changes are retained. |
