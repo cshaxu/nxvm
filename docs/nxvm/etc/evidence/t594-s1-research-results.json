@@ -1,0 +1,630 @@
+{
+  "baseline_commit": "6765715991b56b6f64cb27beaa03dd8743904b56",
+  "production_commit": "50860418a",
+  "research_only": true,
+  "runs": {
+    "results": {
+      "record_sha256": "3cd37a8c4d6b29dc578daba146b629dba65e0d428a66ab6dd9a20fd612b20954",
+      "successful_compiles_and_links": 24,
+      "executions": [
+        {
+          "name": "x64-build",
+          "returncode": 0,
+          "seconds": 0.5153,
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6"
+        },
+        {
+          "name": "x64-baseline",
+          "returncode": 0,
+          "seconds": 18.593,
+          "log_sha256": "e1402fe3da5bffac68faafb78162819d181f440ab44fbe589022ea5af1dafdb5"
+        },
+        {
+          "name": "x64-provider-machine_scheduler_smoke",
+          "returncode": 0,
+          "seconds": 0.7335,
+          "log_sha256": "e318604efbd82fac44d7318022181d8edf24ee120361ba2f6c655abf217aea54"
+        },
+        {
+          "name": "x64-provider-machine_rational_clock_smoke",
+          "returncode": 0,
+          "seconds": 2.1477,
+          "log_sha256": "63fbff29cc732fbfaf2be39446ef1eb73a91aee761b611d176cc49e7e72a0b52"
+        },
+        {
+          "name": "x64-refresh-machine_scheduler_smoke",
+          "returncode": 0,
+          "seconds": 0.6943,
+          "log_sha256": "e318604efbd82fac44d7318022181d8edf24ee120361ba2f6c655abf217aea54"
+        },
+        {
+          "name": "x64-refresh-machine_rational_clock_smoke",
+          "returncode": 0,
+          "seconds": 1.9349,
+          "log_sha256": "63fbff29cc732fbfaf2be39446ef1eb73a91aee761b611d176cc49e7e72a0b52"
+        },
+        {
+          "name": "x86-build",
+          "returncode": 0,
+          "seconds": 0.4345,
+          "log_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6"
+        },
+        {
+          "name": "x86-baseline",
+          "returncode": 0,
+          "seconds": 9.6123,
+          "log_sha256": "c4a730b7e262a5b65a9ecf8e5456c0b1c8013b80c00cdd1c92ceddf6f8e22363"
+        },
+        {
+          "name": "x86-provider-machine_scheduler_smoke",
+          "returncode": 0,
+          "seconds": 0.109,
+          "log_sha256": "e318604efbd82fac44d7318022181d8edf24ee120361ba2f6c655abf217aea54"
+        },
+        {
+          "name": "x86-provider-machine_rational_clock_smoke",
+          "returncode": 0,
+          "seconds": 0.1309,
+          "log_sha256": "63fbff29cc732fbfaf2be39446ef1eb73a91aee761b611d176cc49e7e72a0b52"
+        },
+        {
+          "name": "x86-refresh-machine_scheduler_smoke",
+          "returncode": 0,
+          "seconds": 0.1228,
+          "log_sha256": "e318604efbd82fac44d7318022181d8edf24ee120361ba2f6c655abf217aea54"
+        },
+        {
+          "name": "x86-refresh-machine_rational_clock_smoke",
+          "returncode": 0,
+          "seconds": 0.1487,
+          "log_sha256": "63fbff29cc732fbfaf2be39446ef1eb73a91aee761b611d176cc49e7e72a0b52"
+        }
+      ],
+      "x64_baseline_count": 36,
+      "x86_baseline_count": 36
+    },
+    "differential-results": {
+      "record_sha256": "b537d97dcebc11d64e6db1da617ca57d24e52ef4ddaa19897fc978680bb88c05",
+      "successful_compiles_and_links": 8,
+      "executions": [
+        {
+          "name": "x64-stock-trace",
+          "returncode": 0,
+          "seconds": 1.4911,
+          "log_sha256": "cda0ffcdb8ac7e2e98b8c9a263faf6dbbe329950788fe2d1bca297c1808cfb79"
+        },
+        {
+          "name": "x64-plainwrite-trace",
+          "returncode": 0,
+          "seconds": 1.3362,
+          "log_sha256": "c7a4cbffcfb88c47114411041f319e5f32786d378f045a556c653e3d20fcda4a"
+        },
+        {
+          "name": "x86-stock-trace",
+          "returncode": 0,
+          "seconds": 0.8192,
+          "log_sha256": "cda0ffcdb8ac7e2e98b8c9a263faf6dbbe329950788fe2d1bca297c1808cfb79"
+        },
+        {
+          "name": "x86-plainwrite-trace",
+          "returncode": 0,
+          "seconds": 0.7705,
+          "log_sha256": "c7a4cbffcfb88c47114411041f319e5f32786d378f045a556c653e3d20fcda4a"
+        }
+      ],
+      "x64-stock-counters": [
+        "121477 query calls",
+        "0 cached plain writes",
+        "375709 route resolutions"
+      ],
+      "x64-plainwrite-counters": [
+        "121477 query calls",
+        "2308 cached plain writes",
+        "373401 route resolutions"
+      ],
+      "x64-equal-records": 865552,
+      "x86-stock-counters": [
+        "121477 query calls",
+        "0 cached plain writes",
+        "375709 route resolutions"
+      ],
+      "x86-plainwrite-counters": [
+        "121477 query calls",
+        "2308 cached plain writes",
+        "373401 route resolutions"
+      ],
+      "x86-equal-records": 865552
+    },
+    "chips-results": {
+      "record_sha256": "2fe793fa7a32f5e5ef0261fe1c7804844fdb3819cbf1debe2ccec1130888e785",
+      "successful_compiles_and_links": 28,
+      "executions": [
+        {
+          "name": "x64-controller-stock",
+          "returncode": 0,
+          "seconds": 0.2178,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x64-stock-rtc_calendar_smoke",
+          "returncode": 0,
+          "seconds": 0.6251,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x64-stock-rtc_contract_smoke",
+          "returncode": 0,
+          "seconds": 0.2047,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x64-stock-rtc-matrix",
+          "returncode": 0,
+          "seconds": 0.2319,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x64-controller-candidate",
+          "returncode": 0,
+          "seconds": 0.2248,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x64-candidate-rtc_calendar_smoke",
+          "returncode": 0,
+          "seconds": 0.5957,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x64-candidate-rtc_contract_smoke",
+          "returncode": 0,
+          "seconds": 0.2008,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x64-candidate-rtc-matrix",
+          "returncode": 0,
+          "seconds": 0.2289,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-controller-stock",
+          "returncode": 0,
+          "seconds": 0.1284,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-stock-rtc_calendar_smoke",
+          "returncode": 0,
+          "seconds": 0.1239,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-stock-rtc_contract_smoke",
+          "returncode": 0,
+          "seconds": 0.1202,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-stock-rtc-matrix",
+          "returncode": 0,
+          "seconds": 0.1119,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-controller-candidate",
+          "returncode": 0,
+          "seconds": 0.1326,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-candidate-rtc_calendar_smoke",
+          "returncode": 0,
+          "seconds": 0.1397,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-candidate-rtc_contract_smoke",
+          "returncode": 0,
+          "seconds": 0.114,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "x86-candidate-rtc-matrix",
+          "returncode": 0,
+          "seconds": 0.1197,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "observation-results": {
+      "record_sha256": "d1078f4355b574deb78f4f212f91078cca84ec7ae8b18972574f817e92d1fcbe",
+      "successful_compiles_and_links": 14,
+      "executions": [
+        {
+          "name": "x64-cpu_execution_fault_event_smoke-stock",
+          "returncode": 0,
+          "seconds": 0.4815,
+          "log_sha256": "3d31ddeed039cdeeadc56aefd900cf8437ae26301d6d620fa92caf9675ae88d4"
+        },
+        {
+          "name": "x64-cpu_execution_fault_event_smoke-mutant",
+          "returncode": 1,
+          "seconds": 0.4767,
+          "log_sha256": "54a027f160ad449ba5ba9e655f931b25709338c42f8cc19d846fe4192f99470a"
+        },
+        {
+          "name": "x64-machine_retirement_observation_smoke-stock",
+          "returncode": 0,
+          "seconds": 2.2998,
+          "log_sha256": "76a031bdc6a95875fa2efda411c531593e8f2782c82bba22688087921db905f3"
+        },
+        {
+          "name": "x64-machine_retirement_observation_smoke-mutant",
+          "returncode": 1,
+          "seconds": 1.6327,
+          "log_sha256": "b4ab0bfa834894aae5cb92fea43b8a833207a06f262db65c4fab9c7a958336d1"
+        },
+        {
+          "name": "x86-cpu_execution_fault_event_smoke-stock",
+          "returncode": 0,
+          "seconds": 0.4374,
+          "log_sha256": "3d31ddeed039cdeeadc56aefd900cf8437ae26301d6d620fa92caf9675ae88d4"
+        },
+        {
+          "name": "x86-cpu_execution_fault_event_smoke-mutant",
+          "returncode": 1,
+          "seconds": 0.3981,
+          "log_sha256": "54a027f160ad449ba5ba9e655f931b25709338c42f8cc19d846fe4192f99470a"
+        },
+        {
+          "name": "x86-machine_retirement_observation_smoke-stock",
+          "returncode": 0,
+          "seconds": 0.9049,
+          "log_sha256": "76a031bdc6a95875fa2efda411c531593e8f2782c82bba22688087921db905f3"
+        },
+        {
+          "name": "x86-machine_retirement_observation_smoke-mutant",
+          "returncode": 1,
+          "seconds": 0.1858,
+          "log_sha256": "b4ab0bfa834894aae5cb92fea43b8a833207a06f262db65c4fab9c7a958336d1"
+        }
+      ]
+    },
+    "refresh-results": {
+      "record_sha256": "19fafc4677ebcf648ffd10d92a84438994e2c553ec305a2095ccebb3de528938",
+      "successful_compiles_and_links": 18,
+      "executions": [
+        {
+          "name": "x64-refresh-stock-prefetch",
+          "returncode": 0,
+          "seconds": 2.2189,
+          "log_sha256": "c79d8f3cd9545b3196309a22341775436c838e7869d6609189a0d0c597d0fbf1"
+        },
+        {
+          "name": "x64-refresh-candidate-prefetch",
+          "returncode": 0,
+          "seconds": 2.012,
+          "log_sha256": "2c19f16876715e2e914e0f0b77be90472c2538df30f18c80c7f626a7f5763f55"
+        },
+        {
+          "name": "x64-refresh-mutant-prefetch",
+          "returncode": 1,
+          "seconds": 2.0389,
+          "log_sha256": "112493f0c3aa3cbd9d22d3cd80a4aa64ef85dfcf10435474ebe2c553a026e0c3"
+        },
+        {
+          "name": "x86-refresh-stock-prefetch",
+          "returncode": 0,
+          "seconds": 0.1897,
+          "log_sha256": "c79d8f3cd9545b3196309a22341775436c838e7869d6609189a0d0c597d0fbf1"
+        },
+        {
+          "name": "x86-refresh-candidate-prefetch",
+          "returncode": 0,
+          "seconds": 0.2319,
+          "log_sha256": "2c19f16876715e2e914e0f0b77be90472c2538df30f18c80c7f626a7f5763f55"
+        },
+        {
+          "name": "x86-refresh-mutant-prefetch",
+          "returncode": 1,
+          "seconds": 0.1939,
+          "log_sha256": "112493f0c3aa3cbd9d22d3cd80a4aa64ef85dfcf10435474ebe2c553a026e0c3"
+        }
+      ]
+    },
+    "transaction-results": {
+      "record_sha256": "8586394b8a159f90bfe3de5db7631467d9b84141971191ac3c0977a0cdff9a6a",
+      "successful_compiles_and_links": 32,
+      "executions": [
+        {
+          "name": "x64-transaction-machine_prefetch_locality_smoke",
+          "returncode": 0,
+          "seconds": 2.1854,
+          "log_sha256": "0852ea2812af9e42dff395665ce81cf5a98c1482baef95654340070b3b3f52d3"
+        },
+        {
+          "name": "x64-transaction-machine_trace_smoke",
+          "returncode": 0,
+          "seconds": 2.0637,
+          "log_sha256": "19c21361999a84b944574f04c8d966d3d69eedf60add26acf5dd23321fc6b3a4"
+        },
+        {
+          "name": "x64-transaction-machine_transaction_smoke",
+          "returncode": 0,
+          "seconds": 1.8734,
+          "log_sha256": "55313d463718367fcb7a5949eb85f9ccfcd0e408c475ad5a3d92e9cb042b000f"
+        },
+        {
+          "name": "x64-transaction-machine_transaction_lifecycle_smoke",
+          "returncode": 0,
+          "seconds": 1.9222,
+          "log_sha256": "27b7d05fbffaa064714c1ed776ba88ce9e0a4044240d6109852ca8c08332a796"
+        },
+        {
+          "name": "x86-transaction-machine_prefetch_locality_smoke",
+          "returncode": 0,
+          "seconds": 0.194,
+          "log_sha256": "0852ea2812af9e42dff395665ce81cf5a98c1482baef95654340070b3b3f52d3"
+        },
+        {
+          "name": "x86-transaction-machine_trace_smoke",
+          "returncode": 0,
+          "seconds": 0.1215,
+          "log_sha256": "19c21361999a84b944574f04c8d966d3d69eedf60add26acf5dd23321fc6b3a4"
+        },
+        {
+          "name": "x86-transaction-machine_transaction_smoke",
+          "returncode": 0,
+          "seconds": 0.1223,
+          "log_sha256": "55313d463718367fcb7a5949eb85f9ccfcd0e408c475ad5a3d92e9cb042b000f"
+        },
+        {
+          "name": "x86-transaction-machine_transaction_lifecycle_smoke",
+          "returncode": 0,
+          "seconds": 0.1552,
+          "log_sha256": "27b7d05fbffaa064714c1ed776ba88ce9e0a4044240d6109852ca8c08332a796"
+        }
+      ]
+    },
+    "trace-order-results": {
+      "record_sha256": "2100bcdbec429879992f42fe400b978375c633969573a79f89ab09b3c0b1609e",
+      "successful_compiles_and_links": 6,
+      "executions": [
+        {
+          "name": "x64-trace-order-stock",
+          "returncode": 0,
+          "seconds": 0.2698,
+          "log_sha256": "52e51da8d7331d5ea9187b6dbc7cea1a0236a525dcf545cb77b42cbcef5e81c7"
+        },
+        {
+          "name": "x64-trace-order-candidate",
+          "returncode": 1,
+          "seconds": 0.2608,
+          "log_sha256": "61320be28cd1dec0275f820fcfe23b6e212b6ddd247ad07841ff79d86ca4a503"
+        },
+        {
+          "name": "x86-trace-order-stock",
+          "returncode": 0,
+          "seconds": 0.1073,
+          "log_sha256": "52e51da8d7331d5ea9187b6dbc7cea1a0236a525dcf545cb77b42cbcef5e81c7"
+        },
+        {
+          "name": "x86-trace-order-candidate",
+          "returncode": 1,
+          "seconds": 0.1196,
+          "log_sha256": "61320be28cd1dec0275f820fcfe23b6e212b6ddd247ad07841ff79d86ca4a503"
+        }
+      ]
+    },
+    "timing-results": {
+      "record_sha256": "7f243603a366d42de3cab0b2e0c8e23f80816ff8ed5a6730f4b89882af491014",
+      "successful_compiles_and_links": 18,
+      "executions": [
+        {
+          "name": "x64-timing-cpu_prefix_attributes_smoke",
+          "returncode": 0,
+          "seconds": 0.2013,
+          "log_sha256": "f52ed6f86b1a261558e15ac755774033c66b33949e621d0d3dbb3d8626d91753"
+        },
+        {
+          "name": "x64-timing-cpu_486_repeat_timing_smoke",
+          "returncode": 0,
+          "seconds": 0.1967,
+          "log_sha256": "7c3174370dde05e2d2b2a78642688ae11ccf77a0ffdc1968ba43f241cf7428f2"
+        },
+        {
+          "name": "x64-timing-machine_instruction_timing_smoke",
+          "returncode": 0,
+          "seconds": 1.9995,
+          "log_sha256": "172a52a867aa3db19a8ca95f83947ddd97e4fa115eb7099cad7a41d176f167e6"
+        },
+        {
+          "name": "x64-timing-cpu_execution_fault_event_smoke",
+          "returncode": 0,
+          "seconds": 0.5217,
+          "log_sha256": "3d31ddeed039cdeeadc56aefd900cf8437ae26301d6d620fa92caf9675ae88d4"
+        },
+        {
+          "name": "x86-timing-cpu_prefix_attributes_smoke",
+          "returncode": 0,
+          "seconds": 0.1328,
+          "log_sha256": "f52ed6f86b1a261558e15ac755774033c66b33949e621d0d3dbb3d8626d91753"
+        },
+        {
+          "name": "x86-timing-cpu_486_repeat_timing_smoke",
+          "returncode": 0,
+          "seconds": 0.1621,
+          "log_sha256": "7c3174370dde05e2d2b2a78642688ae11ccf77a0ffdc1968ba43f241cf7428f2"
+        },
+        {
+          "name": "x86-timing-machine_instruction_timing_smoke",
+          "returncode": 0,
+          "seconds": 0.2263,
+          "log_sha256": "172a52a867aa3db19a8ca95f83947ddd97e4fa115eb7099cad7a41d176f167e6"
+        },
+        {
+          "name": "x86-timing-cpu_execution_fault_event_smoke",
+          "returncode": 0,
+          "seconds": 0.4196,
+          "log_sha256": "3d31ddeed039cdeeadc56aefd900cf8437ae26301d6d620fa92caf9675ae88d4"
+        }
+      ]
+    },
+    "memory-checks-results": {
+      "record_sha256": "ea6f4717b1da30e7b07a47ca36e5ec34d185c7535acaa40f2ad3d0d7153ba1f7",
+      "successful_compiles_and_links": 14,
+      "executions": [
+        {
+          "name": "x64-memory-machine_memory_reconfigure_smoke",
+          "returncode": 0,
+          "seconds": 1.3207,
+          "log_sha256": "09a9e32fec69bb206f72583cb660264a6221cb8ff225c54268d8d7ae183885be"
+        },
+        {
+          "name": "x64-memory-machine_memory_device_registration_smoke",
+          "returncode": 0,
+          "seconds": 1.3642,
+          "log_sha256": "6a01e860613dcd5dc727748ebde81c0cd3d881fd5dffc4dd0393cef437714bd5"
+        },
+        {
+          "name": "x64-memory-ram_port_context_smoke",
+          "returncode": 0,
+          "seconds": 0.4126,
+          "log_sha256": "690ed15315e0fb903a065d6dd67174d0d970c0d73e3062095eddefeb1e1a4940"
+        },
+        {
+          "name": "x86-memory-machine_memory_reconfigure_smoke",
+          "returncode": 0,
+          "seconds": 0.1185,
+          "log_sha256": "09a9e32fec69bb206f72583cb660264a6221cb8ff225c54268d8d7ae183885be"
+        },
+        {
+          "name": "x86-memory-machine_memory_device_registration_smoke",
+          "returncode": 0,
+          "seconds": 0.1244,
+          "log_sha256": "6a01e860613dcd5dc727748ebde81c0cd3d881fd5dffc4dd0393cef437714bd5"
+        },
+        {
+          "name": "x86-memory-ram_port_context_smoke",
+          "returncode": 0,
+          "seconds": 0.1086,
+          "log_sha256": "690ed15315e0fb903a065d6dd67174d0d970c0d73e3062095eddefeb1e1a4940"
+        }
+      ]
+    }
+  },
+  "candidate_deltas": {
+    "timing.c": {
+      "added": 3,
+      "deleted": 6,
+      "net": -3
+    },
+    "memory.c": {
+      "added": 11,
+      "deleted": 3,
+      "net": 8
+    },
+    "provider.c": {
+      "added": 2,
+      "deleted": 3,
+      "net": -1
+    },
+    "refresh.c": {
+      "added": 14,
+      "deleted": 13,
+      "net": 1
+    },
+    "refresh-include/x86-core/machine/machine.h": {
+      "added": 1,
+      "deleted": 1,
+      "net": 0
+    },
+    "controller-candidate.c": {
+      "added": 48,
+      "deleted": 51,
+      "net": -3
+    },
+    "rtc-candidate.c": {
+      "added": 20,
+      "deleted": 24,
+      "net": -4
+    }
+  },
+  "sources": {
+    "src\\x86-core\\cpu\\cpu_timing.c": "aac13b5054100a4ef7d634f9e0e03174a8ec7b22dc107471959b88b690dd546a",
+    "src\\x86-core\\machine\\memory.c": "6b598f0b5826865e933f2d284421ca63aeaf314691ff8bfb037102f3e8da3d4b",
+    "src\\x86-core\\machine\\machine_scheduler.c": "4d050e4984019dbe6183ed078c1c73aa90c61fec2e8af382351a623eafcfa906",
+    "src\\x86-core\\machine\\machine.h": "a2e09255450291065722d53d53dcbc814a7dc51c6e7478d68f5a7a25ed669419",
+    "src\\x86-nxvm\\chips\\kbc8042\\controller.c": "6dc9a419547185c1f12826eb8e3d054ee5af36f282802d88dcb572aa38c2032e",
+    "src\\x86-nxvm\\chips\\rtc146818\\rtc.c": "d1dc8b3ea56d0cae6029add0e0b529c38a3fb729de19ea54ff1ac4c8ba0aa067",
+    "src/x86-core [tree path+sha256]": "11e3ee0e1b14d7227bae57d33a6efd9eb3b27f9526e70f8e5d245e1cce099f84",
+    "src/x86-nxvm [tree path+sha256]": "19949f77a691236902b16de709fd02280eecc9b1496fdea59060380b9f81adc7"
+  },
+  "baseline_tests": [
+    "x86-nxvm.chips/rtc146818/rtc_calendar",
+    "x86-nxvm.chips/rtc146818/rtc_contract",
+    "x86-nxvm.chips/dma8237/dma_contract",
+    "x86-nxvm.chips/video/ega_crtc_boundary_port",
+    "x86-nxvm.chips/kbc8042/controller_contract",
+    "x86-nxvm.board-base/dma_ports",
+    "x86-nxvm.board-base/board_kbc_aux_port",
+    "x86-nxvm.board-base/composition/dma_route_rollback",
+    "x86-core.cpu/cpu_v30_conditional_repeat",
+    "x86-core.cpu/cpu_v30_memory_transfer",
+    "x86-core.cpu/cpu_cache",
+    "x86-core.cpu/cpu_486_nominal_timing",
+    "x86-core.cpu/cpu_486_repeat_timing",
+    "x86-core.cpu/cpu_bus_timing",
+    "x86-core.cpu/cpu_execution_signal_prefetch",
+    "x86-core.cpu/cpu_prefix_attributes",
+    "x86-core.machine/prefetch-locality-smoke",
+    "x86-core.machine/80286-instruction-timing-ledger-smoke",
+    "x86-core.machine/ram-port-context-smoke",
+    "x86-core.machine/port-registration-smoke",
+    "x86-core.machine/memory-device-registration-smoke",
+    "x86-core.machine/retirement-observation-smoke",
+    "x86-core.machine/instruction-timing-ledger-smoke",
+    "x86-core.machine/scheduler-smoke",
+    "x86-core.machine/cpu-timing-preview-smoke",
+    "x86-core.machine/rational-clock-smoke",
+    "x86-core.machine/memory-inspection-smoke",
+    "x86-core.machine/80386-protected-io-timing-smoke",
+    "x86-core.machine/string-io-timing-smoke",
+    "x86-core.machine/80386-privileged-timing-smoke",
+    "x86-core.machine/8086-instruction-timing-ledger-smoke",
+    "x86-core.machine/80186-instruction-timing-ledger-smoke",
+    "x86-core.machine/80386-secondary-integer-timing-smoke",
+    "x86-core.machine/instruction-timing-smoke",
+    "x86-core.machine/memory-reconfigure-smoke",
+    "x86-core.machine/timeline"
+  ],
+  "probe_sources": {
+    "chips.py": "bd2429dab053705ae8542677036377b511d168aff2c375e8d7d41b819c9e0bee",
+    "differential.py": "57fa7fcd35761877adba71e3ac0817681630c8e6053f3096ed676e391927593c",
+    "memory_checks.py": "f496b62960a17ccf4b7fab3a42eaed759d5ce6dfd6d64d640d452be55ceda8ba",
+    "observation.py": "30a65637ffb2164c93d85e5a9c72063d548d196fc22ba1209d1bca1b90a57d09",
+    "refresh_check.py": "519268095728e01b31e6b85bec6b8dd45114427bc1bbcdf243accc643d3eba39",
+    "research.py": "2c734df049090672774e8bbc215cba2840912c5908545f01b8fc757ff56aafd3",
+    "summarize.py": "e844faaad37ef0054c93f4d8a96877484b4bfe3c3ddca4c8746a96c4ebd6d247",
+    "timing.py": "2ce96424696a29823b44f052abc661ed4223adb878ce195860f61a80a934c470",
+    "trace_order.py": "d0ba01941e2fff5440ecf1f53d834bb09c623a27772277954b9ad8fb2ca09f14",
+    "transactions.py": "e38afd2bf9b0d4265b88434022ae0d4921bf0d59fbc74c74ad2b76682dc6de51",
+    "controller-candidate.c": "9405630bba5e152c75735490b8b63851a2860cf70583045bcc528dff70e52cdb",
+    "controller-counts.c": "39257d331a5226fad740d2bda06d670ccadaa05264cadba2eee4608f3afd9496",
+    "controller-stock.c": "6dc9a419547185c1f12826eb8e3d054ee5af36f282802d88dcb572aa38c2032e",
+    "memory.c": "5e86cb9ee328b0dc774979415352fb4477222215fd1f385992001c952b2823f6",
+    "observation-mutant.c": "095a10d435265bd91fa276181fdaf3d2a3ac79c8d257b963df1a2c8c9e34718a",
+    "plainwrite-trace.c": "af0c7a565c43e316f749b8fc2a23fcae1500a639b4098143139ef9d99c0e7e86",
+    "provider.c": "fe94ce0a5fd83cba46ef0ba360eebb3c7ec3268748450df1a5f35a2f205ba162",
+    "refresh-mutant.c": "aa20bbabe7229b4a6d47f05f0cda9ef2427e22210d5eba11219122cde1947bd6",
+    "refresh-prefetch.c": "4e8fdb86e22d514eea161a58ced7f142ae7951403a72a1cc65922657d47eb309",
+    "refresh.c": "9595df291129667c2ba0ad0c1f8f88ec189a3e7993229957f999210df46c1b75",
+    "rtc-candidate.c": "2e1b7dfe8e2bcbe2f4c385bca2534185dea0d8ac4333c8f034470d2f1cc764b6",
+    "rtc-matrix.c": "dbd68591e4862212a53444f2a8c780bee6ca36cc54aee017e2044a64b1c1bf34",
+    "rtc-stock.c": "d1dc8b3ea56d0cae6029add0e0b529c38a3fb729de19ea54ff1ac4c8ba0aa067",
+    "stock-trace.c": "fd143c496985646c8797af8a86e34699ea8ea940c5125c74796c70b1becb5ecd",
+    "timing.c": "a49262d147a448380a730fd424eb163ed8ba070ed1864650fadc3d8c0ca3e5d0",
+    "trace_order.c": "a1b282c1f6d731f61cfeab04c0654318beee675d4b63c022dce630b7475b5cc7"
+  }
+}

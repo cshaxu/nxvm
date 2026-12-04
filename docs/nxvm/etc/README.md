@@ -1,8 +1,11 @@
 # Supporting Documentation Index
 
 T594 S1: [Execution architecture and cost ledger](evidence/t594-s1-execution-architecture.md)
-records the current shared execution path, bounded optimization candidates and
-the distinction between structural proof and unmeasured performance.
+records the current shared execution path and final research dispositions.
+The [detailed design](evidence/t594-s1-research-design.md) and
+[test/count evidence](evidence/t594-s1-research-results.json) correct P1's
+insufficient research with dual-width candidate and counterexample experiments.
+S1 remains open; no production speedup or release change is claimed.
 
 T589 S1: [Am386SXLV contract](evidence/t589-s1-am386sxlv.md) records
 CPU ownership and the two-width baseline.
