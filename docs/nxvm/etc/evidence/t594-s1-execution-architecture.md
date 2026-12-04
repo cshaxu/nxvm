@@ -1,7 +1,7 @@
 # T594 S1: Execution architecture and computational-cost ledger
 
 The owner rejected P1's preliminary inventory on 2026-12-04. This revision
-supersedes its speculative receivers; S1 remains open for owner acceptance.
+supersedes its speculative receivers; the owner accepted execution after P2 and S1 is closed.
 Production is unchanged from 50860418a; research starts at governance commit
 6765715991b56b6f64cb27beaa03dd8743904b56.
 

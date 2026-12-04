@@ -1,6 +1,6 @@
 # T594 S1: Research proof and fixed implementation design
 
-Research date: 2026-12-04. S1 is not closed. This corrects rejected P1 research
+Research date: 2026-12-04. S1 accepted by the owner after P2. This corrects rejected P1 research
 without changing production, permanent tests, manifests or assets.
 The [ledger](t594-s1-execution-architecture.md) and
 [execution record](t594-s1-research-results.json) are companion evidence.
@@ -332,8 +332,11 @@ fixture and boundary-divisor/PIE/IRQF cases into the RTC fixture. Estimate
 +35-65/-0-10 across two files. Exhaustive research scripts need not become an
 additional permanent suite. Both S batches update their two package manifests.
 
-These experiments qualify isolated substitutions, not a combined production
-build containing all six changes. Integration of the selected changes and the
+A final combined Core experiment links the four selected Core changes together
+against the cached libraries: nine existing fixtures pass per width, eighteen
+executions total. This covers prefix/repeat/fault timing, Machine timing,
+scheduler/rational clocks and memory reconfiguration/registration/RAM routes.
+It is a combined Core candidate, not a full production build with both chips. Integration of the selected changes and the
 required product receiving tests remain S2/S3 implementation work; that is
 distinct from deferring unresolved architecture or invalidation research.
 

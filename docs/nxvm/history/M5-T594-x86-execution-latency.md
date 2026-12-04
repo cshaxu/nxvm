@@ -52,3 +52,17 @@ results, exact source scope and unchanged release inputs. Documentation
 governance and whitespace checks passed. Generated large scratch outputs are
 cleaned after all owned workers exit; small replay material remains while S1 is
 open. P2 is a research correction, not S1 closure or implementation admission.
+
+## S1 P3 acceptance and S2 admission
+
+On 2026-12-04 the owner approved execution of the completed research. A final
+combined Core substitution passed nine existing fixtures per width (18/18),
+without source, test or artifact changes. The sanitized S1 record now includes
+that result. Coordinator reviewed P2's actual seven-document diff, all A1-A11
+dispositions and the combined evidence; S1 is closed as research, not product
+performance qualification. No unresolved design is transferred to implementation.
+
+S2 is admitted for the four Core designs A1/A4/A7, with the active packet owning
+the exact scope and receiving gates. S3 chip work and S4 final latency review
+remain planned. S1 replay sources are retained only as S2 implementation inputs;
+S2 owns their final cleanup. All research subprocesses have exited.

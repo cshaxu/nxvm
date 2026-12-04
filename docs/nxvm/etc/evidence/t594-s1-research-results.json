@@ -512,6 +512,120 @@
           "log_sha256": "690ed15315e0fb903a065d6dd67174d0d970c0d73e3062095eddefeb1e1a4940"
         }
       ]
+    },
+    "combined-core": {
+      "record_sha256": "cabfdb6e9a2b505b73fce2f80bbf216beac286ea714db6cd331fcebcd8f8632e",
+      "successful_compiles_and_links": 44,
+      "executions": [
+        {
+          "name": "x64-combined-cpu_prefix_attributes_smoke",
+          "returncode": 0,
+          "seconds": 0.1863,
+          "sha256": "f52ed6f86b1a261558e15ac755774033c66b33949e621d0d3dbb3d8626d91753"
+        },
+        {
+          "name": "x64-combined-cpu_486_repeat_timing_smoke",
+          "returncode": 0,
+          "seconds": 0.2187,
+          "sha256": "7c3174370dde05e2d2b2a78642688ae11ccf77a0ffdc1968ba43f241cf7428f2"
+        },
+        {
+          "name": "x64-combined-cpu_execution_fault_event_smoke",
+          "returncode": 0,
+          "seconds": 0.4605,
+          "sha256": "3d31ddeed039cdeeadc56aefd900cf8437ae26301d6d620fa92caf9675ae88d4"
+        },
+        {
+          "name": "x64-combined-machine_instruction_timing_smoke",
+          "returncode": 0,
+          "seconds": 2.1243,
+          "sha256": "172a52a867aa3db19a8ca95f83947ddd97e4fa115eb7099cad7a41d176f167e6"
+        },
+        {
+          "name": "x64-combined-machine_scheduler_smoke",
+          "returncode": 0,
+          "seconds": 0.76,
+          "sha256": "e318604efbd82fac44d7318022181d8edf24ee120361ba2f6c655abf217aea54"
+        },
+        {
+          "name": "x64-combined-machine_rational_clock_smoke",
+          "returncode": 0,
+          "seconds": 1.8166,
+          "sha256": "63fbff29cc732fbfaf2be39446ef1eb73a91aee761b611d176cc49e7e72a0b52"
+        },
+        {
+          "name": "x64-combined-machine_memory_reconfigure_smoke",
+          "returncode": 0,
+          "seconds": 1.1972,
+          "sha256": "09a9e32fec69bb206f72583cb660264a6221cb8ff225c54268d8d7ae183885be"
+        },
+        {
+          "name": "x64-combined-machine_memory_device_registration_smoke",
+          "returncode": 0,
+          "seconds": 1.3282,
+          "sha256": "6a01e860613dcd5dc727748ebde81c0cd3d881fd5dffc4dd0393cef437714bd5"
+        },
+        {
+          "name": "x64-combined-ram_port_context_smoke",
+          "returncode": 0,
+          "seconds": 0.4375,
+          "sha256": "690ed15315e0fb903a065d6dd67174d0d970c0d73e3062095eddefeb1e1a4940"
+        },
+        {
+          "name": "x86-combined-cpu_prefix_attributes_smoke",
+          "returncode": 0,
+          "seconds": 0.1217,
+          "sha256": "f52ed6f86b1a261558e15ac755774033c66b33949e621d0d3dbb3d8626d91753"
+        },
+        {
+          "name": "x86-combined-cpu_486_repeat_timing_smoke",
+          "returncode": 0,
+          "seconds": 0.1988,
+          "sha256": "7c3174370dde05e2d2b2a78642688ae11ccf77a0ffdc1968ba43f241cf7428f2"
+        },
+        {
+          "name": "x86-combined-cpu_execution_fault_event_smoke",
+          "returncode": 0,
+          "seconds": 0.4394,
+          "sha256": "3d31ddeed039cdeeadc56aefd900cf8437ae26301d6d620fa92caf9675ae88d4"
+        },
+        {
+          "name": "x86-combined-machine_instruction_timing_smoke",
+          "returncode": 0,
+          "seconds": 0.3159,
+          "sha256": "172a52a867aa3db19a8ca95f83947ddd97e4fa115eb7099cad7a41d176f167e6"
+        },
+        {
+          "name": "x86-combined-machine_scheduler_smoke",
+          "returncode": 0,
+          "seconds": 0.1142,
+          "sha256": "e318604efbd82fac44d7318022181d8edf24ee120361ba2f6c655abf217aea54"
+        },
+        {
+          "name": "x86-combined-machine_rational_clock_smoke",
+          "returncode": 0,
+          "seconds": 0.1234,
+          "sha256": "63fbff29cc732fbfaf2be39446ef1eb73a91aee761b611d176cc49e7e72a0b52"
+        },
+        {
+          "name": "x86-combined-machine_memory_reconfigure_smoke",
+          "returncode": 0,
+          "seconds": 0.1228,
+          "sha256": "09a9e32fec69bb206f72583cb660264a6221cb8ff225c54268d8d7ae183885be"
+        },
+        {
+          "name": "x86-combined-machine_memory_device_registration_smoke",
+          "returncode": 0,
+          "seconds": 0.1191,
+          "sha256": "6a01e860613dcd5dc727748ebde81c0cd3d881fd5dffc4dd0393cef437714bd5"
+        },
+        {
+          "name": "x86-combined-ram_port_context_smoke",
+          "returncode": 0,
+          "seconds": 0.1184,
+          "sha256": "690ed15315e0fb903a065d6dd67174d0d970c0d73e3062095eddefeb1e1a4940"
+        }
+      ]
     }
   },
   "candidate_deltas": {
@@ -625,6 +739,7 @@
     "rtc-stock.c": "d1dc8b3ea56d0cae6029add0e0b529c38a3fb729de19ea54ff1ac4c8ba0aa067",
     "stock-trace.c": "fd143c496985646c8797af8a86e34699ea8ea940c5125c74796c70b1becb5ecd",
     "timing.c": "a49262d147a448380a730fd424eb163ed8ba070ed1864650fadc3d8c0ca3e5d0",
-    "trace_order.c": "a1b282c1f6d731f61cfeab04c0654318beee675d4b63c022dce630b7475b5cc7"
+    "trace_order.c": "a1b282c1f6d731f61cfeab04c0654318beee675d4b63c022dce630b7475b5cc7",
+    "combined.py": "4a746bb4681fe1db64cacba181b5848935a5b66c3572bf183f8ca90f2150c193"
   }
 }
