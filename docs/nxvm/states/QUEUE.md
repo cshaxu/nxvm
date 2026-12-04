@@ -117,7 +117,11 @@ Stage-closed: [T593 OmniBook 300 execution and interaction performance](../histo
 2. [CPU differential tools and specification tests](../proposals/m5-differential-and-unit-evidence.md)
 3. [Retained-machine DOS and Windows qualification](../proposals/m5-retained-guest-qualification.md)
 4. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
-5. [Shared x86 execution latency and MyOB300 qualification](../proposals/m5-x86-execution-latency.md)
+
+The owner admitted former candidate 5 as [T594](../history/M5-T594-x86-execution-latency.md)
+on 2026-12-04: shared execution architecture and computational-cost research,
+followed by bounded optimization and receiving qualification. The four candidates
+above retain their relative order. [Current](CURRENT.md) owns active status.
 
 The former PC App test adapter candidate was transferred into T564 S13 by
 owner direction; its [proposal](../proposals/m5-pc-app-test-encapsulation.md)
