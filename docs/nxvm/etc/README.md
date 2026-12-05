@@ -11,6 +11,10 @@ The [S2 implementation record](evidence/t594-s2-core-reductions.md) tracks
 the four Core changes, retained semantics and receiving qualification.
 Its [verification inventory](evidence/t594-s2-verification.json) records both
 widths' complete unit/integration results and sixteen final artifact hashes.
+The [S3 chip review](evidence/t594-s3-chip-reductions.md) records the bounded
+8042/RTC reductions, preserved mutation boundaries and existing-fixture proof.
+Its [verification inventory](evidence/t594-s3-verification.json) records the
+complete dual-width suites and sixteen final receiving artifacts.
 
 T589 S1: [Am386SXLV contract](evidence/t589-s1-am386sxlv.md) records
 CPU ownership and the two-width baseline.

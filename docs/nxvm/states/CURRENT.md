@@ -21,7 +21,7 @@
 
 | Task | Status |
 | --- | --- |
-| T594 S3 | Active: bounded 8042/RTC implementation from accepted S1 design. S4 remains the receiving throughput/architecture review. |
+| T594 S3 | Delivered for owner acceptance: production +69/-76, existing tests +60/-2; both widths passed 717 unit and 48 integration tests; sixteen Release EXEs published. [Review](../etc/evidence/t594-s3-chip-reductions.md), [verification](../etc/evidence/t594-s3-verification.json). S4 remains planned; T594 is open. |
 | T594 S2 | Owner accepted and closed on 2026-12-04. [Review](../etc/evidence/t594-s2-core-reductions.md), [verification and sixteen hashes](../etc/evidence/t594-s2-verification.json), [history](../history/M5-T594-x86-execution-latency.md). No measured product-speedup claim. |
 | T593 | Stage-closed through 50860418a. [Closure](../history/M5-T593-ob300-performance.md); inherited guest latency remains a T594 obligation. |
 

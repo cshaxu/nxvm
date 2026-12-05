@@ -111,3 +111,27 @@ fallback. No new Shared contract or App source change is required. Small S1
 chip replay inputs transfer to S3; S2 raw logs may now be removed after process
 verification because the indexed hashes/results are committed. S4 remains
 planned and T594 remains open.
+
+## S3 chip implementation and receiving delivery
+
+S3 implements the fixed A9 design: phase-local 8042 observations and RTC
+cause/enable and periodic-deadline arithmetic. Production is +69/-76, net -7;
+two existing fixtures are +60/-2, net +58. No public API, persistent state,
+new test target or App source changes. Review retained BAT/response priority,
+one-byte serial admission, mutation-boundary re-observation, PF without PIE,
+IRQ edges and the full-width remainder fallback.
+
+The [review](../etc/evidence/t594-s3-chip-reductions.md) and
+[verification](../etc/evidence/t594-s3-verification.json) record sixteen focused,
+717 unit and 48 integration passes on each width, sixteen Release products,
+unchanged user assets and final PE/version/hash reconciliation. Stable cached
+build graphs and existing Core PGO profiles were reused. Source quality and
+actual-change review precede target-separated delivery commits.
+
+S3 is delivered for owner acceptance, not closed. S4 remains the receiving
+throughput and architecture review; no measured usability or latency-budget
+success is inferred from fewer calls or passing correctness tests.
+
+P1 Shared 39c39047e, P2 MyNES 948dae71d and P3 MyRaidenII 03cf0e5d0 were
+individually pushed before P4's NXVM artifact/evidence delivery. All sixteen
+final artifact hashes were rechecked against the recorded production commit.
