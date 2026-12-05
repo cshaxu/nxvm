@@ -24,7 +24,7 @@ static lib_i32 x86_core_cpu_timing_string_odd_word(
 }
 
 static lib_u32 x86_core_cpu_timing_capture_formula_inputs(
-    x86_core_cpu_execution_context *context)
+    x86_core_cpu_execution_context *context, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
     lib_u32 opcode_index;
@@ -33,12 +33,9 @@ static lib_u32 x86_core_cpu_timing_capture_formula_inputs(
     if (context == LIB_NULL) return 0u;
     data = &context->instructions->data;
     opcode_index = 0u;
-    while (opcode_index < data->oplen) {
+    while (opcode_index < prefixes) {
         lib_u8 byte = data->opcodes[opcode_index];
 
-        if (byte != 0x26u && byte != 0x2eu && byte != 0x36u && byte != 0x3eu &&
-            byte != 0x64u && byte != 0x65u && byte != 0x66u && byte != 0x67u &&
-            byte != 0xf0u && byte != 0xf2u && byte != 0xf3u) break;
         if (byte == 0x26u || byte == 0x2eu || byte == 0x36u || byte == 0x3eu)
             inputs |= X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE;
         else if (byte == 0xf0u)
@@ -771,7 +768,7 @@ lib_i32 x86_core_cpu_timing_select(x86_core_cpu_execution_context *context)
     if (!x86_core_cpu_timing_apply_8086_lock(context, &result, prefixes)) return 0;
     result.key_id = context->timing_result.form_id;
     result.formula_inputs = context->timing_result.formula_inputs |
-        x86_core_cpu_timing_capture_formula_inputs(context);
+        x86_core_cpu_timing_capture_formula_inputs(context, prefixes);
     if (result.retirement_origin ==
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         result.retirement_origin ==

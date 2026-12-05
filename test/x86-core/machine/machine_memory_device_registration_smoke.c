@@ -626,7 +626,19 @@ static lib_i32 parity_delivery_contract(void)
             LIB_STATUS_OK || value != 0x5au || delivery.faults != 1u ||
             delivery.physical != 0x12345u || delivery.writes != 0u ||
             x86_core_machine_memory_write(machine, 0x12346u,
-                &(lib_u8){0xa5u}, 1u) != LIB_STATUS_OK || delivery.writes != 1u;
+                &(lib_u8){0xa5u}, 1u) != LIB_STATUS_OK || delivery.writes != 1u ||
+            x86_core_machine_memory_read(machine, 0x12346u, &value, 1u) != LIB_STATUS_OK ||
+            value != 0xa5u || delivery.faults != 1u;
+        /* The preceding read warms the page proof. Invalid writes must still
+         * fail without changing RAM, parity or the observer count. */
+        for (lib_bool invalid = 2u; invalid < 4u; ++invalid) {
+            failed |= x86_core_machine_memory_write_physical(&machine->executor_memory,
+                0x12346u, (lib_uptr)&(lib_u8){0xffu}, 1u, invalid) !=
+                    LIB_STATUS_INVALID_ARGUMENT;
+        }
+        failed |= x86_core_machine_memory_read(machine, 0x12346u, &value, 1u) !=
+            LIB_STATUS_OK || value != 0xa5u || delivery.writes != 1u ||
+            delivery.faults != 1u;
     }
     x86_core_machine_destroy(machine);
     return failed;

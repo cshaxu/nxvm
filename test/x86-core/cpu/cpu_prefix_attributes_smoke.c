@@ -869,6 +869,37 @@ static lib_bool prefix_attributes_test_classifier(void)
     return LIB_TRUE;
 }
 
+static lib_bool prefix_attributes_formula_inputs(void)
+{
+    const struct {
+        lib_u8 code[6];
+        lib_u8 length;
+        lib_u32 inputs;
+    } cases[] = {
+        {{0x90u}, 1u, 0u},
+        {{0x2eu, 0x90u}, 2u, X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE},
+        {{0x66u, 0x67u, 0x90u}, 3u, 0u},
+        {{0xf0u, 0x00u, 0x06u, 0x00u, 0x20u}, 5u, X86_CORE_CPU_TIMING_INPUT_LOCK},
+        {{0x2eu, 0xf0u, 0x00u, 0x06u, 0x00u, 0x20u}, 6u,
+            X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE | X86_CORE_CPU_TIMING_INPUT_LOCK}
+    };
+    const x86_core_cpu_profile profiles[] = {
+        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX};
+    for (lib_size p = 0u; p < sizeof(profiles) / sizeof(profiles[0]); ++p) {
+        for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+            cpu_instruction_fixture fixture;
+            t_cpu after;
+            cpu_instruction_prepare(&fixture, profiles[p]);
+            if (cpu_instruction_run(&fixture, cases[i].code, cases[i].length,
+                    &after) != LIB_STATUS_OK) return LIB_FALSE;
+            const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture.execution);
+            if ((timing.formula_inputs & (X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
+                    X86_CORE_CPU_TIMING_INPUT_LOCK)) != cases[i].inputs) return LIB_FALSE;
+        }
+    }
+    return LIB_TRUE;
+}
+
 lib_i32 main(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -891,7 +922,8 @@ lib_i32 main(void)
         {"mixed repeat-prefix",prefix_attributes_test_mixed_repeat_last_wins}
     };
 
-    if (!prefix_attributes_test_classifier() || !prefix_attributes_test_legacy_attributes()) return 1;
+    if (!prefix_attributes_test_classifier() || !prefix_attributes_test_legacy_attributes() ||
+        !prefix_attributes_formula_inputs()) return 1;
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
         for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {

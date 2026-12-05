@@ -35,7 +35,8 @@ static const x86_core_machine_execution_provider rational_clock_provider = {
 };
 
 static lib_i32 rational_clock_prepare(x86_core_machine **out_machine,
-    rational_clock_probe *probe)
+    rational_clock_probe *probe,
+    const x86_core_machine_execution_provider *provider)
 {
     const lib_u8 program[RATIONAL_CLOCK_STEPS] = {
         0x90u, 0x90u, 0x90u, 0x90u
@@ -50,7 +51,7 @@ static lib_i32 rational_clock_prepare(x86_core_machine **out_machine,
     if (x86_core_machine_neutral_create(&config, out_machine) != LIB_STATUS_OK ||
         test_x86_core_machine_fixture_register_reset_mapping(*out_machine, 0xfffffff0u,
             0x000ffff0u, sizeof(program)) != LIB_STATUS_OK ||
-        x86_core_machine_bind_execution_provider(*out_machine, &rational_clock_provider,
+        x86_core_machine_bind_execution_provider(*out_machine, provider,
             probe) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(*out_machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(*out_machine) != LIB_STATUS_OK ||
@@ -203,7 +204,7 @@ lib_i32 main(void)
     failed |= x86_core_machine_clock_domain_initialize(&domain, &invalid_zero) !=
         LIB_STATUS_INVALID_ARGUMENT;
 
-    if (!failed && rational_clock_prepare(&machine, &single)) {
+    if (!failed && rational_clock_prepare(&machine, &single, &rational_clock_provider)) {
         failed |= !rational_clock_run(machine, RATIONAL_CLOCK_STEPS);
         reset = single;
         failed |= !rational_clock_restart(machine);
@@ -213,7 +214,7 @@ lib_i32 main(void)
     } else {
         failed = 1;
     }
-    if (!failed && rational_clock_prepare(&machine, &split)) {
+    if (!failed && rational_clock_prepare(&machine, &split, &rational_clock_provider)) {
         failed |= !rational_clock_run(machine, 1u);
         x86_core_machine_destroy(machine);
         machine = LIB_NULL;
@@ -228,6 +229,17 @@ lib_i32 main(void)
         lib_memory_compare(reset.ticks, single.ticks, sizeof(single.ticks)) != 0 ||
         lib_memory_compare(reset.ticks, split.ticks, sizeof(single.ticks)) != 0;
 
+    /* A reset-only provider has no clock consumer and cannot be late-bound. */
+    const x86_core_machine_execution_provider reset_only = {
+        rational_clock_probe_reset, LIB_NULL};
+    if (!failed && rational_clock_prepare(&machine, &split, &reset_only)) {
+        failed |= !rational_clock_run(machine, RATIONAL_CLOCK_STEPS) ||
+            split.count != 0u ||
+            x86_core_machine_bind_execution_provider(machine,
+                &rational_clock_provider, &split) != LIB_STATUS_INVALID_STATE ||
+            !rational_clock_restart(machine) || !rational_clock_run(machine, 1u) ||
+            split.count != 0u;
+    } else failed = 1;
     x86_core_machine_destroy(machine);
     if (failed) return 1;
     lib_c_printf("RATIONAL-CLOCK:OK\n");

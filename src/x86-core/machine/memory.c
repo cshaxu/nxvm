@@ -636,8 +636,8 @@ void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner)
 }
 /* Only ordinary RAM is eligible. Reuse the geometry result, never guest
  * bytes, MMIO dispositions or an address translated by the CPU. */
-static lib_bool x86_core_machine_memory_read_page_is_plain(t_ram *ram,
-    lib_u32 physical, lib_uptr bytes)
+static lib_bool x86_core_machine_memory_page_is_plain(t_ram *ram,
+    lib_u32 physical, lib_uptr bytes, lib_bool populate)
 {
     const lib_u32 page = physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
     const lib_u32 start = page << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
@@ -652,6 +652,7 @@ static lib_bool x86_core_machine_memory_read_page_is_plain(t_ram *ram,
 
     if ((current ^ key) <= 1u) return current & 1u;
     if ((previous ^ key) <= 1u) return previous & 1u;
+    if (!populate) return LIB_FALSE;
     plain = (lib_u64)start + X86_CORE_MACHINE_MEMORY_PAGE_BYTES <= ram->connect.installed_bytes &&
         x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);
     ram->data.read_page_keys[1] = current;
@@ -671,7 +672,7 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
     if (ram == LIB_NULL || destination == 0u || byte == 0u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (x86_core_machine_memory_read_page_is_plain(ram, physical, byte)) {
+    if (x86_core_machine_memory_page_is_plain(ram, physical, byte, LIB_TRUE)) {
         offset = physical;
         goto copy_backing;
     }
@@ -842,6 +843,11 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
     if (ram == LIB_NULL || source == 0u || byte == 0u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
+    if ((cpu_access == LIB_FALSE || cpu_access == LIB_TRUE) &&
+        x86_core_machine_memory_page_is_plain(ram, physical, byte, LIB_FALSE)) {
+        offset = physical;
+        goto copy_backing;
+    }
     status = x86_core_machine_memory_route_resolve(ram, physical, byte,
         X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, LIB_TRUE, &provider,
         &provider_physical, &offset, cpu_access);
@@ -914,6 +920,7 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
             return LIB_STATUS_OK;
         }
     }
+copy_backing:
     lib_memory_copy((void *)(ram->connect.backing + offset),
         (void *)source, byte);
     x86_core_machine_memory_snoop_written(ram, physical, (lib_u32)offset, byte);

@@ -151,15 +151,19 @@ static void x86_core_machine_dma_grant_advance(x86_core_machine *machine)
             machine->attachment.dma_advance(machine->attachment.context, 1u);
     }
 }
-void x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u64 source_ticks)
+lib_bool x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u64 source_ticks)
 {
     lib_u8 address;
 
-    if (machine == LIB_NULL) return;
-    if (machine->refresh_cycle_ticks_remaining != 0u) {
+    if (machine == LIB_NULL) return LIB_FALSE;
+    const lib_bool occupied = machine->refresh_cycle_ticks_remaining != 0u;
+    const lib_bool pending = (!occupied || source_ticks != 0u) &&
+        machine->attachment.refresh_request != LIB_NULL &&
+        machine->attachment.refresh_request(machine->attachment.context, &address);
+    if (occupied) {
         if (source_ticks < machine->refresh_cycle_ticks_remaining) {
             machine->refresh_cycle_ticks_remaining -= (lib_u32)source_ticks;
-            return;
+            return pending;
         }
         machine->refresh_cycle_ticks_remaining = 0u;
         x86_core_machine_transaction_commit(&machine->transaction);
@@ -167,13 +171,12 @@ void x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u64 so
             machine->attachment.refresh_complete(machine->attachment.context);
         x86_core_machine_transaction_hold_release(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH);
-        return;
+        return pending;
     }
-    if (machine->attachment.refresh_request == LIB_NULL ||
-        !machine->attachment.refresh_request(machine->attachment.context, &address)) return;
+    if (!pending) return LIB_FALSE;
     if (x86_core_machine_transaction_hold_request(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH, address) !=
-        LIB_STATUS_OK) return;
+        LIB_STATUS_OK) return pending;
     if (x86_core_machine_transaction_hold_acknowledge(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH) == LIB_STATUS_OK &&
         x86_core_machine_transaction_begin(&machine->transaction,
@@ -183,19 +186,20 @@ void x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u64 so
         /* Core models bus occupation, not DRAM charge retention. */
         machine->refresh_cycle_ticks_remaining =
             machine->transaction_contract.refresh_cycle_source_ticks;
-        if (machine->refresh_cycle_ticks_remaining != 0u) return;
+        if (machine->refresh_cycle_ticks_remaining != 0u) return pending;
         x86_core_machine_transaction_commit(&machine->transaction);
         if (machine->attachment.refresh_complete != LIB_NULL)
             machine->attachment.refresh_complete(machine->attachment.context);
     }
     x86_core_machine_transaction_hold_release(&machine->transaction,
         X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH);
+    return pending;
 }
 static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
     lib_u64 source_ticks)
 {
     lib_u64 dma_ticks;
-    lib_u8 refresh_pending;
+    lib_bool refresh_pending;
     lib_u8 refresh_address;
     lib_bool refresh_occupied;
     lib_bool bus_used;
@@ -204,11 +208,8 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
     machine->bus_invalidation_cycles = 0u;
     dma_ticks = machine->attachment.dma_ticks != LIB_NULL ?
         machine->attachment.dma_ticks(machine->attachment.context, source_ticks) : 0u;
-    refresh_pending = machine->attachment.refresh_request != LIB_NULL &&
-        machine->attachment.refresh_request(machine->attachment.context,
-            &refresh_address);
     refresh_occupied = machine->refresh_cycle_ticks_remaining != 0u;
-    x86_core_machine_refresh_hold_advance(machine, source_ticks);
+    refresh_pending = x86_core_machine_refresh_hold_advance(machine, source_ticks);
     refresh_occupied = refresh_occupied || machine->refresh_cycle_ticks_remaining != 0u;
     bus_used = refresh_pending || refresh_occupied;
     if (refresh_occupied) {
@@ -293,7 +294,6 @@ static void x86_core_machine_internal_advance(x86_core_machine *machine,
 static void x86_core_machine_advance_scheduler(x86_core_machine *machine,
     lib_u64 elapsed_ticks)
 {
-    lib_u64 provider_ticks;
     lib_u64 target_tick;
 
     if (machine == LIB_NULL || elapsed_ticks == 0u ||
@@ -337,10 +337,10 @@ static void x86_core_machine_advance_scheduler(x86_core_machine *machine,
             machine->attachment.after_internal_advance(machine->attachment.context,
                 source_ticks, due_tick);
     }
-    provider_ticks = x86_core_machine_clock_domain_advance(&machine->provider_clock,
-        elapsed_ticks);
     if (machine->execution_provider != LIB_NULL &&
         machine->execution_provider->advance_time != LIB_NULL) {
+        const lib_u64 provider_ticks = x86_core_machine_clock_domain_advance(
+            &machine->provider_clock, elapsed_ticks);
         machine->execution_provider->advance_time(
             machine->execution_provider_context, provider_ticks);
     }

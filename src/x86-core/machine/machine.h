@@ -139,7 +139,7 @@ void x86_core_machine_trace_finalize(x86_core_machine *machine);
 #endif
 void x86_core_machine_cpu_diagnostic_initialize(x86_core_machine *machine);
 void x86_core_machine_cpu_diagnostic_reset(x86_core_machine *machine);
-void x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u64 source_ticks);
+lib_bool x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u64 source_ticks);
 void x86_core_machine_retirement_observation_initialize(x86_core_machine *machine);
 void x86_core_machine_retirement_observation_reset(x86_core_machine *machine);
 void x86_core_machine_retirement_observation_capture_instruction(x86_core_machine *machine,

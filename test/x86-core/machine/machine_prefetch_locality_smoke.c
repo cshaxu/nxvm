@@ -18,6 +18,22 @@ static lib_status prefetch_reset_mapping(x86_core_machine *machine)
     return x86_core_machine_install_memory_aliases(machine, &alias, 1u, LIB_FALSE);
 }
 
+static lib_bool prefetch_inject_refresh;
+
+static lib_u64 prefetch_dma_ticks(void *owner, lib_u64 ticks)
+{
+    (void)owner;
+    return prefetch_inject_refresh ? ticks : 0u;
+}
+
+static void prefetch_dma_advance(void *owner, lib_u64 ticks)
+{
+    if (prefetch_inject_refresh && ticks != 0u) {
+        *(lib_bool *)owner = LIB_TRUE;
+        prefetch_inject_refresh = LIB_FALSE;
+    }
+}
+
 static lib_bool prefetch_refresh_request(void *owner, lib_u8 *address)
 {
     *address = 0u;
@@ -622,6 +638,7 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
     x86_core_machine *machine = LIB_NULL;
     lib_bool refresh_pending = LIB_FALSE;
     const x86_core_machine_attachment attachment = {
+        .dma_ticks = prefetch_dma_ticks, .dma_advance = prefetch_dma_advance,
         .refresh_request = prefetch_refresh_request,
         .refresh_complete = prefetch_refresh_complete,
         .finalize_devices = prefetch_finalize,
@@ -669,6 +686,13 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
         failed |= x86_core_machine_set_cpu_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             bus_granted_ticks != 4u || bus_blocked_ticks != 3u;
+    }
+    if (!failed) {
+        const lib_u64 before = prefetch_grants;
+        refresh_pending = LIB_FALSE;
+        prefetch_inject_refresh = LIB_TRUE;
+        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            !refresh_pending || prefetch_inject_refresh || prefetch_grants != before;
     }
     prefetch_observed_cpu = LIB_NULL;
     x86_core_machine_destroy(machine);
