@@ -96,3 +96,18 @@ individually pushed before NXVM P4's final PC/evidence delivery. The sixteen
 final artifact hashes map to P1 production. Cleanup removed 44 generated
 research binaries/objects after process-exit verification; small review inputs
 remain under S2 until owner acceptance.
+
+## S2 P5 acceptance and S3 admission
+
+The owner accepted S2 on 2026-12-04 and requested continuation. Coordinator
+review reconciled the actual four implementation commits, unchanged user
+inputs, all sixteen final hashes, both widths' 717 unit/48 integration results
+and the admitted A1/A4/A7 scope. S2 closes without claiming T-level latency
+success. P5 is governance only; accepted binaries are not rebuilt for closure.
+
+S3 is admitted for the two already-designed A9 chip reductions. It retains
+response/BAT ordering, callback mutation boundaries and the RTC wide-arithmetic
+fallback. No new Shared contract or App source change is required. Small S1
+chip replay inputs transfer to S3; S2 raw logs may now be removed after process
+verification because the indexed hashes/results are committed. S4 remains
+planned and T594 remains open.
