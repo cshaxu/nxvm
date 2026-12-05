@@ -66,3 +66,33 @@ S2 is admitted for the four Core designs A1/A4/A7, with the active packet owning
 the exact scope and receiving gates. S3 chip work and S4 final latency review
 remain planned. S1 replay sources are retained only as S2 implementation inputs;
 S2 owns their final cleanup. All research subprocesses have exited.
+
+## S2 implementation delivery
+
+The executor implemented A1/A4/A7 at their existing Core owners: reuse the
+timing prefix boundary and existing pure-page proof, skip unconsumed provider
+conversion, and share the pre-arbitration refresh query. The common write tail,
+post-DMA query and instruction/transaction lifetimes remain. Core production
+is +31/-27; four existing tests are +86/-6. No new target, public API or
+persistent state is added. X86 NXVM changes only its shared PC version to 0594.
+
+The [review](../etc/evidence/t594-s2-core-reductions.md) and
+[verification](../etc/evidence/t594-s2-verification.json) record 28 focused,
+717 unit and 48 integration passes on each width, refreshed PGO inputs and
+all sixteen receiving Release products. Six PC pairs use 0594; receiving
+MyNES 0044 and MyRaidenII 0007 keep their versions. Non-EXE asset hashes are
+unchanged. Integration's normal post-build refresh of the default NXVM pair
+was reconciled against the actual tested binaries before final publication
+hashes were recorded.
+
+One session then performed coordinator actual-change review against the
+accepted design, retained paths, complete gate results and target boundaries.
+Delivery uses separate Shared, MyNES, MyRaidenII and NXVM P commits. This is
+S2 delivery awaiting owner acceptance, not S/T closure or a measured claim
+that the inherited guest-latency target is now met.
+
+P1 Shared 9e4b3ba9f, P2 MyNES dea07daf7 and P3 MyRaidenII f64eb9482 were
+individually pushed before NXVM P4's final PC/evidence delivery. The sixteen
+final artifact hashes map to P1 production. Cleanup removed 44 generated
+research binaries/objects after process-exit verification; small review inputs
+remain under S2 until owner acceptance.

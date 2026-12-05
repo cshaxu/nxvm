@@ -5,7 +5,12 @@ records the current shared execution path and final research dispositions.
 The [detailed design](evidence/t594-s1-research-design.md) and
 [test/count evidence](evidence/t594-s1-research-results.json) correct P1's
 insufficient research with dual-width candidate and counterexample experiments.
-S1 remains open; no production speedup or release change is claimed.
+S1 was accepted and closed on 2026-12-04. S2 implements its Core designs;
+research counts alone do not establish a product speedup.
+The [S2 implementation record](evidence/t594-s2-core-reductions.md) tracks
+the four Core changes, retained semantics and receiving qualification.
+Its [verification inventory](evidence/t594-s2-verification.json) records both
+widths' complete unit/integration results and sixteen final artifact hashes.
 
 T589 S1: [Am386SXLV contract](evidence/t589-s1-am386sxlv.md) records
 CPU ownership and the two-width baseline.

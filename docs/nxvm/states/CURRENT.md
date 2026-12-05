@@ -17,11 +17,12 @@
 | Stop Conditions | Public-contract expansion, changed guest semantics, unsupported ownership shortcut or material repeatable regression requires coordinator design review; do not suppress warnings/assertions or weaken gates. No further owner approval for routine in-scope execution. |
 | Exit Criteria | A1/A4/A7 implemented and reviewed with necessary same-owner regressions; required full dual-width build/unit/integration and sixteen-product publication pass; actual diff and similar-path sweep recorded; target-scoped P commits pushed, worktree clean, return for owner acceptance before S closure. |
 | Original Owner Request | Research architecture/repeated computation thoroughly within S1, then approved execution. Preserve correctness and simple ownership while reducing work; no per-model special cases. |
+| Delivered Baseline | Shared production 9e4b3ba9f; MyNES receiving P2 dea07daf7; MyRaidenII receiving P3 f64eb9482; NXVM P4 publishes the six 0594 PC pairs and final evidence. All sixteen hashes are in the verification inventory. S2 remains open for owner acceptance; small review scratch remains until acceptance, generated research binaries are cleaned. |
 | Similar-Issue Sweep | Reconcile timing consumers/NEC early path; page proof invalidators and all write tails; provider binding/reset; refresh pre/post-mutator queries. A2/A3/A5/A6/A8/A10/A11 retain their explicit S1 reasons, not hidden defects or speculative receivers. |
 
 | Task | Status |
 | --- | --- |
-| T594 S2 | Active: four Core reductions from accepted S1 research; [history](../history/M5-T594-x86-execution-latency.md). No product speedup claimed yet. |
+| T594 S2 | Delivered for owner acceptance: four Core reductions; x64/x86 each 28 focused, 717 unit and 48 integration passes; sixteen verified Release EXEs. Six PC pairs use 0594, MyNES 0044 and MyRaidenII 0007 retain identity. [Review](../etc/evidence/t594-s2-core-reductions.md), [verification and final hashes](../etc/evidence/t594-s2-verification.json), [history](../history/M5-T594-x86-execution-latency.md). No measured product speedup or S closure claimed. |
 | T593 | Stage-closed after 50860418a and owner acceptance. [Closure](../history/M5-T593-ob300-performance.md); MyOB300 latency remains a T594 receiving obligation. |
 
 [Prior status records](../history/M5-T593-prior-current-records.md)

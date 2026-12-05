@@ -45,6 +45,11 @@ changes. S4 reconciles qualification and fixed-work/guest results; it does not
 reopen rejected designs without new evidence and a revised brief.
 The [proposal](../../proposals/m5-x86-execution-latency.md) owns this sequence.
 
+S2 implements A1/A4/A7 without widening their boundary. The
+[implementation record](t594-s2-core-reductions.md) records the actual diff,
+retained paths and complete dual-width qualification. A9 chip changes remain
+assigned to S3; S4 still owns the fixed-work/guest throughput reconciliation.
+
 No new public API, persistent state, thread, queue, lookup table or timing
 downgrade is required. Isolated production equivalents total +99/-101, net -2,
 over six files. Tests/manifests are additional. This does not promise large
