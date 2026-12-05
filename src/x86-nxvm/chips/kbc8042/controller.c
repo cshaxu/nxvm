@@ -57,20 +57,20 @@ static lib_bool x86_kbc8042_keyboard_scan_delivery_enabled(const x86_kbc8042 *co
         (controller->data.input_port & 0x80u) != 0u);
 }
 
-static lib_bool x86_kbc8042_keyboard_serial_delivery_pending(
+static lib_bool x86_kbc8042_keyboard_serial_queued(
     const x86_kbc8042 *controller)
 {
-    return controller != LIB_NULL && controller->data.keyboard_serial_count != 0u &&
-        controller->link.keyboard_inputs(controller->link.context).scanning &&
+    return controller->data.keyboard_serial_count != 0u &&
         x86_kbc8042_keyboard_scan_delivery_enabled(controller,
             controller->data.command_byte);
 }
 
-static lib_bool x86_kbc8042_response_can_publish(const x86_kbc8042 *controller)
+static lib_bool x86_kbc8042_response_can_publish(const x86_kbc8042 *controller,
+    lib_bool serial_pending)
 {
-    return controller != LIB_NULL && controller->data.delayed_response_count != 0u &&
+    return controller->data.delayed_response_count != 0u &&
         controller->data.response_status_polls_remaining == 0u &&
-        !x86_kbc8042_keyboard_serial_delivery_pending(controller) &&
+        !serial_pending &&
         controller->data.delayed_response_count <=
         KBC_FIFO_CAPACITY - controller->data.fifo_count;
 }
@@ -273,44 +273,33 @@ static lib_status x86_kbc8042_translate_set2_byte(x86_kbc8042 *controller,
         X86_KBC8042_OUTPUT_KEYBOARD);
 }
 
-static lib_status x86_kbc8042_publish_native_byte(x86_kbc8042 *controller,
-    lib_u8 native_byte)
-{
-    if (controller == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (controller->link.keyboard_inputs(controller->link.context).scan_set == 2u &&
-        x86_kbc8042_translation_enabled(controller)) {
-        return x86_kbc8042_translate_set2_byte(controller, native_byte);
-    }
-    return x86_kbc8042_enqueue(controller, native_byte,
-        X86_KBC8042_OUTPUT_KEYBOARD);
-}
-
 static void x86_kbc8042_drain_keyboard_serial(x86_kbc8042 *controller)
 {
+    x86_kbc8042_keyboard_inputs keyboard;
     lib_u8 native_byte;
     lib_status status;
 
-    if (controller == LIB_NULL ||
-        controller->data.serial_delivery_remaining_ticks != 0u ||
-        !x86_kbc8042_keyboard_serial_delivery_pending(controller)) return;
     /* The keyboard serial stream may have private backlog, but only one
-     * scan byte may enter the controller output path at a time.  Firmware
-     * such as the 5170 POST disables the keyboard and clears one OBF byte;
-     * admitting a whole host key chord past that boundary is not hardware. */
-    if (controller->data.fifo_count == 0u) {
-        native_byte = controller->data.keyboard_serial[
-            controller->data.keyboard_serial_head];
-        status = x86_kbc8042_publish_native_byte(controller, native_byte);
-        if (status != LIB_STATUS_OK && status != LIB_STATUS_UNSUPPORTED) return;
-        controller->data.keyboard_serial_head = (lib_u8)(
-            (controller->data.keyboard_serial_head + 1u) %
-            KBC_KEYBOARD_SERIAL_CAPACITY);
-        --controller->data.keyboard_serial_count;
-        if (controller->data.serial_delivery_ticks != 0u) {
-            controller->data.serial_delivery_remaining_ticks =
-                controller->data.serial_delivery_ticks;
-        }
+     * scan byte may enter the controller output path at a time. Firmware
+     * such as the 5170 POST disables the keyboard and clears one OBF byte. */
+    if (controller == LIB_NULL || controller->data.fifo_count != 0u ||
+        controller->data.serial_delivery_remaining_ticks != 0u ||
+        !x86_kbc8042_keyboard_serial_queued(controller)) return;
+    keyboard = controller->link.keyboard_inputs(controller->link.context);
+    if (!keyboard.scanning) return;
+    native_byte = controller->data.keyboard_serial[
+        controller->data.keyboard_serial_head];
+    if (keyboard.scan_set == 2u && x86_kbc8042_translation_enabled(controller)) {
+        status = x86_kbc8042_translate_set2_byte(controller, native_byte);
+    } else {
+        status = x86_kbc8042_enqueue(controller, native_byte,
+            X86_KBC8042_OUTPUT_KEYBOARD);
     }
+    if (status != LIB_STATUS_OK && status != LIB_STATUS_UNSUPPORTED) return;
+    controller->data.keyboard_serial_head = (lib_u8)(
+        (controller->data.keyboard_serial_head + 1u) % KBC_KEYBOARD_SERIAL_CAPACITY);
+    --controller->data.keyboard_serial_count;
+    controller->data.serial_delivery_remaining_ticks = controller->data.serial_delivery_ticks;
 }
 
 static lib_u8 x86_kbc8042_dequeue(x86_kbc8042 *controller)
@@ -660,6 +649,9 @@ static lib_bool x86_kbc8042_repeat_can_publish(const x86_kbc8042 *controller,
 
 void x86_kbc8042_advance(x86_kbc8042 *controller, lib_u64 elapsed_ticks)
 {
+    x86_kbc8042_keyboard_inputs keyboard;
+    lib_bool response_pending;
+
     if (controller == LIB_NULL) return;
     if (controller->data.output_pulse_mask != 0u) {
         if (elapsed_ticks < controller->data.output_pulse_remaining_ticks) {
@@ -676,18 +668,16 @@ void x86_kbc8042_advance(x86_kbc8042 *controller, lib_u64 elapsed_ticks)
         controller->data.serial_delivery_remaining_ticks -= elapsed_ticks;
     }
     x86_kbc8042_drain_keyboard_serial(controller);
-    if (controller->data.fifo_count == 0u &&
-        controller->data.delayed_response_count == 0u &&
-        controller->link.keyboard_take_bat(controller->link.context)) {
-        (void)x86_kbc8042_enqueue(controller, KBC_BAT_OK,
-            X86_KBC8042_OUTPUT_KEYBOARD);
-    }
-    if (controller->data.delayed_response_count != 0u) {
+    response_pending = controller->data.delayed_response_count != 0u;
+    if (response_pending) {
         if (elapsed_ticks < controller->data.response_remaining_ticks) {
             controller->data.response_remaining_ticks -= elapsed_ticks;
         } else {
             controller->data.response_remaining_ticks = 0u;
-            if (x86_kbc8042_response_can_publish(controller)) {
+            if (x86_kbc8042_response_can_publish(controller,
+                    controller->data.response_status_polls_remaining == 0u &&
+                    x86_kbc8042_keyboard_serial_queued(controller) &&
+                    controller->link.keyboard_inputs(controller->link.context).scanning)) {
                 while (controller->data.delayed_response_index <
                         controller->data.delayed_response_count) {
                     (void)x86_kbc8042_enqueue(controller,
@@ -701,8 +691,14 @@ void x86_kbc8042_advance(x86_kbc8042 *controller, lib_u64 elapsed_ticks)
             }
         }
     }
-    if (x86_kbc8042_repeat_can_publish(controller,
-            controller->link.keyboard_inputs(controller->link.context)) &&
+    keyboard = controller->link.keyboard_inputs(controller->link.context);
+    if (!response_pending && controller->data.fifo_count == 0u &&
+        keyboard.bat_ready && controller->link.keyboard_take_bat(controller->link.context)) {
+        (void)x86_kbc8042_enqueue(controller, KBC_BAT_OK,
+            X86_KBC8042_OUTPUT_KEYBOARD);
+        keyboard = controller->link.keyboard_inputs(controller->link.context);
+    }
+    if (x86_kbc8042_repeat_can_publish(controller, keyboard) &&
         controller->link.keyboard_advance(controller->link.context, elapsed_ticks,
             x86_kbc8042_repeat, controller)) {
         x86_kbc8042_drain_keyboard_serial(controller);
@@ -714,23 +710,24 @@ lib_status x86_kbc8042_ticks_until_event(const x86_kbc8042 *controller,
 {
     lib_u64 ticks = LIB_UINT64_MAX;
     x86_kbc8042_keyboard_inputs keyboard;
+    lib_bool serial_pending;
 
     if (controller == LIB_NULL || out_ticks == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
+    keyboard = controller->link.keyboard_inputs(controller->link.context);
+    serial_pending = keyboard.scanning && x86_kbc8042_keyboard_serial_queued(controller);
     if (controller->data.output_pulse_mask != 0u)
         ticks = controller->data.output_pulse_remaining_ticks;
-    if (x86_kbc8042_keyboard_serial_delivery_pending(controller) &&
-        controller->data.fifo_count == 0u) {
+    if (serial_pending && controller->data.fifo_count == 0u) {
         if (controller->data.serial_delivery_remaining_ticks < ticks)
             ticks = controller->data.serial_delivery_remaining_ticks;
     }
-    keyboard = controller->link.keyboard_inputs(controller->link.context);
     if (keyboard.bat_ready && controller->data.fifo_count == 0u &&
         controller->data.delayed_response_count == 0u) {
         ticks = 0u;
     }
-    if (x86_kbc8042_response_can_publish(controller) &&
+    if (x86_kbc8042_response_can_publish(controller, serial_pending) &&
         controller->data.response_remaining_ticks < ticks) {
         ticks = controller->data.response_remaining_ticks;
     }

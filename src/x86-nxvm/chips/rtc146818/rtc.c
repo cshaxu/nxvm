@@ -84,24 +84,15 @@ static lib_u32 rtc_update_ticks(const x86_rtc *rtc)
 static void rtc_refresh_irq(x86_rtc *rtc)
 {
     lib_u8 flags = rtc->registers[X86_RTC_REG_C];
-    lib_u8 enable = rtc->registers[X86_RTC_REG_B];
-    lib_bool was_asserted = (flags & X86_RTC_REG_C_IRQF) != 0u;
+    /* Register B enables and register C causes share bit positions. */
+    const lib_u8 enabled = flags & rtc->registers[X86_RTC_REG_B] &
+        (X86_RTC_REG_C_PF | X86_RTC_REG_C_AF | X86_RTC_REG_C_UF);
+    const lib_bool asserted = enabled != 0u;
 
-    if (((flags & X86_RTC_REG_C_PF) != 0u &&
-            (enable & X86_RTC_REG_B_PIE) != 0u) ||
-        ((flags & X86_RTC_REG_C_AF) != 0u &&
-            (enable & X86_RTC_REG_B_AIE) != 0u) ||
-        ((flags & X86_RTC_REG_C_UF) != 0u &&
-            (enable & X86_RTC_REG_B_UIE) != 0u)) {
-        rtc->registers[X86_RTC_REG_C] |= X86_RTC_REG_C_IRQF;
-    } else {
-        rtc->registers[X86_RTC_REG_C] &=
-            (lib_u8)~X86_RTC_REG_C_IRQF;
-    }
-    if (rtc->output != LIB_NULL && was_asserted !=
-            ((rtc->registers[X86_RTC_REG_C] & X86_RTC_REG_C_IRQF) != 0u)) {
-        rtc->output(rtc->output_context, !was_asserted);
-    }
+    rtc->registers[X86_RTC_REG_C] = (flags & (lib_u8)~X86_RTC_REG_C_IRQF) |
+        (asserted ? X86_RTC_REG_C_IRQF : 0u);
+    if (rtc->output != LIB_NULL && asserted != ((flags & X86_RTC_REG_C_IRQF) != 0u))
+        rtc->output(rtc->output_context, asserted);
 }
 
 static lib_u8 rtc_days_in_month(const x86_rtc *rtc)
@@ -384,7 +375,6 @@ void x86_rtc_destroy(x86_rtc *rtc)
 lib_status x86_rtc_ticks_until_irq(const x86_rtc *rtc,
     lib_u64 *out_ticks)
 {
-    lib_u32 periodic_hz;
     lib_u64 ticks = LIB_UINT64_MAX;
     lib_u64 update;
     lib_u8 enable;
@@ -394,13 +384,19 @@ lib_status x86_rtc_ticks_until_irq(const x86_rtc *rtc,
     }
     if (!rtc_divider_running(rtc)) return LIB_STATUS_INVALID_STATE;
     enable = rtc->registers[X86_RTC_REG_B];
-    periodic_hz = rtc_periodic_hz(rtc);
-    if ((enable & X86_RTC_REG_B_PIE) != 0u && periodic_hz != 0u) {
-        lib_u64 remaining = rtc->ticks_per_second -
-            (rtc->calendar.periodic_ticks * periodic_hz) % rtc->ticks_per_second;
+    if ((enable & X86_RTC_REG_B_PIE) != 0u) {
+        const lib_u32 periodic_hz = rtc_periodic_hz(rtc);
 
-        ticks = remaining / periodic_hz;
-        if (remaining % periodic_hz != 0u) ++ticks;
+        if (periodic_hz != 0u) {
+            const lib_u64 phase = rtc->calendar.periodic_ticks * periodic_hz;
+            const lib_u32 divisor = rtc->ticks_per_second;
+            const lib_u32 remainder = phase <= LIB_UINT32_MAX ?
+                (lib_u32)phase % divisor : (lib_u32)(phase % divisor);
+            const lib_u32 remaining = divisor - remainder;
+
+            ticks = remaining / periodic_hz;
+            if (remaining % periodic_hz != 0u) ++ticks;
+        }
     }
     if ((enable & X86_RTC_REG_B_UIE) != 0u &&
         (enable & X86_RTC_REG_B_SET) == 0u) {

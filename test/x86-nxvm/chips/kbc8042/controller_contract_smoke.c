@@ -12,6 +12,8 @@ typedef struct controller_fixture {
     lib_u32 releases[2];
     lib_u32 reset_pulses;
     lib_u32 extension_calls;
+    lib_u32 observations;
+    lib_u32 bat_takes;
     lib_u8 output;
 } controller_fixture;
 
@@ -40,6 +42,7 @@ static x86_kbc8042_keyboard_inputs keyboard_inputs(void *context)
         .scan_set = signals.scan_set, .scanning = signals.scanning,
         .bat_ready = signals.bat_ready, .repeat_bytes = signals.repeat_bytes
     };
+    ++f->observations;
     inputs.repeat_pending = x86_keyboard_ticks_until_repeat(f->keyboard,
         &inputs.repeat_ticks) == LIB_STATUS_OK;
     return inputs;
@@ -52,7 +55,9 @@ static lib_bool keyboard_start(void *context)
 
 static lib_bool keyboard_take_bat(void *context)
 {
-    return x86_keyboard_take_bat(((controller_fixture *)context)->keyboard);
+    controller_fixture *f = context;
+    ++f->bat_takes;
+    return x86_keyboard_take_bat(f->keyboard);
 }
 
 static void keyboard_clear_bat(void *context)
@@ -413,6 +418,7 @@ static lib_bool response_delay_then_status_poll(controller_fixture *f)
     x86_keyboard_reset(f->keyboard);
     x86_ps2_mouse_reset(f->mouse);
     x86_kbc8042_reset(c);
+    failed |= !x86_keyboard_start(f->keyboard);
     x86_kbc8042_write_command(c, 0x20u);
     x86_kbc8042_advance(c, 1u);
     failed |= (x86_kbc8042_read_status(c) & 1u) != 0u;
@@ -420,6 +426,7 @@ static lib_bool response_delay_then_status_poll(controller_fixture *f)
     failed |= (x86_kbc8042_read_status(c) & 1u) != 0u;
     failed |= (x86_kbc8042_read_status(c) & 1u) == 0u ||
         x86_kbc8042_read_data(c) != 0x43u;
+    failed |= x86_kbc8042_read_data(c) != 0xaau;
 
     x86_keyboard_reset(f->keyboard);
     x86_kbc8042_reset(c);
@@ -461,8 +468,10 @@ static lib_bool response_deadline_matches_publishability(controller_fixture *f)
     failed |= x86_kbc8042_receive_keyboard_bytes(c, keys, sizeof(keys)) !=
         LIB_STATUS_OK;
     x86_kbc8042_write_command(c, 0x20u);
+    f->observations = 0u;
     failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK ||
         ticks != 3u;
+    failed |= f->observations != 1u;
     x86_kbc8042_advance(c, 2u);
     failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK ||
         ticks != 1u;
@@ -485,7 +494,9 @@ static lib_bool response_deadline_matches_publishability(controller_fixture *f)
     x86_kbc8042_set_command_response_timing(c, 2u);
     x86_keyboard_reset(f->keyboard);
     x86_kbc8042_reset(c);
+    f->observations = 0u;
     failed |= x86_kbc8042_receive_keyboard_byte(c, 0x1cu) != LIB_STATUS_OK;
+    failed |= f->observations != 2u;
     x86_kbc8042_write_command(c, 0x20u);
     failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK ||
         ticks != 2u;
@@ -858,7 +869,20 @@ int main(void)
         destroy(&fixture);
         return 1;
     }
-    failed = transport(&fixture);
+    fixture.observations = 0u;
+    fixture.bat_takes = 0u;
+    for (lib_u32 step = 0u; step < 1000u; ++step) {
+        x86_kbc8042_advance(fixture.controller, step % 7u);
+    }
+    failed = fixture.observations != 1000u || fixture.bat_takes != 0u ||
+        fixture.irq[0] || fixture.irq[1];
+    failed |= !x86_keyboard_start(fixture.keyboard);
+    x86_kbc8042_advance(fixture.controller, 0u);
+    failed |= fixture.bat_takes != 1u ||
+        x86_kbc8042_read_data(fixture.controller) != 0xaau;
+    x86_keyboard_reset(fixture.keyboard);
+    x86_kbc8042_reset(fixture.controller);
+    failed |= transport(&fixture);
     failed |= reset_command_byte();
     failed |= selected_command_extension(&fixture);
     failed |= !generic_commands_remain_unhandled();

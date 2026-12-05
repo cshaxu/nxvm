@@ -281,6 +281,39 @@ static void check_zero_elapsed(void)
     }
 }
 
+static void check_wide_periodic_deadlines(void)
+{
+    const lib_u32 divisors[] = {101u, 32768u, 65521u, 65536u, 0x80000007u, LIB_UINT32_MAX};
+    for (lib_size i = 0u; i < sizeof(divisors) / sizeof(divisors[0]); ++i) {
+        for (lib_u8 rate = 0u; rate < 16u; ++rate) {
+            const x86_rtc_config config = {divisors[i], 0u, 0u, LIB_FALSE};
+            const lib_u32 hz = rate == 0u ? 0u : rate == 1u ? 256u :
+                rate == 2u ? 128u : 32768u >> (rate - 1u);
+            x86_rtc *rtc = LIB_NULL;
+            lib_test_assert(x86_rtc_create(&config, LIB_NULL, LIB_NULL, &rtc) == LIB_STATUS_OK);
+            x86_rtc_write_register(rtc, X86_RTC_REG_A, 0x60u);
+            x86_rtc_write_register(rtc, X86_RTC_REG_A, (lib_u8)(0x20u | rate));
+            x86_rtc_write_register(rtc, X86_RTC_REG_B, X86_RTC_REG_B_SET | X86_RTC_REG_B_PIE);
+            for (lib_u32 step = 0u; step < 256u; ++step) {
+                const lib_u64 phase = (lib_u64)step * divisors[i] / 256u;
+                const lib_u64 previous = step == 0u ? 0u :
+                    (lib_u64)(step - 1u) * divisors[i] / 256u;
+                lib_u64 ticks = 0u;
+                x86_rtc_advance(rtc, phase - previous);
+                const lib_status status = x86_rtc_ticks_until_irq(rtc, &ticks);
+                if (hz == 0u) {
+                    lib_test_assert(status == LIB_STATUS_INVALID_STATE && ticks == 0u);
+                } else {
+                    const lib_u64 remaining = divisors[i] - (phase * hz) % divisors[i];
+                    lib_test_assert(status == LIB_STATUS_OK);
+                    lib_test_assert(ticks == (remaining + hz - 1u) / hz);
+                }
+            }
+            x86_rtc_destroy(rtc);
+        }
+    }
+}
+
 lib_i32 main(void)
 {
     const x86_rtc_config config = {32768u, 8u, 65u, LIB_FALSE};
@@ -314,6 +347,7 @@ lib_i32 main(void)
     x86_rtc_destroy(LIB_NULL);
     check_month_inputs();
     check_divider_rates();
+    check_wide_periodic_deadlines();
     check_update_bases();
     check_set_phase();
     check_phase_continuity();
