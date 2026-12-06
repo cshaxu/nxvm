@@ -69,3 +69,11 @@ checks down 62.3% in the synthetic matrix. Prospective source diff +8/-1;
 private t_ram grows 8 bytes x64/4 bytes x86. Full Machine and guest receiving
 remain unverified. Oversized legacy trace logs were digested and removed;
 the evidence records that output-budget deviation. Production remains unchanged.
+
+S4 P8 completes matching-layout Machine candidate receiving on both widths:
+24 existing memory checks plus raw-overlay public batch rollback probes pass.
+Five fixed-work pairs per width retain retirement/ticks/results. Short elapsed
+differences do not establish causal speedup; non-ROM probes have no providers.
+The raw-bound candidate is sufficiently qualified for implementation selection,
+but remains scratch-only. Actual guest candidate and release qualification are
+not claimed. T/S remain open pending review and implementation scope decision.

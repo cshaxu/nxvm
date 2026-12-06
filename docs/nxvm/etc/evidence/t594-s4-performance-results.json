@@ -1643,5 +1643,309 @@
       "x86-stock.log": 18548902
     },
     "limits": "Full temporary traces exceeded S4 per-run 2MiB output budget. Exact comparisons and SHA256 were completed; trace files removed after archiving. Future differential runs must stream comparison or emit compact digests. Private-layout candidate was compiled with its own header; it was not linked to a complete Machine with stale ABI. No full Machine/public batch-rollback or performance qualification claimed."
+  },
+  "raw_bound_machine_qualification": {
+    "build": "Paired O3/LTO machine archives without PGO; existing CPU/FPU archives reused. Private headers match each machine archive. No release replacement.",
+    "runs": [
+      {
+        "name": "x64-stock-machine_memory_reconfigure_smoke",
+        "exit": 0,
+        "seconds": 0.068965999991633,
+        "output": "MEMORY-RECONFIGURE:OK\n"
+      },
+      {
+        "name": "x64-stock-machine_memory_device_registration_smoke",
+        "exit": 0,
+        "seconds": 0.1048279000679031,
+        "output": "CORE-MEMORY-DEVICE:OK\n"
+      },
+      {
+        "name": "x64-stock-ram_port_context_smoke",
+        "exit": 0,
+        "seconds": 0.049501099972985685,
+        "output": "RAM-PORT-CONTEXT:OK\nPHYSICAL-MAPPING-SPAN-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x64-stock-machine_immutable_rom_mapping_smoke",
+        "exit": 0,
+        "seconds": 0.06403689994476736,
+        "output": "IMMUTABLE-ROM-MAPPING:OK\nROM-PREFETCH-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x64-stock-machine_rom_route_transaction_smoke",
+        "exit": 0,
+        "seconds": 0.05691440007649362,
+        "output": "ROM-ROUTE-TRANSACTION:OK\n"
+      },
+      {
+        "name": "x64-stock-memory_inspection_smoke",
+        "exit": 0,
+        "seconds": 0.05300399998668581,
+        "output": ""
+      },
+      {
+        "name": "x64-candidate-machine_memory_reconfigure_smoke",
+        "exit": 0,
+        "seconds": 1.406013699946925,
+        "output": "MEMORY-RECONFIGURE:OK\n"
+      },
+      {
+        "name": "x64-candidate-machine_memory_device_registration_smoke",
+        "exit": 0,
+        "seconds": 1.3786707000108436,
+        "output": "CORE-MEMORY-DEVICE:OK\n"
+      },
+      {
+        "name": "x64-candidate-ram_port_context_smoke",
+        "exit": 0,
+        "seconds": 0.3646376000251621,
+        "output": "RAM-PORT-CONTEXT:OK\nPHYSICAL-MAPPING-SPAN-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x64-candidate-machine_immutable_rom_mapping_smoke",
+        "exit": 0,
+        "seconds": 1.5432136000599712,
+        "output": "IMMUTABLE-ROM-MAPPING:OK\nROM-PREFETCH-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x64-candidate-machine_rom_route_transaction_smoke",
+        "exit": 0,
+        "seconds": 0.7543678999645635,
+        "output": "ROM-ROUTE-TRANSACTION:OK\n"
+      },
+      {
+        "name": "x64-candidate-memory_inspection_smoke",
+        "exit": 0,
+        "seconds": 1.906370099983178,
+        "output": ""
+      },
+      {
+        "name": "x64-stock-traffic-register",
+        "exit": 0,
+        "seconds": 0.7774999999674037,
+        "output": "1000000 3750000 53392 0.29905610 0.31250000\n"
+      },
+      {
+        "name": "x64-candidate-traffic-register",
+        "exit": 0,
+        "seconds": 0.8004460000665858,
+        "output": "1000000 3750000 53392 0.29652190 0.29687500\n"
+      },
+      {
+        "name": "x64-stock-traffic-control",
+        "exit": 0,
+        "seconds": 0.39405600004829466,
+        "output": "1000000 4250000 53392 0.33670840 0.34375000\n"
+      },
+      {
+        "name": "x64-candidate-traffic-control",
+        "exit": 0,
+        "seconds": 0.3883345000213012,
+        "output": "1000000 4250000 53392 0.32792740 0.32812500\n"
+      },
+      {
+        "name": "x64-stock-traffic-modrm",
+        "exit": 0,
+        "seconds": 0.4092247999506071,
+        "output": "1000000 4500000 53392 0.34991750 0.34375000\n"
+      },
+      {
+        "name": "x64-candidate-traffic-modrm",
+        "exit": 0,
+        "seconds": 0.4024443000089377,
+        "output": "1000000 4500000 53392 0.34060940 0.31250000\n"
+      },
+      {
+        "name": "x64-stock-traffic-indexed",
+        "exit": 0,
+        "seconds": 0.4213028000667691,
+        "output": "1000000 4500000 53392 0.35534170 0.35937500\n"
+      },
+      {
+        "name": "x64-candidate-traffic-indexed",
+        "exit": 0,
+        "seconds": 0.38890940009150654,
+        "output": "1000000 4500000 53392 0.32607830 0.32812500\n"
+      },
+      {
+        "name": "x64-stock-traffic-ROM",
+        "exit": 0,
+        "seconds": 0.6507558999583125,
+        "output": "1000000 4250000 53392 0.58997970 0.57812500\n"
+      },
+      {
+        "name": "x64-candidate-traffic-ROM",
+        "exit": 0,
+        "seconds": 0.6211037000175565,
+        "output": "1000000 4250000 53392 0.55735040 0.54687500\n"
+      },
+      {
+        "name": "x86-stock-machine_memory_reconfigure_smoke",
+        "exit": 0,
+        "seconds": 0.13033469999209046,
+        "output": "MEMORY-RECONFIGURE:OK\n"
+      },
+      {
+        "name": "x86-stock-machine_memory_device_registration_smoke",
+        "exit": 0,
+        "seconds": 0.15211160003673285,
+        "output": "CORE-MEMORY-DEVICE:OK\n"
+      },
+      {
+        "name": "x86-stock-ram_port_context_smoke",
+        "exit": 0,
+        "seconds": 0.12177179998252541,
+        "output": "RAM-PORT-CONTEXT:OK\nPHYSICAL-MAPPING-SPAN-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x86-stock-machine_immutable_rom_mapping_smoke",
+        "exit": 0,
+        "seconds": 0.11126140004489571,
+        "output": "IMMUTABLE-ROM-MAPPING:OK\nROM-PREFETCH-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x86-stock-machine_rom_route_transaction_smoke",
+        "exit": 0,
+        "seconds": 0.12196939997375011,
+        "output": "ROM-ROUTE-TRANSACTION:OK\n"
+      },
+      {
+        "name": "x86-stock-memory_inspection_smoke",
+        "exit": 0,
+        "seconds": 0.17057550000026822,
+        "output": ""
+      },
+      {
+        "name": "x86-candidate-machine_memory_reconfigure_smoke",
+        "exit": 0,
+        "seconds": 0.1428209999576211,
+        "output": "MEMORY-RECONFIGURE:OK\n"
+      },
+      {
+        "name": "x86-candidate-machine_memory_device_registration_smoke",
+        "exit": 0,
+        "seconds": 0.12731869996059686,
+        "output": "CORE-MEMORY-DEVICE:OK\n"
+      },
+      {
+        "name": "x86-candidate-ram_port_context_smoke",
+        "exit": 0,
+        "seconds": 0.11247449996881187,
+        "output": "RAM-PORT-CONTEXT:OK\nPHYSICAL-MAPPING-SPAN-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x86-candidate-machine_immutable_rom_mapping_smoke",
+        "exit": 0,
+        "seconds": 0.13274020003154874,
+        "output": "IMMUTABLE-ROM-MAPPING:OK\nROM-PREFETCH-BOUNDARY:OK\n"
+      },
+      {
+        "name": "x86-candidate-machine_rom_route_transaction_smoke",
+        "exit": 0,
+        "seconds": 0.10981239995453507,
+        "output": "ROM-ROUTE-TRANSACTION:OK\n"
+      },
+      {
+        "name": "x86-candidate-memory_inspection_smoke",
+        "exit": 0,
+        "seconds": 0.15036319999489933,
+        "output": ""
+      },
+      {
+        "name": "x86-stock-traffic-register",
+        "exit": 0,
+        "seconds": 0.5557756000198424,
+        "output": "1000000 3750000 53392 0.41276330 0.40625000\n"
+      },
+      {
+        "name": "x86-candidate-traffic-register",
+        "exit": 0,
+        "seconds": 0.5496242999797687,
+        "output": "1000000 3750000 53392 0.40105550 0.39062500\n"
+      },
+      {
+        "name": "x86-stock-traffic-control",
+        "exit": 0,
+        "seconds": 0.4992832000134513,
+        "output": "1000000 4250000 53392 0.42091140 0.40625000\n"
+      },
+      {
+        "name": "x86-candidate-traffic-control",
+        "exit": 0,
+        "seconds": 0.506585800088942,
+        "output": "1000000 4250000 53392 0.42399800 0.42187500\n"
+      },
+      {
+        "name": "x86-stock-traffic-modrm",
+        "exit": 0,
+        "seconds": 0.560778999933973,
+        "output": "1000000 4500000 53392 0.48695550 0.48437500\n"
+      },
+      {
+        "name": "x86-candidate-traffic-modrm",
+        "exit": 0,
+        "seconds": 0.5054777000332251,
+        "output": "1000000 4500000 53392 0.43015530 0.42187500\n"
+      },
+      {
+        "name": "x86-stock-traffic-indexed",
+        "exit": 0,
+        "seconds": 0.5927736000157893,
+        "output": "1000000 4500000 53392 0.51032430 0.51562500\n"
+      },
+      {
+        "name": "x86-candidate-traffic-indexed",
+        "exit": 0,
+        "seconds": 0.5459332000464201,
+        "output": "1000000 4500000 53392 0.45997650 0.45312500\n"
+      },
+      {
+        "name": "x86-stock-traffic-ROM",
+        "exit": 0,
+        "seconds": 0.8239553000312299,
+        "output": "1000000 4250000 53392 0.74407610 0.75000000\n"
+      },
+      {
+        "name": "x86-candidate-traffic-ROM",
+        "exit": 0,
+        "seconds": 0.8134635000023991,
+        "output": "1000000 4250000 53392 0.73287800 0.73437500\n"
+      }
+    ],
+    "raw_atomicity": [
+      {
+        "width": "x64",
+        "stage": "link",
+        "exit": 0,
+        "seconds": 23.153747899923474,
+        "output": "lto-wrapper.exe: warning: using serial compilation of 11 LTRANS jobs\nlto-wrapper.exe: note: see the '-flto' option documentation for more information\n"
+      },
+      {
+        "width": "x64",
+        "stage": "run",
+        "exit": 0,
+        "seconds": 1.4598306000698358,
+        "output": "CORE-MEMORY-DEVICE:OK\n"
+      },
+      {
+        "width": "x86",
+        "stage": "link",
+        "exit": 0,
+        "seconds": 26.011386499973014,
+        "output": "lto-wrapper.exe: warning: using serial compilation of 11 LTRANS jobs\nlto-wrapper.exe: note: see the '-flto' option documentation for more information\n"
+      },
+      {
+        "width": "x86",
+        "stage": "run",
+        "exit": 0,
+        "seconds": 0.14022990001831204,
+        "output": "CORE-MEMORY-DEVICE:OK\n"
+      }
+    ],
+    "scripts": {
+      "raw-machine.py": "50515aae8abd1779bbae67ee4b1375a2d1002d6074a9738eec18595afbb8d884",
+      "raw-atomicity.py": "9dbf98bd77b387cb09555de9eb1c14fa59a9b351c2cb301645820f97303b0a44"
+    },
+    "limits": "One short sequential timing pass per workload, not a stable speedup estimate. No production change, actual guest candidate run, native Window/RDP validation or new release qualification. Non-ROM workloads have no providers, so their timing changes cannot be attributed to skipped raw scans."
   }
 }

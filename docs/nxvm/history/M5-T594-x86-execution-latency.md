@@ -237,3 +237,12 @@ is +8/-1 across two private files, not applied. Matching private headers avoid
 stale-layout linkage; full Machine receiving remains outstanding. Oversized
 legacy trace output was hashed and deleted, with the budget deviation recorded.
 No production code, permanent tests, manifest or release artifact changed.
+
+## S4 P8 complete Machine receiving
+
+Both-width stock/candidate Machine archives use matching private layouts.
+Twenty-four existing checks and two raw-overlay batch failure probes pass;
+five fixed-work pairs per width preserve guest semantics. The evidence records
+short timing results without attributing plain-RAM variation to raw-scan work.
+The bounded candidate is ready for implementation selection, not merged or
+release-qualified. No source, permanent tests, manifests or artifacts changed.

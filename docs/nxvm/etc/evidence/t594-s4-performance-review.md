@@ -449,3 +449,52 @@ installation's mingw64/bin/git works. After stopping only this run's identified
 stalled checks and prepending that directory for the check process, the unchanged
 LF test passes in 7.17 s; diff whitespace check passes. No system setting,
 repository configuration or test timeout is changed to obtain this result.
+
+## P8: Complete Machine candidate receiving
+
+Rebuild all sixteen Machine translation units for stock and candidate on each
+host width with matching private headers. Use paired O3/LTO Machine archives
+without PGO and reuse the cached CPU/FPU archives. Do not compare these times
+against the earlier fully PGO release. Six existing memory reconfiguration,
+registration, RAM/port, immutable ROM, ROM transaction and inspection tests pass
+for both variants and both widths: 24 distinct successful runs.
+
+Extend the disposable copy of the existing registration atomicity fixture to
+run its five modes with raw overlays as well as replacement routes. Check the
+lower bound after partial-registration rollback, successful registration and
+removal. Both widths pass CORE-MEMORY-DEVICE:OK. This exercises the real public
+batch installation path; it is not only a direct private-array test.
+
+Five fixed one-million-instruction workloads retain identical retirement,
+guest ticks and answer 53392 for both variants on each width. Wall seconds:
+
+| Workload | x64 stock | x64 candidate | x86 stock | x86 candidate |
+| --- | --- | --- | --- | --- |
+| Register | 0.299056 | 0.296522 | 0.412763 | 0.401056 |
+| Control RAM | 0.336708 | 0.327927 | 0.420911 | 0.423998 |
+| ModRM | 0.349918 | 0.340609 | 0.486956 | 0.430155 |
+| Indexed | 0.355342 | 0.326078 | 0.510324 | 0.459977 |
+| ROM route | 0.589980 | 0.557350 | 0.744076 | 0.732878 |
+
+These are one short pass, with coarse thread-CPU timing and changed private
+layout/code generation. Non-ROM workloads have no providers; their differences
+cannot measure the removed raw scan. The x86 control difference of about 3 ms
+is not established regression, just as the larger favorable differences do not
+establish causal benefit. No repeated timing suite is justified by this alone.
+The complexity proof and equivalence evidence support selecting the candidate,
+not a claim that overall emulator speed has been repaired.
+
+A scratch traffic fixture initially failed strict compilation because its owner
+identity discarded const; use a separate mutable identity byte. No production
+warning suppression was added. Stock x64 objects already completed at that
+point were reused. LTO reports serial LTRANS jobs during links; this affects
+build duration and is not evidence about guest execution cost.
+
+Production-equivalent scope remains two files +8/-1, net +7, one private lower
+bound. Full Machine layout and public rollback receiving are now qualified.
+Actual guest candidate throughput, release/full-suite qualification and native
+Window/RDP behavior have not been rerun. Production, manifests and all sixteen
+release artifacts remain unchanged. The next implementation batch should
+combine this bounded change with the already-proved identity-clock shortcut,
+then perform actual guest receiving after the batch, rather than repeatedly
+booting DOS for each isolated arithmetic change.
