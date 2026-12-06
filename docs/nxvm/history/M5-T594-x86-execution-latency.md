@@ -135,3 +135,16 @@ success is inferred from fewer calls or passing correctness tests.
 P1 Shared 39c39047e, P2 MyNES 948dae71d and P3 MyRaidenII 03cf0e5d0 were
 individually pushed before P4's NXVM artifact/evidence delivery. All sixteen
 final artifact hashes were rechecked against the recorded production commit.
+
+## S3 P5 acceptance and S4 admission
+
+The owner accepted S3 on 2026-12-05. Coordinator review reconciled the actual
+two chip implementations, existing fixtures, manifests, sixteen final artifact
+hashes and 717 unit/48 integration passes per width. S3 closes with a
+governance-only commit; no binary refresh is necessary for acceptance.
+
+S4 receives the final performance review. The owner emphasized generic
+execution efficiency: DIR is an end-to-end symptom, not an optimization target.
+Fixed guest work and host CPU versus wall time precede boot/DIR conclusions.
+No DOS-specific production shortcut is admitted; unchanged full qualification
+is reused. Missed usability budgets remain explicit.
