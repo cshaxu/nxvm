@@ -299,3 +299,20 @@ precedence, with no public interface or timing changes. Both widths passed
 verified. Boot and DIR observations improved versus the S4 delivery replay.
 DIR remains above its target. S5 awaits owner acceptance and T594 is open.
 [Review](../etc/evidence/t594-s5-route-geometry.md)
+
+## S5 P5 acceptance and closure
+
+Owner accepted S5 on 2026-12-06. Accept Shared production P1 (229595dbc)
+and receiving and publication P2 through P4 (56eed1dbf, a6d8fdd3b, f4f26a19c).
+The actual-change review confirmed the decoded page membership cache is
+instance-local, with live route claims and precedence retained. The only
+source and test changes are in X86 Core. The release records reconcile
+all sixteen EXEs and show 717 unit and 48 integration tests per host width.
+No non-EXE assets changed in the delivery.
+
+The DOS probe met boot, input and pause budgets on both widths. DIR reached
+the prompt in 3.262 s on x64 and 4.443 s on x86 against the unchanged 1 s
+target. Native Window and RDP latency were not measured in S5.
+[Receiving and release evidence](../etc/evidence/t594-s5-receiving-results.json)
+records the limits and hashes. S5 is closed and T594 retains the original
+performance obligations.

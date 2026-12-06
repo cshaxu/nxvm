@@ -46,6 +46,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S5 | Reuse decoded route geometry | Validate instance-local candidate indexing, live provider dispositions and relocation. Release dual-width and reconcile actual guest latency. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
+S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
 The [S4 review](../etc/evidence/t594-s4-performance-review.md) records
 compute-bound execution, boot/input/pause passes and both missed DIR budgets.
 The coordinator may consolidate
