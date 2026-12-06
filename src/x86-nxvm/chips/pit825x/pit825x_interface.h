@@ -32,4 +32,6 @@ lib_bool x86_pit_get_output(const x86_pit *pit, lib_u8 counter);
 void x86_pit_advance(x86_pit *pit, lib_u64 cycles);
 lib_status x86_pit_ticks_until_output(const x86_pit *pit, lib_u8 counter,
     lib_u64 *out_cycles);
+/* Earliest positive observation across all counters, with the same statuses. */
+lib_status x86_pit_ticks_until_next_output(x86_pit *pit, lib_u64 *out_cycles);
 #endif

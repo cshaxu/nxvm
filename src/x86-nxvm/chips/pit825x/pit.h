@@ -51,6 +51,7 @@ typedef struct {
 
 struct x86_pit {
     x86_pit_personality personality;
+    lib_u32 output_deadline; /* positive countdown, zero idle, UINT32_MAX unknown */
     t_pit_data data;
     t_pit_connect connect;
 };

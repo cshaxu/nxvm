@@ -4,6 +4,8 @@
 typedef struct {
     lib_u32 edges;
     lib_bool level;
+    x86_pit *timer;
+    lib_u64 callback_deadline;
 } output_probe;
 
 static void output(void *context, lib_bool level)
@@ -11,6 +13,9 @@ static void output(void *context, lib_bool level)
     output_probe *probe = context;
     ++probe->edges;
     probe->level = level;
+    if (level && probe->timer != LIB_NULL)
+        lib_test_assert(x86_pit_ticks_until_next_output(probe->timer,
+            &probe->callback_deadline) == LIB_STATUS_OK);
 }
 
 lib_i32 main(void)
@@ -34,14 +39,33 @@ lib_i32 main(void)
     lib_test_assert(x86_pit_write_register(first, 4u, 0u) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(x86_pit_ticks_until_output(first, 0u, &deadline) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(x86_pit_ticks_until_output(first, 3u, &deadline) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_pit_ticks_until_next_output(LIB_NULL, &deadline) == LIB_STATUS_INVALID_ARGUMENT);
     x86_pit_set_output(first, 0u, output, &probe);
     lib_test_assert(probe.edges == 0u);
     lib_test_assert(x86_pit_write_register(first, 3u, 0x10u) == LIB_STATUS_OK);
     lib_test_assert(x86_pit_write_register(first, 0u, 2u) == LIB_STATUS_OK);
+    lib_test_assert(x86_pit_write_register(first, 3u, 0x50u) == LIB_STATUS_OK);
+    lib_test_assert(x86_pit_write_register(first, 1u, 8u) == LIB_STATUS_OK);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 1u);
+    x86_pit_advance(first, 1u);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 2u);
+    x86_pit_set_gate(first, 0u, LIB_FALSE);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 8u);
+    x86_pit_set_gate(first, 0u, LIB_TRUE);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 2u);
+    probe.timer = first;
     x86_pit_advance(first, 3u);
+    probe.timer = LIB_NULL;
     lib_test_assert(probe.level == LIB_TRUE && probe.edges == 1u);
+    lib_test_assert(probe.callback_deadline == 7u);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 5u);
+    x86_pit_advance(first, 1u);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 4u);
+    lib_test_assert(x86_pit_ticks_until_next_output(second, &deadline) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(x86_pit_get_output(second, 0u) == LIB_FALSE);
     x86_pit_reset(first);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(probe.level == LIB_FALSE && probe.edges == 2u);
     lib_test_assert(x86_pit_write_register(first, 3u, 0x10u) == LIB_STATUS_OK);
     lib_test_assert(x86_pit_write_register(first, 0u, 2u) == LIB_STATUS_OK);

@@ -29,21 +29,12 @@ static lib_u8 board_consider_absolute(lib_u64 now, lib_u64 due_tick,
     return board_consider_relative(due_tick - now, io_source_ticks);
 }
 
-static void board_consider_pit(const x86_pit *pit,
+static void board_consider_pit(x86_pit *pit,
     const x86_core_machine_clock_domain *clock, lib_u64 *io_source_ticks)
 {
-    lib_u8 counter;
-    lib_u64 nearest = 0u;
-
-    for (counter = 0u; counter < 3u; ++counter) {
-        lib_u64 device_ticks;
-
-        if (x86_pit_ticks_until_output(pit, counter, &device_ticks) != LIB_STATUS_OK)
-            continue;
-        if (nearest == 0u || device_ticks < nearest) nearest = device_ticks;
-        if (nearest == 1u) break;
-    }
-    if (nearest != 0u) (void)board_consider_clock(clock, nearest, io_source_ticks);
+    lib_u64 nearest;
+    if (x86_pit_ticks_until_next_output(pit, &nearest) == LIB_STATUS_OK)
+        (void)board_consider_clock(clock, nearest, io_source_ticks);
 }
 
 void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,

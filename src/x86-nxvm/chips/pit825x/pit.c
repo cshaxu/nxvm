@@ -4,6 +4,9 @@
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/chips/pit825x/pit.h"
 
+/* A programmed binary count spans at most 65536 input ticks. */
+#define X86_PIT_DEADLINE_UNKNOWN LIB_UINT32_MAX
+
 static lib_u8 x86_pit_mode(const x86_pit *pit,
     lib_u8 id)
 {
@@ -73,7 +76,11 @@ static void x86_pit_set_output_level(x86_pit *pit,
     if (pit->data.flagOutput[id] == asserted) return;
     pit->data.flagOutput[id] = asserted;
     if (pit->connect.output[id] == LIB_NULL) return;
+    /* A reentrant observation must see the current counters, and its
+     * intermediate result must not survive the rest of this advance. */
+    pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
     pit->connect.output[id](pit->connect.output_owner[id], asserted);
+    pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
 }
 
 static lib_u32 x86_pit_mode3_high_length(const x86_pit *pit,
@@ -481,6 +488,7 @@ void x86_pit_set_gate(x86_pit *pit, lib_u8 id,
     if (pit == LIB_NULL || id >= 3u) return;
     was_asserted = pit->connect.flagGate[id];
     if (was_asserted == asserted) return;
+    pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
     pit->connect.flagGate[id] = asserted;
     mode = x86_pit_mode(pit, id);
     if (!asserted) {
@@ -549,9 +557,27 @@ lib_status x86_pit_ticks_until_output(const x86_pit *pit,
     return *out_ticks == 0u ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
 }
 
+lib_status x86_pit_ticks_until_next_output(x86_pit *pit, lib_u64 *out_ticks)
+{
+    if (pit == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (pit->output_deadline == X86_PIT_DEADLINE_UNKNOWN) {
+        lib_u32 nearest = 0u;
+        for (lib_u8 id = 0u; id < 3u && nearest != 1u; ++id) {
+            lib_u64 ticks;
+            if (x86_pit_ticks_until_output(pit, id, &ticks) == LIB_STATUS_OK &&
+                (nearest == 0u || ticks < nearest)) nearest = (lib_u32)ticks;
+        }
+        pit->output_deadline = nearest;
+    }
+    if (pit->output_deadline == 0u) return LIB_STATUS_INVALID_STATE;
+    *out_ticks = pit->output_deadline;
+    return LIB_STATUS_OK;
+}
+
 lib_status x86_pit_write_register(x86_pit *pit, lib_u8 selector, lib_u8 value)
 {
     if (pit == LIB_NULL || selector >= 4u) return LIB_STATUS_INVALID_ARGUMENT;
+    pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
     if (selector == 3u) x86_pit_write_control(pit, value);
     else x86_pit_write_counter(pit, selector, value);
     return LIB_STATUS_OK;
@@ -582,9 +608,11 @@ void x86_pit_reset(x86_pit *pit)
      */
     for (id = 0u; id < 3u; ++id) {
         if (pit->data.flagOutput[id] && pit->connect.output[id] != LIB_NULL) {
+            pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
             pit->connect.output[id](pit->connect.output_owner[id], LIB_FALSE);
         }
     }
+    pit->output_deadline = 0u;
     lib_memory_set((void *)&pit->data, 0u, sizeof(pit->data));
     for (id = 0u; id < 3u; ++id) {
         pit->data.flagReady[id] = LIB_TRUE;
@@ -642,7 +670,13 @@ static lib_u64 x86_pit_advance_quiet(x86_pit *pit, lib_u64 limit)
 
 void x86_pit_advance(x86_pit *pit, lib_u64 elapsed_ticks)
 {
-    if (pit == LIB_NULL) return;
+    if (pit == LIB_NULL || elapsed_ticks == 0u) return;
+    if (pit->output_deadline != 0u &&
+        pit->output_deadline != X86_PIT_DEADLINE_UNKNOWN) {
+        /* A quiet interval advances all outstanding countdowns equally. */
+        pit->output_deadline = elapsed_ticks < pit->output_deadline ?
+            pit->output_deadline - (lib_u32)elapsed_ticks : X86_PIT_DEADLINE_UNKNOWN;
+    }
     while (elapsed_ticks != 0u) {
         if (elapsed_ticks > 3u) {
             const lib_u64 quiet = x86_pit_advance_quiet(pit, elapsed_ticks);
