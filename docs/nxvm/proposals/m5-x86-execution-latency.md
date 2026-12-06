@@ -110,3 +110,5 @@ updates. Keep the task completion and latency predicates unchanged.
 selects a chip-local aggregate query for the existing Board deadline path.
 Board retains its current clock conversion. The independent Board projection
 cache is rejected for this batch. No change to T594's original latency target.
+The owner accepted and closed S6 on 2026-12-06 at release 6050af371 and paused
+implementation. T594 remains open.

@@ -328,3 +328,15 @@ both widths. DOS boot, input and pause meet their budgets. DIR remains
 above one second on both widths. S6 awaits owner acceptance. The owner
 requested a pause after S6 closure with T594 still open.
 [Review](../etc/evidence/t594-s6-pit-deadline-research.md)
+
+## S6 P5 acceptance and closure
+
+Owner accepted S6 on 2026-12-06. The accepted production change is P1
+(615fc9d88). The accepted receiver publications and evidence are P2
+through P4 (1a9f636b0, 5a84b99cf, 6050af371). The PIT waveform, fixed
+firmware trace and dual-width unit and integration results remain the
+qualification basis for all sixteen published EXEs.
+
+DOS boot, input and pause met their budgets. DIR measured 3.506 s on x64
+and 4.312 s on x86 against the unchanged 1 s target. S6 is closed. T594
+remains open and performance implementation pauses at owner direction.
