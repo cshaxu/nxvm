@@ -263,3 +263,9 @@ Both host widths preserve the streamed differential and public registration
 contracts. Candidate +2/-1, no state/API, is ready for the bounded implementation
 batch with raw bound and identity-clock arithmetic. No actual guest rerun,
 production change or new release qualification is claimed.
+
+## S4 P11 combined candidate receiving
+
+All three candidates pass the existing registration/clock/scheduler tests on
+both widths. Shared production admission remains separate from this focused
+scratch result; scope confirmation is pending. No source or release change.

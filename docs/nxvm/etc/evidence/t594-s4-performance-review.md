@@ -575,3 +575,19 @@ in the next implementation scope, then perform actual guest and release gates
 once for the batch. Total production-equivalent candidate scope is three X86
 Core files, +14/-2 net +12 before explanatory comments; one private raw-bound
 field, no public API. S4 remains research-only.
+
+## P11: Combined candidate boundary
+
+Combine the raw bound, existing partial order and identity-clock shortcut in
+scratch only. Replace the two objects in copies of P8 matching-layout Machine
+archives; reuse cached CPU/FPU. Both widths pass existing memory registration,
+rational-clock and scheduler tests (six runs). No new production helper or test
+framework is used. Individual differential evidence remains P4/P7/P10.
+
+The source batch is ready for implementation admission. The active packet still
+excludes production changes, so an owner scope confirmation was requested rather
+than silently turning research into Shared implementation. Existing tests cover
+partial failure and clock overflow; extend them only for missing raw-bound and
+nonzero identity-phase cases. After admission, update manifests, perform cached
+full dual-width receiving and publish all sixteen artifacts. This focused result
+does not establish release performance or satisfy the inherited DIR budget.

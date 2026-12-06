@@ -90,3 +90,8 @@ replacement prefix for partial checks (+2/-1, no new state). Both-width streamed
 differentials and existing public registration tests pass. Three bounded Core
 candidates now total +14/-2 before comments: raw bound, partial order and identity
 clock. Live decoded query caching is not justified. Production remains unchanged.
+
+S4 P11 combines all three candidates in scratch: existing registration, rational
+clock and scheduler tests pass on both widths (six runs). Implementation scope
+confirmation is pending because this packet excludes production changes. No
+source/test/manifest or artifact modification is authorized by the probe alone.

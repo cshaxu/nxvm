@@ -2071,5 +2071,51 @@
     "production_source_sha256": "e21b4bf18b35a6f9e1a1969a2ab944011fa306c19b122ea2ec9e9c555929c6bb",
     "method": "Existing S1 randomized fixture with query events; streamed stdout SHA256, no retained full trace. Reuse existing public registration test, candidate object precedes cached Machine archive; no private layout change.",
     "limits": "Counts are full partial predicates evaluated, excluding the terminating sorted entry. No candidate actual guest run, release qualification or timing benefit claimed."
+  },
+  "combined_candidate_receiving": {
+    "tests": [
+      {
+        "name": "x64-machine_memory_device_registration_smoke",
+        "exit": 0,
+        "seconds": 1.5167014000471681,
+        "output": "CORE-MEMORY-DEVICE:OK\r\n"
+      },
+      {
+        "name": "x64-machine_rational_clock_smoke",
+        "exit": 0,
+        "seconds": 1.991646399954334,
+        "output": "RATIONAL-CLOCK:OK\r\n"
+      },
+      {
+        "name": "x64-machine_scheduler_smoke",
+        "exit": 0,
+        "seconds": 0.7507886999519542,
+        "output": "SCHEDULER:OK\r\n"
+      },
+      {
+        "name": "x86-machine_memory_device_registration_smoke",
+        "exit": 0,
+        "seconds": 0.14192470000125468,
+        "output": "CORE-MEMORY-DEVICE:OK\r\n"
+      },
+      {
+        "name": "x86-machine_rational_clock_smoke",
+        "exit": 0,
+        "seconds": 0.14838379994034767,
+        "output": "RATIONAL-CLOCK:OK\r\n"
+      },
+      {
+        "name": "x86-machine_scheduler_smoke",
+        "exit": 0,
+        "seconds": 0.11976859997957945,
+        "output": "SCHEDULER:OK\r\n"
+      }
+    ],
+    "sources": {
+      "memory.c": "7dc5c5f24e2b0b8956758035c6f633c3110dbc92c3d23fe4fe2bbacdd06f53f5",
+      "clock.c": "03ef12f6ed19abfc94d09cb05a00e07266a01b35f3d0e7dfa0872c95badbf39d"
+    },
+    "method": "Replace memory and clock objects in copies of P8 matching-layout Machine archives; reuse cached CPU/FPU. Both widths, strict source warnings, O3/LTO. No production edits or artifact deployment.",
+    "limitations": "Focused combined receiving only, not full suites or actual guest speed qualification."
   }
 }
