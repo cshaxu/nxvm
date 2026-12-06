@@ -289,3 +289,13 @@ contain the measurements and the release hashes.
 
 S4 is closed. T594 remains open with the latency gap and the cost of decoded
 device routing still under investigation. Its completion conditions stand.
+
+## S5 decoded route geometry delivery
+
+S5 caches two pages of geometric candidate membership per Machine. The
+actual diff retains one route resolver, dynamic callbacks and provider
+precedence, with no public interface or timing changes. Both widths passed
+717 unit and 48 integration tests and all sixteen release identities were
+verified. Boot and DIR observations improved versus the S4 delivery replay.
+DIR remains above its target. S5 awaits owner acceptance and T594 is open.
+[Review](../etc/evidence/t594-s5-route-geometry.md)

@@ -42,7 +42,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S1 | Complete source/lifetime research and dual-width experiments | Decide A1-A11 now; explicit positive/negative evidence, concrete designs and file/test deltas. No unresolved design passed to implementation. No production changes. |
 | S2 | Four fixed X86 Core reductions | Reuse timing prefix boundary and plain RAM write proof; skip unconsumed provider conversion; share pre-arbitration refresh sample while retaining post-DMA query. Preserve all stated contracts, update existing tests/manifests, perform required full dual-width delivery and sixteen releases. |
 | S3 | Two fixed X86 NXVM chip reductions | Implement 8042 stage-local endpoint reuse and RTC arithmetic; retain callback mutation boundaries, BAT/response priority and full-width overflow fallback. Existing fixture extensions and complete required receiving delivery. |
-| S4 | Final receiving and architecture review | Reconcile prior qualification without rerunning unchanged results needlessly; fixed-work and actual guest results, sixteen coherent releases, current source-quality review and honest latency-budget disposition. No speculative new mechanism. |
+| S4 | Receiving and architecture review | Reconcile prior qualification without rerunning unchanged results needlessly; fixed-work and actual guest results, sixteen coherent releases, current source-quality review and honest latency-budget disposition. No speculative new mechanism. |
+| S5 | Reuse decoded route geometry | Validate instance-local candidate indexing, live provider dispositions and relocation. Release dual-width and reconcile actual guest latency. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 The [S4 review](../etc/evidence/t594-s4-performance-review.md) records
@@ -90,3 +91,13 @@ partial replacement order, and identity inverse-clock arithmetic. Preserve
 all existing callbacks and timing semantics; no public API or App shortcut.
 Fresh full dual-width tests and sixteen published EXEs are required. The
 original latency budgets and T completion predicate remain unchanged.
+
+
+## S5 decoded route geometry
+
+The [S5 research](../etc/evidence/t594-s5-route-geometry.md) shows that decoded
+routing still spends substantial work on disjoint device ranges. Admit a
+two-entry geometry cache for the existing resolver. The cache spans decoded
+pages only. Preserve ordered callbacks, failure precedence, raw overlays,
+aliasing and split rules. Invalidate on registry rebuild and movable range
+updates. Keep the task completion and latency predicates unchanged.
