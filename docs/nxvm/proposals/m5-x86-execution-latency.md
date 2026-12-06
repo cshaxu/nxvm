@@ -44,6 +44,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S3 | Two fixed X86 NXVM chip reductions | Implement 8042 stage-local endpoint reuse and RTC arithmetic; retain callback mutation boundaries, BAT/response priority and full-width overflow fallback. Existing fixture extensions and complete required receiving delivery. |
 | S4 | Receiving and architecture review | Reconcile prior qualification without rerunning unchanged results needlessly; fixed-work and actual guest results, sixteen coherent releases, current source-quality review and honest latency-budget disposition. No speculative new mechanism. |
 | S5 | Reuse decoded route geometry | Validate instance-local candidate indexing, live provider dispositions and relocation. Release dual-width and reconcile actual guest latency. |
+| S6 | Aggregate the nearest PIT output deadline at the chip | Preserve all visible timer edges, callback order and both PIT owners. Qualify dual-width and verify full receiving with sixteen EXEs. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -102,3 +103,10 @@ two-entry geometry cache for the existing resolver. The cache spans decoded
 pages only. Preserve ordered callbacks, failure precedence, raw overlays,
 aliasing and split rules. Invalidate on registry rebuild and movable range
 updates. Keep the task completion and latency predicates unchanged.
+
+## S6 PIT output deadline aggregation
+
+[Paired receiving and correctness research](../etc/evidence/t594-s6-pit-deadline-research.md)
+selects a chip-local aggregate query for the existing Board deadline path.
+Board retains its current clock conversion. The independent Board projection
+cache is rejected for this batch. No change to T594's original latency target.

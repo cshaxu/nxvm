@@ -316,3 +316,15 @@ target. Native Window and RDP latency were not measured in S5.
 [Receiving and release evidence](../etc/evidence/t594-s5-receiving-results.json)
 records the limits and hashes. S5 is closed and T594 retains the original
 performance obligations.
+
+## S6 PIT deadline aggregation delivery
+
+S6 moves the nearest output deadline query into the PIT and removes the
+Board's per-counter query loop. The PIT remains the sole timer owner;
+Board clock conversion and output callback order are preserved. Both
+architectures passed 717 unit and 48 integration tests. All sixteen
+final EXE identities were verified. The fixed firmware trace matches on
+both widths. DOS boot, input and pause meet their budgets. DIR remains
+above one second on both widths. S6 awaits owner acceptance. The owner
+requested a pause after S6 closure with T594 still open.
+[Review](../etc/evidence/t594-s6-pit-deadline-research.md)
