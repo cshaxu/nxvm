@@ -347,3 +347,66 @@ Do not cache provider results or widen accesses merely because routing is hot.
 First distinguish plain-page hits, misses, provider scans and split accesses;
 any route-index design must preserve priority, decode, failure and mutation
 semantics. This is a concrete next measurement boundary, not a delivered fix.
+
+## P6: Count memory-route work and bound a candidate
+
+Compile a disposable copy of current memory.c with aggregate counters, O3 and
+no LTO; retain the other cached libraries and the same actual-guest probe.
+The x64 run completes boot/VER/DIR/input/pause and exits zero. This changed
+object is for counts, not release timings. Protected copies are removed after
+exit; source hashes and the instrumentation script are in the results JSON.
+
+| Whole probe, 49,272,970 retired instructions | Count |
+| --- | ---: |
+| Routed-read entries, including inspection | 189,066,366 |
+| Instruction fetch entries | 115,626,603 |
+| Plain-RAM shortcut accepted | 65,126,624 |
+| Route resolution, all consumers | 211,159,494 |
+| Raw-provider candidates examined | 1,900,435,446 |
+| Raw-provider query callbacks | 0 |
+| Decoded-provider candidates examined | 1,181,318,571 |
+| Decoded-provider query callbacks | 332,716,063 |
+| Partial-route candidate checks | 792,954,626 |
+| Actual split reads / parity bytes checked | 0 / 0 |
+| Read page-key current / previous hits | 106,586,331 / 78,441,994 |
+| Negative decisions among those hits | 73,093,390 / 49,593,212 |
+| Read page-key misses | 4,038,041 |
+
+Raw checks equal nine times route calls exactly. Alias checks are zero. Page-key
+hits plus misses equal read entries exactly. Merely growing the two-entry cache
+does not remove the dominant negative-hit path: a remembered nonplain page
+still needs correct device routing. Decoded query count exceeds route calls
+because a higher-priority device can decline and a lower one can accept.
+Those callbacks are not automatically redundant. No split reads or parity work
+was observed, so neither explains this workload's sampled read hotspot.
+
+One bounded candidate is an address lower bound for the raw-provider scan:
+
+1. In the existing `memory_order_devices()` owner, derive the minimum
+   physical_start among raw_decode providers; use UINT32_MAX when none exist.
+2. Route resolution below this bound skips only the raw loop. At or above it,
+   execute the original loop and callbacks unchanged. The no-provider address
+   UINT32_MAX conservatively takes the empty/original scan, which is harmless.
+3. Keep the selected-alias, decoded-provider, split, failure and fallback paths
+   unchanged. This is not a cached provider response or a second route policy.
+
+Proof: every accepting raw candidate already requires physical >= its start.
+If physical < minimum start, no candidate can reach query, irrespective of
+width, CPU-only flags or device state. Registration and unregister/rollback
+already rebuild order. Raw start/size cannot be changed by the public range
+setter (it rejects raw_decode), while reset leaves registration intact.
+Zero initialization is conservative before the first rebuild; finalization
+sets provider_count to zero. Thus no new invalidation graph is needed.
+
+Prospective scope is memory.h and memory.c: one private lib_u32 lower bound,
+roughly +8-12/-0-2 source lines, no public API. Extend existing route/registration
+tests for the bound, UINT32_MAX, rollback and removal; do not add another test
+framework. Exact layout padding and diff remain to be checked. This improves
+the below-bound scan from O(provider count) to O(1), with unchanged worst-case
+scan. It cannot remove all decoded scans or prove an overall speedup by itself.
+The observed zero raw callbacks motivates this candidate; the exact number of
+skippable raw checks still needs a candidate/old-path comparison, since not
+every geometric rejection necessarily lies below the minimum start.
+
+S4 remains research-only. No production candidate, x86 rerun, release artifact
+or new full-suite qualification is represented by these counts.

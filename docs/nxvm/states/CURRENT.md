@@ -56,3 +56,9 @@ exit zero. Routed-read clones account for 12.91% of samples; the scheduler
 symbol accounts for 3.03%. These are not component CPU percentages. The review
 documents the sampler exit-race correction, source and limitations. Next
 research prioritizes memory-route work; no production or artifact change.
+
+S4 P6 counts actual x64 memory work: 1.900 billion raw-provider candidate
+checks for 211 million resolutions, with zero raw query callbacks. Negative
+page decisions dominate; simply enlarging the plain-RAM cache is not the
+answer. The review specifies a private raw-address lower-bound candidate and
+its lifecycle proof, pending differential qualification. No source change.

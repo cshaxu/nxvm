@@ -216,3 +216,14 @@ target and sampler both exit zero; 3,827 samples put routed-read clones at
 archived in existing S4 evidence. These are sample shares, not inclusive CPU
 costs or speedup. Memory-route work now warrants direct counting before any
 new route-index design. Production, tests and sixteen releases remain unchanged.
+
+## S4 P6 memory operation counts
+
+The actual x64 guest probe completes with a counted local memory object.
+Raw-provider scanning checks nine candidates per resolution, 1.900 billion
+checks total, without invoking a raw query. Decoded queries remain necessary
+dynamic decisions; no split reads or parity checks occur. The review records
+one conservative raw-address lower-bound candidate, mutation ownership and
+prospective diff. Its reduction and equivalence are not yet delivered, and
+the counted object's elapsed time is not a release comparison. No production,
+permanent tests or artifacts changed; temporary protected inputs were removed.
