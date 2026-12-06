@@ -148,3 +148,26 @@ execution efficiency: DIR is an end-to-end symptom, not an optimization target.
 Fixed guest work and host CPU versus wall time precede boot/DIR conclusions.
 No DOS-specific production shortcut is admitted; unchanged full qualification
 is reused. Missed usability budgets remain explicit.
+
+## S4 P1 throughput and receiving review
+
+Serial current-release probes execute one million guest instructions with
+matching results/ticks on both widths. CPU-only fixture, neutral Machine
+RAM/ROM paths and actual board-equipped guest runs are reported separately;
+different contracts are not subtracted as measured component overhead.
+
+Actual DOS prompt is 40.946 s x64 / 63.016 s x86, DIR is 4.436 / 6.080 s,
+maximum key echo 47 / 33 ms and pause 17 / 16 ms. Boot/input/pause pass;
+both original one-second DIR budgets fail. Core thread CPU closely tracks
+Core wall time, identifying execution cost rather than an external sleep as
+the major measured expense. Internal LTO wrapper counters were zero and are
+explicitly rejected as cost attribution. No new optimization is fabricated.
+
+The [review](../etc/evidence/t594-s4-performance-review.md) and
+[results](../etc/evidence/t594-s4-performance-results.json) reconcile A1-A11,
+observer limitations, source diff and unchanged sixteen release hashes/widths.
+Prior complete S3 qualification remains applicable; S4 changes no production,
+permanent tests or assets. Temporary protected copies were removed after exit.
+Executor evidence review and coordinator scope/claims review precede the
+governance-only delivery. S4 awaits acceptance; T594 is not closed and does not
+claim that the emulator performance goal has been achieved.

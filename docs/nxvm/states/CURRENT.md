@@ -21,7 +21,13 @@
 
 | Task | Status |
 | --- | --- |
-| T594 S4 | Active: fixed-work and receiving performance qualification. |
+| T594 S4 | P1 measurements delivered for owner review: [review](../etc/evidence/t594-s4-performance-review.md), [results](../etc/evidence/t594-s4-performance-results.json). Boot/input/pause pass; DIR 4.436 s x64 / 6.080 s x86 misses 1 s. Internal component percentages remain unmeasured; no performance-goal closure. |
 | T594 S3 | Owner accepted and closed 2026-12-05. [Review](../etc/evidence/t594-s3-chip-reductions.md), [verification](../etc/evidence/t594-s3-verification.json); sixteen releases pushed through 52c826aa9. |
 | T594 S2 | Owner accepted and closed 2026-12-04. [Review](../etc/evidence/t594-s2-core-reductions.md). |
 | T593 | Stage-closed through 50860418a; inherited latency obligations remain in T594. |
+
+S4 changes governance/evidence only. All sixteen release hashes/PE widths match
+S3; accepted 717 unit and 48 integration passes per width are reused, not rerun.
+Disposable card/disk copies were removed after worker exit; external masters
+and user assets are unchanged. Small replay material remains in build/t594-s4
+for owner review under the stated budget. T594 remains open.

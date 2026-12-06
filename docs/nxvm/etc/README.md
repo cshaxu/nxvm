@@ -15,6 +15,10 @@ The [S3 chip review](evidence/t594-s3-chip-reductions.md) records the bounded
 8042/RTC reductions, preserved mutation boundaries and existing-fixture proof.
 Its [verification inventory](evidence/t594-s3-verification.json) records the
 complete dual-width suites and sixteen final receiving artifacts.
+The [S4 performance review](evidence/t594-s4-performance-review.md) and
+[measurement inventory](evidence/t594-s4-performance-results.json) separate
+fixed-work throughput, real-guest CPU/wall time and receiving latency. Both DIR
+budgets remain unmet; no whole-emulator performance success is claimed.
 
 T589 S1: [Am386SXLV contract](evidence/t589-s1-am386sxlv.md) records
 CPU ownership and the two-width baseline.

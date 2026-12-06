@@ -44,7 +44,10 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S3 | Two fixed X86 NXVM chip reductions | Implement 8042 stage-local endpoint reuse and RTC arithmetic; retain callback mutation boundaries, BAT/response priority and full-width overflow fallback. Existing fixture extensions and complete required receiving delivery. |
 | S4 | Final receiving and architecture review | Reconcile prior qualification without rerunning unchanged results needlessly; fixed-work and actual guest results, sixteen coherent releases, current source-quality review and honest latency-budget disposition. No speculative new mechanism. |
 
-S3 was accepted on 2026-12-05; S4 is active. The coordinator may consolidate
+S3 was accepted on 2026-12-05; S4 measurements are delivered for owner review.
+The [S4 review](../etc/evidence/t594-s4-performance-review.md) records
+compute-bound execution, boot/input/pause passes and both missed DIR budgets.
+The coordinator may consolidate
 or reorder implementation from evidence without adding unrelated scope. A new
 contradiction requires an explicit design correction. The complete publication
 and qualification obligations remain attached to each code-changing S.

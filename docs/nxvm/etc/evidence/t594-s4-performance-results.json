@@ -1,0 +1,684 @@
+{
+  "task": "M5 T594 S4",
+  "source_commit": "39c39047ec3954dd331bffba68be845d061318e5",
+  "research_baseline": "31a69628e",
+  "fixed_work": [
+    {
+      "width": "x64",
+      "mode": "register",
+      "retired": 1000000,
+      "ticks": 3750000,
+      "answer": 53392,
+      "wall_seconds": 0.3441563,
+      "thread_cpu_seconds": 0.34375
+    },
+    {
+      "width": "x64",
+      "mode": "control",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.3443901,
+      "thread_cpu_seconds": 0.34375
+    },
+    {
+      "width": "x64",
+      "mode": "modrm",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.3289828,
+      "thread_cpu_seconds": 0.328125
+    },
+    {
+      "width": "x64",
+      "mode": "indexed",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.345943,
+      "thread_cpu_seconds": 0.328125
+    },
+    {
+      "width": "x64",
+      "mode": "ROM",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.537792,
+      "thread_cpu_seconds": 0.53125
+    },
+    {
+      "width": "x86",
+      "mode": "register",
+      "retired": 1000000,
+      "ticks": 3750000,
+      "answer": 53392,
+      "wall_seconds": 0.459856,
+      "thread_cpu_seconds": 0.453125
+    },
+    {
+      "width": "x86",
+      "mode": "control",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.4636568,
+      "thread_cpu_seconds": 0.46875
+    },
+    {
+      "width": "x86",
+      "mode": "modrm",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.503721,
+      "thread_cpu_seconds": 0.515625
+    },
+    {
+      "width": "x86",
+      "mode": "indexed",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.5208698,
+      "thread_cpu_seconds": 0.53125
+    },
+    {
+      "width": "x86",
+      "mode": "ROM",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.7853449,
+      "thread_cpu_seconds": 0.796875
+    }
+  ],
+  "cpu_fixture": [
+    {
+      "width": "x64",
+      "retired": 1000000,
+      "answer": 53392,
+      "wall_seconds": 0.2033698,
+      "thread_cpu_seconds": 0.1875,
+      "observer_100000_pairs_wall_seconds": 0.048401
+    },
+    {
+      "width": "x86",
+      "retired": 1000000,
+      "answer": 53392,
+      "wall_seconds": 0.3048609,
+      "thread_cpu_seconds": 0.28125,
+      "observer_100000_pairs_wall_seconds": 0.0651556
+    }
+  ],
+  "actual_guest": [
+    {
+      "width": "x64",
+      "milliseconds": {
+        "F1": 20838,
+        "DOS prompt": 40946,
+        "DOS VER": 41321,
+        "DIR to ready prompt": 4436,
+        "pause": 17
+      },
+      "key_milliseconds": [
+        15,
+        32,
+        32,
+        47,
+        16,
+        30,
+        16,
+        29,
+        16,
+        17
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "retired": 46143626,
+          "guest_ticks": 255999837,
+          "quanta": 11266,
+          "core_wall_seconds": 43.429403,
+          "core_thread_cpu_seconds": 42.703125
+        },
+        {
+          "phase": 1,
+          "retired": 3706880,
+          "guest_ticks": 16653551,
+          "quanta": 905,
+          "core_wall_seconds": 4.977188,
+          "core_thread_cpu_seconds": 4.921875
+        }
+      ],
+      "phase_contract": "0: start through VER and typed DIR; 1: DIR Enter through ten input checks and pause; includes boundary quantum attribution",
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "key_pass": true,
+        "pause_pass": true
+      }
+    },
+    {
+      "width": "x86",
+      "milliseconds": {
+        "F1": 33071,
+        "DOS prompt": 63016,
+        "DOS VER": 63388,
+        "DIR to ready prompt": 6080,
+        "pause": 16
+      },
+      "key_milliseconds": [
+        31,
+        16,
+        33,
+        16,
+        31,
+        15,
+        31,
+        15,
+        32,
+        31
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "retired": 45770890,
+          "guest_ticks": 253791949,
+          "quanta": 11175,
+          "core_wall_seconds": 65.255126,
+          "core_thread_cpu_seconds": 63.734375
+        },
+        {
+          "phase": 1,
+          "retired": 3608576,
+          "guest_ticks": 16070826,
+          "quanta": 881,
+          "core_wall_seconds": 6.606789,
+          "core_thread_cpu_seconds": 6.296875
+        }
+      ],
+      "phase_contract": "0: start through VER and typed DIR; 1: DIR Enter through ten input checks and pause; includes boundary quantum attribution",
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "key_pass": true,
+        "pause_pass": true
+      }
+    }
+  ],
+  "commands": [
+    {
+      "name": "x64-traffic-link",
+      "exit": 0,
+      "seconds": 30.57612669991795,
+      "sha256": "ae5d5f15a2005674e89085e12470264a9c8fc3be77405c310b917381901ae396"
+    },
+    {
+      "name": "x64-register",
+      "exit": 0,
+      "seconds": 1.3489206000231206,
+      "sha256": "1551b452b2ba7ca98eb3868b033871e8bcb326633762a0a7499bacc60291e645"
+    },
+    {
+      "name": "x64-control",
+      "exit": 0,
+      "seconds": 0.416212199954316,
+      "sha256": "2c6c820c8335c6fc8b263254d3beada0bba952648db2484facfae3d920c4a75e"
+    },
+    {
+      "name": "x64-modrm",
+      "exit": 0,
+      "seconds": 0.3917741000186652,
+      "sha256": "beaa1b452859427e66ba82c6a28def4a0a4c0fbf0f5b4e2c893de3ff35f5c607"
+    },
+    {
+      "name": "x64-indexed",
+      "exit": 0,
+      "seconds": 0.4529808000661433,
+      "sha256": "7090b5c4c51ad230472e08c762fc178b4b38149ae7ab6ee3dab87f2e9d882abe"
+    },
+    {
+      "name": "x64-ROM",
+      "exit": 0,
+      "seconds": 0.6047954000532627,
+      "sha256": "2fe1c0d51b9f413c19e71201b7f2a10aca02bb6e748c10c023ad716198f13785"
+    },
+    {
+      "name": "x86-traffic-link",
+      "exit": 0,
+      "seconds": 28.703650300041772,
+      "sha256": "ae5d5f15a2005674e89085e12470264a9c8fc3be77405c310b917381901ae396"
+    },
+    {
+      "name": "x86-register",
+      "exit": 0,
+      "seconds": 0.6242877999320626,
+      "sha256": "45d2a5be3196793d461798e58caed15fc09904541e823321fb5a827f909bcf77"
+    },
+    {
+      "name": "x86-control",
+      "exit": 0,
+      "seconds": 0.5616696000797674,
+      "sha256": "d2e9745779f1bbc2ce23f222436aa7418fa3445a427a9763339962d51949ac82"
+    },
+    {
+      "name": "x86-modrm",
+      "exit": 0,
+      "seconds": 0.5771840000525117,
+      "sha256": "4dd28d187d261d74e6a96654f3fd0244d813750727b6bfc7a9a32b19c7e17f5e"
+    },
+    {
+      "name": "x86-indexed",
+      "exit": 0,
+      "seconds": 0.5923057000618428,
+      "sha256": "13ee48e35fbc96c1d2af752a871ce464a0afba2f77e111077b7909a07eb11ac4"
+    },
+    {
+      "name": "x86-ROM",
+      "exit": 0,
+      "seconds": 0.8558102999813855,
+      "sha256": "d83d32e087246ec1a392bb90ed0ad131390cf604470fa90fca55e27f712c820a"
+    },
+    {
+      "name": "dos-replay",
+      "exit": 0,
+      "seconds": 181.48548199993093,
+      "sha256": "cb7a8a6d37f44b0e43f965a7dcba9d858d75e2f7cfbdd85cd6ba7a70ac400192"
+    },
+    {
+      "name": "x64-attribute-link",
+      "exit": 0,
+      "seconds": 26.954354500048794
+    },
+    {
+      "name": "x64-attribute-register",
+      "exit": 0,
+      "seconds": 1.3439224000321701
+    },
+    {
+      "name": "x64-attribute-control",
+      "exit": 0,
+      "seconds": 0.37760850007180125
+    },
+    {
+      "name": "x64-attribute-ROM",
+      "exit": 0,
+      "seconds": 0.6519323999527842
+    },
+    {
+      "name": "x86-attribute-link",
+      "exit": 0,
+      "seconds": 29.598540700040758
+    },
+    {
+      "name": "x86-attribute-register",
+      "exit": 0,
+      "seconds": 0.5887316999724135
+    },
+    {
+      "name": "x86-attribute-control",
+      "exit": 0,
+      "seconds": 0.5591522000031546
+    },
+    {
+      "name": "x86-attribute-ROM",
+      "exit": 0,
+      "seconds": 0.8273052000440657
+    },
+    {
+      "name": "x64-cpu-link",
+      "exit": 0,
+      "seconds": 23.84228169999551
+    },
+    {
+      "name": "x64-cpu",
+      "exit": 0,
+      "seconds": 0.9530378000345081
+    },
+    {
+      "name": "x86-cpu-link",
+      "exit": 0,
+      "seconds": 26.318833499914035
+    },
+    {
+      "name": "x86-cpu",
+      "exit": 0,
+      "seconds": 0.4955822000047192
+    }
+  ],
+  "artifacts_rechecked": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "7ad7e00edce1fc2c0f60b3e5ade1bf09343b27a22e5c50da35d266b9a43c34c7"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "59113cb3468701e92438ee43707d14e89b0cee89f2ac915b8de99490199e2ed0"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "d1601a9b8638521ca85496daeed1749f44f5f940793f02291c24f9b6eec5ca36"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "025de8331d62f7af8581f5f1d1ad3f7a358c8c1253bd960afe46a645b0630d85"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "8f03622915225469fe2b8f9f7bb3ec317172e4726cc547caa63438e5b540d4a6"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "5ba8f91919e857c7db344e75996b5ba17b0343c088e171a9181dccc78c41e8a2"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "version": "0.0.0044",
+      "pe_machine": "0x8664",
+      "sha256": "19f5eecc3298c25dff06f8f8c4c1153b802b92cd1ff24b3a7a4ef8eac8887e19"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "version": "0.0.0044",
+      "pe_machine": "0x14c",
+      "sha256": "1785ce02f1c25269b73b21f2d15a379ed9c25bda6376dd97b9cb00ab2f769744"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "92dcb758ab321833c361a7669240cdc7f8fee028bd65360d6e2fd9a923e28efa"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "49c9cde29626ee9cdbb8e7e234460899daead53c403ae98740e2a679a6ad32d4"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "243e4517213253c312fe109dd84ebfc6bad511c1a3545271a4e73838a22aafd4"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "a9262b082fc5448d150e568208e2917e14fe538f1be10ae4e65d9d47e11ee4dd"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "version": "0.0.0007",
+      "pe_machine": "0x8664",
+      "sha256": "220ff48d3e06b2935fd4016521f9452b578d6e39d1ec685070aff25d3f77659a"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "version": "0.0.0007",
+      "pe_machine": "0x14c",
+      "sha256": "54b134b14f3c82cc7e6f470df4481cafb18c87b53e09077b53a0c232616afcc7"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "ad0ea69582d7498fd7c38b92358c7df9dd257cdc66598fa1f9e38d58f1bf11fc"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "48b3933c5800417456558a065540dce81936f4595187f04604cd810ca426220d"
+    }
+  ],
+  "qualification_reused": {
+    "unit_each_width": 717,
+    "integration_each_width": 48,
+    "source": "t594-s3-verification.json"
+  },
+  "limitations": [
+    "LTO internal linker-wrapper attribution produced zero calls; invalid for component percentages.",
+    "CPU fixture and neutral Machine have different bus/scheduler contracts; do not subtract them as measured overhead.",
+    "No controlled pre/post release speedup or new native Window/RDP timing.",
+    "Real-guest stage counts include polling/input boundaries and are not fixed-work differential traces."
+  ],
+  "protected_inputs_unchanged": true,
+  "disposable_card_and_disk_removed": true,
+  "scratch_files": [
+    {
+      "path": "build/t594-s4/attribute-commands.json",
+      "bytes": 752,
+      "sha256": "21c4102feb7fabb18b5215618dcff6417c0b5b1fb966f1df5d7c909d97035950"
+    },
+    {
+      "path": "build/t594-s4/attribute.py",
+      "bytes": 2211,
+      "sha256": "67af958cfbc62d5e7aa8cc56c87199a13ee1f367e321c1f6c5a5065d25ed46a9"
+    },
+    {
+      "path": "build/t594-s4/commands.json",
+      "bytes": 2171,
+      "sha256": "be06887d87c047fa61048e7826f1b5dfc522fd0365576440513553892b0ca067"
+    },
+    {
+      "path": "build/t594-s4/cpu-commands.json",
+      "bytes": 336,
+      "sha256": "e6d1fcbc25eb5e53f894ce2681419bf757d437462d3143967a2ba57156713bc5"
+    },
+    {
+      "path": "build/t594-s4/cpu.c",
+      "bytes": 2033,
+      "sha256": "a6c92ddce9de0d8ef14f48635b4b95f4f1aad4c284544edd2a9aeb54340f7d97"
+    },
+    {
+      "path": "build/t594-s4/cpu.py",
+      "bytes": 1130,
+      "sha256": "61001d7f1c36d2ea2806ff1499d0ee7d2eb920335bb8c7944bf6fd6ec1b6e06b"
+    },
+    {
+      "path": "build/t594-s4/dos-replay.log",
+      "bytes": 2594,
+      "sha256": "cb7a8a6d37f44b0e43f965a7dcba9d858d75e2f7cfbdd85cd6ba7a70ac400192"
+    },
+    {
+      "path": "build/t594-s4/driver.py",
+      "bytes": 4207,
+      "sha256": "de981e2e0b50e16e27aede54b0186e44dd0cb5ba03b0acc1150c7b331664a6fe"
+    },
+    {
+      "path": "build/t594-s4/measure.py",
+      "bytes": 5839,
+      "sha256": "403b99893469dd17c3174ea98c6d784eebb29207e2b2c83eb77ef65a6ab84409"
+    },
+    {
+      "path": "build/t594-s4/observer-input.c",
+      "bytes": 3234,
+      "sha256": "3782a8a09a6c89063e461209571b4af83763b76b50433106fd708c552512117b"
+    },
+    {
+      "path": "build/t594-s4/observer.c",
+      "bytes": 3234,
+      "sha256": "3782a8a09a6c89063e461209571b4af83763b76b50433106fd708c552512117b"
+    },
+    {
+      "path": "build/t594-s4/record.py",
+      "bytes": 4130,
+      "sha256": "866ccd793ebfce9757f767a58a168499518fe4d0cae6dd1ba21b01635d75164e"
+    },
+    {
+      "path": "build/t594-s4/runner.c",
+      "bytes": 8470,
+      "sha256": "5ff57d0413036bace431e96acf1677efca08901712041babd48a5ae88e31b416"
+    },
+    {
+      "path": "build/t594-s4/throughput.json",
+      "bytes": 1834,
+      "sha256": "279202bddf235c1d19efa778e9566ae359dd1fa431c1b0d22de1ed55f69d5e28"
+    },
+    {
+      "path": "build/t594-s4/traffic-attributed.c",
+      "bytes": 5593,
+      "sha256": "1324cf084526bd71414238ac4d192bc9dd4d03ca09321e4e889f042aaaa4594b"
+    },
+    {
+      "path": "build/t594-s4/traffic-observer.c",
+      "bytes": 3493,
+      "sha256": "0e9733c61ac17840d889aa2bff554e0220e6caf3fc642284c4c9b9fb23ee95c5"
+    },
+    {
+      "path": "build/t594-s4/traffic.c",
+      "bytes": 5469,
+      "sha256": "567a172923fb44effd62b01382b936423fa58383c4935d713c26f1132ebd1717"
+    },
+    {
+      "path": "build/t594-s4/x64-attribute-control.log",
+      "bytes": 899,
+      "sha256": "5eb45f445d7323879776c822df968640539ebbb28ce8b36a23393ec9436ace8a"
+    },
+    {
+      "path": "build/t594-s4/x64-attribute-link.log",
+      "bytes": 1187,
+      "sha256": "b8e4b7a69259e6fcd4a33a68d9a0ab1f65c43fdc890980639e986dd4a3184eea"
+    },
+    {
+      "path": "build/t594-s4/x64-attribute-register.log",
+      "bytes": 899,
+      "sha256": "c93c8e3d9cb5390d8587ee53b67730791b1c2ecf3c9342b4c04d49d52ddf05c5"
+    },
+    {
+      "path": "build/t594-s4/x64-attribute-ROM.log",
+      "bytes": 899,
+      "sha256": "389dc08b884f7a4c14772c2de718c2f4bb8500c8644b45769b2953a2b4efb60d"
+    },
+    {
+      "path": "build/t594-s4/x64-candidate.log",
+      "bytes": 1179,
+      "sha256": "aaa203fa532c3c2a22fb2299be104b8d9a0e4e3e9016c5849de3c425d49c9dec"
+    },
+    {
+      "path": "build/t594-s4/x64-control.log",
+      "bytes": 45,
+      "sha256": "2c6c820c8335c6fc8b263254d3beada0bba952648db2484facfae3d920c4a75e"
+    },
+    {
+      "path": "build/t594-s4/x64-cpu-link-initial.log",
+      "bytes": 4623,
+      "sha256": "057aba16ad5e27969e974bc75ffbc73d7d71f499b5343e4ee6f2495640e14466"
+    },
+    {
+      "path": "build/t594-s4/x64-cpu-link.log",
+      "bytes": 150,
+      "sha256": "081514c03e2f7d76bd0f4e43e40ca639229e23be662c8cb88e797d71654085e2"
+    },
+    {
+      "path": "build/t594-s4/x64-cpu.log",
+      "bytes": 120,
+      "sha256": "fef14b5974a872b8b0b489e899915ae73cce620080bd1b3a9696079228719c25"
+    },
+    {
+      "path": "build/t594-s4/x64-indexed.log",
+      "bytes": 45,
+      "sha256": "7090b5c4c51ad230472e08c762fc178b4b38149ae7ab6ee3dab87f2e9d882abe"
+    },
+    {
+      "path": "build/t594-s4/x64-modrm.log",
+      "bytes": 45,
+      "sha256": "beaa1b452859427e66ba82c6a28def4a0a4c0fbf0f5b4e2c893de3ff35f5c607"
+    },
+    {
+      "path": "build/t594-s4/x64-register.log",
+      "bytes": 45,
+      "sha256": "1551b452b2ba7ca98eb3868b033871e8bcb326633762a0a7499bacc60291e645"
+    },
+    {
+      "path": "build/t594-s4/x64-ROM.log",
+      "bytes": 45,
+      "sha256": "2fe1c0d51b9f413c19e71201b7f2a10aca02bb6e748c10c023ad716198f13785"
+    },
+    {
+      "path": "build/t594-s4/x64-traffic-link.log",
+      "bytes": 1154,
+      "sha256": "ae5d5f15a2005674e89085e12470264a9c8fc3be77405c310b917381901ae396"
+    },
+    {
+      "path": "build/t594-s4/x86-attribute-control.log",
+      "bytes": 899,
+      "sha256": "cd2a082762c0f122656126b5c8f04b02e5892abb0c3476dca24c92268f350ee9"
+    },
+    {
+      "path": "build/t594-s4/x86-attribute-link.log",
+      "bytes": 1187,
+      "sha256": "b8e4b7a69259e6fcd4a33a68d9a0ab1f65c43fdc890980639e986dd4a3184eea"
+    },
+    {
+      "path": "build/t594-s4/x86-attribute-register.log",
+      "bytes": 899,
+      "sha256": "f89eaf79b953a892d0b6d3ba9c31dc8d351e3e0d737e2fc281ade434e0fa4d33"
+    },
+    {
+      "path": "build/t594-s4/x86-attribute-ROM.log",
+      "bytes": 899,
+      "sha256": "e9b30a45823beba737bef08d8c2b855b346929a05288bb3fc36141b9bc7f899b"
+    },
+    {
+      "path": "build/t594-s4/x86-candidate.log",
+      "bytes": 1179,
+      "sha256": "02de3c6fac49240a9acb5866855cc4081b57b89751a21c7a9fe84f700a14a069"
+    },
+    {
+      "path": "build/t594-s4/x86-control.log",
+      "bytes": 45,
+      "sha256": "d2e9745779f1bbc2ce23f222436aa7418fa3445a427a9763339962d51949ac82"
+    },
+    {
+      "path": "build/t594-s4/x86-cpu-link.log",
+      "bytes": 150,
+      "sha256": "081514c03e2f7d76bd0f4e43e40ca639229e23be662c8cb88e797d71654085e2"
+    },
+    {
+      "path": "build/t594-s4/x86-cpu.log",
+      "bytes": 120,
+      "sha256": "70e5541896aff0c2f2342c3d0d097917e826cccb57de598df7d74f6bfbd0ef5b"
+    },
+    {
+      "path": "build/t594-s4/x86-indexed.log",
+      "bytes": 45,
+      "sha256": "13ee48e35fbc96c1d2af752a871ce464a0afba2f77e111077b7909a07eb11ac4"
+    },
+    {
+      "path": "build/t594-s4/x86-modrm.log",
+      "bytes": 45,
+      "sha256": "4dd28d187d261d74e6a96654f3fd0244d813750727b6bfc7a9a32b19c7e17f5e"
+    },
+    {
+      "path": "build/t594-s4/x86-register.log",
+      "bytes": 45,
+      "sha256": "45d2a5be3196793d461798e58caed15fc09904541e823321fb5a827f909bcf77"
+    },
+    {
+      "path": "build/t594-s4/x86-ROM.log",
+      "bytes": 45,
+      "sha256": "d83d32e087246ec1a392bb90ed0ad131390cf604470fa90fca55e27f712c820a"
+    },
+    {
+      "path": "build/t594-s4/x86-traffic-link.log",
+      "bytes": 1154,
+      "sha256": "ae5d5f15a2005674e89085e12470264a9c8fc3be77405c310b917381901ae396"
+    }
+  ]
+}
