@@ -197,3 +197,12 @@ No release elapsed-time percentage, new optimization or solved-performance
 claim is inferred. Temporary protected copies were removed after process exit.
 Production/test/assets remain unchanged; S4 and T594 still await the required
 acceptance/disposition rather than closing on completed measurement work alone.
+
+## S4 P4 bounded device-path review
+
+An identity-ratio inverse-clock shortcut passes one million current/candidate
+C comparisons per host width, with original overflow rejection preserved.
+The existing S4 review records its proof, small prospective diff and limits.
+PIC unmask/cascade phase ownership prevents blindly dropping periodic refresh;
+several other apparent shortcuts already exist. This is research evidence only,
+not a production fix or a claim that overall emulator throughput is resolved.

@@ -250,3 +250,50 @@ A further optimization needs a bounded design for the common device-work owner,
 with all mutating entry points and event ordering accounted for. These counts
 alone authorize no blanket clock batching, new deadline cache or downgrade.
 They narrow the next research question; they do not close the performance goal.
+
+## P4: Local arithmetic candidate and device-order exclusions
+
+Read the current clock/PIC/PIT paths rather than treating every frequent call
+as redundant. The forward clock conversion already shortcuts identity ratios;
+the inverse `x86_core_machine_clock_domain_source_ticks_until()` does not.
+For a valid identity domain with numerator = denominator = d and phase p < d,
+ceil((k*d-p)/d) is exactly k. A candidate can return k after the existing
+argument/overflow checks. Keeping those checks matters: existing tests require
+overflow rejection even when the mathematical identity would yield a result.
+Malformed phases keep the original path, so this does not silently widen the
+public contract. No cache, persistent state or new interface is needed.
+
+The scratch probe compiles the actual current function alongside a candidate
+with only that four-line branch. On each host width, 1,000,000 deterministic
+cases agree on status and output, including zero ticks, identity/nonidentity
+ratios, valid/invalid phases and 32/64-bit/overflow boundaries. Seed is 12345;
+the xorshift sequence and exact candidate are retained temporarily in
+`build/t594-s4/clock-equivalence.py`. Both runs print
+`CLOCK-EQUIVALENCE:OK cases=1000000`. This is differential arithmetic evidence,
+not an end-to-end speedup or exhaustive proof over all 64-bit inputs; the
+identity above supplies the mathematical justification for valid domains.
+
+OB300's KBC clock uses the default identity ratio; PIT/RTC use explicit
+nonidentity ratios. Therefore this candidate cannot be advertised as removing
+all deadline division or explaining the observed execution deficit. It remains
+a prospective X86 Core change: approximately +4/-0 production lines and a few
+additional rows in the existing rational-clock cases, not a new test framework.
+S4 does not change production or declare this candidate delivered.
+
+Other reviewed paths must retain their semantics:
+
+- PIC refresh is not safely removable just because IRQ mutations also refresh.
+  Board-after advances delayed unmask timers; the subsequent Board-before
+  refresh selects the newly eligible slave request and updates the master
+  cascade. Moving that observation changes the existing phase ordering.
+- An unchanged-level shortcut in `x86_pic_set_inputs()` is not established:
+  level-triggered requests and cascade masks depend on controller state too.
+  An input-level-only cache would omit those dependencies.
+- PIC advance already avoids its eight countdown updates when all are zero;
+  PIT already has a bounded quiet-advance path; clock advance already handles
+  identity and sub-tick cases. These cannot be counted as new optimizations.
+
+The remaining large design question is still reducing per-instruction device
+work without stale deadlines or changed IRQ delivery. This bounded review does
+not prove that the current architecture is optimal, nor justify batching away
+observable boundaries. No actual release, desktop or RDP test was rerun here.

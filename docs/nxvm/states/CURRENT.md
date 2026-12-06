@@ -44,3 +44,9 @@ blocked fallback. Roughly one deadline scan and two Board phase callbacks per
 instruction remain; 5.65% of queries shorten a step. The next design question
 is ordinary device-work frequency, not a presumed runaway single-tick loop.
 Counts are not exclusive runtime percentages or a new production fix.
+
+S4 P4 identifies an exact identity-ratio inverse-clock candidate and verifies
+it against the current C function on one million cases per host width. Existing
+overflow/error behavior is retained. PIC phase dependencies rule out simply
+deleting periodic refresh. The review records scope and a +4-line production
+estimate; no production candidate is merged and no overall speedup is claimed.
