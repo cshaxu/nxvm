@@ -50,3 +50,9 @@ it against the current C function on one million cases per host width. Existing
 overflow/error behavior is retained. PIC phase dependencies rule out simply
 deleting periodic refresh. The review records scope and a +4-line production
 estimate; no production candidate is merged and no overall speedup is claimed.
+
+S4 P5 obtains 3,827 external native x64 worker-PC samples with target/sampler
+exit zero. Routed-read clones account for 12.91% of samples; the scheduler
+symbol accounts for 3.03%. These are not component CPU percentages. The review
+documents the sampler exit-race correction, source and limitations. Next
+research prioritizes memory-route work; no production or artifact change.

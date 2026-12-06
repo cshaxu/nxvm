@@ -297,3 +297,53 @@ The remaining large design question is still reducing per-instruction device
 work without stale deadlines or changed IRQ delivery. This bounded review does
 not prove that the current architecture is optimal, nor justify batching away
 observable boundaries. No actual release, desktop or RDP test was rerun here.
+
+## P5: External native instruction-pointer sampling
+
+Use the unchanged cached x64 libraries and P1 guest runner/quantum observer,
+with no per-instruction instrumentation or changed production object. A separate
+hidden native sampler selects the thread with greatest accumulated CPU time
+after two seconds. It samples its control context using suspend/context/resume
+and sleeps 10 ms between samples. Map ASLR-adjusted executable addresses to the
+nearest `nm` text symbol. Inline callees remain attributed to their containing
+compiled symbol; external-module samples are explicitly unclassified.
+
+An initial run collected 3,738 samples but treated a final SuspendThread failure
+as an unconditional error. Do not count that tool run as passed. The corrected
+sampler checks thread termination, reusing the identical probe EXE for one
+confirmation run. It observes error 5 with GetExitCodeThread succeeding and
+exit code zero: the worker has terminated, not remained suspended. Target and
+sampler both exit zero. This addresses the instrumentation race, not production.
+
+The confirmed run collects 3,827 samples; cumulative suspend/context/resume
+intervals total 0.488756 s. Guest boot, VER, DIR, ten keys and pause complete;
+temporary protected inputs are removed after both processes exit. The JSON
+records the sampler source, EXE/log hashes, all symbol counts and target log.
+
+| Compiled symbol / grouped clones | Samples | Share of samples |
+| --- | ---: | ---: |
+| memory_read_routed, both constprop clones | 494 | 12.91% |
+| _execution_refresh | 234 | 6.11% |
+| ExecInit | 144 | 3.76% |
+| cpu_bus_read_memory | 127 | 3.32% |
+| machine_run | 118 | 3.08% |
+| kbc_keyboard_inputs | 116 | 3.03% |
+| machine_advance_scheduler | 116 | 3.03% |
+| Outside executable | 111 | 2.90% |
+
+These are instruction-pointer sample shares, not exact CPU percentages or
+inclusive call-tree costs. The sampler perturbs execution and Windows sleep
+granularity need not equal 10 ms. This run's boot 54.774 s and DIR 4.707 s do
+not replace P1 release-path timings or constitute an optimization comparison.
+Sampling is x64 only; it cannot establish the x86 hotspot distribution.
+
+The result changes the next research priority: examine ordinary memory-read
+routing and CPU initialization alongside scheduler work, rather than assuming
+the Board alone explains the deficit. Source review shows routed reads may
+scan raw providers, selected aliases and decoded providers; existing two-entry
+page geometry caching only bypasses this for proven plain RAM. Dynamic provider
+acceptance must still be queried, and byte/whole-span routing may differ.
+Do not cache provider results or widen accesses merely because routing is hot.
+First distinguish plain-page hits, misses, provider scans and split accesses;
+any route-index design must preserve priority, decode, failure and mutation
+semantics. This is a concrete next measurement boundary, not a delivered fix.

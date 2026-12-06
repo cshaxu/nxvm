@@ -206,3 +206,13 @@ The existing S4 review records its proof, small prospective diff and limits.
 PIC unmask/cascade phase ownership prevents blindly dropping periodic refresh;
 several other apparent shortcuts already exist. This is research evidence only,
 not a production fix or a claim that overall emulator throughput is resolved.
+
+## S4 P5 native worker-PC sampling
+
+A separate native sampler gathers x64 actual-guest execution locations without
+per-instruction timers. After correcting a sampler shutdown-race classification,
+target and sampler both exit zero; 3,827 samples put routed-read clones at
+12.91% and the scheduler symbol at 3.03%. Counts, sampler source and limits are
+archived in existing S4 evidence. These are sample shares, not inclusive CPU
+costs or speedup. Memory-route work now warrants direct counting before any
+new route-index design. Production, tests and sixteen releases remain unchanged.
