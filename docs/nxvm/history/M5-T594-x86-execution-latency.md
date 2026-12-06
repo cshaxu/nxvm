@@ -255,3 +255,11 @@ guard skips all raw scans across 213.6 million resolutions, eliminating about
 instrumented timing is not a release comparison and DIR still misses budget.
 Disposable media removed; no production or artifact changes. Evidence supports
 the implementation candidate without claiming the performance goal achieved.
+
+## S4 P10 partial-prefix qualification
+
+The existing provider order eliminates scans of impossible partial splitters.
+Both host widths preserve the streamed differential and public registration
+contracts. Candidate +2/-1, no state/API, is ready for the bounded implementation
+batch with raw bound and identity-clock arithmetic. No actual guest rerun,
+production change or new release qualification is claimed.

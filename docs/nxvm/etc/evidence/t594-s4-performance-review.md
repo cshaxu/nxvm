@@ -533,3 +533,45 @@ selection, in addition to its algebraic guard and differential proof. Batch it
 with the identity-clock shortcut for a separately admitted implementation;
 require normal shared-code publication gates after source changes. Do not use
 this research result to close the overall performance goal.
+
+## P10: Reuse existing order for partial-span checks
+
+All production writes to partial_claim are false on append or true only for
+REPLACEMENT_PARTIAL in memory_interface.c. Therefore a possible partial splitter
+is necessarily a replacement provider. The existing decoded_provider_order
+already lists replacement providers first, retaining registration order within
+that tier. Iterate that order and stop at the first non-replacement or the
+selected provider. Keep the existing higher-provider predicate and all overlap,
+CPU-access, zero-size and overflow checks. Raw selection still returns early.
+
+Proof: for a replacement selection, only preceding same-tier partial providers
+can outrank it. For an ordinary/fallback selection, all possible partial splitters
+are in the replacement prefix. No callback occurs inside this helper; querying
+all byte routes still follows the original path when splitting is possible.
+Range changes retain live overlap checks. Registration, removal and rollback
+already maintain the order. Setting partial_claim after registration does not
+change replacement tier, so it does not need another order rebuild.
+
+The scratch production-equivalent diff is memory.c +2/-1, net +1, without a
+new field, helper or interface. Cost becomes O(replacement-prefix length + 1)
+instead of O(all providers), with unchanged worst case. The final stop entry
+still costs an index load and branch; do not claim it is zero-cost.
+
+Both widths match SHA256 across 987,029 behavioral records, including query
+order. Full partial predicates decrease 18,999 to 3,941 in this synthetic matrix;
+the counter excludes the terminating sorted entry. Query/resolution counts
+remain unchanged. Stream hashing avoids retaining the oversized legacy traces.
+The existing public registration smoke also passes both widths, including its
+partial word read/write and error contract. No permanent test was added.
+An initial scratch link accidentally used the differential translation unit's
+main; separate candidate-production.c corrected the harness, not production.
+
+Decoded route queries are different: they return live device disposition and
+error precedence. A cached winning provider would need device invalidation that
+does not currently exist, so do not extend this optimization into that cache.
+No actual guest or performance rerun is warranted for this isolated two-line
+candidate. Combine it with the proved raw bound and identity-clock arithmetic
+in the next implementation scope, then perform actual guest and release gates
+once for the batch. Total production-equivalent candidate scope is three X86
+Core files, +14/-2 net +12 before explanatory comments; one private raw-bound
+field, no public API. S4 remains research-only.

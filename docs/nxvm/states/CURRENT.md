@@ -84,3 +84,9 @@ media. Nine-provider scans would require 1,922,673,645 checks for that run.
 Decoded/partial scans remain substantial; instrumented elapsed time does not
 establish release speedup and DIR still misses 1 s. Implementation selection is
 supported, but production and sixteen artifacts remain unchanged.
+
+S4 P10 identifies a second route simplification: reuse the existing sorted
+replacement prefix for partial checks (+2/-1, no new state). Both-width streamed
+differentials and existing public registration tests pass. Three bounded Core
+candidates now total +14/-2 before comments: raw bound, partial order and identity
+clock. Live decoded query caching is not justified. Production remains unchanged.

@@ -1979,5 +1979,97 @@
     "method": "P6 counters applied to raw-bound candidate; matching-layout P8 Machine archive, cached other archives. Disposable identical DOS fixture and existing interactive driver. Counter object is O3 non-LTO; Machine is paired O3/LTO without PGO.",
     "limitations": "Not a controlled release speed comparison. Guest instruction counts differ with host-paced input, and P6 used the cached production Machine. No x86 guest rerun, native desktop/RDP or new release qualification. No production edits.",
     "media_cleanup": "Driver waited for guest exit and removed both disposable protected inputs."
+  },
+  "partial_order_candidate": {
+    "differential": {
+      "x64-stock": {
+        "sha256": "0bce907a0ea13d15360d9142fb70b254d8a51f338482698328e7d4efa9d12d93",
+        "records": 987029,
+        "counters": [
+          "121477 query calls",
+          "0 cached plain writes",
+          "373401 route resolutions",
+          "18999 partial checks"
+        ]
+      },
+      "x64-candidate": {
+        "sha256": "0bce907a0ea13d15360d9142fb70b254d8a51f338482698328e7d4efa9d12d93",
+        "records": 987029,
+        "counters": [
+          "121477 query calls",
+          "0 cached plain writes",
+          "373401 route resolutions",
+          "3941 partial checks"
+        ]
+      },
+      "x86-stock": {
+        "sha256": "0bce907a0ea13d15360d9142fb70b254d8a51f338482698328e7d4efa9d12d93",
+        "records": 987029,
+        "counters": [
+          "121477 query calls",
+          "0 cached plain writes",
+          "373401 route resolutions",
+          "18999 partial checks"
+        ]
+      },
+      "x86-candidate": {
+        "sha256": "0bce907a0ea13d15360d9142fb70b254d8a51f338482698328e7d4efa9d12d93",
+        "records": 987029,
+        "counters": [
+          "121477 query calls",
+          "0 cached plain writes",
+          "373401 route resolutions",
+          "3941 partial checks"
+        ]
+      }
+    },
+    "registration": [
+      {
+        "width": "x64",
+        "stage": "compile",
+        "exit": 0,
+        "seconds": 0.38243370002601296,
+        "output": ""
+      },
+      {
+        "width": "x64",
+        "stage": "link",
+        "exit": 0,
+        "seconds": 21.574351000017487,
+        "output": "lto-wrapper.exe: warning: using serial compilation of 11 LTRANS jobs\nlto-wrapper.exe: note: see the '-flto' option documentation for more information\n"
+      },
+      {
+        "width": "x64",
+        "stage": "run",
+        "exit": 0,
+        "seconds": 1.529610599973239,
+        "output": "CORE-MEMORY-DEVICE:OK\r\n"
+      },
+      {
+        "width": "x86",
+        "stage": "compile",
+        "exit": 0,
+        "seconds": 0.41783779999241233,
+        "output": ""
+      },
+      {
+        "width": "x86",
+        "stage": "link",
+        "exit": 0,
+        "seconds": 24.959022199967876,
+        "output": "lto-wrapper.exe: warning: using serial compilation of 11 LTRANS jobs\nlto-wrapper.exe: note: see the '-flto' option documentation for more information\n"
+      },
+      {
+        "width": "x86",
+        "stage": "run",
+        "exit": 0,
+        "seconds": 0.15230090008117259,
+        "output": "CORE-MEMORY-DEVICE:OK\r\n"
+      }
+    ],
+    "candidate_diff": "--- memory.c\n+++ candidate.c\n@@ -222,7 +222,8 @@\n     const lib_u64 end = (lib_u64)physical + bytes;\n     for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {\n         const x86_core_machine_memory_device_provider *candidate =\n-            &ram->connect.device_providers[index];\n+            &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];\n+        if (!candidate->replacement || candidate == selected) break;\n \n         if (candidate->partial_claim && candidate->bytes != 0u &&\n             (!candidate->cpu_only || cpu_access) &&\n",
+    "production_source_sha256": "e21b4bf18b35a6f9e1a1969a2ab944011fa306c19b122ea2ec9e9c555929c6bb",
+    "method": "Existing S1 randomized fixture with query events; streamed stdout SHA256, no retained full trace. Reuse existing public registration test, candidate object precedes cached Machine archive; no private layout change.",
+    "limits": "Counts are full partial predicates evaluated, excluding the terminating sorted entry. No candidate actual guest run, release qualification or timing benefit claimed."
   }
 }
