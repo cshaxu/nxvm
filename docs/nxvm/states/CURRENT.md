@@ -31,3 +31,9 @@ S3; accepted 717 unit and 48 integration passes per width are reused, not rerun.
 Disposable card/disk copies were removed after worker exit; external masters
 and user assets are unchanged. Small replay material remains in build/t594-s4
 for owner review under the stated budget. T594 remains open.
+
+S4 P2 qualifies the previously missing call-count boundary: both widths and
+three neutral workloads retain 1:1 CPU/retirement publication, with no nested
+publication. Intrusive short-interval estimates are rejected as production
+percentages. Actual Board scheduler split counts remain the next research
+boundary; no new production optimization is claimed or admitted by this result.

@@ -156,3 +156,42 @@ fault and memory ordering; it cannot be justified by a DOS-only special case.
 S4 presents the measured shortfall for owner acceptance. T closure or additional
 implementation requires an honest disposition of the unchanged one-second
 budget, not a declaration that all performance goals passed.
+
+## P2: Validate the attribution boundary before optimizing from it
+
+Continued research from 7a4379ace leaves production and artifacts unchanged.
+The zero-count LTO experiment is superseded only as a call-count method, not
+as a release timing measurement. Compile the scratch caller, observer and the
+unchanged Machine translation unit with O3 without LTO; link the remaining
+cached release archives. This preserves the linker boundaries being observed.
+The reused scratch traffic declaration's const owner-pointer warning is fixed.
+
+On both widths, each register/RAM/ROM workload still completes one million
+instructions, result 53,392 and its original tick total. Each has exactly one
+million CPU refresh calls and one million elapsed-time publications. Count-only
+and one-in-257 sampled variants agree. A separate depth counter finds zero
+publications nested inside CPU refresh in all six workload/width pairs. This
+rules out duplicate retirement/publication in these neutral cases; it does not
+prove the same for external waits or a real board's split scheduler advances.
+
+The short-interval timing estimates are rejected as percentages. For example,
+x64 register sampling estimates 0.3770 s CPU plus 0.0623 s publication against
+0.3791 s total. The nesting check rules out overlap as the explanation in that
+case. QPC-call perturbation, sampling extrapolation and the changed compilation
+boundary prevent interpreting those figures as exclusive production costs.
+No optimization, rollback or performance claim is selected from them.
+
+The useful next measurement is operation counts inside the actual board-equipped
+path: publication calls versus scheduler iterations and the reason each advance
+is split. Keep those distinct from elapsed-time attribution. If exact release
+function shares are needed, use qualified non-intrusive sampling rather than
+scaling nanosecond-sized intervals around every candidate boundary. In
+particular, do not assume the 1:1 neutral-case result means the live Board path
+has no repeated work.
+
+Source review also rejects a naive opcode guard around the string/port timing
+evaluator: its non-string path clears `source_repeat_active`. Merely skipping
+the call would leave state with a different lifetime. This is a reason to
+preserve ownership while researching dispatch costs, not proof that all timing
+selection is optimal. A new production optimization still requires a concrete
+equivalence argument and the normal receiving qualification.

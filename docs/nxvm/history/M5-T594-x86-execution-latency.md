@@ -171,3 +171,16 @@ permanent tests or assets. Temporary protected copies were removed after exit.
 Executor evidence review and coordinator scope/claims review precede the
 governance-only delivery. S4 awaits acceptance; T594 is not closed and does not
 claim that the emulator performance goal has been achieved.
+
+## S4 P2 measurement-boundary qualification
+
+The continuing goal prompted a bounded follow-up to P1's zero-call LTO probe.
+An isolated non-LTO Machine object restores observable call boundaries while
+the other cached archives remain unchanged. Both widths and three neutral
+workloads preserve counts, ticks and results; CPU refresh/publication are 1:1.
+Separate nesting checks reject overlap, while short-interval sampling estimates
+exceed total time and are therefore rejected as production cost percentages.
+The [review](../etc/evidence/t594-s4-performance-review.md) and existing JSON
+retain this distinction. Board scheduler split counts remain to investigate;
+no root-cause fix or complete performance qualification is claimed. No tracked
+source, tests, configuration or release artifact changed.
