@@ -246,3 +246,12 @@ five fixed-work pairs per width preserve guest semantics. The evidence records
 short timing results without attributing plain-RAM variation to raw-scan work.
 The bounded candidate is ready for implementation selection, not merged or
 release-qualified. No source, permanent tests, manifests or artifacts changed.
+
+## S4 P9 actual guest candidate counts
+
+The x64 candidate completes the existing DOS/input/pause driver. Its raw-bound
+guard skips all raw scans across 213.6 million resolutions, eliminating about
+1.923 billion candidate checks for this workload. Decoded/partial work remains;
+instrumented timing is not a release comparison and DIR still misses budget.
+Disposable media removed; no production or artifact changes. Evidence supports
+the implementation candidate without claiming the performance goal achieved.

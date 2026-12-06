@@ -77,3 +77,10 @@ differences do not establish causal speedup; non-ROM probes have no providers.
 The raw-bound candidate is sufficiently qualified for implementation selection,
 but remains scratch-only. Actual guest candidate and release qualification are
 not claimed. T/S remain open pending review and implementation scope decision.
+
+S4 P9 confirms actual x64 guest work reduction: 213,630,405 resolutions,
+zero raw candidate checks, successful DOS/input/pause probe and removed scratch
+media. Nine-provider scans would require 1,922,673,645 checks for that run.
+Decoded/partial scans remain substantial; instrumented elapsed time does not
+establish release speedup and DIR still misses 1 s. Implementation selection is
+supported, but production and sixteen artifacts remain unchanged.

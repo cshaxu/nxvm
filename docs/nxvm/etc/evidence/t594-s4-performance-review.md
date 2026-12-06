@@ -498,3 +498,38 @@ release artifacts remain unchanged. The next implementation batch should
 combine this bounded change with the already-proved identity-clock shortcut,
 then perform actual guest receiving after the batch, rather than repeatedly
 booting DOS for each isolated arithmetic change.
+
+## P9: Actual guest raw-bound work reduction
+
+Use the P6 counters on the candidate memory source, the P8 matching-layout
+Machine archive and cached outer archives. An include/type search confirms
+X86 NXVM and OB300 do not directly reference private t_ram/t_ram_connect.
+The existing hidden x64 interactive driver completes DOS startup, VER, DIR,
+ten key echoes and pause; exit zero. Temporary card and disk are removed after
+worker exit. A first hidden launcher exited before creating runner/media or
+results; after verifying it absent, the managed background run completed.
+
+Across 213,630,405 resolutions, raw checks and raw query calls are both zero.
+The original scan would examine all nine registered providers per resolution:
+1,922,673,645 candidate checks for this measured run. This is a counterfactual
+operation count from the unchanged nine-provider configuration, not an elapsed
+time estimate. P6's separate run had 211,159,494 resolutions and 1,900,435,446
+checks; host-paced input means total work is not byte-for-byte identical.
+
+The candidate still performs 1,198,289,186 decoded checks and 337,072,891 decoded
+queries, plus 799,836,756 partial-route checks. These remain real work, not proof
+that their dynamic decisions can be deleted. The lower-bound optimization fixes
+one generic hot path; it does not resolve all execution overhead.
+
+Recorded candidate observations are DOS prompt 53.144 s, VER 53.529 s, DIR
+4.968 s, key echo at most 48 ms and pause 16 ms. DIR still exceeds its 1 s
+budget. Counters and non-PGO Machine objects differ from release configuration;
+these times are not release qualification or a causal speedup against P6/P1.
+No native Window/RDP run or x86 guest rerun is claimed. P7/P8 retain both-width
+semantic coverage. Production, permanent tests and sixteen releases unchanged.
+
+Coordinator conclusion: the actual workload now substantiates the raw-bound
+selection, in addition to its algebraic guard and differential proof. Batch it
+with the identity-clock shortcut for a separately admitted implementation;
+require normal shared-code publication gates after source changes. Do not use
+this research result to close the overall performance goal.

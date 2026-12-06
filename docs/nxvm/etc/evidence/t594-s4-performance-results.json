@@ -1947,5 +1947,37 @@
       "raw-atomicity.py": "9dbf98bd77b387cb09555de9eb1c14fa59a9b351c2cb301645820f97303b0a44"
     },
     "limits": "One short sequential timing pass per workload, not a stable speedup estimate. No production change, actual guest candidate run, native Window/RDP validation or new release qualification. Non-ROM workloads have no providers, so their timing changes cannot be attributed to skipped raw scans."
+  },
+  "raw_bound_guest_counts": {
+    "width": "x64",
+    "driver_exit": 0,
+    "counts": {
+      "reads": 190564927,
+      "fetches": 116398131,
+      "plain": 65418757,
+      "route": 213630405,
+      "route_read": 206264446,
+      "raw_checks": 0,
+      "alias_checks": 0,
+      "decoded_checks": 1198289186,
+      "raw_queries": 0,
+      "decoded_queries": 337072891,
+      "split_reads": 0,
+      "provider_reads": 125142068,
+      "parity_bytes": 0,
+      "cache_current": 107399290,
+      "cache_previous": 79041864,
+      "cache_miss": 4123773,
+      "negative_current": 73800034,
+      "negative_previous": 50054909,
+      "partial_checks": 799836756,
+      "partial_calls": 106985821
+    },
+    "target_log": "F1 ms=27750\nDOS prompt ms=53144\nDOS VER ms=53529\nDIR to ready prompt ms=4968\nkey A ms=16\nkey B ms=16\nkey C ms=16\nkey D ms=15\nkey E ms=32\nkey F ms=16\nkey G ms=33\nkey H ms=16\nkey I ms=32\nkey J ms=48\npause ms=16\nMEMORY reads=190564927 fetches=116398131 plain=65418757 route=213630405 route_read=206264446 raw_checks=0 alias_checks=0 decoded_checks=1198289186 raw_queries=0 decoded_queries=337072891 split_reads=0 provider_reads=125142068 parity_bytes=0 cache_current=107399290 cache_previous=79041864 cache_miss=4123773 negative_current=73800034 negative_previous=50054909 partial_checks=799836756 partial_calls=106985821\nqpc_hz=10000000 stride=0\nworker_cpu_s=54.500000\nphase 0 retired=45938826 guest_ticks=254785783\ncore_run calls=11216 samples=11216 qpc=555899451 estimated_wall_s=55.589945\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nworker_cpu_s=5.437500\nphase 1 retired=3678208 guest_ticks=16483158\ncore_run calls=898 samples=898 qpc=55091262 estimated_wall_s=5.509126\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\n",
+    "probe_source_sha256": "b843ef057af398fd6b788cf786800a6c90414f601b85bc13b0e8d89744768358",
+    "driver_sha256": "52626423d518289f5484f1070497974a09aaef3a8e2c3074efe17db217afe7ed",
+    "method": "P6 counters applied to raw-bound candidate; matching-layout P8 Machine archive, cached other archives. Disposable identical DOS fixture and existing interactive driver. Counter object is O3 non-LTO; Machine is paired O3/LTO without PGO.",
+    "limitations": "Not a controlled release speed comparison. Guest instruction counts differ with host-paced input, and P6 used the cached production Machine. No x86 guest rerun, native desktop/RDP or new release qualification. No production edits.",
+    "media_cleanup": "Driver waited for guest exit and removed both disposable protected inputs."
   }
 }
