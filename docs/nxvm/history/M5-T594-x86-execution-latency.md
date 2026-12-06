@@ -184,3 +184,16 @@ The [review](../etc/evidence/t594-s4-performance-review.md) and existing JSON
 retain this distinction. Board scheduler split counts remain to investigate;
 no root-cause fix or complete performance qualification is claimed. No tracked
 source, tests, configuration or release artifact changed.
+
+## S4 P3 actual Board scheduler counts
+
+Both host widths complete the real guest probe with an isolated counted
+scheduler object. Aggregate retired instructions equal time publications and
+scheduler entries. Iterations are about 1.059 times publications; every extra
+iteration is accounted for by an earlier deadline. L1/blocked fallback is zero.
+About one deadline query and two Board callbacks per instruction remain.
+The existing review/JSON retain counts, source hashes and measurement limits.
+No release elapsed-time percentage, new optimization or solved-performance
+claim is inferred. Temporary protected copies were removed after process exit.
+Production/test/assets remain unchanged; S4 and T594 still await the required
+acceptance/disposition rather than closing on completed measurement work alone.

@@ -195,3 +195,58 @@ the call would leave state with a different lifetime. This is a reason to
 preserve ownership while researching dispatch costs, not proof that all timing
 selection is optimal. A new production optimization still requires a concrete
 equivalence argument and the normal receiving qualification.
+
+## P3: Count the real Board scheduler work
+
+From 678aa0bf9, replace only the scheduler translation unit in the disposable
+guest probe with an O3/non-LTO copy containing worker-owned counters. The rest
+uses cached release archives. Count publication, scheduler entry/iterations,
+deadline queries, split reasons and before/after callbacks; do not put timers
+around these short functions. Both host widths complete the original actual
+guest boot, VER, DIR, ten input checks and pause. Temporary card/disk copies are
+removed after the child exits. No production or published artifact is replaced.
+
+| Aggregate whole guest probe | x64 | x86 |
+| --- | ---: | ---: |
+| Retired instructions / time publications / scheduler entries | 49,436,810 | 49,121,418 |
+| Scheduler iterations | 52,359,113 | 52,023,919 |
+| Deadline queries inside scheduler | 51,703,957 | 51,372,704 |
+| Earlier-deadline splits | 2,922,303 | 2,902,501 |
+| L1 or blocked one-tick fallback | 0 | 0 |
+| One-tick intervals, all causes | 1,308,665 | 1,301,088 |
+| Guest ticks advanced | 270,199,617 | 268,334,030 |
+| Before callbacks and after callbacks, each | 52,359,113 | 52,023,919 |
+
+Every publication enters the scheduler once. Iterations equal publications
+plus earlier-deadline splits exactly. The aggregate retired count equals the
+publication count on each width. Phase-specific retired/publication counts
+differ slightly because the control thread changes phase within a Core quantum;
+their aggregate is the relevant invariant. JSON retains the separate phases.
+
+This rejects the proposed explanation that these runs degenerate into one
+iteration for every guest tick: scheduler amplification is about 1.059 on both
+widths, not 5.5. It also rejects an active L1 compatibility fallback as their
+cause. It does not establish an exclusive percentage of runtime: this local
+object changes compilation and adds counters, so its elapsed times must not
+replace P1's release-path measurements.
+
+The real repeated workload is still substantial: about one full deadline scan
+and two Board phase callbacks per instruction. Only about 5.65% of deadline
+queries shorten that iteration. The remaining queries are not automatically
+redundant; CPU I/O, input, DMA, IRQ callbacks and profile hooks may change the
+next event. A cached answer without complete invalidation would be incorrect.
+The measured frequency motivates research into reducing ordinary per-instruction
+device work, rather than deleting the relatively few genuine event splits.
+
+Source review confirms that Board-before advances PIT, optional profile logic,
+PIC and media readiness; Board-after advances RTC, keyboard, PIC and video.
+Clock ratios already have identity and below-one-tick arithmetic shortcuts.
+The earlier eligibility-copy optimization is also already present: deterministic
+machines without an observer omit that Machine observation reconstruction.
+Neither an already-implemented shortcut nor disabling tracing/timing can be
+reported as a new fix. Existing S1 rejection cases remain binding.
+
+A further optimization needs a bounded design for the common device-work owner,
+with all mutating entry points and event ordering accounted for. These counts
+alone authorize no blanket clock batching, new deadline cache or downgrade.
+They narrow the next research question; they do not close the performance goal.

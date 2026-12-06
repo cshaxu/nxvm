@@ -1238,5 +1238,107 @@
         "sha256": "7ee7d6e9a884ccc9c7e80049eee3c4b60cb29f1ef6675a55817f0682fa0bc32c"
       }
     ]
+  },
+  "s4_p3_board_counts": {
+    "baseline": "678aa0bf9",
+    "rows": [
+      {
+        "width": "x64",
+        "retired": 49436810,
+        "phases": [
+          {
+            "phase": 0,
+            "publications": 45814810,
+            "advances": 45814810,
+            "iterations": 48571487,
+            "queries": 47964121,
+            "l1": 0,
+            "blocked": 0,
+            "earlier": 2756677,
+            "one_tick": 1213289,
+            "ticks": 254049145,
+            "before": 48571487,
+            "after": 48571487
+          },
+          {
+            "phase": 1,
+            "publications": 3622000,
+            "advances": 3622000,
+            "iterations": 3787626,
+            "queries": 3739836,
+            "l1": 0,
+            "blocked": 0,
+            "earlier": 165626,
+            "one_tick": 95376,
+            "ticks": 16150472,
+            "before": 3787626,
+            "after": 3787626
+          }
+        ],
+        "log_sha256": "63502bbf3eb14e4dfb2cf0ad912c13d6c7b9cd0183541c3bceac8c0a5e913e04"
+      },
+      {
+        "width": "x86",
+        "retired": 49121418,
+        "phases": [
+          {
+            "phase": 0,
+            "publications": 45541065,
+            "advances": 45541065,
+            "iterations": 48280029,
+            "queries": 47676467,
+            "l1": 0,
+            "blocked": 0,
+            "earlier": 2738964,
+            "one_tick": 1205919,
+            "ticks": 252430510,
+            "before": 48280029,
+            "after": 48280029
+          },
+          {
+            "phase": 1,
+            "publications": 3580353,
+            "advances": 3580353,
+            "iterations": 3743890,
+            "queries": 3696237,
+            "l1": 0,
+            "blocked": 0,
+            "earlier": 163537,
+            "one_tick": 95169,
+            "ticks": 15903520,
+            "before": 3743890,
+            "after": 3743890
+          }
+        ],
+        "log_sha256": "71a76b9a99e32735c6b001e579187bc6df12ae967d9ddf82b63c5897b0f9a06f"
+      }
+    ],
+    "method": "One local instrumented O3/non-LTO scheduler object, cached remaining release archives, same actual guest DOS harness. Operation counts only; not release elapsed-time qualification.",
+    "phase_contract": "0 includes start, VER and typed DIR; 1 includes DIR, input and pause. Main-thread phase changes can cut a Core quantum; aggregate counts are authoritative.",
+    "phases_complete": true,
+    "temporary_card_and_disk_removed": true,
+    "inputs": [
+      {
+        "path": "build/t594-s4/board-count.py",
+        "sha256": "d764c9e4a95cba04ecb85b31447fe4a3b7a35ba709adcfe9bec5814cf55a19d1"
+      },
+      {
+        "path": "build/t594-s4/board-count/scheduler.c",
+        "sha256": "bd946487c320910bd3954d5cc35f48b510fbad4f1fba000dfdeb39223c9cee5f"
+      },
+      {
+        "path": "build/t594-s4/board-count/observer-input.c",
+        "sha256": "71b4f4e8b3c0adc862176b575aaac5eb549eb0069e7011f8dc5f86452bac23fb"
+      },
+      {
+        "path": "build/t594-s4/board-count/driver.py",
+        "sha256": "d6ec5677fab3b4580098467a5b0678fbbaf163de056636e1d1dd5ab91714a01c"
+      },
+      {
+        "path": "src/x86-core/machine/machine_scheduler.c",
+        "sha256": "2841eb3038adaae425876ea7c1215d4d029dd89011657e0915b0254c829e9821"
+      }
+    ],
+    "full_log_sha256": "8335d7274a6b8a40dbff09f7551765fd19caaaad69123b770af86de57ae0b21e"
   }
 }

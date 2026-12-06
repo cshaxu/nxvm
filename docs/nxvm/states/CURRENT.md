@@ -37,3 +37,10 @@ three neutral workloads retain 1:1 CPU/retirement publication, with no nested
 publication. Intrusive short-interval estimates are rejected as production
 percentages. Actual Board scheduler split counts remain the next research
 boundary; no new production optimization is claimed or admitted by this result.
+
+S4 P3 completes actual Board operation counts on both widths: one publication
+per retirement, about 1.059 scheduler iterations per publication, and zero L1/
+blocked fallback. Roughly one deadline scan and two Board phase callbacks per
+instruction remain; 5.65% of queries shorten a step. The next design question
+is ordinary device-work frequency, not a presumed runaway single-tick loop.
+Counts are not exclusive runtime percentages or a new production fix.
