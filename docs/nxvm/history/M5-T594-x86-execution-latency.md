@@ -269,3 +269,23 @@ production change or new release qualification is claimed.
 All three candidates pass the existing registration/clock/scheduler tests on
 both widths. Shared production admission remains separate from this focused
 scratch result; scope confirmation is pending. No source or release change.
+
+## S4 P16 acceptance and closure
+
+Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
+artifact/verification delivery P13–P15 (3917b053d, ba65dc774, 2243a35c1).
+The coordinator reviewed the actual X86 Core source, tests and manifests;
+only the raw lower bound, existing replacement order and exact identity
+clock conversion changed. Both widths passed 717 unit and 48 integration
+tests, and all sixteen published EXE identities and hashes were reconciled.
+Non-EXE assets were unchanged. This closure does not change the release.
+
+Boot, input echo and pause met their existing budgets in the DOS probe.
+DIR took 4.689 s x64 and 5.718 s x86 against 1 s. Same-session x64 alternation
+did not reproduce a stable regression, and the profile changes prevent
+assigning the difference to any one optimization. Native Window and RDP
+latency were not remeasured. [Results](../etc/evidence/t594-s4-implementation-results.json)
+contain the measurements and the release hashes.
+
+S4 is closed. T594 remains open with the latency gap and the cost of decoded
+device routing still under investigation. Its completion conditions stand.
