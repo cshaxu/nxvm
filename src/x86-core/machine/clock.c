@@ -92,6 +92,11 @@ lib_status x86_core_machine_clock_domain_source_ticks_until(
          delivered_ticks > LIB_UINT64_MAX / domain->denominator)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
+    /* Preserve validation above, including overflow, before the exact identity. */
+    if (domain->numerator == domain->denominator && domain->phase < domain->denominator) {
+        *out_source_ticks = delivered_ticks;
+        return LIB_STATUS_OK;
+    }
     required = delivered_ticks * domain->denominator;
     if (required <= domain->phase) {
         *out_source_ticks = 1u;

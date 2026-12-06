@@ -275,6 +275,7 @@ static lib_i32 registration_mixed_tiers(void)
     priority_provider ordinary = {0x33u, LIB_FALSE};
     priority_provider fallback = {0x44u, LIB_FALSE};
     lib_u8 value = 0u;
+    lib_u8 highest = 0x55u;
     lib_i32 failed = 0;
 
     if (x86_core_machine_memory_initialize_for(&memory, 0x10000u, LIB_NULL) !=
@@ -288,6 +289,9 @@ static lib_i32 registration_mixed_tiers(void)
         1u, priority_read, overlay_write, priority_query, &replacement, LIB_NULL) != LIB_STATUS_OK;
     failed |= x86_core_machine_memory_register_raw_overlay_device_provider(&memory, 0x8000u,
         1u, priority_read, overlay_write, priority_query, &raw, LIB_NULL) != LIB_STATUS_OK;
+    failed |= x86_core_machine_memory_register_raw_overlay_device_provider(&memory,
+        LIB_UINT32_MAX, 1u, overlay_read, overlay_write, overlay_query,
+        &highest, LIB_NULL) != LIB_STATUS_OK;
     x86_core_machine_memory_freeze_mappings(&memory);
     failed |= x86_core_machine_memory_read_physical(&memory, 0x8000u,
         (lib_uptr)&value, 1u, LIB_TRUE) != LIB_STATUS_OK || value != raw.value;
@@ -300,6 +304,12 @@ static lib_i32 registration_mixed_tiers(void)
     ordinary.decline = LIB_TRUE;
     failed |= x86_core_machine_memory_read_physical(&memory, 0x8000u,
         (lib_uptr)&value, 1u, LIB_TRUE) != LIB_STATUS_OK || value != fallback.value;
+    x86_core_machine_memory_unregister_owner(&memory, &raw);
+    failed |= memory.connect.raw_provider_first != LIB_UINT32_MAX ||
+        x86_core_machine_memory_read_physical(&memory, LIB_UINT32_MAX,
+            (lib_uptr)&value, 1u, LIB_TRUE) != LIB_STATUS_OK || value != highest;
+    x86_core_machine_memory_unregister_owner(&memory, &highest);
+    failed |= memory.connect.raw_provider_first != LIB_UINT32_MAX;
     x86_core_machine_memory_finalize(&memory);
     return failed;
 }
@@ -334,15 +344,17 @@ static lib_i32 registration_matching_capacity(void)
 
 /* Registry representation is checked here, at Machine's owner. Outer device
  * tests exercise their own configuration and callbacks through public APIs. */
-static lib_i32 registration_atomicity(lib_u32 mode)
+static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
 {
     x86_core_machine machine = {.lifecycle = X86_CORE_MACHINE_INITIALIZED};
     t_ram *memory = &machine.executor_memory;
+    const x86_core_machine_memory_provider_mode route_mode = raw ?
+        X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY : X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT;
     x86_core_machine_memory_device_route routes[2] = {
         {0x80000000u, 1u, {overlay_read, overlay_write, overlay_query},
-            X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL},
+            route_mode, LIB_NULL},
         {0x80000100u, 1u, {overlay_read, overlay_write, overlay_query},
-            X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL}
+            route_mode, LIB_NULL}
     };
     const x86_core_machine_memory_parity_config parity = {
         2u * 1024u * 1024u, registration_fault
@@ -386,9 +398,10 @@ static lib_i32 registration_atomicity(lib_u32 mode)
         memory->connect.write_observer_count != observers_before ||
         memory->connect.parity != parity_before;
 
+    if (raw && mode != 2u) failed |= memory->connect.raw_provider_first != LIB_UINT32_MAX;
     x86_core_machine_memory_unregister_owner(memory, &filler);
     if (mode == 2u) x86_core_machine_memory_release_parity(memory);
-    routes[1].mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT;
+    routes[1].mode = route_mode;
     failed |= x86_core_machine_install_memory_device_routes(&machine, routes, 2u,
         registration_observer, &parity, &owner) != LIB_STATUS_OK ||
         memory->connect.device_provider_count != 2u ||
@@ -396,12 +409,16 @@ static lib_i32 registration_atomicity(lib_u32 mode)
         memory->connect.parity_owner != &owner ||
         memory->connect.device_providers[0].owner != &owner ||
         memory->connect.device_providers[1].owner != &owner ||
-        !memory->connect.device_providers[0].replacement ||
-        !memory->connect.device_providers[1].replacement ||
+        memory->connect.device_providers[0].raw_decode != raw ||
+        memory->connect.device_providers[1].raw_decode != raw ||
+        memory->connect.device_providers[0].replacement != !raw ||
+        memory->connect.device_providers[1].replacement != !raw ||
         memory->connect.write_observers[0].owner != &owner;
+    if (raw) failed |= memory->connect.raw_provider_first != 0x80000000u;
     failed |= x86_core_machine_remove_memory_device_routes(&machine, &owner) !=
         LIB_STATUS_OK || memory->connect.device_provider_count != 0u ||
         memory->connect.write_observer_count != 0u || memory->connect.parity != 0u;
+    if (raw) failed |= memory->connect.raw_provider_first != LIB_UINT32_MAX;
     x86_core_machine_memory_finalize(memory);
     return failed;
 }
@@ -1045,7 +1062,7 @@ lib_i32 main(void)
         cpu_overlay_contract() || movable_range_contract() || ambiguous_range_contract();
 
     for (lib_u32 mode = 0u; mode < 5u; ++mode)
-        failed |= registration_atomicity(mode);
+        failed |= registration_atomicity(mode, LIB_FALSE) || registration_atomicity(mode, LIB_TRUE);
     failed |= x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK || machine == LIB_NULL;
     if (!failed) failed |= x86_core_machine_install_memory_device_routes(machine,
         &provider, 1u, LIB_NULL, LIB_NULL, &overlay) != LIB_STATUS_OK ||

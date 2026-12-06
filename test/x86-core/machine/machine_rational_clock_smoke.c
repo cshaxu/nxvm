@@ -105,6 +105,7 @@ static lib_i32 rational_clock_deadline_contract(void)
             (lib_u64)LIB_UINT32_MAX + 1u},
         {{LIB_UINT32_MAX, LIB_UINT32_MAX, 0u}, (lib_u64)LIB_UINT32_MAX + 2u,
             (lib_u64)LIB_UINT32_MAX + 2u},
+        {{7u, 7u, 6u}, 1u, 1u}, {{7u, 7u, 6u}, LIB_UINT32_MAX, LIB_UINT32_MAX},
         {{1u, 1u, 0u}, LIB_UINT64_MAX, LIB_UINT64_MAX}
     };
     x86_core_machine_clock_domain domain = {0};

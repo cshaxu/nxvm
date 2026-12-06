@@ -102,7 +102,10 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     physical_end = (lib_u64)physical + bytes;
-    for (index = 0u; index < ram->connect.device_provider_count; ++index) {
+    /* Raw ranges are immutable between registration-order rebuilds. */
+    const lib_uptr raw_count = physical < ram->connect.raw_provider_first ?
+        0u : ram->connect.device_provider_count;
+    for (index = 0u; index < raw_count; ++index) {
         const x86_core_machine_memory_device_provider *provider =
             &ram->connect.device_providers[index];
 
@@ -222,7 +225,9 @@ static lib_bool x86_core_machine_memory_partial_can_split(const t_ram *ram,
     const lib_u64 end = (lib_u64)physical + bytes;
     for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
         const x86_core_machine_memory_device_provider *candidate =
-            &ram->connect.device_providers[index];
+            &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];
+        /* Only preceding replacement providers can partially override this route. */
+        if (!candidate->replacement || candidate == selected) break;
 
         if (candidate->partial_claim && candidate->bytes != 0u &&
             (!candidate->cpu_only || cpu_access) &&
@@ -475,10 +480,14 @@ static void x86_core_machine_memory_append_write_observer(t_ram *ram,
 void x86_core_machine_memory_order_devices(t_ram *ram)
 {
     lib_uptr position = 0u;
+    ram->connect.raw_provider_first = LIB_UINT32_MAX;
     for (lib_u8 tier = 0u; tier < 3u; ++tier) {
         for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
             const x86_core_machine_memory_device_provider *provider =
                 &ram->connect.device_providers[index];
+            if (tier == 0u && provider->raw_decode &&
+                provider->physical_start < ram->connect.raw_provider_first)
+                ram->connect.raw_provider_first = provider->physical_start;
             const lib_u8 provider_tier = provider->replacement ? 0u :
                 provider->fallback ? 2u : 1u;
             if (provider_tier == tier)
