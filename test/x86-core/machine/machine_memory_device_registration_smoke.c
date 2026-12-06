@@ -1035,6 +1035,45 @@ static lib_i32 masked_span_contract(void)
     return failed;
 }
 
+static lib_i32 route_geometry_instances(void)
+{
+    const x86_core_machine_executor_config config = {
+        .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80386};
+    const x86_core_machine_memory_device_route move = {
+        0x1000u, 1u, {overlay_read, overlay_write, overlay_query},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
+    const x86_core_machine_memory_device_route keep_routed = {
+        0x200fu, 1u, {overlay_read, overlay_write, overlay_query},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
+    x86_core_machine *machines[2] = {LIB_NULL, LIB_NULL};
+    lib_u8 data[2] = {0x11u, 0x22u};
+    lib_u8 dummy = 0u;
+    lib_u8 value = 0u;
+    lib_i32 failed = 0;
+    for (lib_size i = 0u; i < 2u && !failed; ++i) {
+        failed = x86_core_machine_neutral_create(&config, &machines[i]) != LIB_STATUS_OK ||
+            x86_core_machine_install_memory_device_routes(machines[i], &move,
+                1u, LIB_NULL, LIB_NULL, &data[i]) != LIB_STATUS_OK ||
+            x86_core_machine_install_memory_device_routes(machines[i], &keep_routed,
+                1u, LIB_NULL, LIB_NULL, &dummy) != LIB_STATUS_OK ||
+            x86_core_machine_freeze_execution_providers(machines[i]) != LIB_STATUS_OK ||
+            x86_core_machine_reset(machines[i]) != LIB_STATUS_OK ||
+            x86_core_machine_memory_read(machines[i], 0x2000u, &value, 1u) != LIB_STATUS_OK ||
+            value != 0u;
+    }
+    if (!failed) failed =
+        x86_core_machine_set_memory_device_range(machines[1], &data[1], 0x2000u, 1u) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[1] ||
+        x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
+        x86_core_machine_set_memory_device_range(machines[0], &data[0], 0x2000u, 1u) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[0] ||
+        x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[1] ||
+        x86_core_machine_set_memory_device_range(machines[1], &data[1], 0u, 0u) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != 0u;
+    for (lib_size i = 0u; i < 2u; ++i) x86_core_machine_destroy(machines[i]);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     const x86_core_machine_executor_config config = {
@@ -1059,7 +1098,8 @@ lib_i32 main(void)
         registration_matching_capacity() ||
         registration_standard_transaction() ||
         registration_failure_observer_contract() || instruction_read_contract() ||
-        cpu_overlay_contract() || movable_range_contract() || ambiguous_range_contract();
+        cpu_overlay_contract() || movable_range_contract() || ambiguous_range_contract() ||
+        route_geometry_instances();
 
     for (lib_u32 mode = 0u; mode < 5u; ++mode)
         failed |= registration_atomicity(mode, LIB_FALSE) || registration_atomicity(mode, LIB_TRUE);

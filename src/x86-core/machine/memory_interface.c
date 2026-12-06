@@ -165,6 +165,8 @@ lib_status x86_core_machine_set_memory_device_range(x86_core_machine *machine,
     old_bytes = selected->bytes;
     selected->physical_start = physical_start;
     selected->bytes = bytes;
+    machine->executor_memory.data.route_pages[0].key =
+        machine->executor_memory.data.route_pages[1].key = 0u;
     if (old_bytes != 0u)
         x86_core_machine_signal_memory_decode_change(machine, old_start, old_bytes);
     if (bytes != 0u)

@@ -9,6 +9,43 @@
 #define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u
 #define X86_CORE_MACHINE_MEMORY_PAGE_BYTES (1u << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT)
 
+/* A key identifies a decoded page, and zero represents an unused entry.
+ * Eligibility depends only on registered ranges, never on query results. */
+static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,
+    t_ram_data *cache, lib_u32 address)
+{
+    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;
+    if (cache->route_pages[0].key == key) return cache->route_pages[0].mask;
+    if (cache->route_pages[1].key == key) return cache->route_pages[1].mask;
+    const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
+    const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
+    lib_u64 mask = 0u;
+    for (lib_uptr i = 0u; i < ram->connect.device_provider_count; ++i) {
+        const x86_core_machine_memory_device_provider *provider =
+            &ram->connect.device_providers[ram->connect.decoded_provider_order[i]];
+        if (provider->bytes != 0u && provider->physical_start < last &&
+            (lib_u64)provider->physical_start + provider->bytes > first)
+            mask |= (lib_u64)1u << i;
+    }
+    cache->route_pages[1] = cache->route_pages[0];
+    cache->route_pages[0] = (x86_core_machine_memory_route_page){.mask = mask, .key = key};
+    return mask;
+}
+
+static lib_uptr x86_core_machine_memory_first_candidate(lib_u64 candidates)
+{
+#if defined(__GNUC__) || defined(__clang__)
+    return (lib_uptr)__builtin_ctzll(candidates);
+#else
+    lib_uptr index = 0u;
+    while ((candidates & 1u) == 0u) {
+        ++index;
+        candidates >>= 1u;
+    }
+    return index;
+#endif
+}
+
 static lib_u32 x86_core_machine_memory_decode_address(const t_ram *ram,
     lib_u32 offset)
 {
@@ -87,7 +124,7 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
     x86_core_machine_memory_access access, lib_bool notify_failure,
     const x86_core_machine_memory_device_provider **out_provider,
     lib_u32 *out_provider_physical,
-    lib_size *out_offset, lib_bool cpu_access)
+    lib_size *out_offset, lib_bool cpu_access, t_ram_data *cache)
 {
     lib_uptr index;
     lib_u32 wrapped;
@@ -144,7 +181,14 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
         *out_provider_physical = wrapped;
         return LIB_STATUS_OK;
     }
-    for (index = 0u; index < ram->connect.device_provider_count; ++index) {
+    const lib_uptr count = ram->connect.device_provider_count;
+    lib_u64 candidates = cache != LIB_NULL && ram->connect.mappings_frozen && bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
+        (wrapped & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))
+        ? x86_core_machine_memory_route_mask(ram, cache, wrapped)
+        : count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;
+    while (candidates != 0u) {
+        index = x86_core_machine_memory_first_candidate(candidates);
+        candidates &= candidates - 1u;
         const x86_core_machine_memory_device_provider *provider =
             &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];
         if ((provider->cpu_only && !cpu_access) || wrapped < provider->physical_start ||
@@ -480,6 +524,7 @@ static void x86_core_machine_memory_append_write_observer(t_ram *ram,
 void x86_core_machine_memory_order_devices(t_ram *ram)
 {
     lib_uptr position = 0u;
+    ram->data.route_pages[0].key = ram->data.route_pages[1].key = 0u;
     ram->connect.raw_provider_first = LIB_UINT32_MAX;
     for (lib_u8 tier = 0u; tier < 3u; ++tier) {
         for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
@@ -687,7 +732,7 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
     }
     status = x86_core_machine_memory_route_resolve(ram, physical, byte,
         X86_CORE_MACHINE_MEMORY_ACCESS_READ, LIB_TRUE, &provider,
-        &provider_physical, &offset, cpu_access);
+        &provider_physical, &offset, cpu_access, &ram->data);
     if (status != LIB_STATUS_OK && !(status == LIB_STATUS_INTERNAL_ERROR &&
         provider == LIB_NULL && x86_core_machine_memory_crosses_decode(ram, physical, byte)))
         return status;
@@ -712,7 +757,7 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
             status = x86_core_machine_memory_route_resolve(ram,
                 physical + (lib_u32)index, 1u,
                 X86_CORE_MACHINE_MEMORY_ACCESS_READ, provider == LIB_NULL, &single_provider,
-                &single_physical, &single_offset, cpu_access);
+                &single_physical, &single_offset, cpu_access, &ram->data);
             if (status != LIB_STATUS_OK) {
                 if (provider == LIB_NULL) return status;
                 if (single_provider == LIB_NULL || !single_provider->partial_claim ||
@@ -859,7 +904,7 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
     }
     status = x86_core_machine_memory_route_resolve(ram, physical, byte,
         X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, LIB_TRUE, &provider,
-        &provider_physical, &offset, cpu_access);
+        &provider_physical, &offset, cpu_access, &ram->data);
     if (status != LIB_STATUS_OK && !(status == LIB_STATUS_INTERNAL_ERROR &&
         provider == LIB_NULL && x86_core_machine_memory_crosses_decode(ram, physical, byte)))
         return status;
@@ -884,7 +929,7 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
             status = x86_core_machine_memory_route_resolve(ram,
                 physical + (lib_u32)index, 1u,
                 X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, provider == LIB_NULL, &single_provider,
-                &single_physical, &single_offset, cpu_access);
+                &single_physical, &single_offset, cpu_access, &ram->data);
             if (status != LIB_STATUS_OK) {
                 if (provider == LIB_NULL) return status;
                 if (single_provider == LIB_NULL || !single_provider->partial_claim ||
@@ -961,7 +1006,7 @@ lib_status x86_core_machine_memory_query_physical(const t_ram *ram,
 
     if (out_route == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_core_machine_memory_route_resolve(ram, physical, bytes, access,
-        LIB_TRUE, &provider, &provider_physical, &offset, cpu_access);
+        LIB_TRUE, &provider, &provider_physical, &offset, cpu_access, LIB_NULL);
     if (status != LIB_STATUS_OK) return status;
     *out_route = provider == LIB_NULL ? X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM :
         X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER;
@@ -1003,7 +1048,7 @@ lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
         lib_size offset;
         lib_status status = x86_core_machine_memory_route_resolve(ram, first + byte,
             1u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, LIB_FALSE, &provider,
-            &provider_physical, &offset, LIB_TRUE);
+            &provider_physical, &offset, LIB_TRUE, LIB_NULL);
 
         /* A failed speculative line query disables fills. The requested data
          * access still reports its own route failure through the normal bus. */
@@ -1031,7 +1076,7 @@ lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
         lib_size line_offset;
         const lib_status status = x86_core_machine_memory_route_resolve(ram,
             first, 16u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, LIB_FALSE,
-            &line_provider, &line_physical, &line_offset, LIB_TRUE);
+            &line_provider, &line_physical, &line_offset, LIB_TRUE, LIB_NULL);
 
         /* The actual fill is a whole-line access; it must not select a
          * different provider from the bytewise route proof. */
