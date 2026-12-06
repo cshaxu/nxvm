@@ -62,3 +62,10 @@ checks for 211 million resolutions, with zero raw query callbacks. Negative
 page decisions dominate; simply enlarging the plain-RAM cache is not the
 answer. The review specifies a private raw-address lower-bound candidate and
 its lifecycle proof, pending differential qualification. No source change.
+
+S4 P7 qualifies the raw-bound candidate in standalone matching-layout probes:
+987,069 behavior records match per width; queries unchanged, raw candidate
+checks down 62.3% in the synthetic matrix. Prospective source diff +8/-1;
+private t_ram grows 8 bytes x64/4 bytes x86. Full Machine and guest receiving
+remain unverified. Oversized legacy trace logs were digested and removed;
+the evidence records that output-budget deviation. Production remains unchanged.

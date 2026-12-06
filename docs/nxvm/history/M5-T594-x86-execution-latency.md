@@ -227,3 +227,13 @@ one conservative raw-address lower-bound candidate, mutation ownership and
 prospective diff. Its reduction and equivalence are not yet delivered, and
 the counted object's elapsed time is not a release comparison. No production,
 permanent tests or artifacts changed; temporary protected inputs were removed.
+
+## S4 P7 raw-bound candidate equivalence
+
+Both-width standalone stock/candidate probes match 987,069 behavior records,
+including query order and raw registration/removal boundary cases. Query count
+is unchanged; synthetic raw scanning falls 62.3%. Production-equivalent diff
+is +8/-1 across two private files, not applied. Matching private headers avoid
+stale-layout linkage; full Machine receiving remains outstanding. Oversized
+legacy trace output was hashed and deleted, with the budget deviation recorded.
+No production code, permanent tests, manifest or release artifact changed.

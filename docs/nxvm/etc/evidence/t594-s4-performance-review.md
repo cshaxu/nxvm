@@ -410,3 +410,42 @@ every geometric rejection necessarily lies below the minimum start.
 
 S4 remains research-only. No production candidate, x86 rerun, release artifact
 or new full-suite qualification is represented by these counts.
+
+## P7: Raw-bound differential qualification
+
+Build the proposed lower bound only in disposable source/header copies. The
+candidate has memory.c +7/-1 and memory.h +1/-0: net +7 production-equivalent
+lines, one private lib_u32 field. Actual t_ram size grows 376 to 384 bytes on
+x64 and 248 to 252 on x86 because of alignment. No public API or new callback.
+The standalone probe uses its matching private header; do not link this changed
+layout into old Machine objects and treat that as production qualification.
+
+Reuse the S1 16,000-configuration/eight-access differential, now emitting query
+order/results as well as reads, writes, failures, snoops and data. Add actual
+raw registration/removal cases at 0x1000 and UINT32_MAX, before/at/after bounds
+and with no raw providers. Both host widths compile with warnings as errors.
+Stock and candidate each produce 987,069 identical behavior records. Both retain
+121,487 query calls and 373,431 resolutions; raw candidate checks fall from
+1,909,345 to 718,903 (about 62.3%). This is an operation-count reduction for the
+synthetic matrix, not the actual guest's measured speedup or saved-check count.
+
+Full trace comparison and SHA256 agree on both widths. The legacy harness
+produced approximately 18.55 MB per trace, exceeding S4's 2 MiB output budget;
+this is an execution deviation, not silently waived. After comparison, archive
+the digest/results and remove the four task-owned traces. Future runs must use
+stream comparison or compact digest output rather than retaining large logs.
+The current-source candidate diff and generator are archived in the JSON.
+
+The candidate has not passed full Machine/batch rollback receiving tests or
+actual guest qualification. Public batch rollback already calls the same order
+owner, which supports the design argument but does not substitute for running
+that path. Production source, manifests and sixteen published EXEs are unchanged.
+This closes the standalone equivalence question sufficiently to prioritize the
+candidate; implementation/receiving scope still requires the task's normal gates.
+
+Documentation governance passes. The LF gate first times out while the Git cmd
+launcher is stalled, including unrelated `git --version` invocations. The same
+installation's mingw64/bin/git works. After stopping only this run's identified
+stalled checks and prepending that directory for the check process, the unchanged
+LF test passes in 7.17 s; diff whitespace check passes. No system setting,
+repository configuration or test timeout is changed to obtain this result.
