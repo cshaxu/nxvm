@@ -1,0 +1,646 @@
+{
+  "task": "M5 T594 S4",
+  "batch": "raw bound, partial prefix, identity clock",
+  "fixed_work": [
+    {
+      "width": "x64",
+      "mode": "register",
+      "retired": 1000000,
+      "ticks": 3750000,
+      "answer": 53392,
+      "wall_seconds": 0.3901592,
+      "thread_cpu_seconds": 0.328125,
+      "baseline_wall_seconds": 0.3441563,
+      "elapsed_ratio": 1.1336686267257057
+    },
+    {
+      "width": "x64",
+      "mode": "control",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.4126536,
+      "thread_cpu_seconds": 0.390625,
+      "baseline_wall_seconds": 0.3443901,
+      "elapsed_ratio": 1.1982156281495897
+    },
+    {
+      "width": "x64",
+      "mode": "modrm",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.3783286,
+      "thread_cpu_seconds": 0.375,
+      "baseline_wall_seconds": 0.3289828,
+      "elapsed_ratio": 1.149995075730403
+    },
+    {
+      "width": "x64",
+      "mode": "indexed",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.3694087,
+      "thread_cpu_seconds": 0.34375,
+      "baseline_wall_seconds": 0.345943,
+      "elapsed_ratio": 1.067831116686853
+    },
+    {
+      "width": "x64",
+      "mode": "ROM",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.5898314,
+      "thread_cpu_seconds": 0.5625,
+      "baseline_wall_seconds": 0.537792,
+      "elapsed_ratio": 1.0967649202665715
+    },
+    {
+      "width": "x86",
+      "mode": "register",
+      "retired": 1000000,
+      "ticks": 3750000,
+      "answer": 53392,
+      "wall_seconds": 0.4338484,
+      "thread_cpu_seconds": 0.4375,
+      "baseline_wall_seconds": 0.459856,
+      "elapsed_ratio": 0.9434440346543267
+    },
+    {
+      "width": "x86",
+      "mode": "control",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.4923872,
+      "thread_cpu_seconds": 0.484375,
+      "baseline_wall_seconds": 0.4636568,
+      "elapsed_ratio": 1.0619647981006641
+    },
+    {
+      "width": "x86",
+      "mode": "modrm",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.4842779,
+      "thread_cpu_seconds": 0.46875,
+      "baseline_wall_seconds": 0.503721,
+      "elapsed_ratio": 0.9614010533608883
+    },
+    {
+      "width": "x86",
+      "mode": "indexed",
+      "retired": 1000000,
+      "ticks": 4500000,
+      "answer": 53392,
+      "wall_seconds": 0.4659429,
+      "thread_cpu_seconds": 0.46875,
+      "baseline_wall_seconds": 0.5208698,
+      "elapsed_ratio": 0.8945477353457619
+    },
+    {
+      "width": "x86",
+      "mode": "ROM",
+      "retired": 1000000,
+      "ticks": 4250000,
+      "answer": 53392,
+      "wall_seconds": 0.6766912,
+      "thread_cpu_seconds": 0.640625,
+      "baseline_wall_seconds": 0.7853449,
+      "elapsed_ratio": 0.8616484298809352
+    }
+  ],
+  "actual_guest": [
+    {
+      "width": "x64",
+      "milliseconds": {
+        "F1": 26286,
+        "DOS prompt": 51276,
+        "DOS VER": 51678,
+        "DIR to ready prompt": 4689,
+        "pause": 17
+      },
+      "key_milliseconds": [
+        29,
+        32,
+        30,
+        31,
+        29,
+        32,
+        17,
+        35,
+        17,
+        19
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "retired": 45955210,
+          "guest_ticks": 254884931,
+          "quanta": 11220,
+          "core_wall_seconds": 53.671483,
+          "core_thread_cpu_seconds": 52.203125
+        },
+        {
+          "phase": 1,
+          "retired": 3686400,
+          "guest_ticks": 16531753,
+          "quanta": 900,
+          "core_wall_seconds": 5.254094,
+          "core_thread_cpu_seconds": 5.109375
+        }
+      ],
+      "phase_contract": "0: start through VER and typed DIR; 1: DIR Enter through ten input checks and pause; includes boundary quantum attribution",
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "key_pass": true,
+        "pause_pass": true
+      }
+    },
+    {
+      "width": "x86",
+      "milliseconds": {
+        "F1": 31646,
+        "DOS prompt": 59793,
+        "DOS VER": 60176,
+        "DIR to ready prompt": 5718,
+        "pause": 22
+      },
+      "key_milliseconds": [
+        30,
+        31,
+        31,
+        30,
+        16,
+        29,
+        32,
+        17,
+        16,
+        31
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "retired": 45717642,
+          "guest_ticks": 253477092,
+          "quanta": 11162,
+          "core_wall_seconds": 62.12081,
+          "core_thread_cpu_seconds": 60.625
+        },
+        {
+          "phase": 1,
+          "retired": 3596288,
+          "guest_ticks": 15997767,
+          "quanta": 878,
+          "core_wall_seconds": 6.294,
+          "core_thread_cpu_seconds": 6.140625
+        }
+      ],
+      "phase_contract": "0: start through VER and typed DIR; 1: DIR Enter through ten input checks and pause; includes boundary quantum attribution",
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "key_pass": true,
+        "pause_pass": true
+      }
+    }
+  ],
+  "actual_change_review": {
+    "base_commit": "481b85fbbb97d690708f7dee122eace54de222d8",
+    "source_files": [
+      {
+        "path": "src/x86-core/MANIFEST.sha256",
+        "sha256": "b0324cdae8811a14cbb8f5adb7e8487b7e427cbc50e5ad0da5a53532ace52c07"
+      },
+      {
+        "path": "src/x86-core/machine/clock.c",
+        "sha256": "ea50f927d96e34764e7df1f2bedf6029899a27091e5cd038cadbde97d121792c"
+      },
+      {
+        "path": "src/x86-core/machine/memory.c",
+        "sha256": "1a7c1450adf3a38af869c20bad1fd6e48e7510354935c5de5759274485d6c9d2"
+      },
+      {
+        "path": "src/x86-core/machine/memory.h",
+        "sha256": "5ab612054ab27cf42afa02330718136994422bb9a5ad7f762dd51f3abeda883f"
+      },
+      {
+        "path": "test/x86-core/MANIFEST.sha256",
+        "sha256": "6d160ae29e2fb29ab5bad50f225ebfe8bb79ba0692a92413ba5cd38525bd15f2"
+      },
+      {
+        "path": "test/x86-core/machine/machine_memory_device_registration_smoke.c",
+        "sha256": "d45fc2f3087171e45f1c0b8053512bc5c59b164b68f2f45483b2094513eb7085"
+      },
+      {
+        "path": "test/x86-core/machine/machine_rational_clock_smoke.c",
+        "sha256": "ff1ce0075fdc7b1f84dcf1bd19854ddc5e8a4ab77dd1378f6ca9e2d90babbc28"
+      }
+    ],
+    "production_delta": {
+      "added": 17,
+      "deleted": 2,
+      "net": 15
+    },
+    "test_delta": {
+      "added": 25,
+      "deleted": 7,
+      "net": 18
+    },
+    "review": "Only raw-range lower bound, reuse of existing ordered replacement prefix, and validated identity clock; no public API, App, Lib or Emulator source change.",
+    "documentation_gates_passed": [
+      "nxvm",
+      "mynes",
+      "myraidenii"
+    ]
+  },
+  "qualification": [
+    {
+      "name": "x64-pgo-disable",
+      "exit": 0,
+      "seconds": 19.969,
+      "sha256": "bd4f289c9f289654cc472a3d9bbf2926416efd6d75659f2200ac4dce328e122c"
+    },
+    {
+      "name": "x64-pgo-train",
+      "exit": 0,
+      "seconds": 41.023,
+      "sha256": "2e49926b85283c5d89dc5b3fc5ec13865e6f50f7961aa96752301f7d624f7f7f"
+    },
+    {
+      "name": "x64-pgo-enable",
+      "exit": 0,
+      "seconds": 11.964,
+      "sha256": "1e9f739500512af97870380bba4064cdf1b64305b06d39e7fedfe086e41fc632"
+    },
+    {
+      "name": "x64-focused-build",
+      "exit": 0,
+      "seconds": 30.418,
+      "sha256": "a694d5f7dfea7bbce38d702eb3fb31c3989a2a8d5a99c4146f9dea2613b3787c"
+    },
+    {
+      "name": "x64-focused-build",
+      "exit": 0,
+      "seconds": 24.913,
+      "sha256": "d24b5d33707eef523a8637c23661e01ad242e5b1b09b03b769ebd8ed159ec7e3"
+    },
+    {
+      "name": "x64-focused",
+      "exit": 0,
+      "seconds": 1.373,
+      "sha256": "ee4f82f4df4672642c2a15eeb0f1edfcc76a3977e18265ce1f02a66e4639a2de"
+    },
+    {
+      "name": "x86-pgo-disable",
+      "exit": 0,
+      "seconds": 14.492,
+      "sha256": "0f10b0def1489d782d6a0b6bd09489a89607623dfb1d386408307bb68ad18431"
+    },
+    {
+      "name": "x86-pgo-train",
+      "exit": 0,
+      "seconds": 44.196,
+      "sha256": "43d43e6442e107d8e46c5bb2f68733cab271a84f39325b0846380baedb1fa416"
+    },
+    {
+      "name": "x86-pgo-enable",
+      "exit": 0,
+      "seconds": 10.2,
+      "sha256": "a32817ba9197f193a2ee8ac8f9fe0bae970e4017552cce0b16b8676626d64389"
+    },
+    {
+      "name": "x86-focused-build",
+      "exit": 0,
+      "seconds": 31.654,
+      "sha256": "9fd911e09d1f27d3a2462e169ce5a34d77689409b7901be03d8139993cfcd643"
+    },
+    {
+      "name": "x86-focused",
+      "exit": 0,
+      "seconds": 1.12,
+      "sha256": "5b94bf33cc5ea8dc178794c52c55f179b82c2b2a3af74df1bf20bfa344f0b39b"
+    },
+    {
+      "name": "publish-all",
+      "exit": 0,
+      "seconds": 529.89,
+      "sha256": "8d1035205cd50852e099581a34d03809902038290fca41cfa5890fa1bfd410d2"
+    },
+    {
+      "name": "x64-all-unit-build",
+      "exit": 0,
+      "seconds": 1249.122,
+      "sha256": "e9414daca7001f5f01e2280f1b8359c29390c934675353afedba3bb8e3955358"
+    },
+    {
+      "name": "x64-all-unit",
+      "exit": 0,
+      "seconds": 324.497,
+      "sha256": "2f0b0443d003d77dd1d23a69e315d4866f2ab2fdeb69f78dd58882d73cf90f66"
+    },
+    {
+      "name": "x64-all-integration",
+      "exit": 0,
+      "seconds": 341.867,
+      "sha256": "0decef0a0c7e5eb3362ac1b34892dbe7e503a13606e9cb9daa4a334ed7b5d48e"
+    },
+    {
+      "name": "x86-all-unit-build",
+      "exit": 0,
+      "seconds": 1386.387,
+      "sha256": "b8b8837c88d7fc082b441ab5c2126c9fae549a9ef21ad64b14cbbf8f27dba6f4"
+    },
+    {
+      "name": "x86-all-unit",
+      "exit": 0,
+      "seconds": 170.365,
+      "sha256": "dbba0187e2f19eb94598f1bc7951d2b4572f86150ddcf4aa83ba06f88d8bf7a3"
+    },
+    {
+      "name": "x86-all-integration",
+      "exit": 0,
+      "seconds": 379.677,
+      "sha256": "cc877f645224081cc22a07e8cca73c9e82828d0438c0c4bb9e2036210b967467"
+    }
+  ],
+  "suites": [
+    {
+      "width": "x64",
+      "suite": "focused",
+      "passed": 3
+    },
+    {
+      "width": "x64",
+      "suite": "all-unit",
+      "passed": 717
+    },
+    {
+      "width": "x64",
+      "suite": "all-integration",
+      "passed": 48
+    },
+    {
+      "width": "x86",
+      "suite": "focused",
+      "passed": 3
+    },
+    {
+      "width": "x86",
+      "suite": "all-unit",
+      "passed": 717
+    },
+    {
+      "width": "x86",
+      "suite": "all-integration",
+      "passed": 48
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "745b328690dbc413fa0ae2412df94061410ae8eb27e2e36af4efd9cb388cfa74",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "0ab6e3551e58e45734f971c4ffae04174eacd711684049cedafeff8d26d85f70",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "2da440b570784b3ac42a0ef3aec781bb6169ed51087a52ad6ff0470b5bc19744",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "fe18ad655094cec2db51128b786e4e52f8214c050c6938935f4f5f0610f9454e",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "7248d552ef109e92673079ed1d387bd3a8f095a670468e5d379a34dec13faf55",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "5a64cf29244785ece69df78da4cc1d2e38844a9262c2343f8a1262ecdc471973",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "version": "0.0.0044",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "b7c027b365c38a6d745cab55f23d2e01d5816ac4676bea26210014f4fec1e107",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "version": "0.0.0044",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "7e37039a0d54b30876a2bd1fa57dff87d35206396fd859f1ca5dcc71dc30edab",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "f0d49deef9b88b0e3d93d2bed5ffbde6d499146b1876cad9e0b91a273a7ad2a4",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "296656a4e68c985314af9b465067fbc41b11ffc4bb7007c2dcadf95b6d82346f",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "version": "0.5.0594",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "23655142f8b0022a0179d33353458223ee15c860197a2cd877aa1334964ba4e2",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "version": "0.5.0594",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "9506dcd13dbd5ee303ebfe3e1b13bc2436c705a886834d254845f9b6427417e4",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "version": "0.0.0007",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "51a55bdc2c5044abc33fd865dfb1304fe1dfea21dcd2664e80186806c9e1a87e",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "version": "0.0.0007",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "c9b8cc2471be55c80ca9ccce8af0174d4c8c7e2a9a639ef41f137c0d11f6c1c3",
+      "deployment_evidence": "explicit publication receipt"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "version": "0.5.0594",
+      "width": "x64",
+      "pe_machine": "0x8664",
+      "sha256": "e8f88ab63a7ec1211cd3f7ee8f1ab5ff92c96418f7df920fd00ca304bf267066",
+      "deployment_evidence": "integration target post-build deployment",
+      "tested_target": "build/.ninja/gcc-x64-release/vm-0-5-0594.exe",
+      "initial_publication_sha256": "5800b2ba648874ac966b15ec3fb0686229a8c37ded15f4a1bffc74995276e806"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "version": "0.5.0594",
+      "width": "x86",
+      "pe_machine": "0x14c",
+      "sha256": "656f31312baf8de64b24b1f28b9636193b0183c9c76b225ecab6d51e89daa769",
+      "deployment_evidence": "integration target post-build deployment",
+      "tested_target": "build/.ninja/gcc-x86-release/vm-0-5-0594.exe",
+      "initial_publication_sha256": "037bc9284ca89227f5713b9926fd7308be82c5727e3edd3a4758983145dfa1ff"
+    }
+  ],
+  "measurement_commands": [
+    {
+      "name": "x64-traffic-link",
+      "exit": 0,
+      "seconds": 26.791836899938062,
+      "sha256": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d"
+    },
+    {
+      "name": "x64-register",
+      "exit": 0,
+      "seconds": 1.3349072999553755,
+      "sha256": "6bdc80ee9e5c72c9c64d211eacf766f1b759b65c7ed128547640a3bc89ede699"
+    },
+    {
+      "name": "x64-control",
+      "exit": 0,
+      "seconds": 0.48618930007796735,
+      "sha256": "17628c90098bb12edf7232fdc2dd7e2743b4055517fd579b7f310395dc76c3ee"
+    },
+    {
+      "name": "x64-modrm",
+      "exit": 0,
+      "seconds": 0.45000190008431673,
+      "sha256": "1d116138a35956cc740b2eee4f12601e54736f46bca53f6f4d9dc824170e7bc0"
+    },
+    {
+      "name": "x64-indexed",
+      "exit": 0,
+      "seconds": 0.4332604999653995,
+      "sha256": "f97fd97e365649bb4f9619a7565951acd652a1f6536cf736d8c45733228c3f59"
+    },
+    {
+      "name": "x64-ROM",
+      "exit": 0,
+      "seconds": 0.6525347999995574,
+      "sha256": "16f1bea833e31448ffb2bf7aba17f7d51f14f13c5ab3c882b26bbb41474c5a12"
+    },
+    {
+      "name": "x86-traffic-link",
+      "exit": 0,
+      "seconds": 31.27595779998228,
+      "sha256": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d"
+    },
+    {
+      "name": "x86-register",
+      "exit": 0,
+      "seconds": 0.5726061000023037,
+      "sha256": "896e28193dee7e9d085d1081ff01772d4baff971e66c278e5a82fc1314cce92b"
+    },
+    {
+      "name": "x86-control",
+      "exit": 0,
+      "seconds": 0.56375550001394,
+      "sha256": "d1ccc915eab7a2b93e0c869422dee1d51efca309b63703408d088d7b51c7e55b"
+    },
+    {
+      "name": "x86-modrm",
+      "exit": 0,
+      "seconds": 0.5547846000408754,
+      "sha256": "56c7ee9407d4df4330024dde0fae843a213e4ea3cff6206d1531380259bbc693"
+    },
+    {
+      "name": "x86-indexed",
+      "exit": 0,
+      "seconds": 0.5482547000283375,
+      "sha256": "edc06d6c26d357a9438d5a7a7c0897f1e5d260518db174859183c6668ec43ac6"
+    },
+    {
+      "name": "x86-ROM",
+      "exit": 0,
+      "seconds": 0.7452144999988377,
+      "sha256": "24a0a92501a61758d5645be61b26f5a4df4a096186ba7cf79a923b317d8d4e23"
+    },
+    {
+      "name": "dos-replay",
+      "exit": 0,
+      "seconds": 192.58456380001735,
+      "sha256": "62a63f633a03ab6722e758889e304e90bcf60724aea3e256ee53dc4cc17d17d5"
+    }
+  ],
+  "limitations": [
+    "Release archive comparison includes regenerated PGO; not isolated attribution of each change.",
+    "Short fixed-work samples are diagnostic, not statistical proof of every small gain.",
+    "Guest measurement uses real BIOS/CPU and disposable DOS image through existing linked driver; not native Window/RDP timing.",
+    "DIR is a receiving symptom, not the optimization target."
+  ],
+  "disposable_card_and_disk_removed": true,
+  "alternating_x64_recheck": [
+    {
+      "variant": "old",
+      "sha256": "1939ffef316ea6f48e4695d6b185f2a978d81596c9bf0bd0a8400af6806748ec",
+      "output": "F1 ms=23090\nDOS prompt ms=45170\nDOS VER ms=45550\nDIR to ready prompt ms=4282\nkey A ms=15\nkey B ms=16\nkey C ms=32\nkey D ms=31\nkey E ms=31\nkey F ms=16\nkey G ms=17\nkey H ms=33\nkey I ms=16\nkey J ms=31\npause ms=16\nqpc_hz=10000000 stride=0\nworker_cpu_s=46.281250\nphase 0 retired=46389386 guest_ticks=257451646\ncore_run calls=11326 samples=11326 qpc=476029241 estimated_wall_s=47.602924\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nworker_cpu_s=4.625000\nphase 1 retired=3690496 guest_ticks=16556332\ncore_run calls=901 samples=901 qpc=48268457 estimated_wall_s=4.826846\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\n"
+    },
+    {
+      "variant": "new",
+      "sha256": "e6e748b651b366162147d51c21a0ff98b071ff2771cf28b418d50f948a912ada",
+      "output": "F1 ms=20864\nDOS prompt ms=40505\nDOS VER ms=40886\nDIR to ready prompt ms=4141\nkey A ms=30\nkey B ms=16\nkey C ms=16\nkey D ms=31\nkey E ms=16\nkey F ms=31\nkey G ms=16\nkey H ms=32\nkey I ms=16\nkey J ms=31\npause ms=16\nqpc_hz=10000000 stride=0\nworker_cpu_s=41.609375\nphase 0 retired=46319702 guest_ticks=257043262\ncore_run calls=11309 samples=11309 qpc=429320521 estimated_wall_s=42.932052\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nworker_cpu_s=4.531250\nphase 1 retired=3760128 guest_ticks=16969112\ncore_run calls=918 samples=918 qpc=46765486 estimated_wall_s=4.676549\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\n"
+    },
+    {
+      "variant": "new2",
+      "sha256": "17d41e85a05739b80a8bafa41342d38674f3910d2da4792cdac224cb6276c2a9",
+      "output": "F1 ms=22658\nDOS prompt ms=44224\nDOS VER ms=44601\nDIR to ready prompt ms=4017\nkey A ms=15\nkey B ms=32\nkey C ms=16\nkey D ms=32\nkey E ms=31\nkey F ms=15\nkey G ms=15\nkey H ms=32\nkey I ms=15\nkey J ms=32\npause ms=16\nqpc_hz=10000000 stride=0\nworker_cpu_s=44.828125\nphase 0 retired=46487638 guest_ticks=258036779\ncore_run calls=11350 samples=11350 qpc=466249729 estimated_wall_s=46.624973\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nworker_cpu_s=4.421875\nphase 1 retired=3715072 guest_ticks=16701713\ncore_run calls=907 samples=907 qpc=45539068 estimated_wall_s=4.553907\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\n"
+    },
+    {
+      "variant": "old2",
+      "sha256": "a603b6a35b7c27513fc5eb74afa33932ba92024d2444225493f9046e5ae0fe32",
+      "output": "F1 ms=24000\nDOS prompt ms=45990\nDOS VER ms=46369\nDIR to ready prompt ms=4654\nkey A ms=16\nkey B ms=17\nkey C ms=31\nkey D ms=16\nkey E ms=16\nkey F ms=15\nkey G ms=30\nkey H ms=16\nkey I ms=32\nkey J ms=16\npause ms=15\nqpc_hz=10000000 stride=0\nworker_cpu_s=47.093750\nphase 0 retired=46291082 guest_ticks=256874580\ncore_run calls=11302 samples=11302 qpc=484051623 estimated_wall_s=48.405162\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nworker_cpu_s=5.062500\nphase 1 retired=3719168 guest_ticks=16726016\ncore_run calls=908 samples=908 qpc=51591408 estimated_wall_s=5.159141\ncpu_refresh calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\npublish_time calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_deadline calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_before calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\nboard_after calls=0 samples=0 qpc=0 estimated_wall_s=0.000000\n"
+    }
+  ]
+}

@@ -591,3 +591,74 @@ partial failure and clock overflow; extend them only for missing raw-bound and
 nonzero identity-phase cases. After admission, update manifests, perform cached
 full dual-width receiving and publish all sixteen artifacts. This focused result
 does not establish release performance or satisfy the inherited DIR budget.
+
+## P12: Production implementation and receiving
+
+The owner challenged the redundant approval request and resumed the goal.
+Standing authorization covers necessary generic optimization and intra-T scope
+planning. The coordinator corrected S4's self-imposed research-only restriction;
+this is not a new public contract or an authorization to change unrelated code.
+
+Implement the three previously qualified mechanisms at X86 Core Machine:
+production +17/-2 including three explanatory comments. Reuse two existing test
+files (+25/-7), covering a real raw provider at UINT32_MAX, raw registration and
+rollback/removal alongside the existing replacement cases, and nonzero identity
+clock phase. Both corpus manifests are refreshed. No Lib/Emulator/App source,
+public API, timing precision or device-query result cache changes.
+
+Execution notes to retain in final review: optional CTest JSON inventory stalled
+before a build or test ran; only the identified discovery process was stopped,
+and the generated registration supplied the three exact focused targets. The
+first strict build rejected stale PGO coverage as intended. Existing trainer
+regenerated both widths' counters in the same stable Ninja trees, preserving
+strict profile-use checks. A new address-boundary test initially registered
+after freezing and used an address-specific callback; move registration before
+freeze and use the existing address-neutral callback. No production workaround
+or test-assertion relaxation was used. Focused tests then passed 3/3 per width.
+
+Production dependency and src/test manifest checks pass. Cached sixteen-product
+publication and complete unit/integration qualification are in progress; no
+full-pass, deployment, speedup or closure claim is made by this interim record.
+
+Coordinator actual-change review: the raw lower bound only excludes accesses
+whose starting physical address precedes every registered raw range. Original
+full-containment checks, query order and failures remain authoritative. Register,
+rollback and removal rebuild the bound through the existing ordering owner; an
+empty zero-initialized registry remains safe because its provider count is zero.
+The UINT32_MAX sentinel does not suppress a real provider at that address.
+Partial splitting reads the existing replacement-first stable order, stops at
+the selected provider or the end of the replacement prefix, and retains live
+range/CPU-access checks. No dynamic query result is cached. Clock identity is
+after the original validation, and requires normalized phase; out-of-contract
+phase retains the old formula. Existing overflow rejection is unchanged.
+
+Fresh receiving checkpoint: sixteen product publications completed (529.89 s).
+The x64 unit target rebuilt successfully (1249.122 s), followed by 717/717
+unit tests passing (324.497 s including launch). X64 integration and full x86
+receiving remain pending; these partial results do not qualify the whole batch.
+
+X64 integration also passed 48/48 (248.90 s CTest time; 341.867 s including
+its dependent build). The pipeline now builds x86 unit receivers. The default
+NXVM integration target uses the existing POST_BUILD deployment; final receipt
+reconciliation compares its asset hash to the actually tested target rather
+than treating the earlier explicit-publication hash as immutable.
+
+X86 full unit build also completed successfully (1386.387 s); its 717-test
+execution has started. These build durations are qualification/link costs,
+not guest throughput measurements. No additional production edits were made
+while either full build ran.
+
+Full qualification passed: 717 unit and 48 integration tests on each width;
+all sixteen deployed PE identities and asset hashes were checked. Real guest
+DOS prompt: x64 51.276 s, x86 59.793 s; DIR 4.689 s and 5.718 s respectively,
+so the 1 s DIR target remains unmet. Fixed-work outcomes and ticks agree with
+baseline. X64 wall times were initially slower, requiring investigation.
+
+An alternating old/new/new/old x64 probe using the preserved binaries and the
+same disposable DOS image produced 45.170/40.505/44.224/45.990 s to prompt.
+The original single 51.276 s is not a reproducible proof of regression; the
+recheck shows significant host variability. These binaries have different PGO
+profiles, so this does not isolate the three changes or prove their individual
+speedup. No latency goal was relaxed. Results and hashes are recorded in
+[t594-s4-implementation-results.json](t594-s4-implementation-results.json).
+Native window and RDP performance were not revalidated in this batch.

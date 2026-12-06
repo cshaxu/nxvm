@@ -80,3 +80,13 @@ and an honest decision on the inherited guest budgets. Completing the S list or
 reducing code size alone does not establish usability or satisfy the one-second
 DIR target. If the target remains unmet, report it; stage closure needs owner
 direction rather than redefining success.
+
+## S4 evidence-led implementation extension
+
+The owner corrected the redundant approval request and resumed the standing
+authorization for generic performance fixes. S4 includes the three proved
+Core candidates from its review P4/P7-P11: raw address lower bound, reuse of the
+partial replacement order, and identity inverse-clock arithmetic. Preserve
+all existing callbacks and timing semantics; no public API or App shortcut.
+Fresh full dual-width tests and sixteen published EXEs are required. The
+original latency budgets and T completion predicate remain unchanged.
