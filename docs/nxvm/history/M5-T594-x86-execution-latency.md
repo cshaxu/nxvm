@@ -340,3 +340,15 @@ qualification basis for all sixteen published EXEs.
 DOS boot, input and pause met their budgets. DIR measured 3.506 s on x64
 and 4.312 s on x86 against the unchanged 1 s target. S6 is closed. T594
 remains open and performance implementation pauses at owner direction.
+
+## S7 exact card route coverage delivery
+
+S7 reindexes the MyOB300 System Card's active decoded ranges when the map
+changes. The existing Core resolver keeps ownership of provider ordering.
+Metadata-only reindexing clears derived lookup proofs and preserves queued
+instruction bytes. The two widths matched 4,158 route observations and the
+fixed firmware checkpoint. Each passed 717 unit and 48 integration tests;
+all sixteen deployments were checked. Paired DIR-to-prompt latency fell
+from 3.379 to 2.901 s on x64 and from 4.410 to 3.893 s on x86. The 1 s
+target remains open. S7 awaits acceptance.
+[Review and results](../etc/evidence/t594-s7-route-coverage.md).

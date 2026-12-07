@@ -80,6 +80,29 @@ static void myob300_board_reset(void *owner, x86_nxvm_board_reset_phase phase)
     }
 }
 
+static lib_status myob300_board_firmware_configure(void *owner,
+    x86_core_machine_firmware_context *firmware)
+{
+    const myob300_board_setup *setup = owner;
+    return myob300_card_map_firmware(&setup->common, firmware);
+}
+
+static lib_status myob300_board_firmware_reset(void *owner,
+    x86_core_machine_firmware_context *firmware)
+{
+    const myob300_board_setup *setup = owner;
+    (void)firmware;
+    if (setup == LIB_NULL || setup->profile == LIB_NULL)
+        return LIB_STATUS_INVALID_STATE;
+    /* Complete the card's reset mapping before Core makes the guest runnable. */
+    return myob300_card_sync_ranges(&setup->profile->chipset.card);
+}
+
+const x86_core_machine_firmware_provider myob300_board_firmware = {
+    .configure = myob300_board_firmware_configure,
+    .reset = myob300_board_firmware_reset
+};
+
 /* The onboard parallel connector exposes a readable SPP data latch. */
 static lib_status myob300_board_parallel_read(void *owner, lib_u16 port,
     lib_u64 tick, lib_u32 *out_value)
@@ -332,7 +355,7 @@ static lib_status myob300_board_bind(
         if (status == LIB_STATUS_OK) {
             status = myob300_display_install(services->core, board->display);
             if (status != LIB_STATUS_OK)
-                (void)x86_core_machine_remove_memory_device_routes(services->core, &board->chipset.card);
+                myob300_card_uninstall(&board->chipset.card, services->core);
         }
         if (status != LIB_STATUS_OK) {
             (void)x86_core_machine_remove_port_routes(services->core, &board->mouse);

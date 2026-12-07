@@ -6,6 +6,7 @@
 
 extern const x86_nxvm_board_config myob300_board_configuration;
 extern const x86_nxvm_board_plan_topology myob300_board_topology;
+extern const x86_core_machine_firmware_provider myob300_board_firmware;
 
 #define MYOB300_CARD_BOOT_BYTES 0x800000u
 

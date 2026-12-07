@@ -45,6 +45,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S4 | Receiving and architecture review | Reconcile prior qualification without rerunning unchanged results needlessly; fixed-work and actual guest results, sixteen coherent releases, current source-quality review and honest latency-budget disposition. No speculative new mechanism. |
 | S5 | Reuse decoded route geometry | Validate instance-local candidate indexing, live provider dispositions and relocation. Release dual-width and reconcile actual guest latency. |
 | S6 | Aggregate the nearest PIT output deadline at the chip | Preserve all visible timer edges, callback order and both PIT owners. Qualify dual-width and verify full receiving with sixteen EXEs. |
+| S7 | Register exact dynamic System Card route coverage | Preserve provider precedence, wide accesses and CPU prefetch. Complete dual-width qualification, sixteen deployments and paired DOS receiving. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -112,3 +113,20 @@ Board retains its current clock conversion. The independent Board projection
 cache is rejected for this batch. No change to T594's original latency target.
 The owner accepted and closed S6 on 2026-12-06 at release 6050af371 and paused
 implementation. T594 remains open.
+
+## S7 exact memory device route coverage
+
+On owner resumption, select the precise MyOB300 card range candidate from
+the decoded routing research. Keep active range information in the existing
+registry and obtain it from the card registers at mapping changes. Reindexing
+invalidates derived route and plain-memory proofs. It preserves prefetched
+bytes because it describes current device coverage rather than requesting
+CPU-visible cache invalidation. The existing notifying operation remains
+the contract for callers that need it. In the S5 scratch paired DOS run,
+worker CPU decreased from 3.188 s to 2.734 s on x64 and from 4.063 s to
+3.750 s on x86. Repeat qualification on the accepted S6 baseline. The
+original T594 receiving predicates continue to apply.
+
+The [release comparison](../etc/evidence/t594-s7-route-coverage.md) shows
+matching route and firmware evidence and a shorter DIR-to-prompt time on
+both widths. Both remain above one second. S7 awaits owner review.

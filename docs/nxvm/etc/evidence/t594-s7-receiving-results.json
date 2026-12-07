@@ -1,0 +1,630 @@
+{
+  "task": "M5 T594 S7",
+  "reference": "6050af371",
+  "build_and_test": [
+    {
+      "stage": "publish-all",
+      "command": [
+        "cmake",
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ],
+      "duration_s": 694.8169929001015
+    },
+    {
+      "stage": "x64-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_BUILD_NXVM=ON",
+        "-DREPOSITORY_BUILD_MYNES=ON",
+        "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+        "-DREPOSITORY_USE_CCACHE=ON",
+        "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd"
+      ],
+      "duration_s": 14.160529799992219
+    },
+    {
+      "stage": "x64-all-unit",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "run-unit-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 130.14585190010257,
+      "passed": 717,
+      "aggregate_event": "First run hit the outer process deadline; individual test budgets unchanged.",
+      "first_run_passed": 713,
+      "retried_tests": 4,
+      "recovered_log": "x64-all-unit-remaining.log",
+      "resumed_command": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "--label-regex",
+        "^unit$",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--parallel",
+        "8",
+        "--tests-from-file",
+        "build/t594-s7/x64-all-unit-remaining.txt"
+      ]
+    },
+    {
+      "stage": "x64-all-integration",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "run-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 359.45284769986756,
+      "passed": 48
+    },
+    {
+      "stage": "x86-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_BUILD_NXVM=ON",
+        "-DREPOSITORY_BUILD_MYNES=ON",
+        "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+        "-DREPOSITORY_USE_CCACHE=ON",
+        "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd"
+      ],
+      "duration_s": 15.15859690005891
+    },
+    {
+      "stage": "x86-all-unit",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "run-unit-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 1375.4151152998675,
+      "passed": 717
+    },
+    {
+      "stage": "x86-all-integration",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "run-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 376.5202830999624,
+      "passed": 48
+    }
+  ],
+  "test_coverage": {
+    "x64-all-unit": {
+      "registered": 717,
+      "unique_passes": 717,
+      "total_passes": 717
+    },
+    "x64-all-integration": {
+      "registered": 48,
+      "unique_passes": 48,
+      "total_passes": 48
+    },
+    "x86-all-unit": {
+      "registered": 717,
+      "unique_passes": 717,
+      "total_passes": 717
+    },
+    "x86-all-integration": {
+      "registered": 48,
+      "unique_passes": 48,
+      "total_passes": 48
+    }
+  },
+  "equivalence": {
+    "prefetch": {
+      "x64": "INFLIGHT 1235 6 25 000ec108 6",
+      "x86": "INFLIGHT 1235 6 25 000ec108 6"
+    },
+    "routes": {
+      "x64": "CARD-RANGE 4158 b2b643d51c7dee4c",
+      "x86": "CARD-RANGE 4158 b2b643d51c7dee4c"
+    }
+  },
+  "actual_source_and_test_change": [
+    {
+      "path": "src/app-myob300/main.c",
+      "added": 2,
+      "removed": 1,
+      "sha256": "c5e5603a4753cef6da8d920a2beaa15da3ec32a2df360ba8f52b3f64f28868aa"
+    },
+    {
+      "path": "src/app-myob300/ob300_board.c",
+      "added": 24,
+      "removed": 1,
+      "sha256": "b0a794af6e7d50eeff2420471c13a6c5de174872149105509786e1b5c3e1585e"
+    },
+    {
+      "path": "src/app-myob300/ob300_board_interface.h",
+      "added": 1,
+      "removed": 0,
+      "sha256": "0bdb482fb90d0a82f1281478a5ab3087dc6eb6b40f0b5346f01a8eba65d459b3"
+    },
+    {
+      "path": "src/app-myob300/ob300_card.c",
+      "added": 76,
+      "removed": 26,
+      "sha256": "bb11cd7474cd8f3b1de7e169f5f20bf56d58a32f08a7f587192239e77361a81e"
+    },
+    {
+      "path": "src/app-myob300/ob300_card.h",
+      "added": 8,
+      "removed": 1,
+      "sha256": "03f6af55a8ba9228c9f5c03856e5e84890c40cf92c571267add2382536f30e7f"
+    },
+    {
+      "path": "src/app-myob300/ob300_machine.c",
+      "added": 2,
+      "removed": 2,
+      "sha256": "a736112795c72b738c594f28ee63fc685770f6b6de8c6c39b6aeed2f367a2454"
+    },
+    {
+      "path": "src/x86-core/MANIFEST.sha256",
+      "added": 2,
+      "removed": 2,
+      "sha256": "9a9ea1f510451db2e5953c04c73b7f531794b60206038a79323c8a655aac022b"
+    },
+    {
+      "path": "src/x86-core/machine/memory_interface.c",
+      "added": 25,
+      "removed": 6,
+      "sha256": "d69c61139a9c06d476e72e75d3b34a00118d84f284e6d4b2f5682f5e9bc4dd3a"
+    },
+    {
+      "path": "src/x86-core/machine/memory_interface.h",
+      "added": 7,
+      "removed": 0,
+      "sha256": "17d5e74b0685c7afb0223b8ac282c4e11129a1af90400bc0c82a853994252dfa"
+    },
+    {
+      "path": "test/app-myob300/unit/board_smoke.c",
+      "added": 71,
+      "removed": 2,
+      "sha256": "e0eb1cfc30a9a27a69f72503a3e736d6df398a9451a5d4721cf10d7508f973c1"
+    },
+    {
+      "path": "test/x86-core/MANIFEST.sha256",
+      "added": 1,
+      "removed": 1,
+      "sha256": "360a6bd27e44c1a1f90d285df5441a3e4f37f4e288ff4a27ca0b9723b4e44d0c"
+    },
+    {
+      "path": "test/x86-core/machine/machine_memory_device_registration_smoke.c",
+      "added": 5,
+      "removed": 2,
+      "sha256": "3dd36ad6c9d1cee80f442262c2dcc7e6a1bd6a75aedf60100e25268a29695a30"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "c89389e0e9841b0c7b621975a5500cc6a44f71b6a1d0dbf8cd32b3f9537cab05",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "1265b4aabd0b7690609f841a6dd8c25f740878c92f7474b16443f8c3eb2221fa",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "b3fa4992d59d3256c542ade956e53ff37cc35776a6f79cb217774dacbd7b832c",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "fa4121b66d8962278ee137a1c89ae37760d5eb98ed02fc95718d4facb29f5ae8",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "2a081baa83b799e9294cba04136433b6b942c51af15bd14ad55680411a04c43a",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "5075cc51a4a0fd65259633dddc18bda4474a6124e79a363f77065fa7ca66ce8b",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "width": "x64",
+      "version": "0.0.0044",
+      "pe_machine": "0x8664",
+      "sha256": "41a877795f68648ec54b191401fcc2264278056aa4a7cf1e532761cc801d5436",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "width": "x86",
+      "version": "0.0.0044",
+      "pe_machine": "0x14c",
+      "sha256": "4200c6709bfdd8371680e217e636fe78681904c45534927b7706500fd5e8c6c0",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "f052cddc71ad510fc2a4db0ff7e4afecd36706ad759da21c37b05a9e100f7520",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "d2c54105f78a5e335a86f66c04de34819c917060778d04db277bf592f424a945",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "0aab2fd0e147bd8220de2dcde135b84269dce69737f719e57ddc1d3cfab74932",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "48d51d9d019d5a66957f8cb425d2dfcd0d2f7fbd711928ca9305f4fad794962c",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "width": "x64",
+      "version": "0.0.0007",
+      "pe_machine": "0x8664",
+      "sha256": "3a10069b5e86fe7329d16f6ec1d98087c8958b3f5b73915f60816c0dda7eac39",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "width": "x86",
+      "version": "0.0.0007",
+      "pe_machine": "0x14c",
+      "sha256": "221f1ad81729fb997f2e4e9efc0cacb22eb9332ca5531f56f003633927425890",
+      "deployment": "publication receipt"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "pe_machine": "0x8664",
+      "sha256": "bfd0678e8bccab210975f2f89efe7d51543319fa4f2726e31fd32711630c2b6b",
+      "deployment": "integration redeployment",
+      "published_sha256": "1ed541f91c46efe1ef107094e44ec6096774b79ebe8e2234e3a03f3121c76721"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "pe_machine": "0x14c",
+      "sha256": "e97b534359f7abeb0bfd6dcd521fa6f823c1c5e84bd892cf4e60f72c0c8d8b58",
+      "deployment": "integration redeployment",
+      "published_sha256": "99f1ab671f1e17ff3751bb1175aeea00dc3942952eb4cf5f7874b1d147dd1d2f"
+    }
+  ],
+  "actual_guest": [
+    {
+      "width": "x64",
+      "variant": "candidate",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "0aa5785a7a554a11a2437f2b2777c7298bf926030c98369a17d11978f99531c9",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "9b15f0beba94fe413e460416d3aaf70136b74d788590ceb2f4b5aa9058bf27a9",
+      "wall_s": 43.52074189996347,
+      "markers": [
+        "F1 ms=18629",
+        "DOS prompt ms=36891",
+        "DOS VER ms=37284",
+        "DIR to ready prompt ms=2901",
+        "key A ms=17",
+        "key B ms=27",
+        "key C ms=18",
+        "key D ms=26",
+        "key E ms=34",
+        "key F ms=28",
+        "key G ms=22",
+        "key H ms=25",
+        "key I ms=14",
+        "key J ms=18",
+        "pause ms=14"
+      ],
+      "guest_phases": [
+        {
+          "phase": 0,
+          "core_thread_cpu_seconds": 35.515625,
+          "retired": 47016074,
+          "guest_ticks": 261166114
+        },
+        {
+          "phase": 1,
+          "core_thread_cpu_seconds": 2.578125,
+          "retired": 3309568,
+          "guest_ticks": 14299631
+        },
+        {
+          "phase": 2,
+          "core_thread_cpu_seconds": 0.546875,
+          "retired": 584610,
+          "guest_ticks": 3462925
+        }
+      ],
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "input_pass": true,
+        "pause_pass": true
+      },
+      "fixed_firmware": [
+        "PREFIX 2000000 12429020 12429020 000e4fd5 1 6.86182130",
+        "TIMING-TRACE 2000000 4b81a34b5fd72b2a"
+      ],
+      "link_archive_sha256": {
+        "src/app-myob300/libmyob300-board.a": "4bfb238042c5b72dd33f9216a5b76dda692a0e7d7eaabcf0ff5cbd098842c521",
+        "src/x86-nxvm/libx86-nxvm-board-base.a": "10f97f5750f23624e7b6a396f0b56d7d1077ecc25e059b3d8ed18a3982c61571",
+        "src/x86-nxvm/libx86-nxvm-chip-pit825x.a": "e707eb1f41efc1e252c5c31af79a935e164b7f19d8b05c2c9e45d03c2d1ff4eb",
+        "src/x86-core/libx86-core-machine.a": "a33b3280345d4e00b31eee445d8696d76dac1ae253b77764d252afd816568ba6"
+      }
+    },
+    {
+      "width": "x64",
+      "variant": "baseline",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "172a77d30e9c60ca6eba9d2070e04cbd4c3ebf05cbb3bfb618a1f97e27bb846e",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "035a106bf6b132eac1b9f2fa3f9b631a40d787be8935a32ccff37216f5236fb6",
+      "wall_s": 44.97883879998699,
+      "markers": [
+        "F1 ms=19232",
+        "DOS prompt ms=37864",
+        "DOS VER ms=38246",
+        "DIR to ready prompt ms=3379",
+        "key A ms=25",
+        "key B ms=16",
+        "key C ms=14",
+        "key D ms=30",
+        "key E ms=19",
+        "key F ms=15",
+        "key G ms=35",
+        "key H ms=26",
+        "key I ms=37",
+        "key J ms=17",
+        "pause ms=15"
+      ],
+      "guest_phases": [
+        {
+          "phase": 0,
+          "core_thread_cpu_seconds": 35.46875,
+          "retired": 46868566,
+          "guest_ticks": 260286825
+        },
+        {
+          "phase": 1,
+          "core_thread_cpu_seconds": 2.953125,
+          "retired": 3289088,
+          "guest_ticks": 14178206
+        },
+        {
+          "phase": 2,
+          "core_thread_cpu_seconds": 0.5,
+          "retired": 503808,
+          "guest_ticks": 2984990
+        }
+      ],
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "input_pass": true,
+        "pause_pass": true
+      },
+      "fixed_firmware": [
+        "PREFIX 2000000 12429020 12429020 000e4fd5 1 8.18890290",
+        "TIMING-TRACE 2000000 4b81a34b5fd72b2a"
+      ],
+      "link_archive_sha256": {
+        "src/x86-nxvm/libx86-nxvm-board-base.a": "2f9af36c08a0abb60285188ec150d31958f06a2786369df0ac593184821f142d",
+        "src/x86-nxvm/libx86-nxvm-chip-pit825x.a": "e707eb1f41efc1e252c5c31af79a935e164b7f19d8b05c2c9e45d03c2d1ff4eb"
+      }
+    },
+    {
+      "width": "x86",
+      "variant": "baseline",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "114e9200c6b537a06d774241091a6d3516a114f5862a5426c5ab268bf0f77134",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "da1cb90ed5b12935c327e7df2b24d2da74772cc2c8c94131106084b5ebddfd93",
+      "wall_s": 59.430947500048205,
+      "markers": [
+        "F1 ms=26816",
+        "DOS prompt ms=51193",
+        "DOS VER ms=51616",
+        "DIR to ready prompt ms=4410",
+        "key A ms=24",
+        "key B ms=14",
+        "key C ms=30",
+        "key D ms=30",
+        "key E ms=26",
+        "key F ms=39",
+        "key G ms=10",
+        "key H ms=28",
+        "key I ms=30",
+        "key J ms=32",
+        "pause ms=13"
+      ],
+      "guest_phases": [
+        {
+          "phase": 0,
+          "core_thread_cpu_seconds": 47.9375,
+          "retired": 46241930,
+          "guest_ticks": 256583167
+        },
+        {
+          "phase": 1,
+          "core_thread_cpu_seconds": 3.96875,
+          "retired": 3289088,
+          "guest_ticks": 14176880
+        },
+        {
+          "phase": 2,
+          "core_thread_cpu_seconds": 0.546875,
+          "retired": 421403,
+          "guest_ticks": 2496359
+        }
+      ],
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "input_pass": true,
+        "pause_pass": true
+      },
+      "fixed_firmware": [
+        "PREFIX 2000000 12429020 12429020 000e4fd5 1 13.38204710",
+        "TIMING-TRACE 2000000 4b81a34b5fd72b2a"
+      ],
+      "link_archive_sha256": {
+        "src/x86-nxvm/libx86-nxvm-board-base.a": "173424c6943cda95020cfce11bdb7dc8f3a5dd87031a41de4362ef9c280b7556",
+        "src/x86-nxvm/libx86-nxvm-chip-pit825x.a": "499ab2c2488b8146f6b4b6dbe9ef338dd8d7883c6ed05ca1c74d44196dc90509"
+      }
+    },
+    {
+      "width": "x86",
+      "variant": "candidate",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "98ddb03ce68bed413ad6ac0c9165b4f60662f2148b90bc877743c5d0ce89ec56",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "031dd336a2942382a584fd8484dfa6c0977603c221530eecaf2856e68f3a63e7",
+      "wall_s": 55.268267599865794,
+      "markers": [
+        "F1 ms=24173",
+        "DOS prompt ms=47570",
+        "DOS VER ms=47957",
+        "DIR to ready prompt ms=3893",
+        "key A ms=26",
+        "key B ms=30",
+        "key C ms=18",
+        "key D ms=32",
+        "key E ms=10",
+        "key F ms=16",
+        "key G ms=20",
+        "key H ms=33",
+        "key I ms=15",
+        "key J ms=32",
+        "pause ms=15"
+      ],
+      "guest_phases": [
+        {
+          "phase": 0,
+          "core_thread_cpu_seconds": 46.453125,
+          "retired": 46393482,
+          "guest_ticks": 257481776
+        },
+        {
+          "phase": 1,
+          "core_thread_cpu_seconds": 3.578125,
+          "retired": 3309568,
+          "guest_ticks": 14299489
+        },
+        {
+          "phase": 2,
+          "core_thread_cpu_seconds": 0.484375,
+          "retired": 428785,
+          "guest_ticks": 2540358
+        }
+      ],
+      "budgets": {
+        "boot_pass": true,
+        "dir_pass": false,
+        "input_pass": true,
+        "pause_pass": true
+      },
+      "fixed_firmware": [
+        "PREFIX 2000000 12429020 12429020 000e4fd5 1 14.61585560",
+        "TIMING-TRACE 2000000 4b81a34b5fd72b2a"
+      ],
+      "link_archive_sha256": {
+        "src/app-myob300/libmyob300-board.a": "0300236f80e71b111e03778eb0b0acbe441e9070253a88fe0888a103469235b1",
+        "src/x86-nxvm/libx86-nxvm-board-base.a": "f5baf2849defa42b8071e73a9ec77afe6102e99bdccb9f4c12adb7604c014db4",
+        "src/x86-nxvm/libx86-nxvm-chip-pit825x.a": "499ab2c2488b8146f6b4b6dbe9ef338dd8d7883c6ed05ca1c74d44196dc90509",
+        "src/x86-core/libx86-core-machine.a": "f2e7608346bb8c7005afc0c96b2be40916e6aef7d2f619e2004feceebf6a6606"
+      }
+    }
+  ],
+  "limits": [
+    "Actual guest probes use the final Release libraries and a disposable read-only DOS input.",
+    "One run per arm and width, using the same executable path. Timings estimate the paired effect on one workload.",
+    "Guest phase attribution follows the worker quantum boundary.",
+    "Native desktop and RDP latency are outside the receiving probe.",
+    "The original one-second DIR budget applies to both architectures."
+  ],
+  "disposable_card_and_disk_removed": true,
+  "non_exe_assets_unchanged": true
+}

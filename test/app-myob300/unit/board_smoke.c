@@ -518,6 +518,66 @@ static void test_card(x86_core_machine *core)
     expect_memory_pair(core, 0xf0000u, 0u, 0u);
 }
 
+static lib_status unused_transfer(void *owner, lib_u32 address,
+    lib_uptr data, lib_uptr bytes)
+{
+    (void)owner;
+    (void)address;
+    (void)data;
+    (void)bytes;
+    return LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_status unused_read(void *owner, lib_u32 address,
+    lib_uptr data, lib_uptr bytes, lib_bool observe_only)
+{
+    (void)observe_only;
+    return unused_transfer(owner, address, data, bytes);
+}
+
+static lib_status unused_query(void *owner, lib_u32 address,
+    lib_uptr bytes, x86_core_machine_memory_access access)
+{
+    (void)access;
+    return unused_transfer(owner, address, 0u, bytes);
+}
+
+static void test_card_install_rollback(void)
+{
+    const x86_core_machine_executor_config config = {
+        .memory_bytes = 2u * 1024u * 1024u,
+        .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV
+    };
+    lib_u8 owners[128] = {0};
+    x86_core_machine *core = LIB_NULL;
+    myob300_card card = {0};
+    lib_size installed = 0u;
+    lib_status status;
+
+    lib_test_assert(x86_core_machine_neutral_create(&config, &core) == LIB_STATUS_OK);
+    for (; installed < sizeof(owners); ++installed) {
+        const x86_core_machine_memory_device_route route = {
+            .physical_start = 0x01000000u + (lib_u32)installed,
+            .bytes = 1u,
+            .callbacks = {unused_read, unused_transfer, unused_query},
+            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD
+        };
+        status = x86_core_machine_install_memory_device_routes(core, &route, 1u,
+            LIB_NULL, LIB_NULL, &owners[installed]);
+        if (status != LIB_STATUS_OK) break;
+    }
+    lib_test_assert(installed < sizeof(owners) && status == LIB_STATUS_NO_MEMORY);
+    const lib_size card_routes = MYOB300_CARD_LEGACY_ROUTE_COUNT + 1u;
+    lib_test_assert(installed >= card_routes);
+    for (lib_size i = 0u; i < card_routes; ++i) {
+        lib_test_assert(myob300_card_install(&card, core) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(x86_core_machine_remove_memory_device_routes(core,
+            &owners[--installed]) == LIB_STATUS_OK);
+    }
+    lib_test_assert(myob300_card_install(&card, core) == LIB_STATUS_OK);
+    x86_core_machine_destroy(core);
+}
+
 static void test_management_memory(x86_core_machine *core, myob300_board *profile,
     lib_u8 control)
 {
@@ -796,8 +856,8 @@ int main(void)
         profile == X86_CORE_CPU_PROFILE_AM386SXLV);
     lib_test_assert(x86_core_machine_get_memory_bytes(core, &memory) == LIB_STATUS_OK &&
         memory == 2u * 1024u * 1024u);
-    lib_test_assert(x86_core_machine_bind_firmware_provider(core, &myob300_card_firmware,
-        &setup.common) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_bind_firmware_provider(core, &myob300_board_firmware,
+        &setup) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
     test_chipset(core, setup.profile);
@@ -812,7 +872,16 @@ int main(void)
     lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
     expect_port(core, 0xecu, 0u);
     expect_port(core, 0x378u, 0u);
+    myob300_board *profile_owner = setup.profile;
+    x86_core_machine_lifecycle lifecycle;
+    setup.profile = LIB_NULL;
+    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_get_lifecycle(core, &lifecycle) == LIB_STATUS_OK &&
+        lifecycle == X86_CORE_MACHINE_INITIALIZED);
+    setup.profile = profile_owner;
+    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
     x86_core_machine_destroy(core);
+    test_card_install_rollback();
     test_machine(image);
     return 0;
 }

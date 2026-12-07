@@ -80,7 +80,8 @@ static lib_status myob300_product_prepare(const x86_nxvm_machine_config *config,
             "MyOB300 could not prepare the machine. Check the INI and external System Card.\n");
         return status;
     }
-    const myob300_card_image *image = out->firmware_context;
+    const myob300_board_setup *setup = out->profile.context;
+    const myob300_card_image *image = &setup->common;
     if (myob300_card_identity_matches(image->data, image->bytes)) {
         status = myob300_product_load_cmos(out);
         if (status == LIB_STATUS_OK) return status;
