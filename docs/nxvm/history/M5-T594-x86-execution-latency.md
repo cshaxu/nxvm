@@ -352,3 +352,19 @@ all sixteen deployments were checked. Paired DIR-to-prompt latency fell
 from 3.379 to 2.901 s on x64 and from 4.410 to 3.893 s on x86. The 1 s
 target remains open. S7 awaits acceptance.
 [Review and results](../etc/evidence/t594-s7-route-coverage.md).
+
+## S7 cumulative follow-up
+
+After the P4 release, the owner directed eligible optimizations to land
+together. The cumulative delivery clips address decode, ends idle DMA
+and absent storage work earlier, removes unused clock state, compacts
+the 8042 endpoint snapshot, and drops unneeded CPU timing observation
+work. Production code is +56/-76 across fourteen files.
+
+Both widths passed 717 unit and 48 integration tests, and all sixteen
+final EXE identities were verified. Paired first-DIR latency improves
+from 2.950 to 2.784 s on x64 and from 3.829 to 3.771 s on x86. Equal
+retired counts within each pair give 9.58% and 6.99% lower worker CPU
+cost per instruction. The absolute one-second target and T594 remain
+open. See the [cumulative review](../etc/evidence/t594-s7-cumulative-reductions.md)
+and [optimization disposition](../etc/evidence/t594-candidate-disposition.md).

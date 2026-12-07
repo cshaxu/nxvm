@@ -130,3 +130,18 @@ original T594 receiving predicates continue to apply.
 The [release comparison](../etc/evidence/t594-s7-route-coverage.md) shows
 matching route and firmware evidence and a shorter DIR-to-prompt time on
 both widths. Both remain above one second. S7 awaits owner review.
+
+### S7 cumulative follow-up after P4
+
+The owner directed incremental integration of verified architecture, code,
+state and computational reductions after 8f0dfd357. The existing packet
+receives the compatible changes together: clipped address decode, idle
+DMA and absent disk service, smaller rational-clock state and 8042
+endpoint snapshots, and on-demand CPU formula observations. The timing
+selector also drops duplicate initialization owned by CPU refresh.
+Keep existing timing, callback and observer semantics. Measure the
+combined diff against P4 and qualify and publish the sixteen artifact
+receivers together. See the [cumulative review](../etc/evidence/t594-s7-cumulative-reductions.md). The original latency budget remains open.
+
+The [disposition](../etc/evidence/t594-candidate-disposition.md) records every
+implementation family, the next frozen batch, and the closed experiments.

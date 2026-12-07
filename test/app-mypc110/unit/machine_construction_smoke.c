@@ -596,13 +596,15 @@ int main(int argc, char **argv)
     else if (x86_core_machine_clock_domain_initialize(&pit_clock,
             &construction.core_config.clock_plan.pit) != LIB_STATUS_OK)
         failed = 7;
-    else if (x86_core_machine_clock_domain_advance(&pit_clock,
-            320u * construction.topology.planar_parity.refresh_status_toggle_ticks)
-            < 0x1614u || pit_clock.delivered_ticks > 0x1868u)
-        failed = 8;
     else {
-        lib_status status = x86_nxvm_machine_create(&config, &construction, &machine);
-        if (status != LIB_STATUS_OK) failed = 10 + (int)status;
+        const lib_u64 pit_ticks = x86_core_machine_clock_domain_advance(&pit_clock,
+            320u * construction.topology.planar_parity.refresh_status_toggle_ticks);
+        if (pit_ticks < 0x1614u || pit_ticks > 0x1868u)
+            failed = 8;
+        else {
+            const lib_status status = x86_nxvm_machine_create(&config, &construction, &machine);
+            if (status != LIB_STATUS_OK) failed = 10 + (int)status;
+        }
     }
     if (!failed && x86_nxvm_machine_get_reset_vector(machine, &reset) != LIB_STATUS_OK)
         failed = 3;
