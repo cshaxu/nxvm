@@ -2109,18 +2109,29 @@ void x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks)
         if (adapter->data.ega_controller_configured && !adapter->data.vga_configured &&
             adapter->data.sequencer[0] != 3u) return;
         if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {
-            const lib_u32 phase = adapter->data.raster_phase % period;
-            const lib_u64 remainder = (elapsed_ticks % period) * X86_VIDEO_EGA_REFERENCE_DOTS;
+            lib_u32 phase = (lib_u32)adapter->data.raster_phase;
+            if (adapter->data.raster_phase >= period)
+                phase = (lib_u32)(adapter->data.raster_phase % period);
             const lib_u64 irq_dots = x86_video_ega_irq_dots(adapter, period, blank);
             const lib_u8 previous = adapter->data.field_phase;
-            const lib_u64 fields = (elapsed_ticks / period) % 32u *
-                X86_VIDEO_EGA_REFERENCE_DOTS + (phase + remainder) / period;
+            lib_u64 fields;
 
+            if (elapsed_ticks <= (LIB_UINT32_MAX - phase) / X86_VIDEO_EGA_REFERENCE_DOTS) {
+                const lib_u32 dots = phase + (lib_u32)elapsed_ticks * X86_VIDEO_EGA_REFERENCE_DOTS;
+                fields = dots / period;
+                adapter->data.raster_phase = dots % period;
+            } else {
+                /* Reduce first when the advance cannot use a narrow dividend. */
+                const lib_u64 dots = phase + (elapsed_ticks % period) *
+                    X86_VIDEO_EGA_REFERENCE_DOTS;
+                fields = (elapsed_ticks / period) % 32u *
+                    X86_VIDEO_EGA_REFERENCE_DOTS + dots / period;
+                adapter->data.raster_phase = dots % period;
+            }
             if (irq_dots != 0u && elapsed_ticks >=
                     (irq_dots + X86_VIDEO_EGA_REFERENCE_DOTS - 1u) / X86_VIDEO_EGA_REFERENCE_DOTS)
                 adapter->data.vertical_interrupt_pending = LIB_TRUE;
             adapter->data.field_phase = (lib_u8)((previous + fields) & 31u);
-            adapter->data.raster_phase = (phase + remainder) % period;
             if (((previous ^ adapter->data.field_phase) &
                     x86_video_ega_text_phase_mask(adapter)) != 0u)
                 x86_video_mark_dirty(adapter);
