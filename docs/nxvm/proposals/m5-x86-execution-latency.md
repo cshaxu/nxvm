@@ -150,3 +150,9 @@ Use matching Release builds with PGO disabled for the primary performance
 comparison. Keep the compiler, IPO settings, workload, and guest checkpoints
 fixed across the pair. Use PGO separately to measure and qualify the user
 release. Record both results when they differ.
+
+Screen each draft at the changed component and relevant inward dependency
+boundaries on both host widths. Use a representative outward consumer to
+verify real wiring when a component-level test cannot reach it. Exercise
+additional consumers when their wiring or semantics differ. Run the full
+artifact qualification once for a selected release batch.

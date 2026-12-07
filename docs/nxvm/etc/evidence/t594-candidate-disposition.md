@@ -15,7 +15,7 @@ comparison.
   identity clock conversion.
 - S5 shipped per-Machine decoded page geometry reuse.
 - S6 shipped the chip-owned nearest PIT deadline aggregate.
-- S7 P1?P4 shipped exact dynamic System Card range coverage at 8f0dfd357.
+- S7 P1–P4 shipped exact dynamic System Card range coverage at 8f0dfd357.
 
 See the [task history](../../history/M5-T594-x86-execution-latency.md).
 
@@ -33,10 +33,10 @@ full publication, test and performance evidence.
 
 | Change | Decision and evidence |
 | --- | --- |
-| 486SX prior stack dependency | Skip previous opcode work when there is no SP dependency. The mask proof covers 262,144 cases. The CPU-only mix improves on both widths and real PC110 firmware is within 1% on both. |
-| Rational-clock narrow bound first | Place the existing width check before the denominator comparison. Two million arithmetic cases per width agree. The strict combined prefix moves by at most about 1.6% in CPU median, below a material regression in the observed tests. |
-| Machine CPU bus reset fallback | Only the raw reset fetch needs the unsupported-to-backing retry. The existing routed reader already owns ordinary fallback. Immutable ROM, inspection and transaction tests pass on both widths. Reject the unrelated transaction-deferral variant. |
-| EGA unchanged field phase | Retain for Shared qualification. Equal field phases make the existing XOR zero. The mask helper only reads display state and writes local cursor bounds, so skipping it preserves the result. Raster position and vertical IRQ updates precede the guard. Existing video and Compaq status tests and the fixed NXVM board receiver pass on both widths. |
+| 486SX prior stack dependency | Isolate from the rejected batch before publication. The mask proof covers 262,144 cases. The CPU-only mix improves on both widths and real PC110 firmware is within 1% on both. |
+| Rational-clock narrow bound first | The bound-order patch stays out of this release. Two million arithmetic cases per width agree. The separate rational-clock state reduction was already published. |
+| Machine CPU bus reset fallback | Preserve the narrow reset-read evidence separately from the rejected batch. Only the raw reset fetch needs the unsupported-to-backing retry. Immutable ROM, inspection and transaction tests pass on both widths. The unrelated transaction-deferral variant is closed. |
+| EGA unchanged field phase | Exclude this guard from the PIT release. Equal field phases make the existing XOR zero, and the focused video and Compaq status tests passed. The distinct EGA narrow raster advance already shipped. |
 | MyOB300 System Card query fragments | The matrix agreed, but the implementation is superseded by the exact-range query below. The bulk transfer and forced-inline forms are closed. |
 
 The original five-change patch applied to P8 and touched six production
@@ -156,9 +156,8 @@ archive differed. Every arm matched 2,000,000 retirements, 12,429,020 guest
 ticks, PC E4FD5 and trace `4b81a34b5fd72b2a`. Over two alternating pairs per
 architecture, median host process CPU was 2.172 to 2.227 s (+2.52%) on x64
 and 2.875 to 2.828 s (-1.63%) on x86. The x64 CPU increase came from one
-sample. Keep the private-type cleanup for the next Shared qualification
-and recheck the x64 cost there. The CPU draft remains separate from the
-System Card release.
+sample. The private-type cleanup needs separate x64 cost attribution. It
+remains outside the System Card and PIT releases.
 
 CPU comparison receipt SHA-256:
 `df13b83aecfd743625cf1a07124df44198fd54ba8860b84d715eb910158b6899`.
@@ -218,24 +217,63 @@ Counter instrumentation, disassembly, receipt checks, benchmark arms and
 superseded combinations are evidence for these rows. They are not open
 implementation items. The initial S7 inventory contained 53 patch files
 including older revisions and combined forms. P12 shipped the exact App
-card query. The EGA narrow advance is the only production change in the
-current release batch.
+card query. P13–P16 shipped the EGA narrow advance and its product receivers.
 
-The remaining experiments are bounded by two independent comparisons:
+### PIT count ownership and Core split
 
-- The combined CPU access owner, 486SX stack dependency, narrow clock,
-  reset-read fallback and EGA phase guard preserved the fixed MyOB300
-  firmware trace. Matching no-PGO links changed three archives and held
-  the other 38 identical. Two alternating pairs per architecture used
-  1.75% more process CPU on x64 and 0.82% more on x86. These short results
-  provide no whole-machine speedup claim for the combination. The explicit
-  per-change evidence above remains available for scope selection.
-- The PIT count-owner draft removes the redundant live encoded count and
-  encodes only at read or latch. It is +3/-23 across the existing source and
-  private header. Four existing chip tests pass on each host width. Both
-  variants agree over 7,875,000 binary and BCD ticks, including readback,
-  deadline and ordered OUT observations. It remains outside this release
-  until the current no-PGO control and firmware comparison finish.
+The primary comparison uses the same Release GCC and LTO settings with no
+PGO, a pinned host processor, the same disposable DOS disk and the same
+guest observer. The experiment changes only the selected archives. The
+two-million-instruction firmware checkpoint matches in all arms at
+12,429,020 guest ticks, PC E4FD5 and trace `4b81a34b5fd72b2a`.
+
+| Host and arm | DOS prompt (s) | First DIR (s) | DIR worker CPU per retirement (ns) |
+| --- | ---: | ---: | ---: |
+| x64 baseline | 43.388 | 3.423 | 886.9 |
+| x64 PIT only | 41.377 | 3.321 | 882.5 |
+| x64 Core batch only | 47.463 | 3.509 | 915.7 |
+| x64 Core batch and PIT | 42.069 | 3.345 | 939.4 |
+| x86 baseline | 54.298 | 4.447 | 1178.1 |
+| x86 PIT only | 57.695 | 4.200 | 1140.1 |
+
+The first combined pair had longer `DIR` wall time on both widths, from
+3.461 to 4.369 s on x64 and 4.179 to 4.939 s on x86. The x64 repeat reversed
+the wall-time direction but again raised worker CPU per retirement, by
+5.9% versus 6.5% in the first pair. The x64 Core-only arm also raised it by
+3.3%. Exclude the Core batch and the joint patch from this release. The
+batch comprises the CPU access owner, 486SX stack dependency, narrow clock
+bound and reset-read fallback. The combined experiment
+does not identify which change caused the additional cost. The clock
+state reduction and EGA narrow advance already shipped independently.
+
+Select PIT alone for qualification. The existing `remaining[]` owns the
+running count. Encode it on read or latch instead of updating a redundant
+encoded count during advancement. The private patch is +3/-23 across two
+files. Four existing chip tests pass on each host width and the exact
+probe agrees over 7,875,000 ticks, including binary and BCD counts, readback,
+deadline and ordered OUT observations. The probe uses 17.14%/14.82% fewer
+worker cycles for x64/x86 binary counting and 37.67%/42.49% fewer for BCD.
+The paired DOS samples are receiving checks. The x86 boot was longer even
+though boot worker CPU was slightly lower, so they do not establish a boot
+speedup. Input and pause passed in all arms.
+
+The no-PGO receipt hashes are `131b3c7c45850911033b5e904f68fa851b90c69df3c3ff79b6e80ce461e2e9ba`
+(first combined), `72facb4f894783c4c142d7f5ce8e412489b16a181b8890804169ebd590403e5e`
+(x64 split) and `38946244592a5e3d69b15172e6259125431cdaf0225be795f3980fff325cf8ef`
+(x86 split). PGO qualification follows the source decision and is not used
+to establish the underlying change's performance.
+
+### PGO on the selected PIT source
+
+For this second comparison, each pair uses identical probe and App objects,
+and the same archives except the CPU instruction and Machine memory archives
+that carry the existing GCC profile flags. The fixed guest checkpoints match
+on both widths. On x64, PGO changes the DOS prompt from 44.565 to 35.535 s
+and first DIR from 3.742 to 2.714 s. On x86, the corresponding results are
+52.472 to 45.800 s and 4.352 to 3.735 s. The pair order is reversed on x86.
+These are single paired runs. The published configuration still exceeds
+the one-second DIR goal on both widths. The [PIT release receipt](t594-s7-pit-count-owner-release-results.json)
+records the separate PGO comparison, test inventories and executable hashes.
 
 Generated files used by running qualification stay available until it finishes.
 

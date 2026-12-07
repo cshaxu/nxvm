@@ -54,3 +54,19 @@ The x64 unit aggregate needed a four-test continuation after its outer
 deadline. No individual test failed or was skipped. See the
 [EGA release receipt](../etc/evidence/t594-s7-ega-narrow-release-results.json).
 The original MyOB300 1 s DIR target is still open.
+
+The next verification selects only the private PIT count ownership cleanup
+after matched Release comparisons with PGO disabled. `remaining[]` owns the
+running count and the existing read and latch paths encode it as needed.
+The scope is `pit825x/pit.c`, its private header, the X86 NXVM manifest and
+the sixteen product receivers. No public contract, timing formula, guest
+asset, or test inventory changes. The split comparison excludes the larger
+Core batch from publication. The [candidate disposition](../etc/evidence/t594-candidate-disposition.md)
+records the selected change and both host comparisons. PGO applies to the
+subsequent release qualification only.
+
+PIT release qualification passed all 717 unit and 48 integration tests on
+each host width. The x64 aggregate reached its outer deadline after 715
+passes and the two remaining tests passed on continuation. No individual
+test failed or was skipped. Verified all sixteen deployed versions, PE
+widths and hashes. See the [PIT release receipt](../etc/evidence/t594-s7-pit-count-owner-release-results.json).
