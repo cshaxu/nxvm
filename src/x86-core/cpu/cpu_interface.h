@@ -343,6 +343,8 @@ typedef struct x86_core_cpu_execution_diagnostic_provider {
         const x86_core_cpu_fault_snapshot *snapshot);
     void (*record_fault)(void *context,
         const x86_core_cpu_fault_snapshot *snapshot);
+    /* Only opt out when no consumer reads supplemental retirement formulas. */
+    lib_bool omit_retirement_formula_details;
 } x86_core_cpu_execution_diagnostic_provider;
 
 typedef struct x86_core_cpu_diagnostic {

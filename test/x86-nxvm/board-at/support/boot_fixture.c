@@ -8,5 +8,9 @@ lib_bool test_at_boot_bat_ready(const t_kbc *kbc)
 
 lib_status test_at_boot_keyboard_repeat(const t_kbc *kbc, lib_u64 *ticks)
 {
-    return x86_keyboard_ticks_until_repeat(kbc->connect.keyboard, ticks);
+    const x86_keyboard_signals signals = x86_keyboard_get_signals(kbc->connect.keyboard);
+
+    if (signals.repeat_bytes == 0u) return LIB_STATUS_INVALID_STATE;
+    *ticks = signals.repeat_ticks;
+    return LIB_STATUS_OK;
 }

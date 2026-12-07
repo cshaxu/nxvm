@@ -941,13 +941,13 @@ static lib_status partial_read(void *owner, lib_u32 physical, lib_uptr destinati
     lib_uptr bytes, lib_bool observe_only)
 {
     (void)observe_only;
-    lib_memory_copy((void *)destination, (lib_u8 *)owner + physical - 0x8000u, bytes);
+    lib_memory_copy((void *)destination, (lib_u8 *)owner + (physical - 0x8000u), bytes);
     return LIB_STATUS_OK;
 }
 
 static lib_status partial_write(void *owner, lib_u32 physical, lib_uptr source, lib_uptr bytes)
 {
-    lib_memory_copy((lib_u8 *)owner + physical - 0x8000u, (const void *)source, bytes);
+    lib_memory_copy((lib_u8 *)owner + (physical - 0x8000u), (const void *)source, bytes);
     return LIB_STATUS_OK;
 }
 
@@ -1035,6 +1035,37 @@ static lib_i32 masked_span_contract(void)
     return failed;
 }
 
+static lib_i32 enclosed_decode_window(void)
+{
+    const x86_core_machine_executor_config config = {
+        .memory_bytes = 65536u,
+        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+        .address_decode = {0x800au, 0x800bu, 8u}};
+    const x86_core_machine_memory_device_route route = {
+        0x8000u, 16u, {partial_read, partial_write, full_query},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
+    const lib_u8 expected[4] = {9u, 2u, 3u, 12u};
+    const lib_u8 written[4] = {0x51u, 0x52u, 0x53u, 0x54u};
+    lib_u8 backing[16], output[4];
+    x86_core_machine *machine = LIB_NULL;
+    lib_i32 failed;
+
+    for (lib_u8 index = 0u; index < sizeof(backing); ++index) backing[index] = index;
+    if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
+    failed = x86_core_machine_install_memory_device_routes(machine, &route, 1u,
+            LIB_NULL, LIB_NULL, backing) != LIB_STATUS_OK ||
+        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machine, 0x8009u, output, sizeof(output)) != LIB_STATUS_OK ||
+        lib_memory_compare(output, expected, sizeof(expected)) != 0 ||
+        x86_core_machine_memory_write(machine, 0x8009u, written, sizeof(written)) != LIB_STATUS_OK ||
+        backing[9] != written[0] || backing[2] != written[1] ||
+        backing[3] != written[2] || backing[12] != written[3] ||
+        backing[10] != 10u || backing[11] != 11u;
+    x86_core_machine_destroy(machine);
+    return failed;
+}
+
 static lib_i32 route_geometry_instances(void)
 {
     const x86_core_machine_executor_config config = {
@@ -1102,7 +1133,7 @@ lib_i32 main(void)
         registration_standard_transaction() ||
         registration_failure_observer_contract() || instruction_read_contract() ||
         cpu_overlay_contract() || movable_range_contract() || ambiguous_range_contract() ||
-        route_geometry_instances();
+        route_geometry_instances() || enclosed_decode_window();
 
     for (lib_u32 mode = 0u; mode < 5u; ++mode)
         failed |= registration_atomicity(mode, LIB_FALSE) || registration_atomicity(mode, LIB_TRUE);

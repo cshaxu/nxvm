@@ -50,6 +50,13 @@ static lib_status receive_repeat(void *context, const lib_u8 *bytes, lib_size co
     return LIB_STATUS_OK;
 }
 
+static lib_bool repeat_due_in(const x86_keyboard *keyboard, lib_u32 ticks)
+{
+    const x86_keyboard_signals signals = x86_keyboard_get_signals(keyboard);
+
+    return signals.repeat_bytes != 0u && signals.repeat_ticks == ticks;
+}
+
 static lib_bool reply_is(x86_keyboard *keyboard, lib_u8 command,
     const x86_keyboard_link *link, lib_u8 count,
     lib_u8 first, lib_u8 second, lib_u8 third)
@@ -107,7 +114,6 @@ static lib_bool repeat_matrix(x86_keyboard *keyboard,
     keyboard_probe *probe = link->context;
     lib_u16 value;
     lib_bool failed = LIB_FALSE;
-    lib_u64 ticks;
     for (value = 0u; value < 0xedu; ++value) {
         const lib_u64 initial = 120u * (1u + ((value >> 5u) & 3u));
         const lib_u64 interval = 2u * ((8u + (value & 7u)) << ((value >> 3u) & 3u));
@@ -116,22 +122,19 @@ static lib_bool repeat_matrix(x86_keyboard *keyboard,
         failed |= !reply_is(keyboard, 0xf3u, link, 1u, 0xfau, 0u, 0u);
         failed |= !reply_is(keyboard, (lib_u8)value, link, 1u, 0xfau, 0u, 0u);
         failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK;
-        failed |= ticks != initial;
+        failed |= !repeat_due_in(keyboard, initial);
         probe->repeats = 0u;
         failed |= x86_keyboard_advance(keyboard, initial - 1u, receive_repeat, probe);
         failed |= probe->repeats != 0u;
         failed |= !x86_keyboard_advance(keyboard, 1u, receive_repeat, probe);
         failed |= probe->repeats != 1u || probe->repeated != 0x1cu;
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK;
-        failed |= ticks != interval;
+        failed |= !repeat_due_in(keyboard, interval);
         failed |= !x86_keyboard_advance(keyboard, interval * 3u + 1u, receive_repeat, probe);
         failed |= probe->repeats != 4u;
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK;
-        failed |= ticks != interval - 1u;
+        failed |= !repeat_due_in(keyboard, interval - 1u);
         failed |= admit_byte(keyboard, 0xf0u) != LIB_STATUS_OK;
         failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+        failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
         failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
     }
     return failed;
@@ -141,7 +144,6 @@ static lib_bool lifecycle(x86_keyboard *keyboard, const x86_keyboard_link *link)
 {
     keyboard_probe *probe = link->context;
     lib_bool failed = LIB_FALSE;
-    lib_u64 ticks = 0u;
     x86_keyboard_reset(keyboard);
     failed |= !x86_keyboard_start(keyboard) || x86_keyboard_start(keyboard);
     failed |= !x86_keyboard_get_signals(keyboard).bat_ready;
@@ -165,7 +167,7 @@ static lib_bool lifecycle(x86_keyboard *keyboard, const x86_keyboard_link *link)
     x86_keyboard_set_typematic_timing(keyboard, 240u, 48u);
     x86_keyboard_reset(keyboard);
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 240u;
+    failed |= !repeat_due_in(keyboard, 240u);
     failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 1u, link, 1u, 0xfau, 0u, 0u);
     failed |= admit_byte(keyboard, 0x30u) != LIB_STATUS_OK;
@@ -173,7 +175,7 @@ static lib_bool lifecycle(x86_keyboard *keyboard, const x86_keyboard_link *link)
     failed |= !x86_keyboard_advance(keyboard, 240u, receive_repeat, probe);
     failed |= probe->repeats != 1u || probe->repeated != 0x30u;
     failed |= admit_byte(keyboard, 0xb0u) != LIB_STATUS_OK;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     return failed;
 }
 
@@ -230,7 +232,6 @@ static lib_bool parameter_scanning(x86_keyboard *keyboard,
     lib_u8 enabled;
     lib_size parameter;
     lib_size command;
-    lib_u64 ticks;
     for (enabled = 0u; enabled < 2u; ++enabled) {
         for (parameter = 0u; parameter < sizeof(parameters); ++parameter) {
             x86_keyboard_reset(keyboard);
@@ -244,11 +245,11 @@ static lib_bool parameter_scanning(x86_keyboard *keyboard,
             probe->repeats = 0u;
             failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
             failed |= probe->repeats != 0u;
-            failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+            failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
             failed |= !reply_is(keyboard, 1u, link, 1u, 0xfau, 0u, 0u);
             failed |= x86_keyboard_get_signals(keyboard).scanning != (enabled != 0u);
             if (parameters[parameter] == 0xf0u) {
-                failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+                failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
             }
             failed |= !reply_is(keyboard, parameters[parameter], link, 1u, 0xfau, 0u, 0u);
             x86_keyboard_cancel_parameter(keyboard);
@@ -295,7 +296,6 @@ static lib_bool sequence_admission(x86_keyboard *keyboard,
     lib_bool failed = LIB_FALSE;
     lib_u8 output[8];
     lib_size count;
-    lib_u64 ticks;
     const lib_u8 invalid[] = { 0xe0u, 0xf0u, 0xf0u };
     const lib_u8 pause[] = { 0xe1u, 0x14u, 0x77u, 0xe1u, 0xf0u, 0x14u, 0xf0u, 0x77u };
 
@@ -315,21 +315,21 @@ static lib_bool sequence_admission(x86_keyboard *keyboard,
         failed |= x86_keyboard_advance(keyboard, 25u, receive_repeat, probe);
         failed |= x86_keyboard_admit(keyboard, make, sizeof(make), output,
             1u, &count) != LIB_STATUS_NO_MEMORY || count != 0u;
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 75u;
+        failed |= !repeat_due_in(keyboard, 75u);
         failed |= x86_keyboard_admit(keyboard, plain_break, set == 1u ? 1u : 2u,
             output, sizeof(output), &count) != LIB_STATUS_OK;
         failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 2u;
         probe->repeat_status = LIB_STATUS_NO_MEMORY;
         failed |= x86_keyboard_advance(keyboard, 75u, receive_repeat, probe);
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 0u;
+        failed |= !repeat_due_in(keyboard, 0u);
         probe->repeat_status = LIB_STATUS_OK;
         failed |= !x86_keyboard_advance(keyboard, 0u, receive_repeat, probe);
         failed |= probe->repeat_count != 2u ||
             lib_memory_compare(probe->repeat_bytes, make, sizeof(make)) != 0;
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 24u;
+        failed |= !repeat_due_in(keyboard, 24u);
         failed |= x86_keyboard_admit(keyboard, extended_break, set == 1u ? 2u : 3u,
             output, sizeof(output), &count) != LIB_STATUS_OK;
-        failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+        failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     }
     x86_keyboard_reset(keyboard);
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
@@ -339,7 +339,7 @@ static lib_bool sequence_admission(x86_keyboard *keyboard,
     failed |= probe->repeat_count != 1u || probe->repeated != 0x1cu;
     failed |= x86_keyboard_admit(keyboard, invalid, sizeof(invalid), output,
         sizeof(output), &count) != LIB_STATUS_INVALID_ARGUMENT || count != 0u;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 24u;
+    failed |= !repeat_due_in(keyboard, 24u);
     /* A rejected suffix must not consume the previously accepted prefix. */
     failed |= admit_byte(keyboard, 0xe0u) != LIB_STATUS_OK;
     failed |= x86_keyboard_admit(keyboard, invalid + 1u, 2u, output,
@@ -348,14 +348,14 @@ static lib_bool sequence_admission(x86_keyboard *keyboard,
     failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 2u;
     x86_keyboard_set_typematic_timing(keyboard, 0u, 0u);
     failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     /* A rate option can round a small caller-configured period to zero. */
     x86_keyboard_set_typematic_timing(keyboard, 100u, 1u);
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
     failed |= !reply_is(keyboard, 0xf3u, link, 1u, 0xfau, 0u, 0u);
     failed |= !reply_is(keyboard, 0u, link, 1u, 0xfau, 0u, 0u);
     failed |= x86_keyboard_advance(keyboard, 10000u, receive_repeat, probe);
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     return failed;
 }
 
@@ -364,7 +364,6 @@ static lib_bool enable_clears_prefix(x86_keyboard *keyboard,
 {
     keyboard_probe *probe = link->context;
     lib_bool failed = LIB_FALSE;
-    lib_u64 ticks;
     lib_u32 resets;
     x86_keyboard_reset(keyboard);
     x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
@@ -374,10 +373,10 @@ static lib_bool enable_clears_prefix(x86_keyboard *keyboard,
     failed |= probe->resets_at_reply != resets + 1u;
     failed |= admit_byte(keyboard, 0x75u) != LIB_STATUS_OK;
     failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 1u;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 100u;
+    failed |= !repeat_due_in(keyboard, 100u);
     failed |= admit_byte(keyboard, 0xf0u) != LIB_STATUS_OK;
     failed |= !reply_is(keyboard, 0xf4u, link, 1u, 0xfau, 0u, 0u);
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
     failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 1u;
     return failed;
@@ -415,7 +414,6 @@ static lib_bool set3_key_contract(x86_keyboard *keyboard,
     const lib_u8 released[] = { 0xf0u, code };
     lib_u8 output[2] = { 0xa5u, 0xa5u };
     lib_size count;
-    lib_u64 ticks;
     lib_bool failed = LIB_FALSE;
     probe->repeat_status = LIB_STATUS_OK;
     probe->repeats = 0u;
@@ -431,7 +429,7 @@ static lib_bool set3_key_contract(x86_keyboard *keyboard,
     if ((type & 2u) != 0u) {
         failed |= count != 2u || lib_memory_compare(output, released, sizeof(released)) != 0;
     } else failed |= count != 0u || output[0] != 0xa5u || output[1] != 0xa5u;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+    failed |= x86_keyboard_get_signals(keyboard).repeat_bytes != 0u;
     return failed;
 }
 
@@ -479,7 +477,6 @@ static lib_bool set3_capacity_and_reset(x86_keyboard *keyboard,
     const lib_u8 malformed[] = { 0xf0u, 0xf0u };
     lib_u8 output[4];
     lib_size count;
-    lib_u64 ticks;
     lib_bool failed = LIB_FALSE;
     x86_keyboard_reset(keyboard);
     x86_keyboard_set_typematic_timing(keyboard, 100u, 24u);
@@ -489,7 +486,7 @@ static lib_bool set3_capacity_and_reset(x86_keyboard *keyboard,
     failed |= x86_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) != LIB_STATUS_OK;
     failed |= x86_keyboard_admit(keyboard, released, 2u, output, 1u, &count) !=
         LIB_STATUS_NO_MEMORY || count != 0u;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 100u;
+    failed |= !repeat_due_in(keyboard, 100u);
     failed |= x86_keyboard_admit(keyboard, released, 1u, output, 0u, &count) !=
         LIB_STATUS_OK || count != 0u;
     failed |= x86_keyboard_admit(keyboard, released + 1u, 1u, output, 1u, &count) !=
@@ -525,7 +522,6 @@ static lib_bool set3_legacy_and_transactions(x86_keyboard *keyboard,
     lib_bool failed = LIB_FALSE;
     lib_u8 output[2];
     lib_size count;
-    lib_u64 ticks;
     for (lib_u8 set = 1u; set <= 2u; ++set) {
         const lib_u8 make = set == 1u ? 0x1eu : 0x1cu;
         for (lib_u8 command = 0xf7u; command <= 0xfau; ++command) {
@@ -537,7 +533,7 @@ static lib_bool set3_legacy_and_transactions(x86_keyboard *keyboard,
             failed |= x86_keyboard_admit(keyboard, &make, 1u, output, sizeof(output), &count) !=
                 LIB_STATUS_OK || count != 1u || output[0] != make;
             /* Set-3 key types do not remove native Set-1/Set-2 typematic. */
-            failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != 100u;
+            failed |= !repeat_due_in(keyboard, 100u);
             failed |= !reply_is(keyboard, 0xf0u, link, 1u, 0xfau, 0u, 0u);
             failed |= !reply_is(keyboard, 3u, link, 1u, 0xfau, 0u, 0u);
             failed |= set3_key_contract(keyboard, link, 0x1cu,

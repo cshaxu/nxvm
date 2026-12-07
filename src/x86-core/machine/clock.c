@@ -35,7 +35,6 @@ void x86_core_machine_clock_domain_reset(x86_core_machine_clock_domain *domain)
 {
     if (domain == LIB_NULL) return;
     domain->phase = domain->reset_phase;
-    domain->delivered_ticks = 0u;
 }
 
 lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *domain,
@@ -51,7 +50,6 @@ lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *dom
      * same delivered ticks and phase for the overwhelmingly common 1:1
      * controller clocks. */
     if (domain->numerator == domain->denominator) {
-        domain->delivered_ticks += elapsed_ticks;
         return elapsed_ticks;
     }
     /* The complete sum fits in 64 bits when elapsed_ticks is a lib_u32.
@@ -66,7 +64,6 @@ lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *dom
             const lib_u32 narrow = (lib_u32)scaled;
             converted = narrow / domain->denominator;
             domain->phase = narrow % domain->denominator;
-            domain->delivered_ticks += converted;
             return converted;
         }
     }
@@ -75,7 +72,6 @@ lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *dom
         domain->phase;
     converted = ticks + remainder / domain->denominator;
     domain->phase = (lib_u32)(remainder % domain->denominator);
-    domain->delivered_ticks += converted;
     return converted;
 }
 

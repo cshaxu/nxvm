@@ -67,10 +67,12 @@ static lib_bool x86_core_machine_memory_crosses_decode(const t_ram *ram,
     if (bytes <= 1u || mask == 0u || last > LIB_UINT32_MAX ||
         last < ram->connect.address_decode.first ||
         physical > ram->connect.address_decode.last) return LIB_FALSE;
-    if ((lib_u64)x86_core_machine_memory_decode_address(ram, physical) + bytes - 1u !=
-        x86_core_machine_memory_decode_address(ram, (lib_u32)last)) return LIB_TRUE;
     step = mask & (~mask + 1u);
-    return (physical & ~(step - 1u)) != ((lib_u32)last & ~(step - 1u));
+    /* Inside one block the cleared bits are constant. Only entering or
+     * leaving the decode range can change the address displacement. */
+    return (physical ^ (lib_u32)last) >= step ||
+        ((physical & mask) != 0u && (physical < ram->connect.address_decode.first ||
+            last > ram->connect.address_decode.last));
 }
 
 static lib_status x86_core_machine_memory_offset(const t_ram *ram,

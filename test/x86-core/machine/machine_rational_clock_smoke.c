@@ -118,7 +118,7 @@ static lib_i32 rational_clock_deadline_contract(void)
         if (!x86_core_machine_clock_ratio_is_valid(&cases[i].ratio) ||
             x86_core_machine_clock_domain_initialize(&domain, &cases[i].ratio) != LIB_STATUS_OK ||
             x86_core_machine_clock_domain_source_ticks_until(&domain, cases[i].delivered, &source) != LIB_STATUS_OK ||
-            source != cases[i].source || domain.phase != domain.reset_phase || domain.delivered_ticks != 0u ||
+            source != cases[i].source || domain.phase != domain.reset_phase ||
             x86_core_machine_clock_domain_source_ticks_until(&domain, 1u, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT) return 1;
     }
     if (x86_core_machine_clock_domain_initialize(&domain, &cases[0].ratio) != LIB_STATUS_OK) return 1;
@@ -163,8 +163,6 @@ static lib_i32 rational_clock_selected_horizon(void)
         first = x86_core_machine_clock_domain_advance(&split, LIB_UINT64_MAX - 1u);
         last = x86_core_machine_clock_domain_advance(&split, 1u);
         if (first > LIB_UINT64_MAX - last || first + last != cases[i].ticks ||
-            whole.delivered_ticks != cases[i].ticks ||
-            split.delivered_ticks != cases[i].ticks ||
             whole.phase != cases[i].phase || split.phase != cases[i].phase) return 1;
     }
     return 0;
@@ -199,7 +197,7 @@ lib_i32 main(void)
     failed |= x86_core_machine_clock_domain_advance(&domain, 1u) != LIB_UINT32_MAX / 2u ||
         domain.phase != 1u;
     failed |= x86_core_machine_clock_domain_advance(&domain, 1u) != LIB_UINT32_MAX / 2u + 1u ||
-        domain.phase != 0u || domain.delivered_ticks != LIB_UINT32_MAX;
+        domain.phase != 0u;
     failed |= x86_core_machine_clock_domain_initialize(&domain, &invalid_phase) !=
         LIB_STATUS_INVALID_ARGUMENT;
     failed |= x86_core_machine_clock_domain_initialize(&domain, &invalid_zero) !=

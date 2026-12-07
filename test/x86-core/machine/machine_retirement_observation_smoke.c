@@ -869,10 +869,23 @@ lib_i32 main(void)
         LIB_STATUS_OK;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_machine_set_address_clear_mask(machine, 0u) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_write(machine, 0xfffffff0u, &nop, 1u) !=
-        LIB_STATUS_OK;
+    failed |= x86_core_machine_memory_write(machine, 0xfffffff0u, rep_nop,
+        sizeof(rep_nop)) != LIB_STATUS_OK;
     failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_MACHINE_STOP_BUDGET || probe.count != 1u;
+    const x86_core_cpu_timing_result quiet =
+        x86_core_cpu_capture_timing(machine->executor_cpu_execution);
+    failed |= (quiet.formula_inputs & X86_CORE_CPU_TIMING_INPUT_REPEAT) != 0u;
+    failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
+    failed |= x86_core_machine_set_address_clear_mask(machine, 0u) != LIB_STATUS_OK;
+    failed |= x86_core_machine_memory_write(machine, 0xfffffff0u, rep_nop,
+        sizeof(rep_nop)) != LIB_STATUS_OK;
+    failed |= x86_core_machine_set_retirement_observation_provider(machine, &provider) !=
+        LIB_STATUS_OK;
+    failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_MACHINE_STOP_BUDGET || probe.count != 2u ||
+        result.ticks != quiet.ticks ||
+        (probe.records[1].formula_inputs & X86_CORE_CPU_TIMING_INPUT_REPEAT) == 0u;
     x86_core_machine_destroy(machine);
     machine = LIB_NULL;
 

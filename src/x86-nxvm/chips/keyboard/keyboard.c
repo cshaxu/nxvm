@@ -306,13 +306,15 @@ void x86_keyboard_cancel_parameter(x86_keyboard *keyboard)
 
 x86_keyboard_signals x86_keyboard_get_signals(const x86_keyboard *keyboard)
 {
-    x86_keyboard_signals signals = { 0u, 0u, LIB_FALSE, LIB_FALSE, 0u };
+    x86_keyboard_signals signals = {0};
     if (keyboard != LIB_NULL) {
         signals.scan_set = keyboard->scan_set;
         signals.leds = keyboard->leds;
         signals.scanning = keyboard_scanning(keyboard);
         signals.bat_ready = keyboard->bat_pending;
-        signals.repeat_bytes = keyboard_scanning(keyboard) ? keyboard->repeat_count : 0u;
+        signals.repeat_bytes = signals.scanning ? keyboard->repeat_count : 0u;
+        if (signals.repeat_bytes != 0u)
+            signals.repeat_ticks = (lib_u32)keyboard->remaining_ticks;
     }
     return signals;
 }
@@ -504,13 +506,4 @@ lib_bool x86_keyboard_advance(x86_keyboard *keyboard, lib_u64 elapsed_ticks,
     }
     keyboard->remaining_ticks -= elapsed_ticks;
     return accepted;
-}
-
-lib_status x86_keyboard_ticks_until_repeat(const x86_keyboard *keyboard,
-    lib_u64 *out_ticks)
-{
-    if (keyboard == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (keyboard->repeat_count == 0u || !keyboard_scanning(keyboard)) return LIB_STATUS_INVALID_STATE;
-    *out_ticks = keyboard->remaining_ticks;
-    return LIB_STATUS_OK;
 }

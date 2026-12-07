@@ -23,8 +23,7 @@ static lib_status admit_byte(x86_keyboard *keyboard, lib_u8 byte)
 
 lib_bool test_kbc_has_repeat(const t_kbc *kbc)
 {
-    lib_u64 ticks;
-    return x86_keyboard_ticks_until_repeat(kbc->connect.keyboard, &ticks) == LIB_STATUS_OK;
+    return x86_keyboard_get_signals(kbc->connect.keyboard).repeat_bytes != 0u;
 }
 
 static lib_status keyboard_repeat_byte(void *context, const lib_u8 *bytes, lib_size count)
@@ -37,12 +36,14 @@ static lib_status keyboard_repeat_byte(void *context, const lib_u8 *bytes, lib_s
 lib_bool test_kbc_cadence_is(t_kbc *kbc, lib_u64 initial, lib_u64 interval)
 {
     x86_keyboard *keyboard = kbc->connect.keyboard;
-    lib_u64 ticks = 0u;
+    x86_keyboard_signals signals;
     lib_u8 byte = 0u;
     lib_bool failed = admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != initial;
+    signals = x86_keyboard_get_signals(keyboard);
+    failed |= signals.repeat_bytes == 0u || signals.repeat_ticks != initial;
     failed |= !x86_keyboard_advance(keyboard, initial, keyboard_repeat_byte, &byte) || byte != 0x1cu;
-    failed |= x86_keyboard_ticks_until_repeat(keyboard, &ticks) != LIB_STATUS_OK || ticks != interval;
+    signals = x86_keyboard_get_signals(keyboard);
+    failed |= signals.repeat_bytes == 0u || signals.repeat_ticks != interval;
     failed |= admit_byte(keyboard, 0xf0u) != LIB_STATUS_OK;
     failed |= admit_byte(keyboard, 0x1cu) != LIB_STATUS_OK;
     return !failed;

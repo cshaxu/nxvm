@@ -21,12 +21,11 @@ typedef enum x86_kbc8042_command_extension_result {
 } x86_kbc8042_command_extension_result;
 
 typedef struct x86_kbc8042_keyboard_inputs {
+    lib_u32 repeat_ticks;
     lib_u8 scan_set;
     lib_bool scanning;
     lib_bool bat_ready;
-    lib_bool repeat_pending;
-    lib_u64 repeat_ticks;
-    lib_u8 repeat_bytes;
+    lib_u8 repeat_bytes; /* Zero when no repeat is pending. */
 } x86_kbc8042_keyboard_inputs;
 
 /* Qualified controller/transport model, not an 8042 MCU. One execution owner.

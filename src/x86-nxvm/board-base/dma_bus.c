@@ -430,46 +430,43 @@ void x86_nxvm_board_dma_reset(x86_nxvm_board_dma_bus *bus)
     x86_nxvm_board_dma_controller_reset(secondary);
 }
 
-static void x86_nxvm_board_dma_advance_one(t_latch *latch, t_dma *primary,
+static lib_bool x86_nxvm_board_dma_advance_one(t_latch *latch, t_dma *primary,
     t_dma *secondary, x86_core_machine *machine)
 {
-    x86_dma_signals first = x86_dma_get_signals(primary->device);
-    x86_dma_signals second;
-    lib_u8 requests;
-    lib_u8 channel;
+    const x86_dma_signals first = x86_dma_get_signals(primary->device);
     if (secondary->device == LIB_NULL) {
-        if (!first.enabled) return;
+        if (!first.enabled) return LIB_FALSE;
         if (first.active_channel < 4u) dma_bus_advance(primary, latch, machine, LIB_FALSE);
         else if (first.requests) x86_dma_grant(primary->device,
             x86_dma_select(primary->device, first.requests), LIB_FALSE);
-        return;
+        else return LIB_FALSE;
+        return LIB_TRUE;
     }
-    second = x86_dma_get_signals(secondary->device);
-    if (!second.enabled) return;
-    if (second.active_channel < 4u) {
-        if (second.active_channel != 0u) {
-            dma_bus_advance(secondary, latch, machine, LIB_TRUE);
-        } else if (first.enabled && first.active_channel < 4u) {
-            dma_bus_advance(primary, latch, machine, LIB_FALSE);
-            if (x86_dma_get_signals(primary->device).active_channel == 4u) {
-                x86_dma_release(secondary->device);
-            }
-        }
-        return;
+    const x86_dma_signals second = x86_dma_get_signals(secondary->device);
+    if (!second.enabled) return LIB_FALSE;
+    if (second.active_channel != 0u && second.active_channel < 4u) {
+        dma_bus_advance(secondary, latch, machine, LIB_TRUE);
+        return LIB_TRUE;
     }
     if (first.enabled && first.active_channel < 4u) {
         dma_bus_advance(primary, latch, machine, LIB_FALSE);
-        return;
+        if (second.active_channel == 0u &&
+            x86_dma_get_signals(primary->device).active_channel == 4u) {
+            x86_dma_release(secondary->device);
+        }
+        return LIB_TRUE;
     }
-    requests = second.requests & 0x0eu;
+    if (second.active_channel == 0u) return LIB_FALSE;
+    lib_u8 requests = second.requests & 0x0eu;
     if (first.enabled && first.requests) requests |= second.requests & 1u;
-    channel = x86_dma_select(secondary->device, requests);
-    if (channel == 4u) return;
+    const lib_u8 channel = x86_dma_select(secondary->device, requests);
+    if (channel == 4u) return LIB_FALSE;
     x86_dma_grant(secondary->device, channel, channel == 0u);
     if (channel == 0u) {
         x86_dma_grant(primary->device,
             x86_dma_select(primary->device, first.requests), LIB_FALSE);
     }
+    return LIB_TRUE;
 }
 
 lib_bool x86_nxvm_board_dma_has_pending_request(const x86_nxvm_board_dma_bus *bus)
@@ -491,14 +488,11 @@ void x86_nxvm_board_dma_advance_transaction(x86_nxvm_board_dma_bus *bus,
     lib_u64 tick;
     if (bus == LIB_NULL || bus->primary.device == LIB_NULL || machine == LIB_NULL) return;
     for (tick = 0u; tick < elapsed_ticks; ++tick) {
-        x86_nxvm_board_dma_advance_one(&bus->latch, &bus->primary, &bus->secondary, machine);
+        /* Register writes and DRQ changes already maintain the cascade.
+         * Only a service step can change it here or make more clocks useful. */
+        if (!x86_nxvm_board_dma_advance_one(&bus->latch,
+                &bus->primary, &bus->secondary, machine)) return;
         x86_nxvm_board_dma_update_cascade(&bus->primary);
-        if (tick + 1u < elapsed_ticks) {
-            const x86_dma_signals first = x86_dma_get_signals(bus->primary.device);
-            const x86_dma_signals second = x86_nxvm_board_dma_get_signals(bus, 1u);
-            if (!first.requests && first.active_channel >= 4u &&
-                !second.requests && second.active_channel >= 4u) return;
-        }
     }
 }
 

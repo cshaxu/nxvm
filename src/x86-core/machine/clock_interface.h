@@ -9,7 +9,6 @@ typedef struct x86_core_machine_clock_domain {
     lib_u32 denominator;
     lib_u32 reset_phase;
     lib_u32 phase;
-    lib_u64 delivered_ticks;
 } x86_core_machine_clock_domain;
 
 lib_i32 x86_core_machine_clock_ratio_is_valid(const x86_core_machine_clock_ratio *ratio);

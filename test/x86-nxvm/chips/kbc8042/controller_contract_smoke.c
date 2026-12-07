@@ -38,14 +38,12 @@ static x86_kbc8042_keyboard_inputs keyboard_inputs(void *context)
 {
     controller_fixture *f = context;
     const x86_keyboard_signals signals = x86_keyboard_get_signals(f->keyboard);
-    x86_kbc8042_keyboard_inputs inputs = {
-        .scan_set = signals.scan_set, .scanning = signals.scanning,
-        .bat_ready = signals.bat_ready, .repeat_bytes = signals.repeat_bytes
-    };
     ++f->observations;
-    inputs.repeat_pending = x86_keyboard_ticks_until_repeat(f->keyboard,
-        &inputs.repeat_ticks) == LIB_STATUS_OK;
-    return inputs;
+    return (x86_kbc8042_keyboard_inputs){
+        .repeat_ticks = signals.repeat_ticks, .scan_set = signals.scan_set,
+        .scanning = signals.scanning, .bat_ready = signals.bat_ready,
+        .repeat_bytes = signals.repeat_bytes
+    };
 }
 
 static lib_bool keyboard_start(void *context)
@@ -589,6 +587,13 @@ static lib_bool command_personalities(controller_fixture *f)
     return failed;
 }
 
+static lib_bool repeat_due_in(const x86_keyboard *keyboard, lib_u32 ticks)
+{
+    const x86_keyboard_signals signals = x86_keyboard_get_signals(keyboard);
+
+    return signals.repeat_bytes != 0u && signals.repeat_ticks == ticks;
+}
+
 static lib_bool native_repeat_transport(controller_fixture *f)
 {
     const lib_u8 make[] = { 0xe0u, 0x75u };
@@ -613,7 +618,7 @@ static lib_bool native_repeat_transport(controller_fixture *f)
     x86_kbc8042_set_input_port(c, 0u);
     x86_kbc8042_advance(c, 10000u);
     failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_INVALID_STATE;
-    failed |= x86_keyboard_ticks_until_repeat(f->keyboard, &ticks) != LIB_STATUS_OK || ticks != 75u;
+    failed |= !repeat_due_in(f->keyboard, 75u);
     x86_kbc8042_set_input_port(c, 0x80u);
     failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK || ticks != 75u;
     x86_kbc8042_advance(c, 75u);
@@ -621,7 +626,7 @@ static lib_bool native_repeat_transport(controller_fixture *f)
     failed |= !f->irq[0] || x86_kbc8042_read_data(c) != 0x75u || f->irq[0];
     failed |= x86_kbc8042_receive_keyboard_bytes(c, malformed, sizeof(malformed)) !=
         LIB_STATUS_INVALID_ARGUMENT || f->irq[0];
-    failed |= x86_keyboard_ticks_until_repeat(f->keyboard, &ticks) != LIB_STATUS_OK || ticks != 24u;
+    failed |= !repeat_due_in(f->keyboard, 24u);
 
     /* One OBF byte plus the entire serial backlog: rejection cannot cancel
      * the repeat or accept the break prefix. Freeing room accepts it once. */
@@ -632,12 +637,12 @@ static lib_bool native_repeat_transport(controller_fixture *f)
     failed |= x86_keyboard_get_signals(f->keyboard).repeat_bytes != 2u;
     x86_kbc8042_advance(c, 10000u);
     failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_INVALID_STATE;
-    failed |= x86_keyboard_ticks_until_repeat(f->keyboard, &ticks) != LIB_STATUS_OK || ticks != 24u;
+    failed |= !repeat_due_in(f->keyboard, 24u);
     for (lib_size index = 0u; index < sizeof(released); ++index) {
         failed |= x86_kbc8042_read_data(c) != 0x14u;
     }
     failed |= x86_kbc8042_receive_keyboard_bytes(c, released, sizeof(released)) != LIB_STATUS_OK;
-    failed |= x86_keyboard_ticks_until_repeat(f->keyboard, &ticks) != LIB_STATUS_INVALID_STATE;
+    failed |= x86_keyboard_get_signals(f->keyboard).repeat_bytes != 0u;
     for (lib_size index = sizeof(released); index <= KBC_KEYBOARD_SERIAL_CAPACITY; ++index) {
         failed |= x86_kbc8042_read_data(c) != 0x14u;
     }
@@ -645,6 +650,13 @@ static lib_bool native_repeat_transport(controller_fixture *f)
         failed |= !f->irq[0] || x86_kbc8042_read_data(c) != released[index];
     }
     failed |= f->irq[0] || (x86_kbc8042_read_status(c) & 1u) != 0u;
+    x86_keyboard_set_typematic_timing(f->keyboard, LIB_UINT32_MAX, LIB_UINT32_MAX);
+    failed |= x86_kbc8042_receive_keyboard_bytes(c, make, sizeof(make)) != LIB_STATUS_OK;
+    failed |= x86_kbc8042_read_data(c) != 0xe0u || x86_kbc8042_read_data(c) != 0x75u;
+    failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK ||
+        ticks != LIB_UINT32_MAX;
+    x86_kbc8042_advance(c, LIB_UINT32_MAX - 1u);
+    failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK || ticks != 1u;
     return failed;
 }
 

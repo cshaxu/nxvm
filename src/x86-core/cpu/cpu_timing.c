@@ -703,13 +703,7 @@ lib_i32 x86_core_cpu_timing_select(x86_core_cpu_execution_context *context)
     }
     const lib_u32 prefixes = x86_core_cpu_instruction_prefix_count(
         context, &context->instructions->data);
-    context->timing_result.source_timing_unallocated = LIB_FALSE;
-    context->timing_result.retirement_origin =
-        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
     context->timing_result.form_id = X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
-    context->timing_result.key_id = X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
-    context->timing_result.formula_inputs = 0u;
-    context->timing_result.repeat_phase = X86_CORE_CPU_RETIREMENT_REPEAT_NONE;
     lib_memory_set(&result, 0, sizeof(result));
     result.event_ticks = context->timing_result.event_ticks;
 
@@ -767,8 +761,11 @@ lib_i32 x86_core_cpu_timing_select(x86_core_cpu_execution_context *context)
     }
     if (!x86_core_cpu_timing_apply_8086_lock(context, &result, prefixes)) return 0;
     result.key_id = context->timing_result.form_id;
-    result.formula_inputs = context->timing_result.formula_inputs |
-        x86_core_cpu_timing_capture_formula_inputs(context, prefixes);
+    result.formula_inputs = context->timing_result.formula_inputs;
+    if (context->diagnostic_provider == LIB_NULL ||
+        !context->diagnostic_provider->omit_retirement_formula_details) {
+        result.formula_inputs |= x86_core_cpu_timing_capture_formula_inputs(context, prefixes);
+    }
     if (result.retirement_origin ==
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         result.retirement_origin ==

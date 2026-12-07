@@ -306,16 +306,16 @@ static void x86_core_machine_cpu_diagnostic_record_delivered_exception(
 
 const x86_core_cpu_execution_diagnostic_provider
     x86_core_machine_cpu_diagnostic_provider = {
-        x86_core_machine_cpu_diagnostic_record_instruction,
-        x86_core_machine_cpu_diagnostic_record_delivered_exception,
-        x86_core_machine_cpu_diagnostic_record_fault
+        .record_instruction = x86_core_machine_cpu_diagnostic_record_instruction,
+        .record_delivered_exception = x86_core_machine_cpu_diagnostic_record_delivered_exception,
+        .record_fault = x86_core_machine_cpu_diagnostic_record_fault
     };
 
 const x86_core_cpu_execution_diagnostic_provider
     x86_core_machine_cpu_fault_diagnostic_provider = {
-        LIB_NULL,
-        x86_core_machine_cpu_diagnostic_record_delivered_exception,
-        x86_core_machine_cpu_diagnostic_record_fault
+        .record_delivered_exception = x86_core_machine_cpu_diagnostic_record_delivered_exception,
+        .record_fault = x86_core_machine_cpu_diagnostic_record_fault,
+        .omit_retirement_formula_details = LIB_TRUE
     };
 
 static void x86_core_machine_cpu_diagnostic_ordered_copy(

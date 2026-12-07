@@ -640,7 +640,7 @@ static lib_status x86_kbc8042_repeat(void *context, const lib_u8 *bytes,
 static lib_bool x86_kbc8042_repeat_can_publish(const x86_kbc8042 *controller,
     x86_kbc8042_keyboard_inputs keyboard)
 {
-    return keyboard.repeat_pending && keyboard.repeat_bytes != 0u &&
+    return keyboard.repeat_bytes != 0u &&
         keyboard.scanning && x86_kbc8042_keyboard_scan_delivery_enabled(
             controller, controller->data.command_byte) &&
         keyboard.repeat_bytes <= KBC_KEYBOARD_SERIAL_CAPACITY -

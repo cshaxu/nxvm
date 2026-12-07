@@ -11,6 +11,7 @@ typedef struct x86_keyboard_signals {
     lib_bool scanning;
     lib_bool bat_ready;
     lib_u8 repeat_bytes;
+    lib_u32 repeat_ticks;
 } x86_keyboard_signals;
 
 /* Scoped connection, not retained. A reply is copied before return. A stream
@@ -59,8 +60,6 @@ void x86_keyboard_set_typematic_timing(x86_keyboard *keyboard,
 lib_bool x86_keyboard_advance(x86_keyboard *keyboard, lib_u64 elapsed_ticks,
     lib_status (*repeat)(void *context, const lib_u8 *bytes, lib_size count),
     void *context);
-lib_status x86_keyboard_ticks_until_repeat(const x86_keyboard *keyboard,
-    lib_u64 *out_ticks);
 
 /* Stateless scan-code vocabulary shared by keyboard repeat classification
  * and an independently composed controller's optional translation. */

@@ -90,7 +90,8 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
         board_consider_clock(&board->dma_clock, 1u,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
-    if (x86_nxvm_board_fdc_next_due_tick(board->fdc, &due_tick) ==
+    if (board->fdc_configured &&
+        x86_nxvm_board_fdc_next_due_tick(board->fdc, &due_tick) ==
         LIB_STATUS_OK) {
         if (due_tick <= now) out_observation->fast_advance_blocked = LIB_TRUE;
         if (board_consider_absolute(now, due_tick,

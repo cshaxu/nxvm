@@ -326,7 +326,8 @@ void x86_nxvm_board_hdc_reset(x86_nxvm_board_hdc *hdc)
 void x86_nxvm_board_hdc_advance_at(x86_nxvm_board_hdc *hdc, lib_u64 now)
 {
     if (hdc == LIB_NULL) return;
-    for (lib_u32 unit = 0u; unit < 2u; ++unit) x86_hdc_advance_at(hdc->chips[unit], now);
+    x86_hdc_advance_at(hdc->chips[0], now);
+    if (hdc->chips[1] != LIB_NULL) x86_hdc_advance_at(hdc->chips[1], now);
 }
 
 lib_status x86_nxvm_board_hdc_next_due_tick(const x86_nxvm_board_hdc *hdc, lib_u64 *out)
