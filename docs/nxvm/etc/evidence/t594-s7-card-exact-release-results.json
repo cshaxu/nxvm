@@ -1,0 +1,254 @@
+{
+  "baseline": "f0171110a",
+  "source": "src/app-myob300/ob300_card.c",
+  "source_sha256": "24042bb772c4870a25f6b16a78283b2cd6f0c3baa65678430b463e49471d1647",
+  "builds": [
+    {
+      "name": "x86-app-build",
+      "argv": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "myob300-board-smoke",
+        "myob300",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 34.00375679996796,
+      "exit": 0
+    },
+    {
+      "name": "x86-app-unit",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "--output-on-failure",
+        "--no-tests=error",
+        "-R",
+        "^myob300[.]unit/board$"
+      ],
+      "seconds": 0.9708491000346839,
+      "exit": 0
+    },
+    {
+      "name": "x64-app-build",
+      "argv": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "myob300-board-smoke",
+        "myob300",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 30.47407649992965,
+      "exit": 0
+    },
+    {
+      "name": "x64-app-unit",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "--output-on-failure",
+        "--no-tests=error",
+        "-R",
+        "^myob300[.]unit/board$"
+      ],
+      "seconds": 1.6696787001565099,
+      "exit": 0
+    },
+    {
+      "name": "publication",
+      "argv": [
+        "cmake",
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ],
+      "seconds": 606.903511099983,
+      "exit": 0
+    }
+  ],
+  "tests": {
+    "x64-unit": {
+      "passed": 717,
+      "log_sha256": "4ca1ab14b9566f98babf6e5f2faebf119fd2f1b27eb0f2f8ef8d258d68ff401a"
+    },
+    "x64-integration": {
+      "passed": 48,
+      "log_sha256": "69d702a34dd6930dde45def6a937b425ed5f98521870c897f6d062a1cc182aab"
+    },
+    "x86-unit": {
+      "passed": 717,
+      "log_sha256": "69462a4d942b7272eee916831b40302a8ca9a4c846d2c7242331dc60b48ff8f5"
+    },
+    "x86-integration": {
+      "passed": 48,
+      "log_sha256": "2b69d1d7fae96880a167830c21dfe1219e58b6370989250b8a2b777ce3b9ff3f"
+    }
+  },
+  "guests": [
+    {
+      "width": "x64",
+      "variant": "candidate",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "69d0ad808be91a85e6a95ac3a47759c2f312eb413ef097b0ae37a6d8be0dd463",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "d7dbd42211cb80fa0efd3bb35d218a38a6949fad2363afcf377c4cc3fa228b9c",
+      "wall_s": 40.34169609984383,
+      "markers": [
+        "F1 ms=17604",
+        "DOS prompt ms=34112",
+        "DOS VER ms=34491",
+        "DIR to ready prompt ms=2789",
+        "key A ms=17",
+        "key B ms=17",
+        "key C ms=18",
+        "key D ms=29",
+        "key E ms=13",
+        "key F ms=18",
+        "key G ms=31",
+        "key H ms=14",
+        "key I ms=16",
+        "key J ms=32",
+        "pause ms=12"
+      ]
+    },
+    {
+      "width": "x86",
+      "variant": "candidate",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "b4ccee50063a29eb379e4fe962cafba7a1022eff41b8c258aabb6d9e388e1434",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "30effe102313af0d56a7d9d1bdb5a8de835833d7d257a7b5d7847d88555e240e",
+      "wall_s": 52.78467239998281,
+      "markers": [
+        "F1 ms=23081",
+        "DOS prompt ms=45347",
+        "DOS VER ms=45725",
+        "DIR to ready prompt ms=3914",
+        "key A ms=31",
+        "key B ms=14",
+        "key C ms=31",
+        "key D ms=32",
+        "key E ms=15",
+        "key F ms=32",
+        "key G ms=14",
+        "key H ms=44",
+        "key I ms=32",
+        "key J ms=17",
+        "pause ms=16"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "df2ef4a255875ad85fa68b80ed0eb9507c128a4af636ccd43c07574ea8a42ce6"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "e13435978015859b440d401b1f132836b370977c88c22dda00a14f0ebbcebb92"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "3599dd89d3c9959201704dc43a972196502ac5c187984b115842218c47193556"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "861a69086a26632400bdf8fbacd404ee443d10bb4e556848544825042ba009eb"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "e8c92c6b422377379f0576eca5bbd3a0f31ecc92de7f6ade6bb7079f74271a11"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "77fa6a777acf149d40c9022a843a86430eb0b8bc6e1d3fea0a6ab5ba76970cba"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "width": "x64",
+      "version": "0.0.0044",
+      "sha256": "032ada8134471e35ea9b4991489f0d7ea8174c9edc3d2e0cc424ff87c0512755"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "width": "x86",
+      "version": "0.0.0044",
+      "sha256": "e0044607a2e691488700955b42f3b9ae8a390ebbf23bb2932bd109e1f6604d2a"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "89e08b108d2b2f67c1953b52065c37c852b984e5424fdb11d2b1a3264ea4484b"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "37fe14bdc7220250b806feed467f0eb93d98ba8faef4808629565cfb754a502b"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "11d7d3f7bb9461eb87e21677bb008c41f18ca0fc66fe4f6c366517817b87b554"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "48797493c9c49025c8ccb92562b735f0f16f81a2c6fd3f93502cfde5eb559933"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "width": "x64",
+      "version": "0.0.0007",
+      "sha256": "6c3e640d9c322d784b154b6e72e739c9981697286bcdaeb3f010b4ddf77fc42e"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "width": "x86",
+      "version": "0.0.0007",
+      "sha256": "b5fd9b1d93fa5789b9f95b617980d28c817190b8d49ec3c2981d4b6215088c52"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "7520a08858af6337e9d14167772f87c5550f89f30f931877d6c603eb394c2a38"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "75e77b24f1910bdbd48f3fa02ad99f5dd6e7c40f4c932572103e71fa21308ac5"
+    }
+  ]
+}

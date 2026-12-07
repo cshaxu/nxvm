@@ -3,8 +3,8 @@
 The execution target remains the original T594 target. An accepted
 simplification moves into one coherent batch when existing contracts and
 relevant workloads support it. A dry run or staged patch does not count
-as delivered source. P8 (`78ceeedc2`) is the release baseline for the five
-remaining changes.
+as delivered source. P8 (`78ceeedc2`) is the baseline for the follow-up
+comparison.
 
 ## Published before the cumulative batch
 
@@ -29,18 +29,18 @@ timing-result initialization. The 24-byte clock control and older
 the [cumulative review](t594-s7-cumulative-reductions.md). The [verified receipt](t594-s7-cumulative-results.json) records the
 full publication, test and performance evidence.
 
-## Remaining production changes under review
+## Five changes screened after P8
 
 | Change | Decision and evidence |
 | --- | --- |
 | 486SX prior stack dependency | Skip previous opcode work when there is no SP dependency. The mask proof covers 262,144 cases. The CPU-only mix improves on both widths and real PC110 firmware is within 1% on both. |
 | Rational-clock narrow bound first | Place the existing width check before the denominator comparison. Two million arithmetic cases per width agree. The strict combined prefix moves by at most about 1.6% in CPU median, below a material regression in the observed tests. |
 | Machine CPU bus reset fallback | Only the raw reset fetch needs the unsupported-to-backing retry. The existing routed reader already owns ordinary fallback. Immutable ROM, inspection and transaction tests pass on both widths. Reject the unrelated transaction-deferral variant. |
-| EGA unchanged field phase | Skip blink-mask work when the already-computed field phase is unchanged. The isolated condition passes EGA and Compaq status tests and the fixed default NXVM board workload on both widths. |
-| MyOB300 System Card query fragments | Resolve once per fragment for query and discarded write. Existing reads retain byte delivery. The direct matrix has 3,960 cases and Machine routing 4,158 cases on each width, with identical outcomes. Reject the bulk transfer and forced-inline forms. |
+| EGA unchanged field phase | Retain for Shared qualification. Equal field phases make the existing XOR zero. The mask helper only reads display state and writes local cursor bounds, so skipping it preserves the result. Raster position and vertical IRQ updates precede the guard. Existing video and Compaq status tests and the fixed NXVM board receiver pass on both widths. |
+| MyOB300 System Card query fragments | The matrix agreed, but the implementation is superseded by the exact-range query below. The bulk transfer and forced-inline forms are closed. |
 
-These five changes form one patch on top of the exact current source.
-It applies cleanly and touches six production files (+42/-31) and two
+The original five-change patch applied to P8 and touched six production
+files (+42/-31) and two
 manifests (+5/-5). The manifest delta covers only changed files. Strict compiler
 syntax checks and 11 targeted tests passed per width. The two initial x86
 PGO cold-DOS pairs showed a +22% and +5% elapsed change with approximately
@@ -83,6 +83,88 @@ No-PGO receiving receipt SHA-256:
 PGO interval summary SHA-256:
 `ae19398ff5f5a67f6951cd38a1b2ae3aae10be8ff92454b6041ea8e67357b9da`.
 
+### Split receiver and exact System Card query
+
+The next x64 no-PGO runs reused the CPU, Machine, video and board archives
+from the primary comparison. Testing the CPU/Machine changes alone gave
+3.836 s to first DIR and 920.5 ns worker CPU per retirement. Testing only
+EGA and the card fragment scan gave 4.447 s and 990.6 ns. Both reached the
+same fixed firmware checkpoint. The grouped runs do not assign the cost
+difference to one file. LTO disassembly does show that the fragment scan
+increased the card read callback's body from 656 to 688 bytes even though
+its byte delivery remained unchanged.
+
+Replace the fragment-scan draft with the exact registered-range query.
+Core checks that each request fits the selected route before invoking its
+query. Each legacy lease covers a maximal run of claimed pages, including
+open-bus attribute bytes. Register writes and board reset synchronously
+reindex that coverage before execution resumes. Reuse this proof in the
+private card callback. The high common aperture still checks the image's
+actual length. Reads retain their original transfer, and ignored writes
+use the same query. The App delta is +6/-2 in one file.
+
+The stock and new callbacks matched 4,186 actual Machine cases per width
+for reads, writes and route results, including holes, overlap, odd attribute
+bytes, reset and the high aperture. Digest `d0644d24913fdef0`. The pinned
+no-PGO fixed-traffic probe ran identical 4- and 8-byte legacy requests:
+
+| Case | x64 cycles/call | x86 cycles/call |
+| --- | ---: | ---: |
+| Query | 27.19 to 17.52 | 34.18 to 27.63 |
+| Read | 74.43 to 66.72 | 92.00 to 87.80 |
+
+This establishes a local reduction. In the release-library receiving run,
+x64 reached DOS in 34.112 s and DIR in 2.789 s. x86 reached DOS in 45.347 s
+and DIR in 3.914 s. Both reached the original fixed firmware checkpoint
+and passed key echo and pause. These single-arm release measurements do not
+isolate a whole-machine speedup. Both widths still exceed the 1 s DIR budget.
+All 16 release identities were verified. Each architecture passed 717 unit
+and 48 integration tests against its full registered set, with no skips.
+The [release receipt](t594-s7-card-exact-release-results.json) records test
+log and executable hashes. The page-fragment patch is superseded. CPU,
+clock and EGA experiments remain separate from this source change.
+Split receipt SHA-256:
+`cf091e3a7ceada6074539ba9845fc8fa72e6e686f34cb953235115cc0e91e404`.
+
+### CPU access observation owner experiment
+
+The CPU currently initializes per-instruction access counters individually
+and copies the same 19 fields into and out of a second layout for nested
+entries. The isolated candidate gives those fields one private type and uses
+the existing snapshot boundary to save, clear and restore the group. It
+adds no per-instruction state, and the instruction object size and old-CPU
+checkpoint offset are unchanged on both widths. The production draft is
++156/-247 across four files. Six existing fixtures have reference-only
+changes (+149/-149), and all six pass on each width.
+
+The no-PGO CPU-only probe reused the same guest loop on each pair. All arms
+retired exactly one million instructions, reached the same register result
+and preserved the same guest ticks within each profile. Four interleaved
+samples per arm on one logical processor:
+
+| Profile | x64 worker cycles/retirement | x86 worker cycles/retirement |
+| --- | ---: | ---: |
+| Am386SXLV | 521.06 to 483.83 (-7.15%) | 634.76 to 628.49 (-0.99%) |
+| 80486SX | 458.91 to 443.22 (-3.42%) | 753.60 to 650.42 (-13.69%) |
+
+These samples ran while release qualification was active elsewhere and
+do not establish whole-machine gains. The emitted x86 block has a short
+zeroing loop, so its smaller static instruction count is insufficient
+evidence by itself. After the release tests exited, the real-firmware
+comparison used the same current board and no-PGO Machine. Only the CPU
+archive differed. Every arm matched 2,000,000 retirements, 12,429,020 guest
+ticks, PC E4FD5 and trace `4b81a34b5fd72b2a`. Over two alternating pairs per
+architecture, median host process CPU was 2.172 to 2.227 s (+2.52%) on x64
+and 2.875 to 2.828 s (-1.63%) on x86. The x64 CPU increase came from one
+sample. Keep the private-type cleanup for the next Shared qualification
+and recheck the x64 cost there. The CPU draft remains separate from the
+System Card release.
+
+CPU comparison receipt SHA-256:
+`df13b83aecfd743625cf1a07124df44198fd54ba8860b84d715eb910158b6899`.
+Firmware comparison receipt SHA-256:
+`34944285a75ab326c1353e8172ac22db66c3c53c3310e46d2003165073fbdbd6`.
+
 ## Closed experiments
 
 | Family | Disposition |
@@ -101,10 +183,11 @@ PGO interval summary SHA-256:
 
 Counter instrumentation, disassembly, receipt checks, benchmark arms and
 superseded combinations are evidence for these rows. They are not open
-implementation items. The S7 inventory contained 53 patch files, including
-earlier revisions and combined forms. Only the six-file delta above remains
-under review. Generated files used by running qualification stay available
-until it finishes.
+implementation items. The initial S7 inventory contained 53 patch files,
+including earlier revisions and combined forms. The card query is now in
+App qualification. Only the four Shared changes in the screen remain under
+review. Generated files used by running qualification stay available until
+it finishes.
 
 The initial cleanup removed 45 inactive generated executables (34,148,926 bytes)
 from the rejected PIC cutoff, snoop arithmetic, prefetch ownership, ROM

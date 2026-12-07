@@ -164,8 +164,12 @@ static lib_status myob300_card_transfer(const myob300_card *card, lib_u32 physic
 static lib_status myob300_card_query(void *owner, lib_u32 physical, lib_uptr bytes,
     x86_core_machine_memory_access access)
 {
+    const myob300_card *card = *(myob300_card *const *)owner;
+
     (void)access;
-    return myob300_card_transfer(*(myob300_card *const *)owner, physical, bytes, LIB_NULL);
+    /* A legacy route covers exactly the pages claimed by the card. */
+    if (owner != &card->high_route) return LIB_STATUS_OK;
+    return myob300_card_transfer(card, physical, bytes, LIB_NULL);
 }
 
 static lib_status myob300_card_read(void *owner, lib_u32 physical, lib_uptr destination,
@@ -179,7 +183,7 @@ static lib_status myob300_card_write(void *owner, lib_u32 physical, lib_uptr sou
     lib_uptr bytes)
 {
     (void)source;
-    return myob300_card_transfer(*(myob300_card *const *)owner, physical, bytes, LIB_NULL);
+    return myob300_card_query(owner, physical, bytes, X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 void myob300_card_uninstall(myob300_card *card, x86_core_machine *core)

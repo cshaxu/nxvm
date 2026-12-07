@@ -31,3 +31,15 @@ P4 in paired DOS runs, first DIR falls from 2.950 to 2.784 s on x64 and
 3.829 to 3.771 s on x86. Guest retirement counts match within each pair.
 The one-second target remains open. S7 awaits owner review of the
 [cumulative follow-up](../etc/evidence/t594-s7-cumulative-reductions.md).
+
+The subsequent no-PGO split comparison selects one MyOB300-only change:
+reuse exact legacy System Card route coverage for query and discarded-write
+admission. The byte-transfer path and the bounded high aperture remain in
+the card. The standalone page-fragment patch is superseded. This changes
+one existing App source file (+6/-2); there is no new API or persisted
+state. The dual-width board and guest runs passed, followed by 717 unit
+tests and 48 integration tests on each width. All sixteen final executable
+hashes, versions and PE widths were verified. The first DIR still takes
+2.789 s on x64 and 3.914 s on x86 against the one-second goal. See the
+[release receipt](../etc/evidence/t594-s7-card-exact-release-results.json)
+and [candidate disposition](../etc/evidence/t594-candidate-disposition.md).
