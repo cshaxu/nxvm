@@ -1062,14 +1062,17 @@ static lib_i32 route_geometry_instances(void)
             value != 0u;
     }
     if (!failed) failed =
-        x86_core_machine_set_memory_device_range(machines[1], &data[1], 0x2000u, 1u) != LIB_STATUS_OK ||
+        x86_core_machine_reindex_memory_device_range(machines[1], &data[1], 0x2000u, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[1] ||
         x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
         x86_core_machine_set_memory_device_range(machines[0], &data[0], 0x2000u, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[0] ||
         x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[1] ||
         x86_core_machine_set_memory_device_range(machines[1], &data[1], 0u, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != 0u;
+        x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
+        x86_core_machine_memory_read(machines[1], 0x4000u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
+        x86_core_machine_reindex_memory_device_range(machines[1], &data[1], 0x4000u, 1u) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machines[1], 0x4000u, &value, 1u) != LIB_STATUS_OK || value != data[1];
     for (lib_size i = 0u; i < 2u; ++i) x86_core_machine_destroy(machines[i]);
     return failed;
 }

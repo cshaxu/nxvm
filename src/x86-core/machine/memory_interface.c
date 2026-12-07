@@ -139,8 +139,8 @@ lib_status x86_core_machine_install_memory_device_routes(x86_core_machine *machi
     return status;
 }
 
-lib_status x86_core_machine_set_memory_device_range(x86_core_machine *machine,
-    const void *owner, lib_u32 physical_start, lib_size bytes)
+static lib_status x86_core_machine_update_memory_device_range(x86_core_machine *machine,
+    const void *owner, lib_u32 physical_start, lib_size bytes, lib_bool notify_cpu)
 {
     x86_core_machine_memory_device_provider *selected = LIB_NULL;
     lib_u32 old_start;
@@ -167,11 +167,30 @@ lib_status x86_core_machine_set_memory_device_range(x86_core_machine *machine,
     selected->bytes = bytes;
     machine->executor_memory.data.route_pages[0].key =
         machine->executor_memory.data.route_pages[1].key = 0u;
-    if (old_bytes != 0u)
-        x86_core_machine_signal_memory_decode_change(machine, old_start, old_bytes);
-    if (bytes != 0u)
-        x86_core_machine_signal_memory_decode_change(machine, physical_start, bytes);
+    if (notify_cpu) {
+        if (old_bytes != 0u)
+            x86_core_machine_signal_memory_decode_change(machine, old_start, old_bytes);
+        if (bytes != 0u)
+            x86_core_machine_signal_memory_decode_change(machine, physical_start, bytes);
+    } else {
+        machine->executor_memory.data.read_page_keys[0] =
+            machine->executor_memory.data.read_page_keys[1] = 0u;
+    }
     return LIB_STATUS_OK;
+}
+
+lib_status x86_core_machine_set_memory_device_range(x86_core_machine *machine,
+    const void *owner, lib_u32 physical_start, lib_size bytes)
+{
+    return x86_core_machine_update_memory_device_range(machine, owner, physical_start,
+        bytes, LIB_TRUE);
+}
+
+lib_status x86_core_machine_reindex_memory_device_range(x86_core_machine *machine,
+    const void *owner, lib_u32 physical_start, lib_size bytes)
+{
+    return x86_core_machine_update_memory_device_range(machine, owner, physical_start,
+        bytes, LIB_FALSE);
 }
 
 lib_status x86_core_machine_set_memory_instruction_read(x86_core_machine *machine,

@@ -137,6 +137,13 @@ lib_status x86_core_machine_install_memory_device_routes(x86_core_machine *machi
  * route. Zero bytes disables it; old and new CPU memory views are invalidated. */
 lib_status x86_core_machine_set_memory_device_range(x86_core_machine *machine,
     const void *owner, lib_u32 physical_start, lib_size bytes);
+/* Owning execution thread: reindex the extent of one existing decoded overlay
+ * whose device already implements the live mapping. Zero bytes disables it.
+ * Invalidates routing and plain-memory proofs. Use the notifying move when
+ * prefetched bytes or CPU-model cache state must also be invalidated. */
+lib_status x86_core_machine_reindex_memory_device_range(x86_core_machine *machine,
+    const void *owner, lib_u32 physical_start, lib_size bytes);
+
 lib_status x86_core_machine_remove_memory_device_routes(x86_core_machine *machine,
     const void *owner);
 /* Select an optional immutable executable source for all routes owned by this
