@@ -1,0 +1,310 @@
+{
+  "baseline": "339928c1a746b32264a735a0d88831ea39dcafff",
+  "source": "src/x86-nxvm/chips/video/video.c",
+  "source_sha256": "3f8bf676e99006429fd3dfd1deb066a1fa5e1b74f8ca72d4918ce9a08e6dfbe9",
+  "builds": [
+    {
+      "stage": "publish-all",
+      "command": [
+        "cmake",
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ],
+      "seconds": 615.3144143999089,
+      "exit": 0
+    },
+    {
+      "stage": "x64-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_BUILD_NXVM=ON",
+        "-DREPOSITORY_BUILD_MYNES=ON",
+        "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+        "-DREPOSITORY_USE_CCACHE=ON",
+        "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd"
+      ],
+      "seconds": 11.035870699910447,
+      "exit": 0
+    },
+    {
+      "stage": "x64-unit",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "run-unit-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 122.15345099987462,
+      "passed": 717,
+      "aggregate_event": "First run hit the outer process deadline; individual test budgets unchanged.",
+      "first_run_passed": 713,
+      "retried_tests": 4,
+      "recovered_log": "x64-unit-remaining.log",
+      "original_aggregate_exit": 1,
+      "resumed_command": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "--label-regex",
+        "^unit$",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--parallel",
+        "8",
+        "--tests-from-file",
+        "build/t594-s7/ega-narrow-release/x64-unit-remaining.txt"
+      ],
+      "exit": 0
+    },
+    {
+      "stage": "x64-integration",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "run-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 329.4554016001057,
+      "passed": 48,
+      "exit": 0
+    },
+    {
+      "stage": "x86-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_BUILD_NXVM=ON",
+        "-DREPOSITORY_BUILD_MYNES=ON",
+        "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+        "-DREPOSITORY_USE_CCACHE=ON",
+        "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd"
+      ],
+      "duration_s": 14.149701500078663,
+      "exit": 0
+    },
+    {
+      "stage": "x86-unit",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "run-unit-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 1078.2391745001078,
+      "passed": 717,
+      "exit": 0
+    },
+    {
+      "stage": "x86-integration",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "run-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "duration_s": 370.50918340007775,
+      "passed": 48,
+      "exit": 0
+    }
+  ],
+  "tests": {
+    "x64-unit": {
+      "passed": 717,
+      "log_sha256": "91a28b32fad9a9cb7f8c27e816b1d047833c42726d9fe44471969f36b7521f4e",
+      "recovered_log_sha256": "5b14ceb96913e7d30245fb52ccb49f120a76dfebb443ab7580aa755a53742ec9"
+    },
+    "x64-integration": {
+      "passed": 48,
+      "log_sha256": "e8c0eb31c4b6465a32fe2b2858ace6da1c7eee07b4e6fbc4ffdb06a6f6928bb2"
+    },
+    "x86-unit": {
+      "passed": 717,
+      "log_sha256": "48c7ab0b2b7c91a0da69c7e5732de048ec9d424258a4146adfa1dc67916bb021"
+    },
+    "x86-integration": {
+      "passed": 48,
+      "log_sha256": "cf7f04ef521bddd3ed798d4e72a696735c81d495b89c3f2f077fc0703d401093"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "27f1499f5b2fe0227d4820cda67e66259ec944182679c703e17e72d711f9db83"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "6b1b814738ca49c30d388b18da47c8e593abafcba96300dd7b3ee030dc8d3212"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "1f265c3d7b11f001808d4d6636cc8bb44117ba4c0744a97a4c4b1814bc1829c7"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "41dce45674ffa238bbb6a4396de8d29816646c3626c7ac246c2524bddf287ac7"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "2d5394eb680062491dc4c8220e479467d41c19eb6936d6b5bf18520bae74bae1"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "ae7f89f8ff6cde259c6aa58ba99444d6a7d9dec525d8e6a3f2376c51361e56b8"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "width": "x64",
+      "version": "0.0.0044",
+      "sha256": "f649ba9dff2d7308361ef4f5450e92936b1a593a4b5105cda4119f213693db38"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "width": "x86",
+      "version": "0.0.0044",
+      "sha256": "8551d0365f2eab5906236642a1d7fbd5888be3da39d61521f3e80b426548fae0"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "2ff27d2f1b15d39d9db8d3533c6782b99bd21d71a0ef11a136648520ab114504"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "fcbd23c4eafbfacfd9576489b752513016f67bfbf54fbb13480c37d858ac2d44"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "407d6f7a991b950d24e9231e009576104335c1a6077b22f5b8729474725cb439"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "008aa749386c945bfa02b345638c58b3a01890950a021d8b5097c9fe887c28e2"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "width": "x64",
+      "version": "0.0.0007",
+      "sha256": "f22a708558c1fd1c2ed26074ece2bd62803398f51943a6b5a2ba69c85e83ace6"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "width": "x86",
+      "version": "0.0.0007",
+      "sha256": "6490eb7b146343cda9647d4e52251c0e9b86b60cec7a85e567def36b85117018"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "531b28cbeac178125e373c631d426df5f3001e9f74209abd584223c5d3ab7deb"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "67330195abe7cdddcdf06962b8b4ece99fe8bf758663697755e3ed00240f8bdf"
+    }
+  ],
+  "no_pgo_chip": "84162066af50a2be3c45c5a2f37989aab814c99ef1c02558467880cc4d3cead5",
+  "no_pgo_nxvm": {
+    "x64": {
+      "checkpoint": [
+        "BOARD",
+        "2000000",
+        "12068570",
+        "12244219",
+        "500",
+        "0",
+        "1",
+        "1"
+      ],
+      "samples": {
+        "stock": [
+          1.6940519,
+          1.6790479,
+          1.6843934,
+          1.6798301
+        ],
+        "candidate": [
+          1.6851497,
+          1.7117323,
+          1.6763759,
+          1.6743462
+        ]
+      },
+      "medians": {
+        "stock": 1.68211175,
+        "candidate": 1.6807628000000001
+      }
+    },
+    "x86": {
+      "checkpoint": [
+        "BOARD",
+        "2000000",
+        "12068570",
+        "12244219",
+        "500",
+        "0",
+        "1",
+        "1"
+      ],
+      "samples": {
+        "stock": [
+          2.3176882,
+          2.3448437,
+          2.3392982,
+          2.3167862
+        ],
+        "candidate": [
+          2.3022449,
+          2.2490641,
+          2.256961,
+          2.2487883
+        ]
+      },
+      "medians": {
+        "stock": 2.3284932,
+        "candidate": 2.2530125500000002
+      }
+    }
+  }
+}

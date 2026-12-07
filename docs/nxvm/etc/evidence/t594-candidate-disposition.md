@@ -165,6 +165,37 @@ CPU comparison receipt SHA-256:
 Firmware comparison receipt SHA-256:
 `34944285a75ab326c1353e8172ac22db66c3c53c3310e46d2003165073fbdbd6`.
 
+### EGA narrow raster advance
+
+The chip computes the same field count and raster remainder with a single
+narrow dividend when the elapsed ticks and current phase fit. Larger
+advances retain quotient/remainder decomposition. IRQ checks and generation
+publication retain their existing inputs and behavior. No new state or
+interface is needed. The production delta is +17/-6 in `video.c`.
+
+For a raster period `P`, split elapsed ticks as `qP + s` and normalize
+the current phase to `r < P`. Advancing by eight dots per tick gives
+`(r + 8s) % P` as the remainder and `8q + (r + 8s) / P` fields.
+Only the low five field bits are retained, so the wide path may reduce
+`q` modulo 32 before multiplying. The narrow bound proves the direct
+sum `r + 8 * elapsed_ticks` fits before it is cast or formed.
+Display mode changes can reduce `P`, so the phase normalization keeps
+its existing fallback for a phase outside the current period.
+
+On matching no-PGO Release probes, 12 million EGA advances consumed 8.48%
+fewer worker cycles on x64 and 42.59% fewer on x86. Both hosts passed the
+existing video and Compaq status contracts. The matched check also covered
+229,376 advances at the narrow threshold and near the maximum 64-bit interval,
+with identical phase, IRQ and generation digest `8739136304555124410`.
+The CGA control did not show a regression.
+
+With the default NXVM guest BIOS and the existing board wiring, equal fixed
+work took 1.682 to 1.681 s on x64 and 2.328 to 2.253 s on x86. Both arms and
+host widths reached the same 2,000,000 instructions, elapsed ticks and
+display checkpoint. Only the video archive differed. This qualifies the
+EGA change for full release verification. It does not imply any measured
+speedup for the MyOB300 F65536 display or its DOS command response.
+
 ## Closed experiments
 
 | Family | Disposition |
@@ -178,16 +209,35 @@ Firmware comparison receipt SHA-256:
 | PIT/RTC zero-tick Board guards | Reject the current guards. On real PC110 x86 firmware each guard was slower in at least five of six aligned groups; RTC alone was 4.43% slower. Preserve the separately shipped PIT deadline aggregate. |
 | PIC delay mask and PIC priority cutoff | Reject both current bodies. The delay mask raised paired DIR worker CPU on both widths and the priority shortcut repeatedly raised x64 cost. |
 | Scheduler relative deadlines and output-pointer variants | Close the tested variants. The relative collector regressed x86 in its focused screen. The best output-pointer arm preserved 720 cases per width but the DOS pair moved wall time and worker CPU in opposite directions on each width, with x64 worker CPU higher. The current scheduler remains the owner. |
+| Board deadline minimum and unconfigured HDC | Keep the existing deadline traversal. The candidate skipped positive clock conversions once one source tick was known and bypassed the unconfigured HDC. The matching no-PGO MyOB300 firmware run changed CPU time by +1.78% on x64 and -1.61% on x86 with an equal trace. The narrow EGA advance is independent. |
+| Ordinary RAM read frame split | Close this draft. The synthetic receiver used fewer cycles, but the matched MyOB300 firmware x64 follow-up used 2.46% more host CPU, with five of six pairs slower. x86 used 3.39% less. The stock-only text placement control showed up to 4.78% variation on a separate x64 ModRM loop. |
 | Timeline empty ablation and compiler-forced cold dispatch | Keep the existing single heap owner. The first is a diagnostic that omits event behavior; the second adds a compiler directive and helper for mixed, small results. |
 | Wider clock product, cast-only clock edit and EGA phase arithmetic | Close these variants. The cast leaves the instructions identical, the wider path was unused by the measured workload, and the EGA phase draft did not improve upon the guard. |
 
 Counter instrumentation, disassembly, receipt checks, benchmark arms and
 superseded combinations are evidence for these rows. They are not open
-implementation items. The initial S7 inventory contained 53 patch files,
-including earlier revisions and combined forms. The card query is now in
-App qualification. Only the four Shared changes in the screen remain under
-review. Generated files used by running qualification stay available until
-it finishes.
+implementation items. The initial S7 inventory contained 53 patch files
+including older revisions and combined forms. P12 shipped the exact App
+card query. The EGA narrow advance is the only production change in the
+current release batch.
+
+The remaining experiments are bounded by two independent comparisons:
+
+- The combined CPU access owner, 486SX stack dependency, narrow clock,
+  reset-read fallback and EGA phase guard preserved the fixed MyOB300
+  firmware trace. Matching no-PGO links changed three archives and held
+  the other 38 identical. Two alternating pairs per architecture used
+  1.75% more process CPU on x64 and 0.82% more on x86. These short results
+  provide no whole-machine speedup claim for the combination. The explicit
+  per-change evidence above remains available for scope selection.
+- The PIT count-owner draft removes the redundant live encoded count and
+  encodes only at read or latch. It is +3/-23 across the existing source and
+  private header. Four existing chip tests pass on each host width. Both
+  variants agree over 7,875,000 binary and BCD ticks, including readback,
+  deadline and ordered OUT observations. It remains outside this release
+  until the current no-PGO control and firmware comparison finish.
+
+Generated files used by running qualification stay available until it finishes.
 
 The initial cleanup removed 45 inactive generated executables (34,148,926 bytes)
 from the rejected PIC cutoff, snoop arithmetic, prefetch ownership, ROM

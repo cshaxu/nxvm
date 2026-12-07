@@ -43,3 +43,14 @@ hashes, versions and PE widths were verified. The first DIR still takes
 2.789 s on x64 and 3.914 s on x86 against the one-second goal. See the
 [release receipt](../etc/evidence/t594-s7-card-exact-release-results.json)
 and [candidate disposition](../etc/evidence/t594-candidate-disposition.md).
+
+The EGA narrow raster advance uses an exact 32-bit dividend when it fits
+and retains the wide path for larger advances. It adds no shared state or
+API. Matching default NXVM firmware runs before PGO preserved two million
+retirements, guest ticks and display state. x86 elapsed time fell from 2.328
+to 2.253 s, and x64 was effectively unchanged. All sixteen deployment
+identities and both complete unit/integration inventories were verified.
+The x64 unit aggregate needed a four-test continuation after its outer
+deadline. No individual test failed or was skipped. See the
+[EGA release receipt](../etc/evidence/t594-s7-ega-narrow-release-results.json).
+The original MyOB300 1 s DIR target is still open.
