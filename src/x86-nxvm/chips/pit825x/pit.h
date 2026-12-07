@@ -21,7 +21,6 @@ typedef struct {
     lib_u8 cw[4];
 
     lib_u16 init[3];  /* initial counts */
-    lib_u16 count[3]; /* counter[0-2] */
     lib_u16 latch[3]; /* latch counts */
     lib_u8 status_latch[3]; /* read-back status bytes */
 
@@ -36,7 +35,7 @@ typedef struct {
     lib_bool flagRestart[3]; /* rising GATE reload for modes 2/3 */
 
     lib_u32 reload[3]; /* effective binary/BCD reload; zero is never stored */
-    lib_u32 remaining[3]; /* effective count exposed through count[] */
+    lib_u32 remaining[3]; /* effective running count */
     lib_u32 phase[3]; /* remaining high/low phase for mode 3 */
 
     t_pit_data_status_rw flagRead[3];  /* flag of low byte read */

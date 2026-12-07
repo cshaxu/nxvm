@@ -54,12 +54,6 @@ static lib_u16 x86_pit_encode_count(const x86_pit *pit,
     return count == 65536u ? 0u : (lib_u16)count;
 }
 
-static void x86_pit_sync_count(x86_pit *pit, lib_u8 id)
-{
-    pit->data.count[id] = x86_pit_encode_count(pit, id,
-        pit->data.remaining[id]);
-}
-
 static void x86_pit_decrement_count(x86_pit *pit, lib_u8 id)
 {
     if (pit->data.remaining[id] == 0u) {
@@ -67,7 +61,6 @@ static void x86_pit_decrement_count(x86_pit *pit, lib_u8 id)
             (pit->data.cw[id] & VPIT_CW_BCD) != 0u ? 10000u : 65536u;
     }
     --pit->data.remaining[id];
-    x86_pit_sync_count(pit, id);
 }
 
 static void x86_pit_set_output_level(x86_pit *pit,
@@ -117,7 +110,6 @@ static void x86_pit_load(x86_pit *pit, lib_u8 id)
     pit->data.flagRestart[id] = LIB_FALSE;
     pit->data.flagActive[id] = mode != 1u && mode != 5u;
     pit->data.flagPulseLow[id] = LIB_FALSE;
-    x86_pit_sync_count(pit, id);
 
 }
 
@@ -142,8 +134,7 @@ static lib_u8 x86_pit_capture_status(const x86_pit *pit,
 static void x86_pit_latch_count(x86_pit *pit, lib_u8 id)
 {
     if (pit->data.flagLatch[id]) return;
-    x86_pit_sync_count(pit, id);
-    pit->data.latch[id] = pit->data.count[id];
+    pit->data.latch[id] = x86_pit_encode_count(pit, id, pit->data.remaining[id]);
     pit->data.flagLatch[id] = LIB_TRUE;
     pit->data.flagRead[id] = x86_pit_read_start(pit, id);
 }
@@ -169,8 +160,7 @@ lib_status x86_pit_read_counter(x86_pit *pit, lib_u8 id,
     if (pit->data.flagLatch[id]) {
         value = pit->data.latch[id];
     } else {
-        x86_pit_sync_count(pit, id);
-        value = pit->data.count[id];
+        value = x86_pit_encode_count(pit, id, pit->data.remaining[id]);
     }
     switch (VPIT_GetCW_RW(pit->data.cw[id])) {
     case 0x01:
@@ -264,7 +254,6 @@ static void x86_pit_tick_mode0(x86_pit *pit, lib_u8 id)
         pit->data.flagActive[id] = LIB_FALSE;
         x86_pit_set_output_level(pit, id, LIB_TRUE);
     }
-    x86_pit_sync_count(pit, id);
 }
 
 static void x86_pit_tick_mode1(x86_pit *pit, lib_u8 id)
@@ -274,7 +263,6 @@ static void x86_pit_tick_mode1(x86_pit *pit, lib_u8 id)
         if (pit->data.flagLoadPending[id]) x86_pit_commit_pending(pit, id);
         else pit->data.remaining[id] = pit->data.reload[id];
         pit->data.flagPulseLow[id] = LIB_FALSE;
-        x86_pit_sync_count(pit, id);
         pit->data.flagActive[id] = LIB_TRUE;
         x86_pit_set_output_level(pit, id, LIB_FALSE);
         return;
@@ -284,7 +272,6 @@ static void x86_pit_tick_mode1(x86_pit *pit, lib_u8 id)
         pit->data.flagActive[id] = LIB_FALSE;
         x86_pit_set_output_level(pit, id, LIB_TRUE);
     }
-    x86_pit_sync_count(pit, id);
 }
 
 static void x86_pit_tick_mode2(x86_pit *pit, lib_u8 id)
@@ -312,7 +299,6 @@ static void x86_pit_tick_mode2(x86_pit *pit, lib_u8 id)
     } else {
         --pit->data.remaining[id];
     }
-    x86_pit_sync_count(pit, id);
 }
 
 static void x86_pit_mode3_decrement(x86_pit *pit, lib_u8 id, lib_u32 ticks)
@@ -356,7 +342,6 @@ static void x86_pit_tick_mode3(x86_pit *pit, lib_u8 id)
             x86_pit_set_output_level(pit, id, LIB_TRUE);
         }
     }
-    x86_pit_sync_count(pit, id);
 }
 
 static void x86_pit_tick_mode4_or_5(x86_pit *pit,
@@ -373,7 +358,6 @@ static void x86_pit_tick_mode4_or_5(x86_pit *pit,
         else {
             pit->data.remaining[id] = pit->data.reload[id];
             pit->data.flagPulseLow[id] = LIB_FALSE;
-            x86_pit_sync_count(pit, id);
         }
         pit->data.flagActive[id] = LIB_TRUE;
         x86_pit_set_output_level(pit, id, LIB_TRUE);
@@ -395,7 +379,6 @@ static void x86_pit_tick_mode4_or_5(x86_pit *pit,
         pit->data.flagPulseLow[id] = LIB_TRUE;
         x86_pit_set_output_level(pit, id, LIB_FALSE);
     }
-    x86_pit_sync_count(pit, id);
 }
 
 static lib_bool x86_pit_free_counting(const x86_pit *pit, lib_u8 id, lib_u8 mode)
@@ -464,7 +447,6 @@ static void x86_pit_write_control(x86_pit *pit, lib_u8 value)
     pit->data.remaining[id] = 0u;
     pit->data.reload[id] = 0u;
     pit->data.phase[id] = 0u;
-    pit->data.count[id] = 0u;
     pit->data.flagRead[id] = VPIT_GetCW_RW(value) == 2u ?
         VPIT_STATUS_RW_MSB : VPIT_STATUS_RW_LSB;
     pit->data.flagWrite[id] = pit->data.flagRead[id];
@@ -663,7 +645,6 @@ static lib_u64 x86_pit_advance_quiet(x86_pit *pit, lib_u64 limit)
         } else {
             pit->data.remaining[id] -= (lib_u32)limit;
         }
-        x86_pit_sync_count(pit, id);
     }
     return limit;
 }
