@@ -3,7 +3,8 @@
 The execution target remains the original T594 target. An accepted
 simplification moves into one coherent batch when existing contracts and
 relevant workloads support it. A dry run or staged patch does not count
-as delivered source. The current batch is frozen for full verification.
+as delivered source. P8 (`78ceeedc2`) is the release baseline for the five
+remaining changes.
 
 ## Published before the cumulative batch
 
@@ -28,7 +29,7 @@ timing-result initialization. The 24-byte clock control and older
 the [cumulative review](t594-s7-cumulative-reductions.md). The [verified receipt](t594-s7-cumulative-results.json) records the
 full publication, test and performance evidence.
 
-## Selected for the next coherent increment
+## Remaining production changes under review
 
 | Change | Decision and evidence |
 | --- | --- |
@@ -40,9 +41,47 @@ full publication, test and performance evidence.
 
 These five changes form one patch on top of the exact current source.
 It applies cleanly and touches six production files (+42/-31) and two
-manifests (+5/-5). The manifest delta covers only changed files. Strict compiler syntax checks
-passed for all six files on both x86 and x64. The next batch still needs
-qualification against the verified cumulative release.
+manifests (+5/-5). The manifest delta covers only changed files. Strict compiler
+syntax checks and 11 targeted tests passed per width. The two initial x86
+PGO cold-DOS pairs showed a +22% and +5% elapsed change with approximately
++1% worker CPU per retirement in each pair. A subsequent instrumented pair
+changed the direction of the elapsed result (4.478 to 3.819 seconds), while
+worker cycles per retirement rose 2.24%. The 95th-percentile Core interval
+decreased from 15.11 to 6.65 ms in that pair. Interval lengths alone do not
+identify whether a worker was descheduled or waiting. The fixed firmware
+trace agreed across the pair. These PGO runs are secondary release evidence.
+The primary decision uses matched Release builds before PGO training.
+
+### Primary comparison before PGO
+
+Both sides used the current Release Ninja graph with the same GCC and LTO.
+The two members normally compiled with PGO (`cpu_instructions.c` and
+`memory.c`) were replaced in both arms with objects compiled without
+profile flags. The baseline was P8, and the candidate applied all five
+changes. The linked probes used the same host logical processor, DOS input
+and existing observer. The pair order was reversed between host widths.
+
+| Metric | x64 P8 to candidate | x86 P8 to candidate |
+| --- | ---: | ---: |
+| Fixed firmware, seconds | 2.754 to 2.748 | 3.817 to 3.814 |
+| DOS prompt, seconds | 46.136 to 44.594 | 61.657 to 54.572 |
+| First DIR to prompt, seconds | 3.400 to 3.662 (+7.7%) | 4.763 to 4.393 (-7.8%) |
+| DIR worker CPU per retirement, ns | 860.3 to 918.0 (+6.7%) | 1189.1 to 1168.6 (-1.7%) |
+
+All four arms completed DOS, input echo and pause. The fixed firmware run
+matched exactly at 2,000,000 instructions, 12,429,020 guest ticks, PC E4FD5
+and trace `4b81a34b5fd72b2a`. DOS retirement counts varied by less than 1%
+within a pair. The x64 cost difference requires isolation before releasing
+the entire batch. One pair per width cannot establish a repeatable regression
+or attribute it to an individual change. The x64 no-PGO disassembly does
+confirm that ordinary routed reads drop the redundant status comparison
+and that the new clock routine drops its callee-saved register spill. The
+original clock state reduction remains published as part of P8.
+
+No-PGO receiving receipt SHA-256:
+`da27d0b137965aebe6fe744d32c6c4487d5acb83d593643769952939a07903e7`.
+PGO interval summary SHA-256:
+`ae19398ff5f5a67f6951cd38a1b2ae3aae10be8ff92454b6041ea8e67357b9da`.
 
 ## Closed experiments
 
@@ -62,8 +101,10 @@ qualification against the verified cumulative release.
 
 Counter instrumentation, disassembly, receipt checks, benchmark arms and
 superseded combinations are evidence for these rows. They are not open
-implementation items. Generated files used by running qualification stay
-available until it finishes.
+implementation items. The S7 inventory contained 53 patch files, including
+earlier revisions and combined forms. Only the six-file delta above remains
+under review. Generated files used by running qualification stay available
+until it finishes.
 
 The initial cleanup removed 45 inactive generated executables (34,148,926 bytes)
 from the rejected PIC cutoff, snoop arithmetic, prefetch ownership, ROM

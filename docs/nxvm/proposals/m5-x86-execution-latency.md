@@ -145,3 +145,8 @@ receivers together. See the [cumulative review](../etc/evidence/t594-s7-cumulati
 
 The [disposition](../etc/evidence/t594-candidate-disposition.md) records every
 implementation family, the next frozen batch, and the closed experiments.
+
+Use matching Release builds with PGO disabled for the primary performance
+comparison. Keep the compiler, IPO settings, workload, and guest checkpoints
+fixed across the pair. Use PGO separately to measure and qualify the user
+release. Record both results when they differ.
