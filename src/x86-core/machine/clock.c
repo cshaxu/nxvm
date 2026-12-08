@@ -62,6 +62,11 @@ lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *dom
         }
         if (scaled <= LIB_UINT32_MAX) {
             const lib_u32 narrow = (lib_u32)scaled;
+            const lib_u32 after_first = narrow - domain->denominator;
+            if (after_first < domain->denominator) {
+                domain->phase = after_first;
+                return 1u;
+            }
             converted = narrow / domain->denominator;
             domain->phase = narrow % domain->denominator;
             return converted;
