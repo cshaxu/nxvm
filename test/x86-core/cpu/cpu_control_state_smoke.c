@@ -385,7 +385,7 @@ static lib_i32 control_real_data_cache(const t_cpu_data_sreg *sreg,
     return sreg->flagValid && sreg->selector == selector &&
         sreg->base == (lib_u32)selector << 4u &&
         sreg->limit == 0xffffu && sreg->dpl == 0u &&
-        sreg->sregtype == type && sreg->seg.accessed &&
+        sreg->sregtype == type && sreg->accessed &&
         !sreg->seg.executable && sreg->seg.data.writable &&
         !sreg->seg.data.big && !sreg->seg.data.expdown;
 }
@@ -467,7 +467,7 @@ static lib_i32 control_test_leave_protected_mode(void)
         !fixture.delivered_exception.valid && cpu->data.flagHalt &&
         cpu->data.cr0 == 0u && cpu->data.cs.selector == 0u &&
         cpu->data.cs.base == 0u && cpu->data.cs.limit == 0xffffu &&
-        cpu->data.cs.flagValid && cpu->data.cs.seg.accessed &&
+        cpu->data.cs.flagValid && cpu->data.cs.accessed &&
         cpu->data.cs.seg.executable && !cpu->data.cs.seg.exec.defsize &&
         !cpu->data.cs.seg.exec.conform && cpu->data.cs.seg.exec.readable &&
         cpu->data.ebx == 0x00000048u &&
@@ -643,7 +643,7 @@ static lib_bool control_test_486_paged_tables(void)
     lib_memory_copy(fixture.memory + 0x7070u, gate, sizeof(gate));
     if (!control_run(&fixture, load_ds, sizeof(load_ds), &after) ||
         fixture.delivered_exception.valid || after.data.ds.selector != 0x10u ||
-        after.data.ds.base != 0x9000u || !after.data.ds.seg.accessed ||
+        after.data.ds.base != 0x9000u || !after.data.ds.accessed ||
         fixture.memory[0x6015u] != 0x93u || fixture.memory[0x4015u] != 0u)
         return LIB_FALSE;
     /* Already-accessed data and handler code descriptors must load from a

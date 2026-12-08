@@ -72,7 +72,7 @@ static lib_i32 vm86_iret_cache(const t_cpu_data_sreg *sreg,
     return sreg->flagValid && sreg->selector == selector &&
         sreg->sregtype == kind && sreg->base == (lib_u32)selector << 4u &&
         sreg->limit == 0x0000ffffu && sreg->dpl == 3u &&
-        !sreg->seg.accessed && sreg->seg.executable == (kind == SREG_CODE) &&
+        !sreg->accessed && sreg->seg.executable == (kind == SREG_CODE) &&
         (kind == SREG_CODE ? !sreg->seg.exec.defsize && !sreg->seg.exec.conform &&
             sreg->seg.exec.readable : !sreg->seg.data.big &&
             !sreg->seg.data.expdown && sreg->seg.data.writable);

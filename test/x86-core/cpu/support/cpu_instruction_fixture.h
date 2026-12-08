@@ -272,7 +272,7 @@ static inline lib_bool cpu_instruction_expect_real_fault(cpu_instruction_fixture
     before.data.cs.base = 0u;
     before.data.cs.limit = 0xffffu;
     before.data.cs.dpl = 0u;
-    before.data.cs.seg.accessed = LIB_TRUE;
+    before.data.cs.accessed = LIB_TRUE;
     before.data.cs.seg.executable = LIB_TRUE;
     before.data.cs.seg.exec.defsize = LIB_FALSE;
     before.data.cs.seg.exec.conform = LIB_FALSE;

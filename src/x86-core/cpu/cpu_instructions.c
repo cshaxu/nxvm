@@ -384,7 +384,8 @@ static void _kma_read_bus(x86_core_cpu_execution_context *context,
         _kma_is_reset_vector_fetch(context, physical, byte, provenance);
     CPU_TRACE_CALL_BEGIN("_kma_read_bus");
     physical = cpu_profile_external_address(context->cpu_profile, physical);
-    x86_core_cpu_bus_prepare_read(context, instruction_state.data.memory_lock_active);
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode)
+        x86_core_cpu_bus_prepare_read(context, instruction_state.data.memory_lock_active);
     _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
         X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical, byte, LIB_FALSE, provenance);
     memory_status = context->bus->read_memory(context->bus_context, physical,
@@ -526,7 +527,8 @@ static void _kma_write_bus(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_BEGIN("_kma_write_bus");
     provenance = x86_core_cpu_effective_memory_provenance(context, provenance);
     physical = cpu_profile_external_address(context->cpu_profile, physical);
-    x86_core_cpu_bus_prepare_write(context);
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode)
+        x86_core_cpu_bus_prepare_write(context);
     _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
         X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical, byte, LIB_TRUE, provenance);
     if (context->bus->write_memory(context->bus_context, physical,
@@ -538,10 +540,10 @@ static void _kma_write_bus(x86_core_cpu_execution_context *context,
     }
     const lib_u64 wait_ticks = _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
         X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical, byte, LIB_TRUE, provenance);
-    x86_core_cpu_bus_write_complete(context, physical, byte, wait_ticks,
-        context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode)
+        x86_core_cpu_bus_write_complete(context, physical, byte, wait_ticks,
             _kma_cache_way(context, physical) != X86_CPU_CACHE_WAYS,
-        (cpu_state.data.cr0 & VCPU_CR0_CD) == 0u);
+            (cpu_state.data.cr0 & VCPU_CR0_CD) == 0u);
     CPU_TRACE_CALL_END;
 }
 
@@ -1459,15 +1461,14 @@ static lib_u8 _kma_real_legacy_segment_wrap(
     x86_core_cpu_execution_context *context, lib_u32 offset,
     lib_u8 byte)
 {
-    return context != LIB_NULL && !_GetCR0_PE &&
+    return offset <= 0x0000ffffu && (lib_u32)byte > 0x00010000u - offset &&
+        context != LIB_NULL && !_GetCR0_PE &&
         (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 ||
          context->cpu_profile == X86_CORE_CPU_PROFILE_8088 ||
          context->cpu_profile == X86_CORE_CPU_PROFILE_80186 ||
          (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
           (context->memory_access_provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-           context->memory_access_provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH))) &&
-        offset <= 0x0000ffffu && byte != 0u &&
-        (lib_u32)(byte - 1u) > 0x0000ffffu - offset;
+           context->memory_access_provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH)));
 }
 /* Intel486 PRM 9.4/9.9.16: segment checks precede #AC, which precedes
  * operand paging. Implicit supervisor references and fetches are exempt. */
@@ -1966,7 +1967,7 @@ static void _ksa_prepare_code_sreg(x86_core_cpu_execution_context *context,
     rsreg->limit = (lib_u32)(_IsDescSegGranularLarge(descriptor) ?
         ((_GetDescSeg_Limit(descriptor) << 12) | 0x0fff) :
         _GetDescSeg_Limit(descriptor));
-    rsreg->seg.accessed = LIB_TRUE;
+    rsreg->accessed = LIB_TRUE;
     rsreg->seg.executable = (lib_u8)_IsDescUserExecutable(descriptor);
     rsreg->seg.exec.defsize = (lib_u8)_IsDescCode32(descriptor);
     rsreg->seg.exec.conform = (lib_u8)_IsDescCodeConform(descriptor);
@@ -1994,7 +1995,7 @@ static void _ksa_prepare_stack_sreg(x86_core_cpu_execution_context *context,
     rsreg->limit = (lib_u32)(_IsDescSegGranularLarge(descriptor) ?
         ((_GetDescSeg_Limit(descriptor) << 12) | 0x0fff) :
         _GetDescSeg_Limit(descriptor));
-    rsreg->seg.accessed = LIB_TRUE;
+    rsreg->accessed = LIB_TRUE;
     rsreg->seg.executable = LIB_FALSE;
     rsreg->seg.data.big = (lib_u8)_IsDescDataBig(descriptor);
     rsreg->seg.data.expdown = (lib_u8)_IsDescDataExpDown(descriptor);
@@ -2017,7 +2018,7 @@ static void _ksa_load_real_sreg(x86_core_cpu_execution_context *context,
         context->cpu_profile != X86_CORE_CPU_PROFILE_AM386SXLV)
         rsreg->limit = 0x0000ffffu;
     rsreg->dpl = vm86 ? 3u : 0u;
-    rsreg->seg.accessed = LIB_TRUE;
+    rsreg->accessed = LIB_TRUE;
     rsreg->seg.executable = rsreg->sregtype == SREG_CODE;
     if (rsreg->sregtype == SREG_CODE) {
         rsreg->seg.exec.defsize = LIB_FALSE;
@@ -2099,7 +2100,7 @@ static void _ksa_load_sreg(x86_core_cpu_execution_context *context, t_cpu_data_s
             if (_IsDescCodeNonConform(descriptor))
                 rsreg->dpl = (lib_u8)_GetDesc_DPL(descriptor);
             rsreg->limit = (lib_u32)((_IsDescSegGranularLarge(descriptor) ? ((_GetDescSeg_Limit(descriptor) << 12) | 0x0fff) : (_GetDescSeg_Limit(descriptor))));
-            rsreg->seg.accessed = (lib_u8)_IsDescUserAccessed(descriptor);
+            rsreg->accessed = (lib_u8)_IsDescUserAccessed(descriptor);
             rsreg->seg.executable = (lib_u8)_IsDescUserExecutable(descriptor);
             rsreg->seg.exec.defsize = (lib_u8)_IsDescCode32(descriptor);
             rsreg->seg.exec.conform = (lib_u8)_IsDescCodeConform(descriptor);
@@ -2169,7 +2170,7 @@ static void _ksa_load_sreg(x86_core_cpu_execution_context *context, t_cpu_data_s
                 rsreg->base = (lib_u32)_GetDescSeg_Base(descriptor);
                 rsreg->dpl = (lib_u8)_GetDesc_DPL(descriptor);
                 rsreg->limit = (lib_u32)((_IsDescSegGranularLarge(descriptor) ? ((_GetDescSeg_Limit(descriptor) << 12) | 0x0fff) : (_GetDescSeg_Limit(descriptor))));
-                rsreg->seg.accessed = (lib_u8)_IsDescUserAccessed(descriptor);
+                rsreg->accessed = (lib_u8)_IsDescUserAccessed(descriptor);
                 rsreg->seg.executable = (lib_u8)_IsDescUserExecutable(descriptor);
                 if (rsreg->seg.executable)
                 {
@@ -2238,7 +2239,7 @@ static void _ksa_load_sreg(x86_core_cpu_execution_context *context, t_cpu_data_s
             rsreg->base = (lib_u32)_GetDescSeg_Base(descriptor);
             rsreg->dpl = (lib_u8)_GetDesc_DPL(descriptor);
             rsreg->limit = (lib_u32)((_IsDescSegGranularLarge(descriptor) ? ((_GetDescSeg_Limit(descriptor) << 12) | 0x0fff) : (_GetDescSeg_Limit(descriptor))));
-            rsreg->seg.accessed = (lib_u8)_IsDescUserAccessed(descriptor);
+            rsreg->accessed = (lib_u8)_IsDescUserAccessed(descriptor);
             rsreg->seg.executable = (lib_u8)_IsDescUserExecutable(descriptor);
             rsreg->seg.data.big = (lib_u8)_IsDescDataBig(descriptor);
             rsreg->seg.data.expdown = (lib_u8)_IsDescDataExpDown(descriptor);
@@ -5353,13 +5354,13 @@ static void _s_task_cache_descriptor(t_cpu_data_sreg *cache,
     if (sregtype == SREG_TR || sregtype == SREG_LDTR) {
         cache->sys.type = (lib_u8)_GetDesc_Type(descriptor);
     } else if (_IsDescCode(descriptor)) {
-        cache->seg.accessed = (lib_u8)_IsDescUserAccessed(descriptor);
+        cache->accessed = (lib_u8)_IsDescUserAccessed(descriptor);
         cache->seg.executable = LIB_TRUE;
         cache->seg.exec.defsize = (lib_u8)_IsDescCode32(descriptor);
         cache->seg.exec.conform = (lib_u8)_IsDescCodeConform(descriptor);
         cache->seg.exec.readable = (lib_u8)_IsDescCodeReadable(descriptor);
     } else {
-        cache->seg.accessed = (lib_u8)_IsDescUserAccessed(descriptor);
+        cache->accessed = (lib_u8)_IsDescUserAccessed(descriptor);
         cache->seg.executable = LIB_FALSE;
         cache->seg.data.big = (lib_u8)_IsDescDataBig(descriptor);
         cache->seg.data.expdown = (lib_u8)_IsDescDataExpDown(descriptor);
@@ -6601,7 +6602,7 @@ static void _ser_iret_vm86_sreg(t_cpu_data_sreg *rsreg,
     rsreg->limit = 0x0000ffffu;
     rsreg->dpl = 3u;
     rsreg->sregtype = sregtype;
-    rsreg->seg.accessed = LIB_FALSE;
+    rsreg->accessed = LIB_FALSE;
     rsreg->seg.executable = sregtype == SREG_CODE;
     if (sregtype == SREG_CODE) {
         rsreg->seg.exec.defsize = LIB_FALSE;
@@ -18818,7 +18819,7 @@ static void _smm_save_segment(lib_u8 *image, lib_u16 offset,
         ((lib_u32)segment->dpl << 5u);
 
     if (segment->sregtype <= SREG_CODE) {
-        attributes |= 0x10u | (segment->seg.accessed ? 1u : 0u) |
+        attributes |= 0x10u | (segment->accessed ? 1u : 0u) |
             (segment->seg.executable ? 8u : 0u);
         if (segment->seg.executable) {
             attributes |= (segment->seg.exec.readable ? 2u : 0u) |
@@ -18845,7 +18846,7 @@ static void _smm_restore_segment(const lib_u8 *image, lib_u16 offset,
     segment->base = _smm_get(image, offset - 4u);
     segment->limit = _smm_get(image, offset - 8u);
     if (segment->sregtype <= SREG_CODE) {
-        segment->seg.accessed = (attributes & 1u) != 0u;
+        segment->accessed = (attributes & 1u) != 0u;
         segment->seg.executable = (attributes & 8u) != 0u;
         if (segment->seg.executable) {
             segment->seg.exec.readable = (attributes & 2u) != 0u;
@@ -18910,7 +18911,7 @@ static void _smm_initialize_segment(t_cpu_data_sreg *segment,
     segment->base = base;
     segment->limit = LIB_UINT32_MAX;
     segment->dpl = 0u;
-    segment->seg.accessed = LIB_TRUE;
+    segment->accessed = LIB_TRUE;
     segment->seg.executable = segment->sregtype == SREG_CODE;
     if (segment->seg.executable) {
         segment->seg.exec.defsize = LIB_FALSE;

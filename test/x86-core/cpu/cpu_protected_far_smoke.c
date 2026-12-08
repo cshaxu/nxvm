@@ -229,7 +229,7 @@ static lib_bool pft_fault_vectors(x86_core_cpu_profile profile)
                     sizeof(frame));
                 before.data.eip = after.data.eip;
                 before.data.esp = after.data.esp;
-                before.data.cs.seg.accessed = LIB_TRUE;
+                before.data.cs.accessed = LIB_TRUE;
                 if (frame[0] != cases[index].error || frame[1] != 0u || frame[2] != 8u ||
                     (frame[3] & ~VCPU_EFLAGS_RF) != (before.data.eflags | 2u) ||
                     !pft_same(&before, &after)) {

@@ -7,7 +7,7 @@ static lib_bool cpu_outer_user_code(const t_cpu_data_sreg *segment)
     return segment->flagValid && segment->selector == 0x001bu &&
         segment->sregtype == SREG_CODE && segment->base == CPU_OUTER_USER_CODE_BASE &&
         segment->limit == 0xffffu && segment->dpl == 3u &&
-        segment->seg.accessed && segment->seg.executable &&
+        segment->accessed && segment->seg.executable &&
         !segment->seg.exec.defsize && !segment->seg.exec.conform &&
         segment->seg.exec.readable;
 }
@@ -17,7 +17,7 @@ static lib_bool cpu_outer_user_stack(const t_cpu_data_sreg *segment)
     return segment->flagValid && segment->selector == 0x0023u &&
         segment->sregtype == SREG_STACK && segment->base == CPU_OUTER_USER_STACK_BASE &&
         segment->limit == 0xffffu && segment->dpl == 3u &&
-        segment->seg.accessed && !segment->seg.executable &&
+        segment->accessed && !segment->seg.executable &&
         segment->seg.data.writable && !segment->seg.data.expdown;
 }
 
@@ -27,7 +27,7 @@ static lib_bool cpu_outer_conforming_user_code(const t_cpu_data_sreg *segment,
     return segment->flagValid && segment->selector == 0x001bu &&
         segment->sregtype == SREG_CODE && segment->base == CPU_OUTER_USER_CODE_BASE &&
         segment->limit == 0xffffu && segment->dpl == dpl &&
-        segment->seg.accessed && segment->seg.executable &&
+        segment->accessed && segment->seg.executable &&
         !segment->seg.exec.defsize && segment->seg.exec.conform &&
         segment->seg.exec.readable;
 }

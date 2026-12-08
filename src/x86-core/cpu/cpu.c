@@ -272,7 +272,7 @@ static void x86_core_cpu_debug_copy_segment(
     *out_segment = (x86_core_cpu_debug_segment_snapshot) {
         .selector = source->selector, .base = source->base,
         .limit = source->limit, .dpl = source->dpl, .type = source->sys.type,
-        .accessed = source->seg.accessed, .executable = source->seg.executable,
+        .accessed = source->accessed, .executable = source->seg.executable,
         .conform = source->seg.exec.conform, .readable = source->seg.exec.readable,
         .defsize = source->seg.exec.defsize, .big = source->seg.data.big,
         .expdown = source->seg.data.expdown, .writable = source->seg.data.writable
@@ -809,7 +809,7 @@ static void x86_core_cpu_state_apply_reset(
     cpu_state.data.cs.base = x86_core_cpu_reset_code_base(context->cpu_profile);
     cpu_state.data.cs.dpl = 0u;
     cpu_state.data.cs.limit = 0xffffu;
-    cpu_state.data.cs.seg.accessed = LIB_TRUE;
+    cpu_state.data.cs.accessed = LIB_TRUE;
     cpu_state.data.cs.seg.executable = LIB_TRUE;
     cpu_state.data.cs.seg.exec.conform = LIB_FALSE;
     cpu_state.data.cs.seg.exec.defsize = LIB_FALSE;
@@ -821,7 +821,7 @@ static void x86_core_cpu_state_apply_reset(
     cpu_state.data.ss.base = 0u;
     cpu_state.data.ss.dpl = 0u;
     cpu_state.data.ss.limit = 0xffffu;
-    cpu_state.data.ss.seg.accessed = LIB_TRUE;
+    cpu_state.data.ss.accessed = LIB_TRUE;
     cpu_state.data.ss.seg.executable = LIB_FALSE;
     cpu_state.data.ss.seg.data.big = LIB_FALSE;
     cpu_state.data.ss.seg.data.expdown = LIB_FALSE;
@@ -833,7 +833,7 @@ static void x86_core_cpu_state_apply_reset(
     cpu_state.data.ds.base = 0u;
     cpu_state.data.ds.dpl = 0u;
     cpu_state.data.ds.limit = 0xffffu;
-    cpu_state.data.ds.seg.accessed = LIB_TRUE;
+    cpu_state.data.ds.accessed = LIB_TRUE;
     cpu_state.data.ss.seg.executable = LIB_FALSE;
     cpu_state.data.ds.seg.data.big = LIB_FALSE;
     cpu_state.data.ds.seg.data.expdown = LIB_FALSE;

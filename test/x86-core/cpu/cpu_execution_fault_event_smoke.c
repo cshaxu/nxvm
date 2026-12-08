@@ -34,7 +34,7 @@ static void cpu_interrupt_prepare(cpu_bus_fixture *fixture,
     cpu->data.cs.base = 0x2000u;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.dpl = 3u;
-    cpu->data.cs.seg.accessed = LIB_FALSE;
+    cpu->data.cs.accessed = LIB_FALSE;
     cpu->data.cs.seg.executable = LIB_TRUE;
     cpu->data.cs.seg.exec.defsize = LIB_TRUE;
     cpu->data.cs.seg.exec.conform = LIB_FALSE;
@@ -45,7 +45,7 @@ static void cpu_interrupt_prepare(cpu_bus_fixture *fixture,
     cpu->data.ss.base = 0u;
     cpu->data.ss.limit = 0xffffffffu;
     cpu->data.ss.dpl = 0u;
-    cpu->data.ss.seg.accessed = LIB_FALSE;
+    cpu->data.ss.accessed = LIB_FALSE;
     cpu->data.ss.seg.executable = LIB_FALSE;
     cpu->data.ss.seg.data.big = LIB_TRUE;
     cpu->data.ss.seg.data.expdown = LIB_FALSE;

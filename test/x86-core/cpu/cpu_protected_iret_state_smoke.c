@@ -72,7 +72,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     cpu->data.cs.base = IRET_CODE_BASE;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.dpl = user_cpl ? 3u : 0u;
-    cpu->data.cs.seg.accessed = LIB_FALSE;
+    cpu->data.cs.accessed = LIB_FALSE;
     cpu->data.cs.seg.executable = LIB_TRUE;
     cpu->data.cs.seg.exec.defsize = LIB_TRUE;
     cpu->data.cs.seg.exec.conform = LIB_FALSE;
@@ -84,7 +84,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     cpu->data.ss.limit = negative == IRET_NEGATIVE_STACK_LIMIT ? 1u :
         0xffffffffu;
     cpu->data.ss.dpl = user_cpl ? 3u : 0u;
-    cpu->data.ss.seg.accessed = LIB_FALSE;
+    cpu->data.ss.accessed = LIB_FALSE;
     cpu->data.ss.seg.executable = LIB_FALSE;
     cpu->data.ss.seg.data.big = small_stack ? LIB_FALSE : LIB_TRUE;
     cpu->data.ss.seg.data.expdown = LIB_FALSE;

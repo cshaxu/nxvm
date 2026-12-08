@@ -995,7 +995,7 @@ static lib_bool task32_test_vm86_entry(void)
             if (!cache->flagValid || cache->selector != selectors[segment] ||
                 cache->base != (lib_u32)selectors[segment] << 4u ||
                 cache->limit != 0xffffu || cache->dpl != 3u ||
-                !cache->seg.accessed || cache->seg.executable != (segment == 0u) ||
+                !cache->accessed || cache->seg.executable != (segment == 0u) ||
                 (segment == 0u ? (cache->seg.exec.defsize || cache->seg.exec.conform ||
                     !cache->seg.exec.readable) : (cache->seg.data.big ||
                     cache->seg.data.expdown || !cache->seg.data.writable)))

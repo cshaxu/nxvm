@@ -123,35 +123,36 @@ typedef enum {
     SREG_IDTR
 } t_cpu_data_sreg_type;
 
-_Static_assert(SREG_IDTR <= LIB_UINT8_MAX, "segment kind must fit its storage");
+_Static_assert(SREG_IDTR <= 7u, "segment kind must fit its storage");
 
 typedef struct {
     /* Descriptor cache and visible selector. */
     lib_u32 base;
     lib_u32 limit;
     lib_u16 selector;
-    lib_u8 flagValid;
-    lib_u8 sregtype; /* t_cpu_data_sreg_type value */
-    lib_u8  dpl; /* if segment is cs, this is cpl */
+    lib_bool flagValid : 1;
+    lib_u8 sregtype : 3; /* t_cpu_data_sreg_type value */
+    lib_u8 dpl : 2; /* if segment is cs, this is cpl */
+    lib_bool accessed : 1;
     union {
-        struct {
-            lib_u8 executable;
-            lib_u8 accessed;
-            union {
-                struct {
-                    lib_bool defsize : 1; /* 16-bit (0) or 32-bit (1) */
-                    lib_bool conform : 1;
-                    lib_bool readable : 1;
-                } exec;
-                struct {
-                    lib_bool big : 1;
-                    lib_bool expdown : 1;
-                    lib_bool writable : 1;
-                } data;
-            };
+        union {
+            /* Keeps the existing alias with the system descriptor type. */
+            lib_u8 executable : 4;
+            struct {
+                lib_u8 : 4;
+                lib_bool defsize : 1; /* 16-bit (0) or 32-bit (1) */
+                lib_bool conform : 1;
+                lib_bool readable : 1;
+            } exec;
+            struct {
+                lib_u8 : 4;
+                lib_bool big : 1;
+                lib_bool expdown : 1;
+                lib_bool writable : 1;
+            } data;
         } seg;
         struct {
-            lib_u8 type;
+            lib_u8 type : 4;
         } sys;
     };
 } t_cpu_data_sreg;
