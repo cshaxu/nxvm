@@ -140,3 +140,34 @@ This compares the two release builds, including regenerated CPU profiles.
 The matching fixed-work trace, build and test inventories, and verified
 artifact hashes are recorded in the [page-mask release receipt](../etc/evidence/t594-s7-page-mask-route-release-results.json).
 The one-second DIR goal remains open on both widths.
+
+P30â€“P33 are deployed. The next batch selects the ordinary-span fast path
+based on the existing empty decoded-page proof, without caching query
+results or adding state. Its no-PGO firmware checkpoint and focused route
+tests match, and the DOS pair reduces worker cycles per retirement on both
+widths. See the [candidate evidence](../etc/evidence/t594-candidate-disposition.md#reuse-an-empty-page-proof-for-ordinary-ram-spans).
+
+The same batch also selects the direct 16-bit register-pair decoder. It
+preserves default-segment and displacement behavior, removes 15 lines, and
+passes the existing operand, decode and fault tests, the exact firmware
+trace, and the representative DOS comparison on both widths. The offset
+table stays outside the batch. The timing-result ownership edit joins the
+direct decoder after its split comparison and a reversed combined pair.
+The original combined increase is retained in the evidence. The source
+reduction has no repeatable combined performance gain established yet.
+See the [decoder and cumulative evidence](../etc/evidence/t594-candidate-disposition.md#compact-the-16-bit-modrm-base-selection).
+
+P34–P37 publish the three selected reductions. Cached Release qualification
+passes 717 unit and 48 integration tests on each host width. All sixteen
+EXEs have verified PE widths, versions and SHA-256 identities. The default
+NXVM EXEs match the exact artifacts rebuilt and deployed by integration.
+
+The PGO receiving comparison matches the two-million-retirement firmware
+trace. On x64, boot changes from 28.947 to 29.865 s and first DIR from 2.576
+to 2.349 s. The x86 first pair changes boot from 41.906 to 44.294 s and DIR
+from 3.238 to 4.027 s. Reversing the same x86 binaries changes boot from
+46.636 to 48.727 s and DIR from 3.609 to 3.186 s. Both pairs remain in the
+[release receipt](../etc/evidence/t594-s7-ordinary-span-and-modrm-release-results.json).
+Candidate input stays within 48 ms and pause within 16 ms. The x86 DIR
+increase did not reproduce. The one-second requirement remains open on both
+widths.

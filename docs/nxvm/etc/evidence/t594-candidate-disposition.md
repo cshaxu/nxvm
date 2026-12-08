@@ -897,6 +897,20 @@ the timing-ownership slowdown from DIR. Keep the result workload-specific;
 neither CPU draft is in the route batch. The short-run receipt hashes to
 `d9c38181ff5d8d1a3a46b01710ade96fd7330696880c24e97d8fa0817e188c6b`.
 
+The follow-up x86 DOS pair holds the Machine route archive constant and
+switches only the CPU archive. Each arm runs 802 Core quanta and retires
+3,284,992 guest instructions inside the measured DIR window. The timing
+candidate changes DIR from 3.935 to 3.853 s and worker cycles per retirement
+from 2280.89 to 2151.05. Removing the ten longest quanta leaves a similar
+change, from 2271.10 to 2138.98 cycles per retirement. Those ten quanta
+cover 40,960 instructions in each arm, but take 0.107 and 0.189 s. Tail
+wall time and worker cost therefore move in opposite directions. Both runs
+complete boot, input, and pause within budget. This resolves the direction
+in the instrumented pair but does not reproduce the earlier pair's
+increase. Compare the timing edit on top of the selected ordinary-span
+optimization before adding it to the same batch. The summary hashes to
+`dfa3252eea51823e2673d1086a13576ff28b46e56cc3778ba6d3033e2f12d8b1`.
+
 Select the page-mask route alone. The existing memory-device registration,
 ROM route transaction and memory inspection fixtures pass on both widths
 against the rebuilt current-header CPU and candidate Machine. These cover
@@ -959,6 +973,26 @@ CPU refresh entry moves by 64 bytes on x64 and 128 bytes on x86. The
 entry movement is a link observation, not a speed measurement. Compare
 equal fixed work in opposite orders before spending another cold DOS run.
 
+The two opposite-order no-PGO groups complete the same two-million-
+retirement firmware prefix. Whole-process CPU medians improve from 2.383
+to 2.242 s on x64 and 2.711 to 2.680 s on x86. The receipt hashes to
+`1cae98e431389e1481761f1ed29cc1471fc2ab3d851b7690b1e0996041403ce1`.
+
+The paired no-PGO DOS receiver changes only the Machine archive. The order
+is baseline first on x64 and candidate first on x86.
+
+| Width | Cold boot, baseline to candidate | First DIR | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 42.742 to 37.806 s | 3.362 to 3.205 s | 1878.35 to 1798.52 |
+| x86 | 48.908 to 47.872 s | 4.374 to 3.596 s | 2420.62 to 2096.00 |
+
+Input and pause are within budget in every arm. This is one DOS pair per
+width with separate fixed-work correctness and throughput checks above.
+The verified DOS receipt hashes to
+`224f28a2bba060719cec8051e27736f39a0e3cfbe5308c6261921039f2d863f8`.
+Select the tested source for the next batch. Its source SHA-256 is
+`6093d2b7437d3cd5d551d015e66ea2174aa396c8dff2d275fc829cef353eac32`.
+
 ### Compact the 16-bit ModR/M base selection
 
 The previous DIR trace identifies 16-bit addressing and a 22.37% memory
@@ -992,3 +1026,193 @@ x64 and 12 to 11 on x86). The stock switch already compiles to a jump table.
 Both forms are constant time. The candidate replaces an indirect branch
 with a data lookup and changes code layout, so the instruction count or
 source line reduction alone cannot predict throughput.
+
+The fixed no-PGO mix reaches one million retirements, five million guest
+ticks, and AX=5678 on every run. Median host cycles per retirement change
+by -1.97% (x64 Am386SXLV), +1.53% (x64 80386), +0.83% (x86 Am386SXLV),
+and +10.30% (x86 80386). Both x86 80386 candidate runs exceed both baseline
+runs. Keep this version out of the next release batch while isolating that
+profile-specific cost. The throughput receipt hashes to
+`3dfcfc1d29179ad917c18ffce09817d2e67c55d12f352085a9679404bc5bcc80`.
+
+The x86 disassembly shows a dependent offset-table load followed by the
+register load and stack spills in the candidate path. The stock 16-bit jump
+table selects paths with fixed register offsets. This provides a concrete
+mechanism to isolate, although the changed code layout can contribute too.
+A scratch alternative combines the four base-plus-index cases using the
+two ModR/M selector bits with direct field reads. It preserves the same
+remaining forms and removes 15 source lines without adding a table.
+
+The direct-register variant passes the same operand, decode and fault tests
+on both widths. The fixed no-PGO mix preserves the guest checkpoint. Its
+median cycles per retirement change by -3.03% (x64 Am386SXLV), -0.47%
+(x64 80386), -1.38% (x86 Am386SXLV), and +0.95% (x86 80386). The earlier
+10.30% x86 80386 increase does not appear in this variant. This comparison
+changes the code layout as well as the addressing sequence, so it does not
+attribute the full difference to the dependent load. Use the direct variant
+in the combined no-PGO receiver check. The executable identities and
+throughput receipt hash to
+`e329a06d3ca4123f0499d31fa814a4107b92a60d472a633b18992f2754f985c7` and
+`c8dd2efa28557a38e38a1e2dba484a8ccf958e175011eb4caac64b5495e0d6e0`.
+
+Adding both the direct-register and timing-owner edits to the selected
+ordinary-span source preserves the exact firmware trace on both widths.
+Only the CPU archive differs in each DOS pair, and only two members in
+that archive differ. The combined version raises DIR worker cycles per
+retirement on x64 (2140.19 to 2436.77) and x86 (2515.63 to 2719.25).
+DIR wall time changes from 5.744 to 4.776 s on x64 and 5.709 to 7.491 s
+on x86. These are single paired observations with substantial host wall
+variation. Keep both CPU edits out of the ordinary-span source until a
+split comparison can distinguish a single cause from the combined link.
+The receipt hashes to
+`3aac8a078a19d14010a002872c39e8315f4fae6150bd76e21ac02bbf13229fe5`.
+
+With the selected Machine archive held constant, the split short checks
+compare the same two-million-retirement prefix twice in opposite order.
+Timing-only worker CPU medians change from 2.258 to 2.172 s on x64 and
+2.656 to 2.688 s on x86. Direct addressing alone changes 2.258 to 2.234 s
+on x64 and 2.750 to 2.773 s on x86. Neither split reproduces the large
+combined DOS worker-cycle increase on the short prefix. Follow up with
+the direct addressing edit alone on DOS. The two fixed-work receipts hash
+to `90dea2757718ddbc09c99637300f0641c3fedb17f78a03b59f415a1b9ca19c2a`
+and `9877fafb8313fa006be322ae6158c0d40e60306b109c28495452b76c2891471f`.
+
+The direct-addressing-only DOS pair preserves the two-million-retirement
+firmware checkpoint and trace on both widths. With the ordinary-span
+Machine archive held constant, x64 DIR changes from 3.068 to 3.048 s and
+worker cycles per retirement from 1740.85 to 1741.21. x86 changes from
+5.559 to 3.961 s and 2332.62 to 2307.59 cycles per retirement. Most of the
+x86 wall difference does not correspond to additional worker CPU savings:
+worker CPU changes from 3.844 to 3.828 s. Boot, input and pause pass on
+both widths. Select the 15-line source reduction with the ordinary-span
+edit. The paired DOS receipt hashes to
+`f8113d98799f93362670e64a5093055a1abb7cb7dac64f83a50dfe7acacf9cba`.
+
+In the timing-only DOS pair with the same ordinary-span baseline, x64 DIR
+changes from 4.549 to 3.047 s and worker cycles per retirement from
+1906.14 to 1746.11. The x86 result changes from 3.963 to 3.690 s and
+2235.38 to 2106.73 cycles per retirement. x86 cold boot is slower in that
+pair (45.602 to 50.744 s) and remains within its 90 s budget. The timing
+edit alone does not explain the earlier combined increase. The receipt
+hashes to `9eabd18988a239d77a72689aa233fd07bb9124e46b20093a26ad54ebadebf951`.
+
+Running the identical combined binaries with the arm order reversed does
+not reproduce the worker-cycle increase. x64 DIR changes from 4.426 to
+3.889 s and worker cycles per retirement from 2261.25 to 2109.13. x86
+changes from 3.816 to 3.569 s and from 2182.40 to 2082.38 cycles per
+retirement. The x86 DIR windows contain 3,293,184 retirements in each
+arm and differ by eight guest ticks at the observed prompt boundary.
+Both rounds are retained. A simple mean over the two noisy pairs still
+puts combined worker cycles about 3.3% higher on x64 and 2.2% higher on
+x86. The evidence does not establish a repeatable gain for the combined
+CPU edits. Select the source reduction for release qualification based on
+the separate comparisons, the exact fixed-work trace, and failure to
+reproduce the large regression on the reversed pair. Recheck the complete
+release variants before delivery. The reversed receipt hashes to
+`73de28f4912302a392caf1d96324125f15f0b151de4a58eb7181d96159302a81`.
+
+The split and combined no-PGO links give a concrete code-generation
+difference outside the edited functions. On x64 the baseline and the
+direct-addressing-only arm retain an 8,576-byte Machine run body and an
+outlined CPU refresh body. Both arms containing the timing-owner change
+instead emit a 160-byte Machine run wrapper calling a separate 18,528-byte
+budget body. On x86 both timing-owner arms retain the same reported Machine
+run size while the aligned CPU refresh body shrinks from 19,008 to 16,544
+bytes. The Machine archive is identical within these comparisons. These
+link-time differences explain why source-local work reduction alone cannot
+establish the sign of whole-receiver throughput. The existing CPU timing
+getter also has no outlined body in the measured links. Do not add a new
+getter solely to avoid an assumed out-of-line Machine copy.
+
+In the published page-mask receiver, the DIR worker alone consumes 2.3125 s
+on x64 and 3.21875 s on x86. Even eliminating every measured non-worker
+interval would leave a required reduction of roughly 57% and 69% in worker
+CPU time to reach one second at the same guest workload. The split and
+combined source reductions are incremental. Investigating only scheduling
+noise or the cost of one memory helper cannot establish target closure.
+
+### Keep PIC countdown storage at its configured width
+
+The only nonzero assignment to a PIC unmask countdown copies an existing
+`lib_u32` configured delay. Subsequent advances only subtract or clear it.
+The scratch variant keeps the eight countdowns as `lib_u32` and caps the
+64-bit advance amount before subtraction. No input, priority, cascade,
+deadline, or callback order changes. Capping a larger advance to
+`UINT32_MAX` still clears every possible countdown. The private PIC size
+changes from 128 to 88 bytes on both hosts, and the countdown array from
+64 to 32 bytes. In standalone x64 code the compiler reads two 16-byte
+chunks for the idle check instead of four. The x86 standalone function's
+stack allocation drops from 80 to 40 bytes. These are code-generation
+observations, with receiver throughput still unmeasured.
+
+The existing command and contract tests pass for both versions on both
+widths. The contract test also verifies a `UINT32_MAX` delay, a partial
+advance leaving one tick, and an advance of `UINT32_MAX + 1` that makes the
+IRQ eligible. Only the chip implementation and its private command test
+include the private layout. The functional and size receipts hash to
+`52fa82a0003e1243a2af4306560ca06176acd07359da32e9cc399db839011f3d` and
+`4a30fecf8f38cf8a4eeaea8d7abc0c077dcf1e63b393c6fcddac25d71d846b25`.
+The existing Board IRQ lifecycle and interrupt phase tests also pass on
+both widths with only the PIC archive replaced in each test link. This
+covers chip-to-board IRQ delivery and the CPU acknowledgement boundary.
+The receipt hashes to
+`7bdf2ed94f07add361e7e53b80536641ccf60aedf4fb67be4f907a0b119b7ce6`.
+The variant is outside the frozen release.
+
+### Compute the PIC in-service priority once per selection
+
+The selector walks requests in rotating-priority order, but previously
+recomputed the same effective ISR priority for every eligible line. The
+scratch variant reuses the existing EOI selector to compute it once and
+compares the loop offset directly with that rank. Special Mask mode only
+removes ISR bits, so the raw highest rank is at least as urgent as the
+effective rank. A blocked cascade can therefore qualify for Special Fully
+Nested service only at the effective rank, with the raw ISR still checked.
+This eliminates the repeated service scan and 21 source lines without
+additional state or a second interrupt-selection path.
+
+The rank predicate agrees over all 4,194,304 combinations of rotation,
+raw ISR, special mask and request rank. An actual old/new C selector
+comparison matches status, line, vector and cascade over 2,097,152 mixed
+request states on each host width. The existing PIC contract and command
+tests also pass on both widths. The receipt hashes to
+`5870049113c890e6c71dda8953a8a83162433f2fd4868cf54bcd623aa424d097`.
+The Board IRQ lifecycle and interrupt phase tests pass on both widths
+with both PIC edits. Their receipt hashes to
+`8484b60c544d13fb05958dca2fde425cb13dbd6489e6e13e63e5fe321d91f457`.
+This experiment uses the narrowed countdown in both arms and remains
+outside the frozen release.
+
+### Classify the following instruction byte once
+
+The earlier four DIR sample sets assign about 23–27% of worker points to
+recognizable CPU decode/execution/timing symbols, 28–31% to routed memory
+and bus symbols, and 25–36% to scheduler or device symbols. These are
+140–236-point windows from earlier binaries, grouped by symbol spelling. Inlined work stays
+with its containing symbol. The figures guide which owners to inspect;
+they are not exclusive-time measurements of the current batch. The
+aggregation receipt hashes to
+`821646f797c691bdfdcb1ab1b08cca9f8b7ea137c2b581659559bd2e77636291`.
+
+The primary timing classifier previously checked and read the following
+byte for memory classification, then walked the operand-required opcode
+conditions and read that byte again. The scratch edit loads it once and
+checks the operand-required list only when the byte is absent. It keeps
+the truncation rule and the SETcc ModR/M offset. It removes five lines and
+adds no table, state, interface, or timing formula. The isolated old/new
+classifier outputs agree for 139,776 input classifications on each host,
+including missing bytes, every following byte, and every SETcc operand
+byte at the start and near the end of the capture buffer. The full timing
+source also compiles with strict warnings on both widths. The receipt
+hashes to `4bbe19b848bc24c232889630ae09845e347609115e70ec00d9c541c4e68eb376`.
+Replacing only `cpu_timing_model.c.obj` in the frozen-source no-PGO CPU
+archive passes the existing 8086, 80186 and 80286 timing ledgers and the
+80386 secondary timing fixture on both widths. The timing-test receipt
+hashes to `8ff0f849e33bbb25d43c1d73c574860544ea50d3b45fb5989f549ed802de2a56`.
+The PIC and timing-classifier receiving binaries share an exact baseline
+per width. Each substitutes only its intended archive and reproduces the
+same two-million-retirement firmware trace. The checkpoint receipt hashes
+to `f373c94582597f9c2e6a636d60646d464aacabace94f245e4e1f4164cd126eef`.
+The shared baseline lets the next DOS comparison cover both candidates
+with one baseline boot per width. Receiver performance remains unmeasured;
+both edits are outside the frozen release.
