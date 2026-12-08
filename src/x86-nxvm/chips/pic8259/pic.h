@@ -19,7 +19,7 @@ typedef struct {
     lib_u8 irx; /* id of current top potential ir */
     lib_u8 cascade_irr; /* paired slave's synthesized request */
     lib_u32 unmask_delivery_ticks[VPIC_MAX_IRQ_COUNT];
-    lib_u64 unmask_remaining_ticks[VPIC_MAX_IRQ_COUNT];
+    lib_u32 unmask_remaining_ticks[VPIC_MAX_IRQ_COUNT];
 } t_pic_data;
 
 

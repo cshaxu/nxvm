@@ -197,16 +197,17 @@ typedef enum x86_core_cpu_source_timing_form {
 } x86_core_cpu_source_timing_form;
 
 typedef struct x86_core_cpu_source_repeat_timing_entry {
-    x86_core_cpu_source_timing_form form;
     lib_u8 primitive_ticks;
     lib_u8 repeat_setup_ticks;
     lib_u8 repeat_iteration_ticks;
 } x86_core_cpu_source_repeat_timing_entry;
 
-typedef struct x86_core_cpu_source_repeat_timing_contract {
-    const x86_core_cpu_source_repeat_timing_entry *entries;
-    lib_size entry_count;
-} x86_core_cpu_source_repeat_timing_contract;
+#define X86_CORE_CPU_REPEAT_INDEX(form) \
+    ((lib_u32)(form) - X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS)
+enum {
+    X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT =
+        X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS) + 1u
+};
 
 /* A source evaluator consumes this immediately; it is never context state. */
 typedef struct x86_core_cpu_source_transfer_plan {
@@ -443,72 +444,44 @@ static const lib_u8
  * the source formula is split into its one-time setup and per-primitive parts
  * at the sole post-refresh timing publisher below. */
 static const x86_core_cpu_source_repeat_timing_entry
-    x86_core_cpu_8086_source_repeat_timing_ledger[] = {
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS, 18u, 9u, 17u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS, 22u, 9u, 22u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_STOS, 11u, 9u, 10u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_LODS, 12u, 9u, 13u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS, 15u, 9u, 15u }
+    x86_core_cpu_8086_source_repeat_timing_ledger[X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT] = {
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS)] = { 18u, 9u, 17u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS)] = { 22u, 9u, 22u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_STOS)] = { 11u, 9u, 10u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_LODS)] = { 12u, 9u, 13u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS)] = { 15u, 9u, 15u }
 };
 
 static const x86_core_cpu_source_repeat_timing_entry
-    x86_core_cpu_80186_source_repeat_timing_ledger[] = {
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS, 14u, 8u, 8u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS, 22u, 5u, 22u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_STOS, 10u, 6u, 9u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_LODS, 12u, 6u, 11u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS, 15u, 5u, 15u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_INS, 14u, 8u, 8u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS, 14u, 8u, 8u }
+    x86_core_cpu_80186_source_repeat_timing_ledger[X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT] = {
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS)] = { 14u, 8u, 8u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS)] = { 22u, 5u, 22u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_STOS)] = { 10u, 6u, 9u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_LODS)] = { 12u, 6u, 11u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS)] = { 15u, 5u, 15u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_INS)] = { 14u, 8u, 8u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS)] = { 14u, 8u, 8u }
 };
 
 static const x86_core_cpu_source_repeat_timing_entry
-    x86_core_cpu_80286_source_repeat_timing_ledger[] = {
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS, 5u, 5u, 4u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS, 8u, 5u, 9u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_STOS, 3u, 4u, 3u },
+    x86_core_cpu_80286_source_repeat_timing_ledger[X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT] = {
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS)] = { 5u, 5u, 4u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS)] = { 8u, 5u, 9u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_STOS)] = { 3u, 4u, 3u },
     /* Appendix B: REP LODS follows the S + 4*CX string formula. */
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_LODS, 5u, 5u, 4u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS, 7u, 5u, 8u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_INS, 5u, 5u, 4u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS, 5u, 5u, 4u }
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_LODS)] = { 5u, 5u, 4u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS)] = { 7u, 5u, 8u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_INS)] = { 5u, 5u, 4u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS)] = { 5u, 5u, 4u }
 };
 
 static const x86_core_cpu_source_repeat_timing_entry
-    x86_core_cpu_80386_source_repeat_timing_ledger[] = {
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS, 7u, 5u, 4u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS, 9u, 5u, 9u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_STOS, 4u, 5u, 5u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_LODS, 5u, 5u, 6u },
-    { X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS, 7u, 5u, 8u }
-};
-
-static const x86_core_cpu_source_repeat_timing_contract
-    x86_core_cpu_8086_source_repeat_timing_contract = {
-    x86_core_cpu_8086_source_repeat_timing_ledger,
-    sizeof(x86_core_cpu_8086_source_repeat_timing_ledger) /
-        sizeof(x86_core_cpu_8086_source_repeat_timing_ledger[0])
-};
-
-static const x86_core_cpu_source_repeat_timing_contract
-    x86_core_cpu_80186_source_repeat_timing_contract = {
-    x86_core_cpu_80186_source_repeat_timing_ledger,
-    sizeof(x86_core_cpu_80186_source_repeat_timing_ledger) /
-        sizeof(x86_core_cpu_80186_source_repeat_timing_ledger[0])
-};
-
-static const x86_core_cpu_source_repeat_timing_contract
-    x86_core_cpu_80286_source_repeat_timing_contract = {
-    x86_core_cpu_80286_source_repeat_timing_ledger,
-    sizeof(x86_core_cpu_80286_source_repeat_timing_ledger) /
-        sizeof(x86_core_cpu_80286_source_repeat_timing_ledger[0])
-};
-
-static const x86_core_cpu_source_repeat_timing_contract
-    x86_core_cpu_80386_source_repeat_timing_contract = {
-    x86_core_cpu_80386_source_repeat_timing_ledger,
-    sizeof(x86_core_cpu_80386_source_repeat_timing_ledger) /
-        sizeof(x86_core_cpu_80386_source_repeat_timing_ledger[0])
+    x86_core_cpu_80386_source_repeat_timing_ledger[X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT] = {
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS)] = { 7u, 5u, 4u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS)] = { 9u, 5u, 9u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_STOS)] = { 4u, 5u, 5u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_LODS)] = { 5u, 5u, 6u },
+    [X86_CORE_CPU_REPEAT_INDEX(X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS)] = { 7u, 5u, 8u }
 };
 
 #define X86_CORE_CPU_80386_JCC_NOT_TAKEN_TICKS 3u
@@ -577,10 +550,6 @@ static lib_u64 x86_core_cpu_80386_source_timing_lookup(
 
 static lib_u64 x86_core_cpu_80286_source_timing_lookup(
     x86_core_cpu_execution_context *context, x86_core_cpu_source_timing_form form);
-static const x86_core_cpu_source_repeat_timing_entry
-    *x86_core_cpu_source_repeat_timing_lookup(
-        const x86_core_cpu_source_repeat_timing_contract *contract,
-        x86_core_cpu_source_timing_form form);
 static lib_i32 x86_core_cpu_source_timing_string_form(lib_u8 opcode,
     x86_core_cpu_source_timing_form *out_form);
 static lib_i32 x86_core_cpu_source_timing_string_repeat_is_defined(
@@ -619,7 +588,7 @@ static lib_bool x86_core_cpu_source_timing_repeat_continuing(
 
 static lib_u64 x86_core_cpu_source_timing_repeat_string(
     x86_core_cpu_execution_context *context, const t_cpuins_data *data,
-    const x86_core_cpu_source_repeat_timing_entry *entry,
+    const x86_core_cpu_source_repeat_timing_entry *entry, x86_core_cpu_source_timing_form form,
     const x86_core_cpu_source_transfer_plan *transfer_plan, lib_u32 prefixes);
 
 static lib_i32 x86_core_cpu_80386_timing_uses_permission_map(
@@ -646,21 +615,21 @@ static lib_u64 x86_core_cpu_80386_source_timing_port_cost(
         permission_form : protected_form);
 }
 
-static const x86_core_cpu_source_repeat_timing_contract
-    *x86_core_cpu_source_repeat_timing_contract_for_profile(
+static const x86_core_cpu_source_repeat_timing_entry
+    *x86_core_cpu_source_repeat_timing_ledger_for_profile(
         x86_core_cpu_profile profile)
 {
     switch (profile) {
     case X86_CORE_CPU_PROFILE_8086:
     case X86_CORE_CPU_PROFILE_8088:
-        return &x86_core_cpu_8086_source_repeat_timing_contract;
+        return x86_core_cpu_8086_source_repeat_timing_ledger;
     case X86_CORE_CPU_PROFILE_80186:
-        return &x86_core_cpu_80186_source_repeat_timing_contract;
+        return x86_core_cpu_80186_source_repeat_timing_ledger;
     case X86_CORE_CPU_PROFILE_80286:
-        return &x86_core_cpu_80286_source_repeat_timing_contract;
+        return x86_core_cpu_80286_source_repeat_timing_ledger;
     case X86_CORE_CPU_PROFILE_AM386SXLV:
     case X86_CORE_CPU_PROFILE_80386:
-        return &x86_core_cpu_80386_source_repeat_timing_contract;
+        return x86_core_cpu_80386_source_repeat_timing_ledger;
     default:
         return LIB_NULL;
     }
@@ -674,7 +643,6 @@ static lib_i32 x86_core_cpu_80386_source_string_port_entry(
 
     if (data == LIB_NULL || out_entry == LIB_NULL) return 0;
     permission = x86_core_cpu_80386_timing_uses_permission_map(data);
-    out_entry->form = form;
     if (form == X86_CORE_CPU_SOURCE_TIMING_STRING_INS) {
         out_entry->primitive_ticks = (data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u ?
             15u : permission ? 29u : 9u;
@@ -700,7 +668,7 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(
     x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
     const t_cpuins_data *data;
-    const x86_core_cpu_source_repeat_timing_contract *contract;
+    const x86_core_cpu_source_repeat_timing_entry *ledger;
     const x86_core_cpu_source_repeat_timing_entry *entry;
     x86_core_cpu_source_repeat_timing_entry port_entry;
     x86_core_cpu_source_transfer_plan transfer_plan = {0};
@@ -722,14 +690,15 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(
             x86_core_cpu_80386_source_string_port_entry(data, form,
                 &port_entry)) {
             *out_ticks = x86_core_cpu_source_timing_repeat_string(context, data,
-                &port_entry, LIB_NULL, prefixes);
+                &port_entry, form, LIB_NULL, prefixes);
             return 1;
         }
-        contract = x86_core_cpu_source_repeat_timing_contract_for_profile(
-            context->cpu_profile);
-        entry = x86_core_cpu_source_repeat_timing_lookup(contract, form);
-        if (entry == LIB_NULL || (data->prefix_rep != PREFIX_REP_NONE &&
-            entry->repeat_iteration_ticks == 0u)) {
+        ledger = x86_core_cpu_source_repeat_timing_ledger_for_profile(context->cpu_profile);
+        const lib_u32 index = X86_CORE_CPU_REPEAT_INDEX(form);
+        entry = ledger != LIB_NULL && index < X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT ?
+            &ledger[index] : LIB_NULL;
+        if (entry == LIB_NULL || entry->primitive_ticks == 0u ||
+            (data->prefix_rep != PREFIX_REP_NONE && entry->repeat_iteration_ticks == 0u)) {
             context->source_repeat_active = LIB_FALSE;
             return 0;
         }
@@ -742,7 +711,7 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(
             }
         }
         *out_ticks = x86_core_cpu_source_timing_repeat_string(context, data,
-            entry, &transfer_plan, prefixes);
+            entry, form, &transfer_plan, prefixes);
         return 1;
     }
     if (data->prefix_rep != PREFIX_REP_NONE) {
@@ -825,20 +794,6 @@ static lib_i32 x86_core_cpu_source_timing_modrm_is_memory(
 {
     return opcode_index + 1u < data->oplen &&
         (data->opcodes[opcode_index + 1u] >> 6u) != 3u;
-}
-
-static const x86_core_cpu_source_repeat_timing_entry
-    *x86_core_cpu_source_repeat_timing_lookup(
-        const x86_core_cpu_source_repeat_timing_contract *contract,
-        x86_core_cpu_source_timing_form form)
-{
-    lib_size index;
-
-    if (contract == LIB_NULL) return LIB_NULL;
-    for (index = 0u; index < contract->entry_count; ++index) {
-        if (contract->entries[index].form == form) return &contract->entries[index];
-    }
-    return LIB_NULL;
 }
 
 static lib_i32 x86_core_cpu_source_timing_string_form(lib_u8 opcode,
@@ -1032,7 +987,7 @@ void x86_core_cpu_source_timing_record_repeat(
 
 static lib_u64 x86_core_cpu_source_timing_repeat_string(
     x86_core_cpu_execution_context *context, const t_cpuins_data *data,
-    const x86_core_cpu_source_repeat_timing_entry *entry,
+    const x86_core_cpu_source_repeat_timing_entry *entry, x86_core_cpu_source_timing_form form,
     const x86_core_cpu_source_transfer_plan *transfer_plan, lib_u32 prefixes)
 {
     lib_u64 ticks;
@@ -1046,7 +1001,7 @@ static lib_u64 x86_core_cpu_source_timing_repeat_string(
     default: ticks = entry->repeat_setup_ticks + entry->repeat_iteration_ticks; break;
     }
     return ticks + x86_core_cpu_source_timing_string_modifiers(context, data,
-        entry->form, transfer_plan);
+        form, transfer_plan);
 }
 
 static lib_i32 x86_core_cpu_8086_timing_has_segment_override(
@@ -1170,7 +1125,6 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
     x86_core_cpu_primary_timing_shape *out_shape)
 {
     lib_u8 opcode;
-    lib_u8 modrm;
     lib_u8 group;
     lib_i32 memory;
     lib_i32 word;
@@ -1178,24 +1132,21 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
     if (data == LIB_NULL || out_shape == LIB_NULL ||
         opcode_index >= data->oplen) return 0;
     opcode = data->opcodes[opcode_index];
-    memory = x86_core_cpu_source_timing_modrm_is_memory(data, opcode_index);
+    const lib_bool has_following = opcode_index + 1u < data->oplen;
+    const lib_u8 following = has_following ? data->opcodes[opcode_index + 1u] : 0u;
+    memory = has_following && (following >> 6u) != 3u;
     word = (opcode & 1u) != 0u;
     out_shape->memory = memory;
     out_shape->word = word;
 
-    if ((opcode <= 0x3du && (opcode & 7u) <= 5u) ||
+    if (!has_following && ((opcode <= 0x3du && (opcode & 7u) <= 5u) ||
         opcode == 0x84u || opcode == 0x85u || opcode == 0x86u ||
         opcode == 0x87u || (opcode >= 0x88u && opcode <= 0x8bu) ||
         opcode == 0x8du || opcode == 0xa8u ||
         opcode == 0xa9u || opcode == 0xc6u || opcode == 0xc7u ||
         opcode == 0xfeu || opcode == 0xffu || opcode == 0xf6u ||
         opcode == 0xf7u || opcode == 0x69u || opcode == 0x6bu ||
-        (opcode >= 0x80u && opcode <= 0x83u)) {
-        if (opcode_index + 1u >= data->oplen) return 0;
-        modrm = data->opcodes[opcode_index + 1u];
-    } else {
-        modrm = 0u;
-    }
+        (opcode >= 0x80u && opcode <= 0x83u))) return 0;
 
     if (opcode == 0x69u || opcode == 0x6bu) {
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE;
@@ -1249,7 +1200,7 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
     }
 
     if (opcode >= 0x80u && opcode <= 0x83u) {
-        group = (modrm >> 3u) & 7u;
+        group = (following >> 3u) & 7u;
         out_shape->form = group == 7u ?
             X86_CORE_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE :
             X86_CORE_CPU_SOURCE_TIMING_ALU_RM_IMMEDIATE;
@@ -1283,14 +1234,14 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
         return 1;
     }
     if (opcode == 0xfeu || opcode == 0xffu) {
-        group = (modrm >> 3u) & 7u;
+        group = (following >> 3u) & 7u;
         if (group > 1u) return 0;
         out_shape->form = memory ? X86_CORE_CPU_SOURCE_TIMING_INC_DEC_RM :
             X86_CORE_CPU_SOURCE_TIMING_INC_DEC_REGISTER;
         return 1;
     }
     if (opcode == 0xf6u || opcode == 0xf7u) {
-        group = (modrm >> 3u) & 7u;
+        group = (following >> 3u) & 7u;
         switch (group) {
         case 0u:
             out_shape->form = memory ?
@@ -1321,7 +1272,7 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
         return 1;
     }
     if (opcode == 0xc6u || opcode == 0xc7u) {
-        if (((modrm >> 3u) & 7u) != 0u) return 0;
+        if (((following >> 3u) & 7u) != 0u) return 0;
         out_shape->form = memory ? X86_CORE_CPU_SOURCE_TIMING_MOV_RM_IMMEDIATE :
             X86_CORE_CPU_SOURCE_TIMING_MOV_IMMEDIATE;
         return 1;
@@ -1348,8 +1299,7 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
         return 1;
     }
     if (opcode == 0x0fu && opcode_index + 2u < data->oplen &&
-        data->opcodes[opcode_index + 1u] >= 0x90u &&
-        data->opcodes[opcode_index + 1u] <= 0x9fu) {
+        following >= 0x90u && following <= 0x9fu) {
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_SETCC;
         out_shape->memory = x86_core_cpu_source_timing_modrm_is_memory(data,
             opcode_index + 1u);

@@ -54,6 +54,16 @@ static lib_bool single_chip(void)
     x86_pic_advance(pic, 1u);
     failed |= x86_pic_select(pic, &request) != LIB_STATUS_OK;
     failed |= request.vector != 0x21u;
+
+    timing[1] = LIB_UINT32_MAX;
+    x86_pic_set_irq_timing(pic, timing);
+    x86_pic_write_register(pic, 1u, 2u);
+    x86_pic_write_register(pic, 1u, 0u);
+    failed |= x86_pic_ticks_until_event(pic, &ticks) != LIB_STATUS_OK || ticks != LIB_UINT32_MAX;
+    x86_pic_advance(pic, LIB_UINT32_MAX - 1u);
+    failed |= x86_pic_ticks_until_event(pic, &ticks) != LIB_STATUS_OK || ticks != 1u;
+    x86_pic_advance(pic, (lib_u64)LIB_UINT32_MAX + 1u);
+    failed |= x86_pic_select(pic, &request) != LIB_STATUS_OK || request.vector != 0x21u;
     x86_pic_reset(pic);
     failed |= x86_pic_acknowledge(pic).vector != 0u;
     failed |= x86_pic_ticks_until_event(pic, &ticks) != LIB_STATUS_INVALID_STATE;

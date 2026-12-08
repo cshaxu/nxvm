@@ -17,33 +17,6 @@ static lib_u8 GetRegTopId(const x86_pic *rpic, lib_u8 reg) {
     }
     return (id + rpic->data.irx) % VPIC_MAX_IRQ_COUNT;
 }
-/* The rank is relative to the current rotating priority base. */
-static lib_u8 pic_priority_rank(const x86_pic *pic,
-    lib_u8 id)
-{
-    return (lib_u8)((id + VPIC_MAX_IRQ_COUNT - pic->data.irx) %
-        VPIC_MAX_IRQ_COUNT);
-}
-
-static lib_bool pic_request_can_interrupt(const x86_pic *pic,
-    lib_u8 request)
-{
-    lib_u8 service;
-    lib_u8 effective_isr;
-    lib_u8 request_rank;
-    lib_u8 service_rank;
-
-    effective_isr = pic->data.isr;
-    if (PIC_BIT_IS_SET(pic->data.ocw3, VPIC_OCW3_SMM)) {
-        effective_isr &= ~pic->data.imr;
-    }
-    service = GetRegTopId(pic, effective_isr);
-    if (service == VPIC_MAX_IRQ_COUNT) return LIB_TRUE;
-    request_rank = pic_priority_rank(pic, request);
-    service_rank = pic_priority_rank(pic, service);
-    return request_rank < service_rank;
-}
-
 static lib_u8 pic_pending_requests(const x86_pic *pic)
 {
     return pic->data.irr | pic->data.cascade_irr;
@@ -360,11 +333,13 @@ static void pic_advance_one(x86_pic *pic, lib_u64 elapsed_ticks)
          pic->data.unmask_remaining_ticks[2] | pic->data.unmask_remaining_ticks[3] |
          pic->data.unmask_remaining_ticks[4] | pic->data.unmask_remaining_ticks[5] |
          pic->data.unmask_remaining_ticks[6] | pic->data.unmask_remaining_ticks[7]) == 0u) return;
+    const lib_u32 step = elapsed_ticks > LIB_UINT32_MAX ?
+        LIB_UINT32_MAX : (lib_u32)elapsed_ticks;
     for (id = 0u; id < VPIC_MAX_IRQ_COUNT; ++id) {
-        if (elapsed_ticks >= pic->data.unmask_remaining_ticks[id]) {
+        if (step >= pic->data.unmask_remaining_ticks[id]) {
             pic->data.unmask_remaining_ticks[id] = 0u;
         } else {
-            pic->data.unmask_remaining_ticks[id] -= elapsed_ticks;
+            pic->data.unmask_remaining_ticks[id] -= step;
         }
     }
 }
@@ -450,6 +425,9 @@ lib_status x86_pic_select(const x86_pic *pic, x86_pic_request *out_request)
     if (pic->data.status != OCW1) return LIB_STATUS_INVALID_STATE;
     pending = pic_pending_requests(pic) & ~pic->data.imr;
     if (pending == 0u) return LIB_STATUS_INVALID_STATE;
+    const lib_u8 service = pic_eoi_service(pic);
+    const lib_u8 service_rank = service == VPIC_MAX_IRQ_COUNT ? VPIC_MAX_IRQ_COUNT :
+        (lib_u8)((service + VPIC_MAX_IRQ_COUNT - pic->data.irx) % VPIC_MAX_IRQ_COUNT);
     for (offset = 0u; offset < VPIC_MAX_IRQ_COUNT; ++offset) {
         id = (lib_u8)((pic->data.irx + offset) % VPIC_MAX_IRQ_COUNT);
         if (pic->data.unmask_remaining_ticks[id] != 0u ||
@@ -457,8 +435,11 @@ lib_status x86_pic_select(const x86_pic *pic, x86_pic_request *out_request)
                 VPIC_IRR_IRQ(id))) continue;
         cascade = pic->cascade_master &&
             PIC_BIT_IS_SET(pic->data.cascade_irr, VPIC_IRR_IRQ(id));
-        if (!pic_request_can_interrupt(pic, id) &&
-            !(cascade && PIC_BIT_IS_SET(pic->data.icw4, VPIC_ICW4_SFNM) &&
+        /* Special Mask can only move the in-service rank lower. A blocked
+         * cascade can share the highest raw ISR line only at equal rank. */
+        if (offset >= service_rank &&
+            !(cascade && offset == service_rank &&
+                PIC_BIT_IS_SET(pic->data.icw4, VPIC_ICW4_SFNM) &&
                 GetRegTopId(pic, pic->data.isr) == id)) continue;
         if (pic->cascade_master && !cascade &&
             !PIC_BIT_IS_SET(pic->data.icw1, VPIC_ICW1_SNGL) &&
