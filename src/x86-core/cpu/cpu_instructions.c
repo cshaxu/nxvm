@@ -21239,25 +21239,21 @@ static void _execution_refresh(
         context->instruction_in_progress = LIB_TRUE;
         ExecIns(context);
         context->instruction_in_progress = LIB_FALSE;
+        /* Interrupt entry reuses the decoder record. Select the completed
+         * instruction's timing while both its operands and result are intact. */
         if (context->instruction_fault_delivered || context->instruction_wait_stall ||
             context->stop_requested) {
             instruction_state.data.timing_gpr_writes = 0u;
             if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
                 context->source_repeat_active = LIB_FALSE;
-        }
-        /* Interrupt entry reuses the decoder record. Select the completed
-         * instruction's timing while both its operands and result are intact. */
-        if (!context->instruction_fault_delivered &&
-            !context->instruction_wait_stall && !context->stop_requested) {
-            if (!x86_core_cpu_timing_select(context))
-                context->timing_result = (x86_core_cpu_timing_result) {0};
-            else {
-                const lib_u8 next_components = context->completed_observation.next_lexeme_components;
+        } else if (!x86_core_cpu_timing_select(context)) {
+            context->timing_result = (x86_core_cpu_timing_result) {0};
+        } else {
+            const lib_u8 next_components = context->completed_observation.next_lexeme_components;
 
-                x86_core_cpu_execution_copy_observation(context, &context->completed_observation);
-                context->completed_observation.next_lexeme_components = next_components;
-                context->completed_observation_valid = LIB_TRUE;
-            }
+            x86_core_cpu_execution_copy_observation(context, &context->completed_observation);
+            context->completed_observation.next_lexeme_components = next_components;
+            context->completed_observation_valid = LIB_TRUE;
         }
     }
     const lib_bool retired_sx = context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
