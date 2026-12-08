@@ -1682,3 +1682,95 @@ for this draft. It does not identify which of the two source changes caused
 the increase. The x86 short-screen gain does not qualify the joint change.
 DOS receipt SHA-256
 `ac0b11249f565880ad805c329d2aafc66dd11ec80d43384007675dbc53015be8`.
+
+An x64 split screen holds the remaining forty archives constant and
+reuses the matched reference and combined binaries. Both isolated forms
+also reproduce the exact fixed-work trace. Mean process CPU seconds
+across the two opposite orders are 2.086 for the reference, 2.125 for
+the combined draft, 2.117 for table initialization alone, and 2.133
+for removing the write-only marker alone. The isolated table change
+reduces the aligned `ExecIns` span from 11,312 to 10,512 bytes, with 41
+fewer static conditional branches, and moves `_s_read_cs` from offset
+48 to offset 0 within its cache line. The marker alone leaves this
+read function unchanged and removes one static instruction from
+`ExecBoundary`. No isolated short-screen arm establishes a speedup.
+It also does not reproduce the full-DOS combined penalty closely enough
+to assign that penalty to one change or to instruction alignment.
+Split receipt SHA-256
+`20a746e18e44abda2841a46b285241cf3a05198f5729be0a9b8a504e1526dc42`.
+
+## Single post-execution timing decision
+
+After `ExecIns` the CPU checked the same fault, wait and stop fields
+twice with opposite predicates. The stopped path only invalidates GPR
+write history and the 486 repeat bookkeeping. It does not change the
+tested fields. One decision now selects that path or completes the
+successful retirement timing and observation. Production is +10/-14
+lines in `cpu_instructions.c`, with one manifest entry refreshed. No
+timing model, public interface, layout or test source changed.
+
+The existing fault/entry, 486 repeat timing and execution lifecycle
+fixtures pass on each host width. The candidate archive replaces only
+`cpu_instructions.c.obj`; both widths match the reference at two
+million retirements, 12,429,020 ticks and trace `4b81a34b5fd72b2a`.
+Two alternating short runs average 2.039 to 2.008 process CPU seconds
+on x64 and 2.508 to 2.516 on x86. The longer matched x86 no-PGO pair
+reaches DOS VER in 44.662 to 43.448 seconds and the first DIR prompt
+in 3.800 to 3.275 seconds, with normalized worker cycles lower at both
+points. This single pair qualifies the source simplification for a
+release run; it does not establish a repeatable percentage gain.
+The one-second DIR goal remains open. DOS receipt SHA-256
+`9653a473a783a61759735da0fca96d398df50c3615277e0c235ca51c69ee0b55`.
+
+## Independent raster and carry checks during release
+
+The EGA narrow advance already has a bounded dot count. When it is
+less than the field period, the quotient is zero and the remainder is
+the count itself. The draft skips the division in this case. The wrap,
+wide-advance, IRQ and blink paths retain their existing behavior. Both
+widths agree on four million arithmetic cases, including field edges
+and the largest narrow advances. The existing video contract and
+Compaq status fixtures pass. The board probe completes the same BIOS
+video modes and matches 2,000,000 retirements, 12,068,570 instruction
+ticks, status, visible cursor and RAM value. Compiled x64 code has a
+branch around the narrow-path divide; its separate IRQ-phase divide
+is still present. The earlier phase-reuse draft addresses that distinct
+operation. The board equivalence run overlapped release work, so its
+elapsed times are unsuitable for selecting either change. Receipt
+SHA-256 `d368dae794d2ba244272c60085390a2e49451eb1f90193b734f5eb3e19f56346`.
+
+The carry draft folds the width-specific ADD, ADC and SBB carry checks
+over the already-masked operands. For ADC, the unsigned result is below
+the first operand on wrap, or equal with carry-in when the second
+operand is all ones. SBB borrows if the first operand is below the
+second, or equal with borrow-in. The existing SUB/CMP paths retain their
+comparison. Both widths agree with the current functions and a wider
+arithmetic reference in 10,655,360 comparisons each. The existing ALU
+and execution fault suites also pass on both widths. No test source,
+layout, API or instruction timing changes. Receipt SHA-256
+`8831c105e5e501e19ad7e250d9f23e0618b70e5ab8a76b1c51c5b0d274cc2c10`.
+Each new receiver pairs the same forty other archives with either the
+retirement-gate CPU archive or that archive with the carry object replaced.
+Both widths reproduce the same two-million-retirement firmware trace.
+Both drafts stay outside the release already under verification.
+
+## Single scalar I/O timing selection
+
+The string and port timing owner first classified each scalar I/O opcode
+as a real-mode form, then selected the protected and permission-map forms
+in a second switch. The draft selects the three existing ledger entries
+together and removes unused transfer-plan writes from 8088 scalar I/O.
+It preserves every timing entry, segment/operand check and repeat-state
+boundary. The isolated source is +22/-39, with no new persistent data or
+interface. Only the timing model object changes in the native receivers.
+
+The paired model checks match 737,280 cases per width, with every opcode
+and CPU profile, all repeat encodings, truncated prefixes, real-mode and
+protected-mode inputs, and initial/continuing repeat state. The existing
+CPU port and port-string tests plus the 80386 protected-I/O and 8086/80186
+timing ledgers pass on both widths. These checks establish equivalent
+selection. Whole-machine throughput and composition with the carry draft
+remain unmeasured. The source stays outside the current frozen release.
+
+- Model matrix SHA-256 `65eb51dd45cc13f580dfd263021a5ac3e670ddc3b939f3f03a4b3fe177b2ea6c`.
+- Native tests SHA-256 `be53a62d6380f08b85849d0dc54337143ba610c0b6e5028d824e1eb59a94b3ce`.

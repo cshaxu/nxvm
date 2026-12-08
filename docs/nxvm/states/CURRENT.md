@@ -338,3 +338,22 @@ unit targets, including fifteen that link X86 Core. All 34 affected units
 passed and a second Ninja invocation had no work. The other 691 executable
 link commands per width and all sixteen released EXE hashes were unchanged.
 See the [link verification and CPU screen](../etc/evidence/t594-candidate-disposition.md#p71-app-unit-links-and-next-cpu-screen).
+
+P74–P77 release one shared post-execution timing decision in place of
+the duplicate CPU fault, wait and stop predicates. The dual-width release
+passed 717 unit tests and 48 integration tests per architecture. All
+sixteen EXE hashes and their PE width and version match the
+[release receipt](../etc/evidence/t594-s7-retirement-gate-release-results.json).
+
+The no-PGO receivers have the same two-million-retirement firmware trace.
+The x86 real-DOS pair reached DOS VER in 44.662 to 43.448 s and the
+first DIR prompt in 3.800 to 3.275 s. The deployed build's PGO archives
+were then checked separately with the existing instrumented guest receiver.
+
+| Host | DOS VER | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 33.396 s | 2.660 s | 42 ms | 16 ms |
+| x86 | 43.560 s | 3.521 s | 40 ms | 21 ms |
+
+The original one-second DIR requirement remains open. S7 remains open
+for acceptance and continued performance work.
