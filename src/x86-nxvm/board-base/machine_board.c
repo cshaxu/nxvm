@@ -55,7 +55,7 @@ lib_status x86_nxvm_board_bind_profile(x86_nxvm_board_state *board,
     if (binding == LIB_NULL || binding->context == LIB_NULL ||
         binding->reset == LIB_NULL || binding->refresh_nmi == LIB_NULL ||
         binding->refresh_request == LIB_NULL || binding->refresh_complete == LIB_NULL ||
-        binding->next_deadline == LIB_NULL || binding->finalize == LIB_NULL ||
+        binding->finalize == LIB_NULL ||
         (binding->kbc_command_extension != LIB_NULL &&
          !x86_nxvm_board_keyboard_is_8042(board->keyboard_topology)) ||
         ((binding->read_smm_memory == LIB_NULL) != (binding->write_smm_memory == LIB_NULL)) ||

@@ -30,6 +30,7 @@ typedef struct x86_nxvm_board_profile_binding {
      * scheduler continues clock and DMA ownership. */
     lib_bool (*cpu_hold_asserted)(void *context);
     x86_nxvm_board_kbc_command_extension kbc_command_extension;
+    /* Optional next observable due tick on the existing Core time axis. */
     lib_bool (*next_deadline)(void *context, lib_u64 now, lib_u64 *out_tick);
     void (*finalize)(void *context);
     lib_bool owns_refresh_output;

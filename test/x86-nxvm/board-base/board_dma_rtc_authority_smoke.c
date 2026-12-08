@@ -24,15 +24,6 @@ static lib_bool x86_nxvm_test_profile_no_refresh(void *context, lib_u8 *address)
     return LIB_FALSE;
 }
 
-static lib_bool x86_nxvm_test_profile_no_deadline(void *context, lib_u64 now,
-    lib_u64 *due_tick)
-{
-    (void)context;
-    (void)now;
-    (void)due_tick;
-    return LIB_FALSE;
-}
-
 static lib_i32 x86_nxvm_test_refresh_profile_handoff(void)
 {
     const x86_nxvm_board_planar_parity_config parity = {
@@ -54,8 +45,7 @@ static lib_i32 x86_nxvm_test_refresh_profile_handoff(void)
         .context = &owner, .reset = x86_nxvm_test_profile_reset,
         .refresh_nmi = x86_nxvm_test_profile_no_action,
         .refresh_request = x86_nxvm_test_profile_no_refresh,
-        .refresh_complete = x86_nxvm_test_profile_no_action,
-        .finalize = x86_nxvm_test_profile_no_action
+        .refresh_complete = x86_nxvm_test_profile_no_action
     };
     lib_i32 failed = 0;
 
@@ -73,7 +63,7 @@ static lib_i32 x86_nxvm_test_refresh_profile_handoff(void)
     failed = failed || !board->refresh_hold_pending ||
         x86_nxvm_board_bind_profile(board, &binding) != LIB_STATUS_INVALID_ARGUMENT ||
         !board->refresh_hold_pending;
-    binding.next_deadline = x86_nxvm_test_profile_no_deadline;
+    binding.finalize = x86_nxvm_test_profile_no_action;
     failed = failed || x86_nxvm_board_bind_profile(board, &binding) != LIB_STATUS_OK ||
         board->refresh_hold_pending;
     x86_nxvm_board_deadline_observe(board, 0u, &deadline);
