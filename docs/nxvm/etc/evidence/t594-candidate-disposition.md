@@ -2066,3 +2066,56 @@ copy call on those branches. The whole path still costs more in both DIR
 pairs. Close this draft without widening it to other scalar sizes or
 changing the production memory route. Clean receipt SHA-256
 `32fa161aa52c69184d3c51196e534483b7afe7da270e1af51196506a0b09d49a`.
+
+### Materialize retired instruction details only when requested
+
+The deterministic Machine uses the existing fault-only diagnostic provider
+when no retirement observer is attached. This draft makes that same
+admission decision suppress the successful-retirement CPU observation copy.
+Standalone CPU tests and verified-physical or observed Machine execution
+retain the complete snapshot. Fault callbacks and guest timing are unchanged.
+Only the CPU archive differs in the linked no-PGO receiving pairs.
+
+CPU completion, fault/event, V30 emulation, Machine retirement observation,
+and memory inspection pass on both widths. The observed firmware runs match
+the two-million-retirement trace `4b81a34b5fd72b2a`. The unobserved fixed-work
+runs match 12,429,020 guest ticks and PC `000e4fd5`. Paired process CPU times
+in that fixed workload differ by less than 2% on either width.
+
+| DOS pair | Boot reference / draft | DIR reference / draft | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64, inherited affinity | 44.375 / 42.513 s | 3.925 / 3.320 s | 2344 / 1944 |
+| x86, inherited affinity | 44.110 / 48.186 s | 3.270 / 3.548 s | 1942 / 2115 |
+| x86, all receiver threads pinned, opposite order | 46.743 / 50.629 s | 3.705 / 4.303 s | 2024 / 2029 |
+| x86, worker isolated from other receiver threads | 77.612 / 77.333 s | 5.792 / 7.630 s | 2334 / 2351 |
+
+In the pinned x86 pair, worker DIR CPU time falls from 3.375 s to 3.297 s
+and the wall interval inside Core grows from 3.694 s to 4.290 s. The added
+elapsed time is therefore outside charged worker CPU time, within the Core
+call interval. This does not distinguish host scheduling from wait time in
+an attached operation. Both guest runs exit successfully. The diagnostic
+wrapper raised an error while restoring its own affinity after writing the
+receipt. The exact disposable inputs were cleaned afterward and both
+original media hashes were verified.
+
+The x86 refresh body grows from 4,487 to 4,520 static instructions, with
+its frame increasing by eight bytes. The x64 body grows by five static
+instructions. Both retain the uncommon path's copy call. The listing shows
+the added guard and layout changes; it does not explain the differing wall
+results on its own.
+
+With the worker alone on the chosen logical processor, DIR worker CPU time
+is 3.922 s with the reference and 3.906 s with the draft. The 1.838 s
+wall-time penalty again accumulates within the Core call interval outside
+charged worker CPU time. Assigning the receiver's other threads to other
+processors did not remove the penalty. Keep the observation-demand idea
+out of the release in this measured form. The tests qualify its affected
+contracts, with no resolved cross-width performance gain.
+
+Evidence SHA-256 values are
+`315c6f0cd6717706743cdd6538a930836f83333f4d3b6874ead5eb923e343f69` (CPU tests),
+`1d7494deb133ad6dec4f84ce4c45661f3fd663a68c0ac0925b73a872f7487542` (Machine tests),
+`bd5e575e2127c64056274bd8901f2cbd44c65f7e9ec9dc248287976fb9fae9ec` (fixed work),
+`7181faeefe9e68135b75a971f7116b58f9dd3bef66c4b9713b2819a00970d7ff` (first DOS pair),
+`0a7831322fbd7724391f34c6049cd26e917cc0ff503a27b6bcbb002f20a4bb8b` (pinned x86 pair), and
+`55f3099dea6b6b7bcbfd946e9163a655efeac4d126d5c3dc0862cc0c3eae7f19` (isolated worker pair).
