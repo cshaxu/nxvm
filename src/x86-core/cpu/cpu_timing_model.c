@@ -1979,35 +1979,31 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         *out_ticks = 1u;
         return 1;
     }
-    if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-        !data->flagLock && x86_core_cpu_80386_timing_has_source_prefixes(data,
-            prefixes) && opcode == 0xd7u) {
-        context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_XLAT;
-        *out_ticks = 5u;
-        return 1;
-    }
-    if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-        !data->flagLock && prefixes == 0u && opcode == 0x9bu) {
-        *out_ticks = x86_core_cpu_80386_source_timing_lookup(context,
-            X86_CORE_CPU_SOURCE_TIMING_WAIT);
-        return 1;
-    }
-    if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-        !data->flagLock && x86_core_cpu_80386_timing_has_source_prefixes(data,
-            prefixes) && opcode == 0x62u &&
-        x86_core_cpu_source_timing_modrm_is_memory(data, prefixes)) {
-        *out_ticks = x86_core_cpu_80386_source_timing_lookup(context,
-            X86_CORE_CPU_SOURCE_TIMING_BOUND);
-        return 1;
-    }
-    if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-        !x86_core_cpu_control_stack_is_protected(data) && !data->flagLock &&
-        x86_core_cpu_80386_timing_has_source_prefixes(data, prefixes) &&
-        (opcode == 0xc4u || opcode == 0xc5u) &&
-        x86_core_cpu_source_timing_modrm_is_memory(data, prefixes)) {
-        *out_ticks = x86_core_cpu_80386_source_timing_lookup(context,
-            X86_CORE_CPU_SOURCE_TIMING_MOV_POINTER_REAL);
-        return 1;
+    if (cpu_profile_has_386_semantics(context->cpu_profile) && !data->flagLock) {
+        switch (opcode) {
+        case 0xd7u:
+            context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_XLAT;
+            *out_ticks = 5u;
+            return 1;
+        case 0x9bu:
+            if (prefixes != 0u) break;
+            *out_ticks = x86_core_cpu_80386_source_timing_lookup(context,
+                X86_CORE_CPU_SOURCE_TIMING_WAIT);
+            return 1;
+        case 0x62u:
+            if (!x86_core_cpu_source_timing_modrm_is_memory(data, prefixes)) break;
+            *out_ticks = x86_core_cpu_80386_source_timing_lookup(context,
+                X86_CORE_CPU_SOURCE_TIMING_BOUND);
+            return 1;
+        case 0xc4u: case 0xc5u:
+            if (x86_core_cpu_control_stack_is_protected(data) ||
+                !x86_core_cpu_source_timing_modrm_is_memory(data, prefixes)) break;
+            *out_ticks = x86_core_cpu_80386_source_timing_lookup(context,
+                X86_CORE_CPU_SOURCE_TIMING_MOV_POINTER_REAL);
+            return 1;
+        default:
+            break;
+        }
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
         (prefixes == 0u || segment_override) && !lock_prefix) {
