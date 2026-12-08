@@ -105,6 +105,27 @@ typedef struct {
     lib_u32 linear;
 } t_cpuins_data_memory;
 
+/* Per-instruction access observations saved across nested entries. */
+typedef struct x86_core_cpu_access_timing {
+    lib_u32 data_misses;
+    lib_u32 missed_reads; /* Completed DATA reads with a physical miss. */
+    lib_u32 descriptor_misses;
+    lib_u32 missed_descriptors;
+    lib_u32 idt_misses;
+    lib_u32 pair_misses;
+    lib_u32 tss_field_misses;
+    lib_u32 missed_tss_fields;
+    lib_u32 locked_reads;
+    lib_u32 table_misses;
+    lib_u32 unaligned_accesses;
+    lib_u32 tlb_updates;
+    /* Completed walks indexed by attempted A/D updates (zero to two).
+     * Writes retain the accepted prefix of failed walks. */
+    lib_u32 tlb_walks[3];
+    lib_u8 unaccessed_descriptors, task_gate_miss_mask;
+    lib_u64 bus_wait_ticks, bus_stall_ticks, bus_service_ticks, bus_invalidation_ticks;
+} x86_core_cpu_access_timing;
+
 typedef struct {
     /* prefixes */
     t_cpuins_data_prefix_rep  prefix_rep;
@@ -132,46 +153,25 @@ typedef struct {
     lib_bool timing_immediate;
     lib_u8 timing_transfer_type;
     lib_u8 timing_transfer_parameters;
-    lib_u8 timing_unaccessed_descriptors;
     lib_bool timing_invlpg_hit;
     /* Actual destination identity and one adjacent instruction, not value deltas. */
     lib_u8 timing_gpr_writes;
     lib_u8 timing_previous_gpr_writes;
     lib_u16 timing_previous_opcode;
     lib_bool timing_stack_access;
-    /* Actual completed access facts, not a second cache/TLB state. The walk
-     * histogram is indexed by zero, one or two attempted A/D updates in a
-     * completed walk. Writes also retain the accepted prefix of failed walks. */
     /* Accepted fetch service: SX2-1 burst or V30 four-clock serialized cycles.
      * Configured external waits remain outside this baseline. */
     lib_u32 timing_fetch_bus_ticks;
     lib_u64 timing_external_wait_ticks;
     lib_bool timing_external_wait_overflow;
-    lib_u64 timing_bus_service_ticks;
-    lib_u64 timing_bus_stall_ticks;
-    lib_u64 timing_bus_wait_ticks;
-    lib_u64 timing_bus_invalidation_ticks;
     /* Accepted service, excluding Core waits: physical transfers and V30
      * completed prefix decode. Allocation prevents nested failure double charge.
      * Successful nominal rows already contain operand/decode work. Not a clock. */
     lib_u64 timing_transfer_ticks;
     lib_u64 timing_entry_transfer_ticks;
     lib_bool timing_cache_used;
-    lib_u32 timing_data_misses;
-    lib_u32 timing_missed_reads; /* Completed logical DATA reads with a physical miss. */
-    lib_u32 timing_descriptor_misses;
-    lib_u32 timing_missed_descriptors;
-    lib_u32 timing_idt_misses;
-    lib_u8 timing_task_gate_miss_mask;
-    lib_u32 timing_pair_misses;
-    lib_u32 timing_tss_field_misses;
-    lib_u32 timing_missed_tss_fields;
     lib_u32 timing_repeat_previous_misses;
-    lib_u32 timing_locked_reads;
-    lib_u32 timing_table_misses;
-    lib_u32 timing_unaligned_accesses;
-    lib_u32 timing_tlb_walks[3];
-    lib_u32 timing_tlb_updates;
+    x86_core_cpu_access_timing access_timing;
     lib_bool memory_lock_active; /* Actual LOCK signal, not lexical prefix. */
     lib_u8 source_lsl_granularity_valid;
     lib_u8 source_lsl_page_granular;

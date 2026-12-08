@@ -475,7 +475,7 @@ static void _kma_read_physical(x86_core_cpu_execution_context *context,
             CPU_TRACE_CHECK_RETURN(_kma_read_bus(context, memory.address,
                 rdata + done, part, provenance, attributes));
             if (!context->preview_mode && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA)
-                ++instruction_state.data.timing_locked_reads;
+                ++instruction_state.data.access_timing.locked_reads;
             done += part;
             continue;
         }
@@ -518,9 +518,9 @@ static void _kma_read_physical(x86_core_cpu_execution_context *context,
         }
         if (missed && !context->preview_mode) {
             if (provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA)
-                ++instruction_state.data.timing_data_misses;
+                ++instruction_state.data.access_timing.data_misses;
             else if (provenance == X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ)
-                ++instruction_state.data.timing_table_misses;
+                ++instruction_state.data.access_timing.table_misses;
         }
         done += part;
     }
@@ -916,7 +916,7 @@ static void _kma_update_page_entry(x86_core_cpu_execution_context *context,
         entry |= required;
         _kma_write_bus(context, memory.address, X86_CPU_REFERENCE_OF(entry), 4u,
             X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE, attributes);
-        if (!instruction_state.data.except) ++instruction_state.data.timing_tlb_updates;
+        if (!instruction_state.data.except) ++instruction_state.data.access_timing.tlb_updates;
         if (way != X86_CPU_CACHE_WAYS) {
             cpu_cache_line *line = &context->cache[set][way];
             if (instruction_state.data.except) line->valid = LIB_FALSE;
@@ -1117,7 +1117,7 @@ static void _kma_commit_physical_linear(x86_core_cpu_execution_context *context,
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
         _kma_tlb_fill(context, translation->linear, translation->physical,
             translation->attributes | (write ? 0x40u : 0u));
-        ++instruction_state.data.timing_tlb_walks[translation->timing_update_attempts];
+        ++instruction_state.data.access_timing.tlb_walks[translation->timing_update_attempts];
     }
     CPU_TRACE_CALL_END;
 }
@@ -1370,7 +1370,7 @@ static void _kma_record_access(x86_core_cpu_execution_context *context,
 /* read content from logical */
 static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl, lib_u8 force)
 {
-    const lib_u32 misses = instruction_state.data.timing_data_misses;
+    const lib_u32 misses = instruction_state.data.access_timing.data_misses;
     lib_u32 phy1, phy2;
     lib_u32 attributes1, attributes2;
     lib_u8 byte1, byte2;
@@ -1410,10 +1410,10 @@ static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 li
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
         !context->preview_mode && context->memory_access_provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) {
-        if (instruction_state.data.timing_data_misses != misses)
-            ++instruction_state.data.timing_missed_reads;
+        if (instruction_state.data.access_timing.data_misses != misses)
+            ++instruction_state.data.access_timing.missed_reads;
         if ((byte == 2u || byte == 4u) && (linear & (byte - 1u)) != 0u)
-            ++instruction_state.data.timing_unaligned_accesses;
+            ++instruction_state.data.access_timing.unaligned_accesses;
     }
     CPU_TRACE_CALL_END;
 }
@@ -1460,7 +1460,7 @@ static void _kma_write_linear(x86_core_cpu_execution_context *context, lib_u32 l
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
         !context->preview_mode && context->memory_access_provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA &&
         (byte == 2u || byte == 4u) && (linear & (byte - 1u)) != 0u)
-        ++instruction_state.data.timing_unaligned_accesses;
+        ++instruction_state.data.access_timing.unaligned_accesses;
     CPU_TRACE_CALL_END;
 }
 static lib_u8 _kma_real_legacy_segment_wrap(
@@ -1668,7 +1668,7 @@ static void _m_read_rmw(x86_core_cpu_execution_context *context, lib_u8 byte,
 static void _m_read_pair(x86_core_cpu_execution_context *context,
     lib_u8 first, lib_u8 second)
 {
-    const lib_u32 misses = instruction_state.data.timing_data_misses;
+    const lib_u32 misses = instruction_state.data.access_timing.data_misses;
     lib_u64 low;
     const lib_bool wraps = _kma_real_legacy_segment_wrap(context,
         instruction_state.data.mrm.offset, first + second);
@@ -1695,7 +1695,7 @@ static void _m_read_pair(x86_core_cpu_execution_context *context,
     CPU_TRACE_CHECK_RETURN(_m_read_rm(context, second));
     instruction_state.data.crm = low | (instruction_state.data.crm << (first * 8u));
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode)
-        instruction_state.data.timing_pair_misses += instruction_state.data.timing_data_misses - misses;
+        instruction_state.data.access_timing.pair_misses += instruction_state.data.access_timing.data_misses - misses;
     CPU_TRACE_CALL_END;
 }
 static void _m_write_rm(x86_core_cpu_execution_context *context, lib_u8 byte)
@@ -1779,22 +1779,22 @@ static void _ksa_read_idt(x86_core_cpu_execution_context *context, lib_u8 intid,
 static void _ksa_read_descriptor(x86_core_cpu_execution_context *context,
     t_cpu_data_sreg *table, lib_u32 offset, lib_uptr rdata)
 {
-    const lib_u32 misses = instruction_state.data.timing_data_misses;
-    const lib_u32 reads = instruction_state.data.timing_missed_reads;
+    const lib_u32 misses = instruction_state.data.access_timing.data_misses;
+    const lib_u32 reads = instruction_state.data.access_timing.missed_reads;
 
     if (table->sregtype == SREG_LDTR)
         _kma_read_logical(context, table, offset, rdata, 8u, 0u, 1u);
     else
         _ksa_read_table(context, table, offset, rdata, 8u);
     if (!context->preview_mode) {
-        instruction_state.data.timing_descriptor_misses += instruction_state.data.timing_data_misses - misses;
-        instruction_state.data.timing_missed_descriptors += instruction_state.data.timing_missed_reads - reads;
-        if (instruction_state.data.timing_missed_reads != reads) {
+        instruction_state.data.access_timing.descriptor_misses += instruction_state.data.access_timing.data_misses - misses;
+        instruction_state.data.access_timing.missed_descriptors += instruction_state.data.access_timing.missed_reads - reads;
+        if (instruction_state.data.access_timing.missed_reads != reads) {
             lib_u64 descriptor;
 
             lib_memory_copy(&descriptor, (const void *)rdata, sizeof(descriptor));
             if (_IsDescTaskGate(descriptor))
-                instruction_state.data.timing_task_gate_miss_mask |= 1u;
+                instruction_state.data.access_timing.task_gate_miss_mask |= 1u;
         }
     }
 }
@@ -1926,7 +1926,7 @@ static void _ksa_write_xdt(x86_core_cpu_execution_context *context, lib_u16 sele
         CPU_TRACE_BLOCK_END;
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && unaccessed)
-        ++instruction_state.data.timing_unaccessed_descriptors;
+        ++instruction_state.data.access_timing.unaccessed_descriptors;
     CPU_TRACE_CALL_END;
 }
 static void _ksa_test_write_xdt(x86_core_cpu_execution_context *context,
@@ -2371,16 +2371,16 @@ static lib_u8 _s_check_selector(x86_core_cpu_execution_context *context, lib_u16
 }
 static void _s_read_idt(x86_core_cpu_execution_context *context, lib_u8 intid, lib_uptr rdata)
 {
-    const lib_u32 misses = instruction_state.data.timing_data_misses;
+    const lib_u32 misses = instruction_state.data.access_timing.data_misses;
     CPU_TRACE_CALL_BEGIN("_s_read_idt");
     _ksa_read_idt(context, intid, rdata);
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode) {
-        const lib_u32 accepted = instruction_state.data.timing_data_misses - misses;
-        instruction_state.data.timing_idt_misses += accepted;
+        const lib_u32 accepted = instruction_state.data.access_timing.data_misses - misses;
+        instruction_state.data.access_timing.idt_misses += accepted;
         if (accepted != 0u && _GetCR0_PE && !instruction_state.data.except) {
             lib_u64 descriptor;
             lib_memory_copy(&descriptor, (const void *)rdata, sizeof(descriptor));
-            if (_IsDescTaskGate(descriptor)) instruction_state.data.timing_task_gate_miss_mask |= 1u;
+            if (_IsDescTaskGate(descriptor)) instruction_state.data.access_timing.task_gate_miss_mask |= 1u;
         }
     }
     CPU_TRACE_CALL_END;
@@ -2395,13 +2395,13 @@ static void _s_read_xdt(x86_core_cpu_execution_context *context, lib_u16 selecto
 }
 static void _s_read_tss(x86_core_cpu_execution_context *context, lib_u32 offset, lib_uptr rdata, lib_u8 byte)
 {
-    const lib_u32 misses = instruction_state.data.timing_data_misses;
-    const lib_u32 reads = instruction_state.data.timing_missed_reads;
+    const lib_u32 misses = instruction_state.data.access_timing.data_misses;
+    const lib_u32 reads = instruction_state.data.access_timing.missed_reads;
     CPU_TRACE_CALL_BEGIN("_s_read_tss");
     _kma_read_logical(context, &cpu_state.data.tr, offset, rdata, byte, 0, 1);
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode) {
-        instruction_state.data.timing_tss_field_misses += instruction_state.data.timing_data_misses - misses;
-        instruction_state.data.timing_missed_tss_fields += instruction_state.data.timing_missed_reads - reads;
+        instruction_state.data.access_timing.tss_field_misses += instruction_state.data.access_timing.data_misses - misses;
+        instruction_state.data.access_timing.missed_tss_fields += instruction_state.data.access_timing.missed_reads - reads;
     }
     CPU_TRACE_CALL_END;
 }
@@ -5963,12 +5963,12 @@ static void _ser_task_transition_tss(x86_core_cpu_execution_context *context,
         VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
     if (cpu_profile_has_32bit_architecture(context->cpu_profile) &&
         !_GetSelector_TI(newcs)) {
-        const lib_u32 misses = instruction_state.data.timing_missed_descriptors;
+        const lib_u32 misses = instruction_state.data.access_timing.missed_descriptors;
 
         CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs,
             X86_CPU_REFERENCE_OF(cross_descriptor)));
-        if (!context->preview_mode && instruction_state.data.timing_missed_descriptors != misses)
-            instruction_state.data.timing_task_gate_miss_mask |= 2u;
+        if (!context->preview_mode && instruction_state.data.access_timing.missed_descriptors != misses)
+            instruction_state.data.access_timing.task_gate_miss_mask |= 2u;
         new_is_32 = _IsDescTSS32Avl(cross_descriptor) ||
             _IsDescTSS32Busy(cross_descriptor);
     } else new_is_32 = LIB_FALSE;
@@ -6231,95 +6231,23 @@ static void _e_timing_failed_prefix(x86_core_cpu_execution_context *context)
     if (_e_timing_charge(context, ticks)) x86_core_cpu_bus_clear_observation(context);
 }
 
-typedef struct cpu_entry_access {
-    lib_u32 data_misses;
-    lib_u32 missed_reads;
-    lib_u32 descriptor_misses;
-    lib_u32 missed_descriptors;
-    lib_u32 idt_misses;
-    lib_u32 pair_misses;
-    lib_u32 tss_field_misses;
-    lib_u32 missed_tss_fields;
-    lib_u32 locked_reads;
-    lib_u32 table_misses;
-    lib_u32 unaligned_accesses;
-    lib_u32 tlb_updates;
-    lib_u32 tlb_walks[3];
-    lib_u8 unaccessed_descriptors, task_gate_miss_mask;
-    lib_u64 bus_wait_ticks, bus_stall_ticks, bus_service_ticks, bus_invalidation_ticks;
-} cpu_entry_access;
-
 /* Recursive entries own only their access/service observations; the
  * interrupted form retains its counters. No cache/TLB/FIFO state is swapped. */
-static cpu_entry_access _e_begin_access(x86_core_cpu_execution_context *context)
+static x86_core_cpu_access_timing _e_begin_access(x86_core_cpu_execution_context *context)
 {
-    cpu_entry_access access = {0};
+    if (context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX)
+        return (x86_core_cpu_access_timing){0};
 
-    if (context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX) return access;
-    access.data_misses = instruction_state.data.timing_data_misses;
-    instruction_state.data.timing_data_misses = 0u;
-    access.missed_reads = instruction_state.data.timing_missed_reads;
-    instruction_state.data.timing_missed_reads = 0u;
-    access.descriptor_misses = instruction_state.data.timing_descriptor_misses;
-    instruction_state.data.timing_descriptor_misses = 0u;
-    access.missed_descriptors = instruction_state.data.timing_missed_descriptors;
-    instruction_state.data.timing_missed_descriptors = 0u;
-    access.idt_misses = instruction_state.data.timing_idt_misses;
-    instruction_state.data.timing_idt_misses = 0u;
-    access.pair_misses = instruction_state.data.timing_pair_misses;
-    instruction_state.data.timing_pair_misses = 0u;
-    access.tss_field_misses = instruction_state.data.timing_tss_field_misses;
-    instruction_state.data.timing_tss_field_misses = 0u;
-    access.missed_tss_fields = instruction_state.data.timing_missed_tss_fields;
-    instruction_state.data.timing_missed_tss_fields = 0u;
-    access.locked_reads = instruction_state.data.timing_locked_reads;
-    instruction_state.data.timing_locked_reads = 0u;
-    access.table_misses = instruction_state.data.timing_table_misses;
-    instruction_state.data.timing_table_misses = 0u;
-    access.unaligned_accesses = instruction_state.data.timing_unaligned_accesses;
-    instruction_state.data.timing_unaligned_accesses = 0u;
-    access.tlb_updates = instruction_state.data.timing_tlb_updates;
-    instruction_state.data.timing_tlb_updates = 0u;
-    access.unaccessed_descriptors = instruction_state.data.timing_unaccessed_descriptors;
-    instruction_state.data.timing_unaccessed_descriptors = 0u;
-    access.task_gate_miss_mask = instruction_state.data.timing_task_gate_miss_mask;
-    instruction_state.data.timing_task_gate_miss_mask = 0u;
-    for (lib_u8 index = 0u; index < 3u; ++index) {
-        access.tlb_walks[index] = instruction_state.data.timing_tlb_walks[index];
-        instruction_state.data.timing_tlb_walks[index] = 0u;
-    }
-    access.bus_wait_ticks = instruction_state.data.timing_bus_wait_ticks;
-    access.bus_stall_ticks = instruction_state.data.timing_bus_stall_ticks;
-    access.bus_service_ticks = instruction_state.data.timing_bus_service_ticks;
-    access.bus_invalidation_ticks = instruction_state.data.timing_bus_invalidation_ticks;
-    x86_core_cpu_bus_clear_observation(context);
+    const x86_core_cpu_access_timing access = instruction_state.data.access_timing;
+    instruction_state.data.access_timing = (x86_core_cpu_access_timing){0};
     return access;
 }
 
 static void _e_end_access(x86_core_cpu_execution_context *context,
-    const cpu_entry_access *access)
+    const x86_core_cpu_access_timing *access)
 {
-    if (context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX) return;
-    instruction_state.data.timing_data_misses = access->data_misses;
-    instruction_state.data.timing_missed_reads = access->missed_reads;
-    instruction_state.data.timing_descriptor_misses = access->descriptor_misses;
-    instruction_state.data.timing_missed_descriptors = access->missed_descriptors;
-    instruction_state.data.timing_idt_misses = access->idt_misses;
-    instruction_state.data.timing_pair_misses = access->pair_misses;
-    instruction_state.data.timing_tss_field_misses = access->tss_field_misses;
-    instruction_state.data.timing_missed_tss_fields = access->missed_tss_fields;
-    instruction_state.data.timing_locked_reads = access->locked_reads;
-    instruction_state.data.timing_table_misses = access->table_misses;
-    instruction_state.data.timing_unaligned_accesses = access->unaligned_accesses;
-    instruction_state.data.timing_tlb_updates = access->tlb_updates;
-    instruction_state.data.timing_unaccessed_descriptors = access->unaccessed_descriptors;
-    instruction_state.data.timing_task_gate_miss_mask = access->task_gate_miss_mask;
-    for (lib_u8 index = 0u; index < 3u; ++index)
-        instruction_state.data.timing_tlb_walks[index] = access->tlb_walks[index];
-    instruction_state.data.timing_bus_wait_ticks = access->bus_wait_ticks;
-    instruction_state.data.timing_bus_stall_ticks = access->bus_stall_ticks;
-    instruction_state.data.timing_bus_service_ticks = access->bus_service_ticks;
-    instruction_state.data.timing_bus_invalidation_ticks = access->bus_invalidation_ticks;
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
+        instruction_state.data.access_timing = *access;
 }
 
 static void _e_timing_entry(x86_core_cpu_execution_context *context,
@@ -6372,7 +6300,7 @@ _______todo _e_intr_n(x86_core_cpu_execution_context *context,
     const lib_u64 allocated_before = instruction_state.data.timing_entry_transfer_ticks;
     const lib_bool odd_stack = (cpu_state.data.sp & 1u) != 0u;
     lib_bool task_entry = LIB_FALSE;
-    const cpu_entry_access access = _e_begin_access(context);
+    const x86_core_cpu_access_timing access = _e_begin_access(context);
 
     CPU_TRACE_CALL_BEGIN("_e_intr_n");
     context->repeat_compare_flags_valid = LIB_FALSE;
@@ -6422,7 +6350,7 @@ _______todo _e_except_n(x86_core_cpu_execution_context *context, lib_u8 exid, li
     lib_bool task_entry = LIB_FALSE;
 
     CPU_TRACE_CALL_BEGIN("_e_except_n");
-    const cpu_entry_access access = _e_begin_access(context);
+    const x86_core_cpu_access_timing access = _e_begin_access(context);
     context->repeat_compare_flags_valid = LIB_FALSE;
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
         context->source_repeat_active = LIB_FALSE;
@@ -18866,34 +18794,15 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
     instruction_state.data.timing_immediate = LIB_FALSE;
     instruction_state.data.timing_transfer_type = 0u;
     instruction_state.data.timing_transfer_parameters = 0u;
-    instruction_state.data.timing_unaccessed_descriptors = 0u;
     instruction_state.data.timing_invlpg_hit = LIB_FALSE;
     instruction_state.data.timing_fetch_bus_ticks = 0u;
     instruction_state.data.timing_external_wait_ticks = 0u;
     instruction_state.data.timing_external_wait_overflow = LIB_FALSE;
-    instruction_state.data.timing_bus_service_ticks = 0u;
-    instruction_state.data.timing_bus_stall_ticks = 0u;
-    instruction_state.data.timing_bus_wait_ticks = 0u;
-    instruction_state.data.timing_bus_invalidation_ticks = 0u;
     instruction_state.data.timing_transfer_ticks = 0u;
     instruction_state.data.timing_entry_transfer_ticks = 0u;
     instruction_state.data.timing_cache_used = LIB_FALSE;
-    instruction_state.data.timing_data_misses = 0u;
-    instruction_state.data.timing_missed_reads = 0u;
-    instruction_state.data.timing_descriptor_misses = 0u;
-    instruction_state.data.timing_missed_descriptors = 0u;
-    instruction_state.data.timing_idt_misses = 0u;
-    instruction_state.data.timing_task_gate_miss_mask = 0u;
-    instruction_state.data.timing_pair_misses = 0u;
-    instruction_state.data.timing_tss_field_misses = 0u;
-    instruction_state.data.timing_missed_tss_fields = 0u;
     instruction_state.data.timing_repeat_previous_misses = 0u;
-    instruction_state.data.timing_locked_reads = 0u;
-    instruction_state.data.timing_table_misses = 0u;
-    instruction_state.data.timing_unaligned_accesses = 0u;
-    lib_memory_set(instruction_state.data.timing_tlb_walks, 0,
-        sizeof(instruction_state.data.timing_tlb_walks));
-    instruction_state.data.timing_tlb_updates = 0u;
+    instruction_state.data.access_timing = (x86_core_cpu_access_timing){0};
     instruction_state.data.source_lsl_granularity_valid = LIB_FALSE;
     instruction_state.data.source_lsl_page_granular = LIB_FALSE;
     instruction_state.data.flagInsLoop = LIB_FALSE;
@@ -19197,7 +19106,7 @@ static lib_bool _smm_enter_pending(x86_core_cpu_execution_context *context)
         _SetExcept_CE(LIB_STATUS_LIMIT_EXCEEDED);
         return LIB_TRUE;
     }
-    prefix_service = instruction_state.data.timing_bus_service_ticks;
+    prefix_service = instruction_state.data.access_timing.bus_service_ticks;
     context->smm_active = LIB_TRUE;
     context->bus->system_management_active(context->bus_context, LIB_TRUE);
     for (lib_u16 remaining = X86_CPU_SMM_IMAGE_BYTES; remaining != 0u; remaining -= 4u) {
@@ -21150,11 +21059,11 @@ static void _system_poll_cycle(x86_core_cpu_execution_context *context)
     lib_bool acknowledged = LIB_FALSE;
 
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
-        const lib_u64 before = instruction_state.data.timing_bus_stall_ticks;
+        const lib_u64 before = instruction_state.data.access_timing.bus_stall_ticks;
 
         x86_core_cpu_bus_drain(context, LIB_TRUE);
         if (context->bus_timing.invalid || !_e_timing_charge(context,
-                instruction_state.data.timing_bus_stall_ticks - before)) {
+                instruction_state.data.access_timing.bus_stall_ticks - before)) {
             _SetExcept_CE(LIB_STATUS_LIMIT_EXCEEDED);
             ExecFinal(context);
             return;
@@ -21371,7 +21280,7 @@ static void _execution_refresh(
     }
     const lib_bool retired_sx = context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
         context->timing_result.ticks != 0u;
-    cpu_entry_access event_scope = {0};
+    x86_core_cpu_access_timing event_scope = {0};
     if (retired_sx) {
         instruction_state.data.timing_entry_transfer_ticks = instruction_state.data.timing_transfer_ticks;
         event_scope = _e_begin_access(context);

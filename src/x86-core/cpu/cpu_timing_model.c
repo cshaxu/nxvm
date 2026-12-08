@@ -1024,8 +1024,8 @@ void x86_core_cpu_source_timing_record_repeat(
                 context->source_repeat_byte_count);
         }
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
-            context->source_repeat_data_misses = data->timing_data_misses -
-                data->timing_tss_field_misses;
+            context->source_repeat_data_misses = data->access_timing.data_misses -
+                data->access_timing.tss_field_misses;
         }
     }
 }
@@ -4404,12 +4404,12 @@ lib_i32 x86_core_cpu_80486_source_instruction_cost(x86_core_cpu_execution_contex
         (data->timing_cache_used ? X86_CORE_CPU_TIMING_INPUT_CACHE : 0u) |
         (data->timing_fetch_bus_ticks != 0u ? X86_CORE_CPU_TIMING_INPUT_FETCH : 0u) |
         (memory != 0u ? X86_CORE_CPU_TIMING_INPUT_MEMORY : 0u) |
-        (data->timing_tlb_walks[0] != 0u || data->timing_tlb_walks[1] != 0u ||
-            data->timing_tlb_walks[2] != 0u || data->timing_tlb_updates != 0u ?
+        (data->access_timing.tlb_walks[0] != 0u || data->access_timing.tlb_walks[1] != 0u ||
+            data->access_timing.tlb_walks[2] != 0u || data->access_timing.tlb_updates != 0u ?
             X86_CORE_CPU_TIMING_INPUT_TRANSLATION : 0u) |
         (decode != 0u ? X86_CORE_CPU_TIMING_INPUT_DECODE : 0u) |
-        (data->timing_bus_service_ticks != 0u || data->timing_bus_wait_ticks != 0u ||
-            data->timing_bus_stall_ticks != 0u || data->timing_bus_invalidation_ticks != 0u ?
+        (data->access_timing.bus_service_ticks != 0u || data->access_timing.bus_wait_ticks != 0u ||
+            data->access_timing.bus_stall_ticks != 0u || data->access_timing.bus_invalidation_ticks != 0u ?
             X86_CORE_CPU_TIMING_INPUT_BUS : 0u);
     *out_ticks = ticks;
     return 1;
@@ -4506,10 +4506,10 @@ lib_bool x86_core_cpu_80486_smm_cost(
         return LIB_FALSE;
     data = &context->instructions->data;
     if (data->timing_external_wait_overflow ||
-        prefix_service > data->timing_bus_service_ticks ||
-        data->timing_external_wait_ticks > data->timing_bus_service_ticks - prefix_service)
+        prefix_service > data->access_timing.bus_service_ticks ||
+        data->timing_external_wait_ticks > data->access_timing.bus_service_ticks - prefix_service)
         return LIB_FALSE;
-    service = data->timing_bus_service_ticks - prefix_service - data->timing_external_wait_ticks;
+    service = data->access_timing.bus_service_ticks - prefix_service - data->timing_external_wait_ticks;
     if (complete && service < (entry ? 139u : 236u)) service = entry ? 139u : 236u;
     ticks = entry ? 42u : complete ? 24u : 0u;
     if (entry) {
@@ -4634,15 +4634,15 @@ static lib_bool x86_core_cpu_80486_repeat_cache_penalty(
     x86_core_cpu_source_timing_form form, lib_u64 *out_ticks, lib_bool *out_modeled)
 {
     const t_cpuins_data *data = &context->instructions->data;
-    const lib_u64 permission = data->timing_tss_field_misses;
-    const lib_u64 fields = data->timing_missed_tss_fields;
+    const lib_u64 permission = data->access_timing.tss_field_misses;
+    const lib_u64 fields = data->access_timing.missed_tss_fields;
     const lib_u64 previous = data->timing_repeat_previous_misses;
-    const lib_u64 misses = data->timing_data_misses - permission;
+    const lib_u64 misses = data->access_timing.data_misses - permission;
     lib_u64 first = 0u, deferred = 0u;
 
-    if (data->timing_locked_reads != 0u || data->timing_descriptor_misses != 0u ||
-        fields > data->timing_missed_reads || fields > permission) return LIB_FALSE;
-    const lib_u64 reads = data->timing_missed_reads - fields;
+    if (data->access_timing.locked_reads != 0u || data->access_timing.descriptor_misses != 0u ||
+        fields > data->access_timing.missed_reads || fields > permission) return LIB_FALSE;
+    const lib_u64 reads = data->access_timing.missed_reads - fields;
     if (misses < reads || misses > 2u * reads || reads > 2u) return LIB_FALSE;
     switch (form) {
     case X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS: first = 1u; deferred = 3u; break;
@@ -4672,20 +4672,20 @@ static lib_bool x86_core_cpu_80486_interrupt_cache_penalty(
     const t_cpuins_data *data, lib_bool real, lib_bool inner,
     lib_u64 *out_ticks, lib_bool *out_modeled)
 {
-    const lib_u64 misses = (lib_u64)data->timing_data_misses - data->timing_descriptor_misses;
-    const lib_u64 tss = data->timing_tss_field_misses;
+    const lib_u64 misses = (lib_u64)data->access_timing.data_misses - data->access_timing.descriptor_misses;
+    const lib_u64 tss = data->access_timing.tss_field_misses;
     const lib_u64 gate = misses - tss;
     const lib_bool cold = gate == 1u && tss == (lib_u64)inner &&
-        data->timing_descriptor_misses == (real ? 0u : inner ? 2u : 1u);
+        data->access_timing.descriptor_misses == (real ? 0u : inner ? 2u : 1u);
 
-    if (data->timing_locked_reads != 0u) return LIB_FALSE;
+    if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
     /* E-14: IVT 2; protected IDT/CS 3+3; inner IDT/CS/SS/TSS
      * 3+3+3+8. Descriptor terms belong to the common access owner.
      * Partial residency and additional misses are explicit L2 splits. */
     *out_ticks = (gate ? (real ? 2u : 3u) + 5u * (gate - 1u) : 0u) +
         (tss ? 8u + 5u * (tss - 1u) : 0u);
-    *out_modeled = (data->timing_data_misses != 0u && !cold) ||
-        (data->timing_data_misses != 0u && (data->oldcpu.data.cr0 & VCPU_CR0_CD) != 0u);
+    *out_modeled = (data->access_timing.data_misses != 0u && !cold) ||
+        (data->access_timing.data_misses != 0u && (data->oldcpu.data.cr0 & VCPU_CR0_CD) != 0u);
     return LIB_TRUE;
 }
 
@@ -4697,13 +4697,13 @@ static lib_bool x86_core_cpu_80486_task_cache_penalty(
         VCPU_DESC_SYS_TYPE_TSS_16_BUSY;
     const lib_u8 lines = task32 ? 6u : 3u;
     const lib_u8 cold = task32 ? 34u : 16u;
-    const lib_u64 pointer = data->timing_pair_misses;
-    const lib_u64 backlink = data->timing_tss_field_misses;
-    const lib_u64 idt = data->timing_idt_misses;
-    const lib_u64 state = (lib_u64)data->timing_data_misses - data->timing_descriptor_misses -
+    const lib_u64 pointer = data->access_timing.pair_misses;
+    const lib_u64 backlink = data->access_timing.tss_field_misses;
+    const lib_u64 idt = data->access_timing.idt_misses;
+    const lib_u64 state = (lib_u64)data->access_timing.data_misses - data->access_timing.descriptor_misses -
         pointer - backlink - idt;
 
-    if (data->timing_locked_reads != 0u) return LIB_FALSE;
+    if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
     /* E-8/E-9 and E-14 share the TS memory model. IDT is not TSS image
      * traffic; descriptor/Gate coalescing remains in the common owner.
      * The inferred role split, including partial state, is explicitly L2. */
@@ -4712,7 +4712,7 @@ static lib_bool x86_core_cpu_80486_task_cache_penalty(
         (pointer ? 7u + 5u * (pointer - 1u) : 0u) +
         (backlink ? 1u + 5u * (backlink - 1u) : 0u) +
         (idt ? 3u + 5u * (idt - 1u) : 0u);
-    *out_modeled = data->timing_data_misses != 0u;
+    *out_modeled = data->access_timing.data_misses != 0u;
     return LIB_TRUE;
 }
 
@@ -4727,8 +4727,8 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
     lib_bool read = LIB_FALSE, lockable = LIB_FALSE, implicit_lock = LIB_FALSE;
     lib_u8 miss = 0u, locked = 2u;
     const lib_bool operand32 = data->oldcpu.data.cs.seg.exec.defsize != data->prefix_oprsize;
-    const lib_u32 misses = data->timing_data_misses - data->timing_descriptor_misses;
-    const lib_u32 reads = data->timing_missed_reads - data->timing_missed_descriptors;
+    const lib_u32 misses = data->access_timing.data_misses - data->access_timing.descriptor_misses;
+    const lib_u32 reads = data->access_timing.missed_reads - data->access_timing.missed_descriptors;
     const lib_bool inner_gate = (data->timing_transfer_type == VCPU_DESC_SYS_TYPE_CALLGATE_16 ||
         data->timing_transfer_type == VCPU_DESC_SYS_TYPE_CALLGATE_32) &&
         data->oldcpu.data.cs.dpl > context->cpu->data.cs.dpl;
@@ -4749,13 +4749,13 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
     if (context->instruction_task_switched)
         return x86_core_cpu_80486_task_cache_penalty(context, out_ticks, out_modeled);
     if (inner_gate && (opcode == 0x9au || (opcode == 0xffu && extension == 3u))) {
-        const lib_u64 pointer = data->timing_pair_misses;
-        const lib_u64 tss = data->timing_tss_field_misses;
+        const lib_u64 pointer = data->access_timing.pair_misses;
+        const lib_u64 tss = data->access_timing.tss_field_misses;
         const lib_u64 parameters = misses - pointer - tss;
         const lib_u8 width = data->timing_transfer_type == VCPU_DESC_SYS_TYPE_CALLGATE_32 ? 4u : 2u;
         const lib_u8 lines = (width * data->timing_transfer_parameters + 15u) / 16u;
 
-        if (data->timing_locked_reads != 0u) return LIB_FALSE;
+        if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
         *out_ticks = (pointer ? 7u + 5u * (pointer - 1u) : 0u) +
             (tss ? 8u + 5u * (tss - 1u) : 0u) + 4u * parameters;
         *out_modeled = pointer > 1u || tss > 1u ||
@@ -4770,7 +4770,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
              data->oldcpu.data.cs.dpl > context->cpu->data.cs.dpl);
         return x86_core_cpu_80486_interrupt_cache_penalty(data, real, inner, out_ticks, out_modeled);
     }
-    if (misses == 0u && data->timing_locked_reads == 0u) {
+    if (misses == 0u && data->access_timing.locked_reads == 0u) {
         *out_ticks = 0u;
         return LIB_TRUE;
     }
@@ -4788,7 +4788,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
         const lib_u8 lines = operand32 ? 2u : 1u;
         const lib_u8 cold = operand32 ? 15u : 7u;
 
-        if (data->timing_locked_reads != 0u) return LIB_FALSE;
+        if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
         *out_ticks = misses >= lines ? cold + 5u * (lib_u64)(misses - lines) :
             ((lib_u64)cold * misses + lines - 1u) / lines;
         *out_modeled = (data->oldcpu.data.esp & 15u) != 0u ||
@@ -4800,14 +4800,14 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
             data->opcodes[prefixes + 3u] & 31u : 0u;
         const lib_u8 lines = ((level == 0u ? 0u : level - 1u) * (operand32 ? 4u : 2u) + 15u) / 16u;
 
-        if (data->timing_locked_reads != 0u || lines == 0u) return LIB_FALSE;
+        if (data->access_timing.locked_reads != 0u || lines == 0u) return LIB_FALSE;
         *out_ticks = 6u * (lib_u64)misses;
         *out_modeled = (data->oldcpu.data.ebp & 15u) != 0u ||
             misses != lines;
         return LIB_TRUE;
     }
     case 0x62u: case 0xc4u: case 0xc5u:
-        if (data->timing_locked_reads != 0u) return LIB_FALSE;
+        if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
         *out_ticks = 7u + 5u * (lib_u64)(misses - 1u);
         *out_modeled = misses != 1u;
         return LIB_TRUE;
@@ -4825,7 +4825,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
     case 0x6cu: case 0x6du: case 0x6eu: case 0x6fu:
     case 0xe4u: case 0xe5u: case 0xe6u: case 0xe7u:
     case 0xecu: case 0xedu: case 0xeeu: case 0xefu:
-        if (data->timing_locked_reads != 0u ||
+        if (data->access_timing.locked_reads != 0u ||
             reads == 0u || misses < reads) return LIB_FALSE;
         if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u &&
             ((data->oldcpu.data.eflags & VCPU_EFLAGS_VM) != 0u ||
@@ -4875,7 +4875,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
         miss = 2u;
         break;
     case 0xa6u: case 0xa7u:
-        if (data->timing_locked_reads != 0u ||
+        if (data->access_timing.locked_reads != 0u ||
             reads == 0u || reads > 2u || misses < reads || misses > 2u * reads)
             return LIB_FALSE;
         /* E-9 gives six clocks for the pair. A partial hit uses the L2
@@ -4899,7 +4899,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
         const lib_u8 cold = virtual_return ? 19u : opcode == 0xcfu ?
             (outer ? 13u : 8u) : protected_mode ? 6u : 8u;
 
-        if (data->timing_locked_reads != 0u) return LIB_FALSE;
+        if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
         *out_ticks = misses >= lines ? cold + 5u * (lib_u64)(misses - lines) :
             ((lib_u64)cold * misses + lines - 1u) / lines;
         *out_modeled = (data->oldcpu.data.esp & 15u) != 0u || misses != lines ||
@@ -4929,7 +4929,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
         break;
     case 0xfeu: case 0xffu:
         if (opcode == 0xffu && (extension == 3u || extension == 5u)) {
-            if (data->timing_locked_reads != 0u) return LIB_FALSE;
+            if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
             *out_ticks = (x86_core_cpu_control_stack_is_protected(data) ? 7u :
                 extension == 3u ? 8u : 9u) + 5u * (lib_u64)(misses - 1u);
             *out_modeled = misses != 1u;
@@ -4969,7 +4969,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
             const lib_u8 operation = (data->opcodes[prefixes + 2u] >> 3u) & 7u;
 
             if (operation == 2u || operation == 3u) {
-                if (data->timing_locked_reads != 0u) return LIB_FALSE;
+                if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
                 *out_ticks = 5u * (lib_u64)misses;
                 *out_modeled = misses != 1u;
                 return LIB_TRUE;
@@ -4982,7 +4982,7 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
         case 0x03u: miss = 3u; break;
         case 0xa1u: case 0xa9u: read = LIB_TRUE; miss = 2u; break;
         case 0xb2u: case 0xb4u: case 0xb5u:
-            if (data->timing_locked_reads != 0u) return LIB_FALSE;
+            if (data->access_timing.locked_reads != 0u) return LIB_FALSE;
             *out_ticks = 7u + 5u * (lib_u64)(misses - 1u);
             *out_modeled = misses != 1u;
             return LIB_TRUE;
@@ -5018,12 +5018,12 @@ static lib_bool x86_core_cpu_80486_operand_cache_penalty(
     if (!read) return LIB_FALSE;
     if (implicit_lock || data->flagLock) {
         if (!lockable || misses != 0u ||
-            data->timing_locked_reads == 0u || data->timing_locked_reads > 2u)
+            data->access_timing.locked_reads == 0u || data->access_timing.locked_reads > 2u)
             return LIB_FALSE;
-        *out_ticks = locked + 2u * (lib_u64)(data->timing_locked_reads - 1u);
-        *out_modeled |= data->timing_locked_reads > 1u;
+        *out_ticks = locked + 2u * (lib_u64)(data->access_timing.locked_reads - 1u);
+        *out_modeled |= data->access_timing.locked_reads > 1u;
     } else {
-        if (data->timing_locked_reads != 0u || reads != 1u || misses > 2u)
+        if (data->access_timing.locked_reads != 0u || reads != 1u || misses > 2u)
             return LIB_FALSE;
         /* E.2's extra line-fill upper bound, not a second whole-instruction
          * penalty. Split fragments carry an explicit L2 origin below. */
@@ -5039,40 +5039,40 @@ static lib_bool x86_core_cpu_80486_access_penalty(const t_cpuins_data *data,
 {
     lib_u64 walks, attempts, saved_transfers, ticks;
 
-    if (data->timing_missed_reads > data->timing_data_misses ||
-        data->timing_descriptor_misses > data->timing_data_misses ||
-        data->timing_missed_descriptors > data->timing_missed_reads ||
-        data->timing_missed_descriptors > data->timing_descriptor_misses ||
-        (lib_u64)data->timing_pair_misses + data->timing_tss_field_misses +
-            data->timing_descriptor_misses + data->timing_idt_misses > data->timing_data_misses)
+    if (data->access_timing.missed_reads > data->access_timing.data_misses ||
+        data->access_timing.descriptor_misses > data->access_timing.data_misses ||
+        data->access_timing.missed_descriptors > data->access_timing.missed_reads ||
+        data->access_timing.missed_descriptors > data->access_timing.descriptor_misses ||
+        (lib_u64)data->access_timing.pair_misses + data->access_timing.tss_field_misses +
+            data->access_timing.descriptor_misses + data->access_timing.idt_misses > data->access_timing.data_misses)
         return LIB_FALSE;
-    walks = (lib_u64)data->timing_tlb_walks[0] + data->timing_tlb_walks[1] +
-        data->timing_tlb_walks[2];
-    attempts = (lib_u64)data->timing_tlb_walks[1] + 2u * (lib_u64)data->timing_tlb_walks[2];
-    if (data->timing_table_misses > 2u * walks || data->timing_tlb_updates > attempts)
+    walks = (lib_u64)data->access_timing.tlb_walks[0] + data->access_timing.tlb_walks[1] +
+        data->access_timing.tlb_walks[2];
+    attempts = (lib_u64)data->access_timing.tlb_walks[1] + 2u * (lib_u64)data->access_timing.tlb_walks[2];
+    if (data->access_timing.table_misses > 2u * walks || data->access_timing.tlb_updates > attempts)
         return LIB_FALSE;
     /* Cold 13/21/28 remains source-backed. Cached reads and raced updates
      * use an explicit L2 differential model: save two fastest-bus clocks
      * per avoided read miss or write, not a second complete bus subtotal. */
-    saved_transfers = 2u * walks - data->timing_table_misses +
-        attempts - data->timing_tlb_updates;
-    ticks = 13u * (lib_u64)data->timing_tlb_walks[0] +
-        21u * (lib_u64)data->timing_tlb_walks[1] +
-        28u * (lib_u64)data->timing_tlb_walks[2] - 2u * saved_transfers +
-        3u * (lib_u64)data->timing_unaligned_accesses +
-        11u * (lib_u64)data->timing_unaccessed_descriptors;
+    saved_transfers = 2u * walks - data->access_timing.table_misses +
+        attempts - data->access_timing.tlb_updates;
+    ticks = 13u * (lib_u64)data->access_timing.tlb_walks[0] +
+        21u * (lib_u64)data->access_timing.tlb_walks[1] +
+        28u * (lib_u64)data->access_timing.tlb_walks[2] - 2u * saved_transfers +
+        3u * (lib_u64)data->access_timing.unaligned_accesses +
+        11u * (lib_u64)data->access_timing.unaccessed_descriptors;
     if (descriptors)
-        ticks += 3u * (lib_u64)data->timing_missed_descriptors +
-            5u * (lib_u64)(data->timing_descriptor_misses - data->timing_missed_descriptors);
+        ticks += 3u * (lib_u64)data->access_timing.missed_descriptors +
+            5u * (lib_u64)(data->access_timing.descriptor_misses - data->access_timing.missed_descriptors);
     /* A cold Gate and target TSS share one transfer term, whether the Gate
      * came from GDT/LDT or IDT. Preserve independent partial residency. */
-    if (task && data->timing_task_gate_miss_mask == 3u) {
+    if (task && data->access_timing.task_gate_miss_mask == 3u) {
         if (ticks < 3u) return LIB_FALSE;
         ticks -= 3u;
     }
     *out_ticks = ticks;
     *out_modeled = saved_transfers != 0u ||
-        data->timing_descriptor_misses > data->timing_missed_descriptors;
+        data->access_timing.descriptor_misses > data->access_timing.missed_descriptors;
     return LIB_TRUE;
 }
 

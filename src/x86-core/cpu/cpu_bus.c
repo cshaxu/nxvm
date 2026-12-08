@@ -56,7 +56,7 @@ static void cpu_bus_account(x86_core_cpu_execution_context *context,
     lib_u64 ticks, lib_bool service_writes)
 {
     if (!cpu_bus_add(context, &context->bus_timing.service_credit, ticks) ||
-        !cpu_bus_add(context, &context->instructions->data.timing_bus_service_ticks, ticks))
+        !cpu_bus_add(context, &context->instructions->data.access_timing.bus_service_ticks, ticks))
         return;
     if (service_writes) cpu_bus_service(&context->bus_timing, ticks);
 }
@@ -67,7 +67,7 @@ static void cpu_bus_wait_head(x86_core_cpu_execution_context *context,
     const lib_u64 ticks = context->bus_timing.writes[context->bus_timing.head].ticks;
 
     if (stalled && !cpu_bus_add(context,
-            &context->instructions->data.timing_bus_stall_ticks, ticks)) return;
+            &context->instructions->data.access_timing.bus_stall_ticks, ticks)) return;
     cpu_bus_account(context, ticks, LIB_TRUE);
 }
 
@@ -90,7 +90,7 @@ void x86_core_cpu_execution_advance_bus(
     if ((context->cpu->data.cr0 & VCPU_CR0_NW) == 0u &&
         (context->instructions->data.timing_cache_used ||
          context->bus_timing.service_credit != 0u || context->bus_timing.count != 0u)) {
-        if (!cpu_bus_add(context, &context->instructions->data.timing_bus_invalidation_ticks,
+        if (!cpu_bus_add(context, &context->instructions->data.access_timing.bus_invalidation_ticks,
                 invalidation_cycles < elapsed_ticks ? invalidation_cycles : elapsed_ticks))
             return;
     }
@@ -156,7 +156,7 @@ void x86_core_cpu_bus_read_complete(x86_core_cpu_execution_context *context,
     if (!cpu_bus_add(context, &context->instructions->data.timing_transfer_ticks, duration))
         return;
     if (!cpu_bus_add(context, &duration, wait_ticks) ||
-        !cpu_bus_add(context, &context->instructions->data.timing_bus_wait_ticks, wait_ticks))
+        !cpu_bus_add(context, &context->instructions->data.access_timing.bus_wait_ticks, wait_ticks))
         return;
     /* The external read owns the bus; queued writes cannot use its clocks. */
     cpu_bus_account(context, duration, LIB_FALSE);
@@ -175,7 +175,7 @@ void x86_core_cpu_bus_write_complete(x86_core_cpu_execution_context *context,
         lib_u64 duration = transfer_ticks;
 
         if (!cpu_bus_add(context, &duration, wait_ticks) ||
-            !cpu_bus_add(context, &context->instructions->data.timing_bus_wait_ticks, wait_ticks))
+            !cpu_bus_add(context, &context->instructions->data.access_timing.bus_wait_ticks, wait_ticks))
             return;
         cpu_bus_account(context, duration, LIB_FALSE);
         return;
@@ -200,10 +200,10 @@ void x86_core_cpu_bus_write_complete(x86_core_cpu_execution_context *context,
 
 void x86_core_cpu_bus_clear_observation(x86_core_cpu_execution_context *context)
 {
-    context->instructions->data.timing_bus_wait_ticks = 0u;
-    context->instructions->data.timing_bus_stall_ticks = 0u;
-    context->instructions->data.timing_bus_service_ticks = 0u;
-    context->instructions->data.timing_bus_invalidation_ticks = 0u;
+    context->instructions->data.access_timing.bus_wait_ticks = 0u;
+    context->instructions->data.access_timing.bus_stall_ticks = 0u;
+    context->instructions->data.access_timing.bus_service_ticks = 0u;
+    context->instructions->data.access_timing.bus_invalidation_ticks = 0u;
 }
 
 lib_bool x86_core_cpu_80486_bus_scope_cost(
@@ -218,13 +218,13 @@ lib_bool x86_core_cpu_80486_bus_scope_cost(
     const t_cpuins_data *data = &context->instructions->data;
 
     if (data->timing_external_wait_overflow ||
-        data->timing_bus_wait_ticks > LIB_UINT64_MAX - ticks) return LIB_FALSE;
-    ticks += data->timing_bus_wait_ticks;
-    if (data->timing_bus_stall_ticks > LIB_UINT64_MAX - ticks) return LIB_FALSE;
-    ticks += data->timing_bus_stall_ticks;
-    if (ticks < data->timing_bus_service_ticks) ticks = data->timing_bus_service_ticks;
-    if (data->timing_bus_invalidation_ticks > LIB_UINT64_MAX - ticks) return LIB_FALSE;
-    ticks += data->timing_bus_invalidation_ticks;
+        data->access_timing.bus_wait_ticks > LIB_UINT64_MAX - ticks) return LIB_FALSE;
+    ticks += data->access_timing.bus_wait_ticks;
+    if (data->access_timing.bus_stall_ticks > LIB_UINT64_MAX - ticks) return LIB_FALSE;
+    ticks += data->access_timing.bus_stall_ticks;
+    if (ticks < data->access_timing.bus_service_ticks) ticks = data->access_timing.bus_service_ticks;
+    if (data->access_timing.bus_invalidation_ticks > LIB_UINT64_MAX - ticks) return LIB_FALSE;
+    ticks += data->access_timing.bus_invalidation_ticks;
     *out_ticks = ticks;
     return LIB_TRUE;
 }
@@ -237,7 +237,7 @@ lib_bool x86_core_cpu_80486_bus_instruction_cost(
         context->stop_requested || context->instruction_fault_delivered || context->instruction_wait_stall ||
         context->instructions->data.except != 0u || context->instructions->data.oplen == 0u ||
         !x86_core_cpu_80486_bus_scope_cost(context, baseline_ticks, out_ticks)) return LIB_FALSE;
-    if (out_modeled != LIB_NULL) *out_modeled = context->instructions->data.timing_bus_service_ticks != 0u ||
-        context->instructions->data.timing_bus_invalidation_ticks != 0u;
+    if (out_modeled != LIB_NULL) *out_modeled = context->instructions->data.access_timing.bus_service_ticks != 0u ||
+        context->instructions->data.access_timing.bus_invalidation_ticks != 0u;
     return LIB_TRUE;
 }

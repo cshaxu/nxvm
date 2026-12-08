@@ -101,7 +101,7 @@ static void smm_active(void *opaque, lib_bool active)
         fixture->barrier_pending_writes = fixture->instruction.execution.bus_timing.count;
         if (fixture->instruction.execution.bus_timing.count != 0u) ++fixture->bad_order;
         fixture->barrier_stall_ticks =
-            fixture->instruction.instructions.data.timing_bus_stall_ticks;
+            fixture->instruction.instructions.data.access_timing.bus_stall_ticks;
         ++fixture->assertions;
         fixture->image_base = fixture->next_image_base;
         fixture->writes = fixture->reads = 0u;
@@ -178,7 +178,7 @@ static lib_status smm_special_cycle(void *opaque, x86_core_cpu_special_cycle cyc
         ++fixture->bad_order;
     if (fixture->locked) ++fixture->bad_order;
     fixture->barrier_pending_writes = fixture->instruction.execution.bus_timing.count;
-    fixture->barrier_stall_ticks = fixture->instruction.instructions.data.timing_bus_stall_ticks;
+    fixture->barrier_stall_ticks = fixture->instruction.instructions.data.access_timing.bus_stall_ticks;
     if (fixture->barrier_pending_writes != 0u) ++fixture->bad_order;
     fixture->held_cycle = cycle;
     ++fixture->cycle_polls;
@@ -284,7 +284,7 @@ static lib_bool smm_pending_write_barrier(smm_fixture *fixture)
         x86_core_cpu_execution_context_bind_external_cycle_provider(context, smm_write_wait, fixture);
         if (cpu_instruction_run(&fixture->instruction, store, sizeof(store), &after) != LIB_STATUS_OK ||
             context->bus_timing.count != 1u || fixture->instruction.writes != 1u ||
-            fixture->instruction.instructions.data.timing_bus_service_ticks != 6u)
+            fixture->instruction.instructions.data.access_timing.bus_service_ticks != 6u)
             return LIB_FALSE;
         x86_core_cpu_execution_advance_bus(context, 6u, LIB_TRUE, 0u);
         if (context->bus_timing.service_credit != 0u) return LIB_FALSE;
@@ -436,15 +436,15 @@ static lib_bool smm_elapsed_timing(smm_fixture *fixture)
         t_cpuins_data *data = &fixture->instruction.instructions.data;
         lib_u64 ticks = 0u;
 
-        data->timing_bus_service_ticks = 100u;
+        data->access_timing.bus_service_ticks = 100u;
         if (!x86_core_cpu_80486_smm_cost(context, LIB_TRUE, LIB_TRUE, 0u, &ticks) || ticks != 181u ||
             !x86_core_cpu_80486_smm_cost(context, LIB_FALSE, LIB_TRUE, 0u, &ticks) || ticks != 260u)
             return LIB_FALSE;
-        data->timing_bus_service_ticks = LIB_UINT64_MAX;
+        data->access_timing.bus_service_ticks = LIB_UINT64_MAX;
         ticks = 0xfeedu;
         if (x86_core_cpu_80486_smm_cost(context, LIB_TRUE, LIB_TRUE, 0u, &ticks) || ticks != 0xfeedu)
             return LIB_FALSE;
-        data->timing_bus_service_ticks = 10u;
+        data->access_timing.bus_service_ticks = 10u;
         data->timing_external_wait_ticks = 11u;
         if (x86_core_cpu_80486_smm_cost(context, LIB_FALSE, LIB_TRUE, 0u, &ticks) || ticks != 0xfeedu)
             return LIB_FALSE;

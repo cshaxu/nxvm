@@ -1161,8 +1161,8 @@ static lib_bool cache_failed_publication(void)
         fixture->cpu.data.ax = 0x1234u;
         if (cache_run(fixture, code, sizeof(code)) || !fixture->fault.valid ||
             fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
-            fixture->instructions.data.timing_data_misses != 0u ||
-            fixture->instructions.data.timing_unaligned_accesses != 0u ||
+            fixture->instructions.data.access_timing.data_misses != 0u ||
+            fixture->instructions.data.access_timing.unaligned_accesses != 0u ||
             lib_memory_compare(&before, &fixture->execution.cache[0][0], sizeof(before)) ||
             fixture->memory[0x2000u] != 0u || fixture->memory[0x2001u] != 0u)
             return LIB_FALSE;
@@ -1435,7 +1435,7 @@ static lib_bool cache_fetch_timing(void)
                     (fill ? (warm ? 0u : positions[position].lines) : positions[position].parts) ||
                 probe.completed_fetch_bytes - fetched !=
                     (fill ? (warm ? 0u : 16u * positions[position].lines) : 15u) ||
-                fixture->instructions.data.timing_data_misses != 0u) {
+                fixture->instructions.data.access_timing.data_misses != 0u) {
                 lib_c_printf("Fetch timing position=%u length=%u code32=%u cache=%u CD=%u warm=%u: ticks=%u/%u reads=%u bytes=%u\n",
                     (lib_u32)position, (lib_u32)length, (lib_u32)code32, (lib_u32)cacheable,
                     (lib_u32)disabled, (lib_u32)warm, fixture->instructions.data.timing_fetch_bus_ticks,
@@ -1504,7 +1504,7 @@ static lib_bool cache_fetch_timing(void)
         probe.cache_code = LIB_TRUE;
         if (!cache_run(fixture, (const lib_u8[]){0x66u, 0xa1u, 0u, 0x20u}, 4u) ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u ||
-            fixture->instructions.data.timing_data_misses != 1u ||
+            fixture->instructions.data.access_timing.data_misses != 1u ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &operand, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || operand != 2u)
             return LIB_FALSE;
@@ -1565,7 +1565,7 @@ static lib_bool cache_branch_fetch_timing(void)
         if (fixture->fault.valid || fixture->cpu.data.eip != (taken ? target : length) ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u ||
             probe.completed_fetches != reads + 1u ||
-            fixture->instructions.data.timing_data_misses != (lib_u32)(form == 2u))
+            fixture->instructions.data.access_timing.data_misses != (lib_u32)(form == 2u))
             return LIB_FALSE;
         reads = probe.completed_fetches;
         x86_core_cpu_execution_refresh(&fixture->execution);
@@ -1574,7 +1574,7 @@ static lib_bool cache_branch_fetch_timing(void)
             fixture->cpu.data.eip != (taken ? target + (long_target ? 15u : 1u) : length + 1u) ||
             fixture->instructions.data.timing_fetch_bus_ticks != expected ||
             probe.completed_fetches != reads + (taken && !warm ? lines : 0u) ||
-            fixture->instructions.data.timing_data_misses != 0u) {
+            fixture->instructions.data.access_timing.data_misses != 0u) {
             lib_c_printf("Branch fetch form=%u position=%u length=%u warm=%u taken=%u: ip=%x ticks=%u/%u\n",
                 (lib_u32)form, (lib_u32)position, (lib_u32)long_target,
                 (lib_u32)warm, (lib_u32)taken, fixture->cpu.data.eip,
@@ -1733,18 +1733,18 @@ static lib_bool cache_access_timing(void)
             lib_bool modeled = LIB_FALSE;
 
             if (!cache_run(fixture, code, bytes) ||
-                fixture->instructions.data.timing_data_misses != misses ||
-                fixture->instructions.data.timing_missed_reads != (lib_u32)(misses != 0u) ||
-                fixture->instructions.data.timing_unaligned_accesses != (lib_u32)unaligned ||
-                fixture->instructions.data.timing_locked_reads != 0u ||
+                fixture->instructions.data.access_timing.data_misses != misses ||
+                fixture->instructions.data.access_timing.missed_reads != (lib_u32)(misses != 0u) ||
+                fixture->instructions.data.access_timing.unaligned_accesses != (lib_u32)unaligned ||
+                fixture->instructions.data.access_timing.locked_reads != 0u ||
                 !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 modeled != (form == 3u || misses > 1u) ||
                 ticks != (misses ? 2u + 5u * (misses - 1u) : 0u) + 3u * unaligned) {
                 lib_c_printf("Access timing %u/%u/%u/%u/%u: miss=%u align=%u ticks=%llu\n",
                     (lib_u32)store, (lib_u32)form, (lib_u32)widths[size], (lib_u32)address,
-                    (lib_u32)warm, fixture->instructions.data.timing_data_misses,
-                    fixture->instructions.data.timing_unaligned_accesses,
+                    (lib_u32)warm, fixture->instructions.data.access_timing.data_misses,
+                    fixture->instructions.data.access_timing.unaligned_accesses,
                     ticks);
                 return LIB_FALSE;
             }
@@ -1785,8 +1785,8 @@ static lib_bool cache_access_timing(void)
             &cache_memory_bus, &probe);
         fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
         if (!cache_run(fixture, (const lib_u8[]){0x87u, 0x06u, 0u, 0x20u}, 4u) ||
-            fixture->instructions.data.timing_locked_reads != 1u ||
-            fixture->instructions.data.timing_data_misses != 0u ||
+            fixture->instructions.data.access_timing.locked_reads != 1u ||
+            fixture->instructions.data.access_timing.data_misses != 0u ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != 0u)
             return LIB_FALSE;
@@ -1962,8 +1962,8 @@ static lib_bool cache_integer_timing(void)
         const lib_u64 expected = locked ? lock_clocks :
             (lib_u64)cases[row].miss * misses;
         if (!cache_run(fixture, code, bytes) ||
-            fixture->instructions.data.timing_data_misses != misses ||
-            fixture->instructions.data.timing_locked_reads != (lib_u32)locked ||
+            fixture->instructions.data.access_timing.data_misses != misses ||
+            fixture->instructions.data.access_timing.locked_reads != (lib_u32)locked ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != expected ||
             probe.lock_protocol_error || probe.lock_active ||
@@ -1971,8 +1971,8 @@ static lib_bool cache_integer_timing(void)
              ((fixture->cpu.data.eflags & VCPU_EFLAGS_ZF) != 0u) != equal)) {
             lib_c_printf("Integer miss row=%u size=%u memory=%u warm=%u lock=%u equal=%u: miss=%u locked=%u ticks=%llu/%llu fault=%x\n",
                 (lib_u32)row, (lib_u32)size, (lib_u32)memory, (lib_u32)warm,
-                (lib_u32)lock, (lib_u32)equal, fixture->instructions.data.timing_data_misses,
-                fixture->instructions.data.timing_locked_reads, ticks, expected,
+                (lib_u32)lock, (lib_u32)equal, fixture->instructions.data.access_timing.data_misses,
+                fixture->instructions.data.access_timing.locked_reads, ticks, expected,
                 fixture->fault.exception_mask);
             return LIB_FALSE;
         }
@@ -2010,8 +2010,8 @@ static lib_bool cache_integer_timing(void)
         if (cache_run(fixture, code, bytes) || !fixture->fault.valid ||
             x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != 999u ||
-            fixture->instructions.data.timing_data_misses != (lib_u32)(!lock && write) ||
-            fixture->instructions.data.timing_locked_reads != (lib_u32)(lock && write))
+            fixture->instructions.data.access_timing.data_misses != (lib_u32)(!lock && write) ||
+            fixture->instructions.data.access_timing.locked_reads != (lib_u32)(lock && write))
             return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -2072,17 +2072,17 @@ static lib_bool cache_integer_alignment_timing(void)
         code[bytes++] = (lib_u8)(addresses[split] >> 8u);
         if (cases[row].opcode == 0xc1u) code[bytes++] = 1u;
         if (!cache_run(fixture, code, bytes) ||
-            fixture->instructions.data.timing_unaligned_accesses != cases[row].accesses ||
-            fixture->instructions.data.timing_data_misses != misses ||
-            fixture->instructions.data.timing_locked_reads != locked_reads ||
+            fixture->instructions.data.access_timing.unaligned_accesses != cases[row].accesses ||
+            fixture->instructions.data.access_timing.data_misses != misses ||
+            fixture->instructions.data.access_timing.locked_reads != locked_reads ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             modeled != (misses > 1u || locked_reads > 1u) || ticks != expected) {
             lib_c_printf("Integer alignment row=%u dword=%u split=%u warm=%u lock=%u: align=%u miss=%u locked=%u ticks=%llu/%llu\n",
                 (lib_u32)row, (lib_u32)dword, (lib_u32)split, (lib_u32)warm, (lib_u32)lock,
-                fixture->instructions.data.timing_unaligned_accesses,
-                fixture->instructions.data.timing_data_misses,
-                fixture->instructions.data.timing_locked_reads, ticks, expected);
+                fixture->instructions.data.access_timing.unaligned_accesses,
+                fixture->instructions.data.access_timing.data_misses,
+                fixture->instructions.data.access_timing.locked_reads, ticks, expected);
             return LIB_FALSE;
         }
     }
@@ -2126,12 +2126,12 @@ static lib_bool cache_split_timing(void)
         probe.fail_read = fail;
         probe.fail_read_at = address + 1u;
         if (cache_run(fixture, code, bytes) == fail ||
-            fixture->instructions.data.timing_data_misses != misses ||
-            fixture->instructions.data.timing_locked_reads != (locked ? (fail ? 1u : 2u) : 0u) ||
+            fixture->instructions.data.access_timing.data_misses != misses ||
+            fixture->instructions.data.access_timing.locked_reads != (locked ? (fail ? 1u : 2u) : 0u) ||
             probe.lock_active || probe.lock_protocol_error) return LIB_FALSE;
         if (fail) {
-            if (!fixture->fault.valid || fixture->instructions.data.timing_unaligned_accesses != 0u ||
-                fixture->instructions.data.timing_missed_reads != 0u ||
+            if (!fixture->fault.valid || fixture->instructions.data.access_timing.unaligned_accesses != 0u ||
+                fixture->instructions.data.access_timing.missed_reads != 0u ||
                 x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
@@ -2264,15 +2264,15 @@ static lib_bool cache_stack_string_timing(void)
         if (status != LIB_STATUS_OK ||
             fixture->fault.valid || fixture->delivered_exception.valid ||
             after.data.eip != (cases[row].transfer ? 0x100u : bytes) ||
-            fixture->instructions.data.timing_data_misses != misses ||
-            fixture->instructions.data.timing_locked_reads != 0u ||
-            fixture->instructions.data.timing_unaligned_accesses != unaligned ||
+            fixture->instructions.data.access_timing.data_misses != misses ||
+            fixture->instructions.data.access_timing.locked_reads != 0u ||
+            fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != (warm ? 0u : cases[row].miss) + 3u * unaligned) {
             lib_c_printf("Stack/string timing row=%u code32=%u operand32=%u warm=%u: miss=%u ticks=%llu eip=%x fault=%x\n",
                 (lib_u32)row, (lib_u32)code32, (lib_u32)operand32, (lib_u32)warm,
-                fixture->instructions.data.timing_data_misses, ticks, after.data.eip,
+                fixture->instructions.data.access_timing.data_misses, ticks, after.data.eip,
                 fixture->fault.exception_mask);
             return LIB_FALSE;
         }
@@ -2331,21 +2331,21 @@ static lib_bool cache_compare_timing(void)
         if (size == 2u) code[bytes++] = 0x66u;
         code[bytes++] = size == 0u ? 0xa6u : 0xa7u;
         if (!cache_run(fixture, code, bytes) ||
-            fixture->instructions.data.timing_missed_reads != reads ||
-            fixture->instructions.data.timing_data_misses != misses ||
-            fixture->instructions.data.timing_unaligned_accesses != unaligned ||
+            fixture->instructions.data.access_timing.missed_reads != reads ||
+            fixture->instructions.data.access_timing.data_misses != misses ||
+            fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 3u * reads + 5u * (misses - reads) + 3u * unaligned ||
             modeled != (reads == 1u || misses > reads)) {
             lib_c_printf("Compare timing size=%u position=%u same=%u warm=%u disabled=%u: reads=%u misses=%u ticks=%llu\n",
                 (lib_u32)size, (lib_u32)position, (lib_u32)same, (lib_u32)warm, (lib_u32)disabled,
-                fixture->instructions.data.timing_missed_reads,
-                fixture->instructions.data.timing_data_misses, ticks);
+                fixture->instructions.data.access_timing.missed_reads,
+                fixture->instructions.data.access_timing.data_misses, ticks);
             return LIB_FALSE;
         }
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
-            fixture->instructions.data.timing_missed_reads != 0u ||
+            fixture->instructions.data.access_timing.missed_reads != 0u ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
@@ -2364,8 +2364,8 @@ static lib_bool cache_compare_timing(void)
         probe.fail_read = LIB_TRUE;
         probe.fail_read_at = 0x2200u;
         if (cache_run(fixture, (const lib_u8[]){0xa6u}, 1u) || !fixture->fault.valid ||
-            fixture->instructions.data.timing_missed_reads != 1u ||
-            fixture->instructions.data.timing_data_misses != 1u ||
+            fixture->instructions.data.access_timing.missed_reads != 1u ||
+            fixture->instructions.data.access_timing.data_misses != 1u ||
             x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 999u || !modeled) return LIB_FALSE;
@@ -2433,7 +2433,7 @@ static lib_bool cache_stack_group_timing(void)
         probe.fail_read_at = enter ? start - 2u * width : start + width;
         if (cache_run(fixture, code, bytes) == fail) return LIB_FALSE;
         if (fail) {
-            if (!fixture->fault.valid || fixture->instructions.data.timing_missed_reads != 1u ||
+            if (!fixture->fault.valid || fixture->instructions.data.access_timing.missed_reads != 1u ||
                 x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
@@ -2444,15 +2444,15 @@ static lib_bool cache_stack_group_timing(void)
             misses >= nominal_lines ? cold + 5u * (misses - nominal_lines) :
                 (cold * misses + nominal_lines - 1u) / nominal_lines;
         const lib_bool expected_model = misses != 0u && (offset || misses != nominal_lines);
-        if (fixture->instructions.data.timing_data_misses != misses ||
-            fixture->instructions.data.timing_unaligned_accesses != unaligned ||
+        if (fixture->instructions.data.access_timing.data_misses != misses ||
+            fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected + 3u * unaligned || modeled != expected_model) {
             lib_c_printf("Stack group enter=%u level=%u dword=%u offset=%u phase=%u: misses=%u/%u align=%u/%u ticks=%llu expected=%llu model=%u/%u\n",
                 (lib_u32)enter, (lib_u32)levels[index], (lib_u32)dword, (lib_u32)offset, (lib_u32)phase,
-                fixture->instructions.data.timing_data_misses, misses,
-                fixture->instructions.data.timing_unaligned_accesses, unaligned,
+                fixture->instructions.data.access_timing.data_misses, misses,
+                fixture->instructions.data.access_timing.unaligned_accesses, unaligned,
                 ticks, expected + 3u * unaligned, (lib_u32)modeled, (lib_u32)expected_model);
             return LIB_FALSE;
         }
@@ -2550,31 +2550,31 @@ static lib_bool cache_descriptor_timing(void)
             return LIB_FALSE;
         }
         if (fail) {
-            if (!fixture->fault.valid || fixture->instructions.data.timing_missed_descriptors != 0u ||
-                fixture->instructions.data.timing_descriptor_misses != (lib_u32)(phase == 5u) ||
+            if (!fixture->fault.valid || fixture->instructions.data.access_timing.missed_descriptors != 0u ||
+                fixture->instructions.data.access_timing.descriptor_misses != (lib_u32)(phase == 5u) ||
                 x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
             x86_core_cpu_state_reset(&fixture->execution);
-            if (fixture->instructions.data.timing_descriptor_misses != 0u ||
-                fixture->instructions.data.timing_missed_descriptors != 0u ||
-                fixture->instructions.data.timing_missed_reads != 0u) return LIB_FALSE;
+            if (fixture->instructions.data.access_timing.descriptor_misses != 0u ||
+                fixture->instructions.data.access_timing.missed_descriptors != 0u ||
+                fixture->instructions.data.access_timing.missed_reads != 0u) return LIB_FALSE;
             continue;
         }
         const lib_u64 expected = cases[row].operand_miss * (lib_u64)operand_misses +
             (cases[row].kind == 2u ? 0u : 3u * reads + 5u * (descriptor_misses - reads)) +
             11u * unaccessed;
-        if (fixture->instructions.data.timing_descriptor_misses != descriptor_misses ||
-            fixture->instructions.data.timing_missed_descriptors != reads ||
-            fixture->instructions.data.timing_data_misses != descriptor_misses + operand_misses ||
-            fixture->instructions.data.timing_unaccessed_descriptors != unaccessed ||
+        if (fixture->instructions.data.access_timing.descriptor_misses != descriptor_misses ||
+            fixture->instructions.data.access_timing.missed_descriptors != reads ||
+            fixture->instructions.data.access_timing.data_misses != descriptor_misses + operand_misses ||
+            fixture->instructions.data.access_timing.unaccessed_descriptors != unaccessed ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (split && reads != 0u)) {
             lib_c_printf("Descriptor timing row=%u dword=%u split=%u phase=%u: desc=%u/%u data=%u/%u ticks=%llu/%llu model=%u\n",
                 (lib_u32)row, (lib_u32)dword, (lib_u32)split, (lib_u32)phase,
-                fixture->instructions.data.timing_descriptor_misses, descriptor_misses,
-                fixture->instructions.data.timing_data_misses, descriptor_misses + operand_misses,
+                fixture->instructions.data.access_timing.descriptor_misses, descriptor_misses,
+                fixture->instructions.data.access_timing.data_misses, descriptor_misses + operand_misses,
                 ticks, expected, (lib_u32)modeled);
             return LIB_FALSE;
         }
@@ -2589,8 +2589,8 @@ static lib_bool cache_descriptor_timing(void)
             lib_memory_compare(&before_execution, &fixture->execution, sizeof(before_execution)) ||
             probe.data_reads != data_reads || fixture->writes != writes) return LIB_FALSE;
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
-            fixture->instructions.data.timing_descriptor_misses != 0u ||
-            fixture->instructions.data.timing_missed_descriptors != 0u ||
+            fixture->instructions.data.access_timing.descriptor_misses != 0u ||
+            fixture->instructions.data.access_timing.missed_descriptors != 0u ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
@@ -2665,15 +2665,15 @@ static lib_bool cache_pair_timing(void)
         }
         const lib_u64 expected = (misses ? cases[row].miss + 5u * (misses - 1u) : 0u) +
             3u * (lib_u64)unaligned;
-        if (fixture->instructions.data.timing_data_misses != misses ||
-            fixture->instructions.data.timing_unaligned_accesses != unaligned ||
+        if (fixture->instructions.data.access_timing.data_misses != misses ||
+            fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (misses > 1u)) {
             lib_c_printf("Pair timing row=%u code32=%u dword=%u position=%u phase=%u: misses=%u/%u align=%u/%u ticks=%llu/%llu\n",
                 (lib_u32)row, (lib_u32)code32, (lib_u32)dword, (lib_u32)position, (lib_u32)phase,
-                fixture->instructions.data.timing_data_misses, misses,
-                fixture->instructions.data.timing_unaligned_accesses, unaligned, ticks, expected);
+                fixture->instructions.data.access_timing.data_misses, misses,
+                fixture->instructions.data.access_timing.unaligned_accesses, unaligned, ticks, expected);
             return LIB_FALSE;
         }
     }
@@ -2786,14 +2786,14 @@ static lib_bool cache_far_timing(void)
         const lib_u64 expected = operand_ticks + 3u * descriptor_misses + 11u * unaccessed * descriptors;
         if (status != LIB_STATUS_OK || fixture->fault.valid || fixture->delivered_exception.valid ||
             after.data.eip != target ||
-            fixture->instructions.data.timing_data_misses != misses + descriptor_misses ||
+            fixture->instructions.data.access_timing.data_misses != misses + descriptor_misses ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (virtual_return && misses != 0u)) {
             lib_c_printf("Far timing mode=%u form=%u dword=%u phase=%u: miss=%u/%u desc=%u ticks=%llu/%llu model=%u fault=%x\n",
                 (lib_u32)mode, (lib_u32)form, (lib_u32)dword, (lib_u32)phase,
-                fixture->instructions.data.timing_data_misses, misses + descriptor_misses,
-                fixture->instructions.data.timing_descriptor_misses, ticks, expected,
+                fixture->instructions.data.access_timing.data_misses, misses + descriptor_misses,
+                fixture->instructions.data.access_timing.descriptor_misses, ticks, expected,
                 (lib_u32)modeled, fixture->fault.exception_mask);
             return LIB_FALSE;
         }
@@ -2893,18 +2893,18 @@ static lib_bool cache_call_gate_timing(void)
         if (status != LIB_STATUS_OK || fixture->fault.valid || fixture->delivered_exception.valid ||
             after.data.eip != 0x100u || after.data.cs.dpl != (inner ? 0u : 3u) ||
             after.data.esp != (inner ? 0x2800u : 0x2300u + offset) - width * (inner ? 4u + count : 2u) ||
-            fixture->instructions.data.timing_data_misses != pointer + descriptors + tss + parameters ||
-            fixture->instructions.data.timing_pair_misses != pointer ||
-            fixture->instructions.data.timing_tss_field_misses != tss ||
-            fixture->instructions.data.timing_descriptor_misses != descriptors ||
+            fixture->instructions.data.access_timing.data_misses != pointer + descriptors + tss + parameters ||
+            fixture->instructions.data.access_timing.pair_misses != pointer ||
+            fixture->instructions.data.access_timing.tss_field_misses != tss ||
+            fixture->instructions.data.access_timing.descriptor_misses != descriptors ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (offset && parameters != 0u)) {
             lib_c_printf("Call gate dword=%u inner=%u indirect=%u count=%u warm=%u: miss=%u/%u pair=%u tss=%u desc=%u ticks=%llu/%llu fault=%x eip=%x\n",
                 (lib_u32)dword, (lib_u32)inner, (lib_u32)indirect, (lib_u32)count, (lib_u32)warm,
-                fixture->instructions.data.timing_data_misses, pointer + descriptors + tss + parameters,
-                fixture->instructions.data.timing_pair_misses, fixture->instructions.data.timing_tss_field_misses,
-                fixture->instructions.data.timing_descriptor_misses, ticks, expected,
+                fixture->instructions.data.access_timing.data_misses, pointer + descriptors + tss + parameters,
+                fixture->instructions.data.access_timing.pair_misses, fixture->instructions.data.access_timing.tss_field_misses,
+                fixture->instructions.data.access_timing.descriptor_misses, ticks, expected,
                 fixture->fault.exception_mask, after.data.eip);
             return LIB_FALSE;
         }
@@ -2915,8 +2915,8 @@ static lib_bool cache_call_gate_timing(void)
             if (value != 1u) return LIB_FALSE;
         }
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
-            fixture->instructions.data.timing_pair_misses != 0u ||
-            fixture->instructions.data.timing_tss_field_misses != 0u ||
+            fixture->instructions.data.access_timing.pair_misses != 0u ||
+            fixture->instructions.data.access_timing.tss_field_misses != 0u ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
@@ -3125,7 +3125,7 @@ static lib_bool cache_task_timing(void)
                         (asynchronous ? probe.task_fetch_ticks : 0u) + setup ||
                     fixture->instructions.data.timing_transfer_ticks != accepted ||
                     fixture->execution.timing_result.ticks != (asynchronous ? 5u : 0u))) ||
-                (!asynchronous && fixture->instructions.data.timing_data_misses != pointer + backlink +
+                (!asynchronous && fixture->instructions.data.access_timing.data_misses != pointer + backlink +
                     accepted_descriptors + accepted_state + (idt && failure != 6u ? gate : 0u)) ||
                 x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
@@ -3133,7 +3133,7 @@ static lib_bool cache_task_timing(void)
                 lib_c_printf("Task failure page=%u mode=%u form=%u warm=%u failure=%u misses=%u expected=%u fault=%x ticks=%llu event=%llu/%llu\n",
                     (lib_u32)paging,
                     (lib_u32)mode, (lib_u32)form, (lib_u32)warm, (lib_u32)failure,
-                    fixture->instructions.data.timing_data_misses, pointer + backlink +
+                    fixture->instructions.data.access_timing.data_misses, pointer + backlink +
                     accepted_descriptors + accepted_state + (idt && failure != 6u ? gate : 0u),
                     fixture->fault.exception_mask, ticks,
                     fixture->execution.timing_result.event_ticks, accepted + setup);
@@ -3170,21 +3170,21 @@ static lib_bool cache_task_timing(void)
         if (status != LIB_STATUS_OK || fixture->fault.valid || fixture->delivered_exception.valid ||
             !fixture->execution.instruction_task_switched || after.data.eip != 0x100u ||
             after.data.tr.selector != 0x80u || ((after.data.eflags & VCPU_EFLAGS_VM) != 0u) != vm86 ||
-            (!asynchronous && (fixture->instructions.data.timing_data_misses != pointer + descriptors +
+            (!asynchronous && (fixture->instructions.data.access_timing.data_misses != pointer + descriptors +
                 state + backlink + (idt ? gate : 0u) ||
-                fixture->instructions.data.timing_descriptor_misses != descriptors ||
-                fixture->instructions.data.timing_pair_misses != pointer ||
-                fixture->instructions.data.timing_tss_field_misses != backlink ||
-                fixture->instructions.data.timing_idt_misses != (idt ? gate : 0u) ||
+                fixture->instructions.data.access_timing.descriptor_misses != descriptors ||
+                fixture->instructions.data.access_timing.pair_misses != pointer ||
+                fixture->instructions.data.access_timing.tss_field_misses != backlink ||
+                fixture->instructions.data.access_timing.idt_misses != (idt ? gate : 0u) ||
                 !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)))) ||
             (!asynchronous && ticks != expected) || (!asynchronous && modeled !=
                 (pointer + descriptors + state + backlink + (idt ? gate : 0u) != 0u))) {
             lib_c_printf("Task memory mode=%u form=%u warm=%u: miss=%u/%u desc=%u pair=%u field=%u ticks=%llu/%llu model=%u fault=%x eip=%x\n",
                 (lib_u32)mode, (lib_u32)form, (lib_u32)warm,
-                fixture->instructions.data.timing_data_misses, pointer + descriptors + state + backlink,
-                fixture->instructions.data.timing_descriptor_misses, fixture->instructions.data.timing_pair_misses,
-                fixture->instructions.data.timing_tss_field_misses, ticks, expected,
+                fixture->instructions.data.access_timing.data_misses, pointer + descriptors + state + backlink,
+                fixture->instructions.data.access_timing.descriptor_misses, fixture->instructions.data.access_timing.pair_misses,
+                fixture->instructions.data.access_timing.tss_field_misses, ticks, expected,
                 (lib_u32)modeled, fixture->fault.exception_mask, after.data.eip);
             return LIB_FALSE;
         }
@@ -3292,8 +3292,8 @@ static lib_bool cache_repeat_timing(void)
             if (fixture->fault.valid || fixture->delivered_exception.valid ||
                 fixture->cpu.data.ecx != (count ? count - step - 1u : 0u) ||
                 fixture->cpu.data.eip != (count > step + 1u ? 0u : bytes) ||
-                fixture->instructions.data.timing_data_misses != misses ||
-                fixture->instructions.data.timing_missed_reads != reads ||
+                fixture->instructions.data.access_timing.data_misses != misses ||
+                fixture->instructions.data.access_timing.missed_reads != reads ||
                 fixture->instructions.data.timing_repeat_previous_misses != previous ||
                 !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
@@ -3301,7 +3301,7 @@ static lib_bool cache_repeat_timing(void)
                 lib_c_printf("Repeat cache form=%u size=%u prefix=%u df=%u offset=%u phase=%u count=%u step=%u: miss=%u/%u previous=%u/%u ticks=%llu/%llu model=%u/%u\n",
                     (lib_u32)form, (lib_u32)size, (lib_u32)prefix, (lib_u32)backward,
                     (lib_u32)offsets[position], (lib_u32)phase, (lib_u32)count, (lib_u32)step,
-                    fixture->instructions.data.timing_data_misses, misses,
+                    fixture->instructions.data.access_timing.data_misses, misses,
                     fixture->instructions.data.timing_repeat_previous_misses, previous,
                     ticks, expected, (lib_u32)modeled, (lib_u32)expected_model);
                 return LIB_FALSE;
@@ -3363,21 +3363,21 @@ static lib_bool cache_translation_timing(void)
         const t_cpuins_data *data = &fixture->instructions.data;
         const lib_u8 actual_updates = raced ? 1u : updates;
         lib_bool modeled = LIB_FALSE;
-        if (data->timing_tlb_walks[updates] != 1u ||
-            data->timing_tlb_walks[(updates + 1u) % 3u] != 0u ||
-            data->timing_tlb_walks[(updates + 2u) % 3u] != 0u ||
-            data->timing_table_misses != (cached ? 0u : 2u) ||
-            data->timing_tlb_updates != actual_updates ||
-            data->timing_data_misses != (lib_u32)!store ||
+        if (data->access_timing.tlb_walks[updates] != 1u ||
+            data->access_timing.tlb_walks[(updates + 1u) % 3u] != 0u ||
+            data->access_timing.tlb_walks[(updates + 2u) % 3u] != 0u ||
+            data->access_timing.table_misses != (cached ? 0u : 2u) ||
+            data->access_timing.tlb_updates != actual_updates ||
+            data->access_timing.data_misses != (lib_u32)!store ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             modeled != (cached || raced) ||
             ticks != walk_ticks[updates] + (store ? 0u : 2u) - (cached ? 4u : raced ? 2u : 0u)) {
             lib_c_printf("Translation timing %u/%u/%u: walks=%u,%u,%u tables=%u updates=%u data=%u ticks=%llu\n",
                 (lib_u32)store, (lib_u32)updates, (lib_u32)variant,
-                data->timing_tlb_walks[0], data->timing_tlb_walks[1], data->timing_tlb_walks[2],
-                data->timing_table_misses, data->timing_tlb_updates,
-                data->timing_data_misses, ticks);
+                data->access_timing.tlb_walks[0], data->access_timing.tlb_walks[1], data->access_timing.tlb_walks[2],
+                data->access_timing.table_misses, data->access_timing.tlb_updates,
+                data->access_timing.data_misses, ticks);
             return LIB_FALSE;
         }
         ticks = 999u;
@@ -3417,11 +3417,11 @@ static lib_bool cache_translation_failure_timing(void)
         probe.fail_read = failure == 3u;
         if (cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x40u}, 3u) ||
             !fixture->fault.valid ||
-            fixture->instructions.data.timing_tlb_updates !=
+            fixture->instructions.data.access_timing.tlb_updates !=
                 (failure == 0u ? 1u : failure == 3u ? 2u : 0u) ||
-            fixture->instructions.data.timing_tlb_walks[0] != 0u ||
-            fixture->instructions.data.timing_tlb_walks[1] != 0u ||
-            fixture->instructions.data.timing_tlb_walks[2] != (lib_u32)(failure == 3u) ||
+            fixture->instructions.data.access_timing.tlb_walks[0] != 0u ||
+            fixture->instructions.data.access_timing.tlb_walks[1] != 0u ||
+            fixture->instructions.data.access_timing.tlb_walks[2] != (lib_u32)(failure == 3u) ||
             probe.lock_active || probe.lock_protocol_error ||
             x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
@@ -3476,15 +3476,15 @@ static lib_bool cache_translation_residency_timing(void)
         if (!cache_run(fixture, store ? write : read, store ? sizeof(write) : sizeof(read)))
             return LIB_FALSE;
         const t_cpuins_data *data = &fixture->instructions.data;
-        if (data->timing_table_misses != (lib_u32)(2u - hits) ||
-            data->timing_tlb_walks[updates] != 1u || data->timing_tlb_updates != updates ||
+        if (data->access_timing.table_misses != (lib_u32)(2u - hits) ||
+            data->access_timing.tlb_walks[updates] != 1u || data->access_timing.tlb_updates != updates ||
             !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != cold_ticks[updates] - 2u * hits + (store ? 0u : 2u) ||
             modeled != (hits != 0u) || probe.lock_active || probe.lock_protocol_error) {
             lib_c_printf("Translation residency store=%u updates=%u residency=%u: misses=%u ticks=%llu modeled=%u\n",
                 (lib_u32)store, (lib_u32)updates, (lib_u32)residency,
-                data->timing_table_misses, ticks, (lib_u32)modeled);
+                data->access_timing.table_misses, ticks, (lib_u32)modeled);
             return LIB_FALSE;
         }
         const t_cpu before_cpu = fixture->cpu;

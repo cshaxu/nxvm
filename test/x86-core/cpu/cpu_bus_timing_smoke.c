@@ -111,15 +111,15 @@ static lib_bool bus_cost(bus_fixture *fixture, lib_u64 baseline, lib_u64 expecte
 
     if (!x86_core_cpu_80486_bus_instruction_cost(&fixture->instruction.execution,
             baseline, &ticks, &modeled) || ticks != expected ||
-        modeled != (instructions.data.timing_bus_service_ticks != 0u ||
-            instructions.data.timing_bus_invalidation_ticks != 0u) ||
+        modeled != (instructions.data.access_timing.bus_service_ticks != 0u ||
+            instructions.data.access_timing.bus_invalidation_ticks != 0u) ||
         fixture->reads != reads || fixture->instruction.writes != writes ||
         lib_memory_compare(&execution, &fixture->instruction.execution, sizeof(execution)) ||
         lib_memory_compare(&instructions, &fixture->instruction.instructions, sizeof(instructions)) ||
         lib_memory_compare(&cpu, &fixture->instruction.cpu, sizeof(cpu))) {
         lib_c_printf("Bus cost: base=%llu ticks=%llu/%llu service=%llu stall=%llu wait=%llu credit=%llu count=%u\n",
-            baseline, ticks, expected, instructions.data.timing_bus_service_ticks,
-            instructions.data.timing_bus_stall_ticks, instructions.data.timing_bus_wait_ticks,
+            baseline, ticks, expected, instructions.data.access_timing.bus_service_ticks,
+            instructions.data.access_timing.bus_stall_ticks, instructions.data.access_timing.bus_wait_ticks,
             execution.bus_timing.service_credit, (lib_u32)execution.bus_timing.count);
         return LIB_FALSE;
     }
@@ -179,7 +179,7 @@ static lib_bool bus_write_fifo(void)
             const lib_u64 step = elapsed - previous;
 
             if (!bus_step(&fixture, 3u) || !bus_cost(&fixture, 1u, step) ||
-                fixture.instruction.instructions.data.timing_bus_stall_ticks != step - 1u ||
+                fixture.instruction.instructions.data.access_timing.bus_stall_ticks != step - 1u ||
                 fixture.instruction.writes != count ||
                 fixture.instruction.execution.bus_timing.count != count - elapsed / duration)
                 return LIB_FALSE;
@@ -357,7 +357,7 @@ static lib_bool bus_invalidation_contention(void)
         /* The following NOP uses the real prefetched bytes, not the cache. */
         x86_core_cpu_execution_refresh(&fixture.instruction.execution);
         if (fixture.instruction.instructions.data.timing_cache_used ||
-            fixture.instruction.instructions.data.timing_bus_service_ticks != 0u)
+            fixture.instruction.instructions.data.access_timing.bus_service_ticks != 0u)
             return LIB_FALSE;
         if (resource != 0u && !bus_step(&fixture,
                 resource == 1u ? 48u : resource == 2u ? 3u : 10u)) return LIB_FALSE;
@@ -366,14 +366,14 @@ static lib_bool bus_invalidation_contention(void)
         const cpu_bus_timing pending = fixture.instruction.execution.bus_timing;
 
         x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 0u, LIB_FALSE, 99u);
-        if (fixture.instruction.instructions.data.timing_bus_invalidation_ticks != 0u)
+        if (fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks != 0u)
             return LIB_FALSE;
         x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 3u, LIB_FALSE, 99u);
         if (!bus_cost(&fixture, 1u, initial + (resource == 0u ? 0u : 3u)) ||
             lib_memory_compare(&pending, &fixture.instruction.execution.bus_timing, sizeof(pending)))
             return LIB_FALSE;
         x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 7u, LIB_FALSE, 0u);
-        if (fixture.instruction.instructions.data.timing_bus_invalidation_ticks !=
+        if (fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks !=
                 (resource == 0u ? 0u : 3u)) return LIB_FALSE;
 
         for (lib_u8 guard = 0u; guard < 4u; ++guard) {
@@ -382,7 +382,7 @@ static lib_bool bus_invalidation_contention(void)
             fixture.instruction.execution.stop_granted = guard == 2u;
             if (guard == 3u) fixture.instruction.cpu.data.cr0 |= VCPU_CR0_NW;
             x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 100u, LIB_FALSE, 100u);
-            if (fixture.instruction.instructions.data.timing_bus_invalidation_ticks !=
+            if (fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks !=
                     (resource == 0u ? 0u : 3u)) return LIB_FALSE;
         }
         fixture.instruction.execution.preview_mode = LIB_FALSE;
@@ -402,7 +402,7 @@ static lib_bool bus_invalidation_contention(void)
         }
         x86_core_cpu_execution_reset(&fixture.instruction.execution);
         if (fixture.instruction.execution.bus_timing.invalid ||
-            fixture.instruction.instructions.data.timing_bus_invalidation_ticks != 0u ||
+            fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks != 0u ||
             fixture.instruction.instructions.data.timing_cache_used) return LIB_FALSE;
     }
     return LIB_TRUE;

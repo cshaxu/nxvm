@@ -191,7 +191,7 @@ static lib_bool repeat_port_failure(void)
         x86_core_cpu_execution_refresh(&fixture->execution);
         if (!fixture->fault.valid || fixture->execution.source_repeat_active ||
             port.transfer_count != 1u || port.complete_count != 1u ||
-            fixture->instructions.data.timing_data_misses != (lib_u32)(opcode >= 0x6eu) ||
+            fixture->instructions.data.access_timing.data_misses != (lib_u32)(opcode >= 0x6eu) ||
             x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 999u || !modeled) return LIB_FALSE;
@@ -261,16 +261,16 @@ static lib_bool repeat_port_cache(void)
 
             if (fixture->fault.valid || fixture->delivered_exception.valid ||
                 port.transfer_count != step + 1u || port.complete_count != port.transfer_count ||
-                fixture->instructions.data.timing_tss_field_misses != fragments ||
-                fixture->instructions.data.timing_missed_tss_fields != fields ||
+                fixture->instructions.data.access_timing.tss_field_misses != fragments ||
+                fixture->instructions.data.access_timing.missed_tss_fields != fields ||
                 fixture->instructions.data.timing_repeat_previous_misses != previous ||
                 !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != expected || modeled != (fragments != 0u || previous != 0u || misses > 1u)) {
                 lib_c_printf("Repeat port opcode=%x dword=%u split=%u warm=%u step=%u: fields=%u/%llu fragments=%u/%llu ticks=%llu/%llu\n",
                     (lib_u32)opcode, (lib_u32)dword, (lib_u32)split, (lib_u32)warm, (lib_u32)step,
-                    fixture->instructions.data.timing_missed_tss_fields, fields,
-                    fixture->instructions.data.timing_tss_field_misses, fragments, ticks, expected);
+                    fixture->instructions.data.access_timing.missed_tss_fields, fields,
+                    fixture->instructions.data.access_timing.tss_field_misses, fragments, ticks, expected);
                 return LIB_FALSE;
             }
             previous = misses;

@@ -37,15 +37,15 @@ static lib_bool selected_cost(const cpu_instruction_fixture *fixture)
         ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_MEMORY) != 0u) != (memory != 0u) ||
         ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_DECODE) != 0u) != (decode != 0u) ||
         ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_TRANSLATION) != 0u) !=
-            (fixture->instructions.data.timing_tlb_walks[0] != 0u ||
-             fixture->instructions.data.timing_tlb_walks[1] != 0u ||
-             fixture->instructions.data.timing_tlb_walks[2] != 0u ||
-             fixture->instructions.data.timing_tlb_updates != 0u) ||
+            (fixture->instructions.data.access_timing.tlb_walks[0] != 0u ||
+             fixture->instructions.data.access_timing.tlb_walks[1] != 0u ||
+             fixture->instructions.data.access_timing.tlb_walks[2] != 0u ||
+             fixture->instructions.data.access_timing.tlb_updates != 0u) ||
         ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_BUS) != 0u) !=
-            (fixture->instructions.data.timing_bus_service_ticks != 0u ||
-             fixture->instructions.data.timing_bus_wait_ticks != 0u ||
-             fixture->instructions.data.timing_bus_stall_ticks != 0u ||
-             fixture->instructions.data.timing_bus_invalidation_ticks != 0u) ||
+            (fixture->instructions.data.access_timing.bus_service_ticks != 0u ||
+             fixture->instructions.data.access_timing.bus_wait_ticks != 0u ||
+             fixture->instructions.data.access_timing.bus_stall_ticks != 0u ||
+             fixture->instructions.data.access_timing.bus_invalidation_ticks != 0u) ||
         result.retirement_origin != (!original || memory_model || decode_model || bus_model ?
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL :
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE) ||
@@ -273,13 +273,13 @@ static lib_bool nominal_execution(void)
             return LIB_FALSE;
         }
         if (!selected_cost(&fixture)) return LIB_FALSE;
-        if (fixture.instructions.data.timing_data_misses == 0u &&
-            fixture.instructions.data.timing_locked_reads == 0u) {
+        if (fixture.instructions.data.access_timing.data_misses == 0u &&
+            fixture.instructions.data.access_timing.locked_reads == 0u) {
             lib_bool modeled = LIB_TRUE;
 
             if (!x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) ||
-                ticks != 3u * (lib_u64)fixture.instructions.data.timing_unaligned_accesses || modeled) {
+                ticks != 3u * (lib_u64)fixture.instructions.data.access_timing.unaligned_accesses || modeled) {
                 lib_c_fprintf(lib_c_stderr, "Zero data surcharge: %s\n", test->name);
                 return LIB_FALSE;
             }
@@ -476,7 +476,7 @@ static lib_bool nominal_protection_queries(void)
                 (form != 0u && valid ? 3u : 0u);
             lib_bool modeled = LIB_TRUE;
 
-            if (fixture.instructions.data.timing_missed_descriptors != (lib_u32)(form != 0u && valid) ||
+            if (fixture.instructions.data.access_timing.missed_descriptors != (lib_u32)(form != 0u && valid) ||
                 !x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != expected_penalty || modeled) return LIB_FALSE;
@@ -1016,7 +1016,7 @@ static lib_bool nominal_ports(void)
                             (lib_u32)(opcode == 0x6eu || opcode == 0x6fu);
                         lib_bool modeled = LIB_TRUE;
 
-                        if (fixture.instruction.instructions.data.timing_data_misses != misses ||
+                        if (fixture.instruction.instructions.data.access_timing.data_misses != misses ||
                             !x86_core_cpu_80486_memory_penalty(&fixture.instruction.execution, &ticks, &modeled,
                                 cpu_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
                             ticks != 2u * (lib_u64)misses || modeled != (mode >= 2u))
@@ -1098,7 +1098,7 @@ static lib_bool port_memory_timing(void)
         const lib_status status = cpu_instruction_run(&fixture.instruction, code, bytes, &after);
         if (failure) {
             if (!fixture.instruction.fault.valid || fixture.transfer_count != 0u || fixture.complete_count != 0u ||
-                fixture.instruction.instructions.data.timing_data_misses != misses ||
+                fixture.instruction.instructions.data.access_timing.data_misses != misses ||
                 x86_core_cpu_80486_memory_penalty(&fixture.instruction.execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
@@ -1107,15 +1107,15 @@ static lib_bool port_memory_timing(void)
         if (status != LIB_STATUS_OK ||
             fixture.instruction.fault.valid || fixture.instruction.delivered_exception.valid ||
             fixture.transfer_count != 1u || fixture.complete_count != 1u ||
-            fixture.instruction.instructions.data.timing_data_misses != misses ||
-            fixture.instruction.instructions.data.timing_missed_reads != reads ||
+            fixture.instruction.instructions.data.access_timing.data_misses != misses ||
+            fixture.instruction.instructions.data.access_timing.missed_reads != reads ||
             !x86_core_cpu_80486_memory_penalty(&fixture.instruction.execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
             ticks != expected || modeled != (misses != 0u && (permission || data_misses > 1u))) {
             lib_c_printf("Port memory mode=%u opcode=%x dword=%u warm=%u: misses=%u/%u reads=%u/%u ticks=%llu/%llu\n",
                 (lib_u32)mode, (lib_u32)opcode, (lib_u32)dword, (lib_u32)warm,
-                fixture.instruction.instructions.data.timing_data_misses, misses,
-                fixture.instruction.instructions.data.timing_missed_reads, reads, ticks, expected);
+                fixture.instruction.instructions.data.access_timing.data_misses, misses,
+                fixture.instruction.instructions.data.access_timing.missed_reads, reads, ticks, expected);
             return LIB_FALSE;
         }
     }
@@ -1330,13 +1330,13 @@ static lib_bool nominal_protected_transfers(void)
                         !x86_core_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
                             cpu_instruction_fixture_prefixes(&fixture.execution)) ||
                         ticks != expected[form] ||
-                        fixture.instructions.data.timing_unaccessed_descriptors != (accessed ? 0u : 1u) ||
+                        fixture.instructions.data.access_timing.unaccessed_descriptors != (accessed ? 0u : 1u) ||
                         fixture.instructions.data.timing_transfer_type != 0u ||
                         fixture.instructions.data.timing_transfer_parameters != 0u) {
                         lib_c_fprintf(lib_c_stderr,
                             "Nominal transfer: cpl=%u dword=%u accessed=%u form=%u expected=%u actual=%llu updates=%u exception=%x\n",
                             cpl, dword, accessed, form, expected[form], ticks,
-                            fixture.instructions.data.timing_unaccessed_descriptors,
+                            fixture.instructions.data.access_timing.unaccessed_descriptors,
                             fixture.delivered_exception.exception_mask);
                         return LIB_FALSE;
                     }

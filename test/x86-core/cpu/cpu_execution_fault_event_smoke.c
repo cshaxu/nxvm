@@ -1533,9 +1533,9 @@ static lib_bool cpu_interrupt_memory_timing(void)
                 after.data.eip != 0x300u) {
                 lib_c_printf("INT memory: external=%u mode=%u form=%zu warm=%u policy=%zu miss=%u/%u tss=%u ticks=%llu/%llu nominal=%llu modeled=%u fault=%x\n",
                     (lib_u32)external, (lib_u32)mode, form, (lib_u32)warm, policy,
-                    instruction->instructions.data.timing_data_misses,
-                    instruction->instructions.data.timing_descriptor_misses,
-                    instruction->instructions.data.timing_tss_field_misses,
+                    instruction->instructions.data.access_timing.data_misses,
+                    instruction->instructions.data.access_timing.descriptor_misses,
+                    instruction->instructions.data.access_timing.tss_field_misses,
                     ticks, expected_ticks, nominal, (lib_u32)modeled, instruction->fault.exception_mask);
                 return LIB_FALSE;
             }
