@@ -275,9 +275,168 @@ These are single paired runs. The published configuration still exceeds
 the one-second DIR goal on both widths. The [PIT release receipt](t594-s7-pit-count-owner-release-results.json)
 records the separate PGO comparison, test inventories and executable hashes.
 
+### Core split against the released PIT baseline
+
+The reference is `a8c8950c1` with PGO disabled. The scope changes at most
+one archive per arm. Both host widths use the same Release GCC and LTO
+flags, host logical processor and guest inputs. Each arm reaches two
+million retirements, 12,429,020 guest ticks, PC E4FD5 and trace
+`4b81a34b5fd72b2a`. The host process CPU medians below use two runs per arm
+in forward and reverse order. Trace capture is a separate run.
+
+| Isolated edit | x64 CPU s | x86 CPU s |
+| --- | ---: | ---: |
+| Baseline | 2.219 | 2.836 |
+| Rational-clock bound order | 2.219 | 2.945 |
+| Machine reset-read fallback | 2.258 | 2.867 |
+| 486SX stack dependency | 2.180 | 2.828 |
+| CPU instruction-access counter owner | 2.203 | 2.844 |
+
+The clock comparator change raises the x86 CPU median by 3.86% here,
+opposite to its earlier baseline. Both the comparator and fallback changes
+stay out of this batch. The clock's published state reduction is independent.
+The two CPU changes proceed to the DOS check because the short receiver
+does not show a material change. The 486SX branch is exercised directly
+by the existing nominal timing and PC110 firmware results, not by the
+Am386SXLV OmniBook CPU.
+
+The no-PGO DOS run changes only the CPU archive, combining the counter
+owner and stack dependency edits. It holds the other 40 archive inputs
+identical and preserves the fixed firmware checkpoint on each arm.
+
+| Width | First DIR baseline to CPU batch (s) | DIR worker CPU baseline to batch (s) | Retirements baseline to batch |
+| --- | ---: | ---: | ---: |
+| x64 | 3.700 to 3.647 | 2.953125 to 3.078125 | 3,309,568 to 3,293,184 |
+| x86 | 4.150 to 4.435 | 3.578125 to 3.843750 | 3,309,568 to 3,309,568 |
+
+Worker CPU per retirement rises 4.75% on x64 and 7.42% on x86. The
+x64 wall improvement coincides with higher CPU cost, consistent in direction
+with the earlier x64 Core experiments. Exclude the joint CPU patch. Use the
+isolated CPU-counter and 486SX results for any narrower admission. Boot,
+key echo and pause completed on both widths. These were representative
+checks and did not require rebuilding the full test inventory.
+
+Receipt hashes are `f91ddddb19ba8b6394fc48387b7edc6a1dedef1c23e05666093aa53c7151f8eb`
+(fixed screen) and `a869814bf44e6a71362d54dc28f6d07b5485aaabfe5191bf1a4202eaea25ca7b`
+(CPU-only DOS).
+
+The follow-up compares the CPU access-counter owner alone with the same
+release. All other archives are byte-identical within each pair. First
+DIR changes from 3.349 to 3.252 s on x64 and 4.414 to 4.274 s on x86.
+Worker CPU per retirement changes by +2.27% and -5.15%, respectively.
+The fixed firmware checkpoint is identical and both widths complete key
+echo and pause. A single pair does not establish a general speedup.
+Select this private ownership cleanup for release qualification. It
+removes 91 production lines and leaves the externally visible timing
+and diagnostic contracts intact. The 486SX optimization stays outside
+this release pending an isolated adverse-receiver comparison.
+
+No-PGO owner-only DOS receipt SHA-256:
+`d1305f85d007bd61eb396ec1ef9e829557dd5dfb44b51c9ba0d84b245ec1c149`.
+
+The first paired PGO receiving run was slower in both host widths. The
+same x64 candidate hash took 3.624 s in that pair and 2.632 s on its next
+run, with the same fixed trace. Separate the repeated comparison of the
+two verified binaries from the profile-swap experiment. GCC's old and new
+Memory profiles have identical function, CFG and arc counters in both
+widths. Only the file stamp and three pointer-value OR counters changed.
+Memory resolver/read code sizes are unchanged between the PGO release
+builds, while the x64 CPU `ExecBoundary` grows from 688 to 944 bytes.
+Its ordinary path still uses vector stores, and a separate branch uses
+`rep stos`. On x86 `ExecBoundary` shrinks from 1,440 to 1,088 bytes.
+These disassembly differences do not establish the cause of the elapsed
+variation or by themselves warrant a compiler option change.
+
+The balanced exact-binary x64 recheck gives 2.979 and 3.005 s for the
+previous release, and 2.650 and 2.680 s for the candidate. The x86 recheck
+gives 4.078 to 3.957 s, with DIR worker CPU time 3.468750 to 3.406250 s.
+The adverse first pair is preserved in the release receipt. Its direction
+did not repeat in the exact-binary comparison. Variants that used the old
+Memory profile or an unprofiled CPU gave no consistent reason to change
+the release profile policy. Publish the original fully qualified candidate
+with the trained profiles. The paired PGO tests qualify delivery, while
+the no-PGO runs above govern the source decision. Both widths still need
+substantial work to reach one second.
+
+### Current no-PGO guest sampling
+
+Sample the existing no-PGO `a8c8950c1` probes on the same host logical
+processor, once per width. Both boots reach DOS, VER, DIR, ten key echoes
+and pause. The sampler reads the running worker's instruction pointer.
+Symbol attribution counts the containing symbol for inlined work. The
+DIR window is observed from the flushed guest-probe markers and omits
+100 ms at each end to bound polling uncertainty.
+
+| Width | Full-run samples | Inner DIR samples | Route resolve + routed read + Machine bus read in DIR |
+| --- | ---: | ---: | ---: |
+| x64 | 2,958 | 247 | 31 (12.6%) |
+| x86 | 3,851 | 297 | 44 (14.8%) |
+
+These are point samples rather than inclusive or exclusive cycle counts.
+Sampling perturbs elapsed time. Neither sampled wall time is used to
+accept a performance change. Scheduler, CPU dispatch and timing are also
+visible on both widths, so the three memory functions alone cannot account
+for the full latency gap.
+
+Profile receipt SHA-256:
+`e06b49d8226b9658fe8c15d717458f4523ed3b2b16b6229ed62df5e032b56d37`.
+
+### Remove redundant internal resolver validation
+
+The candidate moves validation of externally supplied values to the
+existing query, read and write boundaries. All private resolver callers
+already supply non-null output storage, a known access kind or a validated
+one, and either a literal or a comparison for failure notification. The
+ordinary page path retains its prior treatment of the CPU-access argument.
+The source patch is +8/-11 in `memory.c`. It adds no state or path.
+
+In four alternating no-PGO pairs per width, with the same fixed firmware
+checkpoint in every arm, the host process CPU median changes from 2.2188
+to 2.2891 s on x64 (+3.17%) and 2.8750 to 2.9688 s on x86 (+3.26%). The
+changed code neither reduces the candidate-provider list nor skips a
+dynamic provider query. The baseline compiler already peels the resolver
+validation away from the shared body at the hot read call. Both emitted
+resolver bodies have the same size and static branch count within each
+width. In the x86 linked read caller the variant grows from 2,880 to 2,960
+bytes including alignment, and its stack frame grows from 112 to 120
+bytes. The x64 read body shrinks and its placement changes. These are
+measured code generation changes, not an attribution of all host cycles.
+Close this version. No further guest boot or all-product tests are needed
+to reject a draft that already loses the matched fixed-work screen.
+
+Comparison receipt SHA-256:
+`6d376f57a22164b93ecce58d4e67ecc3e594a48018145048ddbef75d8df4dc35`.
+
+The current sampler also found concentrations on both widths at the ranked
+provider lookup and the following flag test. The next scratch design replaces the
+existing eight-bit provider indices with sixteen-bit byte offsets. It
+computes offsets in the same rebuild, keeps the same rank order and mask
+bits, and leaves provider decisions live. Offsets remain relative to the
+owning allocation, so relocating it does not leave pointers in the rank
+array. With a limit of 64 providers, the array grows by 64 bytes. A
+compile-time bound covers the maximum offset. Both scratch Machine
+archives link successfully. The x86 resolver drops the two multiplies for
+ranked lookups and retains the separate multiplication on the raw path.
+Both widths match the two-million-instruction firmware trace and pass the
+existing immutable-ROM/prefetch boundary, provider growth and priority,
+memory inspection, and ROM route transaction tests. With the selected CPU
+cleanup as the no-PGO baseline, four paired firmware samples per width give
+CPU medians of 2.203 to 2.219 s on x64 (+0.71%) and 2.883 to 2.844 s on x86
+(-1.36%). Wall medians decrease by 1.32% and 0.78%, respectively. This
+small result justifies one representative outward comparison. Keep the
+draft out of the current release, which was frozen before this experiment.
+
+The fixed throughput and existing route test receipts respectively hash to
+`6b9a8b80e313c040defdc0b7590453f4237ae99fae2fe84c2db1886add31436b` and
+`971bbcc61457d44a48010d2c9466e5d1be8a32feb0f42090b508409024c6d4ed`.
+
 Generated files used by running qualification stay available until it finishes.
 
 The initial cleanup removed 45 inactive generated executables (34,148,926 bytes)
 from the rejected PIC cutoff, snoop arithmetic, prefetch ownership, ROM
 page bit encoding and empty-timeline experiments. Source probes and
 result logs remain as evidence. Cleanup inventory SHA-256: 3f2615178ffb9072c8d5ee519098209f3d72121d24753258ebbf672e2e7623ff.
+
+The follow-up removed four obsolete executables from the rejected joint
+CPU and resolver-validation experiments (4,286,765 bytes). Their link
+identities, run receipts and relevant disassembly remain available.

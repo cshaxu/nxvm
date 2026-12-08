@@ -70,3 +70,24 @@ each host width. The x64 aggregate reached its outer deadline after 715
 passes and the two remaining tests passed on continuation. No individual
 test failed or was skipped. Verified all sixteen deployed versions, PE
 widths and hashes. See the [PIT release receipt](../etc/evidence/t594-s7-pit-count-owner-release-results.json).
+
+The subsequent frozen candidate is the private CPU access-timing counter
+group, with matching reference changes in six existing X86 Core tests.
+The group owns initialization and nested entry save/restore, with no public
+API or timing formula change. The same candidate passed the no-PGO fixed
+checkpoint and representative dual-width DOS receiving. The combined CPU
+and Machine experiments stay outside this release. See the [split comparisons](../etc/evidence/t594-candidate-disposition.md).
+Qualify the selected source once with the existing sixteen-artifact release
+and full dual-width tests. Train the release profiles only after the no-PGO
+source decision.
+
+The CPU counter owner passed full release qualification after retraining
+the existing GCC profiles in both stable Ninja trees. Both widths passed
+717 unit and 48 integration tests. The x64 aggregate stopped at its outer
+deadline after 713 passes and the remaining four passed on continuation.
+No individual test failed or was skipped. All sixteen deployed versions,
+PE widths and hashes were verified. See the [CPU counter release receipt](../etc/evidence/t594-s7-cpu-access-owner-release-results.json).
+The exact-binary PGO recheck reached first DIR in 2.650–2.680 s on x64
+and 3.957 s on x86. This follows an adverse initial pair, which is
+retained in the receipt. Neither width meets the original one-second
+target. S7 remains open for acceptance.
