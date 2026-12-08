@@ -2209,3 +2209,40 @@ improvement. The first x86 pair shows a larger decline. The measurements
 do not isolate its cause. Drop this implementation from the release batch
 and retain the existing Board phase and input handling. The reversed pair
 receipt hashes to `7959025467848b7cec54e6ff78f774bd66a1ee86fc06c6ad40ca3cdde9ff20ca`.
+
+### Admit external-cycle work at the bus call site
+
+The draft moves the absent-provider check into an inline admission function.
+Preview still performs neither publication nor accounting. A committed V30
+cycle continues to count even without a provider, and the publication body
+keeps the 486SX wait and overflow rules. Only `cpu_instructions.c` changes
+(+17/-4), with no new interface or state. On each host width the existing
+bus, fault-event, V30 elapsed and 486 nominal timing checks pass.
+
+The no-PGO receiving pairs share 40 of 41 input archives and match
+2,000,000 retirements, 12,429,020 guest ticks and trace `4b81a34b5fd72b2a`.
+Disassembly confirms that the reference still calls the publication helper
+at memory COMMIT and prepares arguments before the call. The draft checks
+admission before that work. It also changes compiled port routine layout.
+The whole PE text section falls by 1,600 bytes on x64 and 2,752 on x86.
+Short-screen mean process CPU seconds are 2.023 to 2.117 on x64 and
+2.453 to 2.445 on x86.
+
+| No-PGO DOS comparison | DOS VER | First DIR | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64, reference first | 36.526 to 36.884 s | 2.762 to 3.239 s | 1,652 to 1,924 |
+| x64, draft first | 35.784 to 39.232 s | 2.900 to 2.684 s | 1,711 to 1,584 |
+| x86, draft first | 45.029 to 42.308 s | 3.856 to 3.827 s | 2,242 to 2,263 |
+
+Tables give reference to draft in both orders. The x64 DIR result changes
+sign with order, and the x86 DIR difference is small. The removed call is
+verified in the generated path. These runs cannot separate its savings
+from the wider code-generation and host variation. Exclude this draft
+from release: it adds an admission helper and repeated condition checks,
+and the end-to-end measurements show no repeatable benefit.
+
+Receipt SHA-256 values are
+`70d1aa8a3b44466177dc1618d7ed139838905a5b7bbb66123e1c1b90dd307656` (focused tests),
+`a143e2c181e346b7b740d9fe1d9efb2219ebde1db943cb7d3c341b60f81b3af8` (fixed work),
+`b354be6d13270724a3f6046f7314ca55e659a4886de9f6f0fef9b79a1bd68280` (first DOS pairs), and
+`9088f8bf9759b8a724249e702b1d1b467a586ea60f0379ea5a823ac7220a9ed2` (reversed x64 pair).
