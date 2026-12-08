@@ -1286,3 +1286,38 @@ tests on each width. P38 contains the shared source and test changes. P39,
 P40 and P41 deliver the artifacts by product ownership. The matching PGO
 receiving trace and the DOS boot, DIR, input and pause measurements are
 recorded with the sixteen EXE identities in the [release receipt](t594-s7-pic-timing-release-results.json).
+### Separate CPU timing ledgers from Machine ownership edits
+
+The CPU batch consolidates the common timing-ledger priority chain while preserving
+the profile-specific fallback boundaries. The primary model dispatches XLAT, WAIT,
+BOUND and the real-mode LES/LDS forms under their shared 386 admission checks.
+The existing opcode, mode and operand rules remain in effect. The two production
+files change by +74/-123. The CPU timing ledger, string I/O, BOUND, LES/LDS and
+preview tests pass on both widths. The symbolic selector comparison covers
+20,480 cases per width.
+
+The first combined build included three Machine changes for shutdown observation,
+DMA wait service and ROM route ownership. The x64 normalized DIR cost increased
+7.51% and 4.66% in opposite-order pairs. In the split, each candidate changes
+exactly one of the baseline's 41 static archives. All six PGO-off runs match the
+two-million-retirement firmware trace `4b81a34b5fd72b2a` with 12,429,020 guest ticks.
+
+| Width and arm | Cold boot to DOS | First DIR | Host cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64 baseline | 37.643 s | 3.287 s | baseline |
+| x64 CPU only | 35.227 s | 2.901 s | -8.56% |
+| x64 Machine only | 36.432 s | 3.866 s | +1.95% |
+| x86 baseline | 54.451 s | 4.368 s | baseline |
+| x86 CPU only | 52.923 s | 3.820 s | -3.01% |
+| x86 Machine only | 49.416 s | 3.960 s | -1.95% |
+
+The CPU pair is selected for release. The x64 Machine-only DIR increase leaves
+its three changes outside this batch. The linked x64 Machine-only binary adds
+32 static instructions to the Machine execution loop and 18 to the scheduler.
+The ROM read callback drops from 35 static instructions to 11. The CPU timing,
+instruction execution and memory-route functions keep the same instruction
+counts. A second linked comparison keeps the new CPU, shutdown and ROM code
+fixed and removes only the DMA-wait object change. Its exact guest checkpoint
+passes. Here the DMA edit accounts for the scheduler's 18 extra static
+instructions, while the linked Machine run loop keeps the same count. The
+runtime effect of that isolated difference still requires measurement.

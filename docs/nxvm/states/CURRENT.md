@@ -184,3 +184,22 @@ In the separate PGO receiving check, x64 boot and DIR change from 31.883
 and 2.649 s to 30.506 and 2.354 s. x86 changes from 47.180 and 3.617 s to
 40.496 and 3.213 s. Candidate input takes at most 35 ms and pause at most
 15 ms. The original one-second DIR goal remains open. See the [release receipt](../etc/evidence/t594-s7-pic-timing-release-results.json).
+
+P42–P45 consolidate CPU timing selection and primary admission. Both host
+widths match the firmware trace and reduce PGO-off worker cycles per DIR
+retirement by 8.56% on x64 and 3.01% on x86. The Machine-only arm had an x64
+DIR increase and remains outside the release. The [split evidence](../etc/evidence/t594-candidate-disposition.md#separate-cpu-timing-ledgers-from-machine-ownership-edits)
+records exact archive scope and representative DOS results.
+
+All sixteen deployed EXEs have verified hashes, versions and PE widths. Each
+architecture passed 717 unit cases. x86 passed all 48 integration cases in its
+aggregate run. x64 passed 47 of 48 in the aggregate. The MyNES native Window
+pixel assertion again failed in isolation. A diagnostic run received 205 frames
+while the window center hit another window and returned a black sample. The
+unchanged original case then passed in isolation. The [release receipt](../etc/evidence/t594-s7-cpu-ledger-release-results.json)
+retains the initial failure and the passing retry.
+
+The separate PGO receiving comparison matches the two-million-retirement
+firmware trace. Candidate boot and DIR take 28.938 s and 2.332 s on x64, and
+38.596 s and 3.126 s on x86. All ten input echoes take at most 34 ms and pause
+takes at most 19 ms. The original one-second DIR requirement remains open.
