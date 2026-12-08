@@ -32,6 +32,20 @@ static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,
     return mask;
 }
 
+/* Only registration geometry is indexed. Cross-page spans and unfrozen
+ * registrations still admit the complete ordered set. */
+static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,
+    t_ram_data *cache, lib_u32 physical, lib_uptr bytes)
+{
+    if (cache != LIB_NULL && ram->connect.mappings_frozen &&
+        bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
+            (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {
+        return x86_core_machine_memory_route_mask(ram, cache, physical);
+    }
+    const lib_uptr count = ram->connect.device_provider_count;
+    return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;
+}
+
 static lib_uptr x86_core_machine_memory_first_candidate(lib_u64 candidates)
 {
 #if defined(__GNUC__) || defined(__clang__)
@@ -183,11 +197,8 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
         *out_provider_physical = wrapped;
         return LIB_STATUS_OK;
     }
-    const lib_uptr count = ram->connect.device_provider_count;
-    lib_u64 candidates = cache != LIB_NULL && ram->connect.mappings_frozen && bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
-        (wrapped & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))
-        ? x86_core_machine_memory_route_mask(ram, cache, wrapped)
-        : count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;
+    lib_u64 candidates = x86_core_machine_memory_route_candidates(ram, cache,
+        wrapped, bytes);
     while (candidates != 0u) {
         index = x86_core_machine_memory_first_candidate(candidates);
         candidates &= candidates - 1u;
@@ -262,14 +273,20 @@ static lib_bool x86_core_machine_memory_higher_provider(
 /* Byte resolution can change a claimed device access only when a higher
  * partial replacement overlaps the decoded span. Address-line crossings
  * have already been handled, and a raw route outranks every replacement. */
-static lib_bool x86_core_machine_memory_partial_can_split(const t_ram *ram,
+static lib_bool x86_core_machine_memory_partial_can_split(t_ram *ram,
     lib_u32 physical, lib_uptr bytes,
     const x86_core_machine_memory_device_provider *selected, lib_bool cpu_access)
 {
     if (selected->raw_decode) return LIB_FALSE;
     if (bytes > (lib_u64)LIB_UINT32_MAX + 1u - physical) return LIB_TRUE;
     const lib_u64 end = (lib_u64)physical + bytes;
-    for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
+    lib_u64 candidates = x86_core_machine_memory_route_candidates(ram, &ram->data,
+        physical, bytes);
+    /* The selected route belongs to this set. Queries cannot change routes. */
+    if ((candidates & (candidates - 1u)) == 0u) return LIB_FALSE;
+    while (candidates != 0u) {
+        const lib_uptr index = x86_core_machine_memory_first_candidate(candidates);
+        candidates &= candidates - 1u;
         const x86_core_machine_memory_device_provider *candidate =
             &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];
         /* Only preceding replacement providers can partially override this route. */
