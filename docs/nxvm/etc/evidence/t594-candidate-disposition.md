@@ -2288,3 +2288,55 @@ Receipt SHA-256 values are
 `051415b104ca967eb5660ef226989c7b6aafa24dac3f54f6a8ae14f6982ed0ce` (fixed work),
 `ebc2ccb7354a32b9af1d1662660a06414ae10126ca9182ada45e5e6e3a499aaf` (first DOS pairs), and
 `9c431fa95f8a0e1071876d9561f80ce0d6d001e263676c9ead5884331f3dfd40` (reversed x64 pair).
+
+Removing only the early full-record initialization (+4/-3) also passes the
+same six focused checks and both fixed firmware traces. The baseline
+executables are byte-identical to the first comparison. The compiled commit
+function retains the original ordering of its two checks on both widths. The fixed
+screen mean CPU time changes from 1.953 to 2.078 s on x64 and from 2.445
+to 2.391 s on x86.
+
+| No-PGO DOS, initialization alone | DOS VER | First DIR | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64, reference first | 36.927 to 38.067 s | 2.960 to 3.576 s | 1,749 to 2,125 |
+| x86, draft first | 42.456 to 41.038 s | 3.177 to 3.242 s | 1,910 to 1,925 |
+
+The x64 penalty occurs with the original commit ordering intact. The
+isolated draft also lacks the combined draft's x86 DIR improvement. Exclude
+both drafts. The comparison isolates the source edit but does not establish
+which instruction dependencies or code placement produced the host penalty.
+The separate next draft uses the callers' existing one-page check to return
+an identity translation before either page-walk function runs. Cross-page
+operations still go through both preflight records and their existing commit
+sequence. It has no new persistent state.
+
+Receipt SHA-256 values are
+`d007d56c7d1f62d53d353270624312c0f843f6a086bf2a08e76e2085e325388e` (focused tests),
+`923c01b0f97a8619630cc8a11b11dc960075edb496d929836aca96b887902297` (fixed work), and
+`72831e9a8b110c0cbe1d86d747a88f9cdd159b599aa152d17a7f7fa13e1a1681` (DOS pairs).
+
+### Identify which ROM paths serve the DIR workload
+
+The earlier retirement-address histogram cannot distinguish a selected
+immutable ROM provider from a banked System Card route. In an x64 no-PGO
+diagnostic receiver, count directly in both callbacks. Take deltas around
+existing Core run slices so only worker activity enters the counts. The
+same 41 sealed baseline archives were used, with only the two callback
+translation units and the probe observer replaced for instrumentation.
+The elapsed time of this instrumented run is excluded from qualification.
+
+| Phase | Guest retirements | Immutable ROM queries | Immutable ROM reads | Banked card reads | High aperture reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Boot through VER | 47,253,590 | 71,945,366 | 71,945,006 | 45,136,236 | 0 |
+| First DIR | 3,305,472 | 10,689,893 | 10,689,893 | 145,734 | 0 |
+
+DIR performs about 3.23 immutable ROM queries and 3.23 immutable ROM reads
+per retirement. Only 0.044 banked reads per retirement fall within this DIR
+window, despite heavy banked reads at boot. This redirects DIR work toward
+the shared immutable ROM path. It does not assign exclusive host cost, and
+lower-layer RAM and other device traffic were not counted. Any reduction
+must preserve registered precedence, reset aliases, span bounds and the
+fallthrough rules of other device providers.
+
+Probe log SHA-256 `6d4ceba922619fca54f46988b2d4e3b56ab3bc289390ac0f097d8b6873b31dc3`;
+receipt SHA-256 `00532eaec93fed7b66da69207b83efb3dcea36a4ae2a09b76d74a3dd497acf61`.
