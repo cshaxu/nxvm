@@ -331,3 +331,10 @@ two-million-retirement firmware trace.
 The initial x86 slowdown did not recur in the reverse run. Boot, key
 echo and pause meet the recorded limits. The one-second DIR requirement
 remains open on x64 and x86.
+
+P71 takes the native-link policy's target list from the aggregate unit
+build graph after the App tests register. Each width gained seventeen
+unit targets, including fifteen that link X86 Core. All 34 affected units
+passed and a second Ninja invocation had no work. The other 691 executable
+link commands per width and all sixteen released EXE hashes were unchanged.
+See the [link verification and CPU screen](../etc/evidence/t594-candidate-disposition.md#p71-app-unit-links-and-next-cpu-screen).

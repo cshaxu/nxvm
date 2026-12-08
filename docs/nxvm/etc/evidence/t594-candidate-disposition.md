@@ -1627,3 +1627,46 @@ CPU experiment. Code layout receipt SHA-256:
 
 The [P67-P70 receipt](t594-s7-p65-clock-release-results.json) records the full qualification, all sixteen
 product identities and separate PGO receiving results.
+## P71 App unit links and next CPU screen
+
+The repository's existing Release unit-link policy can use the native
+members in GCC fat LTO archives. It now takes the product unit targets
+from the aggregate unit build graph, after the final App tests register.
+The firmware generator remains outside that policy. The prior graph
+left seventeen App tests per width on the ordinary link path. Fifteen
+of those link one or more X86 Core archives.
+
+Comparing the generated Ninja graph before and after the change found
+706 executable link commands per width. Exactly seventeen changed,
+all registered CTest units. Each change adds only the existing
+`-fno-lto` and `-Wl,--gc-sections` flags. The other 691 links per width,
+including product and integration executables, match. The targeted
+builds took 2.35 s on x64 and 2.12 s on x86. All seventeen affected CTest
+units passed on each width, and the immediate Ninja dry run reported
+no work. The sixteen P70 artifacts match their published SHA-256 hashes.
+This records the targeted build time; it does not estimate a full
+release speedup from unrelated earlier builds.
+
+- Graph receipt SHA-256 `5f994c7fa1a3d417552e054bdc8639296a42957fe631865f01546e886de75e53`.
+- Targeted build and test receipt SHA-256 `5045470f1f733c4a63c0a2b8e5bce2a6d69b1f60b04a72a06670193973293af4`.
+
+On the separate CPU screen, the clock-only reference and each draft
+matched the two-million-retirement firmware trace on both widths.
+Each draft replaced only the CPU archive. The table uses the mean of
+two opposite-order runs, in process CPU seconds, with PGO disabled.
+
+| CPU archive | x64 | x86 |
+| --- | ---: | ---: |
+| Reference | 2.055 | 2.500 |
+| Preserve lane normalization order | 2.063 | 2.570 |
+| Initialize opcode traits and remove the write-only marker | 2.156 | 2.445 |
+
+The traits draft shrank `ExecBoundary` on both widths. On x64 the
+watched memory dispatch bodies retained their size and instruction
+counts. On x86 `_execution_refresh` grew from 17,472 to 20,976 bytes even
+though its static conditional branch count went down. The layout
+changes show that the compiler recast more than the edited condition,
+but do not establish the dynamic cause of the timing difference. The
+two drafts remain separate from the shipped source pending this
+distinction. Screen receipt SHA-256
+`0e3b9f2fbb7ca9f78855ae1313159f44a4ef332c40124b2248b09d756d11c2d4`.
