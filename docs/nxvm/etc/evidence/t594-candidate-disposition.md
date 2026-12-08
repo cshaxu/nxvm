@@ -463,3 +463,421 @@ result logs remain as evidence. Cleanup inventory SHA-256: 3f2615178ffb9072c8d5e
 The follow-up removed four obsolete executables from the rejected joint
 CPU and resolver-validation experiments (4,286,765 bytes). Their link
 identities, run receipts and relevant disassembly remain available.
+
+### Compute the instruction-fetch end once
+
+The CPU decoder uses the same exclusive byte offset to check the guest
+instruction-length limit and to record the fetched bytes. The scratch
+change in `_s_read_cs` computes the 32-bit sum once and detects carry by
+comparing the result with the starting offset. For unsigned operands,
+the old widened end exceeds any 32-bit limit on carry and otherwise
+equals the narrow end. The change retains the old 16-bit offset mask,
+the per-profile length limits, fault type and ordering, and the byte-copy
+and retirement record. It adds no member, callback, policy or fetch path.
+The production edit is +7/-5 in one CPU source file.
+
+In the linked Release comparison with PGO disabled, the x86 fetch function
+no longer emits the six carry or borrow instructions used by the widened
+arithmetic. Its disassembly has 166 instructions versus 184, and x64 has
+151 versus 156. These are static counts, not instructions executed on each
+call. Both widths match 2,000,000 retirements, 12,429,020 guest ticks, PC
+`000e4fd5` and timing trace `4b81a34b5fd72b2a`. Four alternating pairs per
+width produced the following medians.
+
+| Host | Baseline CPU | Candidate CPU | Change | Baseline → candidate wall |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 2.406 s | 2.273 s | -5.52% | 2.388 → 2.287 s |
+| x86 | 2.984 s | 2.945 s | -1.31% | 3.041 → 3.026 s |
+
+Fixed-work receipt SHA-256:
+`d9646b2ded0543386656574daf9b05642fcd251e867dc02e85c2fd9f18bd51166`.
+The five existing decode admission, address span, signal/prefetch,
+fault/event and 486 bus timing cases pass on each width with the candidate
+CPU archive. The decode matrix includes the exact 286 and 386 length
+limits and one byte beyond. A separate arithmetic check compares 215,040
+offset, byte count and limit combinations around zero and 32-bit wrap;
+it is not an execution test. Targeted test receipt SHA-256:
+`c97b61221d88309925d0d325299096b9c7e9284608bbcedd107b94f858efdd67`.
+
+In one representative DOS pair per host width, only the CPU archive differs
+among the 41 linked archives. The order is reversed between widths. Both
+arms complete the same DOS commands, ten key echoes and pause. Boot and
+the first DIR have small differences in guest retirement counts, so the
+table also reports DIR worker cycles per retirement.
+
+| Host | DOS prompt, baseline → candidate | First `DIR`, baseline → candidate | Worker cycles per `DIR` retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 53.340 → 46.898 s | 4.665 → 3.425 s | -23.14% |
+| x86 | 56.215 → 54.116 s | 4.320 → 4.246 s | +1.71% |
+
+Select this equivalent arithmetic reduction for release qualification.
+The repeated fixed-work result and emitted code establish less work in
+the fetch function. The guest pairs show no material receiver regression
+and do not establish an end-to-end speedup of the size seen in the single
+x64 pair. The one-second DIR goal is still open. Train PGO separately for
+release. DOS receiving receipt SHA-256:
+`16ede652879c98046c90e27dfb249e38fed007a3d2cfc31aad94b620b1fa3b13`.
+
+### Decode a 32-bit effective address in one path
+
+The isolated ModR/M draft removes the repeated register and segment
+selection under the three memory Mod values. It first fetches the optional
+SIB byte and samples its index, then fetches the original displacement
+width. A single rule selects a register base or the base-five absolute form
+and a single rule selects DS or SS through the existing override pointers.
+Address addition still wraps at 32 bits. Fault exits still precede operand
+publication and the 486 timing observations still use the captured encoding.
+The 16-bit addressing, register-only operands and MOV CR quirk are unchanged.
+The draft is +39/-292 in `cpu_instructions.c` with one immutable table of
+eight register offsets, no API or new mutable state.
+
+The existing CPU operand-address fixture with a scratch-only matrix passes
+against both CPU archives on both host widths. Each arm exercises all 789
+32-bit memory ModR/M and SIB forms, with and without an explicit DS override,
+on both 80386 and 486SX. It executes MOV, checks the value read from the
+selected segment and checks the resulting instruction pointer. The combined
+output and archive identities hash to
+`16f93d37fda824fc41f563aa761fa55e0cbab21a660c0c114d0054150198eecb`.
+
+The linked no-PGO decoder symbol span including alignment falls from 4,208
+to 2,256 bytes on x64 and from 4,448 to 2,224 on x86. This is a reduction
+in generated code size. A separate extension of the existing decode admission
+fixture injects fetch failures byte by byte in four forms: SIB with no base,
+SIB with disp8, SIB with disp32 and absolute disp32 without SIB. Both variants
+pass on both host widths. Fault receipt SHA-256:
+`5f34920fa9ba1e3c7ae5de87788c21809eafc4e489d0b3c3a1663dc442d3aaa8`.
+Keep this change outside the frozen fetch-bounds release. An unprofiled
+million-instruction load/jump comparison preserves 5,000,000 guest ticks
+on 386 and 4,600,000 on 486SX for both address sizes. The x64 32-bit address
+case moves by +0.35% on 386 and -4.89% on 486SX in host cycles per retirement.
+The unchanged 16-bit address checks range from -6.90% to +1.71% across the
+two widths and profiles. The initial x86 32-bit address checks move by
++3.58% on 386 and +29.82% on 486SX.
+
+The 486SX increase does not repeat with the same binaries. Six interleaved
+recheck pairs on the same logical processor give median paired changes of
+-1.19% in host cycles, -6.06% in host CPU time and -5.16% in wall time. The
+two stock-to-stock controls differ by +1.65% and -14.08% in host cycles.
+Both binaries retain 4,600,000 guest ticks and the same register result in
+every run. The initial result and its recheck were obtained while the
+separate fetch-bounds release job was active. They cannot establish a
+precise throughput gain or isolate the cause of the initial difference.
+The x86 decoder loses static stack references (197 to 98) and its linked
+fetch helper retains the same instruction count. Neither fact attributes
+the initial time difference to a specific branch or load. Repeat the
+representative 32-bit receiver after release load ends before adoption.
+
+Throughput and exact-binary recheck receipts respectively hash to
+`9ff3daa8362113cc95d4763dd1d439dc5478b6fcdcd02afdfaaf5fda205f2156` and
+`12d2bcdfe944866871656f4741eb7968d27b887c36d30b7d57eea8f7e4dd41c2`.
+
+The follow-up draft gives SIB and both ModR/M register operands the same
+width-aware register lookup. The three immutable offset tables retain AH,
+CH, DH and BH as distinct aliases. The register field still selects a
+segment or opcode extension when its width is zero. Invalid widths retain
+the existing error and operand-fetch order. The combined draft changes the
+current CPU source by +77/-511 without a layout or public interface change.
+The combined address, byte-by-byte fetch failure and existing GPR MOV tests
+pass on both host widths against both CPU archives. The receipt hashes to
+`098d37e7c7cd956c55bd205a3ef88132d3d80eacdd798214283163339831d276`.
+Keep this follow-up out of the current release. Four unprofiled alternating
+pairs per case preserve the fixed retirement, guest timing and register
+checkpoints on both widths. Host-cycle medians vary by workload and width.
+
+| Host | CPU | 32-bit addresses | 16-bit addresses | Register-only |
+| --- | --- | ---: | ---: | ---: |
+| x64 | 386 | -2.10% | +4.09% | -0.28% |
+| x64 | 486SX | +4.22% | +2.22% | +0.89% |
+| x86 | 386 | -1.44% | -3.39% | +4.23% |
+| x86 | 486SX | -3.63% | +3.05% | +0.07% |
+
+No case repeats the large x86 486SX loss from the first draft. Many
+individual pairs move more than the median. These runs occurred during the
+separate fetch-bounds release build, so retain them as a regression screen
+and run the representative receiving comparison after the release load
+ends before selecting this source. The address and register receipts hash
+respectively to
+`780cfa49be32b31cfbc2fc6b539fa1094a8ffff9bef5c7b3d90ebe712c67332e` and
+`67f2998d73255bcf7dd0ca7f9b740f35aa5f9019b4cb9b3217372cfe2c11d99f`.
+
+### Attribute the remaining DIR work
+
+A scratch MyOB300 receiver uses the existing copied retirement observer
+to count guest instruction locations, 32-bit addressing, memory operands,
+port operations and repeat phases during DIR. It leaves the executable
+under release qualification unchanged. Counts are diagnostic and observed
+wall times are not release comparisons.
+
+The first observer run exited after requesting resume and submitting Enter
+without awaiting input admission. It produced no usable DIR counts. A retry
+with a resume acknowledgement reached F1 after 98.816 seconds and exhausted
+its 190-second wrapper budget during DOS boot while the separate x64 release
+links were active. The updated scratch receiver requests the observer at
+the existing Core run boundary on the execution thread, so it no longer
+pauses and resumes the app to attach.
+
+After the x64 links completed, the updated observer completed boot, `VER`,
+`DIR CONFIG.SYS`, ten key echoes and pause. The x64 unit runner was active,
+so only instruction distribution is used. It counted 3,291,136 retirements
+and 14,190,276 source ticks from the DIR input boundary to the ready frame,
+with no dropped table entries. There were 736,075 memory ModR/M forms
+(22.37%), 59,730 repeat phases (1.81%), 6,173 port operations (0.19%) and
+zero 32-bit addresses. The 32 hottest linear PCs account for 31.03% of
+retirements, with none above 0.97%. All 32 are in `0xEDxxx`, within the
+board's installed option ROM address range. The observer identifies linear
+PCs rather than which live provider supplied each byte. These are retired
+instruction shares rather than host time shares.
+
+Prioritize 16-bit instruction fetch and shared routed access for DIR. Keep
+32-bit effective-address cleanup under separate correctness and throughput
+evaluation. The address-size count supplies no DIR acceleration mechanism
+for that part of the draft. The histogram receipt hashes to
+`1d939cb9ceb672e6d7c7fd38e20c4407cacba6f4c9e622ffce48ad902e3008cb`.
+
+### Reuse decoded page geometry for partial-route checks
+
+The earlier whole-guest memory counter recorded 792,954,626 candidate
+checks for possible partial splits and zero actual split reads. That count
+predates later routing changes. It identifies repetitive geometry work but
+does not establish its share of current host time.
+
+The scratch draft uses the existing decoded page candidate mask for the
+partial-route check after a complete route has accepted a word. The mask
+admits overlapping registrations on the same decoded page. The loop still
+applies replacement precedence, CPU-only admission and the exact byte-span
+overlap checks. A cross-page span or unfrozen registration still walks the
+full ordered set. Mask misses use the existing rebuild and reindex path.
+The draft keeps the rank guard and provider callbacks and shares the current
+route cache. It is +22/-7 in the single private shared memory implementation.
+
+Both host widths pass the existing memory-device registration, immutable ROM
+and prefetch boundary, and ROM route transaction tests. The MyOB300 firmware
+checkpoint matches 2,000,000 retirements, 12,429,020 guest ticks, PC `000e4fd5`
+and trace `4b81a34b5fd72b2a` before and after on both widths. The respective
+routing and checkpoint receipts hash to
+`6746148254d50afaee104825568c5e94bb15291e6eb4cb935dd35a48e89cb207` and
+`3af20f0b24a76c84e9e43d685f2cf5c65aa914a7fed8ebd1b3c95470c4760954`.
+
+In a separate instrumented x64 run of the same checkpoint, both arms invoke
+the partial-route check 12,165,053 times and admit a possible split 65,536
+times. Registrations visited fall from 55,317,379 to 12,165,053, a 78.0%
+reduction. The positive count measures admission to byte-level resolution.
+It does not measure completed split reads. Guest retirement, ticks, PC and
+timing trace remain identical. These instrumentation runs overlapped the
+frozen release build and provide work counts rather than host timing.
+Count receipt SHA-256:
+`ffa8b5536ef31c4d7f69f6e272c8ef6372650afe7a2085d0456b31d03e0ba5df`.
+The probe still needs an uninstrumented receiving comparison before release
+selection.
+
+The uninstrumented MyOB300 receivers are linked for both host widths. Within
+each pair, 40 of the 41 linked archives are byte-identical and only the X86
+Core Machine archive changes. The comparison input receipt records both
+executable hashes and hashes to
+`1188d1ca88891efd78b4d2db3e0c1495c2d3725f85c7b089772fc4dfc83f710c`.
+Run these preserved binaries after release qualification load ends.
+
+The refinement exits before iteration when the set has at most one member.
+The caller already selected a non-raw route from the same registration
+geometry, and the query contract is observational. The only candidate in
+a singleton set is therefore the selected route itself. This fast exit
+cannot hide an earlier partial replacement. It adds two lines to the page
+mask draft and retains normal ordered checks for larger sets.
+
+The instrumented x64 run matches the same guest checkpoint and keeps
+12,165,053 calls and 65,536 possible splits. It visits 262,174 candidates,
+97.8% fewer than the first page mask draft and 99.5% fewer than the original
+ordered scan on this checkpoint. The count still measures work rather than
+host timing. The singleton receipt hashes to
+`d13e5ec9b493bbce7ad6730bfe1662ad03c9115a4c20c43d1c165e3f113c5da4`.
+
+The uninstrumented refinement passes memory-device registration and ROM route
+transactions on both widths. It matches the same MyOB300 firmware checkpoint
+on both widths. The test and checkpoint receipts respectively hash to
+`acf72057f49b07c5668eca631a19f2729e4ca91ca8a4b22c23492ab34882f708` and
+`bf937c5a7178ed76fbc992aa5df74205c7de3994112cb1d4fc6e76a5c5f6f85c`.
+Use the refined candidate in the receiving comparison. Reuse each prior
+baseline binary when all its linked archive identities still match.
+
+The refined DOS receiver pair is linked and hash-checked on both widths.
+Only the X86 Core Machine archive differs within either 41-archive pair.
+The x86 baseline was reused. The x64 baseline was relinked after the
+Emulator Product archive was refreshed, so both x64 arms still use exactly
+the same Emulator Product. The input receipt hashes to
+`c164539e00867788eb830891b9a63cce55495e0e3dcf983854b35b802661c432`.
+
+### Keep fetch provenance scoped to the bus read
+
+The current `_s_read_cs` saves and restores the access provenance around
+both the prefetch hit and bus read paths. The hit copies bytes into decoder
+locals or instruction fields and does not call the bus. The candidate moves
+the save and restore into the bus read branch, preserving the temporary
+instruction-fetch tag and its restoration even when the read raises a guest
+fault. The fetch callers and their forwarding helpers do not alias this tag.
+
+Matched Release links with PGO disabled confirm that the x64 and x86
+prefetch hit paths both lose one load and one store of the tag. The tag
+accesses still surround the bus read. The comparison changes only the CPU
+archive in each receiver. The source candidate is outside the frozen fetch
+bounds release. MyOB300 matches the baseline on both widths at 2,000,000
+instructions, 12,429,020 guest ticks, PC `000e4fd5` and timing trace
+`4b81a34b5fd72b2a`. The checkpoint receipt hashes to
+`762321b94952bf87a33d063068e9f6a6552116da0d96a797d84723fe154ce477`.
+Decode admission, address span, execution signal and prefetch, execution
+fault events, and bus timing pass on both widths. The focused test receipt
+hashes to `c97b61221d88309925d0d325299096b9c7e9284608bbcedd107b94f858efdd67`.
+Measure throughput after the release build load ends.
+
+The DOS receiving comparison now has three Release builds per host width
+with PGO disabled. The first is the frozen fetch-bounds baseline, the second
+adds the page-mask singleton route, and the third adds bus-only fetch
+provenance. Of 41 linked archives, only Machine changes at the first step
+and only CPU changes at the second. The x64 baseline and route executables
+were reused. The x86 set was relinked against one captured Emulator Product
+archive after the active build refreshed its metadata. The verified archive
+matrix hashes to
+`50db33e33dbf0c141bd4b6c8188fff92cd04d3046fc2e3ba7ddc80d2c3fee157`.
+
+The combined receiver matches the same MyOB300 instruction, tick, PC and
+trace checkpoint on both widths. The actual DOS throughput comparison is
+pending. The three-arm sequence measures the route contribution and the
+added CPU contribution in one run per width, with the order reversed for
+the second width.
+
+### Scheduler ownership review
+
+The in-tree callers that enqueue Core timeline events are test fixtures.
+Production board work instead supplies deadlines through the existing
+attachment and progresses through its two advance phases. Speeding up the
+heap's event-slot search therefore has no current product workload. Deleting
+the Core event path would remove the ordered delivery exercised by the SMI,
+RSM and reset boundary fixtures. The earlier empty-heap ablation cannot
+establish equivalence for those cases.
+
+The scheduler also checks clock bounds after trace publication. Whole-path
+deduplication cannot treat this as an immediately adjacent duplicate because
+trace publication can invoke a synchronous observer. No scheduler source
+change is included in the current batch.
+
+### Use one owner for retirement timing results outside V30
+
+An instruction-level pass over the saved no-PGO profile locates the
+stack-to-context timing result handoff in `_execution_refresh`. Two stores
+in that handoff account for 49 of its 138 x64 samples across the run, and
+one store accounts for 21 of its 157 x86 samples. The DIR window contains
+only four and one samples respectively at those instructions. These counts
+locate repeated work and are too small to predict a DIR latency gain.
+
+The timing evaluators already set form, repeat, allocation and
+formula fields in the execution context. The draft removes the second
+result struct and carries only the scalar ticks locally until the existing
+publish point. It keeps selection order, formulas, event-tick accumulation,
+and the caller's existing cleanup on selection failure. The V30 code keeps
+its existing result path. The draft changes one private source file by
+53 insertions and 69 deletions. Matched Release links remove the full
+result copy in the generated x86 path. The x64 compiler also changes
+inlining, so the executed cost still needs a matched comparison. Both host
+widths match the exact two-million-instruction MyOB300 firmware checkpoint.
+This draft is separate from the frozen release.
+
+The 486 dependency-boundary fixture fails on both host widths against both
+the candidate and its saved no-PGO baseline. The qualification build of
+the frozen release passed this same fixture on x64. The saved archive was
+assembled by replacing three CPU members after the internal CPU layout
+changed, retaining two older members. In particular, `cpu.c` clears the
+relocated GPR-write field during debug and entry operations. Rebuild all
+CPU archive members with the current private header before interpreting
+these scratch tests or the dependent no-PGO MyOB300 timings. The frozen
+release uses the normal Ninja build with header dependencies.
+
+After rebuilding all five CPU archive members for each width, the same 486
+nominal fixture passes against both the baseline and the single-owner
+candidate on x64 and x86. Source selection will use fresh no-PGO receivers
+linked against that consistent archive lineage.
+
+All eight focused timing receivers now pass against the rebuilt candidate
+on each width. They cover the 8086/80186/80286 base ledgers, 80386 secondary
+integer timing, the cross-profile preview boundary, 486 nominal and repeat
+timing, and fault/interrupt entry. The test receipt hashes to
+`84763e8c606e9c0b67babe6bc67cb9691e3c533ba6dac4c2c9408ac1cac65bcc`.
+
+The rebuilt receiving matrix contains the previous published fetch code,
+the current bounds change, then the page-mask route, bus-only provenance,
+and single-owner timing additions in sequence. Each comparison replaces
+only the responsible archive among 41. The verified archive matrix hashes
+to `13c676f3f768b279bd386c6834c129a6556ecb8710579bb125d1d4c76a6578e2`.
+
+The corrected x64 pair reaches the DOS prompt in 38.604 s on the previous
+fetch code and 37.674 s on the bounds change. First DIR changes from 3.177 s
+to 3.100 s. Both builds match the two-million-instruction timing checkpoint.
+This is one matched pair, with the x86 and later candidate results pending.
+
+The route-only x64 build records 3.048 s for DIR and 1,748.89 worker
+cycles per retired instruction. Adding fetch provenance removal records
+3.583 s and 1,908.22 cycles per instruction in the first pair. The
+byte-copy path still loses its provenance load and store. The generated
+x64 stack frame has the same size and register saves. However, the link
+moves 1,408 of 1,617 common text symbols, including `ExecInit` by 32 bytes
+and `ExecIns` and `_execution_refresh` by 64 bytes. This establishes a
+layout change alongside the removed work. A reverse-order repeat is
+needed before attributing the slowdown, and the timing-result candidate
+needs a route-only comparison that excludes the provenance change.
+
+In the x86 baseline and provenance runs, only 22 ms and 69 ms of DIR wall
+time lie outside recorded Core calls. The measured Core wall intervals
+exceed worker CPU time by 1.706 s and 2.985 s respectively. The positive
+wall gap therefore occurs inside the execution interval, where host
+descheduling or a blocking provider can contribute. It is not measured
+CPU execution cost. The route-only and full timing runs respectively
+show smaller gaps of 0.357 s and 0.092 s.
+
+The corrected first no-PGO comparison completed all ten receivers. Every
+receiver reproduced the fixed firmware checkpoint. Input maxima were
+34–61 ms on x64 and 34–82 ms on x86. Pause took 11–18 ms and 9–17 ms,
+respectively. Wall-time DIR never met the one-second requirement. The
+verified measurement receipt hashes to
+`de5f03f0dd2b9273f908048c38d0be37819fd02c7b7f2473c212b1710bb3f74e`.
+
+| Cumulative source | x64 boot / DIR, s | x86 boot / DIR, s | x64 / x86 DIR worker cycles per instruction |
+| --- | ---: | ---: | ---: |
+| Previous published fetch | 38.604 / 3.177 | 83.384 / 6.149 | 1814.28 / 2475.69 |
+| Fetch bounds | 37.674 / 3.100 | 57.782 / 5.946 | 1800.70 / 2583.53 |
+| Page-mask route | 37.396 / 3.048 | 56.403 / 3.889 | 1748.89 / 2184.32 |
+| Bus-only provenance | 41.580 / 3.583 | 61.343 / 7.132 | 1908.22 / 2483.24 |
+| One timing result owner | 38.873 / 3.205 | 50.720 / 3.632 | 1795.14 / 2113.30 |
+
+The x86 bounds comparison changes DIR and boot wall time in the favorable
+direction while increasing DIR cycles per instruction by 4.36%. Verify the
+x86 pair in the opposite execution order before treating the normalized
+change as repeatable. The route candidate has favorable wall and worker
+results on each width in this first comparison. Provenance removal shows a
+material adverse signal. The timing candidate needs a direct test with the
+route change and the existing fetch provenance.
+
+The x86 repeat uses the same binaries, fixture and host core in the reverse
+order. Previous fetch to bounds changes boot from 53.879 s to 51.580 s,
+first DIR from 4.065 s to 3.857 s, and DIR worker cycles per instruction
+from 2252.67 to 2249.58. The earlier normalized regression does not repeat.
+Retain the bounded fetch change in the qualified release.
+
+The reverse x64 provenance pair changes route-only DIR from 3.220 s and
+1881.72 cycles per instruction to 3.153 s and 1839.06 cycles with the
+provenance change. Both measures reverse the first pair's direction, so
+the first slowdown is not reproduced on x64. Keep the separate x86
+question and the independent timing-result measurement open.
+
+The timing-result change directly on the route-only source reproduces the
+fixed firmware checkpoint on each width. The x64 pair changes DIR from
+3.220 s to 3.159 s and worker cycles per instruction from 1881.72 to 1808.19.
+The x86 pair changes DIR from 3.630 s to 3.834 s and cycles per instruction
+from 1997.81 to 2229.41, with worker CPU time increasing from 3.328 s to
+3.734 s. Preserve this x86 regression as a separate investigation. The
+reverse-comparison results hash to
+`d4e9270cec1e5b8b873fb5bf0299805107a7fdf2a0ba48e3ba48a4aadcf9cf16`.
+
+In the exact x86 timing-route receiver pair, the optimizer shrinks the
+aligned `_execution_refresh` span from 19,008 to 16,544 bytes and moves
+969 of 1,499 common text symbols. The caller `x86_core_machine_run` retains
+its address and span. This narrows the next check to execution layout or
+remaining work in and below CPU refresh. Use the fixed firmware prefix to
+compare identical retirement work without another series of DOS boots.

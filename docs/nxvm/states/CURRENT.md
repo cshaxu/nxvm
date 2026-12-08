@@ -10,7 +10,7 @@
 | Candidate Proposal | [Execution latency](../proposals/m5-x86-execution-latency.md) S7 and [route coverage review](../etc/evidence/t594-s7-route-coverage.md). [S6 receiving](../etc/evidence/t594-s6-receiving-results.json) remains the release comparison baseline. |
 | Files And ABI Surface | X86 Core memory range interface and MyOB300 card, board and product composition. Estimated production +165/-65 across ten files, one exported Shared range reindex operation and existing App-local wiring adaptations. The follow-up changes Shared X86 Core and X86 NXVM, existing Core/X86 NXVM and MyPC110 tests, and four manifests. The CPU diagnostic descriptor gains one opt-out for supplemental formula details; standalone CPU callers and attached observers retain full observation. |
 | Applicable Rules | NXVM guide, CONTRIBUTING, shared execution, architecture, coding and document rules, NXVM architecture, layout, roadmap and source policy. |
-| Verification | Compare cached and uncached range observations, prefetch witnesses and notifying moves, partial and unaligned spans, reset/reprogramming, independent owners and failed installation. Run focused and full cached dual-width unit and integration qualification and publish sixteen EXEs. Match firmware trace and real DOS boot, DIR, input and pause. Retest callback ownership, clock phase, interrupt and retirement observations, keyboard/DMA deadlines, and peer x86 receivers with the combined binaries. |
+| Verification | For each candidate batch, run the modified component and its inward dependency unit suites, reusing passing results from identical inputs. Use a representative downstream product test that exercises the changed contract. Add receivers only for distinct affected paths. Compare matching Release builds with PGO disabled. For the selected release batch, run full cached dual-width unit and integration qualification once and publish sixteen EXEs. Match firmware trace and real DOS boot, DIR, input and pause. Retest callback ownership, clock phase, interrupt and retirement observations, keyboard/DMA deadlines, and peer x86 receivers with the combined binaries. |
 | Expected Markers | Prefetched bytes remain valid under the metadata-only path; explicit notifying moves retain their previous behavior. Equal fixed-work results and exact guest ticks. T594 retains boot 60 s x64/90 s x86, DIR 1 s, input 250 ms and pause 1 s. |
 | Asset Needs | Stable Ninja and ccache, read-only original inputs and disposable copies. Hidden jobs under build/t594-s7, -j8 build, probe <=300 s, build/test <=3600 s, no progress <=600 s, temporary files <=4 GiB. |
 | Reporting Requirements | Record actual deltas, the single resolver and register owner, controlled performance evidence and limits, exact coverage and sixteen artifact identities. |
@@ -91,3 +91,37 @@ The exact-binary PGO recheck reached first DIR in 2.650–2.680 s on x64
 and 3.957 s on x86. This follows an adverse initial pair, which is
 retained in the receipt. Neither width meets the original one-second
 target. S7 remains open for acceptance.
+
+The next frozen release candidate computes the same instruction-fetch end once
+in X86 Core CPU. The existing decode limits and fault behavior are preserved.
+Five targeted tests pass on both host widths. Exact firmware checkpoints and
+representative MyOB300 DOS comparisons were completed with PGO disabled.
+The [comparison](../etc/evidence/t594-candidate-disposition.md#compute-the-instruction-fetch-end-once)
+records the small x86 cycle increase in the single DOS pair and the reduced
+fixed-work CPU time on both widths. Qualify sixteen artifacts and both
+full test inventories once for this selected source. The first DIR target
+remains open.
+
+The saved no-PGO comparisons reused CPU members across a private layout
+change. Treat those benchmark measurements as provisional. Use a consistent
+CPU archive rebuilt from the current headers for source selection. The
+normal Ninja release build tracks the header dependencies and has its own
+qualification evidence.
+
+The frozen release passed all 717 unit and 48 integration tests per host
+width. The x86 link interruption was recovered in the same Ninja tree.
+All sixteen artifact identities, PE widths, versions and hashes were
+verified.
+
+The reversed x86 no-PGO pair confirms the fetch-bounds change for release.
+Cold boot changes from 53.879 s to 51.580 s, first DIR from 4.065 s to
+3.857 s, and worker cycles per retired instruction from 2252.67 to
+2249.58. The first pair's 4.36% cycle increase does not repeat. The
+other candidates remain outside this release.
+
+The separate PGO receiving check passed the fixed firmware checkpoint and
+completed cold boot, DIR, ten inputs and pause on both widths. The selected
+build reached DOS in 30.514 s on x64 and 47.148 s on x86. First DIR was
+2.621 s and 4.611 s respectively, above the one-second requirement.
+The [release receipt](../etc/evidence/t594-s7-fetch-bounds-release-results.json)
+records the test inventory, binaries and separate no-PGO and PGO outcomes.
