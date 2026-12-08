@@ -307,3 +307,27 @@ transaction-layout trials remain out of production after the paired DOS
 comparisons. The P65 product identities are unchanged. The next clock
 and CPU comparisons start from the restored P65 source baseline.
 See the [candidate disposition](../etc/evidence/t594-candidate-disposition.md).
+
+P67-P70 publish the Core single-tick clock conversion.
+Both host widths passed 717 unit and 48 integration tests. The sixteen EXE
+identities, verified test counts and no-PGO comparison appear in the
+[release receipt](../etc/evidence/t594-s7-p65-clock-release-results.json).
+
+| Host width | Previous unit build and test | Current unit test stage | Current CTest |
+| --- | ---: | ---: | ---: |
+| x64 | 464.59 s | 360.63 s | 359.13 s |
+| x86 | 347.04 s | 229.46 s | 228.26 s |
+
+The matched PGO comparison replaces only the original clock object
+in the reference Machine archive. Both runs match the
+two-million-retirement firmware trace.
+
+| Host width | Boot | First DIR |
+| --- | ---: | ---: |
+| x64 | 35.348 to 32.485 s | 3.032 to 2.798 s |
+| x86 | 44.230 to 48.461 s | 3.732 to 4.024 s |
+| x86 reverse order, same binaries | 44.324 to 41.984 s | 3.723 to 3.372 s |
+
+The initial x86 slowdown did not recur in the reverse run. Boot, key
+echo and pause meet the recorded limits. The one-second DIR requirement
+remains open on x64 and x86.

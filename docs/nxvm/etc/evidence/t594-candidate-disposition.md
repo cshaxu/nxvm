@@ -1584,3 +1584,46 @@ registrations. All P65 EXE hashes remained identical. Proof hashes are
 for the grouped trial and
 `61a9c645cf591633bb009de07654e7f7e730525b757b574111fd9e5eca070fd6`
 for the restored graph.
+
+### Admit exact single-tick clock conversion
+
+The existing code first rejects an accumulated value below the clock
+denominator. In its 32-bit conversion path, subtract the denominator
+once. If the difference is smaller than the denominator, the quotient
+is one and the difference is the next phase. Larger deliveries keep
+the existing quotient and remainder, and the 64-bit path stays intact.
+The candidate adds five lines to the private Core clock implementation.
+
+The arithmetic comparison matches 870,229 cases. The observed x86
+MyOB300 firmware run encountered 761,508 one-tick conversions and 168
+larger conversions among the nonzero, nonidentity cases. The current
+P65-based clock and scheduler fixtures pass on both widths. The
+forward/reverse, no-PGO firmware comparison preserves 2,000,000
+retirements, 12,429,020 ticks and the full trace. The x64 clock-only DOS
+pair takes 40.390 to 42.787 s to boot and 3.389 to 3.442 s for DIR.
+Worker cycles per DIR retirement are 1,661 to 1,658. This pair shows
+neither a clear speedup nor a material DIR regression. Clock-only
+DOS receipt SHA-256:
+`a40bc45ba14ee25400d6003caf19507a4cb9ea1b305fca2891fc472d5d80d8eb`.
+
+The paired no-PGO CPU and clock bundle improves x86 boot and DIR but
+repeats the x64 DIR regression. From the same baseline, the first x64
+pair changes 2.684 to 2.980 s and the reverse pair changes 2.680 to
+3.570 s. The x86 pair changes 4.457 to 3.768 s. Both retain the fixed
+trace. Leave the CPU bundle outside the selected release. Its paired
+receipt SHA-256 is
+`97e7e3c289b51a7e071e88093f6161bc6386bff2db275e320c11dcc30c167dff`.
+
+Comparing the clock-only and combined binaries isolates one substituted
+CPU archive. On x64 GCC expands `_kma_write_physical` from 1,824 to
+3,648 aligned bytes and duplicates external-cycle publication and bus
+completion calls in its generated body. `_execution_refresh` grows
+from 16,960 to 17,696 aligned bytes. The x86 write body grows from
+1,648 to 1,744 aligned bytes. Static size and placement differences do
+not establish which blocks account for the measured cycles. Keep
+physical address normalization in its original location in the next
+CPU experiment. Code layout receipt SHA-256:
+`249818e3ef897ae54f0805216cc32777b375d7a0f8616819ef838e6c1fcf7d51`.
+
+The [P67-P70 receipt](t594-s7-p65-clock-release-results.json) records the full qualification, all sixteen
+product identities and separate PGO receiving results.
