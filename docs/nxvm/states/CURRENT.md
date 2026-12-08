@@ -204,7 +204,7 @@ firmware trace. Candidate boot and DIR take 28.938 s and 2.332 s on x64, and
 38.596 s and 3.126 s on x86. All ten input echoes take at most 34 ms and pause
 takes at most 19 ms. The original one-second DIR requirement remains open.
 
-P46–P49 narrow reset-vector fetch admission, query the board reset policy
+P46-P49 narrow reset-vector fetch admission, query the board reset policy
 only during CPU shutdown, and reuse the admitted immutable-ROM span in its
 dispatch callbacks. The [split and cumulative evidence](../etc/evidence/t594-candidate-disposition.md#screen-reset-fetch-and-machine-callback-reductions-on-p45)
 records the small x64 cycle cost and the x86 decrease in the no-PGO pair.
@@ -220,3 +220,23 @@ Boot/DIR change from 29.628/2.341 s to 28.753/2.364 s on x64 and from
 38.569/3.114 s to 38.235/3.049 s on x86. Candidate key echo stays within
 50 ms and pause within 22 ms. The original one-second DIR requirement
 remains open.
+
+The next frozen batch moves bus hardware effects out of the trace observer,
+removes redundant WAIT and non-486SX read-completion calls, and reuses one
+span decision for physical reads and writes. The [matched no-PGO comparison](../etc/evidence/t594-candidate-disposition.md#select-transaction-ownership-and-cpu-memory-boundary-reductions-after-p49)
+preserves guest timing and reduces DIR cycles per retirement by 4.39% on
+x64 and 5.27% on x86.
+
+P50-P53 passed 717 unit and 48 integration cases per host width.
+The sixteen deployed EXEs and both matched comparisons are recorded in the
+[release receipt](../etc/evidence/t594-s7-joint-core-release-results.json). The MyNES native-window test on x64 failed its first pixel read and passed in isolation with the unchanged test executable. The receipt retains both outcomes.
+
+The PGO comparison preserves the two-million-retirement firmware trace:
+
+| Host width | Boot | First DIR |
+| --- | ---: | ---: |
+| x64 | 28.597 to 28.917 s | 2.342 to 2.410 s |
+| x86 | 37.735 to 38.732 s | 3.018 to 3.097 s |
+
+The maximum key echo was 34 ms and maximum pause was 24 ms.
+The original one-second DIR requirement remains open.

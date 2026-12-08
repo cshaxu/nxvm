@@ -1353,3 +1353,37 @@ batch, as do the two slower timing candidates. The string/port table adds a
 dependent indexed load, and the linked timing-origin candidate increases the
 integer selector's static stack references from 184 to 228. These findings
 show differences in generated code. They do not measure executed spill work.
+
+### Select transaction ownership and CPU memory-boundary reductions after P49
+
+The bus transaction now clears the DMA snoop latch at BEGIN and invalidates
+external-cycle locality at DMA HOLD acknowledgement, before publishing each
+event to an observer. Release no longer binds the transaction trace callback.
+The hardware transitions retain the same placement with or without tracing.
+The grouped fields occupy the same total Machine allocation on both widths.
+The existing transaction observer test checks that BEGIN sees a cleared latch.
+
+The other selected changes let the CPU's existing WAIT deadline supply the
+only later TEST sample, reuse the physical span decision in read and write,
+and call the 486SX read-completion ledger only from its admitted path.
+The four changes total +160/-200 source lines, four existing test files
+total +32/-23, and no new test target, public API, stored clock or executor
+is introduced. The obsolete standalone WAIT poll declaration is removed.
+
+In the single matched no-PGO comparison, 39 of 41 archives are identical.
+The CPU and Machine archives are the only differences. Both widths match
+the two-million-retirement firmware trace and all 12,429,020 guest ticks.
+
+| Width | Boot | First DIR | Cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 34.925 to 33.185 s | 2.778 to 2.645 s | -4.39% |
+| x86 | 44.488 to 41.041 s | 3.513 to 3.321 s | -5.27% |
+
+Candidate key echo stays within 35 ms and pause within 19 ms. The original
+one-second DIR requirement remains open. The raw matched receipt hashes
+to `ff06ef5555cfd91c94557f35d0268cefed773d51b1b34593d5bd0b415f120f7d`. This qualifies the combined sources for the
+normal release gate. No per-edit full suite was repeated.
+
+The [P50-P53 release receipt](t594-s7-joint-core-release-results.json) records both full host-width
+inventories, all sixteen deployment identities, and the separate PGO
+receiving comparison. The MyNES native-window test on x64 failed its first pixel read and passed in isolation with the unchanged test executable. The receipt retains both outcomes.
