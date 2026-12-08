@@ -157,7 +157,7 @@ The original combined increase is retained in the evidence. The source
 reduction has no repeatable combined performance gain established yet.
 See the [decoder and cumulative evidence](../etc/evidence/t594-candidate-disposition.md#compact-the-16-bit-modrm-base-selection).
 
-P34�P37 publish the three selected reductions. Cached Release qualification
+P34–P37 publish the three selected reductions. Cached Release qualification
 passes 717 unit and 48 integration tests on each host width. All sixteen
 EXEs have verified PE widths, versions and SHA-256 identities. The default
 NXVM EXEs match the exact artifacts rebuilt and deployed by integration.
@@ -171,3 +171,16 @@ from 3.238 to 4.027 s. Reversing the same x86 binaries changes boot from
 Candidate input stays within 48 ms and pause within 16 ms. The x86 DIR
 increase did not reproduce. The one-second requirement remains open on both
 widths.
+
+P38–P41 deliver the narrower PIC countdown, single in-service priority
+selection and CPU timing classifiers. Both widths pass 717 unit and 48
+integration tests. All sixteen deployed EXE identities match the release
+evidence. The no-PGO comparison preserves the fixed guest trace, with DIR
+worker cycles per retirement changing by −0.15% on x64 and +0.32% on x86.
+The ModR/M register rewrite stays outside this release after its repeatable
+x86 regression. See the [candidate dispositions](../etc/evidence/t594-candidate-disposition.md#select-combined-pic-and-timing-reductions-after-p37).
+
+In the separate PGO receiving check, x64 boot and DIR change from 31.883
+and 2.649 s to 30.506 and 2.354 s. x86 changes from 47.180 and 3.617 s to
+40.496 and 3.213 s. Candidate input takes at most 35 ms and pause at most
+15 ms. The original one-second DIR goal remains open. See the [release receipt](../etc/evidence/t594-s7-pic-timing-release-results.json).

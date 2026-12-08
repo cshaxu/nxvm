@@ -1216,3 +1216,73 @@ to `f373c94582597f9c2e6a636d60646d464aacabace94f245e4e1f4164cd126eef`.
 The shared baseline lets the next DOS comparison cover both candidates
 with one baseline boot per width. Receiver performance remains unmeasured;
 both edits are outside the frozen release.
+
+### Select combined PIC and timing reductions after P37
+
+Both timing edits share the existing CPU timing source. The primary
+classifier uses one operand-byte read. The repeat ledger indexes its seven
+string forms directly and preserves all 24 populated timing rows. The
+existing string/port timing and CPU ledger tests pass on both widths. The
+paired PIC edit combines the proven countdown bound with one in-service
+priority scan. The existing PIC fixture now checks the largest supported
+countdown and a larger advance. The exact joint receiver matches 2,000,000
+retirements, 12,429,020 ticks and trace `4b81a34b5fd72b2a` on both widths.
+
+All four no-PGO receiving arms were tested with the same baseline per
+width and reversed orders across widths. PIC alone changes x86 DIR from
+3.527 to 4.278 s. Timing alone changes x64 from 2.898 to 3.511 s and x86 to
+4.620 s. The joint arm changes x64 to 2.959 s and x86 to 3.578 s. Joint DIR
+worker cycles per retirement change by -0.15% and +0.32%. Joint boot wall
+time changes by +6.63% and +4.04% while boot worker cycles per retirement
+change by -0.11% and +3.25%. The separate results therefore do not predict
+the combined throughput. On x64 the timing-only and joint runs contain
+byte-identical Core execution and timing functions at the same addresses.
+Do not assign the measured difference to a change in those function bodies.
+The checkpoint, paired results and code identity receipts hash to
+`fdda923f68db4b4d4751af4aeb5a620a0704ff053ca3e90de38549d91da740c2`,
+`7d26b11e21878826e487718b6dc8d0c19de614cab2fb2fa8462061bee53fbe40` and
+`8ab9a7294ca7e085e6d8441af42bde7b81095c171cc47c76ef4e6f6d3d56f386`.
+
+The corresponding x86 486SX address-only ModR/M arm again loses around
+20% in the fixed address fixtures. Combining it with the shared
+width-aware register lookup removes 434 lines from the current decoder,
+passes the 1,578-case address matrix per profile and width along with the
+existing decode/fetch-fault and GPR fixtures. The no-PGO samples compare
+one million retirements per arm and preserve guest ticks and register
+results. The combined change stays between -3.54% and +1.03% in x86 host
+cycles per retirement and between -6.82% and -0.01% on x64. The
+qualification and throughput receipts hash to
+`c8e810e89fe430d42f2a9c82c9783ad872f52394dc29409e2a3038291a1759f8` and
+`5fe7daf22fb95527834b164866a848f4cc1188d6ede66f195dee159f0e403fd4`.
+
+Adding the register decoder to the selected PIC/timing receiver shortens
+that x86 decoder from 4,544 to 2,144 aligned bytes. The Core run and CPU
+refresh retain their measured spans, and the firmware checkpoint agrees.
+The x64 DIR sample improves from 2.939 to 2.835 s. In x86 the same exact
+pair moves from 3.666 to 4.316 s, then from 3.989 to 4.370 s in the reverse
+order. Worker cycles per retirement rise by 4.97% and 4.23%. The reverse
+pair retires exactly 3,293,184 guest instructions in both arms. Replacing
+only the register decoder's object in the baseline archive changes x86
+boot from 44.901 to 48.511 s, DIR from 3.849 to 4.207 s, and DIR worker
+cycles per retirement from 2,095.62 to 2,166.58. This reproduces most of
+the normalized x86 slowdown without the PIC or timing classifier edits.
+Keep the register decoder outside release qualification. Its isolated
+receipt hashes to
+`9213c5075304f410e6c6d2832bb3f1fade88fd7e82aae51413d36c64d87a6487`.
+The joint paired receipts hash to
+`590d494fecba0109808716ca4a6b63087e28d81c0f88e3c3dd6707a32e6adc9b` and
+`40a8ae26b0d5c1bf21e546d454efccfa652f56fbdfa5e4b967d8bc0ad61b1609`.
+
+The Machine clock output sample experiment remains outside this release.
+It preserves the firmware trace and passes the executor, lifecycle,
+trace and cold-reset-failure probes, but changes control flow in the run
+loop and shows no throughput gain. The two-pair fixed-work receipt shows
++4.47% host cycles on x64 and +1.23% on x86. Do not add more run-loop
+branches for the same output store. The sample receipt hashes to
+`c1b2bb4798523771de82ce8fce786bbb02a928c941d9cea2a2acb38af84c78be`.
+
+The combined PIC and timing batch passes 717 unit tests and 48 integration
+tests on each width. P38 contains the shared source and test changes. P39,
+P40 and P41 deliver the artifacts by product ownership. The matching PGO
+receiving trace and the DOS boot, DIR, input and pause measurements are
+recorded with the sixteen EXE identities in the [release receipt](t594-s7-pic-timing-release-results.json).
