@@ -2000,3 +2000,69 @@ timing reads. The branch draft does that without deferring or truncating
 the checkpoint. Reworking checkpoint creation would require coverage of
 those mutation and restart boundaries; the inventory alone supplies no
 throughput estimate.
+
+### DOS comparison of the two CPU drafts
+
+The matched no-PGO x86 DOS comparison ran combined result flags, reference,
+then branch decision reuse. All arms used the same disposable input and
+changed only the CPU archive. Boot is measured through DOS `VER` and first
+`DIR` through the next ready prompt.
+
+| x86 arm | Boot | First DIR | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| Combined result flags | 50.520 s | 4.098 s | 2407 |
+| Reference | 42.451 s | 3.450 s | 2044 |
+| Branch decision reuse | 49.287 s | 3.272 s | 1955 |
+
+The result flag draft is rejected. Its x86 release link expanded three
+specialized flag functions from 324 to 449 static instructions, despite
+the source reduction. This establishes code growth but does not isolate
+its dynamic contribution to the slowdown.
+
+The branch draft is also rejected in this form. Reversing the x86 run
+order reproduced slower boot (53.316 s candidate, 43.832 s reference).
+First DIR improved on x86 (4.263 s versus 4.462 s), but grew on x64
+(3.655 s versus 3.381 s), where boot was approximately unchanged. The x86
+boot worker cycles per guest retirement increased in both run orders.
+Both drafts preserve the fixed-work guest trace. Neither is in production.
+
+Receipt SHA-256 values are
+`7c43017e47d642934dc817d749d1192da0dfa3c006aa04c3f93db760d89b6faf`
+for the initial x86 comparison and
+`51d7aeec972cc7e75c4771584ecd407d3a98b0c65170f75b6e56593962edee9d`
+for the dual-width repeat. The result flag link analysis SHA-256 is
+`f041b5ec229e908390c821189421bae43c53393b41fb897b2840a513d10ba01f`.
+
+### Ordinary backing RAM read sizes
+
+An isolated x86 memory object counted only reads reaching the ordinary
+backing copy between first DOS `DIR` submission and the next prompt.
+It counted 474,032 one-byte copies and 1,031,761 two-byte copies, with no
+other widths. This excludes reads satisfied by a device provider and
+does not establish the frequency in other workloads. The instrumented
+run establishes width frequency only. Log SHA-256
+`afb387f0cdd88a21851f3d26683d18621bb202d29338a3f3bf529aa0edec9079`.
+
+An x86 trial substitutes only the Machine archive. GCC emits a direct
+load and store for each of the two narrow widths and retains the existing
+copy call for the general case. Both arms reach the exact two-million-
+retirement checkpoint and its timing trace. With the same retirement
+observer in both arms, boot takes 66.557 s with the reference and 64.790 s
+with the trial, but first DIR takes 5.157 s and 6.341 s respectively.
+Worker cycles per DIR retirement also rise from 3,018 to 3,685. The extra
+width branches and changed instruction layout are visible in the linked
+code; this run does not isolate their dynamic contribution. The clean
+runner is used for the reversed comparison because observation adds work
+to the very phase being measured. Observed receipt SHA-256
+`4866ce8249b7dd4ed2db4ae6f79b11970b8716742f607453ca6bacc95715f91a`.
+
+The reverse-order clean x86 pair confirms the DIR regression. First DIR
+goes from 4.526 s to 4.800 s and worker cycles per retirement from 2,612
+to 2,740. Boot goes from 55.841 s to 59.686 s. Both receivers again match
+the exact fixed-work trace. The compiled routed-read function grows from
+415 to 444 static instructions, with 52 to 54 conditional branches and
+the same eight call sites. The narrow copies do eliminate the dynamic
+copy call on those branches. The whole path still costs more in both DIR
+pairs. Close this draft without widening it to other scalar sizes or
+changing the production memory route. Clean receipt SHA-256
+`32fa161aa52c69184d3c51196e534483b7afe7da270e1af51196506a0b09d49a`.
