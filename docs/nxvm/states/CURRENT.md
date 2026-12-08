@@ -203,3 +203,20 @@ The separate PGO receiving comparison matches the two-million-retirement
 firmware trace. Candidate boot and DIR take 28.938 s and 2.332 s on x64, and
 38.596 s and 3.126 s on x86. All ten input echoes take at most 34 ms and pause
 takes at most 19 ms. The original one-second DIR requirement remains open.
+
+P46–P49 narrow reset-vector fetch admission, query the board reset policy
+only during CPU shutdown, and reuse the admitted immutable-ROM span in its
+dispatch callbacks. The [split and cumulative evidence](../etc/evidence/t594-candidate-disposition.md#screen-reset-fetch-and-machine-callback-reductions-on-p45)
+records the small x64 cycle cost and the x86 decrease in the no-PGO pair.
+The existing HALT and shutdown test also checks the board query count.
+
+Both host widths passed 717 unit cases and 48 integration cases on the
+first aggregate run. All sixteen deployed EXEs match the [release receipt](../etc/evidence/t594-s7-reset-fetch-machine-release-results.json).
+The two default NXVM artifacts were rebuilt by the corresponding integration
+target and checked against the executable actually exercised by that target.
+
+The PGO receiving runs preserve the two-million-retirement firmware trace.
+Boot/DIR change from 29.628/2.341 s to 28.753/2.364 s on x64 and from
+38.569/3.114 s to 38.235/3.049 s on x86. Candidate key echo stays within
+50 ms and pause within 22 ms. The original one-second DIR requirement
+remains open.

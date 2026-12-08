@@ -1321,3 +1321,35 @@ fixed and removes only the DMA-wait object change. Its exact guest checkpoint
 passes. Here the DMA edit accounts for the scheduler's 18 extra static
 instructions, while the linked Machine run loop keeps the same count. The
 runtime effect of that isolated difference still requires measurement.
+
+### Screen reset fetch and Machine callback reductions on P45
+
+The next no-PGO cohort shares one reference executable per host width. The
+guest image, host processor and untouched archives match. Each candidate
+preserves 2,000,000 retirements, 12,429,020 guest ticks and trace
+`4b81a34b5fd72b2a`.
+
+| x64 isolated arm | First DIR | Host cycles per DIR retirement vs reference |
+| --- | ---: | ---: |
+| Reference | 2.724 s | baseline |
+| Reset-fetch address admission | 2.716 s | -0.47% |
+| Shutdown and ROM without DMA wait change | 2.740 s | +0.08% |
+| Full Machine, including DMA wait | 2.772 s | +1.25% |
+| String and port form table | 2.876 s | +3.42% |
+| Single timing-origin publication | 2.844 s | +4.02% |
+
+The x86 isolated reset-fetch and reduced Machine arms cost +2.24% and +2.08%
+per DIR retirement. Together, those two arms change x86 cold boot from 42.998
+to 42.339 s, DIR from 3.401 to 3.374 s and cycles per retirement by -1.33%.
+The x64 combined DIR changes from 2.738 to 2.808 s, then from 2.738 to 2.758 s
+in reverse order. The corresponding cycle increases are 2.45% and 1.19%.
+The reverse x64 boot takes 34.705 s versus 34.015 s for the reference.
+
+Retain the combined reduction for its smaller reset predicate and single
+route-admission owner, with the measured x64 cost recorded. The three
+production files total +19/-39. The existing shutdown test adds a count
+assertion for HALT and shutdown, +5/-3. The DMA wait change stays out of this
+batch, as do the two slower timing candidates. The string/port table adds a
+dependent indexed load, and the linked timing-origin candidate increases the
+integer selector's static stack references from 184 to 228. These findings
+show differences in generated code. They do not measure executed spill work.
