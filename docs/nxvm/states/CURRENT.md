@@ -125,3 +125,18 @@ build reached DOS in 30.514 s on x64 and 47.148 s on x86. First DIR was
 2.621 s and 4.611 s respectively, above the one-second requirement.
 The [release receipt](../etc/evidence/t594-s7-fetch-bounds-release-results.json)
 records the test inventory, binaries and separate no-PGO and PGO outcomes.
+
+The page-mask batch reuses decoded-page geometry to check whether a selected
+device span can split into byte routes. It adds no persistent state. The
+corrected no-PGO pair reduces DIR wall time and worker cycles per retirement
+on both widths. Both widths pass the matching firmware checkpoint, three
+focused route tests, 717 unit tests, and 48 integration tests. The sixteen
+artifact identities were verified.
+
+In the separate PGO receiving pair, x64 boot and DIR change from 32.227 and
+2.474 s to 29.772 and 2.494 s. x86 changes from 40.453 and 5.158 s to 45.545
+and 3.511 s. Candidate input takes at most 46 ms and pause at most 12 ms.
+This compares the two release builds, including regenerated CPU profiles.
+The matching fixed-work trace, build and test inventories, and verified
+artifact hashes are recorded in the [page-mask release receipt](../etc/evidence/t594-s7-page-mask-route-release-results.json).
+The one-second DIR goal remains open on both widths.

@@ -201,8 +201,8 @@ speedup for the MyOB300 F65536 display or its DOS command response.
 | --- | --- |
 | Immutable ROM page shortcut and separated RAM entry | Close the existing patches. Real DOS improved in some arms, but the prototypes either regress ordinary RAM, depend on a compiler directive, or lack a proof for moved and overlapping aliases. Preserve geometric eligibility as a possible future design input, with dynamic provider decisions and ordinary RAM performance as required receivers. |
 | Terminal route result, early cache-fill proof, partial-claim rank | Reject these tested bodies. In strict x86 PGO the isolated precheck added 8.47% cycles and the terminal consolidation 3.85% on cache fill. Combined figures were unstable. Removing the rank guard increased DIR worker CPU on both widths in its paired run. The clipped-decode fix is independent and stays in the active batch. |
-| Opcode table profile binding and CPU reset-address cutoff | Close the measured versions. Isolated short runs looked useful, but strict-PGO neutral ROM added roughly 4% thread cycles to each arm and owner-only also hurt ordinary RAM. The selected Machine reset fallback above is a separate, narrower change. |
-| CPU bus timing eligibility and transaction deferral | Close the tested variants. The mixed strict-PGO and PC110 receiving checks did not support adopting the extra call-path changes. Keep the selected scoped Machine reset fallback. |
+| Opcode table profile binding and CPU reset-address cutoff | Close the measured versions. Isolated short runs looked useful, but strict-PGO neutral ROM added roughly 4% thread cycles to each arm and owner-only also hurt ordinary RAM. The separate Machine reset fallback also stayed out after the isolated comparison below. |
+| CPU bus timing eligibility and transaction deferral | Close the tested variants. The mixed strict-PGO and PC110 receiving checks did not support adopting the extra call-path changes. |
 | Prefetch range, first opcode, record copying and lexical preview | Keep current behavior. A queue-hit witness requires rewriting a byte previously recorded by backing fallback. The proposed first-byte shortcut and alternate prefetch and preview forms add control flow or fail to improve both hosts. On-demand formula preview in the active batch uses the existing observer boundary. |
 | Completed-observation fill, string/ALU timing temporaries and write-snoop range | Close the measured forms. Ordinary RAM regressions occurred on the observation and string cases; ALU follow-ons did not improve the string arm, and narrowing the write-snoop arithmetic did not help. Keep the selected timing initialization cleanup, which is independent. |
 | PIT/RTC zero-tick Board guards | Reject the current guards. On real PC110 x86 firmware each guard was slower in at least five of six aligned groups; RTC alone was 4.43% slower. Preserve the separately shipped PIT deadline aggregate. |
@@ -759,6 +759,13 @@ deduplication cannot treat this as an immediately adjacent duplicate because
 trace publication can invoke a synchronous observer. No scheduler source
 change is included in the current batch.
 
+The FPU idle checks are already inlined in both no-PGO MyOB300 receivers.
+Replacing the absent FPU instance with a null pointer would also change
+the public state capture, which currently delegates initialization of the
+output to the allocated FPU. The two PIC phases likewise have distinct
+effects: one supplies current cascade inputs and the other advances
+delivery delays. Neither is evidence for a redundant scheduler call.
+
 ### Use one owner for retirement timing results outside V30
 
 An instruction-level pass over the saved no-PGO profile locates the
@@ -881,3 +888,107 @@ aligned `_execution_refresh` span from 19,008 to 16,544 bytes and moves
 its address and span. This narrows the next check to execution layout or
 remaining work in and below CPU refresh. Use the fixed firmware prefix to
 compare identical retirement work without another series of DOS boots.
+
+The no-trace x86 firmware prefix keeps retirement work and guest ticks
+constant. In two opposite-order groups, whole-receiver CPU medians are
+2.711 s for the route-only build, 2.773 s with provenance removal, and
+2.688 s for route plus timing ownership. The short prefix does not reproduce
+the timing-ownership slowdown from DIR. Keep the result workload-specific;
+neither CPU draft is in the route batch. The short-run receipt hashes to
+`d9c38181ff5d8d1a3a46b01710ade96fd7330696880c24e97d8fa0817e188c6b`.
+
+Select the page-mask route alone. The existing memory-device registration,
+ROM route transaction and memory inspection fixtures pass on both widths
+against the rebuilt current-header CPU and candidate Machine. These cover
+partial replacement precedence and failure, address-line wrapping, moved
+ROM routes, and observational reads. The test receipt hashes to
+`aac23ffb8cc67e417a0da1e37d58a504590b0989e81cc5c6ed57e793fbdf1277`.
+The selected diff is 24 insertions and 7 deletions in Machine memory, plus
+its manifest hash. No retained result or public interface changes.
+
+The x64 release unit aggregate reached its 300-second process deadline after
+408 passes. Continuing the 309 remaining names produced 717 distinct passes
+covering the registered inventory exactly. All 48 registered x64 integration
+tests also passed. GCC had to relink the dependent LTO test executables
+before CTest started. This release observation supports using
+affected-component tests and a representative receiver for candidate
+screening before the selected batch goes through full qualification.
+
+The fetch-bounds and page-mask release training runs left the CPU source
+unchanged, but generated different CPU counter files. `gcov-dump -l` shows
+no arc-count differences in those files on either width. The differing
+counter records are `time_profiler` (106 on x64, 109 on x86) and `ior`
+(five on each). Retraining can therefore invalidate CPU link artifacts even
+in a Machine-only batch. These counter differences alone do not establish
+whether reusing the older CPU profile would produce equivalent binaries.
+
+### Reuse an empty page proof for ordinary RAM spans
+
+On the selected page-mask source, a counting-only MyOB300 firmware run
+preserves the same two-million-instruction checkpoint and records 455,403
+ordinary-span checks. An existing matching cache entry proves the raw
+physical page empty on 425,833 calls. Those calls perform 5,535,829 of the
+5,828,498 registered-provider visits, so a negative-page check can remove
+95.0% of that loop's work at this checkpoint. The count receipt hashes to
+`582cda98d0cebbfdf6856059d4532cac0bc91c47379f8af3cbe629748bf9cb89`.
+
+The draft checks the original physical page only after the existing address
+and alias checks. It accepts an already established empty entry for a span
+entirely within that frozen page. It never fills the cache from this path.
+Cross-page, uncached and nonempty entries retain the ordinary scan. The
+existing provider install and reindex paths invalidate the geometry. The
+draft shares the existing two-entry lookup, adds no state and has a private
+Machine diff of +19/-2. Keep it outside the frozen release until equivalent
+tests and paired no-PGO measurements are available.
+
+The no-PGO draft links and matches the exact MyOB300 checkpoint on x64 and
+x86. The receipt hashes to
+`bd5f653417f64b35d19f045204a428b92c7f073fe2a65c76976b076d432eb1ae`.
+Memory-device registration, ROM route transactions and memory inspection
+pass on both widths. The receipt binds each result to its test executable,
+Machine archive and source hash at
+`40da884e3e6d738b6ed2b340d81b04a9da3e4823cbb276a5a276ec2cb9fb5859`.
+
+Both no-PGO receiver pairs differ only in the Machine archive among 41.
+The verified inputs hash to
+`b6b754a6d5d3b47bd19c331494cabfdc0700d5107bb0c6edcb94817828327626`.
+The x64 baseline and candidate use the same captured Emulator Product
+archive after build-metadata refresh. The code-layout receipt shows that
+the plain-span function grows by 96 aligned bytes on each width and the
+CPU refresh entry moves by 64 bytes on x64 and 128 bytes on x86. The
+entry movement is a link observation, not a speed measurement. Compare
+equal fixed work in opposite orders before spending another cold DOS run.
+
+### Compact the 16-bit ModR/M base selection
+
+The previous DIR trace identifies 16-bit addressing and a 22.37% memory
+ModR/M share, making this more relevant to that workload than the separate
+32-bit candidate. Replace the eight-case base dispatch with an immutable
+eight-entry offset table. The decoder still reads the displacement first,
+selects DS or SS under the existing override, and wraps the sum to 16 bits.
+The direct-displacement form remains base-free. No guest state, timing
+formula, additional decoder, or 32-bit address path changes are included.
+
+The scratch change is +14/-30 in one CPU source file and adds 16 bytes of
+constant register offsets. Both host archives compile without PGO against
+the current private header. Evaluate the existing operand and fault tests
+first, then compare a fixed 16-bit instruction mix on the 386 and Am386SXLV.
+This is outside the frozen page-mask release.
+
+The operand matrix, decode admission and fault/event fixtures pass on both
+host widths. The no-PGO fixed-mix binaries link, with the decoder entry at
+the same address within each pair. Its aligned span changes from 4,208 to
+4,144 bytes on x64 and from 4,448 to 4,464 bytes on x86. The focused test
+receipt hashes to
+`2df6b13821355dc47c3b21d7f84eec83cf4a89c17e45fadba7d7e5b1479a94a1`.
+Archive-member verification confirms that only `cpu_instructions.c.obj`
+changes in the five-member CPU archive on each width. The archive and
+executable identities hash to
+`1a7f25d5fc3e53c3657b4ef2fc2e343d017961362284dd4d4a315b8d8c4d59bd`.
+
+Disassembly of those exact binaries finds the new base-offset data table
+and one fewer indirect jump in the decoder on each host width (14 to 13 on
+x64 and 12 to 11 on x86). The stock switch already compiles to a jump table.
+Both forms are constant time. The candidate replaces an indirect branch
+with a data lookup and changes code layout, so the instruction count or
+source line reduction alone cannot predict throughput.
