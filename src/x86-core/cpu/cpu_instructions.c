@@ -18723,10 +18723,16 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
 {
     /* Accepted asynchronous entry releases an interrupted NEC block before
      * reusing its decoder. Ordinary execution and preview retain the lock. */
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
-        !context->preview_mode && !context->instruction_in_progress)
-        x86_core_cpu_bus_complete_memory_lock(context,LIB_TRUE);
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30) {
+        if (!context->preview_mode && !context->instruction_in_progress)
+            x86_core_cpu_bus_complete_memory_lock(context,LIB_TRUE);
+        instruction_state.data.nec_prefix_bytes = 0u;
+        instruction_state.data.nec_opcode = 0u;
+        instruction_state.data.nec_suffix = 0u;
+        instruction_state.data.nec_modrm = 0u;
+        instruction_state.data.nec_repeat_opcode = 0u;
+        instruction_state.data.nec_lock_prefix = LIB_FALSE;
+    } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
         lib_u8 prefixes = 0u;
 
         while (prefixes < instruction_state.data.oplen &&
@@ -18764,12 +18770,6 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
     instruction_state.data.prefix_rep = PREFIX_REP_NONE;
     instruction_state.data.prefix_oprsize = LIB_FALSE;
     instruction_state.data.prefix_addrsize = LIB_FALSE;
-    instruction_state.data.nec_prefix_bytes = 0u;
-    instruction_state.data.nec_opcode = 0u;
-    instruction_state.data.nec_suffix = 0u;
-    instruction_state.data.nec_modrm = 0u;
-    instruction_state.data.nec_repeat_opcode = 0u;
-    instruction_state.data.nec_lock_prefix = LIB_FALSE;
     instruction_state.data.flagMem = LIB_FALSE;
     instruction_state.data.timing_transfer_type = 0u;
     instruction_state.data.timing_transfer_parameters = 0u;
@@ -19949,26 +19949,13 @@ static void _e_mark_instruction_fault_delivered(
         context->instruction_fault_delivered = LIB_TRUE;
 }
 
-static void ExecFinal(x86_core_cpu_execution_context *context)
+static void x86_core_cpu_execution_deliver_exception(
+    x86_core_cpu_execution_context *context, lib_u32 next_eip)
 {
     t_cpu fault_cpu;
-    const lib_u32 next_eip = cpu_state.data.eip;
     lib_u32 active, code, secondary, secondary_code;
     lib_u8 vector;
 
-    /* NEC BUSLOCK spans the whole repeated block, not a host execution slice. */
-    if (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 ||
-        !instruction_state.data.flagInsLoop || instruction_state.data.except != 0u)
-        x86_core_cpu_bus_complete_memory_lock(context, instruction_state.data.except == 0u);
-    if (instruction_state.data.flagInsLoop) {
-        cpu_state.data.cs = instruction_state.data.oldcpu.data.cs;
-        cpu_state.data.eip = instruction_state.data.oldcpu.data.eip;
-    }
-    if (!instruction_state.data.except) {
-        if (!instruction_state.data.flagInsLoop)
-            context->repeat_compare_flags_valid = LIB_FALSE;
-        return;
-    }
     /* NEC synchronous divide/index entry may still complete its combined
      * instruction row; only a failed delivery owns an accepted-work prefix. */
     if (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 ||
@@ -20069,6 +20056,25 @@ static void ExecFinal(x86_core_cpu_execution_context *context)
             context->diagnostic_provider->record_fault,
             context->diagnostic_context, &fault_cpu, &instruction_state);
     x86_core_cpu_execution_request_stop(context);
+}
+static void ExecFinal(x86_core_cpu_execution_context *context)
+{
+    const lib_u32 next_eip = cpu_state.data.eip;
+
+    /* NEC BUSLOCK spans the whole repeated block, not a host execution slice. */
+    if (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 ||
+        !instruction_state.data.flagInsLoop || instruction_state.data.except != 0u)
+        x86_core_cpu_bus_complete_memory_lock(context, instruction_state.data.except == 0u);
+    if (instruction_state.data.flagInsLoop) {
+        cpu_state.data.cs = instruction_state.data.oldcpu.data.cs;
+        cpu_state.data.eip = instruction_state.data.oldcpu.data.eip;
+    }
+    if (!instruction_state.data.except) {
+        if (!instruction_state.data.flagInsLoop)
+            context->repeat_compare_flags_valid = LIB_FALSE;
+        return;
+    }
+    x86_core_cpu_execution_deliver_exception(context, next_eip);
 }
 static lib_u8 *_nec_byte_register(x86_core_cpu_execution_context *context, lib_u8 reg)
 {
