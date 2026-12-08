@@ -139,14 +139,14 @@ typedef struct {
             lib_u8 accessed;
             union {
                 struct {
-                    lib_u8 defsize; /* 16-bit (0) or 32-bit (1) */
-                    lib_u8 conform;
-                    lib_u8 readable;
+                    lib_bool defsize : 1; /* 16-bit (0) or 32-bit (1) */
+                    lib_bool conform : 1;
+                    lib_bool readable : 1;
                 } exec;
                 struct {
-                    lib_u8 big;
-                    lib_u8 expdown;
-                    lib_u8 writable;
+                    lib_bool big : 1;
+                    lib_bool expdown : 1;
+                    lib_bool writable : 1;
                 } data;
             };
         } seg;

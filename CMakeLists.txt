@@ -55,8 +55,11 @@ if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     include(CheckIPOSupported)
     check_ipo_supported(RESULT repository_core_ipo LANGUAGES C)
     if(repository_core_ipo)
-        set_property(TARGET x86-core-cpu x86-core-fpu x86-core-machine
-            PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+        foreach(core_target IN ITEMS x86-core-cpu x86-core-fpu x86-core-machine)
+            set_property(TARGET ${core_target} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+            target_compile_options(${core_target} PRIVATE
+                "$<$<CONFIG:Release>:-ffat-lto-objects;-ffunction-sections;-fdata-sections>")
+        endforeach()
     endif()
 endif()
 include(cmake/CorePgo.cmake)
@@ -92,6 +95,22 @@ endif()
 if(REPOSITORY_BUILD_MYRAIDENII)
     add_subdirectory(src/app-myraidenii)
     add_subdirectory(test/app-myraidenii)
+endif()
+
+# The unit graph can link the native code already present in the Core
+# archive. Product targets still let GCC link the same archive's LTO IR.
+if(repository_core_ipo)
+    get_property(core_tests DIRECTORY test/x86-core PROPERTY BUILDSYSTEM_TARGETS)
+    get_property(nxvm_tests DIRECTORY test/x86-nxvm PROPERTY BUILDSYSTEM_TARGETS)
+    set(native_test_targets ${PROJECT_UNIT_TEST_TARGETS} ${core_tests} ${nxvm_tests})
+    list(REMOVE_DUPLICATES native_test_targets)
+    foreach(test_target IN LISTS native_test_targets)
+        get_target_property(test_type ${test_target} TYPE)
+        if(test_type STREQUAL "EXECUTABLE")
+            target_link_options(${test_target} PRIVATE
+                "$<$<CONFIG:Release>:-fno-lto;-Wl,--gc-sections>")
+        endif()
+    endforeach()
 endif()
 
 if(REPOSITORY_BUILD_NXVM)

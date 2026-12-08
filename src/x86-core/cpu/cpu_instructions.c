@@ -18737,12 +18737,16 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
             instruction_state.data.timing_previous_opcode |=
                 (lib_u16)instruction_state.data.opcodes[prefixes + 1u] << 8u;
         instruction_state.data.timing_previous_gpr_writes = instruction_state.data.timing_gpr_writes;
-    } else {
-        instruction_state.data.timing_previous_opcode = 0u;
-        instruction_state.data.timing_previous_gpr_writes = 0u;
+        instruction_state.data.timing_stack_access = LIB_FALSE;
+        instruction_state.data.timing_ea_base_mask = 0u;
+        instruction_state.data.timing_ea_indexed = LIB_FALSE;
+        instruction_state.data.timing_ea_displacement = LIB_FALSE;
+        instruction_state.data.timing_immediate = LIB_FALSE;
+        instruction_state.data.timing_invlpg_hit = LIB_FALSE;
+        instruction_state.data.timing_repeat_previous_misses = 0u;
+        instruction_state.data.access_timing = (x86_core_cpu_access_timing){0};
     }
     instruction_state.data.timing_gpr_writes = 0u;
-    instruction_state.data.timing_stack_access = LIB_FALSE;
     instruction_state.data.flagIgnore = LIB_FALSE;
     instruction_state.data.msize = 0u;
     instruction_state.data.watch_hit = LIB_FALSE;
@@ -18767,21 +18771,14 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
     instruction_state.data.nec_repeat_opcode = 0u;
     instruction_state.data.nec_lock_prefix = LIB_FALSE;
     instruction_state.data.flagMem = LIB_FALSE;
-    instruction_state.data.timing_ea_base_mask = 0u;
-    instruction_state.data.timing_ea_indexed = LIB_FALSE;
-    instruction_state.data.timing_ea_displacement = LIB_FALSE;
-    instruction_state.data.timing_immediate = LIB_FALSE;
     instruction_state.data.timing_transfer_type = 0u;
     instruction_state.data.timing_transfer_parameters = 0u;
-    instruction_state.data.timing_invlpg_hit = LIB_FALSE;
     instruction_state.data.timing_fetch_bus_ticks = 0u;
     instruction_state.data.timing_external_wait_ticks = 0u;
     instruction_state.data.timing_external_wait_overflow = LIB_FALSE;
     instruction_state.data.timing_transfer_ticks = 0u;
     instruction_state.data.timing_entry_transfer_ticks = 0u;
     instruction_state.data.timing_cache_used = LIB_FALSE;
-    instruction_state.data.timing_repeat_previous_misses = 0u;
-    instruction_state.data.access_timing = (x86_core_cpu_access_timing){0};
     instruction_state.data.source_lsl_granularity_valid = LIB_FALSE;
     instruction_state.data.source_lsl_page_granular = LIB_FALSE;
     instruction_state.data.flagInsLoop = LIB_FALSE;

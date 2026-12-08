@@ -73,8 +73,10 @@ static void cpu_bus_wait_head(x86_core_cpu_execution_context *context,
 
 void x86_core_cpu_bus_reset(x86_core_cpu_execution_context *context)
 {
-    if (context != LIB_NULL)
-        lib_memory_set(&context->bus_timing, 0u, sizeof(context->bus_timing));
+    if (context == LIB_NULL) return;
+    lib_memory_set(&context->bus_timing, 0u, sizeof(context->bus_timing));
+    if (context->instructions != LIB_NULL)
+        context->instructions->data.access_timing = (x86_core_cpu_access_timing){0};
 }
 
 void x86_core_cpu_execution_advance_bus(
