@@ -1472,5 +1472,47 @@ retirement with that change combined with the exception split. Keeping the
 existing bus-lock owner out of line retains the smaller completion routine
 and improves the matched pair on both widths.
 
+### Compact segment snapshots and narrow bus timing admission after P61
+
+Pack the existing private descriptor metadata into two bytes. This changes
+the descriptor from 16 to 12 bytes and the CPU snapshot from 268 to 228
+bytes on both GCC host widths. The system type retains its existing alias
+with the executable field. The debug export and SMM serialization retain
+their existing representation. A layout witness checks 14,336 combinations
+of segment kind, DPL, access, type and descriptor flags on each width.
+
+The normal memory path now calls 486SX bus preparation and write completion
+only for that profile and outside preview. The authoritative bus routines
+still enforce their existing timing admission. The legacy segment check
+tests geometric wrap before loading profile and privilege state. The
+offset boundary check agrees at 1,787 cases covering every transfer width
+and its wrap transition. The source edits total +47/-45 in three files.
+Eight test files update only existing member accesses, +14/-14, with no
+new fixture or test target.
+
+Both widths pass existing descriptor-system, LES/LDS, SMM and exception
+coverage for the snapshot change, and bus timing, execution bus, V30
+memory and BUSLOCK coverage for the memory changes. The combined archive
+passes descriptor-system, execution bus and 486SX bus timing cases on both
+widths.
+
+The no-PGO pairs share 40 of 41 archives. They match the same
+two-million-retirement trace `4b81a34b5fd72b2a` and 12,429,020 guest ticks.
+
+| Width | Boot | First DIR | Host cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 32.524 to 33.883 s | 2.934 to 2.671 s | -9.29% |
+| x86 | 40.871 to 41.298 s | 3.273 to 3.274 s | -0.22% |
+
+Both boots remain within the acceptance limits. The modest increases in
+boot time fall within the previously observed same-code spread. The x86
+DIR wall result is essentially flat, and the one-second requirement stays
+open on both widths. The measured space reduction and x64 DIR result
+qualify the batch for the full release gate. The comparison hashes to
+`dc739795b6bb0d8b25ec7dfd49e0a82ecf5c05cc7cbcd385f3cae5cf7730d84d`.
+
 The [P58-P61 receipt](t594-s7-cpu-exception-release-results.json) records the full qualification, all sixteen
+product identities and separate PGO receiving results.
+
+The [P62-P65 receipt](t594-s7-memory-bus-segment-release-results.json) records the full qualification, all sixteen
 product identities and separate PGO receiving results.

@@ -280,3 +280,23 @@ The PGO comparison matches the two-million-retirement firmware trace.
 
 Boot, key echo and pause meet the recorded limits. The one-second DIR
 requirement remains open on x64 and x86.
+
+P62-P65 publish the compact CPU snapshots and narrowed memory-bus admission.
+Both host widths passed 717 unit and 48 integration tests. The sixteen EXE
+identities, verified test counts and no-PGO comparison appear in the
+[release receipt](../etc/evidence/t594-s7-memory-bus-segment-release-results.json).
+
+| Host width | Previous unit build and test | Current unit build and test | Current CTest |
+| --- | ---: | ---: | ---: |
+| x64 | 444.73 s | 464.59 s | 347.05 s |
+| x86 | 285.37 s | 347.04 s | 231.87 s |
+
+The PGO comparison matches the two-million-retirement firmware trace.
+
+| Host width | Boot | First DIR |
+| --- | ---: | ---: |
+| x64 | 29.643 to 28.281 s | 2.395 to 2.297 s |
+| x86 | 44.462 to 43.048 s | 3.700 to 3.134 s |
+
+Boot, key echo and pause meet the recorded limits. The one-second DIR
+requirement remains open on x64 and x86.
