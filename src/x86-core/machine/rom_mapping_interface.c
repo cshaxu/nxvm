@@ -2,22 +2,17 @@
 
 #include "x86-core/machine/machine.h"
 
+/* Both ordinary and reset route resolution admit the complete span before
+ * dispatch. The normal memory entry points also validate the buffers. */
 static lib_status x86_core_machine_rom_mapping_read(void *owner,
     lib_u32 physical, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
-    const x86_core_machine_immutable_rom_mapping *mapping =
-        (const x86_core_machine_immutable_rom_mapping *)owner;
-    lib_size offset;
+    const x86_core_machine_immutable_rom_mapping *mapping = owner;
 
     (void)observe_only;
-    if (mapping == LIB_NULL || mapping->image == LIB_NULL || destination == 0u ||
-        physical < mapping->physical_start) return LIB_STATUS_INTERNAL_ERROR;
-    offset = (lib_size)((lib_u64)physical - mapping->physical_start);
-    if (offset > mapping->bytes || bytes > mapping->bytes - offset) {
-        return LIB_STATUS_INTERNAL_ERROR;
-    }
-    lib_memory_copy((void *)destination, mapping->image + offset, bytes);
+    lib_memory_copy((void *)destination,
+        mapping->image + (physical - mapping->physical_start), bytes);
     return LIB_STATUS_OK;
 }
 
@@ -25,19 +20,12 @@ static lib_status x86_core_machine_rom_mapping_write(void *owner,
     lib_u32 physical, lib_uptr source,
     lib_uptr bytes)
 {
-    const x86_core_machine_immutable_rom_mapping *mapping =
-        (const x86_core_machine_immutable_rom_mapping *)owner;
-    lib_size offset;
-
-    if (mapping == LIB_NULL || mapping->image == LIB_NULL || source == 0u ||
-        physical < mapping->physical_start) return LIB_STATUS_INTERNAL_ERROR;
-    offset = (lib_size)((lib_u64)physical - mapping->physical_start);
-    if (offset > mapping->bytes || bytes > mapping->bytes - offset) {
-        return LIB_STATUS_INTERNAL_ERROR;
-    }
+    (void)owner;
+    (void)physical;
+    (void)source;
+    (void)bytes;
     /* A selected board RAM mapping has already won route selection before this
-     * ordinary ROM provider.  Otherwise a decoded ROM consumes a write on the
-     * bus without changing its immutable bytes. */
+     * ordinary ROM provider. Otherwise the bus consumes the write. */
     return LIB_STATUS_OK;
 }
 

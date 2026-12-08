@@ -9,6 +9,7 @@ typedef struct power_probe {
     lib_u32 polls;
     lib_u32 commits;
     lib_u32 cancels;
+    lib_u32 shutdown_queries;
     lib_u64 ticks;
     lib_bool ready;
     lib_bool fail;
@@ -351,7 +352,7 @@ static lib_bool power_flush_timing(void)
 
 static lib_bool power_shutdown_reset(void *context)
 {
-    (void)context;
+    ++((power_probe *)context)->shutdown_queries;
     return LIB_TRUE;
 }
 
@@ -386,7 +387,8 @@ static lib_bool power_halted_shutdown_reset(x86_core_cpu_profile profile)
             x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            !x86_core_cpu_is_halted(machine->executor_cpu_execution);
+            !x86_core_cpu_is_halted(machine->executor_cpu_execution) ||
+            probe.shutdown_queries != 0u;
     }
     if (!failed) {
         ticks = machine->elapsed_ticks;
@@ -395,7 +397,7 @@ static lib_bool power_halted_shutdown_reset(x86_core_cpu_profile profile)
                 &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_RESET_REQUESTED ||
             result.executed != 0u || machine->elapsed_ticks != ticks ||
             x86_core_machine_get_cpu_state(machine, &cpu) != LIB_STATUS_OK ||
-            cpu.eip != 0xfff0u || cpu.halted;
+            cpu.eip != 0xfff0u || cpu.halted || probe.shutdown_queries != 1u;
     }
     x86_core_machine_destroy(machine);
     return !failed && probe.finalized && !probe.bad_order;

@@ -800,7 +800,8 @@ static lib_status x86_core_machine_execute_budget(
                 return LIB_STATUS_INTERNAL_ERROR;
             }
             /* Only an explicit board binding converts shutdown to CPU reset. */
-            if (machine->attachment.shutdown_reset != LIB_NULL &&
+            if (x86_core_cpu_is_shutdown(machine->executor_cpu_execution) &&
+                machine->attachment.shutdown_reset != LIB_NULL &&
                 machine->attachment.shutdown_reset(machine->attachment.context) &&
                 x86_core_cpu_execution_consume_shutdown_request(
                     machine->executor_cpu_execution)) {

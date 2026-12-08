@@ -305,23 +305,14 @@ static lib_i32 _kma_is_reset_vector_fetch(
     lib_u32 physical, lib_u8 bytes,
     x86_core_cpu_memory_access_provenance provenance)
 {
-    lib_u32 reset_vector;
-
-    if (context == LIB_NULL || bytes == 0u ||
+    if (physical < 0x00fffff0u || context == LIB_NULL || bytes == 0u ||
         (provenance != X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH &&
-         provenance != X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH)) {
-        return 0;
-    }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286) {
-        reset_vector = 0x00fffff0u;
-    } else if (cpu_profile_has_386_semantics(context->cpu_profile) ||
-        context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
-        reset_vector = 0xfffffff0u;
-    } else {
-        return 0;
-    }
-    return physical >= reset_vector &&
-        physical <= LIB_UINT32_MAX - (lib_u32)(bytes - 1u);
+         provenance != X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) ||
+        physical > LIB_UINT32_MAX - (lib_u32)(bytes - 1u)) return 0;
+
+    return context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ||
+        (physical >= 0xfffffff0u && (cpu_profile_has_386_semantics(context->cpu_profile) ||
+            context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX));
 }
 
 static void _kma_cache_touch(x86_core_cpu_execution_context *context,
