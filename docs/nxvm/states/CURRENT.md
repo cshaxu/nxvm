@@ -339,7 +339,7 @@ passed and a second Ninja invocation had no work. The other 691 executable
 link commands per width and all sixteen released EXE hashes were unchanged.
 See the [link verification and CPU screen](../etc/evidence/t594-candidate-disposition.md#p71-app-unit-links-and-next-cpu-screen).
 
-P74�P77 release one shared post-execution timing decision in place of
+P74–P77 release one shared post-execution timing decision in place of
 the duplicate CPU fault, wait and stop predicates. The dual-width release
 passed 717 unit tests and 48 integration tests per architecture. All
 sixteen EXE hashes and their PE width and version match the
@@ -354,6 +354,30 @@ were then checked separately with the existing instrumented guest receiver.
 | --- | ---: | ---: | ---: | ---: |
 | x64 | 33.396 s | 2.660 s | 42 ms | 16 ms |
 | x86 | 43.560 s | 3.521 s | 40 ms | 21 ms |
+
+The original one-second DIR requirement remains open. S7 remains open
+for acceptance and continued performance work.
+
+P78–P81 make the existing board deadline callback optional. MyOB300
+now omits its empty handler. The dual-width release
+passed 717 unit tests and 48 integration tests per architecture. All
+sixteen EXE hashes and their PE width and version match the
+[release receipt](../etc/evidence/t594-s7-optional-board-release-results.json).
+
+The no-PGO receivers have the same two-million-retirement firmware trace.
+The CPU source and its qualified PGO counters are unchanged from P77.
+The deployed build was checked separately with the existing instrumented guest receiver.
+
+| Host | DOS VER | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 28.213 s | 2.384 s | 47 ms | 15 ms |
+| x86 | 42.763 s | 5.072 s | 39 ms | 10 ms |
+
+The initial x86 run spent 3.281 s of worker CPU within its 5.072 s DIR
+interval. The paired x86 recheck measured first DIR at 4.526 s for P77 and
+3.924 s for this release. Worker CPU time fell from 4.375 s to 3.781 s in
+that pair. Both captures are retained in the release receipt, with no
+repeatable wall-time penalty established by these runs.
 
 The original one-second DIR requirement remains open. S7 remains open
 for acceptance and continued performance work.

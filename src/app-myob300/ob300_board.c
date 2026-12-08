@@ -232,14 +232,6 @@ static lib_bool myob300_board_no_refresh(void *owner, lib_u8 *address)
     return LIB_FALSE;
 }
 
-static lib_bool myob300_board_no_deadline(void *owner, lib_u64 now, lib_u64 *deadline)
-{
-    (void)owner;
-    (void)now;
-    (void)deadline;
-    return LIB_FALSE;
-}
-
 lib_status myob300_board_set_matrix_key(myob300_board *board, lib_u8 row,
     lib_u8 column, lib_bool pressed)
 {
@@ -374,7 +366,6 @@ static lib_status myob300_board_bind(
         .refresh_nmi = myob300_board_no_action,
         .refresh_request = myob300_board_no_refresh,
         .refresh_complete = myob300_board_no_action,
-        .next_deadline = myob300_board_no_deadline,
         .finalize = myob300_board_finalize,
         .system_management_active = myob300_board_management_active,
         .read_smm_memory = myob300_board_management_read,

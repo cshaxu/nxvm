@@ -1769,8 +1769,234 @@ and CPU profile, all repeat encodings, truncated prefixes, real-mode and
 protected-mode inputs, and initial/continuing repeat state. The existing
 CPU port and port-string tests plus the 80386 protected-I/O and 8086/80186
 timing ledgers pass on both widths. These checks establish equivalent
-selection. Whole-machine throughput and composition with the carry draft
-remain unmeasured. The source stays outside the current frozen release.
+selection. The source stays outside P77. The comparisons below determine
+whether to include it in a later release.
 
 - Model matrix SHA-256 `65eb51dd45cc13f580dfd263021a5ac3e670ddc3b939f3f03a4b3fe177b2ea6c`.
 - Native tests SHA-256 `be53a62d6380f08b85849d0dc54337143ba610c0b6e5028d824e1eb59a94b3ce`.
+
+## Firmware deadline callbacks and paired candidate results
+
+The board deadline collector already bypasses an absent profile callback.
+The bind check nevertheless required the callback, so MyOB300 implemented
+one that always returned false. Binding now accepts an absent deadline
+callback and MyOB300 omits it. The real profile deadlines remain in use.
+The board fixture checks that a missing required finalizer still rejects
+the bind without losing the pending refresh. It then binds without a
+profile deadline and verifies the board deadline and refresh handoff.
+Production changes are +2/-10 and the existing fixture is +2/-12.
+
+Direct native builds of the fixture pass on both widths. The paired
+no-PGO MyOB300 links replace only `machine_board.c.obj` and
+`ob300_board.c.obj`. Both widths reproduce the exact same 2,000,000
+retirements, 12,429,020 ticks and trace `4b81a34b5fd72b2a`. Opposite-order
+pairs average 2.063 to 2.055 process CPU seconds on x64 and 2.531 to
+2.508 on x86. These differences are small. The removal of one unnecessary
+indirect call at every profile deadline check is the basis for selection.
+Focused-test receipt SHA-256
+`669c549f6d84ec2a3d2ae52dbd5fe249369ebe3d75127ee00f33f10b3a46cad`.
+Paired receipt SHA-256
+`5a0521979609286ffa11765994d13df605deeed9f66294a5a5c4f20053b91440`.
+The stable Ninja release trees build the selected board and MyOB300 test
+targets. Both widths pass the controller authority and MyOB300 board tests,
+the source and test manifests, and the X86-NXVM corpus check.
+
+The combined EGA draft passes the standard board checkpoints on both
+widths after reusing the normalized IRQ phase and eliding division on a
+same-field advance. Mean process CPU seconds move from 2.344 to 2.273
+on x86, but from 1.680 to 1.758 on x64. In that x64 comparison the
+same-field-only arm already costs 1.750, so phase reuse does not account
+for most of the measured increase. A previous x64 pair favored the
+same-field-only arm, so this evidence cannot assign a stable causal
+penalty. Keep the stock raster path pending isolation. Receipts SHA-256
+`a63995feb7d3c7ec1ee6a8cb7acdeb84e7cb7672707140dbfbf1c180aea09b13`
+(x86) and `1fb2570ad278ad797d2b3cc5330656404bd1b2ff29d2a1cb3a8687697f57f32e`
+(x64).
+
+An isolated EGA blink guard tests whether the phase changed before
+reading the captured-mode and cursor fields. Disassembly of the original
+same-field candidate still reads those fields after an unchanged phase.
+The guard passes the existing video and Compaq status checks and exact
+board checkpoints. It changes mean process CPU seconds from 2.398 to
+2.305 on x86 and from 1.711 to 1.773 on x64. The isolated guard also
+stays outside the selected batch given the x64 increase. Receipts SHA-256
+`0bed980da02983389b2ac8d789ffc413d81edd1afd15672e8de2a61c249b836c`
+(x86) and `8773a116f9c6bae03900c6e7e7d77a96861708c140d483a154079e446598155a`
+(x64).
+
+All four CPU arms (reference, carry, scalar I/O, combined) reproduce the
+same fixed firmware trace on both widths. The paired x64 real DOS test
+of the combined draft improves boot to VER from 37.341 to 35.871 s,
+while first DIR grows from 2.708 to 3.131 s and worker cycles per DIR
+retirement rise by about 15.9%. The exact short trace does not establish
+whole-workload performance equivalence. Do not select the combined draft.
+DOS receipt SHA-256
+`39248d8e6d669dd5beb165101c9aecf52a48b36017662df9254fd3d7c538cefc`.
+
+The x64 scalar I/O draft alone was run first in the next DOS pair.
+Against the matched reference it increases boot to VER from 44.357 to
+45.631 s and DIR from 3.412 to 3.824 s. The DIR interval retires
+3.293 million instructions in the reference and 3.281 million in the
+draft. Worker cycles per retirement rise approximately 12.1%. This
+isolates a material regression to the scalar I/O arm in that comparison.
+The workload does not establish that the scalar I/O selector itself is
+the hotspot. Retain the production timing selector. Isolated receipt
+SHA-256 `299b8f259afe15f95ea20fafe2e9a5d6fb27e52aaa196291ea0b7cca484b4636`.
+In the x64 linked receiver, the hot `ExecIns`, `ExecBoundary`, CS read
+and machine-run symbol locations, instruction counts and branch counts
+match. The execution-refresh symbol moves from offset 32 to 48 in its
+64-byte line with the same span and counts, and the cold `ExecIns`
+symbol moves by 384 bytes. This measures a layout change to investigate.
+It does not establish that alignment caused the runtime difference.
+Linked layout receipt SHA-256
+`19db528efc87ae211ab2c5bfb251ba598a542a2019875f635d3864c5138d0978`.
+
+The carry-only x64 DOS pair reaches VER in 46.174 to 45.256 s and DIR
+in 3.995 to 3.959 s. Worker cycles per DIR retirement fall about 4.0%.
+The x86 pair reaches VER in 55.439 to 53.350 s and DIR in 4.240 to
+4.210 s. Both arms retire 3,293,184 instructions in the DIR interval.
+Worker cycles per DIR retirement fall 1.66%. The pairs do not establish
+a repeatable percentage gain, but show no comparable regression to the
+scalar I/O or combined CPU arms. This qualifies the carry predicates in
+isolation. The draft is +14/-14 and
+leaves opcode decoding and instruction timing rows in place.
+Receipts SHA-256
+`20f4f6564800aa7568f97d7f9c6b8bbc9dee79f08a66a7b7ec911e68d49f02fb`
+(x64) and `ea422c30b8e95a47b20e9f84eaa3898174d5cab593bc111f39d8489d5ab6c98a`
+(x86).
+
+With the optional board deadline already applied, adding the carry change
+still matches the firmware trace on both widths. The paired links share
+40 of 41 archives. Short-screen process CPU means change from 2.094 to
+2.102 s on x64 and from 2.508 to 2.602 s on x86. The x86 increase warrants
+a real DOS check of these same linked binaries before the release batch.
+Short-screen receipt SHA-256
+`e2e64c3af30c4dd34f7146a2a3dab186e55c37cea2f3b213c18dbaeaaac66e11`.
+
+In the first matched x86 DOS pair with the board deadline change common to
+both arms, carry shortens boot to VER from 51.700 to 50.599 s but increases
+DIR from 4.162 to 4.528 s. Worker cycles per DIR retirement rise about
+9.5% with 3,289,088 versus 3,284,992 instructions retired. This differs
+from carry against the original board link. The x86 linked hot symbols
+audited for `ExecBoundary`, execution refresh, CS read and machine run
+retain their spans and conditional branch counts. `ExecBoundary` and
+execution refresh move without changing their 64-byte alignment offsets.
+The reverse run of the same binaries also increases DIR time, from 3.311
+to 3.822 s, and raises worker cycles per DIR retirement by about 14.0%.
+The four audited x86 bodies have the same normalized disassembly, leaving
+address placement and unexamined instructions as possible contributors.
+The cause is still unassigned. Keep the carry draft and its equivalence
+proof separate. Only the optional board deadline enters this release.
+DOS receipt SHA-256
+`f5e82b4e69acb69722bf785d175cff2a4b0535c9e78b0a8b524057cd40af217b`
+and `4f1319e748ed67eede1c9b4df16346aca960475df81ffcb816111177d80afae0`
+in reverse order.
+Layout receipt SHA-256
+`dc5b460dec7e2f9ccdbc2e511e90ccfeff2cc9c9d5948e52afad1167b6f0e5af`.
+Normalized disassembly receipt SHA-256
+`b90e8b4ab2f0a639f675687f5c10785c4959a20c74f04bfa86c4708b0b4fed1d`.
+
+The same two binaries expose 43 standalone ADD/ADC/SBB/SUB/CMP/INC/DEC
+handlers per width. The x86 carry link removes 351 static instructions,
+1,920 aligned bytes and 15 conditional branches across those handlers.
+All 43 change their start offset within a 64-byte line. The x64 link
+removes 32 static instructions and 192 aligned bytes and moves 37 handler
+offsets. This rules out a simple explanation based on larger handler
+bodies or extra static branches in the x86 link. Execution frequency,
+branch behavior and address placement still require a dynamic comparison.
+The archived earlier DIR sample sets do not name any of these handlers
+directly, so they cannot resolve this interaction. ALU layout receipt
+SHA-256 `268bd72fa3432be39746e9b0d738033a87c8fc11aefa143b7c91cb381fce5f1f`.
+
+### Publish result-derived flags once
+
+Parity, auxiliary carry, zero and sign currently take separate flag
+publication paths that each update EFLAGS and check the same exception
+field. The isolated draft computes their mask together and writes EFLAGS
+once. Carry and overflow stay in their existing order. With an invalid
+sign width the draft still publishes the earlier result flags, preserves
+sign and raises the same exception. With an exception already pending it
+preserves the original single-flag update before returning. The draft is
++35/-54 in the CPU file, with no new state, API, timing rule or test target.
+
+The extracted production bodies agree in 4,849,664 comparisons on each
+host width across every result-bit mask, all low-byte values, sign-width
+boundaries, existing flags and pending/failing exception cases. The proof
+keeps carry and overflow unchanged and uses matching fixtures for their
+publication and failure ordering. This establishes equivalence of the
+grouped arithmetic path. Both widths also pass the existing legacy ALU
+and decimal-adjust tests, execution-fault events and V30 packed BCD tests.
+These links replace only `cpu_instructions.c.obj` in the frozen no-PGO
+CPU archive. Whole-machine throughput is still unmeasured. Proof receipt SHA-256
+`a33782d8d721393f0f8bf60def44b1f31b5c10e470f90ef71a10162d3a45c41f`.
+Native-test receipt SHA-256
+`75dad1a8cf4b1c30cc7b7478eebae9ea917a94b9d0f8a1ea3ac3f8f1e588b1e5`.
+
+No-PGO whole-machine receivers also agree on both widths at 2,000,000
+retirements, 12,429,020 guest ticks and timing trace `4b81a34b5fd72b2a`.
+Each pair uses the published optional-deadline board, with 40 of 41
+archives held constant and only the CPU archive changed. These exact-trace
+runs overlap full release testing, so their elapsed values are unsuitable
+for candidate selection. Candidate trace logs SHA-256
+`3161b115c1cae5d35877c840b6291865ad04a5436e5fbe32428ce9464b459606`
+(x64) and `6d46d1f62680d2b1fd3fd451774779f12939373b99acf9e86d9674ce81b7760f`
+(x86).
+
+### Count the actual DIR instruction mix
+
+One x86 no-PGO MyOB300 run counts retirement identities from submitting DIR
+through the returned prompt. The probe uses the existing copied retirement
+observer and the sealed reference archives. Its elapsed time includes that
+observer and is excluded from the throughput comparison. The count is
+3,282,113 retirements and 14,136,649 reported source ticks. Only 55,774
+retirements are REP starts, continuations or zero-count forms (1.70% of
+retirements and 2.11% of source ticks). This places a low ceiling on the
+number of retirements a REP-only optimization can eliminate in this run.
+Short conditional jumps account for 556,001 retirements, led by `JNZ rel8`
+at 276,132 and `JB rel8` at 132,153. Near conditional jumps contribute
+another 4,503. The count ranks instruction forms and does not assign their
+exclusive host cost. Spectrum receipt SHA-256
+`8649b88d4950f136764410a73a3bc22b9103cca4048caf6051e0bc942cbab8d5`.
+
+Execution already evaluates the Jcc predicate, then the timing ledgers
+repeat it with the saved FLAGS. The next isolated draft uses the execution
+decision for short and near Jcc. The same private byte has mutually exclusive
+views for the far descriptor type and the near branch result. LOOP and
+SETcc keep their current timing rules. Sizes and adjacent witness offsets
+of the private instruction record are equal, and the two changed translation
+units pass the existing compiler flags in syntax mode on both widths.
+Syntax and layout receipt SHA-256
+`ffa10a5a479b6d9e04e2d5d21742a9480199b6b42cc149837aae9b17d00ecab7`.
+
+All five CPU archive members were rebuilt against the candidate header.
+Both host widths pass the real conditional-transfer matrix, including
+taken zero displacement, plus the existing exception, V30 conditional
+repeat and 486SX nominal timing checks. Each matched no-PGO MyOB300 pair
+changes only the CPU archive and reproduces the 2,000,000-retirement,
+12,429,020-tick trace `4b81a34b5fd72b2a`. The two candidate experiments'
+reference links match across all 41 input archives and all PE section
+bytes on each width. One reference can therefore serve both timed arms
+after the release tests. These are correctness checks, with throughput
+still unmeasured. Native-test receipt SHA-256
+`17607e0efaa70ac0e422d560b1a9f50ff7950a35528299a5860dddd403718c07`.
+Candidate firmware logs SHA-256
+`08b569b242658f46647b885a9c954e66c3f06f16825a7e96f2391f44c3a3f4ac`
+(x64) and `c90211369de0a881ff26beba100fe6a431e0746fbec5744a8d7c9f0d7ff4b2a7`
+(x86).
+
+### Instruction-entry checkpoint ownership
+
+The remaining unconditional CPU checkpoint is assigned by `ExecBoundary`.
+An inventory of the C sources finds 183 mentions of `oldcpu`: 133 in the
+timing model, 18 in timing selection, 31 in instruction execution and one
+in the debugger's snapshot access. These count source occurrences, including
+comments and aliases, and do not measure runtime cost.
+Undefined-opcode recovery and ESC restart restore the full checkpoint.
+Exception delivery can choose it or an intermediate task checkpoint, and
+the V86 IRET monitor trap deliberately replaces it on older profiles.
+The debugger separately exposes the instruction-entry snapshot. These
+uses require preserving rollback and observation while reducing redundant
+timing reads. The branch draft does that without deferring or truncating
+the checkpoint. Reworking checkpoint creation would require coverage of
+those mutation and restart boundaries; the inventory alone supplies no
+throughput estimate.
