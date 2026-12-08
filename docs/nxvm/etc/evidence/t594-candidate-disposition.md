@@ -2170,3 +2170,42 @@ The x64 guest, Machine tests and finalization test receipts hash to
 `ccfac60b37efd6d4a630b47ebf2796d4f65504d9058a78e825fdfc5316adce3b`,
 `43a93b752b38d88c2ee4f0cab4da82bcf4c4345561e03b32e49c5314239e25e2`, and
 `d9969545e89c3250429748c1d09dab868f07ed30b9a5e5cf1ce15da2e057e980`.
+
+### Separate PIC cascade sampling from direct-input refresh
+
+The draft keeps the existing Board phase for sampling the slave cascade.
+The periodic callback updates only the master's cascade mask. The current
+reset, programming and IRQ mutation paths still sample the direct levels.
+The chip owns both input updates and still masks the cascade with ICW3.
+This preserves the boundary between aging unmask delays and publishing the
+resulting eligible cascade. One existing phase and its trace point remain.
+
+The x86 and x64 IRQ lifecycle, PIC command priority, Board arbitration and
+Board competition fixtures pass. The observable Board archive is rebuilt
+for both tests that check scheduling phases. The paired no-PGO receiving
+links change only the Board-Base and PIC chip archives out of 41 inputs.
+Both widths match the two-million-retirement and 12,429,020-tick checkpoint
+and trace `4b81a34b5fd72b2a`.
+
+| Host | Fixed-work mean CPU time | DOS VER | First DIR |
+| --- | ---: | ---: | ---: |
+| x64 | 2.055 to 1.984 s | 36.124 to 40.926 s | 2.776 to 3.884 s |
+| x86 | 2.398 to 2.383 s | 49.787 to 60.515 s | 3.671 to 4.745 s |
+
+The first DOS comparisons disagree with the short fixed-work screen. The
+linked CPU refresh and routed-read symbol entry addresses are unchanged on
+both widths. Address stability on its own does not prove generated code
+identity or isolate the slowdown. Evidence SHA-256 values are
+`ab26bcb6368f78c2291f1b5e79ec22e26ceb495810c059738ffb60a6f6d2c0a3` (focused tests),
+`7b8e6cf99e35a566bbb2f4dcdaf468d7cbc50e96ee5d706c1a7671a4d54a69bb` (fixed work), and
+`ca80da6fac943356924906cfd7664e2e49052ec4a1dc9d3f60b61de6e81ac29e` (first DOS pairs).
+
+The reversed x64 run starts the candidate first. Reference and candidate
+reach DOS VER in 50.259 and 51.154 s and first DIR in 3.858 and 3.975 s.
+Normalizing DIR worker cycles to retired guest instructions gives about
+2,291 and 2,364 cycles per retirement. This pair shows a smaller decline
+than the first ordering, and neither ordering reproduces the short screen's
+improvement. The first x86 pair shows a larger decline. The measurements
+do not isolate its cause. Drop this implementation from the release batch
+and retain the existing Board phase and input handling. The reversed pair
+receipt hashes to `7959025467848b7cec54e6ff78f774bd66a1ee86fc06c6ad40ca3cdde9ff20ca`.
