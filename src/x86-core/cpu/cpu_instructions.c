@@ -2425,7 +2425,9 @@ static void _s_read_cs(x86_core_cpu_execution_context *context, lib_u32 offset, 
     CPU_TRACE_CALL_BEGIN("_s_read_cs");
     if (!cpu_profile_has_protected_architecture(context->cpu_profile))
         instruction_offset = X86_CPU_MASK_U16(instruction_offset);
-    if (length_limit != 0u && (lib_u64)instruction_offset + byte > length_limit) {
+    const lib_u32 instruction_end = instruction_offset + byte;
+    const lib_bool instruction_wraps = instruction_end < instruction_offset;
+    if (length_limit != 0u && (instruction_wraps || instruction_end > length_limit)) {
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286)
             CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
         CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
@@ -2442,12 +2444,12 @@ static void _s_read_cs(x86_core_cpu_execution_context *context, lib_u32 offset, 
             _GetCPL, 1);
     }
     context->memory_access_provenance = previous;
-    if (!instruction_state.data.except &&
-        (lib_u64)instruction_offset + byte <= sizeof(instruction_state.data.opcodes)) {
+    if (!instruction_state.data.except && !instruction_wraps &&
+        instruction_end <= sizeof(instruction_state.data.opcodes)) {
         lib_memory_copy(instruction_state.data.opcodes + instruction_offset,
             (const void *)rdata, byte);
-        if (instruction_state.data.oplen < instruction_offset + byte)
-            instruction_state.data.oplen = instruction_offset + byte;
+        if (instruction_state.data.oplen < instruction_end)
+            instruction_state.data.oplen = instruction_end;
     }
     CPU_TRACE_CALL_END;
 }
