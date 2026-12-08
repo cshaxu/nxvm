@@ -760,8 +760,7 @@ static lib_bool x86_core_machine_memory_page_is_plain(t_ram *ram,
     const lib_u32 page = physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
     const lib_u32 start = page << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
 
-    if (bytes > X86_CORE_MACHINE_MEMORY_PAGE_BYTES - (physical - start) ||
-        !ram->connect.mappings_frozen || ram->connect.backing == 0u) return LIB_FALSE;
+    if (bytes > X86_CORE_MACHINE_MEMORY_PAGE_BYTES - (physical - start)) return LIB_FALSE;
     /* The low bit holds the plain-span decision; zero is never a page key. */
     const lib_u32 key = (page + 1u) << 1u;
     const lib_u32 current = ram->data.read_page_keys[0];
@@ -770,7 +769,7 @@ static lib_bool x86_core_machine_memory_page_is_plain(t_ram *ram,
 
     if ((current ^ key) <= 1u) return current & 1u;
     if ((previous ^ key) <= 1u) return previous & 1u;
-    if (!populate) return LIB_FALSE;
+    if (!populate || !ram->connect.mappings_frozen || ram->connect.backing == 0u) return LIB_FALSE;
     plain = (lib_u64)start + X86_CORE_MACHINE_MEMORY_PAGE_BYTES <= ram->connect.installed_bytes &&
         x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);
     ram->data.read_page_keys[1] = current;
@@ -1115,6 +1114,7 @@ void x86_core_machine_memory_finalize(t_ram *ram)
     ram->connect.backing = 0u;
     ram->connect.installed_bytes = 0u;
     ram->connect.backing_capacity = 0u;
+    lib_memory_set(&ram->data, 0u, sizeof(ram->data));
 }
 
 lib_status x86_core_machine_memory_read_real_from(t_ram *ram, lib_u16 segment,

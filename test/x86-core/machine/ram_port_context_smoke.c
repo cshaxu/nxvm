@@ -162,6 +162,8 @@ lib_i32 main(void)
 
     x86_core_machine_memory_finalize(&second_memory);
     x86_core_machine_memory_finalize(&first_memory);
+    result |= x86_core_machine_memory_read_physical(&first_memory, 0u,
+        (lib_uptr)&observed, 1u, LIB_TRUE) != LIB_STATUS_INVALID_ARGUMENT;
     lib_release(second_port);
     lib_release(first_port);
     if (result != 0) return 1;
