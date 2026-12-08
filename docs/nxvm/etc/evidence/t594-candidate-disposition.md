@@ -407,8 +407,10 @@ to reject a draft that already loses the matched fixed-work screen.
 Comparison receipt SHA-256:
 `6d376f57a22164b93ecce58d4e67ecc3e594a48018145048ddbef75d8df4dc35`.
 
+### Store byte offsets for ranked memory providers
+
 The current sampler also found concentrations on both widths at the ranked
-provider lookup and the following flag test. The next scratch design replaces the
+provider lookup and the following flag test. The scratch design replaces the
 existing eight-bit provider indices with sixteen-bit byte offsets. It
 computes offsets in the same rebuild, keeps the same rank order and mask
 bits, and leaves provider decisions live. Offsets remain relative to the
@@ -422,13 +424,34 @@ existing immutable-ROM/prefetch boundary, provider growth and priority,
 memory inspection, and ROM route transaction tests. With the selected CPU
 cleanup as the no-PGO baseline, four paired firmware samples per width give
 CPU medians of 2.203 to 2.219 s on x64 (+0.71%) and 2.883 to 2.844 s on x86
-(-1.36%). Wall medians decrease by 1.32% and 0.78%, respectively. This
-small result justifies one representative outward comparison. Keep the
-draft out of the current release, which was frozen before this experiment.
+(-1.36%). Wall medians decrease by 1.32% and 0.78%, respectively.
+
+One no-PGO MyOB300 DOS pair per width tests the actual firmware, board,
+System Card and `DIR` path. Within each pair, only the X86 Core Machine
+archive differs among the 41 linked archives. Both variants complete boot,
+`VER`, `DIR`, ten key echoes and pause. The fixed firmware checksum and
+timing trace match on each width. The interactive `DIR` phase has identical
+retirements on x64 and slightly different retirements on x86, so compare
+worker cycles per retirement alongside the elapsed measurements.
+
+| Host | DOS prompt, baseline → offset | First `DIR`, baseline → offset | Worker cycles per `DIR` retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 53.456 → 44.149 s | 4.348 → 5.708 s | +6.62% |
+| x86 | 59.234 → 69.272 s | 4.059 → 5.714 s | +11.68% |
+
+Close this draft. The narrower fixed-work result shows the arithmetic
+reduction, but the representative receiver gives no matching DIR benefit
+on either width. These pairs do not isolate the cause of the cycle changes
+or give a repeatable estimate of the boot effect. The draft also increases
+the Machine footprint and adds thirteen net source lines. There is no
+selected code or release change, so no PGO or whole-repository retest was
+run for this draft.
 
 The fixed throughput and existing route test receipts respectively hash to
 `6b9a8b80e313c040defdc0b7590453f4237ae99fae2fe84c2db1886add31436b` and
 `971bbcc61457d44a48010d2c9466e5d1be8a32feb0f42090b508409024c6d4ed`.
+The paired DOS receiving summary hashes to
+`d4f333278e39d58bf370fdf530cd929ecbbf742626012aadb178e7817d569ef8`.
 
 Generated files used by running qualification stay available until it finishes.
 
