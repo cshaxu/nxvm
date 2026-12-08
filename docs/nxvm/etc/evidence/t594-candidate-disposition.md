@@ -2246,3 +2246,45 @@ Receipt SHA-256 values are
 `a143e2c181e346b7b740d9fe1d9efb2219ebde1db943cb7d3c341b60f81b3af8` (fixed work),
 `b354be6d13270724a3f6046f7314ca55e659a4886de9f6f0fef9b79a1bd68280` (first DOS pairs), and
 `9088f8bf9759b8a724249e702b1d1b467a586ea60f0379ea5a823ac7220a9ed2` (reversed x64 pair).
+
+### Initialize page-walk state only while paging
+
+The unpaged return supplies the physical address, zero attributes and the
+existing paging flag. No consumer reads the remaining fields once that flag
+is false. Move the full initialization below the paging check. The commit
+path checks that flag first. The page-boundary validation, split-access
+ordering, TLB handling and page-table side effects are retained. The draft
+changes one function body and one condition in `cpu_instructions.c`, +5/-4.
+
+The reference writes the full 36-byte translation record before checking
+CR0 on both widths. In the matched draft disassembly the unpaged branch
+writes 9 bytes in three stores. The x64 text section is 64 bytes smaller
+and x86 text is the same size. Scheduler and translation entry addresses
+stay fixed on both widths. The next fetch and instruction-boundary symbols
+move by 64 bytes on x64 and 16 bytes on x86, so this comparison cannot
+isolate the effect of those write reductions from code placement.
+
+The existing paging, 486 TLB and execution fault-event checks pass on both
+widths. The exact same reference binaries are reused after verifying the
+41 archive hashes and executable hashes. Replacing only the CPU archive
+retains the 2,000,000-retirement, 12,429,020-tick trace `4b81a34b5fd72b2a`.
+Short-screen mean process CPU seconds are 2.031 to 2.039 on x64 and 2.453
+to 2.406 on x86.
+
+| No-PGO DOS comparison | DOS VER | First DIR | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64, reference first | 35.397 to 38.235 s | 2.666 to 2.815 s | 1,579 to 1,673 |
+| x64, draft first | 35.887 to 38.154 s | 2.725 to 2.866 s | 1,617 to 1,710 |
+| x86, draft first | 42.712 to 42.898 s | 3.610 to 3.270 s | 2,126 to 1,952 |
+
+The x64 regression repeats in the reversed order. The x86 DIR reduction
+does not qualify this combined draft for publication. Keep the source
+unchanged while isolating record initialization from reordering the commit
+condition. The two changes have different generated branches and the paired
+results do not assign the x64 penalty to either in isolation.
+
+Receipt SHA-256 values are
+`f224c5506ad846df2040d5d60d09eed74479c24c4b0036525862b4fbbd68d983` (focused tests),
+`051415b104ca967eb5660ef226989c7b6aafa24dac3f54f6a8ae14f6982ed0ce` (fixed work),
+`ebc2ccb7354a32b9af1d1662660a06414ae10126ca9182ada45e5e6e3a499aaf` (first DOS pairs), and
+`9c431fa95f8a0e1071876d9561f80ce0d6d001e263676c9ead5884331f3dfd40` (reversed x64 pair).
