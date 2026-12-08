@@ -2119,3 +2119,54 @@ Evidence SHA-256 values are
 `7181faeefe9e68135b75a971f7116b58f9dd3bef66c4b9713b2819a00970d7ff` (first DOS pair),
 `0a7831322fbd7724391f34c6049cd26e917cc0ff503a27b6bcbb002f20a4bb8b` (pinned x86 pair), and
 `55f3099dea6b6b7bcbfd946e9163a655efeac4d126d5c3dc0862cc0c3eae7f19` (isolated worker pair).
+
+### Reuse frozen RAM page admission
+
+The trial makes the two existing plain-page keys carry the admission fact
+already required to populate them: initialized backing and frozen mappings.
+Only cache fills check those facts. Byte-span containment is still checked
+on every lookup. Backing replacement, address-decode changes and mapping
+changes already invalidate the keys. Finalization clears the private RAM
+data, including both cached page views, before it can be consulted again.
+No route selection result, guest byte, API or new state is added.
+
+The x86 no-PGO receivers differ only in the Machine archive and match the
+two-million-retirement trace. In the first real DOS pair, boot and DIR
+change from 43.966 / 3.412 s to 58.338 / 4.351 s. Reversing the order changes
+55.700 / 4.895 s to 49.993 / 4.400 s. The same baseline itself varies by
+over 11 seconds on boot. The first DIR worker cycles per retirement move
+from 2,038 to 2,583, while the reversed pair moves from 2,881 to 2,540.
+The four paired fixed-work samples on a single logical processor have
+the same mean process CPU time, 2.391 s. The DOS comparison changes sign
+across the two run orders, so the x86 throughput direction is unresolved.
+
+The existing short Core workloads, with the same guest checkpoints and
+four repetitions per arm, change median host cycles by +0.70% on ordinary
+RAM, +1.33% on ROM, and -2.44% on a cold CPU cache fill. This isolates the
+effects from host input and display publication. Timing and ROM route
+semantics still require their normal receiving coverage.
+
+The linked x86 read path removes the prefix checks for frozen geometry
+and valid backing on hits. It still loads backing for the actual copy.
+Static instructions grow from 415 to 422 in the whole routed-read body,
+with the same 52 conditional branches. Evidence SHA-256 values are
+`558e031c6ac416aee807c7b0dcde067b991f933106e5784a693ea4e90f85bb50` (first DOS pair),
+`b7f1afd2c6673368c426af114b60d07625f2cac2ee41d36d0e3a91469a98f8db` (reversed pair), and
+`d65cad9227dc95a2b5e712371eda30779b55c93c5fb8cce48ceb219d3e1dd4df` (fixed work), and
+`42740052817499e754c84a23d5e66dfb3c15775d3bc67d561b28886af60aa394` (short Core workloads).
+
+The x64 no-PGO guest comparison reaches the same fixed firmware trace.
+Boot changes from 53.237 to 52.419 s and first DIR from 4.285 to 3.916 s.
+Its DIR worker cycles per retirement fall from 2,448 to 2,236. On both
+widths, memory-device registration, ROM route transactions, and memory
+inspection pass. The existing RAM context test now warms the page before
+finalization and requires the next read to reject the absent backing.
+That test passes on both widths with the exact production memory source.
+
+Select the change for eliminating repeated hit-path validation, with
+the x86 variability retained above. Production is +3/-3 in one file
+and the existing test is +2/-0. The two Core manifest rows are refreshed.
+The x64 guest, Machine tests and finalization test receipts hash to
+`ccfac60b37efd6d4a630b47ebf2796d4f65504d9058a78e825fdfc5316adce3b`,
+`43a93b752b38d88c2ee4f0cab4da82bcf4c4345561e03b32e49c5314239e25e2`, and
+`d9969545e89c3250429748c1d09dab868f07ed30b9a5e5cf1ce15da2e057e980`.

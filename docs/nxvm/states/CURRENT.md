@@ -381,3 +381,27 @@ repeatable wall-time penalty established by these runs.
 
 The original one-second DIR requirement remains open. S7 remains open
 for acceptance and continued performance work.
+
+P84–P87 reuse the established plain RAM page admission on cache hits and
+clear both cache views at finalization. The dual-width release
+passed 717 unit tests and 48 integration tests per architecture. All
+sixteen EXE hashes and their PE width and version match the
+[release receipt](../etc/evidence/t594-s7-plain-page-release-results.json).
+
+The no-PGO receivers match the two-million-retirement firmware trace. The
+x64 no-PGO DIR goes from 4.285 to 3.916 s. The two x86 DOS pairs disagree
+in direction, while fixed-work CPU time is unchanged. The deployed build's
+PGO archives were checked separately with the existing instrumented guest
+receiver.
+
+Product build and deployment took 441.660 s.
+Building the tests took 356.748 s across both host widths.
+The four aggregate test invocations took 1189.264 s.
+
+| Host | DOS VER | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 27.436 s | 2.187 s | 35 ms | 13 ms |
+| x86 | 36.510 s | 2.895 s | 34 ms | 23 ms |
+
+The original one-second DIR requirement remains open. S7 remains open
+for acceptance and continued performance work.
