@@ -260,3 +260,23 @@ The PGO comparison matches the two-million-retirement firmware trace.
 
 Boot, key echo and pause meet the recorded limits. The one-second DIR
 requirement remains open on x64 and x86.
+
+P58-P61 publish the CPU exception and V30 decode ownership changes.
+Both host widths passed 717 unit and 48 integration tests. The sixteen EXE
+identities, verified test counts and no-PGO comparison appear in the
+[release receipt](../etc/evidence/t594-s7-cpu-exception-release-results.json).
+
+| Host width | Previous unit build and test | Current unit build and test | Current CTest |
+| --- | ---: | ---: | ---: |
+| x64 | 439.06 s | 444.73 s | 359.73 s |
+| x86 | 314.47 s | 285.37 s | 206.49 s |
+
+The PGO comparison matches the two-million-retirement firmware trace.
+
+| Host width | Boot | First DIR |
+| --- | ---: | ---: |
+| x64 | 36.715 to 31.583 s | 2.784 to 2.638 s |
+| x86 | 38.726 to 38.115 s | 3.132 to 3.140 s |
+
+Boot, key echo and pause meet the recorded limits. The one-second DIR
+requirement remains open on x64 and x86.

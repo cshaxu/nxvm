@@ -1427,3 +1427,50 @@ builds retain their original configuration.
 
 The [P54-P57 receipt](t594-s7-packed-core-release-results.json) records the full qualification, all sixteen
 product identities and separate PGO receiving results.
+
+### Keep exception delivery off the ordinary instruction completion path
+
+The old completion routine reserves storage for a rollback CPU snapshot on
+every call. Separate exception delivery into its own private function and
+keep the existing bus-lock completion and repeated-instruction rewind in the
+ordinary path. The exception handler receives the same pre-rewind EIP. The
+V30 branch now owns resets of its six private decode fields. Intel profiles
+skip those stores. The change is +31/-25 in one source file, with no new
+public declaration, retained state or alternate instruction executor.
+
+In the linked no-PGO probes, `ExecFinal` shrinks from 1,632 to 192 bytes on
+x64 and from 1,904 to 256 bytes on x86. The main execution entry retains its
+previous size and static stack reference count. Existing tests pass on both
+widths for exception delivery, V30 BUSLOCK, control state and 486SX repeat
+timing. The exception fixture covers 1,321 pair decisions and 176 divide
+return contexts per width.
+
+Both matched pairs have 40 identical archives out of 41. They preserve the
+two-million-retirement trace `4b81a34b5fd72b2a` and 12,429,020 guest ticks.
+
+| Width | Boot | First DIR | Host cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 36.261 to 34.503 s | 2.675 to 2.640 s | -1.72% |
+| x86 | 41.399 to 40.366 s | 3.325 to 3.209 s | -3.02% |
+
+The one-second DIR requirement remains open. The matched comparison hashes
+to `406482d2083938b9b50ce49c1c9ccfef4ac51346babed4b917475b31a3d0bfe8`.
+
+Leave decoded prefix reuse out of this batch. In the x86 isolation, the
+prefix change increases `_execution_refresh` static stack references from
+777 to 823 with and without the NEC reset cleanup. The bounded-prefix
+variant keeps all 823 references. The first full pair shows 4.50% more x86
+boot cycles per retirement with prefix reuse. Two reference links have
+byte-identical `.text` yet x86 wall-clock boot ranges from 41.512 to 49.406
+seconds, so the observed wall-clock difference alone cannot be attributed
+to the source edit.
+
+Leave bus-lock inlining out of this batch. Inlining the inactive-lock check
+with the full completion body grows the linked x86 execution entry from
+17,280 to 21,792 bytes. The x64 pair shows 18.15% more DIR cycles per
+retirement with that change combined with the exception split. Keeping the
+existing bus-lock owner out of line retains the smaller completion routine
+and improves the matched pair on both widths.
+
+The [P58-P61 receipt](t594-s7-cpu-exception-release-results.json) records the full qualification, all sixteen
+product identities and separate PGO receiving results.
