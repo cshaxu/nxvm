@@ -300,3 +300,10 @@ The PGO comparison matches the two-million-retirement firmware trace.
 
 Boot, key echo and pause meet the recorded limits. The one-second DIR
 requirement remains open on x64 and x86.
+
+P66 adds a build-only integration target so publication and fixture
+builds can share one Ninja invocation. The segment-bound and private
+transaction-layout trials remain out of production after the paired DOS
+comparisons. The P65 product identities are unchanged. The next clock
+and CPU comparisons start from the restored P65 source baseline.
+See the [candidate disposition](../etc/evidence/t594-candidate-disposition.md).

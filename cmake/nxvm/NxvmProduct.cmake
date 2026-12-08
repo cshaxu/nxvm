@@ -2047,6 +2047,9 @@ add_dependencies(build-unit-tests
     ${PROJECT_UNIT_TEST_TARGETS} ${PROJECT_SHARED_CORPUS_TEST_TARGETS}
     nxvm-firmware-build)
 
+add_custom_target(build-integration-tests)
+add_dependencies(build-integration-tests ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS})
+
 if(POWERSHELL_EXECUTABLE)
     add_custom_target(run-unit-tests
         COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
@@ -2074,7 +2077,7 @@ if(POWERSHELL_EXECUTABLE)
             -Route integration
         COMMENT "Building and executing owner-provided integration tests"
         VERBATIM)
-    add_dependencies(run-integration-tests ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS})
+    add_dependencies(run-integration-tests build-integration-tests)
 
     add_custom_target(verify-unit-aggregate
         COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass

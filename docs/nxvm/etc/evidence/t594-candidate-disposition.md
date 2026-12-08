@@ -1516,3 +1516,71 @@ product identities and separate PGO receiving results.
 
 The [P62-P65 receipt](t594-s7-memory-bus-segment-release-results.json) records the full qualification, all sixteen
 product identities and separate PGO receiving results.
+
+### P65 follow-up decisions
+
+The trial combined a shared expanding-down bounds calculation, a smaller
+private external-cycle layout and a scheduler bus-service gate. The gate
+removed the existing generic CPU bus-service observation for 386. Its
+untouched locality test failed in the first x64 qualification, which
+passed 716 of 717 unit tests. Restoring the P65 scheduler call fixed
+this on both widths. CPU remains the owner of 486SX write-buffer
+eligibility. Focused recovery receipt:
+`6283eb54f7548f923e635acde86c19385f37e557d5533cabc268a92999fed18e`.
+
+The segment calculation preserves the boundary at the maximum 32-bit
+limit. The isolated layout reduces the external-cycle state from 32 to
+28 bytes and the whole Machine by eight bytes. Both preserve the firmware
+probe's 2,000,000 retirements, 12,429,020 ticks and trace
+`4b81a34b5fd72b2a`. The short probe does not predict the longer DOS result.
+
+| No-PGO DOS comparison | Boot, baseline to trial | DIR, baseline to trial |
+| --- | ---: | ---: |
+| x86 combined, original order | 41.516 to 43.037 s | 3.313 to 3.665 s |
+| x86 combined, reverse order | 41.554 to 40.725 s | 3.291 to 4.004 s |
+| x86 segment only | 50.493 to 54.406 s | 3.712 to 4.299 s |
+| x86 layout only | 50.493 to 41.859 s | 3.712 to 3.341 s |
+| x64 layout only, original order | 35.281 to 41.362 s | 3.189 to 4.547 s |
+| x64 layout only, reverse order | 40.211 to 46.306 s | 3.021 to 3.284 s |
+| x64 layout only, inherited affinity | 40.797 to 43.980 s | 3.352 to 3.726 s |
+
+In the x86 combined reverse pair, worker cycles per DIR retirement rose
+2.62% and Core elapsed time minus worker CPU rose from 31 to 607 ms.
+In the x64 layout reverse pair, normalized worker cycles fell 4.13% for
+DIR, while boot elapsed time minus worker CPU increased from 3.103 to
+9.620 s. With inherited affinity, DIR worker CPU rose from 3.203 to
+3.578 s, while elapsed time minus worker CPU fell from 136 to 130 ms.
+The observations identify where the elapsed time appears. They do not
+establish one host scheduling or generated-code mechanism.
+
+Exact binary and workload receipts, SHA-256:
+
+- x86 combined reverse: `6de34ed86a2c46fb334c10b8bb933e4e67c465c0d6870706e2ab318e95d57582`
+- x86 isolated: `50bfb0b50ad46e48ad0629477c3edd3763c8d473876063ec376028a1f97e7543`
+- x64 layout reverse: `d42a065953010efbd498b3c511129a8df94007eddc848fa6bbbbc5fd589f8bb5`
+- x64 inherited affinity: `8ad0ab81d1aae564e3e8efcc637e75eeb3dbc76e0b9074e5ccea91ab58d6cf85`
+
+Withdraw both source candidates after the repeated wall regressions.
+The full corrected trial passed 717 unit and 48 integration checks per
+width. Those passes do not qualify the trial's throughput. All sixteen
+working-tree EXEs were restored and rechecked against P65. The next
+clock and CPU candidates use the P65 baseline.
+
+### Group integration fixture builds with publication
+
+The build-only integration target parallels the existing unit target.
+A qualification build can request both fixture sets and publication in
+one default-profile Ninja invocation per width. The bounded runner then
+executes the same CTest inventories with zero build commands.
+
+The full corrected trial qualified the grouped build in 621.42 s and
+showed one startup metadata compile and one default NXVM link per width.
+The former separate build stages totaled 843.01 s by the same accounting,
+excluding PGO and CTest execution. Revisions and cache conditions differ.
+After restoring P65 sources, both stable graphs were reconfigured. Each
+exposed the build-only target and retained 717 unit and 48 integration
+registrations. All P65 EXE hashes remained identical. Proof hashes are
+`8b39bb41da31f82036948cff84e0f6b3e7d3380970db67e05ce7e644ed72ba08`
+for the grouped trial and
+`61a9c645cf591633bb009de07654e7f7e730525b757b574111fd9e5eca070fd6`
+for the restored graph.
