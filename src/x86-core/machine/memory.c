@@ -9,14 +9,22 @@
 #define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u
 #define X86_CORE_MACHINE_MEMORY_PAGE_BYTES (1u << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT)
 
+static const x86_core_machine_memory_route_page *
+x86_core_machine_memory_cached_route_page(const t_ram_data *cache, lib_u32 key)
+{
+    if (cache->route_pages[0].key == key) return &cache->route_pages[0];
+    return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;
+}
+
 /* A key identifies a decoded page, and zero represents an unused entry.
  * Eligibility depends only on registered ranges, never on query results. */
 static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,
     t_ram_data *cache, lib_u32 address)
 {
     const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;
-    if (cache->route_pages[0].key == key) return cache->route_pages[0].mask;
-    if (cache->route_pages[1].key == key) return cache->route_pages[1].mask;
+    const x86_core_machine_memory_route_page *cached =
+        x86_core_machine_memory_cached_route_page(cache, key);
+    if (cached != LIB_NULL) return cached->mask;
     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
     lib_u64 mask = 0u;
@@ -243,6 +251,15 @@ static lib_bool x86_core_machine_memory_is_plain_span(const t_ram *ram, lib_u32 
 
         if ((lib_u64)physical < (lib_u64)mapping->physical_start + mapping->bytes &&
             mapping->physical_start < end) return LIB_FALSE;
+    }
+    /* An empty cached physical page has no registered device window. */
+    if (ram->connect.mappings_frozen &&
+        bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
+            (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {
+        const x86_core_machine_memory_route_page *cached =
+            x86_core_machine_memory_cached_route_page(&ram->data,
+                (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u);
+        if (cached != LIB_NULL && cached->mask == 0u) return LIB_TRUE;
     }
     for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
         const x86_core_machine_memory_device_provider *provider =

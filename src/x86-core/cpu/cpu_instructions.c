@@ -3230,36 +3230,21 @@ static void _kdf_modrm_with_mod_quirk(x86_core_cpu_execution_context *context, l
         } else if (mod == 2u || rm == 6u) {
             CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(displacement), 2u));
         }
-        switch (rm) {
-        case 0:
-            base = X86_CPU_MASK_U16(cpu_state.data.bx + cpu_state.data.si);
-            break;
-        case 1:
-            base = X86_CPU_MASK_U16(cpu_state.data.bx + cpu_state.data.di);
-            break;
-        case 2:
-            base = X86_CPU_MASK_U16(cpu_state.data.bp + cpu_state.data.si);
-            segment = instruction_state.data.roverss;
-            break;
-        case 3:
-            base = X86_CPU_MASK_U16(cpu_state.data.bp + cpu_state.data.di);
-            segment = instruction_state.data.roverss;
-            break;
-        case 4:
+        if (rm < 4u) {
+            const lib_bool stack_base = (rm & 2u) != 0u;
+            const lib_u16 index = (rm & 1u) ? cpu_state.data.di : cpu_state.data.si;
+
+            base = X86_CPU_MASK_U16((stack_base ? cpu_state.data.bp : cpu_state.data.bx) + index);
+            if (stack_base) segment = instruction_state.data.roverss;
+        } else if (rm == 4u) {
             base = cpu_state.data.si;
-            break;
-        case 5:
+        } else if (rm == 5u) {
             base = cpu_state.data.di;
-            break;
-        case 6:
-            if (mod != 0u) {
-                base = cpu_state.data.bp;
-                segment = instruction_state.data.roverss;
-            }
-            break;
-        case 7:
+        } else if (rm == 7u) {
             base = cpu_state.data.bx;
-            break;
+        } else if (mod != 0u) {
+            base = cpu_state.data.bp;
+            segment = instruction_state.data.roverss;
         }
         instruction_state.data.mrm.offset = X86_CPU_MASK_U16(base + displacement);
         instruction_state.data.mrm.rsreg = segment;
