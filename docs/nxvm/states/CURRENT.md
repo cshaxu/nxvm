@@ -240,3 +240,23 @@ The PGO comparison preserves the two-million-retirement firmware trace:
 
 The maximum key echo was 34 ms and maximum pause was 24 ms.
 The original one-second DIR requirement remains open.
+
+P54-P57 publish the five-file Core reduction and the root GCC unit-link policy.
+Both host widths passed 717 unit and 48 integration tests. The sixteen EXE
+identities, verified test counts and no-PGO comparison appear in the
+[release receipt](../etc/evidence/t594-s7-packed-core-release-results.json).
+
+| Host width | Previous unit build and test | Current unit build and test | Current CTest |
+| --- | ---: | ---: | ---: |
+| x64 | 1812.33 s | 439.06 s | 323.98 s |
+| x86 | 1807.69 s | 314.47 s | 203.98 s |
+
+The PGO comparison matches the two-million-retirement firmware trace.
+
+| Host width | Boot | First DIR |
+| --- | ---: | ---: |
+| x64 | 29.650 to 27.979 s | 2.361 to 2.276 s |
+| x86 | 38.462 to 37.717 s | 3.159 to 3.013 s |
+
+Boot, key echo and pause meet the recorded limits. The one-second DIR
+requirement remains open on x64 and x86.

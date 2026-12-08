@@ -1387,3 +1387,43 @@ normal release gate. No per-edit full suite was repeated.
 The [P50-P53 release receipt](t594-s7-joint-core-release-results.json) records both full host-width
 inventories, all sixteen deployment identities, and the separate PGO
 receiving comparison. The MyNES native-window test on x64 failed its first pixel read and passed in isolation with the unchanged test executable. The receipt retains both outcomes.
+
+### Select shared Core reductions after P53
+
+- Resolve the physical span in one traversal of the existing priority order.
+  Higher-priority partial claims retain their precedence, including byte faults
+  and already accepted prefixes.
+- Use one owner for DMA HOLD, acknowledgement, advance and release. Keep the
+  existing admission checks in the scheduler so an idle bus does not call the
+  grant routine.
+- Clear the cache and bus access ledger in the 486SX path that writes it.
+  Other CPU profiles skip the per-instruction clear. CPU construction and bus
+  rebind still initialize the state.
+- Pack the six private segment descriptor flags. GCC reports a change from
+  20 to 16 bytes per descriptor and from 308 to 268 bytes per CPU snapshot on
+  both widths. Existing descriptor, exception and SMM tests cover its consumers.
+
+The selected production changes total +82/-109 across five files. There is
+no new public API or additional executor, clock, memory route or test target.
+The paired no-PGO comparison changes only the CPU and Machine archives out
+of 41 link inputs. Both widths match the two-million-retirement firmware
+trace `4b81a34b5fd72b2a` and 12,429,020 guest ticks.
+
+| Width | Boot | First DIR | Host cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 33.299 to 32.155 s | 2.684 to 2.593 s | -2.30% |
+| x86 | 41.428 to 40.669 s | 3.351 to 3.297 s | -1.82% |
+
+Candidate key echo stays within 36 ms and pause within 16 ms. The original
+one-second DIR requirement remains open. The matched receipt hashes to
+`302f58d06b126d3893c5c43498261c4096bc0ff1f3739d9d87e84f5550dbe72a`.
+
+The root GCC Release graph also retains native code alongside LTO IR in the
+same three Core archives. Registered unit targets use native linking and
+section collection. Product and integration targets keep their existing link
+options. Both generated graphs assign native linking to 495 registered unit
+executables, 448 of which link the affected Core archives. Separate corpus
+builds retain their original configuration.
+
+The [P54-P57 receipt](t594-s7-packed-core-release-results.json) records the full qualification, all sixteen
+product identities and separate PGO receiving results.

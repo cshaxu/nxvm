@@ -1,0 +1,744 @@
+{
+  "baseline": "83ae7910e",
+  "source_sha256": {
+    "src/x86-core/cpu/cpu.h": "6145e9c8842ace01da0865088e31ee2b936cc1bec4794c3ae43a5db643be2edb",
+    "src/x86-core/cpu/cpu_bus.c": "edf5e0a1692a7c16990c23fa2430b3c60e6fe05eef94e46287bf9eb93e8d1def",
+    "src/x86-core/cpu/cpu_instructions.c": "0809d15b397138ef226bd9f56581926ec5c4c54668371cf27433351f9f5efd44",
+    "src/x86-core/machine/machine_scheduler.c": "dcd0e4a169ceaac21b35f8e95ac5e7aca202817997e15957444b025b0109ccf3",
+    "src/x86-core/machine/memory.c": "8f53fe19f033a93be1b87d9ae61c672d772f9d9ec821c0743b2305c6d0ed8d45",
+    "src/x86-core/MANIFEST.sha256": "d2a099d007f3bb761d52a442d92e248eff29fcbbf9b6f56f95cf15728bd34097",
+    "CMakeLists.txt": "900d35037d2e6106e2d770aab0a09ed8ab4223872224fff4b832b8f45e0ff2c7"
+  },
+  "builds": [
+    {
+      "stage": "x86-pgo-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ],
+      "seconds": 9.41160749993287,
+      "exit": 0,
+      "started_at": "2026-12-08T06:37:30.854089-08:00",
+      "finished_at": "2026-12-08T06:37:40.265702-08:00"
+    },
+    {
+      "stage": "x86-pgo-train",
+      "command": [
+        "python",
+        "tools/shared/train_core_pgo.py",
+        "build/.ninja/gcc-x86-release",
+        "build/.ninja/gcc-x86-release/core-pgo-packed-core"
+      ],
+      "seconds": 81.2507348000072,
+      "exit": 0,
+      "started_at": "2026-12-08T06:37:40.267655-08:00",
+      "finished_at": "2026-12-08T06:39:01.518391-08:00"
+    },
+    {
+      "stage": "x86-pgo-activate",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x86-release/core-pgo-packed-core"
+      ],
+      "seconds": 8.83645509998314,
+      "exit": 0,
+      "started_at": "2026-12-08T06:39:01.520881-08:00",
+      "finished_at": "2026-12-08T06:39:10.357339-08:00"
+    },
+    {
+      "stage": "x64-pgo-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ],
+      "seconds": 9.327144499868155,
+      "exit": 0,
+      "started_at": "2026-12-08T06:39:10.362450-08:00",
+      "finished_at": "2026-12-08T06:39:19.689597-08:00"
+    },
+    {
+      "stage": "x64-pgo-train",
+      "command": [
+        "python",
+        "tools/shared/train_core_pgo.py",
+        "build/.ninja/gcc-x64-release",
+        "build/.ninja/gcc-x64-release/core-pgo-packed-core"
+      ],
+      "seconds": 77.35291699995287,
+      "exit": 0,
+      "started_at": "2026-12-08T06:39:19.691355-08:00",
+      "finished_at": "2026-12-08T06:40:37.044272-08:00"
+    },
+    {
+      "stage": "x64-pgo-activate",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x64-release/core-pgo-packed-core"
+      ],
+      "seconds": 9.214393900008872,
+      "exit": 0,
+      "started_at": "2026-12-08T06:40:37.046979-08:00",
+      "finished_at": "2026-12-08T06:40:46.261376-08:00"
+    },
+    {
+      "stage": "publish-all",
+      "command": [
+        "cmake",
+        "-DPRODUCT=all",
+        "-P",
+        "build/t594-s7/build-graph-grouping/BuildProducts.cmake"
+      ],
+      "seconds": 330.42654099990614,
+      "exit": 0,
+      "started_at": "2026-12-08T06:40:46.263207-08:00",
+      "finished_at": "2026-12-08T06:46:16.689748-08:00"
+    },
+    {
+      "stage": "x64-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_BUILD_NXVM=ON",
+        "-DREPOSITORY_BUILD_MYNES=ON",
+        "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+        "-DREPOSITORY_USE_CCACHE=ON",
+        "-DPROJECT_UNIT_TEST_DEADLINE_SECONDS=600",
+        "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd"
+      ],
+      "seconds": 9.04562360001728,
+      "exit": 0,
+      "started_at": "2026-12-08T06:46:16.691364-08:00",
+      "finished_at": "2026-12-08T06:46:25.736989-08:00"
+    },
+    {
+      "stage": "x64-unit",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "run-unit-tests",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 439.05867900000885,
+      "exit": 0,
+      "started_at": "2026-12-08T06:46:25.738617-08:00",
+      "finished_at": "2026-12-08T06:53:44.797300-08:00"
+    },
+    {
+      "stage": "x64-integration",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "run-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 293.43322420003824,
+      "exit": 0,
+      "started_at": "2026-12-08T06:53:44.798875-08:00",
+      "finished_at": "2026-12-08T06:58:38.232103-08:00"
+    },
+    {
+      "stage": "x86-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_BUILD_NXVM=ON",
+        "-DREPOSITORY_BUILD_MYNES=ON",
+        "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+        "-DREPOSITORY_USE_CCACHE=ON",
+        "-DPROJECT_UNIT_TEST_DEADLINE_SECONDS=600",
+        "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd"
+      ],
+      "seconds": 9.227546700043604,
+      "exit": 0,
+      "started_at": "2026-12-08T06:58:38.233615-08:00",
+      "finished_at": "2026-12-08T06:58:47.461166-08:00"
+    },
+    {
+      "stage": "x86-unit",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "run-unit-tests",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 314.473055700073,
+      "exit": 0,
+      "started_at": "2026-12-08T06:58:47.463157-08:00",
+      "finished_at": "2026-12-08T07:04:01.936217-08:00"
+    },
+    {
+      "stage": "x86-integration",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "run-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 350.30826649977826,
+      "exit": 0,
+      "started_at": "2026-12-08T07:04:01.937925-08:00",
+      "finished_at": "2026-12-08T07:09:52.246195-08:00"
+    }
+  ],
+  "tests": {
+    "x64-unit": {
+      "passed": 717,
+      "log_sha256": "c636759d267bed3e6ad150cbe4c5492fa0bed94859a66d1bf27b7270ec6c4d1a",
+      "stage_seconds": 439.05867900000885,
+      "ctest_seconds": 323.98
+    },
+    "x64-integration": {
+      "passed": 48,
+      "log_sha256": "b3630dea3d97400642310ad60b64028e445598dd0d0970a907b75d049d8be4cb",
+      "stage_seconds": 293.43322420003824,
+      "ctest_seconds": 195.56
+    },
+    "x86-unit": {
+      "passed": 717,
+      "log_sha256": "bcbdd78be1868e7412a23ee37b5ebae61d0e7e5143c24a99d47bc8b627adbee2",
+      "stage_seconds": 314.473055700073,
+      "ctest_seconds": 203.98
+    },
+    "x86-integration": {
+      "passed": 48,
+      "log_sha256": "bcc88a924cdd40f55ccf236aaa7744377567ad16c446b2df4c99d16f2fdd5a4f",
+      "stage_seconds": 350.30826649977826,
+      "ctest_seconds": 242.59
+    }
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "18fbf0f161e41da65348cd386b035651e29048f0b47c7f46b9b199332ba2d254"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "6e4c3b0b1354f11d58ce049c6a8978f7792e5f1a1f4ad600d16f88517b1656e7"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "9ac853d5cfb5ed26183670f1f23182d09d91cb7b9cc93d854f1f6b23d840aba3"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "79958643ee7e0d400480c36fdea2ccd8c8b0a5a598d7f05c5a38eee3f84e24b0"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "a189b593fe60633f207222ddf161ecfc267be24b6b1db1befaaa1ce3f3cf3728"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "c3a6675e78f9d91ed8905916415914fc18ad3386dd89b9e971bb5573dc10163f"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "width": "x64",
+      "version": "0.0.0044",
+      "sha256": "92f89dd95eb51199ec82f9fbf823e32c482930cca813dd3fe636bb47bd92733f"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "width": "x86",
+      "version": "0.0.0044",
+      "sha256": "e9aefe49f04975cc70e4d5fcf6c6cab0d97572d6216ea7299dacc2f87f9e87a9"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "9eba1f4b23add0f5eea7d7e9a6b36401aee5f217366cd75029e79f3bc8e9c061"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "427b311e8e88b9d4f210438016a3fe6c5de6a6763e5dfdeec4af099e2dccbddc"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "08a24e79d6c7e55397754bd412c9a0d0be5711257a24cf0e9bf7d24d8c140ceb"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "d61f83177f1b9aa2af5af0a298276d49e434b4cbbc02fbf195be3cd6956d1e12"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "width": "x64",
+      "version": "0.0.0007",
+      "sha256": "bb12fa38aa9e673da0d23d550af346952d27e60c598875ed015e6fefe950c623"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "width": "x86",
+      "version": "0.0.0007",
+      "sha256": "300a71031ab510dfa74f69526aa90707259911f79503033eee945e4e746a18a8"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "6728a4f2c4ee51a9286c3d435bc70d0e038a976a63110309756261ee91fd3eee"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "09d741e1a0cd652bf4f440374e415a7c971de4fc3346a2f967566f7ebefd55c8"
+    }
+  ],
+  "unit_link_timing": {
+    "x64": {
+      "old_unit_stage_s": 1812.3254382000305,
+      "new_unit_stage_s": 439.05867900000885,
+      "new_ctest_s": 323.98,
+      "scope": {
+        "native_link_targets": 495,
+        "registered_unit_executables": 495,
+        "executables_not_in_current_ctest_listing": [],
+        "with_core_ipo_archive": 448,
+        "without_core_ipo_archive": 47
+      }
+    },
+    "x86": {
+      "old_unit_stage_s": 1807.6907381999772,
+      "new_unit_stage_s": 314.473055700073,
+      "new_ctest_s": 203.98,
+      "scope": {
+        "native_link_targets": 495,
+        "registered_unit_executables": 495,
+        "executables_not_in_current_ctest_listing": [],
+        "with_core_ipo_archive": 448,
+        "without_core_ipo_archive": 47
+      }
+    }
+  },
+  "no_pgo_receiving": {
+    "x64": {
+      "runs": {
+        "reference": {
+          "width": "x64",
+          "variant": "reference",
+          "host": {
+            "logical_processor": 2,
+            "core": 2,
+            "efficiency_class": 1
+          },
+          "exe_sha256": "701ea2273ed96f3e6bf6d7e2d5c5ab5fc97367f9c54f30c1583cb110a42a7d55",
+          "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+          "log_sha256": "4ed364840aa677805fce7ab1ba3daec5764390d877fcbe0cd1b83cafe13d7dea",
+          "wall_s": 39.60836629988626,
+          "markers": [
+            "F1 ms=16835",
+            "DOS prompt ms=33299",
+            "DOS VER ms=33683",
+            "DIR to ready prompt ms=2684",
+            "key A ms=14",
+            "key B ms=32",
+            "key C ms=15",
+            "key D ms=20",
+            "key E ms=32",
+            "key F ms=34",
+            "key G ms=17",
+            "key H ms=12",
+            "key I ms=25",
+            "key J ms=32",
+            "pause ms=14"
+          ],
+          "DOS prompt": 33299,
+          "DIR to ready prompt": 2684,
+          "pause": 14,
+          "max_key_ms": 34,
+          "fixed_checkpoint_log_sha256": "8769444d400896ec162c359161c2fc3a75e1f0864a7a5a1f69a63d5e3c0a3d69",
+          "dir_worker_cpu_s": 2.671875,
+          "dir_cycles": 5172967732,
+          "dir_retired": 3301376,
+          "dir_guest_ticks": 14250934,
+          "cycles_per_retirement": 1566.9126243118021
+        },
+        "candidate": {
+          "width": "x64",
+          "variant": "candidate",
+          "host": {
+            "logical_processor": 2,
+            "core": 2,
+            "efficiency_class": 1
+          },
+          "exe_sha256": "385263831595449ab6fbcc701d0e17f6152bcac3fb116ebcfa2834f969f9c4d5",
+          "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+          "log_sha256": "51f4275e38225ea833166877f1890bdb1ba6a38ccdfcf6b227c7b66c113099e9",
+          "wall_s": 38.48429950000718,
+          "markers": [
+            "F1 ms=16308",
+            "DOS prompt ms=32155",
+            "DOS VER ms=32534",
+            "DIR to ready prompt ms=2593",
+            "key A ms=28",
+            "key B ms=17",
+            "key C ms=34",
+            "key D ms=11",
+            "key E ms=24",
+            "key F ms=28",
+            "key G ms=32",
+            "key H ms=16",
+            "key I ms=32",
+            "key J ms=16",
+            "pause ms=16"
+          ],
+          "DOS prompt": 32155,
+          "DIR to ready prompt": 2593,
+          "pause": 16,
+          "max_key_ms": 34,
+          "fixed_checkpoint_log_sha256": "bbcf7622912007d0d08d296b6fd32283102a37b80c73fab61df80e9951b1d2f8",
+          "dir_worker_cpu_s": 2.53125,
+          "dir_cycles": 5041400002,
+          "dir_retired": 3293184,
+          "dir_guest_ticks": 14202386,
+          "cycles_per_retirement": 1530.858889755325
+        }
+      },
+      "archive_differences": {
+        "candidate": [
+          "src/x86-core/libx86-core-cpu.a",
+          "src/x86-core/libx86-core-machine.a"
+        ]
+      },
+      "candidate_change_percent": {
+        "candidate": {
+          "DOS prompt": -3.435538604762911,
+          "DIR to ready prompt": -3.3904619970193783,
+          "cycles_per_retirement": -2.3009409712498874
+        }
+      }
+    },
+    "x86": {
+      "runs": {
+        "reference": {
+          "width": "x86",
+          "variant": "reference",
+          "host": {
+            "logical_processor": 2,
+            "core": 2,
+            "efficiency_class": 1
+          },
+          "exe_sha256": "32f43afb97632415efb55ee35885ea331d386686b8b59ebf237ce33945ac9a6d",
+          "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+          "log_sha256": "57838979584af36d73a84cb962acbef1bc9742a30e5c06a58d23f02ace9bcfba",
+          "wall_s": 48.49428109987639,
+          "markers": [
+            "F1 ms=21024",
+            "DOS prompt ms=41428",
+            "DOS VER ms=41816",
+            "DIR to ready prompt ms=3351",
+            "key A ms=36",
+            "key B ms=23",
+            "key C ms=15",
+            "key D ms=19",
+            "key E ms=27",
+            "key F ms=34",
+            "key G ms=28",
+            "key H ms=13",
+            "key I ms=33",
+            "key J ms=27",
+            "pause ms=19"
+          ],
+          "DOS prompt": 41428,
+          "DIR to ready prompt": 3351,
+          "pause": 19,
+          "max_key_ms": 36,
+          "fixed_checkpoint_log_sha256": "4471c9e51e7be27407a7489c8b6a4c2fbf9fc280c9a9994c92a70eb58b3ca2d8",
+          "dir_worker_cpu_s": 3.21875,
+          "dir_cycles": 6507031821,
+          "dir_retired": 3293184,
+          "dir_guest_ticks": 14202444,
+          "cycles_per_retirement": 1975.9089747186918
+        },
+        "candidate": {
+          "width": "x86",
+          "variant": "candidate",
+          "host": {
+            "logical_processor": 2,
+            "core": 2,
+            "efficiency_class": 1
+          },
+          "exe_sha256": "a74ec72eaa4d2aa9692604f494e03f2960f6f05a46160ceb3e6c5a207a1b4830",
+          "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+          "log_sha256": "615e40b49cc6b0dcda4cdb9d93cb1dac1131df1601b2586db840b947091d9f36",
+          "wall_s": 47.657289599999785,
+          "markers": [
+            "F1 ms=20486",
+            "DOS prompt ms=40669",
+            "DOS VER ms=41049",
+            "DIR to ready prompt ms=3297",
+            "key A ms=22",
+            "key B ms=34",
+            "key C ms=28",
+            "key D ms=16",
+            "key E ms=16",
+            "key F ms=25",
+            "key G ms=32",
+            "key H ms=32",
+            "key I ms=36",
+            "key J ms=16",
+            "pause ms=10"
+          ],
+          "DOS prompt": 40669,
+          "DIR to ready prompt": 3297,
+          "pause": 10,
+          "max_key_ms": 36,
+          "fixed_checkpoint_log_sha256": "b406be6d1a89db18c7bf1155dd1c7ce8b7b7205ba5613ce0e08ab1229598287e",
+          "dir_worker_cpu_s": 3.171875,
+          "dir_cycles": 6412115853,
+          "dir_retired": 3305472,
+          "dir_guest_ticks": 14275250,
+          "cycles_per_retirement": 1939.8487880097002
+        }
+      },
+      "archive_differences": {
+        "candidate": [
+          "src/x86-core/libx86-core-cpu.a",
+          "src/x86-core/libx86-core-machine.a"
+        ]
+      },
+      "candidate_change_percent": {
+        "candidate": {
+          "DOS prompt": -1.8320942357825665,
+          "DIR to ready prompt": -1.61145926589078,
+          "cycles_per_retirement": -1.8249923033081705
+        }
+      }
+    }
+  },
+  "source_commit": "16af49f05f198ab2ddc0f74da03946bc856fc0f4",
+  "other_product_artifact_commits": {
+    "mynes": "54699eeb058d6683d5d50e5d2e37d96d976691d5",
+    "myraidenii": "b082f659459b16207fdba2cf6038c2cef7b0a71e"
+  },
+  "pgo_receiving": [
+    {
+      "width": "x64",
+      "variant": "baseline",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "a0133b267561c0140996a87d69acb8d3187131e2f5cce0b8651f025280c86036",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "768b01e35b7323fcc7d5939d8347373b39f2102c914433c274fa679e5f1bd890",
+      "wall_s": 35.49288760009222,
+      "markers": [
+        "F1 ms=14832",
+        "DOS prompt ms=29650",
+        "DOS VER ms=30029",
+        "DIR to ready prompt ms=2361",
+        "key A ms=16",
+        "key B ms=34",
+        "key C ms=36",
+        "key D ms=18",
+        "key E ms=34",
+        "key F ms=16",
+        "key G ms=12",
+        "key H ms=21",
+        "key I ms=31",
+        "key J ms=19",
+        "pause ms=9"
+      ],
+      "fixed_trace_log_sha256": "5c174595dc0a0672f7437ceb9984d3eb1a05ecd406194e86a0a70e63bb47776a",
+      "dir_worker_cpu_s": 2.28125,
+      "dir_retirements": 3346432,
+      "dir_guest_ticks": 14513205
+    },
+    {
+      "width": "x64",
+      "variant": "candidate",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "f4f9412554ef4624a75b0145e1a77908c962518f12a811666099ca0ff6975182",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "bb9cbf2baae31b96e1b06c1c20948cb83159f421fe8784f3d5c96250a95d709f",
+      "wall_s": 33.698288100073114,
+      "markers": [
+        "F1 ms=14020",
+        "DOS prompt ms=27979",
+        "DOS VER ms=28358",
+        "DIR to ready prompt ms=2276",
+        "key A ms=31",
+        "key B ms=17",
+        "key C ms=12",
+        "key D ms=16",
+        "key E ms=32",
+        "key F ms=16",
+        "key G ms=16",
+        "key H ms=15",
+        "key I ms=31",
+        "key J ms=22",
+        "pause ms=23"
+      ],
+      "fixed_trace_log_sha256": "0111fe22f5b0936638033628e98d7bd597c4cc21307b3006711838956563b36e",
+      "dir_worker_cpu_s": 2.25,
+      "dir_retirements": 3301376,
+      "dir_guest_ticks": 14250671
+    },
+    {
+      "width": "x86",
+      "variant": "candidate",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "3b7555348807454d56920b03b94818ccb8ec85dcc803d74eab3657c1d69d169d",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "b32cd07d85e9fc07568bee3164c44c7ec9caf52dd9a0c012f2142e18bf3f4057",
+      "wall_s": 44.20942749991082,
+      "markers": [
+        "F1 ms=18862",
+        "DOS prompt ms=37717",
+        "DOS VER ms=38095",
+        "DIR to ready prompt ms=3013",
+        "key A ms=31",
+        "key B ms=16",
+        "key C ms=34",
+        "key D ms=34",
+        "key E ms=20",
+        "key F ms=10",
+        "key G ms=30",
+        "key H ms=18",
+        "key I ms=33",
+        "key J ms=34",
+        "pause ms=14"
+      ],
+      "fixed_trace_log_sha256": "ccff723c2f15216eae56c0ca7c10592f87e9051b681edbf67b4dc6d516404579",
+      "dir_worker_cpu_s": 2.984375,
+      "dir_retirements": 3297280,
+      "dir_guest_ticks": 14225110
+    },
+    {
+      "width": "x86",
+      "variant": "baseline",
+      "host": {
+        "logical_processor": 2,
+        "core": 2,
+        "efficiency_class": 1
+      },
+      "exe_sha256": "28904d4b9f48ce6035f335360eb9bda7563aa8c0dc21d568e2aaaee7505d3b20",
+      "fixture_sha256": "34d5597e7b040ea7a8b09d84234eea118d7f2cd8934cc4fc6c5eceaadf90b67f",
+      "log_sha256": "e60c478978af4926478471b76e7741fc8d670e16d8d89b0d5aadabe3c62398d4",
+      "wall_s": 45.26949209999293,
+      "markers": [
+        "F1 ms=19505",
+        "DOS prompt ms=38462",
+        "DOS VER ms=38884",
+        "DIR to ready prompt ms=3159",
+        "key A ms=18",
+        "key B ms=36",
+        "key C ms=32",
+        "key D ms=34",
+        "key E ms=32",
+        "key F ms=17",
+        "key G ms=14",
+        "key H ms=19",
+        "key I ms=16",
+        "key J ms=25",
+        "pause ms=22"
+      ],
+      "fixed_trace_log_sha256": "c5f84349bfbbf3e52388103642a31b8243bf3ccdea1cfd8be7af85e0cdee673d",
+      "dir_worker_cpu_s": 3.125,
+      "dir_retirements": 3305472,
+      "dir_guest_ticks": 14275359
+    }
+  ],
+  "pgo_receiving_archive_changes": {
+    "x64": {
+      "src/emulator/product/libemulator-product.a": [
+        "55360a4e2f66b94bc44f8c43735054eb4df78d80244858a5e412997de84a5ba0",
+        "3a9a54c96f2e8d9670277714e80720e9335820c2e19178e50c531143367a17b6"
+      ],
+      "src/x86-core/libx86-core-cpu.a": [
+        "c28f6ef002617bfbb5d368290b091f7835d76eeac30e25b837bd8278501a4159",
+        "902c4ad5afcd128723202ba8d9a089fa59cc753cb616e01853a84182c292ab32"
+      ],
+      "src/x86-core/libx86-core-fpu.a": [
+        "90cc2699e73ad3da0430797e5e5e9184d1e1be00814f3afcd84ff13ce4f6d75f",
+        "bb80a61960c8242ecdcd5a81b00b79fed8603c60fabd4d2cbded85f7791136ee"
+      ],
+      "src/x86-core/libx86-core-machine.a": [
+        "82c3fed1ef4457d7201cea0fde7d5e4e10c69c26cc99001473f082b1649c1daf",
+        "3a5e4294b51ed8fb3d58863fddba733ef963dd328a8abe692334483e2a3a2975"
+      ]
+    },
+    "x86": {
+      "src/emulator/product/libemulator-product.a": [
+        "82c8dc656589638deccd10cbea97639edff8f868ac1ecedc1bc8ed4917c38aaf",
+        "0eca0d841fa9942fd6f710528f22756b1b0b6e45dc0c3305d47c9fe750da2275"
+      ],
+      "src/x86-core/libx86-core-cpu.a": [
+        "69902737559c2ea223c4e39e4fb6df95dfe3df6a7ec08b1f78451541e6974825",
+        "af6e510a7ecc2f86bd910b895096eb91726dfcbac404f678b256a61044c710a6"
+      ],
+      "src/x86-core/libx86-core-fpu.a": [
+        "240bab4135bdaa95f5872dc1215c5071ca4d19a7f3d3d7b398cf3886056356df",
+        "162cd6bed877cd24fcba89e107aca51f8b2af9c55fcb92ce781b9f3f7b55c05e"
+      ],
+      "src/x86-core/libx86-core-machine.a": [
+        "98e348d03f0a85be608e847d18e7f13e1fa4bb4b274a6ca8379605a323526e5a",
+        "d60aeab63b9cca7dd2d5dd113ff1f8f802109c9b146bbbea940f2fd002ad4380"
+      ]
+    }
+  }
+}
