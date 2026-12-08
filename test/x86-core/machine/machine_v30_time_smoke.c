@@ -134,7 +134,7 @@ static lib_i32 v30_time_wait_failures(void)
             cancel ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL : X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
             X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT,0x100u,2u,LIB_FALSE,X86_CORE_CPU_MEMORY_ACCESS_DATA);
         if (accepted!=(cancel ? 0u : 7u) || machine->external_cycle_round_ticks!=7u ||
-            machine->external_cycle_pending_valid) goto cleanup;
+            machine->transaction.external_cycle.pending_valid) goto cleanup;
     }
     machine->external_cycle_round_ticks=LIB_UINT64_MAX-1u;
     (void)x86_core_machine_cpu_external_cycle_trace(machine,
@@ -146,7 +146,7 @@ static lib_i32 v30_time_wait_failures(void)
         !machine->external_cycle_round_overflow || machine->external_cycle_round_ticks!=LIB_UINT64_MAX-1u)
         goto cleanup;
     if (x86_core_machine_reset(machine)!=LIB_STATUS_OK || machine->external_cycle_round_ticks ||
-        machine->external_cycle_round_overflow || machine->external_cycle_pending_valid) goto cleanup;
+        machine->external_cycle_round_overflow || machine->transaction.external_cycle.pending_valid) goto cleanup;
     status=0;
 cleanup:
     x86_core_machine_destroy(machine);

@@ -148,17 +148,6 @@ lib_bool x86_core_cpu_execution_consume_wait_stall(
     return stalled;
 }
 
-void x86_core_cpu_execution_poll_wait(
-    x86_core_cpu_execution_context *context)
-{
-    if (context == LIB_NULL || context->wait_state == CPU_WAIT_STATE_NONE ||
-        context->wait_poll_remaining_ticks != 0u ||
-        context->bus == LIB_NULL || context->bus->wait_test_asserted == LIB_NULL ||
-        context->bus->wait_test_asserted(context->bus_context)) return;
-    context->wait_state = CPU_WAIT_STATE_NONE;
-    cpu_state.data.flagHalt = LIB_FALSE;
-}
-
 void x86_core_cpu_execution_advance_wait(
     x86_core_cpu_execution_context *context, lib_u64 elapsed_ticks)
 {
@@ -169,7 +158,11 @@ void x86_core_cpu_execution_advance_wait(
         return;
     }
     context->wait_poll_remaining_ticks = 0u;
-    x86_core_cpu_execution_poll_wait(context);
+    if (context->bus != LIB_NULL && context->bus->wait_test_asserted != LIB_NULL &&
+        !context->bus->wait_test_asserted(context->bus_context)) {
+        context->wait_state = CPU_WAIT_STATE_NONE;
+        cpu_state.data.flagHalt = LIB_FALSE;
+    }
     if (context->wait_state != CPU_WAIT_STATE_NONE)
         context->wait_poll_remaining_ticks = 5u;
 }

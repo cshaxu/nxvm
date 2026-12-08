@@ -495,8 +495,10 @@ lib_status x86_core_machine_neutral_create_with_test_allocation(
     lib_atomic_i32_initialize(&machine->stop_requested, 0);
     x86_core_machine_trace_initialize(machine);
     x86_core_machine_transaction_initialize(&machine->transaction);
+#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
     x86_core_machine_transaction_bind_trace(&machine->transaction,
         x86_core_machine_transaction_trace, machine);
+#endif
     x86_core_machine_cpu_diagnostic_initialize(machine);
     x86_core_machine_retirement_observation_initialize(machine);
 
@@ -578,24 +580,12 @@ static lib_status x86_core_machine_cold_reset(x86_core_machine *machine)
     machine->refresh_cycle_ticks_remaining = 0u;
     machine->dma_cycle_bus_ready = LIB_TRUE;
     machine->cpu_cycle_bus_ready = LIB_TRUE;
-    machine->external_cycle_page_tag = 0u;
     machine->external_cycle_round_ticks = 0u;
     machine->bus_invalidation_cycles = 0u;
-    machine->bus_invalidation_seen = LIB_FALSE;
     machine->cpu_retirement_wait_ticks = 0u;
     machine->cpu_retirement_completion_ticks = 0u;
     machine->cpu_retirement_source_ticks = 0u;
     machine->cpu_retirement_wait_retires = LIB_FALSE;
-    machine->external_cycle_page_valid = LIB_FALSE;
-    machine->external_cycle_pending_valid = LIB_FALSE;
-    machine->external_cycle_pending_space = X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY;
-    machine->external_cycle_pending_physical = 0u;
-    machine->external_cycle_pending_bytes = 0u;
-    machine->external_cycle_pending_write = LIB_FALSE;
-    machine->external_cycle_pending_provenance =
-        X86_CORE_CPU_MEMORY_ACCESS_DATA;
-    machine->external_cycle_overlap_valid = LIB_FALSE;
-    machine->external_cycle_overlap_next_physical = 0u;
     machine->external_cycle_round_overflow = LIB_FALSE;
     machine->cpu_retirement_wait_pending = LIB_FALSE;
     machine->retirement_eligibility_key_valid = LIB_FALSE;
@@ -643,13 +633,11 @@ static lib_status x86_core_machine_processor_reset(x86_core_machine *machine,
     machine->cpu_retirement_completion_ticks = 0u;
     machine->cpu_retirement_source_ticks = 0u;
     machine->cpu_retirement_wait_retires = LIB_FALSE;
-    machine->external_cycle_page_valid = LIB_FALSE;
-    machine->external_cycle_pending_valid = LIB_FALSE;
+    x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
     machine->external_cycle_round_ticks = 0u;
     machine->bus_invalidation_cycles = 0u;
-    machine->bus_invalidation_seen = LIB_FALSE;
+    machine->transaction.bus_invalidation_seen = LIB_FALSE;
     machine->external_cycle_round_overflow = LIB_FALSE;
-    machine->external_cycle_overlap_valid = LIB_FALSE;
     machine->retirement_eligibility_key_valid = LIB_FALSE;
     machine->fault_detail = 0u;
     return LIB_STATUS_OK;
@@ -1040,7 +1028,7 @@ static lib_status x86_core_machine_execute_budget(
                 machine->external_cycle_round_ticks = 0u;
                 /* A completed instruction round cannot inherit an undeclared
                  * external-cycle overlap into the next CPU refresh. */
-                x86_core_machine_external_cycle_invalidate(machine);
+                x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
                 x86_core_cpu_execution_refresh(machine->executor_cpu_execution);
                 if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
                     result->reason = X86_CORE_MACHINE_STOP_FAULT;
@@ -1190,7 +1178,6 @@ retirement_complete:
                 result->linear_pc = x86_core_machine_linear_pc(machine);
                 return x86_core_machine_complete_run_boundary(machine, result);
             }
-            x86_core_cpu_execution_poll_wait(machine->executor_cpu_execution);
             if (x86_core_cpu_is_halted(machine->executor_cpu_execution) ||
                 x86_core_cpu_is_system_waiting(machine->executor_cpu_execution)) {
                 machine->lifecycle = X86_CORE_MACHINE_PAUSED;

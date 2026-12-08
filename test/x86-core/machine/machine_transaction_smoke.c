@@ -14,6 +14,8 @@ typedef struct transaction_probe {
 } transaction_probe;
 
 typedef struct transaction_state_probe {
+    const x86_core_machine_transaction_state *state;
+    lib_bool stale_at_begin;
     lib_u32 begin_count;
     lib_u32 commit_count;
     lib_u32 cancel_count;
@@ -124,7 +126,11 @@ static void transaction_state_trace(void *opaque,
     if (probe == LIB_NULL) return;
     probe->owner = owner;
     probe->kind = kind;
-    if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN) ++probe->begin_count;
+    if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN) {
+        ++probe->begin_count;
+        if (probe->state != LIB_NULL)
+            probe->stale_at_begin = probe->state->bus_invalidation_seen;
+    }
     if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_COMMIT) ++probe->commit_count;
     if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_CANCEL) ++probe->cancel_count;
 }
@@ -323,6 +329,8 @@ lib_i32 main(void)
         LIB_NULL) != LIB_STATUS_OK;
     x86_core_machine_transaction_initialize(&dma_machine.transaction);
     lib_memory_set(&state_probe, 0, sizeof(state_probe));
+    state_probe.state = &dma_machine.transaction;
+    dma_machine.transaction.bus_invalidation_seen = LIB_TRUE;
     x86_core_machine_transaction_bind_trace(&dma_machine.transaction, transaction_state_trace,
         &state_probe);
     /* Board tests drive the real 8237A. Here the same public memory-cycle
@@ -335,6 +343,7 @@ lib_i32 main(void)
     failed |= dma_machine.transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
         dma_machine.transaction.committed_count != 1u;
     failed |= state_probe.begin_count != 1u || state_probe.commit_count != 1u ||
+        state_probe.stale_at_begin ||
         state_probe.cancel_count != 0u ||
         state_probe.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_DMA ||
         state_probe.kind != X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;

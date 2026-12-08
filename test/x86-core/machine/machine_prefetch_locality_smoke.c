@@ -217,24 +217,24 @@ static lib_i32 external_cycle_observer_contract(void)
             LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
         failed |= external_cycle_begin_and_commit(provider, context, 1u, 1u, LIB_FALSE,
             X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 1u;
-        failed |= !machine->external_cycle_page_valid ||
+        failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 3u;
         machine->external_cycle_round_ticks = 0u;
-        machine->external_cycle_page_valid = LIB_FALSE;
+        machine->transaction.external_cycle.page_valid = LIB_FALSE;
         provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
             LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
             LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) != 0u;
         failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
             LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) != 0u;
-        failed |= machine->external_cycle_page_valid ||
-            machine->external_cycle_pending_valid ||
+        failed |= machine->transaction.external_cycle.page_valid ||
+            machine->transaction.external_cycle.pending_valid ||
             machine->external_cycle_round_ticks != 0u;
         external_cycle_begin_and_commit(provider, context, 0x800u, 4u, LIB_FALSE,
             X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         external_cycle_begin_and_commit(provider, context, 0x804u, 4u, LIB_TRUE,
             X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE);
-        failed |= !machine->external_cycle_page_valid ||
+        failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 4u;
         machine->external_cycle_round_ticks = 0u;
         provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x808u, 4u,
@@ -243,17 +243,17 @@ static lib_i32 external_cycle_observer_contract(void)
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA, 0u) != LIB_STATUS_OK;
         failed |= x86_core_machine_transaction_hold_acknowledge(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA) != LIB_STATUS_OK;
-        failed |= machine->external_cycle_page_valid ||
-            machine->external_cycle_pending_valid || machine->external_cycle_overlap_valid;
+        failed |= machine->transaction.external_cycle.page_valid ||
+            machine->transaction.external_cycle.pending_valid || machine->transaction.external_cycle.overlap_valid;
         x86_core_machine_transaction_hold_release(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA);
         external_cycle_begin_and_commit(provider, context, 0x808u, 4u, LIB_FALSE,
             X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
-        failed |= !machine->external_cycle_page_valid ||
+        failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-        failed |= machine->external_cycle_page_valid ||
-            machine->external_cycle_pending_valid || machine->external_cycle_overlap_valid ||
+        failed |= machine->transaction.external_cycle.page_valid ||
+            machine->transaction.external_cycle.pending_valid || machine->transaction.external_cycle.overlap_valid ||
             machine->external_cycle_round_ticks != 0u;
         failed |= external_cycle_begin_and_commit(provider, context, 0x2000u, 1u, LIB_TRUE,
             X86_CORE_CPU_MEMORY_ACCESS_DATA) != 5u || machine->external_cycle_round_ticks != 5u;
@@ -283,17 +283,17 @@ static lib_i32 refresh_external_cycle_contract(void)
     if (!failed) {
         external_cycle_begin_and_commit(x86_core_machine_cpu_external_cycle_trace, machine,
             0x800u, 4u, LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
-        failed |= !machine->external_cycle_page_valid ||
+        failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
         machine->external_cycle_round_ticks = 0u;
         x86_core_machine_cpu_bus_refresh_pulse(machine);
-        failed |= machine->external_cycle_page_valid || machine->external_cycle_pending_valid;
+        failed |= machine->transaction.external_cycle.page_valid || machine->transaction.external_cycle.pending_valid;
         external_cycle_begin_and_commit(x86_core_machine_cpu_external_cycle_trace, machine,
             0x804u, 4u, LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
-        failed |= !machine->external_cycle_page_valid ||
+        failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-        failed |= machine->external_cycle_page_valid || machine->external_cycle_pending_valid ||
+        failed |= machine->transaction.external_cycle.page_valid || machine->transaction.external_cycle.pending_valid ||
             machine->external_cycle_round_ticks != 0u;
     }
     x86_core_machine_destroy(machine);
@@ -506,7 +506,7 @@ static lib_i32 cecg_port_wait_contract(void)
             X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03c0u, 1u, LIB_TRUE,
             X86_CORE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u ||
-            machine->external_cycle_pending_valid;
+            machine->transaction.external_cycle.pending_valid;
         provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
             X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03d0u, 1u, LIB_FALSE,
             X86_CORE_CPU_MEMORY_ACCESS_DATA);
@@ -521,10 +521,10 @@ static lib_i32 cecg_port_wait_contract(void)
             X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03c1u, 1u, LIB_FALSE,
             X86_CORE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u ||
-            machine->external_cycle_pending_valid;
+            machine->transaction.external_cycle.pending_valid;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
             machine->external_cycle_round_ticks != 0u ||
-            machine->external_cycle_pending_valid;
+            machine->transaction.external_cycle.pending_valid;
     }
     x86_core_machine_destroy(machine);
     return !failed;
@@ -623,7 +623,7 @@ static lib_i32 invalidation_cycle_contract(void)
             (const lib_u8[]){0xa5u}, 1u) != LIB_STATUS_OK ||
             machine->bus_invalidation_cycles != previous;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            machine->bus_invalidation_cycles != 0u || machine->bus_invalidation_seen;
+            machine->bus_invalidation_cycles != 0u || machine->transaction.bus_invalidation_seen;
     }
     prefetch_observed_cpu = LIB_NULL;
     x86_core_machine_destroy(machine);
@@ -661,7 +661,7 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
         failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK;
         failed |= prefetch_grants != 1u ||
             bus_granted_ticks != 1u || bus_blocked_ticks != 0u ||
-            machine->external_cycle_overlap_valid ||
+            machine->transaction.external_cycle.overlap_valid ||
             machine->external_cycle_round_ticks != 0u;
         failed |= x86_core_machine_transaction_hold_request(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA, 0u) != LIB_STATUS_OK;

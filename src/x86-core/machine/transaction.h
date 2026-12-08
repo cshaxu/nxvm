@@ -1,6 +1,7 @@
 #ifndef X86_CORE_MACHINE_TRANSACTION_H
 #define X86_CORE_MACHINE_TRANSACTION_H
 #include "lib/types/types_interface.h"
+#include "x86-core/cpu/cpu_interface.h"
 #include "x86-core/machine/trace_interface.h"
 
 
@@ -22,6 +23,19 @@ typedef void (*x86_core_machine_transaction_trace_callback)(void *context,
     x86_core_machine_transaction_phase phase, lib_u32 address,
     lib_u32 value, lib_u32 detail);
 
+typedef struct x86_core_machine_external_cycle_state {
+    lib_u32 page_tag;
+    lib_u8 page_valid;
+    lib_u8 pending_valid;
+    x86_core_cpu_external_cycle_space pending_space;
+    lib_u32 pending_physical;
+    lib_u8 pending_bytes;
+    lib_u8 pending_write;
+    x86_core_cpu_memory_access_provenance pending_provenance;
+    lib_u8 overlap_valid;
+    lib_u32 overlap_next_physical;
+} x86_core_machine_external_cycle_state;
+
 typedef struct x86_core_machine_transaction_state {
     x86_core_machine_transaction_owner owner;
     x86_core_machine_transaction_kind kind;
@@ -33,9 +47,19 @@ typedef struct x86_core_machine_transaction_state {
     x86_core_machine_transaction_owner hold_owner;
     lib_u32 hold_detail;
     lib_u8 hold_acknowledged;
+    lib_bool bus_invalidation_seen;
+    x86_core_machine_external_cycle_state external_cycle;
     x86_core_machine_transaction_trace_callback trace;
     void *trace_context;
 } x86_core_machine_transaction_state;
+
+static inline void x86_core_machine_external_cycle_invalidate(
+    x86_core_machine_external_cycle_state *cycle)
+{
+    cycle->page_valid = LIB_FALSE;
+    cycle->pending_valid = LIB_FALSE;
+    cycle->overlap_valid = LIB_FALSE;
+}
 
 void x86_core_machine_transaction_initialize(x86_core_machine_transaction_state *state);
 void x86_core_machine_transaction_reset(x86_core_machine_transaction_state *state);
@@ -62,6 +86,7 @@ static inline lib_status x86_core_machine_transaction_begin(x86_core_machine_tra
     state->address = address;
     state->value = value;
     state->detail = detail;
+    state->bus_invalidation_seen = LIB_FALSE;
     if (state->trace != LIB_NULL)
         x86_core_machine_transaction_record(state, X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN);
     return LIB_STATUS_OK;

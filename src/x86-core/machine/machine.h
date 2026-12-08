@@ -70,23 +70,12 @@ struct x86_core_machine {
     x86_core_machine_timeline timeline;
     x86_core_machine_transaction_state transaction;
     x86_core_machine_transaction_contract transaction_contract;
-    lib_u32 external_cycle_page_tag;
     lib_u64 external_cycle_round_ticks;
     lib_u64 bus_invalidation_cycles;
-    lib_bool bus_invalidation_seen;
     lib_u64 cpu_retirement_wait_ticks;
     lib_u64 cpu_retirement_completion_ticks;
     lib_u64 cpu_retirement_source_ticks;
     lib_bool cpu_retirement_wait_retires;
-    lib_u8 external_cycle_page_valid;
-    lib_u8 external_cycle_pending_valid;
-    x86_core_cpu_external_cycle_space external_cycle_pending_space;
-    lib_u32 external_cycle_pending_physical;
-    lib_u8 external_cycle_pending_bytes;
-    lib_u8 external_cycle_pending_write;
-    x86_core_cpu_memory_access_provenance external_cycle_pending_provenance;
-    lib_u8 external_cycle_overlap_valid;
-    lib_u32 external_cycle_overlap_next_physical;
     lib_u8 external_cycle_round_overflow;
     lib_u8 cpu_retirement_wait_pending;
     lib_u64 maximum_instruction_ticks;
@@ -164,13 +153,14 @@ lib_status x86_core_machine_neutral_create_with_test_allocation(
     x86_core_machine **out_machine);
 
 lib_u32 x86_core_machine_linear_pc(const x86_core_machine *machine);
-void x86_core_machine_external_cycle_invalidate(x86_core_machine *machine);
 extern const x86_core_cpu_bus_provider x86_core_machine_cpu_bus;
 void x86_core_machine_cpu_bus_snoop_write(void *opaque, lib_u32 physical, lib_size bytes);
+#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
 void x86_core_machine_transaction_trace(void *opaque,
     x86_core_machine_transaction_owner owner, x86_core_machine_transaction_kind kind,
     x86_core_machine_transaction_phase phase, lib_u32 address,
     lib_u32 value, lib_u32 detail);
+#endif
 lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
     x86_core_cpu_external_cycle_phase phase,
     x86_core_cpu_external_cycle_space space, lib_u32 address,

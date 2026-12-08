@@ -398,12 +398,13 @@ static void _kma_read_bus(x86_core_cpu_execution_context *context,
     }
     const lib_u64 wait_ticks = _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
         X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical, byte, LIB_FALSE, provenance);
-    x86_core_cpu_bus_read_complete(context, physical, byte, wait_ticks);
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode &&
-        (provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-         provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH))
-        instruction_state.data.timing_fetch_bus_ticks +=
-            1u + ((physical & 3u) + byte + 3u) / 4u;
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode) {
+        x86_core_cpu_bus_read_complete(context, physical, byte, wait_ticks);
+        if (provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
+            provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH)
+            instruction_state.data.timing_fetch_bus_ticks +=
+                1u + ((physical & 3u) + byte + 3u) / 4u;
+    }
     CPU_TRACE_CALL_END;
 }
 
@@ -21225,7 +21226,6 @@ static void _execution_refresh(
         }
         return;
     }
-    x86_core_cpu_execution_poll_wait(context);
     if (!cpu_state.data.flagHalt)
     {
         executed = LIB_TRUE;

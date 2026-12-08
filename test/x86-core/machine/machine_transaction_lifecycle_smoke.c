@@ -174,7 +174,7 @@ static lib_i32 lifecycle_cpu_port_boundaries(lib_bool sx)
                 failed |= probe.transfers != (outcome == 2u ? 0u : 1u) ||
                     probe.count != (outcome == 2u ? 3u : outcome == 1u ? 5u : 6u) ||
                     probe.events[0].type != X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN ||
-                    machine->external_cycle_pending_valid;
+                    machine->transaction.external_cycle.pending_valid;
                 if (outcome != 0u)
                     failed |= probe.count == 0u ||
                         probe.events[probe.count - 1u].type != X86_CORE_MACHINE_TRACE_FAULT ||

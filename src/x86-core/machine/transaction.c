@@ -34,6 +34,8 @@ void x86_core_machine_transaction_reset(x86_core_machine_transaction_state *stat
     if (state == LIB_NULL) {
         return;
     }
+    state->bus_invalidation_seen = LIB_FALSE;
+    state->external_cycle = (x86_core_machine_external_cycle_state){0};
     x86_core_machine_transaction_cancel(state);
     x86_core_machine_transaction_hold_release(state, state->hold_owner);
     trace = state->trace;
@@ -96,6 +98,8 @@ lib_status x86_core_machine_transaction_hold_acknowledge(
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     state->hold_acknowledged = LIB_TRUE;
+    if (owner == X86_CORE_MACHINE_TRANSACTION_OWNER_DMA)
+        x86_core_machine_external_cycle_invalidate(&state->external_cycle);
     x86_core_machine_transaction_record(state,
         X86_CORE_MACHINE_TRANSACTION_PHASE_HOLD_ACKNOWLEDGE);
     return LIB_STATUS_OK;

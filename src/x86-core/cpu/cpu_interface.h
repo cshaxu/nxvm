@@ -579,11 +579,8 @@ lib_bool x86_core_cpu_is_halted(const x86_core_cpu_execution_context *context);
  * publishes any instruction time or retirement observation. */
 lib_bool x86_core_cpu_execution_consume_wait_stall(
     x86_core_cpu_execution_context *context);
-/* Poll the architectural TEST input after Core has advanced the one guest
- * timeline.  This only releases a completed WAIT/ESC wait; it does not fetch
- * or execute an instruction. */
-void x86_core_cpu_execution_poll_wait(
-    x86_core_cpu_execution_context *context);
+/* Sample architectural TEST at the WAIT/ESC deadline using the guest timeline.
+ * This releases the wait or schedules another sample without executing an opcode. */
 void x86_core_cpu_execution_advance_wait(
     x86_core_cpu_execution_context *context, lib_u64 elapsed_ticks);
 /* Owning executor thread: advance only from the existing guest timeline.

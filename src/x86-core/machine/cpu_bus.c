@@ -122,10 +122,10 @@ void x86_core_machine_cpu_bus_snoop_write(void *opaque, lib_u32 physical,
 {
     x86_core_machine *machine = opaque;
 
-    if (bytes != 0u && !machine->bus_invalidation_seen &&
+    if (bytes != 0u && !machine->transaction.bus_invalidation_seen &&
         machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_DMA &&
         machine->transaction.kind == X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE) {
-        machine->bus_invalidation_seen = LIB_TRUE;
+        machine->transaction.bus_invalidation_seen = LIB_TRUE;
         if (machine->bus_invalidation_cycles != LIB_UINT64_MAX)
             ++machine->bus_invalidation_cycles;
     }
@@ -239,7 +239,7 @@ static lib_status x86_core_machine_cpu_bus_acknowledge_interrupt(void *opaque,
 void x86_core_machine_cpu_bus_refresh_pulse(void *core_owner)
 {
     x86_core_machine *machine = core_owner;
-    if (machine != LIB_NULL) x86_core_machine_external_cycle_invalidate(machine);
+    if (machine != LIB_NULL) x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
 }
 
 static void x86_core_machine_cpu_bus_extension_command(void *opaque,
@@ -389,7 +389,8 @@ const x86_core_cpu_bus_provider x86_core_machine_cpu_bus = {
     .cancel_special_cycle = x86_core_machine_cpu_bus_cancel_special_cycle
 };
 
-/* Board bus arbitration, wait windows and trace publication are not CPU state. */
+/* Transaction trace publishes already-applied bus state. */
+#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
 void x86_core_machine_transaction_trace(void *opaque,
     x86_core_machine_transaction_owner owner, x86_core_machine_transaction_kind kind,
     x86_core_machine_transaction_phase phase, lib_u32 address,
@@ -399,15 +400,6 @@ void x86_core_machine_transaction_trace(void *opaque,
     x86_core_machine_trace_event_type type;
 
     if (machine == LIB_NULL) return;
-    if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN)
-        machine->bus_invalidation_seen = LIB_FALSE;
-    /* Generic-AT policy: an acknowledged DMA bus handoff breaks CPU-side
-     * locality. D4 establishes the HOLD/HLDA topology, not this page-retention
-     * behavior or any physical phase duration. */
-    if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_HOLD_ACKNOWLEDGE &&
-        owner == X86_CORE_MACHINE_TRANSACTION_OWNER_DMA) {
-        x86_core_machine_external_cycle_invalidate(machine);
-    }
     switch (phase) {
     case X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN:
         type = X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN;
@@ -435,6 +427,8 @@ void x86_core_machine_transaction_trace(void *opaque,
         (detail << 16u));
 }
 
+#endif
+
 static lib_i32 x86_core_machine_external_cycle_access_is_chargeable(lib_u8 write,
     x86_core_cpu_memory_access_provenance provenance)
 {
@@ -445,17 +439,18 @@ static lib_i32 x86_core_machine_external_cycle_access_is_chargeable(lib_u8 write
         provenance == X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE));
 }
 
-static lib_i32 x86_core_machine_external_cycle_pending_matches(const x86_core_machine *machine,
+static lib_i32 x86_core_machine_external_cycle_pending_matches(
+    const x86_core_machine_external_cycle_state *cycle,
     x86_core_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
     x86_core_cpu_memory_access_provenance provenance)
 {
-    return machine != LIB_NULL && machine->external_cycle_pending_valid &&
-        machine->external_cycle_pending_space == space &&
-        machine->external_cycle_pending_physical == address &&
-        machine->external_cycle_pending_bytes == bytes &&
-        machine->external_cycle_pending_write == write &&
-        machine->external_cycle_pending_provenance == provenance;
+    return cycle->pending_valid &&
+        cycle->pending_space == space &&
+        cycle->pending_physical == address &&
+        cycle->pending_bytes == bytes &&
+        cycle->pending_write == write &&
+        cycle->pending_provenance == provenance;
 }
 
 static lib_u32 x86_core_machine_external_access_wait_ticks(
@@ -477,14 +472,6 @@ static lib_u32 x86_core_machine_external_access_wait_ticks(
     return 0u;
 }
 
-void x86_core_machine_external_cycle_invalidate(x86_core_machine *machine)
-{
-    if (machine == LIB_NULL) return;
-    machine->external_cycle_page_valid = LIB_FALSE;
-    machine->external_cycle_pending_valid = LIB_FALSE;
-    machine->external_cycle_overlap_valid = LIB_FALSE;
-}
-
 lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
     x86_core_cpu_external_cycle_phase phase,
     x86_core_cpu_external_cycle_space space, lib_u32 address,
@@ -499,6 +486,7 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
     const lib_bool smm = (provenance & X86_CORE_CPU_MEMORY_ACCESS_SMM) != 0u;
 
     if (machine == LIB_NULL) return 0u;
+    x86_core_machine_external_cycle_state *cycle = &machine->transaction.external_cycle;
     page_timing_enabled = !smm && space == X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY &&
         machine->transaction_contract.external_cycle_timing.page_bytes != 0u &&
         ((machine->transaction_contract.external_cycle_timing.first_eligible_address == 0u &&
@@ -507,65 +495,65 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
           address <= machine->transaction_contract.external_cycle_timing.last_eligible_address));
     switch (phase) {
     case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN:
-        if (machine->external_cycle_pending_valid) {
-            x86_core_machine_external_cycle_invalidate(machine);
-        } else if (page_timing_enabled && machine->external_cycle_overlap_valid &&
-            machine->external_cycle_overlap_next_physical != address) {
-            machine->external_cycle_overlap_valid = LIB_FALSE;
+        if (cycle->pending_valid) {
+            x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
+        } else if (page_timing_enabled && cycle->overlap_valid &&
+            cycle->overlap_next_physical != address) {
+            cycle->overlap_valid = LIB_FALSE;
         }
-        machine->external_cycle_pending_valid = LIB_TRUE;
-        machine->external_cycle_pending_space = space;
-        machine->external_cycle_pending_physical = address;
-        machine->external_cycle_pending_bytes = bytes;
-        machine->external_cycle_pending_write = write;
-        machine->external_cycle_pending_provenance = provenance;
+        cycle->pending_valid = LIB_TRUE;
+        cycle->pending_space = space;
+        cycle->pending_physical = address;
+        cycle->pending_bytes = bytes;
+        cycle->pending_write = write;
+        cycle->pending_provenance = provenance;
         type = X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN;
         break;
     case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_OVERLAP_DECLARE:
         if (page_timing_enabled && machine->transaction_contract.external_cycle_timing.overlap_policy ==
                 X86_CORE_MACHINE_EXTERNAL_CYCLE_OVERLAP_EXPLICIT_SEQUENTIAL &&
-            machine->external_cycle_pending_valid &&
-            machine->external_cycle_pending_space ==
+            cycle->pending_valid &&
+            cycle->pending_space ==
                 X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY &&
-            !machine->external_cycle_pending_write && !write &&
-            machine->external_cycle_pending_provenance ==
+            !cycle->pending_write && !write &&
+            cycle->pending_provenance ==
                 X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH &&
             provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH &&
-            machine->external_cycle_pending_physical <= LIB_UINT32_MAX -
-                machine->external_cycle_pending_bytes &&
-            address == machine->external_cycle_pending_physical +
-                machine->external_cycle_pending_bytes) {
-            machine->external_cycle_overlap_valid = LIB_TRUE;
-            machine->external_cycle_overlap_next_physical = address;
+            cycle->pending_physical <= LIB_UINT32_MAX -
+                cycle->pending_bytes &&
+            address == cycle->pending_physical +
+                cycle->pending_bytes) {
+            cycle->overlap_valid = LIB_TRUE;
+            cycle->overlap_next_physical = address;
         }
         type = X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_OVERLAP_DECLARE;
         break;
     case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT:
-        pending_matches = x86_core_machine_external_cycle_pending_matches(machine,
+        pending_matches = x86_core_machine_external_cycle_pending_matches(cycle,
             space, address, bytes, write, provenance);
         if (pending_matches && page_timing_enabled &&
             x86_core_machine_external_cycle_access_is_chargeable(write, provenance)) {
             lib_u32 page_tag = address /
                 machine->transaction_contract.external_cycle_timing.page_bytes;
-            lib_u32 wait_ticks = !machine->external_cycle_page_valid ||
-                !machine->external_cycle_overlap_valid ||
-                machine->external_cycle_overlap_next_physical != address ||
-                machine->external_cycle_page_tag != page_tag ?
+            lib_u32 wait_ticks = !cycle->page_valid ||
+                !cycle->overlap_valid ||
+                cycle->overlap_next_physical != address ||
+                cycle->page_tag != page_tag ?
                 machine->transaction_contract.external_cycle_timing.page_miss_ticks :
                 machine->transaction_contract.external_cycle_timing.page_hit_ticks;
-            if (machine->external_cycle_overlap_valid &&
-                machine->external_cycle_overlap_next_physical == address) {
-                machine->external_cycle_overlap_valid = LIB_FALSE;
+            if (cycle->overlap_valid &&
+                cycle->overlap_next_physical == address) {
+                cycle->overlap_valid = LIB_FALSE;
             }
-            machine->external_cycle_page_valid = LIB_TRUE;
-            machine->external_cycle_page_tag = page_tag;
+            cycle->page_valid = LIB_TRUE;
+            cycle->page_tag = page_tag;
             cycle_ticks += wait_ticks;
         }
         if (pending_matches) {
             if (!smm)
                 cycle_ticks += x86_core_machine_external_access_wait_ticks(machine,
                     space, address);
-            machine->external_cycle_pending_valid = LIB_FALSE;
+            cycle->pending_valid = LIB_FALSE;
         }
         /* SX records service and deferred writes in its sole CPU bus owner.
          * Older families retain the separate Core wait envelope. */
@@ -579,9 +567,9 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
         type = X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_COMMIT;
         break;
     case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL:
-        if (x86_core_machine_external_cycle_pending_matches(machine, space, address,
+        if (x86_core_machine_external_cycle_pending_matches(cycle, space, address,
                 bytes, write, provenance)) {
-            x86_core_machine_external_cycle_invalidate(machine);
+            x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
         }
         type = X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_CANCEL;
         break;
