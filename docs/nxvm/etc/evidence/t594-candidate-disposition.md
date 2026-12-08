@@ -1670,3 +1670,15 @@ but do not establish the dynamic cause of the timing difference. The
 two drafts remain separate from the shipped source pending this
 distinction. Screen receipt SHA-256
 `0e3b9f2fbb7ca9f78855ae1313159f44a4ef332c40124b2248b09d756d11c2d4`.
+
+The matched x64 no-PGO DOS run tested the combined traits draft first.
+Only the CPU archive differed. The reference reached DOS VER in 38.119 s
+and the first DIR prompt in 2.821 s. The draft took 43.323 s and 3.192 s.
+Worker cycles per retirement rose about 12% at boot and in the DIR phase,
+with slightly different retirement counts at the sampled prompt endpoints.
+Thus the combined traits draft stays out of production. The linked code
+audit rules out the earlier duplicated bus-write body as the explanation
+for this draft. It does not identify which of the two source changes caused
+the increase. The x86 short-screen gain does not qualify the joint change.
+DOS receipt SHA-256
+`ac0b11249f565880ad805c329d2aafc66dd11ec80d43384007675dbc53015be8`.
