@@ -452,6 +452,15 @@ selected arm. The consolidation remains under qualification while
 the linked DOS worker cost is separated from host variance and the
 placement of cold configuration code.
 
+The selected registration cleanup puts descriptor admission and
+provider allocation in the existing memory configuration owner.
+Production changes are +93/-249. The dual-width fixed traces and
+focused tests pass. Fixed-work RAM, immutable-ROM and 486SX cache
+comparisons show mixed small changes. DOS boot and DIR vary across
+the paired receivers, including repeated commands with different
+guest retirement counts. Qualify the production change on the
+existing release build graph before publishing artifacts.
+
 The pinned no-PGO selector receiver completes DOS, keyboard echo and
 pause on both widths. Boot and DIR worker cycles per retirement improve
 on each width, while boot wall-time varies. Select the private scheduler
@@ -476,3 +485,22 @@ instrumented guest receiver separately checks the release archives.
 
 The original latency requirements are tracked in the receipt. S7 remains
 open for acceptance and continued performance work.
+
+The device registration consolidation is qualified on the existing cached
+build graph. Each host width passed 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-configuration-owner-release-results.json) records
+the sixteen built and deployed EXE identities, the profile inputs and the
+exact MyOB300 release executables used for the native console receiver.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 27.266 s | 2.266 s | 187 ms | 31 ms |
+| x86 | 37.641 s | 3.203 s | 79 ms | 47 ms |
+
+The packaged console receiver checks boot, command response and the
+Ctrl+Alt+P acknowledgement. The x64 receiver queues make and break back
+to back. The first x86 run started DOS but lost the tenth character under
+that method. The x86 table row uses a 30 ms dwell between make and break
+on the same shipped EXE with no resend. Retain the immediate-press loss
+in the receipt for input-path diagnosis. S7 remains open for owner
+acceptance and the remaining execution performance work.

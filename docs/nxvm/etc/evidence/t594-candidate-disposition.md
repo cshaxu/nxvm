@@ -3527,3 +3527,245 @@ instructions during DOS DIR and cross the same user-visible
 checkpoints. Keep the x86 production admission open.
 Same-image DOS receipt SHA-256 is
 `61d776773cc36cfb36d020ccbb6f91a32a22b80587f6d88189afc3df2343d20e`.
+
+### Put route registration in the configuration owner
+
+Move the consolidated registrar and provider-capacity allocation
+into the existing Machine memory configuration translation unit.
+The runtime resolver, its provider iteration and its page
+metadata stay in the memory data path. The three source files
+change by +92/-249 and the four existing tests by +72/-49.
+The test migration calls the same private registration entry
+as the public composition path.
+
+Both host widths pass registration, ROM transaction, memory
+inspection, Machine transaction and immutable ROM tests.
+The two-million-retirement trace, 12,429,020 guest ticks and
+firmware PC match both no-PGO references.
+
+| Host | Mean elapsed, original → draft | Mean process CPU, original → draft |
+| --- | ---: | ---: |
+| x64 | 1.938 → 1.850 s | 2.031 → 1.930 s |
+| x86 | 2.358 → 2.356 s | 2.453 → 2.391 s |
+
+The comparison changes one of 41 linked archives per width.
+Focused tests and fixed-screen SHA-256 values are
+`0fe00fb2dc466b1bce1d043ef613c81a5cde6fa8d1746bd12cf3424d96f4563c`
+and `2455e8b2aa359ad6d9bd8b54a1c690da10d072c646bcd93c7e5038e9558271e5`.
+
+Both no-PGO receivers complete boot, DIR, ten key events and pause
+on each host width. The x64 reverse comparison improves guest
+throughput. The x86 DIR interval also improves, but the x86
+boot interval varies enough to miss the 90 s target.
+
+| Host | DOS VER, original → draft | First DIR, original → draft | Boot worker cycles per retirement | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 42.217 → 37.956 s | 3.508 → 3.101 s | 1697 → 1657 | 1889 → 1793 |
+| x86 | 51.399 → 94.794 s | 3.972 → 3.698 s | 2080 → 2339 | 2246 → 2164 |
+
+The x86 draft worker accounts for 54.734 CPU seconds in its boot
+interval. The 94.794 s wall time therefore has a large off-CPU
+component. The higher normalized boot cycles still require a
+control. Compare plain RAM, immutable ROM and cold CPU cache
+with fixed guest check values and balance the order across the
+three registrations. Reuse the x86 receivers on a separate physical
+core in the same processor class before selecting a release.
+The paired DOS JSON SHA-256 is
+`8d1d246aee743063516b1cf4a6d0ff53fcb73d3e6a8fe983690debbfc8b6e13d`.
+
+The neutral receiver rotates the original, initial registrar and
+configuration-owner executables through all three positions on the
+same logical processor. All guest ticks, retirement counts, PC
+and register check values match. The following are median worker
+cycle changes against the original, before PGO.
+
+| Host and guest workload | Initial registrar | Configuration owner |
+| --- | ---: | ---: |
+| x64 ordinary RAM | +1.0% | -3.7% |
+| x64 immutable ROM | +1.4% | +1.6% |
+| x64 cold 486SX cache | -4.1% | -1.5% |
+| x86 ordinary RAM | +2.9% | -2.0% |
+| x86 immutable ROM | +2.9% | +2.6% |
+| x86 cold 486SX cache | -0.7% | +0.6% |
+
+The configuration-owner version removes the widespread penalty
+suggested by the first linked DOS experiment. The immutable-ROM
+workload still has a small cost on both widths in this screen.
+Neutral receiver SHA-256 is
+`fcdd4ecc26138f6341ef6a8e6c5f4067485e9ce163eaa53205226eaf72b00a08`.
+
+On a second physical core in the same processor class, the same
+x86 configuration-owner binary boots in 51.748 s, versus 49.504 s
+for the original. The 94.794 s boot does not reproduce. Boot cycles
+per retirement are 2075 → 2147. DIR is 3.782 → 4.368 s and normalized
+DIR cycles 2162 → 2427. The DIR result reverses sign relative to the
+first physical core. The alternate-core JSON SHA-256 is
+`6b243f9bd9bf3eae5e47d07708287c4a3dfcda16b5fc372eec139b8362aa8ef9`.
+Separate a one-time cold run from repeatable guest work by running
+multiple verified DIR operations following one boot per binary.
+
+The repeated-command x86 receiver completes the cold command and
+four warm commands in each process on the second physical core.
+Boot cycles per retirement change from 2153 to 2026 and first DIR
+from 2229 to 2241. First DIR wall time is 5.334 to 5.586 s. Warm
+commands show a larger spread. The original retires 155,648–163,840
+instructions per command. The draft retires 155,648–299,008.
+The warm intervals include different amounts of guest execution
+between input and the frame publication that reports completion.
+Keep these as responsiveness samples. Use fixed work and the
+complete receiving matrix to qualify the registration cleanup.
+Repeated-command JSON SHA-256 is
+`4e26d32ba7981627a1e7a95fd105fe74cb63cb2368adc82962774be3f3ba0e45`.
+
+### Count physical bus work inside prefetch
+
+Count each CPU physical read request and its bus transfers on the
+16-bit bus path. Both host widths reproduce the same 2,000,000 guest
+retirements, 12,429,020 ticks and timing trace. Counts are identical.
+
+| Request | CPU requests | Bus transfers | Same-page requests with CPU cycle observer absent | Transfers after the first in those requests |
+| --- | ---: | ---: | ---: | ---: |
+| Data | 470,288 | 571,550 | 470,288 | 101,262 |
+| Demand instruction fetch | 44,114 | 44,180 | 44,107 | 66 |
+| Instruction prefetch | 1,700,310 | 13,602,455 | 1,379,352 | 9,655,451 |
+
+Prefetch dominates the physical read calls in this interval. The
+9,655,451 later transfers bound the number of repeated lookups that a
+verified common route could avoid. A same-page CPU request alone still
+permits a device window boundary, a different live provider response,
+an address-line remap or a fault on an individual lane. Measure route
+identity and geometric span eligibility in the same requests before
+designing reusable proofs. Keep CPU bus timing and accepted-prefix
+fault behavior in their existing owners. The instrumented wall-clock
+figures are excluded from performance comparisons.
+
+The x64 and x86 count logs respectively hash to
+`452dd977352c424aab62b0271d100eb525038aa4419d9661e7a4f10139a957a9`
+and `7dad4baf5660c844991d5d5df43f0f15dfb57bf1c16d1508c54e14ddc78e542a`.
+
+### Measure complete immutable ROM coverage within a prefetch request
+
+Join the CPU request and Machine route counts for the same fixed
+firmware interval. The two widths produce identical results.
+The routed read records 1,379,351 first transfers and 9,655,444
+later transfers in the same-page, unobserved prefetch groups.
+The reset path uses a separate read entry and is outside these
+counts.
+
+Of those groups, 658,720 begin in an immutable ROM route. Every
+one of those groups meets a conservative whole-span test. The
+test requires frozen mappings, unchanged address decode, full
+ROM containment, no distinct instruction callback, no selected
+RAM alias and no overlapping higher-priority route. Subsequent
+lane reads confirm the same ROM provider for all 4,611,028
+later transfers in those groups, with zero contradictions.
+That is 33.9% of the physical prefetch transfers in this interval.
+The test counts eligible work and does not change access execution.
+
+The measured checker scans registrations at group entry. A production
+design should build its proof from the existing ranked page geometry
+and preserve the accepted lane count, scheduler time and transaction
+admission. Dynamic providers, parity, address wrapping, reset and
+observable cycles retain their current operations when a common
+proof is unavailable. A caller must see the same partial completion
+on faults. Evaluate the cost of qualifying the first transfer against
+the work it removes across the rest of the request.
+
+Both instrumented runs reproduce `4b81a34b5fd72b2a` and all
+12,429,020 guest ticks. The count log SHA-256 values are
+`04b2efc315a5a5ef7f1ac426e80f3023808ef097aaace50e148d66f10bdfce67`
+and `471d53eb02c8713801f69955a9d19b621bb19e76eeef4879bed082e6dfb43a68`.
+
+A follow-up counts the cheaper sufficient geometry predicate on
+the same requests. All 658,720 immutable-ROM groups are covered by
+one already indexed provider on the page, have no RAM aliases
+registered, and end below any raw provider. Combined with the
+existing full-span address and ROM bounds, the cheaper predicate
+covers the same 4,611,028 later transfers without a registration
+scan. Both widths preserve the fixed trace. The proof can be tested
+as request-local geometry before any change to the CPU bus interface.
+Page-check log SHA-256 values are
+`1aeddddd9d40d58289fe9a316811112331e4ec1f1f4539383bd49523b56b6882`
+and `bddfdf4a3c8311e2c7744fefc416a82643115f5014f61017fd8869e1d37417fe`.
+
+Run a request-local route reuse experiment on the same fixed firmware
+interval. Each host width uses one diagnostic executable with reuse
+enabled or disabled at launch. With reuse enabled, 4,611,028 later
+transfers call the already resolved ROM reader. Both modes retire
+2,000,000 instructions with 12,429,020 guest ticks, stop at
+`000e4fd5`, and produce timing trace `4b81a34b5fd72b2a`. Each physical
+transfer continues through the CPU's existing publication path.
+The diagnostic uses process-local instrumentation. A production design
+would bind any proof to the lifetime of one request and keep ownership
+of the ROM route in Machine. Compare the cost of constructing the
+proof and of the remaining per-transfer dispatch in a paired pre-PGO
+run after release qualification. The trace run was concurrent with
+the release checks and supplies no throughput estimate.
+
+Diagnostic EXE SHA-256 values for x64 and x86 are respectively
+`6ccc15d3e0b6e110a9040da2ac308dff543333a47707b72da47e1536ddb4fc33`
+and `1559b42816bad40eed538e6690783962913429d9d4880e4cff02df4650278f6f`.
+
+The timing receiver removes the per-transfer diagnostic counter. Its
+three launch modes retain the normal path, establish the span proof
+while keeping every original lookup, or establish and reuse the proof.
+The second mode separates proof construction cost from the lookup work
+saved by the third. All three reproduce the same guest trace and the
+same stop point on each host width. Within each width they share the
+same EXE SHA-256, `73b274b0e8f90be79dae5532238cb34b36a8a8ff7879ccabeefb524ec73177c5`
+on x64 and `ae5b8206fbaafdfb6111811664bbaae75b19b024ab97485dba69317049a6b70e`
+on x86. Compare forward and reverse execution order with PGO disabled.
+The modes share the diagnostic request markers, so the comparison does
+not measure the cost of carrying the proof through a future production
+interface.
+
+The three-mode pre-PGO run is pinned to performance core 2 after the
+builds and test aggregates finish. Each mode runs twice, in forward and
+reverse order, with 2,000,000 retirements per sample. Mean process CPU
+seconds follow.
+
+| Host | Existing lookup | Certify span, retain lookup | Certify span, reuse route | Net process CPU change |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 2.0703 | 2.0859 | 2.0313 | -1.9% |
+| x86 | 2.5078 | 2.5234 | 2.4297 | -3.1% |
+
+The proof by itself costs about 16 ms on each width. Removing later
+lookups saves about 55 ms on x64 and 94 ms on x86 compared with the
+proof-only control. The end-to-end gain is for the fixed firmware
+interval. It does not establish a real DOS gain or cover the design
+cost of carrying proof information in production. The positive split
+justifies checking whether the existing decoded-page entries can prove
+whole immutable-ROM pages and reuse that geometry across requests
+without adding a CPU bus interface or a live provider-result cache.
+The timing JSON SHA-256 is
+`35bdda603a3e84ff328d89f87d791e43c8c3ef78e8f83c444a6db5ac07326c1e`.
+
+### Remove the data-dependent RAM parity loop
+
+The DeskPro 386 memory owner enables byte parity for its first MiB.
+Core checks the parity of each byte read from that region and computes it
+again on writes. The current helper shifts one bit per iteration until
+the byte becomes zero. Three successive XOR folds reduce eight bits to
+one, with fixed work and no lookup storage. Both read and write use that
+same helper. The draft changes one private function (+3/-3) and adds no
+interface, branch, state or test target.
+
+All 256 byte values agree with independent bit counts. The no-PGO
+replacement archives pass the existing memory-device registration and
+memory inspection tests on x64 and x86, including injected parity
+faults and the side-effect-free inspection path. Test receipt SHA-256
+is `183df9c1148d32d7ecfff3b5b1761cc657661f87fa52a9c894a00ea1fb268c6b`.
+This draft is separate from the sealed registration release. The
+exhaustive equivalence is independent of timing, and no MyOB300 boot
+benefit is inferred from a path its default board does not enable.
+
+A separate 80386 fixed-work receiver runs with parity off and on. Both
+host widths and both builds retire 1,600,000 instructions and 7,600,000
+guest ticks, finish at the same PC and register checkpoint, and report
+zero parity faults. The run overlapped product links and is a behavior
+check only. The baseline and fold builds move the x64 bus-read and
+write entry offsets by 128 bytes even though the routed-read entry
+address stays unchanged. Separate a host placement effect from parity
+arithmetic if the isolated timings disagree with the expected work
+reduction. Receiver checkpoint SHA-256 is
+`bacaf9d3083ab74e2dca76dd8aa5066b24a458965454928810f38ffd31e4017f`.
