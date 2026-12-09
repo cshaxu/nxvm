@@ -656,3 +656,18 @@ receiver waits 30 ms between make and break on both widths.
 
 S7 remains open for owner acceptance and broader execution work.
 The original latency budgets remain as recorded above.
+
+The instruction-fetch architecture predicate passes full cached Release qualification on
+x64 and x86. Each width passes 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-fetch-limit-admission-release-results.json)
+records the sixteen deployed PE identities, source revision and the
+native DOS check of each shipped MyOB300 executable. The keyboard
+receiver waits 30 ms between make and break on both widths.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 29.171 s | 2.156 s | 78 ms | 16 ms |
+| x86 | 38.641 s | 2.718 s | 78 ms | 32 ms |
+
+S7 remains open for owner acceptance and broader execution work.
+The original latency budgets remain as recorded above.

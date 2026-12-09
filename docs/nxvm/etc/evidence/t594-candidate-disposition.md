@@ -4503,3 +4503,81 @@ The reference, candidate fixture and firmware screen receipt SHA-256 values
 are `b97e13b7e953abbf43f8fb0f0aa21f6a42833dfb484e016a41d32d561e0190f8`,
 `319a45f97332424b0a0cdeaa958e8fb93f0e317dd5a13c4de5c9545d21ffb0f3` and
 `3b5593d3424f9bd3094e92ae99d7c24304352cefc69c1eb23805d236a64850a1`.
+
+### Use one architecture decision for instruction fetch bounds
+
+The CPU fetch path asks whether to use the legacy 16-bit offset and
+separately determines whether to enforce a protected-family instruction
+length. They are complementary for every supported profile. A C probe
+using the real capability helpers agrees across all 513 values tried on
+each width. Keep the architecture helper as the single decision. Preserve
+the 286's ten-byte limit and #UD, the 386-family fifteen-byte limit and #GP,
+and legacy offset wrap without a new branch path, table, or stored trait.
+
+Merely testing the computed limit increases GCC's unlinked x86 function
+from 159 to 173 static instructions and adds a conditional branch. The
+selected capability decision emits 159 instructions with 22 conditional
+branches, down from 23. The x64 function changes from 150 to 148
+instructions and 23 to 22 branches. These are unlinked counts only.
+Decode admission, address spans, signal/prefetch and fault/event pass on
+both widths with the replacement CPU object. Both pre-PGO firmware links
+match 2,000,000 retirements, 12,429,020 guest ticks and trace
+`4b81a34b5fd72b2a`.
+
+Mean host cycles fall 2.23% on x64 in two pairs. The initial x86 mean is
+effectively unchanged with one slow reference wall observation. Six
+alternating x86 pairs on the same sealed binaries reduce mean host cycles
+0.67% and median cycles 0.62%. Keep the smaller source decision for
+qualification. These fixed-work comparisons do not measure DOS latency.
+
+Code generation, focused tests, initial screen, and repeat SHA-256 values
+are `e7216540062509a771bd093dc595b44185c1a43ce7654ec500b5a5e0a5bcbf57`,
+`11b81c0299130c3a8165b39363261bbe163d6fbe98a819397a1af8a70b950773`,
+`00127f36ca7df658563dff4d07e072004942362a2f5e252cf700e4a666b7cf44` and
+`ed90e4d25201716ae5bc7e4cb815ed03fe1cbf07154e07936ead4f2d6505732a`.
+
+### Reuse a positive route mask for the complete page
+
+An existing same-page check forces a 4 KiB access to start on the page
+boundary. Its cached mask indexes overlapping ranges for every registered
+provider, including raw routes. Empty already proves no overlap. A positive
+mask also proves overlap when the requested span covers that entire page.
+For a shorter span, the current decision still inspects exact ranges. The
+draft reuses the cached answer after existing decode and alias checks. It
+adds no cache entry, eviction rule, callback shortcut or public state.
+
+One x86 fixed firmware run records 451,603 plain-span checks. Among them,
+384,371 complete-page checks already have a positive cached mask and visit
+1,545,343 registered ranges in the scan that follows. Both comparison
+links match the firmware checkpoint and timing trace on both widths. The
+replacement archive passes the existing device registration, memory
+inspection, RAM and port context, immutable ROM/prefetch and ROM route
+transaction tests on both widths.
+
+At equal guest work before PGO, two reverse-order pairs per width change
+mean host cycles by -0.73% on x64 and -0.32% on x86. The individual pairs
+vary. The draft eliminates the repeated range visits on proved full pages
+and qualifies for a subsequent DOS receiving check. Keep it separate from
+the instruction-fetch release while that validation is in progress.
+
+The count, focused regression and screen receipts hash to
+`3f9df71908d0b7a1171b0283af693fc932d453882a16978e33c6be700ed01ce3`,
+`65c0ea63269d5cb0d3a5ace510e9f324763c6718f3466895de4f593d0f68f726` and
+`112c3890f5356561c5b923164fafdd0e4f00cbc9e24c364803c4ddcfb0f26304`.
+
+The first pre-PGO DOS pair per width reached VER, DIR, key echo and pause.
+From reference to draft, VER elapsed time changed from 39.947 to 37.194 s
+on x64 and from 44.491 to 43.511 s on x86. First DIR changed from 2.684 to
+3.006 s on x64 and from 3.242 to 3.301 s on x86. The reverse-order x64
+pair changed VER from 38.657 to 38.875 s and DIR from 2.622 to 3.850 s.
+The slower x64 DIR phase also used more worker cycles per observed guest
+instruction in both pairs (+5.8% and +29.6%). These counts are normalized,
+not identical-work traces, and the final host-time sample includes
+receiver polling. The fixed-work firmware evidence remains valid for the
+visited ranges. Do not merge this draft into the fetch release. Retain
+the range-scan reduction and investigate the reproducible x64 DOS cost
+before considering it for production.
+
+The first DOS and reverse-order receipts hash to
+`b9f14e005dad0bd3bbec8a3d244633bd0fdcad8b212a61d56ec32d0681df6d68` and
+`cad8b905302256e094dd274037f346f943f2b178827ea9a416b4970f426e8016`.
