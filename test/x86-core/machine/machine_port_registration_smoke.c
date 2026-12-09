@@ -303,11 +303,47 @@ static lib_i32 machine_port_independent(void)
     return failed;
 }
 
+static lib_i32 machine_port_wired_bucket_rollback(void)
+{
+    x86_core_machine machine = {.lifecycle = X86_CORE_MACHINE_INITIALIZED};
+    machine_port_probe base = {.value = 1u}, wired = {.value = 2u}, collision = {.value = 4u};
+    machine_port_probe rejected = {.value = 8u};
+    x86_core_machine_port_test_allocation allocation = {2u, 0u};
+    const x86_core_machine_port_route routes[] = {
+        {.address = 0x61u, .read = machine_port_read, .owner = &base},
+        {.address = 0x61u, .read = machine_port_read, .owner = &wired,
+            .wired_or_read = LIB_TRUE},
+        {.address = 0x161u, .read = machine_port_read, .owner = &collision}
+    };
+    const x86_core_machine_port_route failed_batch[] = {
+        {.address = 0x161u, .read = machine_port_read, .owner = &rejected,
+            .wired_or_read = LIB_TRUE},
+        {.address = 0x61u, .write = machine_port_write, .owner = &rejected}
+    };
+    t_port *port = &machine.executor_port;
+
+    x86_core_machine_port_initialize(port);
+    lib_i32 failed = x86_core_machine_install_port_routes(&machine, routes, 3u) != LIB_STATUS_OK;
+    x86_core_machine_port_set_test_allocation(port, &allocation);
+    failed |= x86_core_machine_install_port_routes(&machine, failed_batch, 2u) != LIB_STATUS_NO_MEMORY ||
+        x86_core_machine_port_read(port, 0x61u) != 3u ||
+        x86_core_machine_port_read(port, 0x161u) != 4u || rejected.reads != 0u;
+    failed |= x86_core_machine_remove_port_routes(&machine, &base) != LIB_STATUS_OK ||
+        x86_core_machine_port_read(port, 0x61u) != 2u ||
+        x86_core_machine_port_read(port, 0x161u) != 4u;
+    failed |= x86_core_machine_remove_port_routes(&machine, &wired) != LIB_STATUS_OK ||
+        x86_core_machine_port_read(port, 0x61u) != 0u ||
+        x86_core_machine_port_read(port, 0x161u) != 4u;
+    x86_core_machine_port_finalize(port);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     if (machine_port_range_transaction() || machine_port_batch_transaction() ||
         machine_port_read_time() || machine_port_allocation_prefixes() ||
-        machine_port_callback_removal() || machine_port_independent()) return 1;
+        machine_port_callback_removal() || machine_port_wired_bucket_rollback() ||
+        machine_port_independent()) return 1;
     lib_c_printf("PORT-REGISTRATION:OK\n");
     lib_c_printf("PORT-READ-TIMESTAMP:OK\n");
     lib_c_printf("PORT-WRITE-WIDTH:OK\n");

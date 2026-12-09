@@ -12,6 +12,8 @@ struct x86_core_machine_port_provider_entry {
     lib_u8 write;
     lib_u8 wired_or;
     lib_u16 byte_lane_end;
+    /* Only the current bucket head publishes whether any link is wired-OR. */
+    lib_bool bucket_has_wired_or;
     x86_core_machine_port_read_provider read_provider;
     x86_core_machine_port_write_provider write_provider;
     void *owner;
@@ -72,6 +74,8 @@ static lib_status x86_core_machine_port_add_provider(t_port *port,
     entry->write_provider = write_provider;
     entry->owner = owner;
     entry->next = port->connect.buckets[port_id % X86_CORE_MACHINE_PORT_BUCKET_COUNT];
+    entry->bucket_has_wired_or = wired_or ||
+        (entry->next != LIB_NULL && entry->next->bucket_has_wired_or);
     port->connect.buckets[port_id % X86_CORE_MACHINE_PORT_BUCKET_COUNT] = entry;
     return LIB_STATUS_OK;
 }
@@ -107,8 +111,12 @@ static lib_status x86_core_machine_port_execute_read_current(t_port *port,
             }
         }
     }
-    for (provider = port->connect.buckets[port_id % X86_CORE_MACHINE_PORT_BUCKET_COUNT];
-         provider != LIB_NULL; provider = provider->next) {
+    provider = port->connect.buckets[port_id % X86_CORE_MACHINE_PORT_BUCKET_COUNT];
+    if (provider == LIB_NULL || !provider->bucket_has_wired_or) {
+        port->data.ioDWord = value;
+        return LIB_STATUS_OK;
+    }
+    for (; provider != LIB_NULL; provider = provider->next) {
         lib_u32 contribution = 0u;
         lib_status status;
 
@@ -279,6 +287,7 @@ void x86_core_machine_port_unregister_owner(t_port *port, const void *owner)
     if (port == LIB_NULL || owner == LIB_NULL) return;
     for (bucket = 0u; bucket < X86_CORE_MACHINE_PORT_BUCKET_COUNT; ++bucket) {
         x86_core_machine_port_provider_entry **link = &port->connect.buckets[bucket];
+        lib_bool has_wired_or = LIB_FALSE;
 
         while (*link != LIB_NULL) {
             x86_core_machine_port_provider_entry *entry = *link;
@@ -286,8 +295,13 @@ void x86_core_machine_port_unregister_owner(t_port *port, const void *owner)
             if (entry->owner == owner) {
                 *link = entry->next;
                 lib_release(entry);
-            } else link = &entry->next;
+            } else {
+                has_wired_or |= entry->wired_or;
+                link = &entry->next;
+            }
         }
+        if (port->connect.buckets[bucket] != LIB_NULL)
+            port->connect.buckets[bucket]->bucket_has_wired_or = has_wired_or;
     }
 }
 
