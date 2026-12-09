@@ -61,6 +61,8 @@ const x86_nxvm_board_config myob300_board_configuration = {
     .kbc_retain_output_read = LIB_TRUE,
     /* L2: keep the self-test reply pending beyond POST's first data read. */
     .kbc_command_response_ticks = MYOB300_KBC_COMMAND_RESPONSE_TICKS,
+    /* L2: model 11 serial bits per keyboard byte at a nominal 12.5 kHz. */
+    .kbc_serial_delivery_ticks = MYOB300_CPU_CLOCK_HZ / 12500u * 11u,
     .display_topology = X86_NXVM_BOARD_DISPLAY_TOPOLOGY_NONE,
     .system_facade = X86_NXVM_BOARD_SYSTEM_FACADE_NONE,
     .system_control_port_present = LIB_TRUE

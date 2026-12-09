@@ -569,3 +569,40 @@ still show higher DOS DIR cost on both host widths. The
 [routing comparison](../etc/evidence/t594-candidate-disposition.md#preserve-the-ordinary-read-frame-when-passing-a-page-hint)
 keeps that variant out of publication pending the stronger page-proof
 receiver. The published binaries still match P128.
+
+The [full page proof](../etc/evidence/t594-candidate-disposition.md#select-the-full-page-proof-for-release-qualification)
+matches the fixed firmware trace and lowers normalized DOS DIR cost on
+both host widths. The separate cold-cache controls still increase by 3–4%.
+Freeze this specific source and run full cached dual-width qualification,
+sixteen deployments and the native receiving checks. Publication remains
+pending.
+
+The owner requests the MyOB300 boot-menu Alt correction in the same
+delivery. Review the side-session board change against the existing 8042
+serial contract. It enables that timing in the MyOB300 board profile.
+Keep the Shared comparison sealed and rebuild the two MyOB300 receivers
+with the board change before pushing. Check the short Alt gesture at
+the ROM boot prompt and retain the existing DOS and input checks.
+
+The live-provider page route, cache-line alias proof and narrow prefetch
+changes pass full cached Release qualification on
+x64 and x86. Each width passes 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-live-page-cache-release-results.json)
+records the sixteen deployed PE identities, source revision and the
+native DOS check of each shipped MyOB300 executable. The keyboard
+receiver waits 30 ms between make and break on both widths.
+
+The delivered MyOB300 board configuration also enables the existing 8042
+keyboard serial cadence. A short Alt tap now reaches Select Boot Option
+in the native Console receiver on both final executables. The final board
+unit test checks guest delivery of the translated make and break with
+elapsed guest clocks. The other fourteen binaries retain their verified
+identities.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 40.453 s | 2.797 s | 172 ms | 47 ms |
+| x86 | 52.328 s | 5.281 s | 250 ms | 47 ms |
+
+S7 remains open for owner acceptance and broader execution work.
+The original latency budgets remain as recorded above.

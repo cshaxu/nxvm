@@ -354,6 +354,20 @@ static void test_input(x86_core_machine *core, x86_nxvm_board_state *board,
     lib_test_assert(x86_nxvm_board_keyboard_receive_native_byte(board, 0x1cu) == LIB_STATUS_OK);
     expect_input(core, 0x500u, 0x1cu);
     expect_port(core, 0xedu, 0x05u);
+
+    /* Adjacent host make/break events still traverse the keyboard serial link. */
+    const lib_u8 alt_tap[] = {0x11u, 0xf0u, 0x11u};
+    lib_u64 alt_make_ticks, alt_break_ticks;
+    write_port(core, 0x64u, 0x60u);
+    write_port(core, 0x60u, 0x43u);
+    lib_test_assert(x86_nxvm_board_keyboard_receive_native_bytes(board, alt_tap,
+        sizeof(alt_tap)) == LIB_STATUS_OK);
+    expect_input(core, 0x500u, 0x38u);
+    lib_test_assert(x86_core_machine_get_elapsed_ticks(core, &alt_make_ticks) == LIB_STATUS_OK);
+    expect_input(core, 0x500u, 0xb8u);
+    lib_test_assert(x86_core_machine_get_elapsed_ticks(core, &alt_break_ticks) == LIB_STATUS_OK);
+    lib_test_assert(alt_break_ticks - alt_make_ticks >= 17600u);
+
     write_port(core, 0x64u, 0xd4u);
     write_port(core, 0x60u, 0xf4u);
     expect_input(core, 0x501u, 0xfau);

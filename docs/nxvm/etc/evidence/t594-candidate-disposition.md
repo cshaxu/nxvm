@@ -4157,3 +4157,85 @@ additional proof reuse on live pages, so compare its end-to-end evidence
 before deciding. DOS and follow-up control receipts hash to
 `89e0c782562c190808d07b93048cd88e733e029f3af90c81ca368f0d212c2da9`
 and `ce0aa3578ba48399ff1fe56bfd59711cfa715752c2404673dc0c92f7046d9aa5`.
+
+### Select the full page proof for release qualification
+
+For a proved identity-decoded page, the resolver enters the existing live
+query directly. The provider range and CPU-only admission have already been
+checked for the complete page. Reuse the same identity proof when deciding
+whether address-line decoding can split the transfer. A declined query still
+reaches the existing per-byte path when applicable. Failure notification,
+registration precedence and invalidation stay with the existing owners.
+The ordinary-read entry keeps the baseline stack reservation on both widths.
+The x86 resolver reservation drops from 104 to 84 bytes relative to the
+previous draft. The linked shape alone does not assign the measured savings.
+Shape receipt SHA-256 is
+`2073b3674ea4d862f75113d58d1b8222611955c339dee7fa51262ac0cffa49ce`.
+
+The combined draft retains the low page offset, single alias check and
+narrow prefetch arithmetic. It changes two production files (+76/-48),
+two fixtures (+86/-13) and their two manifests. It adds no public API or
+cache storage. Both Machine fixtures, the CPU boundary checks and the
+two-million-retirement firmware trace pass on both widths. Median paired
+firmware cycles fall 3.05% on x64 and 2.51% on x86. Neutral plain and ROM
+controls stay within 1.8% on x64 and within +0.4%/-3.7% on x86. Cold-cache
+cycles rise 3.36% and 4.12%. Keep the cache cost visible in qualification.
+Fixed firmware and neutral receipts hash to
+`ecaf800632e20f31269d31a2d8ed53411e6f4fd75b8cf1fe38c0335b1097fcd6` and
+`ce0aa3578ba48399ff1fe56bfd59711cfa715752c2404673dc0c92f7046d9aa5`.
+
+| Host | DOS VER before / after | First DIR before / after | Boot cycles per retirement | DIR cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 35.349 / 36.380 s | 2.913 / 2.656 s | +0.68% | -4.73% |
+| x86 | 51.696 / 44.044 s | 4.384 / 3.678 s | -1.58% | -1.70% |
+
+Both variants and widths complete boot, command, keys and pause. These
+are matched Release comparisons before PGO. Select the full page proof
+for the required cached dual-width qualification and sixteen deployments.
+The first DIR remains above one second on both widths. DOS receipt SHA-256 is
+`0e25988a13a7d6a0d6bd42f4788eb46576fe20c9bc7402470d8ae96861bf0256`.
+
+### Isolate the 486SX cold-cache cost in the combined build
+
+The cold-cache workload registers one reset alias and no device providers.
+It runs a 486SX memory-load loop with a sixteen-byte stride. It cannot
+take the new live-provider route. The x64 linked cache admission body
+reserves 152 stack bytes in the selected executable versus 136 in the
+reference, even though the common ordinary-read entry retains its stack
+reservation. This identifies a code generation difference without
+assigning the observed runtime cost to it.
+
+Compare the two linked controls with a third build that restores only the
+prior cache-line admission block. A fourth build checks the complete plain
+span first, avoiding repeated alias checks on that path and removing the
+private flag that suppresses the alias check. Keep the selected page
+geometry and resolver, CPU archive, fixture, guest endpoint and tick count
+fixed. Rotate the four arms before PGO and outside release measurements.
+This comparison can distinguish the local admission edit from the effects
+of the combined build, and test a simpler way to keep the work reduction.
+It leaves the selected release source unchanged.
+
+### Qualify the MyOB300 boot-menu Alt tap in the same delivery
+
+The side-session Console probe reached the original ROM prompt but a
+plain Alt tap failed to enter Select Boot Option in the prior x64
+release. An added Shift transition let the existing hotkey matcher send
+the Alt make early enough for the menu. With only Alt, the matcher can
+deliver the pending make next to the break. The MyOB300 profile left
+the existing 8042 serial delay disabled, allowing the guest-facing
+scan codes to arrive without the expected serial spacing.
+
+Enable the existing 8042 serial delay in MyOB300's board configuration.
+The L2 model uses 11 serial bits per byte at a nominal 12.5 kHz, or
+17,600 board ticks per byte. No shared hotkey policy, protocol, queue,
+additional scheduler or guest asset changes. Extend the existing board
+input fixture with adjacent Alt make/break bytes and require translated
+guest make and break plus the measured guest-clock separation. The App
+delta is +2/-0 production and +14/-0 test.
+
+The rebuilt App passes the board unit on both widths. A single Alt tap
+reaches Select Boot Option on the final x64 and x86 binaries. The
+Console checks use disposable copies of the original inputs. The
+native DOS check uses the same final binaries with a separate fixture.
+The side-session window behavior remains separate from this Console
+verification.
