@@ -554,3 +554,11 @@ and preserves every device query. Qualify the direct-index variant before
 choosing a release. The separate CPU prefetch range reduction passes its
 boundary checks. The first combined CPU and transaction-layout screen
 still needs diagnosis of the x64 cold-cache case. P128 remains the release.
+
+The first direct-index and narrow-prefetch links pass their traces and
+receiving checks but show a material cost in the x86 DOS pair. The unchanged
+x86 cache baseline also moves by 86.77% between two fixed-work screens.
+The [new comparison](../etc/evidence/t594-candidate-disposition.md#retain-the-cached-provider-index-and-simplify-the-plain-page-test)
+retains the narrower page-offset calculation and the separate cache-line
+alias proof reduction. Both pass targeted dual-width checks individually.
+Test their combined execution cost before selecting source for publication.

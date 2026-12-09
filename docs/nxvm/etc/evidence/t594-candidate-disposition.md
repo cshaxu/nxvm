@@ -4051,3 +4051,67 @@ both of its links. Entry placement or symbol span alone therefore cannot
 explain the difference between the Machine-only and combined measurements.
 Code-shape receipt SHA-256 is
 `abb181051ecda5479dc5a0965a3349120ae211d5c9293575aecaf192ff44079e`.
+
+### Retain the cached provider index and simplify the plain-page test
+
+The direct-index and narrow-prefetch combination preserves both fixed
+firmware traces. Four pre-PGO pairs give median paired process-cycle changes
+of +0.44% on x64 and -1.74% on x86. The warmed device test registers the
+replacement second, with decode rank zero. It checks the resulting index,
+cross-page instruction reads, an address-mask change, a warm reindex and
+the restored RAM at the old location. The strengthened test passes on both
+widths. Its fixture and binary receipt hashes to
+`6f6f367538b0abfdb31d4f360adedbb60028b69ef938110502966e4821db8c02`.
+Fixed firmware timing receipt SHA-256 is
+`85a37fdf4cf23c8950cf7d30aa6320027d887f75560196a5eec5886c398eed7d`.
+
+The ordinary RAM and cold-cache controls rise 8.83% and 7.04% on x86 in
+the first linked comparison. The x86 baseline cold-cache executable has
+the same SHA-256 in the earlier transaction combination and the new route
+combination (`47040184818b0caf512f84c0331b336683288c6c314a24adb2dc89f20115c4e8`).
+Its own reported cycles rise 86.77% between those screens. This proves a
+between-screen effect on an unchanged binary and leaves the within-screen
+candidate difference open. It supplies no evidence of a specific host
+scheduler or code-placement mechanism. Neutral receipt SHA-256 is
+`0fa188b0a0aca698a631cda9f2567a5eafe05b341c5db5746c94d20eb0b5deb9`.
+
+The initial direct-index links reach DOS and pass input and pause at both
+widths. The x64 boot wall time changes from 49.616 to 61.078 s while boot
+cycles per retirement change from 1903.16 to 1831.00. The x86 comparison
+is 55.126 to 61.574 s and 2150.98 to 2401.17 cycles per retirement.
+First DIR worker cycles rise in both pairs. These samples establish a
+receiving concern for this exact combination. The DOS receipt hashes to
+`d95a43e2a44c1ff3e02c208e38b94700c26834b838cb3bcdf111aac9419f9261`.
+
+Compute the in-page byte offset directly with the page-size mask. The page
+start is still available on the classification miss. An exhaustive check
+over 16,384 offsets at four page bases agrees through the final 32-bit
+physical address. In the x86 linked ordinary-read prologue, the bounds
+check drops the high-address mask and page-base reconstruction. The stack
+reservation stays at 72 bytes. Dual-width memory route, inspection, ROM
+fetch, transaction and physical-boundary checks pass. In the x86 controls
+of the revised links, the plain RAM, ROM and cold-cache medians move by
+-2.44%, +1.76% and +3.11%. The separate offset-only effect has not been
+timed in the DOS receiver. Focused and neutral receipts hash to
+`4a2dae0b6917f13170e7cab35139426a421aa54ff4f11f24fd1fbb56f9dc5604` and
+`4fdb6b4f55eb760f3ffb04189246758756640f6b9eab3acc437907c7672fd84b`.
+
+### Check alias geometry once for an ordinary cache line
+
+The existing cache query excludes every physical alias overlap before
+checking ordinary backing. The ordinary-span check and subsequent backing
+offset lookup each scan aliases again. Share the alias predicate and call
+the ordinary-span check with that fact established. Once the line is plain
+and the decode is identity, validate backing and the installed-memory
+endpoint directly. The ordinary case scans aliases once. Unproved device
+lines retain bytewise and whole-line admission. The local change adds four
+production lines and no state, interface or cache format.
+
+Dual-width memory tests pass, including the last installed RAM line and
+the first out-of-range line in the existing inspection fixture. The first
+isolated x86 cache comparison shows +2.08% host cycles on equal work.
+Retain this failure-free structural simplification in the combined screen
+with the page offset, live provider and narrow prefetch changes. The
+focused and isolated cache receipts hash to
+`ed41beb7e845a4c5639c9285eb61e4975a0b47bc09508aabba6bed17ee24ce5f` and
+`94d269e0a8ec6afc80850fe0b6232c81b5d4665f39d0604f4d237744e8e5343b`.
