@@ -3396,3 +3396,134 @@ The next design should remove work from the complete CPU fetch and
 physical route chain. Treat raw and decoded geometry as independent
 unless a single proof covers both. Count geometry work and keep
 the original live query and precedence as the fallback.
+
+### Measure the complete routed read and remove repeated registration paths
+
+The instrumented P114 receiver counts the same two-million-retirement,
+12,429,020-guest-tick interval on both widths. The counts match exactly.
+Of 15,134,226 route resolutions, 13,739,237 (90.8%) start with a
+singleton decoded candidate. The raw phase visits no provider on
+this interval. The resolver rechecks 73,732 spans byte by byte,
+with 147,464 byte probes and zero actual splits. The clear-page
+guard applied to 424,473 backing spans, mostly where the existing
+plain-span test already wins. A broader mutable page cache is not
+justified by these counts.
+
+11,078,968 instruction reads reach a provider. Every one uses its
+ordinary read callback. No instruction-specific reader is selected
+and no instruction provider read declines in the interval. Both
+production paths still exist in other configurations and have
+dedicated assertions in the existing registration fixture.
+
+Trace the construction path as well. The route descriptor is already
+complete when the composition publishes it. Today a switch reopens
+the descriptor for five private registration entries, each with the
+same validation, allocation and insertion. The scratch change
+registers the original descriptor in one operation (+47/-204 source,
++72/-49 existing tests). It retains the allocation and rollback
+boundaries, the route flags and all seven public modes. No new public
+API, state, test target or runtime resolver is introduced.
+
+Test the hot dispatch independently. Bind the default instruction
+target to the ordinary reader at registration and record an explicit
+instruction override only when an owner asks for one. This preserves
+the CPU cache-fill prohibition even when a caller explicitly
+registers the ordinary callback as the override. The override bit
+fits existing structure padding. Provider size remains 80 bytes on
+x64 and 44 on x86. An overriding reader can still decline and fall
+back; live device query is unchanged.
+
+Both drafts pass existing provider registration, ROM transactions,
+memory inspection, Machine transactions and immutable ROM tests on
+each host width. Checkpoint count receipts (SHA-256) are
+`d723cfce188ea2dbf3bb7667698931ddfdf0ed88e4016635907cc383a466b8f0`
+and `76fdce3b950206f7dd1a34058d11fa8dd5efb2f0aa043c67fdfb899e93c02c03`.
+Focused test receipts are
+`0cdd161b2aaab8dd4a836d6d5e562782d7bee058c02184c455fda680bab6c698`
+and `b2e4804cd0fad35b89670cca2cd3fe0c294356f2ab76a63263f09f44f495ddd1`.
+
+Both matched no-PGO comparisons reproduce the exact firmware
+checkpoint and timing trace. Each comparison substitutes only
+the X86 Core Machine archive among 41 linked inputs.
+
+| Arm and host | Mean elapsed, original → draft | Mean process CPU, original → draft |
+| --- | ---: | ---: |
+| Registration x64 | 1.924 → 1.938 s | 2.016 → 1.992 s |
+| Registration x86 | 2.350 → 2.345 s | 2.438 → 2.406 s |
+| Bound reader x64 | 1.853 → 1.843 s | 1.953 → 1.945 s |
+| Bound reader x86 | 2.306 → 2.347 s | 2.383 → 2.430 s |
+
+Registration removes repeated construction code while the paired
+screen remains close to baseline on both host widths. Continue
+with this arm in the full DOS receiver. The bound reader adds
+private metadata and has no demonstrated throughput benefit. It
+stays outside the selected arm. Screen receipts SHA-256 are
+`37eac46da9ac4504a357dd1a1bc4bfa77af309e20afc4251fd452b7613945747`
+and `44716bb254eca2cd8863c0ad258ef039bdf47691e6faccd0a4fe6d87184719c5`.
+
+The first full DOS pair exceeds the ordinary runtime spread. x64
+first DIR rises from 3.039 to 13.405 s, while worker CPU time rises
+from 2.891 to 3.906 s. The x86 draft reaches DOS VER at 135.324 s
+and the outer receiver stops it at 140 s during DIR. These are
+observed failures of the receiving comparison. They do not isolate
+the cause to the registration implementation or to host scheduling.
+
+The linked x64 read, span resolution, route resolution, CPU bus
+read and Machine run bodies have the same mnemonic sequence and
+entry alignment. Their addresses move by 640 or 1088 bytes.
+The x86 CPU read bus body gains three static instructions, while
+the Machine read and routing bodies retain their mnemonic
+sequences. Use a same-image diagnostic that selects registration
+at construction, and a reverse-order separately linked DOS pair
+to investigate the observed slowdown before release admission.
+
+The same-image control uses one executable digest for both
+registration selections on each width. Every fixed firmware trace
+still matches. The x64 reference itself ranges from 3.365 to
+4.845 s wall time with 2.359–2.406 s process CPU time. The direct
+registration selection ranges from 2.114 to 3.695 s wall time with
+2.219–2.609 s process CPU time. The x86 pairs stay within 2.293–2.406 s
+wall time and 2.391–2.484 s process CPU time. This demonstrates
+large wall-time variance on unchanged x64 code. It does not assign
+all the full DOS CPU-time increase to the host.
+
+Same-image screen SHA-256 is
+`9bfef7b374e818a5b932722f8a2714cf676967345027084a796a9d3fdf92336c`.
+Linked code-layout SHA-256 is
+`1026272bc60b6aa80ef61cab2aa7cfe2657bc49108e267716c6a499d5098dff7`.
+
+The reverse linked comparison completes boot, DIR, ten key echoes
+and pause for both arms on both widths. It does not reproduce the
+initial x86 timeout or the 13.405 s x64 DIR, but DIR worker cycles
+per retirement still increase in the separately linked draft.
+
+| Host | DOS VER, original → draft | First DIR, original → draft | Boot worker cycles per retirement | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 39.611 → 38.815 s | 2.926 → 3.296 s | 1677 → 1669 | 1728 → 1868 |
+| x86 | 46.565 → 46.678 s | 3.666 → 3.825 s | 2029 → 2043 | 2157 → 2237 |
+
+The reverse receiver JSON SHA-256 is
+`d4e7cea2eb55eaab61e65e835c231d1f3ba1391773a63630dc56304743463675`.
+Keep the registration consolidation under active qualification.
+The next scratch form places allocation and insertion with the
+existing Machine configuration entry and leaves the read resolver
+in its data-plane translation unit.
+
+The same-image x64 DOS pair completes boot, DIR, key echo and pause.
+Select the registrar only during configuration, holding image bytes
+and relative instruction placement constant. DOS VER changes from
+37.926 to 37.444 s. First DIR changes from 3.066 to 3.152 s, with
+worker cycles per retirement 1765 → 1761. The earlier normalized
+x64 DIR penalty does not follow the registration logic with this
+control. Retain the consolidation and qualify the independently
+placed configuration form before publishing it.
+
+The x86 same-image pair also completes the four receiver phases.
+DOS VER changes from 46.922 to 50.441 s and DIR from 3.865 to
+4.128 s. Worker cycles per instruction are 2044 → 2196 at boot
+and 2218 → 2451 during DIR. Executable layout alone cannot account
+for the x86 difference. The runs retain 3,289,088 and 3,293,184
+instructions during DOS DIR and cross the same user-visible
+checkpoints. Keep the x86 production admission open.
+Same-image DOS receipt SHA-256 is
+`61d776773cc36cfb36d020ccbb6f91a32a22b80587f6d88189afc3df2343d20e`.

@@ -444,6 +444,14 @@ of lookups and fills. All three variants remain outside release.
 Use the measured eviction cost to guide a deeper reduction across
 CPU fetch and physical routing, preserving validity and live queries.
 
+The next [routed-read review](../etc/evidence/t594-candidate-disposition.md#measure-the-complete-routed-read-and-remove-repeated-registration-paths)
+finds five duplicate private registration entries. One descriptor
+path removes 157 net production lines and passes five focused tests
+per host width. Keep the bound instruction-reader draft outside the
+selected arm. The consolidation remains under qualification while
+the linked DOS worker cost is separated from host variance and the
+placement of cold configuration code.
+
 The pinned no-PGO selector receiver completes DOS, keyboard echo and
 pause on both widths. Boot and DIR worker cycles per retirement improve
 on each width, while boot wall-time varies. Select the private scheduler
