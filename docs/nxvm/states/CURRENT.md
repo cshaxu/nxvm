@@ -606,3 +606,10 @@ identities.
 
 S7 remains open for owner acceptance and broader execution work.
 The original latency budgets remain as recorded above.
+
+The [paired published comparison](../etc/evidence/t594-candidate-disposition.md#recompare-the-exact-two-published-versions)
+shows an x86 boot cost and an x64 DIR-plus-pause cost to investigate.
+The [cold-cache comparison](../etc/evidence/t594-candidate-disposition.md#cold-cache-isolation-and-plain-write-opportunity)
+rules out restoring the prior alias guard as a common fix. The firmware
+witness identifies ordinary-RAM write misses worth testing through the
+existing page proof. No additional source or artifact changes are selected.

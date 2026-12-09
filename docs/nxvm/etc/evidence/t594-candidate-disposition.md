@@ -4239,3 +4239,58 @@ Console checks use disposable copies of the original inputs. The
 native DOS check uses the same final binaries with a separate fixture.
 The side-session window behavior remains separate from this Console
 verification.
+
+### Cold-cache isolation and plain write opportunity
+
+The four no-PGO arms retire 1,500,000 instructions in 4,499,517 guest
+ticks and finish at the same registers on both widths. The table shows
+median host thread cycle deltas against the reference, with four rotated
+samples per arm.
+
+| Arm | x64 | x86 |
+| --- | ---: | ---: |
+| Selected source | +6.83% | +7.00% |
+| Prior cache-line alias block with selected resolver | +4.40% | +7.29% |
+| One plain-span check, then the exceptional alias guard | -0.71% | +13.48% |
+
+Restoring the prior alias block reduces part of the x64 penalty and
+does not recover x86. The plain-span-first form recovers x64 while
+costing more on x86. Neither result establishes a common cause or
+justifies replacing the selected source. Separate the generated
+cache-admission body from changes in the shared resolver before using
+either draft. Comparison receipt SHA-256 is
+`9db512c151474fc9511b911feba20a9ba60d943ece3713d88b5f2ef0c5c72ded`.
+
+At the same two-million-retirement firmware checkpoint, both widths
+record 894,067 writes, including 11,040 hits on a cached plain page and
+426,069 misses whose entire page could be proved ordinary RAM. This
+establishes the size of the opportunity without changing cache state.
+A follow-up can admit those pages through the existing geometry owner.
+It must measure read-proof displacement as well as saved write routing
+work and keep the same byte-transfer and failure semantics. No second
+cache is required. Count receipt SHA-256 is
+`d90260a96bea9c48fd31d6900dae642914962ca96c4ca4ca406d8636a547925c`.
+
+### Recompare the exact two published versions
+
+Use the archived P128 executable and the P135 executable identified by
+their respective release receipts, the same disposable DOS fixture, the
+same host logical processor and the 30 ms tap interval. Run one pair per
+width in opposite order. Collect wall time and process cycles separately.
+The second cycle interval starts with DIR Enter and ends at the pause
+acknowledgement, so it includes the pause.
+
+| Host | P128 → P135 DOS prompt | Boot process cycles | P128 → P135 first DIR | DIR and pause process cycles |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 45.969 → 37.235 s | +0.13% | 3.469 → 3.375 s | +10.98% |
+| x86 | 41.906 → 46.032 s | +4.18% | 3.406 → 3.359 s | -2.30% |
+
+The historical wall-time gap overstates the controlled comparison.
+x86 boot and x64 DIR-plus-pause still cost more host cycles in these
+pairs. This comparison includes PGO and the MyOB300 board timing change,
+so it cannot assign either increase to the Shared resolver or claim a
+repeatable wall-time gain. Use the fixed-work no-PGO results to isolate
+source changes. Keep the shorter routing proof and examine the common
+cache path, x86 boot and changed input cadence as separate variables.
+Paired published receipt SHA-256 is
+`d35bf9482f3429b45ac4eb76bc55ccdfca944089b2140071310b8043166ea892`.
