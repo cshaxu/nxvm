@@ -4435,3 +4435,39 @@ Keep the published transaction path. This measures the two source edits
 together. It does not isolate branch placement or the snoop guard. No DOS
 or release qualification was run for this variant. Screen receipt SHA-256
 is `04b5afd52a23fb0ae20f6d9278719aeb6827863062122e66234db030eae3fba0`.
+
+### Resample the published source before PGO
+
+Use the P143 reference links with the P141 production source, the same
+read-only DOS fixture and a pinned performance core. Resolve sampled worker
+PCs against the actual executable symbols. The startup interval ends at the
+first DOS VER marker and includes firmware and DOS initialization after
+sampler attachment. Exclude 100 ms at each end of the observed DIR interval.
+Both receivers boot, execute DIR, echo keys and pause.
+
+| Sampled symbol group | x64 startup (2046) | x86 startup (2540) | x64 DIR (149) | x86 DIR (194) |
+| --- | ---: | ---: | ---: | ---: |
+| Instruction entry, dispatch and run loop | 280 | 394 | 25 | 35 |
+| Physical read and bus routing | 268 | 320 | 17 | 29 |
+| Scheduler, clock advance and Board deadline | 187 | 301 | 14 | 16 |
+| DMA signal, pending-request and service | 110 | 112 | 6 | 15 |
+
+The totals describe selected, disjoint symbols. They do not include callees
+outside each group or measure the isolated cost of a call. Overall suspension
+was 0.137 s on x64 and 0.342 s on x86. Samples are periodic with no worker
+cycle-delta filter. Use them to choose where to count work, not as wall-time
+qualification. Receipt SHA-256 is
+`03a6173a273427a9d78a41a1be66628d3ef512475409a3fbff787539df1b9506`.
+
+The clock and CPU entry remain broad targets. DMA gives a concrete audit
+within the scheduler: the ordinary Core condition can query the attachment's
+pending request and fall through to `dma_advance`, which reads the chips
+again. Do not fuse the callbacks using the current request result alone.
+The Board pending predicate can reject an idle secondary with no cascade
+request before reading the primary. The service function can still advance
+an already-granted primary when the secondary is enabled. Verify that
+transition through independent controller programming before treating the
+predicates as equivalent. An independent, smaller reduction is to defer
+the pure primary snapshot until the secondary has been shown enabled and
+is not already servicing a local channel. This leaves XT and cascade order
+intact. No production source or EXE changes in this profile batch.
