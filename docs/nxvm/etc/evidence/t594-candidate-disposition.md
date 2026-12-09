@@ -2660,3 +2660,118 @@ the shared CPU path when checking the real receiving regression. Uniform
 alignment and a combined release are not supported by these results.
 The DOS comparison receipt SHA-256 is
 `7934586f27a6d4dab94b0488e7c0fbd8e6584e4d07d9f2ac68438304f3d7a01c`.
+
+### Measure the scan with one linked image
+
+The diagnostic executable gives the previous-prefix scan an environment
+selector fixed before guest execution. The two runs on a host width use
+the same executable hash, the same loaded module address and the same
+guest checkpoints. The selector exists only in the scratch probe. The
+386SX control never reaches the selector. A separate counter build avoids
+including the counters in the cycle measurements.
+
+| Guest program | Previous-prefix classifications per 10,000 486SX steps, forced / conditional |
+| --- | ---: |
+| Branch | 9,999 / 0 |
+| Call/stack | 9,999 / 8,000 |
+| REP MOVSB | 18,887 / 0 |
+| Multiple segment prefixes | 24,999 / 0 |
+
+Both host widths produce the same counts. The 386SX control reaches zero
+486SX instruction boundaries, takes zero scans and classifies zero bytes
+under either selector value. The 486SX Machine results below are mean host
+thread cycles per execution step.
+
+| 486SX Machine workload | x64 forced / conditional | x86 forced / conditional |
+| --- | ---: | ---: |
+| Branch | 360 / 369 | 722 / 708 |
+| ModR/M memory | 737 / 744 | 1,249 / 1,222 |
+| Call/stack | 654 / 658 | 1,204 / 1,212 |
+| REP MOVSB | 1,084 / 1,095 | 1,824 / 1,802 |
+| Multiple segment prefixes | 435 / 439 | 776 / 746 |
+
+The x86 memory, REP and multiple-prefix differences agree across the
+paired samples. On x64 the CPU-only REP pair improves from 683 to 650,
+while the Machine pair shows no improvement. The algorithm removes a
+measurable amount of work, but the direct effects are smaller and more
+workload-dependent than the linked 386SX receiving changes. This is a
+diagnostic comparison with an extra selector load and branch, not an
+estimate of product throughput. Next separate the scan body from the
+shared execution body and verify which 386SX instruction locations stay
+identical across the resulting links.
+
+Receipt SHA-256 values are
+`b94b53d777f99e5927bad972673663d5622bb4bf0250cf4dd59713481b2d037f` (fixed-image timing)
+and `436c179066fd33caa006d80bf6c8f115802cc9f08eff9d68da8fbb113b8bc2b1` (counts).
+
+The outlined control moves only the previous-opcode scan into an identical
+named text subsection for both arms. It uses a scratch no-inline helper
+to constrain compiler placement. On both host widths the helper's address
+and the total text size agree, and every byte before the helper agrees.
+The common CPU execution, branch, bus-read and machine elapsed-time bodies
+also have the same addresses and bytes. This gives a second layout control,
+independent of the environment branch in the fixed-image test.
+
+Isolation carries a cost relative to the original source. In the 486SX
+x64 Machine branch test, the stock, outlined forced and outlined
+conditional arms take 357, 421 and 420 cycles per step. The corresponding
+x86 figures are 693, 676 and 640. The x64 486SX REP result is
+1,080/1,210/1,245 and the x86 result is 1,821/1,682/1,665. The 386SX
+x64 and x86 controls also show smaller run-to-run differences between the
+two outlined arms even though that guest does not call the helper. Both
+widths preserve all guest checkpoints. The layout control proves that a
+386SX receiver need not receive modified hot code every time a 486SX
+classifier changes. The helper placement and forced call are diagnostics,
+with no product change in this batch. Retain the prefix work as a source
+candidate and prioritize work exercised by both guest profiles.
+
+Outlined layout and timing receipt SHA-256 values are
+`6fe4326e4cddcc2ca6ea9647e2cc95d2773798c115f814f7b1962e81aa490934` and
+`c0fa94179ed5ceb4e7cbce5b36bf7cb9309e23404793ab4766ed9052ef96470a`.
+
+### Reject a later board deadline before dividing
+
+The existing board deadline collector already keeps the nearest positive
+source-clock deadline. For a current bound B, device deadline D, clock
+numerator N, denominator Q and phase P, a positive candidate can improve
+B only if D times Q is no greater than P plus (B - 1) times N. When B is
+one no positive candidate can improve it. A device reporting zero
+still reaches the existing immediate-result path. The draft compares
+the products only when both tick operands fit in 32 bits, leaving the
+existing exact inverse conversion for all remaining cases. It adds no
+scheduler, clock state, interface or separate dispatch path.
+
+The arithmetic comparison covered 212,096 boundary and deterministic
+random cases, with 103,033 conversions safely skipped in that synthetic
+set. This proves equality of the minimum and immediate result within the
+tested cases. The population is designed for the arithmetic boundaries
+and cannot predict a real board's skip rate.
+
+Controller authority and DMA/RTC authority tests pass on both host widths.
+In the MyOB300 firmware receiver only the Board Base archive changes.
+Both widths retain 2,000,000 retirements, 12,429,020 guest ticks and trace
+`4b81a34b5fd72b2a`. The paired mean process CPU seconds are
+1.953 to 1.961 on x64 and 2.453 to 2.445 on x86. These short timing
+estimates show no material speed change. Check actual conversion
+elisions in a separate instrumented image before deciding whether to
+integrate the bound comparison alongside its arithmetic owner.
+
+Receipt SHA-256 values are
+`ddc40e006b54370583e5d284ffeca59e1d99004b057b363fc4071d78f59ec98f` (board tests)
+and `2b0ece7b05bb11b2a5572bb31a68e3af8b1fd016bac0b7eb65cccb783332e81d` (firmware).
+
+The instrumented x64 firmware receiver preserves the exact guest trace.
+At the beginning of its two-millionth positive conversion query it had
+skipped zero conversions. The board's already-found minimum, considered
+alone, therefore supplies no savings in this firmware window. The draft
+remains a proof of the arithmetic and stays out of production. The
+instrumented log SHA-256 is
+`063b7199219859509a1aa670e996ee4157c69fba4a05014e115a6b2bd1e375c3`.
+
+The scheduler already has an advance end before observing board
+deadlines. A candidate outside this end cannot shorten the advance,
+even when it is the first positive board candidate. Count cutoff
+opportunities using that supplied end before proposing a shared contract
+change. Preserve exact unbounded observation, immediate-due,
+fast-advance-blocked and L1 outcomes. Keep the existing single deadline
+selection and clock conversion owners.
