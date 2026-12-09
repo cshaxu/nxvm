@@ -4410,3 +4410,28 @@ those particular layout remedies. They do not assign a single cause.
 The released RAM write-page optimization remains the comparison baseline.
 DOS receipt SHA-256 is
 `248931c6b53374773f7548c65691bff22d7203174224a29e40752e558991fa17`.
+
+### Clear the DMA write latch only for its consumers
+
+The CPU bus clears the DMA invalidation latch at every transaction begin.
+Only the DMA write snoop reads it in production. The synchronous trace also
+requires it to be clear at BEGIN. The scratch variant preserves both
+conditions and checks the bus owner and transaction kind before reading the
+latch in the snoop. The experiment keeps Machine layout fixed and replaces
+only the CPU bus object in each width's pre-PGO link, so it does not qualify
+the change in other translation units that include the transaction header.
+
+Both links match 2,000,000 retirements, 12,429,020 guest ticks and trace
+`4b81a34b5fd72b2a`. Two samples per link in reversed order give the
+following mean process cycles. Both candidate samples exceed both reference
+samples on each width.
+
+| Host | Reference | Conditional clear and snoop guard | Change |
+| --- | ---: | ---: | ---: |
+| x64 | 3,557,324,708 | 3,677,408,850 | +3.38% |
+| x86 | 4,336,073,678 | 4,412,453,607 | +1.76% |
+
+Keep the published transaction path. This measures the two source edits
+together. It does not isolate branch placement or the snoop guard. No DOS
+or release qualification was run for this variant. Screen receipt SHA-256
+is `04b5afd52a23fb0ae20f6d9278719aeb6827863062122e66234db030eae3fba0`.
