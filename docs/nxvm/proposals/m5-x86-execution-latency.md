@@ -156,3 +156,6 @@ boundaries on both host widths. Use a representative outward consumer to
 verify real wiring when a component-level test cannot reach it. Exercise
 additional consumers when their wiring or semantics differ. Run the full
 artifact qualification once for a selected release batch.
+
+The owner accepted and closed the S7 stage on 2026-12-09 at release
+88ed41f43 and directed the next consolidated delivery as S8. T594 remains open.

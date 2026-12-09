@@ -273,7 +273,7 @@ scratch result; scope confirmation is pending. No source or release change.
 ## S4 P16 acceptance and closure
 
 Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
-artifact/verification delivery P13–P15 (3917b053d, ba65dc774, 2243a35c1).
+artifact/verification delivery P13â€“P15 (3917b053d, ba65dc774, 2243a35c1).
 The coordinator reviewed the actual X86 Core source, tests and manifests;
 only the raw lower bound, existing replacement order and exact identity
 clock conversion changed. Both widths passed 717 unit and 48 integration
@@ -368,3 +368,14 @@ retired counts within each pair give 9.58% and 6.99% lower worker CPU
 cost per instruction. The absolute one-second target and T594 remain
 open. See the [cumulative review](../etc/evidence/t594-s7-cumulative-reductions.md)
 and [optimization disposition](../etc/evidence/t594-candidate-disposition.md).
+
+## S7 P177 acceptance and closure
+
+The owner directed S7 closure before admitting S8 on 2026-12-09.
+The final S7 release is 88ed41f43. P173 through P176 deliver the native
+memory-string consolidation and verified receiver binaries. Cached x64
+and x86 qualification passed 717 unit and 48 integration tests per width;
+all sixteen deployed EXEs were reconciled against the release receipt.
+MyOB300 boot, key echo and pause met their limits. First DIR was 2.046 s
+on x64 and 2.578 s on x86. The 1 s target remains in T594, which is open.
+[Release evidence](../etc/evidence/t594-s7-memory-string-release-results.json)
