@@ -518,3 +518,10 @@ normalized DIR worker cost by 21.8% and 12.2%, respectively. The same
 draft regresses x86 ordinary RAM and cold-cache controls. The outlined
 classifier therefore remains under verification. The published P119
 source and artifacts are unchanged.
+
+The outlined classifier preserves the fixed guest trace and all
+focused Machine tests, including warm-route invalidation. On x86 its
+ordinary RAM and ROM neutral controls improve by 3.5% and 4.9%, and
+the cold-cache control is within 1% of the reference. Mean pre-PGO
+firmware process CPU time improves by 4.7% on x64 and 8.0% on x86.
+The remaining x64 neutral and dual-width DOS checks are in progress.

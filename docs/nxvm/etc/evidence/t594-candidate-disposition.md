@@ -3838,6 +3838,31 @@ backing admission in the existing owner. No warning suppression or
 default offset is added. Recheck the hot frame and the neutral suite
 with the successful build before selecting a production spelling.
 
+The outlined version builds with strict warnings and passes the five
+focused Machine receivers and the warm ROM fixture on both widths.
+The fixture now also verifies that the private reader rejects an
+invalid `cpu_access` value while the ROM page is resident. Its two
+test receipts hash to `101b724783d800600ced6f053fc75adad796aed7a335986599a412846d3afeb9`
+and `15c7d2f13ed4832f9ad10f2ef829360c3c45f849e9c9e9f7b7c9ff013a1581be`.
+
+The x86 emitted read frame drops to 68 bytes, versus 84 in the
+reference and 132 with the classifier inlined. The same three neutral
+workloads preserve their guest checkpoints and show median changes of
+-3.5% for ordinary RAM, -4.9% for ROM and +0.9% for cold 486SX cache
+fills. This resolves the large x86 neutral regression in this screen.
+The comparison changes placement and dispatch control flow as well as
+classification placement, so it does not assign every recovered cycle
+to stack size. The neutral JSON SHA-256 is
+`ca6ef94eebb500867e555dfe546c0110d599fedecc9b939747fb5e8f4004a55e`.
+
+The outlined firmware binaries also match the complete fixed trace on
+both widths. In opposite-order pre-PGO runs, mean process CPU time is
+1.9766 / 1.8828 s on x64 and 2.5313 / 2.3281 s on x86, reference /
+outlined. The reductions are 4.7% and 8.0%. This qualifies the design
+for the remaining x64 neutral and real DOS receiving checks. Firmware
+timing SHA-256 is
+`4c61b10fc1fa5406be40486852643d5ae06eaeddb31b3678fad3a1845cbef0ad`.
+
 ### Remove the data-dependent RAM parity loop
 
 The DeskPro 386 memory owner enables byte parity for its first MiB.
