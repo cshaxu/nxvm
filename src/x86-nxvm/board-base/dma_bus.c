@@ -433,8 +433,8 @@ void x86_nxvm_board_dma_reset(x86_nxvm_board_dma_bus *bus)
 static lib_bool x86_nxvm_board_dma_advance_one(t_latch *latch, t_dma *primary,
     t_dma *secondary, x86_core_machine *machine)
 {
-    const x86_dma_signals first = x86_dma_get_signals(primary->device);
     if (secondary->device == LIB_NULL) {
+        const x86_dma_signals first = x86_dma_get_signals(primary->device);
         if (!first.enabled) return LIB_FALSE;
         if (first.active_channel < 4u) dma_bus_advance(primary, latch, machine, LIB_FALSE);
         else if (first.requests) x86_dma_grant(primary->device,
@@ -448,6 +448,7 @@ static lib_bool x86_nxvm_board_dma_advance_one(t_latch *latch, t_dma *primary,
         dma_bus_advance(secondary, latch, machine, LIB_TRUE);
         return LIB_TRUE;
     }
+    const x86_dma_signals first = x86_dma_get_signals(primary->device);
     if (first.enabled && first.active_channel < 4u) {
         dma_bus_advance(primary, latch, machine, LIB_FALSE);
         if (second.active_channel == 0u &&

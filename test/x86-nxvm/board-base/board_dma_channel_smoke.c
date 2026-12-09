@@ -1024,6 +1024,31 @@ lib_i32 main(void)
         x86_core_machine_memory_read(machine, 0x1a00u, bytes, 1u) != LIB_STATUS_OK ||
         bytes[0] != 0xa1u) failed = 1;
 
+    x86_nxvm_board_dma_reset(bus);
+    fixture.bytes[0] = 0x37u;
+    fixture.next = 0u;
+    fixture.terminal_count = 0u;
+    x86_nxvm_test_dma_write_channel2(machine, 0x1a00u, 0u, 0u, 0x86u);
+    test_dma_port_write(machine, 0x000eu, 0u);
+    test_dma_port_write(machine, 0x00d4u, 0u);
+    x86_nxvm_board_dma_request_assert(bus, &binding);
+    lib_test_assert(x86_nxvm_board_dma_has_pending_request(bus));
+    x86_nxvm_board_dma_advance_transaction(bus, machine, 1u);
+    lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 0u).active_channel == 2u);
+    lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 1u).active_channel == 0u);
+    lib_test_assert(fixture.next == 0u);
+
+    /* Secondary master clear resets its grant and mask, not the primary's. */
+    test_dma_port_write(machine, 0x00dau, 0u);
+    lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 0u).active_channel == 2u);
+    lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 1u).enabled);
+    lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 1u).active_channel == 4u);
+    lib_test_assert(!x86_nxvm_board_dma_has_pending_request(bus));
+    test_dma_transfers(bus, machine, machine, 1u, 2u);
+    lib_test_assert(fixture.next == 1u);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x1a00u, bytes, 1u) == LIB_STATUS_OK);
+    lib_test_assert(bytes[0] == 0x37u);
+
     /* Either controller disable gate prevents a pending bound request from
      * publishing a device or memory transfer until software reenables it. */
     x86_nxvm_board_dma_reset(bus);
