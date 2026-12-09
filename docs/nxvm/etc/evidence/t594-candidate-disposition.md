@@ -2340,3 +2340,34 @@ fallthrough rules of other device providers.
 
 Probe log SHA-256 `6d4ceba922619fca54f46988b2d4e3b56ab3bc289390ac0f097d8b6873b31dc3`;
 receipt SHA-256 `00532eaec93fed7b66da69207b83efb3dcea36a4ae2a09b76d74a3dd497acf61`.
+
+### Return the identity translation before page-walk work
+
+The three callers of `_kma_physical_linear` already check that the transfer
+fits in one linear page. For that entry, if paging is inactive, return the
+linear address and the existing zero attributes. This removes the enclosing
+preflight and commit calls from that execution path. Cross-page operations
+retain the two existing preflights and commits, and enabled paging follows
+the unchanged path. The draft adds five lines to one file, with no interface,
+state or guest-timing change.
+
+The existing paging, address-span and execution fault-event tests pass on
+both widths. The no-PGO receiving links replace only the CPU archive out of
+41 inputs. Both widths match the 2,000,000-retirement, 12,429,020-tick trace
+`4b81a34b5fd72b2a`. Mean fixed-work process CPU time falls from 2.023 to
+1.914 s on x64 and remains 2.391 s on x86.
+
+| No-PGO DOS | DOS VER | First DIR | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64, reference first | 34.888 to 35.306 s | 2.964 to 2.589 s | 1,749 to 1,539 |
+| x86, draft first | 44.304 to 42.343 s | 3.829 to 3.817 s | 2,279 to 2,255 |
+
+The fixed-work and DOS comparisons agree on an x64 improvement. x86 stays
+essentially flat in DIR and boots faster in this pair. Select this change for
+cached dual-width release qualification. The wider RAM and ROM paths are
+outside this release batch.
+
+Receipt SHA-256 values are
+`8a9cf92a22e5951d6e5444139400bac4f347706242510c5925d82316266ebd34` (focused tests),
+`97b1df63f99b508b1064555d26fb697bf5df2c4eb3456b7ed71993cad2ac01d2` (fixed work), and
+`3f94e07ba2061d501921c4c6a476f50e828d8353b6a2895dbd0ab95335e97940` (DOS pairs).

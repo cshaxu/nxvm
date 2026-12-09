@@ -405,3 +405,22 @@ The four aggregate test invocations took 1189.264 s.
 
 The original one-second DIR requirement remains open. S7 remains open
 for acceptance and continued performance work.
+
+P92–P95 return the identity translation directly for a one-page access
+with paging disabled. Paged and split-page accesses retain their checks. The dual-width release
+passed 717 unit tests and 48 integration tests per architecture. All
+sixteen EXE hashes and their PE width and version match the
+[release receipt](../etc/evidence/t594-s7-unpaged-identity-release-results.json).
+
+The no-PGO receivers match the two-million-retirement firmware trace.
+First DIR falls from 2.964 to 2.589 s on x64 and changes from 3.829 to
+3.817 s on x86. The deployed build's PGO archives were then checked
+separately with the existing instrumented guest receiver.
+
+| Host | DOS VER | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 29.277 s | 2.294 s | 36 ms | 17 ms |
+| x86 | 37.320 s | 2.878 s | 34 ms | 8 ms |
+
+The original one-second DIR requirement remains open. S7 remains open
+for acceptance and continued performance work.
