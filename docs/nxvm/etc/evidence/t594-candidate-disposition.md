@@ -2944,3 +2944,24 @@ Firmware receipt digests are
 (struct return) and
 `c176d102249696c34088dfed293f04535ddf6fa7c7b2b79125927b8f0921be68`
 (caller storage).
+
+Both scheduler and rational clock tests pass on x86 and x64 with the
+caller-storage selector. The combined cutoff and selector passes those
+tests plus Board display authority on both widths. Its fixed firmware
+trace also matches on both widths, and its x64 selector remains inlined.
+Combined mean process CPU time is 2.125 / 2.180 s on x64 and
+2.680 / 2.711 s on x86. Wall time is 2.113 / 2.265 s and
+2.796 / 2.749 s respectively. The short combined comparison does not
+show an additive host cost reduction. Proceed with the selector as an
+independent release candidate and keep the cutoff under investigation
+for the additional cost of the narrow and wide conversion paths.
+Compare full receiving on the selector before packaging. No EXEs were
+published in this comparison.
+
+The combined firmware receipt is
+`d1d53e2c353088dd444a58ed3821531fa79bc535616d25e6ed71aa0b508bed2f`.
+Focused test receipts are
+`bf3013cf1eb9d3659d5bf21c8f74d0731c747be2c692446374291c0cafb06392`
+(selector) and
+`ef80e75965d43b5cac1334679a91081bf1d68ac4054784f46a2e7435bb275b34`
+(combined).

@@ -439,7 +439,9 @@ The same-image x64 DOS run isolates a boot worker-cycle reduction and a
 smaller DIR cost than the separate linked draft. The isolated private
 scheduler change separates deadline selection from public observation,
 net removes fourteen lines, and preserves the fixed firmware trace on
-both widths. Use caller-owned result storage to preserve inlining in the
-x64 advance loop. Combine this form with the cutoff for the next no-PGO
-comparison. The interrupt, immediate-due and conservative progression
-paths retain their existing owners.
+both widths. Caller-owned result storage preserves inlining in the x64
+advance loop. Combined no-PGO focused tests and fixed traces passed, with
+mixed elapsed time and a modest process CPU increase. Qualify the
+selector independently. Keep the cutoff active for a separate look at
+narrow and wide conversion costs. The interrupt, immediate-due and
+conservative progression paths retain their existing owners.
