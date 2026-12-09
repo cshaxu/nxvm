@@ -2775,3 +2775,100 @@ opportunities using that supplied end before proposing a shared contract
 change. Preserve exact unbounded observation, immediate-due,
 fast-advance-blocked and L1 outcomes. Keep the existing single deadline
 selection and clock conversion owners.
+
+### Use the scheduler's advance end as a cutoff
+
+A counting-only receiver passes the existing per-step scheduler horizon
+to the Board Base probe around the synchronous deadline callback. It
+still performs all conversions and retains the original results. The
+first 2,000,000 positive, bounded conversion queries in the x64 MyOB300
+firmware window include 1,876,952 deadlines at or beyond the advance
+end. Those calls take the clock division path in the unmodified code.
+The 93.85% figure applies to that measured window. It is a count of
+eligible conversions, not a share of overall execution time.
+
+The isolated candidate uses the input deadline observation's source-tick
+slot as the temporary probe horizon. Zero retains the exact public
+observation. The board reads that value before clearing its outputs.
+It can omit a positive deadline at or beyond the horizon, while the
+device observations and immediate or conservative flags still execute.
+The Machine consumes only a deadline strictly earlier than the horizon
+when selecting the next advance. No timing owner, persistent state or
+function pointer is added in the experiment.
+
+The modified scheduler and display authority fixtures pass on both host
+widths. They check a zero bound on exact public capture, a nonzero bound
+on advancement, and the display deadline at and just inside the bound.
+Both Board Base and Machine archives change in the paired no-PGO firmware
+receivers. All other 39 archives are byte-identical within each pair.
+Both widths match 2,000,000 retirements, 12,429,020 ticks and trace
+`4b81a34b5fd72b2a`. The same firmware checkpoint also matches with the
+counter image. The fixed-work timing screen overlapped the focused tests
+and is excluded from the throughput decision. A separate real DOS
+comparison uses the noninstrumented pair.
+
+The production contract should document the query's exclusive optional
+cutoff explicitly. A separate input field or an explicit parameter can
+avoid reusing the output slot. Preserve the existing attachment's exact
+unbounded observation and let attachments which ignore the hint continue
+returning exact deadlines. The clock conversion must keep one arithmetic
+owner and leave conditional source advances in the existing scheduler.
+
+All four DOS arms reached VER, returned from DIR, echoed ten keys and
+paused. This first comparison used inherited host affinity. The fixed
+firmware trace matches exactly, while the interactive run's host-driven
+input introduces small differences to retirement counts. Each DIR cycle
+figure uses its measured retirement count.
+
+| Host | Boot to VER, old / bounded | First DIR, old / bounded | Worker cycles per DIR retirement, old / bounded |
+| --- | ---: | ---: | ---: |
+| x64 | 40.247 / 44.794 s | 3.321 / 3.513 s | 1,958 / 2,069 |
+| x86 | 44.378 / 57.404 s | 3.543 / 3.435 s | 2,111 / 2,042 |
+
+Key echo remains within 44 ms and pause within 16 ms. The x86 DIR improves
+while boot regresses in this pair. The measured reduction in underlying
+clock divisions is real. This comparison alone does not isolate the cost
+of the cutoff from host placement, link layout or which deadlines arise
+in the longer workload. Keep the bounded query under investigation. The
+next control switches only the cutoff in a single linked receiving image
+on the same selected host logical processor.
+
+Receipt SHA-256 values are
+`b4167ae2d1e86f2f1ead29e0b7c9c89ddf15ec45ed2cf6f70d93bd039c57cce1` (count),
+`b7f5b9d7f063c7c4a686bfb246233c0747a463d2f809f4611f0155cabf47e0ce` (focused tests),
+`d56cc26a93037cff2356d36baecf1633fb62b66c8c2ec3a36f933cca36370c68` (firmware),
+and `8c4c5eee146ee5113721c7a4c8510928b0db930c2f05410a5f22512543f45044` (DOS).
+
+The next receiver switches the cutoff on and off in the same executable
+and selects the same host logical processor for all arms. Each pair has
+the same SHA-256 and loaded image base. Both states produce the same
+fixed guest checkpoint. In two opposite-order samples the mean process
+CPU time changes from 2.070 to 1.977 s on x64 and from 2.539 to 2.477 s on
+x86. The direction holds in each pair. This measures the bounded-query
+work in the fixed firmware window. It does not establish a DOS or product
+improvement by itself. The receipt SHA-256 is
+`2602b833f5778212020160df7b0f0eb5058f20f92f4030e099a3de19b46bd7d1`.
+
+The follow-up uses an explicit 32-bit optional input bound on the
+attachment observation. The board passes it to the existing clock
+conversion, which checks the already computed phase-adjusted numerator
+before division. There is no duplicate conversion or second resolver.
+Zero denotes exact unbounded capture. The scheduler can use that form
+for an advance too large for the bounded field. Boundary tests exercise
+identity and rational clocks, equality versus the exclusive cutoff,
+and preservation of the output when a deadline is excluded.
+
+The explicit-field draft passes scheduler, display authority and rational
+clock tests on each host width, including the new bounds cases. Both
+strict-link firmware receivers preserve the exact fixed trace. Their
+paired mean process CPU time is 1.938 to 1.984 s on x64 and 2.484 to
+2.469 s on x86. Mean wall time is 1.881 to 1.867 s and 2.407 to 2.401 s
+respectively. The separate linked images therefore show no material
+wall-time movement in the short window. The fixed-image cutoff benefit
+and the release form's linked result are distinct evidence. Preserve the
+explicit draft for pinned full receiving before selecting a product
+change. These experiments do not update any of the sixteen EXEs.
+
+Explicit-draft receipts SHA-256 are
+`ef80e75965d43b5cac1334679a91081bf1d68ac4054784f46a2e7435bb275b34` (tests)
+and `513b843ff96843b9b7e3d951a21ba384aa3128f7946b6518f2ebbe5d661340fb` (firmware).

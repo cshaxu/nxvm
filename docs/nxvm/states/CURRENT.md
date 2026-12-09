@@ -432,3 +432,10 @@ timing consumer. The producer skips the previous-prefix scan when no SP
 write can participate. Compare both guest profiles and host widths before
 board receiving, with PGO disabled. The split is tracked in the
 [candidate evidence](../etc/evidence/t594-candidate-disposition.md#admit-simplification-separately-from-host-layout-experiments).
+
+The board horizon now has [counting, fixed-image and explicit-contract
+evidence](../etc/evidence/t594-candidate-disposition.md#use-the-schedulers-advance-end-as-a-cutoff).
+Keep the explicit cutoff for pinned board receiving. It omits only
+positive events beyond the current advance before the clock division.
+The interrupt, immediate-due and conservative progression paths remain
+with their existing owners.
