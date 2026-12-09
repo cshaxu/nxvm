@@ -525,3 +525,9 @@ ordinary RAM and ROM neutral controls improve by 3.5% and 4.9%, and
 the cold-cache control is within 1% of the reference. Mean pre-PGO
 firmware process CPU time improves by 4.7% on x64 and 8.0% on x86.
 The remaining x64 neutral and dual-width DOS checks are in progress.
+
+The x64 neutral and dual-width DOS checks complete. The revised page
+route lowers normalized DOS DIR worker cost by 22.4% on x64 and 8.2%
+on x86, with first DIR wall times of 2.705 s and 3.407 s in the paired
+pre-PGO runs. Select the outlined classifier for full dual-width
+qualification and sixteen deployments. The release remains pending.

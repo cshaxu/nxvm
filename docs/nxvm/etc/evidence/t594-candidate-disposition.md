@@ -3863,6 +3863,33 @@ for the remaining x64 neutral and real DOS receiving checks. Firmware
 timing SHA-256 is
 `4c61b10fc1fa5406be40486852643d5ae06eaeddb31b3678fad3a1845cbef0ad`.
 
+The x64 neutral comparison preserves its three checkpoints. Median
+host cycles change by -2.4% for ordinary RAM, +1.6% for ROM and -3.6%
+for cold-cache fills. The x64 neutral receipt hashes to
+`6922b2759ba64d651b3d1e0fddb79af776827864b6dd82cf8d3171a6148aa0d7`.
+
+Both widths complete opposite-order MyOB300 DOS pairs under pre-PGO
+links. Every receiver observes boot, ten key echoes and pause. The
+only different linked archive is the X86 Core Machine archive.
+
+| Host | DOS VER, reference / outlined | First DIR, reference / outlined | Boot worker cycles per retirement | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 49.175 / 36.920 s | 4.185 / 2.705 s | 1642.66 / 1431.72 | 1869.06 / 1451.13 |
+| x86 | 46.450 / 46.644 s | 3.596 / 3.407 s | 1897.93 / 1810.53 | 1995.64 / 1831.53 |
+
+The normalized DIR worker cost falls 22.4% on x64 and 8.2% on x86.
+The x86 boot wall time changes by 0.194 s in this pair despite lower
+worker cost. Both DIR times remain above one second. DOS receipt
+SHA-256 is `95bd382c7c5d9668cd61fc5ed9f56353b22e93bc1a5d34ec3dc4c954fc625a7f`.
+
+Select the outlined source for full release qualification. It changes
+three private production files (+76/-18) and one existing test (+8/-9),
+plus source and test manifests. It consumes the same existing page
+storage and keeps the general resolver and provider dispatch. The test
+retains ordinary RAM coverage and adds a resident full-page ROM to the
+moving-route and invalid-argument checks. Review release sizes, boundary
+checks and exact artifacts before qualification is accepted.
+
 ### Remove the data-dependent RAM parity loop
 
 The DeskPro 386 memory owner enables byte parity for its first MiB.
