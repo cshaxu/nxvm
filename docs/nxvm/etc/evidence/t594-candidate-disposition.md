@@ -4724,3 +4724,60 @@ and only then branches on the value read, including rounds where there was
 no request. The stop and Debug pause writes are already on the taken paths.
 Test the reset consume operation independently on an unchanged source baseline
 before changing any request behavior or adding runtime state.
+
+### Consume only present CPU control requests
+
+The linked Machine loop writes NONE to the CPU reset field before
+testing the old value on both host widths. GCC has already moved the
+stop and Debug pause clears to their taken branches. Compare the
+initial three-request cleanup and the narrower reset-only draft.
+All existing debug-state, execution lifecycle and fault/event cases
+pass on both widths for both drafts. The reset-only draft also
+passes the Machine executor fixture, including hard reset, soft
+reset and priority. Each changes just the CPU control object and
+matches the two-million-retirement firmware trace and 12,429,020
+guest ticks on both widths.
+
+Before PGO the grouped cleanup averages -1.17% x64 and -1.67% x86
+in host cycles over two pairs. Individual pairs disagree in sign.
+The reset-only draft averages +15.01% x64 and +2.51% x86 in the first
+screen. Four x64 repetitions of the same sealed binaries then
+average -1.28%. The x64 Machine run symbol span shrinks from 8,832 to
+8,784 bytes without changing the static conditional jump count. On
+x86 it shrinks from 8,928 to 8,848 bytes, with three fewer static
+conditional jumps. These code shape measures do not account for
+either x64 timing result.
+
+Use two x64 controls with unchanged linked function positions.
+The first moves the write behind the nonzero test, preserving the
+reset target. Four same-layout fixed-work pairs average +4.75%.
+The second keeps the original branches and replaces only the reset
+store with a same-length NOP. Both arms trap if that fixture ever
+takes the nonzero-reset edge. Both complete with the exact firmware
+trace, demonstrating that no such edge was taken. The latter four
+pairs average +2.53%, with pair changes of +0.36%, -1.27%, +1.06%
+and +10.75%. Neither control demonstrates a repeatable saving from
+eliminating the known zero store.
+
+| Host | DOS VER reference / draft | First DIR reference / draft | DIR worker cycles per guest retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 40.159 / 38.440 s | 2.823 / 2.554 s | 1,610 / 1,485 |
+| x86 | 47.826 / 52.980 s | 3.747 / 3.908 s | 2,075 / 2,254 |
+
+Both widths complete DOS startup, DIR, key echo and pause. The x86
+worker cost per boot retirement rises from 2,037 to 2,251 cycles
+with nearly the same guest retirement count. The controlled tests
+qualify behavior, while the source candidate still shows a material
+x86 receiving loss. Keep the existing request consumer in
+production. The grouped variant's short screen supplies no basis to
+attribute a production improvement to stop or pause.
+
+The grouped fixed-work, reset-only fixed-work and x64 repeat receipts
+hash to `3e2cf349c272b08b9830785fd8463b59b1333d71989ebc8cd11b168061911aa0`,
+`826f2c20675d73f073344c738af0a7ac008bd11dcbfff4d389b5cb6bc9929ca7`,
+and `d2e5af9a64d7e0f51a3d9c01f6cd05d3142608c8bd48026f1fca924bbc6936d4`.
+The same-layout traces, Machine fixture and DOS receipts hash to
+`48d4bca2b5970c98856fd4456011ddfa7bd0f41cd2354c88c706ced802e89c88`,
+`bdddf1c5c0358e93b2600e6c40a29b4f6b53ff5dfefb91802a7fa7f6693c425c`,
+`3d2293340eb3fffdde397127df7aa77375308e945db1f2eeab3e284110350e06`,
+and `17dabb602a244e5186c0ad85556042b4c696d95f60877a3d0a05a7dfe4f89d65`.
