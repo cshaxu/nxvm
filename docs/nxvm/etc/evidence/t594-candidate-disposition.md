@@ -4874,3 +4874,45 @@ established independently by the fixed-retirement trace above. The paired
 DOS receipt hashes to `d195ecbcb2917784e7fd54a85baff0bb60c66482857e605f0d58d6ea9645bae5`.
 Select the admitted mechanism for full dual-width cached release
 qualification. The original one-second DIR target remains open.
+
+### Skip unconsumed completed retirement snapshots
+
+Sample the previous P164 production objects before PGO, with the same
+read-only DOS input and host CPU affinity. x86 has 202 DIR samples after
+boundary trimming. Fifteen land in CPU refresh and seven in the observation
+copy. The sampled boot intervals have 2,052 x64 and 2,981 x86 samples.
+Scheduling and routed memory remain significant on both widths. The
+recorded sampling only ranks locations; it is not elapsed-time evidence.
+
+Ordinary Machine execution already binds the fault-only diagnostic provider.
+Its CPU nevertheless copied the completed register and decode snapshot before
+asynchronous entry. Only explicit observation and verified physical timing
+consume it. The existing diagnostic descriptor now opts out independently
+of formula details. The Machine's full provider and the standalone default
+still save the exact completed facts. No extra CPU state is introduced.
+Existing retirement tests cover subscriber reattachment, NMI, and the
+physical timing qualification. The added CPU case checks that formula-only
+suppression still retains the snapshot and explicit snapshot suppression
+leaves the same execution and timing.
+
+The prototype retains the same 2,000,000 retirements, 12,429,020 ticks and
+trace `4b81a34b5fd72b2a`. Its six no-PGO pair medians are -4.85% on x64 and
+-5.60% on x86. The linked production objects, changing only CPU and Machine
+archives, match that trace with -2.36% and -2.42% median host cycles. The
+production check also passes the two manifest gates and four targeted tests
+on each width.
+
+The prototype x64 boot changes 36.471 to 32.657 seconds and first DIR
+2.234 to 2.112 seconds. Its x86 boot changes 38.161 to 37.273 seconds and
+DIR 2.820 to 2.926 seconds. Reverse the x86 order with the production
+configuration. Boot changes 40.830 to 39.982 seconds and DIR 2.925 to
+2.979 seconds. The last pair's boot cycles per retirement fall 2.18% and
+DIR cycles per retirement rise 1.02%. The x86 DIR samples move slightly
+in the unfavorable direction, while fixed equivalent work and boot improve.
+Take the avoided unused work into cached release qualification. The one
+second DIR budget remains open.
+
+Profile, production fixed-work and reverse DOS receipts hash to
+`eb29b6879d04b377186ff1ad260dca3cceddb0a44d99e250bdbc27f1ee7012e3`,
+`fb2489a4fa41063555d599ae4547eb0645e8a92c402b77ac4b9c7dbce6b9655c`,
+`373b7180ffa7e26a11d5c2d8868a002a4251c8f09fda1efa977145f39f75cd43`.
