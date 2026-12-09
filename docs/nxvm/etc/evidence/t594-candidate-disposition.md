@@ -2449,3 +2449,18 @@ Receipt SHA-256 values are
 `473ebd69ad7d2c9877b71f215beff2fa74bf8d89a97ecad421483c84f96df27f` (firmware and image size),
 `c41dcfd8fffb607f3b14f5c072d38a0b59c3ce008b486f1e0c11c0f845834164` (fixed work), and
 `9baa159ba3ad1f07ecaf47484203f5004e51f888b3a206d84c34c12492ff5f4c` (DOS pairs).
+
+The endpoint-reuse draft passed all four focused tests on each width and
+matched the exact firmware checkpoint on both widths. Before PGO, the mean
+process CPU time for the two fixed-work runs was 1.922 to 1.867 s on x64 and
+2.383 to 2.438 s on x86. The second draft therefore did not establish a
+consistent improvement across widths, and no release or further DOS run
+was performed for it. Focused and screen receipt SHA-256 values are
+`c5e4c83dcb3b930061017ea2ae5234b42585013189aad2daa0cc4b3233a18d6f` and
+`e222701395ee77cd356d520d5a5f75df045be91b29f94f99dec3065b9428a597`.
+
+A separate shared instruction path to isolate is retirement trace argument
+construction. The scheduler reads the linear PC before the trace recorder
+can reject an unbound observer. With an observer, the recorder also reads
+the same PC for the event header. This is a confirmed source-level cost.
+Its contribution to end-to-end throughput remains unmeasured.
