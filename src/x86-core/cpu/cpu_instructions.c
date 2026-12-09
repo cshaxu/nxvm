@@ -13751,142 +13751,65 @@ static void MOV_MOFFS32_EAX(x86_core_cpu_execution_context *context)
     }
     CPU_TRACE_CALL_END;
 }
-static void MOVSB(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("MOVSB");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(PREFIX_REP_NONE)");
-            CPU_TRACE_CHECK_RETURN(_m_movs(context, 1));
-            CPU_TRACE_BLOCK_END;
-        }
-        else
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(!PREFIX_REP_NONE)");
-            switch (_GetAddressSize)
-            {
-            case 2:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(2)");
-                if (cpu_state.data.cx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("cx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_movs(context, 1));
-                    _WriteGPR16(cx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.cx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            case 4:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(4)");
-                if (cpu_state.data.ecx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("ecx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_movs(context, 1));
-                    _WriteGPR32(ecx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.ecx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            CPU_TRACE_BLOCK_END;
-        }
-    }
-    else
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-            CPU_TRACE_CHECK_RETURN(_m_movs(context, 1));
-        else
-        {
-            if (cpu_state.data.cx)
-            {
-                CPU_TRACE_CHECK_RETURN(_m_movs(context, 1));
-                _WriteGPR16(cx)--;
-            }
-            if (cpu_state.data.cx)
-                instruction_state.data.flagInsLoop = LIB_TRUE;
-        }
-    }
-    CPU_TRACE_CALL_END;
+/* Each form uses direct calls with its operand width known at the call site. */
+#define X86_CORE_CPU_DEFINE_MEMORY_STRING(name, transfer, width, legacy_width) \
+static void name(x86_core_cpu_execution_context *context) \
+{ \
+    if (cpu_profile_has_32bit_architecture(context->cpu_profile)) \
+    { \
+        _adv; \
+        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE) \
+        { \
+            CPU_TRACE_CHECK_RETURN(transfer(context, width)); \
+        } \
+        else \
+        { \
+            switch (_GetAddressSize) \
+            { \
+            case 2: \
+                if (cpu_state.data.cx) \
+                { \
+                    CPU_TRACE_CHECK_RETURN(transfer(context, width)); \
+                    _WriteGPR16(cx)--; \
+                } \
+                if (cpu_state.data.cx) \
+                    instruction_state.data.flagInsLoop = LIB_TRUE; \
+                break; \
+            case 4: \
+                if (cpu_state.data.ecx) \
+                { \
+                    CPU_TRACE_CHECK_RETURN(transfer(context, width)); \
+                    _WriteGPR32(ecx)--; \
+                } \
+                if (cpu_state.data.ecx) \
+                    instruction_state.data.flagInsLoop = LIB_TRUE; \
+                break; \
+            default: \
+                CPU_TRACE_IMPOSSIBLE_RETURN; \
+                break; \
+            } \
+        } \
+    } \
+    else \
+    { \
+        _adv; \
+        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE) \
+            CPU_TRACE_CHECK_RETURN(transfer(context, legacy_width)); \
+        else \
+        { \
+            if (cpu_state.data.cx) \
+            { \
+                CPU_TRACE_CHECK_RETURN(transfer(context, legacy_width)); \
+                _WriteGPR16(cx)--; \
+            } \
+            if (cpu_state.data.cx) \
+                instruction_state.data.flagInsLoop = LIB_TRUE; \
+        } \
+    } \
 }
-static void MOVSW(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("MOVSW");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(PREFIX_REP_NONE)");
-            CPU_TRACE_CHECK_RETURN(_m_movs(context, _GetOperandSize));
-            CPU_TRACE_BLOCK_END;
-        }
-        else
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(!PREFIX_REP_NONE)");
-            switch (_GetAddressSize)
-            {
-            case 2:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(2)");
-                if (cpu_state.data.cx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("cx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_movs(context, _GetOperandSize));
-                    _WriteGPR16(cx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.cx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            case 4:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(4)");
-                if (cpu_state.data.ecx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("ecx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_movs(context, _GetOperandSize));
-                    _WriteGPR32(ecx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.ecx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            CPU_TRACE_BLOCK_END;
-        }
-    }
-    else
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-            CPU_TRACE_CHECK_RETURN(_m_movs(context, 2));
-        else
-        {
-            if (cpu_state.data.cx)
-            {
-                CPU_TRACE_CHECK_RETURN(_m_movs(context, 2));
-                _WriteGPR16(cx)--;
-            }
-            if (cpu_state.data.cx)
-                instruction_state.data.flagInsLoop = LIB_TRUE;
-        }
-    }
-    CPU_TRACE_CALL_END;
-}
+
+X86_CORE_CPU_DEFINE_MEMORY_STRING(MOVSB, _m_movs, 1, 1)
+X86_CORE_CPU_DEFINE_MEMORY_STRING(MOVSW, _m_movs, _GetOperandSize, 2)
 static void CMPSB(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("CMPSB");
@@ -14071,278 +13994,11 @@ static void TEST_EAX_I32(x86_core_cpu_execution_context *context)
     }
     CPU_TRACE_CALL_END;
 }
-static void STOSB(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("STOSB");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(PREFIX_REP_NONE)");
-            CPU_TRACE_CHECK_RETURN(_m_stos(context, 1));
-            CPU_TRACE_BLOCK_END;
-        }
-        else
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(!PREFIX_REP_NONE)");
-            switch (_GetAddressSize)
-            {
-            case 2:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(2)");
-                if (cpu_state.data.cx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("cx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_stos(context, 1));
-                    _WriteGPR16(cx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.cx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            case 4:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(4)");
-                if (cpu_state.data.ecx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("ecx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_stos(context, 1));
-                    _WriteGPR32(ecx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.ecx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            CPU_TRACE_BLOCK_END;
-        }
-    }
-    else
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-            CPU_TRACE_CHECK_RETURN(_m_stos(context, 1));
-        else
-        {
-            if (cpu_state.data.cx)
-            {
-                CPU_TRACE_CHECK_RETURN(_m_stos(context, 1));
-                _WriteGPR16(cx)--;
-            }
-            if (cpu_state.data.cx)
-                instruction_state.data.flagInsLoop = LIB_TRUE;
-        }
-    }
-    CPU_TRACE_CALL_END;
-}
-static void STOSW(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("STOSW");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(PREFIX_REP_NONE)");
-            CPU_TRACE_CHECK_RETURN(_m_stos(context, _GetOperandSize));
-            CPU_TRACE_BLOCK_END;
-        }
-        else
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(!PREFIX_REP_NONE)");
-            switch (_GetAddressSize)
-            {
-            case 2:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(2)");
-                if (cpu_state.data.cx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("cx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_stos(context, _GetOperandSize));
-                    _WriteGPR16(cx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.cx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            case 4:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(4)");
-                if (cpu_state.data.ecx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("ecx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_stos(context, _GetOperandSize));
-                    _WriteGPR32(ecx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.ecx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            CPU_TRACE_BLOCK_END;
-        }
-    }
-    else
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-            CPU_TRACE_CHECK_RETURN(_m_stos(context, 2));
-        else
-        {
-            if (cpu_state.data.cx)
-            {
-                CPU_TRACE_CHECK_RETURN(_m_stos(context, 2));
-                _WriteGPR16(cx)--;
-            }
-            if (cpu_state.data.cx)
-                instruction_state.data.flagInsLoop = LIB_TRUE;
-        }
-    }
-    CPU_TRACE_CALL_END;
-}
-static void LODSB(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("LODSB");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(PREFIX_REP_NONE)");
-            CPU_TRACE_CHECK_RETURN(_m_lods(context, 1));
-            CPU_TRACE_BLOCK_END;
-        }
-        else
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(!PREFIX_REP_NONE)");
-            switch (_GetAddressSize)
-            {
-            case 2:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(2)");
-                if (cpu_state.data.cx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("cx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_lods(context, 1));
-                    _WriteGPR16(cx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.cx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            case 4:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(4)");
-                if (cpu_state.data.ecx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("ecx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_lods(context, 1));
-                    _WriteGPR32(ecx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.ecx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            CPU_TRACE_BLOCK_END;
-        }
-    }
-    else
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-            CPU_TRACE_CHECK_RETURN(_m_lods(context, 1));
-        else
-        {
-            if (cpu_state.data.cx)
-            {
-                CPU_TRACE_CHECK_RETURN(_m_lods(context, 1));
-                _WriteGPR16(cx)--;
-            }
-            if (cpu_state.data.cx)
-                instruction_state.data.flagInsLoop = LIB_TRUE;
-        }
-    }
-    CPU_TRACE_CALL_END;
-}
-static void LODSW(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("LODSW");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(PREFIX_REP_NONE)");
-            CPU_TRACE_CHECK_RETURN(_m_lods(context, _GetOperandSize));
-            CPU_TRACE_BLOCK_END;
-        }
-        else
-        {
-            CPU_TRACE_BLOCK_BEGIN("prefix_rep(!PREFIX_REP_NONE)");
-            switch (_GetAddressSize)
-            {
-            case 2:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(2)");
-                if (cpu_state.data.cx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("cx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_lods(context, _GetOperandSize));
-                    _WriteGPR16(cx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.cx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            case 4:
-                CPU_TRACE_BLOCK_BEGIN("AddressSize(4)");
-                if (cpu_state.data.ecx)
-                {
-                    CPU_TRACE_BLOCK_BEGIN("ecx(!0)");
-                    CPU_TRACE_CHECK_RETURN(_m_lods(context, _GetOperandSize));
-                    _WriteGPR32(ecx)--;
-                    CPU_TRACE_BLOCK_END;
-                }
-                if (cpu_state.data.ecx)
-                    instruction_state.data.flagInsLoop = LIB_TRUE;
-                CPU_TRACE_BLOCK_END;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            CPU_TRACE_BLOCK_END;
-        }
-    }
-    else
-    {
-        _adv;
-        if (instruction_state.data.prefix_rep == PREFIX_REP_NONE)
-            CPU_TRACE_CHECK_RETURN(_m_lods(context, 2));
-        else
-        {
-            if (cpu_state.data.cx)
-            {
-                CPU_TRACE_CHECK_RETURN(_m_lods(context, 2));
-                _WriteGPR16(cx)--;
-            }
-            if (cpu_state.data.cx)
-                instruction_state.data.flagInsLoop = LIB_TRUE;
-        }
-    }
-    CPU_TRACE_CALL_END;
-}
+X86_CORE_CPU_DEFINE_MEMORY_STRING(STOSB, _m_stos, 1, 1)
+X86_CORE_CPU_DEFINE_MEMORY_STRING(STOSW, _m_stos, _GetOperandSize, 2)
+X86_CORE_CPU_DEFINE_MEMORY_STRING(LODSB, _m_lods, 1, 1)
+X86_CORE_CPU_DEFINE_MEMORY_STRING(LODSW, _m_lods, _GetOperandSize, 2)
+#undef X86_CORE_CPU_DEFINE_MEMORY_STRING
 static void SCASB(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("SCASB");
