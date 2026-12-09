@@ -4678,3 +4678,49 @@ respectively hash to
 `cfdbc6c812e2b3629c6e6dffe246fb7018a5fe325d693ea314a73f060b490bee`,
 `a30e585f5a17cdebd0c3b22877d74623f80c9457ef8efe13348a9c8be44bb047`,
 and `43cb018559db402af29d018110d53dcb6f3ca9f4d074890d642e615a978333d2`.
+
+### Test the inactive data-breakpoint guard
+
+Instruction-breakpoint admission already checks the low byte of DR7
+before CPU architecture. Move the same low-byte test ahead of the
+architecture predicate for completed-instruction data breakpoints.
+The draft does not share a cached DR7 result across execution because a
+guest instruction can change the register. Both host widths pass the
+existing debug-state, CPU lifecycle and fault/event fixtures. The firmware
+trace, 2,000,000 retirements and 12,429,020 guest ticks match.
+
+On x86 the linked path now branches on the low DR7 byte before loading
+the CPU profile. It adds one static conditional jump to the inlined
+refresh body and reduces its aligned span from 18,624 to 18,576 bytes.
+On x64 the instruction body grows from 11,264 to 11,280 bytes and adds
+one static conditional jump. Equal-work cycles average -3.45% x64 and
++14.89% x86 in the first two pairs per width. Four more alternating x86
+pairs of the same binaries average -4.69%, with changes from -8.00% to
+-0.36%. The fixed-work x86 increase does not replicate.
+
+| Host | DOS VER reference / draft | First DIR reference / draft | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: |
+| x64 | 37.457 / 37.111 s | 2.520 / 3.098 s | 1,479 / 1,641 |
+| x86 | 41.836 / 51.799 s | 4.373 / 4.480 s | 2,450 / 2,487 |
+
+The PGO-disabled x86 DOS boot pair has 46.00 and 46.16 million observed
+retirements, with worker cycles per retirement rising from 1,822 to
+2,124. Timing variance on the short screen prevents assignment of the
+boot or DIR effect solely to the moved predicate. Keep this source draft
+outside the release because the real DOS receiving regressions remain
+unresolved. No production source or release artifact changed.
+
+Targeted, code shape, fixed-work, x86 repeat and DOS receipt SHA-256
+values respectively are
+`be60d1573094cfb8805a97a453ed16b6e6cb49b63ddda1f7b5873efa9c60710c`,
+`b14426c8593f51ec5c8bf9a9c2b23b7e0d656f75cc13e9e7ee51b2739fe99c54`,
+`391aca513fa14855fcc297e255c72016fb142639e9e555799bd3d6b7b7a6d955`,
+`f3b43f93f2cdf23ceea05820c65be22bf10a51d26522330c145dfe6620b7a7f7`,
+and `c6502d8a84a945976c00e1889ffe3bb928ec32fbccc8b0f8fd83cc800f7246aa`.
+
+The same linked reference disassembly exposes a separate candidate in the
+Machine execution loop. Each width reads the CPU reset request, writes NONE,
+and only then branches on the value read, including rounds where there was
+no request. The stop and Debug pause writes are already on the taken paths.
+Test the reset consume operation independently on an unchanged source baseline
+before changing any request behavior or adding runtime state.
