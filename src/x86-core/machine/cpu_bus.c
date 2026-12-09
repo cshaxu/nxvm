@@ -1,6 +1,30 @@
 #include "lib/types/types_interface.h"
 #include "x86-core/machine/machine.h"
 
+static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,
+    lib_u32 address, void *destination, lib_u8 bytes)
+{
+    x86_core_machine *machine = opaque;
+
+    if (machine == LIB_NULL || destination == LIB_NULL || bytes < 3u)
+        return LIB_FALSE;
+    x86_core_machine_transaction_state *state = &machine->transaction;
+
+    if (!x86_core_machine_transaction_available(state, X86_CORE_MACHINE_TRANSACTION_OWNER_CPU) ||
+        state->trace != LIB_NULL || machine->attachment.memory_cache_control != LIB_NULL ||
+        !x86_core_machine_memory_read_prefetch_span(&machine->executor_memory,
+            address, (lib_uptr)destination, bytes))
+        return LIB_FALSE;
+
+    const lib_u32 end = address + bytes;
+    const lib_u8 last_width = (end & 1u) != 0u ? 1u : 2u;
+    /* With no observer or device callback, only the final access is retained. */
+    x86_core_machine_transaction_set_access(state, X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ,
+        end - last_width, last_width, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH);
+    state->committed_count += ((address & 1u) + bytes + 1u) / 2u;
+    return LIB_TRUE;
+}
+
 static lib_status x86_core_machine_cpu_bus_read_memory(void *opaque,
     lib_u32 address, void *destination, lib_u8 bytes,
     x86_core_cpu_memory_access_provenance provenance,
@@ -386,7 +410,8 @@ const x86_core_cpu_bus_provider x86_core_machine_cpu_bus = {
     .complete_memory_lock = x86_core_machine_cpu_bus_complete_memory_lock,
     .system_management_active = x86_core_machine_cpu_bus_system_management_active,
     .special_cycle = x86_core_machine_cpu_bus_special_cycle,
-    .cancel_special_cycle = x86_core_machine_cpu_bus_cancel_special_cycle
+    .cancel_special_cycle = x86_core_machine_cpu_bus_cancel_special_cycle,
+    .read_prefetch_span = x86_core_machine_cpu_bus_read_prefetch_span
 };
 
 /* Transaction trace publishes already-applied bus state. */

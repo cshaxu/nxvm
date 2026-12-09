@@ -204,6 +204,77 @@ done:
     return failed;
 }
 
+static void record_prefetch_access(void *owner, x86_core_machine_transaction_owner actor,
+    x86_core_machine_transaction_kind kind, x86_core_machine_transaction_phase phase,
+    lib_u32 address, lib_u32 value, lib_u32 detail)
+{
+    (void)actor;
+    (void)kind;
+    (void)phase;
+    (void)address;
+    (void)value;
+    (void)detail;
+    ++*(lib_u32 *)owner;
+}
+
+static lib_i32 cached_prefetch_span(void)
+{
+    static const lib_u8 image[4096] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
+    const x86_core_machine_executor_config config = {
+        .memory_bytes = 2u * 1024u * 1024u,
+        .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV
+    };
+    const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
+    x86_core_machine *machine = LIB_NULL;
+    lib_u8 bytes[6];
+    lib_u32 trace_count = 0u;
+    lib_i32 failed = 1;
+
+    if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
+        return 1;
+    if (x86_core_machine_register_immutable_rom_mapping(machine, 0x1000u,
+            image, sizeof(image)) != LIB_STATUS_OK ||
+        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK)
+        goto done;
+
+    x86_core_machine_transaction_state *state = &machine->transaction;
+    lib_memory_set(bytes, 0xff, sizeof(bytes));
+    if (bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes)) ||
+        bus->read_memory(machine, 0x1000u, bytes, 1u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        bytes[1] != 0xffu)
+        goto done;
+
+    for (lib_u32 offset = 1u; offset <= 2u; ++offset) {
+        const lib_u32 address = 0x1000u + offset;
+        const lib_u64 previous = state->committed_count;
+        const lib_u8 last_width = offset == 1u ? 1u : 2u;
+        if (!bus->read_prefetch_span(machine, address, bytes, sizeof(bytes)) ||
+            lib_memory_compare(bytes, image + offset, sizeof(bytes)) != 0 ||
+            state->committed_count != previous + (offset == 1u ? 4u : 3u) ||
+            state->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
+            state->kind != X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ ||
+            state->address != address + sizeof(bytes) - last_width ||
+            state->value != last_width ||
+            state->detail != X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH)
+            goto done;
+    }
+
+    const lib_u64 previous = state->committed_count;
+    lib_memory_set(bytes, 0xff, sizeof(bytes));
+    if (bus->read_prefetch_span(machine, 0x1ffdu, bytes, sizeof(bytes)))
+        goto done;
+    x86_core_machine_transaction_bind_trace(state, record_prefetch_access, &trace_count);
+    if (bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes)) ||
+        state->committed_count != previous || trace_count != 0u || bytes[0] != 0xffu)
+        goto done;
+
+    failed = 0;
+done:
+    x86_core_machine_destroy(machine);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     static const lib_u8 image[] = { 0xf4u, 0x90u, 0x90u };
@@ -267,7 +338,8 @@ lib_i32 main(void)
             lib_memory_compare(image, observed, sizeof(image)) != 0;
     }
     x86_core_machine_destroy(machine);
-    if (failed || firmware_rollback_contract() || am386sxlv_reset_bus()) return 1;
+    if (failed || firmware_rollback_contract() || am386sxlv_reset_bus() ||
+        cached_prefetch_span()) return 1;
     for (lib_u32 mode = 0u; mode < 4u; ++mode)
         if (reset_window_segments(0xffff0000u, mode) ||
             reset_window_segments(0x00ff0000u, mode)) return 1;

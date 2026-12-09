@@ -432,6 +432,21 @@ static void _kma_read_physical(x86_core_cpu_execution_context *context,
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ||
         context->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV) {
+        const lib_bool nec = context->cpu_profile == X86_CORE_CPU_PROFILE_V30;
+        const lib_u32 span_limit = nec ? 0x00100000u : 0x00fffff0u;
+
+        if (context->bus->read_prefetch_span != LIB_NULL &&
+            provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH &&
+            context->external_cycle_provider == LIB_NULL && !context->preview_mode &&
+            (!nec || !context->timing_bus_active) && byte >= 3u &&
+            !instruction_state.data.except && !instruction_state.data.memory_lock_active &&
+            x86_core_cpu_effective_memory_provenance(context, provenance) == provenance &&
+            physical < span_limit && byte <= span_limit - physical &&
+            context->bus->read_prefetch_span(context->bus_context, physical,
+                (void *)rdata, byte)) {
+            CPU_TRACE_CALL_END;
+            return;
+        }
         for (lib_u8 done = 0u; done < byte;) {
             const lib_u32 address = context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ?
                 (physical + done) & 0x000fffffu : physical + done;

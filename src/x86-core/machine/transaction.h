@@ -69,6 +69,25 @@ void x86_core_machine_transaction_bind_trace(x86_core_machine_transaction_state 
 void x86_core_machine_transaction_record(x86_core_machine_transaction_state *state,
     x86_core_machine_transaction_phase phase);
 
+static inline lib_bool x86_core_machine_transaction_available(
+    const x86_core_machine_transaction_state *state, x86_core_machine_transaction_owner owner)
+{
+    return state->owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
+        (state->hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
+         (state->hold_owner == owner && state->hold_acknowledged));
+}
+
+static inline void x86_core_machine_transaction_set_access(
+    x86_core_machine_transaction_state *state, x86_core_machine_transaction_kind kind,
+    lib_u32 address, lib_u32 value, lib_u32 detail)
+{
+    state->kind = kind;
+    state->address = address;
+    state->value = value;
+    state->detail = detail;
+    state->bus_invalidation_seen = LIB_FALSE;
+}
+
 static inline lib_status x86_core_machine_transaction_begin(x86_core_machine_transaction_state *state,
     x86_core_machine_transaction_owner owner, x86_core_machine_transaction_kind kind,
     lib_u32 address, lib_u32 value, lib_u32 detail)
@@ -76,17 +95,11 @@ static inline lib_status x86_core_machine_transaction_begin(x86_core_machine_tra
     if (state == LIB_NULL || owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
         kind < X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ ||
         kind > X86_CORE_MACHINE_TRANSACTION_CPU_SPECIAL_CYCLE ||
-        state->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
-        (state->hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
-         (state->hold_owner != owner || !state->hold_acknowledged))) {
+        !x86_core_machine_transaction_available(state, owner)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     state->owner = owner;
-    state->kind = kind;
-    state->address = address;
-    state->value = value;
-    state->detail = detail;
-    state->bus_invalidation_seen = LIB_FALSE;
+    x86_core_machine_transaction_set_access(state, kind, address, value, detail);
     if (state->trace != LIB_NULL)
         x86_core_machine_transaction_record(state, X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN);
     return LIB_STATUS_OK;
