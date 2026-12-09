@@ -445,3 +445,28 @@ mixed elapsed time and a modest process CPU increase. Qualify the
 selector independently. Keep the cutoff active for a separate look at
 narrow and wide conversion costs. The interrupt, immediate-due and
 conservative progression paths retain their existing owners.
+
+The pinned no-PGO selector receiver completes DOS, keyboard echo and
+pause on both widths. Boot and DIR worker cycles per retirement improve
+on each width, while boot wall-time varies. Select the private scheduler
+source and X86 Core manifest for the next sixteen-EXE release. Reuse the
+existing P95 profiles for the two unchanged profiled translation units.
+
+The private Machine scheduler now selects the next deadline without
+constructing the public time observation on each advancing step. The dual-width release
+passed 717 unit tests and 48 integration tests per architecture. All
+sixteen EXE hashes and their PE width and version match the
+[release receipt](../etc/evidence/t594-s7-deadline-selection-release-results.json).
+
+The no-PGO receivers match the two-million-retirement firmware trace
+and complete the same DOS interaction on each width. Only the two
+unchanged P95 profiled translation units reuse their profiles. The
+instrumented guest receiver separately checks the release archives.
+
+| Host | DOS VER | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 28.750 s | 2.306 s | 34 ms | 15 ms |
+| x86 | 37.162 s | 2.974 s | 35 ms | 16 ms |
+
+The original latency requirements are tracked in the receipt. S7 remains
+open for acceptance and continued performance work.

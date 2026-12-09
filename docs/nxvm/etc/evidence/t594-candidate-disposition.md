@@ -2965,3 +2965,103 @@ Focused test receipts are
 (selector) and
 `ef80e75965d43b5cac1334679a91081bf1d68ac4054784f46a2e7435bb275b34`
 (combined).
+
+### Independent selector receiving and release selection
+
+The caller-storage selector changes only the Machine scheduler archive.
+Pinned no-PGO MyOB300 trials use one logical processor and one disposable
+disk identity. Both host widths reach DOS VER and a new prompt after DIR,
+echo ten interactive keys, and complete pause.
+
+| Host | Boot to VER, s | Boot worker cycles per retirement | First DIR, s | DIR worker cycles per retirement | Maximum key echo, ms | Pause, ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| x64 reference / selector | 61.525 / 62.066 | 1800.82 / 1663.18 | 7.186 / 3.418 | 2058.92 / 1529.19 | 97 / 32 | 23 / 16 |
+| x86 reference / selector | 44.641 / 49.949 | 1822.28 / 1803.18 | 3.821 / 3.202 | 2115.81 / 1863.51 | 36 / 33 | 22 / 16 |
+
+The x86 boot wall difference is 5.308 s while worker CPU time is
+42.328 / 42.250 s. Both x64 arms exceed the 60 s boot budget in this
+pair. Neither width meets the one-second DIR budget. These measurements
+qualify the selector to enter release testing based on the equivalent
+fixed traces, preserved contract, smaller source and no measured
+increase in worker cycles per retirement. They do not qualify the
+product latency targets. The release build can reuse the existing P95
+profiles because the two instrumented translation units and their inputs
+are unchanged. The cutoff is excluded from this delivery.
+
+The no-PGO DOS result SHA-256 is
+`6beda868753285752752a39bb8beecc774c7ec96502b43e8429062117e9f2ad7`.
+
+### Separate ratio size from deadline cutoff
+
+The x86 linked receiver emits a native 32-bit divide for the existing
+narrow inverse conversion and calls `__udivdi3` for the wide conversion.
+A cutoff count that combines both paths cannot establish the cost it
+can remove. Classify the queries by measured dividend width and count
+those outside the advance separately. Keep instrumentation out of timed
+receivers.
+
+The MyOB300 and MyPC110 Board plans also express PIT and RTC ratios using
+unreduced physical frequency integers. A ratio with zero reset phase can
+be reduced by a common divisor at declaration without changing elapsed
+device ticks, source deadline, or the fractional phase. The internal
+integer phase is divided by the same factor. For forward conversion,
+the quotient is unchanged and the remainder scales. For inverse
+conversion, both the phase-adjusted numerator and divisor scale, so the
+integer ceiling is unchanged.
+
+| Declaration | Common factor | Guaranteed narrow inverse range, device ticks before / after |
+| --- | ---: | ---: |
+| MyOB300 PIT | 2 | 214 / 429 |
+| MyOB300 RTC | 256 | 214 / 54975 |
+| MyPC110 PIT | 2 | 130 / 260 |
+| MyPC110 RTC | 64 | 130 / 8329 |
+
+These ranges use the worst case of phase zero. The arithmetic check
+compares 4096 advancing phase samples and 36864 inverse results per
+ratio. No production ratio or interface changes in this release.
+Actual dividend frequencies, snapshot or trace consumers of integer
+phase, and the existing invalid-input/overflow behavior still need to
+be checked before selecting this independent candidate. The arithmetic
+result SHA-256 is
+`3f7e69b82ba8cf1aadc4a958a2174dec5bfaab60dc6b282c8cd09a8121ba1891`.
+
+The declaration-only scope avoids changing the generic inverse clock
+API's overflow policy. The PIT publishes its relative deadline from
+a 32-bit aggregate. The RTC periodic and update deadlines are bounded
+by one device second. Its alarm search is bounded by 25 civil hours,
+including the DST repeat, or 2,949,120,000 device ticks at 32768 Hz.
+Each fits the original product with either App's 20 or 33 MHz
+denominator. The Board keeps the clock domain private and consumes
+device ticks or source deadlines, and the inspected App persistence
+saves CMOS contents through the RTC rather than the ratio phase. The
+next count distinguishes reducible wide conversions still inside the
+advance from those the cutoff would already avoid.
+
+The count also covers a cheaper sufficient cutoff. When the declared
+ratio satisfies N <= Q and the phase is in [0, Q), advancing S source
+ticks can deliver at most S device ticks. Thus a positive device
+deadline D >= the exclusive source horizon cannot shorten the advance.
+This can avoid both products as well as the division. It says nothing
+about positive D below the horizon, where the exact conversion still
+applies. Keep immediate events and invalid argument handling separate.
+100,000 deterministic arithmetic cases agree, including equal
+device and horizon ticks. The result SHA-256 is
+`b682c04252bfdb476bcecbdf6ec1c3e8e36f3e2b4aacfca0a527d56bfdcb8bb1`.
+Count actual hits before replacing the existing full-product cutoff
+draft with this simpler sufficient condition.
+
+The fixed MyOB300 firmware probe records 2,000,000 bounded positive clock
+queries. All use the narrow division, none use the wide division.
+Of them, 1,876,952 would be excluded by the full cutoff and 808,769
+by the cheaper sufficient condition. The latter handles 40.44% of
+the observed queries without either product or a division. This does
+not give an expected speedup, since the comparisons add work to the
+other queries. The prior-linked and instrumented arms match the
+2,000,000-retirement firmware trace. The instrumented log digest is
+`f6ce62330fac7cd36cf79b9eb455c9a073801d3abfcf1976fb9e2cb0fd03cbb9`.
+
+Wide-division avoidance from reducing the clock ratios contributes
+zero in this measured interval. Keep its disposition contingent on
+later workload counts. The simpler Board-only arithmetic guard leaves
+the inverse-clock API and its existing overflow policy unchanged, and
+uses the same exact conversion when the sufficient condition fails.
