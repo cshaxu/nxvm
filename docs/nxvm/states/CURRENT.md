@@ -435,7 +435,11 @@ board receiving, with PGO disabled. The split is tracked in the
 
 The board horizon now has [counting, fixed-image and explicit-contract
 evidence](../etc/evidence/t594-candidate-disposition.md#use-the-schedulers-advance-end-as-a-cutoff).
-Keep the explicit cutoff for pinned board receiving. It omits only
-positive events beyond the current advance before the clock division.
-The interrupt, immediate-due and conservative progression paths remain
-with their existing owners.
+The same-image x64 DOS run isolates a boot worker-cycle reduction and a
+smaller DIR cost than the separate linked draft. The isolated private
+scheduler change separates deadline selection from public observation,
+net removes fourteen lines, and preserves the fixed firmware trace on
+both widths. Use caller-owned result storage to preserve inlining in the
+x64 advance loop. Combine this form with the cutoff for the next no-PGO
+comparison. The interrupt, immediate-due and conservative progression
+paths retain their existing owners.

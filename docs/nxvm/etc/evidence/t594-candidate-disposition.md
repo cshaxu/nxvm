@@ -2872,3 +2872,75 @@ change. These experiments do not update any of the sixteen EXEs.
 Explicit-draft receipts SHA-256 are
 `ef80e75965d43b5cac1334679a91081bf1d68ac4054784f46a2e7435bb275b34` (tests)
 and `513b843ff96843b9b7e3d951a21ba384aa3128f7946b6518f2ebbe5d661340fb` (firmware).
+### Separate work reduction from the linked receiver
+
+The no-PGO full MyOB300 DOS receivers completed on the same pinned host
+logical processor with matching disk inputs. The separate linked release
+draft and the same-image diagnostic are different comparisons. Values
+below show cutoff disabled / enabled. Worker cycles are normalized by
+the measured retirements in each interval.
+
+| Comparison | Boot to VER, s | Boot worker cycles per retirement | First DIR, s | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| Explicit field, x64 | 34.986 / 37.010 | 1428.48 / 1503.09 | 2.605 / 3.847 | 1496.73 / 1747.90 |
+| Explicit field, x86 | 74.949 / 47.826 | 1967.84 / 1888.67 | 3.686 / 3.713 | 2043.02 / 2108.30 |
+| Same-image toggle, x64 | 56.872 / 38.401 | 1668.52 / 1578.39 | 3.271 / 3.371 | 1665.36 / 1697.36 |
+
+The same-image x64 arms share the exact executable, load address and
+processor affinity. The cutoff reduces boot worker cycles per retirement
+by 5.4%, while DIR cycles per retirement rise by 1.9% in this pair.
+The 16.8% DIR cycle increase in the explicitly linked comparison is
+therefore not reproduced by switching the cutoff alone. This does not
+identify which difference accounts for the remainder. The linked x64 DIR
+arm also spends about 1.08 s outside measured worker CPU time. Likewise,
+most of the large x86 boot wall-time difference is outside worker CPU.
+Neither wall-time gap establishes a host scheduling cause. The retirement
+counts differ slightly in interactive runs. The separate fixed-work
+firmware comparison remains the evidence for exact guest trace equality.
+
+Retain the cutoff and rework the consumer. The advance loop calls the
+same function as public observation. It needs the selected deadline and
+the conservative advance flags, yet builds an elapsed-time, pacing and
+progress snapshot on each multi-tick advance. Separate deadline selection
+from observation formatting while keeping one deadline calculation.
+Measure that change separately before combining it with the cutoff. Then
+compare the combined linked no-PGO receiver before release qualification.
+This disposition does not update any shipped executable.
+
+The full DOS result receipt digests are
+`c697628a20409662dbf7da72c63d2e4f468231a8d86e00acf30b9b517e9bc925`
+(explicit field) and
+`2fe50147071ed2504a89fd8566acba32e7128094dcaa69301e1c4ec6413036b1`
+(same image).
+
+### Keep deadline selection in the advance hot loop
+
+The isolation changes only the private Machine scheduler. The selector
+merges the existing Board, timeline, FPU, CPU wait and refresh deadlines.
+The advance loop compares the relative result with its remaining ticks.
+Public observation still computes its absolute deadline, progress and
+pacing fields. A predicate comparison of 480 combinations preserves the
+advance decision for simultaneous flags, equal boundaries and tick
+overflow. No callback, clock or timer state is added.
+
+In the first form, GCC x64 LTO emitted a call to a struct-returning
+selector in the advance loop. The old selection was inlined. In the
+paired fixed trace the first form changes mean x64 worker CPU time from
+1.969 to 2.047 s. This establishes the extra call in emitted code, while
+layout changes prevent assigning the complete difference to the call.
+
+The output-parameter form writes to caller storage and emits no selector
+call in the x64 advance loop. It adds 44 and deletes 58 source lines.
+The firmware trace matches at two million retirements on both widths,
+including both original and reversed comparison order. Mean process
+CPU time is 2.023 / 1.992 s on x64 and 2.594 / 2.484 s on x86.
+Mean wall time is 1.952 / 1.957 s and 2.544 / 2.527 s respectively.
+This is short-window evidence. Select the output-parameter shape for
+the combined no-PGO comparison with the cutoff. Keep real boot and
+input receiving distinct from this comparison.
+
+Firmware receipt digests are
+`35a4fa89651158db14c39832453d9e63a0f07abce251efbd27be14437a959599`
+(struct return) and
+`c176d102249696c34088dfed293f04535ddf6fa7c7b2b79125927b8f0921be68`
+(caller storage).
