@@ -8,7 +8,7 @@
 | Non-goals | No change to card decode, existing notifying route moves, prefetch behavior, instruction or board timing, pacing, guest assets, or other App source. No additional memory resolver, callback-result cache, executor, scheduler or device state machine. |
 | Reference Baseline | Release 6050af371 and closure 62bd4d8cf. The cumulative follow-up compares with P4 release 8f0dfd357. |
 | Candidate Proposal | [Execution latency](../proposals/m5-x86-execution-latency.md) S7 and [route coverage review](../etc/evidence/t594-s7-route-coverage.md). [S6 receiving](../etc/evidence/t594-s6-receiving-results.json) remains the release comparison baseline. |
-| Files And ABI Surface | X86 Core memory range interface and MyOB300 card, board and product composition. Estimated production +165/-65 across ten files, one exported Shared range reindex operation and existing App-local wiring adaptations. The follow-up changes Shared X86 Core and X86 NXVM, existing Core/X86 NXVM and MyPC110 tests, and four manifests. The CPU diagnostic descriptor gains one opt-out for supplemental formula details; standalone CPU callers and attached observers retain full observation. |
+| Files And ABI Surface | X86 Core memory range interface and MyOB300 card, board and product composition. Estimated production +165/-65 across ten files, one exported Shared range reindex operation and existing App-local wiring adaptations. The follow-up changes Shared X86 Core and X86 NXVM, existing Core/X86 NXVM and MyPC110 tests, and four manifests. The CPU diagnostic descriptor gains one opt-out for supplemental formula details; standalone CPU callers and attached observers retain full observation. The warm ROM batch adds one optional CPU bus capability in Shared X86 Core, with no new persistent state. It reuses the ranked page proof and preserves the original per-lane result when the capability declines. |
 | Applicable Rules | NXVM guide, CONTRIBUTING, shared execution, architecture, coding and document rules, NXVM architecture, layout, roadmap and source policy. |
 | Verification | For each candidate batch, run the modified component and its inward dependency unit suites, reusing passing results from identical inputs. Use a representative downstream product test that exercises the changed contract. Add receivers only for distinct affected paths. Compare matching Release builds with PGO disabled. For the selected release batch, run full cached dual-width unit and integration qualification once and publish sixteen EXEs. Match firmware trace and real DOS boot, DIR, input and pause. Retest callback ownership, clock phase, interrupt and retirement observations, keyboard/DMA deadlines, and peer x86 receivers with the combined binaries. |
 | Expected Markers | Prefetched bytes remain valid under the metadata-only path; explicit notifying moves retain their previous behavior. Equal fixed-work results and exact guest ticks. T594 retains boot 60 s x64/90 s x86, DIR 1 s, input 250 ms and pause 1 s. |
@@ -683,6 +683,30 @@ receiver waits 30 ms between make and break on both widths.
 | --- | ---: | ---: | ---: | ---: |
 | x64 | 29.985 s | 2.063 s | 172 ms | 359 ms |
 | x86 | 65.906 s | 3.031 s | 219 ms | 391 ms |
+
+S7 remains open for owner acceptance and broader execution work.
+The original latency budgets remain as recorded above.
+
+The next comparison groups unobserved 16-bit instruction prefetch only when
+the existing warm page entry proves immutable ROM. Cold pages, split routes,
+debug observation, waits, locks, SMM and reset fetch retain individual lanes.
+The matched no-PGO diagnostic removes 4,608,193 repeated transfers over
+2,000,000 guest retirements, preserving 12,429,020 guest ticks and trace
+`4b81a34b5fd72b2a`. The median change in six same-executable host-cycle
+pairs is -6.07% on x64 and -3.44% on x86. The actual component-boundary
+implementation remains under receiving verification.
+
+The whole-page-proved immutable-ROM prefetch passes full cached Release qualification on
+x64 and x86. Each width passes 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-whole-rom-request-release-results.json)
+records the sixteen deployed PE identities, source revision and the
+native DOS check of each shipped MyOB300 executable. The keyboard
+receiver waits 30 ms between make and break on both widths.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 24.000 s | 1.797 s | 156 ms | 344 ms |
+| x86 | 33.172 s | 2.500 s | 188 ms | 63 ms |
 
 S7 remains open for owner acceptance and broader execution work.
 The original latency budgets remain as recorded above.

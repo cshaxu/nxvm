@@ -4829,3 +4829,48 @@ respectively hash to
 `75f6d6d290d107b64d25e4901612ccbf84aac4e3e43765bdfe75c865b7916b60`,
 `b43dd7ffce858ad9220fc199b0cfa54e0412af8ad5d3dd4d44430a8c8646f31b`,
 and `f4c319f997961614c34c3daa611fa9d6d14a6273e1bbf69e15393ff51a74cace`.
+
+### Group warm immutable ROM prefetch
+
+Try one contiguous copy only on the existing warm immutable-ROM page proof.
+The CPU admits only unobserved 16-bit instruction prefetch. It declines reset,
+preview, address wrap, SMM, locked accesses and lanes with independent timing.
+Machine shares ordinary transaction availability and access recording. The
+successful span applies the last lane's address and width and advances the
+commit count by the exact lane count. A declined span leaves the destination
+and transaction untouched and the CPU performs its original lane sequence.
+Provider ranking, ROM data ownership and invalidation remain unchanged.
+
+The diagnostic used one executable per width and six alternate-order pairs.
+Both widths reproduced 2,000,000 guest retirements, 12,429,020 ticks and
+trace `4b81a34b5fd72b2a`. The warm ROM route accepted 658,315 requests and
+saved 4,608,193 per-lane calls. Extending the probe to plain RAM did not
+accept any further requests in that interval. The three-part and single-loop
+lane rewrites regressed this workload on x64, and fixed-width ROM copy
+branches did not deliver repeatable cross-width gains.
+
+The actual linked objects match the same guest result and trace. Six
+paired no-PGO samples change median host cycles -10.55% on x64
+and -5.04% on x86. The existing targeted CPU and Machine
+qualification passes eight tests on each width and expands the ROM test with
+cold-page and cross-page declines, observable transaction decline, and
+successful odd and even lane counts and final records. The assembly does not
+need a second cache, reset path, or emulator-provider dependency.
+
+Diagnostic selection, focused verification and exact-host comparison receipts
+respectively hash to
+`a95f382e3eafac04fd0e5ca825ffa9108cb3e9dc02db21351b40ebfaabe62177`,
+`2d13b3e21e4af199196077e1a257b257180cf98a02ee1774486b927bcf92dc0e` and
+`7c0d293e200096d3a25c83e628de5fc7fa929d8a21e48f8b87e471e71f3b37b4`.
+
+The actual no-PGO linked DOS comparison completes boot, DIR, input and pause
+on both widths with the common read-only DOS fixture. x64 boot changes
+34.027 to 33.995 seconds and first DIR changes 2.703 to 2.114 seconds.
+x86 boot changes 44.644 to 41.320 seconds and first DIR changes 3.156 to
+2.715 seconds. Host cycles per guest retirement fall 2.09% and 7.84% for
+boot on x64 and x86, and 21.64% and 13.12% for DIR. The real-time product
+samples run different guest retirement counts. Exact timing equivalence is
+established independently by the fixed-retirement trace above. The paired
+DOS receipt hashes to `d195ecbcb2917784e7fd54a85baff0bb60c66482857e605f0d58d6ea9645bae5`.
+Select the admitted mechanism for full dual-width cached release
+qualification. The original one-second DIR target remains open.
