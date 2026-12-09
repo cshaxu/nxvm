@@ -619,3 +619,18 @@ matches the fixed firmware trace on both widths. It bypasses routing for
 388,018 additional writes, with 155 fewer read proof hits in the counted
 firmware receiver. Select it for qualification after the pre-PGO neutral
 and DOS comparisons. P135 remains the deployed release.
+
+The RAM-only write page proof passes full cached Release qualification on
+x64 and x86. Each width passes 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-ram-write-page-release-results.json)
+records the sixteen deployed PE identities, source revision and the
+native DOS check of each shipped MyOB300 executable. The keyboard
+receiver waits 30 ms between make and break on both widths.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 29.703 s | 2.343 s | 157 ms | 157 ms |
+| x86 | 37.797 s | 2.828 s | 172 ms | 469 ms |
+
+S7 remains open for owner acceptance and broader execution work.
+The original latency budgets remain as recorded above.
