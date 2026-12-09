@@ -21266,7 +21266,8 @@ static void _execution_refresh(
                 context->source_repeat_active = LIB_FALSE;
         } else if (!x86_core_cpu_timing_select(context)) {
             context->timing_result = (x86_core_cpu_timing_result) {0};
-        } else {
+        } else if (context->diagnostic_provider == LIB_NULL ||
+                !context->diagnostic_provider->omit_completed_observation) {
             const lib_u8 next_components = context->completed_observation.next_lexeme_components;
 
             x86_core_cpu_execution_copy_observation(context, &context->completed_observation);

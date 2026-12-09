@@ -315,7 +315,8 @@ const x86_core_cpu_execution_diagnostic_provider
     x86_core_machine_cpu_fault_diagnostic_provider = {
         .record_delivered_exception = x86_core_machine_cpu_diagnostic_record_delivered_exception,
         .record_fault = x86_core_machine_cpu_diagnostic_record_fault,
-        .omit_retirement_formula_details = LIB_TRUE
+        .omit_retirement_formula_details = LIB_TRUE,
+        .omit_completed_observation = LIB_TRUE
     };
 
 static void x86_core_machine_cpu_diagnostic_ordered_copy(

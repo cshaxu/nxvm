@@ -1,6 +1,35 @@
 #include "support/cpu_bus_fixture.h"
 #include "lib/types/file.h"
 
+static lib_i32 retirement_observation_retention_case(void)
+{
+    const x86_core_cpu_execution_diagnostic_provider formulas_only = {
+        .omit_retirement_formula_details = LIB_TRUE
+    };
+    const x86_core_cpu_execution_diagnostic_provider quiet = {
+        .omit_completed_observation = LIB_TRUE
+    };
+    cpu_bus_fixture fixture;
+    const x86_core_cpu_execution_diagnostic_provider *const modes[] = {
+        LIB_NULL, &formulas_only, &quiet
+    };
+    lib_u64 expected_ticks = 0u;
+
+    for (lib_size index = 0u; index < sizeof(modes) / sizeof(modes[0]); ++index) {
+        cpu_bus_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        fixture.memory[0x100u] = 0x90u;
+        x86_core_cpu_execution_context_bind_diagnostic_provider(&fixture.execution,
+            modes[index], LIB_NULL);
+        x86_core_cpu_execution_refresh(&fixture.execution);
+        const lib_u64 ticks = x86_core_cpu_capture_timing(&fixture.execution).ticks;
+        if (index == 0u) expected_ticks = ticks;
+        if (ticks == 0u || ticks != expected_ticks || fixture.cpu.data.eip != 0x101u ||
+            fixture.execution.completed_observation_valid != (modes[index] != &quiet))
+            return 1;
+    }
+    return 0;
+}
+
 static lib_i32 cpu_signal_case(x86_core_cpu_profile profile)
 {
     cpu_bus_fixture fixture;
@@ -504,6 +533,7 @@ lib_i32 main(void)
         result |= cpu_signal_case(profiles[index]);
         result |= cpu_prefetch_case(profiles[index]);
     }
+    result |= retirement_observation_retention_case();
     result |= run_8088_prefetch_capacity();
     result |= run_8088_prefetch_control_and_self_modify();
     result |= run_prefetch_refill(X86_CORE_CPU_PROFILE_8088);

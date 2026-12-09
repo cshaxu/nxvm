@@ -351,6 +351,8 @@ typedef struct x86_core_cpu_execution_diagnostic_provider {
         const x86_core_cpu_fault_snapshot *snapshot);
     /* Only opt out when no consumer reads supplemental retirement formulas. */
     lib_bool omit_retirement_formula_details;
+    /* Only opt out when no consumer reads completed retirement observations. */
+    lib_bool omit_completed_observation;
 } x86_core_cpu_execution_diagnostic_provider;
 
 typedef struct x86_core_cpu_diagnostic {
@@ -671,8 +673,8 @@ void x86_core_cpu_get_watchpoint(const x86_core_cpu_execution_context *context,
     lib_u32 *out_linear);
 
 /* Within a refresh this reports live instruction preparation; after successful
- * selection it preserves the completed facts across asynchronous entry until
- * the next refresh/reset. It does not expose live architectural storage. */
+ * selection it copies the retained facts across asynchronous entry until
+ * refresh/reset. Providers that read those facts keep retention enabled. */
 void x86_core_cpu_execution_copy_observation(
     const x86_core_cpu_execution_context *context,
     x86_core_cpu_instruction_observation *observation);
