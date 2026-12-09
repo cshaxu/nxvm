@@ -4115,3 +4115,45 @@ with the page offset, live provider and narrow prefetch changes. The
 focused and isolated cache receipts hash to
 `ed41beb7e845a4c5639c9285eb61e4975a0b47bc09508aabba6bed17ee24ce5f` and
 `94d269e0a8ec6afc80850fe0b6232c81b5d4665f39d0604f4d237744e8e5343b`.
+
+### Preserve the ordinary read frame when passing a page hint
+
+Combine live direct-index routing, the low page offset, the single alias
+check and the narrow prefetch range. The first combined variant agrees in
+the firmware trace and both existing dual-width Machine fixtures. Its
+x86 fixed RAM, ROM and cache controls improve by 1.37%, 2.92% and 3.91%,
+while x64 RAM and ROM cost rises by 5.89% and 6.18%. In DOS the same links
+lower x64 DIR cycles per retirement by 6.47% and raise x86 boot and DIR
+cost by 6.63% and 4.80%. DOS receipt SHA-256 is
+`119089a626ad3d964ae81f6246666c642f7a55703748a2044ec7e17052a1dc21`.
+
+The next draft consumes the optional provider in the existing private
+route parameter and clears it before resolution. A failure therefore has
+the original ownership and reporting behavior. This removes the explicit
+extra argument from the routed-read caller. Its linked stack reservation
+returns from 128 to 112 bytes on x64 and from 72 to 68 on x86, the baseline
+sizes. The entry address still moves and the aligned body is slightly
+larger, so stack size is evidence about code generation only.
+Linked entry shape receipt SHA-256 is
+`1ece802c9df40b7185d6972e5c9e561cc11ae1dd1c3a2a224acdee0652d9d575`.
+
+The revised pre-PGO link passes both existing Machine fixtures and the
+two-million-instruction trace on each width. Median paired firmware cycles
+change by -0.04% x64 and +0.94% x86. Its fixed-work plain, ROM and cold-cache
+medians vary by +0.19%, -1.22% and -2.15% x64 and -1.03%, -3.02% and -0.80%
+x86. One x64 ROM pair has an 80.99% adverse outlier, while the other two
+show lower cost. Report the dispersion alongside the medians. The timing
+receipts hash to `90aef09a1cb7bdbf5efab445a8edbfe189966dda6687da74abaafb48880f1380`
+and `3bb3166043ce7e976b65dee96b7135ec64dc8110ebc55717ce082513e8ace543`.
+
+In the DOS receiver the same exact code leaves the x64 boot cost near the
+reference (+1.39% cycles per retirement) while first DIR increases 7.27%.
+On x86 normalized boot and DIR rise 3.81% and 4.97%. Both widths complete
+boot, key echo and pause. Keep the variant outside release while measuring
+whether carrying the full page proof through the resolver reduces the
+remaining work. That follow-up passes both Machine fixtures and shows
+unfavorable cold-cache control medians (+3.36% x64, +4.12% x86). It has
+additional proof reuse on live pages, so compare its end-to-end evidence
+before deciding. DOS and follow-up control receipts hash to
+`89e0c782562c190808d07b93048cd88e733e029f3af90c81ca368f0d212c2da9`
+and `ce0aa3578ba48399ff1fe56bfd59711cfa715752c2404673dc0c92f7046d9aa5`.

@@ -562,3 +562,10 @@ The [new comparison](../etc/evidence/t594-candidate-disposition.md#retain-the-ca
 retains the narrower page-offset calculation and the separate cache-line
 alias proof reduction. Both pass targeted dual-width checks individually.
 Test their combined execution cost before selecting source for publication.
+
+Reusing the existing private route parameter restores the ordinary-read
+stack reservation and improves the fixed-work results. The same links
+still show higher DOS DIR cost on both host widths. The
+[routing comparison](../etc/evidence/t594-candidate-disposition.md#preserve-the-ordinary-read-frame-when-passing-a-page-hint)
+keeps that variant out of publication pending the stronger page-proof
+receiver. The published binaries still match P128.
