@@ -4960,3 +4960,35 @@ functional checks, but increased x64 DOS DIR host cost and was excluded.
 The linked comparison, focused tests and native dispatch measurements
 are indexed by the release receipt. Raw DOS comparison SHA-256
 `4a52056ba1788be07ccaab0038e83776d9ed234b1d131617979176cc16c0ff3a`.
+
+### Share native string definitions without a second dispatch
+
+The original six MOVS, STOS and LODS forms repeat the same REP admission,
+exception return and count update. The width expressions and direct memory
+operations are the only differences. The selected local definition expands
+each form at its original declaration point, keeping the operation and
+operand width at every call site. CMPS, SCAS, port strings and NEC emulation
+retain their independent semantics. No new API, persistent state, indirect
+call, callback registration or execution path is involved.
+
+A dynamic selector gave the same 2,000,000-retirement trace and 12,429,020
+guest ticks, with host cycle medians +1.66% x64 and +5.86% x86 without PGO.
+The x64 REP-only receiver showed a 2,544-byte merged handler versus a
+432-byte MOVSB entry in the reference. An inline function accepting an
+operation pointer still generated indirect calls. The three-direct-entry
+variant inlined more of the underlying transfer into a 1,792-byte move
+entry. Its x64 486SX fixed REP workload rose from 841 to 1,005 host cycles
+per step in the standalone CPU and 1,135 to 1,310 through Core Machine.
+Retaining six entries with a different runtime count flow also regressed
+that workload. These correspondences show changes to the generated hot
+path and do not assign the entire measured delta to one instruction.
+
+The selected expansion changes +64/-408 production lines and passes the
+existing MOVS, STOS, LODS, 486 repeat timing, fault delivery, prefix
+attributes, V30 conditional repeat and alignment tests on both widths.
+In matched no-PGO firmware links, every PE section has the same RVA, size
+and SHA-256 as its reference on both widths. The helpers are selected at
+preprocessing time, so this removes six-way source duplication while
+preserving runtime code generation. No throughput gain is claimed for
+PE-equivalent code. The aggregate and packaged release qualification
+remains a separate gate.
