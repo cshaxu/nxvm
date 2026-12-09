@@ -2418,14 +2418,13 @@ static void _s_read_cs(x86_core_cpu_execution_context *context, lib_u32 offset, 
     lib_u32 linear = cpu_state.data.cs.base + offset;
     lib_u32 prefetch_offset;
     lib_u32 instruction_offset = offset - instruction_state.data.receip;
-    lib_u8 length_limit = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ?
-        10u : cpu_profile_has_32bit_architecture(context->cpu_profile) ? 15u : 0u;
+    const lib_bool protected_arch = cpu_profile_has_protected_architecture(context->cpu_profile);
+    const lib_u8 length_limit = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ? 10u : 15u;
     CPU_TRACE_CALL_BEGIN("_s_read_cs");
-    if (!cpu_profile_has_protected_architecture(context->cpu_profile))
-        instruction_offset = X86_CPU_MASK_U16(instruction_offset);
+    if (!protected_arch) instruction_offset = X86_CPU_MASK_U16(instruction_offset);
     const lib_u32 instruction_end = instruction_offset + byte;
     const lib_bool instruction_wraps = instruction_end < instruction_offset;
-    if (length_limit != 0u && (instruction_wraps || instruction_end > length_limit)) {
+    if (protected_arch && (instruction_wraps || instruction_end > length_limit)) {
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286)
             CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
         CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
