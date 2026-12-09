@@ -546,3 +546,11 @@ receiver waits 30 ms between make and break on both widths.
 
 S7 remains open for owner acceptance and broader execution work.
 The original latency budgets remain as recorded above.
+
+The [follow-up comparisons](../etc/evidence/t594-candidate-disposition.md#isolate-the-live-provider-page-hint-before-pgo)
+show that the earlier x64 DOS startup loss reverses with run order in the
+same executable. The isolated x86 live-provider loop uses fewer host cycles
+and preserves every device query. Qualify the direct-index variant before
+choosing a release. The separate CPU prefetch range reduction passes its
+boundary checks. The first combined CPU and transaction-layout screen
+still needs diagnosis of the x64 cold-cache case. P128 remains the release.

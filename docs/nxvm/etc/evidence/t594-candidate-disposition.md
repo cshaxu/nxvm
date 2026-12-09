@@ -3980,3 +3980,74 @@ byte test and `setnp` on both widths. The portable fold remains relevant
 because the repository admits other toolchains. No compiler-specific
 production code is selected here. Timing JSON SHA-256 is
 `1d0583bcdf562d82e48b8b30849a93dd5bb0632e41450906ef8a2e4e85fec1f6`.
+
+### Isolate the live-provider page hint before PGO
+
+Use one executable on each host width with the hint enabled or disabled.
+Both modes classify the page and call the provider's live query. The hint
+skips redundant route discovery and leaves lane fallback and terminal failure
+reporting with the existing resolver. The expanded device-registration fixture
+passes on both widths, covering live decline, terminal failure and a fetch
+across two pages before and after an address-line change.
+Fixture and binary receipt SHA-256 is
+`d5a608dee94052e0a5ac87413fe00592e588c716930e2904b24037f67547f801`.
+
+The fixed two-million-retirement firmware trace agrees. Four paired runs on
+each width give median paired process-cycle changes of -1.65% x64 and +0.96%
+x86, with substantial pair spread. A smaller fixed-work receiver keeps the
+page live for 1,600,000 retirements. All 7,500,000 queries, 7,600,000 guest
+ticks and the final register values agree. Live-page host-cycle medians move
+by +1.3% x64 and -4.4% x86. The plain-RAM control moves by +1.0% x64 and
+-1.0% x86. Firmware and live-loop receipts hash to
+`aa19f153aad5ae81ec5733815b4f9c553cc67d61f8f408520111bb774441ed34` and
+`f9f498f773b288d32253abd974f979b342192fde2cbad4b946712547a1748ff6`.
+
+Both modes complete the DOS receiver. The x64 boot wall time and normalized
+worker cost are higher for the second run in both orders. The first pair
+shows +34.3% boot cycles per retirement for the hint, and the reverse pair
+shows -9.7%. The x64 first DIR wall time is lower in both hint runs, while
+its normalized worker cost changes from a 20.8% increase to a 24.1% decrease.
+x86 shows -1.2% normalized boot cost and -21.9% normalized DIR cost in one
+pair. The x64 forward result alone does not establish a regression. The
+actual host cause of the second-run cost remains undetermined. DOS receipts
+hash to `7c5039fcddd61164347dde994766aec497f2b7fbf3dd18a0308e4217737dab53`
+and `a9fcbbc3ce389b33a69869c90d6e63434c673846b7d46ecf2f1e43e84019615e`.
+
+Qualify a simpler draft that stores the actual provider index, as the ROM
+route already does. This removes the second lookup through the decoded
+ordering table. The live callback, invalidation and shared resolver retain
+their responsibilities. The existing released ROM route remains the baseline.
+
+### Use a proved narrow segment distance during instruction prefetch
+
+The existing `EIP <= CS.limit` admission proves the subtraction fits in
+32 bits. Compare that remaining distance with the byte-sized capacity and
+add one only after the comparison admits it. Equality with the final allowed
+byte keeps the existing capacity. This removes the wide subtraction and its
+duplicate in one private CPU function (+4/-5), with no state or interface
+change. Dual-width probes agree in 2,381,632 cases including zero capacity,
+wrapped probe inputs and the maximum segment limit. The existing CPU address,
+prefetch and fault fixtures pass on both widths. Their receipt hashes to
+`57aebac38e4057e3583cde14a414f75ae08343089b1af62232f6781a985edd72`.
+
+Combine the narrow prefetch check and the compact transaction state in the
+ordinary RAM, ROM and cold 486SX cache receivers. All checkpoint values agree.
+x86 median cycles move by -2.31%, -4.95% and -1.49%. On x64 the same cases
+move by -1.54%, +3.74% and +7.63%. Isolating the x64 cache case with the same
+fixture and archives gives changes of -0.93% for CPU alone, -0.77% for Machine
+alone and +3.66% for the combination. The isolated changes do not explain the
+joint result independently. Keep prefetch narrowing available as a separate
+change while checking link placement and hot function size in the combined
+receivers. The combined and split receipts hash to
+`0c4ae946b94ce411f1f18c3d6d28ddd4bdf70bdff15aaf7e4dbafd589f950db` and
+`9b436b2824ac76b080807ad1042cfdaba1fdc2af84d2059f8bcda17f834afa79`.
+
+In the x64 cache receiver, the Machine-only and combined links have the
+same entry addresses and aligned symbol spans for `ExecBoundary`, `ExecInit`,
+CPU refresh, CPU bus read, Machine run and the routed read and resolver.
+The reference and CPU-only links also match each other for those symbols.
+The Machine layout moves the CPU and Machine run entries by 32 bytes in
+both of its links. Entry placement or symbol span alone therefore cannot
+explain the difference between the Machine-only and combined measurements.
+Code-shape receipt SHA-256 is
+`abb181051ecda5479dc5a0965a3349120ae211d5c9293575aecaf192ff44079e`.
