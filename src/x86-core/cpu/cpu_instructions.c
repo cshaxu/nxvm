@@ -1122,6 +1122,11 @@ static lib_u32 _kma_physical_linear(x86_core_cpu_execution_context *context, lib
     t_kma_linear_translation translation;
 
     CPU_TRACE_CALL_BEGIN("_kma_physical_linear");
+    /* Callers have already checked that this transfer fits one page. */
+    if (!_IsPaging) {
+        if (out_attributes != LIB_NULL) *out_attributes = 0u;
+        return linear;
+    }
     CPU_TRACE_CHECK_RETURN_ZERO(_kma_prepare_physical_linear(context, linear,
         byte, write, vpl, &translation));
     CPU_TRACE_CHECK_RETURN_ZERO(_kma_commit_physical_linear(context,
