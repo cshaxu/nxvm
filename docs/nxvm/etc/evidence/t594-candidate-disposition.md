@@ -4581,3 +4581,55 @@ before considering it for production.
 The first DOS and reverse-order receipts hash to
 `b9f14e005dad0bd3bbec8a3d244633bd0fdcad8b212a61d56ec32d0681df6d68` and
 `cad8b905302256e094dd274037f346f943f2b178827ea9a416b4970f426e8016`.
+
+### Separate full-page scan work from the compiled branch
+
+The first x64 GCC link tests the span length even after an empty mask
+would have returned success. A diagnostic pair uses the same linked
+image and lets empty masks return before the length test. The pair
+differs in one branch displacement byte. Only cached positive full
+pages reach that branch. One destination runs the original exact scan
+and the other returns the known overlap. Neither executable is a
+production artifact.
+
+Both diagnostic arms reach the same two-million-retirement stop,
+12,429,020 guest ticks and timing trace. In opposite-order DOS pairs,
+DIR changes from 3.131 to 2.441 s and from 2.329 to 2.382 s.
+Normalized DIR worker cycles change from 1,770 to 1,427 and from
+1,386 to 1,387 per guest retirement. Four fixed-work pairs change
+process cycles by +1.57%, +14.80%, +7.68% and -5.28%. The DOS and
+fixed-work results do not establish a repeatable effect of the scan
+on elapsed time. The original scan-count reduction still holds.
+
+The standard C follow-up keeps the empty-mask return first and checks
+the page length only when the mask is positive. All ten existing
+dual-width memory checks pass, and both widths match the fixed
+firmware result. Linked x64 code preserves the empty-mask return.
+All 1,612 matched text symbol entry addresses stay unchanged, but
+546 code bytes differ within the span check and its page classifier.
+On x86, 1,446 of 1,497 matched text entries move. The x64 comparison
+therefore rules out shifted function entries as a necessary source of
+the remaining variation. It does not isolate individual instruction
+or branch predictor costs inside those functions.
+
+The follow-up changes x64 first DIR from 2.259 to 2.397 s in one
+order and from 2.340 to 2.187 s in the reverse order. Normalized
+worker cost changes +4.4% and -5.7%. The first x64 fixed-work screen
+costs +7.91% in host cycles. Four more x64 pairs average +0.47% with
+individual differences from -4.45% to +3.16%. The two x86 firmware
+pairs average -0.38%. The second set used the same sealed binaries
+and no PGO. Keep the production baseline while looking for avoidable
+work in the higher-frequency CPU and Machine paths. This draft has
+no demonstrated consistent speed or space advantage on the shipping
+paths.
+
+The one-byte control, its DOS and fixed-work receipts respectively hash
+to `1383ef546364278f631e4e34f2f5aed2e524b6cead5eef917d2f4a4381904fae`,
+`e3706550948e8aff64a699fae1a8d858cab23b43b3ee6c8f854644913f68d464`,
+and `e5ac600a8d041b52ab3e29d23408558add573e9898cb3a7f5687626434dcc576`.
+The C follow-up test, firmware, DOS and fixed-work repeat receipts
+respectively hash to
+`872271e2dbe103c6249b31cee9b06696c1bea864b192676a83ab8c7341dd1986`,
+`ec8947ff584ad995a95aab5a100a0517b51df4e9c09fc0a9a53d0e85524debbe`,
+`d552845349e4c97bd7c0291046b6061f58fc87f88c053ca705abff7f8bb90605`,
+and `55a5ce1d0ce4320cf0d4d152fa9ec778326b68759d8d6d7a3473443b32bfe546`.
