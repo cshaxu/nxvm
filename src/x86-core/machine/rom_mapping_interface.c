@@ -4,7 +4,7 @@
 
 /* Both ordinary and reset route resolution admit the complete span before
  * dispatch. The normal memory entry points also validate the buffers. */
-static lib_status x86_core_machine_rom_mapping_read(void *owner,
+lib_status x86_core_machine_rom_mapping_read(void *owner,
     lib_u32 physical, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {

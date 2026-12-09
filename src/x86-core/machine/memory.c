@@ -684,10 +684,9 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
     if (page_route >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM &&
         page_route < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE &&
         (cpu_access == LIB_FALSE || cpu_access == LIB_TRUE)) {
-        provider = &ram->connect.device_providers[
-            page_route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM];
-        provider_physical = physical;
-        goto read_provider;
+        return x86_core_machine_rom_mapping_read(ram->connect.device_providers[
+            page_route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM].owner,
+            physical, destination, byte, observe_only);
     }
     if (page_route >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE)
         provider = &ram->connect.device_providers[page_route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE];
@@ -705,7 +704,6 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
         return LIB_STATUS_OK;
     }
     if (provider == LIB_NULL) goto copy_backing;
-read_provider:
     {
         x86_core_machine_memory_device_read read = instruction_fetch &&
             provider->read_instruction != LIB_NULL ? provider->read_instruction : provider->read;
