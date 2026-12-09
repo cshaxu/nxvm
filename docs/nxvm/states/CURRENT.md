@@ -425,26 +425,13 @@ separately with the existing instrumented guest receiver.
 The original one-second DIR requirement remains open. S7 remains open
 for acceptance and continued performance work.
 
-The owner directs keeping verified reductions in the active investigation
-while resolving the regressions their linked form exposes. The current
-receiving experiment separates the 486SX stack-prefix producer from its
-timing consumer. The producer skips the previous-prefix scan when no SP
-write can participate. Compare both guest profiles and host widths before
-board receiving, with PGO disabled. The split is tracked in the
-[candidate evidence](../etc/evidence/t594-candidate-disposition.md#admit-simplification-separately-from-host-layout-experiments).
-
-The board horizon now has [counting, fixed-image and explicit-contract
-evidence](../etc/evidence/t594-candidate-disposition.md#use-the-schedulers-advance-end-as-a-cutoff).
-The same-image x64 DOS run isolates a boot worker-cycle reduction and a
-smaller DIR cost than the separate linked draft. The isolated private
-scheduler change separates deadline selection from public observation,
-net removes fourteen lines, and preserves the fixed firmware trace on
-both widths. Caller-owned result storage preserves inlining in the x64
-advance loop. Combined no-PGO focused tests and fixed traces passed, with
-mixed elapsed time and a modest process CPU increase. Qualify the
-selector independently. Keep the cutoff active for a separate look at
-narrow and wide conversion costs. The interrupt, immediate-due and
-conservative progression paths retain their existing owners.
+The [candidate evidence](../etc/evidence/t594-candidate-disposition.md)
+records the separated 486SX prefix work and clock-cutoff comparisons.
+Both remain outside the released source. In a same-image x64 test, the
+simpler cutoff does not reproduce the linked regression, and it does not
+improve full DOS receiving. The active candidate removes the FPU and WAIT
+relative/absolute deadline round trip. It passes focused tests and the
+fixed firmware trace on both widths and is entering real DOS receiving.
 
 The pinned no-PGO selector receiver completes DOS, keyboard echo and
 pause on both widths. Boot and DIR worker cycles per retirement improve

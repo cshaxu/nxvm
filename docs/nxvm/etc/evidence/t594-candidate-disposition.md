@@ -3141,3 +3141,48 @@ using one linked x64 image before assigning the measured increase to
 the predicate or layout. No candidate EXE is released. Timing receipt
 SHA-256 is
 `65043864771223b3bc680972b6281e8b8b9253054acfc501a59734d27c416f9f`.
+
+On x64 the diagnostic toggle keeps the executable digest, load address
+and logical processor fixed. Both modes match the exact firmware trace.
+The paired mean process CPU time in the fixed window is 2.047 / 2.039 s
+with the sufficient guard off / on. The separately linked 7.2% increase
+does not reproduce in this control. That does not isolate the remaining
+linked-image difference to any single address or instruction.
+
+Both modes also complete the DOS command, ten keys and pause. Boot to VER
+takes 34.202 / 34.846 s and first DIR takes 2.711 / 2.726 s. Boot worker
+cycles per retirement are 1475.82 / 1498.65 and DIR cycles per retirement
+are 1562.70 / 1575.99. A single interactive pair with a diagnostic selector
+cannot quantify a small throughput effect. There is no measured gain
+to justify adding this shorter bound to the production interface. Leave
+this implementation out of release and pursue simpler work removal in
+deadline selection itself.
+
+Receipt SHA-256 values are
+`c79eca07a328df44280fd6e8da0c79003fbc152676467ccd6fa005c026452c04`
+(fixed trace and CPU timing) and
+`49ff6a32b0d1ba9626a8bdbefa5b8f1880679e1ebefb6b0f9871e6abfc320789`
+(DOS interaction).
+
+### Keep device deadlines relative inside Core
+
+FPU completion and CPU WAIT already supply relative time. Select the
+minimum without adding the current tick and subtracting it again.
+Only the timeline root needs conversion from its absolute tick.
+Retain the existing rule that a relative FPU or WAIT deadline beyond
+the remaining 64-bit range is ignored, and preserve immediate zero
+and the NEC POLL retirement guard. No public contract or state changes.
+
+The isolated source is +18/-28 in the private scheduler. A comparison
+of 16,807 boundary combinations preserves the nearest result and
+immediate flag. The existing scheduler, rational clock, FPU interface
+and V30 time receivers pass on both host widths. Both no-PGO firmware
+arms preserve the same two-million-retirement trace. Mean process CPU
+time is 2.039 / 2.031 s on x64 and 2.469 / 2.477 s on x86. Mean wall
+time is 1.922 / 1.935 s and 2.412 / 2.386 s, respectively. Admit the
+source reduction to real DOS receiving before selecting it for release.
+
+Test receipt SHA-256 is
+`fe5200a3b4905dea535011046317c70ab7da9816c976c3d207083a92cb5a8815`.
+Firmware comparison SHA-256 is
+`5da7eed8e00374f6f7a8b5211587a68e7db645f4acba6e168578ea089669bbf5`.
