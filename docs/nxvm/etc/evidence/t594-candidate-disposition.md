@@ -2371,3 +2371,81 @@ Receipt SHA-256 values are
 `8a9cf92a22e5951d6e5444139400bac4f347706242510c5925d82316266ebd34` (focused tests),
 `97b1df63f99b508b1064555d26fb697bf5df2c4eb3456b7ed71993cad2ac01d2` (fixed work), and
 `3f94e07ba2061d501921c4c6a476f50e828d8353b6a2895dbd0ab95335e97940` (DOS pairs).
+
+### Compare six instruction workloads across CPU and Core Machine
+
+The independent programs cover `INC`/conditional jump, ModR/M memory
+read and write, `CALL`/`RET` with stack traffic, `REP MOVSB`, port I/O, and
+unsigned multiply/divide. Run each at a fixed 500,000 execution steps.
+Repeat instructions can contribute several steps, so the denominator is
+an execution step. The neutral Core Machine runs the same five non-I/O
+programs with no Board attachment. Keep port I/O in the CPU fixture until
+the two paths can run with equivalent registered device behavior.
+
+Both execution paths match guest elapsed ticks, final PC, AX, SP and the
+checksum of guest data and stack for the five common workloads. Checkpoints
+also match across both host widths and the before/after CPU archives. Keep
+the same Machine archive in both arms, run no-PGO builds on the same host
+logical processor, and take two samples per arm in reversed order.
+
+| Current guest profile and workload | x64 CPU / Core Machine cycles per step | x86 CPU / Core Machine cycles per step |
+| --- | ---: | ---: |
+| 386SX branch | 532 / 776 | 744 / 1,093 |
+| 386SX ModR/M memory | 609 / 849 | 779 / 1,137 |
+| 386SX call/stack | 723 / 1,043 | 1,008 / 1,407 |
+| 386SX `REP MOVSB` | 561 / 903 | 661 / 1,112 |
+| 386SX multiply/divide | 383 / 518 | 481 / 691 |
+| 486SX `REP MOVSB` | 841 / 1,083 | 1,241 / 1,747 |
+
+The 386SX Machine receiver takes 35–61% more cycles per step on x64 and
+40–68% more on x86 over these five workloads. The measurements include the
+different memory backends, CPU fixture callbacks and Core time publication.
+They do not assign the difference exclusively to the scheduler. The 486SX
+branch receiver can be cheaper through Machine than through the CPU fixture,
+so these ratios are specific to a guest profile and workload.
+
+The unpaged change has uneven throughput effects. For 386SX, the x64
+Machine branch and repeat cases rise from 746 to 776 and 845 to 903 cycles
+per step, while call/stack falls from 1,068 to 1,043. The x86 Machine
+ModR/M case falls from 1,251 to 1,137. The x64 486SX branch case rises
+from 369 to 430. Keep those slowdowns visible alongside the faster no-PGO
+MyOB300 DOS pair. They need a generated-code or sampled attribution before
+being assigned to a specific instruction handler or the new CR0 check.
+
+Checkpoint SHA-256 `485151db3af5651eeb0b5e2f97642da74f53ad8c5ceecaa0afe708069732e1c5`;
+timing SHA-256 `576a6e93965a913038a48c82ca5d2301c385f1a3c00c4e93a35aa9bf19222a1b`.
+
+### Admit immutable ROM from its registered geometry
+
+The draft uses a private exact-span installer for immutable ROM. Once the
+existing resolver establishes complete containment, the ROM route needs no
+indirect eligibility query. Other providers still need a query through the
+public installer and may decline a span. Immutable aliases cannot be
+reindexed. The draft centralizes overflow-safe containment checks for raw,
+decoded and reset accesses. It adds no route cache or public API.
+
+The 3,375 x64 and 3,459 x86 geometry checks cover unlike span widths,
+endpoints, and large lengths. Immutable ROM and reset/prefetch, transaction
+rollback, provider registration, and memory inspection pass on each width.
+The matched firmware receivers replace only the Machine archive out of
+41 inputs and reproduce `4b81a34b5fd72b2a` over 2,000,000 retirements and
+12,429,020 guest ticks. Fixed-work mean process CPU seconds are 1.883 to
+1.906 on x64 and 2.383 to 2.398 on x86.
+
+| No-PGO DOS | DOS VER | First DIR | Worker cycles per DIR retirement |
+| --- | ---: | ---: | ---: |
+| x64, reference first | 33.379 to 34.047 s | 2.763 to 3.122 s | 1,648 to 1,834 |
+| x86, draft first | 44.363 to 48.793 s | 3.431 to 3.321 s | 2,042 to 1,977 |
+
+The exact-span draft is excluded from publication. The additional
+containment comparisons are a distinct change from omitting the query.
+The follow-up guards address-end arithmetic once at resolver entry, then
+reuses that endpoint for existing comparisons. This can isolate the new
+geometry cost with the ROM query and its defensive contract held constant.
+
+Receipt SHA-256 values are
+`3a8d7abc16054d79709e4ddef19afcb5d716e1de4a03ca25f7964636f5e11fa8` (bounds),
+`3dfe6e35927b33e70dfc302eb8a2be6b4dd46c794f93f0c4e52a0bd46a89601f` (focused tests),
+`473ebd69ad7d2c9877b71f215beff2fa74bf8d89a97ecad421483c84f96df27f` (firmware and image size),
+`c41dcfd8fffb607f3b14f5c072d38a0b59c3ce008b486f1e0c11c0f845834164` (fixed work), and
+`9baa159ba3ad1f07ecaf47484203f5004e51f888b3a206d84c34c12492ff5f4c` (DOS pairs).
