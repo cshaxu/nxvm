@@ -2459,8 +2459,62 @@ was performed for it. Focused and screen receipt SHA-256 values are
 `c5e4c83dcb3b930061017ea2ae5234b42585013189aad2daa0cc4b3233a18d6f` and
 `e222701395ee77cd356d520d5a5f75df045be91b29f94f99dec3065b9428a597`.
 
-A separate shared instruction path to isolate is retirement trace argument
-construction. The scheduler reads the linear PC before the trace recorder
-can reject an unbound observer. With an observer, the recorder also reads
-the same PC for the event header. This is a confirmed source-level cost.
-Its contribution to end-to-end throughput remains unmeasured.
+Retirement trace argument construction is outside the production Release
+hot path. The production target defines
+`X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=0`; the trace macro uses only
+unevaluated `sizeof` operands in this configuration. The apparent repeated
+linear PC read is therefore limited to trace-enabled builds and cannot
+explain Release throughput. No trace change is needed for this objective.
+
+### Separate scheduler work from link-placement effects
+
+One private scheduler draft moved pacing and physical-clock presentation
+fields to the existing observation wrapper. Deadline selection and device
+advance stayed in the same owner. Only the Machine scheduler object was
+recompiled in the paired Release links with PGO disabled. The production
+tree and public interface were untouched.
+
+The existing scheduler, rational-clock and non-PC-board tests passed on
+each width. Ten Machine workload checkpoints per width agreed on guest
+ticks, retirement count, PC, registers and memory digest. In the first
+500,000-step screen, 486SX branch throughput regressed on both widths and
+386SX call/stack improved. The follow-up uses the original object, an
+unchanged source recompile using the candidate compiler switches, and the
+draft. The original and rebuilt controls have identical executable
+`.text` sections on each width.
+
+| Receiver | Workload | Original / unchanged rebuild / draft host cycles per step |
+| --- | --- | ---: |
+| x64 Machine | 486SX branch | 362 / 362 / 412 |
+| x86 Machine | 486SX branch | 696 / 704 / 757 |
+| x64 Machine | 486SX REP MOVSB | 1,072 / 1,068 / 1,155 |
+| x64 CPU only, no scheduler calls | 486SX branch | 449 / 452 / 489 |
+| x64 CPU only, no scheduler calls | 486SX REP MOVSB | 636 / 637 / 784 |
+| x86 CPU only, no scheduler calls | 486SX branch | 763 / 752 / 744 |
+
+The identical guest checkpoints and the x64 CPU-only slowdown demonstrate
+a link-dependent regression that does not require executing the edited
+scheduler. The draft relocates branch handlers, instruction entry and
+bus-read code without changing their recorded mnemonic sequences. For
+example, both x64 Jcc handler entries move by 80 bytes. It also changes the
+emitted elapsed-tick publication function from 887 to 888 static
+instructions on x64 and from 1,345 to 1,348 on x86. The x86 branch penalty
+requires the Machine path in this control. The evidence does not isolate
+one cache set, predictor index, or Machine instruction as the cause of
+that penalty. The source draft is excluded from release. No product
+executable was rebuilt or deployed for this investigation.
+
+Use the original, rebuilt-control and CPU-only arms for future regressions
+where a Machine-only source change disturbs unrelated guest instruction
+throughput. Physical pacing output and the trace-enabled PC calculation
+have no demonstrated Release throughput benefit. Further work should
+target common fetch, effective-address access and deadline processing, and
+verify unchanged guest behavior on multiple benchmarks before a DOS run.
+
+Receipt SHA-256 values are
+`bc99537eb92ec00e33bdcca07e961a3bb63fdadfe0a643b5c8b83e6cb9dd3a88` (focused tests),
+`9b3f32b467584e18a0bd361e4106712170f5c32d23f4e2075ebb378049987982` (first screen),
+`ea920bb1c5adb16a43f15d962cc7e4b74e1b788110a72e9da432b11301f82922` (Machine controls),
+`6469b5f2add122b7792329d177cc27a5c4a35e9cc442134173b4aefcac031e9c` (CPU-only controls),
+`64d9a362fcb6e4c921a1986bbed07ba0f0338916aa42c48c8e2a1f2497b2aa43` (code layout),
+and `4c7ba9238c6bef0b70adca5749abd9fb10da6ce2cd54ccf42ffede9b5e8dc024` (PE sections).
