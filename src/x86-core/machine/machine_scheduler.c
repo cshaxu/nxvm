@@ -36,34 +36,15 @@ static lib_u8 x86_core_machine_deadline_consider_absolute(const x86_core_machine
     return LIB_FALSE;
 }
 
-static void x86_core_machine_capture_time_with_board(const x86_core_machine *machine,
-    x86_core_machine_time_observation *out_observation,
-    x86_core_machine_attachment_deadline_observation *out_board)
+static inline void x86_core_machine_select_deadline(const x86_core_machine *machine,
+    x86_core_machine_attachment_deadline_observation *deadline)
 {
-    x86_core_machine_attachment_deadline_observation board = {0};
+    *deadline = (x86_core_machine_attachment_deadline_observation){0};
     lib_u64 source_ticks = 0u;
     lib_u64 device_ticks;
     lib_u64 timeline_due_tick;
     lib_u8 immediate_due = LIB_FALSE;
 
-    if (machine == LIB_NULL || out_observation == LIB_NULL) return;
-    out_observation->elapsed_ticks = machine->elapsed_ticks;
-    out_observation->next_deadline_tick = 0u;
-    out_observation->pacing_ticks_per_second = 0u;
-    out_observation->physical_ticks_per_second = 0u;
-    out_observation->next_deadline_valid = LIB_FALSE;
-    out_observation->pacing_time_available = LIB_FALSE;
-    out_observation->physical_time_available = LIB_FALSE;
-    out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IDLE;
-    if (machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
-        machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
-        out_observation->pacing_ticks_per_second = machine->time_axis.ticks_per_second;
-        out_observation->pacing_time_available = LIB_TRUE;
-    }
-    if (machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
-        out_observation->physical_ticks_per_second = machine->time_axis.ticks_per_second;
-        out_observation->physical_time_available = LIB_TRUE;
-    }
     if (x86_core_machine_timeline_next_due(&machine->timeline, &timeline_due_tick) ==
         LIB_STATUS_OK) {
         if (x86_core_machine_deadline_consider_absolute(machine, timeline_due_tick,
@@ -95,37 +76,48 @@ static void x86_core_machine_capture_time_with_board(const x86_core_machine *mac
         source_ticks = machine->refresh_cycle_ticks_remaining;
     if (machine->attachment.deadline != LIB_NULL)
         machine->attachment.deadline(machine->attachment.context,
-            machine->elapsed_ticks, &board);
-    if (out_board != LIB_NULL) *out_board = board;
-    if (board.immediate_due) immediate_due = LIB_TRUE;
-    if (board.source_ticks != 0u &&
-        (source_ticks == 0u || board.source_ticks < source_ticks))
-        source_ticks = board.source_ticks;
-    if (immediate_due) {
-        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE;
-        return;
-    }
-    if (board.l1_compatibility) {
-        /* An unsourced owner may change before an unrelated deadline.  Its
-         * bounded Core progression therefore takes precedence without
-         * inventing a device duration or exposing controller state. */
-        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY;
-        return;
-    }
-    if (source_ticks != 0u) {
-        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_DEADLINE;
-    }
-    if (board.fast_advance_blocked) return;
-    if (source_ticks != 0u && source_ticks <= LIB_UINT64_MAX - machine->elapsed_ticks) {
-        out_observation->next_deadline_tick = machine->elapsed_ticks + source_ticks;
-        out_observation->next_deadline_valid = LIB_TRUE;
-    }
+            machine->elapsed_ticks, deadline);
+    if (immediate_due) deadline->immediate_due = LIB_TRUE;
+    if (source_ticks != 0u &&
+        (deadline->source_ticks == 0u || source_ticks < deadline->source_ticks))
+        deadline->source_ticks = source_ticks;
 }
 
 void x86_core_machine_capture_time_observation_private(const x86_core_machine *machine,
     x86_core_machine_time_observation *out_observation)
 {
-    x86_core_machine_capture_time_with_board(machine, out_observation, LIB_NULL);
+    if (machine == LIB_NULL || out_observation == LIB_NULL) return;
+    *out_observation = (x86_core_machine_time_observation){
+        .elapsed_ticks = machine->elapsed_ticks,
+        .progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IDLE};
+    if (machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
+        machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
+        out_observation->pacing_ticks_per_second = machine->time_axis.ticks_per_second;
+        out_observation->pacing_time_available = LIB_TRUE;
+    }
+    if (machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
+        out_observation->physical_ticks_per_second = machine->time_axis.ticks_per_second;
+        out_observation->physical_time_available = LIB_TRUE;
+    }
+    x86_core_machine_attachment_deadline_observation deadline;
+    x86_core_machine_select_deadline(machine, &deadline);
+    if (deadline.immediate_due) {
+        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE;
+        return;
+    }
+    if (deadline.l1_compatibility) {
+        /* An unsourced owner may change before an unrelated deadline. */
+        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY;
+        return;
+    }
+    if (deadline.source_ticks != 0u) {
+        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_DEADLINE;
+        if (!deadline.fast_advance_blocked &&
+            deadline.source_ticks <= LIB_UINT64_MAX - machine->elapsed_ticks) {
+            out_observation->next_deadline_tick = machine->elapsed_ticks + deadline.source_ticks;
+            out_observation->next_deadline_valid = LIB_TRUE;
+        }
+    }
 }
 
 static inline lib_bool x86_core_machine_dma_hold_requested(const x86_core_machine *machine)
@@ -301,20 +293,14 @@ static void x86_core_machine_advance_scheduler(x86_core_machine *machine,
             x86_core_machine_refresh_hold_advance(machine, 0u);
         /* No reported deadline can shorten a one-tick advance. */
         if (due_tick - machine->elapsed_ticks > 1u) {
-            x86_core_machine_time_observation observation;
-            x86_core_machine_attachment_deadline_observation board;
-
-            x86_core_machine_capture_time_with_board(machine, &observation, &board);
-            if (board.l1_compatibility) {
+            x86_core_machine_attachment_deadline_observation deadline;
+            x86_core_machine_select_deadline(machine, &deadline);
+            if (deadline.l1_compatibility || deadline.fast_advance_blocked) {
+                /* A conservative owner limits this causal advance to one tick. */
                 due_tick = machine->elapsed_ticks + 1u;
-            } else if (observation.next_deadline_valid &&
-                observation.next_deadline_tick > machine->elapsed_ticks &&
-                observation.next_deadline_tick < due_tick) {
-                due_tick = observation.next_deadline_tick;
-            } else if (board.fast_advance_blocked) {
-                /* An active L1 owner blocks fast advance, but a successful CPU
-                 * retirement still advances its existing causal route one tick. */
-                due_tick = machine->elapsed_ticks + 1u;
+            } else if (!deadline.immediate_due && deadline.source_ticks != 0u &&
+                deadline.source_ticks < due_tick - machine->elapsed_ticks) {
+                due_tick = machine->elapsed_ticks + deadline.source_ticks;
             }
         }
         source_ticks = due_tick - machine->elapsed_ticks;
