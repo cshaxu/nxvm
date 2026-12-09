@@ -149,6 +149,8 @@ lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
     x86_core_machine_memory_write_observer callback, void *owner);
 lib_status x86_core_machine_memory_register_device_route(t_ram *ram,
     const x86_core_machine_memory_device_route *route, void *owner);
+lib_bool x86_core_machine_rom_mapping_proves_read_span(
+    const x86_core_machine_memory_device_provider *provider, lib_u32 physical, lib_size bytes);
 void x86_core_machine_memory_order_devices(t_ram *ram);
 void x86_core_machine_memory_freeze_mappings(t_ram *ram);
 /* Exclusive construction/teardown only; remove this owner's device routes and

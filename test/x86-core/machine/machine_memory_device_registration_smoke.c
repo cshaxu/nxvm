@@ -1092,34 +1092,33 @@ static lib_i32 route_geometry_instances(void)
     const x86_core_machine_memory_device_route move = {
         0x1000u, 1u, {overlay_read, overlay_write, overlay_query},
         X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
-    const x86_core_machine_memory_device_route keep_routed = {
-        0x200fu, 1u, {overlay_read, overlay_write, overlay_query},
-        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
+    static const lib_u8 rom[4096u] = {0x5au};
     x86_core_machine *machines[2] = {LIB_NULL, LIB_NULL};
     lib_u8 data[2] = {0x11u, 0x22u};
-    lib_u8 dummy = 0u;
     lib_u8 value = 0u;
     lib_i32 failed = 0;
     for (lib_size i = 0u; i < 2u && !failed; ++i) {
         failed = x86_core_machine_neutral_create(&config, &machines[i]) != LIB_STATUS_OK ||
             x86_core_machine_install_memory_device_routes(machines[i], &move,
                 1u, LIB_NULL, LIB_NULL, &data[i]) != LIB_STATUS_OK ||
-            x86_core_machine_install_memory_device_routes(machines[i], &keep_routed,
-                1u, LIB_NULL, LIB_NULL, &dummy) != LIB_STATUS_OK ||
+            x86_core_machine_register_immutable_rom_mapping(machines[i], 0x2000u,
+                rom, sizeof(rom)) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machines[i]) != LIB_STATUS_OK ||
             x86_core_machine_reset(machines[i]) != LIB_STATUS_OK ||
             x86_core_machine_memory_read(machines[i], 0x2000u, &value, 1u) != LIB_STATUS_OK ||
-            value != 0u;
+            value != rom[0] ||
+            x86_core_machine_memory_read_physical(&machines[i]->executor_memory, 0x2000u,
+                (lib_uptr)&value, 1u, 2u) != LIB_STATUS_INVALID_ARGUMENT;
     }
     if (!failed) failed =
         x86_core_machine_reindex_memory_device_range(machines[1], &data[1], 0x2000u, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[1] ||
-        x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
+        x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != rom[0] ||
         x86_core_machine_set_memory_device_range(machines[0], &data[0], 0x2000u, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[0] ||
         x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[1] ||
         x86_core_machine_set_memory_device_range(machines[1], &data[1], 0u, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
+        x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != rom[0] ||
         x86_core_machine_memory_read(machines[1], 0x4000u, &value, 1u) != LIB_STATUS_OK || value != 0u ||
         x86_core_machine_reindex_memory_device_range(machines[1], &data[1], 0x4000u, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machines[1], 0x4000u, &value, 1u) != LIB_STATUS_OK || value != data[1];

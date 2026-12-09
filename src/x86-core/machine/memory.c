@@ -7,6 +7,10 @@
 #include "x86-core/machine/memory.h"
 
 #define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u
+#define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_BITS 8u
+#define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK 0xffu
+#define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM 1u
+#define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM 2u
 #define X86_CORE_MACHINE_MEMORY_PAGE_BYTES (1u << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT)
 
 static const x86_core_machine_memory_route_page *
@@ -569,29 +573,58 @@ void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner)
     }
     ram->connect.write_observer_count = retained;
 }
-/* Only ordinary RAM is eligible. Reuse the geometry result, never guest
- * bytes, MMIO dispositions or an address translated by the CPU. */
-static lib_bool x86_core_machine_memory_page_is_plain(t_ram *ram,
+/* Keep page-miss classification outside the routed-read stack frame. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline))
+#endif
+static lib_u8 x86_core_machine_memory_classify_read_page(t_ram *ram, lib_u32 start)
+{
+    const lib_u64 end = (lib_u64)start + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
+
+    if (end <= ram->connect.installed_bytes &&
+        x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {
+        return X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM;
+    }
+    if (ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&
+        x86_core_machine_memory_decode_address(ram, start) == start &&
+        !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {
+        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);
+
+        if (mask != 0u && (mask & (mask - 1u)) == 0u) {
+            const lib_u8 index = ram->connect.decoded_provider_order[
+                x86_core_machine_memory_first_candidate(mask)];
+            const x86_core_machine_memory_device_provider *provider = &ram->connect.device_providers[index];
+
+            if (start >= provider->physical_start && end - provider->physical_start <= provider->bytes &&
+                x86_core_machine_rom_mapping_proves_read_span(provider, start,
+                    X86_CORE_MACHINE_MEMORY_PAGE_BYTES))
+                return X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM + index;
+        }
+    }
+    return 0u;
+}
+
+/* A physical page entry proves a plain RAM span or a sole immutable ROM
+ * reader. It stores neither data nor a dynamic provider's acceptance. */
+static lib_u8 x86_core_machine_memory_page_read_route(t_ram *ram,
     lib_u32 physical, lib_uptr bytes, lib_bool populate)
 {
     const lib_u32 page = physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
     const lib_u32 start = page << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
-
-    if (bytes > X86_CORE_MACHINE_MEMORY_PAGE_BYTES - (physical - start)) return LIB_FALSE;
-    /* The low bit holds the plain-span decision; zero is never a page key. */
-    const lib_u32 key = (page + 1u) << 1u;
+    const lib_u32 key = (page + 1u) << X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_BITS;
     const lib_u32 current = ram->data.read_page_keys[0];
     const lib_u32 previous = ram->data.read_page_keys[1];
-    lib_bool plain;
 
-    if ((current ^ key) <= 1u) return current & 1u;
-    if ((previous ^ key) <= 1u) return previous & 1u;
-    if (!populate || !ram->connect.mappings_frozen || ram->connect.backing == 0u) return LIB_FALSE;
-    plain = (lib_u64)start + X86_CORE_MACHINE_MEMORY_PAGE_BYTES <= ram->connect.installed_bytes &&
-        x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);
+    if (bytes > X86_CORE_MACHINE_MEMORY_PAGE_BYTES - (physical - start)) return 0u;
+    if ((current ^ key) <= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK)
+        return (lib_u8)current;
+    if ((previous ^ key) <= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK)
+        return (lib_u8)previous;
+    if (!populate || !ram->connect.mappings_frozen || ram->connect.backing == 0u) return 0u;
+    const lib_u8 route = x86_core_machine_memory_classify_read_page(ram, start);
     ram->data.read_page_keys[1] = current;
-    ram->data.read_page_keys[0] = key | plain;
-    return plain;
+    ram->data.read_page_keys[0] = key | route;
+    return route;
 }
 
 static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physical,
@@ -606,9 +639,18 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
     if (ram == LIB_NULL || destination == 0u || byte == 0u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (x86_core_machine_memory_page_is_plain(ram, physical, byte, LIB_TRUE)) {
+    const lib_u8 page_route = x86_core_machine_memory_page_read_route(ram,
+        physical, byte, LIB_TRUE);
+    if (page_route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
         offset = physical;
         goto copy_backing;
+    }
+    if (page_route >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM &&
+        (cpu_access == LIB_FALSE || cpu_access == LIB_TRUE)) {
+        provider = &ram->connect.device_providers[
+            page_route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM];
+        provider_physical = physical;
+        goto read_provider;
     }
     lib_bool split;
     status = x86_core_machine_memory_resolve_span(ram, physical, byte,
@@ -623,7 +665,9 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
         }
         return LIB_STATUS_OK;
     }
-    if (provider != LIB_NULL) {
+    if (provider == LIB_NULL) goto copy_backing;
+read_provider:
+    {
         x86_core_machine_memory_device_read read = instruction_fetch &&
             provider->read_instruction != LIB_NULL ? provider->read_instruction : provider->read;
 
@@ -743,7 +787,8 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     if ((cpu_access == LIB_FALSE || cpu_access == LIB_TRUE) &&
-        x86_core_machine_memory_page_is_plain(ram, physical, byte, LIB_FALSE)) {
+        x86_core_machine_memory_page_read_route(ram, physical, byte, LIB_FALSE) ==
+            X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
         offset = physical;
         goto copy_backing;
     }

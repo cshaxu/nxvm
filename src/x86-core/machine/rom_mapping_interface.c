@@ -47,6 +47,17 @@ static lib_status x86_core_machine_rom_mapping_query(void *owner,
     return LIB_STATUS_OK;
 }
 
+lib_bool x86_core_machine_rom_mapping_proves_read_span(
+    const x86_core_machine_memory_device_provider *provider, lib_u32 physical, lib_size bytes)
+{
+    return !provider->raw_decode && !provider->cpu_only &&
+        provider->read_instruction == LIB_NULL &&
+        provider->read == x86_core_machine_rom_mapping_read &&
+        provider->query == x86_core_machine_rom_mapping_query &&
+        x86_core_machine_rom_mapping_query(provider->owner, physical, bytes,
+            X86_CORE_MACHINE_MEMORY_ACCESS_READ) == LIB_STATUS_OK;
+}
+
 static const x86_core_machine_memory_device_callbacks rom_callbacks = {
     x86_core_machine_rom_mapping_read, x86_core_machine_rom_mapping_write,
     x86_core_machine_rom_mapping_query
