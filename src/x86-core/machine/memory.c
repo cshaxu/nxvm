@@ -451,7 +451,7 @@ static lib_status x86_core_machine_memory_allocate_for_with_test(t_ram *ram,
     if (backing == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     lib_release((void *)ram->connect.backing);
     ram->connect.backing = (lib_uptr)backing;
-    ram->data.read_page_keys[0] = ram->data.read_page_keys[1] = 0u;
+    ram->data.page_route_keys[0] = ram->data.page_route_keys[1] = 0u;
     ram->connect.installed_bytes = bytes;
     ram->connect.backing_capacity = bytes;
     return LIB_STATUS_OK;
@@ -592,7 +592,7 @@ void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner)
     }
     ram->connect.device_provider_count = retained;
     x86_core_machine_memory_order_devices(ram);
-    ram->data.read_page_keys[0] = ram->data.read_page_keys[1] = 0u;
+    ram->data.page_route_keys[0] = ram->data.page_route_keys[1] = 0u;
     retained = 0u;
     for (lib_size index = 0u; index < ram->connect.write_observer_count; ++index) {
         if (ram->connect.write_observers[index].owner != owner)
@@ -604,7 +604,7 @@ void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner)
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((noinline))
 #endif
-static lib_u8 x86_core_machine_memory_classify_read_page(t_ram *ram, lib_u32 start)
+static lib_u8 x86_core_machine_memory_classify_page(t_ram *ram, lib_u32 start, lib_bool read)
 {
     const lib_u64 end = (lib_u64)start + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
 
@@ -612,7 +612,7 @@ static lib_u8 x86_core_machine_memory_classify_read_page(t_ram *ram, lib_u32 sta
         x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES, LIB_TRUE)) {
         return X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM;
     }
-    if (ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&
+    if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&
         x86_core_machine_memory_decode_address(ram, start) == start &&
         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {
         const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);
@@ -636,13 +636,13 @@ static lib_u8 x86_core_machine_memory_classify_read_page(t_ram *ram, lib_u32 sta
 
 /* A physical page entry proves a plain RAM span or one device route.
  * It stores neither data nor a dynamic provider's acceptance. */
-static lib_u8 x86_core_machine_memory_page_read_route(t_ram *ram,
-    lib_u32 physical, lib_uptr bytes, lib_bool populate)
+static lib_u8 x86_core_machine_memory_page_route(t_ram *ram,
+    lib_u32 physical, lib_uptr bytes, lib_bool read)
 {
     const lib_u32 page = physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
     const lib_u32 key = (page + 1u) << X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_BITS;
-    const lib_u32 current = ram->data.read_page_keys[0];
-    const lib_u32 previous = ram->data.read_page_keys[1];
+    const lib_u32 current = ram->data.page_route_keys[0];
+    const lib_u32 previous = ram->data.page_route_keys[1];
 
     if (bytes > X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
         (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) return 0u;
@@ -650,11 +650,16 @@ static lib_u8 x86_core_machine_memory_page_read_route(t_ram *ram,
         return (lib_u8)current;
     if ((previous ^ key) <= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK)
         return (lib_u8)previous;
-    if (!populate || !ram->connect.mappings_frozen || ram->connect.backing == 0u) return 0u;
-    const lib_u8 route = x86_core_machine_memory_classify_read_page(ram,
-        page << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT);
-    ram->data.read_page_keys[1] = current;
-    ram->data.read_page_keys[0] = key | route;
+    if (!ram->connect.mappings_frozen || ram->connect.backing == 0u) return 0u;
+    /* Writes can publish RAM without replacing cached device geometry. */
+    if (!read && (lib_u8)current >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM &&
+        (lib_u8)previous >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM) return 0u;
+    const lib_u8 route = x86_core_machine_memory_classify_page(ram,
+        page << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT, read);
+    if (!read && route != X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) return 0u;
+    if (read || (lib_u8)previous < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM)
+        ram->data.page_route_keys[1] = current;
+    ram->data.page_route_keys[0] = key | route;
     return route;
 }
 
@@ -670,7 +675,7 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
     if (ram == LIB_NULL || destination == 0u || byte == 0u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    const lib_u8 page_route = x86_core_machine_memory_page_read_route(ram,
+    const lib_u8 page_route = x86_core_machine_memory_page_route(ram,
         physical, byte, LIB_TRUE);
     if (page_route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
         offset = physical;
@@ -821,7 +826,7 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     if ((cpu_access == LIB_FALSE || cpu_access == LIB_TRUE) &&
-        x86_core_machine_memory_page_read_route(ram, physical, byte, LIB_FALSE) ==
+        x86_core_machine_memory_page_route(ram, physical, byte, LIB_FALSE) ==
             X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
         offset = physical;
         goto copy_backing;

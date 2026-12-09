@@ -23,7 +23,7 @@ typedef struct {
 
 typedef struct {
     lib_u32 address_clear_mask;
-    lib_u32 read_page_keys[2];
+    lib_u32 page_route_keys[2];
     x86_core_machine_memory_route_page route_pages[2];
 } t_ram_data;
 
