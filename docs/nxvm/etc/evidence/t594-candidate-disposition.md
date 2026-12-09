@@ -3740,6 +3740,59 @@ without adding a CPU bus interface or a live provider-result cache.
 The timing JSON SHA-256 is
 `35bdda603a3e84ff328d89f87d791e43c8c3ef78e8f83c444a6db5ac07326c1e`.
 
+### Reuse immutable ROM in the existing physical read-page proof
+
+Requiring the provider to cover the entire physical page retains all
+4,611,028 witnessed later accesses on both host widths. The witness
+also checks identity decode and excludes higher-priority routes and
+aliases for that page. It does not alter CPU transfer count, time or
+the two-million-retirement trace. The x64 and x86 count logs hash to
+`9ba91ac9b2a7e4317539668df56e6183e3d23edb6a2c2aed08ec6663beb01922`
+and `a759f85580563b84aaffd76dab350d356f45c7baf0d8476be57fbb2aa6d95827`.
+
+The native C draft replaces the single plain-RAM bit in an existing
+physical-page key with a small route code. The key encodes no proof,
+plain RAM or an immutable ROM provider index. It adds no storage,
+CPU interface, result cache or separate provider dispatch. The ROM
+owner certifies its own immutable image once per eligible page. Only
+the existing built-in ROM reader can earn the proof. Dynamic queries,
+overlays, selected RAM aliases and precise CPU bus admission retain
+their existing handling. Writes continue to use direct backing only
+when the proof denotes plain RAM. Registration, address decoding and
+range changes retain the existing invalidation owner.
+
+The draft is +73/-29 production and +6/-9 in one existing test. The
+five focused Machine checks pass on each width. The extended geometry
+test warms a complete ROM page, moves a higher-priority provider in
+and out, and verifies that a second Machine is unaffected. This covers
+the metadata-only reindex and the notifying reindex. Test receipt
+SHA-256 values are `2929353324011ecdf9d1980a936fb4e23e13f89abc3f7f8b142d2c104945e77d`
+and `831cdbc005e52823dd25da81acb9fcc280f34bc54a50276dc494a850f2b9d7d7`.
+
+The no-PGO firmware pair changes only the Machine archive among the
+41 linked archives. The original CPU carries no witness markers. In
+both orders and on both widths, the guest runs 2,000,000 instructions
+with 12,429,020 ticks and reaches `000e4fd5`. The trace is
+`4b81a34b5fd72b2a` on all four trace runs.
+
+| Host | Baseline mean process CPU | Page route mean process CPU | Change |
+| --- | ---: | ---: | ---: |
+| x64 | 1.9375 s | 1.8672 s | -3.6% |
+| x86 | 2.5469 s | 2.3984 s | -5.8% |
+
+The timing JSON SHA-256 is
+`d07cf7b550df2477b66c5fd96209012113a502047ac624e17f4514af49bde279`.
+This implementation changes emitted code placement and can affect
+RAM or generic routed reads. Qualify those controls and the real
+MyOB300 DOS workload before production admission.
+
+The interface audit also checks the private `cpu_access` argument.
+Generic provider resolution rejects values other than `LIB_FALSE`
+and `LIB_TRUE`. The shortcut must leave invalid values on that path
+to preserve the original provider-backed result. This is an admission
+condition for the production version. The firmware and focused
+receivers above use valid argument values.
+
 ### Remove the data-dependent RAM parity loop
 
 The DeskPro 386 memory owner enables byte parity for its first MiB.
@@ -3769,3 +3822,16 @@ address stays unchanged. Separate a host placement effect from parity
 arithmetic if the isolated timings disagree with the expected work
 reduction. Receiver checkpoint SHA-256 is
 `bacaf9d3083ab74e2dca76dd8aa5066b24a458965454928810f38ffd31e4017f`.
+
+The pinned follow-up compares three pairs of fixed-work runs. The fold
+reduces median cycles per retirement with parity enabled from 662.66 to
+634.72 on x64 and from 882.33 to 861.35 on x86. With parity disabled,
+the same links move from 620.43 to 653.03 and 810.96 to 821.40.
+The parity-disabled run never enters the modified helper and therefore
+cannot attribute its regression to the arithmetic. A matched-image
+control is needed before selecting this portable body. An isolated GCC
+code-generation probe also shows that `__builtin_parity` lowers to a
+byte test and `setnp` on both widths. The portable fold remains relevant
+because the repository admits other toolchains. No compiler-specific
+production code is selected here. Timing JSON SHA-256 is
+`1d0583bcdf562d82e48b8b30849a93dd5bb0632e41450906ef8a2e4e85fec1f6`.

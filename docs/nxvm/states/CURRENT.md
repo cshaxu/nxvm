@@ -504,3 +504,11 @@ that method. The x86 table row uses a 30 ms dwell between make and break
 on the same shipped EXE with no resend. Retain the immediate-press loss
 in the receipt for input-path diagnosis. S7 remains open for owner
 acceptance and the remaining execution performance work.
+
+The [physical read-page review](../etc/evidence/t594-candidate-disposition.md#reuse-immutable-rom-in-the-existing-physical-read-page-proof)
+establishes that one existing geometry entry can reuse the immutable ROM
+route without changing CPU transfers or adding cache storage. All
+focused checks and the fixed firmware trace match on both widths. The
+no-PGO firmware comparison reduces mean process CPU time by 3.6% on
+x64 and 5.8% on x86. Ordinary RAM, cache fills and DOS receiving are
+under qualification. The P119 production tree and EXEs are unchanged.
