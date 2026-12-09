@@ -3317,3 +3317,82 @@ address-clear mask reduces private `t_ram_data` from 48 to 40 bytes
 on both widths. This is an ABI layout probe only. No production code
 or artifact changes. Profile JSON SHA-256 is
 `9e1a8fbfb826a7f415c53133dc9b348e0a2a38c79fc0618031da9c94715e2938`.
+
+### Separate page storage from eviction and lookup cost
+
+Rebuild matched no-PGO Machine archives from the same P113 sources
+and compile flags. The first scratch patch combines two plain-RAM
+proof entries and two decoded-mask entries into two shared page
+slots. It reduces private state by 8 bytes on each host width, and
+changes three files (+47/-31). It passes the five existing RAM/port,
+device registration, ROM transaction, inspection, and immutable ROM
+tests on each host width. The fixed MyOB300 trace matches the original
+at two million retirements and 12,429,020 guest ticks.
+
+Isolate the extra logical work in a separate counter build. Both host
+widths report these same counts for that fixed guest trace.
+
+| Work | Original histories | Shared slots |
+| --- | ---: | ---: |
+| Plain-page lookups | 15,112,244 | 15,112,244 |
+| Plain-page proof fills | 22,737 | 60,759 |
+| Exact span proofs | 455,403 | 495,559 |
+| Mask lookups | 15,134,226 | 15,136,357 |
+| Mask fills | 70,605 | 79,641 |
+| Provider ranges visited on mask fills | 917,865 | 1,035,333 |
+
+The two histories now compete for residency. Storage is smaller,
+but eviction causes 2.67 times the plain-proof fills and 12.8%
+more provider-range checks. An independent second change passes the
+plain lookup result onward and reuses it only if the key still
+matches the decoded page. That version (+71/-48 against P113)
+also passes the existing registration and immutable ROM tests on
+both widths, including reindex and prefetch checks.
+
+| Fixed-work elapsed, mean of two opposite-order pairs | x64 original → draft | x86 original → draft |
+| --- | ---: | ---: |
+| Shared slots alone | 2.135 → 2.262 s | 2.738 → 2.755 s |
+| Shared slots and reuse | 2.141 → 2.112 s | 2.511 → 2.510 s |
+
+Process CPU time for the reuse draft is 2.180 s vs 2.117 s on
+x64 and 2.555 s vs 2.539 s on x86. These timings use one pinned
+logical processor. Instrumented timings are excluded. The separate
+paired screens are `ffd044c3b32f6ab2d3faf3501b3ded25984690790b2a2c8aa86010b75e10671b`
+and `8ceb276eafbbcbc8fec27d39fb951770fe4f9f2592e81525788460cce0f12adb`
+(SHA-256). The unaffected archives match within each pair.
+
+All four no-PGO DOS sessions using the lookup-reuse binaries reached
+the first command, echoed the key probe, and paused. Each original and
+draft on the same host width used the same pinned processor and
+disposable card and disk inputs. Boot and DIR were naturally delimited
+guest work rather than the fixed instruction prefix. Report retirement
+normalized worker cost alongside wall time.
+
+| Host | Boot to DOS VER, original → draft | First DIR, original → draft | Boot worker cycles per retirement | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 39.930 → 41.813 s | 3.256 → 3.474 s | 1696 → 1738 | 1875 → 1933 |
+| x86 | 51.902 → 64.815 s | 4.434 → 6.862 s | 2177 → 2390 | 2425 → 2811 |
+
+The single-lookup variant recovers the fixed firmware interval, but
+the DOS run still spends more worker cycles per retirement on both
+widths. The shared replacement policy stays out of production. Separate
+storage from replacement in the next split. The new scratch variant
+stores each plain key in existing per-entry padding, keeps the two
+independent eviction histories, and does not add a validity branch.
+The DOS receiver JSON SHA-256 is
+`c18453e31e3f5418c8d562e880213154a244a97561fef50bc1a5e024b5951fab`.
+
+The independent-eviction packing builds on both widths (+17/-15)
+and matches the fixed timing trace. Mean wall time changes from
+1.890 to 1.908 s on x64 and 2.307 to 2.331 s on x86. It keeps the
+same number of lookups and fills by construction. Its only proven
+gain is the 8-byte private footprint, with the two keys now carried
+in one record and updated independently. Keep the independent
+eviction behavior and use this packing as an isolation result.
+It is outside the release batch. Screen JSON SHA-256 is
+`7f980f0be0f3f531683330d0381da6ef369ba337b3bbad1c157147ce0b1e6b6c`.
+
+The next design should remove work from the complete CPU fetch and
+physical route chain. Treat raw and decoded geometry as independent
+unless a single proof covers both. Count geometry work and keep
+the original live query and precedence as the fallback.

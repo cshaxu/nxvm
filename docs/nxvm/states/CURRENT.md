@@ -435,9 +435,14 @@ rises on both widths. It remains outside release while the hot-path
 code shape is investigated. Fixed-width immutable-ROM copies match
 guest traces and pass focused tests, but do not improve real DIR
 receiving on either width. The refreshed dual-width worker profile
-concentrates on the route and bus-read chain. Investigate reusing a
-single lookup for the existing plain-RAM and provider page geometry,
-preserving each fact's validity and every live provider query.
+concentrates on the route and bus-read chain. The page-slot prototype
+exposed extra eviction between the raw plain proof and the decoded
+provider mask. Reusing one lookup recovers the fixed firmware throughput,
+but raises DOS worker cycles per retirement on both widths. Packing
+without shared eviction saves 8 bytes and retains the original count
+of lookups and fills. All three variants remain outside release.
+Use the measured eviction cost to guide a deeper reduction across
+CPU fetch and physical routing, preserving validity and live queries.
 
 The pinned no-PGO selector receiver completes DOS, keyboard echo and
 pause on both widths. Boot and DIR worker cycles per retirement improve
