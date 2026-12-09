@@ -3065,3 +3065,49 @@ zero in this measured interval. Keep its disposition contingent on
 later workload counts. The simpler Board-only arithmetic guard leaves
 the inverse-clock API and its existing overflow policy unchanged, and
 uses the same exact conversion when the sufficient condition fails.
+
+The same instrumented image completes the MyOB300 DOS command and pause
+sequence. The last complete counter record covers 52,250,000 bounded
+positive queries. It records 52,249,543 narrow divisions, 457 direct
+results and zero wide divisions. The full cutoff would omit 49,293,085
+divisions. The sufficient comparison can omit 23,931,459 queries
+(45.80%). Between the first sample after the DIR start marker and the
+last sample before the end marker, it can omit 1,786,928 of 3,250,000
+queries (54.98%). These are count samples at 250,000-query intervals,
+not exact per-command endpoints or timings.
+
+Defer ratio reduction as a MyOB300 speed improvement. The observed boot
+and command paths contain no wide division for it to remove. Keep the
+arithmetic result available for other receivers. The simpler cutoff has
+a substantial workload to test without widening the exact inverse-clock
+interface. The complete instrumented log digest is
+`5842b28233f7d29a3d908ffa5c3e8a34f55ba15ab6f6d4b5123cefcba191a7b0`.
+
+### Check MyOB300 native Console on the unchanged release artifact
+
+In separate hidden-Console runs of the shipped EXEs, the deadline-selector
+x64 artifact reaches the DOS prompt at 34.125 s and returns from the first
+`DIR CONFIG.SYS` at 2.922 s after Enter. The x86 artifact reaches the
+prompt at 42.219 s. It echoes `dir onfig.sys` under the 20 ms synthetic
+key cadence and displays File not found. The previous x86 P95 artifact
+completes the same fixed-cadence test at 48.562 s to the prompt and 4.282 s
+after Enter. All images are hash-checked copies and use the same
+disposable disk. One paired attempt cannot establish a regression rate.
+
+A second receiver waits for each character to appear before sending the
+next. On current x86, the first five echoes are observed in 125–141 ms.
+The sixth is absent from its last read within that attempt's wait
+budget. On previous x86, all fourteen characters eventually echo, but
+the observed delays range from 609 to 797 ms. The row-at-a-time Console
+read itself can finish after the nominal 250 ms wait budget. A narrower
+instrumented guest receiver and this packaged end-to-end Console test
+therefore measure different paths. The next native test reads the whole
+viewport in one call and records each actual elapsed time and whether
+it meets 250 ms. It does not resend keys. These results warrant further
+input and presentation diagnosis and do not identify the loss boundary.
+
+- `selection-check/x64-selected` log SHA-256 `d25384f2f1be4d30e2c2ab59d403369ab305ea7c3bbf14efdae692b50ef5eeda`
+- `selection-check/x86-selected` log SHA-256 `a7f501184757f69ca1088e3d874de2f519a2445a0fbdb34d914a82ac114a1919`
+- `selection-check/x86-prior` log SHA-256 `8279f2ed8aacd08a463c612e9ad877e0afe714764d4e0d0263475e998297c3da`
+- `key-echo/x86-selected` log SHA-256 `70c82047fca831c41690db5a583d558e827480c39a5f86ec80e66cee15d42b56`
+- `key-echo/x86-prior` log SHA-256 `9ce075fe5f7e422aa2d9db3780aa2c445e7b32bfb50d1956114443cce4cd5c7c`
