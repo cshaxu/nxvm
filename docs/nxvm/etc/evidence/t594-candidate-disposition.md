@@ -3890,6 +3890,54 @@ retains ordinary RAM coverage and adds a resident full-page ROM to the
 moving-route and invalid-argument checks. Review release sizes, boundary
 checks and exact artifacts before qualification is accepted.
 
+### Count sole live-provider routes without caching their responses
+
+The selected read-page implementation can also identify when a single
+live device covers an entire physical page. The counting draft records
+that geometry and lets the normal resolver handle every corresponding
+access. It leaves device queries, route precedence, faults and lane
+execution in their existing owners. Both widths preserve the fixed
+firmware trace of 2,000,000 retirements and 12,429,020 ticks.
+
+| Counted read category | Count on each width |
+| --- | ---: |
+| Plain RAM proof | 114,442 |
+| Immutable ROM proof | 5,593,796 |
+| Sole live-provider page | 8,145,359 |
+| Sole live-provider page accepted by that provider | 8,145,359 |
+| Sole live-provider page returning failure, split, backing or other provider | 0 |
+
+The last row is an interval observation. A live query can reject a
+multi-byte span and still accept a byte lane. An optimization must
+retain that split behavior, report the same failures, and avoid calling
+the initial live query twice. Test a private candidate hint into the
+existing resolver and preserve the general byte fallback. Do not
+promote the observed acceptance to a cached device response. The count
+receipt hashes to
+`094c856f1a1c5cd7d32945db4d5e5dc42a39098ac75fe0cf122127061c32f178`.
+
+### Narrow the private transaction kind
+
+The transaction owner and public event enum stay unchanged. The private
+kind already passes a range check before assignment, so the draft
+stores it in a byte alongside the existing invalidation latch. It
+preserves BEGIN, HOLD, commit and cancel ordering. The transaction
+state is 104 to 96 bytes on x64 and 96 to 88 bytes on x86, with eight
+bytes removed from the enclosing Machine on both widths. A second
+layout makes the same saving while retaining the offsets of the
+address, counts and hold owner.
+
+Both layouts match 65,536 differential operations and 5,850 trace
+callbacks per width, digest `1f1dd5e0782f6571`. The first layout passes
+the six Machine checks on both widths for transaction state and
+lifecycle, external-time trace, memory inspection and LOCK, FPU and
+ROM routing. Focused receipt SHA-256 is
+`79d8d9e200bea657fd65edfb4cafd29857ac1c2080562b3e2114b01bd14458c0`.
+The x86 isolated BEGIN emits one store for kind and latch together.
+The x64 store sequence changes too, so code generation alone supplies
+no cross-width throughput claim. Keep this experiment outside the
+physical-page release until the matched receiving comparison.
+
 ### Remove the data-dependent RAM parity loop
 
 The DeskPro 386 memory owner enables byte parity for its first MiB.
