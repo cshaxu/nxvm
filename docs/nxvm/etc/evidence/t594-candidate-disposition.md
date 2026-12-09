@@ -4633,3 +4633,48 @@ respectively hash to
 `ec8947ff584ad995a95aab5a100a0517b51df4e9c09fc0a9a53d0e85524debbe`,
 `d552845349e4c97bd7c0291046b6061f58fc87f88c053ca705abff7f8bb90605`,
 and `55a5ce1d0ce4320cf0d4d152fa9ec778326b68759d8d6d7a3473443b32bfe546`.
+
+### Carry the retained prefetch offset into the decoder copy
+
+The CPU checks a retained prefetch range and separately computes the
+same offset for its available-byte calculation and copy. Screen two
+private rewrites against the published P149 CPU member. The first
+computes the offset when the prefetch-valid bit is set. The second
+keeps the original short-circuit order and computes the offset only
+when the current PC has passed both the expected-PC and lower-bound
+checks. A refill uses offset zero. Fault, empty refill, branch
+invalidation, 8088 reservation and linear wrap keep their original
+range semantics. Do not read an uninitialized prefetch base while
+the valid bit is clear.
+
+A model check agrees in 188,190 cases around zero, segment and page
+boundaries and the top of the linear address space. Each rewrite
+passes the existing decode, address-span, signal/prefetch and CPU
+fault tests on both host widths. Both replace only the CPU instruction
+archive member and match the two-million-retirement stop, 12,429,020
+guest ticks and trace `4b81a34b5fd72b2a` on both widths.
+
+| Draft | x64 linked ExecInit bytes and conditional jumps | x86 linked ExecInit bytes and conditional jumps | Mean host cycles x64 / x86 |
+| --- | --- | --- | --- |
+| Reference | 960 / 29 | 768 / 26 | Baseline |
+| Valid-first offset | 1,040 / 30 | 864 / 27 | +2.75% / +0.22% |
+| Offset in the existing short circuit | 944 / 29 | 800 / 26 | +1.62% / +3.13% |
+
+The aligned symbol span includes padding and is not a dynamic
+instruction count. The first form adds a conditional jump on both
+widths. The ordered form removes that new jump, and removes one
+static subtraction on x86, but the two x86 timed pairs still cost
++0.76% and +5.49%. Neither form qualifies for real DOS receiving.
+Keep the existing arithmetic and prefetch behavior. This batch
+does not claim the static differences caused all of the time change.
+
+Boundary proof SHA-256:
+`34dffcb0b2b54aeb135a2fb9cb95fdde86430fa81c75222a3e9699c5ac1f999f`.
+The two sets of targeted test, code shape and fixed-work receipts
+respectively hash to
+`d5f2c0665b90a4bf9d3b5eb96466cb711f3b65a325716cb849fad63e81781734`,
+`3b171c82bd7d0cc350dc092be3093685e1893eedf45b405dfed025053832a8bf`,
+`62c9e3e18c02a62d8f01bd360da1191761caa54e4b354f85b2ebba9eef346f83`,
+`cfdbc6c812e2b3629c6e6dffe246fb7018a5fe325d693ea314a73f060b490bee`,
+`a30e585f5a17cdebd0c3b22877d74623f80c9457ef8efe13348a9c8be44bb047`,
+and `43cb018559db402af29d018110d53dcb6f3ca9f4d074890d642e615a978333d2`.
