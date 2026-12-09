@@ -2518,3 +2518,124 @@ Receipt SHA-256 values are
 `6469b5f2add122b7792329d177cc27a5c4a35e9cc442134173b4aefcac031e9c` (CPU-only controls),
 `64d9a362fcb6e4c921a1986bbed07ba0f0338916aa42c48c8e2a1f2497b2aa43` (code layout),
 and `4c7ba9238c6bef0b70adca5749abd9fb10da6ce2cd54ccf42ffede9b5e8dc024` (PE sections).
+
+### Admit simplification separately from host layout experiments
+
+Two Core source experiments retain the existing translation and timing
+owners. The segment test computes the inclusive last byte once and rejects
+wraparound before comparing with the saved segment limit. The old test
+checks the starting offset, then subtracts it from the segment limit.
+381,600 boundary and deterministic random cases agreed, including zero
+bytes, a last byte at the maximum address and empty expand-down ranges.
+Address span, paging, V30 segment and execution fault tests passed on both
+host widths.
+
+The 486SX timing experiment uses the intersection of previous writes and
+current address bases. The PUSH/POP exception affects that intersection
+only when its SP bit is present. The instruction boundary can therefore
+skip scanning the preceding prefixes when that instruction never wrote SP.
+The algebra agreed for all 262,144 register-mask and PUSH/POP combinations.
+The existing nominal timing, repeat timing and fault-event tests passed
+on both widths. The checks include the existing stack dependency chain
+and the fault paths. No new production state or API is required.
+
+Each three-arm comparison uses the original, a same-source recompilation
+and the draft, with PGO disabled. Original and rebuilt text is byte
+identical on each width. All measured guest checkpoints, including ticks,
+registers, PC and backing-memory digest, agree. Compared with the control,
+the segment draft changes 486SX branch work from 357 to 386 cycles per step
+on x64 and from 684 to 766 on x86. Its x64 386SX ModR/M memory work changes
+from 809 to 859 cycles. The arithmetic simplification is worth retaining
+as a source experiment, but reduces neither static conditional branch
+count nor broad measured cost in the current linked form.
+
+The stack draft improves several 486SX workloads in the default link.
+The x64 REP slowdown also occurs in the standalone CPU, from 641 to 686
+cycles per step. In a negative control the same draft runs a 386SX guest,
+which never enters the changed 486SX timing condition. Its x64 REP rises
+from 806 to 917 cycles per step, and its x86 branch workload rises from
+1,017 to 1,070. Those penalties require neither 486SX guest behavior nor
+the amended timing model. The owner directed keeping the correct source
+reductions available while isolating global effects, including their
+effect on unchanged profiles. Both changes stay available under this task
+for paired experiments. No production or executable change was made for
+these experiments.
+
+The segment draft expands the linked x64 segment-check function from
+261 to 303 static instructions and from 54 to 58 conditional branches.
+The x86 function changes from 349 to 350 instructions with the same 58
+conditional branches. The x64 core execution body keeps its mnemonic
+sequence while its entry changes position. This distinguishes arithmetic
+correctness from an actual reduction in host work.
+
+An independent four-arm x64 check varies function alignment at link time
+and source changes separately. It uses the same input archives apart from
+the known CPU substitution and compares default and 64-byte alignment.
+The table is host cycles per execution step.
+
+| Guest workload | Default old / draft | Aligned old / draft |
+| --- | ---: | ---: |
+| 386SX branch | 763 / 826 | 779 / 824 |
+| 386SX call/stack | 1,091 / 1,138 | 1,043 / 1,065 |
+| 386SX REP MOVSB | 831 / 908 | 803 / 924 |
+| 486SX branch | 357 / 350 | 403 / 361 |
+| 486SX call/stack | 642 / 645 | 668 / 587 |
+| 486SX REP MOVSB | 1,079 / 1,137 | 1,120 / 1,150 |
+
+Uniform function alignment changes the trade-offs but leaves a substantial
+386SX REP regression. It is a diagnosis only. Isolate the producer and
+consumer in separate links next. That split can show whether one component
+of the reduction retains its benefit, and which translation unit causes
+the unrelated 386SX penalty. Broader validation should use those supported
+source shapes and the cumulative board workload before selecting release
+artifacts.
+
+Receipt SHA-256 values are
+`9aa0e7c9975a30440ef023ca3f1fdd32df72be402e90cb3919151137500678fd` (segment tests),
+`2a4edfe75c0bc25af3828bc646049a3e518faaa5579d0c6cc94e33b8370ebe2b` (segment timing),
+`c70bd66985ba82b75acd86e8b46d72e09cb44f3eaf54dd150de22721057f9ceb` (segment layout),
+`0646bcab4fa40e158effc1d4f0ecfe43449b4eff9b66dfedc8810d9521e69b56` (stack tests),
+`24bfa276003e7511a9db76370cff3be4cb1f15bd7eb367804ba5805cc9437064` (486SX Machine),
+`b19d05237929271c1044b37a3fc109babb33d74df05ebffef147dc914d95047c` (486SX standalone CPU),
+`bbab1a775c7047b9538bc5341e6732d2d1266803736eae9d71d9ece935352ed4` (386SX control),
+and `ad5a5e9778e873339ab98d69ae72d2472b4ca67dddc83d6ed83435d810b72436` (alignment).
+
+The x64 split links keep each correctness-preserving reduction independent.
+The producer skips the previous-instruction prefix scan unless SP was
+written and supplies an empty opcode otherwise. The consumer alone
+intersects the write and address-base masks before classifying PUSH/POP.
+
+| Guest workload | Baseline | Combined | Producer only | Consumer only |
+| --- | ---: | ---: | ---: | ---: |
+| 386SX branch | 781 | 796 | 759 | 762 |
+| 386SX call/stack | 1,064 | 1,120 | 1,075 | 1,048 |
+| 386SX REP MOVSB | 828 | 910 | 804 | 872 |
+| 486SX branch | 360 | 350 | 371 | 354 |
+| 486SX call/stack | 640 | 630 | 658 | 634 |
+| 486SX REP MOVSB | 1,107 | 1,170 | 1,070 | 1,088 |
+
+Splitting recovers the 386SX REP loss while retaining the work reduction
+in the producer. It also exposes a genuine trade-off on 486SX branch and
+stack work, so a broader comparison is needed. Prioritize the producer
+for the paired dual-width receiving check. Keep the consumer available
+as a separate change and evaluate it against representative work.
+The x64 split receipt SHA-256 is
+`a91566445c9e2767a154ade6109f277927ed90bcaacced9a9662dbd2e3495f9d`.
+
+The producer-only nominal and repeat timing tests pass on both widths. In
+the x86 split, it changes 386SX branch/stack/REP from 1,032/1,394/1,013 to
+1,021/1,385/1,027 cycles per step. The 486SX figures change from
+685/1,154/1,782 to 702/1,184/1,765. This is a mixed result by workload, with
+the former x64 cross-profile REP regression removed in the split.
+
+Both no-PGO MyOB300 links change only the CPU archive out of 41 archive
+inputs. Their firmware checkpoint matches 2,000,000 retirements,
+12,429,020 guest ticks and trace `4b81a34b5fd72b2a`. The paired mean process
+CPU time is 1.891 s to 1.867 s on x64 and 2.398 s to 2.383 s on x86.
+These short firmware results support testing the retained producer in a
+real boot and input workload. They do not establish a product release gain.
+
+The producer receipt SHA-256 values are
+`4db543b24762a736e3c7bc139dc697513fec38f85e5394ef14c7c7e22bc0d613` (tests),
+`dd1f4dbd32ed71a4588b2cbf3041fa699c3cc4ac4ac994d3573dce3fda5c420c` (x86 split),
+and `72b5fa15467ea9a160aed5f5c3fc57d6d4a4d81f4a869cb371f6f744ecdcdb59` (firmware comparison).

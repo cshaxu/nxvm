@@ -424,3 +424,11 @@ separately with the existing instrumented guest receiver.
 
 The original one-second DIR requirement remains open. S7 remains open
 for acceptance and continued performance work.
+
+The owner directs keeping verified reductions in the active investigation
+while resolving the regressions their linked form exposes. The current
+receiving experiment separates the 486SX stack-prefix producer from its
+timing consumer. The producer skips the previous-prefix scan when no SP
+write can participate. Compare both guest profiles and host widths before
+board receiving, with PGO disabled. The split is tracked in the
+[candidate evidence](../etc/evidence/t594-candidate-disposition.md#admit-simplification-separately-from-host-layout-experiments).
