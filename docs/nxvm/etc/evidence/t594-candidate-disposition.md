@@ -4471,3 +4471,35 @@ predicates as equivalent. An independent, smaller reduction is to defer
 the pure primary snapshot until the secondary has been shown enabled and
 is not already servicing a local channel. This leaves XT and cascade order
 intact. No production source or EXE changes in this profile batch.
+
+### Preserve granted DMA service after an independent controller clear
+
+Drive the existing Board DMA fixture through guest ports. Grant primary
+channel 2 via secondary channel 0, then write the secondary master clear
+port `DAh` before the first transfer. On both widths, the secondary ends
+its grant and masks cascade while the primary retains its grant. The
+pending-request predicate returns false. The existing fallback advances
+the primary and writes byte `37h` to RAM at `1A00h`. This proves the
+request result cannot gate all service. Keep this check in the existing
+Board DMA channel test.
+
+Defer the primary snapshot until after the secondary's enable and local
+grant checks. XT still reads its sole controller once. Cascaded service
+still observes the primary before deciding its grant or release. This
+skips one full primary snapshot for a disabled secondary or a secondary
+local transfer. No cache, interface, or hardware state changes. The
+Board DMA channel suite, including the new port sequence, passes with
+both the reference and draft Board library on both host widths.
+
+Matching pre-PGO receivers differ only in the Board Base archive. They
+reach 2,000,000 retirements, 12,429,020 guest ticks and trace
+`4b81a34b5fd72b2a` on both widths. The paired firmware screen changes mean
+host cycles by -0.69% on x64 and +0.37% on x86. Individual pairs vary, so
+these results establish no material slowdown in the screen and no general
+speedup claim. Select the narrower observation for release verification.
+The source is +2/-1 before manifest updates.
+
+The reference, candidate fixture and firmware screen receipt SHA-256 values
+are `b97e13b7e953abbf43f8fb0f0aa21f6a42833dfb484e016a41d32d561e0190f8`,
+`319a45f97332424b0a0cdeaa958e8fb93f0e317dd5a13c4de5c9545d21ffb0f3` and
+`3b5593d3424f9bd3094e92ae99d7c24304352cefc69c1eb23805d236a64850a1`.

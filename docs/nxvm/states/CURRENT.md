@@ -641,3 +641,18 @@ counter-free links still incur repeated x86 firmware cost and adverse
 paired DOS results. The two layout controls do not recover it. Keep
 P141 deployed and carry forward the trace-based fixture changes only
 with a counter-free production batch that clears performance receiving.
+
+The DMA controller observation order passes full cached Release qualification on
+x64 and x86. Each width passes 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-dma-snapshot-release-results.json)
+records the sixteen deployed PE identities, source revision and the
+native DOS check of each shipped MyOB300 executable. The keyboard
+receiver waits 30 ms between make and break on both widths.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 26.797 s | 2.047 s | 141 ms | 31 ms |
+| x86 | 33.703 s | 2.610 s | 172 ms | 31 ms |
+
+S7 remains open for owner acceptance and broader execution work.
+The original latency budgets remain as recorded above.
