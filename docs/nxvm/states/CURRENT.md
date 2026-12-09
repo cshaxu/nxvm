@@ -512,3 +512,9 @@ focused checks and the fixed firmware trace match on both widths. The
 no-PGO firmware comparison reduces mean process CPU time by 3.6% on
 x64 and 5.8% on x86. Ordinary RAM, cache fills and DOS receiving are
 under qualification. The P119 production tree and EXEs are unchanged.
+
+Paired MyOB300 DOS receiving completes on both widths and lowers
+normalized DIR worker cost by 21.8% and 12.2%, respectively. The same
+draft regresses x86 ordinary RAM and cold-cache controls. The outlined
+classifier therefore remains under verification. The published P119
+source and artifacts are unchanged.

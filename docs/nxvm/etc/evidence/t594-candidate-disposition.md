@@ -3793,6 +3793,51 @@ to preserve the original provider-backed result. This is an admission
 condition for the production version. The firmware and focused
 receivers above use valid argument values.
 
+The paired neutral controls identify an x86 receiver regression. All
+guest checkpoints agree across links. Median host-cycle changes are:
+
+| Host | Plain RAM | Immutable-ROM workload | Cold 486SX cache |
+| --- | ---: | ---: | ---: |
+| x64 | +0.5% | -2.7% | -4.6% |
+| x86 | +8.7% | +1.5% | +8.4% |
+
+The x86 routed-read entry stays at the same address, but its stack
+frame grows from 84 to 132 bytes. Disassembly shows that GCC inlined
+the new 64-bit page classification into the read entry, with more
+stack spills on the cache-hit side. The CPU bus-read entry moves by
+1,072 bytes, so the comparison does not isolate frame cost from code
+placement. Keep the verified page proof and move the miss work out of
+the read receiver in the next comparison. Include the original private
+argument contract and warm-route coverage. The neutral timing JSON
+SHA-256 is `5f2362bc08dc5fc0a5be381b5e4507842dc29f1fb829152b96c607fbe87fc958`.
+
+The paired no-PGO MyOB300 receivers all complete DOS VER, first DIR,
+ten guest key echoes and pause on the same pinned performance core.
+The table reports wall seconds and worker cycles per retirement.
+
+| Host and route | DOS VER | First DIR | Boot cycles per retirement | DIR cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 baseline | 48.596 | 5.299 | 1521.01 | 1857.78 |
+| x64 page route | 35.047 | 2.612 | 1443.23 | 1451.87 |
+| x86 baseline | 55.808 | 4.277 | 1892.60 | 1977.37 |
+| x86 page route | 41.583 | 3.034 | 1751.59 | 1737.03 |
+
+The normalized DIR worker cost falls 21.8% on x64 and 12.2% on x86.
+This is one receiving pair per width. The x86 neutral regression still
+needs resolution before release and both DIR wall times exceed the
+original one-second goal. DOS receipt SHA-256 is
+`3b5d9e64f457c8a09c6419f8e73e9681b6e6dda8e7118fb6e2a3d8ff07ae2a41`.
+
+The outlined comparison retains the same cache encoding and moves
+classification to the miss path. It reuses the provider dispatch for
+both proved and normally resolved routes. The first spelling let GCC
+follow a theoretical null-provider edge from direct lookup to backing
+copy, where the offset was not initialized. The revised control flow
+sends the proved ROM directly to the shared provider block, and leaves
+backing admission in the existing owner. No warning suppression or
+default offset is added. Recheck the hot frame and the neutral suite
+with the successful build before selecting a production spelling.
+
 ### Remove the data-dependent RAM parity loop
 
 The DeskPro 386 memory owner enables byte parity for its first MiB.
