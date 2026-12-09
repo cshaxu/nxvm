@@ -4916,3 +4916,47 @@ Profile, production fixed-work and reverse DOS receipts hash to
 `eb29b6879d04b377186ff1ad260dca3cceddb0a44d99e250bdbc27f1ee7012e3`,
 `fb2489a4fa41063555d599ae4547eb0645e8a92c402b77ac4b9c7dbce6b9655c`,
 `373b7180ffa7e26a11d5c2d8868a002a4251c8f09fda1efa977145f39f75cd43`.
+
+### Skip buckets without wired-OR read contributors
+
+The read dispatcher previously walked the bucket once for the main
+provider and again for contributors even when the bucket held no
+wired-OR routes. The current bucket head now publishes one derived
+bit in the existing provider record padding. Prepend keeps the bit
+consistent with each saved head, so the existing rollback restores
+both together. Owner removal recomputes it while walking survivors.
+Reads load the current head after the main callback, including when
+that callback removes a contributor. A contributing route continues
+to execute in its existing order and retains its original error
+propagation and access timestamp. No second route index is added.
+
+The existing port fixture checks collisions, allocation rollback,
+callback removal, surviving wired-OR routes after primary removal,
+and independent machine ownership. All four focused Machine tests
+pass on both host widths. The pinned native port probe measures three
+ordinary collision depths and a wired-OR case. It preserves all value
+digests and provider node sizes of 40 bytes on x64 and 24 on x86.
+The ordinary cases use fewer host cycles on both widths.
+
+An x64 counting run of the existing dispatcher visits 5,827,431 nodes
+on the second pass before the first DIR starts and 68,528 during DIR.
+No wired-OR callback runs in either interval. This quantifies the
+unnecessary traversal and explains why the direct port scope and DOS
+scope report different gains. The instrumented run is excluded from
+timed comparisons.
+
+All performance comparisons use the same Release fixture and pinned
+host class before PGO. Fixed firmware work matches 2,000,000
+retirements, 12,429,020 guest ticks and trace `4b81a34b5fd72b2a`.
+The early-exit version uses the reference from the same work phase
+per host width. A separate unified-latch formulation passed the
+functional checks, but increased x64 DOS DIR host cost and was excluded.
+
+| Host | Fixed-work median cycles | DOS boot | First DIR | DIR cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | -0.46% | 33.035 to 32.859 s | 2.394 to 2.453 s | 1.12% |
+| x86 | -1.84% | 40.306 to 40.232 s | 2.921 to 3.041 s | 1.95% |
+
+The linked comparison, focused tests and native dispatch measurements
+are indexed by the release receipt. Raw DOS comparison SHA-256
+`4a52056ba1788be07ccaab0038e83776d9ed234b1d131617979176cc16c0ff3a`.
