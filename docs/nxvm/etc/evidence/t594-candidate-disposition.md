@@ -3232,3 +3232,88 @@ one and two and leaves larger transfers on the current copy. This keeps
 unaligned destinations valid and changes no route eligibility, alias,
 callback, or lifetime. The count log SHA-256 is
 `1a5b73b08491512447fbd12f55c32fa85529912cb05e08ce7cb6040df6a7fcb7`.
+
+### Compare fixed-width ROM copies on the whole receiver
+
+The draft inlines one- and two-byte copies and retains the variable-size
+fallback. Both widths pass immutable-ROM mapping, reset/prefetch boundaries
+and route transactions. The fixed firmware checkpoint and trace match.
+The x64 emitted fast paths contain scalar loads and stores without a
+`memcpy` call, though they still share the caller frame with the fallback.
+Short-screen process CPU time is 2.031 / 2.086 s on x64 and
+2.367 / 2.406 s on x86, reference / draft.
+
+Four pinned no-PGO DOS runs complete every guest interaction. The
+following values are reference / draft.
+
+| Host | Boot to VER, s | Boot worker cycles per retirement | First DIR, s | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 52.014 / 81.340 | 1883.90 / 2223.00 | 5.426 / 6.768 | 2340.78 / 2436.07 |
+| x86 | 99.844 / 110.345 | 2674.75 / 2613.20 | 7.168 / 8.499 | 2692.71 / 2838.03 |
+
+In x64 boot the worker uses 43.281 / 50.875 s of CPU. The much larger
+wall-time gap cannot be assigned entirely to emulator work. Both
+DIR pairs also increase worker cycles per retirement. The arithmetic
+copy specialization is real, but this version stays outside release.
+Refresh the sampled worker profile for the current scheduler baseline
+before spending another release cycle on copy placement.
+
+Receipt SHA-256 values are
+`c0fab54a906ea8ee428aa10926eee2df9b8fb97519c4e5ed9333ba328ae12670`
+(focused tests),
+`4bda715f2f678d41b224082b18863b6c3eab877fd2e01dd347445c895ced0ee0`
+(firmware) and
+`eb7a3c4aa252c85acd2e53c3e03177d06820ecdd41a5e20b80b43735a286dd0b`
+(DOS comparison).
+
+### Profile the current read chain and plan one page geometry history
+
+Sample the two sealed P108 no-PGO reference executables without changing
+their archives. Use the pinned guest worker, precise QPC markers and
+a 50 ms margin at each end of DIR. The sampler records thread cycles
+with each instruction-pointer sample. Both inner windows have a
+positive cycle delta on every retained sample. This filters samples
+with no intervening worker execution. It does not turn point samples
+into inclusive costs or assign an interval to its final instruction.
+Both receivers complete boot, command, keys and pause. Cumulative
+suspension is 0.158 s x64 and 0.618 s x86 over the full runs. Their
+wall times are excluded from source qualification.
+
+| Host | Full-run samples | Inner DIR samples | Five address and read-routing symbols | ROM callback | Machine advance scheduler |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| x64 | 2826 | 182 | 48 (26.4%) | 1 | 5 |
+| x86 | 4058 | 306 | 58 (19.0%) | 2 | 17 |
+
+The group is physical route resolution, routed read, span resolution,
+Core bus read and CPU bus read. ROM callback code alone rarely appears
+in these samples, and external code is not assigned to it. Keep the
+attention on the full lookup chain rather than only the final copy.
+
+The backing fast path retains two raw-page plain-RAM decisions. The
+route resolver independently retains two decoded-page provider masks.
+Unify their geometry metadata first in a scratch design. For a
+numeric page key, plain eligibility and candidate mask have independent
+validity. Plain eligibility depends on physical decode, RAM and raw
+overlaps. The mask describes only decoded provider geometry. Neither
+stores a provider's live acceptance or a host/guest data address.
+Do not calculate a decoded mask merely to cache a plain RAM decision.
+An access whose physical and decoded pages agree can reuse the result
+of a page lookup. A converted address, cross-page span or missing
+mask still goes through the existing resolver.
+
+Keep the existing priority and reindex paths. Address-mask changes and
+decode notification invalidate plain eligibility. Range updates,
+registration, rollback and reset invalidate affected geometry in the
+existing owners. A metadata-only reindex still must not invalidate
+the guest prefetch view. Close the draft if raw/decoded key collisions
+unduly harm either RAM or routed reads. Qualify ordinary RAM, overlapping
+and declining providers, moved windows, selected aliases, A20, parity and
+cross-page spans before DOS. Test lookup sharing separately from changing
+the residency policy if the paired screen loses.
+
+Both GCC builds report 16 bytes per slot with or without one byte of
+validity and plain flags. Storing two unified slots with the existing
+address-clear mask reduces private `t_ram_data` from 48 to 40 bytes
+on both widths. This is an ABI layout probe only. No production code
+or artifact changes. Profile JSON SHA-256 is
+`9e1a8fbfb826a7f415c53133dc9b348e0a2a38c79fc0618031da9c94715e2938`.

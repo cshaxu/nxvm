@@ -432,8 +432,12 @@ simpler cutoff does not reproduce the linked regression, and it does not
 improve full DOS receiving. The FPU and WAIT relative-deadline change
 passes focused tests and exact firmware traces, but real DIR worker cost
 rises on both widths. It remains outside release while the hot-path
-code shape is investigated. Measure actual immutable-ROM read widths
-next to assess the cost of run-time-width copying.
+code shape is investigated. Fixed-width immutable-ROM copies match
+guest traces and pass focused tests, but do not improve real DIR
+receiving on either width. The refreshed dual-width worker profile
+concentrates on the route and bus-read chain. Investigate reusing a
+single lookup for the existing plain-RAM and provider page geometry,
+preserving each fact's validity and every live provider query.
 
 The pinned no-PGO selector receiver completes DOS, keyboard echo and
 pause on both widths. Boot and DIR worker cycles per retirement improve
