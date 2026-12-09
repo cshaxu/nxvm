@@ -613,3 +613,9 @@ The [cold-cache comparison](../etc/evidence/t594-candidate-disposition.md#cold-c
 rules out restoring the prior alias guard as a common fix. The firmware
 witness identifies ordinary-RAM write misses worth testing through the
 existing page proof. No additional source or artifact changes are selected.
+
+The [RAM-only write admission screen](../etc/evidence/t594-candidate-disposition.md#reuse-the-existing-ram-page-proof-for-writes)
+matches the fixed firmware trace on both widths. It bypasses routing for
+388,018 additional writes, with 155 fewer read proof hits in the counted
+firmware receiver. Select it for qualification after the pre-PGO neutral
+and DOS comparisons. P135 remains the deployed release.

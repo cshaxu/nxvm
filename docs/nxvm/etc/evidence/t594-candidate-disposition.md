@@ -4294,3 +4294,51 @@ source changes. Keep the shorter routing proof and examine the common
 cache path, x86 boot and changed input cadence as separate variables.
 Paired published receipt SHA-256 is
 `d35bf9482f3429b45ac4eb76bc55ccdfca944089b2140071310b8043166ea892`.
+
+### Reuse the existing RAM page proof for writes
+
+Compare two ways of using the existing two page entries. The unrestricted
+variant fills them on a write miss with the same classification as a
+read. The RAM-only variant admits only whole ordinary-RAM pages and
+preserves an existing device entry when a write replaces the other
+entry. A write cannot evict either of two device entries. Both use the
+current range classifier and the same backing store, parity update,
+snoop and write observer. Device routing and alias fallbacks remain
+active. The change needs no storage or API expansion.
+
+The instrumented x86 run matches the 2,000,000-retirement trace
+`4b81a34b5fd72b2a` and 12,429,020 guest ticks for all three links. Use the
+counter links to establish traffic, and separate uninstrumented Release
+links with PGO disabled for elapsed and cycle comparisons.
+
+| Policy | Read proof hits, of 14,218,177 | Device read proof hits | Direct writes, of 894,067 |
+| --- | ---: | ---: | ---: |
+| Existing read admission | 14,195,440 | 13,724,304 | 11,040 |
+| Unrestricted write admission | 14,158,707 | 13,686,536 | 437,109 |
+| RAM-only write admission | 14,195,285 | 13,724,292 | 399,058 |
+
+RAM-only retains the device proof and removes routing work for 388,018
+additional writes while losing 155 read proof hits. Unrestricted
+admission adds 38,051 more direct writes and displaces 37,768 device-read
+hits relative to the existing policy.
+
+| Workload, median host cycles | Unrestricted x64 | Unrestricted x86 | RAM-only x64 | RAM-only x86 |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed firmware | +1.39% | -4.25% | +1.10% | -2.74% |
+| Ordinary RAM | -3.06% | +0.92% | -6.12% | -1.97% |
+| Immutable ROM | -0.60% | +1.24% | +1.50% | -0.15% |
+| Cold CPU cache | +1.01% | +1.70% | -4.85% | -0.80% |
+
+The RAM-only exact DOS pair reaches version output in 31.390 → 31.976 s
+on x64 and 40.148 → 40.240 s on x86. DIR changes from 2.457 → 2.417 s
+and 3.068 → 3.181 s. Worker boot cycles per retirement change +1.64%
+and -1.11%. DIR cycles per retirement change -1.88% and +0.33%. Both
+widths complete boot, DIR, input and pause. These are pre-PGO results.
+The one-second DIR goal remains open.
+
+Advance the RAM-only policy to qualification. Keep the same page
+storage and single classification owner. Retain the no-PGO firmware,
+neutral and DOS receipts as
+`f0a285b3d24e473b2b21d6e0f5c53044d7c6080e6d71c2a31647e4524dd4967a`,
+`6016d879691ba212c113c70355908915f71c58d33ded2bc99591d5ec5e497eed` and
+`dee1969e523b8cee630047b16ca558b8cdc1d1b56da6115f7aa2a64e18f805ec`.
