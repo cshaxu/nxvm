@@ -429,9 +429,11 @@ The [candidate evidence](../etc/evidence/t594-candidate-disposition.md)
 records the separated 486SX prefix work and clock-cutoff comparisons.
 Both remain outside the released source. In a same-image x64 test, the
 simpler cutoff does not reproduce the linked regression, and it does not
-improve full DOS receiving. The active candidate removes the FPU and WAIT
-relative/absolute deadline round trip. It passes focused tests and the
-fixed firmware trace on both widths and is entering real DOS receiving.
+improve full DOS receiving. The FPU and WAIT relative-deadline change
+passes focused tests and exact firmware traces, but real DIR worker cost
+rises on both widths. It remains outside release while the hot-path
+code shape is investigated. Measure actual immutable-ROM read widths
+next to assess the cost of run-time-width copying.
 
 The pinned no-PGO selector receiver completes DOS, keyboard echo and
 pause on both widths. Boot and DIR worker cycles per retirement improve

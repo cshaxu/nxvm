@@ -3186,3 +3186,49 @@ Test receipt SHA-256 is
 `fe5200a3b4905dea535011046317c70ab7da9816c976c3d207083a92cb5a8815`.
 Firmware comparison SHA-256 is
 `5da7eed8e00374f6f7a8b5211587a68e7db645f4acba6e168578ea089669bbf5`.
+
+The separately linked no-PGO relative-deadline pair completes four DOS
+runs on the same logical processor. Each reaches VER, DIR, key echo and
+pause. Reference / relative results follow.
+
+| Host | Boot to VER, s | Boot worker cycles per retirement | First DIR, s | DIR worker cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 35.992 / 48.668 | 1478.76 / 1595.23 | 3.171 / 7.072 | 1617.45 / 1849.30 |
+| x86 | 127.487 / 65.087 | 2200.70 / 2079.05 | 5.284 / 4.767 | 1551.95 / 2208.99 |
+
+The x86 reference boot spends 51.109 s of worker CPU, compared with
+48.344 s for the draft. Much of the wall-time difference is outside the
+measured worker. Both DIR pairs show more worker cycles per retirement
+in the draft. The x64 scheduler and immutable-ROM read entry addresses
+and scheduler stack size match. In the x64 draft, GCC calculates the
+complement of the current tick before testing for an active FPU or WAIT
+deadline. This demonstrates work moved into the frequent path, but does
+not explain the full receiving differences. Hold the source-only
+cleanup before release. Investigate a form that keeps overflow testing
+inside the active deadline paths. The real DOS receipt SHA-256 is
+`e4647893f782222af555be97eb8057d5739c650c9af3a8603ce541f05512b310`.
+
+The concurrent investigation turns to immutable-ROM reads. The existing
+receiver measures over three reads per retirement during DIR. The x64
+no-PGO ROM callback calls `memcpy` with a run-time width even for small
+reads. Measure the distribution of actual widths before proposing
+constant-width loads and stores. Keep provider selection, protection,
+reindexing and existing callback contracts unchanged in that probe.
+
+The x64 diagnostic rebuilt only the immutable-ROM translation unit and
+the observer against the sealed scheduler release comparison. It counted
+read sizes during the worker slices and completed the command and pause.
+This is an operation count run. It is excluded from the timing comparison.
+
+| Phase | Retirements | 1-byte ROM reads | 2-byte ROM reads | Other ROM read widths |
+| --- | ---: | ---: | ---: | ---: |
+| Boot through VER | 46,553,226 | 10,467,344 | 59,724,859 | 0 |
+| First DIR | 3,280,896 | 1,556,292 | 9,071,683 | 0 |
+
+First DIR performs 3.24 ROM reads per retirement, all at constant sizes
+eligible for inline copies. The most frequent width is two bytes. Screen
+a draft that uses the existing Lib copy operation with constant sizes
+one and two and leaves larger transfers on the current copy. This keeps
+unaligned destinations valid and changes no route eligibility, alias,
+callback, or lifetime. The count log SHA-256 is
+`1a5b73b08491512447fbd12f55c32fa85529912cb05e08ce7cb6040df6a7fcb7`.
