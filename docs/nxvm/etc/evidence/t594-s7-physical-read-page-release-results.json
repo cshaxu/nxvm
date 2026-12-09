@@ -1,0 +1,435 @@
+{
+  "baseline": "445bef59e",
+  "source_sha256": {
+    "src/x86-core/machine/memory.c": "cfb8fa71f0be91f7c94753c2c25a40b32c5ebbe46518e61da2116f35c01e53b7",
+    "src/x86-core/machine/memory.h": "cfa2c868b76ce3e0a9cb9b6d56bb6b1d1e865d4742119bfca24c29c16184a060",
+    "src/x86-core/machine/rom_mapping_interface.c": "f3c027e4d54b8bf7336050a90aa0124243d3cfc467f0b229ac54f0e2128a1fcc",
+    "test/x86-core/machine/machine_memory_device_registration_smoke.c": "e12b9ef749ed87fefb82d596a6a7beb83c3fb8a56d9ad9c049fac0ff098fcb7d",
+    "src/x86-core/MANIFEST.sha256": "24a8fcd1ec52ab097cae0758529106507519e9307f5fafe4ea4ddb3782e367d6",
+    "test/x86-core/MANIFEST.sha256": "00189315fc27349720b612d06017158e658b5d921b041044423970b35ea4103c"
+  },
+  "pgo_counters": {
+    "x86": {
+      "build/.ninja/gcc-x86-release/core-pgo-physical-read-page/src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "4d5033b7b5fd833431b09b833a24810eb079b94e98e7051704cddf9ef046eb56",
+      "build/.ninja/gcc-x86-release/core-pgo-physical-read-page/src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "7ac16b3ec77fdbdee43332fd6ed9da6bd95770636f6974e2a50eb05edd55c143"
+    },
+    "x64": {
+      "build/.ninja/gcc-x64-release/core-pgo-physical-read-page/src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "1a99cdee9f6a25df069c8641a343d0c8e15c6f7d7351b7391f83c9d1b3354626",
+      "build/.ninja/gcc-x64-release/core-pgo-physical-read-page/src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "c62d0dd13e819216c2f87602e4e89d02c84ee90584b2f3ad84cdd430b25fe6c0"
+    }
+  },
+  "builds": [
+    {
+      "stage": "x86-pgo-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ],
+      "seconds": 25.38219799986109,
+      "exit": 0,
+      "started_at": "2026-12-08T21:22:41.619238-08:00",
+      "finished_at": "2026-12-08T21:23:07.001433-08:00"
+    },
+    {
+      "stage": "x86-pgo-train",
+      "command": [
+        "python",
+        "-B",
+        "tools/shared/train_core_pgo.py",
+        "build/.ninja/gcc-x86-release",
+        "build\\.ninja\\gcc-x86-release\\core-pgo-physical-read-page"
+      ],
+      "seconds": 82.91978439991362,
+      "exit": 0,
+      "started_at": "2026-12-08T21:23:07.004350-08:00",
+      "finished_at": "2026-12-08T21:24:29.924138-08:00"
+    },
+    {
+      "stage": "x86-pgo-activate",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x86-release/core-pgo-physical-read-page"
+      ],
+      "seconds": 12.921520400093868,
+      "exit": 0,
+      "started_at": "2026-12-08T21:24:29.926848-08:00",
+      "finished_at": "2026-12-08T21:24:42.848374-08:00"
+    },
+    {
+      "stage": "x64-pgo-configure",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ],
+      "seconds": 14.097803500015289,
+      "exit": 0,
+      "started_at": "2026-12-08T21:24:42.853787-08:00",
+      "finished_at": "2026-12-08T21:24:56.951594-08:00"
+    },
+    {
+      "stage": "x64-pgo-train",
+      "command": [
+        "python",
+        "-B",
+        "tools/shared/train_core_pgo.py",
+        "build/.ninja/gcc-x64-release",
+        "build\\.ninja\\gcc-x64-release\\core-pgo-physical-read-page"
+      ],
+      "seconds": 78.87771910009906,
+      "exit": 0,
+      "started_at": "2026-12-08T21:24:56.954827-08:00",
+      "finished_at": "2026-12-08T21:26:15.832551-08:00"
+    },
+    {
+      "stage": "x64-pgo-activate",
+      "command": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x64-release/core-pgo-physical-read-page"
+      ],
+      "seconds": 13.71727959997952,
+      "exit": 0,
+      "started_at": "2026-12-08T21:26:15.835855-08:00",
+      "finished_at": "2026-12-08T21:26:29.553136-08:00"
+    },
+    {
+      "stage": "x64-build-tests",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 201.44247180013917,
+      "exit": 0,
+      "started_at": "2026-12-08T21:26:29.577545-08:00",
+      "finished_at": "2026-12-08T21:29:51.020021-08:00"
+    },
+    {
+      "stage": "x86-build-tests",
+      "command": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 213.6168056000024,
+      "exit": 0,
+      "started_at": "2026-12-08T21:29:51.023211-08:00",
+      "finished_at": "2026-12-08T21:33:24.640020-08:00"
+    },
+    {
+      "stage": "x64-unit",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/nxvm/RunTestAggregate.ps1",
+        "-CTestPath",
+        "ctest.exe",
+        "-TestDirectory",
+        "build/.ninja/gcc-x64-release",
+        "-ParallelJobs",
+        "8",
+        "-DeadlineSeconds",
+        "600",
+        "-Route",
+        "unit"
+      ],
+      "seconds": 365.8896351000294,
+      "exit": 0,
+      "started_at": "2026-12-08T21:33:24.655356-08:00",
+      "finished_at": "2026-12-08T21:39:30.544993-08:00"
+    },
+    {
+      "stage": "x64-integration",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/nxvm/RunTestAggregate.ps1",
+        "-CTestPath",
+        "ctest.exe",
+        "-TestDirectory",
+        "build/.ninja/gcc-x64-release",
+        "-ParallelJobs",
+        "1",
+        "-DeadlineSeconds",
+        "600",
+        "-Route",
+        "integration"
+      ],
+      "seconds": 224.16602610005066,
+      "exit": 0,
+      "started_at": "2026-12-08T21:39:30.550394-08:00",
+      "finished_at": "2026-12-08T21:43:14.716425-08:00"
+    },
+    {
+      "stage": "x86-unit",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/nxvm/RunTestAggregate.ps1",
+        "-CTestPath",
+        "ctest.exe",
+        "-TestDirectory",
+        "build/.ninja/gcc-x86-release",
+        "-ParallelJobs",
+        "4",
+        "-DeadlineSeconds",
+        "600",
+        "-Route",
+        "unit"
+      ],
+      "seconds": 221.6172991998028,
+      "exit": 0,
+      "started_at": "2026-12-08T21:43:14.722477-08:00",
+      "finished_at": "2026-12-08T21:46:56.339781-08:00"
+    },
+    {
+      "stage": "x86-integration",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tools/nxvm/RunTestAggregate.ps1",
+        "-CTestPath",
+        "ctest.exe",
+        "-TestDirectory",
+        "build/.ninja/gcc-x86-release",
+        "-ParallelJobs",
+        "1",
+        "-DeadlineSeconds",
+        "600",
+        "-Route",
+        "integration"
+      ],
+      "seconds": 261.089764600154,
+      "exit": 0,
+      "started_at": "2026-12-08T21:46:56.343465-08:00",
+      "finished_at": "2026-12-08T21:51:17.433236-08:00"
+    },
+    {
+      "stage": "publish-products",
+      "command": [
+        "cmake",
+        "-DPRODUCT=all",
+        "-P",
+        "build/t594-s7/physical-read-page-release/BuildProducts.cmake"
+      ],
+      "seconds": 384.5411638999358,
+      "exit": 0,
+      "started_at": "2026-12-08T21:51:17.525835-08:00",
+      "finished_at": "2026-12-08T21:57:42.067003-08:00"
+    }
+  ],
+  "tests": {
+    "x64-unit": {
+      "passed": 717,
+      "log_sha256": "485c1d87645f833415c705a46697b05ccd6aea3ac86da6a87a1b01e42430ba00"
+    },
+    "x64-integration": {
+      "passed": 48,
+      "log_sha256": "dd60c795926126416740280236fb3671dd33b89eea86c01f037b840d296bef32"
+    },
+    "x86-unit": {
+      "passed": 717,
+      "log_sha256": "15ebc6169b4ab26d7d8bd9509dcfa7bba64e800e485c331ad93aeeb17cbdab0f"
+    },
+    "x86-integration": {
+      "passed": 48,
+      "log_sha256": "8373dd151958f01ff9b77d1c309eef8177602bc9a3e72ec7f30f7105be238010"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "083c8d93e1b4c9fb06d90a22e3c0fb3589383e407e501a46c8344ca41b752be3"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "18c00c32965cd2ea280cfee20b29213a2302489313e2dd28d917a8e819bfb717"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "a11235330cdc77f56256584a7dd263f9265c39205077f2415015efe8f93fbcf8"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "4e597f4554e74211955577a4a8f68a976f152297ce491b4a1c1094cf04a8119e"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "2979c12abb05f9a9901fec6b963be2bb4609534bbe66c987a21ce6130e5ff495"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "07ca76829f2f11c624effaae325894bfd558ff651da0db4461fc79d2319f755c"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "width": "x64",
+      "version": "0.0.0044",
+      "sha256": "ec2c3618ed3d3094c05c331a3c9bd1cdd1d5e3bcf37aaadea2b4e5102cf3f079"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "width": "x86",
+      "version": "0.0.0044",
+      "sha256": "ecbdeb39659c2cc1b76ce61cee8b0f97cfadb613dff5e406cdb0af5d5b5ea349"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "492a36c6ca8a18452b54a4ae1089b78e91e7813c9eb61a63608fac903a614986"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "34188b1f419d2fcbc1262acd504d5ffa58c6fc7250c1e4d777d88d53b2671a88"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "a6c7f0c9fd7ba29438d0a312a925e939cb8389415591c1525e22cc4aaff0227a"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "dee1b74da51ea14e1f55a4fde3e594bc21859eff6d691715380ca0fd58291106"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "width": "x64",
+      "version": "0.0.0007",
+      "sha256": "a8f10ba40c6e2ee299d072b0cd39943d7e60efa0c806ca71aa327fa6b7f46223"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "width": "x86",
+      "version": "0.0.0007",
+      "sha256": "407aeb73715e2ea5064861702a6e9a0b6903ee407b3a74f7af616f383d208f82"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "9d9ab930886b9738bd191ff3eb7ef8c5afec37737e385e1bd5eca85bf08c793a"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "sha256": "bdf85344477f7547a4bb54693b6716b17e35947986c48a6bd1f0bacf8af7d68f"
+    }
+  ],
+  "source_commit": "93dba00b6c3c8a18f77c7f6bace527d7f3cdb107",
+  "other_product_artifact_commits": {
+    "MyNES": "f783bb9a63d2e23ad3de91bc03be0c596116fa07",
+    "MyRaidenII": "a89a18840e9c24ce763696e6ce33ef7a6c9dd2f6"
+  },
+  "production_diff": {
+    "added": 76,
+    "deleted": 18,
+    "net": 58
+  },
+  "fixture_diff": {
+    "added": 8,
+    "deleted": 9,
+    "net": -1
+  },
+  "pre_pgo_evidence_sha256": {
+    "physical-read-page-outlined/focused-tests.json": "101b724783d800600ced6f053fc75adad796aed7a335986599a412846d3afeb9",
+    "physical-read-page-outlined/warm-tests.json": "15c7d2f13ed4832f9ad10f2ef829360c3c45f849e9c9e9f7b7c9ff013a1581be",
+    "physical-read-page-outlined/neutral/results.json": "ca6ef94eebb500867e555dfe546c0110d599fedecc9b939747fb5e8f4004a55e",
+    "physical-read-page-outlined/neutral/results-x64.json": "6922b2759ba64d651b3d1e0fddb79af776827864b6dd82cf8d3171a6148aa0d7",
+    "physical-read-page-outlined/screen.json": "4c61b10fc1fa5406be40486852643d5ae06eaeddb31b3678fad3a1845cbef0ad",
+    "physical-read-page-outlined-dos/results.json": "95bd382c7c5d9668cd61fc5ed9f56353b22e93bc1a5d34ec3dc4c954fc625a7f"
+  },
+  "packaged_receiving": [
+    {
+      "width": "x64",
+      "exe_sha256": "492a36c6ca8a18452b54a4ae1089b78e91e7813c9eb61a63608fac903a614986",
+      "log_sha256": "28d11425d98031b66b8372d12e8eacfcf067a137b1053d26940964c396fb29a9",
+      "min_key_make_milliseconds": 30,
+      "observed_milliseconds": {
+        "boot": 28031,
+        "first_dir": 2078,
+        "largest_key_echo": 78,
+        "pause": 32
+      },
+      "original_target_met": {
+        "boot": true,
+        "first_dir": false,
+        "key_echo": true,
+        "pause": true
+      }
+    },
+    {
+      "width": "x86",
+      "exe_sha256": "34188b1f419d2fcbc1262acd504d5ffa58c6fc7250c1e4d777d88d53b2671a88",
+      "log_sha256": "137d85dea28b631652bcae3a0071e1b08e573083956bd6dccf25494b18fa282d",
+      "min_key_make_milliseconds": 30,
+      "observed_milliseconds": {
+        "boot": 35969,
+        "first_dir": 2828,
+        "largest_key_echo": 204,
+        "pause": 0
+      },
+      "original_target_met": {
+        "boot": true,
+        "first_dir": false,
+        "key_echo": true,
+        "pause": true
+      }
+    }
+  ]
+}

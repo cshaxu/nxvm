@@ -531,3 +531,18 @@ route lowers normalized DOS DIR worker cost by 22.4% on x64 and 8.2%
 on x86, with first DIR wall times of 2.705 s and 3.407 s in the paired
 pre-PGO runs. Select the outlined classifier for full dual-width
 qualification and sixteen deployments. The release remains pending.
+
+The physical page route passes full cached Release qualification on
+x64 and x86. Each width passes 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-physical-read-page-release-results.json)
+records the sixteen deployed PE identities, source revision and the
+native DOS check of each shipped MyOB300 executable. The keyboard
+receiver waits 30 ms between make and break on both widths.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 28.031 s | 2.078 s | 78 ms | 32 ms |
+| x86 | 35.969 s | 2.828 s | 204 ms | 0 ms |
+
+S7 remains open for owner acceptance and broader execution work.
+The original latency budgets remain as recorded above.
