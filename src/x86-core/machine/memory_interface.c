@@ -51,6 +51,96 @@ lib_status x86_core_machine_set_memory_alias_decode(x86_core_machine *machine,
     return LIB_STATUS_INVALID_ARGUMENT;
 }
 
+static lib_status x86_core_machine_memory_reserve_device_provider(t_ram *ram)
+{
+    x86_core_machine_memory_device_provider *providers;
+    lib_uptr capacity;
+
+    if (ram == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (ram->connect.device_provider_count < ram->connect.device_provider_capacity) {
+        return LIB_STATUS_OK;
+    }
+    if (ram->connect.device_provider_capacity >= X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT) {
+        return LIB_STATUS_NO_MEMORY;
+    }
+    capacity = ram->connect.device_provider_capacity == 0u ?
+        X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY :
+        ram->connect.device_provider_capacity * 2u;
+    if (capacity > X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT) {
+        capacity = X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT;
+    }
+    if (ram->connect.device_provider_test_allocation != LIB_NULL) {
+        ++ram->connect.device_provider_test_allocation->attempts;
+        if (ram->connect.device_provider_test_allocation->fail) {
+            return LIB_STATUS_NO_MEMORY;
+        }
+    }
+    providers = (x86_core_machine_memory_device_provider *)lib_allocate_zero(capacity,
+        sizeof(*providers));
+    if (providers == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    if (ram->connect.device_provider_count != 0u) {
+        lib_memory_copy(providers, ram->connect.device_providers,
+            ram->connect.device_provider_count * sizeof(*providers));
+    }
+    lib_release(ram->connect.device_providers);
+    ram->connect.device_providers = providers;
+    ram->connect.device_provider_capacity = capacity;
+    return LIB_STATUS_OK;
+}
+
+lib_status x86_core_machine_memory_register_device_route(t_ram *ram,
+    const x86_core_machine_memory_device_route *route, void *owner)
+{
+    lib_status status;
+    lib_u64 end;
+
+    if (ram == LIB_NULL || route == LIB_NULL || route->bytes == 0u ||
+        route->callbacks.read == LIB_NULL || route->callbacks.write == LIB_NULL ||
+        route->callbacks.query == LIB_NULL || owner == LIB_NULL || ram->connect.mappings_frozen ||
+        (lib_u32)route->mode > X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    end = (lib_u64)route->physical_start + route->bytes;
+    if (end > (lib_u64)LIB_UINT32_MAX + 1u || ram->connect.device_provider_count >=
+            X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT)
+        return LIB_STATUS_NO_MEMORY;
+    const lib_bool overlay = route->mode != X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD;
+    if (!overlay) {
+        for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
+            const x86_core_machine_memory_device_provider *existing =
+                &ram->connect.device_providers[index];
+            const lib_u64 existing_end = (lib_u64)existing->physical_start + existing->bytes;
+
+            if (!existing->overlay && (lib_u64)route->physical_start < existing_end &&
+                (lib_u64)existing->physical_start < end)
+                return LIB_STATUS_INVALID_ARGUMENT;
+        }
+    }
+    status = x86_core_machine_memory_reserve_device_provider(ram);
+    if (status != LIB_STATUS_OK) return status;
+
+    x86_core_machine_memory_device_provider *provider =
+        &ram->connect.device_providers[ram->connect.device_provider_count++];
+    *provider = (x86_core_machine_memory_device_provider){
+        .physical_start = route->physical_start,
+        .bytes = route->bytes,
+        .read = route->callbacks.read,
+        .write = route->callbacks.write,
+        .query = route->callbacks.query,
+        .failure = route->failure,
+        .owner = owner,
+        .overlay = overlay,
+        .raw_decode = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY ||
+            route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,
+        .cpu_only = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,
+        .replacement = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT ||
+            route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
+        .partial_claim = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
+        .fallback = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK,
+    };
+    x86_core_machine_memory_order_devices(ram);
+    return LIB_STATUS_OK;
+}
+
 lib_status x86_core_machine_install_memory_device_routes(x86_core_machine *machine,
     const x86_core_machine_memory_device_route *routes, lib_size count,
     x86_core_machine_memory_write_observer observer,
@@ -85,47 +175,7 @@ lib_status x86_core_machine_install_memory_device_routes(x86_core_machine *machi
         if (status != LIB_STATUS_OK) return status;
     }
     for (lib_size index = 0u; index < count; ++index) {
-        const x86_core_machine_memory_device_route *route = &routes[index];
-
-        switch (route->mode) {
-        case X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD:
-            status = x86_core_machine_memory_register_device_provider(memory,
-                route->physical_start, route->bytes, route->callbacks.read,
-                route->callbacks.write, route->callbacks.query, owner, route->failure);
-            break;
-        case X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY:
-            status = x86_core_machine_memory_register_overlay_device_provider(memory,
-                route->physical_start, route->bytes, route->callbacks.read,
-                route->callbacks.write, route->callbacks.query, owner, route->failure);
-            break;
-        case X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY:
-        case X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY:
-            status = x86_core_machine_memory_register_raw_overlay_device_provider(
-                memory, route->physical_start, route->bytes,
-                route->callbacks.read, route->callbacks.write,
-                route->callbacks.query, owner, route->failure);
-            if (status == LIB_STATUS_OK)
-                memory->connect.device_providers[memory->connect.device_provider_count - 1u].cpu_only =
-                    route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY;
-            break;
-        case X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT:
-        case X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL:
-            status = x86_core_machine_memory_register_replacement_device_provider(memory,
-                route->physical_start, route->bytes, route->callbacks.read,
-                route->callbacks.write, route->callbacks.query, owner, route->failure);
-            if (status == LIB_STATUS_OK && route->mode ==
-                X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL)
-                memory->connect.device_providers[memory->connect.device_provider_count - 1u].partial_claim = LIB_TRUE;
-            break;
-        case X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK:
-            status = x86_core_machine_memory_register_fallback_device_provider(memory,
-                route->physical_start, route->bytes, route->callbacks.read,
-                route->callbacks.write, route->callbacks.query, owner, route->failure);
-            break;
-        default:
-            status = LIB_STATUS_INVALID_ARGUMENT;
-            break;
-        }
+        status = x86_core_machine_memory_register_device_route(memory, &routes[index], owner);
         if (status != LIB_STATUS_OK) break;
     }
     if (status == LIB_STATUS_OK && observer != LIB_NULL)

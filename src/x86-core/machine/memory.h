@@ -147,31 +147,8 @@ lib_status x86_core_machine_memory_register_mapping(t_ram *ram,
     lib_u32 backing_start, lib_size bytes, lib_u8 selected);
 lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
     x86_core_machine_memory_write_observer callback, void *owner);
-lib_status x86_core_machine_memory_register_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure);
-lib_status x86_core_machine_memory_register_overlay_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure);
-lib_status x86_core_machine_memory_register_raw_overlay_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure);
-lib_status x86_core_machine_memory_register_replacement_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure);
-lib_status x86_core_machine_memory_register_fallback_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure);
+lib_status x86_core_machine_memory_register_device_route(t_ram *ram,
+    const x86_core_machine_memory_device_route *route, void *owner);
 void x86_core_machine_memory_order_devices(t_ram *ram);
 void x86_core_machine_memory_freeze_mappings(t_ram *ram);
 /* Exclusive construction/teardown only; remove this owner's device routes and

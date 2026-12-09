@@ -505,76 +505,6 @@ static lib_status x86_core_machine_memory_validate_write_observer(const t_ram *r
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_core_machine_memory_validate_device_provider(const t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner, lib_u8 overlay)
-{
-    lib_uptr index;
-    lib_u64 end;
-
-    if (ram == LIB_NULL || bytes == 0u || read == LIB_NULL || write == LIB_NULL ||
-        query == LIB_NULL || owner == LIB_NULL || ram->connect.mappings_frozen) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    end = (lib_u64)physical_start + bytes;
-    if (end > (lib_u64)LIB_UINT32_MAX + 1u ||
-        ram->connect.device_provider_count >=
-            X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT) {
-        return LIB_STATUS_NO_MEMORY;
-    }
-    if (!overlay) {
-        for (index = 0u; index < ram->connect.device_provider_count; ++index) {
-            const x86_core_machine_memory_device_provider *existing =
-                &ram->connect.device_providers[index];
-            const lib_u64 existing_end =
-                (lib_u64)existing->physical_start + existing->bytes;
-
-            if (!existing->overlay && (lib_u64)physical_start < existing_end &&
-                (lib_u64)existing->physical_start < end) {
-                return LIB_STATUS_INVALID_ARGUMENT;
-            }
-        }
-    }
-    return LIB_STATUS_OK;
-}
-
-static lib_status x86_core_machine_memory_reserve_device_provider(t_ram *ram)
-{
-    x86_core_machine_memory_device_provider *providers;
-    lib_uptr capacity;
-
-    if (ram == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (ram->connect.device_provider_count < ram->connect.device_provider_capacity) {
-        return LIB_STATUS_OK;
-    }
-    if (ram->connect.device_provider_capacity >= X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT) {
-        return LIB_STATUS_NO_MEMORY;
-    }
-    capacity = ram->connect.device_provider_capacity == 0u ?
-        X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY :
-        ram->connect.device_provider_capacity * 2u;
-    if (capacity > X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT) {
-        capacity = X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT;
-    }
-    if (ram->connect.device_provider_test_allocation != LIB_NULL) {
-        ++ram->connect.device_provider_test_allocation->attempts;
-        if (ram->connect.device_provider_test_allocation->fail) {
-            return LIB_STATUS_NO_MEMORY;
-        }
-    }
-    providers = (x86_core_machine_memory_device_provider *)lib_allocate_zero(capacity,
-        sizeof(*providers));
-    if (providers == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    if (ram->connect.device_provider_count != 0u) {
-        lib_memory_copy(providers, ram->connect.device_providers,
-            ram->connect.device_provider_count * sizeof(*providers));
-    }
-    lib_release(ram->connect.device_providers);
-    ram->connect.device_providers = providers;
-    ram->connect.device_provider_capacity = capacity;
-    return LIB_STATUS_OK;
-}
 static void x86_core_machine_memory_append_write_observer(t_ram *ram,
     x86_core_machine_memory_write_observer callback, void *owner)
 {
@@ -605,34 +535,6 @@ void x86_core_machine_memory_order_devices(t_ram *ram)
     }
 }
 
-static void x86_core_machine_memory_append_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure, lib_u8 overlay,
-    lib_u8 raw_decode, lib_u8 replacement, lib_u8 fallback)
-{
-    x86_core_machine_memory_device_provider *provider =
-        &ram->connect.device_providers[ram->connect.device_provider_count++];
-
-    provider->physical_start = physical_start;
-    provider->bytes = bytes;
-    provider->read = read;
-    provider->read_instruction = LIB_NULL;
-    provider->cache_probe = LIB_NULL;
-    provider->write = write;
-    provider->query = query;
-    provider->failure = failure;
-    provider->owner = owner;
-    provider->overlay = overlay;
-    provider->raw_decode = raw_decode;
-    provider->cpu_only = LIB_FALSE;
-    provider->replacement = replacement;
-    provider->partial_claim = LIB_FALSE;
-    provider->fallback = fallback;
-    x86_core_machine_memory_order_devices(ram);
-}
-
 lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
     x86_core_machine_memory_write_observer callback, void *owner)
 {
@@ -641,91 +543,6 @@ lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
 
     if (status != LIB_STATUS_OK) return status;
     x86_core_machine_memory_append_write_observer(ram, callback, owner);
-    return LIB_STATUS_OK;
-}
-
-lib_status x86_core_machine_memory_register_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure)
-{
-    lib_status status = x86_core_machine_memory_validate_device_provider(ram,
-        physical_start, bytes, read, write, query, owner, LIB_FALSE);
-
-    if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_memory_reserve_device_provider(ram);
-    if (status != LIB_STATUS_OK) return status;
-    x86_core_machine_memory_append_device_provider(ram, physical_start, bytes, read,
-        write, query, owner, failure, LIB_FALSE, LIB_FALSE, LIB_FALSE, LIB_FALSE);
-    return LIB_STATUS_OK;
-}
-
-lib_status x86_core_machine_memory_register_overlay_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure)
-{
-    lib_status status = x86_core_machine_memory_validate_device_provider(ram,
-        physical_start, bytes, read, write, query, owner, LIB_TRUE);
-
-    if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_memory_reserve_device_provider(ram);
-    if (status != LIB_STATUS_OK) return status;
-    x86_core_machine_memory_append_device_provider(ram, physical_start, bytes, read,
-        write, query, owner, failure, LIB_TRUE, LIB_FALSE, LIB_FALSE, LIB_FALSE);
-    return LIB_STATUS_OK;
-}
-
-lib_status x86_core_machine_memory_register_raw_overlay_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure)
-{
-    lib_status status = x86_core_machine_memory_validate_device_provider(ram,
-        physical_start, bytes, read, write, query, owner, LIB_TRUE);
-
-    if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_memory_reserve_device_provider(ram);
-    if (status != LIB_STATUS_OK) return status;
-    x86_core_machine_memory_append_device_provider(ram, physical_start, bytes, read,
-        write, query, owner, failure, LIB_TRUE, LIB_TRUE, LIB_FALSE, LIB_FALSE);
-    return LIB_STATUS_OK;
-}
-
-lib_status x86_core_machine_memory_register_replacement_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure)
-{
-    lib_status status = x86_core_machine_memory_validate_device_provider(ram,
-        physical_start, bytes, read, write, query, owner, LIB_TRUE);
-
-    if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_memory_reserve_device_provider(ram);
-    if (status != LIB_STATUS_OK) return status;
-    x86_core_machine_memory_append_device_provider(ram, physical_start, bytes, read,
-        write, query, owner, failure, LIB_TRUE, LIB_FALSE, LIB_TRUE, LIB_FALSE);
-    return LIB_STATUS_OK;
-}
-
-lib_status x86_core_machine_memory_register_fallback_device_provider(t_ram *ram,
-    lib_u32 physical_start, lib_size bytes,
-    x86_core_machine_memory_device_read read, x86_core_machine_memory_device_write write,
-    x86_core_machine_memory_device_query query, void *owner,
-    x86_core_machine_memory_device_failure_observer failure)
-{
-    lib_status status = x86_core_machine_memory_validate_device_provider(ram,
-        physical_start, bytes, read, write, query, owner, LIB_TRUE);
-
-    if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_memory_reserve_device_provider(ram);
-    if (status != LIB_STATUS_OK) return status;
-    x86_core_machine_memory_append_device_provider(ram, physical_start, bytes, read,
-        write, query, owner, failure, LIB_TRUE, LIB_FALSE, LIB_FALSE, LIB_TRUE);
     return LIB_STATUS_OK;
 }
 
