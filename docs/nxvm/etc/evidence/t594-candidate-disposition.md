@@ -4342,3 +4342,71 @@ neutral and DOS receipts as
 `f0a285b3d24e473b2b21d6e0f5c53044d7c6080e6d71c2a31647e4524dd4967a`,
 `6016d879691ba212c113c70355908915f71c58d33ded2bc99591d5ec5e497eed` and
 `dee1969e523b8cee630047b16ca558b8cdc1d1b56da6115f7aa2a64e18f805ec`.
+
+### Separate transaction diagnostic work from host layout
+
+Production writes the two private transaction outcome counters. The only
+readers are five Machine fixtures. A scratch version deletes both counters
+and their increments. The existing trace supplies commit and cancel to
+tests and proves preview nonpublication through the sequence. No runtime
+consumer, transaction owner or phase changes. The production draft deletes
+four lines. On the existing Release widths, transaction state changes
+104 → 80 bytes on x64 and 96 → 72 bytes on x86. Machine storage falls 24
+bytes on both. All five affected fixtures pass on both widths. Fixture
+receipt SHA-256 is
+`b9b599f69cdee4ab829f183a94f355294b1c8a57fd36ba382a4c67f6cb3fbfbc`.
+
+Every fixed-firmware comparison matches 2,000,000 retirements, 12,429,020
+guest ticks and trace `4b81a34b5fd72b2a`. Remove only the COMMIT increment
+in the CPU-bus object while preserving layout and all other archives.
+Mean host cycles change -1.25% on x64 and +0.06% on x86. The independent
+read-payload guard changes +0.34% and +2.16%. The x86 code removes the
+three unobserved detail stores but sends the ordinary path to a more
+distant basic block. Source and disassembly show changed control flow.
+The sample alone cannot assign the observed cost to that jump.
+
+| Counter-free Machine comparison | x64 | x86 |
+| --- | ---: | ---: |
+| Same-recipe initial compact comparison | +2.61% | +2.28% |
+| Recheck compact in rotated layout control | -1.86% | +2.09% |
+| Retain former counter slots in layout control | -1.12% | +3.85% |
+| Recheck compact in rotated timeline control | -0.85% | +2.24% |
+| Compact, place transaction before timeline | +4.01% | +2.10% |
+
+The slot-preserving comparator verifies equal offsets for the transaction,
+its external-cycle and observer fields, elapsed time, CPU, memory and
+attachment. It does not recover the x86 cost. The separate timeline
+relocation keeps the compact size and the original trace. Moving hot
+transaction fields nearer the start does not recover x86 and costs more
+on x64 in that comparison. Both alternate layouts stay in scratch.
+Do not retain unused fields or add mandatory padding as a production fix.
+
+Comparison SHA-256 values in order are
+`8b2e4ba817f8910acdafb20bcd9615827b17cd195e9fe45d6a0ef3a258894a9c`
+(COMMIT increment),
+`2b78cbc4146a98e677b7aba4e481f3496af25904f7107afc728c5d4debbb7f44`
+(read payload),
+`b9657b9f761eb39a824b28ff624dac5e4b6ce9069e3bd07eb561f31f0a255eed`
+(initial compact),
+`f946e16d3849a4cdf29695e7223183c2b75130562f5f529690e4da84a0b146d8`
+(layout control) and
+`19aa4670225a12cf90ce2c12de432ecd415de40dbf735c3e60e7a30a42ee46c7`
+(timeline control).
+
+Complete one no-PGO real DOS pair per host width with the exact compact
+archive, keeping the other link inputs identical. Both paths boot,
+complete DIR, echo keys and pause.
+
+| Host | DOS VER before → compact | First DIR before → compact | Boot cycles per retirement | DIR cycles per retirement |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 35.124 → 35.171 s | 2.666 → 2.745 s | +1.59% | +3.39% |
+| x86 | 43.223 → 43.533 s | 3.293 → 3.320 s | +0.02% | +1.45% |
+
+The compact draft has less state and verified behavior. The repeated
+x86 firmware cost and adverse full-guest comparisons prevent release
+selection now. Preserve the test migration in scratch for the next
+isolated transaction change. The slot and timeline controls rule out
+those particular layout remedies. They do not assign a single cause.
+The released RAM write-page optimization remains the comparison baseline.
+DOS receipt SHA-256 is
+`248931c6b53374773f7548c65691bff22d7203174224a29e40752e558991fa17`.

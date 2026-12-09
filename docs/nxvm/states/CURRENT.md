@@ -634,3 +634,10 @@ receiver waits 30 ms between make and break on both widths.
 
 S7 remains open for owner acceptance and broader execution work.
 The original latency budgets remain as recorded above.
+
+The [transaction counter and layout experiments](../etc/evidence/t594-candidate-disposition.md#separate-transaction-diagnostic-work-from-host-layout)
+show a 24-byte Machine reduction and passing targeted fixtures. The
+counter-free links still incur repeated x86 firmware cost and adverse
+paired DOS results. The two layout controls do not recover it. Keep
+P141 deployed and carry forward the trace-based fixture changes only
+with a counter-free production batch that clears performance receiving.
