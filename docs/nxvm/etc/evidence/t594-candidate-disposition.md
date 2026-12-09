@@ -4781,3 +4781,51 @@ The same-layout traces, Machine fixture and DOS receipts hash to
 `bdddf1c5c0358e93b2600e6c40a29b4f6b53ff5dfefb91802a7fa7f6693c425c`,
 `3d2293340eb3fffdde397127df7aa77375308e945db1f2eeab3e284110350e06`,
 and `17dabb602a244e5186c0ad85556042b4c696d95f60877a3d0a05a7dfe4f89d65`.
+
+### Call the existing reader for a proved immutable ROM page
+
+The ranked page cache proves that a complete page is covered by
+one immutable ROM reader. This also proves that there is no
+separate instruction-read callback and that the ordinary immutable
+reader accepts the span. Call that same reader directly from the
+private Machine memory implementation. Other routes retain the
+existing ranked resolver, instruction-read fallback and terminal
+failure reporting. Registration, invalidation, trace, cache contents,
+guest waits and CPU transactions retain their owners. Production is
++7/-6 lines over three files, plus three manifest entries. The only
+new declaration is private to the Machine memory implementation.
+
+Both widths pass the five existing Machine memory checks, including
+ordinary RAM, mapped spans, ROM transactions, inspection and
+prefetch boundary behavior. They match the fixed firmware result of
+2,000,000 retirements, 12,429,020 ticks and trace `4b81a34b5fd72b2a`.
+Before PGO the two paired firmware results reduce mean host cycles
+2.55% on x64 and 1.59% on x86. The linked warm ROM path inlines the
+known reader up to the existing copy, bypassing the indirect callback
+and generic fallbacks. The x64 routed-read symbol grows from 1,296 to
+1,472 aligned bytes. The x86 symbol shrinks from 1,440 to 1,408 bytes.
+
+| Host and order | DOS VER reference / draft | First DIR reference / draft | DIR cycles per guest retirement |
+| --- | ---: | ---: | ---: |
+| x86 reference first | 42.603 / 41.237 s | 2.980 / 2.833 s | 1,757 / 1,680 |
+| x64 draft first | 32.420 / 30.430 s | 2.419 / 2.581 s | 1,419 / 1,464 |
+| x64 reference first | 36.906 / 36.053 s | 3.011 / 2.485 s | 1,687 / 1,441 |
+
+The short neutral receivers retain the same RAM, ROM and 486SX cache
+checkpoints. x64 ROM cycle median falls 20.18% and x86 ROM changes
++0.97%. The other initial medians change +2.41% and -3.67% on x64
+and -1.75% and +3.29% on x86 for RAM and cache respectively. Six
+alternating x86 cache pairs with the same binaries reduce median
+cycles 6.28%. The initial cache cost and x64 DIR increase do not
+repeat. Select this candidate for full cached Release qualification.
+The one-second DIR goal remains unmet in all these pre-PGO runs.
+
+Focused, shape, fixed-work, neutral, cache repeat and DOS receipts
+respectively hash to
+`8c823dc0bb2ab87836b96e9eec9a562ae2d262917fc48d0024df1253074a0c7e`,
+`887dfe69a62dbcef69db06085b480ac23cb2c9a0caf31515a695eae153e09fde`,
+`bf01eb537637d1fb0030d92298618961ec9d0a087e05235560975bd5f0ff59ee`,
+`d4c1b6100b83a90864a57065831c0ef9d5a75b3e6b9b27cd55c3ce9f8a99612a`,
+`75f6d6d290d107b64d25e4901612ccbf84aac4e3e43765bdfe75c865b7916b60`,
+`b43dd7ffce858ad9220fc199b0cfa54e0412af8ad5d3dd4d44430a8c8646f31b`,
+and `f4c319f997961614c34c3daa611fa9d6d14a6273e1bbf69e15393ff51a74cace`.

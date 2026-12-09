@@ -671,3 +671,18 @@ receiver waits 30 ms between make and break on both widths.
 
 S7 remains open for owner acceptance and broader execution work.
 The original latency budgets remain as recorded above.
+
+The proved immutable-ROM read dispatch passes full cached Release qualification on
+x64 and x86. Each width passes 717 unit tests and 48 integration
+tests. The [release receipt](../etc/evidence/t594-s7-proved-rom-direct-reader-release-results.json)
+records the sixteen deployed PE identities, source revision and the
+native DOS check of each shipped MyOB300 executable. The keyboard
+receiver waits 30 ms between make and break on both widths.
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 29.985 s | 2.063 s | 172 ms | 359 ms |
+| x86 | 65.906 s | 3.031 s | 219 ms | 391 ms |
+
+S7 remains open for owner acceptance and broader execution work.
+The original latency budgets remain as recorded above.
