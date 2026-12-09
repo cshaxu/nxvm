@@ -3111,3 +3111,33 @@ input and presentation diagnosis and do not identify the loss boundary.
 - `selection-check/x86-prior` log SHA-256 `8279f2ed8aacd08a463c612e9ad877e0afe714764d4e0d0263475e998297c3da`
 - `key-echo/x86-selected` log SHA-256 `70c82047fca831c41690db5a583d558e827480c39a5f86ec80e66cee15d42b56`
 - `key-echo/x86-prior` log SHA-256 `9ce075fe5f7e422aa2d9db3780aa2c445e7b32bfb50d1956114443cce4cd5c7c`
+
+The bulk viewport receiver observes all fourteen x86 key echoes on both
+release artifacts, with 46–141 ms on P95 and 15–140 ms on P108. It
+reaches the DOS prompt in 39.375 / 37.657 s and finishes the first DIR
+in 3.157 / 3.172 s, P95 / P108. Each key follows a visible echo in this
+test. It verifies paced interaction and does not dismiss the missing
+character observed in the earlier 20 ms fixed-cadence test. These are
+packaged EXEs with native Console presentation and separate from the
+instrumented receiver. No RDP or Window test is claimed. Log SHA-256
+values are
+`6ce905992c56da8ee6fbf0ce7f87b8fb2d4012916eeb3905fec496f99556562f`
+(P95) and
+`94bfdb9229936bf051c5da1580ea050fd96f3dd196429eb51a59fa93dbc664b6`
+(P108).
+
+### Screen the sufficient deadline condition independently
+
+The simpler cutoff passes both the scheduler and Board display authority
+receivers on x86 and x64. The exact-clock fallback uses the existing
+interface. The two no-PGO fixed firmware arms match at two million
+retirements, 12,429,020 guest ticks and trace `4b81a34b5fd72b2a`.
+The paired mean process CPU times are 1.961 / 2.102 s on x64 and
+2.453 / 2.430 s on x86. Thus the fewer conversions alone do not justify
+publishing this linked shape. In x64 code generation the selector is
+still inlined, the Board applies the condition before its exact call,
+and Board and clock entry addresses have moved. Isolate the comparison
+using one linked x64 image before assigning the measured increase to
+the predicate or layout. No candidate EXE is released. Timing receipt
+SHA-256 is
+`65043864771223b3bc680972b6281e8b8b9253054acfc501a59734d27c416f9f`.
