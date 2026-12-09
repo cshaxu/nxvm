@@ -538,6 +538,12 @@ lib_i32 main(void)
             (lib_uptr)bytes, 1u, LIB_TRUE) != LIB_STATUS_IO_ERROR || probe.reads != 0u;
         probe.query_status = LIB_STATUS_OK;
         failed |= x86_core_machine_signal_address_clear_mask(machine, 0u) != LIB_STATUS_OK;
+        failed |= x86_core_machine_cpu_bus.query_cache_memory(machine, 0x00ffffffu,
+            X86_CORE_CPU_CACHE_FILL_PROBE, &cache) != LIB_STATUS_OK || cache.address != 0x00ffffffu ||
+            !cache.fill_enabled;
+        failed |= x86_core_machine_cpu_bus.query_cache_memory(machine, 0x01000000u,
+            X86_CORE_CPU_CACHE_FILL_PROBE, &cache) != LIB_STATUS_OK || cache.address != 0x01000000u ||
+            cache.fill_enabled;
         failed |= x86_core_machine_cpu_bus.query_cache_memory(machine, 0x103010u,
             X86_CORE_CPU_CACHE_FILL_PROBE, &cache) != LIB_STATUS_OK || cache.address != 0x103010u;
         failed |= x86_core_machine_signal_address_clear_mask(machine, 0x00100000u) != LIB_STATUS_OK;

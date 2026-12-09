@@ -11,6 +11,7 @@
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK 0xffu
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM 1u
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM 2u
+#define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE 128u
 #define X86_CORE_MACHINE_MEMORY_PAGE_BYTES (1u << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT)
 
 static const x86_core_machine_memory_route_page *
@@ -153,9 +154,12 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
     const x86_core_machine_memory_device_provider **out_provider,
     lib_u32 *out_provider_physical,
     lib_size *out_offset, lib_bool cpu_access, t_ram_data *cache,
-    lib_bool *out_partial_candidate)
+    lib_bool *out_partial_candidate,
+    const x86_core_machine_memory_device_provider *known_provider)
 {
     lib_uptr index;
+    lib_u64 candidates = 0u;
+    const x86_core_machine_memory_device_provider *provider;
     lib_u32 wrapped;
     lib_status status;
     lib_u64 physical_end, wrapped_end;
@@ -168,12 +172,19 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     physical_end = (lib_u64)physical + bytes;
+    /* The page hint proves identity decode and one whole-page candidate.
+     * Its live query still runs in the common candidate loop. */
+    if (known_provider != LIB_NULL) {
+        wrapped = physical;
+        wrapped_end = physical_end;
+        provider = known_provider;
+        goto query_proved_span;
+    }
     /* Raw ranges are immutable between registration-order rebuilds. */
     const lib_uptr raw_count = physical < ram->connect.raw_provider_first ?
         0u : ram->connect.device_provider_count;
     for (index = 0u; index < raw_count; ++index) {
-        const x86_core_machine_memory_device_provider *provider =
-            &ram->connect.device_providers[index];
+        provider = &ram->connect.device_providers[index];
 
         if (!provider->raw_decode || (provider->cpu_only && !cpu_access) ||
             physical < provider->physical_start ||
@@ -210,16 +221,16 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
         *out_provider_physical = wrapped;
         return LIB_STATUS_OK;
     }
-    lib_u64 candidates = x86_core_machine_memory_route_candidates(ram, cache,
+    candidates = x86_core_machine_memory_route_candidates(ram, cache,
         wrapped, bytes);
     while (candidates != 0u) {
         index = x86_core_machine_memory_first_candidate(candidates);
         candidates &= candidates - 1u;
-        const x86_core_machine_memory_device_provider *provider =
-            &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];
+        provider = &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];
         if (provider->cpu_only && !cpu_access) continue;
         if (wrapped >= provider->physical_start &&
             wrapped_end - provider->physical_start <= provider->bytes) {
+query_proved_span:
             status = provider->query(provider->owner, wrapped, bytes, access);
             if (status == LIB_STATUS_OK) {
                 *out_provider = provider;
@@ -249,9 +260,22 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
     return LIB_STATUS_OK;
 }
 
+static lib_bool x86_core_machine_memory_has_alias_overlap(const t_ram *ram,
+    lib_u32 physical, lib_u64 end)
+{
+    for (lib_uptr index = 0u; index < ram->connect.mapping_count; ++index) {
+        const x86_core_machine_memory_mapping *mapping = &ram->connect.mappings[index];
+
+        if ((lib_u64)physical < (lib_u64)mapping->physical_start + mapping->bytes &&
+            mapping->physical_start < end) return LIB_TRUE;
+    }
+    return LIB_FALSE;
+}
+
 /* A contiguous ordinary backing range must exclude aliases and device
  * windows, and must preserve the physical addresses of all bytes. */
-static lib_bool x86_core_machine_memory_is_plain_span(const t_ram *ram, lib_u32 physical, lib_uptr bytes)
+static lib_bool x86_core_machine_memory_is_plain_span(const t_ram *ram,
+    lib_u32 physical, lib_uptr bytes, lib_bool check_aliases)
 {
     const lib_u64 end = (lib_u64)physical + bytes;
     const lib_u32 mask = ram->data.address_clear_mask;
@@ -260,12 +284,8 @@ static lib_bool x86_core_machine_memory_is_plain_span(const t_ram *ram, lib_u32 
     if (mask != 0u && end > (mask & (~mask + 1u)) &&
         (lib_u64)physical <= ram->connect.address_decode.last &&
         end > ram->connect.address_decode.first) return LIB_FALSE;
-    for (lib_uptr index = 0u; index < ram->connect.mapping_count; ++index) {
-        const x86_core_machine_memory_mapping *mapping = &ram->connect.mappings[index];
-
-        if ((lib_u64)physical < (lib_u64)mapping->physical_start + mapping->bytes &&
-            mapping->physical_start < end) return LIB_FALSE;
-    }
+    if (check_aliases && x86_core_machine_memory_has_alias_overlap(ram, physical, end))
+        return LIB_FALSE;
     /* An empty cached physical page has no registered device window. */
     if (ram->connect.mappings_frozen &&
         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
@@ -305,23 +325,30 @@ static lib_bool x86_core_machine_memory_higher_provider(
  * Keep the selected span's provider until a higher partial claim is proven. */
 static lib_status x86_core_machine_memory_resolve_span(t_ram *ram,
     lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access,
-    const x86_core_machine_memory_device_provider **out_provider, lib_u32 *out_provider_physical,
+    const x86_core_machine_memory_device_provider **provider_route, lib_u32 *out_provider_physical,
     lib_size *out_offset, lib_bool cpu_access, lib_bool *out_split)
 {
+    const x86_core_machine_memory_device_provider *known_provider = *provider_route;
     lib_bool partial_candidate = LIB_FALSE;
+
+    /* Consume the page hint and leave the result empty until resolution
+     * identifies an owner. */
+    *provider_route = LIB_NULL;
     lib_status status = x86_core_machine_memory_route_resolve(ram, physical, bytes,
-        access, LIB_TRUE, out_provider, out_provider_physical, out_offset, cpu_access, &ram->data,
-        bytes > 1u ? &partial_candidate : LIB_NULL);
-    const x86_core_machine_memory_device_provider *provider = *out_provider;
+        access, LIB_TRUE, provider_route, out_provider_physical, out_offset, cpu_access, &ram->data,
+        bytes > 1u ? &partial_candidate : LIB_NULL, known_provider);
+    const x86_core_machine_memory_device_provider *provider = *provider_route;
 
     if (status != LIB_STATUS_OK && (status != LIB_STATUS_INTERNAL_ERROR || provider != LIB_NULL))
         return status;
-    *out_split = (provider == LIB_NULL || !provider->raw_decode) &&
+    /* A page hint already proves identity decode for every byte. */
+    *out_split = known_provider == LIB_NULL &&
+        (provider == LIB_NULL || !provider->raw_decode) &&
         x86_core_machine_memory_crosses_decode(ram, physical, bytes);
     if (*out_split) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK || bytes <= 1u) return status;
 
-    if (provider == LIB_NULL ? x86_core_machine_memory_is_plain_span(ram, physical, bytes) :
+    if (provider == LIB_NULL ? x86_core_machine_memory_is_plain_span(ram, physical, bytes, LIB_TRUE) :
         provider->raw_decode || (!partial_candidate &&
             bytes <= (lib_u64)LIB_UINT32_MAX + 1u - *out_provider_physical))
         return LIB_STATUS_OK;
@@ -331,7 +358,7 @@ static lib_status x86_core_machine_memory_resolve_span(t_ram *ram,
         lib_u32 single_physical;
         status = x86_core_machine_memory_route_resolve(ram,
             physical + (lib_u32)index, 1u, access, provider == LIB_NULL,
-            &single_provider, &single_physical, &single_offset, cpu_access, &ram->data, LIB_NULL);
+            &single_provider, &single_physical, &single_offset, cpu_access, &ram->data, LIB_NULL, LIB_NULL);
 
         if (status != LIB_STATUS_OK) {
             if (provider == LIB_NULL) return status;
@@ -582,7 +609,7 @@ static lib_u8 x86_core_machine_memory_classify_read_page(t_ram *ram, lib_u32 sta
     const lib_u64 end = (lib_u64)start + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
 
     if (end <= ram->connect.installed_bytes &&
-        x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {
+        x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES, LIB_TRUE)) {
         return X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM;
     }
     if (ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&
@@ -595,33 +622,37 @@ static lib_u8 x86_core_machine_memory_classify_read_page(t_ram *ram, lib_u32 sta
                 x86_core_machine_memory_first_candidate(mask)];
             const x86_core_machine_memory_device_provider *provider = &ram->connect.device_providers[index];
 
-            if (start >= provider->physical_start && end - provider->physical_start <= provider->bytes &&
-                x86_core_machine_rom_mapping_proves_read_span(provider, start,
-                    X86_CORE_MACHINE_MEMORY_PAGE_BYTES))
-                return X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM + index;
+            if (start >= provider->physical_start && end - provider->physical_start <= provider->bytes) {
+                if (x86_core_machine_rom_mapping_proves_read_span(provider, start,
+                        X86_CORE_MACHINE_MEMORY_PAGE_BYTES))
+                    return X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM + index;
+                if (!provider->raw_decode && !provider->cpu_only)
+                    return (lib_u8)(X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE + index);
+            }
         }
     }
     return 0u;
 }
 
-/* A physical page entry proves a plain RAM span or a sole immutable ROM
- * reader. It stores neither data nor a dynamic provider's acceptance. */
+/* A physical page entry proves a plain RAM span or one device route.
+ * It stores neither data nor a dynamic provider's acceptance. */
 static lib_u8 x86_core_machine_memory_page_read_route(t_ram *ram,
     lib_u32 physical, lib_uptr bytes, lib_bool populate)
 {
     const lib_u32 page = physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
-    const lib_u32 start = page << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
     const lib_u32 key = (page + 1u) << X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_BITS;
     const lib_u32 current = ram->data.read_page_keys[0];
     const lib_u32 previous = ram->data.read_page_keys[1];
 
-    if (bytes > X86_CORE_MACHINE_MEMORY_PAGE_BYTES - (physical - start)) return 0u;
+    if (bytes > X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
+        (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) return 0u;
     if ((current ^ key) <= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK)
         return (lib_u8)current;
     if ((previous ^ key) <= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK)
         return (lib_u8)previous;
     if (!populate || !ram->connect.mappings_frozen || ram->connect.backing == 0u) return 0u;
-    const lib_u8 route = x86_core_machine_memory_classify_read_page(ram, start);
+    const lib_u8 route = x86_core_machine_memory_classify_read_page(ram,
+        page << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT);
     ram->data.read_page_keys[1] = current;
     ram->data.read_page_keys[0] = key | route;
     return route;
@@ -646,12 +677,15 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
         goto copy_backing;
     }
     if (page_route >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM &&
+        page_route < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE &&
         (cpu_access == LIB_FALSE || cpu_access == LIB_TRUE)) {
         provider = &ram->connect.device_providers[
             page_route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM];
         provider_physical = physical;
         goto read_provider;
     }
+    if (page_route >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE)
+        provider = &ram->connect.device_providers[page_route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE];
     lib_bool split;
     status = x86_core_machine_memory_resolve_span(ram, physical, byte,
         X86_CORE_MACHINE_MEMORY_ACCESS_READ, &provider, &provider_physical,
@@ -861,7 +895,7 @@ lib_status x86_core_machine_memory_query_physical(const t_ram *ram,
 
     if (out_route == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_core_machine_memory_route_resolve(ram, physical, bytes, access,
-        LIB_TRUE, &provider, &provider_physical, &offset, cpu_access, LIB_NULL, LIB_NULL);
+        LIB_TRUE, &provider, &provider_physical, &offset, cpu_access, LIB_NULL, LIB_NULL, LIB_NULL);
     if (status != LIB_STATUS_OK) return status;
     *out_route = provider == LIB_NULL ? X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM :
         X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER;
@@ -885,16 +919,11 @@ lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
     *out_fill_enabled = LIB_FALSE;
     if (reset_fetch || !check_fill) return LIB_STATUS_OK;
     first = *out_address & ~15u;
-    for (lib_uptr index = 0u; index < ram->connect.mapping_count; ++index) {
-        const x86_core_machine_memory_mapping *mapping = &ram->connect.mappings[index];
-        if ((lib_u64)first < (lib_u64)mapping->physical_start + mapping->bytes &&
-            (lib_u64)mapping->physical_start < (lib_u64)first + 16u)
-            return LIB_STATUS_OK;
-    }
-    if (x86_core_machine_memory_is_plain_span(ram, first, 16u)) {
-        lib_size offset;
-        *out_fill_enabled = x86_core_machine_memory_offset(ram, first, first, 16u, &offset) ==
-            LIB_STATUS_OK && offset == first;
+    if (x86_core_machine_memory_has_alias_overlap(ram, first, (lib_u64)first + 16u))
+        return LIB_STATUS_OK;
+    if (x86_core_machine_memory_is_plain_span(ram, first, 16u, LIB_FALSE)) {
+        *out_fill_enabled = ram->connect.backing != 0u && first <= ram->connect.installed_bytes &&
+            16u <= ram->connect.installed_bytes - first;
         return LIB_STATUS_OK;
     }
     for (lib_u32 byte = 0u; byte < 16u; ++byte) {
@@ -903,7 +932,7 @@ lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
         lib_size offset;
         lib_status status = x86_core_machine_memory_route_resolve(ram, first + byte,
             1u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, LIB_FALSE, &provider,
-            &provider_physical, &offset, LIB_TRUE, LIB_NULL, LIB_NULL);
+            &provider_physical, &offset, LIB_TRUE, LIB_NULL, LIB_NULL, LIB_NULL);
 
         /* A failed speculative line query disables fills. The requested data
          * access still reports its own route failure through the normal bus. */
@@ -931,7 +960,7 @@ lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
         lib_size line_offset;
         const lib_status status = x86_core_machine_memory_route_resolve(ram,
             first, 16u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, LIB_FALSE,
-            &line_provider, &line_physical, &line_offset, LIB_TRUE, LIB_NULL, LIB_NULL);
+            &line_provider, &line_physical, &line_offset, LIB_TRUE, LIB_NULL, LIB_NULL, LIB_NULL);
 
         /* The actual fill is a whole-line access; it must not select a
          * different provider from the bytewise route proof. */

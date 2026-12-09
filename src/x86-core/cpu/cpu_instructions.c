@@ -19559,11 +19559,10 @@ static void ExecInit(x86_core_cpu_execution_context *context)
 
         x86_core_cpu_execution_invalidate_prefetch(context);
         if (prefetch_bytes > page_bytes) prefetch_bytes = (lib_u8)page_bytes;
-        if (cpu_state.data.eip <= cpu_state.data.cs.limit &&
-            (lib_u64)cpu_state.data.cs.limit - cpu_state.data.eip + 1u <
-                prefetch_bytes) {
-            prefetch_bytes = (lib_u8)((lib_u64)
-                cpu_state.data.cs.limit - cpu_state.data.eip + 1u);
+        if (cpu_state.data.eip <= cpu_state.data.cs.limit) {
+            const lib_u32 remaining = cpu_state.data.cs.limit - cpu_state.data.eip;
+
+            if (remaining < prefetch_bytes) prefetch_bytes = (lib_u8)(remaining + 1u);
         }
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
             (instruction_state.data.linear & 1u) && prefetch_bytes > 1u &&
