@@ -2639,3 +2639,24 @@ The producer receipt SHA-256 values are
 `4db543b24762a736e3c7bc139dc697513fec38f85e5394ef14c7c7e22bc0d613` (tests),
 `dd1f4dbd32ed71a4588b2cbf3041fa699c3cc4ac4ac994d3573dce3fda5c420c` (x86 split),
 and `72b5fa15467ea9a160aed5f5c3fc57d6d4a4d81f4a869cb371f6f744ecdcdb59` (firmware comparison).
+
+The first paired no-PGO MyOB300 boot used the same disposable media and
+inherited host affinity. Each arm reached DOS VER, completed DIR, echoed
+ten keys (at most 32 ms) and paused (at most 16 ms).
+
+| Host | DOS VER, old / producer | First DIR, old / producer | Worker cycles per DIR retirement, old / producer |
+| --- | ---: | ---: | ---: |
+| x64 | 33.139 / 35.152 s | 2.559 / 2.675 s | 1,514 / 1,596 |
+| x86 | 54.551 / 51.275 s | 3.342 / 4.212 s | 2,010 / 2,478 |
+
+This real receiving case uses a 386SX guest throughout and cannot enter
+the prefix change. The fixed guest checkpoint still matches. The
+interactive run retires slightly different numbers of guest instructions,
+so the worker-cycle figure is normalized per retirement and no claim is
+made that the full interactive traces match. Preserve the producer source
+reduction as an active candidate. Isolate its 486SX benefit with the same
+linked image and a diagnostic-only selector, then control the layout of
+the shared CPU path when checking the real receiving regression. Uniform
+alignment and a combined release are not supported by these results.
+The DOS comparison receipt SHA-256 is
+`7934586f27a6d4dab94b0488e7c0fbd8e6584e4d07d9f2ac68438304f3d7a01c`.
