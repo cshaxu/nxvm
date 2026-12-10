@@ -59,6 +59,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S18 | Resolve remaining memory/device calculation costs | Decide RTC periodic arithmetic, KBC observation and page geometry/proof candidates using current code, dual-width finite proof and no-PGO fixed work; no speculative production change. |
 | S19 | Replace periodic-rate division with the proven shift representation | Preserve all RTC rate/phase/IRQ behavior, reuse existing regressions, qualify both widths and all sixteen releases; no keyboard or memory-cache redesign. |
 | S20 | Resolve protected operand range-check duplication | Prove current segment admission/error semantics, screen one narrow-bound representation without PGO on both widths, and decide it against actual generated work. No production or artifact change during research. |
+| S21 | Attribute desktop operand and video-memory transaction cost | Follow actual CPU-to-Core-to-device reads/writes, prove any repeated-work reduction on fixed no-PGO workloads, preserve lanes/observation/ordering; use the icon phase as receiving evidence, not DIR alone. Bounded research before production selection. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
