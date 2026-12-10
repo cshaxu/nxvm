@@ -1,0 +1,31 @@
+{
+  "actual_process_exit_verified": true,
+  "preview": [
+    {
+      "Target": "t594-s23",
+      "Bytes": 20250473,
+      "Files": 240,
+      "Deleted": false
+    },
+    {
+      "Target": "t594-s24",
+      "Bytes": 19225437,
+      "Files": 55,
+      "Deleted": false
+    }
+  ],
+  "removed": [
+    {
+      "Target": "t594-s23",
+      "Bytes": 20250473,
+      "Files": 240,
+      "Deleted": true
+    },
+    {
+      "Target": "t594-s24",
+      "Bytes": 19225437,
+      "Files": 55,
+      "Deleted": true
+    }
+  ]
+}
