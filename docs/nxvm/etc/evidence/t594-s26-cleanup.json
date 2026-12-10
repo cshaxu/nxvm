@@ -1,0 +1,45 @@
+{
+    "preview":  [
+                    {
+                        "Target":  "t594-s25",
+                        "Bytes":  21715384,
+                        "Files":  172,
+                        "Deleted":  false
+                    },
+                    {
+                        "Target":  "t594-s26",
+                        "Bytes":  160238313,
+                        "Files":  84,
+                        "Deleted":  false
+                    }
+                ],
+    "reviewed_files":  {
+                           "t594-s26/native-reverse/reference/ob300-c.img":  "1B146FB6D17C3025A571699217715F21D80DCD4E23005319595EF5CB76D2B325",
+                           "t594-s26/native/reference/nxvm-assets/media-nxvm/ob300/system10-aba-common.bin":  "B98001A30B79F126483F823FD4D7A5CE91A973A5AB8FB35E3D76043B74A8E099",
+                           "t594-s26/native-reverse/reference/nxvm-assets/media-nxvm/ob300/system10-aba-common.bin":  "B98001A30B79F126483F823FD4D7A5CE91A973A5AB8FB35E3D76043B74A8E099",
+                           "t594-s26/native-reverse/candidate/ob300-c.img":  "1B146FB6D17C3025A571699217715F21D80DCD4E23005319595EF5CB76D2B325",
+                           "t594-s26/native/reference/ob300-c.img":  "1B146FB6D17C3025A571699217715F21D80DCD4E23005319595EF5CB76D2B325",
+                           "t594-s26/native/reference/stock/x64/myob300/myob300.ini":  "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+                           "t594-s26/native-reverse/candidate/nxvm-assets/media-nxvm/ob300/system10-aba-common.bin":  "B98001A30B79F126483F823FD4D7A5CE91A973A5AB8FB35E3D76043B74A8E099",
+                           "t594-s26/native/candidate/stock/x64/myob300/myob300.ini":  "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+                           "t594-s26/native-reverse/candidate/stock/x64/myob300/myob300.ini":  "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+                           "t594-s26/native-reverse/reference/stock/x64/myob300/myob300.ini":  "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+                           "t594-s26/native/candidate/nxvm-assets/media-nxvm/ob300/system10-aba-common.bin":  "B98001A30B79F126483F823FD4D7A5CE91A973A5AB8FB35E3D76043B74A8E099",
+                           "t594-s26/native/candidate/ob300-c.img":  "1B146FB6D17C3025A571699217715F21D80DCD4E23005319595EF5CB76D2B325"
+                       },
+    "preserved":  "Stable caches and older approved native-probe inputs remain.",
+    "applied":  [
+                    {
+                        "Target":  "t594-s25",
+                        "Bytes":  21715384,
+                        "Files":  172,
+                        "Deleted":  true
+                    },
+                    {
+                        "Target":  "t594-s26",
+                        "Bytes":  160238313,
+                        "Files":  84,
+                        "Deleted":  true
+                    }
+                ]
+}

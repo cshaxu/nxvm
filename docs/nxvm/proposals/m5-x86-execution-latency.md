@@ -266,3 +266,10 @@ selects the combined owner-local simplification for S26 and retains the
 checkpoint/side-effect paths. Negative measurements and the scratch build-flag
 correction remain explicit; implementation and Windows receiving are not yet
 claimed. T594 stays open.
+
+S26 implements the screened timing preparation reduction. Its
+[qualification](../etc/evidence/t594-s26-timing-preparation-release.md) records
+complete dual-width unit/integration passes and sixteen artifacts, plus both
+native desktop pairs. The structural net reduction is retained; no desktop
+speedup is claimed, and unfavorable CPU/cycle results remain explicit.
+Windows desktop execution attribution remains an open T594 objective.

@@ -770,3 +770,35 @@ generation disabled; it is not a repository tool change. Final structural,
 whitespace and scope review pass; the pushed research is accepted under standing
 owner authorization. S25 closes with its exact scratch transfer, no owner decision
 outstanding and no active successor packet yet.
+
+## S26 complete implementation review
+
+The executor installed S25's exact primary-timing candidate: production
++12/-25 net -13, source manifest +1/-1, no test-code/API/state changes. All
+sixteen products were built and deployed using the existing cached trees.
+An owner-running DeskPro x64 EXE initially blocked deployment; the known process
+was stopped under standing permission and only the remaining products resumed.
+Both widths passed all 716 unit and 48 integration tests. Final default NXVM
+test-build redeployment is accounted for by exact built/deployed byte identity;
+all forty non-EXE assets are unchanged.
+
+Two native x64 comparisons reached identical complete-icon digests and passed
+pause/resume/exit. The first pair regressed materially; reversing order reduced
+the icon-phase CPU difference to +0.80%, cycles +2.54%, without establishing a
+desktop speedup. Both pairs, generated-code differences, prior no-PGO proof and
+qualification details are retained in the [review](../etc/evidence/t594-s26-timing-preparation-release.md)
+and [receipt](../etc/evidence/t594-s26-timing-preparation-release.json).
+
+Actual-change review retains the net simplification under the owner's incremental
+policy, rather than deleting valid work or claiming that Windows is fixed.
+The shared calculation has one implementation; the remaining string plans,
+complete exception/Debug entry snapshots and evaluator side effects have named
+live responsibilities. No product special case, new dependency or timing
+downgrade exists. T594 still owns desktop attribution and the unresolved large
+first-pair fluctuation; physical RDP/native x86 Windows was not newly qualified.
+
+All task processes exited. Formal preview/apply cleanup removed 256 files and
+181,953,697 bytes of S25/S26 scratch; copied media/configuration was hash-checked,
+original assets and stable caches preserved. Documentation and whitespace gates
+pass. Delivery uses target-scoped Shared, MyNES, MyRaidenII and NXVM P commits,
+followed by the coordinator's governance closure.

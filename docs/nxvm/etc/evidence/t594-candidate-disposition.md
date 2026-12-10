@@ -5099,3 +5099,12 @@ widths pass 4,194,304 differential cases and exact actual CPU/Core work.
 Final no-PGO RAM work improves while small ROM increases remain explicit;
 early mismatched section-layout probes are retained, not used as publication
 claims. No current production or artifact change occurs in S25.
+
+S26 integrates this one combined candidate and removes its obsolete primary
+wrapper. Full dual-width qualification and sixteen artifacts pass. Two native
+pairs confirm functionality but not a Windows icon-phase gain; the first large
+CPU increase is not repeated at that magnitude in the reversed pair. The
+candidate is retained for reduced work and complexity under owner policy, not
+left in a parallel candidate queue or advertised as a desktop speedup. Fresh
+desktop attribution remains with T594; the adverse evidence is retained in
+the [release review](t594-s26-timing-preparation-release.md).
