@@ -438,6 +438,10 @@ lib_status x86_nxvm_board_attach_machine(x86_core_machine *machine,
             return status;
         }
     }
+    x86_pit_bind_deadline_marker(board->shared_pit,
+        &board->pit_projected_due[0]);
+    x86_pit_bind_deadline_marker(board->auxiliary_pit,
+        &board->pit_projected_due[1]);
     x86_pit_set_output(board->shared_pit, 0,
         x86_nxvm_board_pic_timer_output, board->shared_pit_irq0_source);
     if (config->keyboard_topology == X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI) {

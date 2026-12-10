@@ -24,6 +24,9 @@ lib_status x86_nxvm_board_initialize_clocks(x86_nxvm_board_state *board,
 void x86_nxvm_board_reset_clocks(void *owner)
 {
     x86_nxvm_board_state *board = owner;
+    board->pit_projected_due[0] = 0u;
+    board->pit_projected_due[1] = 0u;
+    board->pit_advanced_through_tick = LIB_UINT64_MAX;
     x86_core_machine_clock_domain_reset(&board->dma_clock);
     x86_core_machine_clock_domain_reset(&board->pit_clock);
     x86_core_machine_clock_domain_reset(&board->auxiliary_pit_clock);
@@ -62,6 +65,7 @@ void x86_nxvm_board_before_internal_advance(void *owner,
     lib_u64 auxiliary_ticks;
 
     if (board == LIB_NULL || source_ticks == 0u) return;
+    board->pit_advanced_through_tick = LIB_UINT64_MAX;
     primary_ticks = x86_core_machine_clock_domain_advance(&board->pit_clock,
         source_ticks);
     const lib_bool auxiliary_pit_configured = board->auxiliary_pit_configured;
@@ -72,6 +76,7 @@ void x86_nxvm_board_before_internal_advance(void *owner,
     if (auxiliary_pit_configured) {
         x86_pit_advance(board->auxiliary_pit, auxiliary_ticks);
     }
+    board->pit_advanced_through_tick = due_tick;
     if (primary_ticks != 0u) {
         x86_core_machine_trace_record(board->core, X86_NXVM_BOARD_TRACE_PIT_ADVANCE,
             0u, (lib_u32)primary_ticks, 0u);

@@ -222,7 +222,8 @@ static lib_i32 cached_prefetch_span(void)
     static const lib_u8 image[4096] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
     const x86_core_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV
+        .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV,
+        .address_decode = {0u, LIB_UINT32_MAX, 0u}
     };
     const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
     x86_core_machine *machine = LIB_NULL;
@@ -234,12 +235,15 @@ static lib_i32 cached_prefetch_span(void)
         return 1;
     if (x86_core_machine_register_immutable_rom_mapping(machine, 0x1000u,
             image, sizeof(image)) != LIB_STATUS_OK ||
+        x86_core_machine_register_immutable_rom_mapping(machine, 0x3000u,
+            image, 4u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK)
         goto done;
 
     x86_core_machine_transaction_state *state = &machine->transaction;
     lib_memory_set(bytes, 0xff, sizeof(bytes));
-    if (bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes)) ||
+    if (bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes), LIB_TRUE) ||
         bus->read_memory(machine, 0x1000u, bytes, 1u,
             X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
         bytes[1] != 0xffu)
@@ -249,7 +253,7 @@ static lib_i32 cached_prefetch_span(void)
         const lib_u32 address = 0x1000u + offset;
         const lib_u64 previous = state->committed_count;
         const lib_u8 last_width = offset == 1u ? 1u : 2u;
-        if (!bus->read_prefetch_span(machine, address, bytes, sizeof(bytes)) ||
+        if (!bus->read_prefetch_span(machine, address, bytes, sizeof(bytes), LIB_FALSE) ||
             lib_memory_compare(bytes, image + offset, sizeof(bytes)) != 0 ||
             state->committed_count != previous + (offset == 1u ? 4u : 3u) ||
             state->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
@@ -262,11 +266,69 @@ static lib_i32 cached_prefetch_span(void)
 
     const lib_u64 previous = state->committed_count;
     lib_memory_set(bytes, 0xff, sizeof(bytes));
-    if (bus->read_prefetch_span(machine, 0x1ffdu, bytes, sizeof(bytes)))
+    if (bus->read_prefetch_span(machine, 0x1ffdu, bytes, sizeof(bytes), LIB_FALSE))
         goto done;
     x86_core_machine_transaction_bind_trace(state, record_prefetch_access, &trace_count);
-    if (bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes)) ||
+    if (bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes), LIB_FALSE) ||
         state->committed_count != previous || trace_count != 0u || bytes[0] != 0xffu)
+        goto done;
+
+    x86_core_machine_transaction_state snapshot;
+    lib_memory_copy(&snapshot, state, sizeof(snapshot));
+    if (!bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes), LIB_TRUE) ||
+        lib_memory_compare(bytes, image + 1u, sizeof(bytes)) != 0 ||
+        lib_memory_compare(&snapshot, state, sizeof(snapshot)) != 0 || trace_count != 0u)
+        goto done;
+    lib_memory_set(bytes, 0xff, sizeof(bytes));
+    if (bus->read_prefetch_span(machine, 0x1ffdu, bytes, sizeof(bytes), LIB_TRUE) ||
+        bytes[0] != 0xffu || lib_memory_compare(&snapshot, state, sizeof(snapshot)) != 0)
+        goto done;
+
+    /* A scalar read can warm a ROM address on a page shared with RAM. */
+    lib_u8 prefix;
+    if (bus->read_memory(machine, 0x3001u, &prefix, 1u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        prefix != image[1] ||
+        bus->read_prefetch_span(machine, 0x3001u, bytes, sizeof(bytes), LIB_TRUE) ||
+        bytes[0] != 0xffu || trace_count != 0u ||
+        lib_memory_compare(&snapshot, state, sizeof(snapshot)) != 0 ||
+        bus->read_memory(machine, 0x3003u, bytes, 2u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        bytes[0] != image[3] || bytes[1] != 0u ||
+        lib_memory_compare(&snapshot, state, sizeof(snapshot)) != 0)
+        goto done;
+
+    lib_memory_set(bytes, 0xff, sizeof(bytes));
+    const lib_u32 ram_address = 0x00102001u;
+    lib_u8 observed;
+    x86_core_machine_transaction_bind_trace(state, LIB_NULL, LIB_NULL);
+    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_machine_memory_write(machine, ram_address, image, sizeof(bytes)) != LIB_STATUS_OK ||
+        x86_core_machine_memory_write(machine, ram_address - 0x00100000u, image + 2u, 1u) != LIB_STATUS_OK ||
+        bus->read_memory(machine, ram_address, &observed, 1u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        observed != image[0] ||
+        bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_FALSE) ||
+        bytes[0] != 0xffu)
+        goto done;
+    trace_count = 0u;
+    x86_core_machine_transaction_bind_trace(state, record_prefetch_access, &trace_count);
+    lib_memory_copy(&snapshot, state, sizeof(snapshot));
+    if (!bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_TRUE) ||
+        lib_memory_compare(bytes, image, sizeof(bytes)) != 0 ||
+        lib_memory_compare(&snapshot, state, sizeof(snapshot)) != 0 || trace_count != 0u ||
+        x86_core_machine_memory_write(machine, ram_address, image + 1u, sizeof(bytes)) != LIB_STATUS_OK ||
+        !bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_TRUE) ||
+        lib_memory_compare(bytes, image + 1u, sizeof(bytes)) != 0)
+        goto done;
+    lib_memory_set(bytes, 0xff, sizeof(bytes));
+    if (bus->read_prefetch_span(machine, 0x00102ffdu, bytes, sizeof(bytes), LIB_TRUE) ||
+        x86_core_machine_set_address_clear_mask(machine, 0x00100000u) != LIB_STATUS_OK ||
+        bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_TRUE) ||
+        bytes[0] != 0xffu ||
+        bus->read_memory(machine, ram_address, &observed, 1u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        observed != image[2])
         goto done;
 
     failed = 0;

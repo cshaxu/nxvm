@@ -2,7 +2,7 @@
 #include "x86-core/machine/machine.h"
 
 static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,
-    lib_u32 address, void *destination, lib_u8 bytes)
+    lib_u32 address, void *destination, lib_u8 bytes, lib_bool observe_only)
 {
     x86_core_machine *machine = opaque;
 
@@ -10,11 +10,14 @@ static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,
         return LIB_FALSE;
     x86_core_machine_transaction_state *state = &machine->transaction;
 
-    if (!x86_core_machine_transaction_available(state, X86_CORE_MACHINE_TRANSACTION_OWNER_CPU) ||
-        state->trace != LIB_NULL || machine->attachment.memory_cache_control != LIB_NULL ||
-        !x86_core_machine_memory_read_prefetch_span(&machine->executor_memory,
-            address, (lib_uptr)destination, bytes))
+    if (!observe_only &&
+        (!x86_core_machine_transaction_available(state, X86_CORE_MACHINE_TRANSACTION_OWNER_CPU) ||
+            state->trace != LIB_NULL || machine->attachment.memory_cache_control != LIB_NULL))
         return LIB_FALSE;
+    if (!x86_core_machine_memory_read_prefetch_span(&machine->executor_memory,
+            address, (lib_uptr)destination, bytes, observe_only))
+        return LIB_FALSE;
+    if (observe_only) return LIB_TRUE;
 
     const lib_u32 end = address + bytes;
     const lib_u8 last_width = (end & 1u) != 0u ? 1u : 2u;

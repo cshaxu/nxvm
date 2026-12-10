@@ -39,7 +39,7 @@ static lib_bool timing_cases(x86_fpu_profile profile)
             metadata.valid != (item->operation != X86_FPU_OPERATION_UNSUPPORTED);
         x86_fpu_begin_command(fpu, item->opcode, item->modrm);
         failed |= x86_fpu_ticks_until_completion(fpu, &remaining) != LIB_STATUS_OK ||
-            remaining != ticks || !fpu->busy ||
+            remaining != ticks ||
             fpu->last_escape_opcode != item->opcode ||
             fpu->last_escape_modrm != item->modrm ||
             fpu->operation_ticks_min !=
@@ -48,13 +48,13 @@ static lib_bool timing_cases(x86_fpu_profile profile)
                 (profile == X86_FPU_PROFILE_80387 ? item->maximum : 0u);
         x86_fpu_advance(fpu, ticks - 3u);
         failed |= x86_fpu_ticks_until_completion(fpu, &remaining) != LIB_STATUS_OK ||
-            remaining != 3u || !fpu->busy;
+            remaining != 3u;
         x86_fpu_advance(fpu, 3u);
-        failed |= fpu->busy ||
-            x86_fpu_ticks_until_completion(fpu, &remaining) != LIB_STATUS_INVALID_STATE;
+        failed |= x86_fpu_ticks_until_completion(fpu, &remaining) != LIB_STATUS_INVALID_STATE;
         x86_fpu_begin_command(fpu, item->opcode, item->modrm);
-        x86_fpu_advance(fpu, ticks + 1u);
-        failed |= fpu->busy || fpu->completion_remaining_ticks != 0u;
+        const lib_u64 advance = index == 0u ? (lib_u64)LIB_UINT32_MAX + 1u : ticks + 1u;
+        x86_fpu_advance(fpu, advance);
+        failed |= x86_fpu_ticks_until_completion(fpu, &remaining) != LIB_STATUS_INVALID_STATE;
         failed |= x86_fpu_escape_dispatch(fpu, item->opcode, item->modrm) !=
             (profile == X86_FPU_PROFILE_8087 && metadata.valid ?
                 X86_FPU_ESCAPE_EXECUTE_8087 : X86_FPU_ESCAPE_HANDOFF);
@@ -77,6 +77,7 @@ static lib_bool arithmetic_cases(void)
     x86_fpu *fpu = LIB_NULL;
     x86_fpu *other = LIB_NULL;
     x86_fpu_state state;
+    lib_u64 remaining;
     lib_u32 bits = 0u;
     lib_bool failed = LIB_FALSE;
 
@@ -106,7 +107,8 @@ static lib_bool arithmetic_cases(void)
     x86_fpu_get_state(other, &state);
     failed |= state.status_word != 0u || state.pending_unmasked_exception;
     x86_fpu_begin_command(other, 0xdbu, 0xe3u);
-    failed |= other->busy || x86_fpu_escape_dispatch(other, 0xdbu, 0xe3u) !=
+    failed |= x86_fpu_ticks_until_completion(other, &remaining) != LIB_STATUS_INVALID_STATE ||
+        x86_fpu_escape_dispatch(other, 0xdbu, 0xe3u) !=
         X86_FPU_ESCAPE_CONSUME_NONE;
     x86_fpu_reset(fpu);
     x86_fpu_get_state(fpu, &state);

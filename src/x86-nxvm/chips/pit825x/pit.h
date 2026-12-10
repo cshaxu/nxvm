@@ -53,6 +53,7 @@ struct x86_pit {
     lib_u32 output_deadline; /* positive countdown, zero idle, UINT32_MAX unknown */
     t_pit_data data;
     t_pit_connect connect;
+    lib_u64 *deadline_marker;
 };
 
 /*

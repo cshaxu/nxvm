@@ -261,7 +261,6 @@ void x86_fpu_reset(x86_fpu *fpu)
     fpu->status_word = 0u;
     fpu->top = 0u;
     fpu->pending_unmasked_exception = LIB_FALSE;
-    fpu->busy = LIB_FALSE;
     fpu->last_escape_opcode = 0u;
     fpu->last_escape_modrm = 0u;
     fpu->operation_ticks_min = 0u;
@@ -347,7 +346,6 @@ void x86_fpu_begin_command(x86_fpu *fpu,
         x86_fpu_operation_metadata_get(escape_opcode, modrm);
 
     if (fpu == LIB_NULL || fpu->profile == X86_FPU_PROFILE_NONE) return;
-    fpu->busy = LIB_TRUE;
     fpu->last_escape_opcode = escape_opcode;
     fpu->last_escape_modrm = modrm;
     fpu->operation_ticks_min = 0u;
@@ -403,19 +401,18 @@ x86_fpu_escape_action x86_fpu_escape_dispatch(
 void x86_fpu_advance(x86_fpu *fpu,
     lib_u64 elapsed_ticks)
 {
-    if (fpu == LIB_NULL || !fpu->busy || elapsed_ticks == 0u) return;
+    if (fpu == LIB_NULL || elapsed_ticks == 0u || fpu->completion_remaining_ticks == 0u) return;
     if (elapsed_ticks >= fpu->completion_remaining_ticks) {
-        fpu->busy = LIB_FALSE;
         fpu->completion_remaining_ticks = 0u;
     } else {
-        fpu->completion_remaining_ticks -= elapsed_ticks;
+        fpu->completion_remaining_ticks -= (lib_u32)elapsed_ticks;
     }
 }
 
 lib_status x86_fpu_ticks_until_completion(const x86_fpu *fpu,
     lib_u64 *out_ticks)
 {
-    if (fpu == LIB_NULL || out_ticks == LIB_NULL || !fpu->busy ||
+    if (fpu == LIB_NULL || out_ticks == LIB_NULL ||
         fpu->completion_remaining_ticks == 0u) {
         return LIB_STATUS_INVALID_STATE;
     }

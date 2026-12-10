@@ -25,18 +25,15 @@ struct x86_fpu {
     x86_fpu_tag tags[8];
     x86_fpu_value registers[8];
     lib_u8 pending_unmasked_exception;
-    /* BUSY and ERROR are independent processor-extension signals.  FPU
-     * completion is measured on the sole Core elapsed axis and is never
-     * folded into CPU ESC retirement time. */
-    lib_u8 busy;
     lib_u8 last_escape_opcode;
     lib_u8 last_escape_modrm;
     lib_u32 operation_ticks_min;
     lib_u32 operation_ticks_max;
-    /* An External-L2 operation interval remains in the FPU owner until Core
+    /* Nonzero remaining time represents BUSY, independently of ERROR.
+     * An External-L2 operation interval remains in the FPU owner until Core
      * time advances it.  FWAIT consumes only the remaining source ticks and
      * publishes that one wait contribution with its own CPU retirement. */
-    lib_u64 completion_remaining_ticks;
+    lib_u32 completion_remaining_ticks;
 };
 
 #endif

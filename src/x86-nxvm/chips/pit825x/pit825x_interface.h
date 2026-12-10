@@ -24,6 +24,10 @@ lib_status x86_pit_write_register(x86_pit *pit, lib_u8 selector, lib_u8 value);
 /* Binding replaces the sink without changing GATE or emitting a synthetic edge. */
 void x86_pit_set_output(x86_pit *pit, lib_u8 counter,
     x86_pit_output_provider provider, void *context);
+/* The consumer owns the projected deadline and its clock. The PIT only clears
+ * the marker on invalidation. The borrowed marker must outlive reset/destroy
+ * or be unbound with null. */
+void x86_pit_bind_deadline_marker(x86_pit *pit, lib_u64 *marker);
 void x86_pit_set_gate(x86_pit *pit, lib_u8 counter, lib_bool asserted);
 lib_bool x86_pit_get_output(const x86_pit *pit, lib_u8 counter);
 /* Input-clock cycles, not host time. All intermediate edges are delivered.

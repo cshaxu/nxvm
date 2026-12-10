@@ -435,15 +435,16 @@ static void _kma_read_physical(x86_core_cpu_execution_context *context,
         const lib_bool nec = context->cpu_profile == X86_CORE_CPU_PROFILE_V30;
         const lib_u32 span_limit = nec ? 0x00100000u : 0x00fffff0u;
 
-        if (context->bus->read_prefetch_span != LIB_NULL &&
-            provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH &&
-            context->external_cycle_provider == LIB_NULL && !context->preview_mode &&
-            (!nec || !context->timing_bus_active) && byte >= 3u &&
+        const lib_bool observe_only = context->preview_mode;
+        const lib_bool span_allowed = observe_only ? !nec :
+            context->external_cycle_provider == LIB_NULL && (!nec || !context->timing_bus_active);
+        if (span_allowed && context->bus->read_prefetch_span != LIB_NULL &&
+            provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH && byte >= 3u &&
             !instruction_state.data.except && !instruction_state.data.memory_lock_active &&
             x86_core_cpu_effective_memory_provenance(context, provenance) == provenance &&
             physical < span_limit && byte <= span_limit - physical &&
             context->bus->read_prefetch_span(context->bus_context, physical,
-                (void *)rdata, byte)) {
+                (void *)rdata, byte, observe_only)) {
             CPU_TRACE_CALL_END;
             return;
         }
@@ -1382,7 +1383,7 @@ static void _kma_record_access(x86_core_cpu_execution_context *context,
     ++data->msize;
 }
 /* read content from logical */
-static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl, lib_u8 force)
+static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl)
 {
     const lib_u32 misses = instruction_state.data.access_timing.data_misses;
     lib_u32 phy1, phy2;
@@ -1432,7 +1433,7 @@ static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 li
     CPU_TRACE_CALL_END;
 }
 /* write content to logical */
-static void _kma_write_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl, lib_u8 force)
+static void _kma_write_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl)
 {
     lib_u32 phy1, phy2;
     lib_u32 attributes1, attributes2;
@@ -1522,7 +1523,7 @@ static void _kma_read_logical(x86_core_cpu_execution_context *context, t_cpu_dat
     }
     CPU_TRACE_CHECK_RETURN(linear = _kma_linear_logical(context, rsreg, offset, byte, 0, vpl, force));
     CPU_TRACE_CHECK_RETURN(_kma_check_alignment(context, linear, byte, vpl, force));
-    CPU_TRACE_CHECK_RETURN(_kma_read_linear(context, linear, rdata, byte, vpl, force));
+    CPU_TRACE_CHECK_RETURN(_kma_read_linear(context, linear, rdata, byte, vpl));
     if (!force) _kma_record_access(context, linear, rdata, byte, LIB_FALSE);
     CPU_TRACE_CALL_END;
 }
@@ -1543,14 +1544,13 @@ static void _kma_write_logical(x86_core_cpu_execution_context *context, t_cpu_da
     }
     CPU_TRACE_CHECK_RETURN(linear = _kma_linear_logical(context, rsreg, offset, byte, 1, vpl, force));
     CPU_TRACE_CHECK_RETURN(_kma_check_alignment(context, linear, byte, vpl, force));
-    CPU_TRACE_CHECK_RETURN(_kma_write_linear(context, linear, rdata, byte, vpl, force));
+    CPU_TRACE_CHECK_RETURN(_kma_write_linear(context, linear, rdata, byte, vpl));
     if (!force) _kma_record_access(context, linear, rdata, byte, LIB_TRUE);
     CPU_TRACE_CALL_END;
 }
 /* test logical accessing */
-static void _kma_test_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_u8 byte, lib_u8 write, lib_u8 vpl, lib_u8 force)
+static void _kma_test_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_u8 byte, lib_u8 write, lib_u8 vpl)
 {
-    lib_u32 phy1, phy2;
     lib_u8 byte1, byte2;
     CPU_TRACE_CALL_BEGIN("_kma_test_linear");
     if (_GetLinear_Offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
@@ -1569,8 +1569,6 @@ static void _kma_test_linear(x86_core_cpu_execution_context *context, lib_u32 li
                 &translation1, write));
             CPU_TRACE_CHECK_RETURN(_kma_commit_physical_linear(context,
                 &translation2, write));
-            phy1 = translation1.physical;
-            phy2 = translation2.physical;
         }
         CPU_TRACE_BLOCK_END;
     }
@@ -1578,7 +1576,7 @@ static void _kma_test_linear(x86_core_cpu_execution_context *context, lib_u32 li
     {
         CPU_TRACE_BLOCK_BEGIN("Linear_Offset(<=PageSize)");
         byte1 = byte;
-        CPU_TRACE_CHECK_RETURN(phy1 = _kma_physical_linear(context, linear, byte1, write, vpl, LIB_NULL));
+        CPU_TRACE_CHECK_RETURN(_kma_physical_linear(context, linear, byte1, write, vpl, LIB_NULL));
         CPU_TRACE_BLOCK_END;
     }
     CPU_TRACE_CALL_END;
@@ -1616,7 +1614,7 @@ static void _kma_test_access(x86_core_cpu_execution_context *context, t_cpu_data
     }
     CPU_TRACE_CHECK_RETURN(linear = _kma_linear_logical(context, rsreg, offset, byte, write, vpl, force));
     CPU_TRACE_CHECK_RETURN(_kma_check_alignment(context, linear, byte, vpl, force));
-    CPU_TRACE_CHECK_RETURN(_kma_test_linear(context, linear, byte, write, vpl, force));
+    CPU_TRACE_CHECK_RETURN(_kma_test_linear(context, linear, byte, write, vpl));
     CPU_TRACE_CALL_END;
 }
 
@@ -1636,14 +1634,12 @@ static void _m_write_logical(x86_core_cpu_execution_context *context, t_cpu_data
 }
 static void _m_test_access(x86_core_cpu_execution_context *context, t_cpu_data_sreg *rsreg, lib_u32 offset, lib_u8 byte, lib_u8 write)
 {
-    lib_uptr ref = 0;
     CPU_TRACE_CALL_BEGIN("_m_test_access");
     CPU_TRACE_CHECK_RETURN(_kma_test_access(context, rsreg, offset, byte, write, _GetCPL, 0));
     CPU_TRACE_CALL_END;
 }
 static void _m_test_logical(x86_core_cpu_execution_context *context, t_cpu_data_sreg *rsreg, lib_u32 offset, lib_u8 byte, lib_u8 write)
 {
-    lib_uptr ref = 0;
     CPU_TRACE_CALL_BEGIN("_m_test_logical");
     CPU_TRACE_CHECK_RETURN(_kma_test_logical(context, rsreg, offset, byte, write, _GetCPL, 0));
     CPU_TRACE_CALL_END;
@@ -1698,7 +1694,7 @@ static void _m_read_pair(x86_core_cpu_execution_context *context,
     if (!wraps)
         CPU_TRACE_CHECK_RETURN(_kma_test_linear(context,
             instruction_state.data.mrm.rsreg->base + instruction_state.data.mrm.offset,
-            first + second, 0u, _GetCPL, 0u));
+            first + second, 0u, _GetCPL));
     CPU_TRACE_CHECK_RETURN(_m_read_rm(context, first));
     low = instruction_state.data.crm;
     instruction_state.data.mrm.offset += first;
@@ -1746,7 +1742,7 @@ static void _ksa_read_table(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_BEGIN("_ksa_read_table");
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
         CPU_TRACE_CHECK_RETURN(_kma_read_linear(context, base + offset,
-            rdata, byte, 0u, 1u));
+            rdata, byte, 0u));
     else
         CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, base + offset,
             rdata, byte, context->memory_access_provenance, 0u));
@@ -1758,7 +1754,7 @@ static void _ksa_write_table(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_BEGIN("_ksa_write_table");
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
         CPU_TRACE_CHECK_RETURN(_kma_write_linear(context, rtable->base + offset,
-            rdata, byte, 0u, 1u));
+            rdata, byte, 0u));
     else
         CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, rtable->base + offset,
             rdata, byte, context->memory_access_provenance, 0u));
@@ -2428,8 +2424,6 @@ static void _s_read_cs(x86_core_cpu_execution_context *context, lib_u32 offset, 
 {
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30)
         offset = X86_CPU_MASK_U16(offset);
-    x86_core_cpu_memory_access_provenance previous =
-        context->memory_access_provenance;
     lib_u32 linear = cpu_state.data.cs.base + offset;
     lib_u32 prefetch_offset;
     lib_u32 instruction_offset = offset - instruction_state.data.receip;
@@ -2451,11 +2445,12 @@ static void _s_read_cs(x86_core_cpu_execution_context *context, lib_u32 offset, 
         lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,
             byte);
     } else {
+        const x86_core_cpu_memory_access_provenance previous = context->memory_access_provenance;
         context->memory_access_provenance = X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH;
         _kma_read_logical(context, &cpu_state.data.cs, offset, rdata, byte,
             _GetCPL, 1);
+        context->memory_access_provenance = previous;
     }
-    context->memory_access_provenance = previous;
     if (!instruction_state.data.except && !instruction_wraps &&
         instruction_end <= sizeof(instruction_state.data.opcodes)) {
         lib_memory_copy(instruction_state.data.opcodes + instruction_offset,
@@ -6160,7 +6155,7 @@ static void _ser_int_vm86(x86_core_cpu_execution_context *context,
     CPU_TRACE_CHECK_RETURN(_kec_push(context,
         X86_CPU_REFERENCE_OF(cpu_state.data.ip), 2u));
     CPU_TRACE_CHECK_RETURN(_kma_read_linear(context, (lib_u32)intid * 4u,
-        X86_CPU_REFERENCE_OF(vector), 4u, 3u, 1u));
+        X86_CPU_REFERENCE_OF(vector), 4u, 3u));
     CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &newcs,
         X86_CPU_MASK_U16(vector >> 16u)));
     if (_GetEFLAGS_IOPL == 3u) _ClrEFLAGS_IF;
@@ -8409,9 +8404,9 @@ static void _m_test_string(x86_core_cpu_execution_context *context,
         CPU_TRACE_CHECK_RETURN(_kma_check_alignment(context,
             destination_linear, byte, _GetCPL, 0u));
         CPU_TRACE_CHECK_RETURN(_kma_test_linear(context,
-            source_linear, byte, LIB_FALSE, _GetCPL, 0u));
+            source_linear, byte, LIB_FALSE, _GetCPL));
         CPU_TRACE_CHECK_RETURN(_kma_test_linear(context,
-            destination_linear, byte, write, _GetCPL, 0u));
+            destination_linear, byte, write, _GetCPL));
     }
     CPU_TRACE_CALL_END;
 }
@@ -9270,7 +9265,7 @@ static void FPU_ESCAPE(x86_core_cpu_execution_context *context)
             CPU_TRACE_CHECK_RETURN(_kma_test_linear(context,
                 instruction_state.data.mrm.rsreg->base +
                     instruction_state.data.mrm.offset,
-                bytes, write, _GetCPL, 0u));
+                bytes, write, _GetCPL));
             if (write) {
                 for (lib_u8 offset = 0u; offset < bytes; offset += 2u)
                     CPU_TRACE_CHECK_RETURN(_m_write_logical(context,
@@ -10242,18 +10237,9 @@ static void AND_EAX_I32(x86_core_cpu_execution_context *context)
 static void PREFIX_ES(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("PREFIX_ES");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.es;
-        instruction_state.data.roverss = &cpu_state.data.es;
-    }
-    else
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.es;
-        instruction_state.data.roverss = &cpu_state.data.es;
-    }
+    _adv;
+    instruction_state.data.roverds = &cpu_state.data.es;
+    instruction_state.data.roverss = &cpu_state.data.es;
     CPU_TRACE_CALL_END;
 }
 static void DAA(x86_core_cpu_execution_context *context)
@@ -10401,18 +10387,9 @@ static void SUB_EAX_I32(x86_core_cpu_execution_context *context)
 static void PREFIX_CS(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("PREFIX_CS");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.cs;
-        instruction_state.data.roverss = &cpu_state.data.cs;
-    }
-    else
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.cs;
-        instruction_state.data.roverss = &cpu_state.data.cs;
-    }
+    _adv;
+    instruction_state.data.roverds = &cpu_state.data.cs;
+    instruction_state.data.roverss = &cpu_state.data.cs;
     CPU_TRACE_CALL_END;
 }
 static void DAS(x86_core_cpu_execution_context *context)
@@ -10561,18 +10538,9 @@ static void XOR_EAX_I32(x86_core_cpu_execution_context *context)
 static void PREFIX_SS(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("PREFIX_SS");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.ss;
-        instruction_state.data.roverss = &cpu_state.data.ss;
-    }
-    else
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.ss;
-        instruction_state.data.roverss = &cpu_state.data.ss;
-    }
+    _adv;
+    instruction_state.data.roverds = &cpu_state.data.ss;
+    instruction_state.data.roverss = &cpu_state.data.ss;
     CPU_TRACE_CALL_END;
 }
 static void AAA(x86_core_cpu_execution_context *context)
@@ -10700,18 +10668,9 @@ static void CMP_EAX_I32(x86_core_cpu_execution_context *context)
 static void PREFIX_DS(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("PREFIX_DS");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.ds;
-        instruction_state.data.roverss = &cpu_state.data.ds;
-    }
-    else
-    {
-        _adv;
-        instruction_state.data.roverds = &cpu_state.data.ds;
-        instruction_state.data.roverss = &cpu_state.data.ds;
-    }
+    _adv;
+    instruction_state.data.roverds = &cpu_state.data.ds;
+    instruction_state.data.roverss = &cpu_state.data.ds;
     CPU_TRACE_CALL_END;
 }
 static void AAS(x86_core_cpu_execution_context *context)
@@ -20427,7 +20386,7 @@ lib_u8 x86_core_cpu_execution_read_linear(
     lib_u8 fail;
     lib_u32 oldexcept = instruction_state.data.except;
     instruction_state.data.except = 0;
-    _kma_read_linear(context, linear, rdata, byte, 0x00, 1);
+    _kma_read_linear(context, linear, rdata, byte, 0x00);
     fail = !!instruction_state.data.except;
     instruction_state.data.except = oldexcept;
     return fail;
@@ -20439,7 +20398,7 @@ lib_u8 x86_core_cpu_execution_write_linear(
     lib_u8 fail;
     lib_u32 oldexcept = instruction_state.data.except;
     instruction_state.data.except = 0;
-    _kma_write_linear(context, linear, rdata, byte, 0x00, 1);
+    _kma_write_linear(context, linear, rdata, byte, 0x00);
     fail = !!instruction_state.data.except;
     instruction_state.data.except = oldexcept;
     return fail;

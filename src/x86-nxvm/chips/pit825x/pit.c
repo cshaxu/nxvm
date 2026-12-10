@@ -7,6 +7,17 @@
 /* A programmed binary count spans at most 65536 input ticks. */
 #define X86_PIT_DEADLINE_UNKNOWN LIB_UINT32_MAX
 
+void x86_pit_bind_deadline_marker(x86_pit *pit, lib_u64 *marker)
+{
+    if (pit != LIB_NULL) pit->deadline_marker = marker;
+}
+
+static void x86_pit_invalidate_deadline_marker(x86_pit *pit)
+{
+    if (pit->deadline_marker != LIB_NULL)
+        *pit->deadline_marker = 0u;
+}
+
 static lib_u8 x86_pit_mode(const x86_pit *pit,
     lib_u8 id)
 {
@@ -74,6 +85,8 @@ static void x86_pit_set_output_level(x86_pit *pit,
     pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
     pit->connect.output[id](pit->connect.output_owner[id], asserted);
     pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
+    /* An observer in the output callback may have cached partial state. */
+    x86_pit_invalidate_deadline_marker(pit);
 }
 
 static lib_u32 x86_pit_mode3_high_length(const x86_pit *pit,
@@ -470,6 +483,7 @@ void x86_pit_set_gate(x86_pit *pit, lib_u8 id,
     if (pit == LIB_NULL || id >= 3u) return;
     was_asserted = pit->connect.flagGate[id];
     if (was_asserted == asserted) return;
+    x86_pit_invalidate_deadline_marker(pit);
     pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
     pit->connect.flagGate[id] = asserted;
     mode = x86_pit_mode(pit, id);
@@ -559,6 +573,7 @@ lib_status x86_pit_ticks_until_next_output(x86_pit *pit, lib_u64 *out_ticks)
 lib_status x86_pit_write_register(x86_pit *pit, lib_u8 selector, lib_u8 value)
 {
     if (pit == LIB_NULL || selector >= 4u) return LIB_STATUS_INVALID_ARGUMENT;
+    x86_pit_invalidate_deadline_marker(pit);
     pit->output_deadline = X86_PIT_DEADLINE_UNKNOWN;
     if (selector == 3u) x86_pit_write_control(pit, value);
     else x86_pit_write_counter(pit, selector, value);
@@ -583,6 +598,7 @@ void x86_pit_reset(x86_pit *pit)
 {
     lib_uptr id;
     if (pit == LIB_NULL) return;
+    x86_pit_invalidate_deadline_marker(pit);
     /*
      * The PIT owns the output level but not its consumer.  Drop every live
      * output before clearing the local latch so a bound PIC source also
@@ -594,6 +610,7 @@ void x86_pit_reset(x86_pit *pit)
             pit->connect.output[id](pit->connect.output_owner[id], LIB_FALSE);
         }
     }
+    x86_pit_invalidate_deadline_marker(pit);
     pit->output_deadline = 0u;
     lib_memory_set((void *)&pit->data, 0u, sizeof(pit->data));
     for (id = 0u; id < 3u; ++id) {

@@ -119,6 +119,9 @@ struct x86_nxvm_board_state {
     lib_u8 fdc_configured;
     x86_nxvm_board_hdc_topology hdc_topology;
     lib_u8 hdc_configured;
+    /* Guest-time projections of the primary and auxiliary PIT deadlines. */
+    lib_u64 pit_projected_due[2];
+    lib_u64 pit_advanced_through_tick;
 };
 
 lib_status x86_nxvm_board_configure_fdc(x86_nxvm_board_state *board,

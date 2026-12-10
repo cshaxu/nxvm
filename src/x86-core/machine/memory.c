@@ -678,13 +678,17 @@ static lib_status x86_core_machine_memory_read_rom_page(t_ram *ram, lib_u8 route
 }
 
 lib_bool x86_core_machine_memory_read_prefetch_span(t_ram *ram, lib_u32 physical,
-    lib_uptr destination, lib_u8 bytes)
+    lib_uptr destination, lib_u8 bytes, lib_bool observe_only)
 {
     const lib_u8 route = x86_core_machine_memory_page_route(ram, physical, bytes, LIB_TRUE, LIB_FALSE);
 
+    if (observe_only && route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
+        lib_memory_copy((void *)destination, (const void *)(ram->connect.backing + physical), bytes);
+        return LIB_TRUE;
+    }
     return x86_core_machine_memory_page_is_rom(route) &&
         x86_core_machine_memory_read_rom_page(ram, route, physical, destination,
-            bytes, LIB_FALSE) == LIB_STATUS_OK;
+            bytes, observe_only) == LIB_STATUS_OK;
 }
 
 static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physical,
