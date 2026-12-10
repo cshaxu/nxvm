@@ -5067,3 +5067,9 @@ S22. V1 is superseded, not another production path. External callbacks are
 already conditional; CPU and Core transaction owners remain distinct. No live
 RAM bulk-read/parity bypass is selected. Local no-PGO gains, retained small
 x86 single-plane costs and partial reference native failure are explicit.
+
+S22 integrates that V2 replacement in Shared d6ffffbdb and release 5a4eb74cf.
+Both widths pass full unit/integration qualification and all sixteen artifacts
+are published. No CT-VGA variant remains pending or behind a switch; source
+and reference research scratch is archived by evidence and cleaned. Desktop
+latency remains open, with the S21 local and native limitations retained.

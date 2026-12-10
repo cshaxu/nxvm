@@ -241,3 +241,9 @@ The desktop icon objective remains unresolved and requires continued generic
 execution/memory investigation, not a claim of completed Windows performance.
 
 S21 research is coordinator-accepted. Its [CT-VGA evidence](../etc/evidence/t594-s21-ct-vga-research.md) selects V2 only; S22 owns production qualification. Desktop latency remains open.
+
+S22 is coordinator-accepted and closed at release 5a4eb74cf. The
+[qualification](../etc/evidence/t594-s22-ct-vga-release.md) records the integrated
+V2 source, full dual-width suites, sixteen artifacts and bounded cleanup.
+The desktop execution objective remains open; this selected candidate is now
+implemented, not pending in a second optimization queue.

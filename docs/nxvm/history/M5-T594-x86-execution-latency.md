@@ -644,3 +644,29 @@ transfers to immediate S22 for implementation and final cleanup.
 S22 admits precisely the V2 helper replacement and manifest, then full cached
 dual-width tests and sixteen published artifacts. No additional guest state,
 API, timing or display policy is admitted. The execution owner remains CT-VGA.
+
+## S22 packed-plane acceptance and closure
+
+Coordinator actual-change review accepts Shared d6ffffbdb and release 5a4eb74cf,
+including MyNES d3b4dd93f and MyRaidenII ebad37f33. All reached origin/master;
+the worktree was clean before this closure record. The owner authorized
+automatic optimization acceptance without a manual waiting stage.
+
+The [release](../etc/evidence/t594-s22-ct-vga-release.md) and receipt prove the
+exact selected S21 V2 source: +29/-15, net +14, manifest +1/-1, no permanent
+test/API/state changes. Both widths pass 716 unit and 48 integration cases,
+plus their existing CT-VGA contracts. Sixteen artifacts have verified PE widths,
+product versions and deployment hashes. CPU/Core PGO counters were reused
+unchanged. No test or budget was weakened. The S21 JSON patch header is also
+normalized to repository-relative paths; its patch and measured facts are unchanged.
+
+Native V2 reaches complete icons and passes pause/resume/exit; reference pause
+failure and residual x86 single-plane microbenchmark costs remain explicit.
+This incremental device optimization does not establish a stable whole-Windows
+latency gain. Physical RDP and native x86 Windows receiving were not repeated.
+No App source, INI, user media or original CMOS changed. After actual process
+exit, formal cleanup removes only 204 owned S21/S22 files, 31,871,930 bytes;
+stable caches and older inputs remain. Documentation/diff checks pass.
+
+S22 is closed. T594 stays open for the unresolved desktop execution objective;
+no active S remains until a new bounded investigation is admitted.
