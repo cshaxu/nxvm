@@ -116,24 +116,36 @@ static lib_u32 x86_ct_vga_palette_color(const x86_ct_vga *chip, lib_u8 color)
     return x86_ct_vga_dac_color(chip, address);
 }
 
-static lib_u8 x86_ct_vga_write_plane(const x86_ct_vga *chip, lib_u8 plane,
-    lib_u8 input)
+static lib_u32 x86_ct_vga_write_planes(const x86_ct_vga *chip, lib_u8 input)
 {
+    static const lib_u32 expanded[16] = {
+        0x00000000u, 0x000000ffu, 0x0000ff00u, 0x0000ffffu,
+        0x00ff0000u, 0x00ff00ffu, 0x00ffff00u, 0x00ffffffu,
+        0xff000000u, 0xff0000ffu, 0xff00ff00u, 0xff00ffffu,
+        0xffff0000u, 0xffff00ffu, 0xffffff00u, 0xffffffffu
+    };
     const lib_u8 mode = chip->graphics[5u] & 3u;
-    const lib_u8 latch = chip->latches[plane];
-    const lib_u8 rotate = chip->graphics[3u] & 7u;
-    lib_u8 data = (lib_u8)((input >> rotate) | (input << (8u - rotate)));
-    lib_u8 mask = chip->graphics[8u];
+    const lib_u32 latch = (lib_u32)chip->latches[0] |
+        ((lib_u32)chip->latches[1] << 8u) |
+        ((lib_u32)chip->latches[2] << 16u) |
+        ((lib_u32)chip->latches[3] << 24u);
+    lib_u32 data;
+    lib_u32 mask = (lib_u32)chip->graphics[8u] * 0x01010101u;
 
     if (mode == 1u) return latch;
-    if (mode == 3u) {
-        mask &= data;
-        data = (chip->graphics[0u] & (1u << plane)) != 0u ? 0xffu : 0u;
+    if (mode == 2u) {
+        data = expanded[input & 15u];
     } else {
-        if (mode == 2u)
-            data = (input & (1u << plane)) != 0u ? 0xffu : 0u;
-        else if ((chip->graphics[1u] & (1u << plane)) != 0u)
-            data = (chip->graphics[0u] & (1u << plane)) != 0u ? 0xffu : 0u;
+        const lib_u8 rotate = chip->graphics[3u] & 7u;
+        data = (lib_u32)(lib_u8)((input >> rotate) |
+            (input << (8u - rotate))) * 0x01010101u;
+        if (mode == 3u) {
+            mask &= data;
+            data = expanded[chip->graphics[0u] & 15u];
+        } else {
+            const lib_u32 enabled = expanded[chip->graphics[1u] & 15u];
+            data = (data & ~enabled) | (expanded[chip->graphics[0u] & 15u] & enabled);
+        }
     }
     switch ((chip->graphics[3u] >> 3u) & 3u) {
     case 1u: data &= latch; break;
@@ -141,7 +153,7 @@ static lib_u8 x86_ct_vga_write_plane(const x86_ct_vga *chip, lib_u8 plane,
     case 3u: data ^= latch; break;
     default: break;
     }
-    return (data & mask) | (latch & (lib_u8)~mask);
+    return (data & mask) | (latch & ~mask);
 }
 
 static lib_u32 x86_ct_vga_vertical_display_end(const x86_ct_vga *chip)
@@ -576,10 +588,12 @@ lib_status x86_ct_vga_memory_write(x86_ct_vga *chip, lib_u32 physical,
             mask &= (address & 1u) != 0u ? 10u : 5u;
         }
         plane_offset = (plane_offset + bank_base) % X86_CT_VGA_VGA_PLANE_BYTES;
+        if (mask == 0u) continue;
+        const lib_u32 data = x86_ct_vga_write_planes(chip, input[index]);
         for (lib_u8 plane = 0u; plane < 4u; ++plane)
             if ((mask & (1u << plane)) != 0u)
                 x86_ct_vga_plane(chip, plane)[plane_offset] =
-                    x86_ct_vga_write_plane(chip, plane, input[index]);
+                    (lib_u8)(data >> (plane * 8u));
     }
     x86_ct_vga_note_change(chip);
     return LIB_STATUS_OK;
