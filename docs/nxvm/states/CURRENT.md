@@ -25,3 +25,20 @@ The PIC adapter now owns the pending-refresh check and exposes only the
 phase operation. Both architectures passed the focused negative after
 that correction. The rerun uses the previously sealed PGO profiles
 because CPU and memory training inputs have not changed.
+
+## Verified joint release
+
+The single authoritative guest tick, batched DMA waits, conditional PIC
+refresh and fetch-only instruction preview passed both cached Release
+qualifications after PGO training. Each width ran 716 unit and 48
+integration tests. The removed unit exercised only the retired event
+heap; reset, same-tick and delivery assertions run through live attachment
+callbacks. All sixteen artifact identities are verified.
+[Release receipt](../etc/evidence/t594-s8-joint-release-results.json)
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 26.750 s | 2.046 s | 156 ms | 63 ms |
+| x86 | 33.937 s | 2.578 s | 172 ms | 344 ms |
+
+T594 retains its original latency targets.
