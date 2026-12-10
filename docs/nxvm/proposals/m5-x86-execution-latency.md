@@ -56,6 +56,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S15 | Replace FIFO page proofs with direct indexing | Preserve proof/query and invalidation semantics, cover collisions and all slots, verify fixed work and icon receiving, then publish and qualify sixteen current EXEs. |
 | S16 | Attribute remaining desktop execution after direct-index proofs | Account for all product threads, rank current memory/CPU/video costs, and establish concrete generic designs and no-PGO equivalent-work proof before implementation. |
 | S17 | Flatten primary timing classification | Preserve early IMUL/MOV checks and all form/failure semantics; switch the remaining mutually exclusive encoding families, reuse timing regressions and qualify the sixteen-artifact release. |
+| S18 | Resolve remaining memory/device calculation costs | Decide RTC periodic arithmetic, KBC observation and page geometry/proof candidates using current code, dual-width finite proof and no-PGO fixed work; no speculative production change. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
