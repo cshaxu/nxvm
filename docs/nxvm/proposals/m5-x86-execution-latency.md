@@ -259,3 +259,10 @@ S24 is coordinator-accepted and closed at release 5664dfa91. Its
 integrated ordinary RAM span/parity batch, complete double-width tests and
 sixteen artifacts. The single Windows icon-phase comparison improves, while
 the overall desktop latency objective remains open.
+
+S25 is coordinator-accepted at research delivery 35470958b. Its
+[timing preparation study](../etc/evidence/t594-s25-timing-work-research.md)
+selects the combined owner-local simplification for S26 and retains the
+checkpoint/side-effect paths. Negative measurements and the scratch build-flag
+correction remain explicit; implementation and Windows receiving are not yet
+claimed. T594 stays open.

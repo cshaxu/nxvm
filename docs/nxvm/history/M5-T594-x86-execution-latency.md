@@ -752,3 +752,21 @@ and subsequent cleanup. Production, tests, manifests, INIs, external assets
 and all sixteen EXEs remain untouched. Research-only qualification does not
 refresh products or rerun unchanged runtime suites. The next implementation
 must perform normal dual-width/full-artifact and actual desktop receiving.
+
+## S25 accepted and closed
+
+The coordinator reviewed actual delivery 35470958b, all seven changed documents,
+the archived candidate patch, raw successful process outcomes, retained adverse
+measurements and source/ownership proof against the packet. S25's tracked delta
+is documentation/evidence only (+2,096/-1 at P1); production and test delta is
+zero. All candidate dispositions are explicit and the exact +12/-25 source
+replacement is the proposed S26 receiver, not an implemented speedup.
+
+The original desktop objective remains open. Neither a fixed-work result nor
+the historical thread samples are promoted to new Windows evidence. Existing
+checkpoint/evaluator responsibilities remain intact. The generated Python bytecode
+from importing the existing training helper was removed immediately and further
+generation disabled; it is not a repository tool change. Final structural,
+whitespace and scope review pass; the pushed research is accepted under standing
+owner authorization. S25 closes with its exact scratch transfer, no owner decision
+outstanding and no active successor packet yet.
