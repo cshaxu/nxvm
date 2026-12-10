@@ -5081,3 +5081,9 @@ patch for S24. Span-only and fold-only are comparison arms, not pending alternat
 production paths. Original faultable scalar reads remain necessary; certified
 ordinary RAM uses the existing span operation. Generated-code and unfavorable
 timing evidence remain explicit. No desktop latency claim until receiving.
+
+S24 integrates the combined change in Shared c55e150b3 and release 5664dfa91.
+No span/fold comparison arm remains awaiting implementation. Full dual-width
+qualification and sixteen artifacts pass; native x64 icon-phase improvement
+and remaining limitations are recorded in the release evidence. S23/S24
+scratch is cleaned. The generic desktop-performance objective remains open.

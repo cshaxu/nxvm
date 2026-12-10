@@ -251,3 +251,9 @@ The desktop execution objective remains open; this selected candidate is now
 implemented, not pending in a second optimization queue.
 
 S23 is coordinator-accepted as research-only. Its [RAM prefetch review](../etc/evidence/t594-s23-ram-prefetch-research.md) selects the combined owner-local change and preserves unfavorable measurements. S24 is the sole implementation receiver; no desktop gain or new artifact is claimed by research.
+
+S24 is coordinator-accepted and closed at release 5664dfa91. Its
+[qualification](../etc/evidence/t594-s24-ram-prefetch-release.md) records the
+integrated ordinary RAM span/parity batch, complete double-width tests and
+sixteen artifacts. The single Windows icon-phase comparison improves, while
+the overall desktop latency objective remains open.

@@ -689,3 +689,35 @@ data-read regression, native icon receiving, memory PGO refresh and complete
 sixteen-artifact release qualification. Scratch is explicitly transferred to
 S24 with its bounded cleanup responsibility. No outside issue or user input is
 needed. S23 closes; T594 remains open with S24 as its one active packet.
+
+## S24 accepted and closed
+
+Coordinator reviewed the actual source, tests, manifests, documentation and all
+sixteen deployed hashes against S24 and the original desktop-performance request.
+Shared c55e150b3, MyNES 7a0ba2ca0, MyRaidenII 6993f5108 and NXVM release
+5664dfa91 are pushed; HEAD and origin/master agreed with a clean worktree
+before this closure record. Owner automatic S acceptance applies.
+
+The [release evidence](../etc/evidence/t594-s24-ram-prefetch-release.md) and receipt
+prove the exact selected memory patch, unchanged side-effect guards, exhaustive
+byte parity, normal/fault ownership and full dual-width qualification. Each
+width passes 716 units, 48 integrations and the targeted regressions. All
+sixteen binaries retain current product versions and verified PE/deployment
+identity. Changed memory PGO counters were regenerated, not reused blindly.
+
+The same Windows complete-icon checkpoint improves in one native x64 pair:
+16.062 to 14.094 seconds wall, 14.875 to 13.594 process CPU. Both lifecycle
+receivers pass. No physical RDP, native x86 Windows or statistically stable
+whole-desktop claim is made. The desktop objective remains open.
+
+Code review finds no new API, state, duplicate production entry or outward
+component dependency. Production/comments are +9/-7 (net +2); test code
++34/-3 (net +31), using existing fixtures. The old parity loop is gone and
+the faultable scalar read path remains deliberately distinct. All original
+media and CMOS inputs are preserved. Formal cleanup after process exit removes
+295 owned scratch files, 39,475,910 bytes; persistent caches remain. Documentation
+and diff checks pass. No excluded issue needs owner input or a new TODO.
+
+S24 is closed; T594 remains open. A later optimization needs its own admitted
+packet and must continue to distinguish no-PGO fixed work from user release
+and the actual Windows icon phase.
