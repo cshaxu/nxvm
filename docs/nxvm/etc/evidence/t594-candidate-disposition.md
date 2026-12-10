@@ -5048,3 +5048,14 @@ It is integrated, not still a candidate. All sixteen artifacts and complete
 qualification are recorded by the S15 receipt. The larger sequential/hashed
 experiments stay rejected; no alternate production path remains. Desktop
 latency is still open despite the measured incremental improvement.
+
+
+## S20 segment range representations
+
+[Research](t594-s20-segment-range-research.md) rejects three concrete scratch
+replacements after dual-width exact equivalence and no-PGO cost screening.
+Their source reductions do not compensate for measured ordinary-path x64
+regressions. The original production checker remains; no candidate, feature
+switch or second implementation is retained. This does not close protected
+operand or desktop-icon performance work. All sixteen published hashes are
+unchanged; the next investigation follows real memory transaction ownership.

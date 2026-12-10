@@ -417,6 +417,7 @@ original-case migration, construction rollback and eight receiving artifacts.
 | `requirements/` | Product and profile owners | Supporting requirements; former DOS/NXVDM requirements are historical, not current product commitments. |
 | `research/fixed-machine-selection.md` | Machine-selection owner | Historical candidate research, SoftPC INI inspection, composition observations and the later all-implemented-machine retention override. |
 | `history/retired-machine-plans/` | Product governance owner | Archived proposals/debt with historical receivers and the later XT/AT/DeskPro/default retention override; not a current queue or task-history record. |
+| `evidence/t594-s20-segment-range-research.md`, `evidence/t594-s20-segment-range-research.json`, `evidence/t594-s20-cleanup.json` | NXVM performance research owner | T594 S20 segment-range equivalence, rejected compiled candidates, no-PGO cycle evidence and unchanged sixteen artifacts. Retain with T594 history. |
 | `evidence/` | Verification owner | Capability, verification, baseline, and fixture evidence. |
 | `evidence/t537-s1-multi-app-consolidation.md` | Repository-consolidation owner | Merged NXVM/MyNES topology, CMake/tool provenance, artifact/ROM boundary, and validation record. |
 | `evidence/t537-s2-post-consolidation-cleanup.md` | Repository-consolidation owner | Product-selectable CMake, namespaced tool-root repair, MyNES test-build separation, and product-local documentation closure record. |
