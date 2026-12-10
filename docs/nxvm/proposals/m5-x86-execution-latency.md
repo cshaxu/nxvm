@@ -229,3 +229,11 @@ cumulative wall time; the original desktop latency objective remains open.
 S17 is coordinator-accepted and closed at release c7148d142 under the owner's
 automatic acceptance. Follow-up research remains bounded by the original
 execution and desktop objectives; no new implementation packet is active.
+
+
+S20 is coordinator-accepted as research-only. The
+[segment-range review](../etc/evidence/t594-s20-segment-range-research.md)
+rejects three concrete replacements after equivalence and no-PGO screening;
+none remains awaiting implementation. The published S19 baseline is unchanged.
+The desktop icon objective remains unresolved and requires continued generic
+execution/memory investigation, not a claim of completed Windows performance.

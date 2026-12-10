@@ -610,3 +610,22 @@ media and non-artifact App files are unchanged. Documentation and whitespace
 checks pass. Automatic owner-approved acceptance closes S19; T594 stays open
 for generic execution cost behind Windows desktop icon latency. No active S
 packet remains until the next bounded research admission.
+
+
+## S20 segment-range research acceptance and closure
+
+Coordinator actual-change review accepts adf5ddefe under the owner's automatic
+optimization acceptance. [Research](../etc/evidence/t594-s20-segment-range-research.md)
+and its receipt dispose all three scratch replacements rather than retaining
+an unbounded candidate queue. Each passes 10,110,080 finite reference/candidate
+cases per host width, but native cycle measurement confirms unfavorable x64
+ordinary-path changes in the refined variants. No production replacement is
+selected; this is not a claim that protected-mode optimization is exhausted.
+
+Production, permanent tests and all sixteen published artifacts remain exactly
+at S19. No full-suite, native Windows or physical RDP pass is claimed for this
+research batch. Actual process-exit review precedes safe task-only cleanup of
+138 files and 8,900,862 bytes; the receipt retains patches, outcomes and hashes.
+Documentation and whitespace checks pass. The reviewed research commit reached
+origin/master with a clean worktree. S20 is closed; T594 remains open for the
+owner's still-slow Windows desktop icon phase.
