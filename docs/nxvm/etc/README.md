@@ -1392,3 +1392,5 @@ another principal document.
 - [T594 S25 timing work research](evidence/t594-s25-timing-work-research.md): checkpoint consumers, selected primary timing simplification, exact dual-width comparison and retained regressions; [receipt](evidence/t594-s25-timing-work-research.json).
 
 - [T594 S26 timing preparation release](evidence/t594-s26-timing-preparation-release.md): net-reducing implementation, complete dual-width qualification, sixteen artifacts and both adverse/reversed desktop observations; [receipt](evidence/t594-s26-timing-preparation-release.json).
+
+- [T594 S27 desktop attribution](evidence/t594-s27-desktop-attribution.md): current native samples and dual-width repeated paging counts; active research, not a qualified optimization.

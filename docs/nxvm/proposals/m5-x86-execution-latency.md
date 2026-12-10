@@ -65,6 +65,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S24 | Qualify ordinary RAM prefetch and byte parity simplification | Install the S23 combined patch at its existing owner, extend existing regressions, qualify Windows icon receiving and full cached dual-width tests, publish all sixteen EXEs, audit and push cleanly. |
 | S25 | Resolve remaining CPU checkpoint and timing-selection work | Inventory live consumers and side effects, prove bounded generic reductions without PGO on both widths before selecting implementation; preserve exception restart, repeat, observation and guest timing. Research only; current release remains unchanged. |
 | S26 | Remove unused legacy timing preparation from the 386 path | Install S25's combined prefix/primary-transfer simplification, preserve every ledger and failure/repeat boundary, qualify dual-width tests and sixteen artifacts with actual desktop receiving. |
+| S27 | Refresh integrated Windows desktop execution attribution | Profile the exact S26 receiver by semantic phase, reconcile thread CPU and sampling disturbance, investigate release versus fixed-work evidence and design a bounded generic reduction with concrete owner, preserved contracts, diff and proof. Research only; no artifact or production change. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
