@@ -678,6 +678,25 @@ static lib_i32 parity_delivery_contract(void)
         failed |= x86_core_machine_memory_read(machine, 0x12346u, &value, 1u) !=
             LIB_STATUS_OK || value != 0xa5u || delivery.writes != 1u ||
             delivery.faults != 1u;
+        lib_u8 span[6];
+        lib_memory_set(span, 0xff, sizeof(span));
+        const lib_u64 committed = machine->transaction.committed_count;
+        failed |= x86_core_machine_cpu_bus.read_prefetch_span(machine, 0x12345u,
+            span, sizeof(span), LIB_FALSE) || span[0] != 0xffu ||
+            machine->transaction.committed_count != committed;
+        failed |= !x86_core_machine_cpu_bus.read_prefetch_span(machine, 0x12345u,
+            span, sizeof(span), LIB_TRUE) || span[0] != 0x5au || delivery.faults != 1u;
+        for (lib_u32 n = 0u; n < 256u; ++n) {
+            const lib_u8 input = (lib_u8)n;
+            lib_u8 expected = 0u;
+            for (lib_u32 bit = 0u; bit < 8u; ++bit) expected ^= (n >> bit) & 1u;
+            failed |= x86_core_machine_memory_write(machine, 0x12346u, &input, 1u) !=
+                LIB_STATUS_OK ||
+                ((lib_u8 *)machine->executor_memory.connect.parity)[0x12346u] != expected ||
+                x86_core_machine_memory_read(machine, 0x12346u, &value, 1u) != LIB_STATUS_OK ||
+                value != input || delivery.faults != 1u;
+        }
+        failed |= delivery.writes != 257u;
     }
     x86_core_machine_destroy(machine);
     return failed;

@@ -459,9 +459,10 @@ static lib_status x86_core_machine_memory_allocate_for_with_test(t_ram *ram,
 
 static lib_u8 x86_core_machine_memory_odd_parity(lib_u8 value)
 {
-    lib_u8 parity = 0u;
-    while (value != 0u) { parity ^= value & 1u; value >>= 1u; }
-    return parity;
+    value ^= value >> 4u;
+    value ^= value >> 2u;
+    value ^= value >> 1u;
+    return value & 1u;
 }
 
 lib_status x86_core_machine_memory_allocate_for(t_ram *ram, lib_size bytes)
@@ -677,7 +678,8 @@ lib_bool x86_core_machine_memory_read_prefetch_span(t_ram *ram, lib_u32 physical
 {
     const lib_u8 route = x86_core_machine_memory_page_route(ram, physical, bytes, LIB_TRUE, LIB_FALSE);
 
-    if (observe_only && route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
+    if (route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM &&
+        (observe_only || ram->connect.parity == 0u)) {
         lib_memory_copy((void *)destination, (const void *)(ram->connect.backing + physical), bytes);
         return LIB_TRUE;
     }

@@ -307,10 +307,22 @@ static lib_i32 cached_prefetch_span(void)
         x86_core_machine_memory_write(machine, ram_address - 0x00100000u, image + 2u, 1u) != LIB_STATUS_OK ||
         bus->read_memory(machine, ram_address, &observed, 1u,
             X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
-        observed != image[0] ||
-        bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_FALSE) ||
-        bytes[0] != 0xffu)
+        observed != image[0])
         goto done;
+    const lib_u64 ram_previous = state->committed_count;
+    if (!bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_FALSE) ||
+        lib_memory_compare(bytes, image, sizeof(bytes)) != 0 ||
+        state->committed_count != ram_previous + 4u ||
+        state->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
+        state->address != ram_address + sizeof(bytes) - 1u || state->value != 1u)
+        goto done;
+    state->hold_owner = X86_CORE_MACHINE_TRANSACTION_OWNER_DMA;
+    lib_memory_copy(&snapshot, state, sizeof(snapshot));
+    lib_memory_set(bytes, 0xff, sizeof(bytes));
+    if (bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_FALSE) ||
+        bytes[0] != 0xffu || lib_memory_compare(&snapshot, state, sizeof(snapshot)) != 0)
+        goto done;
+    state->hold_owner = X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
     trace_count = 0u;
     x86_core_machine_transaction_bind_trace(state, record_prefetch_access, &trace_count);
     lib_memory_copy(&snapshot, state, sizeof(snapshot));

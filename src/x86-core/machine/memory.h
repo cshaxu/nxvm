@@ -151,7 +151,7 @@ lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
     x86_core_machine_memory_write_observer callback, void *owner);
 lib_status x86_core_machine_memory_register_device_route(t_ram *ram,
     const x86_core_machine_memory_device_route *route, void *owner);
-/* Complete an immutable instruction span or leave its bytes untouched. */
+/* Complete a proven instruction span without omitted side effects, or leave its bytes untouched. */
 lib_bool x86_core_machine_memory_read_prefetch_span(t_ram *ram, lib_u32 physical,
     lib_uptr destination, lib_u8 bytes, lib_bool observe_only);
 

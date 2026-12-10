@@ -165,8 +165,8 @@ typedef struct x86_core_cpu_bus_provider {
         lib_bool *acknowledged);
     void (*cancel_special_cycle)(void *context, x86_core_cpu_special_cycle cycle);
     /* Optional all-or-none instruction prefetch on a 16-bit bus.
-     * Accept proven immutable spans, or proven plain RAM for preview.
-     * A preview must not publish a transaction. Ordinary reads preserve each lane.
+     * Accept proven spans without omitted lane side effects.
+     * A preview must not publish a transaction. Live spans preserve lane accounting.
      * On false the CPU runs the ordinary reads. No reset, locks, independent
      * waits, or wrapping. */
     lib_bool (*read_prefetch_span)(void *context, lib_u32 address,
