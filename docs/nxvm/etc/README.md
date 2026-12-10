@@ -1,5 +1,10 @@
 # Supporting Documentation Index
 
+T594 S16: [Remaining desktop execution research](evidence/t594-s16-desktop-execution-research.md)
+and its [receipt](evidence/t594-s16-desktop-research.json) account for all
+product threads and screen a bounded primary-timing classifier reduction.
+This research changes neither production nor published artifacts.
+
 T594 S1: [Execution architecture and cost ledger](evidence/t594-s1-execution-architecture.md)
 records the current shared execution path and final research dispositions.
 The [detailed design](evidence/t594-s1-research-design.md) and

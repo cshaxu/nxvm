@@ -1,5 +1,21 @@
 # T594 optimization disposition
 
+## S16 remaining desktop research
+
+The [current desktop study](t594-s16-desktop-execution-research.md) selects
+primary timing classification for S17: retain early IMUL/MOV tests and switch
+the remaining disjoint opcode families. Both host widths pass 3,801,088
+reference/candidate cases. The no-PGO mixed classifier decreases cycles,
+but x86 MOV is 2.79% higher; all results are retained rather than claiming a
+uniform improvement. No production or artifact is changed by S16.
+
+The full-switch draft is superseded. Cross-call KBC snapshots, blanket
+deadline caching, ordinary data-lane batching and checkpoint removal remain
+unadmitted because their observable-state proofs are missing. Nonpaging
+memory bypass already exists. Video throttling and App-specific shortcuts
+are rejected as responses to the measured execution cost. These decisions
+do not replace the earlier delivered work or close the latency objective.
+
 The execution target remains the original T594 target. An accepted
 simplification moves into one coherent batch when existing contracts and
 relevant workloads support it. A dry run or staged patch does not count

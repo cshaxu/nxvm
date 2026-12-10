@@ -6,6 +6,11 @@ S15 is closed at 9403ea9d2, published release e81bc4a18. S16 is active.
 
 ## S16 - Remaining desktop execution cost
 
+[Research and concrete receiver design](../etc/evidence/t594-s16-desktop-execution-research.md)
+and [measurement receipt](../etc/evidence/t594-s16-desktop-research.json) are
+ready for coordinator actual-change review. Production and artifacts remain
+at the S15 baseline; S17 is proposed, not yet admitted.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation, NXVM M5 T594 S16. |

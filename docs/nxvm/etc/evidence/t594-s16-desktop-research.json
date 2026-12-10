@@ -1,0 +1,2405 @@
+{
+  "baseline": {
+    "artifact": {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "sha256": "471cd1f5bdbdf16cc8179b8cd46624a18c776d8dde0525d08e7a9e7396a1d015"
+    },
+    "image_base": 5368709120,
+    "text_rva": 4096,
+    "text_bytes": 1105632,
+    "text_sha256": "527ffbe9acd37955f15e4ceebf533e4259a66d75d262d109d9b47050923d19fe",
+    "symbols_sha256": "17e0d5a13f7b3f7c0cecce45976faf32c00711d67b30c257814caf2a2e12cabe"
+  },
+  "production_changed": false,
+  "native": {
+    "native": {
+      "sampling": {
+        "samples": 2431,
+        "failures": 0,
+        "suspended_seconds": 16.5985148
+      },
+      "phases": {
+        "boot to graphics": {
+          "wall_seconds": 28.469,
+          "process_cpu_seconds": 22.25,
+          "accounted_thread_seconds": 22.25,
+          "threads": [
+            {
+              "tid": 18448,
+              "cpu_seconds": 21.984375,
+              "process_share": 0.988061797752809,
+              "samples": 52
+            },
+            {
+              "tid": 26744,
+              "cpu_seconds": 0.203125,
+              "process_share": 0.009129213483146067,
+              "samples": 52
+            },
+            {
+              "tid": 27836,
+              "cpu_seconds": 0.03125,
+              "process_share": 0.0014044943820224719,
+              "samples": 52
+            },
+            {
+              "tid": 7912,
+              "cpu_seconds": 0.03125,
+              "process_share": 0.0014044943820224719,
+              "samples": 52
+            },
+            {
+              "tid": 27448,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 22072,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 20420,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 14204,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 28832,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 25840,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 8528,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 5292,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 23528,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 19272,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 25092,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 5904,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 19152,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 10200,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 18280,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 29244,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 2208,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            },
+            {
+              "tid": 18636,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 52
+            }
+          ]
+        },
+        "graphics to Program Manager": {
+          "wall_seconds": 28.703,
+          "process_cpu_seconds": 25.328125,
+          "accounted_thread_seconds": 25.328125,
+          "threads": [
+            {
+              "tid": 18448,
+              "cpu_seconds": 25.1875,
+              "process_share": 0.9944478716841456,
+              "samples": 37
+            },
+            {
+              "tid": 26744,
+              "cpu_seconds": 0.09375,
+              "process_share": 0.003701418877236274,
+              "samples": 37
+            },
+            {
+              "tid": 7912,
+              "cpu_seconds": 0.03125,
+              "process_share": 0.0012338062924120913,
+              "samples": 37
+            },
+            {
+              "tid": 27836,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0006169031462060457,
+              "samples": 37
+            },
+            {
+              "tid": 27448,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 22072,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 20420,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 14204,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 28832,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 25840,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 8528,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 5292,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 23528,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 6
+            },
+            {
+              "tid": 19272,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 25092,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 5904,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 19152,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 10200,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 18280,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 29244,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 2208,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            },
+            {
+              "tid": 18636,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 37
+            }
+          ]
+        },
+        "desktop icons": {
+          "wall_seconds": 16.172,
+          "process_cpu_seconds": 14.234375,
+          "accounted_thread_seconds": 14.234375,
+          "threads": [
+            {
+              "tid": 18448,
+              "cpu_seconds": 14.1875,
+              "process_share": 0.9967069154774972,
+              "samples": 24
+            },
+            {
+              "tid": 7912,
+              "cpu_seconds": 0.03125,
+              "process_share": 0.0021953896816684962,
+              "samples": 24
+            },
+            {
+              "tid": 26744,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0010976948408342481,
+              "samples": 24
+            },
+            {
+              "tid": 27836,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 27448,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 22072,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 20420,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 14204,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 28832,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 25840,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 8528,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 5292,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 23528,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19272,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 25092,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 5904,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 19152,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 10200,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 18280,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 29244,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 2208,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            },
+            {
+              "tid": 18636,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 24
+            }
+          ]
+        }
+      },
+      "files": {
+        "native-paused-first.bmp": {
+          "bytes": 1228854,
+          "sha256": "ec27a98fee4ed7a0445553704a1a1fa2beadb1aa3949f57828f8a9a973295f71"
+        },
+        "native-paused-second.bmp": {
+          "bytes": 1228854,
+          "sha256": "ec27a98fee4ed7a0445553704a1a1fa2beadb1aa3949f57828f8a9a973295f71"
+        },
+        "native-profile.csv": {
+          "bytes": 107197,
+          "sha256": "a259ec4649f2a0faa592190f3688d74086c41076a14f6404af6db18ee051c184"
+        },
+        "native-progman.bmp": {
+          "bytes": 1228854,
+          "sha256": "e4d7be2cb57502758fdf26777b40a238c597bf916128bcd20b9808f2c49b481f"
+        },
+        "native-running.bmp": {
+          "bytes": 1024054,
+          "sha256": "2aa0445cdf6ef36b78f85df90b92d5d83732f11a4de5ddba6eb8494ed6fbfde7"
+        },
+        "probe.log": {
+          "bytes": 283,
+          "sha256": "7765700a69a2c2351c86c3eee28a44ff999e8390684955415af048631cbdfab1"
+        }
+      },
+      "native_log": "running client=640x400 nonuniform_pixels=255360\nphase=0 ms=15563\nGraphics ms=28469\nphase=1 ms=31016\nphase=1 ms=46047\nProgram Manager ms=57172\nphase=2 ms=61500\nComplete icons ms=73344 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    },
+    "native-busy": {
+      "sampling": {
+        "samples": 924,
+        "failures": 0,
+        "suspended_seconds": 0.0475978
+      },
+      "phases": {
+        "boot to graphics": {
+          "wall_seconds": 37.484,
+          "process_cpu_seconds": 22.3125,
+          "accounted_thread_seconds": 22.3125,
+          "threads": [
+            {
+              "tid": 12396,
+              "cpu_seconds": 21.953125,
+              "process_share": 0.9838935574229691,
+              "samples": 551
+            },
+            {
+              "tid": 18924,
+              "cpu_seconds": 0.203125,
+              "process_share": 0.009103641456582634,
+              "samples": 12
+            },
+            {
+              "tid": 1924,
+              "cpu_seconds": 0.140625,
+              "process_share": 0.0063025210084033615,
+              "samples": 1
+            },
+            {
+              "tid": 7324,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0007002801120448179,
+              "samples": 1
+            },
+            {
+              "tid": 18760,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 1
+            },
+            {
+              "tid": 29244,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 26856,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 8532,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22204,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 9536,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 28824,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 27956,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22668,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22944,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 6576,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 21000,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19276,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 18080,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 2336,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 29572,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25960,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            }
+          ]
+        },
+        "graphics to Program Manager": {
+          "wall_seconds": 35.703,
+          "process_cpu_seconds": 26.84375,
+          "accounted_thread_seconds": 26.84375,
+          "threads": [
+            {
+              "tid": 12396,
+              "cpu_seconds": 26.6875,
+              "process_share": 0.9941792782305006,
+              "samples": 277
+            },
+            {
+              "tid": 18924,
+              "cpu_seconds": 0.140625,
+              "process_share": 0.005238649592549476,
+              "samples": 9
+            },
+            {
+              "tid": 1924,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0005820721769499418,
+              "samples": 1
+            },
+            {
+              "tid": 18760,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 29244,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 26856,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 8532,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22204,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 9536,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 28824,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 27956,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22668,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22944,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 6576,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 21000,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19276,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 7324,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 18080,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 2336,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 29572,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25960,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            }
+          ]
+        },
+        "desktop icons": {
+          "wall_seconds": 21.078,
+          "process_cpu_seconds": 16.953125,
+          "accounted_thread_seconds": 16.953125,
+          "threads": [
+            {
+              "tid": 12396,
+              "cpu_seconds": 16.875,
+              "process_share": 0.9953917050691244,
+              "samples": 67
+            },
+            {
+              "tid": 18924,
+              "cpu_seconds": 0.0625,
+              "process_share": 0.003686635944700461,
+              "samples": 3
+            },
+            {
+              "tid": 18760,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0009216589861751152,
+              "samples": 1
+            },
+            {
+              "tid": 29244,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 26856,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 1924,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 8532,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22204,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 9536,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 28824,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 27956,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22668,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22944,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 6576,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 21000,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19276,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 7324,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 18080,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 2336,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 29572,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25960,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            }
+          ]
+        }
+      },
+      "files": {
+        "native-paused-first.bmp": {
+          "bytes": 1228854,
+          "sha256": "ec27a98fee4ed7a0445553704a1a1fa2beadb1aa3949f57828f8a9a973295f71"
+        },
+        "native-paused-second.bmp": {
+          "bytes": 1228854,
+          "sha256": "ec27a98fee4ed7a0445553704a1a1fa2beadb1aa3949f57828f8a9a973295f71"
+        },
+        "native-profile.csv": {
+          "bytes": 45878,
+          "sha256": "1e27d5a33f6c8890753f1d961134cb69dd58895034234c0c87097b46c4eacde1"
+        },
+        "native-progman.bmp": {
+          "bytes": 1228854,
+          "sha256": "5f869719ce43f7ef0a5d1ce27cd228a32f8323c496bdd24bce3603f71bc64543"
+        },
+        "native-running.bmp": {
+          "bytes": 1024054,
+          "sha256": "2aa0445cdf6ef36b78f85df90b92d5d83732f11a4de5ddba6eb8494ed6fbfde7"
+        },
+        "probe.log": {
+          "bytes": 319,
+          "sha256": "e8d27a93f7a4366239c3e5abd7fa043f008e26b39f4ec3d62787af947f953f44"
+        }
+      },
+      "native_log": "running client=640x400 nonuniform_pixels=255360\nphase=0 ms=15031\nphase=0 ms=30125\nGraphics ms=37484\nphase=1 ms=45218\nphase=1 ms=60218\nProgram Manager ms=73187\nphase=2 ms=75375\nphase=2 ms=90421\nComplete icons ms=94265 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    },
+    "native-focused": {
+      "sampling": {
+        "samples": 3202,
+        "failures": 0,
+        "suspended_seconds": 1.2628754
+      },
+      "phases": {
+        "boot to graphics": {
+          "wall_seconds": 31.5,
+          "process_cpu_seconds": 25.5625,
+          "accounted_thread_seconds": 25.5625,
+          "threads": [
+            {
+              "tid": 25840,
+              "cpu_seconds": 25.28125,
+              "process_share": 0.988997555012225,
+              "samples": 1128
+            },
+            {
+              "tid": 19152,
+              "cpu_seconds": 0.15625,
+              "process_share": 0.006112469437652812,
+              "samples": 0
+            },
+            {
+              "tid": 18352,
+              "cpu_seconds": 0.09375,
+              "process_share": 0.003667481662591687,
+              "samples": 0
+            },
+            {
+              "tid": 18924,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0006112469437652812,
+              "samples": 0
+            },
+            {
+              "tid": 15672,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0006112469437652812,
+              "samples": 0
+            },
+            {
+              "tid": 16132,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 23860,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 24616,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 24508,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25140,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19592,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 13768,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 13756,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 18544,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25068,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 28820,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 16248,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 27724,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 20144,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22368,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            }
+          ],
+          "top_symbols": [
+            [
+              "ExecIns",
+              131
+            ],
+            [
+              "_execution_refresh.lto_priv.0",
+              57
+            ],
+            [
+              "x86_core_machine_run",
+              50
+            ],
+            [
+              "kbc_keyboard_inputs",
+              49
+            ],
+            [
+              "x86_core_machine_advance_scheduler",
+              48
+            ],
+            [
+              "x86_pit_advance",
+              39
+            ],
+            [
+              "x86_core_cpu_dispatch_primary.lto_priv.0",
+              33
+            ],
+            [
+              "x86_nxvm_board_deadline_observe",
+              32
+            ],
+            [
+              "x86_core_machine_cpu_bus_read_memory.lto_priv.0",
+              29
+            ],
+            [
+              "x86_core_cpu_execution_preview_lexeme",
+              27
+            ],
+            [
+              "x86_core_machine_clock_domain_advance",
+              27
+            ],
+            [
+              "x86_core_cpu_source_timing_primary_shape.lto_priv.0",
+              27
+            ],
+            [
+              "x86_core_cpu_primary_source_instruction_cost.part.0",
+              22
+            ],
+            [
+              "x86_nxvm_board_dma_advance_transaction",
+              20
+            ],
+            [
+              "_kma_read_physical.lto_priv.0",
+              20
+            ],
+            [
+              "x86_core_cpu_control_stack_source_instruction_cost.part.0",
+              19
+            ],
+            [
+              "x86_dma_get_signals",
+              17
+            ],
+            [
+              "x86_rtc_ticks_until_irq",
+              17
+            ],
+            [
+              "_kdf_code.constprop.0",
+              16
+            ],
+            [
+              "x86_nxvm_board_dma_has_pending_request",
+              15
+            ],
+            [
+              "x86_nxvm_board_before_internal_advance",
+              14
+            ],
+            [
+              "x86_nxvm_board_hdc_next_due_tick",
+              14
+            ],
+            [
+              "x86_hdc_advance_at",
+              14
+            ],
+            [
+              "x86_kbc8042_advance",
+              14
+            ],
+            [
+              "_kma_read_bus.lto_priv.0",
+              14
+            ],
+            [
+              "x86_pic_advance",
+              13
+            ],
+            [
+              "ExecInt.lto_priv.0",
+              12
+            ],
+            [
+              "x86_nxvm_board_after_internal_advance",
+              11
+            ],
+            [
+              "x86_core_machine_memory_read_routed.constprop.1",
+              11
+            ],
+            [
+              "outside EXE text",
+              10
+            ],
+            [
+              "x86_keyboard_get_signals",
+              9
+            ],
+            [
+              "x86_core_cpu_string_io_source_instruction_cost",
+              9
+            ],
+            [
+              "_kdf_skip.constprop.0",
+              9
+            ],
+            [
+              "_kma_linear_logical.constprop.0",
+              9
+            ],
+            [
+              "x86_core_machine_memory_read_routed.constprop.0",
+              9
+            ]
+          ]
+        },
+        "graphics to Program Manager": {
+          "wall_seconds": 35.25,
+          "process_cpu_seconds": 28.703125,
+          "accounted_thread_seconds": 28.703125,
+          "threads": [
+            {
+              "tid": 25840,
+              "cpu_seconds": 28.546875,
+              "process_share": 0.994556341861731,
+              "samples": 1337
+            },
+            {
+              "tid": 18352,
+              "cpu_seconds": 0.140625,
+              "process_share": 0.004899292324442025,
+              "samples": 0
+            },
+            {
+              "tid": 19152,
+              "cpu_seconds": 0.015625,
+              "process_share": 0.0005443658138268917,
+              "samples": 0
+            },
+            {
+              "tid": 18924,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 16132,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 23860,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 24616,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 24508,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25140,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19592,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 15672,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 13768,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 13756,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 18544,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25068,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 28820,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 16248,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 27724,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 20144,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22368,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            }
+          ],
+          "top_symbols": [
+            [
+              "x86_core_machine_cpu_bus_read_memory.lto_priv.0",
+              93
+            ],
+            [
+              "ExecIns",
+              85
+            ],
+            [
+              "x86_core_machine_memory_read_routed.constprop.0",
+              65
+            ],
+            [
+              "_kma_read_bus.lto_priv.0",
+              56
+            ],
+            [
+              "_kma_prepare_physical_linear.lto_priv.0",
+              54
+            ],
+            [
+              "_kma_read_physical.lto_priv.0",
+              49
+            ],
+            [
+              "_execution_refresh.lto_priv.0",
+              43
+            ],
+            [
+              "x86_core_machine_advance_scheduler",
+              42
+            ],
+            [
+              "x86_core_machine_run",
+              40
+            ],
+            [
+              "x86_core_machine_memory_write_physical",
+              39
+            ],
+            [
+              "kbc_keyboard_inputs",
+              35
+            ],
+            [
+              "x86_core_machine_memory_read_routed.constprop.1",
+              30
+            ],
+            [
+              "x86_core_cpu_execution_preview_lexeme",
+              28
+            ],
+            [
+              "x86_core_machine_clock_domain_advance",
+              26
+            ],
+            [
+              "x86_core_cpu_primary_source_instruction_cost.part.0",
+              25
+            ],
+            [
+              "_kma_write_physical.lto_priv.0",
+              25
+            ],
+            [
+              "x86_pit_advance",
+              24
+            ],
+            [
+              "x86_core_machine_cpu_bus_write_memory.lto_priv.0",
+              22
+            ],
+            [
+              "x86_core_cpu_source_timing_primary_shape.lto_priv.0",
+              19
+            ],
+            [
+              "x86_core_machine_cpu_bus_snoop_write",
+              18
+            ],
+            [
+              "x86_dma_get_signals",
+              18
+            ],
+            [
+              "outside EXE text",
+              18
+            ],
+            [
+              "x86_nxvm_board_dma_advance_transaction",
+              18
+            ],
+            [
+              "x86_core_cpu_dispatch_primary.lto_priv.0",
+              15
+            ],
+            [
+              "x86_core_cpu_string_io_source_instruction_cost",
+              15
+            ],
+            [
+              "x86_nxvm_board_dma_has_pending_request",
+              15
+            ],
+            [
+              "x86_nxvm_board_deadline_observe",
+              14
+            ],
+            [
+              "x86_hdc_advance_at",
+              13
+            ],
+            [
+              "x86_nxvm_board_before_internal_advance",
+              13
+            ],
+            [
+              "x86_keyboard_get_signals",
+              12
+            ],
+            [
+              "x86_core_machine_memory_route_resolve.constprop.1",
+              12
+            ],
+            [
+              "x86_rtc_ticks_until_irq",
+              11
+            ],
+            [
+              "x86_core_cpu_control_stack_source_instruction_cost.part.0",
+              11
+            ],
+            [
+              "_kma_linear_logical.constprop.1",
+              10
+            ],
+            [
+              "_kma_linear_logical.constprop.0",
+              10
+            ]
+          ]
+        },
+        "desktop icons": {
+          "wall_seconds": 19.187,
+          "process_cpu_seconds": 16.546875,
+          "accounted_thread_seconds": 16.546875,
+          "threads": [
+            {
+              "tid": 25840,
+              "cpu_seconds": 16.453125,
+              "process_share": 0.9943342776203966,
+              "samples": 737
+            },
+            {
+              "tid": 18352,
+              "cpu_seconds": 0.09375,
+              "process_share": 0.0056657223796034,
+              "samples": 0
+            },
+            {
+              "tid": 18924,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 16132,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 23860,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19152,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 24616,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 24508,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25140,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 19592,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 15672,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 13768,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 13756,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 18544,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 25068,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 28820,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 16248,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 27724,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 20144,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            },
+            {
+              "tid": 22368,
+              "cpu_seconds": 0.0,
+              "process_share": 0.0,
+              "samples": 0
+            }
+          ],
+          "top_symbols": [
+            [
+              "ExecIns",
+              61
+            ],
+            [
+              "x86_core_machine_cpu_bus_read_memory.lto_priv.0",
+              35
+            ],
+            [
+              "x86_core_machine_advance_scheduler",
+              34
+            ],
+            [
+              "kbc_keyboard_inputs",
+              28
+            ],
+            [
+              "_execution_refresh.lto_priv.0",
+              24
+            ],
+            [
+              "x86_rtc_ticks_until_irq",
+              23
+            ],
+            [
+              "_kma_read_bus.lto_priv.0",
+              20
+            ],
+            [
+              "x86_nxvm_board_deadline_observe",
+              20
+            ],
+            [
+              "x86_core_machine_memory_read_routed.constprop.0",
+              20
+            ],
+            [
+              "x86_core_machine_run",
+              16
+            ],
+            [
+              "x86_core_cpu_source_timing_primary_shape.lto_priv.0",
+              16
+            ],
+            [
+              "_kma_read_physical.lto_priv.0",
+              16
+            ],
+            [
+              "x86_nxvm_board_dma_advance_transaction",
+              15
+            ],
+            [
+              "x86_core_cpu_control_stack_source_instruction_cost.part.0",
+              15
+            ],
+            [
+              "x86_core_machine_memory_read_routed.constprop.1",
+              15
+            ],
+            [
+              "x86_pit_advance",
+              14
+            ],
+            [
+              "x86_nxvm_board_before_internal_advance",
+              13
+            ],
+            [
+              "x86_core_cpu_primary_source_instruction_cost.part.0",
+              13
+            ],
+            [
+              "x86_core_cpu_string_io_source_instruction_cost",
+              13
+            ],
+            [
+              "x86_dma_get_signals",
+              13
+            ],
+            [
+              "_kma_write_physical.lto_priv.0",
+              11
+            ],
+            [
+              "x86_core_cpu_dispatch_primary.lto_priv.0",
+              9
+            ],
+            [
+              "x86_core_machine_clock_domain_advance",
+              9
+            ],
+            [
+              "x86_kbc8042_advance",
+              8
+            ],
+            [
+              "ExecInt.lto_priv.0",
+              8
+            ],
+            [
+              "x86_nxvm_board_dma_has_pending_request",
+              8
+            ],
+            [
+              "x86_nxvm_board_dma_request",
+              7
+            ],
+            [
+              "x86_pic_advance",
+              7
+            ],
+            [
+              "x86_core_machine_cpu_bus_snoop_write",
+              7
+            ],
+            [
+              "x86_core_machine_memory_write_physical",
+              7
+            ],
+            [
+              "x86_core_cpu_execution_preview_lexeme",
+              7
+            ],
+            [
+              "x86_keyboard_get_signals",
+              7
+            ],
+            [
+              "_kma_prepare_physical_linear.lto_priv.0",
+              7
+            ],
+            [
+              "_kma_linear_logical.constprop.1",
+              7
+            ],
+            [
+              "x86_core_machine_cpu_bus_write_memory.lto_priv.0",
+              6
+            ]
+          ]
+        }
+      },
+      "files": {
+        "native-paused-first.bmp": {
+          "bytes": 1228854,
+          "sha256": "1886bbb48117ed6254675415782ba071120f435fc4cebcc1f79b17b114edad7d"
+        },
+        "native-paused-second.bmp": {
+          "bytes": 1228854,
+          "sha256": "1886bbb48117ed6254675415782ba071120f435fc4cebcc1f79b17b114edad7d"
+        },
+        "native-profile.csv": {
+          "bytes": 153423,
+          "sha256": "ae9126f318e1d7108f4e869193fdcd6fd50788eeab46166fb4791663defa6226"
+        },
+        "native-progman.bmp": {
+          "bytes": 1228854,
+          "sha256": "e8c6dd641c4cf72a705f6028eedada04412c172decd50e1fb5e01b2c8e814dd1"
+        },
+        "native-running.bmp": {
+          "bytes": 1024054,
+          "sha256": "2aa0445cdf6ef36b78f85df90b92d5d83732f11a4de5ddba6eb8494ed6fbfde7"
+        },
+        "probe.log": {
+          "bytes": 301,
+          "sha256": "04b9b4433bd154e99392315927beb23cb2cc906f173b0ce8d1c8564218d61aff"
+        }
+      },
+      "native_log": "running client=640x400 nonuniform_pixels=255360\nphase=0 ms=15000\nphase=0 ms=30000\nGraphics ms=31500\nphase=1 ms=45015\nphase=1 ms=60015\nProgram Manager ms=66750\nphase=2 ms=75015\nComplete icons ms=85937 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n",
+      "all_desktop_symbols": [
+        [
+          "ExecIns",
+          61
+        ],
+        [
+          "x86_core_machine_cpu_bus_read_memory.lto_priv.0",
+          35
+        ],
+        [
+          "x86_core_machine_advance_scheduler",
+          34
+        ],
+        [
+          "kbc_keyboard_inputs",
+          28
+        ],
+        [
+          "_execution_refresh.lto_priv.0",
+          24
+        ],
+        [
+          "x86_rtc_ticks_until_irq",
+          23
+        ],
+        [
+          "_kma_read_bus.lto_priv.0",
+          20
+        ],
+        [
+          "x86_nxvm_board_deadline_observe",
+          20
+        ],
+        [
+          "x86_core_machine_memory_read_routed.constprop.0",
+          20
+        ],
+        [
+          "x86_core_machine_run",
+          16
+        ],
+        [
+          "x86_core_cpu_source_timing_primary_shape.lto_priv.0",
+          16
+        ],
+        [
+          "_kma_read_physical.lto_priv.0",
+          16
+        ],
+        [
+          "x86_nxvm_board_dma_advance_transaction",
+          15
+        ],
+        [
+          "x86_core_cpu_control_stack_source_instruction_cost.part.0",
+          15
+        ],
+        [
+          "x86_core_machine_memory_read_routed.constprop.1",
+          15
+        ],
+        [
+          "x86_pit_advance",
+          14
+        ],
+        [
+          "x86_nxvm_board_before_internal_advance",
+          13
+        ],
+        [
+          "x86_core_cpu_primary_source_instruction_cost.part.0",
+          13
+        ],
+        [
+          "x86_core_cpu_string_io_source_instruction_cost",
+          13
+        ],
+        [
+          "x86_dma_get_signals",
+          13
+        ],
+        [
+          "_kma_write_physical.lto_priv.0",
+          11
+        ],
+        [
+          "x86_core_cpu_dispatch_primary.lto_priv.0",
+          9
+        ],
+        [
+          "x86_core_machine_clock_domain_advance",
+          9
+        ],
+        [
+          "x86_kbc8042_advance",
+          8
+        ],
+        [
+          "ExecInt.lto_priv.0",
+          8
+        ],
+        [
+          "x86_nxvm_board_dma_has_pending_request",
+          8
+        ],
+        [
+          "x86_nxvm_board_dma_request",
+          7
+        ],
+        [
+          "x86_pic_advance",
+          7
+        ],
+        [
+          "x86_core_machine_cpu_bus_snoop_write",
+          7
+        ],
+        [
+          "x86_core_machine_memory_write_physical",
+          7
+        ],
+        [
+          "x86_core_cpu_execution_preview_lexeme",
+          7
+        ],
+        [
+          "x86_keyboard_get_signals",
+          7
+        ],
+        [
+          "_kma_prepare_physical_linear.lto_priv.0",
+          7
+        ],
+        [
+          "_kma_linear_logical.constprop.1",
+          7
+        ],
+        [
+          "x86_core_machine_cpu_bus_write_memory.lto_priv.0",
+          6
+        ],
+        [
+          "x86_core_machine_refresh_hold_advance",
+          6
+        ],
+        [
+          "x86_nxvm_board_hdc_next_due_tick",
+          6
+        ],
+        [
+          "_kma_write_linear.lto_priv.0",
+          6
+        ],
+        [
+          "_kma_read_logical.constprop.1",
+          6
+        ],
+        [
+          "_kdf_modrm_with_mod_quirk.constprop.2",
+          6
+        ],
+        [
+          "x86_core_machine_memory_route_resolve.constprop.1",
+          5
+        ],
+        [
+          "_ksa_load_sreg.lto_priv.0",
+          5
+        ],
+        [
+          "_kdf_code.constprop.0",
+          5
+        ],
+        [
+          "x86_nxvm_board_hdc_advance_at",
+          5
+        ],
+        [
+          "x86_hdc_advance_at",
+          5
+        ],
+        [
+          "board_consider_pit",
+          4
+        ],
+        [
+          "x86_nxvm_board_pic_ticks_until_event",
+          4
+        ],
+        [
+          "MOV_R32_RM32.lto_priv.0",
+          4
+        ],
+        [
+          "myob300_card_transfer",
+          4
+        ],
+        [
+          "x86_core_machine_publish_successful_retirement",
+          4
+        ],
+        [
+          "x86_ct_vga_capture_snapshot",
+          4
+        ],
+        [
+          "x86_kbc8042_ticks_until_event",
+          4
+        ],
+        [
+          "x86_nxvm_board_pic_scan_interrupt",
+          4
+        ],
+        [
+          "x86_core_machine_cpu_bus_read_prefetch_span.lto_priv.0",
+          4
+        ],
+        [
+          "x86_nxvm_board_after_internal_advance",
+          4
+        ],
+        [
+          "x86_core_cpu_source_timing_repeat_string.part.0.lto_priv.0",
+          3
+        ],
+        [
+          "outside EXE text",
+          3
+        ],
+        [
+          "_kma_physical_linear.part.0.lto_priv.0",
+          3
+        ],
+        [
+          "x86_pic_ticks_until_event",
+          3
+        ],
+        [
+          "_kma_read_logical.constprop.0",
+          3
+        ],
+        [
+          "INS_83.lto_priv.0",
+          3
+        ],
+        [
+          "_kdf_modrm_with_mod_quirk.constprop.1",
+          3
+        ],
+        [
+          "_m_write_logical.lto_priv.0",
+          3
+        ],
+        [
+          "myob300_card_query",
+          3
+        ],
+        [
+          "_kaf_set_flags.constprop.2",
+          3
+        ],
+        [
+          "_kma_commit_physical_linear.lto_priv.0",
+          2
+        ],
+        [
+          "x86_nxvm_machine_frame_from_display",
+          2
+        ],
+        [
+          "x86_nxvm_board_kbc_ticks_until_event",
+          2
+        ],
+        [
+          "_kma_write_logical.constprop.1",
+          2
+        ],
+        [
+          "x86_pit_ticks_until_next_output",
+          2
+        ],
+        [
+          "x86_nxvm_board_kbc_advance",
+          2
+        ],
+        [
+          "x86_core_machine_memory_is_plain_span.lto_priv.0",
+          2
+        ],
+        [
+          "x86_rtc_advance",
+          2
+        ],
+        [
+          "_kma_linear_logical.constprop.2",
+          2
+        ],
+        [
+          "x86_core_machine_memory_classify_page",
+          2
+        ],
+        [
+          "_m_read_pair.lto_priv.0",
+          2
+        ],
+        [
+          "INS_80.lto_priv.0",
+          2
+        ],
+        [
+          "x86_core_cpu_80386_source_instruction_cost",
+          2
+        ],
+        [
+          "x86_nxvm_board_refresh_request",
+          2
+        ],
+        [
+          "x86_core_cpu_instruction_metadata_get",
+          1
+        ],
+        [
+          "x86_core_cpu_control_stack_condition_taken.lto_priv.0",
+          1
+        ],
+        [
+          "INS_0F_01.lto_priv.0",
+          1
+        ],
+        [
+          "x86_core_cpu_control_stack_add_next_term.lto_priv.0",
+          1
+        ],
+        [
+          "myob300_card_read",
+          1
+        ],
+        [
+          "x86_dma_select",
+          1
+        ],
+        [
+          "___chkstk_ms",
+          1
+        ],
+        [
+          "DEC_ECX.lto_priv.0",
+          1
+        ],
+        [
+          "x86_core_machine_cpu_bus_interrupt_pending.lto_priv.0",
+          1
+        ],
+        [
+          "_ksa_write_xdt.lto_priv.0",
+          1
+        ],
+        [
+          "_m_write_rm.constprop.0",
+          1
+        ],
+        [
+          "_m_write_rm.lto_priv.0",
+          1
+        ],
+        [
+          "_kec_jmp_far",
+          1
+        ],
+        [
+          "_a_mul.lto_priv.0",
+          1
+        ],
+        [
+          "_kma_linear_logical.constprop.0",
+          1
+        ],
+        [
+          "x86_nxvm_board_pic_advance",
+          1
+        ],
+        [
+          "x86_hdc_next_due_tick",
+          1
+        ],
+        [
+          "_d_modrm_sreg.constprop.0",
+          1
+        ],
+        [
+          "x86_core_cpu_control_stack_source_result.part.0",
+          1
+        ],
+        [
+          "myob300_card_read_prefetch",
+          1
+        ],
+        [
+          "OR_R32_RM32.lto_priv.0",
+          1
+        ],
+        [
+          "_a_shift.constprop.0",
+          1
+        ],
+        [
+          "_kdf_modrm_with_mod_quirk.constprop.2.cold",
+          1
+        ],
+        [
+          "INS_FF.lto_priv.0",
+          1
+        ],
+        [
+          "XCHG_RM32_R32.lto_priv.0",
+          1
+        ],
+        [
+          "x86_core_cpu_dispatch_0f.lto_priv.0",
+          1
+        ],
+        [
+          "_kec_push.constprop.0",
+          1
+        ],
+        [
+          "x86_nxvm_board_pic_pending",
+          1
+        ],
+        [
+          "x86_pic_select.part.0",
+          1
+        ],
+        [
+          "PUSHA.lto_priv.0",
+          1
+        ],
+        [
+          "x86_nxvm_board_pic_refresh_pending",
+          1
+        ],
+        [
+          "_kma_linear_logical.isra.0",
+          1
+        ],
+        [
+          "x86_pic_select",
+          1
+        ],
+        [
+          "PUSH_EAX.lto_priv.0",
+          1
+        ],
+        [
+          "_m_read_rmw.constprop.0.cold",
+          1
+        ],
+        [
+          "_d_modrm.constprop.2",
+          1
+        ],
+        [
+          "_kdf_code.constprop.1",
+          1
+        ],
+        [
+          "_kdf_modrm_with_mod_quirk.constprop.1.cold",
+          1
+        ],
+        [
+          "x86_core_machine_clock_domain_source_ticks_until",
+          1
+        ],
+        [
+          "INS_81.lto_priv.0",
+          1
+        ],
+        [
+          "x86_nxvm_board_cpu_hold_asserted",
+          1
+        ],
+        [
+          "_kdf_skip.constprop.0",
+          1
+        ],
+        [
+          "_e_ret_far.lto_priv.0",
+          1
+        ],
+        [
+          "x86_core_cpu_80386_privileged_source_instruction_cost.part.0",
+          1
+        ],
+        [
+          "_kdf_code.lto_priv.0",
+          1
+        ]
+      ]
+    }
+  },
+  "classifier": {
+    "final_harness": "matching original tagged enum and structure declarations; independent non-LTO translation units; O3; no PGO",
+    "source_sha256": "cab46e29f4aec2f5763be318702470cd125e2bc7bb828f94bb534f39e64699a9",
+    "files": {
+      "shape-stock.c": "9b1e4f35be12fc50a97ec834c7fc0aee2a59fd3d67f4ee023ddd252631a47303",
+      "shape-trial.c": "fe7e3e144128fc9e9084693ee864506252ef5e0a2feb0e45aa89715feb8a1b9c",
+      "shape-main.c": "1f71b7ad1ec47601f3992804a7b96d44b2a514ff1ab5bbd6ce2debdb46484d30",
+      "shape-x64.exe": "1f2fe7add84b1547284a1c46b6ea0b52beb3e9fc2aede8dd3bb564b30ae14fc0",
+      "shape-x86.exe": "292a00abbeb7ab57d28748404cbd0a97c46835c36c525f4b8b91c7d252218565"
+    },
+    "x64": {
+      "compiler": "gcc.exe",
+      "flags": [
+        "-O3",
+        "-std=c11"
+      ],
+      "iterations_per_timed_arm": 100000000,
+      "equivalence_cases": 3801088,
+      "result": "equivalence,3801088\nbench,0,0,0,5468750,1107413333,3837500000\nbench,0,0,1,5781250,1068140425,3837500000\nbench,0,1,0,7343750,1466863194,7234375000\nbench,0,1,1,6875000,1360285800,7234375000\nbench,0,2,0,8281250,1582465146,402653182984375000\nbench,0,2,1,5937500,1164935850,402653182984375000\nbench,0,3,0,9375000,1942936329,214748366909375000\nbench,0,3,1,9375000,1781808444,214748366909375000\nbench,1,0,1,6406250,1249403594,3837500000\nbench,1,0,0,6093750,1157387589,3837500000\nbench,1,1,1,6718750,1366492160,7234375000\nbench,1,1,0,7500000,1496316378,7234375000\nbench,1,2,1,6250000,1268898516,402653182984375000\nbench,1,2,0,8125000,1640799408,402653182984375000\nbench,1,3,1,8906250,1754287376,214748366909375000\nbench,1,3,0,9218750,1942778457,214748366909375000\nbench,2,0,0,4843750,1084102454,3837500000\nbench,2,0,1,5468750,1106308955,3837500000\nbench,2,1,0,7812500,1549215350,7234375000\nbench,2,1,1,7031250,1447263860,7234375000\nbench,2,2,0,7500000,1568417068,402653182984375000\nbench,2,2,1,6406250,1178086499,402653182984375000\nbench,2,3,0,9843750,1952952864,214748366909375000\nbench,2,3,1,8750000,1795284624,214748366909375000\n",
+      "comparison": {
+        "mov": {
+          "stock_process_cycles": [
+            1107413333,
+            1157387589,
+            1084102454
+          ],
+          "trial_process_cycles": [
+            1068140425,
+            1249403594,
+            1106308955
+          ],
+          "median_change_percent": -0.09972590785124469,
+          "digest": "3837500000"
+        },
+        "alu": {
+          "stock_process_cycles": [
+            1466863194,
+            1496316378,
+            1549215350
+          ],
+          "trial_process_cycles": [
+            1360285800,
+            1366492160,
+            1447263860
+          ],
+          "median_change_percent": -8.676254561453444,
+          "digest": "7234375000"
+        },
+        "control-rejection": {
+          "stock_process_cycles": [
+            1582465146,
+            1640799408,
+            1568417068
+          ],
+          "trial_process_cycles": [
+            1164935850,
+            1268898516,
+            1178086499
+          ],
+          "median_change_percent": -25.553715860481894,
+          "digest": "402653182984375000"
+        },
+        "mixed": {
+          "stock_process_cycles": [
+            1942936329,
+            1942778457,
+            1952952864
+          ],
+          "trial_process_cycles": [
+            1781808444,
+            1754287376,
+            1795284624
+          ],
+          "median_change_percent": -8.293009019133946,
+          "digest": "214748366909375000"
+        }
+      },
+      "assembly_sha256": "0a46dd9faf8692d1deb464c424cd86fb91e40c163fa7ffdb6bafecc4bd88ad62"
+    },
+    "x86": {
+      "compiler": "i686-w64-mingw32-gcc.exe",
+      "flags": [
+        "-O3",
+        "-std=c11"
+      ],
+      "iterations_per_timed_arm": 100000000,
+      "equivalence_cases": 3801088,
+      "result": "equivalence,3801088\nbench,0,0,0,8125000,1599110968,3837500000\nbench,0,0,1,7656250,1643724369,3837500000\nbench,0,1,0,11718750,2261253651,7234375000\nbench,0,1,1,10781250,2066621673,7234375000\nbench,0,2,0,10937500,2181061726,402653182984375000\nbench,0,2,1,9843750,2019639597,402653182984375000\nbench,0,3,0,12187500,2328416416,214748366909375000\nbench,0,3,1,10781250,2010712711,214748366909375000\nbench,1,0,1,8750000,1705906955,3837500000\nbench,1,0,0,8125000,1717495122,3837500000\nbench,1,1,1,12187500,2196591816,7234375000\nbench,1,1,0,12031250,2257197167,7234375000\nbench,1,2,1,9218750,1761062598,402653182984375000\nbench,1,2,0,9843750,2058421118,402653182984375000\nbench,1,3,1,9062500,1774317059,214748366909375000\nbench,1,3,0,9531250,1928222836,214748366909375000\nbench,2,0,0,7031250,1413337251,3837500000\nbench,2,0,1,7031250,1422764354,3837500000\nbench,2,1,0,9218750,1860670610,7234375000\nbench,2,1,1,8593750,1709187758,7234375000\nbench,2,2,0,9843750,1897678853,402653182984375000\nbench,2,2,1,7343750,1500099393,402653182984375000\nbench,2,3,0,9531250,1922968368,214748366909375000\nbench,2,3,1,9531250,1892234946,214748366909375000\n",
+      "comparison": {
+        "mov": {
+          "stock_process_cycles": [
+            1599110968,
+            1717495122,
+            1413337251
+          ],
+          "trial_process_cycles": [
+            1643724369,
+            1705906955,
+            1422764354
+          ],
+          "median_change_percent": 2.7898877496786767,
+          "digest": "3837500000"
+        },
+        "alu": {
+          "stock_process_cycles": [
+            2261253651,
+            2257197167,
+            1860670610
+          ],
+          "trial_process_cycles": [
+            2066621673,
+            2196591816,
+            1709187758
+          ],
+          "median_change_percent": -8.443014938446447,
+          "digest": "7234375000"
+        },
+        "control-rejection": {
+          "stock_process_cycles": [
+            2181061726,
+            2058421118,
+            1897678853
+          ],
+          "trial_process_cycles": [
+            2019639597,
+            1761062598,
+            1500099393
+          ],
+          "median_change_percent": -14.445951676249758,
+          "digest": "402653182984375000"
+        },
+        "mixed": {
+          "stock_process_cycles": [
+            2328416416,
+            1928222836,
+            1922968368
+          ],
+          "trial_process_cycles": [
+            2010712711,
+            1774317059,
+            1892234946
+          ],
+          "median_change_percent": -1.8663760913990135,
+          "digest": "214748366909375000"
+        }
+      },
+      "assembly_sha256": "468c26d671a441ef6c0da076571c3e6ca59cbb7b4081e6d17cb76617bdd36988"
+    }
+  },
+  "limitations": [
+    "Native samples are intrusive attribution, not before/after latency evidence.",
+    "Nearest exact-image symbol does not establish inclusive call cost; inlining and padding limit attribution.",
+    "The first all-thread sampler introduced 16.60 seconds of suspension and is not a fine-grained profile.",
+    "The second sampler shared a logical processor with the guest and yielded only 67 desktop worker samples.",
+    "Early classifier prototypes used ABI-compatible mirror fields instead of the original tagged types; final evidence uses the corrected typed harness.",
+    "Synthetic classifier mixtures do not reproduce the full guest instruction distribution.",
+    "No new x86 native Windows or RDP latency qualification was performed."
+  ]
+}
