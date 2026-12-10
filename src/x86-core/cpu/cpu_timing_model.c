@@ -1104,19 +1104,6 @@ static lib_u8 x86_core_cpu_source_timing_primary_word_transfers(
     }
 }
 
-static x86_core_cpu_source_transfer_plan
-    x86_core_cpu_source_timing_primary_transfer_plan(
-        const x86_core_cpu_primary_timing_shape *shape)
-{
-    x86_core_cpu_source_transfer_plan plan = {0};
-
-    if (shape == LIB_NULL) return plan;
-    plan.form = shape->form;
-    plan.word_transfers = x86_core_cpu_source_timing_primary_word_transfers(shape);
-    plan.complete = LIB_TRUE;
-    return plan;
-}
-
 /* This is intentionally an encoding classifier, not an instruction-handler
  * classifier.  A shared handler does not make r/m read, r/m write, and
  * register forms one timing row. */
@@ -1867,22 +1854,23 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
     lib_u8 opcode;
     lib_u64 ticks;
     lib_u8 transfers;
-    x86_core_cpu_source_transfer_plan transfer_plan;
     lib_i32 segment_override;
     lib_i32 lock_prefix;
     lib_i32 memory;
 
     if (context == LIB_NULL || out_ticks == LIB_NULL) return 0;
     data = &context->instructions->data;
-    segment_override = x86_core_cpu_8086_timing_has_segment_override(data,
-        prefixes);
-    lock_prefix = x86_core_cpu_instruction_has_lock_prefix(data, prefixes);
+    const lib_bool uses_386_ledger = cpu_profile_has_386_semantics(context->cpu_profile);
+    segment_override = !uses_386_ledger &&
+        x86_core_cpu_8086_timing_has_segment_override(data, prefixes);
+    lock_prefix = !uses_386_ledger &&
+        x86_core_cpu_instruction_has_lock_prefix(data, prefixes);
     if (prefixes >= data->oplen ||
         (prefixes != 0u &&
-            ((cpu_profile_has_386_semantics(context->cpu_profile) &&
+            ((uses_386_ledger &&
                 !x86_core_cpu_80386_timing_has_source_prefixes(data,
                     prefixes)) ||
-             (!cpu_profile_has_386_semantics(context->cpu_profile) &&
+             (!uses_386_ledger &&
                 !segment_override && !lock_prefix)))) {
         return 0;
     }
@@ -1981,7 +1969,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         *out_ticks = 1u;
         return 1;
     }
-    if (cpu_profile_has_386_semantics(context->cpu_profile) && !data->flagLock) {
+    if (uses_386_ledger && !data->flagLock) {
         switch (opcode) {
         case 0xd7u:
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_XLAT;
@@ -2123,9 +2111,8 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
     if (!x86_core_cpu_source_timing_primary_shape(data, prefixes, &shape)) {
         return 0;
     }
-    transfer_plan = x86_core_cpu_source_timing_primary_transfer_plan(&shape);
-    if (!transfer_plan.complete) return 0;
-    transfers = transfer_plan.word_transfers;
+    transfers = uses_386_ledger ? 0u :
+        x86_core_cpu_source_timing_primary_word_transfers(&shape);
 
     switch (context->cpu_profile) {
     case X86_CORE_CPU_PROFILE_8086:
@@ -2222,7 +2209,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         }
         if (shape.memory) {
             ticks += x86_core_cpu_8086_timing_effective_address(data, prefixes);
-            ticks += (lib_u64)transfer_plan.word_transfers *
+            ticks += (lib_u64)transfers *
                 (context->cpu_profile == X86_CORE_CPU_PROFILE_8088 ?
                 X86_CORE_CPU_8086_ODD_WORD_TICKS :
                 x86_core_cpu_8086_timing_odd_word(data));
@@ -2536,7 +2523,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
     default:
         return 0;
     }
-    context->timing_result.form_id = (lib_u32)transfer_plan.form;
+    context->timing_result.form_id = (lib_u32)shape.form;
     *out_ticks = ticks;
     return 1;
 }
