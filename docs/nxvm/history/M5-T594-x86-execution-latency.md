@@ -533,3 +533,34 @@ is made. Owned processes have exited. S16 scratch transfers to the immediately
 following receiver with the existing bounded ownership rather than becoming a
 permanent cache. S16 closes under the owner's automatic acceptance; T594 stays
 open and S17 requires its own packet before implementation.
+
+## S17 primary classification acceptance and closure
+
+Coordinator actual-change review accepts Shared 9f90664d7 and complete release
+c7148d142, including MyNES 1e97fcc76 and MyRaidenII 37e0329c2. All commits reached
+origin/master with a clean worktree before closure governance. Production is
++35/-33 (net +2), manifest +1/-1, test source unchanged. No API, new persistent
+state or alternate execution path is introduced. Existing early classification,
+rejection writes and both callers' timing/failure behavior remain owned in CPU.
+
+Both widths pass 13 focused timing cases, 716 unit and 48 integration cases.
+All sixteen EXEs pass deployed hash, PE width and version verification. Existing
+valid PGO counters remain unchanged. [Evidence](../etc/evidence/t594-s17-primary-timing-classification.md)
+and [receipt](../etc/evidence/t594-s17-classifier-release.json) retain the
+failed relative-directory invocation and two interrupted native reference
+attempts; these are not counted as passing measurements or product repairs.
+
+The completed native x64 pair shows icon interval 16.266 to 15.344 wall seconds,
+15.484375 to 12.859375 process CPU seconds and lower process cycles, but cumulative
+startup wall time rises 70.266 to 72.469 seconds. Final icons, pause/resume on the
+same window and exit zero agree. This is one ordered receiving pair with host
+variance, not a stable desktop-gain claim or physical RDP acceptance. The
+no-PGO local classifier proof remains separate from the published receiving.
+
+Original media and INIs are unchanged. After actual process-exit verification,
+the reviewed cleanup removed S16/S17 research scratch: 72,741,581 bytes in 172
+files. [Cleanup receipt](../etc/evidence/t594-s17-cleanup.json) preserves native
+probe/orchestrator hashes and reviewed disposable input identities. Stable
+Ninja/ccache and original input seeds remain. Documentation and whitespace
+checks pass. S17 closes under automatic acceptance; T594 remains open for
+remaining generic execution cost and the owner's desktop latency objective.

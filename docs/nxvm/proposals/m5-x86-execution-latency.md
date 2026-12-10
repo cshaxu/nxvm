@@ -222,3 +222,7 @@ S17 [qualification](../etc/evidence/t594-s17-primary-timing-classification.md)
 implements the selected classifier with complete dual-width tests and sixteen
 published artifacts. The one native pair improves icon-phase CPU but increases
 cumulative wall time; the original desktop latency objective remains open.
+
+S17 is coordinator-accepted and closed at release c7148d142 under the owner's
+automatic acceptance. Follow-up research remains bounded by the original
+execution and desktop objectives; no new implementation packet is active.

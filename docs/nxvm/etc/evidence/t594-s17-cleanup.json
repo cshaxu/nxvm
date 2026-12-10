@@ -1,0 +1,50 @@
+{
+  "preview": [
+    {
+      "Target": "t594-s16",
+      "Bytes": 20071020,
+      "Files": 100,
+      "Deleted": false
+    },
+    {
+      "Target": "t594-s17",
+      "Bytes": 52670561,
+      "Files": 72,
+      "Deleted": false
+    }
+  ],
+  "owned_processes_exited": true,
+  "implementation": "c7148d142",
+  "task": "M5 T594 S17",
+  "reviewed_temporary_inputs": {
+    "t594-s17/native-candidate/stock/x64/myob300/myob300.ini": "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+    "t594-s17/native-reference/stock/x64/myob300/myob300.ini": "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+    "t594-s17/native-interrupted-2/stock/x64/myob300/myob300.ini": "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+    "t594-s17/native-interrupted/stock/x64/myob300/myob300.ini": "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+    "t594-s17/native-interrupted/ob300-c.img": "1B146FB6D17C3025A571699217715F21D80DCD4E23005319595EF5CB76D2B325",
+    "t594-s16/native-focused/stock/x64/myob300/myob300.ini": "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+    "t594-s16/native-busy/stock/x64/myob300/myob300.ini": "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D",
+    "t594-s17/native-interrupted-2/ob300-c.img": "1B146FB6D17C3025A571699217715F21D80DCD4E23005319595EF5CB76D2B325",
+    "t594-s16/native/stock/x64/myob300/myob300.ini": "8C61F6C9FD22C2724BFF38B0FC5D38EE0E526903481E4A7CA604E25496F2CF0D"
+  },
+  "probe_sha256": {
+    "t594-s17/native-pair.c": "CB2E3164B6540DD45B95214526744FAF9664C2311F2BBB91AB48C6AA45A6E075",
+    "t594-s17/qualify.py": "E3D9A1484A0F23B2B940F87BF0FDFDBC32608C70CA69490CA897F81299AB3462",
+    "t594-s17/native_pair.py": "9BFB69F2A2637831EF3E87BF03C705D4BBB5533ED5C40FA9783F17E9F0BEDA1A",
+    "t594-s17/resume.py": "6CB521CAACAC65160305764B26615E62EEDFD6A7F04C2BCB58D9B58086032D8B"
+  },
+  "cleanup": [
+    {
+      "Target": "t594-s16",
+      "Bytes": 20071020,
+      "Files": 100,
+      "Deleted": true
+    },
+    {
+      "Target": "t594-s17",
+      "Bytes": 52670561,
+      "Files": 72,
+      "Deleted": true
+    }
+  ]
+}
