@@ -249,14 +249,14 @@ static lib_status myraidenii_core_cop_read(void *owner, lib_u32 physical,
         return LIB_STATUS_OK;
     }
     if (range->role == MYRAIDENII_CORE_COP_RANDOM) {
-        x86_core_machine_timeline_observation time;
-        lib_status status = x86_core_machine_get_timeline_observation(cop->machine, &time);
+        lib_u64 now;
+        const lib_status status = x86_core_machine_get_callback_ticks(cop->machine, &now);
         lib_u32 divisor = (lib_u32)myraidenii_core_cop_word(cop, 0x42cu) + 1u;
         lib_u16 value;
 
         if (status != LIB_STATUS_OK) return status;
         /* Nominal L2 RNG: observe the one guest timeline without advancing it. */
-        value = (lib_u16)(time.now % divisor);
+        value = (lib_u16)(now % divisor);
         for (lib_uptr index = 0u; index < bytes; ++index)
             ((lib_u8 *)destination)[index] =
                 (lib_u8)(value >> (((physical + (lib_u32)index) & 1u) * 8u));

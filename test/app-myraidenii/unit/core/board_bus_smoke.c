@@ -1283,10 +1283,10 @@ done:
 
 static lib_i32 board_cop_random_result(x86_core_machine *machine, lib_u16 expected)
 {
-    x86_core_machine_timeline_observation before, after;
+    lib_u64 before, after;
     lib_u8 value[2];
 
-    if (x86_core_machine_get_timeline_observation(machine, &before) != LIB_STATUS_OK)
+    if (x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK)
         return 1;
     for (lib_u32 address = 0x5a0u; address < 0x5a8u; ++address) {
         const lib_u8 byte = (lib_u8)(expected >> ((address & 1u) * 8u));
@@ -1302,8 +1302,8 @@ static lib_i32 board_cop_random_result(x86_core_machine *machine, lib_u16 expect
                 (lib_u8)(expected >> (((address + 1u) & 1u) * 8u))))
             return 1;
     }
-    return x86_core_machine_get_timeline_observation(machine, &after) != LIB_STATUS_OK ||
-        before.now != after.now;
+    return x86_core_machine_get_elapsed_ticks(machine, &after) != LIB_STATUS_OK ||
+        before != after;
 }
 
 static lib_i32 board_video_interrupts(void)
@@ -3030,7 +3030,7 @@ static lib_i32 board_cop_random(void)
     myraidenii_core_board *board = LIB_NULL;
     x86_core_machine *machine;
     x86_core_machine_run_result result = {0};
-    x86_core_machine_timeline_observation before;
+    lib_u64 before;
     lib_u8 value[2];
     lib_i32 failed = 1;
 
@@ -3043,19 +3043,19 @@ static lib_i32 board_cop_random(void)
         x86_core_machine_debug_continue(machine,
             (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
         result.executed != 2u ||
-        x86_core_machine_get_timeline_observation(machine, &before) != LIB_STATUS_OK ||
-        before.now == 0u ||
+        x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
+        before == 0u ||
         x86_core_machine_debug_continue(machine,
             (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
         result.executed != 2u ||
         x86_core_machine_memory_read(machine, 0x3000u, value, sizeof(value)) != LIB_STATUS_OK ||
-        (lib_u16)(value[0] | (lib_u16)value[1] << 8u) != (lib_u16)before.now)
+        (lib_u16)(value[0] | (lib_u16)value[1] << 8u) != (lib_u16)before)
         goto done;
 
     if (x86_core_machine_memory_write(machine, 0x42cu, &low, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(machine, 0x42du, &high, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_get_timeline_observation(machine, &before) != LIB_STATUS_OK ||
-        board_cop_random_result(machine, (lib_u16)(before.now % 257u)) ||
+        x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
+        board_cop_random_result(machine, (lib_u16)(before % 257u)) ||
         x86_core_machine_memory_read(machine, 0x42cu, value, sizeof(value)) !=
             LIB_STATUS_INVALID_STATE ||
         x86_core_machine_memory_inspect(machine, 0x42cu, value, sizeof(value)) !=
@@ -3071,14 +3071,14 @@ static lib_i32 board_cop_random(void)
     if (board_cop_word_write(machine, 0x500u, 0x5205u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x42cu, 0u) != LIB_STATUS_INVALID_STATE ||
         x86_core_machine_memory_write(machine, 0x42du, &low, 1u) != LIB_STATUS_INVALID_STATE ||
-        board_cop_random_result(machine, (lib_u16)(before.now % 257u)) ||
+        board_cop_random_result(machine, (lib_u16)(before % 257u)) ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
         x86_core_machine_debug_continue(machine,
             (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
         result.executed != 2u ||
-        x86_core_machine_get_timeline_observation(machine, &before) != LIB_STATUS_OK ||
-        before.now == 0u ||
+        x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
+        before == 0u ||
         board_cop_random_result(machine, 0u))
         goto done;
     failed = 0;
