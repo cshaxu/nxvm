@@ -429,3 +429,16 @@ open. No production code or release artifacts changed during S10.
 
 The next implementation is the previously screened S11 Core and Board
 batch. The live-provider span proposal remains a separate S12 receiver.
+
+## S11 Core and Board release and closure
+
+The owner accepted release d6550277d and reported a noticeable
+improvement in DOS startup. Shared P1 b233658a1 delivered the screened
+Core and Board batch. Each architecture passed 716 unit and 48
+integration tests, and all sixteen published EXEs were verified.
+[S11 release receipt](../etc/evidence/t594-s11-core-board-release.json)
+
+The x64 paired receiving check reached DOS in 22.156 s versus 29.656 s
+for S9. The first x64 key-echo check was 406 ms. A matched retest reached
+219 ms against 78 ms for S9. Retain this difference and the unresolved
+one-second first-DIR budget in T594. S11 is closed; T594 remains open.

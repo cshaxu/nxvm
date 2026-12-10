@@ -180,3 +180,7 @@ real DOS x86 order reversal. The implementation batches remain proposed.
 
 The owner accepted S10 at 816680aa9. S10 is closed; the original
 latency targets and release qualification still apply to implementation.
+
+The owner accepted S11 release d6550277d and confirmed improved DOS
+startup. The [release receipt](../etc/evidence/t594-s11-core-board-release.json)
+retains the x64 echo retest and the open first-DIR target.
