@@ -51,6 +51,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S10 | Reassess integrated execution architecture and remaining latency | Refresh real guest and fixed-work profiles, review remaining candidates against the published sources and state the next bounded improvements. |
 | S11 | Qualify the screened Core and Board reductions together | Preserve the fixed-work and cross-profile contracts, run full dual-width qualification, and verify sixteen coherent EXEs and actual receiving. |
 | S12 | Qualify provider-opted-in live fetch spans | Keep route and device ownership, batch only certified spans, and validate guest equivalence, excluded paths, first-DIR evidence and the complete release. |
+| S13 | Eliminate unnecessary RTC alarm searches | Preserve exact deadline and flag semantics; reject impossible alarms only for valid calendar time, skip dominated searches, verify both widths and sixteen published receivers. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
