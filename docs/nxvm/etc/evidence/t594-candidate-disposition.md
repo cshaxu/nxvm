@@ -1,5 +1,15 @@
 # T594 optimization disposition
 
+## S17 integrated primary classifier
+
+The S16 selected hybrid is implemented in the sole primary-shape classifier.
+[Qualification](t594-s17-primary-timing-classification.md) retains early IMUL/MOV
+and all rejection writes, with production +35/-33 and no test-source growth.
+Both widths pass full unit/integration groups and all sixteen artifacts are
+published. Native icon-phase CPU/cycles improve in one pair, while cumulative
+wall time increases; no uniform Windows speed claim or latency closure follows.
+The other S16 dispositions remain unchanged.
+
 ## S16 remaining desktop research
 
 The [current desktop study](t594-s16-desktop-execution-research.md) selects

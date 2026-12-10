@@ -1,5 +1,10 @@
 # Supporting Documentation Index
 
+T594 S17: [Primary timing classification](evidence/t594-s17-primary-timing-classification.md)
+and its [release receipt](evidence/t594-s17-classifier-release.json) record the
+private classifier reduction, full dual-width qualification, sixteen artifacts
+and mixed native Windows phase results.
+
 T594 S16: [Remaining desktop execution research](evidence/t594-s16-desktop-execution-research.md)
 and its [receipt](evidence/t594-s16-desktop-research.json) account for all
 product threads and screen a bounded primary-timing classifier reduction.

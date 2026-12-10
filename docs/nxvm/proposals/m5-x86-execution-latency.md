@@ -217,3 +217,8 @@ for all process threads and selects the bounded primary-timing classifier
 change for S17. Both widths pass 3,801,088 differential cases. No-PGO mixed
 classification improves, while the small x86 MOV increase remains explicit.
 These local measurements do not establish a full Windows latency gain.
+
+S17 [qualification](../etc/evidence/t594-s17-primary-timing-classification.md)
+implements the selected classifier with complete dual-width tests and sixteen
+published artifacts. The one native pair improves icon-phase CPU but increases
+cumulative wall time; the original desktop latency objective remains open.
