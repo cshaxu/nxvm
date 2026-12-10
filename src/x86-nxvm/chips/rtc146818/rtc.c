@@ -157,6 +157,29 @@ static lib_bool rtc_alarm_matches(const x86_rtc *rtc)
         rtc_alarm_field_matches(rtc->registers[X86_RTC_HOUR_ALARM], rtc_hour_encode(rtc));
 }
 
+static lib_bool rtc_alarm_field_possible(const x86_rtc *rtc,
+    lib_u8 alarm, lib_u8 low, lib_u8 high)
+{
+    const lib_u8 value = rtc_decode(rtc, alarm);
+
+    return value >= low && value <= high && rtc_encode(rtc, value) == alarm;
+}
+
+static lib_bool rtc_alarm_possible(const x86_rtc *rtc)
+{
+    const lib_u8 second = rtc->registers[X86_RTC_SECOND_ALARM];
+    const lib_u8 minute = rtc->registers[X86_RTC_MINUTE_ALARM];
+    const lib_u8 hour = rtc->registers[X86_RTC_HOUR_ALARM];
+
+    if (((second & 0xc0u) != 0xc0u && !rtc_alarm_field_possible(rtc, second, 0u, 59u)) ||
+        ((minute & 0xc0u) != 0xc0u && !rtc_alarm_field_possible(rtc, minute, 0u, 59u)))
+        return LIB_FALSE;
+    if ((hour & 0xc0u) == 0xc0u) return LIB_TRUE;
+    return (rtc->registers[X86_RTC_REG_B] & X86_RTC_REG_B_24H) != 0u ?
+        rtc_alarm_field_possible(rtc, hour, 0u, 23u) :
+        rtc_alarm_field_possible(rtc, hour & 0x7fu, 1u, 12u);
+}
+
 static lib_status rtc_ticks_until_alarm(const x86_rtc *rtc,
     lib_u64 *out_ticks)
 {
@@ -168,6 +191,10 @@ static lib_status rtc_ticks_until_alarm(const x86_rtc *rtc,
         rtc->calendar.second_ticks >= rtc->ticks_per_second) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
+    /* Malformed current time retains the existing increment/search behavior. */
+    if (rtc->calendar.second < 60u && rtc->calendar.minute < 60u &&
+        rtc->calendar.hour < 24u && !rtc_alarm_possible(rtc))
+        return LIB_STATUS_INVALID_STATE;
     candidate = *rtc;
     /* A civil day may contain the one-hour autumn DSE repeat. */
     for (second = 1u; second <= 25u * 60u * 60u; ++second) {
@@ -406,6 +433,8 @@ lib_status x86_rtc_ticks_until_irq(const x86_rtc *rtc,
     }
     if ((enable & X86_RTC_REG_B_AIE) != 0u &&
         (enable & X86_RTC_REG_B_SET) == 0u &&
+        (rtc->calendar.second_ticks >= rtc->ticks_per_second ||
+            ticks > rtc->ticks_per_second - rtc->calendar.second_ticks) &&
         rtc_ticks_until_alarm(rtc, &update) == LIB_STATUS_OK && update < ticks) {
         ticks = update;
     }

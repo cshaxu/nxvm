@@ -341,6 +341,67 @@ static void rtc_cmos_test_daylight_alarm_horizon(void)
     }
 }
 
+static void rtc_cmos_test_alarm_encodings(void)
+{
+    static const lib_u8 fields[] = {X86_RTC_SECOND, X86_RTC_MINUTE, X86_RTC_HOUR};
+    static const lib_u8 limits[] = {60u, 60u, 24u};
+    static const lib_u32 steps[] = {1u, 60u, 3600u};
+    const x86_rtc_config config = {1u, 0u, 0u, LIB_FALSE};
+
+    for (lib_u8 format = 0u; format < 4u; ++format) {
+        const lib_u8 mode = X86_RTC_REG_B_AIE |
+            ((format & 1u) != 0u ? X86_RTC_REG_B_DM : 0u) |
+            ((format & 2u) != 0u ? X86_RTC_REG_B_24H : 0u);
+        x86_rtc *rtc = LIB_NULL;
+        lib_test_assert(x86_rtc_create(&config, LIB_NULL, LIB_NULL, &rtc) == LIB_STATUS_OK);
+        x86_rtc_write_register(rtc, X86_RTC_REG_B, mode);
+        for (lib_size field = 0u; field < sizeof(fields); ++field) {
+            lib_bool reachable[256] = {LIB_FALSE};
+            for (lib_u8 i = 0u; i < limits[field]; ++i) {
+                reachable[x86_rtc_read_register(rtc, fields[field])] = LIB_TRUE;
+                x86_rtc_advance(rtc, steps[field]);
+            }
+            for (lib_size i = 0u; i < sizeof(fields); ++i)
+                x86_rtc_write_register(rtc, fields[i] + 1u, 0xffu);
+            (void)x86_rtc_read_register(rtc, X86_RTC_REG_C);
+            for (lib_u16 alarm = 0u; alarm < 256u; ++alarm) {
+                lib_u64 ticks = LIB_UINT64_MAX;
+                const lib_bool possible = reachable[alarm] || (alarm & 0xc0u) == 0xc0u;
+                x86_rtc_write_register(rtc, fields[field] + 1u, (lib_u8)alarm);
+                lib_test_assert(x86_rtc_ticks_until_irq(rtc, &ticks) ==
+                    (possible ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE));
+                lib_test_assert(possible ? ticks > 0u && ticks <= 86400u : ticks == LIB_UINT64_MAX);
+                lib_test_assert(x86_rtc_read_register(rtc, fields[field] + 1u) == alarm);
+                lib_test_assert(x86_rtc_read_register(rtc, X86_RTC_REG_C) == 0u);
+            }
+        }
+        x86_rtc_destroy(rtc);
+    }
+}
+
+static void rtc_cmos_test_irq_deadline_reduction(void)
+{
+    const x86_rtc_config config = {32768u, 0u, 0u, LIB_FALSE};
+    x86_rtc *rtc = LIB_NULL;
+    lib_u64 ticks = 0u;
+    lib_test_assert(x86_rtc_create(&config, LIB_NULL, LIB_NULL, &rtc) == LIB_STATUS_OK);
+    x86_rtc_write_register(rtc, X86_RTC_REG_B,
+        X86_RTC_REG_B_24H | X86_RTC_REG_B_AIE | X86_RTC_REG_B_PIE);
+    x86_rtc_write_register(rtc, X86_RTC_HOUR_ALARM, 0x24u);
+    lib_test_assert(x86_rtc_ticks_until_irq(rtc, &ticks) == LIB_STATUS_OK && ticks == 32u);
+    x86_rtc_write_register(rtc, X86_RTC_HOUR_ALARM, 0u);
+    x86_rtc_write_register(rtc, X86_RTC_SECOND_ALARM, 1u);
+    x86_rtc_advance(rtc, 32767u);
+    (void)x86_rtc_read_register(rtc, X86_RTC_REG_C);
+    x86_rtc_write_register(rtc, X86_RTC_REG_B,
+        X86_RTC_REG_B_24H | X86_RTC_REG_B_AIE | X86_RTC_REG_B_PIE | X86_RTC_REG_B_UIE);
+    lib_test_assert(x86_rtc_ticks_until_irq(rtc, &ticks) == LIB_STATUS_OK && ticks == 1u);
+    x86_rtc_advance(rtc, ticks);
+    lib_test_assert(x86_rtc_read_register(rtc, X86_RTC_REG_C) ==
+        (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_AF | X86_RTC_REG_C_PF | X86_RTC_REG_C_UF));
+    x86_rtc_destroy(rtc);
+}
+
 lib_i32 main(void)
 {
     lib_test_assert(rtc_cmos_test_calendar_and_reset() == 0);
@@ -351,5 +412,7 @@ lib_i32 main(void)
     rtc_cmos_test_month_rollover();
     rtc_cmos_test_hour_rollover();
     rtc_cmos_test_daylight_alarm_horizon();
+    rtc_cmos_test_alarm_encodings();
+    rtc_cmos_test_irq_deadline_reduction();
     return 0;
 }
