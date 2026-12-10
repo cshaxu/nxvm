@@ -90,6 +90,12 @@ typedef lib_status (*x86_core_machine_memory_device_query)(void *owner,
 typedef lib_bool (*x86_core_machine_memory_device_cache_probe)(void *owner,
     lib_u32 physical, lib_size bytes);
 
+/* True copies the bytes of side-effect-free ordinary fetch lanes under the
+ * current mapping. False leaves the destination untouched. Neither result
+ * changes device state. The provider checks the live mapping on every call. */
+typedef lib_bool (*x86_core_machine_memory_device_prefetch_read)(void *owner,
+    lib_u32 physical, lib_uptr destination, lib_u8 bytes);
+
 typedef struct x86_core_machine_memory_device_callbacks {
     x86_core_machine_memory_device_read read;
     x86_core_machine_memory_device_write write;
@@ -154,6 +160,9 @@ lib_status x86_core_machine_set_memory_instruction_read(x86_core_machine *machin
 /* Construction-only: providers without a probe remain non-cacheable. */
 lib_status x86_core_machine_set_memory_cache_probe(x86_core_machine *machine,
     const void *owner, x86_core_machine_memory_device_cache_probe probe);
+/* Construction-only. Ordinary memory callbacks remain authoritative on decline. */
+lib_status x86_core_machine_set_memory_prefetch_read(x86_core_machine *machine,
+    const void *owner, x86_core_machine_memory_device_prefetch_read read);
 /* Copy bytes through the observational route without changing guest state. */
 lib_status x86_core_machine_memory_inspect(const x86_core_machine *machine,
     lib_u32 physical, void *out_data, lib_size size);

@@ -1072,6 +1072,119 @@ static lib_i32 masked_span_contract(void)
     return failed;
 }
 
+
+static lib_status prefetch_fixture_read(void *opaque, lib_u32 address,
+    lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
+{
+    (void)address;
+    (void)observe_only;
+    lib_memory_set((void *)destination, *(const lib_u8 *)opaque, bytes);
+    return LIB_STATUS_OK;
+}
+
+static lib_bool prefetch_fixture_span(void *opaque, lib_u32 address,
+    lib_uptr destination, lib_u8 bytes)
+{
+    if (*(const lib_u8 *)opaque == 0u) return LIB_FALSE;
+    return prefetch_fixture_read(opaque, address, destination, bytes, LIB_FALSE) ==
+        LIB_STATUS_OK;
+}
+
+static lib_i32 live_prefetch_contract(void)
+{
+    const x86_core_machine_executor_config config = {
+        .memory_bytes = 65536u,
+        .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV,
+        .address_decode = {0u, LIB_UINT32_MAX, 0u}
+    };
+    const x86_core_machine_memory_device_route first = {
+        0x8000u, 4096u, {prefetch_fixture_read, overlay_write, full_query},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL, LIB_NULL
+    };
+    x86_core_machine_memory_device_route second = first;
+    second.physical_start = 0x9000u;
+    const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
+    x86_core_machine *machine = LIB_NULL;
+    lib_u8 bank = 0x5au, unopted = 0xa5u, bytes[6] = {0};
+    lib_i32 failed = 1;
+
+    if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
+        return 1;
+    if (x86_core_machine_install_memory_device_routes(machine, &first, 1u,
+            LIB_NULL, LIB_NULL, &bank) != LIB_STATUS_OK ||
+        x86_core_machine_install_memory_device_routes(machine, &second, 1u,
+            LIB_NULL, LIB_NULL, &unopted) != LIB_STATUS_OK ||
+        x86_core_machine_set_memory_prefetch_read(machine, &bank,
+            prefetch_fixture_span) != LIB_STATUS_OK ||
+        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_machine_reset(machine) != LIB_STATUS_OK)
+        goto done;
+
+    lib_u8 warm;
+    if (bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        bus->read_memory(machine, 0x8000u, &warm, 1u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        warm != bank)
+        goto done;
+    x86_core_machine_transaction_state *state = &machine->transaction;
+    const lib_u64 start = state->committed_count;
+    if (!bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        state->committed_count != start + 4u || state->address != 0x8006u ||
+        state->value != 1u || state->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE)
+        goto done;
+    for (lib_size i = 0u; i < sizeof(bytes); ++i)
+        if (bytes[i] != bank) goto done;
+
+    bank = 0x3cu;
+    if (!bus->read_prefetch_span(machine, 0x8002u, bytes, sizeof(bytes), LIB_FALSE) ||
+        state->committed_count != start + 7u || state->address != 0x8006u ||
+        state->value != 2u)
+        goto done;
+    for (lib_size i = 0u; i < sizeof(bytes); ++i)
+        if (bytes[i] != bank) goto done;
+
+    lib_memory_set(bytes, 0xffu, sizeof(bytes));
+    bank = 0u;
+    if (bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        bus->read_memory(machine, 0x9000u, &warm, 1u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        warm != unopted)
+        goto done;
+    bank = 0x5au;
+    if (bus->read_prefetch_span(machine, 0x9001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        bus->read_prefetch_span(machine, 0x8ffdu, bytes, sizeof(bytes), LIB_FALSE) ||
+        bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_TRUE) ||
+        state->committed_count != start + 8u)
+        goto done;
+    for (lib_size i = 0u; i < sizeof(bytes); ++i)
+        if (bytes[i] != 0xffu) goto done;
+
+    if (x86_core_machine_transaction_begin(state, X86_CORE_MACHINE_TRANSACTION_OWNER_CPU,
+            X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ, 0x8001u, 1u, 0u) != LIB_STATUS_OK)
+        goto done;
+    if (bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        state->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_CPU ||
+        state->committed_count != start + 8u || bytes[0] != 0xffu)
+        goto done;
+    x86_core_machine_transaction_cancel(state);
+    lib_memory_set(bytes, 0xffu, sizeof(bytes));
+    if (x86_core_machine_reindex_memory_device_range(machine, &bank, 0xa000u, 4096u) != LIB_STATUS_OK ||
+        bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        bus->read_prefetch_span(machine, 0xa001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        bytes[0] != 0xffu ||
+        bus->read_memory(machine, 0xa000u, &warm, 1u,
+            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        warm != bank ||
+        !bus->read_prefetch_span(machine, 0xa001u, bytes, sizeof(bytes), LIB_FALSE) ||
+        bytes[0] != bank || bytes[5] != bank)
+        goto done;
+    failed = 0;
+done:
+    x86_core_machine_destroy(machine);
+    if (failed) lib_c_printf("live span guard failed\n");
+    return failed;
+}
+
 static lib_i32 live_page_boundary_contract(void)
 {
     const x86_core_machine_executor_config config = {
@@ -1281,7 +1394,7 @@ lib_i32 main(void)
         x86_core_machine_observe_address_clear_mask(machine, &clear_mask) != LIB_STATUS_OK || clear_mask != 0u;
     if (!failed) failed |= masked_span_contract() ||
         partial_claim_contract(LIB_FALSE) || partial_claim_contract(LIB_TRUE) ||
-        live_page_boundary_contract();
+        live_page_boundary_contract() || live_prefetch_contract();
     if (!failed) lib_c_printf("CORE-MEMORY-DEVICE:OK\n");
     x86_core_machine_destroy(machine);
     return failed ? 1 : 0;

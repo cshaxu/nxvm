@@ -21,7 +21,7 @@ static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,
 
     const lib_u32 end = address + bytes;
     const lib_u8 last_width = (end & 1u) != 0u ? 1u : 2u;
-    /* With no observer or device callback, only the final access is retained. */
+    /* Without a trace or lane side effects, retain only the final access. */
     x86_core_machine_transaction_set_access(state, X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ,
         end - last_width, last_width, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH);
     state->committed_count += ((address & 1u) + bytes + 1u) / 2u;
