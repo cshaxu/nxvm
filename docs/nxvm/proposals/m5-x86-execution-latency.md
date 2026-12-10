@@ -54,6 +54,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S13 | Eliminate unnecessary RTC alarm searches | Preserve exact deadline and flag semantics; reject impossible alarms only for valid calendar time, skip dominated searches, verify both widths and sixteen published receivers. |
 | S14 | Attribute protected-mode and desktop execution cost | Reconcile current released hotspots, exact-code sampling and bounded no-PGO experiments; select generic reductions with owners, invalidators and regression obligations before implementation. |
 | S15 | Replace FIFO page proofs with direct indexing | Preserve proof/query and invalidation semantics, cover collisions and all slots, verify fixed work and icon receiving, then publish and qualify sixteen current EXEs. |
+| S16 | Attribute remaining desktop execution after direct-index proofs | Account for all product threads, rank current memory/CPU/video costs, and establish concrete generic designs and no-PGO equivalent-work proof before implementation. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
