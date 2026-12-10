@@ -399,3 +399,21 @@ was +75/-315 (-240 net).
 
 The 1 s DIR target remains open. T594 remains open at the accepted S8 release, with
 no next implementation subtask admitted.
+
+## S9 comparison-string release and closure
+
+The owner accepted the published S9 release 2353981d3. CMPS and SCAS
+share the existing memory-string control definition. The source change is
++18/-294 lines, excluding the manifest. The optimized no-PGO instruction
+object text matches S8 on both widths.
+
+Each architecture passed 716 unit and 48 integration tests. The release
+receipt records all sixteen deployed EXE identities.
+[S9 release receipt](../etc/evidence/t594-s9-string-consolidation-release.json)
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 27.609 s | 2.046 s | 187 ms | 344 ms |
+| x86 | 35.219 s | 2.453 s | 219 ms | 344 ms |
+
+T594 remains open. The one-second first-DIR target carries forward.

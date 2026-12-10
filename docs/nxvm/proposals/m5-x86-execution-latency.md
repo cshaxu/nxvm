@@ -166,3 +166,8 @@ The owner accepted and closed the S7 stage on 2026-12-09 at release
 S8 closed at qualified release 7f5410157 by the owner's explicit direction.
 The [release receipt](../etc/evidence/t594-s8-joint-release-results.json) records the exact
 published latency results. The 1 s DIR target remains open.
+
+S9 closed after owner acceptance of release 2353981d3. The
+[release receipt](../etc/evidence/t594-s9-string-consolidation-release.json)
+records the verified comparison-string consolidation and published latency.
+The 1 s DIR target remains open.
