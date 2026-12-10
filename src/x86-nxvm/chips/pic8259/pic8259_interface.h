@@ -48,6 +48,7 @@ x86_pic_request x86_pic_acknowledge(x86_pic *pic);
 /* Copied per-line durations in caller-defined guest units; no host time.
  * Reset preserves durations. No-event and bad arguments are distinct. */
 void x86_pic_set_irq_timing(x86_pic *pic, const lib_u32 ticks[8]);
-void x86_pic_advance(x86_pic *pic, lib_u64 elapsed_ticks);
+/* True when a nonzero unmask countdown reached zero in this advance. */
+lib_bool x86_pic_advance(x86_pic *pic, lib_u64 elapsed_ticks);
 lib_status x86_pic_ticks_until_event(const x86_pic *pic, lib_u64 *out_ticks);
 #endif

@@ -64,15 +64,12 @@ static void scheduler_finalize(void *owner)
     ++((scheduler_attachment_probe *)owner)->finalized;
 }
 
-static void scheduler_record_event_tick(void *context, lib_u64 due_tick)
-{
-    *(lib_u64 *)context = due_tick;
-}
-
-static lib_i32 scheduler_source_before_timeline(void)
+static lib_i32 scheduler_attachment_before_fpu(void)
 {
     const x86_core_machine_executor_config config = {
-        .memory_bytes = 1048576u, .cpu_profile = X86_CORE_CPU_PROFILE_8086
+        .memory_bytes = 1048576u,
+        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
+        .fpu_profile = X86_FPU_PROFILE_8087
     };
     scheduler_attachment_probe probe = {
         .deadline.source_ticks = 1u, .expire_at_tick = 1u
@@ -82,40 +79,43 @@ static lib_i32 scheduler_source_before_timeline(void)
         .finalize_devices = scheduler_finalize, .context = &probe
     };
     x86_core_machine *machine = LIB_NULL;
-    x86_core_machine_timeline_token token;
     x86_core_machine_time_observation time = {0};
-    lib_u64 event_tick = 0u;
+    lib_u64 fpu_due = 0u;
+    lib_u64 remaining = 0u;
     lib_u8 advanced = LIB_FALSE;
     lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) failed |= x86_core_machine_bind_attachment(machine, &attachment) !=
             LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_timeline_schedule(&machine->timeline, 4u,
-            scheduler_record_event_tick, &event_tick, &token) != LIB_STATUS_OK ||
-        x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
-        !time.next_deadline_valid || time.next_deadline_tick != 1u ||
-        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
-        !advanced || machine->elapsed_ticks != 1u || event_tick != 0u ||
-        x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
-        !time.next_deadline_valid || time.next_deadline_tick != 4u ||
-        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
-        !advanced || machine->elapsed_ticks != 4u || event_tick != 4u;
+        x86_core_machine_reset(machine) != LIB_STATUS_OK;
     if (!failed) {
-        /* A known one-tick step still delivers events and device callbacks,
-         * even with each conservative deadline flag asserted. */
+        x86_fpu_begin_command(machine->fpu, 0xd8u, 0xc0u);
+        failed = x86_fpu_ticks_until_completion(machine->fpu, &fpu_due) != LIB_STATUS_OK ||
+            fpu_due <= 1u ||
+            x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+            !time.next_deadline_valid || time.next_deadline_tick != 1u ||
+            x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+            !advanced || machine->elapsed_ticks != 1u ||
+            x86_fpu_ticks_until_completion(machine->fpu, &remaining) != LIB_STATUS_OK ||
+            remaining != fpu_due - 1u ||
+            x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+            !time.next_deadline_valid || time.next_deadline_tick != fpu_due ||
+            x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+            !advanced || machine->elapsed_ticks != fpu_due ||
+            x86_fpu_ticks_until_completion(machine->fpu, &remaining) != LIB_STATUS_INVALID_STATE;
+    }
+    if (!failed) {
+        /* One known tick always runs the device phase without consulting deadlines. */
         const lib_u32 observations = probe.deadline_calls;
         const lib_u32 after_calls = probe.after_calls;
 
         probe.deadline.immediate_due = LIB_TRUE;
         probe.deadline.l1_compatibility = LIB_TRUE;
         probe.deadline.fast_advance_blocked = LIB_TRUE;
-        failed = x86_core_machine_timeline_schedule(&machine->timeline, 5u,
-                scheduler_record_event_tick, &event_tick, &token) != LIB_STATUS_OK ||
-            x86_core_machine_publish_elapsed_ticks(machine, 1u,
+        failed = x86_core_machine_publish_elapsed_ticks(machine, 1u,
                 X86_CORE_MACHINE_TIME_PUBLICATION_DEADLINE) != LIB_STATUS_OK ||
-            machine->elapsed_ticks != 5u || event_tick != 5u ||
+            machine->elapsed_ticks != fpu_due + 1u ||
             probe.deadline_calls != observations || probe.after_calls != after_calls + 1u;
     }
     x86_core_machine_destroy(machine);
@@ -219,7 +219,7 @@ lib_i32 main(void)
             provider.advanced_ticks != before + 5u;
     }
     x86_core_machine_destroy(machine);
-    if (failed || probe.finalized != 1u || scheduler_source_before_timeline()) return 1;
+    if (failed || probe.finalized != 1u || scheduler_attachment_before_fpu()) return 1;
     lib_c_printf("SCHEDULER:OK\n");
     return 0;
 }

@@ -126,8 +126,8 @@ static lib_i32 competition_dma_wait_contract(void)
         value != 0xa5u || !competition_find_transaction(&probe,
             X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT, X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_commit) ||
-        probe.events[dma_commit].timeline_ticks <= ready_tick + 1u ||
-        probe.events[dma_commit].timeline_ticks > ready_tick + 10u;
+        probe.events[dma_commit].elapsed_ticks <= ready_tick + 1u ||
+        probe.events[dma_commit].elapsed_ticks > ready_tick + 10u;
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK;
     x86_core_machine_destroy(machine);
     return !failed;
@@ -201,8 +201,8 @@ static lib_i32 competition_at_refresh_contract(void)
         !competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
             X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH,
             X86_CORE_MACHINE_TRANSACTION_REFRESH_MEMORY_CYCLE, &refresh_commit) ||
-        probe.events[refresh_commit].timeline_ticks -
-            probe.events[refresh_begin].timeline_ticks != 8u ||
+        probe.events[refresh_commit].elapsed_ticks -
+            probe.events[refresh_begin].elapsed_ticks != 8u ||
         x86_core_machine_advance_l1_compatibility(machine, &advanced) != LIB_STATUS_OK || !advanced ||
         x86_core_machine_memory_read(machine, 0x11234u, &value, 1u) != LIB_STATUS_OK || value != 0xa5u ||
         !competition_find_transaction(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
@@ -214,12 +214,12 @@ static lib_i32 competition_at_refresh_contract(void)
         failed = !competition_find_transaction(&probe,
             X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT, X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_commit) ||
-            probe.events[dma_commit].timeline_ticks > probe.events[refresh_commit].timeline_ticks + 9u;
+            probe.events[dma_commit].elapsed_ticks > probe.events[refresh_commit].elapsed_ticks + 9u;
     }
     if (failed) lib_c_printf("AT-REFRESH:DMA-EXCLUSION:FAIL events=%u value=%02x begin=%u/%u commit=%u/%u dma=%u\n",
         probe.count, value, refresh_begin,
-        (lib_u32)probe.events[refresh_begin].timeline_ticks, refresh_commit,
-        (lib_u32)probe.events[refresh_commit].timeline_ticks, dma_begin);
+        (lib_u32)probe.events[refresh_begin].elapsed_ticks, refresh_commit,
+        (lib_u32)probe.events[refresh_commit].elapsed_ticks, dma_begin);
     x86_core_machine_destroy(machine);
     return !failed;
 }
@@ -297,7 +297,7 @@ lib_i32 main(void)
         X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
         X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
         X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_commit);
-    failed = failed || probe.events[dma_commit].timeline_ticks > 11u;
+    failed = failed || probe.events[dma_commit].elapsed_ticks > 11u;
     failed = failed || !competition_find_event(&probe, X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
         &dma_advance);
     failed = failed || !competition_find_event(&probe, X86_NXVM_BOARD_TRACE_PIT_ADVANCE,

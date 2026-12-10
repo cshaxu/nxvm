@@ -67,7 +67,6 @@ typedef struct x86_core_machine_retirement_qualification_descriptor {
 typedef struct x86_core_machine_retirement_observation {
     lib_u64 sequence;
     lib_u64 elapsed_ticks;
-    lib_u64 timeline_ticks;
     lib_u64 source_ticks;
     x86_core_machine_retirement_eligibility_key eligibility_key;
     x86_core_cpu_execution_point point;

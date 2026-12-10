@@ -33,6 +33,9 @@ lib_status x86_nxvm_board_pic_initialize(x86_nxvm_board_pic_bus **out_master,
 void x86_nxvm_board_pic_finalize(x86_nxvm_board_pic_bus *master, x86_nxvm_board_pic_bus *slave);
 void x86_nxvm_board_pic_reset(x86_nxvm_board_pic_bus *master, x86_nxvm_board_pic_bus *slave);
 void x86_nxvm_board_pic_refresh(x86_nxvm_board_pic_bus *master, x86_nxvm_board_pic_bus *slave);
+/* Publish a pending cascade refresh in the existing pre-internal phase. */
+void x86_nxvm_board_pic_refresh_pending(x86_nxvm_board_pic_bus *master,
+    x86_nxvm_board_pic_bus *slave);
 void x86_nxvm_board_pic_set_irq_timing(x86_nxvm_board_pic_bus *master,
     x86_nxvm_board_pic_bus *slave, const x86_nxvm_board_pic_irq_timing *timing);
 void x86_nxvm_board_pic_advance(x86_nxvm_board_pic_bus *master,

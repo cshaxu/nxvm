@@ -348,8 +348,58 @@ done:
     return failed;
 }
 
+static lib_i32 scheduler_pic_cascade_refresh(void)
+{
+    const x86_nxvm_board_config config = {
+        .memory_bytes = X86_NXVM_BOARD_MINIMUM_MEMORY_BYTES
+    };
+    const lib_u8 initialization[2][4] = {
+        {0x11u, 0x20u, 0x04u, 0x03u},
+        {0x11u, 0x28u, 0x02u, 0x01u}
+    };
+    x86_core_machine *machine = LIB_NULL;
+    x86_nxvm_board_state *board = LIB_NULL;
+    x86_nxvm_board_pic_irq_source *source = LIB_NULL;
+    x86_nxvm_board_pic_irq_timing timing = {0};
+    lib_u8 poll = 0u;
+    lib_i32 failed = 1;
+
+    if (x86_nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK ||
+        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_nxvm_board_pic_irq_source_bind(&source, board->shared_pic_master,
+            board->shared_pic_slave, 8u) != LIB_STATUS_OK) goto done;
+    x86_nxvm_board_pic_bus *const ports[] = {board->shared_pic_master, board->shared_pic_slave};
+    for (lib_u8 i = 0u; i < 2u; ++i)
+        for (lib_u8 j = 0u; j < 4u; ++j)
+            if (x86_nxvm_board_pic_write_register(ports[i], j != 0u,
+                    initialization[i][j]) != LIB_STATUS_OK) goto done;
+    timing.unmask_delivery_ticks[8] = 2u;
+    x86_nxvm_board_pic_set_irq_timing(ports[0], ports[1], &timing);
+    if (x86_nxvm_board_pic_write_register(ports[1], 1u, 1u) != LIB_STATUS_OK) goto done;
+    x86_nxvm_board_pic_irq_source_assert(source);
+    if (x86_nxvm_board_pic_write_register(ports[1], 1u, 0u) != LIB_STATUS_OK) goto done;
+    x86_nxvm_board_pic_advance(ports[0], ports[1], 1u);
+    x86_nxvm_board_before_internal_advance(board, 1u, 1u);
+    if (x86_nxvm_board_pic_scan_interrupt(ports[0], ports[1])) goto done;
+    x86_nxvm_board_pic_advance(ports[0], ports[1], 1u);
+    if (x86_nxvm_board_pic_scan_interrupt(ports[0], ports[1])) goto done;
+    x86_nxvm_board_before_internal_advance(board, 1u, 2u);
+    if (!x86_nxvm_board_pic_scan_interrupt(ports[0], ports[1]) ||
+        x86_nxvm_board_pic_write_register(ports[0], 0u, 0x0cu) != LIB_STATUS_OK ||
+        x86_nxvm_board_pic_read_register(ports[0], 0u, &poll) != LIB_STATUS_OK ||
+        poll != 0x82u || x86_nxvm_board_pic_scan_interrupt(ports[0], ports[1])) goto done;
+    x86_nxvm_board_before_internal_advance(board, 1u, 3u);
+    if (x86_nxvm_board_pic_peek_interrupt(ports[0], ports[1]) != 0x28u) goto done;
+    failed = 0;
+done:
+    if (failed) lib_c_fprintf(lib_c_stderr, "PIC cascade phase or master poll mismatch\n");
+    x86_core_machine_destroy(machine);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     return board_timing_declarations() || board_default_and_memory_policy() || board_address_decode_policy() || scheduler_board_timing_qualification() || scheduler_kbc_deadline_routing() ||
-        scheduler_pic_relative_deadline();
+        scheduler_pic_relative_deadline() || scheduler_pic_cascade_refresh();
 }

@@ -324,24 +324,26 @@ static void io_write_00x1(x86_pic *rpic, lib_u8 *io_value) {
     }
 }
 
-static void pic_advance_one(x86_pic *pic, lib_u64 elapsed_ticks)
+lib_bool x86_pic_advance(x86_pic *pic, lib_u64 elapsed_ticks)
 {
-    lib_u8 id;
+    lib_bool released = LIB_FALSE;
 
-    if (pic == LIB_NULL || elapsed_ticks == 0u) return;
+    if (pic == LIB_NULL || elapsed_ticks == 0u) return LIB_FALSE;
     if ((pic->data.unmask_remaining_ticks[0] | pic->data.unmask_remaining_ticks[1] |
          pic->data.unmask_remaining_ticks[2] | pic->data.unmask_remaining_ticks[3] |
          pic->data.unmask_remaining_ticks[4] | pic->data.unmask_remaining_ticks[5] |
-         pic->data.unmask_remaining_ticks[6] | pic->data.unmask_remaining_ticks[7]) == 0u) return;
+         pic->data.unmask_remaining_ticks[6] | pic->data.unmask_remaining_ticks[7]) == 0u) return LIB_FALSE;
     const lib_u32 step = elapsed_ticks > LIB_UINT32_MAX ?
         LIB_UINT32_MAX : (lib_u32)elapsed_ticks;
-    for (id = 0u; id < VPIC_MAX_IRQ_COUNT; ++id) {
+    for (lib_u8 id = 0u; id < VPIC_MAX_IRQ_COUNT; ++id) {
         if (step >= pic->data.unmask_remaining_ticks[id]) {
+            released |= pic->data.unmask_remaining_ticks[id] != 0u;
             pic->data.unmask_remaining_ticks[id] = 0u;
         } else {
             pic->data.unmask_remaining_ticks[id] -= step;
         }
     }
+    return released;
 }
 
 lib_status x86_pic_create(lib_bool cascade_master, x86_pic **out_pic)
@@ -469,11 +471,6 @@ void x86_pic_set_irq_timing(x86_pic *pic, const lib_u32 ticks[8])
     if (pic == LIB_NULL || ticks == LIB_NULL) return;
     lib_memory_copy(pic->data.unmask_delivery_ticks, ticks,
         sizeof(pic->data.unmask_delivery_ticks));
-}
-
-void x86_pic_advance(x86_pic *pic, lib_u64 elapsed_ticks)
-{
-    pic_advance_one(pic, elapsed_ticks);
 }
 
 lib_status x86_pic_ticks_until_event(const x86_pic *pic, lib_u64 *out_ticks)

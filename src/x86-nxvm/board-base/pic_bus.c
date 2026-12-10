@@ -14,6 +14,14 @@ void x86_nxvm_board_pic_refresh(x86_nxvm_board_pic_bus *master,
         cascade = (lib_u8)(1u << address);
     }
     x86_pic_set_inputs(master->device, master->levels, 0u, cascade);
+    slave->refresh_due = LIB_FALSE;
+}
+
+void x86_nxvm_board_pic_refresh_pending(x86_nxvm_board_pic_bus *master,
+    x86_nxvm_board_pic_bus *slave)
+{
+    if (slave != LIB_NULL && slave->refresh_due)
+        x86_nxvm_board_pic_refresh(master, slave);
 }
 
 lib_status x86_nxvm_board_pic_read_register(x86_nxvm_board_pic_bus *bus,
@@ -23,6 +31,8 @@ lib_status x86_nxvm_board_pic_read_register(x86_nxvm_board_pic_bus *bus,
         return LIB_STATUS_INVALID_ARGUMENT;
     x86_pic_read_register(bus->device, selector, out_value);
     if (bus == bus->slave) x86_nxvm_board_pic_refresh(bus->master, bus->slave);
+    else if (selector == 0u)
+        bus->slave->refresh_due = LIB_TRUE; /* A master poll can consume cascade. */
     return LIB_STATUS_OK;
 }
 
@@ -149,7 +159,8 @@ void x86_nxvm_board_pic_advance(x86_nxvm_board_pic_bus *master,
 {
     if (master == LIB_NULL || slave == LIB_NULL) return;
     x86_pic_advance(master->device, elapsed_ticks);
-    x86_pic_advance(slave->device, elapsed_ticks);
+    if (x86_pic_advance(slave->device, elapsed_ticks))
+        slave->refresh_due = LIB_TRUE;
 }
 
 lib_status x86_nxvm_board_pic_ticks_until_event(const x86_nxvm_board_pic_bus *master,

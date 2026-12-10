@@ -42,14 +42,8 @@ static inline void x86_core_machine_select_deadline(const x86_core_machine *mach
     *deadline = (x86_core_machine_attachment_deadline_observation){0};
     lib_u64 source_ticks = 0u;
     lib_u64 device_ticks;
-    lib_u64 timeline_due_tick;
     lib_u8 immediate_due = LIB_FALSE;
 
-    if (x86_core_machine_timeline_next_due(&machine->timeline, &timeline_due_tick) ==
-        LIB_STATUS_OK) {
-        if (x86_core_machine_deadline_consider_absolute(machine, timeline_due_tick,
-                &source_ticks)) immediate_due = LIB_TRUE;
-    }
     if (x86_fpu_ticks_until_completion(machine->fpu, &device_ticks) ==
         LIB_STATUS_OK) {
         if (device_ticks <= LIB_UINT64_MAX - machine->elapsed_ticks &&
@@ -210,27 +204,30 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
         /* The clock still advances; occupied intervals cannot become a later
          * DMA grant or advance a DMA service phase. */
     } else if (machine->transaction_contract.dma_cycle_wait_quanta != 0u && dma_ticks != 0u) {
-        lib_u64 tick;
-        for (tick = 0u; tick < dma_ticks; ++tick) {
-            if (machine->attachment.dma_request != LIB_NULL &&
-                machine->attachment.dma_request(machine->attachment.context)) {
-                bus_used = LIB_TRUE;
-                if (machine->transaction_contract.dma_cycle_bus_ready_gate_enabled &&
-                    !machine->dma_cycle_bus_ready) {
-                    continue;
-                }
-                if (machine->dma_cycle_wait_remaining <
-                    machine->transaction_contract.dma_cycle_wait_quanta) {
-                    ++machine->dma_cycle_wait_remaining;
-                } else {
-                    if ((!x86_core_machine_dma_hold_requested(machine) ||
-                         !x86_core_machine_dma_grant_advance(machine, 1u)) &&
-                        machine->attachment.dma_advance != LIB_NULL) {
-                        machine->attachment.dma_advance(machine->attachment.context, 1u);
-                    }
-                    machine->dma_cycle_wait_remaining = 0u;
-                }
+        lib_u64 remaining_ticks = dma_ticks;
+        while (remaining_ticks != 0u && machine->attachment.dma_request != LIB_NULL &&
+            machine->attachment.dma_request(machine->attachment.context)) {
+            const lib_u32 wait_ticks = machine->transaction_contract.dma_cycle_wait_quanta -
+                machine->dma_cycle_wait_remaining;
+            bus_used = LIB_TRUE;
+            if (machine->transaction_contract.dma_cycle_bus_ready_gate_enabled &&
+                !machine->dma_cycle_bus_ready)
+                break;
+
+            /* Only a service callback can change the attached request during
+             * this slice. Accumulate the wait clocks before the next grant. */
+            if (remaining_ticks <= wait_ticks) {
+                machine->dma_cycle_wait_remaining += (lib_u32)remaining_ticks;
+                break;
             }
+            remaining_ticks -= (lib_u64)wait_ticks + 1u;
+            machine->dma_cycle_wait_remaining += wait_ticks;
+            if ((!x86_core_machine_dma_hold_requested(machine) ||
+                 !x86_core_machine_dma_grant_advance(machine, 1u)) &&
+                machine->attachment.dma_advance != LIB_NULL) {
+                machine->attachment.dma_advance(machine->attachment.context, 1u);
+            }
+            machine->dma_cycle_wait_remaining = 0u;
         }
     } else if (dma_ticks != 0u && x86_core_machine_dma_hold_requested(machine) &&
         x86_core_machine_dma_grant_advance(machine, dma_ticks)) {
@@ -305,7 +302,6 @@ static void x86_core_machine_advance_scheduler(x86_core_machine *machine,
         }
         source_ticks = due_tick - machine->elapsed_ticks;
         machine->elapsed_ticks = due_tick;
-        (void)x86_core_machine_timeline_advance(&machine->timeline, due_tick);
         x86_core_machine_arbitration_advance(machine, source_ticks);
         if (machine->attachment.before_internal_advance != LIB_NULL)
             machine->attachment.before_internal_advance(machine->attachment.context,

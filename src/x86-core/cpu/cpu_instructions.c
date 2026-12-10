@@ -18393,6 +18393,16 @@ static void POP_GS(x86_core_cpu_execution_context *context)
 #define X86_CPU_SMM_IMAGE_BYTES 512u
 #define X86_CPU_SMM_IMAGE_OFFSET 0x7e00u
 
+static void ExecFetchBoundary(x86_core_cpu_execution_context *context)
+{
+    instruction_state.data.receip = cpu_state.data.eip;
+    instruction_state.data.linear = cpu_state.data.cs.base + cpu_state.data.eip;
+    instruction_state.data.except = 0u;
+    instruction_state.data.excode = 0u;
+    instruction_state.data.oplen = 0u;
+    lib_memory_set(instruction_state.data.opcodes, 0u, sizeof(instruction_state.data.opcodes));
+}
+
 /* Instruction fetch and asynchronous entry share bookkeeping, not prefetch.
  * An interrupt must not depend on fetching the interrupted next instruction. */
 static void ExecBoundary(x86_core_cpu_execution_context *context)
@@ -18433,13 +18443,8 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
     instruction_state.data.msize = 0u;
     instruction_state.data.watch_hit = LIB_FALSE;
     instruction_state.data.reccs = cpu_state.data.cs.selector;
-    instruction_state.data.receip = cpu_state.data.eip;
-    instruction_state.data.linear = cpu_state.data.cs.base + cpu_state.data.eip;
+    ExecFetchBoundary(context);
     instruction_state.data.oldcpu = cpu_state;
-    instruction_state.data.except = 0u;
-    instruction_state.data.excode = 0u;
-    instruction_state.data.oplen = 0u;
-    lib_memory_set(instruction_state.data.opcodes, 0u, sizeof(instruction_state.data.opcodes));
     instruction_state.data.flagLock = LIB_FALSE;
     instruction_state.data.roverds = &cpu_state.data.ds;
     instruction_state.data.roverss = &cpu_state.data.ss;
@@ -19217,9 +19222,8 @@ static void MOVSX_R32_RM16(x86_core_cpu_execution_context *context)
 }
 
 
-static void ExecInit(x86_core_cpu_execution_context *context)
+static void ExecPrefetch(x86_core_cpu_execution_context *context)
 {
-    ExecBoundary(context);
     if ((context->prefetch_expected_valid && instruction_state.data.linear !=
             context->prefetch_expected_linear) || !context->prefetch_valid ||
         instruction_state.data.linear < context->prefetch_linear ||
@@ -19257,6 +19261,12 @@ static void ExecInit(x86_core_cpu_execution_context *context)
         instruction_state.data.oplen = available;
     }
 
+}
+
+static void ExecInit(x86_core_cpu_execution_context *context)
+{
+    ExecBoundary(context);
+    ExecPrefetch(context);
     /* Entry preparation may fetch through this helper, but it does not begin
      * another instruction or replace the pending retirement observation. */
     if (context->instruction_in_progress && context->diagnostic_provider != LIB_NULL &&
@@ -19390,7 +19400,8 @@ lib_u8 x86_core_cpu_execution_preview_lexeme(
     preview.preview_mode = LIB_TRUE;
     preview.preview_memory_source = context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX ?
         context : LIB_NULL;
-    ExecInit(&preview);
+    ExecFetchBoundary(&preview);
+    ExecPrefetch(&preview);
     if (preview_instructions.data.except) return LIB_FALSE;
     for (;;) {
         lib_u8 byte;

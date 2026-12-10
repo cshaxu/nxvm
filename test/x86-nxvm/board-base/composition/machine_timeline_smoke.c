@@ -40,7 +40,7 @@ static lib_i32 timeline_machine_contract(void)
     x86_nxvm_board_config config = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    x86_core_machine_timeline_observation observation;
+    lib_u64 observation;
     const x86_core_machine_memory_alias_config reset_alias = {
         0x00fffff0u, 0x000ffff0u, 16u
     };
@@ -67,10 +67,9 @@ static lib_i32 timeline_machine_contract(void)
 #endif
     failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.elapsed_ticks != 3u;
-    failed |= x86_core_machine_get_timeline_observation(machine, &observation) !=
+    failed |= x86_core_machine_get_elapsed_ticks(machine, &observation) !=
         LIB_STATUS_OK;
-    if (!failed) failed |= observation.now != 3u || observation.pending_events != 0u ||
-        observation.next_sequence != 0u;
+    if (!failed) failed |= observation != 3u;
     /* Release intentionally omits development trace recording; the state and
      * ordering contract below remains a Debug-only observation. */
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
@@ -87,13 +86,11 @@ static lib_i32 timeline_machine_contract(void)
             &trace_probe, X86_CORE_MACHINE_TRACE_RUN_BOUNDARY);
 
         failed |= retire == LIB_NULL || dma == LIB_NULL || pit == LIB_NULL ||
-            pic == LIB_NULL || boundary == LIB_NULL || retire->elapsed_ticks != 0u ||
-            retire->timeline_ticks != 0u || retire->value != 3u ||
-            dma->elapsed_ticks != 3u || dma->timeline_ticks != 3u ||
-            dma->value != 3u || pit->elapsed_ticks != 3u ||
-            pit->timeline_ticks != 3u || pit->value != 3u ||
-            pic->elapsed_ticks != 3u || pic->timeline_ticks != 3u ||
-            boundary->elapsed_ticks != 3u || boundary->timeline_ticks != 3u ||
+            pic == LIB_NULL || boundary == LIB_NULL || retire->elapsed_ticks != 0u || retire->value != 3u ||
+            dma->elapsed_ticks != 3u ||
+            dma->value != 3u || pit->elapsed_ticks != 3u || pit->value != 3u ||
+            pic->elapsed_ticks != 3u ||
+            boundary->elapsed_ticks != 3u ||
             retire->sequence >= dma->sequence || dma->sequence >= pit->sequence ||
             pit->sequence >= pic->sequence || pic->sequence >= boundary->sequence;
     }

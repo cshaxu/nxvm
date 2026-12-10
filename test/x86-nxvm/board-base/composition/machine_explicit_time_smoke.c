@@ -93,8 +93,6 @@ lib_i32 main(void)
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result first = {0};
     x86_core_machine_run_result second = {0};
-    x86_core_machine_timeline_observation before;
-    x86_core_machine_timeline_observation after;
     x86_core_machine *machine = LIB_NULL;
     x86_nxvm_board_state *board = LIB_NULL;
     lib_u64 elapsed = 0u;
@@ -108,7 +106,6 @@ lib_i32 main(void)
         x86_core_machine_run(machine, budget, &first) != LIB_STATUS_OK ||
         first.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         first.executed != 1u || first.elapsed_ticks == 0u ||
-        x86_core_machine_get_timeline_observation(machine, &before) != LIB_STATUS_OK ||
         x86_core_machine_run(machine, budget, &second) != LIB_STATUS_OK) {
         x86_core_machine_destroy(machine);
         return 1;
@@ -118,15 +115,11 @@ lib_i32 main(void)
     failed |= second.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         second.executed != 0u || second.ticks != 0u ||
         second.elapsed_ticks != first.elapsed_ticks ||
-        x86_core_machine_get_timeline_observation(machine, &after) != LIB_STATUS_OK ||
-        after.now != before.now || after.next_sequence != before.next_sequence ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != first.elapsed_ticks;
     failed |= machine_explicit_time_advance_seconds(machine, 5u) ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != first.elapsed_ticks + 5u ||
-        x86_core_machine_get_timeline_observation(machine, &after) != LIB_STATUS_OK ||
-        after.now != before.now + 5u ||
         machine_explicit_time_second(machine) != second_before_explicit_time + 5u;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||

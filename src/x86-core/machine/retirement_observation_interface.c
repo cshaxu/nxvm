@@ -280,7 +280,6 @@ void x86_core_machine_retirement_observation_publish(x86_core_machine *machine,
     observation = &state->pending_observation;
     observation->sequence = state->next_sequence++;
     observation->elapsed_ticks = machine->elapsed_ticks;
-    observation->timeline_ticks = machine->timeline.now;
     observation->source_ticks = source_ticks;
     observation->timing_disposition = timing.source_timing_unallocated ?
         X86_CORE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED :

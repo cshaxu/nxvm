@@ -158,12 +158,6 @@ typedef struct x86_core_machine_time_observation {
     x86_core_machine_time_progress_disposition progress_disposition;
 } x86_core_machine_time_observation;
 
-typedef struct x86_core_machine_timeline_observation {
-    lib_u64 now;
-    lib_u64 next_sequence;
-    lib_u32 pending_events;
-} x86_core_machine_timeline_observation;
-
 lib_status x86_core_machine_reset(x86_core_machine *machine);
 
 lib_status x86_core_machine_reconfigure_memory(x86_core_machine *machine,
@@ -238,9 +232,6 @@ lib_status x86_core_machine_advance_to_next_deadline(x86_core_machine *machine,
  * The caller supplies neither a tick count nor a controller selection. */
 lib_status x86_core_machine_advance_l1_compatibility(x86_core_machine *machine,
     lib_u8 *out_advanced);
-lib_status x86_core_machine_get_timeline_observation(const x86_core_machine *machine,
-    x86_core_machine_timeline_observation *out_observation);
-
 lib_status x86_core_machine_get_cpu_diagnostic(
     const x86_core_machine *machine,
     x86_core_cpu_diagnostic *out_diagnostic);

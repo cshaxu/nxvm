@@ -72,7 +72,6 @@ typedef struct x86_core_machine_trace_event {
     lib_u32 type;
     lib_u64 sequence;
     lib_u64 elapsed_ticks;
-    lib_u64 timeline_ticks;
     lib_u32 linear_pc;
     lib_u32 address;
     lib_u32 value;

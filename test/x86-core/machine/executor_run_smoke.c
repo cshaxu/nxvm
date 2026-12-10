@@ -395,9 +395,73 @@ static lib_bool executor_retired_before_entry_fault(void)
     return LIB_TRUE;
 }
 
-static void executor_reset_event(void *context, lib_u64 due_tick)
+typedef struct executor_smm_probe {
+    lib_u32 assertions;
+    lib_u32 releases;
+    lib_u32 finalized;
+    lib_bool active;
+    lib_bool bad_order;
+    lib_u32 transfers;
+    lib_u32 fail_transfer;
+    lib_bool fail_restore;
+    lib_u64 due_tick;
+    lib_u64 delivered_tick;
+} executor_smm_probe;
+
+static void executor_smm_active(void *context, lib_bool active)
 {
-    *(lib_u64 *)context = due_tick;
+    executor_smm_probe *probe = context;
+
+    if (probe->active == active || probe->finalized) probe->bad_order = LIB_TRUE;
+    probe->active = active;
+    if (active) ++probe->assertions;
+    else ++probe->releases;
+}
+
+static void executor_smm_finalize(void *context)
+{
+    executor_smm_probe *probe = context;
+
+    if (probe->active) probe->bad_order = LIB_TRUE;
+    ++probe->finalized;
+}
+
+static lib_status executor_smm_memory_control(void *context, lib_u32 address,
+    lib_u8 bytes, lib_bool write, lib_u8 cache_control)
+{
+    executor_smm_probe *probe = context;
+    (void)cache_control;
+
+    if (probe->fail_transfer != 0u && address >= 0x3fe00u && address < 0x40000u &&
+        write != probe->fail_restore) {
+        ++probe->transfers;
+        if (!probe->active || bytes != 4u || address != 0x40000u - probe->transfers * 4u)
+            probe->bad_order = LIB_TRUE;
+        if (probe->transfers == probe->fail_transfer) return LIB_STATUS_IO_ERROR;
+    }
+    return LIB_STATUS_OK;
+}
+
+static void executor_smm_deadline(void *owner, lib_u64 now,
+    x86_core_machine_attachment_deadline_observation *out)
+{
+    const executor_smm_probe *probe = owner;
+    if (probe->due_tick == 0u) return;
+    if (probe->due_tick <= now) {
+        out->immediate_due = LIB_TRUE;
+    } else {
+        out->source_ticks = probe->due_tick - now;
+    }
+}
+
+static void executor_smm_advance(void *owner, lib_u64 ticks, lib_u64 now)
+{
+    executor_smm_probe *probe = owner;
+    (void)ticks;
+    if (probe->due_tick != 0u && probe->due_tick <= now) {
+        probe->delivered_tick = now;
+        probe->due_tick = 0u;
+    }
 }
 
 static lib_bool executor_smm_return_at(x86_core_machine *machine, lib_u32 base)
@@ -433,15 +497,21 @@ static lib_bool executor_sx_soft_reset(void)
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_run_result result;
     lib_u8 observed = 0u;
-    lib_u64 event_tick = 0u;
-    lib_u64 due_tick;
-    x86_core_machine_timeline_token token;
+    executor_smm_probe probe = {0};
+    const x86_core_machine_attachment attachment = {
+        .context = &probe,
+        .finalize_devices = executor_smm_finalize,
+        .deadline = executor_smm_deadline,
+        .before_internal_advance = executor_smm_advance
+    };
+    lib_u8 advanced = LIB_FALSE;
     lib_u64 ticks;
     lib_bool failed = x86_core_machine_signal_soft_processor_reset(LIB_NULL) !=
         LIB_STATUS_INVALID_ARGUMENT || x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) {
-        failed = x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+        failed = x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+            x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
     }
@@ -461,13 +531,10 @@ static lib_bool executor_sx_soft_reset(void)
     }
     if (!failed) {
         ticks = machine->elapsed_ticks;
+        probe.due_tick = ticks + 10u;
         failed = x86_core_machine_memory_write(machine, 0x100u, &marker, sizeof(marker)) != LIB_STATUS_OK ||
-            x86_core_machine_timeline_schedule(&machine->timeline, ticks + 10u,
-                executor_reset_event, &event_tick, &token) != LIB_STATUS_OK ||
             x86_core_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK ||
-            x86_core_machine_timeline_pending_count(&machine->timeline) != 1u ||
-            x86_core_machine_timeline_next_due(&machine->timeline, &due_tick) != LIB_STATUS_OK ||
-            due_tick != ticks + 10u || event_tick != 0u ||
+            probe.due_tick != ticks + 10u || probe.delivered_tick != 0u ||
             x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_RESET_REQUESTED || result.executed != 0u ||
             result.ticks != 0u || result.linear_pc != 0xfffffff0u ||
@@ -478,71 +545,24 @@ static lib_bool executor_sx_soft_reset(void)
     if (!failed) {
         /* SMI entry now advances guest time: the earlier deadline fires
          * during the round trip. Re-arm one to prove hard-reset preservation. */
-        failed = event_tick != ticks + 10u ||
-            x86_core_machine_timeline_pending_count(&machine->timeline) != 0u;
+        failed = probe.delivered_tick != ticks + 10u || probe.due_tick != 0u;
         ticks = machine->elapsed_ticks;
-        event_tick = 0u;
-        failed = failed || x86_core_machine_timeline_schedule(&machine->timeline, ticks + 10u,
-            executor_reset_event, &event_tick, &token) != LIB_STATUS_OK;
+        probe.delivered_tick = 0u;
+        probe.due_tick = ticks + 10u;
     }
     if (!failed) {
         x86_core_machine_signal_processor_reset(machine);
         failed = x86_core_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK ||
             x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_RESET_REQUESTED || result.executed != 0u ||
-            x86_core_machine_timeline_pending_count(&machine->timeline) != 1u ||
-            x86_core_machine_timeline_advance(&machine->timeline, ticks + 10u) != LIB_STATUS_OK ||
-            event_tick != ticks + 10u ||
+            probe.due_tick != ticks + 10u || probe.delivered_tick != 0u ||
+            x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+            !advanced || probe.delivered_tick != ticks + 10u || probe.due_tick != 0u ||
             x86_core_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
             observed != marker || !executor_smm_return_at(machine, 0x30000u);
     }
     x86_core_machine_destroy(machine);
     return !failed;
-}
-
-typedef struct executor_smm_probe {
-    lib_u32 assertions;
-    lib_u32 releases;
-    lib_u32 finalized;
-    lib_bool active;
-    lib_bool bad_order;
-    lib_u32 transfers;
-    lib_u32 fail_transfer;
-    lib_bool fail_restore;
-} executor_smm_probe;
-
-static void executor_smm_active(void *context, lib_bool active)
-{
-    executor_smm_probe *probe = context;
-
-    if (probe->active == active || probe->finalized) probe->bad_order = LIB_TRUE;
-    probe->active = active;
-    if (active) ++probe->assertions;
-    else ++probe->releases;
-}
-
-static void executor_smm_finalize(void *context)
-{
-    executor_smm_probe *probe = context;
-
-    if (probe->active) probe->bad_order = LIB_TRUE;
-    ++probe->finalized;
-}
-
-static lib_status executor_smm_memory_control(void *context, lib_u32 address,
-    lib_u8 bytes, lib_bool write, lib_u8 cache_control)
-{
-    executor_smm_probe *probe = context;
-    (void)cache_control;
-
-    if (probe->fail_transfer != 0u && address >= 0x3fe00u && address < 0x40000u &&
-        write != probe->fail_restore) {
-        ++probe->transfers;
-        if (!probe->active || bytes != 4u || address != 0x40000u - probe->transfers * 4u)
-            probe->bad_order = LIB_TRUE;
-        if (probe->transfers == probe->fail_transfer) return LIB_STATUS_IO_ERROR;
-    }
-    return LIB_STATUS_OK;
 }
 
 typedef struct executor_smm_memory_probe {
@@ -816,13 +836,13 @@ static lib_bool executor_sx_smm(void)
     executor_smm_probe probe = {0};
     const x86_core_machine_attachment attachment = {.context = &probe,
         .finalize_devices = executor_smm_finalize,
-        .system_management_active = executor_smm_active};
+        .system_management_active = executor_smm_active,
+        .deadline = executor_smm_deadline,
+        .before_internal_advance = executor_smm_advance};
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot after;
     lib_u8 observed = 0u;
-    lib_u64 event_tick = 0u;
-    x86_core_machine_timeline_token token;
     lib_bool failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) {
@@ -833,16 +853,15 @@ static lib_bool executor_sx_smm(void)
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
     }
     if (!failed) {
+        probe.due_tick = 150u;
         failed = x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, 0x38000u, handler, sizeof(handler)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(machine, 0x100u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
-            x86_core_machine_timeline_schedule(&machine->timeline, 150u,
-                executor_reset_event, &event_tick, &token) != LIB_STATUS_OK ||
             x86_core_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,100u}, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 0u || result.ticks != 100u ||
             !machine->cpu_retirement_wait_pending || machine->cpu_retirement_completion_ticks != 198u ||
-            event_tick != 0u || result.linear_pc != 0x38000u || !probe.active || probe.assertions != 1u ||
+            probe.delivered_tick != 0u || result.linear_pc != 0x38000u || !probe.active || probe.assertions != 1u ||
             x86_core_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
             observed != nop;
     }
@@ -851,7 +870,7 @@ static lib_bool executor_sx_smm(void)
 
         failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,ticks}, &result) != LIB_STATUS_OK ||
             result.executed != 0u || result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.ticks != ticks ||
-            result.elapsed_ticks != (slice == 0u ? 200u : 298u) || event_tick != 150u ||
+            result.elapsed_ticks != (slice == 0u ? 200u : 298u) || probe.delivered_tick != 150u ||
             machine->cpu_retirement_wait_pending != (slice == 0u) ||
             machine->cpu_retirement_completion_ticks != (slice == 0u ? 98u : 0u) ||
             probe.assertions != 1u || result.linear_pc != 0x38000u;
@@ -875,7 +894,7 @@ static lib_bool executor_sx_smm(void)
             "remaining=%llu deadline=%llu active=%u assertions=%u\n",
             result.executed, result.ticks, result.elapsed_ticks, result.linear_pc,
             (lib_u32)machine->cpu_retirement_wait_pending, machine->cpu_retirement_completion_ticks,
-            event_tick, (lib_u32)probe.active, probe.assertions);
+            probe.delivered_tick, (lib_u32)probe.active, probe.assertions);
     x86_core_machine_destroy(machine);
     return !failed && probe.finalized == 1u && probe.assertions == 2u &&
         probe.releases == 2u && !probe.bad_order;
@@ -905,7 +924,9 @@ static lib_bool executor_sx_smm_fault(void)
         const x86_core_machine_attachment attachment = {.context = &probe,
             .finalize_devices = executor_smm_finalize,
             .system_management_active = executor_smm_active,
-            .memory_cache_control = executor_smm_memory_control};
+            .memory_cache_control = executor_smm_memory_control,
+            .deadline = executor_smm_deadline,
+            .before_internal_advance = executor_smm_advance};
         x86_core_machine *machine = LIB_NULL;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_diagnostic diagnostic = {0};
@@ -914,8 +935,6 @@ static lib_bool executor_sx_smm_fault(void)
         lib_u8 image[512], observed[4];
         lib_u64 cancelled = 0u;
         lib_u64 before_ticks = 0u;
-        lib_u64 event_tick = 0u;
-        x86_core_machine_timeline_token token;
         const lib_u64 prefix_ticks = (restore ? 5u : 42u) + 2u * (positions[index] - 1u);
         const lib_bool reset_prefix = bounded == 2u;
         lib_bool failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
@@ -941,10 +960,9 @@ static lib_bool executor_sx_smm_fault(void)
             probe.fail_transfer = positions[index];
             cancelled = machine->transaction.cancelled_count;
             before_ticks = machine->elapsed_ticks;
+            probe.due_tick = before_ticks + prefix_ticks / 2u;
             failed = x86_core_machine_debug_capture_cpu_snapshot(machine,
-                    X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
-                x86_core_machine_timeline_schedule(&machine->timeline, before_ticks + prefix_ticks / 2u,
-                    executor_reset_event, &event_tick, &token) != LIB_STATUS_OK;
+                    X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
             const lib_u64 calls = reset_prefix ? 1u : bounded ? prefix_ticks : 1u;
 
             for (lib_u64 step = 0u; !failed && step < calls; ++step) {
@@ -958,7 +976,7 @@ static lib_bool executor_sx_smm_fault(void)
                     result.elapsed_ticks != before_ticks + (bounded ? step + 1u : prefix_ticks) ||
                     machine->lifecycle != (final ? X86_CORE_MACHINE_FAULTED : X86_CORE_MACHINE_PAUSED);
             }
-            failed = failed || event_tick != (reset_prefix ? 0u : before_ticks + prefix_ticks / 2u) ||
+            failed = failed || probe.delivered_tick != (reset_prefix ? 0u : before_ticks + prefix_ticks / 2u) ||
                 probe.transfers != positions[index] || probe.bad_order || !probe.active ||
                 x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
                 !diagnostic.first_fault.valid ||
@@ -979,7 +997,7 @@ static lib_bool executor_sx_smm_fault(void)
                     &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_RESET_REQUESTED ||
                 result.executed != 0u || result.ticks != 0u || machine->fault_detail != 0u ||
                 machine->cpu_retirement_wait_pending || result.elapsed_ticks != before_ticks + 1u ||
-                x86_core_machine_timeline_pending_count(&machine->timeline) != 1u ||
+                probe.due_tick != before_ticks + prefix_ticks / 2u ||
                 x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
                 !diagnostic.first_fault.valid ||
                 x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
@@ -1036,6 +1054,9 @@ typedef struct executor_dma_probe {
     lib_u64 granted_ticks;
     lib_bool locked;
     lib_bool bad_grant;
+    lib_bool requested;
+    lib_bool clear_after_grant;
+    lib_u32 request_observations;
 } executor_dma_probe;
 
 static lib_u64 executor_dma_ticks(void *context, lib_u64 source_ticks)
@@ -1046,8 +1067,9 @@ static lib_u64 executor_dma_ticks(void *context, lib_u64 source_ticks)
 
 static lib_bool executor_dma_request(void *context)
 {
-    (void)context;
-    return LIB_TRUE;
+    executor_dma_probe *probe = context;
+    ++probe->request_observations;
+    return probe->requested;
 }
 
 static void executor_dma_advance(void *context, lib_u64 ticks)
@@ -1067,7 +1089,11 @@ static void executor_dma_advance(void *context, lib_u64 ticks)
         probe->bad_grant = LIB_TRUE;
         return;
     }
+    if (probe->machine->dma_cycle_wait_remaining !=
+        probe->machine->transaction_contract.dma_cycle_wait_quanta)
+        probe->bad_grant = LIB_TRUE;
     probe->granted_ticks += ticks;
+    if (probe->clear_after_grant) probe->requested = LIB_FALSE;
 }
 
 static void executor_dma_finalize(void *context)
@@ -1094,7 +1120,7 @@ static lib_bool executor_dma_hold(void)
             .transaction_contract = {.dma_cycle_wait_quanta = wait,
                 .dma_cycle_bus_ready_gate_enabled = wait != 0u}
         };
-        executor_dma_probe probe = {0};
+        executor_dma_probe probe = {.requested = LIB_TRUE};
         const x86_core_machine_attachment attachment = {.context = &probe,
             .dma_ticks = executor_dma_ticks, .dma_request = executor_dma_request,
             .dma_advance = executor_dma_advance, .finalize_devices = executor_dma_finalize};
@@ -1152,6 +1178,32 @@ static lib_bool executor_dma_hold(void)
                 machine->dma_cycle_wait_remaining != 1u ||
                 x86_core_machine_reset(machine) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u;
+        }
+        if (!failed && wait != 0u) {
+            stage = "bounded-dma-service";
+            const lib_u64 interval = 4096u;
+            before = probe.granted_ticks;
+            failed = x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+                machine->dma_cycle_wait_remaining != 1u;
+            probe.requested = LIB_FALSE;
+            probe.request_observations = 0u;
+            failed = failed || x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+                machine->dma_cycle_wait_remaining != 1u || probe.granted_ticks != before;
+            const lib_u32 idle = probe.request_observations;
+            probe.requested = LIB_TRUE;
+            probe.request_observations = 0u;
+            failed = failed || x86_core_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
+                x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+                machine->dma_cycle_wait_remaining != 1u || probe.granted_ticks != before;
+            const lib_u32 blocked = probe.request_observations;
+            probe.clear_after_grant = LIB_TRUE;
+            probe.request_observations = 0u;
+            failed = failed || x86_core_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
+                x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+                machine->dma_cycle_wait_remaining != 0u || probe.granted_ticks != before + 1u ||
+                probe.requested || probe.bad_grant;
+            failed = failed || idle != 1u || blocked != 1u ||
+                probe.request_observations != 3u;
         }
         x86_core_machine_destroy(machine);
         failed = failed || probe.bad_grant;

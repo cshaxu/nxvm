@@ -56,7 +56,7 @@ static lib_i32 arbitration_expect_chain(const arbitration_trace_probe *probe)
             event->type == X86_NXVM_BOARD_TRACE_RTC_ADVANCE ||
             event->type == X86_NXVM_BOARD_TRACE_KBC_ADVANCE ||
             event->type == X86_NXVM_BOARD_TRACE_VADP_ADVANCE) {
-            if (event->type != expected[phase] || event->timeline_ticks != selected_tick) {
+            if (event->type != expected[phase] || event->elapsed_ticks != selected_tick) {
                 return 1;
             }
             ++phase;
@@ -85,7 +85,7 @@ lib_i32 main(void)
     x86_nxvm_board_config config = { 0 };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    x86_core_machine_timeline_observation observation;
+    lib_u64 observation;
     arbitration_trace_probe probe = { { { 0 } }, 0u };
     x86_core_machine_trace_provider trace = { arbitration_trace, &probe };
     const lib_u8 nop = 0x90u;
@@ -103,18 +103,16 @@ lib_i32 main(void)
     failed = failed || x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     failed = failed || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
         result.elapsed_ticks != 3u;
-    failed = failed || x86_core_machine_get_timeline_observation(machine, &observation) !=
+    failed = failed || x86_core_machine_get_elapsed_ticks(machine, &observation) !=
         LIB_STATUS_OK;
-    failed = failed || observation.now != 3u || observation.pending_events != 0u ||
-        observation.next_sequence != 0u;
+    failed = failed || observation != 3u;
     failed = failed || probe.count < 5u || !arbitration_has_cpu_retire(&probe) ||
         arbitration_expect_chain(&probe) ||
         probe.events[probe.count - 1u].type != X86_CORE_MACHINE_TRACE_RUN_BOUNDARY;
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed = failed || x86_core_machine_get_timeline_observation(machine, &observation) !=
+    failed = failed || x86_core_machine_get_elapsed_ticks(machine, &observation) !=
         LIB_STATUS_OK;
-    failed = failed || observation.now != 0u || observation.pending_events != 0u ||
-        observation.next_sequence != 0u;
+    failed = failed || observation != 0u;
 
     x86_core_machine_destroy(machine);
     if (failed) return 1;

@@ -29,6 +29,7 @@ typedef void (*x86_core_machine_attachment_refresh_complete_provider)(void *owne
 typedef lib_bool (*x86_core_machine_attachment_cpu_hold_asserted_provider)(void *owner);
 typedef lib_u64 (*x86_core_machine_attachment_dma_ticks_provider)(void *owner,
     lib_u64 source_ticks);
+/* Observe the current request without advancing controller time or state. */
 typedef lib_bool (*x86_core_machine_attachment_dma_request_provider)(void *owner);
 typedef void (*x86_core_machine_attachment_dma_advance_provider)(void *owner,
     lib_u64 dma_ticks);
@@ -70,7 +71,7 @@ typedef struct x86_core_machine_attachment {
     x86_core_machine_attachment_wait_test_asserted_provider wait_test_asserted;
     x86_core_machine_attachment_escape_trap_provider escape_trap_enabled;
     x86_core_machine_attachment_shutdown_reset_provider shutdown_reset;
-    /* Timeline and bus arbitration precede these callbacks. Board source work
+    /* Guest time publication and bus arbitration precede these callbacks. Board source work
      * runs before internal FPU/WAIT readiness; remaining board work follows it.
      * Each board owns its device order within these two bounded phases. */
     x86_core_machine_attachment_advance_provider before_internal_advance;

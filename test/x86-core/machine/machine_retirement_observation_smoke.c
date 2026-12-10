@@ -244,7 +244,7 @@ static lib_i32 retirement_unallocated_profile_case(x86_core_cpu_profile profile,
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_retirement_observation_provider provider;
     x86_core_machine_run_result result;
-    x86_core_machine_timeline_observation timeline;
+    lib_u64 timeline;
     retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_machine *machine = LIB_NULL;
@@ -268,9 +268,9 @@ static lib_i32 retirement_unallocated_profile_case(x86_core_cpu_profile profile,
             ((expected_repeat != 0) != ((probe.records[0].formula_inputs &
                 X86_CORE_CPU_TIMING_INPUT_REPEAT) != 0u)) ||
             probe.records[0].timing_origin != expected_origin ||
-            probe.records[0].elapsed_ticks != 0u || probe.records[0].timeline_ticks != 0u ||
-            x86_core_machine_get_timeline_observation(machine, &timeline) != LIB_STATUS_OK ||
-            timeline.now != 0u;
+            probe.records[0].elapsed_ticks != 0u ||
+            x86_core_machine_get_elapsed_ticks(machine, &timeline) != LIB_STATUS_OK ||
+            timeline != 0u;
     }
     x86_core_machine_destroy(machine);
     return failed;
@@ -627,7 +627,7 @@ lib_i32 main(void)
     x86_core_machine_retirement_observation_provider provider;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    x86_core_machine_timeline_observation timeline;
+    lib_u64 timeline;
     retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     lib_size index;
@@ -731,7 +731,7 @@ lib_i32 main(void)
         probe.records[0].next_lexeme_components !=
             X86_CORE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE ||
         probe.records[0].repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_NONE ||
-        probe.records[0].elapsed_ticks != 0u || probe.records[0].timeline_ticks != 0u ||
+        probe.records[0].elapsed_ticks != 0u ||
         probe.records[0].source_ticks == 0u || probe.records[0].protected_mode ||
         probe.records[0].virtual_8086_mode || probe.records[0].operand_size_32 ||
         probe.records[0].address_size_32 || probe.records[0].lock_prefix ||
@@ -919,9 +919,9 @@ lib_i32 main(void)
         probe.records[0].next_lexeme_components !=
             X86_CORE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE ||
         probe.records[0].repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_NONE ||
-        probe.records[0].elapsed_ticks != 0u || probe.records[0].timeline_ticks != 0u;
-    failed |= x86_core_machine_get_timeline_observation(machine, &timeline) != LIB_STATUS_OK ||
-        timeline.now != 0u;
+        probe.records[0].elapsed_ticks != 0u;
+    failed |= x86_core_machine_get_elapsed_ticks(machine, &timeline) != LIB_STATUS_OK ||
+        timeline != 0u;
     x86_core_machine_destroy(machine);
 
     if (failed) return 1;

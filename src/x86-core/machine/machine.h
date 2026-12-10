@@ -16,7 +16,6 @@
 
 #include "x86-core/machine/clock_interface.h"
 
-#include "x86-core/machine/timeline.h"
 
 #include "x86-core/machine/transaction.h"
 
@@ -67,7 +66,6 @@ struct x86_core_machine {
     lib_atomic_i32 stop_requested;
     lib_u32 fault_detail;
     lib_u64 elapsed_ticks;
-    x86_core_machine_timeline timeline;
     x86_core_machine_transaction_state transaction;
     x86_core_machine_transaction_contract transaction_contract;
     lib_u64 external_cycle_round_ticks;

@@ -283,19 +283,6 @@ lib_status x86_core_machine_capture_time_observation(const x86_core_machine *mac
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_get_timeline_observation(const x86_core_machine *machine,
-    x86_core_machine_timeline_observation *out_observation)
-{
-    if (machine == LIB_NULL || out_observation == LIB_NULL) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    out_observation->now = machine->timeline.now;
-    out_observation->next_sequence = machine->timeline.next_sequence;
-    out_observation->pending_events = x86_core_machine_timeline_pending_count(
-        &machine->timeline);
-    return LIB_STATUS_OK;
-}
-
 lib_status x86_core_machine_get_cpu_diagnostic(
     const x86_core_machine *machine, x86_core_cpu_diagnostic *out_diagnostic)
 {
@@ -472,10 +459,6 @@ lib_status x86_core_machine_neutral_create_with_test_allocation(
     machine->cpu_80386_cr_mov_ignores_mod =
         config->cpu_80386_cr_mov_ignores_mod;
     machine->protected_data_reload_policy = config->protected_data_reload_policy;
-    if (x86_core_machine_timeline_initialize(&machine->timeline) != LIB_STATUS_OK) {
-        lib_release(machine);
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
     x86_core_machine_resolve_instruction_timing(&instruction_timing,
         &config->instruction_timing, config->ticks_per_instruction);
     machine->maximum_instruction_ticks = x86_core_cpu_timing_maximum_ticks(
@@ -590,7 +573,6 @@ static lib_status x86_core_machine_cold_reset(x86_core_machine *machine)
     machine->cpu_retirement_wait_pending = LIB_FALSE;
     machine->retirement_eligibility_key_valid = LIB_FALSE;
     x86_core_machine_transaction_reset(&machine->transaction);
-    x86_core_machine_timeline_reset(&machine->timeline);
     if (machine->attachment.reset_clocks != LIB_NULL) {
         machine->attachment.reset_clocks(machine->attachment.context);
     }

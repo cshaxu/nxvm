@@ -237,7 +237,7 @@ static lib_i32 verify_explicit_time_contract(void)
         .cpu_profile = X86_CORE_CPU_PROFILE_80386
     };
     x86_core_machine *machine = LIB_NULL;
-    x86_core_machine_timeline_observation timeline;
+    lib_u64 timeline;
     lib_u64 elapsed = 1u;
     lib_i32 failed = 1;
 
@@ -252,8 +252,8 @@ static lib_i32 verify_explicit_time_contract(void)
         x86_core_machine_advance_time(machine, 5u) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 5u ||
-        x86_core_machine_get_timeline_observation(machine, &timeline) != LIB_STATUS_OK ||
-        timeline.now != 5u ||
+        x86_core_machine_get_elapsed_ticks(machine, &timeline) != LIB_STATUS_OK ||
+        timeline != 5u ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 0u ||

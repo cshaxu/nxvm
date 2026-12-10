@@ -15,6 +15,7 @@ struct x86_nxvm_board_pic_bus {
     lib_u8 levels;
     /* Sources beyond the first assertion on each input line. */
     lib_u8 additional_sources[8];
+    lib_bool refresh_due; /* Consumed in the next pre-internal Board phase. */
     x86_nxvm_board_pic_irq_source *sources;
 };
 

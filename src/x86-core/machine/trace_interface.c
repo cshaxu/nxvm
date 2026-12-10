@@ -91,7 +91,6 @@ void x86_core_machine_trace_record(
     event->type = type;
     event->sequence = trace->next_sequence++;
     event->elapsed_ticks = machine->elapsed_ticks;
-    event->timeline_ticks = machine->timeline.now;
     event->linear_pc = x86_core_cpu_linear_pc(machine->executor_cpu_execution);
     event->address = address;
     event->value = value;

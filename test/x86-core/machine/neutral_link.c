@@ -45,6 +45,41 @@ static void neutral_trace(void *owner, const x86_core_machine_trace_event *event
 
 static void neutral_time_reset(void *owner) { *(lib_u64 *)owner = 0u; }
 static void neutral_time_advance(void *owner, lib_u64 ticks) { *(lib_u64 *)owner = ticks; }
+typedef struct neutral_deadline_probe {
+    lib_u64 due_tick;
+    lib_u64 delivered_tick;
+    lib_u32 deliveries;
+    lib_bool armed;
+} neutral_deadline_probe;
+
+static void neutral_deadline_observe(void *owner, lib_u64 now,
+    x86_core_machine_attachment_deadline_observation *out)
+{
+    const neutral_deadline_probe *probe = owner;
+    if (!probe->armed) return;
+    if (probe->due_tick <= now) {
+        out->immediate_due = LIB_TRUE;
+    } else {
+        out->source_ticks = probe->due_tick - now;
+    }
+}
+
+static void neutral_deadline_advance(void *owner, lib_u64 source_ticks, lib_u64 due_tick)
+{
+    neutral_deadline_probe *probe = owner;
+    (void)source_ticks;
+    if (probe->armed && due_tick >= probe->due_tick) {
+        ++probe->deliveries;
+        probe->delivered_tick = due_tick;
+        probe->armed = LIB_FALSE;
+    }
+}
+
+static void neutral_deadline_reset(void *owner)
+{
+    *(neutral_deadline_probe *)owner = (neutral_deadline_probe){0};
+}
+
 static lib_i32 neutral_time_publication(void)
 {
     const x86_core_machine_executor_config config = {
@@ -54,22 +89,27 @@ static lib_i32 neutral_time_publication(void)
     const x86_core_machine_execution_provider provider = {neutral_time_reset, neutral_time_advance};
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_time_observation observed;
-    x86_core_machine_timeline_observation timeline;
     lib_u64 delivered = 99u, ticks = 99u;
-    lib_u64 event_tick = 99u;
+    neutral_deadline_probe event = {0};
+    const x86_core_machine_attachment attachment = {
+        .deadline = neutral_deadline_observe,
+        .after_internal_advance = neutral_deadline_advance,
+        .reset_clocks = neutral_deadline_reset,
+        .finalize_devices = neutral_deadline_reset,
+        .context = &event
+    };
     lib_u8 advanced = 0xa5u;
-    x86_core_machine_timeline_token token;
     lib_i32 failed = 1;
     if (x86_core_machine_advance_time(LIB_NULL, 1u) != LIB_STATUS_INVALID_STATE ||
         x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_machine_bind_execution_provider(machine, &provider, &delivered) != LIB_STATUS_OK ||
+        x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK || delivered != 0u) goto done;
     if (x86_core_machine_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_machine_advance_time(machine, 37u) != LIB_STATUS_OK || delivered != 37u ||
         x86_core_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
         observed.elapsed_ticks != 37u ||
-        x86_core_machine_get_timeline_observation(machine, &timeline) != LIB_STATUS_OK || timeline.now != 37u ||
         x86_core_machine_advance_time(machine, LIB_UINT64_MAX) != LIB_STATUS_INVALID_ARGUMENT || delivered != 37u ||
         x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 37u ||
         x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || delivered != 1u ||
@@ -78,21 +118,41 @@ static lib_i32 neutral_time_publication(void)
         x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 0u) goto done;
     if (x86_core_machine_advance_to_next_deadline(LIB_NULL, &advanced) != LIB_STATUS_INVALID_STATE || advanced != 0xa5u ||
         x86_core_machine_advance_to_next_deadline(machine, LIB_NULL) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK || advanced ||
-        x86_core_machine_timeline_schedule(&machine->timeline, 5u, neutral_time_advance,
-            &event_tick, &token) != LIB_STATUS_OK ||
-        x86_core_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
+        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK || advanced) goto done;
+
+    event.due_tick = 5u;
+    event.armed = LIB_TRUE;
+    if (x86_core_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
         !observed.next_deadline_valid || observed.next_deadline_tick != 5u ||
-        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK || !advanced || event_tick != 5u ||
+        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+        !advanced || event.delivered_tick != 5u || event.deliveries != 1u || event.armed ||
         x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 5u ||
         x86_core_machine_advance_l1_compatibility(machine, &advanced) != LIB_STATUS_OK || advanced ||
-        x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 5u ||
-        x86_core_machine_timeline_schedule(&machine->timeline, 5u, neutral_time_advance,
-            &event_tick, &token) != LIB_STATUS_OK ||
-        x86_core_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
+        x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 5u) goto done;
+
+    event.due_tick = 5u;
+    event.armed = LIB_TRUE;
+    if (x86_core_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
         observed.progress_disposition != X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE || observed.next_deadline_valid ||
         x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK || advanced ||
-        x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 5u) goto done;
+        !event.armed || event.deliveries != 1u ||
+        x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 5u ||
+        x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || event.armed ||
+        event.deliveries != 2u || event.delivered_tick != 6u ||
+        x86_core_machine_reset(machine) != LIB_STATUS_OK || event.deliveries != 0u) goto done;
+    const lib_u8 nop = 0x90u;
+    x86_core_machine_run_result result;
+    event.due_tick = 0u;
+    event.armed = LIB_TRUE;
+    if (x86_core_machine_memory_write(machine, 0x000ffff0u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
+        x86_core_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
+        observed.progress_disposition != X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE ||
+        observed.next_deadline_valid ||
+        x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) != LIB_STATUS_OK ||
+        result.executed != 1u || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        result.elapsed_ticks != 3u || event.deliveries != 1u || event.armed ||
+        event.delivered_tick != result.elapsed_ticks) goto done;
+
     failed = 0;
 done:
     x86_core_machine_destroy(machine);
