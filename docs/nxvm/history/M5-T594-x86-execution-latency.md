@@ -564,3 +564,22 @@ probe/orchestrator hashes and reviewed disposable input identities. Stable
 Ninja/ccache and original input seeds remain. Documentation and whitespace
 checks pass. S17 closes under automatic acceptance; T594 remains open for
 remaining generic execution cost and the owner's desktop latency objective.
+
+## S18 device calculation research acceptance and closure
+
+Coordinator actual-change review accepts 1601baade under automatic optimization
+acceptance. The complete three-member batch has dispositions: select RTC
+periodic shift representation; retain the distinct keyboard observation and
+physical geometry/route-proof boundaries. [Research](../etc/evidence/t594-s18-device-calculation-research.md)
+and [receipt](../etc/evidence/t594-s18-device-calculation-research.json) specify
+one private helper and its three consumers, arithmetic proof, actual scratch
+diff +15/-17 and the existing regression owners for S19.
+
+Both host widths agree on 1,310,720 query/square-wave states and 6,553,600 advance
+cases. Separate no-PGO translation units reduce the periodic-query median
+cycles 19.02% x64 and 16.93% x86; this is not a Windows speed claim. Source,
+tests and all sixteen published hashes are unchanged. Documentation and diff
+checks pass, research process handles have exited, and the complete research
+commit reached origin/master with a clean worktree. Scratch transfers only to
+the immediate receiver under its recorded budget. No new full-suite, native
+Windows or physical RDP validation is claimed. S18 is closed; T594 remains open.
