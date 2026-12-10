@@ -162,3 +162,7 @@ artifact qualification once for a selected release batch.
 
 The owner accepted and closed the S7 stage on 2026-12-09 at release
 88ed41f43 and directed the next consolidated delivery as S8. T594 remains open.
+
+S8 closed at qualified release 7f5410157 by the owner's explicit direction.
+The [release receipt](../etc/evidence/t594-s8-joint-release-results.json) records the exact
+published latency results. The 1 s DIR target remains open.

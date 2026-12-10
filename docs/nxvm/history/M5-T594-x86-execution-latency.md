@@ -273,7 +273,7 @@ scratch result; scope confirmation is pending. No source or release change.
 ## S4 P16 acceptance and closure
 
 Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
-artifact/verification delivery P13–P15 (3917b053d, ba65dc774, 2243a35c1).
+artifact/verification delivery P13â€“P15 (3917b053d, ba65dc774, 2243a35c1).
 The coordinator reviewed the actual X86 Core source, tests and manifests;
 only the raw lower bound, existing replacement order and exact identity
 clock conversion changed. Both widths passed 717 unit and 48 integration
@@ -379,3 +379,23 @@ all sixteen deployed EXEs were reconciled against the release receipt.
 MyOB300 boot, key echo and pause met their limits. First DIR was 2.046 s
 on x64 and 2.578 s on x86. The 1 s target remains in T594, which is open.
 [Release evidence](../etc/evidence/t594-s7-memory-string-release-results.json)
+
+## S8 joint execution release and closure
+
+The owner directed the combined work and S8 closure on 2026-12-09.
+The source and receiver commits are indexed by the
+[release receipt](../etc/evidence/t594-s8-joint-release-results.json). The published object
+is 7f5410157. Each architecture passed 716 unit and 48 integration
+tests with refreshed PGO and the existing stable cached Ninja trees.
+The private event heap's isolated fixture was retired; live callback
+coverage preserves delivery, ordering and reset. All sixteen EXEs
+were compared by version, PE architecture and SHA-256. Production source
+was +75/-315 (-240 net).
+
+| Host | DOS prompt | First DIR | Largest key echo | Pause |
+| --- | ---: | ---: | ---: | ---: |
+| x64 | 26.750 s | 2.046 s | 156 ms | 63 ms |
+| x86 | 33.937 s | 2.578 s | 172 ms | 344 ms |
+
+The 1 s DIR target remains open. T594 remains open at the accepted S8 release, with
+no next implementation subtask admitted.
