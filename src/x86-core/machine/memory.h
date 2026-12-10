@@ -15,6 +15,7 @@ typedef struct x86_core_machine_memory_test_allocation
     x86_core_machine_memory_test_allocation;
 
 #define X86_CORE_MACHINE_DEVICE_RAM "Unknown Random-access Memory"
+#define X86_CORE_MACHINE_MEMORY_PAGE_PROOF_CAPACITY 16u
 
 typedef struct {
     lib_u64 mask;
@@ -23,7 +24,7 @@ typedef struct {
 
 typedef struct {
     lib_u32 address_clear_mask;
-    lib_u32 page_route_keys[2];
+    lib_u32 page_route_keys[X86_CORE_MACHINE_MEMORY_PAGE_PROOF_CAPACITY];
     x86_core_machine_memory_route_page route_pages[2];
 } t_ram_data;
 

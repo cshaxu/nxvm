@@ -223,8 +223,8 @@ static lib_status x86_core_machine_update_memory_device_range(x86_core_machine *
         if (bytes != 0u)
             x86_core_machine_signal_memory_decode_change(machine, physical_start, bytes);
     } else {
-        machine->executor_memory.data.page_route_keys[0] =
-            machine->executor_memory.data.page_route_keys[1] = 0u;
+        lib_memory_set(machine->executor_memory.data.page_route_keys, 0u,
+            sizeof(machine->executor_memory.data.page_route_keys));
     }
     return LIB_STATUS_OK;
 }
@@ -432,8 +432,8 @@ lib_status x86_core_machine_signal_address_clear_mask(x86_core_machine *machine,
     if (machine->executor_memory.connect.backing == 0u)
         return LIB_STATUS_INVALID_STATE;
     if (machine->executor_memory.data.address_clear_mask != clear_mask) {
-        machine->executor_memory.data.page_route_keys[0] =
-            machine->executor_memory.data.page_route_keys[1] = 0u;
+        lib_memory_set(machine->executor_memory.data.page_route_keys, 0u,
+            sizeof(machine->executor_memory.data.page_route_keys));
     }
     machine->executor_memory.data.address_clear_mask = clear_mask;
     return LIB_STATUS_OK;
@@ -454,8 +454,8 @@ void x86_core_machine_signal_memory_decode_change(x86_core_machine *machine,
     lib_u32 physical, lib_size bytes)
 {
     if (machine == LIB_NULL) return;
-    machine->executor_memory.data.page_route_keys[0] =
-        machine->executor_memory.data.page_route_keys[1] = 0u;
+    lib_memory_set(machine->executor_memory.data.page_route_keys, 0u,
+        sizeof(machine->executor_memory.data.page_route_keys));
     x86_core_cpu_execution_invalidate_memory_view(machine->executor_cpu_execution,
         physical, bytes);
 }

@@ -1265,7 +1265,7 @@ static lib_i32 enclosed_decode_window(void)
 static lib_i32 route_geometry_instances(void)
 {
     const x86_core_machine_executor_config config = {
-        .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80386};
+        .memory_bytes = 131072u, .cpu_profile = X86_CORE_CPU_PROFILE_80386};
     const x86_core_machine_memory_device_route move = {
         0x1000u, 1u, {overlay_read, overlay_write, overlay_query},
         X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
@@ -1282,6 +1282,12 @@ static lib_i32 route_geometry_instances(void)
                 rom, sizeof(rom)) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machines[i]) != LIB_STATUS_OK ||
             x86_core_machine_reset(machines[i]) != LIB_STATUS_OK ||
+            x86_core_machine_memory_read(machines[i], 0x2000u, &value, 1u) != LIB_STATUS_OK ||
+            value != rom[0] ||
+            /* A colliding RAM page must not inherit the ROM proof. Reloading
+             * the ROM also leaves a nonzero slot for both invalidators below. */
+            x86_core_machine_memory_read(machines[i], 0x12000u, &value, 1u) != LIB_STATUS_OK ||
+            value != 0u ||
             x86_core_machine_memory_read(machines[i], 0x2000u, &value, 1u) != LIB_STATUS_OK ||
             value != rom[0] ||
             x86_core_machine_memory_read_physical(&machines[i]->executor_memory, 0x2000u,
