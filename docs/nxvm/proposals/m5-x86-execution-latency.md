@@ -60,6 +60,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S19 | Replace periodic-rate division with the proven shift representation | Preserve all RTC rate/phase/IRQ behavior, reuse existing regressions, qualify both widths and all sixteen releases; no keyboard or memory-cache redesign. |
 | S20 | Resolve protected operand range-check duplication | Prove current segment admission/error semantics, screen one narrow-bound representation without PGO on both widths, and decide it against actual generated work. No production or artifact change during research. |
 | S21 | Attribute desktop operand and video-memory transaction cost | Follow actual CPU-to-Core-to-device reads/writes, prove any repeated-work reduction on fixed no-PGO workloads, preserve lanes/observation/ordering; use the icon phase as receiving evidence, not DIR alone. Bounded research before production selection. |
+| S22 | Consolidate CT-VGA planar write arithmetic | Install S21 V2 exactly, retain all chip and bus semantics, qualify dual-width complete tests and sixteen artifacts, audit and push cleanly. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -238,3 +239,5 @@ rejects three concrete replacements after equivalence and no-PGO screening;
 none remains awaiting implementation. The published S19 baseline is unchanged.
 The desktop icon objective remains unresolved and requires continued generic
 execution/memory investigation, not a claim of completed Windows performance.
+
+S21 research is coordinator-accepted. Its [CT-VGA evidence](../etc/evidence/t594-s21-ct-vga-research.md) selects V2 only; S22 owns production qualification. Desktop latency remains open.

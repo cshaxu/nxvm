@@ -5059,3 +5059,11 @@ regressions. The original production checker remains; no candidate, feature
 switch or second implementation is retained. This does not close protected
 operand or desktop-icon performance work. All sixteen published hashes are
 unchanged; the next investigation follows real memory transaction ownership.
+
+## S21 desktop memory and CT-VGA
+
+[Research](t594-s21-ct-vga-research.md) selects V2 packed-plane arithmetic for
+S22. V1 is superseded, not another production path. External callbacks are
+already conditional; CPU and Core transaction owners remain distinct. No live
+RAM bulk-read/parity bypass is selected. Local no-PGO gains, retained small
+x86 single-plane costs and partial reference native failure are explicit.

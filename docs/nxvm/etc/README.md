@@ -1379,3 +1379,5 @@ another principal document.
 - [T587 S3 import verification](evidence/t587-s3-import-verification.json): pinned eight-tree import, full dual-width suites, fourteen artifacts and log hashes.
 
 - [T587 S5 import verification](evidence/t587-s5-import-verification.json): exact token-contract import, receiving syntax migration, full dual-width qualification and fourteen artifacts.
+
+- [T594 S21 CT-VGA research](evidence/t594-s21-ct-vga-research.md): desktop memory ownership, packed-plane proof and native receiving; [receipt](evidence/t594-s21-ct-vga-research.json).

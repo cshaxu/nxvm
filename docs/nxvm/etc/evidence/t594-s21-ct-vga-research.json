@@ -1,0 +1,1066 @@
+{
+  "baseline": "84b50101cea22d7d5c585d4d9330c473005b1ba8",
+  "source_path": "src/x86-nxvm/chips/ct-vga/ct_vga.c",
+  "production_changed": false,
+  "test_source_changed": false,
+  "candidate_diff": {
+    "added": 29,
+    "deleted": 15,
+    "net": 14
+  },
+  "readonly_table_bytes": 64,
+  "widths": {
+    "x64": {
+      "equivalence": "EQUIVALENT planes=268435456 public_sequences=8192",
+      "bench": {
+        "0": {
+          "raw": "BENCH scenario=0 round=0 arm=0 cycles=338290266 ns=183835200 checksum=25034752\nBENCH scenario=0 round=0 arm=1 cycles=195483644 ns=111533500 checksum=25034752\nBENCH scenario=0 round=1 arm=1 cycles=200092814 ns=112322100 checksum=25034752\nBENCH scenario=0 round=1 arm=0 cycles=315025487 ns=161211900 checksum=25034752\nBENCH scenario=0 round=2 arm=0 cycles=318272784 ns=173332900 checksum=25034752\nBENCH scenario=0 round=2 arm=1 cycles=200270260 ns=105838200 checksum=25034752\n",
+          "median_cycles": [
+            318272784,
+            200092814
+          ],
+          "change_percent": -37.13
+        },
+        "1": {
+          "raw": "BENCH scenario=1 round=0 arm=0 cycles=263085564 ns=154321500 checksum=15859712\nBENCH scenario=1 round=0 arm=1 cycles=157181608 ns=79180100 checksum=15859712\nBENCH scenario=1 round=1 arm=1 cycles=171458596 ns=95489100 checksum=15859712\nBENCH scenario=1 round=1 arm=0 cycles=305403373 ns=203533900 checksum=15859712\nBENCH scenario=1 round=2 arm=0 cycles=319703324 ns=228432600 checksum=15859712\nBENCH scenario=1 round=2 arm=1 cycles=169004717 ns=103891200 checksum=15859712\n",
+          "median_cycles": [
+            305403373,
+            169004717
+          ],
+          "change_percent": -44.66
+        },
+        "2": {
+          "raw": "BENCH scenario=2 round=0 arm=0 cycles=328699876 ns=169393200 checksum=33423360\nBENCH scenario=2 round=0 arm=1 cycles=181490691 ns=98258100 checksum=33423360\nBENCH scenario=2 round=1 arm=1 cycles=184641773 ns=98022700 checksum=33423360\nBENCH scenario=2 round=1 arm=0 cycles=334059746 ns=174926000 checksum=33423360\nBENCH scenario=2 round=2 arm=0 cycles=309556644 ns=159930400 checksum=33423360\nBENCH scenario=2 round=2 arm=1 cycles=186353945 ns=94512100 checksum=33423360\n",
+          "median_cycles": [
+            328699876,
+            184641773
+          ],
+          "change_percent": -43.83
+        },
+        "3": {
+          "raw": "BENCH scenario=3 round=0 arm=0 cycles=342777469 ns=188159500 checksum=25034752\nBENCH scenario=3 round=0 arm=1 cycles=187483085 ns=94548400 checksum=25034752\nBENCH scenario=3 round=1 arm=1 cycles=184053754 ns=92898500 checksum=25034752\nBENCH scenario=3 round=1 arm=0 cycles=308792578 ns=155963200 checksum=25034752\nBENCH scenario=3 round=2 arm=0 cycles=314204928 ns=159002000 checksum=25034752\nBENCH scenario=3 round=2 arm=1 cycles=177886315 ns=89479600 checksum=25034752\n",
+          "median_cycles": [
+            314204928,
+            184053754
+          ],
+          "change_percent": -41.42
+        },
+        "4": {
+          "raw": "BENCH scenario=4 round=0 arm=0 cycles=217766195 ns=115033100 checksum=4980736\nBENCH scenario=4 round=0 arm=1 cycles=192838151 ns=104452400 checksum=4980736\nBENCH scenario=4 round=1 arm=1 cycles=170583952 ns=85764100 checksum=4980736\nBENCH scenario=4 round=1 arm=0 cycles=203903173 ns=102844500 checksum=4980736\nBENCH scenario=4 round=2 arm=0 cycles=211286977 ns=108861200 checksum=4980736\nBENCH scenario=4 round=2 arm=1 cycles=182419429 ns=93221500 checksum=4980736\n",
+          "median_cycles": [
+            211286977,
+            182419429
+          ],
+          "change_percent": -13.66
+        }
+      }
+    },
+    "x86": {
+      "equivalence": "EQUIVALENT planes=268435456 public_sequences=8192",
+      "bench": {
+        "0": {
+          "raw": "BENCH scenario=0 round=0 arm=0 cycles=379550581 ns=232079900 checksum=25034752\nBENCH scenario=0 round=0 arm=1 cycles=219334846 ns=110820500 checksum=25034752\nBENCH scenario=0 round=1 arm=1 cycles=220823666 ns=113056900 checksum=25034752\nBENCH scenario=0 round=1 arm=0 cycles=382938789 ns=223769000 checksum=25034752\nBENCH scenario=0 round=2 arm=0 cycles=372156196 ns=188410800 checksum=25034752\nBENCH scenario=0 round=2 arm=1 cycles=230185904 ns=127095500 checksum=25034752\n",
+          "median_cycles": [
+            379550581,
+            220823666
+          ],
+          "change_percent": -41.82
+        },
+        "1": {
+          "raw": "BENCH scenario=1 round=0 arm=0 cycles=213521299 ns=117806400 checksum=15859712\nBENCH scenario=1 round=0 arm=1 cycles=170629258 ns=86128400 checksum=15859712\nBENCH scenario=1 round=1 arm=1 cycles=172236041 ns=86731200 checksum=15859712\nBENCH scenario=1 round=1 arm=0 cycles=200549897 ns=100828600 checksum=15859712\nBENCH scenario=1 round=2 arm=0 cycles=203045097 ns=103433700 checksum=15859712\nBENCH scenario=1 round=2 arm=1 cycles=170043630 ns=86025500 checksum=15859712\n",
+          "median_cycles": [
+            203045097,
+            170629258
+          ],
+          "change_percent": -15.96
+        },
+        "2": {
+          "raw": "BENCH scenario=2 round=0 arm=0 cycles=782570938 ns=403657100 checksum=33423360\nBENCH scenario=2 round=0 arm=1 cycles=383076708 ns=202388500 checksum=33423360\nBENCH scenario=2 round=1 arm=1 cycles=367878763 ns=185333100 checksum=33423360\nBENCH scenario=2 round=1 arm=0 cycles=802094992 ns=431146500 checksum=33423360\nBENCH scenario=2 round=2 arm=0 cycles=792606609 ns=510684300 checksum=33423360\nBENCH scenario=2 round=2 arm=1 cycles=370874963 ns=227608900 checksum=33423360\n",
+          "median_cycles": [
+            792606609,
+            370874963
+          ],
+          "change_percent": -53.21
+        },
+        "3": {
+          "raw": "BENCH scenario=3 round=0 arm=0 cycles=400437910 ns=266318300 checksum=25034752\nBENCH scenario=3 round=0 arm=1 cycles=204247688 ns=122173300 checksum=25034752\nBENCH scenario=3 round=1 arm=1 cycles=210059234 ns=174956800 checksum=25034752\nBENCH scenario=3 round=1 arm=0 cycles=376409664 ns=214110900 checksum=25034752\nBENCH scenario=3 round=2 arm=0 cycles=402878630 ns=210604900 checksum=25034752\nBENCH scenario=3 round=2 arm=1 cycles=218097535 ns=113059600 checksum=25034752\n",
+          "median_cycles": [
+            400437910,
+            210059234
+          ],
+          "change_percent": -47.54
+        },
+        "4": {
+          "raw": "BENCH scenario=4 round=0 arm=0 cycles=242971877 ns=124061300 checksum=4980736\nBENCH scenario=4 round=0 arm=1 cycles=207272621 ns=107323500 checksum=4980736\nBENCH scenario=4 round=1 arm=1 cycles=208545462 ns=105067800 checksum=4980736\nBENCH scenario=4 round=1 arm=0 cycles=206952670 ns=104134500 checksum=4980736\nBENCH scenario=4 round=2 arm=0 cycles=213624898 ns=114343400 checksum=4980736\nBENCH scenario=4 round=2 arm=1 cycles=215068010 ns=110582000 checksum=4980736\n",
+          "median_cycles": [
+            213624898,
+            208545462
+          ],
+          "change_percent": -2.38
+        }
+      }
+    }
+  },
+  "source_sha256": "e1c5c6341e935cf9fb509e21068c5e82a39c54e19c14c82e2cd2a58935cba96d",
+  "candidate_sha256": "2f4c71b5e6548133c89ee4254e7f69245b49fd841ded7ba6260db72d5be20319",
+  "candidate_patch": [
+    "--- src/x86-nxvm/chips/ct-vga/ct_vga.c",
+    "+++ src/x86-nxvm/chips/ct-vga/ct_vga.c",
+    "@@ -116,24 +116,33 @@",
+    "     return x86_ct_vga_dac_color(chip, address);",
+    " }",
+    " ",
+    "-static lib_u8 x86_ct_vga_write_plane(const x86_ct_vga *chip, lib_u8 plane,",
+    "-    lib_u8 input)",
+    "-{",
+    "+static lib_u32 x86_ct_vga_write_planes(const x86_ct_vga *chip, lib_u8 input)",
+    "+{",
+    "+    static const lib_u32 expanded[16] = {",
+    "+        0x00000000u, 0x000000ffu, 0x0000ff00u, 0x0000ffffu,",
+    "+        0x00ff0000u, 0x00ff00ffu, 0x00ffff00u, 0x00ffffffu,",
+    "+        0xff000000u, 0xff0000ffu, 0xff00ff00u, 0xff00ffffu,",
+    "+        0xffff0000u, 0xffff00ffu, 0xffffff00u, 0xffffffffu",
+    "+    };",
+    "     const lib_u8 mode = chip->graphics[5u] & 3u;",
+    "-    const lib_u8 latch = chip->latches[plane];",
+    "+    const lib_u32 latch = (lib_u32)chip->latches[0] |",
+    "+        ((lib_u32)chip->latches[1] << 8u) |",
+    "+        ((lib_u32)chip->latches[2] << 16u) |",
+    "+        ((lib_u32)chip->latches[3] << 24u);",
+    "     const lib_u8 rotate = chip->graphics[3u] & 7u;",
+    "-    lib_u8 data = (lib_u8)((input >> rotate) | (input << (8u - rotate)));",
+    "-    lib_u8 mask = chip->graphics[8u];",
+    "+    lib_u32 data = (lib_u32)(lib_u8)((input >> rotate) |",
+    "+        (input << (8u - rotate))) * 0x01010101u;",
+    "+    lib_u32 mask = (lib_u32)chip->graphics[8u] * 0x01010101u;",
+    " ",
+    "     if (mode == 1u) return latch;",
+    "     if (mode == 3u) {",
+    "         mask &= data;",
+    "-        data = (chip->graphics[0u] & (1u << plane)) != 0u ? 0xffu : 0u;",
+    "+        data = expanded[chip->graphics[0u] & 15u];",
+    "+    } else if (mode == 2u) {",
+    "+        data = expanded[input & 15u];",
+    "     } else {",
+    "-        if (mode == 2u)",
+    "-            data = (input & (1u << plane)) != 0u ? 0xffu : 0u;",
+    "-        else if ((chip->graphics[1u] & (1u << plane)) != 0u)",
+    "-            data = (chip->graphics[0u] & (1u << plane)) != 0u ? 0xffu : 0u;",
+    "+        const lib_u32 enabled = expanded[chip->graphics[1u] & 15u];",
+    "+        data = (data & ~enabled) | (expanded[chip->graphics[0u] & 15u] & enabled);",
+    "     }",
+    "     switch ((chip->graphics[3u] >> 3u) & 3u) {",
+    "     case 1u: data &= latch; break;",
+    "@@ -141,7 +150,7 @@",
+    "     case 3u: data ^= latch; break;",
+    "     default: break;",
+    "     }",
+    "-    return (data & mask) | (latch & (lib_u8)~mask);",
+    "+    return (data & mask) | (latch & ~mask);",
+    " }",
+    " ",
+    " static lib_u32 x86_ct_vga_vertical_display_end(const x86_ct_vga *chip)",
+    "@@ -576,10 +585,11 @@",
+    "             mask &= (address & 1u) != 0u ? 10u : 5u;",
+    "         }",
+    "         plane_offset = (plane_offset + bank_base) % X86_CT_VGA_VGA_PLANE_BYTES;",
+    "+        const lib_u32 data = x86_ct_vga_write_planes(chip, input[index]);",
+    "         for (lib_u8 plane = 0u; plane < 4u; ++plane)",
+    "             if ((mask & (1u << plane)) != 0u)",
+    "                 x86_ct_vga_plane(chip, plane)[plane_offset] =",
+    "-                    x86_ct_vga_write_plane(chip, plane, input[index]);",
+    "+                    (lib_u8)(data >> (plane * 8u));",
+    "     }",
+    "     x86_ct_vga_note_change(chip);",
+    "     return LIB_STATUS_OK;"
+  ],
+  "stages": [
+    {
+      "name": "x64-build",
+      "pid": 28200,
+      "exit": 0,
+      "seconds": 4.230587599988212,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x64-reference-contract-build",
+      "pid": 18448,
+      "exit": 0,
+      "seconds": 2.224975799996173,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x64-candidate-contract-build",
+      "pid": 29804,
+      "exit": 0,
+      "seconds": 2.2243860000016866,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86-build",
+      "pid": 4876,
+      "exit": 0,
+      "seconds": 3.426120299991453,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86-reference-contract-build",
+      "pid": 20316,
+      "exit": 0,
+      "seconds": 2.223876600008225,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86-candidate-contract-build",
+      "pid": 15656,
+      "exit": 0,
+      "seconds": 2.2247902000090107,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x64-reference-contract",
+      "pid": 26956,
+      "exit": 0,
+      "seconds": 0.270818800010602,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x64-candidate-contract",
+      "pid": 18724,
+      "exit": 0,
+      "seconds": 0.2709227000013925,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x64-check",
+      "pid": 25688,
+      "exit": 0,
+      "seconds": 0.815969799994491,
+      "sha256": "0b9d6816f05a7041e004fb08c1481c9c9d2e4f283385fdc74540990325a38247"
+    },
+    {
+      "name": "x64-bench-0",
+      "pid": 26044,
+      "exit": 0,
+      "seconds": 1.0692833999928553,
+      "sha256": "cb5b7a74b1f776ab88f37cc95645b2cbae9323a4d761d3dfdde04023694a4599"
+    },
+    {
+      "name": "x64-bench-1",
+      "pid": 14196,
+      "exit": 0,
+      "seconds": 1.0752759000024525,
+      "sha256": "867db0be5ba9b57a4edb74bdef004777a2425ac28af1430f5675dfc13878ed3e"
+    },
+    {
+      "name": "x64-bench-2",
+      "pid": 4900,
+      "exit": 0,
+      "seconds": 0.8808656000037445,
+      "sha256": "9d67e32819b276b87ee4b0c85b605b04a9c6401792e9fa2d77e041ddb3b9ff76"
+    },
+    {
+      "name": "x64-bench-3",
+      "pid": 23304,
+      "exit": 0,
+      "seconds": 0.8275293000042439,
+      "sha256": "b0e0b1ea7a303297b70ef8cccd3de64b7172ec7070ecf575306d6af336d99817"
+    },
+    {
+      "name": "x64-bench-4",
+      "pid": 17872,
+      "exit": 0,
+      "seconds": 0.8450843999889912,
+      "sha256": "364b910d2a14c00d43b1cee70d4040e80a92fc008b1b899ea8dd38fd2d65ffb5"
+    },
+    {
+      "name": "x86-reference-contract",
+      "pid": 15796,
+      "exit": 0,
+      "seconds": 0.2565714000083972,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86-candidate-contract",
+      "pid": 21728,
+      "exit": 0,
+      "seconds": 0.2530637000018032,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86-check",
+      "pid": 7712,
+      "exit": 0,
+      "seconds": 0.49112359998980537,
+      "sha256": "0b9d6816f05a7041e004fb08c1481c9c9d2e4f283385fdc74540990325a38247"
+    },
+    {
+      "name": "x86-bench-0",
+      "pid": 24328,
+      "exit": 0,
+      "seconds": 1.0720902000030037,
+      "sha256": "5e763f57feed83e62ce413c9e05007aaa0455bc7d687506a660b0cbba5980688"
+    },
+    {
+      "name": "x86-bench-1",
+      "pid": 29964,
+      "exit": 0,
+      "seconds": 0.6510910000069998,
+      "sha256": "cf9fa4914ba610e1dbbb9b781880ae7092b23f8ed40ff882e0d4728b1cd7b727"
+    },
+    {
+      "name": "x86-bench-2",
+      "pid": 26848,
+      "exit": 0,
+      "seconds": 2.1720370999973966,
+      "sha256": "92b2e7f6c32fa5c3891d389dded8c5a039b9edbf8afb2a6441c4c5908055484f"
+    },
+    {
+      "name": "x86-bench-3",
+      "pid": 8740,
+      "exit": 0,
+      "seconds": 1.2755722000001697,
+      "sha256": "c96934251ac3e8c36e01d5549d0f28c3a497d93c72c6022660ab55b1ac06e0ee"
+    },
+    {
+      "name": "x86-bench-4",
+      "pid": 9948,
+      "exit": 0,
+      "seconds": 0.8619681999989552,
+      "sha256": "f7eda8b76c1de42f8557d5d6f82423e3389d736e5f2efe7b31e2c242abf76eb5"
+    }
+  ],
+  "extended_stages": [
+    {
+      "name": "x64-build",
+      "pid": 21236,
+      "exit": 0,
+      "seconds": 8.643456199992215,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86-build",
+      "pid": 15104,
+      "exit": 0,
+      "seconds": 4.854975399997784,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x64-check",
+      "pid": 21928,
+      "exit": 0,
+      "seconds": 3.567597000001115,
+      "sha256": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3"
+    },
+    {
+      "name": "x86-check",
+      "pid": 11464,
+      "exit": 0,
+      "seconds": 5.772364399992512,
+      "sha256": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3"
+    }
+  ],
+  "native_build": {
+    "stages": [
+      {
+        "name": "native-reference-compile",
+        "pid": 25604,
+        "exit": 0,
+        "seconds": 2.020779300000868,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native-reference-archive",
+        "pid": 14320,
+        "exit": 0,
+        "seconds": 0.32275989999470767,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native-reference-link",
+        "pid": 24916,
+        "exit": 0,
+        "seconds": 25.683472699995036,
+        "sha256": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d"
+      },
+      {
+        "name": "native-candidate-compile",
+        "pid": 20208,
+        "exit": 0,
+        "seconds": 1.2196025000012014,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native-candidate-archive",
+        "pid": 5892,
+        "exit": 0,
+        "seconds": 0.21112609999545384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native-candidate-link",
+        "pid": 25324,
+        "exit": 0,
+        "seconds": 24.49308060000476,
+        "sha256": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d"
+      },
+      {
+        "name": "native-probe-build",
+        "pid": 7944,
+        "exit": 0,
+        "seconds": 2.0242352999921422,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "complete": true
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "cab1daae4d27790c017fcedf4973a31712a16e5de552a6dd33c36e67404e67d0",
+      "unchanged": true
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "3bc1c27a86fb12ed98ceaf1af3c82c5a9ddd3497b64f775958962b8929ea46c5",
+      "unchanged": true
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "7cf8910fc38e2d68a0905a5fed43ea00646549e08450bd919ec0526bbbba4af5",
+      "unchanged": true
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "4c174c998c5a225bd2bf4f2efcab9da22dcb068590489a6922fa311df4b16675",
+      "unchanged": true
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "a3734916f87d788954b09a74af9a80b8f80a80c16647ec0799e1a95d90793c78",
+      "unchanged": true
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "0951a0d80bfb61499ec8502765e42fb34e268064aa1c541f7adaa1dbe94e9c26",
+      "unchanged": true
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "1c8488c3c2605811ce2884947e49ce994867351c93030751a86bb4e2e294e88b",
+      "unchanged": true
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "e7d6db4dc3b5c3d96256366a7ff9e35a373a2a48b9b64aa1e71ccfb244d496a3",
+      "unchanged": true
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "f657f246f2be011ac687278ceba9c2e6fa479b23d19e14a549d109a0f0ae1140",
+      "unchanged": true
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "7ee27c1bc04e6dd58aa87ee6d54412ccc7a453f31621037e28cacc1ee1c3abbe",
+      "unchanged": true
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "a868f250dadb8e303c94ecd84338da6fcaa137a3f9ee8779e4dfd80ab57736b9",
+      "unchanged": true
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "8e5234873d859c4089a7609e6b0afafe59bc3e6044977908f88c9e105aa2c77d",
+      "unchanged": true
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "f3871d68cb2b4048af6168c3f6e128b4b242d1b3a6859e41c9e5155e6f21e08c",
+      "unchanged": true
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "a2e28cf1ee7f3806aae0137a073dbc7538fb2a29d85d1b7a31e4d7edb0189765",
+      "unchanged": true
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "a68e1df22d9d26f0c8286e40e01b7c6674d716db70148a7fe852bad68527360b",
+      "unchanged": true
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "e5a1a9cb5c72e6b1466ea1f654653ddcbf34a311411ad72bcff26c239158c707",
+      "unchanged": true
+    }
+  ],
+  "selected": "V2 packed CT-VGA planes; replace private byte helper, no alternate path",
+  "variants": {
+    "v2": {
+      "stages": {
+        "stages": [
+          {
+            "name": "x64-build",
+            "pid": 28684,
+            "exit": 0,
+            "seconds": 4.833672499997192,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x64-reference-contract-build",
+            "pid": 3740,
+            "exit": 0,
+            "seconds": 2.6403875999967568,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x64-candidate-contract-build",
+            "pid": 15852,
+            "exit": 0,
+            "seconds": 2.6261524000001373,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x86-build",
+            "pid": 11948,
+            "exit": 0,
+            "seconds": 3.829223599997931,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x86-reference-contract-build",
+            "pid": 19360,
+            "exit": 0,
+            "seconds": 2.427492400005576,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x86-candidate-contract-build",
+            "pid": 16636,
+            "exit": 0,
+            "seconds": 2.023706399995717,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x64-reference-contract",
+            "pid": 29072,
+            "exit": 0,
+            "seconds": 0.26324580000073183,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x64-candidate-contract",
+            "pid": 29736,
+            "exit": 0,
+            "seconds": 0.2542773000022862,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x64-check",
+            "pid": 22044,
+            "exit": 0,
+            "seconds": 3.466545999996015,
+            "sha256": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3"
+          },
+          {
+            "name": "x64-bench-0",
+            "pid": 22040,
+            "exit": 0,
+            "seconds": 1.078231199993752,
+            "sha256": "8650a23182e4a7bb4a4c1960e28b37452091dc95b919a3502a8dfc8eee066e1f"
+          },
+          {
+            "name": "x64-bench-1",
+            "pid": 23424,
+            "exit": 0,
+            "seconds": 0.8837268000061158,
+            "sha256": "b328e753c218cca7f03294b8a26ef62307250178276cdf0333cca2ac5a28c217"
+          },
+          {
+            "name": "x64-bench-2",
+            "pid": 2160,
+            "exit": 0,
+            "seconds": 1.0533513999980642,
+            "sha256": "dd994715f1e2cae3ac7e5f96242bd820c8cb6b8c2f14f3c9ae06794304aa14ff"
+          },
+          {
+            "name": "x64-bench-3",
+            "pid": 11460,
+            "exit": 0,
+            "seconds": 1.0781568999955198,
+            "sha256": "9e9de184682ee39bc18cb8d540747fedf8d038e51fa3530620d5caf6aafd71fa"
+          },
+          {
+            "name": "x64-bench-4",
+            "pid": 30272,
+            "exit": 0,
+            "seconds": 0.8566195000021253,
+            "sha256": "9aad8505a9205509b465ee46e14478c28f347f9d5cb9969cf64db30335e61b0f"
+          },
+          {
+            "name": "x64-bench-5",
+            "pid": 7976,
+            "exit": 0,
+            "seconds": 0.8510081999993417,
+            "sha256": "85c4663a5a627b3d497a1e88f31d280f9940f359529c50d24b0dba90a1e40186"
+          },
+          {
+            "name": "x64-bench-6",
+            "pid": 15852,
+            "exit": 0,
+            "seconds": 0.8888471999962348,
+            "sha256": "547506b6f432efa5c8db575179e916ce536db6465d7230debab488c7da2de5a8"
+          },
+          {
+            "name": "x64-bench-7",
+            "pid": 27992,
+            "exit": 0,
+            "seconds": 0.8554180000064662,
+            "sha256": "76dcfabaa699fc9b5f224ec761acb8364450a8685b9a7f678d22250789960ac2"
+          },
+          {
+            "name": "x64-bench-8",
+            "pid": 22600,
+            "exit": 0,
+            "seconds": 0.6452674000029219,
+            "sha256": "55bda6ee27fc3b3c7da0adf8ddc11e8f65e1d24cb24f7a38a29d7c2f0b08fcd7"
+          },
+          {
+            "name": "x86-reference-contract",
+            "pid": 29928,
+            "exit": 0,
+            "seconds": 0.2500309000024572,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x86-candidate-contract",
+            "pid": 24568,
+            "exit": 0,
+            "seconds": 0.2530241000058595,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "x86-check",
+            "pid": 28680,
+            "exit": 0,
+            "seconds": 5.8137622000067495,
+            "sha256": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3"
+          },
+          {
+            "name": "x86-bench-0",
+            "pid": 28060,
+            "exit": 0,
+            "seconds": 1.0579738999949768,
+            "sha256": "1fc41426315958a6c2b4889c9ac226b1502eb22cc72718220e123a541a74fc85"
+          },
+          {
+            "name": "x86-bench-1",
+            "pid": 27948,
+            "exit": 0,
+            "seconds": 0.849322399997618,
+            "sha256": "6b2ac8c8cb3b54a5cc0e7e3fee40179423280524cd8fa8cca865467d76bece11"
+          },
+          {
+            "name": "x86-bench-2",
+            "pid": 3268,
+            "exit": 0,
+            "seconds": 1.9391391999961343,
+            "sha256": "45072729478db9550f2b922879e82b7c34595f3182935b0e8c3095e13ab5845f"
+          },
+          {
+            "name": "x86-bench-3",
+            "pid": 9300,
+            "exit": 0,
+            "seconds": 1.1281731000053696,
+            "sha256": "f66badfc3113d8f0ebf1556290196d39128b05044eb4004e381ff24e4acce116"
+          },
+          {
+            "name": "x86-bench-4",
+            "pid": 24276,
+            "exit": 0,
+            "seconds": 0.8527681999985361,
+            "sha256": "c9f8f60b3986fa89068346ef01a38e01f16dfac7deb13db36e2cfaafe0f0f34a"
+          },
+          {
+            "name": "x86-bench-5",
+            "pid": 28020,
+            "exit": 0,
+            "seconds": 0.643424199995934,
+            "sha256": "cbb7bca2bb955a3f6c42059d6223e688160844641eac26585f04ab3baa3f68ed"
+          },
+          {
+            "name": "x86-bench-6",
+            "pid": 4980,
+            "exit": 0,
+            "seconds": 0.8324622999934945,
+            "sha256": "8eef8bcc9fae209e91603eb171d90d790bfcc3629381c593f1e7ee11ba88e948"
+          },
+          {
+            "name": "x86-bench-7",
+            "pid": 23700,
+            "exit": 0,
+            "seconds": 0.8453830000071321,
+            "sha256": "7f6c06c3f752f8c5d63459d0a8f225e9b27fb35bfe0363723d1a17c6c4c15cf6"
+          },
+          {
+            "name": "x86-bench-8",
+            "pid": 4188,
+            "exit": 0,
+            "seconds": 0.6220909999974538,
+            "sha256": "11f3f6fe4b7da93ee6b5f80bad0597299867bae9924f14a550063b810d41fc98"
+          }
+        ],
+        "complete": true
+      },
+      "widths": {
+        "x64": {
+          "equivalence": "EQUIVALENT planes=268435456 public_sequences=8192\n",
+          "bench": {
+            "0": {
+              "raw": "BENCH scenario=0 round=0 arm=0 cycles=327625824 ns=175826100 checksum=25034752\nBENCH scenario=0 round=0 arm=1 cycles=220648028 ns=119492600 checksum=25034752\nBENCH scenario=0 round=1 arm=1 cycles=237128791 ns=123865900 checksum=25034752\nBENCH scenario=0 round=1 arm=0 cycles=327061760 ns=167624200 checksum=25034752\nBENCH scenario=0 round=2 arm=0 cycles=307167639 ns=154908100 checksum=25034752\nBENCH scenario=0 round=2 arm=1 cycles=197269472 ns=99203700 checksum=25034752\n",
+              "median_cycles": [
+                327061760,
+                220648028
+              ],
+              "change_percent": -32.54
+            },
+            "1": {
+              "raw": "BENCH scenario=1 round=0 arm=0 cycles=229085110 ns=115820900 checksum=15859712\nBENCH scenario=1 round=0 arm=1 cycles=190236958 ns=97841500 checksum=15859712\nBENCH scenario=1 round=1 arm=1 cycles=179937204 ns=90827500 checksum=15859712\nBENCH scenario=1 round=1 arm=0 cycles=244760696 ns=130256600 checksum=15859712\nBENCH scenario=1 round=2 arm=0 cycles=228300087 ns=116060400 checksum=15859712\nBENCH scenario=1 round=2 arm=1 cycles=186459935 ns=100658300 checksum=15859712\n",
+              "median_cycles": [
+                229085110,
+                186459935
+              ],
+              "change_percent": -18.61
+            },
+            "2": {
+              "raw": "BENCH scenario=2 round=0 arm=0 cycles=327643597 ns=169712600 checksum=33423360\nBENCH scenario=2 round=0 arm=1 cycles=214056423 ns=109441700 checksum=33423360\nBENCH scenario=2 round=1 arm=1 cycles=200126948 ns=102697700 checksum=33423360\nBENCH scenario=2 round=1 arm=0 cycles=329836413 ns=166879400 checksum=33423360\nBENCH scenario=2 round=2 arm=0 cycles=315182969 ns=158877400 checksum=33423360\nBENCH scenario=2 round=2 arm=1 cycles=222810488 ns=125105500 checksum=33423360\n",
+              "median_cycles": [
+                327643597,
+                214056423
+              ],
+              "change_percent": -34.67
+            },
+            "3": {
+              "raw": "BENCH scenario=3 round=0 arm=0 cycles=366511317 ns=193239400 checksum=25034752\nBENCH scenario=3 round=0 arm=1 cycles=221875761 ns=121949000 checksum=25034752\nBENCH scenario=3 round=1 arm=1 cycles=269323867 ns=160637200 checksum=25034752\nBENCH scenario=3 round=1 arm=0 cycles=341942343 ns=178905600 checksum=25034752\nBENCH scenario=3 round=2 arm=0 cycles=364169415 ns=201422600 checksum=25034752\nBENCH scenario=3 round=2 arm=1 cycles=218099729 ns=110170900 checksum=25034752\n",
+              "median_cycles": [
+                364169415,
+                221875761
+              ],
+              "change_percent": -39.07
+            },
+            "4": {
+              "raw": "BENCH scenario=4 round=0 arm=0 cycles=224008487 ns=112819600 checksum=4980736\nBENCH scenario=4 round=0 arm=1 cycles=235602246 ns=131120900 checksum=4980736\nBENCH scenario=4 round=1 arm=1 cycles=212306135 ns=107967800 checksum=4980736\nBENCH scenario=4 round=1 arm=0 cycles=236516823 ns=127540200 checksum=4980736\nBENCH scenario=4 round=2 arm=0 cycles=236912630 ns=134147700 checksum=4980736\nBENCH scenario=4 round=2 arm=1 cycles=208363041 ns=115989100 checksum=4980736\n",
+              "median_cycles": [
+                236516823,
+                212306135
+              ],
+              "change_percent": -10.24
+            },
+            "5": {
+              "raw": "BENCH scenario=5 round=0 arm=0 cycles=207178013 ns=106064400 checksum=327680\nBENCH scenario=5 round=0 arm=1 cycles=207842479 ns=111306400 checksum=327680\nBENCH scenario=5 round=1 arm=1 cycles=194630356 ns=100515700 checksum=327680\nBENCH scenario=5 round=1 arm=0 cycles=222398105 ns=113543300 checksum=327680\nBENCH scenario=5 round=2 arm=0 cycles=213756433 ns=108519700 checksum=327680\nBENCH scenario=5 round=2 arm=1 cycles=192635753 ns=99745100 checksum=327680\n",
+              "median_cycles": [
+                213756433,
+                194630356
+              ],
+              "change_percent": -8.95
+            },
+            "6": {
+              "raw": "BENCH scenario=6 round=0 arm=0 cycles=243974468 ns=124745900 checksum=4980736\nBENCH scenario=6 round=0 arm=1 cycles=232187699 ns=119224600 checksum=4980736\nBENCH scenario=6 round=1 arm=1 cycles=211016518 ns=106713700 checksum=4980736\nBENCH scenario=6 round=1 arm=0 cycles=227360376 ns=114632000 checksum=4980736\nBENCH scenario=6 round=2 arm=0 cycles=238468507 ns=126072900 checksum=4980736\nBENCH scenario=6 round=2 arm=1 cycles=222407890 ns=114694800 checksum=4980736\n",
+              "median_cycles": [
+                238468507,
+                222407890
+              ],
+              "change_percent": -6.73
+            },
+            "7": {
+              "raw": "BENCH scenario=7 round=0 arm=0 cycles=235385683 ns=119040800 checksum=4980736\nBENCH scenario=7 round=0 arm=1 cycles=225908681 ns=116251200 checksum=4980736\nBENCH scenario=7 round=1 arm=1 cycles=214167411 ns=108696300 checksum=4980736\nBENCH scenario=7 round=1 arm=0 cycles=240131782 ns=125595700 checksum=4980736\nBENCH scenario=7 round=2 arm=0 cycles=233604658 ns=120347400 checksum=4980736\nBENCH scenario=7 round=2 arm=1 cycles=221118875 ns=114021900 checksum=4980736\n",
+              "median_cycles": [
+                235385683,
+                221118875
+              ],
+              "change_percent": -6.06
+            },
+            "8": {
+              "raw": "BENCH scenario=8 round=0 arm=0 cycles=209959042 ns=107381900 checksum=0\nBENCH scenario=8 round=0 arm=1 cycles=145471473 ns=73380400 checksum=0\nBENCH scenario=8 round=1 arm=1 cycles=147816576 ns=74523600 checksum=0\nBENCH scenario=8 round=1 arm=0 cycles=214122496 ns=110435600 checksum=0\nBENCH scenario=8 round=2 arm=0 cycles=207323121 ns=107261600 checksum=0\nBENCH scenario=8 round=2 arm=1 cycles=166657022 ns=84673700 checksum=0\n",
+              "median_cycles": [
+                209959042,
+                147816576
+              ],
+              "change_percent": -29.6
+            }
+          }
+        },
+        "x86": {
+          "equivalence": "EQUIVALENT planes=268435456 public_sequences=8192\n",
+          "bench": {
+            "0": {
+              "raw": "BENCH scenario=0 round=0 arm=0 cycles=377038416 ns=205532100 checksum=25034752\nBENCH scenario=0 round=0 arm=1 cycles=226740609 ns=114120400 checksum=25034752\nBENCH scenario=0 round=1 arm=1 cycles=228912456 ns=115617300 checksum=25034752\nBENCH scenario=0 round=1 arm=0 cycles=362031091 ns=186432900 checksum=25034752\nBENCH scenario=0 round=2 arm=0 cycles=355325930 ns=180608200 checksum=25034752\nBENCH scenario=0 round=2 arm=1 cycles=224991322 ns=115062500 checksum=25034752\n",
+              "median_cycles": [
+                362031091,
+                226740609
+              ],
+              "change_percent": -37.37
+            },
+            "1": {
+              "raw": "BENCH scenario=1 round=0 arm=0 cycles=198293611 ns=99879700 checksum=15859712\nBENCH scenario=1 round=0 arm=1 cycles=204155870 ns=103074300 checksum=15859712\nBENCH scenario=1 round=1 arm=1 cycles=207119532 ns=105790200 checksum=15859712\nBENCH scenario=1 round=1 arm=0 cycles=207069234 ns=104538400 checksum=15859712\nBENCH scenario=1 round=2 arm=0 cycles=210675002 ns=110866600 checksum=15859712\nBENCH scenario=1 round=2 arm=1 cycles=192053324 ns=97914600 checksum=15859712\n",
+              "median_cycles": [
+                207069234,
+                204155870
+              ],
+              "change_percent": -1.41
+            },
+            "2": {
+              "raw": "BENCH scenario=2 round=0 arm=0 cycles=788018214 ns=415086100 checksum=33423360\nBENCH scenario=2 round=0 arm=1 cycles=264406121 ns=142794700 checksum=33423360\nBENCH scenario=2 round=1 arm=1 cycles=262479586 ns=154950100 checksum=33423360\nBENCH scenario=2 round=1 arm=0 cycles=814911306 ns=512144400 checksum=33423360\nBENCH scenario=2 round=2 arm=0 cycles=796969257 ns=429955700 checksum=33423360\nBENCH scenario=2 round=2 arm=1 cycles=244135948 ns=132303200 checksum=33423360\n",
+              "median_cycles": [
+                796969257,
+                262479586
+              ],
+              "change_percent": -67.07
+            },
+            "3": {
+              "raw": "BENCH scenario=3 round=0 arm=0 cycles=363984366 ns=183902000 checksum=25034752\nBENCH scenario=3 round=0 arm=1 cycles=243951929 ns=126357700 checksum=25034752\nBENCH scenario=3 round=1 arm=1 cycles=266402318 ns=148881600 checksum=25034752\nBENCH scenario=3 round=1 arm=0 cycles=381146577 ns=194202200 checksum=25034752\nBENCH scenario=3 round=2 arm=0 cycles=376167756 ns=191749200 checksum=25034752\nBENCH scenario=3 round=2 arm=1 cycles=222935431 ns=114701000 checksum=25034752\n",
+              "median_cycles": [
+                376167756,
+                243951929
+              ],
+              "change_percent": -35.15
+            },
+            "4": {
+              "raw": "BENCH scenario=4 round=0 arm=0 cycles=206304767 ns=103987700 checksum=4980736\nBENCH scenario=4 round=0 arm=1 cycles=242849925 ns=123254100 checksum=4980736\nBENCH scenario=4 round=1 arm=1 cycles=230379924 ns=122725800 checksum=4980736\nBENCH scenario=4 round=1 arm=0 cycles=214638060 ns=109465300 checksum=4980736\nBENCH scenario=4 round=2 arm=0 cycles=216947638 ns=110098000 checksum=4980736\nBENCH scenario=4 round=2 arm=1 cycles=216518298 ns=109197800 checksum=4980736\n",
+              "median_cycles": [
+                214638060,
+                230379924
+              ],
+              "change_percent": 7.33
+            },
+            "5": {
+              "raw": "BENCH scenario=5 round=0 arm=0 cycles=192860303 ns=98293100 checksum=327680\nBENCH scenario=5 round=0 arm=1 cycles=187470510 ns=94582800 checksum=327680\nBENCH scenario=5 round=1 arm=1 cycles=201645100 ns=106349900 checksum=327680\nBENCH scenario=5 round=1 arm=0 cycles=192812007 ns=97317100 checksum=327680\nBENCH scenario=5 round=2 arm=0 cycles=187725595 ns=98408300 checksum=327680\nBENCH scenario=5 round=2 arm=1 cycles=194744530 ns=98153000 checksum=327680\n",
+              "median_cycles": [
+                192812007,
+                194744530
+              ],
+              "change_percent": 1.0
+            },
+            "6": {
+              "raw": "BENCH scenario=6 round=0 arm=0 cycles=215745840 ns=110346500 checksum=4980736\nBENCH scenario=6 round=0 arm=1 cycles=218109105 ns=114014600 checksum=4980736\nBENCH scenario=6 round=1 arm=1 cycles=207317731 ns=104599100 checksum=4980736\nBENCH scenario=6 round=1 arm=0 cycles=225786524 ns=119819400 checksum=4980736\nBENCH scenario=6 round=2 arm=0 cycles=212380190 ns=106797600 checksum=4980736\nBENCH scenario=6 round=2 arm=1 cycles=208735107 ns=109111600 checksum=4980736\n",
+              "median_cycles": [
+                215745840,
+                208735107
+              ],
+              "change_percent": -3.25
+            },
+            "7": {
+              "raw": "BENCH scenario=7 round=0 arm=0 cycles=218010906 ns=110467900 checksum=4980736\nBENCH scenario=7 round=0 arm=1 cycles=210434888 ns=106593700 checksum=4980736\nBENCH scenario=7 round=1 arm=1 cycles=211965223 ns=106664400 checksum=4980736\nBENCH scenario=7 round=1 arm=0 cycles=221618475 ns=112270600 checksum=4980736\nBENCH scenario=7 round=2 arm=0 cycles=222339030 ns=111938800 checksum=4980736\nBENCH scenario=7 round=2 arm=1 cycles=205891594 ns=103794000 checksum=4980736\n",
+              "median_cycles": [
+                221618475,
+                210434888
+              ],
+              "change_percent": -5.05
+            },
+            "8": {
+              "raw": "BENCH scenario=8 round=0 arm=0 cycles=173429049 ns=87521600 checksum=0\nBENCH scenario=8 round=0 arm=1 cycles=133628412 ns=67194100 checksum=0\nBENCH scenario=8 round=1 arm=1 cycles=146540733 ns=75238000 checksum=0\nBENCH scenario=8 round=1 arm=0 cycles=190513211 ns=96923700 checksum=0\nBENCH scenario=8 round=2 arm=0 cycles=208683796 ns=113863100 checksum=0\nBENCH scenario=8 round=2 arm=1 cycles=159673212 ns=81675500 checksum=0\n",
+              "median_cycles": [
+                190513211,
+                146540733
+              ],
+              "change_percent": -23.08
+            }
+          }
+        }
+      },
+      "patch": "diff --git \"a/O:\\\\repos.hobby\\\\nxvm\\\\build\\\\t594-s21\\\\v2\\\\reference.c\" \"b/O:\\\\repos.hobby\\\\nxvm\\\\build\\\\t594-s21\\\\v2\\\\candidate.c\"\nindex b814f0234..9e8fd68cc 100644\n--- \"a/O:\\\\repos.hobby\\\\nxvm\\\\build\\\\t594-s21\\\\v2\\\\reference.c\"\n+++ \"b/O:\\\\repos.hobby\\\\nxvm\\\\build\\\\t594-s21\\\\v2\\\\candidate.c\"\n@@ -116,24 +116,36 @@ static lib_u32 x86_ct_vga_palette_color(const x86_ct_vga *chip, lib_u8 color)\n     return x86_ct_vga_dac_color(chip, address);\n }\n \n-static lib_u8 x86_ct_vga_write_plane(const x86_ct_vga *chip, lib_u8 plane,\n-    lib_u8 input)\n+static lib_u32 x86_ct_vga_write_planes(const x86_ct_vga *chip, lib_u8 input)\n {\n+    static const lib_u32 expanded[16] = {\n+        0x00000000u, 0x000000ffu, 0x0000ff00u, 0x0000ffffu,\n+        0x00ff0000u, 0x00ff00ffu, 0x00ffff00u, 0x00ffffffu,\n+        0xff000000u, 0xff0000ffu, 0xff00ff00u, 0xff00ffffu,\n+        0xffff0000u, 0xffff00ffu, 0xffffff00u, 0xffffffffu\n+    };\n     const lib_u8 mode = chip->graphics[5u] & 3u;\n-    const lib_u8 latch = chip->latches[plane];\n-    const lib_u8 rotate = chip->graphics[3u] & 7u;\n-    lib_u8 data = (lib_u8)((input >> rotate) | (input << (8u - rotate)));\n-    lib_u8 mask = chip->graphics[8u];\n+    const lib_u32 latch = (lib_u32)chip->latches[0] |\n+        ((lib_u32)chip->latches[1] << 8u) |\n+        ((lib_u32)chip->latches[2] << 16u) |\n+        ((lib_u32)chip->latches[3] << 24u);\n+    lib_u32 data;\n+    lib_u32 mask = (lib_u32)chip->graphics[8u] * 0x01010101u;\n \n     if (mode == 1u) return latch;\n-    if (mode == 3u) {\n-        mask &= data;\n-        data = (chip->graphics[0u] & (1u << plane)) != 0u ? 0xffu : 0u;\n+    if (mode == 2u) {\n+        data = expanded[input & 15u];\n     } else {\n-        if (mode == 2u)\n-            data = (input & (1u << plane)) != 0u ? 0xffu : 0u;\n-        else if ((chip->graphics[1u] & (1u << plane)) != 0u)\n-            data = (chip->graphics[0u] & (1u << plane)) != 0u ? 0xffu : 0u;\n+        const lib_u8 rotate = chip->graphics[3u] & 7u;\n+        data = (lib_u32)(lib_u8)((input >> rotate) |\n+            (input << (8u - rotate))) * 0x01010101u;\n+        if (mode == 3u) {\n+            mask &= data;\n+            data = expanded[chip->graphics[0u] & 15u];\n+        } else {\n+            const lib_u32 enabled = expanded[chip->graphics[1u] & 15u];\n+            data = (data & ~enabled) | (expanded[chip->graphics[0u] & 15u] & enabled);\n+        }\n     }\n     switch ((chip->graphics[3u] >> 3u) & 3u) {\n     case 1u: data &= latch; break;\n@@ -141,7 +153,7 @@ static lib_u8 x86_ct_vga_write_plane(const x86_ct_vga *chip, lib_u8 plane,\n     case 3u: data ^= latch; break;\n     default: break;\n     }\n-    return (data & mask) | (latch & (lib_u8)~mask);\n+    return (data & mask) | (latch & ~mask);\n }\n \n static lib_u32 x86_ct_vga_vertical_display_end(const x86_ct_vga *chip)\n@@ -576,10 +588,12 @@ lib_status x86_ct_vga_memory_write(x86_ct_vga *chip, lib_u32 physical,\n             mask &= (address & 1u) != 0u ? 10u : 5u;\n         }\n         plane_offset = (plane_offset + bank_base) % X86_CT_VGA_VGA_PLANE_BYTES;\n+        if (mask == 0u) continue;\n+        const lib_u32 data = x86_ct_vga_write_planes(chip, input[index]);\n         for (lib_u8 plane = 0u; plane < 4u; ++plane)\n             if ((mask & (1u << plane)) != 0u)\n                 x86_ct_vga_plane(chip, plane)[plane_offset] =\n-                    x86_ct_vga_write_plane(chip, plane, input[index]);\n+                    (lib_u8)(data >> (plane * 8u));\n     }\n     x86_ct_vga_note_change(chip);\n     return LIB_STATUS_OK;\n"
+    }
+  },
+  "native": {
+    "reference": {
+      "runs": [
+        {
+          "arm": "reference",
+          "exe_sha256": "3d7b95a7c0057073e3035cd2591d99290d1b37cefdc5a06d8dad1cb35c031743",
+          "pid": 10328,
+          "exit": 5,
+          "seconds": 94.63953250000486,
+          "log": "running client=640x400 nonuniform_pixels=255360\nat 15312 ms cpu_ms=11750 title=00000000 file=00000000\nFirst 640x480 frame ms=29437 cpu_ms=23031 title=11d71480 file=372cafe3\nat 30421 ms cpu_ms=23593 title=11d71480 file=372cafe3\nat 45500 ms cpu_ms=35250 title=8f459e18 file=372cafe3\nat 60718 ms cpu_ms=45140 title=dafe0573 file=e76e830c\nProgram Manager frame ms=65609 cpu_ms=49437 title=4e46f95d file=118a3504\nIcon-region change ms=65609 cpu_ms=49437 digest=cfff4e25\nIcon-region change ms=65953 cpu_ms=49734 digest=6ad3ab3c\nIcon-region change ms=66281 cpu_ms=50015 digest=d45ac8cd\nIcon-region change ms=68937 cpu_ms=51796 digest=10ff2c95\nat 75937 ms cpu_ms=57156 title=4e46f95d file=118a3504\nIcon-region change ms=85156 cpu_ms=64062 digest=b6b6f6a1\nIcon-region change ms=85796 cpu_ms=64593 digest=45055b27\nIcon-region change ms=86125 cpu_ms=64875 digest=b8bc99b0\nIcon-region change ms=86453 cpu_ms=65046 digest=a28eca09\nComplete icons ms=86453 cpu_ms=65046 digest=a28eca09\nDesktop observation changes=8 last_change_ms=86453 process_cpu_ms=65046\nstage=5 product_exit=259\n",
+          "log_sha256": "c6f870cfcf205fa40e4594e48a5d28d2246bbc3e8a9a8737ad10dba2a4a84e42"
+        }
+      ],
+      "source_hashes": {
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "probe.cmos": "81d8ea2a0c20fa62dc502771dc5ab0575c0a8264571b0e7b40ca2fe62dabdcf9"
+      },
+      "error": "AssertionError()"
+    },
+    "v1": {
+      "runs": [
+        {
+          "arm": "candidate",
+          "exe_sha256": "d680d81e22870e82d51bce42ce196343df0064ee7235994ba29e84b4fde51a6f",
+          "pid": 14744,
+          "exit": 0,
+          "seconds": 78.02262829999381,
+          "log": "running client=640x400 nonuniform_pixels=255360\nat 15125 ms cpu_ms=13875 title=00000000 file=00000000\nFirst 640x480 frame ms=24531 cpu_ms=23109 title=11d71480 file=372cafe3\nat 30344 ms cpu_ms=28140 title=8f459e18 file=372cafe3\nat 45578 ms cpu_ms=40703 title=8f459e18 file=372cafe3\nProgram Manager frame ms=55172 cpu_ms=48171 title=4e46f95d file=118a3504\nIcon-region change ms=55172 cpu_ms=48187 digest=cfff4e25\nIcon-region change ms=55516 cpu_ms=48421 digest=29137481\nIcon-region change ms=55844 cpu_ms=48687 digest=d45ac8cd\nIcon-region change ms=59172 cpu_ms=50687 digest=10ff2c95\nat 60828 ms cpu_ms=51750 title=4e46f95d file=118a3504\nIcon-region change ms=75109 cpu_ms=61687 digest=b6b6f6a1\nIcon-region change ms=75422 cpu_ms=61953 digest=10ff2c95\nIcon-region change ms=75750 cpu_ms=62187 digest=45055b27\nIcon-region change ms=76078 cpu_ms=62468 digest=a89302c8\nat 76078 ms cpu_ms=62468 title=4e46f95d file=118a3504\nIcon-region change ms=76406 cpu_ms=62781 digest=a28eca09\nComplete icons ms=76406 cpu_ms=62781 digest=a28eca09\nDesktop observation changes=9 last_change_ms=76406 process_cpu_ms=62781\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n",
+          "log_sha256": "4efa2f98cb4b1a85cd9815b2096dd087271e964c2f694ae0c8e50ec5dde51996"
+        }
+      ],
+      "source_hashes": {
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "probe.cmos": "81d8ea2a0c20fa62dc502771dc5ab0575c0a8264571b0e7b40ca2fe62dabdcf9"
+      },
+      "complete": true
+    },
+    "v2": {
+      "runs": [
+        {
+          "arm": "candidate",
+          "exe_sha256": "731914b1a86bd0c974d1253d447506445d8f6dcfed3525cb329cb95e97ffa011",
+          "pid": 19564,
+          "exit": 0,
+          "seconds": 67.17091549999896,
+          "log": "running client=640x400 nonuniform_pixels=255360\nat 15297 ms cpu_ms=13828 title=00000000 file=00000000\nFirst 640x480 frame ms=24407 cpu_ms=22640 title=11d71480 file=372cafe3\nat 30563 ms cpu_ms=28593 title=8f459e18 file=372cafe3\nat 45797 ms cpu_ms=43265 title=dafe0573 file=e76e830c\nProgram Manager frame ms=50360 cpu_ms=47625 title=4e46f95d file=118a3504\nIcon-region change ms=50360 cpu_ms=47640 digest=cfff4e25\nIcon-region change ms=50688 cpu_ms=47937 digest=29137481\nIcon-region change ms=51000 cpu_ms=48250 digest=d45ac8cd\nIcon-region change ms=52641 cpu_ms=49812 digest=10ff2c95\nat 60969 ms cpu_ms=57859 title=4e46f95d file=118a3504\nIcon-region change ms=63860 cpu_ms=60687 digest=b6b6f6a1\nIcon-region change ms=64485 cpu_ms=61312 digest=45055b27\nIcon-region change ms=64829 cpu_ms=61640 digest=6d3dcd01\nIcon-region change ms=65157 cpu_ms=61953 digest=a28eca09\nComplete icons ms=65157 cpu_ms=61953 digest=a28eca09\nDesktop observation changes=8 last_change_ms=65157 process_cpu_ms=61953\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n",
+          "log_sha256": "cbef5a120ee9e2aa704777fda3457a3f75b1c9bba1fc32a21d6c019edcb801d1"
+        }
+      ],
+      "source_hashes": {
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "probe.cmos": "81d8ea2a0c20fa62dc502771dc5ab0575c0a8264571b0e7b40ca2fe62dabdcf9"
+      },
+      "complete": true
+    }
+  },
+  "scratch_hashes": {
+    "archive.py": "b6eeae8deb24592a2132198ba418aaa4cd2c1c5cc870f9a310082f77fa9234fc",
+    "build-native-v2.py": "db43d07bf1b14f08ba6adfc1e7037cf358b5582157a9d54a9f303b502024f642",
+    "build-native.py": "752db71795798a50b960f28ae9cc4052904320c887ed280ce1e96ef93c2837dc",
+    "candidate-receive.log": "28ead53412b1b40a4d028f02d7eab459cbc32dfe2b705cfbdf734133f09f5cf6",
+    "candidate-tu.c": "a6528603a0cd5d5e170f34660276e3710f7baa0036498cf2c6bfc0823a507d1c",
+    "candidate.c": "676e5a168c84a42c5d1db0983a41c6925dfc541f82a518582c80fee390767661",
+    "complete-result.json": "46865abac4869c2219bfcfb191c4b5d1d8fd3e2249ff3a8742b45166f1067a57",
+    "complete-run.log": "7fd4f888d078ed8c889515602f1b09d2136efbe854b05ca32fab553943ab1423",
+    "native-build.log": "21792964422f33b98bdac3bb88b190353d91669a1aeffb4d3d8b3180d354c372",
+    "native-candidate-archive.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-candidate-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-candidate-link.log": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d",
+    "native-probe-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-receive-candidate.json": "7d799d1c73299a2acfce3cccf2bf2e4ea0eb5f2bc83df963c86f08c4df0eb579",
+    "native-receive.json": "fec7dad41d1e9291f1875dbe58fa09adf9976ad3b36226c97d98a645b85d1e33",
+    "native-receive.log": "6b3cedd56d01142ef9afe14e04baa7253861280b89e37aea014abf08f830c450",
+    "native-reference-archive.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-reference-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-reference-link.log": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d",
+    "native-result.json": "bb9f650d6318083c0717817cffb810dae53c89e47386938e6fc95b856fac8cab",
+    "probe-complete.c": "bc71208d92c6d7fb8b8630e7e57858639d9b1f9348dac0765ae3e791c2536d59",
+    "probe-sweep.c": "8ae6c945b4e33f61a30596f6e20d3cf49c70214649c37a6c3f80ca62b774c6f6",
+    "probe.c": "a2209c3562f341296d798133d0f8b226dc8f1ff17d70ed9853f26dddf2f793cc",
+    "receive-candidate.py": "97352787a1bbec4e632d5124b35bcd2a075579293fbebdadf036f2ad8e46e125",
+    "receive-native-v2.py": "a6996746cc1bc93063c625fbc9d8ea58d7a4bdda6947108785f950c0910b8817",
+    "receive-native.py": "60f1f742f8a19d8db4d560d480b29e7441e32814da10ac7b254c0c786f3ed633",
+    "reference-tu.c": "2e1cb43e232ecca9c641c2546695bfecbae080b57334180b937428d48889d0e4",
+    "reference.c": "e1c5c6341e935cf9fb509e21068c5e82a39c54e19c14c82e2cd2a58935cba96d",
+    "result.json": "7d796fa8f89635dd4b5c16d876ac2e74a594ef2a13f192f0c98daf2934a55d71",
+    "run-complete.py": "67917c7b98e38fc72bb281085b1a1d1856786dd2e6ae15e8547cda9a2d2b33c8",
+    "run-receiver.py": "c965e3879a35a9127d5f7142164c3b47fd9263c9f3260b7ba715db5dfae4971a",
+    "run-sweep.py": "ed10b6aef9f1b3eb8949d905faff82f9411b51ad8bece6a250177861285bd4dd",
+    "run-v2.py": "3c9624001a35e8e743a15a3c4310e2fdcef6f4d89d3120d27cd1a7585bb85ebc",
+    "run.log": "7d9b9e3c289100c1bac8bd1a48f696d8510976b85e6272c2c3d7f7b991839c44",
+    "run.py": "9c7da8c94ec218fa40dd851f394ecbe046c56699d3dce8c7b1fbeed32da03c7e",
+    "sweep-result.json": "a353909f8ee9dad842aec4f521a15498e25a6880bfb1e34a319d305ecf1465cd",
+    "sweep-run.log": "8fc7a439ab58252812c7c13add66f8ec813648a8c1248c3432a54db2d0c6ad7d",
+    "window-probe-diagnostic.c": "c104ef78a39fcede97981777bc41db38f325ff7a22e04fad0ed54ec14114be94",
+    "window-probe.c": "887140053edd7b9b3d2a094dedba8f04575a5bb30cb96424054e391520b41e2a",
+    "x64-bench-0.log": "cb5b7a74b1f776ab88f37cc95645b2cbae9323a4d761d3dfdde04023694a4599",
+    "x64-bench-1.log": "867db0be5ba9b57a4edb74bdef004777a2425ac28af1430f5675dfc13878ed3e",
+    "x64-bench-2.log": "9d67e32819b276b87ee4b0c85b605b04a9c6401792e9fa2d77e041ddb3b9ff76",
+    "x64-bench-3.log": "b0e0b1ea7a303297b70ef8cccd3de64b7172ec7070ecf575306d6af336d99817",
+    "x64-bench-4.log": "364b910d2a14c00d43b1cee70d4040e80a92fc008b1b899ea8dd38fd2d65ffb5",
+    "x64-bench-5-sweep.log": "a825e4dc10efe62855cceb0a5eda1be1501a7ae678af3ddf4de915d3bbbb050b",
+    "x64-bench-6-sweep.log": "b2c96b01586ba58ddf725bc06622deb03d2a7d5c46839e69ff384e4d57e0b444",
+    "x64-bench-7-sweep.log": "593c369f729283ff470ffbf0f06d14a6d00ec460f94af15ff41a1e8e942a716a",
+    "x64-bench-8-sweep.log": "f76017bed7d1d67b5ee68565b4eface7eee7eeffb2b319438099cf86cadaf8e1",
+    "x64-build-complete.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-build-sweep.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-candidate-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-candidate-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-check-complete.log": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3",
+    "x64-check.log": "0b9d6816f05a7041e004fb08c1481c9c9d2e4f283385fdc74540990325a38247",
+    "x64-reference-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-reference-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-bench-0.log": "5e763f57feed83e62ce413c9e05007aaa0455bc7d687506a660b0cbba5980688",
+    "x86-bench-1.log": "cf9fa4914ba610e1dbbb9b781880ae7092b23f8ed40ff882e0d4728b1cd7b727",
+    "x86-bench-2.log": "92b2e7f6c32fa5c3891d389dded8c5a039b9edbf8afb2a6441c4c5908055484f",
+    "x86-bench-3.log": "c96934251ac3e8c36e01d5549d0f28c3a497d93c72c6022660ab55b1ac06e0ee",
+    "x86-bench-4.log": "f7eda8b76c1de42f8557d5d6f82423e3389d736e5f2efe7b31e2c242abf76eb5",
+    "x86-bench-5-sweep.log": "a98a2fd16f80a6ddcb21b3dbe557b945f60005cd9aeb0e4e9b60e4adeeec379e",
+    "x86-bench-6-sweep.log": "17a6645d3495ea029f415e3220df67f2b03483cd2d0cbce198ece01ce4d57fee",
+    "x86-bench-7-sweep.log": "33064becb4e9073bcdbc63e4df6f155dfc8403bbf47d77e91af18b2d677cfa05",
+    "x86-bench-8-sweep.log": "e8342adc88ef65ce621647b4b2e3749c159a34895bf67754db7c51e4172aca19",
+    "x86-build-complete.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-build-sweep.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-candidate-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-candidate-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-check-complete.log": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3",
+    "x86-check.log": "0b9d6816f05a7041e004fb08c1481c9c9d2e4f283385fdc74540990325a38247",
+    "x86-reference-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-reference-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-write-asm.log": "288bf812753bd74b3d78a95bb9edc0c254c82f02c806706d069509adcf3720a5",
+    "native-candidate/probe.log": "4efa2f98cb4b1a85cd9815b2096dd087271e964c2f694ae0c8e50ec5dde51996",
+    "native-candidate/runner.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-reference/probe.log": "c6f870cfcf205fa40e4594e48a5d28d2246bbc3e8a9a8737ad10dba2a4a84e42",
+    "native-reference/runner.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/candidate-tu.c": "c1e3a58206d6c91f0c0a07cec76d19412e57990af6a727b35d8d021f0ce3de39",
+    "v2/candidate.c": "2f4c71b5e6548133c89ee4254e7f69245b49fd841ded7ba6260db72d5be20319",
+    "v2/native-build.log": "b0a2e88f598bd76f7fcf4bca28cec1a9a19b52f951e2f1fe51ac752d64ceb442",
+    "v2/native-candidate-archive.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/native-candidate-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/native-candidate-link.log": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d",
+    "v2/native-probe-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/native-receive.json": "39ce8ba328ba2de4a1de26222c64f7ff7c331ae9141eabcab16603b46648ecbd",
+    "v2/native-receive.log": "1012a8791985c632caeb754b06b7b3364bf24c7ae3f5e0c441721914fbc21f44",
+    "v2/native-result.json": "e41a822d4a0d52a3b473734a9f8162da3608b89a7567b3bdae57d02e58596db4",
+    "v2/probe.c": "7d71330a176cabe10f26ff2f7ef0677c9bcb9ebd475b9d5a5f233a7b6b4aea05",
+    "v2/reference-tu.c": "2e1cb43e232ecca9c641c2546695bfecbae080b57334180b937428d48889d0e4",
+    "v2/reference.c": "e1c5c6341e935cf9fb509e21068c5e82a39c54e19c14c82e2cd2a58935cba96d",
+    "v2/result.json": "a38af7be1a0e10c9fed4799b218e010e8a4160cf43feb6e45b90b24e1e4fed2f",
+    "v2/run.log": "abe16f1b8f0ac5bd88b3c9c35dfe3b2bf66d3193faac5da0b67fde63cb7e5091",
+    "v2/window-probe.c": "c104ef78a39fcede97981777bc41db38f325ff7a22e04fad0ed54ec14114be94",
+    "v2/x64-bench-0.log": "8650a23182e4a7bb4a4c1960e28b37452091dc95b919a3502a8dfc8eee066e1f",
+    "v2/x64-bench-1.log": "b328e753c218cca7f03294b8a26ef62307250178276cdf0333cca2ac5a28c217",
+    "v2/x64-bench-2.log": "dd994715f1e2cae3ac7e5f96242bd820c8cb6b8c2f14f3c9ae06794304aa14ff",
+    "v2/x64-bench-3.log": "9e9de184682ee39bc18cb8d540747fedf8d038e51fa3530620d5caf6aafd71fa",
+    "v2/x64-bench-4.log": "9aad8505a9205509b465ee46e14478c28f347f9d5cb9969cf64db30335e61b0f",
+    "v2/x64-bench-5.log": "85c4663a5a627b3d497a1e88f31d280f9940f359529c50d24b0dba90a1e40186",
+    "v2/x64-bench-6.log": "547506b6f432efa5c8db575179e916ce536db6465d7230debab488c7da2de5a8",
+    "v2/x64-bench-7.log": "76dcfabaa699fc9b5f224ec761acb8364450a8685b9a7f678d22250789960ac2",
+    "v2/x64-bench-8.log": "55bda6ee27fc3b3c7da0adf8ddc11e8f65e1d24cb24f7a38a29d7c2f0b08fcd7",
+    "v2/x64-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x64-candidate-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x64-candidate-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x64-check.log": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3",
+    "v2/x64-reference-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x64-reference-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x86-bench-0.log": "1fc41426315958a6c2b4889c9ac226b1502eb22cc72718220e123a541a74fc85",
+    "v2/x86-bench-1.log": "6b2ac8c8cb3b54a5cc0e7e3fee40179423280524cd8fa8cca865467d76bece11",
+    "v2/x86-bench-2.log": "45072729478db9550f2b922879e82b7c34595f3182935b0e8c3095e13ab5845f",
+    "v2/x86-bench-3.log": "f66badfc3113d8f0ebf1556290196d39128b05044eb4004e381ff24e4acce116",
+    "v2/x86-bench-4.log": "c9f8f60b3986fa89068346ef01a38e01f16dfac7deb13db36e2cfaafe0f0f34a",
+    "v2/x86-bench-5.log": "cbb7bca2bb955a3f6c42059d6223e688160844641eac26585f04ab3baa3f68ed",
+    "v2/x86-bench-6.log": "8eef8bcc9fae209e91603eb171d90d790bfcc3629381c593f1e7ee11ba88e948",
+    "v2/x86-bench-7.log": "7f6c06c3f752f8c5d63459d0a8f225e9b27fb35bfe0363723d1a17c6c4c15cf6",
+    "v2/x86-bench-8.log": "11f3f6fe4b7da93ee6b5f80bad0597299867bae9924f14a550063b810d41fc98",
+    "v2/x86-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x86-candidate-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x86-candidate-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x86-check.log": "6398416e3cad8dac9d22659e1fbbd3d5dfe09dae2781a60e96d2da06da6f64a3",
+    "v2/x86-reference-contract-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/x86-reference-contract.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v2/native-candidate/probe.log": "cbef5a120ee9e2aa704777fda3457a3f75b1c9bba1fc32a21d6c019edcb801d1",
+    "v2/native-candidate/runner.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "retention": "S21 scratch transferred to immediately admitted S22 for identical-source implementation and final cleanup; no media retained outside owned scratch."
+}

@@ -629,3 +629,18 @@ research batch. Actual process-exit review precedes safe task-only cleanup of
 Documentation and whitespace checks pass. The reviewed research commit reached
 origin/master with a clean worktree. S20 is closed; T594 remains open for the
 owner's still-slow Windows desktop icon phase.
+
+## S21 research acceptance and S22 admission
+
+Coordinator actual-change review accepts the [S21 research](../etc/evidence/t594-s21-ct-vga-research.md)
+under the owner's automatic optimization acceptance. Both widths pass the
+complete differential and existing CT-VGA contract checks. Native V2 reaches
+complete icons, pauses/resumes the original Window and exits zero. Reference
+pause failure and single-plane x86 costs are retained, not hidden. Source,
+permanent tests and sixteen artifact hashes remain unchanged; no full-suite
+or physical RDP qualification is claimed. S21 is closed; its owned scratch
+transfers to immediate S22 for implementation and final cleanup.
+
+S22 admits precisely the V2 helper replacement and manifest, then full cached
+dual-width tests and sixteen published artifacts. No additional guest state,
+API, timing or display policy is admitted. The execution owner remains CT-VGA.

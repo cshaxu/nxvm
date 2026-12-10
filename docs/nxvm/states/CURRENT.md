@@ -1,35 +1,26 @@
 # M5 T594 - Shared x86 execution architecture and latency
 
-S20 is closed at 3f2335ed3. S21 is active.
+S21 is closed; S22 is active.
 [Proposal](../proposals/m5-x86-execution-latency.md) |
 [Task history](../history/M5-T594-x86-execution-latency.md)
 
-## S21 - Desktop operand and video-memory transaction research
+## S22 - Packed CT-VGA write implementation and release
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation, NXVM M5 T594 S21. |
-| Admission And Approval | Owner's continuing generic optimization approval and automatic S acceptance; coordinator admits bounded research after S20 closure. No production implementation is selected by this admission. |
-| Objective | Attribute and simplify repeated work along actual operand memory transactions behind slow Windows Program Manager icon population, distinguishing RAM, video/MMIO and external-cycle ownership. |
-| Non-goals | No dropped guest work, lower display cadence, widened AM386SXLV/V30 bus lanes, timing downgrade, App-name special case, second executor, Lib/Emulator changes, configuration/media/artifact change. No extracted-helper timing presented as whole-desktop improvement. |
-| Reference Baseline | S20 closure 3f2335ed3; S19 published release 85683838c. S16 all-thread native sampling, S15 page-proof implementation and current candidate ledger. Reject S20's concrete segment replacements rather than reintroduce them without new evidence. |
-| Candidate Proposal | S21 row. One bounded batch: CPU operand bus preparation/publication, Core transaction/routing, and actual CT-VGA memory reception; map consumers before selecting a source reduction. |
-| Files And ABI Surface | Read x86-core/cpu/cpu_instructions.c, machine/cpu_bus.c, memory.c, transaction sources/headers; x86-nxvm board memory adapters and chips/ct-vga; existing tests and MyOB300 adapter as receiver. Only documentation and scratch research changes initially; no public API or persistent state proposal. |
-| Applicable Rules | Single owner per transaction and state, Types and inward dependencies, preserve observation and failure boundaries, fixed-work no-PGO proof before release PGO, minimal existing fixture reuse, sequential coordinator/executor review. |
-| Verification | Trace actual RAM and video read/write call paths including split lanes, SMM, preview, reset fetch, lock, callbacks and unsupported/error outcomes. Count repeated operations or inspect generated work before timing. For a justified candidate, compare exact values, trace/order, status and guest ticks on both widths using existing fixtures; then one appropriate native icon-phase receiver if selected. |
-| Expected Markers | Named retained and removable responsibilities, explicit real-path evidence, exact candidate diff, fixed workload/checksum and no-PGO costs, and select/reject disposition with whole-machine limitations. |
-| Asset Needs | Own build/t594-s21 only when needed, at most 1 GiB and 32 MiB logs; hidden background compilation at most 180 seconds per tool, probes 60 seconds, native receiver 300 seconds with separate approved disposable media outside caches. Original .ninja/.ccache stay reusable. Archive evidence then clean owned scratch. |
-| Reporting Requirements | Separate observed icon-phase facts from algorithm hypotheses, production-code simplification from local throughput, and native from synthetic coverage. Record exact files/diff before implementation admission. |
-| Stop Conditions | Any semantic/trace/tick mismatch or unsafe side-effect omission. Refine the owning mechanism or reject the concrete candidate; do not widen scope or weaken assertions to obtain a pass. |
-| Exit Criteria | Complete responsibility map and bounded candidate decisions, reviewed evidence and implementation plan if selected, unchanged source/test/artifact baseline for research, documentation checks and scoped pushed commits, clean tree; automatic S closure, T remains open. |
-| Original Owner Request | Windows desktop icons are currently the worst perceived phase; continue generic execution optimization automatically, keeping worthwhile simplifications and investigating regressions rather than optimizing only DOS DIR. |
-| Similar-Issue Sweep | Read/write and ordinary/locked/preview paths, RAM/ROM/live provider, instruction/data/SMM provenance, external BEGIN/COMMIT/CANCEL, 8/16/32-bit lane owners, CT-VGA paging/plane/latch/write modes, callback and error ordering. |
-
-Initial source review: CPU `_kma_read_bus` publishes external-cycle BEGIN and
-COMMIT/CANCEL around the real Machine read provider. That provider separately
-owns transaction begin/commit/cancel and dispatches SMM/reset/instruction/data
-access. Core routing selects backing RAM, ROM or a live device; MyOB300's
-video adapter forwards to the shared CT-VGA memory owner. These boundaries
-have different duties and must not be merged merely because both say
-transaction. CT-VGA capture work and CT-VGA guest memory work are also distinct;
-the low S16 capture sample count does not establish the cost of the latter.
+| Identifier Mode | Continuation, NXVM M5 T594 S22. |
+| Admission And Approval | Owner continuing generic optimization approval and automatic acceptance; coordinator accepts S21 research and admits its exact V2 replacement. Shared production and NXVM/MyNES/MyRaidenII artifact scopes authorized by the existing sixteen-EXE requirement. |
+| Objective | Eliminate repeated four-plane CT-VGA write arithmetic while retaining guest values, ordering and actual desktop behavior. |
+| Non-goals | No Lib/Emulator or CPU change, API, persistent state, alternate scalar path, timing downgrade, App special case, media/INI edit or lowered video cadence. |
+| Reference Baseline | S21 V2 source and receipt; S19 published artifacts. S21 research file records reference pause failure, local single-plane costs and native receiving limits. |
+| Candidate Proposal | S22 row of current T594 proposal; exact V2 only. |
+| Files And ABI Surface | src/x86-nxvm/chips/ct-vga/ct_vga.c and its manifest; NXVM task evidence; sixteen assets across eight Apps. Production +29/-15 net +14, one replaced private helper and 64-byte immutable table; no ABI change. Existing permanent tests unchanged. |
+| Applicable Rules | Single mechanism owner, inward dependencies, Lib Types vocabulary, no duplicated state; actual-diff review, no-PGO research before release PGO, stable Ninja/ccache, scoped commits and clean pushed tree. Read shared execution/architecture/coding/document rules and NXVM architecture/layout/source policy. |
+| Verification | Exact selected-source hash; both widths existing CT-VGA tests, complete cached unit/integration groups, all sixteen publish targets and deployed hash/PE/version checks. Reuse compatible unchanged CPU/memory PGO counters. S21 native V2 proves complete icons and pause/resume/exit separately from synthetic proof. |
+| Expected Markers | No failed tests concealed, all sixteen coherent artifacts, correct manifests and clean scope, explicit measured limitations; no whole-desktop speed claim from local benchmarks. |
+| Asset Needs | Own build/t594-s22 and transferred build/t594-s21, at most 2 GiB and 32 MiB logs per stage; hidden background builds/tests at most 900 seconds each, publication 1200 seconds. Keep stable .ninja/.ccache; archive then safe cleanup after actual process exit. No new media needed. |
+| Reporting Requirements | Actual source/test/manifest/artifact diff, full test results, native versus synthetic evidence, remaining desktop limitation and pushed commits. |
+| Stop Conditions | Semantic mismatch, test failure or unaccounted source drift; investigate at the owner without weakening assertions or adding bypasses. |
+| Exit Criteria | Reviewed exact source replacement, complete double-width qualification, sixteen deployed artifacts, manifests/docs checks, scoped commits pushed, clean worktree, archived and cleaned owned scratch; automatic S closure with T open. |
+| Original Owner Request | Windows desktop icon rendering is worst; incrementally keep justified simplification, investigate regressions, automatically close optimization S tasks and continue. |
+| Similar-Issue Sweep | All four write modes, zero/single/all plane masks, chain/odd-even/bank/latch semantics; retain distinct generic EGA semantics and transaction owners reviewed in S21. |
