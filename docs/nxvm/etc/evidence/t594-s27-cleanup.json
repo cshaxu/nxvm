@@ -1,0 +1,554 @@
+{
+  "scope": "S27 owned research scratch only",
+  "process_check": "Elevated Win32_Process query: no S27 executable or command line remains",
+  "artifacts_verified": 16,
+  "inventory": [
+    {
+      "path": "t594-s27/386-hw.txt",
+      "bytes": 841986,
+      "sha256": "91e414ffa1d5d1dac441451eac96d66d4b0c3d8aa26bad2ff5adaec69ad7472b"
+    },
+    {
+      "path": "t594-s27/386-page-cache.png",
+      "bytes": 254377,
+      "sha256": "c32d29a73b4a6067a74af862428fa421fcad77891ce1c954b50c57cc49accf38"
+    },
+    {
+      "path": "t594-s27/386-prm.txt",
+      "bytes": 1224109,
+      "sha256": "b5ded12c4abd84c81f12c7df7baba2d8b2976c32d142c199fdcc02253569eaf3"
+    },
+    {
+      "path": "t594-s27/386-ssw.txt",
+      "bytes": 479063,
+      "sha256": "c5ed033cdd9c2a057717f361fd41d50f1a3559ffdfd9192f74ebceb26cc7cf03"
+    },
+    {
+      "path": "t594-s27/amd-386.txt",
+      "bytes": 1262168,
+      "sha256": "f98f40cacf80751604bce049f8b9c3cd365a2da7a11c674b85faff27b93a68ac"
+    },
+    {
+      "path": "t594-s27/analysis.json",
+      "bytes": 39067,
+      "sha256": "70a3b466f0db1319f16c9b4bcdd6f5f9729d587ef2ab7d11e9a7949695382c56"
+    },
+    {
+      "path": "t594-s27/analyze.py",
+      "bytes": 3570,
+      "sha256": "12e54f8d880e53d22d7a2970299409516a025f09ba513e339f523fd637334091"
+    },
+    {
+      "path": "t594-s27/compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/frame-paused-first.bmp",
+      "bytes": 1228854,
+      "sha256": "ec27a98fee4ed7a0445553704a1a1fa2beadb1aa3949f57828f8a9a973295f71"
+    },
+    {
+      "path": "t594-s27/frame-paused-second.bmp",
+      "bytes": 1228854,
+      "sha256": "ec27a98fee4ed7a0445553704a1a1fa2beadb1aa3949f57828f8a9a973295f71"
+    },
+    {
+      "path": "t594-s27/frame-progman.bmp",
+      "bytes": 1228854,
+      "sha256": "4f37d7f4497b2d218ae58c3b34e0be656f239efca8c42bacb901b8b6489b3765"
+    },
+    {
+      "path": "t594-s27/frame-running.bmp",
+      "bytes": 1024054,
+      "sha256": "2aa0445cdf6ef36b78f85df90b92d5d83732f11a4de5ddba6eb8494ed6fbfde7"
+    },
+    {
+      "path": "t594-s27/frame-samples.tsv",
+      "bytes": 106198,
+      "sha256": "5adf9ab9b838e3321b2dee20d628b03122462630452879f19450375829a2aa4e"
+    },
+    {
+      "path": "t594-s27/manual.json",
+      "bytes": 286,
+      "sha256": "7c4d7c75c6c1f4427ff13a7b9c99ae24a49f2b00bcd7ab5882065a5c740d79fa"
+    },
+    {
+      "path": "t594-s27/manual.py",
+      "bytes": 1195,
+      "sha256": "8afd800c75125223760644d1ac44097225266cde9a7a54d5a41b37bd35dc7601"
+    },
+    {
+      "path": "t594-s27/paging-count-x64-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/paging-count-x64.exe",
+      "bytes": 662522,
+      "sha256": "d4100a55ae23a39b4f9df4643278ef3e0420dd6043d25dc3eff14baee18deec4"
+    },
+    {
+      "path": "t594-s27/paging-count-x86-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/paging-count-x86.exe",
+      "bytes": 619642,
+      "sha256": "0cc07a0f3a1453fc4ddf091970a5883ffde6d91b4b058b408f1f5c34ba812bb8"
+    },
+    {
+      "path": "t594-s27/paging-count.c",
+      "bytes": 2387,
+      "sha256": "4e641e2040dc6f9f4109e4a40e8627a36a2f57578e7021d0adc2c9382f1b83f8"
+    },
+    {
+      "path": "t594-s27/paging-count.json",
+      "bytes": 800,
+      "sha256": "7578168c8f5c1e352811fd073c0e2b59edd2257bdba588d3f17fe648bcb65bc9"
+    },
+    {
+      "path": "t594-s27/paging-count.py",
+      "bytes": 1326,
+      "sha256": "e0b3017bb030e438790702f3b2fc8208ada08321faa360871d253213993b4a18"
+    },
+    {
+      "path": "t594-s27/probe.c",
+      "bytes": 11505,
+      "sha256": "c31c04aa33585d0bcffa4dafd84ac91590258b82a04c82be2ba712c325fa370a"
+    },
+    {
+      "path": "t594-s27/probe.exe",
+      "bytes": 121237,
+      "sha256": "3ab3f8ebb6b1815a33d15247bdf5b4e11532f6b30e9d9693cb8ddcd5c21012a9"
+    },
+    {
+      "path": "t594-s27/probe.log",
+      "bytes": 4525,
+      "sha256": "669d99fbcded054112ca03f85e014fb0b6c1140479087357a6bff2abb8ac3e6d"
+    },
+    {
+      "path": "t594-s27/run.py",
+      "bytes": 4727,
+      "sha256": "1a31e3ebb7f87d2911fe24ccfea0d52f929d9cd24140349bbcf62f9ff64928f7"
+    },
+    {
+      "path": "t594-s27/runner.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/runner.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/sampler.h",
+      "bytes": 6199,
+      "sha256": "89e85411b5856c3bb1e6ccaebfe0a17bb9f42d546e793e463218a6ed333a144b"
+    },
+    {
+      "path": "t594-s27/status.json",
+      "bytes": 184,
+      "sha256": "e3921240a38986a0fdc99a39ebb12c450d16200ec95b568163720f351977e30d"
+    },
+    {
+      "path": "t594-s27/tlb-candidate.c",
+      "bytes": 839989,
+      "sha256": "7c19f8d8980fa96ede8c465762bda5974fa71c16ee98f3cb577e180eb93c3b40"
+    },
+    {
+      "path": "t594-s27/tlb-existing-tests.json",
+      "bytes": 524,
+      "sha256": "6b1bc90d8ad26e3bd754058d73689f4b253d78186e45e0707e3d03ef8e1e37a7"
+    },
+    {
+      "path": "t594-s27/tlb-existing-tests.py",
+      "bytes": 1306,
+      "sha256": "e71de39e7e1f8c15350de1face5f13a80cc6a7f46ae1365ff6d9291f7a78c93d"
+    },
+    {
+      "path": "t594-s27/tlb-reference.c",
+      "bytes": 839926,
+      "sha256": "6704292d962c8a5ff510c0534b70fe297b71ee3ebcd0da385308fee752dff520"
+    },
+    {
+      "path": "t594-s27/tlb-semantics-x64-candidate.exe",
+      "bytes": 651756,
+      "sha256": "82d20714579e60ae05408da44917ad6c80f26887dd9e713b82ea6438efee3e03"
+    },
+    {
+      "path": "t594-s27/tlb-semantics-x64-reference.exe",
+      "bytes": 651756,
+      "sha256": "2b5c81dfdf05fc15ed103007a833ce3dbda43bd4cbf73ee904724391e10af403"
+    },
+    {
+      "path": "t594-s27/tlb-semantics-x86-candidate.exe",
+      "bytes": 616406,
+      "sha256": "9e7adae76b2ab650a6d2b73c9c6623dd71ff019a3fdf99f30e2f2a014f799509"
+    },
+    {
+      "path": "t594-s27/tlb-semantics-x86-reference.exe",
+      "bytes": 615894,
+      "sha256": "c6a372a78d9306ea32c8bc64fdfbf7508d439d28aa53aeae92045358bae4e40b"
+    },
+    {
+      "path": "t594-s27/tlb-semantics.c",
+      "bytes": 4763,
+      "sha256": "919dadbb48039194db291f1dbfc3618cdf868c717e85130d18d49bdc9512d516"
+    },
+    {
+      "path": "t594-s27/tlb-semantics.json",
+      "bytes": 1222,
+      "sha256": "97bddbeee5188f507cadafb66f22db9147b7b30d429655684268a7fc7a6e0198"
+    },
+    {
+      "path": "t594-s27/tlb-semantics.py",
+      "bytes": 3903,
+      "sha256": "298c3ca83f1d6fcb7c1cce1d600fbf10ddb6e77be9e1359843e48a4d512ee945"
+    },
+    {
+      "path": "t594-s27/tlb-study.json",
+      "bytes": 3656,
+      "sha256": "cddb9b7aa74fc1788d910673cebd29c60874b9abc62970c8fd052134b6f52fe5"
+    },
+    {
+      "path": "t594-s27/tlb-study.py",
+      "bytes": 4936,
+      "sha256": "8f145c3e04a5a30b8f4523916616dd3f50b052fe068b8ff55d448e948fa014db"
+    },
+    {
+      "path": "t594-s27/tlb-work.c",
+      "bytes": 2743,
+      "sha256": "a4558af140313df97a1b9587c2f6e77a026b57d3ce6b263570e8417ddf9285d7"
+    },
+    {
+      "path": "t594-s27/tlb-x64-0-reference-run.log",
+      "bytes": 321,
+      "sha256": "d46f11cc1093a86cd1f4bc84a151f778bc25a138ee14e41f393e2ed1b15157d9"
+    },
+    {
+      "path": "t594-s27/tlb-x64-1-candidate-run.log",
+      "bytes": 297,
+      "sha256": "5a2973e584019da9ea8ed6c1c60fb21d242f2b2846e4abd4e5c32af9c1478f5c"
+    },
+    {
+      "path": "t594-s27/tlb-x64-2-candidate-run.log",
+      "bytes": 297,
+      "sha256": "a4ac1022f12d1bc55084887b79eed9d95bd931b4601a40f963a874e6e99331eb"
+    },
+    {
+      "path": "t594-s27/tlb-x64-3-reference-run.log",
+      "bytes": 321,
+      "sha256": "adb1039c2b27f69e2942c3503b6adaeeed6197c413e23d81a094f2e970acc2e2"
+    },
+    {
+      "path": "t594-s27/tlb-x64-bus.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-bus.o",
+      "bytes": 10768,
+      "sha256": "b9dc97e641bdf3af1f69cc838678ded2ab5948fffcf4e1c1097aa4c2154b4970"
+    },
+    {
+      "path": "t594-s27/tlb-x64-candidate-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-candidate.exe",
+      "bytes": 1197353,
+      "sha256": "576a2f13739b1ccb1582f736b4c330b4f2ae54f008ad14ad857b41e00780b1ad"
+    },
+    {
+      "path": "t594-s27/tlb-x64-candidate.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-candidate.o",
+      "bytes": 536144,
+      "sha256": "af3e625ec0776613ad4ba5d2d9e70968cd7971548f42acd58ec87185086d088f"
+    },
+    {
+      "path": "t594-s27/tlb-x64-cpu.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-cpu.o",
+      "bytes": 52160,
+      "sha256": "a97d53c8be36eaab7a11037d48cbb91afd494a8b5e7eed7400fe68817aed69ec"
+    },
+    {
+      "path": "t594-s27/tlb-x64-fpu.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-fpu.o",
+      "bytes": 12106,
+      "sha256": "e4058d60f01272afe6d7b7c989103cc746dbb0c788ee08b5efb0b7789ab47a7f"
+    },
+    {
+      "path": "t594-s27/tlb-x64-model.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-model.o",
+      "bytes": 124888,
+      "sha256": "3c435a8a8265f0f72ffa90d85a281342724a70fbd238046dc6245966da6b425f"
+    },
+    {
+      "path": "t594-s27/tlb-x64-reference-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-reference.exe",
+      "bytes": 1197353,
+      "sha256": "73621d8ffd9ef47c07ae34dc5f2a2705fd71bb3e37a879ebe0062a74bc654ac5"
+    },
+    {
+      "path": "t594-s27/tlb-x64-reference.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-reference.o",
+      "bytes": 536092,
+      "sha256": "53e9e0a94a69d7bb1b6655cd9228f3bc4a66c6ff928b7dda8606ba8796e4313a"
+    },
+    {
+      "path": "t594-s27/tlb-x64-timing.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-timing.o",
+      "bytes": 20326,
+      "sha256": "0894f95652eaf752c0544911ac058eb1fbf36b206ff3984ade63be4d2e4accdd"
+    },
+    {
+      "path": "t594-s27/tlb-x64-work.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x64-work.o",
+      "bytes": 550584,
+      "sha256": "1914457180770b84c8640324208bb6f3f0f1b43682078347619b95f7fa622330"
+    },
+    {
+      "path": "t594-s27/tlb-x86-0-reference-run.log",
+      "bytes": 321,
+      "sha256": "6cfc67749858b3003ea28dcee67f2559b9aa2461da4721480c2933b7de2e2016"
+    },
+    {
+      "path": "t594-s27/tlb-x86-1-candidate-run.log",
+      "bytes": 297,
+      "sha256": "e798bfc74aa5a303bcb587ddac924f32fcd8e1c874e5c6bc51f5c2fef23b5f96"
+    },
+    {
+      "path": "t594-s27/tlb-x86-2-candidate-run.log",
+      "bytes": 297,
+      "sha256": "51ad1428474ecd60480644fa10c533daf94fedbe51681ff06b19186ea79b11b4"
+    },
+    {
+      "path": "t594-s27/tlb-x86-3-reference-run.log",
+      "bytes": 321,
+      "sha256": "ecf0a9063b37ebd2f43522674502d5c1429265e96ff96012a03161c9c0e88357"
+    },
+    {
+      "path": "t594-s27/tlb-x86-bus.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-bus.o",
+      "bytes": 8373,
+      "sha256": "35a2b765e99c0f84d03234b248cfc22f70789bc7c7acc98253a62d4ff0a880f2"
+    },
+    {
+      "path": "t594-s27/tlb-x86-candidate-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-candidate.exe",
+      "bytes": 1160371,
+      "sha256": "e299b4f7a9bd5fa706d1740eaaf6ee55c2c377d233e9d9017e40860721210299"
+    },
+    {
+      "path": "t594-s27/tlb-x86-candidate.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-candidate.o",
+      "bytes": 460276,
+      "sha256": "0cdc5bee422f80322f731e12f0103bda0858cd5a614d64fff4675e9211d121fa"
+    },
+    {
+      "path": "t594-s27/tlb-x86-cpu.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-cpu.o",
+      "bytes": 30689,
+      "sha256": "5f663e75262bfaf8d7408bbd8fb302843c0f5b105b78dc137f36d0c650e74b94"
+    },
+    {
+      "path": "t594-s27/tlb-x86-fpu.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-fpu.o",
+      "bytes": 9406,
+      "sha256": "b4bf4bd07f65274a21acb22ffce119990c633e8d8b503e76b60af7a0d0075c1d"
+    },
+    {
+      "path": "t594-s27/tlb-x86-model.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-model.o",
+      "bytes": 126963,
+      "sha256": "b57fd803c67007700f146d26943f61f37933622fc931024ebbf98c5e88a6e4a8"
+    },
+    {
+      "path": "t594-s27/tlb-x86-reference-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-reference.exe",
+      "bytes": 1159859,
+      "sha256": "7adaec27cd2877c5a1cf93964306d63a611cf5a657080ab6f99ffafef92463d6"
+    },
+    {
+      "path": "t594-s27/tlb-x86-reference.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-reference.o",
+      "bytes": 460088,
+      "sha256": "b61540ce43aceb17a1f9f997b9e2c8a6683c542d4801587436d1b8595196334b"
+    },
+    {
+      "path": "t594-s27/tlb-x86-timing.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-timing.o",
+      "bytes": 23211,
+      "sha256": "17ab5e0dc769bf607bbb23f988d02953216f62b74a741169fedec4572f2f4672"
+    },
+    {
+      "path": "t594-s27/tlb-x86-work.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/tlb-x86-work.o",
+      "bytes": 549128,
+      "sha256": "17c5d09b486739f7621010625c2dac55644473088630407669612f934afa92e3"
+    },
+    {
+      "path": "t594-s27/translation-samples.json",
+      "bytes": 299,
+      "sha256": "7c1a9d00043ef785ecc7a3f3947b94184e3e8e99f05391e4dcea968aadf6f729"
+    },
+    {
+      "path": "t594-s27/x64-cpu_execution_paging_smoke-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/x64-cpu_execution_paging_smoke.exe",
+      "bytes": 617004,
+      "sha256": "3d200ff7b26e49dd4e6263872d98ef5621240fbc9185a3264e1feda0f416484b"
+    },
+    {
+      "path": "t594-s27/x64-cpu_tlb_smoke-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/x64-cpu_tlb_smoke.exe",
+      "bytes": 673228,
+      "sha256": "403f2fcb02793d847dce57c339d81c571562a6810755838549391b0125119bde"
+    },
+    {
+      "path": "t594-s27/x86-cpu_execution_paging_smoke-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/x86-cpu_execution_paging_smoke.exe",
+      "bytes": 619543,
+      "sha256": "3256c9ff844914aa136a067c3ed8a77f93e44b363776ddf4d82b0ec9381a51df"
+    },
+    {
+      "path": "t594-s27/x86-cpu_tlb_smoke-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s27/x86-cpu_tlb_smoke.exe",
+      "bytes": 634651,
+      "sha256": "974548c864161d7746622376bba2ff31cab9213120bb661b632b4010de50ad4a"
+    },
+    {
+      "path": "t594-s27/case/ob300-c.img",
+      "bytes": 16515072,
+      "sha256": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325"
+    },
+    {
+      "path": "t594-s27/case/nxvm-assets/media-nxvm/ob300/system10-aba-common.bin",
+      "bytes": 16777216,
+      "sha256": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099"
+    },
+    {
+      "path": "t594-s27/case/stock/x64/myob300/myob300.cmos",
+      "bytes": 128,
+      "sha256": "d9c9f1838bbbabbf0a1e7d85575b263185d943cd6810592e9727dee459f33720"
+    },
+    {
+      "path": "t594-s27/case/stock/x64/myob300/myob300.exe",
+      "bytes": 1472910,
+      "sha256": "07e2c8a042a5036fb6e099d28d90cfaa84155cb6a60fefb6cc6d2474c47ae7bc"
+    },
+    {
+      "path": "t594-s27/case/stock/x64/myob300/myob300.ini",
+      "bytes": 123,
+      "sha256": "8c61f6c9fd22c2724bff38b0fc5d38ee0e526903481e4a7ca604e25496f2cf0d"
+    }
+  ],
+  "preview": [
+    {
+      "Target": "t594-s27",
+      "Bytes": 60135253,
+      "Files": 106,
+      "Deleted": false
+    }
+  ],
+  "applied": true,
+  "result": [
+    {
+      "Target": "t594-s27",
+      "Bytes": 60135253,
+      "Files": 106,
+      "Deleted": true
+    }
+  ]
+}

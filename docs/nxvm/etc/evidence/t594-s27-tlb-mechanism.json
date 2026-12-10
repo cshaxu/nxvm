@@ -1,0 +1,133 @@
+{
+  "baseline": "8634ac409",
+  "experiment": {
+    "scope": "Scratch mechanism experiment only; not complete 386 TLB conformance.",
+    "mode": "O3, no LTO, no PGO; all CPU and FPU units compiled from current source.",
+    "source_sha256": {
+      "tlb-reference.c": "6704292d962c8a5ff510c0534b70fe297b71ee3ebcd0da385308fee752dff520",
+      "tlb-candidate.c": "7c19f8d8980fa96ede8c465762bda5974fa71c16ee98f3cb577e180eb93c3b40",
+      "tlb-work.c": "a4558af140313df97a1b9587c2f6e77a026b57d3ce6b263570e8417ddf9285d7"
+    },
+    "x64": {
+      "stage": "complete",
+      "runs": [
+        {
+          "arm": "reference",
+          "output": "cycles=329741192 profile=5 reads=2000000 table_reads=4000000 table_writes=4000000 data_reads=2000000 value=90\ncycles=541168695 profile=8 reads=2000000 table_reads=8000000 table_writes=8000000 data_reads=2000000 value=90\ncycles=173766571 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        },
+        {
+          "arm": "candidate",
+          "output": "cycles=105500775 profile=5 reads=2000000 table_reads=2 table_writes=2 data_reads=2000000 value=90\ncycles=116401537 profile=8 reads=2000000 table_reads=4 table_writes=4 data_reads=2000000 value=90\ncycles=176621454 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        },
+        {
+          "arm": "candidate",
+          "output": "cycles=106048677 profile=5 reads=2000000 table_reads=2 table_writes=2 data_reads=2000000 value=90\ncycles=118519290 profile=8 reads=2000000 table_reads=4 table_writes=4 data_reads=2000000 value=90\ncycles=178726034 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        },
+        {
+          "arm": "reference",
+          "output": "cycles=339217009 profile=5 reads=2000000 table_reads=4000000 table_writes=4000000 data_reads=2000000 value=90\ncycles=569949622 profile=8 reads=2000000 table_reads=8000000 table_writes=8000000 data_reads=2000000 value=90\ncycles=186083283 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        }
+      ]
+    },
+    "x86": {
+      "stage": "complete",
+      "runs": [
+        {
+          "arm": "reference",
+          "output": "cycles=363546855 profile=5 reads=2000000 table_reads=4000000 table_writes=4000000 data_reads=2000000 value=90\ncycles=645526952 profile=8 reads=2000000 table_reads=8000000 table_writes=8000000 data_reads=2000000 value=90\ncycles=201556479 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        },
+        {
+          "arm": "candidate",
+          "output": "cycles=128126232 profile=5 reads=2000000 table_reads=2 table_writes=2 data_reads=2000000 value=90\ncycles=146791629 profile=8 reads=2000000 table_reads=4 table_writes=4 data_reads=2000000 value=90\ncycles=202152083 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        },
+        {
+          "arm": "candidate",
+          "output": "cycles=125146810 profile=5 reads=2000000 table_reads=2 table_writes=2 data_reads=2000000 value=90\ncycles=136220616 profile=8 reads=2000000 table_reads=4 table_writes=4 data_reads=2000000 value=90\ncycles=197799608 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        },
+        {
+          "arm": "reference",
+          "output": "cycles=371245809 profile=5 reads=2000000 table_reads=4000000 table_writes=4000000 data_reads=2000000 value=90\ncycles=619896913 profile=8 reads=2000000 table_reads=8000000 table_writes=8000000 data_reads=2000000 value=90\ncycles=233819828 profile=6 reads=2000000 table_reads=2 table_writes=0 data_reads=2000000 value=90\n"
+        }
+      ]
+    },
+    "complete": true
+  },
+  "semantics": {
+    "x64": {
+      "reference": {
+        "exit": 10,
+        "output": "profile=5 reads=100 table_reads=200 table_writes=200 data_reads=100 value=90\n",
+        "error": ""
+      },
+      "candidate": {
+        "exit": 0,
+        "output": "profile=5 reads=100 table_reads=2 table_writes=2 data_reads=100 value=90\nprofile=5 stale/CR3/dirty/fault:OK\nprofile=8 reads=100 table_reads=4 table_writes=4 data_reads=100 value=90\nprofile=8 stale/CR3/dirty/fault:OK\nprofile=6 reads=100 table_reads=2 table_writes=0 data_reads=100 value=90\nprofile=6 stale/CR3/dirty/fault:OK\n",
+        "error": ""
+      }
+    },
+    "x86": {
+      "reference": {
+        "exit": 10,
+        "output": "profile=5 reads=100 table_reads=200 table_writes=200 data_reads=100 value=90\n",
+        "error": ""
+      },
+      "candidate": {
+        "exit": 0,
+        "output": "profile=5 reads=100 table_reads=2 table_writes=2 data_reads=100 value=90\nprofile=5 stale/CR3/dirty/fault:OK\nprofile=8 reads=100 table_reads=4 table_writes=4 data_reads=100 value=90\nprofile=8 stale/CR3/dirty/fault:OK\nprofile=6 reads=100 table_reads=2 table_writes=0 data_reads=100 value=90\nprofile=6 stale/CR3/dirty/fault:OK\n",
+        "error": ""
+      }
+    },
+    "complete": true
+  },
+  "existing_tests": {
+    "x64": {
+      "cpu_execution_paging_smoke": {
+        "exit": 0,
+        "output": "CPU-EXECUTION-PAGING:OK\n",
+        "error": ""
+      },
+      "cpu_tlb_smoke": {
+        "exit": 0,
+        "output": "80486:TLB:OK\n",
+        "error": ""
+      }
+    },
+    "x86": {
+      "cpu_execution_paging_smoke": {
+        "exit": 0,
+        "output": "CPU-EXECUTION-PAGING:OK\n",
+        "error": ""
+      },
+      "cpu_tlb_smoke": {
+        "exit": 0,
+        "output": "80486:TLB:OK\n",
+        "error": ""
+      }
+    },
+    "complete": true
+  },
+  "amd_manual": {
+    "url": "https://dosdays.co.uk/media/amd/Am386_Microprocessors_for_Personal_Computers_%281992%29.pdf",
+    "name": "amd-am386-personal-computers-1992.pdf",
+    "sha256": "f85b6a6fa296073a528fb35e04e369e2489e195fdcb641591fa5931644b632ea",
+    "bytes": 18732486,
+    "complete": true
+  },
+  "intel_software_guide": {
+    "name": "intel-80386-system-software-writers-guide-1987.pdf",
+    "sha256": "e16c70ec593ae3fba0c630edc798a98f65b570e7adfb0273895e6734791c6fd8"
+  },
+  "scratch_hashes": {
+    "tlb-study.py": "8f145c3e04a5a30b8f4523916616dd3f50b052fe068b8ff55d448e948fa014db",
+    "tlb-semantics.py": "298c3ca83f1d6fcb7c1cce1d600fbf10ddb6e77be9e1359843e48a4d512ee945",
+    "tlb-semantics.c": "919dadbb48039194db291f1dbfc3618cdf868c717e85130d18d49bdc9512d516",
+    "tlb-existing-tests.py": "e71de39e7e1f8c15350de1face5f13a80cc6a7f46ae1365ff6d9291f7a78c93d"
+  },
+  "external_reference": {
+    "repo": "86box-source",
+    "commit": "4fef696a4eead1d55a28d6ac0e5bd2864e5454da",
+    "path": "src/mem/mem.c",
+    "use": "Read-only comparison; not copied or used as a product dependency."
+  },
+  "status": "Research only; task/test-register production integration and desktop receiving remain unimplemented."
+}

@@ -19,8 +19,10 @@ acceptance. T594 remains open; S27 is active for refreshed desktop attribution.
 
 Current research: [desktop attribution](../etc/evidence/t594-s27-desktop-attribution.md)
 confirms paged execution during icon population and repeated 386-family page
-walks. The dual-width counting probe passes; translation-cache design and
-receiving proof remain open. No production or artifact change is admitted yet.
+walks. The dual-width no-PGO mechanism experiment and finite probes support
+the documented CPU-owned translation-cache design. Research delivery and
+scratch cleanup are complete, pending coordinator review/push. No production
+or artifact change is admitted yet; desktop speedup is not claimed.
 
 | Field | Required record |
 | --- | --- |

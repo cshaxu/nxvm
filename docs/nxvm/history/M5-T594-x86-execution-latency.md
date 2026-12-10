@@ -818,3 +818,25 @@ coordinator explicitly retains both adverse native measurements and the
 release/no-PGO discrepancy for fresh attribution within T594. No manual owner
 decision is pending. S26 closes after the governance push; T594 remains open
 with no successor implementation admitted by this closure.
+
+## S27 research delivery
+
+The exact S26 desktop receiver reaches complete icons and pause/resume/exit.
+Sampling attributes approximately 99.23 percent of icon-phase process CPU to
+the execution thread and proves paged translations in that interval. Current
+386/AM386SXLV translation walks do not consume the existing 486-only TLB.
+
+The [research design](../etc/evidence/t594-s27-desktop-attribution.md) and
+[mechanism receipt](../etc/evidence/t594-s27-tlb-mechanism.json) record primary
+manuals, real CPU bus counts, matched dual-width no-PGO repeated reads and
+finite stale/CR3/dirty/fault probes. The selected receiver reuses CPU-owned
+TLB storage and adds proper task/test-register integration, not a second
+page walker. The incomplete experiment is not deployed. Its roughly 78 percent
+AM386SXLV repeated-read cycle reduction is not a Windows speedup claim.
+
+Production/test-corpus and all sixteen EXEs remain unchanged. Actual-change
+review covers only NXVM research records; previous adverse native results
+remain visible. The formal cleanup removed 106 owned scratch files and
+60,135,253 bytes after native process exit verification and hash review.
+Physical RDP/native x86 Windows and production qualification remain outside
+this research delivery. S27 awaits coordinator acceptance; T594 stays open.
