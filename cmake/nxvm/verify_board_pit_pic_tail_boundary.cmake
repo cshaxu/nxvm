@@ -28,7 +28,7 @@ endforeach()
 foreach(required "x86_nxvm_board_before_internal_advance("
     "x86_core_machine_clock_domain_advance(&board->pit_clock"
     "&board->auxiliary_pit_clock" "x86_pit_advance("
-    "X86_NXVM_BOARD_TRACE_PIT_ADVANCE" "x86_nxvm_board_pic_refresh("
+    "X86_NXVM_BOARD_TRACE_PIT_ADVANCE" "x86_nxvm_board_pic_refresh_pending("
     "X86_NXVM_BOARD_TRACE_PIC_REFRESH")
     string(FIND "${board}" "${required}" position)
     if(position LESS 0)

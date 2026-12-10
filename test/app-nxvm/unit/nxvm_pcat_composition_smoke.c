@@ -13,7 +13,7 @@
 
 static lib_i32 vm_pcat_composition_reset_state_matches(x86_nxvm_machine *session)
 {
-    x86_core_machine_timeline_observation timeline;
+    lib_u64 timeline;
     x86_nxvm_machine_reset_vector vector;
     lib_i32 nmi_masked = LIB_TRUE;
 
@@ -21,10 +21,9 @@ static lib_i32 vm_pcat_composition_reset_state_matches(x86_nxvm_machine *session
         !session->active ||
         x86_nxvm_machine_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u ||
-        x86_core_machine_get_timeline_observation(session->x86_core_machine,
+        x86_core_machine_get_elapsed_ticks(session->x86_core_machine,
             &timeline) != LIB_STATUS_OK ||
-        timeline.now != 0u || timeline.pending_events != 0u ||
-        timeline.next_sequence != 0u ||
+        timeline != 0u ||
         x86_core_machine_get_nmi_mask(session->x86_core_machine, &nmi_masked) !=
             LIB_STATUS_OK || nmi_masked;
 }
@@ -43,7 +42,7 @@ static lib_i32 vm_pcat_composition_reset_rearms_selected_machine(
     };
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    x86_core_machine_timeline_observation timeline;
+    lib_u64 timeline;
     lib_i32 nmi_masked = LIB_FALSE;
 
     if (session == LIB_NULL || session->x86_core_machine == LIB_NULL ||
@@ -53,8 +52,8 @@ static lib_i32 vm_pcat_composition_reset_rearms_selected_machine(
             sizeof(nop)) != LIB_STATUS_OK ||
         x86_core_machine_run(session->x86_core_machine, budget, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.elapsed_ticks == 0u ||
-        x86_core_machine_get_timeline_observation(session->x86_core_machine,
-            &timeline) != LIB_STATUS_OK || timeline.now == 0u) {
+        x86_core_machine_get_elapsed_ticks(session->x86_core_machine,
+            &timeline) != LIB_STATUS_OK || timeline == 0u) {
         return 1;
     }
     test_x86_nxvm_write_port_after_run(session->x86_core_machine, 0x0070u, 0x80u);

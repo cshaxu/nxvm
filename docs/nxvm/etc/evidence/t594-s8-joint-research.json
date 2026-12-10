@@ -1,0 +1,412 @@
+{
+  "source_delta": {
+    "diff": {
+      "src/x86-core/CMakeLists.txt": {
+        "added": 1,
+        "deleted": 1
+      },
+      "src/x86-core/machine/machine.h": {
+        "added": 0,
+        "deleted": 2
+      },
+      "src/x86-core/machine/machine.c": {
+        "added": 0,
+        "deleted": 18
+      },
+      "src/x86-core/machine/machine_interface.h": {
+        "added": 0,
+        "deleted": 9
+      },
+      "src/x86-core/machine/machine_scheduler.c": {
+        "added": 23,
+        "deleted": 27
+      },
+      "src/x86-core/machine/trace_interface.c": {
+        "added": 0,
+        "deleted": 1
+      },
+      "src/x86-core/machine/retirement_observation_interface.c": {
+        "added": 0,
+        "deleted": 1
+      },
+      "src/x86-core/machine/trace_interface.h": {
+        "added": 0,
+        "deleted": 1
+      },
+      "src/x86-core/machine/retirement_observation_interface.h": {
+        "added": 0,
+        "deleted": 1
+      },
+      "src/x86-core/machine/attachment_interface.h": {
+        "added": 1,
+        "deleted": 1
+      },
+      "src/app-myraidenii/core/cop.c": {
+        "added": 3,
+        "deleted": 3
+      },
+      "src/x86-core/cpu/cpu_instructions.c": {
+        "added": 20,
+        "deleted": 9
+      },
+      "src/x86-nxvm/chips/pic8259/pic.c": {
+        "added": 7,
+        "deleted": 10
+      },
+      "src/x86-nxvm/chips/pic8259/pic8259_interface.h": {
+        "added": 2,
+        "deleted": 1
+      },
+      "src/x86-nxvm/board-base/pic_bus.c": {
+        "added": 5,
+        "deleted": 1
+      },
+      "src/x86-nxvm/board-base/pic_bus.h": {
+        "added": 1,
+        "deleted": 0
+      },
+      "src/x86-nxvm/board-base/board_advance.c": {
+        "added": 4,
+        "deleted": 2
+      },
+      "src/x86-core/machine/timeline.c": {
+        "added": 0,
+        "deleted": 181
+      },
+      "src/x86-core/machine/timeline.h": {
+        "added": 0,
+        "deleted": 47
+      }
+    },
+    "sums": {
+      "x86-core": {
+        "added": 45,
+        "deleted": 299
+      },
+      "app-myraidenii": {
+        "added": 3,
+        "deleted": 3
+      },
+      "x86-nxvm": {
+        "added": 19,
+        "deleted": 14
+      }
+    }
+  },
+  "fixed_no_pgo": {
+    "x64": {
+      "reference": [
+        {
+          "wall_s": 1.9000305,
+          "process_cpu_s": 2.015625,
+          "exe_sha256": "9f1e58791860ae9878f514564f16f65fb1fe0c2350efc17e8b203bf21cc3fb8c",
+          "process_cycles": 4013347839
+        },
+        {
+          "wall_s": 1.8203328,
+          "process_cpu_s": 1.921875,
+          "exe_sha256": "9f1e58791860ae9878f514564f16f65fb1fe0c2350efc17e8b203bf21cc3fb8c",
+          "process_cycles": 3768799299
+        },
+        {
+          "wall_s": 1.5986234,
+          "process_cpu_s": 1.703125,
+          "exe_sha256": "9f1e58791860ae9878f514564f16f65fb1fe0c2350efc17e8b203bf21cc3fb8c",
+          "process_cycles": 3415819438
+        },
+        {
+          "wall_s": 1.5745635,
+          "process_cpu_s": 1.703125,
+          "exe_sha256": "9f1e58791860ae9878f514564f16f65fb1fe0c2350efc17e8b203bf21cc3fb8c",
+          "process_cycles": 3370213267
+        }
+      ],
+      "exact": [
+        {
+          "wall_s": 1.5408038,
+          "process_cpu_s": 1.65625,
+          "exe_sha256": "afaf1c22ce54e24ee88731137e545927aa97bcc9e7ddc2c2a7f98828a6dd2238",
+          "process_cycles": 3257295741
+        },
+        {
+          "wall_s": 1.5370225,
+          "process_cpu_s": 1.625,
+          "exe_sha256": "afaf1c22ce54e24ee88731137e545927aa97bcc9e7ddc2c2a7f98828a6dd2238",
+          "process_cycles": 3256977401
+        },
+        {
+          "wall_s": 1.5816502,
+          "process_cpu_s": 1.6875,
+          "exe_sha256": "afaf1c22ce54e24ee88731137e545927aa97bcc9e7ddc2c2a7f98828a6dd2238",
+          "process_cycles": 3346612967
+        },
+        {
+          "wall_s": 1.5378342,
+          "process_cpu_s": 1.640625,
+          "exe_sha256": "afaf1c22ce54e24ee88731137e545927aa97bcc9e7ddc2c2a7f98828a6dd2238",
+          "process_cycles": 3270512281
+        }
+      ]
+    },
+    "x86": {
+      "reference": [
+        {
+          "wall_s": 1.8633389,
+          "process_cpu_s": 1.984375,
+          "exe_sha256": "879eddd0f15857b58eeaa911ce0af5fdfc233b695ff21cfcff540713d5f382a0",
+          "process_cycles": 3931771903
+        },
+        {
+          "wall_s": 1.9046306,
+          "process_cpu_s": 1.953125,
+          "exe_sha256": "879eddd0f15857b58eeaa911ce0af5fdfc233b695ff21cfcff540713d5f382a0",
+          "process_cycles": 3941106188
+        },
+        {
+          "wall_s": 2.2626787,
+          "process_cpu_s": 2.328125,
+          "exe_sha256": "879eddd0f15857b58eeaa911ce0af5fdfc233b695ff21cfcff540713d5f382a0",
+          "process_cycles": 4626922047
+        },
+        {
+          "wall_s": 2.0959795,
+          "process_cpu_s": 2.1875,
+          "exe_sha256": "879eddd0f15857b58eeaa911ce0af5fdfc233b695ff21cfcff540713d5f382a0",
+          "process_cycles": 4396982985
+        }
+      ],
+      "exact": [
+        {
+          "wall_s": 1.874044,
+          "process_cpu_s": 1.953125,
+          "exe_sha256": "77d9225f11c6a5b84952408add8efcce029eb1f460be8403d6b57f3abf097fbd",
+          "process_cycles": 3915108117
+        },
+        {
+          "wall_s": 1.8389285,
+          "process_cpu_s": 1.96875,
+          "exe_sha256": "77d9225f11c6a5b84952408add8efcce029eb1f460be8403d6b57f3abf097fbd",
+          "process_cycles": 3880101259
+        },
+        {
+          "wall_s": 1.8790562,
+          "process_cpu_s": 2.0,
+          "exe_sha256": "77d9225f11c6a5b84952408add8efcce029eb1f460be8403d6b57f3abf097fbd",
+          "process_cycles": 3968418447
+        },
+        {
+          "wall_s": 1.8645746,
+          "process_cpu_s": 1.953125,
+          "exe_sha256": "77d9225f11c6a5b84952408add8efcce029eb1f460be8403d6b57f3abf097fbd",
+          "process_cycles": 3915145405
+        }
+      ]
+    }
+  },
+  "dos_no_pgo": {
+    "x64": {
+      "measurements": {
+        "reference": {
+          "boot_ms": 31915,
+          "dir_ms": 2599,
+          "pause_ms": 24,
+          "max_key_echo_ms": 50,
+          "dos_prompt_ms": 31519,
+          "boot_worker": {
+            "cycles": 66722148550,
+            "retirements": 47446102,
+            "guest_ticks": 263706944,
+            "cycles_per_retirement": 1406.2725015850617
+          },
+          "dir_worker": {
+            "cycles": 5013761610,
+            "retirements": 3301376,
+            "guest_ticks": 14248913,
+            "cycles_per_retirement": 1518.688452935988
+          }
+        },
+        "exact": {
+          "boot_ms": 28414,
+          "dir_ms": 2039,
+          "pause_ms": 15,
+          "max_key_echo_ms": 38,
+          "dos_prompt_ms": 28000,
+          "boot_worker": {
+            "cycles": 60190644888,
+            "retirements": 48121942,
+            "guest_ticks": 267715750,
+            "cycles_per_retirement": 1250.7941780071967
+          },
+          "dir_worker": {
+            "cycles": 3993300753,
+            "retirements": 3289088,
+            "guest_ticks": 14177717,
+            "cycles_per_retirement": 1214.1057803865388
+          }
+        }
+      },
+      "candidate_relative_pct": {
+        "boot": {
+          "wall_pct": -10.969763434121882,
+          "cycles_per_retirement_pct": -11.05605943390201,
+          "retirement_count_pct": 1.4244373542003474,
+          "guest_ticks_pct": 1.5201746071578537
+        },
+        "dir": {
+          "wall_pct": -21.54674874951905,
+          "cycles_per_retirement_pct": -20.055638927168907,
+          "retirement_count_pct": -0.3722084367245637,
+          "guest_ticks_pct": -0.49965916698347934
+        }
+      }
+    },
+    "x86": {
+      "measurements": {
+        "reference": {
+          "boot_ms": 37530,
+          "dir_ms": 2586,
+          "pause_ms": 21,
+          "max_key_echo_ms": 35,
+          "dos_prompt_ms": 37144,
+          "boot_worker": {
+            "cycles": 77452815500,
+            "retirements": 47183958,
+            "guest_ticks": 262159152,
+            "cycles_per_retirement": 1641.5073847768344
+          },
+          "dir_worker": {
+            "cycles": 5029058730,
+            "retirements": 3284992,
+            "guest_ticks": 14153106,
+            "cycles_per_retirement": 1530.9196278103568
+          }
+        },
+        "exact": {
+          "boot_ms": 33589,
+          "dir_ms": 2426,
+          "pause_ms": 24,
+          "max_key_echo_ms": 39,
+          "dos_prompt_ms": 33167,
+          "boot_worker": {
+            "cycles": 69980730881,
+            "retirements": 47478870,
+            "guest_ticks": 263903533,
+            "cycles_per_retirement": 1473.9342128614267
+          },
+          "dir_worker": {
+            "cycles": 4745765455,
+            "retirements": 3309568,
+            "guest_ticks": 14298980,
+            "cycles_per_retirement": 1433.9531488701848
+          }
+        }
+      },
+      "candidate_relative_pct": {
+        "boot": {
+          "wall_pct": -10.500932587263524,
+          "cycles_per_retirement_pct": -10.20849333176711,
+          "retirement_count_pct": 0.6250259887057297,
+          "guest_ticks_pct": 0.6653900833490711
+        },
+        "dir": {
+          "wall_pct": -6.1871616395978375,
+          "cycles_per_retirement_pct": -6.333871300537264,
+          "retirement_count_pct": 0.7481296758104827,
+          "guest_ticks_pct": 1.0306854198647297
+        }
+      }
+    }
+  },
+  "focused": {
+    "x64": {
+      "tests": {
+        "x86-core-machine-executor-run-smoke": {
+          "output": "DMA-CADENCE 0 1 1 3\nDMA-CADENCE 1 1 1 3\nDMA-CADENCE 2 1 1 3\nCORE:LOCKED-PORT:OK\nCORE-EXECUTOR-RUN:OK",
+          "sha256": "804d408a869309d6f874d6e6fcb33767449e9d5211a9c3177e1032d5f7d0df27"
+        },
+        "x86-core-machine-scheduler-smoke": {
+          "output": "SCHEDULER:OK",
+          "sha256": "234c3ec3063d49b2479102d07d8e7dc2464bd93ac7e517e9c59d854d5af55237"
+        },
+        "x86-core-machine-neutral-link-smoke": {
+          "output": "NEUTRAL-LINK:OK",
+          "sha256": "97ba78c48e432ba4d0c876fb07373c3f5451c4ab74532ba924bf69210747e52f"
+        },
+        "x86-nxvm-board-competition-smoke": {
+          "output": "COMPETITION:OK\nDMA-NO-WAIT:OK\nDMA-BUSRDY:OK\nDMA-HOLD:OK",
+          "sha256": "b078fcd0f6475e66a7fd1327e3cd4ac8f9218fd2574d3a5ec69a1ce3e31baf04"
+        },
+        "x86-nxvm-board-arbitration-smoke": {
+          "output": "ARBITRATION:OK",
+          "sha256": "045696d873a2acdcb9551c07113bec9f02a384ffe5612e6a2b89c760aa37a43c"
+        },
+        "myraidenii-core-board-bus-smoke": {
+          "output": "",
+          "sha256": "48a427809054f5dd453c8a247df8041b9d2560ffd994e2bef430cf5ff95573b1"
+        }
+      },
+      "archives": {
+        "src/x86-core/libx86-core-machine.a": "793837858a9b141c1037030893ebc095a7ca25dacf489af5c70968a606204753",
+        "src/x86-core/libx86-core-machine-observable.a": "f22e22686264612e67b115275d57a89bd69aeb58e76cf11615e41bb5659fec9a",
+        "src/x86-core/libx86-core-cpu.a": "fa9d69073f243abc9ea0d95396a7f248e3540016503a7a17088d2c3de8058a50",
+        "src/x86-nxvm/libx86-nxvm-chip-pic8259.a": "bc2e0c0fa302aa280dc1bada7c0ce0bf7e56d23065e0c7e5d786f063a1af1600",
+        "src/x86-nxvm/libx86-nxvm-board-base.a": "3af4f26f64fc7112b8c7a82de991ead84a40bf7feaf785b8480447f27af4d2d5",
+        "src/x86-nxvm/libx86-nxvm-board-base-observable.a": "e2d0dfff8dbb160da368929454a66eaaa5ef1aacb30c32f0c48e62e37dec43a4"
+      }
+    },
+    "x86": {
+      "tests": {
+        "x86-core-machine-executor-run-smoke": {
+          "output": "DMA-CADENCE 0 1 1 3\nDMA-CADENCE 1 1 1 3\nDMA-CADENCE 2 1 1 3\nCORE:LOCKED-PORT:OK\nCORE-EXECUTOR-RUN:OK",
+          "sha256": "f5b754721fd1f553d44ac533a2f9a2fc26bb9ae617a4da83b0ca4e8b0ebec6f4"
+        },
+        "x86-core-machine-scheduler-smoke": {
+          "output": "SCHEDULER:OK",
+          "sha256": "5851da5458b89cbf66c0bbec52dfa15bf8382e3e8200eb9da5aaab4ab43d1807"
+        },
+        "x86-core-machine-neutral-link-smoke": {
+          "output": "NEUTRAL-LINK:OK",
+          "sha256": "84515f690414a26189d195195ae3d78ccd6ff876e4a61efd28914ceb885b3868"
+        },
+        "x86-nxvm-board-competition-smoke": {
+          "output": "COMPETITION:OK\nDMA-NO-WAIT:OK\nDMA-BUSRDY:OK\nDMA-HOLD:OK",
+          "sha256": "5aeb4321c190c302a236ca12dab674dd1dfed0a7c9ee47c12914c408f17db7d4"
+        },
+        "x86-nxvm-board-arbitration-smoke": {
+          "output": "ARBITRATION:OK",
+          "sha256": "2470ea9fb8778a452392d35203c60172a11bc9c460ee1c3e48f9392e4586784a"
+        },
+        "myraidenii-core-board-bus-smoke": {
+          "output": "",
+          "sha256": "5ebd85cb4f27e26ab40f0b0cda16de0856eb1d3851ea10c173f1b0edd26caeb2"
+        }
+      },
+      "archives": {
+        "src/x86-core/libx86-core-machine.a": "0be4f455e8037247961657741163f6edf3a1ff3d266dbaa10183ea063f3fe699",
+        "src/x86-core/libx86-core-machine-observable.a": "82a898a2508e25d51652c81402ebdfae122982b660f04c08d4025a4217d77312",
+        "src/x86-core/libx86-core-cpu.a": "2f4f54935166f13902ec7108207a7b5e438fbedc8e7484615e6d7625d9970557",
+        "src/x86-nxvm/libx86-nxvm-chip-pic8259.a": "0124bd42f3851cad9b1d7a154fbb6625ef866d77f87fab9bda447fb4cc939494",
+        "src/x86-nxvm/libx86-nxvm-board-base.a": "e8b01d13a23e207bce9baf40d21bb62972b2bddfd5d5d20591092345b2f7c0c9",
+        "src/x86-nxvm/libx86-nxvm-board-base-observable.a": "255c188846d1688d666c4b5863c01cccc03a171b040e7a1766c2bcfa37be974b"
+      }
+    }
+  },
+  "patch_sha256": "ca93ebf583881e204dc29ca8693ffbc53d39f30df9c85229010dc67694c2598d",
+  "static_checks": [
+    "manifest src/x86-core",
+    "manifest src/x86-nxvm",
+    "manifest test/x86-core",
+    "manifest test/x86-nxvm",
+    "corpus x86-core",
+    "corpus x86-nxvm",
+    "verify_board_deadline_boundary",
+    "verify_board_dma_arbitration_boundary",
+    "verify_board_peripheral_advance_boundary",
+    "verify_board_pic_cpu_locality_boundary",
+    "verify_board_pit_pic_tail_boundary",
+    "verify_board_readiness_boundary",
+    "verify_board_refresh_request_boundary",
+    "verify_core_event_deadline_scheduler",
+    "verify_rational_clock_boundary"
+  ]
+}

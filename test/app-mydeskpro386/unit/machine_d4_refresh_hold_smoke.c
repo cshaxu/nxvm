@@ -259,7 +259,7 @@ lib_i32 main(void)
         failed = !refresh_find_transaction_after(&probe,
             X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT, X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, start, &dma_commit) ||
-            probe.events[dma_commit].timeline_ticks > 11u;
+            probe.events[dma_commit].elapsed_ticks > 11u;
     }
     failed = failed || x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         !test_model40_refresh_reset_is_clear(d4_board) ||

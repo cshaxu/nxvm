@@ -137,7 +137,7 @@ static void mypc110_post_diagnostic_observe_cmos(void *context,
     if (observation->point.linear_pc == 0x000f5e73u) {
         lib_c_printf("PC110:CMOS:checksum sum=%04x stored=%04x outcome=%u ticks=%llu\n",
             (lib_u16)observation->current_cpu.edx, (lib_u16)observation->current_cpu.ecx,
-            observation->control_outcome, (unsigned long long)observation->timeline_ticks);
+            observation->control_outcome, (unsigned long long)observation->elapsed_ticks);
         lib_c_fflush(lib_c_stdout);
         if (trace->cmos_restore_check &&
             (lib_u16)observation->current_cpu.edx == trace->cmos_expected_checksum &&
@@ -151,7 +151,7 @@ static void mypc110_post_diagnostic_observe_cmos(void *context,
         observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE) {
         lib_c_printf("PC110:CMOS:diag pc=%08x direction=%u value=%02x ticks=%llu\n",
             observation->point.linear_pc, observation->io_direction,
-            (lib_u8)observation->io_value, (unsigned long long)observation->timeline_ticks);
+            (lib_u8)observation->io_value, (unsigned long long)observation->elapsed_ticks);
         if (!trace->cmos_restore_check && (lib_u8)observation->io_value == 0x40u)
             trace->cmos_trace_completed = LIB_TRUE;
         lib_c_fflush(lib_c_stdout);
@@ -507,7 +507,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
     mypc110_post_diagnostic_trace *trace = context;
     const lib_u16 port = observation->io_port;
 
-    trace->boot_ticks = observation->timeline_ticks;
+    trace->boot_ticks = observation->elapsed_ticks;
     if (observation->point.linear_pc == trace->boot_irq0_entry) ++trace->boot_irq0_count;
     if (observation->point.linear_pc == trace->boot_irq8_entry) ++trace->boot_irq8_count;
     if (observation->point.linear_pc == 0x38000u) ++trace->boot_smi_count;

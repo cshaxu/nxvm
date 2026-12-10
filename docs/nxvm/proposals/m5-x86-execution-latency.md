@@ -46,6 +46,9 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S5 | Reuse decoded route geometry | Validate instance-local candidate indexing, live provider dispositions and relocation. Release dual-width and reconcile actual guest latency. |
 | S6 | Aggregate the nearest PIT output deadline at the chip | Preserve all visible timer edges, callback order and both PIT owners. Qualify dual-width and verify full receiving with sixteen EXEs. |
 | S7 | Register exact dynamic System Card route coverage | Preserve provider precedence, wide accesses and CPU prefetch. Complete dual-width qualification, sixteen deployments and paired DOS receiving. |
+| S8 | Deliver the combined guest-time, DMA, PIC and CPU preview reductions | Preserve fixed guest trace, IRQ and DMA ordering, exception restart and MyRaidenII COP clock. Complete one dual-width release qualification and sixteen deployments. |
+| S9 | Consolidate comparison-string instruction definitions | Preserve each width, REP condition and restart contract. Reuse the verified CMPS/SCAS draft without reopening MOVS/STOS/LODS semantics. |
+| S10 | Reassess integrated execution architecture and remaining latency | Refresh real guest and fixed-work profiles, review remaining candidates against the published sources and state the next bounded improvements. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

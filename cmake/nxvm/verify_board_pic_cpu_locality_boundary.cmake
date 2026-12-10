@@ -17,7 +17,7 @@ endforeach()
 foreach(required "attachment.interrupt_pending(machine->attachment.context)"
     "attachment.interrupt_acknowledge(machine->attachment.context)"
     "X86_CORE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE"
-    "x86_core_machine_transaction_commit(" "x86_core_machine_external_cycle_invalidate(machine)")
+    "x86_core_machine_transaction_commit(" "x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle)")
     string(FIND "${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core PIC/CPU locality lacks ${required}")

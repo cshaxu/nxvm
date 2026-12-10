@@ -24,7 +24,7 @@ set(core_source "${machine_source}${scheduler_source}${board_deadline_source}${b
 
 foreach(forbidden IN ITEMS "core_machine_arbitration_tick"
     "core_machine_readiness_tick" "core_machine_peripheral_tick"
-    "core_machine_kbc_refresh(t_kbc")
+    "core_machine_kbc_refresh(t_kbc" "x86_core_machine_timeline_")
     string(FIND "${core_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "retains periodic scheduler route: ${forbidden}")
@@ -45,7 +45,7 @@ foreach(forbidden IN ITEMS "(*refresh)(void *context)" "provider->refresh")
     endif()
 endforeach()
 
-foreach(required IN ITEMS "else if (board.fast_advance_blocked)"
+foreach(required IN ITEMS "if (deadline.l1_compatibility || deadline.fast_advance_blocked)"
     "due_tick = machine->elapsed_ticks + 1u")
     string(FIND "${scheduler_source}" "${required}" position)
     if(position EQUAL -1)
@@ -54,7 +54,7 @@ foreach(required IN ITEMS "else if (board.fast_advance_blocked)"
 endforeach()
 
 foreach(required IN ITEMS "x86_core_machine_publish_elapsed_ticks"
-    "x86_core_machine_capture_time_observation_private" "x86_core_machine_timeline_next_due"
+    "x86_core_machine_capture_time_observation_private" "x86_core_machine_select_deadline"
     "x86_nxvm_board_fdc_next_due_tick" "x86_nxvm_board_kbc_ticks_until_event")
     string(FIND "${core_source}" "${required}" position)
     if(position EQUAL -1)
@@ -66,7 +66,7 @@ endforeach()
 # The individual calls remain deliberately visible: this is a bounded
 # ownership check, not a generic scheduler framework.
 foreach(required IN ITEMS "x86_nxvm_board_dma_advance_transaction"
-    "x86_pit_advance" "x86_nxvm_board_pic_refresh"
+    "x86_pit_advance" "x86_nxvm_board_pic_refresh_pending"
     "x86_nxvm_board_fdc_advance_at" "x86_nxvm_board_hdc_advance_at"
     "x86_rtc_advance" "x86_nxvm_board_kbc_advance"
     "x86_xt_keyboard_advance" "x86_nxvm_board_vadp_advance")

@@ -118,7 +118,7 @@ lib_i32 main(void)
     static x86_nxvm_test_guest_display_frame frame;
     static x86_video_snapshot snapshot;
     static x86_video_snapshot_observation observation;
-    x86_core_machine_timeline_observation timeline;
+    lib_u64 timeline;
     lib_u8 cga_even = 0x1bu;
     lib_u8 cga_odd = 0xe4u;
     lib_u8 ega_pixel = 0xa5u;
@@ -299,9 +299,8 @@ lib_i32 main(void)
         frame.pixels[321u] != 0u || frame.pixels[322u] != 15u;
 
     x86_nxvm_machine_reset(session);
-    failed |= x86_core_machine_get_timeline_observation(session->x86_core_machine,
-        &timeline) != LIB_STATUS_OK || timeline.now != 0u ||
-        timeline.pending_events != 0u ||
+    failed |= x86_core_machine_get_elapsed_ticks(session->x86_core_machine,
+        &timeline) != LIB_STATUS_OK || timeline != 0u ||
         x86_nxvm_board_capture_display_snapshot(session->board, &snapshot) !=
             LIB_STATUS_UNSUPPORTED;
     /* Reset discards programmed geometry; a fresh port program restores text. */
