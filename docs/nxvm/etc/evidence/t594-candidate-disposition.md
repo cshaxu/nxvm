@@ -4992,3 +4992,14 @@ preprocessing time, so this removes six-way source duplication while
 preserving runtime code generation. No throughput gain is claimed for
 PE-equivalent code. The aggregate and packaged release qualification
 remains a separate gate.
+
+
+## S14 page-proof working-set disposition
+
+[Research](t594-s14-protected-memory-research.md) replaces a growing list of
+cache experiments with one selected algorithm: sixteen direct-index proof
+slots, one full-key check, no hit promotion or FIFO shifting, original proof
+and invalidation owners. S15 must qualify it before publication. Four/eight-slot
+sequential and sixteen-slot hashed experiments are superseded, not retained
+behind switches. Actual-read no-PGO cycle gains are distinct from variable
+Windows receiving; the desktop icon delay remains a target for further work.

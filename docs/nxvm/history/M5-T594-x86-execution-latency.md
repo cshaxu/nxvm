@@ -475,3 +475,19 @@ DOS first DIR remains above one second; physical mouse/RDP latency and x86
 Windows timing are unmeasured. Actual source, artifacts and remote identity
 were reviewed, rather than relying on aggregate pass counts. S13 is closed.
 T594 remains open for the wider protected-mode execution/latency investigation.
+
+
+## S14 protected-mode desktop research and closure
+
+Coordinator accepts this documentation-only batch under the owner's automatic
+optimization acceptance. [Research](../etc/evidence/t594-s14-protected-memory-research.md)
+attributes the released execution thread, counts actual repeated classifications,
+compares bounded cache designs and audits actual generated code. Direct indexing
+is selected: no-PGO actual-read replay reduces thread cycles on both widths;
+a native pair reduces icon-interval cycles 3.3%, while earlier negative pairs
+and host variance are explicitly retained. No blanket Windows gain is claimed.
+The sequential enlarged caches are rejected, not left as orphan candidates.
+S15 receives the single-index implementation, collision/invalidation regression
+and normal full release qualification. S14 changes no production or artifacts;
+its disposable reference/probe inputs transfer to S15 with bounded ownership.
+Documentation gate and actual diff review pass. S14 is closed; T594 stays open.
