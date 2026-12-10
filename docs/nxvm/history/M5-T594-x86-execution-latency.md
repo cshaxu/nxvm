@@ -491,3 +491,25 @@ S15 receives the single-index implementation, collision/invalidation regression
 and normal full release qualification. S14 changes no production or artifacts;
 its disposable reference/probe inputs transfer to S15 with bounded ownership.
 Documentation gate and actual diff review pass. S14 is closed; T594 stays open.
+
+## S15 direct-index page proofs release and closure
+
+Coordinator actual-change review accepts release e81bc4a18 and Shared
+677f7dc32 under the owner's automatic optimization acceptance. The private
+sixteen-slot index replaces FIFO lookup/shifting: production +14/-18, existing
+test +7/-1, no public ABI or Lib/Emulator/App source change. Collision and
+whole-array invalidation are covered; restoring the old two-slot clear fails
+the existing regression. All sixteen current EXEs are published and pushed.
+Both widths have 716 unit and 48 integration passing cases. The initial x86
+MyNES native-window event wait failed; unchanged isolated and complete-group
+rechecks passed. Its cause remains unproven, not described as fixed.
+[Evidence](../etc/evidence/t594-s15-page-proof-index.md) and
+[receipt](../etc/evidence/t594-s15-page-proof-release.json) retain identities
+and verification. The ordered published x64 icon interval falls from 27.500
+to 21.234 wall seconds, 16.000 to 15.297 process CPU seconds, and 8.44% fewer
+process cycles. Identical final icons and pause/resume/exit pass. Host variance
+and earlier negative experiments remain explicit; desktop latency is not solved.
+The complete scoped delivery reached origin/master with a clean worktree.
+After confirming owned jobs exited, the reviewed cleanup tool removed S14/S15
+scratch (178,231,848 bytes, 739 files), preserving Ninja/ccache and source media.
+S15 is closed; T594 remains open for continued general desktop investigation.

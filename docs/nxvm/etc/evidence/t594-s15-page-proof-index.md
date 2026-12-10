@@ -108,3 +108,12 @@ the owner's automatic optimization acceptance. No unverified RDP input,
 x86 Windows timing, Word/Excel functionality or whole-repository absence of
 defects is claimed. Closure additionally requires pushed commit identity and
 clean worktree verification.
+
+## Closure
+
+Release e81bc4a18 is pushed; Shared implementation is 677f7dc32. Coordinator
+verified remote identity and a clean worktree, then confirmed owned jobs had
+exited. Reviewed cleanup removed only S14/S15 temporary directories: 178,231,848
+bytes and 739 files. Necessary measurements and hashes are retained above and
+in the release receipt; persistent caches and original media are unchanged.
+S15 is accepted and closed. T594 and the remaining desktop latency stay open.

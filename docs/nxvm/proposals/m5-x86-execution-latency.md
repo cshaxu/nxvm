@@ -203,3 +203,9 @@ selects direct-index page proofs and rejects enlarged sequential lookup.
 The worst reported receiving phase is Program Manager-to-complete-icons;
 negative native pairs remain evidence, not discarded results. Production
 implementation and release qualification are the next separate batch.
+
+S15 is coordinator-accepted and closed at e81bc4a18. The
+[page-proof release](../etc/evidence/t594-s15-page-proof-release.json) records
+all sixteen artifacts, dual-width qualification, the retained MyNES intermittent
+failure/rechecks and native icon comparison. The direct index is now integrated;
+the remaining Windows desktop latency requires a new admitted investigation.

@@ -5003,3 +5003,9 @@ and invalidation owners. S15 must qualify it before publication. Four/eight-slot
 sequential and sixteen-slot hashed experiments are superseded, not retained
 behind switches. Actual-read no-PGO cycle gains are distinct from variable
 Windows receiving; the desktop icon delay remains a target for further work.
+
+S15 delivered that direct index in Shared 677f7dc32 and release e81bc4a18.
+It is integrated, not still a candidate. All sixteen artifacts and complete
+qualification are recorded by the S15 receipt. The larger sequential/hashed
+experiments stay rejected; no alternate production path remains. Desktop
+latency is still open despite the measured incremental improvement.
