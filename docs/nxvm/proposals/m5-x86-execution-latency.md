@@ -63,6 +63,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S22 | Consolidate CT-VGA planar write arithmetic | Install S21 V2 exactly, retain all chip and bus semantics, qualify dual-width complete tests and sixteen artifacts, audit and push cleanly. |
 | S23 | Resolve plain-RAM prefetch and parity arithmetic cost | Reuse the existing span mechanism with proven side-effect guards, exhaust byte parity alternatives, verify actual component/CPU paths without PGO on both widths and decide the bounded implementation batch. Research only. |
 | S24 | Qualify ordinary RAM prefetch and byte parity simplification | Install the S23 combined patch at its existing owner, extend existing regressions, qualify Windows icon receiving and full cached dual-width tests, publish all sixteen EXEs, audit and push cleanly. |
+| S25 | Resolve remaining CPU checkpoint and timing-selection work | Inventory live consumers and side effects, prove bounded generic reductions without PGO on both widths before selecting implementation; preserve exception restart, repeat, observation and guest timing. Research only; current release remains unchanged. |
+| S26 | Remove unused legacy timing preparation from the 386 path | Install S25's combined prefix/primary-transfer simplification, preserve every ledger and failure/repeat boundary, qualify dual-width tests and sixteen artifacts with actual desktop receiving. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

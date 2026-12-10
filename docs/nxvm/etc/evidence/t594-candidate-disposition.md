@@ -5087,3 +5087,15 @@ No span/fold comparison arm remains awaiting implementation. Full dual-width
 qualification and sixteen artifacts pass; native x64 icon-phase improvement
 and remaining limitations are recorded in the release evidence. S23/S24
 scratch is cleaned. The generic desktop-performance objective remains open.
+
+## S25 CPU entry and timing preparation
+
+[Research](t594-s25-timing-work-research.md) retains full fault/Debug entry
+snapshots, task-switch checkpoints and string-evaluator side effects. It
+selects one combined primary-timing simplification for S26: skip unconsumed
+legacy prefix scans for the existing 386 family and remove an always-complete
+primary transfer-plan wrapper. The prefix-only draft is superseded. Both
+widths pass 4,194,304 differential cases and exact actual CPU/Core work.
+Final no-PGO RAM work improves while small ROM increases remain explicit;
+early mismatched section-layout probes are retained, not used as publication
+claims. No current production or artifact change occurs in S25.

@@ -1388,3 +1388,5 @@ another principal document.
 - [T594 S23 RAM prefetch research](evidence/t594-s23-ram-prefetch-research.md): guarded live RAM spans, exact parity arithmetic and no-PGO real CPU proof; [receipt](evidence/t594-s23-ram-prefetch-research.json).
 
 - [T594 S24 RAM prefetch release](evidence/t594-s24-ram-prefetch-release.md): selected memory simplification, complete dual-width tests, sixteen published artifacts and native icon receiving; [receipt](evidence/t594-s24-ram-prefetch-release.json), [cleanup](evidence/t594-s24-cleanup.json).
+
+- [T594 S25 timing work research](evidence/t594-s25-timing-work-research.md): checkpoint consumers, selected primary timing simplification, exact dual-width comparison and retained regressions; [receipt](evidence/t594-s25-timing-work-research.json).

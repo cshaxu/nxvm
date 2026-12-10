@@ -721,3 +721,34 @@ and diff checks pass. No excluded issue needs owner input or a new TODO.
 S24 is closed; T594 remains open. A later optimization needs its own admitted
 packet and must continue to distinguish no-PGO fixed work from user release
 and the actual Windows icon phase.
+
+## S25 research delivery
+
+The coordinator admitted S25 after clean 894b30a83 under automatic optimization
+authorization. The executor traced actual instruction-entry snapshots, task
+checkpoints and timing evaluator side effects rather than deleting them on
+sample counts alone. All three remain necessary. The complete candidate batch
+and [research receipt](../etc/evidence/t594-s25-timing-work-research.md) select
+one primary-timing simplification for S26, estimated +12/-25 production lines.
+
+Both host widths pass 4,194,304 direct differential cases per candidate and
+the real CPU/Core workload with unchanged retirement counts, ticks and final
+results. The combined candidate removes legacy prefix work unconsumed by the
+386 ledger and an always-complete primary transfer-plan wrapper. No API, state,
+timing model or product-specific path changes are proposed. Prefix-only is
+superseded; no second implementation is retained in production.
+
+The executor investigated the unfavorable initial x64 full-workload result:
+the scratch model omitted existing function/data-section options. Simply
+reordering objects did not control PE section layout. Using the actual options
+holds the selected hot symbol addresses equal; final RAM cycles change -4.19%
+x64 and -8.00% x86, with ROM outcomes from -1.40% to +3.13%. Earlier regressions
+remain archived and are not assigned a stronger causal explanation than the
+evidence supports. No Windows latency or full-release gain is claimed.
+
+The documentation gate and whitespace review pass; all owned probe processes
+are terminal. Exact scratch candidates/objects transfer to S26 for comparison
+and subsequent cleanup. Production, tests, manifests, INIs, external assets
+and all sixteen EXEs remain untouched. Research-only qualification does not
+refresh products or rerun unchanged runtime suites. The next implementation
+must perform normal dual-width/full-artifact and actual desktop receiving.

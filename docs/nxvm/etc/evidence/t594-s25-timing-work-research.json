@@ -1,0 +1,1889 @@
+{
+  "baseline": "894b30a83",
+  "production_changed": false,
+  "experiments": {
+    "prefix_only": {
+      "status.json": {
+        "baseline": "894b30a83",
+        "source_sha256": "f77db3b7298d4d04b4f526d412a239d192c151f4b0c5553b196af4805caafc56",
+        "stages": [
+          {
+            "name": "x64-compile-reference",
+            "exit": 0,
+            "seconds": 3.8601588000019547
+          },
+          {
+            "name": "x64-compile-candidate",
+            "exit": 0,
+            "seconds": 3.878617000009399
+          },
+          {
+            "name": "x64-link",
+            "exit": 0,
+            "seconds": 1.9467342999996617
+          },
+          {
+            "name": "x64-proof",
+            "exit": 0,
+            "seconds": 5.085588800007827
+          },
+          {
+            "name": "x86-compile-reference",
+            "exit": 0,
+            "seconds": 4.5617914000031305
+          },
+          {
+            "name": "x86-compile-candidate",
+            "exit": 0,
+            "seconds": 4.157656900002621
+          },
+          {
+            "name": "x86-link",
+            "exit": 0,
+            "seconds": 1.2898199999908684
+          },
+          {
+            "name": "x86-proof",
+            "exit": 0,
+            "seconds": 4.817516000010073
+          }
+        ],
+        "complete": true
+      },
+      "actual-status.json": {
+        "baseline": "894b30a83",
+        "stages": [
+          {
+            "name": "x64-cpu_instructions.c.obj",
+            "exit": 0,
+            "seconds": 18.490895299997646
+          },
+          {
+            "name": "x64-memory.c.obj",
+            "exit": 0,
+            "seconds": 1.3055450999963796
+          },
+          {
+            "name": "x64-model-reference",
+            "exit": 0,
+            "seconds": 3.919253400003072
+          },
+          {
+            "name": "x64-actual-link-reference",
+            "exit": 0,
+            "seconds": 1.687915399990743
+          },
+          {
+            "name": "x64-model-candidate",
+            "exit": 0,
+            "seconds": 3.6686076000041794
+          },
+          {
+            "name": "x64-actual-link-candidate",
+            "exit": 0,
+            "seconds": 1.5858739000104833
+          },
+          {
+            "name": "x64-actual-0-reference",
+            "exit": 0,
+            "seconds": 3.11384309999994
+          },
+          {
+            "name": "x64-actual-1-candidate",
+            "exit": 0,
+            "seconds": 3.205770999993547
+          },
+          {
+            "name": "x64-actual-2-candidate",
+            "exit": 0,
+            "seconds": 3.1331418000045232
+          },
+          {
+            "name": "x64-actual-3-reference",
+            "exit": 0,
+            "seconds": 3.2019994000002043
+          },
+          {
+            "name": "x86-cpu_instructions.c.obj",
+            "exit": 0,
+            "seconds": 19.37055799999507
+          },
+          {
+            "name": "x86-memory.c.obj",
+            "exit": 0,
+            "seconds": 1.478941900000791
+          },
+          {
+            "name": "x86-model-reference",
+            "exit": 0,
+            "seconds": 4.159719799994491
+          },
+          {
+            "name": "x86-actual-link-reference",
+            "exit": 0,
+            "seconds": 1.0240978000074392
+          },
+          {
+            "name": "x86-model-candidate",
+            "exit": 0,
+            "seconds": 4.199463400000241
+          },
+          {
+            "name": "x86-actual-link-candidate",
+            "exit": 0,
+            "seconds": 1.0894681999925524
+          },
+          {
+            "name": "x86-actual-0-reference",
+            "exit": 0,
+            "seconds": 3.886113899992779
+          },
+          {
+            "name": "x86-actual-1-candidate",
+            "exit": 0,
+            "seconds": 3.666519500009599
+          },
+          {
+            "name": "x86-actual-2-candidate",
+            "exit": 0,
+            "seconds": 3.721657599991886
+          },
+          {
+            "name": "x86-actual-3-reference",
+            "exit": 0,
+            "seconds": 3.9127932999981567
+          }
+        ],
+        "complete": true
+      },
+      "outputs": {
+        "x64-actual-0-reference.log": [
+          "WORK mapping=0 cycles=1205621539 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2482330997 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1807982798 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-actual-1-candidate.log": [
+          "WORK mapping=0 cycles=1278325825 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2390962489 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1876450985 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-actual-2-candidate.log": [
+          "WORK mapping=0 cycles=1170581550 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2415658599 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2015704097 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-actual-3-reference.log": [
+          "WORK mapping=0 cycles=1290327571 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2512496736 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1984261709 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-proof.log": [
+          "EQUIVALENT 4194304",
+          "COST prefix=0 arm=0 round=0 cycles=438407231 checksum=100000000",
+          "COST prefix=0 arm=1 round=1 cycles=481599670 checksum=100000000",
+          "COST prefix=0 arm=0 round=2 cycles=540108816 checksum=100000000",
+          "COST prefix=0 arm=1 round=3 cycles=479640992 checksum=100000000",
+          "COST prefix=1 arm=0 round=0 cycles=569002899 checksum=100000000",
+          "COST prefix=1 arm=1 round=1 cycles=527527224 checksum=100000000",
+          "COST prefix=1 arm=0 round=2 cycles=602993596 checksum=100000000",
+          "COST prefix=1 arm=1 round=3 cycles=502572436 checksum=100000000",
+          "COST prefix=2 arm=0 round=0 cycles=639377884 checksum=100000000",
+          "COST prefix=2 arm=1 round=1 cycles=603909758 checksum=100000000",
+          "COST prefix=2 arm=0 round=2 cycles=592906025 checksum=100000000",
+          "COST prefix=2 arm=1 round=3 cycles=562261217 checksum=100000000"
+        ],
+        "x86-actual-0-reference.log": [
+          "WORK mapping=0 cycles=1660355428 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3101208346 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2319895287 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-actual-1-candidate.log": [
+          "WORK mapping=0 cycles=1481186477 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2948810357 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2303891793 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-actual-2-candidate.log": [
+          "WORK mapping=0 cycles=1379353772 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2972625422 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2459401760 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-actual-3-reference.log": [
+          "WORK mapping=0 cycles=1558053459 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3132228182 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2519132838 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-proof.log": [
+          "EQUIVALENT 4194304",
+          "COST prefix=0 arm=0 round=0 cycles=669194529 checksum=100000000",
+          "COST prefix=0 arm=1 round=1 cycles=581113850 checksum=100000000",
+          "COST prefix=0 arm=0 round=2 cycles=577770161 checksum=100000000",
+          "COST prefix=0 arm=1 round=3 cycles=553385604 checksum=100000000",
+          "COST prefix=1 arm=0 round=0 cycles=664684757 checksum=100000000",
+          "COST prefix=1 arm=1 round=1 cycles=622034625 checksum=100000000",
+          "COST prefix=1 arm=0 round=2 cycles=658101752 checksum=100000000",
+          "COST prefix=1 arm=1 round=3 cycles=589971297 checksum=100000000",
+          "COST prefix=2 arm=0 round=0 cycles=698380037 checksum=100000000",
+          "COST prefix=2 arm=1 round=1 cycles=613637470 checksum=100000000",
+          "COST prefix=2 arm=0 round=2 cycles=734351962 checksum=100000000",
+          "COST prefix=2 arm=1 round=3 cycles=633766129 checksum=100000000"
+        ]
+      },
+      "x64_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1205621539,
+              1290327571
+            ],
+            "candidate": [
+              1278325825,
+              1170581550
+            ]
+          },
+          "median_change_percent": -1.8847233227443527
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              2482330997,
+              2512496736
+            ],
+            "candidate": [
+              2390962489,
+              2415658599
+            ]
+          },
+          "median_change_percent": -3.7680307522229395
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              1807982798,
+              1984261709
+            ],
+            "candidate": [
+              1876450985,
+              2015704097
+            ]
+          },
+          "median_change_percent": 2.634602669094188
+        }
+      },
+      "x86_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1660355428,
+              1558053459
+            ],
+            "candidate": [
+              1481186477,
+              1379353772
+            ]
+          },
+          "median_change_percent": -11.119427349505695
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              3101208346,
+              3132228182
+            ],
+            "candidate": [
+              2948810357,
+              2972625422
+            ]
+          },
+          "median_change_percent": -5.005276745797005
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              2319895287,
+              2519132838
+            ],
+            "candidate": [
+              2303891793,
+              2459401760
+            ]
+          },
+          "median_change_percent": -1.5650781529607194
+        }
+      }
+    },
+    "combined": {
+      "status.json": {
+        "baseline": "894b30a83",
+        "source_sha256": "f77db3b7298d4d04b4f526d412a239d192c151f4b0c5553b196af4805caafc56",
+        "stages": [
+          {
+            "name": "x64-compile-reference",
+            "exit": 0,
+            "seconds": 3.6570493999897735
+          },
+          {
+            "name": "x64-compile-candidate",
+            "exit": 0,
+            "seconds": 3.6788151000073412
+          },
+          {
+            "name": "x64-link",
+            "exit": 0,
+            "seconds": 1.6629214999993565
+          },
+          {
+            "name": "x64-proof",
+            "exit": 0,
+            "seconds": 5.199115299998084
+          },
+          {
+            "name": "x86-compile-reference",
+            "exit": 0,
+            "seconds": 4.3496102999924915
+          },
+          {
+            "name": "x86-compile-candidate",
+            "exit": 0,
+            "seconds": 4.273849599994719
+          },
+          {
+            "name": "x86-link",
+            "exit": 0,
+            "seconds": 1.0941582000086783
+          },
+          {
+            "name": "x86-proof",
+            "exit": 0,
+            "seconds": 5.034166699988418
+          }
+        ],
+        "complete": true
+      },
+      "actual-status.json": {
+        "baseline": "894b30a83",
+        "stages": [
+          {
+            "name": "x64-model-reference",
+            "exit": 0,
+            "seconds": 3.664247199994861
+          },
+          {
+            "name": "x64-actual-link-reference",
+            "exit": 0,
+            "seconds": 1.7688607999880332
+          },
+          {
+            "name": "x64-model-candidate",
+            "exit": 0,
+            "seconds": 3.610221700000693
+          },
+          {
+            "name": "x64-actual-link-candidate",
+            "exit": 0,
+            "seconds": 1.6532071999972686
+          },
+          {
+            "name": "x64-actual-0-reference",
+            "exit": 0,
+            "seconds": 3.0155102999997325
+          },
+          {
+            "name": "x64-actual-1-candidate",
+            "exit": 0,
+            "seconds": 5.283156099991174
+          },
+          {
+            "name": "x64-actual-2-candidate",
+            "exit": 0,
+            "seconds": 4.570710100000724
+          },
+          {
+            "name": "x64-actual-3-reference",
+            "exit": 0,
+            "seconds": 3.5123639999947045
+          },
+          {
+            "name": "x86-model-reference",
+            "exit": 0,
+            "seconds": 4.501917300003697
+          },
+          {
+            "name": "x86-actual-link-reference",
+            "exit": 0,
+            "seconds": 1.1896266999974614
+          },
+          {
+            "name": "x86-model-candidate",
+            "exit": 0,
+            "seconds": 4.408432600001106
+          },
+          {
+            "name": "x86-actual-link-candidate",
+            "exit": 0,
+            "seconds": 1.1642381999990903
+          },
+          {
+            "name": "x86-actual-0-reference",
+            "exit": 0,
+            "seconds": 4.872180499995011
+          },
+          {
+            "name": "x86-actual-1-candidate",
+            "exit": 0,
+            "seconds": 4.698609799990663
+          },
+          {
+            "name": "x86-actual-2-candidate",
+            "exit": 0,
+            "seconds": 4.413387799999327
+          },
+          {
+            "name": "x86-actual-3-reference",
+            "exit": 0,
+            "seconds": 4.756248600009712
+          }
+        ],
+        "reused_no_pgo_objects": [
+          "build\\t594-s25\\x64-cpu_instructions.c.obj.o",
+          "build\\t594-s25\\x64-memory.c.obj.o",
+          "build\\t594-s25\\x86-cpu_instructions.c.obj.o",
+          "build\\t594-s25\\x86-memory.c.obj.o"
+        ],
+        "complete": true
+      },
+      "outputs": {
+        "x64-actual-0-reference.log": [
+          "WORK mapping=0 cycles=1135908232 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2266694544 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1976449977 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-actual-1-candidate.log": [
+          "WORK mapping=0 cycles=1274832033 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3067049228 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2348427743 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-actual-2-candidate.log": [
+          "WORK mapping=0 cycles=1374012663 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2722096091 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2227996291 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-actual-3-reference.log": [
+          "WORK mapping=0 cycles=1264929296 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2768336633 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2062114713 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-proof.log": [
+          "EQUIVALENT 4194304",
+          "COST prefix=0 arm=0 round=0 cycles=502350287 checksum=100000000",
+          "COST prefix=0 arm=1 round=1 cycles=468596324 checksum=100000000",
+          "COST prefix=0 arm=0 round=2 cycles=517980957 checksum=100000000",
+          "COST prefix=0 arm=1 round=3 cycles=488982488 checksum=100000000",
+          "COST prefix=1 arm=0 round=0 cycles=562798154 checksum=100000000",
+          "COST prefix=1 arm=1 round=1 cycles=514887749 checksum=100000000",
+          "COST prefix=1 arm=0 round=2 cycles=672910682 checksum=100000000",
+          "COST prefix=1 arm=1 round=3 cycles=554751480 checksum=100000000",
+          "COST prefix=2 arm=0 round=0 cycles=654586595 checksum=100000000",
+          "COST prefix=2 arm=1 round=1 cycles=647101203 checksum=100000000",
+          "COST prefix=2 arm=0 round=2 cycles=664071198 checksum=100000000",
+          "COST prefix=2 arm=1 round=3 cycles=622203696 checksum=100000000"
+        ],
+        "x86-actual-0-reference.log": [
+          "WORK mapping=0 cycles=1809276386 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3352459434 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2841601652 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-actual-1-candidate.log": [
+          "WORK mapping=0 cycles=1701007166 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3506192143 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2693801991 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-actual-2-candidate.log": [
+          "WORK mapping=0 cycles=1650266635 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3464853659 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2628003465 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-actual-3-reference.log": [
+          "WORK mapping=0 cycles=1683780495 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3677380895 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2699241299 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-proof.log": [
+          "EQUIVALENT 4194304",
+          "COST prefix=0 arm=0 round=0 cycles=698610377 checksum=100000000",
+          "COST prefix=0 arm=1 round=1 cycles=580829417 checksum=100000000",
+          "COST prefix=0 arm=0 round=2 cycles=614989953 checksum=100000000",
+          "COST prefix=0 arm=1 round=3 cycles=567535654 checksum=100000000",
+          "COST prefix=1 arm=0 round=0 cycles=715077977 checksum=100000000",
+          "COST prefix=1 arm=1 round=1 cycles=630847763 checksum=100000000",
+          "COST prefix=1 arm=0 round=2 cycles=733016026 checksum=100000000",
+          "COST prefix=1 arm=1 round=3 cycles=604502567 checksum=100000000",
+          "COST prefix=2 arm=0 round=0 cycles=717959203 checksum=100000000",
+          "COST prefix=2 arm=1 round=1 cycles=613620910 checksum=100000000",
+          "COST prefix=2 arm=0 round=2 cycles=685974311 checksum=100000000",
+          "COST prefix=2 arm=1 round=3 cycles=583366129 checksum=100000000"
+        ]
+      },
+      "x64_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1135908232,
+              1264929296
+            ],
+            "candidate": [
+              1274832033,
+              1374012663
+            ]
+          },
+          "median_change_percent": 10.330027130432295
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              2266694544,
+              2768336633
+            ],
+            "candidate": [
+              3067049228,
+              2722096091
+            ]
+          },
+          "median_change_percent": 14.977348014145186
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              1976449977,
+              2062114713
+            ],
+            "candidate": [
+              2348427743,
+              2227996291
+            ]
+          },
+          "median_change_percent": 13.318081677181205
+        }
+      },
+      "x86_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1809276386,
+              1683780495
+            ],
+            "candidate": [
+              1701007166,
+              1650266635
+            ]
+          },
+          "median_change_percent": -4.058997171537904
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              3352459434,
+              3677380895
+            ],
+            "candidate": [
+              3506192143,
+              3464853659
+            ]
+          },
+          "median_change_percent": -0.8363565066685341
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              2841601652,
+              2699241299
+            ],
+            "candidate": [
+              2693801991,
+              2628003465
+            ]
+          },
+          "median_change_percent": -3.9531438977253197
+        }
+      }
+    },
+    "ordered": {
+      "status.json": {
+        "purpose": "Hold unchanged CPU/memory object addresses before changed timing object; not production padding",
+        "stages": [
+          {
+            "name": "x64-link-reference",
+            "exit": 0,
+            "seconds": 1.71358290000353
+          },
+          {
+            "name": "x64-symbols-reference",
+            "exit": 0,
+            "seconds": 0.08187929999257904
+          },
+          {
+            "name": "x64-link-candidate",
+            "exit": 0,
+            "seconds": 1.7027096999954665
+          },
+          {
+            "name": "x64-symbols-candidate",
+            "exit": 0,
+            "seconds": 0.08393989999603946
+          },
+          {
+            "name": "x64-work-0-reference",
+            "exit": 0,
+            "seconds": 3.299576299992623
+          },
+          {
+            "name": "x64-work-1-candidate",
+            "exit": 0,
+            "seconds": 3.685193600002094
+          },
+          {
+            "name": "x64-work-2-candidate",
+            "exit": 0,
+            "seconds": 3.3601857000030577
+          },
+          {
+            "name": "x64-work-3-reference",
+            "exit": 0,
+            "seconds": 4.290604499998153
+          },
+          {
+            "name": "x64-work-4-reference",
+            "exit": 0,
+            "seconds": 4.213187300003483
+          },
+          {
+            "name": "x64-work-5-candidate",
+            "exit": 0,
+            "seconds": 3.3973570999951335
+          },
+          {
+            "name": "x86-link-reference",
+            "exit": 0,
+            "seconds": 1.0584117999969749
+          },
+          {
+            "name": "x86-symbols-reference",
+            "exit": 0,
+            "seconds": 0.148756599999615
+          },
+          {
+            "name": "x86-link-candidate",
+            "exit": 0,
+            "seconds": 1.0751153000019258
+          },
+          {
+            "name": "x86-symbols-candidate",
+            "exit": 0,
+            "seconds": 0.0703164000005927
+          },
+          {
+            "name": "x86-work-0-reference",
+            "exit": 0,
+            "seconds": 5.982792700000573
+          },
+          {
+            "name": "x86-work-1-candidate",
+            "exit": 0,
+            "seconds": 8.134729600002174
+          },
+          {
+            "name": "x86-work-2-candidate",
+            "exit": 0,
+            "seconds": 7.601519299991196
+          },
+          {
+            "name": "x86-work-3-reference",
+            "exit": 0,
+            "seconds": 6.376341099996353
+          },
+          {
+            "name": "x86-work-4-reference",
+            "exit": 0,
+            "seconds": 6.204890199995134
+          },
+          {
+            "name": "x86-work-5-candidate",
+            "exit": 0,
+            "seconds": 4.4031568000064
+          }
+        ],
+        "complete": true
+      },
+      "outputs": {
+        "x64-work-0-reference.log": [
+          "WORK mapping=0 cycles=1138077887 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2485784266 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2102443864 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-1-candidate.log": [
+          "WORK mapping=0 cycles=1275541017 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2684219816 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2180412427 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-2-candidate.log": [
+          "WORK mapping=0 cycles=1256307541 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2701650279 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2217188741 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-3-reference.log": [
+          "WORK mapping=0 cycles=1247084449 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2627618032 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2363423471 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-4-reference.log": [
+          "WORK mapping=0 cycles=1524209436 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2818161384 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2233860319 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-5-candidate.log": [
+          "WORK mapping=0 cycles=1320369369 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2718034849 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2038509025 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-0-reference.log": [
+          "WORK mapping=0 cycles=1689745362 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3301514357 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2721108687 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-1-candidate.log": [
+          "WORK mapping=0 cycles=1653618149 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3736647752 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2770885894 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-2-candidate.log": [
+          "WORK mapping=0 cycles=1806945043 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3754488566 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=3045834506 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-3-reference.log": [
+          "WORK mapping=0 cycles=1895409396 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3864253580 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2805849656 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-4-reference.log": [
+          "WORK mapping=0 cycles=1747271856 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3604122120 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=3013700928 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-5-candidate.log": [
+          "WORK mapping=0 cycles=1469171172 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2357712897 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1788150534 instructions=1549105 ticks=6668907 dx=15552"
+        ]
+      },
+      "x64_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1138077887,
+              1247084449,
+              1524209436
+            ],
+            "candidate": [
+              1275541017,
+              1256307541,
+              1320369369
+            ]
+          },
+          "median_change_percent": 2.2818477147091842
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              2485784266,
+              2627618032,
+              2818161384
+            ],
+            "candidate": [
+              2684219816,
+              2701650279,
+              2718034849
+            ]
+          },
+          "median_change_percent": 2.817466088998133
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              2102443864,
+              2363423471,
+              2233860319
+            ],
+            "candidate": [
+              2180412427,
+              2217188741,
+              2038509025
+            ]
+          },
+          "median_change_percent": -2.3926246213964775
+        }
+      },
+      "x64_addresses": {
+        "x64-symbols-candidate.log": [
+          "0000000140006170 T x86_core_cpu_primary_source_instruction_cost",
+          "00000001400655a0 T x86_core_cpu_execution_refresh"
+        ],
+        "x64-symbols-reference.log": [
+          "0000000140006170 T x86_core_cpu_primary_source_instruction_cost",
+          "0000000140065520 T x86_core_cpu_execution_refresh"
+        ]
+      },
+      "x86_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1689745362,
+              1895409396,
+              1747271856
+            ],
+            "candidate": [
+              1653618149,
+              1806945043,
+              1469171172
+            ]
+          },
+          "median_change_percent": -5.3599963095840035
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              3301514357,
+              3864253580,
+              3604122120
+            ],
+            "candidate": [
+              3736647752,
+              3754488566,
+              2357712897
+            ]
+          },
+          "median_change_percent": 3.6770572024901416
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              2721108687,
+              2805849656,
+              3013700928
+            ],
+            "candidate": [
+              2770885894,
+              3045834506,
+              1788150534
+            ]
+          },
+          "median_change_percent": -1.246102474707933
+        }
+      },
+      "x86_addresses": {
+        "x86-symbols-candidate.log": [
+          "004068e0 T _x86_core_cpu_primary_source_instruction_cost",
+          "00461730 T _x86_core_cpu_execution_refresh"
+        ],
+        "x86-symbols-reference.log": [
+          "004068e0 T _x86_core_cpu_primary_source_instruction_cost",
+          "00461eb0 T _x86_core_cpu_execution_refresh"
+        ]
+      }
+    },
+    "sections": {
+      "status.json": {
+        "purpose": "Hold unchanged CPU/memory object addresses before changed timing object; not production padding",
+        "stages": [
+          {
+            "name": "x64-model-reference",
+            "exit": 0,
+            "seconds": 4.0522571000037715
+          },
+          {
+            "name": "x64-link-reference",
+            "exit": 0,
+            "seconds": 1.6532155000022613
+          },
+          {
+            "name": "x64-symbols-reference",
+            "exit": 0,
+            "seconds": 0.09280929999658838
+          },
+          {
+            "name": "x64-model-candidate",
+            "exit": 0,
+            "seconds": 3.9594070999883115
+          },
+          {
+            "name": "x64-link-candidate",
+            "exit": 0,
+            "seconds": 1.7134029000008013
+          },
+          {
+            "name": "x64-symbols-candidate",
+            "exit": 0,
+            "seconds": 0.10461390001000836
+          },
+          {
+            "name": "x64-work-0-reference",
+            "exit": 0,
+            "seconds": 2.879906200003461
+          },
+          {
+            "name": "x64-work-1-candidate",
+            "exit": 0,
+            "seconds": 2.8949723999976413
+          },
+          {
+            "name": "x64-work-2-candidate",
+            "exit": 0,
+            "seconds": 3.0692023999872617
+          },
+          {
+            "name": "x64-work-3-reference",
+            "exit": 0,
+            "seconds": 2.978657400002703
+          },
+          {
+            "name": "x64-work-4-reference",
+            "exit": 0,
+            "seconds": 3.0258001999900443
+          },
+          {
+            "name": "x64-work-5-candidate",
+            "exit": 0,
+            "seconds": 2.9904117999976734
+          },
+          {
+            "name": "x86-model-reference",
+            "exit": 0,
+            "seconds": 4.212493099999847
+          },
+          {
+            "name": "x86-link-reference",
+            "exit": 0,
+            "seconds": 1.1270713999983855
+          },
+          {
+            "name": "x86-symbols-reference",
+            "exit": 0,
+            "seconds": 0.08498480000707787
+          },
+          {
+            "name": "x86-model-candidate",
+            "exit": 0,
+            "seconds": 4.1830936999904225
+          },
+          {
+            "name": "x86-link-candidate",
+            "exit": 0,
+            "seconds": 1.0040956000011647
+          },
+          {
+            "name": "x86-symbols-candidate",
+            "exit": 0,
+            "seconds": 0.08148329998948611
+          },
+          {
+            "name": "x86-work-0-reference",
+            "exit": 0,
+            "seconds": 4.2476540000061505
+          },
+          {
+            "name": "x86-work-1-candidate",
+            "exit": 0,
+            "seconds": 3.8560931000101846
+          },
+          {
+            "name": "x86-work-2-candidate",
+            "exit": 0,
+            "seconds": 3.3363643000047887
+          },
+          {
+            "name": "x86-work-3-reference",
+            "exit": 0,
+            "seconds": 3.5384132000035606
+          },
+          {
+            "name": "x86-work-4-reference",
+            "exit": 0,
+            "seconds": 3.5092616000038106
+          },
+          {
+            "name": "x86-work-5-candidate",
+            "exit": 0,
+            "seconds": 3.596882199999527
+          }
+        ],
+        "complete": true
+      },
+      "outputs": {
+        "x64-work-0-reference.log": [
+          "WORK mapping=0 cycles=1141045137 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2293576049 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1792133155 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-1-candidate.log": [
+          "WORK mapping=0 cycles=1093214781 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2379504859 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1776451400 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-2-candidate.log": [
+          "WORK mapping=0 cycles=1075237618 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2476480505 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1988894635 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-3-reference.log": [
+          "WORK mapping=0 cycles=1176099679 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2448560661 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1837993638 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-4-reference.log": [
+          "WORK mapping=0 cycles=1135460724 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2399652696 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1964554219 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x64-work-5-candidate.log": [
+          "WORK mapping=0 cycles=1123648000 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2474802683 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=1848518160 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-0-reference.log": [
+          "WORK mapping=0 cycles=1583245555 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=3341923178 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2416867971 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-1-candidate.log": [
+          "WORK mapping=0 cycles=1399796801 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2962636463 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2477264320 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-2-candidate.log": [
+          "WORK mapping=0 cycles=1338477287 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2898596377 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2223303696 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-3-reference.log": [
+          "WORK mapping=0 cycles=1422568968 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2909996522 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2428210031 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-4-reference.log": [
+          "WORK mapping=0 cycles=1454944477 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2900216734 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2268864383 instructions=1549105 ticks=6668907 dx=15552"
+        ],
+        "x86-work-5-candidate.log": [
+          "WORK mapping=0 cycles=1324870353 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=1 cycles=2957907338 instructions=1549105 ticks=6668907 dx=15552",
+          "WORK mapping=2 cycles=2383142370 instructions=1549105 ticks=6668907 dx=15552"
+        ]
+      },
+      "x64_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1141045137,
+              1176099679,
+              1135460724
+            ],
+            "candidate": [
+              1093214781,
+              1075237618,
+              1123648000
+            ]
+          },
+          "median_change_percent": -4.191802273988399
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              2293576049,
+              2448560661,
+              2399652696
+            ],
+            "candidate": [
+              2379504859,
+              2476480505,
+              2474802683
+            ]
+          },
+          "median_change_percent": 3.131702647023382
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              1792133155,
+              1837993638,
+              1964554219
+            ],
+            "candidate": [
+              1776451400,
+              1988894635,
+              1848518160
+            ]
+          },
+          "median_change_percent": 0.5726092725463428
+        }
+      },
+      "x64_addresses": {
+        "x64-symbols-candidate.log": [
+          "000000014005f6a0 T x86_core_cpu_execution_refresh",
+          "00000001400640d0 T x86_core_cpu_primary_source_instruction_cost"
+        ],
+        "x64-symbols-reference.log": [
+          "000000014005f6a0 T x86_core_cpu_execution_refresh",
+          "00000001400640d0 T x86_core_cpu_primary_source_instruction_cost"
+        ]
+      },
+      "x86_work": {
+        "0": {
+          "cycles": {
+            "reference": [
+              1583245555,
+              1422568968,
+              1454944477
+            ],
+            "candidate": [
+              1399796801,
+              1338477287,
+              1324870353
+            ]
+          },
+          "median_change_percent": -8.004923338390736
+        },
+        "1": {
+          "cycles": {
+            "reference": [
+              3341923178,
+              2909996522,
+              2900216734
+            ],
+            "candidate": [
+              2962636463,
+              2898596377,
+              2957907338
+            ]
+          },
+          "median_change_percent": 1.6464217615996146
+        },
+        "2": {
+          "cycles": {
+            "reference": [
+              2416867971,
+              2428210031,
+              2268864383
+            ],
+            "candidate": [
+              2477264320,
+              2223303696,
+              2383142370
+            ]
+          },
+          "median_change_percent": -1.3954258736792235
+        }
+      },
+      "x86_addresses": {
+        "x86-symbols-candidate.log": [
+          "0045a7b0 T _x86_core_cpu_execution_refresh",
+          "0045f640 T _x86_core_cpu_primary_source_instruction_cost"
+        ],
+        "x86-symbols-reference.log": [
+          "0045a7b0 T _x86_core_cpu_execution_refresh",
+          "0045f640 T _x86_core_cpu_primary_source_instruction_cost"
+        ]
+      }
+    }
+  },
+  "scratch_hashes": {
+    "actual-status.json": {
+      "bytes": 2276,
+      "sha256": "cdf0e5a6ecbd0c78c876f28765c1b32503338d18e3b433691471a5d91b6e1ea0"
+    },
+    "actual-workload.c": {
+      "bytes": 4634,
+      "sha256": "0f9ffe17a9add73a48603e3e18e5a725b0672de50595ede3aa0bee59a7318244"
+    },
+    "actual.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual.out": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual.py": {
+      "bytes": 4290,
+      "sha256": "6b39a6a269f2e39cbfce431d6abf01f2df93d42188712836c2ec691ba018c426"
+    },
+    "archive.py": {
+      "bytes": 2714,
+      "sha256": "e3417f456fc8b8659377aca9c8d926bf05654288f53816897be169e49b9c1f20"
+    },
+    "candidate-original.c": {
+      "bytes": 238443,
+      "sha256": "e637abab8166027f3b30e59e298ae06cce5c4084aedc5d66a72fba0f470068e7"
+    },
+    "candidate.c": {
+      "bytes": 241053,
+      "sha256": "30de84b7a5b310f44f5f713d251e485c356488b4e88027064216f717c8534e43"
+    },
+    "combined-actual.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined-actual.out": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined-screen.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined-screen.out": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "order.py": {
+      "bytes": 2526,
+      "sha256": "0737776965ed15e4070f918bbb8426e96f1e3e35b64df43880277c16963f949c"
+    },
+    "ordered.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ordered.out": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reference.c": {
+      "bytes": 241023,
+      "sha256": "2d5e423488ab5fe55ef6f3226d5647729c43ac347b4f32c634ef98c9447f7b15"
+    },
+    "runner.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "runner.out": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "screen.c": {
+      "bytes": 4022,
+      "sha256": "c14c4d03739f1e4a3343ba424ebe50cc54b3ce221cfa1ae7fd8eff7ee5a76042"
+    },
+    "screen.py": {
+      "bytes": 4448,
+      "sha256": "ef08f56b68e056bbe272aaa32d2186b6e81e3d18aa10cd15c1147b40ef20a0e1"
+    },
+    "sections.err": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections.out": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "status.json": {
+      "bytes": 986,
+      "sha256": "4083f2f34a7dbf3136fbf52592f932670b13c08d35673660df4993a8898e8c2c"
+    },
+    "x64-actual-0-reference.log": {
+      "bytes": 234,
+      "sha256": "1fca1b0526d5b65c139f8a6927390ba9cdae0c9c3cf499573e8945fac51ee23d"
+    },
+    "x64-actual-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "606c99f2c2973182066490a2703cd7246576c1d782e25846fde8c80b72a7493b"
+    },
+    "x64-actual-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "1be8b0cab3048fb51ea90dc1929bd874fe63c8ba364deaaefa54415a08576815"
+    },
+    "x64-actual-3-reference.log": {
+      "bytes": 234,
+      "sha256": "b57697af465fef84f970d385d1621587e529f23db4acac09c39eb7ff97ca4989"
+    },
+    "x64-actual-candidate.exe": {
+      "bytes": 790585,
+      "sha256": "a1348039f22147594649aacb971dd75e0aec3119ab80fc6b13a2bcc479b20660"
+    },
+    "x64-actual-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-actual-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-actual-reference.exe": {
+      "bytes": 790564,
+      "sha256": "b9efa1fda02fc342a6b2001ad18a60014e04bb4b0802993240127aab935d5654"
+    },
+    "x64-candidate-model.o": {
+      "bytes": 101965,
+      "sha256": "413bf925a0c1b8f195536384119901b52d4dc635e0b2f5981cecede37ae904a5"
+    },
+    "x64-candidate.o": {
+      "bytes": 126570,
+      "sha256": "f3db1081e9294d9c982b03cd57fcdf44112e769a9257fa728af7a1da5eba375d"
+    },
+    "x64-compile-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-compile-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-cpu_instructions.c.obj.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-cpu_instructions.c.obj.o": {
+      "bytes": 536092,
+      "sha256": "7a8e262c9f77670eea8a4d6a32db6699b9e07f3554285203c197aec8f4a7c490"
+    },
+    "x64-link.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-memory.c.obj.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-memory.c.obj.o": {
+      "bytes": 35423,
+      "sha256": "2a32ee44353fc659b3c12915a7d2bccac0743dfd7f5c2fd3bd2682e9e102437f"
+    },
+    "x64-model-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-model-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x64-proof.log": {
+      "bytes": 800,
+      "sha256": "fbb0ccb22161a47012fae5c6abbb5c56ea9b3d1f1caeccf7fd4f6f8950367b65"
+    },
+    "x64-reference-model.o": {
+      "bytes": 101912,
+      "sha256": "1564c57114183e50b4a701376a8ede4b51236237e7d4a9003e9b7581ecb27893"
+    },
+    "x64-reference.o": {
+      "bytes": 126538,
+      "sha256": "98888df660fe4a2f8e98de4bf8a14581b1f7131f2042bdb8a3e065360f86721f"
+    },
+    "x64-screen.exe": {
+      "bytes": 846688,
+      "sha256": "b2570700bfa3cdc69981d09cb94f4d64dad8b5844ea1b25b07823cf62f7f844b"
+    },
+    "x86-actual-0-reference.log": {
+      "bytes": 234,
+      "sha256": "08d93351355e6116a88fc1982300ba6539048b91317b87fbc498a0bacc3bdd5b"
+    },
+    "x86-actual-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "0de3c73e7fdba6cc686f6ebb35a7c2cc150fe91f2ed50ddb3f5d41135870c80c"
+    },
+    "x86-actual-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "0df92fc9214640f310db20d848ad2de9e580ea33499111cc0247cc2c2815b37a"
+    },
+    "x86-actual-3-reference.log": {
+      "bytes": 234,
+      "sha256": "41b8c21ec1eed3bd404fd35e28fde45bb1a68f538848f53beb3bbcd1aae87f4c"
+    },
+    "x86-actual-candidate.exe": {
+      "bytes": 744636,
+      "sha256": "face54395a51151c51cb5e286d45576142a5433894d717d6cf7fd9c68b437cab"
+    },
+    "x86-actual-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-actual-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-actual-reference.exe": {
+      "bytes": 747175,
+      "sha256": "a9e14e4ffe836b3ecdcc3f1d5f8f6eff4088f313fba36d0e9eb5f2e00a495cfd"
+    },
+    "x86-candidate-model.o": {
+      "bytes": 117128,
+      "sha256": "b8607951a90c1f4de6695c5d39f324c4401944b4c76e251181a3c97efa860fee"
+    },
+    "x86-candidate.o": {
+      "bytes": 127625,
+      "sha256": "520e0c80837cb227c620e2d69a54135f0c3d398e716603d151c9a82ceddda7b7"
+    },
+    "x86-compile-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-compile-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-cpu_instructions.c.obj.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-cpu_instructions.c.obj.o": {
+      "bytes": 460088,
+      "sha256": "8518709d6ddd0e36c437a02018a84e718fa5fa4e9b338771b7b63d808e333bc2"
+    },
+    "x86-link.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-memory.c.obj.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-memory.c.obj.o": {
+      "bytes": 29680,
+      "sha256": "bad49fae70360a0a6121517cbd41f43cf25918871580e1ece7d9de719fb1c1f5"
+    },
+    "x86-model-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-model-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86-proof.log": {
+      "bytes": 800,
+      "sha256": "59e4a62c57ef5a22d9785d6cdb171f7bc4844ea8a3c7b92cfbccbef242f05cdf"
+    },
+    "x86-reference-model.o": {
+      "bytes": 119835,
+      "sha256": "7c49fc21cbfdc26d0fee45551f8a981e692adfdbb63737af9913725fba506485"
+    },
+    "x86-reference.o": {
+      "bytes": 130385,
+      "sha256": "75f10d20f8d3ce7c3517d52c4ec4358e5708d3181b8d766babd02040e9148cc5"
+    },
+    "x86-screen.exe": {
+      "bytes": 834865,
+      "sha256": "dd07495e28c98b645fd7115c70056554c7b463672ae9a2f49b426d810484ecd2"
+    },
+    "combined/actual-status.json": {
+      "bytes": 2069,
+      "sha256": "ad1a856e201b590be05d082d4dcd295fc0dd0a9e63a306e714e414c8a933a4ef"
+    },
+    "combined/actual-workload.c": {
+      "bytes": 4634,
+      "sha256": "0f9ffe17a9add73a48603e3e18e5a725b0672de50595ede3aa0bee59a7318244"
+    },
+    "combined/candidate-original.c": {
+      "bytes": 237895,
+      "sha256": "5a02d724061a1e0caef89849790939c9e49a3ffdfd37ea7f3f110172579f1ca7"
+    },
+    "combined/candidate.c": {
+      "bytes": 240505,
+      "sha256": "385e24e7b6a053135b45c23c48c14dd8f0c4e25d83605454f3cf12ffd2f53bfd"
+    },
+    "combined/reference.c": {
+      "bytes": 241023,
+      "sha256": "2d5e423488ab5fe55ef6f3226d5647729c43ac347b4f32c634ef98c9447f7b15"
+    },
+    "combined/screen.c": {
+      "bytes": 4022,
+      "sha256": "c14c4d03739f1e4a3343ba424ebe50cc54b3ce221cfa1ae7fd8eff7ee5a76042"
+    },
+    "combined/status.json": {
+      "bytes": 987,
+      "sha256": "a3006f16758405f052ae2f412680447cfcbb62f406ada1e9f22322129a24c3fd"
+    },
+    "combined/x64-actual-0-reference.log": {
+      "bytes": 234,
+      "sha256": "a907d46bd7d64672e71ed32540b45402a71187b51b471c5b9c3d56a8a32cd3c1"
+    },
+    "combined/x64-actual-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "6fc18fab5a87386810f257ac47277393e42278d51315d0fba64b439068e33421"
+    },
+    "combined/x64-actual-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "edd1fcd62c437515b3e2ecbae2e9e2f8b22d59b17e0f532acee166b8b11301ec"
+    },
+    "combined/x64-actual-3-reference.log": {
+      "bytes": 234,
+      "sha256": "8fbe9a7d942e8107a68f458b9715644658e6c68c966f2638a46838a9445c548c"
+    },
+    "combined/x64-actual-candidate.exe": {
+      "bytes": 790585,
+      "sha256": "b99f237fe38be000c3000da28374150b3f1c3ce6f73066f7ab7b8186ef9a4069"
+    },
+    "combined/x64-actual-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x64-actual-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x64-actual-reference.exe": {
+      "bytes": 790564,
+      "sha256": "12b57982a7bc6e30173ad339baf5bf0ee4910bea8f0b96e68d0ff58e52a99d6e"
+    },
+    "combined/x64-candidate-model.o": {
+      "bytes": 102093,
+      "sha256": "f26ae2ff2f888794b4a0c030da40a721f3ea3ea46ddf786b7961757a90d4a544"
+    },
+    "combined/x64-candidate.o": {
+      "bytes": 126708,
+      "sha256": "c0bc665b5fbb37f4c94cedab4b41cf13f3464a2e36d0c8bef3455933618bbf5e"
+    },
+    "combined/x64-compile-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x64-compile-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x64-link.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x64-model-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x64-model-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x64-proof.log": {
+      "bytes": 800,
+      "sha256": "2b88ccbe89a9f8b3a339b5070d6dce3e7010f7489fd012217ec7b3a39feb7006"
+    },
+    "combined/x64-reference-model.o": {
+      "bytes": 101912,
+      "sha256": "1564c57114183e50b4a701376a8ede4b51236237e7d4a9003e9b7581ecb27893"
+    },
+    "combined/x64-reference.o": {
+      "bytes": 126538,
+      "sha256": "98888df660fe4a2f8e98de4bf8a14581b1f7131f2042bdb8a3e065360f86721f"
+    },
+    "combined/x64-screen.exe": {
+      "bytes": 846688,
+      "sha256": "9089adc4ce2b678ca74276f27dde06e71932d3dca5c2af546e428708836d1b52"
+    },
+    "combined/x86-actual-0-reference.log": {
+      "bytes": 234,
+      "sha256": "f0f42da3db47554cfbaceb99411fcc77f59ac68f93aaa55d1668bb065d7385a7"
+    },
+    "combined/x86-actual-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "749458eb0c8cd55f9a572f45fdbf7c0d387b1e2ba2e7a639572d09005e236bb8"
+    },
+    "combined/x86-actual-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "a06461a68b5f966fc89db8e00d7c1f9d13e79b9cdec958b38b5a7c5c2c10e0b0"
+    },
+    "combined/x86-actual-3-reference.log": {
+      "bytes": 234,
+      "sha256": "c5ade94d0098d45071e0195905ee4ba54b445cc3bd361e2862b819ff9afb2d97"
+    },
+    "combined/x86-actual-candidate.exe": {
+      "bytes": 744636,
+      "sha256": "47f773c71447d683fed5c1c04d072492b200dd51de009bfe4f859cc5652fcf6e"
+    },
+    "combined/x86-actual-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x86-actual-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x86-actual-reference.exe": {
+      "bytes": 747175,
+      "sha256": "4bc1b9b1c146f3bb5ba89712f43ec778c58a1618e33a9caee3dca3b1078d021d"
+    },
+    "combined/x86-candidate-model.o": {
+      "bytes": 117236,
+      "sha256": "bf819f00b4de243e5212473d9ef1b815a320a7d71c42219b87fd7a0ede143476"
+    },
+    "combined/x86-candidate.o": {
+      "bytes": 127743,
+      "sha256": "0f22933527145443b56ad0bab2734d77fb34e9c4044be65bbe6cc41ffcaea5da"
+    },
+    "combined/x86-compile-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x86-compile-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x86-link.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x86-model-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x86-model-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "combined/x86-proof.log": {
+      "bytes": 800,
+      "sha256": "930c6b99642b24642bed59af998aaeb577fad99ba33aa0234e2eb987f8e09161"
+    },
+    "combined/x86-reference-model.o": {
+      "bytes": 119835,
+      "sha256": "7c49fc21cbfdc26d0fee45551f8a981e692adfdbb63737af9913725fba506485"
+    },
+    "combined/x86-reference.o": {
+      "bytes": 130385,
+      "sha256": "75f10d20f8d3ce7c3517d52c4ec4358e5708d3181b8d766babd02040e9148cc5"
+    },
+    "combined/x86-screen.exe": {
+      "bytes": 835377,
+      "sha256": "e0aa7153d0c692cf773b86ee5039aef64ed17fc2012f2bc35175d0b3465a862c"
+    },
+    "ordered/status.json": {
+      "bytes": 2320,
+      "sha256": "44fa3f39e528e279c90a1ded9cc6089261b77a2f7957dfa943d2a358f40a65c0"
+    },
+    "ordered/x64-candidate.exe": {
+      "bytes": 790585,
+      "sha256": "e7434764660046d255aef940f067a47bf74101b30a12d3d2af2add37d9ba0444"
+    },
+    "ordered/x64-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ordered/x64-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ordered/x64-reference.exe": {
+      "bytes": 790564,
+      "sha256": "ff77d0f6c8426af1aaf01f5ae038b378dd905a6c4c037c255e8fcf2b834c626a"
+    },
+    "ordered/x64-symbols-candidate.log": {
+      "bytes": 177255,
+      "sha256": "55e6f969b355f47a6787739110d40148f84c05acfdc3d14cfda446b842b297d1"
+    },
+    "ordered/x64-symbols-reference.log": {
+      "bytes": 177255,
+      "sha256": "3d28eb6d107386ce089006e34ebffe5335b838404b144e279f0d4ec046b98538"
+    },
+    "ordered/x64-work-0-reference.log": {
+      "bytes": 234,
+      "sha256": "5d6cc72124276ed6d6fb403c148606c1902d8832f30369bf02d3c9f3a4ffb956"
+    },
+    "ordered/x64-work-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "4202eb71e58c78f2cb55d263a750064916b6f28ff2b0365b056774bb46d61912"
+    },
+    "ordered/x64-work-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "e775f018d7752311625f80df9dd7a3d1ee323224e7d8557dbbb4b408198871bb"
+    },
+    "ordered/x64-work-3-reference.log": {
+      "bytes": 234,
+      "sha256": "e2be659e94bf701a9792cca6c2dc26c44ff87829464f37061989745202c3c50a"
+    },
+    "ordered/x64-work-4-reference.log": {
+      "bytes": 234,
+      "sha256": "00d4145b7ae07f43affb5b52a8b581e70cb84bc8cd0e642494be5695494a05fe"
+    },
+    "ordered/x64-work-5-candidate.log": {
+      "bytes": 234,
+      "sha256": "07e978859736219e3fefac4a24607b8e41f0b93d67435d94164e074c64ee7f4a"
+    },
+    "ordered/x86-candidate.exe": {
+      "bytes": 744636,
+      "sha256": "ce1b94c9cf9861440fb503f944049f1c8f7d519cdb8915df595be3d661505b0d"
+    },
+    "ordered/x86-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ordered/x86-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ordered/x86-reference.exe": {
+      "bytes": 747175,
+      "sha256": "58d29e18000bd4680bf0ecf73faf820ca63c381be6667cd3733de5be6355efef"
+    },
+    "ordered/x86-symbols-candidate.log": {
+      "bytes": 82630,
+      "sha256": "2604af105266ef6f48cc0adb1ddded8bb1c1f619672c316d554d84d6e35727b0"
+    },
+    "ordered/x86-symbols-reference.log": {
+      "bytes": 82630,
+      "sha256": "c599c98bf4d21618922ff91012ca83fc1a2fcf4237a4976421d4023f2dbceb0f"
+    },
+    "ordered/x86-work-0-reference.log": {
+      "bytes": 234,
+      "sha256": "10d5c15a97cac4aab3a52b58283dd4ab571252115ca2f64ad430270d9c1ced1a"
+    },
+    "ordered/x86-work-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "11fe5727fc4f2932e9c8324e351d8cdc633e5ae8d1ff3a3c4151664a30069c18"
+    },
+    "ordered/x86-work-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "cabdeddb11b241a09d763ae6ceaa13442541a0982927723b1a43fa12a7d67b18"
+    },
+    "ordered/x86-work-3-reference.log": {
+      "bytes": 234,
+      "sha256": "6b8dbef1d2600ab552f7ab986e454ea75767b6b33d2cbea24f30566c04f24b2b"
+    },
+    "ordered/x86-work-4-reference.log": {
+      "bytes": 234,
+      "sha256": "2e0c882dbbed75b2ce96882dd86979c0c426aacc0a83ab96b02ecc9989051d8f"
+    },
+    "ordered/x86-work-5-candidate.log": {
+      "bytes": 234,
+      "sha256": "1a5b5b49b68f699044e17d7ddfc876ea6036795c0cf93e559832b260e20518e1"
+    },
+    "sections/status.json": {
+      "bytes": 2765,
+      "sha256": "81783014a6a529c3cdf4665ac974a6b74193332046589ee79f1f131a68820a66"
+    },
+    "sections/x64-candidate-model.o": {
+      "bytes": 124909,
+      "sha256": "ef55c83c5a939ca7d64a6e568fa438d1915e49c13c15c3b0530493b93db9d176"
+    },
+    "sections/x64-candidate.exe": {
+      "bytes": 801239,
+      "sha256": "bc8a9250babba06c1731c7e87b1e5d049968f91459cd76c150236a90d31b1297"
+    },
+    "sections/x64-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x64-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x64-model-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x64-model-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x64-reference-model.o": {
+      "bytes": 124718,
+      "sha256": "d7de96bdbf4d0f2f0c5fa3f299b83497d3949bab560cb4789d71089e50611623"
+    },
+    "sections/x64-reference.exe": {
+      "bytes": 801218,
+      "sha256": "d2eeb58475349144cbc9b3912c1c4c2b8ce38644403ae1efb99b619a9f4de075"
+    },
+    "sections/x64-symbols-candidate.log": {
+      "bytes": 185879,
+      "sha256": "038ec79d183a0c8e7ef33613e634f3df782213341f38e54a676d949506af7492"
+    },
+    "sections/x64-symbols-reference.log": {
+      "bytes": 185879,
+      "sha256": "982f8e30777198616cebf1e048ed0c3a72b4e1967922f59d0645ff8c27d613a0"
+    },
+    "sections/x64-work-0-reference.log": {
+      "bytes": 234,
+      "sha256": "c724e6a86751ba3bb8ce20ee2a3f6f94649ae314c8c029924a9a524fb2be6d61"
+    },
+    "sections/x64-work-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "46250aa356575dd0d28a814d7bfe1dd1cf71d2887c405b1ed26ac52d2473447b"
+    },
+    "sections/x64-work-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "f0f04ee844426cb4716b246640fe295410a7db367bf9044822721b7f25085f62"
+    },
+    "sections/x64-work-3-reference.log": {
+      "bytes": 234,
+      "sha256": "a94e0c1d5e62225b6a70032efbc7c60bfdf07dc2adb9af90e79448c726d1f7d5"
+    },
+    "sections/x64-work-4-reference.log": {
+      "bytes": 234,
+      "sha256": "df0ae1a57e49d5203838dbab23a0e2fbbf44a2353e037d15af44286bc495d6d0"
+    },
+    "sections/x64-work-5-candidate.log": {
+      "bytes": 234,
+      "sha256": "10111e98c7f91e79fd0a174b9abb95842ab3cb8daa27524dece5910cee05813a"
+    },
+    "sections/x86-candidate-model.o": {
+      "bytes": 126984,
+      "sha256": "fe11f4b1b508c9528ca87ce24c941831f864a7920e8757a6b61f47f561509968"
+    },
+    "sections/x86-candidate.exe": {
+      "bytes": 748954,
+      "sha256": "84532eba28c798bedafdd9a225ba697ce87c9f1befbbdd437fb6afdbf9fc6d1c"
+    },
+    "sections/x86-link-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x86-link-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x86-model-candidate.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x86-model-reference.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sections/x86-reference-model.o": {
+      "bytes": 129605,
+      "sha256": "0b66d08872580f1315e1cc14af833b9f702f1168e211fe9efe3f1fa369d85adc"
+    },
+    "sections/x86-reference.exe": {
+      "bytes": 751493,
+      "sha256": "0d453c6d6f66b4fd6a4a85bbd1b498cde7c273f61a654d74a9f4f2b8b1972468"
+    },
+    "sections/x86-symbols-candidate.log": {
+      "bytes": 85676,
+      "sha256": "d2e8ca21e74019fb9a05b48c165515af1f2265ad776935df23580d1f2f7a5493"
+    },
+    "sections/x86-symbols-reference.log": {
+      "bytes": 85676,
+      "sha256": "942554afb40f65dc9be320781c6b1282bba3bd71c1968a3c06e5a2e315e778aa"
+    },
+    "sections/x86-work-0-reference.log": {
+      "bytes": 234,
+      "sha256": "886b918f42bdbf02d148dee5869ec439dceb890a11905ca086e5875020b37a26"
+    },
+    "sections/x86-work-1-candidate.log": {
+      "bytes": 234,
+      "sha256": "d8eaa5409890ad43b0b41529c96aaf3a30a55e39ff53522779aa9fcc989ae6f7"
+    },
+    "sections/x86-work-2-candidate.log": {
+      "bytes": 234,
+      "sha256": "df3fb398f2e8e841ea588a9f95a42a60f9f5c3341558b1914de0bbf0e1301566"
+    },
+    "sections/x86-work-3-reference.log": {
+      "bytes": 234,
+      "sha256": "b8f86f177248d86370edcf8eae111e8e8bad0c9f547102e17e775388cd14d93a"
+    },
+    "sections/x86-work-4-reference.log": {
+      "bytes": 234,
+      "sha256": "efff3ec88dbd0ff1aaca6679a33d01d30f40c2aaf6c5a425b1303deb8271ab5a"
+    },
+    "sections/x86-work-5-candidate.log": {
+      "bytes": 234,
+      "sha256": "0589bf0fd1b36355555a469d03f32663cfc3f8a67aa109ec37d24e7d888fae0c"
+    }
+  },
+  "selected_patch": "--- src/x86-core/cpu/cpu_timing_model.c\n+++ src/x86-core/cpu/cpu_timing_model.c\n@@ -1104,19 +1104,6 @@\n     }\n }\n \n-static x86_core_cpu_source_transfer_plan\n-    x86_core_cpu_source_timing_primary_transfer_plan(\n-        const x86_core_cpu_primary_timing_shape *shape)\n-{\n-    x86_core_cpu_source_transfer_plan plan = {0};\n-\n-    if (shape == LIB_NULL) return plan;\n-    plan.form = shape->form;\n-    plan.word_transfers = x86_core_cpu_source_timing_primary_word_transfers(shape);\n-    plan.complete = LIB_TRUE;\n-    return plan;\n-}\n-\n /* This is intentionally an encoding classifier, not an instruction-handler\n  * classifier.  A shared handler does not make r/m read, r/m write, and\n  * register forms one timing row. */\n@@ -1867,22 +1854,23 @@\n     lib_u8 opcode;\n     lib_u64 ticks;\n     lib_u8 transfers;\n-    x86_core_cpu_source_transfer_plan transfer_plan;\n     lib_i32 segment_override;\n     lib_i32 lock_prefix;\n     lib_i32 memory;\n \n     if (context == LIB_NULL || out_ticks == LIB_NULL) return 0;\n     data = &context->instructions->data;\n-    segment_override = x86_core_cpu_8086_timing_has_segment_override(data,\n-        prefixes);\n-    lock_prefix = x86_core_cpu_instruction_has_lock_prefix(data, prefixes);\n+    const lib_bool uses_386_ledger = cpu_profile_has_386_semantics(context->cpu_profile);\n+    segment_override = !uses_386_ledger &&\n+        x86_core_cpu_8086_timing_has_segment_override(data, prefixes);\n+    lock_prefix = !uses_386_ledger &&\n+        x86_core_cpu_instruction_has_lock_prefix(data, prefixes);\n     if (prefixes >= data->oplen ||\n         (prefixes != 0u &&\n-            ((cpu_profile_has_386_semantics(context->cpu_profile) &&\n+            ((uses_386_ledger &&\n                 !x86_core_cpu_80386_timing_has_source_prefixes(data,\n                     prefixes)) ||\n-             (!cpu_profile_has_386_semantics(context->cpu_profile) &&\n+             (!uses_386_ledger &&\n                 !segment_override && !lock_prefix)))) {\n         return 0;\n     }\n@@ -1981,7 +1969,7 @@\n         *out_ticks = 1u;\n         return 1;\n     }\n-    if (cpu_profile_has_386_semantics(context->cpu_profile) && !data->flagLock) {\n+    if (uses_386_ledger && !data->flagLock) {\n         switch (opcode) {\n         case 0xd7u:\n             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_XLAT;\n@@ -2123,9 +2111,8 @@\n     if (!x86_core_cpu_source_timing_primary_shape(data, prefixes, &shape)) {\n         return 0;\n     }\n-    transfer_plan = x86_core_cpu_source_timing_primary_transfer_plan(&shape);\n-    if (!transfer_plan.complete) return 0;\n-    transfers = transfer_plan.word_transfers;\n+    transfers = uses_386_ledger ? 0u :\n+        x86_core_cpu_source_timing_primary_word_transfers(&shape);\n \n     switch (context->cpu_profile) {\n     case X86_CORE_CPU_PROFILE_8086:\n@@ -2222,7 +2209,7 @@\n         }\n         if (shape.memory) {\n             ticks += x86_core_cpu_8086_timing_effective_address(data, prefixes);\n-            ticks += (lib_u64)transfer_plan.word_transfers *\n+            ticks += (lib_u64)transfers *\n                 (context->cpu_profile == X86_CORE_CPU_PROFILE_8088 ?\n                 X86_CORE_CPU_8086_ODD_WORD_TICKS :\n                 x86_core_cpu_8086_timing_odd_word(data));\n@@ -2536,7 +2523,7 @@\n     default:\n         return 0;\n     }\n-    context->timing_result.form_id = (lib_u32)transfer_plan.form;\n+    context->timing_result.form_id = (lib_u32)shape.form;\n     *out_ticks = ticks;\n     return 1;\n }\n"
+}
