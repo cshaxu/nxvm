@@ -105,11 +105,14 @@ lib_status myob300_card_register_write(myob300_card *card, lib_u8 index, lib_u8 
 /* ROM 1.0 ABA reads common space through both F4/81/FD and BC/C2/00.
  * Selection priority and the complementary attribute mode are modeled. */
 static lib_bool myob300_card_resolve(const myob300_card *card, lib_u32 address,
-    const lib_u8 **out_byte)
+    lib_uptr *bytes, const lib_u8 **out_byte)
 {
     const lib_u32 guest_page = address >> MYOB300_CARD_PAGE_SHIFT;
+    const lib_u32 page_offset = address & (MYOB300_CARD_PAGE_BYTES - 1u);
+    const lib_u32 remaining = MYOB300_CARD_PAGE_BYTES - page_offset;
     lib_size offset;
 
+    if (*bytes > remaining) *bytes = remaining;
     *out_byte = LIB_NULL;
     for (lib_size i = 0u; i < MYOB300_CARD_WINDOW_COUNT; ++i) {
         const lib_u8 *window = card->windows + i * MYOB300_CARD_WINDOW_REGISTER_COUNT;
@@ -119,11 +122,17 @@ static lib_bool myob300_card_resolve(const myob300_card *card, lib_u32 address,
         if ((window[0] & MYOB300_CARD_WINDOW_ENABLED) == 0u ||
             (window[0] & MYOB300_CARD_PAGE_MASK) != guest_page) continue;
         offset = (((lib_u32)(window[1] & MYOB300_CARD_PAGE_MASK) << 8u) | window[2]) *
-            MYOB300_CARD_PAGE_BYTES + (address & (MYOB300_CARD_PAGE_BYTES - 1u));
+            MYOB300_CARD_PAGE_BYTES + page_offset;
         image = common ? &card->common : &card->attribute;
-        if (!common && (offset & 1u) != 0u) return LIB_TRUE;
-        if (!common) offset >>= 1u;
-        if (offset < image->bytes) *out_byte = image->data + offset;
+        if (!common) {
+            *bytes = 1u;
+            if ((offset & 1u) != 0u) return LIB_TRUE;
+            offset >>= 1u;
+        }
+        if (offset < image->bytes) {
+            *out_byte = image->data + offset;
+            if (*bytes > image->bytes - offset) *bytes = image->bytes - offset;
+        }
         return LIB_TRUE;
     }
     if (address >= MYOB300_CARD_BOOT_START && card->common.data != LIB_NULL) {
@@ -153,10 +162,19 @@ static lib_status myob300_card_transfer(const myob300_card *card, lib_u32 physic
     if (physical < MYOB300_CARD_LEGACY_START || physical >= MYOB300_CARD_LEGACY_END ||
         bytes == 0u || bytes > MYOB300_CARD_LEGACY_END - physical)
         return LIB_STATUS_UNSUPPORTED;
-    for (lib_uptr i = 0u; i < bytes; ++i) {
-        if (!myob300_card_resolve(card, physical + (lib_u32)i, &source))
+    for (lib_uptr i = 0u; i < bytes;) {
+        lib_uptr span = bytes - i;
+
+        if (!myob300_card_resolve(card, physical + (lib_u32)i, &span, &source))
             return LIB_STATUS_UNSUPPORTED;
-        if (destination != LIB_NULL) destination[i] = source == LIB_NULL ? 0xffu : *source;
+        if (destination != LIB_NULL) {
+            if (source == LIB_NULL) lib_memory_set(destination + i, 0xffu, span);
+            else {
+                for (lib_uptr j = 0u; j < span; ++j)
+                    destination[i + j] = source[j];
+            }
+        }
+        i += span;
     }
     return LIB_STATUS_OK;
 }
@@ -177,6 +195,22 @@ static lib_status myob300_card_read(void *owner, lib_u32 physical, lib_uptr dest
 {
     (void)observe_only;
     return myob300_card_transfer(*(myob300_card *const *)owner, physical, bytes, (lib_u8 *)destination);
+}
+
+static lib_bool myob300_card_read_prefetch(void *owner, lib_u32 physical,
+    lib_uptr destination, lib_u8 bytes)
+{
+    const myob300_card *card = *(myob300_card *const *)owner;
+    const lib_u8 *source;
+    lib_uptr span = bytes;
+
+    if (physical < MYOB300_CARD_LEGACY_START || physical >= MYOB300_CARD_LEGACY_END ||
+        bytes > MYOB300_CARD_LEGACY_END - physical ||
+        !myob300_card_resolve(card, physical, &span, &source) ||
+        span != bytes || source == LIB_NULL)
+        return LIB_FALSE;
+    lib_memory_copy((void *)destination, source, bytes);
+    return LIB_TRUE;
 }
 
 static lib_status myob300_card_write(void *owner, lib_u32 physical, lib_uptr source,
@@ -216,6 +250,9 @@ lib_status myob300_card_install(myob300_card *card, x86_core_machine *core)
         card->legacy_routes[i] = card;
         status = x86_core_machine_install_memory_device_routes(core, &placeholder, 1u,
             LIB_NULL, LIB_NULL, &card->legacy_routes[i]);
+        if (status == LIB_STATUS_OK)
+            status = x86_core_machine_set_memory_prefetch_read(core, &card->legacy_routes[i],
+                myob300_card_read_prefetch);
     }
     if (status == LIB_STATUS_OK) {
         card->core = core;
