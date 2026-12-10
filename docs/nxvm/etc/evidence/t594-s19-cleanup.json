@@ -1,0 +1,31 @@
+{
+  "preview": [
+    {
+      "Target": "t594-s18",
+      "Bytes": 669386,
+      "Files": 21,
+      "Deleted": false
+    },
+    {
+      "Target": "t594-s19",
+      "Bytes": 361189,
+      "Files": 14,
+      "Deleted": false
+    }
+  ],
+  "owned_processes_exited": true,
+  "cleanup": [
+    {
+      "Target": "t594-s18",
+      "Bytes": 669386,
+      "Files": 21,
+      "Deleted": true
+    },
+    {
+      "Target": "t594-s19",
+      "Bytes": 361189,
+      "Files": 14,
+      "Deleted": true
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Supporting Documentation Index
 
+T594 S19: [RTC periodic arithmetic](evidence/t594-s19-rtc-periodic-release.md)
+and its [release receipt](evidence/t594-s19-rtc-periodic-release.json) record
+the selected shift implementation, dual-width full qualification and sixteen
+published artifacts. The desktop latency target remains open.
+
 T594 S18: [Device calculation research](evidence/t594-s18-device-calculation-research.md)
 and its [receipt](evidence/t594-s18-device-calculation-research.json) select
 RTC shift-based periodic arithmetic and retain the distinct keyboard/page

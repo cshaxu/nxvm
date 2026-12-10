@@ -6,7 +6,10 @@
 rate representation: +15/-17 projected production lines, no new state/API,
 both widths equivalent across the finite register/phase/advance matrix.
 No-PGO periodic-query cycles improve; this is not a desktop speed claim.
-S19 receives implementation. KBC cross-call snapshots and combining physical
+S19 [implements and qualifies](t594-s19-rtc-periodic-release.md) this exact
+candidate, with source +15/-17, no test-source growth, complete dual-width
+unit/integration receiving and sixteen releases. No new desktop speed claim
+is made. KBC cross-call snapshots and combining physical
 geometry masks with route proofs are not selected; their distinct live-state
 and invalidation meanings remain explicit.
 
