@@ -457,3 +457,21 @@ non-PGO equivalence and receiving results. Windows x64 Program Manager
 improved from 60.875 s to 50.500 s and the same icon checkpoint from 80.969 s
 to 69.047 s. Mouse latency is not qualified. First-DIR remains above one second.
 S12 is closed; T594 remains open. The RTC desktop hotspot is the next receiver.
+
+## S13 RTC alarm search release and closure
+
+Coordinator actual-change review accepted release 6ee8347e5 under the owner's
+2026-12-10 automatic optimization acceptance authorization. Shared dd10ef8e2
+changes only the existing RTC query and existing test: production +29/-0,
+test +63/-0; two manifest hashes change. The valid-alarm/DST search and malformed
+time fallback remain necessary, separate semantics. No state or API is added.
+All sixteen EXEs were published, verified and pushed. Each width passed
+716 unit and 48 integration cases. Fixed-work differential and complete encoding
+checks pass; [evidence](../etc/evidence/t594-s13-rtc-alarm-search.md) and
+[release receipt](../etc/evidence/t594-s13-rtc-release.json) preserve proof.
+The immediate x64 Windows pair reduces desktop-to-identical-icon process CPU
+time from 18.547 to 16.031 s, but does not establish an overall startup gain.
+DOS first DIR remains above one second; physical mouse/RDP latency and x86
+Windows timing are unmeasured. Actual source, artifacts and remote identity
+were reviewed, rather than relying on aggregate pass counts. S13 is closed.
+T594 remains open for the wider protected-mode execution/latency investigation.

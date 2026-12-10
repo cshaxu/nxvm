@@ -185,3 +185,11 @@ latency targets and release qualification still apply to implementation.
 The owner accepted S11 release d6550277d and confirmed improved DOS
 startup. The [release receipt](../etc/evidence/t594-s11-core-board-release.json)
 retains the x64 echo retest and the open first-DIR target.
+
+
+S13 was coordinator-accepted and closed at release 6ee8347e5 under the owner's
+automatic optimization acceptance authorization. The
+[RTC evidence](../etc/evidence/t594-s13-rtc-alarm-search.md) records the bounded
+search reduction and the immediate Windows comparison; the original latency
+targets remain open. The next research receiver is protected-mode execution
+and desktop work, using this released baseline.
