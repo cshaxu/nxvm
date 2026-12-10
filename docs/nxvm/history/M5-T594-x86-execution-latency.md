@@ -802,3 +802,19 @@ All task processes exited. Formal preview/apply cleanup removed 256 files and
 original assets and stable caches preserved. Documentation and whitespace gates
 pass. Delivery uses target-scoped Shared, MyNES, MyRaidenII and NXVM P commits,
 followed by the coordinator's governance closure.
+
+## S26 accepted and closed
+
+The coordinator reviewed pushed Shared 4b2834a28, MyNES df28f774a,
+MyRaidenII ce27da6f7 and NXVM b3224e608 against the original request and full
+packet. Actual source/test path enumeration contains only the timing model
+and its manifest. All sixteen final asset hashes and the source hash match the
+receipt; HEAD matches origin, and reviewed scratch is absent. No executable
+or configuration remains outside the accounted delivery.
+
+This accepts the bounded structural reduction under the owner's standing
+automatic policy, not the unfinished desktop-performance objective. The
+coordinator explicitly retains both adverse native measurements and the
+release/no-PGO discrepancy for fresh attribution within T594. No manual owner
+decision is pending. S26 closes after the governance push; T594 remains open
+with no successor implementation admitted by this closure.
