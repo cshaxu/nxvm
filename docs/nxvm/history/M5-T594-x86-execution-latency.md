@@ -670,3 +670,22 @@ stable caches and older inputs remain. Documentation/diff checks pass.
 
 S22 is closed. T594 stays open for the unresolved desktop execution objective;
 no active S remains until a new bounded investigation is admitted.
+
+## S23 research closure and S24 admission
+
+Coordinator actual-change review accepts the [research](../etc/evidence/t594-s23-ram-prefetch-research.md)
+and exact patch receipt under the owner's automatic optimization authorization.
+All four scratch run receipts complete on both widths; actual CPU work preserves
+1,549,105 retirements, 6,668,907 ticks and DX=15552. Guard, parity fault and
+existing ROM/A20/trace contracts pass. Source, permanent tests and all assets
+remain unchanged. No native desktop or full-repo qualification is claimed.
+
+The selected combined memory change is +6/-4, net +2 before comment updates.
+The fixed byte fold removes data-dependent work; ordinary RAM prefetch uses
+the existing span owner only without parity side effects. No new API/state or
+App branch. Measured variability and fold-only regression are explicit; no
+padding or alternate path is retained. S24 receives implementation, ordinary
+data-read regression, native icon receiving, memory PGO refresh and complete
+sixteen-artifact release qualification. Scratch is explicitly transferred to
+S24 with its bounded cleanup responsibility. No outside issue or user input is
+needed. S23 closes; T594 remains open with S24 as its one active packet.

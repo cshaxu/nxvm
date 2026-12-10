@@ -5073,3 +5073,11 @@ Both widths pass full unit/integration qualification and all sixteen artifacts
 are published. No CT-VGA variant remains pending or behind a switch; source
 and reference research scratch is archived by evidence and cleaned. Desktop
 latency remains open, with the S21 local and native limitations retained.
+
+## S23 RAM prefetch and parity
+
+[Research](t594-s23-ram-prefetch-research.md) selects the combined +6/-4 memory
+patch for S24. Span-only and fold-only are comparison arms, not pending alternate
+production paths. Original faultable scalar reads remain necessary; certified
+ordinary RAM uses the existing span operation. Generated-code and unfavorable
+timing evidence remain explicit. No desktop latency claim until receiving.

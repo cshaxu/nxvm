@@ -1384,3 +1384,5 @@ another principal document.
 
 - [T594 S22 CT-VGA release](evidence/t594-s22-ct-vga-release.md): selected planar arithmetic, full qualification and sixteen artifacts; [receipt](evidence/t594-s22-ct-vga-release.json).
 - [T594 S22 cleanup](evidence/t594-s22-cleanup.json): verified process exit and bounded S21/S22 scratch removal, preserving stable caches and original inputs.
+
+- [T594 S23 RAM prefetch research](evidence/t594-s23-ram-prefetch-research.md): guarded live RAM spans, exact parity arithmetic and no-PGO real CPU proof; [receipt](evidence/t594-s23-ram-prefetch-research.json).

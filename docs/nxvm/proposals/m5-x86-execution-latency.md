@@ -62,6 +62,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S21 | Attribute desktop operand and video-memory transaction cost | Follow actual CPU-to-Core-to-device reads/writes, prove any repeated-work reduction on fixed no-PGO workloads, preserve lanes/observation/ordering; use the icon phase as receiving evidence, not DIR alone. Bounded research before production selection. |
 | S22 | Consolidate CT-VGA planar write arithmetic | Install S21 V2 exactly, retain all chip and bus semantics, qualify dual-width complete tests and sixteen artifacts, audit and push cleanly. |
 | S23 | Resolve plain-RAM prefetch and parity arithmetic cost | Reuse the existing span mechanism with proven side-effect guards, exhaust byte parity alternatives, verify actual component/CPU paths without PGO on both widths and decide the bounded implementation batch. Research only. |
+| S24 | Qualify ordinary RAM prefetch and byte parity simplification | Install the S23 combined patch at its existing owner, extend existing regressions, qualify Windows icon receiving and full cached dual-width tests, publish all sixteen EXEs, audit and push cleanly. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -248,3 +249,5 @@ S22 is coordinator-accepted and closed at release 5a4eb74cf. The
 V2 source, full dual-width suites, sixteen artifacts and bounded cleanup.
 The desktop execution objective remains open; this selected candidate is now
 implemented, not pending in a second optimization queue.
+
+S23 is coordinator-accepted as research-only. Its [RAM prefetch review](../etc/evidence/t594-s23-ram-prefetch-research.md) selects the combined owner-local change and preserves unfavorable measurements. S24 is the sole implementation receiver; no desktop gain or new artifact is claimed by research.
