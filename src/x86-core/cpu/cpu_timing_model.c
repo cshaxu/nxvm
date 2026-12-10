@@ -1172,7 +1172,19 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
         out_shape->memory = LIB_FALSE;
         return 1;
     }
-    if (opcode <= 0x3du && (opcode & 7u) <= 5u) {
+    switch (opcode) {
+    case 0x00u: case 0x01u: case 0x02u: case 0x03u:
+    case 0x04u: case 0x05u: case 0x08u: case 0x09u:
+    case 0x0au: case 0x0bu: case 0x0cu: case 0x0du:
+    case 0x10u: case 0x11u: case 0x12u: case 0x13u:
+    case 0x14u: case 0x15u: case 0x18u: case 0x19u:
+    case 0x1au: case 0x1bu: case 0x1cu: case 0x1du:
+    case 0x20u: case 0x21u: case 0x22u: case 0x23u:
+    case 0x24u: case 0x25u: case 0x28u: case 0x29u:
+    case 0x2au: case 0x2bu: case 0x2cu: case 0x2du:
+    case 0x30u: case 0x31u: case 0x32u: case 0x33u:
+    case 0x34u: case 0x35u: case 0x38u: case 0x39u:
+    case 0x3au: case 0x3bu: case 0x3cu: case 0x3du:
         group = opcode >> 3u;
         if ((opcode & 7u) == 4u || (opcode & 7u) == 5u) {
             out_shape->form = group == 7u ?
@@ -1197,50 +1209,45 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
                 X86_CORE_CPU_SOURCE_TIMING_ALU_SUB_REGISTER_RM;
         }
         return 1;
-    }
-
-    if (opcode >= 0x80u && opcode <= 0x83u) {
+    case 0x80u: case 0x81u: case 0x82u: case 0x83u:
         group = (following >> 3u) & 7u;
         out_shape->form = group == 7u ?
             X86_CORE_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE :
             X86_CORE_CPU_SOURCE_TIMING_ALU_RM_IMMEDIATE;
         return 1;
-    }
-    if (opcode == 0x84u || opcode == 0x85u) {
+    case 0x84u: case 0x85u:
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_TEST_RM_REGISTER;
         return 1;
-    }
-    if (opcode == 0xa8u || opcode == 0xa9u) {
+    case 0xa8u: case 0xa9u:
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_TEST_ACCUMULATOR_IMMEDIATE;
         out_shape->memory = LIB_FALSE;
         return 1;
-    }
-    if (opcode == 0x86u || opcode == 0x87u) {
+    case 0x86u: case 0x87u:
         out_shape->form = memory ?
             X86_CORE_CPU_SOURCE_TIMING_XCHG_RM_REGISTER :
             X86_CORE_CPU_SOURCE_TIMING_XCHG_REGISTER;
         return 1;
-    }
-    if (opcode >= 0x91u && opcode <= 0x97u) {
+    case 0x91u: case 0x92u: case 0x93u: case 0x94u:
+    case 0x95u: case 0x96u: case 0x97u:
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_XCHG_REGISTER;
         out_shape->memory = LIB_FALSE;
         out_shape->word = LIB_TRUE;
         return 1;
-    }
-    if (opcode >= 0x40u && opcode <= 0x4fu) {
+    case 0x40u: case 0x41u: case 0x42u: case 0x43u:
+    case 0x44u: case 0x45u: case 0x46u: case 0x47u:
+    case 0x48u: case 0x49u: case 0x4au: case 0x4bu:
+    case 0x4cu: case 0x4du: case 0x4eu: case 0x4fu:
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_INC_DEC_REGISTER;
         out_shape->memory = LIB_FALSE;
         out_shape->word = LIB_TRUE;
         return 1;
-    }
-    if (opcode == 0xfeu || opcode == 0xffu) {
+    case 0xfeu: case 0xffu:
         group = (following >> 3u) & 7u;
         if (group > 1u) return 0;
         out_shape->form = memory ? X86_CORE_CPU_SOURCE_TIMING_INC_DEC_RM :
             X86_CORE_CPU_SOURCE_TIMING_INC_DEC_REGISTER;
         return 1;
-    }
-    if (opcode == 0xf6u || opcode == 0xf7u) {
+    case 0xf6u: case 0xf7u:
         group = (following >> 3u) & 7u;
         switch (group) {
         case 0u:
@@ -1270,43 +1277,38 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
             return 0;
         }
         return 1;
-    }
-    if (opcode == 0xc6u || opcode == 0xc7u) {
+    case 0xc6u: case 0xc7u:
         if (((following >> 3u) & 7u) != 0u) return 0;
         out_shape->form = memory ? X86_CORE_CPU_SOURCE_TIMING_MOV_RM_IMMEDIATE :
             X86_CORE_CPU_SOURCE_TIMING_MOV_IMMEDIATE;
         return 1;
-    }
-    if (opcode == 0x8du) {
+    case 0x8du:
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_LEA;
         return memory;
-    }
-    if (opcode == 0x27u || opcode == 0x2fu || opcode == 0x37u ||
-        opcode == 0x3fu) {
+    case 0x27u: case 0x2fu: case 0x37u: case 0x3fu:
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_ADJUST_SIMPLE;
         out_shape->memory = LIB_FALSE;
         return 1;
-    }
-    if (opcode == 0xd4u || opcode == 0xd5u) {
+    case 0xd4u: case 0xd5u:
         out_shape->form = opcode == 0xd4u ? X86_CORE_CPU_SOURCE_TIMING_ADJUST_AAM :
             X86_CORE_CPU_SOURCE_TIMING_ADJUST_AAD;
         out_shape->memory = LIB_FALSE;
         return 1;
-    }
-    if (opcode == 0x98u || opcode == 0x99u) {
+    case 0x98u: case 0x99u:
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_CONVERSION;
         out_shape->memory = LIB_FALSE;
         return 1;
-    }
-    if (opcode == 0x0fu && opcode_index + 2u < data->oplen &&
-        following >= 0x90u && following <= 0x9fu) {
+    case 0x0fu:
+        if (!(opcode_index + 2u < data->oplen &&
+                following >= 0x90u && following <= 0x9fu)) return 0;
         out_shape->form = X86_CORE_CPU_SOURCE_TIMING_SETCC;
         out_shape->memory = x86_core_cpu_source_timing_modrm_is_memory(data,
             opcode_index + 1u);
         out_shape->word = LIB_FALSE;
         return 1;
+    default:
+        return 0;
     }
-    return 0;
 }
 
 /* Table 2-9 gives the immediate-IMUL rows as ranges.  S1 chose their fixed
