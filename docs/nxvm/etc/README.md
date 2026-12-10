@@ -1,5 +1,10 @@
 # Supporting Documentation Index
 
+T594 S18: [Device calculation research](evidence/t594-s18-device-calculation-research.md)
+and its [receipt](evidence/t594-s18-device-calculation-research.json) select
+RTC shift-based periodic arithmetic and retain the distinct keyboard/page
+proof boundaries. No production or artifact change belongs to this research.
+
 T594 S17: [Primary timing classification](evidence/t594-s17-primary-timing-classification.md)
 and its [release receipt](evidence/t594-s17-classifier-release.json) record the
 private classifier reduction, full dual-width qualification, sixteen artifacts

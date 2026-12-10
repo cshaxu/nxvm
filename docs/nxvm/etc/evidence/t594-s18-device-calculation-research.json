@@ -1,0 +1,150 @@
+{
+  "source_sha256": "feab742a62e6b0194f044170cfbe7d2e5e06de5e6bed76ec4bfa4371d2b25d8c",
+  "candidate_sha256": "6a7e122173124510ebb54e832f9921382e6cc2cee161371132102e089f5f4679",
+  "baseline": "f4a7e0595e03a90f7cf77bb56d4291b3baf64bf4",
+  "widths": {
+    "x64": {
+      "query_cases": 1310720,
+      "advance_cases": 6553600,
+      "check_output": "EQUIVALENT=6553600 query_cases=1310720 advance_cases=6553600\n",
+      "cycles_rounds": [
+        [
+          0,
+          0,
+          1871502700,
+          58310886135
+        ],
+        [
+          0,
+          1,
+          1597501395,
+          58310886135
+        ],
+        [
+          1,
+          1,
+          1501946308,
+          58310886135
+        ],
+        [
+          1,
+          0,
+          1756989955,
+          58310886135
+        ],
+        [
+          2,
+          0,
+          1854642872,
+          58310886135
+        ],
+        [
+          2,
+          1,
+          1338045761,
+          58310886135
+        ]
+      ],
+      "median_reference": 1854642872,
+      "median_candidate": 1501946308,
+      "change_percent": -19.016953038493114,
+      "irq_assembly": {
+        "reference": {
+          "hardware_div_instructions": 12
+        },
+        "candidate": {
+          "hardware_div_instructions": 11
+        }
+      }
+    },
+    "x86": {
+      "query_cases": 1310720,
+      "advance_cases": 6553600,
+      "check_output": "EQUIVALENT=6553600 query_cases=1310720 advance_cases=6553600\n",
+      "cycles_rounds": [
+        [
+          0,
+          0,
+          2270835431,
+          58310886135
+        ],
+        [
+          0,
+          1,
+          1849533717,
+          58310886135
+        ],
+        [
+          1,
+          1,
+          1886315997,
+          58310886135
+        ],
+        [
+          1,
+          0,
+          2243693597,
+          58310886135
+        ],
+        [
+          2,
+          0,
+          2317518657,
+          58310886135
+        ],
+        [
+          2,
+          1,
+          2050206776,
+          58310886135
+        ]
+      ],
+      "median_reference": 2270835431,
+      "median_candidate": 1886315997,
+      "change_percent": -16.932950259221137,
+      "irq_assembly": {
+        "reference": {
+          "hardware_div_instructions": 10
+        },
+        "candidate": {
+          "hardware_div_instructions": 9
+        }
+      }
+    }
+  },
+  "compiler_flags": [
+    "-O3",
+    "-fno-lto",
+    "no PGO"
+  ],
+  "iterations_per_arm": 100000000,
+  "scratch_files": {
+    "candidate-tu.c": "6d01216f2e0095e4f39e45d6da930e158fe0705d6c92a9d7c2752d19e04ab4a3",
+    "candidate.c": "6a7e122173124510ebb54e832f9921382e6cc2cee161371132102e089f5f4679",
+    "probe.c": "104c7403200f745ee4a138c6f86b126d7be83d2a0c70786f73a8a82ed413a985",
+    "reference-tu.c": "9f86a802779a6f8c3e618676c831f52eb3f5d0211cd32a48286d1e8157c068d5",
+    "reference.c": "feab742a62e6b0194f044170cfbe7d2e5e06de5e6bed76ec4bfa4371d2b25d8c",
+    "result.json": "cdebcf71ae98aad80c43bce562351df3f84ded4d94dc0653caaffb13318fd329",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "69c17e8006444ba9e985f4333b9e5c2c91937420dc335341574682506e1dcad0",
+    "run.py": "7ac34312ef992cfb077c2bd068be3558420105b6f62e69228d24f3f6927cc857",
+    "x64-bench.log": "61fcfb60dbd76fefecb5b01484e16b69de5a7d36697020b8096d1a832b54b250",
+    "x64-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-candidate-irq.asm": "76cf9020bec42df2eb57f7b517919b55118e3c457d52a6d690d6002d9b40307d",
+    "x64-check.log": "0a090b2f949a8fd95545710dd61a9e716dab93174d9741e12ba8f2b9431a5bf7",
+    "x64-reference-irq.asm": "c7a082a1e05bd72481c7b6aee016368f1a3b983bfa5b2721cb2a820017dc871f",
+    "x64.exe": "7c2669793a1d3a54c225d13e84e1e85a3a155c66c6593037654e2e93b61ad5a5",
+    "x86-bench.log": "1d8764acb66ce229f5de572053a541d3687c61906371ff97ee4b4223e668e650",
+    "x86-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-candidate-irq.asm": "e5277a843b412651c4deea196be54c6373f5d9837b58c346407583ecab0c9cd0",
+    "x86-check.log": "0a090b2f949a8fd95545710dd61a9e716dab93174d9741e12ba8f2b9431a5bf7",
+    "x86-reference-irq.asm": "6fbe2acaa645ded180abd5a4c446c4510ab9638645dcc61d96fbecb99a5e1749",
+    "x86.exe": "b6488ff123c7a35b3ffc176506ae467e80da409fef34af0a67bc35dc44eb2734"
+  },
+  "published_artifacts_unchanged": 16,
+  "proposed_production_diff": {
+    "added": 15,
+    "deleted": 17,
+    "net": -2
+  }
+}

@@ -1,5 +1,15 @@
 # T594 optimization disposition
 
+## S18 periodic device calculation
+
+[Research](t594-s18-device-calculation-research.md) selects one RTC shift-based
+rate representation: +15/-17 projected production lines, no new state/API,
+both widths equivalent across the finite register/phase/advance matrix.
+No-PGO periodic-query cycles improve; this is not a desktop speed claim.
+S19 receives implementation. KBC cross-call snapshots and combining physical
+geometry masks with route proofs are not selected; their distinct live-state
+and invalidation meanings remain explicit.
+
 ## S17 integrated primary classifier
 
 The S16 selected hybrid is implemented in the sole primary-shape classifier.
