@@ -49,6 +49,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S8 | Deliver the combined guest-time, DMA, PIC and CPU preview reductions | Preserve fixed guest trace, IRQ and DMA ordering, exception restart and MyRaidenII COP clock. Complete one dual-width release qualification and sixteen deployments. |
 | S9 | Consolidate comparison-string instruction definitions | Preserve each width, REP condition and restart contract. Reuse the verified CMPS/SCAS draft without reopening MOVS/STOS/LODS semantics. |
 | S10 | Reassess integrated execution architecture and remaining latency | Refresh real guest and fixed-work profiles, review remaining candidates against the published sources and state the next bounded improvements. |
+| S11 | Qualify the screened Core and Board reductions together | Preserve the fixed-work and cross-profile contracts, run full dual-width qualification, and verify sixteen coherent EXEs and actual receiving. |
+| S12 | Qualify provider-opted-in live fetch spans | Keep route and device ownership, batch only certified spans, and validate guest equivalence, excluded paths, first-DIR evidence and the complete release. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -171,3 +173,7 @@ S9 closed after owner acceptance of release 2353981d3. The
 [release receipt](../etc/evidence/t594-s9-string-consolidation-release.json)
 records the verified comparison-string consolidation and published latency.
 The 1 s DIR target remains open.
+
+The [S10 integrated review](../etc/evidence/t594-s10-execution-latency-review.md)
+records the frozen S11 batch, the later provider capability, and the
+real DOS x86 order reversal. The implementation batches remain proposed.
