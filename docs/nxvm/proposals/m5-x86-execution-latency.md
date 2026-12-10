@@ -61,6 +61,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S20 | Resolve protected operand range-check duplication | Prove current segment admission/error semantics, screen one narrow-bound representation without PGO on both widths, and decide it against actual generated work. No production or artifact change during research. |
 | S21 | Attribute desktop operand and video-memory transaction cost | Follow actual CPU-to-Core-to-device reads/writes, prove any repeated-work reduction on fixed no-PGO workloads, preserve lanes/observation/ordering; use the icon phase as receiving evidence, not DIR alone. Bounded research before production selection. |
 | S22 | Consolidate CT-VGA planar write arithmetic | Install S21 V2 exactly, retain all chip and bus semantics, qualify dual-width complete tests and sixteen artifacts, audit and push cleanly. |
+| S23 | Resolve plain-RAM prefetch and parity arithmetic cost | Reuse the existing span mechanism with proven side-effect guards, exhaust byte parity alternatives, verify actual component/CPU paths without PGO on both widths and decide the bounded implementation batch. Research only. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
