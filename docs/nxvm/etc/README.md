@@ -1381,3 +1381,6 @@ another principal document.
 - [T587 S5 import verification](evidence/t587-s5-import-verification.json): exact token-contract import, receiving syntax migration, full dual-width qualification and fourteen artifacts.
 
 - [T594 S21 CT-VGA research](evidence/t594-s21-ct-vga-research.md): desktop memory ownership, packed-plane proof and native receiving; [receipt](evidence/t594-s21-ct-vga-research.json).
+
+- [T594 S22 CT-VGA release](evidence/t594-s22-ct-vga-release.md): selected planar arithmetic, full qualification and sixteen artifacts; [receipt](evidence/t594-s22-ct-vga-release.json).
+- [T594 S22 cleanup](evidence/t594-s22-cleanup.json): verified process exit and bounded S21/S22 scratch removal, preserving stable caches and original inputs.

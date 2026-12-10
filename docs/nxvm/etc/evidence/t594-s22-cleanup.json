@@ -1,0 +1,32 @@
+{
+  "actual_process_exit_verified": true,
+  "preview": [
+    {
+      "Target": "t594-s21",
+      "Bytes": 31547181,
+      "Files": 187,
+      "Deleted": false
+    },
+    {
+      "Target": "t594-s22",
+      "Bytes": 324749,
+      "Files": 17,
+      "Deleted": false
+    }
+  ],
+  "removed": [
+    {
+      "Target": "t594-s21",
+      "Bytes": 31547181,
+      "Files": 187,
+      "Deleted": true
+    },
+    {
+      "Target": "t594-s22",
+      "Bytes": 324749,
+      "Files": 17,
+      "Deleted": true
+    }
+  ],
+  "boundary": "Only S21/S22 owned scratch; external media, original CMOS, older tasks and stable caches retained."
+}
