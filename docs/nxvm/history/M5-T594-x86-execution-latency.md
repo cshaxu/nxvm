@@ -840,3 +840,15 @@ remain visible. The formal cleanup removed 106 owned scratch files and
 60,135,253 bytes after native process exit verification and hash review.
 Physical RDP/native x86 Windows and production qualification remain outside
 this research delivery. S27 awaits coordinator acceptance; T594 stays open.
+
+## S27 accepted and closed
+
+Coordinator review accepts pushed ed7082e22 against the research-only packet.
+The five changed files contain only NXVM records. Source, tests and all sixteen
+artifact hashes remain at S26; process inventory and formal cleanup prove the
+owned scratch is gone. The source-boundary design covers task commit, test
+registers, first-write, permission and existing Debug/preview/reset/SMM ownership.
+Finite probes support selecting it, without treating the incomplete experiment
+as production qualification. The original desktop objective and native variance
+remain open in T594. S27 closes under standing automatic acceptance; the next
+implementation needs its own active packet and full receiving.
