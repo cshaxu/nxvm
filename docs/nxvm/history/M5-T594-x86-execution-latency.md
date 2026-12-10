@@ -513,3 +513,23 @@ The complete scoped delivery reached origin/master with a clean worktree.
 After confirming owned jobs exited, the reviewed cleanup tool removed S14/S15
 scratch (178,231,848 bytes, 739 files), preserving Ninja/ccache and source media.
 S15 is closed; T594 remains open for continued general desktop investigation.
+
+
+## S16 desktop research acceptance and closure
+
+Coordinator reviewed actual research documents, final typed differential
+harness/results, exact release text identity and native checkpoint images.
+Implementation 3a10f8ecf reached origin/master with a clean worktree. Both host
+widths pass 3,801,088 classifier cases; local timing retains the x86 MOV +2.79%
+case alongside the mixed improvements. Process/thread CPU reconciles, but the
+profile remains intrusive attribution rather than a release speed comparison.
+
+[Research](../etc/evidence/t594-s16-desktop-execution-research.md) and
+[receipt](../etc/evidence/t594-s16-desktop-research.json) select the bounded
+classifier for S17 and explicitly retain or reject the other examined paths.
+Documentation governance and whitespace/LF checks pass. Production, tests,
+media and all sixteen assets remain unchanged; no new full-suite or RDP claim
+is made. Owned processes have exited. S16 scratch transfers to the immediately
+following receiver with the existing bounded ownership rather than becoming a
+permanent cache. S16 closes under the owner's automatic acceptance; T594 stays
+open and S17 requires its own packet before implementation.
