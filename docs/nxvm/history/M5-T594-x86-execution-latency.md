@@ -442,3 +442,18 @@ The x64 paired receiving check reached DOS in 22.156 s versus 29.656 s
 for S9. The first x64 key-echo check was 406 ms. A matched retest reached
 219 ms against 78 ms for S9. Retain this difference and the unresolved
 one-second first-DIR budget in T594. S11 is closed; T594 remains open.
+
+## S12 live-provider fetch release and closure
+
+On 2026-12-10 the owner authorized coordinator acceptance and automatic
+closure of optimization subtasks after verification, publication and push.
+Coordinator actual-diff review accepted release 619e9fa17: the existing fetch
+path receives an opt-in capability, preserves live mapping, scalar fallback
+and guest transaction semantics. Production +84/-12; existing test +114/-1.
+All sixteen artifacts and 716 unit plus 48 integration cases per width passed.
+[Evidence](../etc/evidence/t594-s12-live-fetch-spans.md) and
+[receipt](../etc/evidence/t594-s12-live-fetch-release.json) retain the scope,
+non-PGO equivalence and receiving results. Windows x64 Program Manager
+improved from 60.875 s to 50.500 s and the same icon checkpoint from 80.969 s
+to 69.047 s. Mouse latency is not qualified. First-DIR remains above one second.
+S12 is closed; T594 remains open. The RTC desktop hotspot is the next receiver.
