@@ -583,3 +583,30 @@ checks pass, research process handles have exited, and the complete research
 commit reached origin/master with a clean worktree. Scratch transfers only to
 the immediate receiver under its recorded budget. No new full-suite, native
 Windows or physical RDP validation is claimed. S18 is closed; T594 remains open.
+
+## S19 periodic arithmetic acceptance and closure
+
+Coordinator actual-change review accepts Shared 14df111af and release
+85683838c, including MyNES c4b6b734d and MyRaidenII 36eb30102. All four commits
+reached origin/master and the worktree was clean before closure governance.
+The complete S18 selected batch is now implemented: RTC source +15/-17,
+net -2; source manifest +1/-1; no test source or public/state changes. All
+three periodic consumers share the sole exponent definition, while oscillator
+frequency remains owned by the existing update-window helper.
+
+[Release evidence](../etc/evidence/t594-s19-rtc-periodic-release.md) and
+[receipt](../etc/evidence/t594-s19-rtc-periodic-release.json) retain exact
+candidate identity, S18 independent no-PGO equivalence/cost proof, both widths'
+eight focused rtc-name cases, 716 unit and 48 integration passes each, and all
+sixteen deployed PE widths/banner versions/hashes. Tests and assertions were
+not weakened. Compatible PGO counters are unchanged; no native desktop latency
+or physical RDP improvement is claimed. The initial nonpersistent sandbox
+launcher is recorded and is not counted as a test attempt or passing build.
+
+Actual process-exit verification precedes formal cleanup of S18/S19 scratch:
+35 files, 1,030,575 bytes. The cleanup receipt preserves the preview and result.
+Older task directories and stable caches remain outside this cleanup. INIs,
+media and non-artifact App files are unchanged. Documentation and whitespace
+checks pass. Automatic owner-approved acceptance closes S19; T594 stays open
+for generic execution cost behind Windows desktop icon latency. No active S
+packet remains until the next bounded research admission.
