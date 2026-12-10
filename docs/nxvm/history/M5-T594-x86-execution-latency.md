@@ -417,3 +417,15 @@ receipt records all sixteen deployed EXE identities.
 | x86 | 35.219 s | 2.453 s | 219 ms | 344 ms |
 
 T594 remains open. The one-second first-DIR target carries forward.
+
+## S10 integrated review and closure
+
+The owner accepted the S10 review at 816680aa9. The
+[S10 evidence](../etc/evidence/t594-s10-execution-latency-review.md)
+records the fixed-work proof, the original DOS comparison and the
+reversed x86 pair. The startup benefit reproduced. The initial
+first-DIR regression did not reproduce. The one-second target remains
+open. No production code or release artifacts changed during S10.
+
+The next implementation is the previously screened S11 Core and Board
+batch. The live-provider span proposal remains a separate S12 receiver.

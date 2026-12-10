@@ -177,3 +177,6 @@ The 1 s DIR target remains open.
 The [S10 integrated review](../etc/evidence/t594-s10-execution-latency-review.md)
 records the frozen S11 batch, the later provider capability, and the
 real DOS x86 order reversal. The implementation batches remain proposed.
+
+The owner accepted S10 at 816680aa9. S10 is closed; the original
+latency targets and release qualification still apply to implementation.
