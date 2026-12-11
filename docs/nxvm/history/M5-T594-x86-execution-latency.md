@@ -1132,3 +1132,19 @@ See [research and exact designs](../etc/evidence/t594-s37-instruction-handoff-re
 S37 is accepted under standing authorization. S38 is the planned implementation
 receiver; T594 remains open. The full entry checkpoint and ordinary no-observer
 admission remain intact; no test framework, persistent state or public API is added.
+
+### S38 implementation delivery
+
+S37's two exact designs are integrated: constant-size copies for common Debug
+record values with unchanged fallback, and private reuse of retirement formula
+facts. Production +15/-8, manifest +2/-2; no new state/API or test-source changes.
+Both architectures refreshed source-matched PGO counters and passed complete
+builds, 716 unit and 48 integration tests each, with zero failures/skips and
+unchanged registration sets. All sixteen product identities and eleven owner
+inputs are verified. The final MyOB300 x64 copy initially failed on a running
+target lock; closing that exact process and copying the already-built EXE resolved
+it without rebuilding or rerunning qualification. Initial failure remains in
+the receipt. All 29 scratch files (876847 bytes) were archived and removed.
+See [delivery evidence](../etc/evidence/t594-s38-handoff-reuse.md).
+Coordinator acceptance follows scoped pushes and actual-change review; the
+reported mouse gain/latency and program-launch concerns are assigned to S39.
