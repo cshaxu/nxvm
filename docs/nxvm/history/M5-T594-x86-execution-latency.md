@@ -1513,3 +1513,17 @@ pass, owned processes exited and preview-first cleanup completed. HEAD matched
 origin/master with a clean worktree before this pure closure. Standing owner
 automatic acceptance closes S49; S50 receives exact implementation and full
 publication qualification. T594 remains open.
+
+
+### S50 executor delivery
+
+Integrated the exact S49 dormant FDC advance/deadline patch, preserving elapsed
+publication and asynchronous causes; strengthened the existing no-event output
+sentinel assertion. Production +5/-1, test +3/-1; two manifest hashes updated.
+Both widths pass 716 unit and 48 integration tests, zero failed/skipped; all
+sixteen EXEs published and verified. Actual released PC110 reaches the genuine
+pen-location prompt in 81.218s x64 and 86.776s x86, with pause/resume/exit and
+original input identity passing. These observations do not establish a stable
+whole-boot speedup or solve the remaining latency. [Evidence and limits](../etc/evidence/t594-s50-fdc-idle-delivery.md).
+Owned scratch archived and preview-first cleaned; caches retained. Coordinator
+acceptance follows scoped pushed implementation and receiver commits.
