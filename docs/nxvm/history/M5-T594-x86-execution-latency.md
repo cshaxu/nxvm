@@ -1391,3 +1391,22 @@ for full records and source-comparison limits. Native jobs exited; 329 scratch
 files (24,747,569 bytes) and four obsolete profile-counter files were safely
 removed while retaining caches. Coordinator actual-change review follows
 scoped pushed delivery. T594's overall performance objective remains open.
+
+
+### S46 coordinator acceptance
+
+Accepted pushed P4 b69b2df4b after actual source/test/manifest, all publication
+and evidence review. Shared P1 is b28c26e36; MyNES/MyRaidenII P2/P3 are
+9047a5038 and 650b56275. The single event dispatch and access owner remain;
+private admission data is local, not mirrored hardware state. Necessary
+nested-entry and special-cycle scopes are retained with their distinct roles.
+All 1,528 full-suite executions pass, with no failed/skipped tests or relaxed
+timeouts. Sixteen artifact hashes, PE widths/versions, source identities and
+owner inputs match the receipt. Both published PC110 endpoint receiving runs
+pass lifecycle/input checks; their PGO times are not substituted for the
+no-PGO source comparison. Aggregate test registrations match the executed
+suites. Documentation/LF/diff gates pass. Processes exited and targeted cleanup
+completed. HEAD matched origin/master and the worktree was clean before this
+pure closure. S46 closes under standing automatic acceptance. T594 stays open;
+S47 will investigate the remaining integrated execution-chain cost, without
+claiming PC110's overall startup latency solved.
