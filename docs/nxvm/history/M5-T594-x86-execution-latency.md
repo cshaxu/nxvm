@@ -1256,3 +1256,26 @@ and actual diff checks pass. S41 closes; its superseded experiment is not left
 as pending work. S42 is admitted to integrate the exact refined design and
 perform production qualification/publication. Research does not refresh EXEs
 or claim the Windows throughput objective complete.
+
+### S42 crossing-transfer implementation delivery
+
+The exact S41 refined CPU design is integrated: +57/-69 production lines,
+net -12, with no public interface or persistent state change. One existing
+translation fixture gains non-paged crossing read/write verification for its
+386/AM386SXLV/486 table (+20/-1); two manifest rows change. Both preparation
+steps still precede both commits and ordered physical transfers when paging
+is active; disabled paging avoids unused preparation. Other production packages
+and all App implementations remain unchanged.
+
+Both cached complete builds pass, followed by 716 unit and 48 integration tests
+per width, zero failures/skips and exact registered names. All sixteen products
+are published with source-matched release PGO and verified PE/version/hash
+identities. All eleven owner inputs are unchanged. The coordinator reviews the
+actual four source/test/manifest changes and publication evidence. See
+[receipts and limits](../etc/evidence/t594-s42-crosspage-transfer.md).
+
+Shared P1 `b36fcfc1b`, MyNES P2 `664286dcc` and MyRaidenII P3 `77f9aaca9` are
+pushed immediately. Owned scratch cleanup removes 31 files, 2,428,406 bytes,
+after native task exit. NXVM delivery contains the twelve PC EXEs and evidence.
+This is correctness/publication qualification, not a measured fix for remaining
+Windows launch latency or physical RDP mouse responsiveness.
