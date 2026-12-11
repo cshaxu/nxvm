@@ -1309,6 +1309,10 @@ void x86_fdc_advance_at(x86_fdc *fdc,
 {
     if (fdc == LIB_NULL || elapsed_ticks < fdc->data.elapsed_ticks) return;
     fdc->data.elapsed_ticks = elapsed_ticks;
+    if ((fdc->data.phase == x86_fdc_PHASE_COMMAND ||
+         fdc->data.phase == x86_fdc_PHASE_RESULT) &&
+        !fdc->data.reset_pending && fdc->data.seek_pending_mask == 0u &&
+        fdc->data.head_unload_mask == 0u && !fdc->data.service_pending) return;
     x86_fdc_unload_due_heads(fdc);
     if (fdc->data.phase == x86_fdc_PHASE_HEAD_LOAD &&
         (elapsed_ticks >= fdc->data.head_load_due_tick || !x86_fdc_drive_ready(fdc)))
@@ -1352,6 +1356,7 @@ lib_status x86_fdc_next_due_tick(const x86_fdc *fdc,
         fdc->data.ndma_byte_gate_pending || fdc->data.service_pending ||
         fdc->data.head_unload_mask != 0u || fdc->data.seek_pending_mask != 0u ||
         fdc->data.phase == x86_fdc_PHASE_HEAD_LOAD;
+    if (!pending) return LIB_STATUS_INVALID_STATE;
     if (fdc->data.phase == x86_fdc_PHASE_HEAD_LOAD)
         due_tick = fdc->data.head_load_due_tick;
     if (fdc->data.reset_pending && fdc->data.reset_due_tick < due_tick) {
@@ -1374,7 +1379,6 @@ lib_status x86_fdc_next_due_tick(const x86_fdc *fdc,
     }
     if (fdc->data.service_pending && fdc->data.service_due_tick < due_tick)
         due_tick = fdc->data.service_due_tick;
-    if (!pending) return LIB_STATUS_INVALID_STATE;
     *out_due_tick = due_tick;
     return LIB_STATUS_OK;
 }

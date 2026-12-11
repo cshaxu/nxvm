@@ -146,7 +146,9 @@ int main(void)
     advance(&state);
     for (lib_u8 index = 0u; index < 7u; ++index) x86_fdc_read_data(state.chip, &result[index]);
     failed |= result[0] != 0u || result[1] != 0u || state.drq || state.irq || state.terminals != 1u;
-    failed |= x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_INVALID_STATE;
+    due = LIB_UINT64_MAX;
+    failed |= x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_INVALID_STATE ||
+        due != LIB_UINT64_MAX;
     /* The next command must still qualify the changed recording channel. */
     state.track_queries = 0u;
     fixture_command(&state, (lib_u8[]) {0x4au, 0u}, 2u);
