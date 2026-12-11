@@ -1304,3 +1304,13 @@ qualification before publication, not permission to ignore the recorded slowdown
 all dispositions, measurements and receiving conditions. All sixteen EXEs and
 eleven owner inputs are unchanged. Native jobs exited; the real cleanup tool
 removed 481 owned files (108,759,906 bytes), preserving stable caches.
+
+### S43 coordinator acceptance
+
+Accepted pushed research acb17241a after actual seven-file diff and receipt
+review. All six subjects have explicit dispositions; semantic results, layout
+controls, negative observations and receiving limitations are preserved. Source,
+test and publication hashes remain unchanged. Documentation/LF/diff gates pass,
+owned native jobs exited and scratch was safely removed. S43 is closed; T594
+remains open. S44 is the next actual-source qualification receiver under the
+owner's standing automatic admission/acceptance authorization.
