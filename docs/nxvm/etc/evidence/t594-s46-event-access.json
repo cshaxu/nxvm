@@ -1,0 +1,3925 @@
+{
+  "baseline": "2c0aef9ac",
+  "qualification": {
+    "baseline": "2c0aef9ac8c4e931f45bb1bd183cdc0562f7c58e",
+    "steps": [
+      {
+        "stage": "source-manifest",
+        "command": [
+          "cmake",
+          "-DCORPUS_ROOT=<repo>\\src\\x86-core",
+          "-P",
+          "<repo>\\src\\x86-core\\verify_manifest.cmake"
+        ],
+        "exit": 0,
+        "seconds": 0.10736220000035246,
+        "log_sha256": "d43c7e5d279c90d831a18e8a48c37a3059aa744680a0a6bcf09dd76568fb7e3b"
+      },
+      {
+        "stage": "test-manifest",
+        "command": [
+          "cmake",
+          "-DCORPUS_ROOT=<repo>\\test\\x86-core",
+          "-P",
+          "<repo>\\src\\x86-core\\verify_manifest.cmake"
+        ],
+        "exit": 0,
+        "seconds": 0.19055130000197096,
+        "log_sha256": "2a7c3366110473727446bf9ba5a8f3c779e782830b7879071f03af17943050be"
+      },
+      {
+        "stage": "x64-configure-unprofiled",
+        "command": [
+          "cmake",
+          "-S",
+          "<repo>",
+          "-B",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "-DREPOSITORY_BUILD_NXVM=ON",
+          "-DREPOSITORY_BUILD_MYNES=ON",
+          "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+          "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd",
+          "-DREPOSITORY_USE_CCACHE=ON",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY="
+        ],
+        "exit": 0,
+        "seconds": 10.705878400000074,
+        "log_sha256": "1ba477496c7bb21a448455047225e8f354abc844bd4201daad754406e8c9f715"
+      },
+      {
+        "stage": "x64-focused-build",
+        "command": [
+          "cmake",
+          "--build",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "--parallel",
+          "8",
+          "--target",
+          "x86-core-test-cpu-cpu_completion",
+          "x86-core-test-cpu-cpu_486_nominal_timing",
+          "x86-core-test-cpu-cpu_bus_timing",
+          "x86-core-test-cpu-cpu_debug_state",
+          "x86-core-test-cpu-cpu_smm"
+        ],
+        "exit": 0,
+        "seconds": 19.810157899999467,
+        "log_sha256": "1f0f952adeec2684c80fc1c2a310649146eb6624becb2166b3ac31cff96626ce"
+      },
+      {
+        "stage": "x64-focused",
+        "command": [
+          "ctest",
+          "--test-dir",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "-R",
+          "^x86-core.cpu/cpu_(completion|486_nominal_timing|bus_timing|debug_state|smm)$",
+          "--output-on-failure",
+          "--parallel",
+          "4"
+        ],
+        "exit": 0,
+        "seconds": 3.8657506000017747,
+        "log_sha256": "8eb2204c9e3550bb404adbb807893872f224247831fb7a3226e2adbec4e40e9f"
+      },
+      {
+        "stage": "x64-train",
+        "command": [
+          "<python>",
+          "<repo>\\tools\\shared\\train_core_pgo.py",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "<repo>\\build\\.ninja\\gcc-x64-release\\core-pgo-scratch"
+        ],
+        "exit": 0,
+        "seconds": 64.45982880000156,
+        "log_sha256": "16047927f03475a5466fbfa12edbeb5f9345345ac195bbda4a380fb62f60b57d"
+      },
+      {
+        "stage": "x64-configure-release",
+        "command": [
+          "cmake",
+          "-S",
+          "<repo>",
+          "-B",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "-DREPOSITORY_BUILD_NXVM=ON",
+          "-DREPOSITORY_BUILD_MYNES=ON",
+          "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+          "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd",
+          "-DREPOSITORY_USE_CCACHE=ON",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY=<repo>\\build\\.ninja\\gcc-x64-release\\core-pgo-scratch"
+        ],
+        "exit": 0,
+        "seconds": 6.7623964000013075,
+        "log_sha256": "afe0fad066d7cef78fb97c474790cc0b5eeec1d727f229b81ecadf7c699bf8e8"
+      },
+      {
+        "stage": "x64-build",
+        "command": [
+          "cmake",
+          "--build",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "--parallel",
+          "8"
+        ],
+        "exit": 0,
+        "seconds": 192.5508489999993,
+        "log_sha256": "2f550a6e0bfc6d4ce6ac5850ef6af555cd250d4d0f154f29aae865d18c438960"
+      },
+      {
+        "stage": "x64-unit",
+        "command": [
+          "ctest",
+          "--test-dir",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "-L",
+          "^unit$",
+          "--parallel",
+          "8",
+          "--output-on-failure",
+          "--output-junit",
+          "<repo>\\build\\t594-s46\\x64-unit.xml"
+        ],
+        "exit": 0,
+        "seconds": 321.7330973999997,
+        "log_sha256": "5e27e8219ac4f37f0cd250d37b1c2c3c69737dc409582e3f6f0682c9bbca2410"
+      },
+      {
+        "stage": "x64-integration",
+        "command": [
+          "ctest",
+          "--test-dir",
+          "<repo>\\build\\.ninja\\gcc-x64-release",
+          "-L",
+          "^integration$",
+          "--parallel",
+          "8",
+          "--output-on-failure",
+          "--output-junit",
+          "<repo>\\build\\t594-s46\\x64-integration.xml"
+        ],
+        "exit": 0,
+        "seconds": 92.78760269999839,
+        "log_sha256": "399276a3ec7aaf6e005f6584c1dc9590a68da586f7817c6ca1ba2562f995c85e"
+      },
+      {
+        "stage": "x86-configure-unprofiled",
+        "command": [
+          "cmake",
+          "-S",
+          "<repo>",
+          "-B",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "-DREPOSITORY_BUILD_NXVM=ON",
+          "-DREPOSITORY_BUILD_MYNES=ON",
+          "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+          "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd",
+          "-DREPOSITORY_USE_CCACHE=ON",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY="
+        ],
+        "exit": 0,
+        "seconds": 6.3023902000022645,
+        "log_sha256": "774d4f684cc4100b05bee9797924f5accebe924ca98f2729b758cbe9aedcfa29"
+      },
+      {
+        "stage": "x86-focused-build",
+        "command": [
+          "cmake",
+          "--build",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "--parallel",
+          "8",
+          "--target",
+          "x86-core-test-cpu-cpu_completion",
+          "x86-core-test-cpu-cpu_486_nominal_timing",
+          "x86-core-test-cpu-cpu_bus_timing",
+          "x86-core-test-cpu-cpu_debug_state",
+          "x86-core-test-cpu-cpu_smm"
+        ],
+        "exit": 0,
+        "seconds": 20.955728299999464,
+        "log_sha256": "1f0f952adeec2684c80fc1c2a310649146eb6624becb2166b3ac31cff96626ce"
+      },
+      {
+        "stage": "x86-focused",
+        "command": [
+          "ctest",
+          "--test-dir",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "-R",
+          "^x86-core.cpu/cpu_(completion|486_nominal_timing|bus_timing|debug_state|smm)$",
+          "--output-on-failure",
+          "--parallel",
+          "4"
+        ],
+        "exit": 0,
+        "seconds": 4.382553499999631,
+        "log_sha256": "c5130c3c16f3f22323d318ffc6c8c22baaaacd23ca64eadfeedd4e04865bcae2"
+      },
+      {
+        "stage": "x86-train",
+        "command": [
+          "<python>",
+          "<repo>\\tools\\shared\\train_core_pgo.py",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "<repo>\\build\\.ninja\\gcc-x86-release\\core-pgo-scratch"
+        ],
+        "exit": 0,
+        "seconds": 73.1553402999998,
+        "log_sha256": "c92a13990ad174e81049e5bd6eee4b8aee36f4fb368784483cfb5a5fe8b661c2"
+      },
+      {
+        "stage": "x86-configure-release",
+        "command": [
+          "cmake",
+          "-S",
+          "<repo>",
+          "-B",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "-DREPOSITORY_BUILD_NXVM=ON",
+          "-DREPOSITORY_BUILD_MYNES=ON",
+          "-DREPOSITORY_BUILD_MYRAIDENII=ON",
+          "-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd",
+          "-DREPOSITORY_USE_CCACHE=ON",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY=<repo>\\build\\.ninja\\gcc-x86-release\\core-pgo-scratch"
+        ],
+        "exit": 0,
+        "seconds": 6.8177025000004505,
+        "log_sha256": "4304ce20fc1425007cb512f8ad339941add05110a0b1bbf29b2a1d405eb42a50"
+      },
+      {
+        "stage": "x86-build",
+        "command": [
+          "cmake",
+          "--build",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "--parallel",
+          "8"
+        ],
+        "exit": 0,
+        "seconds": 203.84653590000016,
+        "log_sha256": "3d04841dde3e6bf91010e0a3b21300adec4d8a93598c53413a7ac0f7a6425a21"
+      },
+      {
+        "stage": "x86-unit",
+        "command": [
+          "ctest",
+          "--test-dir",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "-L",
+          "^unit$",
+          "--parallel",
+          "8",
+          "--output-on-failure",
+          "--output-junit",
+          "<repo>\\build\\t594-s46\\x86-unit.xml"
+        ],
+        "exit": 0,
+        "seconds": 106.82888589999857,
+        "log_sha256": "bfbe5f40fe9cf4de0a79665bc9f86ffeab672d1fdf2b81f70a0cc3cbbb9122d5"
+      },
+      {
+        "stage": "x86-integration",
+        "command": [
+          "ctest",
+          "--test-dir",
+          "<repo>\\build\\.ninja\\gcc-x86-release",
+          "-L",
+          "^integration$",
+          "--parallel",
+          "8",
+          "--output-on-failure",
+          "--output-junit",
+          "<repo>\\build\\t594-s46\\x86-integration.xml"
+        ],
+        "exit": 0,
+        "seconds": 108.34432650000235,
+        "log_sha256": "47a33703193e7612564e2f80e05489adad0372a280cb174a0692ee2af3a7a1fb"
+      },
+      {
+        "stage": "publication",
+        "command": [
+          "cmake",
+          "-DPRODUCT=all",
+          "-P",
+          "cmake/BuildProducts.cmake"
+        ],
+        "exit": 0,
+        "seconds": 463.0521512999985,
+        "log_sha256": "dd571fb7ae8bd4ad3529e645cb1a7c91763bd2dda7aa2249e250b798b2b2f397"
+      },
+      {
+        "stage": "documentation",
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/shared/Verify-DocumentationGovernance.ps1",
+          "-RepositoryRoot",
+          ".",
+          "-Product",
+          "nxvm"
+        ],
+        "exit": 0,
+        "seconds": 0.856656899999507,
+        "log_sha256": "1cd7ecd8795df79be840c8a01e85b60e6d385a281717fdb25698e6e840a89836"
+      },
+      {
+        "stage": "line-endings",
+        "command": [
+          "cmake",
+          "-DREPOSITORY_ROOT=<repo>",
+          "-P",
+          "test/tools/verify_line_endings.cmake"
+        ],
+        "exit": 0,
+        "seconds": 1.7201868000011018,
+        "log_sha256": "e682316a729f84d1ed5749bd8f1dab985b7d511ee7f96c95cb599b7c63142baa"
+      },
+      {
+        "stage": "diff-check",
+        "command": [
+          "git",
+          "diff",
+          "--check"
+        ],
+        "exit": 0,
+        "seconds": 0.42524039999989327,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "suites": {
+      "x64-unit": {
+        "count": 716,
+        "names": [
+          "emulator.corpus",
+          "emulator.machine/input_queue_capacity",
+          "emulator.machine/input_queue_mouse_fifo",
+          "emulator.machine/input_queue_ownership",
+          "emulator.machine/machine",
+          "emulator.machine/machine_wait",
+          "emulator.manifest",
+          "emulator.product/composition",
+          "emulator.product/monitor",
+          "emulator.session/control_reconciler",
+          "emulator.session/control_state_matrix",
+          "emulator.session/physical_key_identity",
+          "emulator.session/presentation_plan",
+          "emulator.session/reconciler",
+          "emulator.session/session_frame",
+          "emulator.session/session_monitor",
+          "emulator.session/session_queue_failure",
+          "emulator.session/sync",
+          "emulator.test-boundaries",
+          "emulator.test-manifest",
+          "emulator.test-types-boundary",
+          "emulator.ui/composition",
+          "emulator.verifier-negative",
+          "lib.audio/midi/linux/output",
+          "lib.audio/midi/midi_output",
+          "lib.audio/midi/win32/output",
+          "lib.audio/pcm/linux/stream",
+          "lib.audio/pcm/stream",
+          "lib.audio/pcm/win32/stream",
+          "lib.base/base_text",
+          "lib.base/clock",
+          "lib.base/linux/clock_failure",
+          "lib.base/linux/keyboard_decode",
+          "lib.base/linux/sync",
+          "lib.base/process_directory",
+          "lib.base/win32/clock_failure",
+          "lib.base/win32/keyboard_decode",
+          "lib.base/win32/keyboard_layout",
+          "lib.base/win32/sync",
+          "lib.component-control-ownership",
+          "lib.component-dag",
+          "lib.component-dag-forbidden-include",
+          "lib.component-dag-relative-include",
+          "lib.console-broker/broker_failure_output",
+          "lib.console-broker/console_broker",
+          "lib.console-broker/linux/console",
+          "lib.console-broker/win32/broker_blocking_gate",
+          "lib.console-broker/win32/console",
+          "lib.console-broker/win32/console_broker_cancel",
+          "lib.console-broker/win32/console_broker_reader_failure",
+          "lib.console/console_blocking_gate",
+          "lib.console/lib_console",
+          "lib.console/lib_console_event_gate",
+          "lib.kvm-base/frame_exchange",
+          "lib.kvm-base/hotkey_policy",
+          "lib.kvm-base/input_delivery",
+          "lib.kvm-base/kvm_component_contract",
+          "lib.kvm-base/kvm_frame_lock",
+          "lib.kvm-base/kvm_keyboard_lifetime",
+          "lib.kvm-base/kvm_mailbox_selection",
+          "lib.kvm-base/text_cursor",
+          "lib.kvm-console/console_failure_output",
+          "lib.kvm-console/linux/component",
+          "lib.kvm-console/text_frame_contract",
+          "lib.kvm-console/win32/console_keyboard_lifetime",
+          "lib.kvm-console/win32/kvm_console_retirement_barrier",
+          "lib.kvm-console/win32/kvm_shutdown_failure",
+          "lib.kvm-naming",
+          "lib.kvm-naming-forbidden",
+          "lib.kvm-window/geometry",
+          "lib.kvm-window/kvm_frame_copy",
+          "lib.kvm-window/kvm_frame_damage_mouse",
+          "lib.kvm-window/kvm_leaf_control_capacity",
+          "lib.kvm-window/linux/component",
+          "lib.kvm-window/win32/kvm_input_admission",
+          "lib.kvm-window/win32/kvm_window_capture_contract",
+          "lib.kvm-window/win32/modifier_state",
+          "lib.kvm-window/win32/window_keyboard_lifetime",
+          "lib.kvm-window/window_failure_output",
+          "lib.linux-build-contract",
+          "lib.manifest",
+          "lib.storage/linux/file",
+          "lib.storage/storage_failure_output",
+          "lib.storage/storage_file_writer_binary",
+          "lib.storage/storage_position",
+          "lib.storage/storage_utf8",
+          "lib.storage/win32/file",
+          "lib.test-boundaries",
+          "lib.test-boundaries-selftest",
+          "lib.test-manifest",
+          "lib.test-registration",
+          "lib.test-types-boundary",
+          "lib.test-types-boundary-selftest",
+          "lib.types-layout",
+          "lib.types-layout-selftest",
+          "lib.types/types_contract",
+          "mynes.app.battery-failure-smoke",
+          "mynes.app.command-smoke",
+          "mynes.app.composition-smoke",
+          "mynes.app.config-smoke",
+          "mynes.core.addressing-smoke",
+          "mynes.core.alu-exhaustive-smoke",
+          "mynes.core.alu-smoke",
+          "mynes.core.apu-smoke",
+          "mynes.core.branch-smoke",
+          "mynes.core.bus-smoke",
+          "mynes.core.cartridge-contract-smoke",
+          "mynes.core.control-smoke",
+          "mynes.core.controller-smoke",
+          "mynes.core.cycle-ledger-smoke",
+          "mynes.core.decode-ledger-smoke",
+          "mynes.core.dma-smoke",
+          "mynes.core.indirect-wrap-smoke",
+          "mynes.core.interrupt-smoke",
+          "mynes.core.load-semantics-smoke",
+          "mynes.core.logic-compare-smoke",
+          "mynes.core.machine-smoke",
+          "mynes.core.mapper-mapping-smoke",
+          "mynes.core.mapper1-smoke",
+          "mynes.core.mapper2-smoke",
+          "mynes.core.mapper3-smoke",
+          "mynes.core.mapper4-smoke",
+          "mynes.core.memory-increment-semantics-smoke",
+          "mynes.core.opcode-profile",
+          "mynes.core.ppu-smoke",
+          "mynes.core.register-semantics-smoke",
+          "mynes.core.reset-smoke",
+          "mynes.core.rmw-smoke",
+          "mynes.core.run-step-equivalence-smoke",
+          "mynes.core.shift-semantics-smoke",
+          "mynes.core.snapshot-fields",
+          "mynes.core.snapshot-smoke",
+          "mynes.core.stack-control-smoke",
+          "mynes.core.status-instruction-smoke",
+          "mynes.core.store-addressing-smoke",
+          "mynes.machine.battery_persistence_smoke",
+          "mynes.machine.media_failure_contract_smoke",
+          "mynes.machine.media_title_suffix_smoke",
+          "mynes.machine.owner_rom_probe",
+          "mynes.machine.pacing_smoke",
+          "mynes.machine.palette_smoke",
+          "myob300.unit/board",
+          "mypc110.unit/audio",
+          "mypc110.unit/config-route",
+          "mypc110.unit/ec-block",
+          "mypc110.unit/ec-mailbox",
+          "mypc110.unit/firmware-binding",
+          "mypc110.unit/font-rom",
+          "mypc110.unit/inking",
+          "mypc110.unit/lpt",
+          "mypc110.unit/machine-construction",
+          "mypc110.unit/pcic",
+          "mypc110.unit/vdisplay",
+          "myraidenii.core/board-bus-smoke",
+          "myraidenii.core/graphics-smoke",
+          "myraidenii.core/sound-smoke",
+          "myraidenii.core/sprite-buffer-smoke",
+          "myraidenii.core/sprite-smoke",
+          "myraidenii.unit.machine.audio",
+          "myraidenii.unit.machine.configuration",
+          "myraidenii.unit.machine.driver",
+          "myraidenii.unit.machine.image-hash",
+          "myraidenii.unit.machine.input-fifo",
+          "myraidenii.unit.product.composition",
+          "myraidenii.unit.product.config",
+          "myraidenii.unit.tools.rom-inventory",
+          "repository.build-cleanup",
+          "repository.build-environment",
+          "repository.line-endings",
+          "repository.product-publication",
+          "unit.core-machine-80286-protected-mode-smoke",
+          "unit.core-machine-8086-decoder-ledger",
+          "unit.core-machine-8086-timing-results",
+          "unit.core-machine-8088-timing-results",
+          "unit.core-machine-call-gate-privilege-entry-smoke",
+          "unit.core-machine-cpu-fault-diagnostic-smoke",
+          "unit.core-machine-cpu-fpu-profile-closure-smoke",
+          "unit.core-machine-cpu-fpu-profile-smoke",
+          "unit.core-machine-d4-memory-transaction-smoke",
+          "unit.core-machine-d4-platform-smoke",
+          "unit.core-machine-d4-refresh-hold-smoke",
+          "unit.core-machine-fs-gs-stack-smoke",
+          "unit.core-machine-legacy-alu-smoke",
+          "unit.core-machine-legacy-lock-smoke",
+          "unit.core-machine-movx-smoke",
+          "unit.core-machine-operand-address-smoke",
+          "unit.core-machine-protected-16-call-gate-smoke",
+          "unit.core-machine-protected-16-external-smoke",
+          "unit.core-machine-protected-16-gate-smoke",
+          "unit.core-machine-protected-16-outer-iret-smoke",
+          "unit.core-machine-protected-16-outer-smoke",
+          "unit.core-machine-protected-ud-delivery-smoke",
+          "unit.core-machine-real-exception-final-smoke",
+          "unit.core-machine-real-ud-delivery-smoke",
+          "unit.core-machine-segment-selector-smoke",
+          "unit.fdc-boundary-negative",
+          "unit.machine-80186-timing-manifest-runner",
+          "unit.machine-80286-timing-manifest-runner",
+          "unit.machine-80386-timing-manifest-runner",
+          "unit.machine-8086-timing-manifest-runner",
+          "unit.machine-8088-timing-manifest-runner",
+          "unit.machine-arithmetic-data-timing-smoke",
+          "unit.machine-arpl-board-smoke",
+          "unit.machine-bound-board-smoke",
+          "unit.machine-cli-sti-interrupt-smoke",
+          "unit.machine-cmps-board-smoke",
+          "unit.machine-control-stack-timing-smoke",
+          "unit.machine-control-state-board-smoke",
+          "unit.machine-debug-state-board-smoke",
+          "unit.machine-fpu-escape-smoke",
+          "unit.machine-fpu-irq-smoke",
+          "unit.machine-hardware-delivery-smoke",
+          "unit.machine-idt-privilege-pic-board-smoke",
+          "unit.machine-interrupt-entry-smoke",
+          "unit.machine-legacy-timing-normalization-smoke",
+          "unit.machine-lods-board-smoke",
+          "unit.machine-movs-board-smoke",
+          "unit.machine-outer-iret-pic-board-smoke",
+          "unit.machine-port-io-board-smoke",
+          "unit.machine-port-ownership-board-smoke",
+          "unit.machine-port-strings-board-smoke",
+          "unit.machine-protected-data-pic-board-smoke",
+          "unit.machine-protected-far-pic-board-smoke",
+          "unit.machine-protected-privilege-board-smoke",
+          "unit.machine-scas-board-smoke",
+          "unit.machine-stos-board-smoke",
+          "unit.machine-table-register-board-smoke",
+          "unit.machine-task-switch16-pic-board-smoke",
+          "unit.machine-task-switch32-paging-smoke",
+          "unit.machine-vm86-delivery-smoke",
+          "unit.machine-vm86-lgdt-lidt-smoke",
+          "unit.model40-d4-port-assembly-smoke",
+          "unit.model40-d4-prefetch-locality-smoke",
+          "unit.model40-d4-refresh-deadline-smoke",
+          "unit.my5160-dma-deadline-smoke",
+          "unit.my5170-clock-contract-smoke",
+          "unit.my5170-dma-deadline-smoke",
+          "unit.my5170-plan-smoke",
+          "unit.mydeskpro386-dma-deadline-smoke",
+          "unit.mydeskpro386-plan-smoke",
+          "unit.nxvm-default-dma-deadline-smoke",
+          "unit.nxvm-default-pc-at-plan-smoke",
+          "unit.nxvm-firmware-build",
+          "unit.nxvm-firmware-embedding",
+          "unit.nxvm-firmware-floppy-smoke",
+          "unit.nxvm-firmware-text-cursor-smoke",
+          "unit.vm-app-session-smoke",
+          "unit.vm-cga-graphics-system-smoke",
+          "unit.vm-cmos-rtc-port-smoke",
+          "unit.vm-console-pause-resume-smoke",
+          "unit.vm-core-executor-storage-smoke",
+          "unit.vm-default-ega-topology-smoke",
+          "unit.vm-default-pc-at-apply-smoke",
+          "unit.vm-default-pc-at-profile-smoke",
+          "unit.vm-default-pc-at-rom-materialization-smoke",
+          "unit.vm-display-composition-smoke",
+          "unit.vm-ega-controller-system-smoke",
+          "unit.vm-ega-sequencer-system-smoke",
+          "unit.vm-fault-outcome-runner-smoke",
+          "unit.vm-fdc-authority-smoke",
+          "unit.vm-fdc-port-smoke",
+          "unit.vm-fdc-read-track-smoke",
+          "unit.vm-hdc-port-smoke",
+          "unit.vm-host-cancellation-smoke",
+          "unit.vm-ibm-5170-model-339-cga-topology-smoke",
+          "unit.vm-ibm-5170-model-339-composition-smoke",
+          "unit.vm-ibm-5170-model-339-firmware-fdc-topology-smoke",
+          "unit.vm-kbc-aux-guest-smoke",
+          "unit.vm-keyboard-host-ingress-smoke",
+          "unit.vm-keyboard-set1-mapper-smoke",
+          "unit.vm-machine-executor-state-smoke",
+          "unit.vm-machine-frame-smoke",
+          "unit.vm-machine-initialization-atomicity-smoke",
+          "unit.vm-machine-media-lifecycle-smoke",
+          "unit.vm-machine-speed-policy-smoke",
+          "unit.vm-media-close-failure-smoke",
+          "unit.vm-media-direct-readonly-smoke",
+          "unit.vm-media-provider-smoke",
+          "unit.vm-model40-byob-boot-media-smoke",
+          "unit.vm-model40-byob-smoke",
+          "unit.vm-model40-cecg-cpu-video-gate-smoke",
+          "unit.vm-model40-cecg-feature-environment-smoke",
+          "unit.vm-model40-cecg-input-status-smoke",
+          "unit.vm-model40-cecg-io-base-smoke",
+          "unit.vm-model40-cecg-odd-even-smoke",
+          "unit.vm-model40-cecg-smoke",
+          "unit.vm-model40-cmos-seed-smoke",
+          "unit.vm-model40-composition-smoke",
+          "unit.vm-model40-d4-a20-reset-smoke",
+          "unit.vm-model40-d4-compatibility-smoke",
+          "unit.vm-model40-d4-map-smoke",
+          "unit.vm-model40-d4-parity-smoke",
+          "unit.vm-model40-dma-smoke",
+          "unit.vm-model40-fdc-smoke",
+          "unit.vm-model40-fdd-smoke",
+          "unit.vm-model40-hdc-smoke",
+          "unit.vm-model40-machine-contract-smoke",
+          "unit.vm-model40-rom-layout-smoke",
+          "unit.vm-pcat-composition-smoke",
+          "unit.vm-pcat-ownership-smoke",
+          "unit.vm-pcat-topology-smoke",
+          "unit.vm-profile-contract-smoke",
+          "unit.vm-runner-display-cadence-smoke",
+          "unit.vm-runner-error-propagation-smoke",
+          "unit.vm-two-session-isolation-smoke",
+          "unit.vm-x86-debug-mapping-smoke",
+          "unit.vm-xt-5160-268-profile-smoke",
+          "unit.x86-nxvm-board-arbitration-smoke",
+          "unit.x86-nxvm-board-auxiliary-pit-smoke",
+          "unit.x86-nxvm-board-bit-scan-smoke",
+          "unit.x86-nxvm-board-bit-test-smoke",
+          "unit.x86-nxvm-board-board-binding-identity-smoke",
+          "unit.x86-nxvm-board-board-timing-qualification-smoke",
+          "unit.x86-nxvm-board-cga-640-port-smoke",
+          "unit.x86-nxvm-board-cga-graphics-port-smoke",
+          "unit.x86-nxvm-board-checked-memory-smoke",
+          "unit.x86-nxvm-board-cli-sti-smoke",
+          "unit.x86-nxvm-board-compaq-cecg-contract-smoke",
+          "unit.x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke",
+          "unit.x86-nxvm-board-compaq-cecg-odd-even-page-smoke",
+          "unit.x86-nxvm-board-compaq-hdc-dual-drive-smoke",
+          "unit.x86-nxvm-board-compaq-hdc-machine-smoke",
+          "unit.x86-nxvm-board-competition-80386-smoke",
+          "unit.x86-nxvm-board-competition-smoke",
+          "unit.x86-nxvm-board-controller-authority-smoke",
+          "unit.x86-nxvm-board-cpu-pic-lifecycle-smoke",
+          "unit.x86-nxvm-board-cpu-reset-identity-smoke",
+          "unit.x86-nxvm-board-direct-flags-board-smoke",
+          "unit.x86-nxvm-board-display-authority-smoke",
+          "unit.x86-nxvm-board-dma-binding-token-smoke",
+          "unit.x86-nxvm-board-dma-channel-smoke",
+          "unit.x86-nxvm-board-dma-rtc-authority-smoke",
+          "unit.x86-nxvm-board-double-shift-smoke",
+          "unit.x86-nxvm-board-ega-controller-port-smoke",
+          "unit.x86-nxvm-board-ega-external-port-smoke",
+          "unit.x86-nxvm-board-ega-planar-port-smoke",
+          "unit.x86-nxvm-board-ega-registration-transaction-smoke",
+          "unit.x86-nxvm-board-ega-sequencer-port-smoke",
+          "unit.x86-nxvm-board-enter-leave-smoke",
+          "unit.x86-nxvm-board-explicit-time-smoke",
+          "unit.x86-nxvm-board-fdc-media-change-port-smoke",
+          "unit.x86-nxvm-board-fdc-smoke",
+          "unit.x86-nxvm-board-fdc-topology-port-smoke",
+          "unit.x86-nxvm-board-firmware-capability-smoke",
+          "unit.x86-nxvm-board-gpr-mov-smoke",
+          "unit.x86-nxvm-board-gpr-push-pop-smoke",
+          "unit.x86-nxvm-board-hdc-smoke",
+          "unit.x86-nxvm-board-hlt-smoke",
+          "unit.x86-nxvm-board-imul-immediate-smoke",
+          "unit.x86-nxvm-board-imul2-smoke",
+          "unit.x86-nxvm-board-inc-dec-final-group-board-smoke",
+          "unit.x86-nxvm-board-inc-dec-first-group-board-smoke",
+          "unit.x86-nxvm-board-inc-dec-second-group-board-smoke",
+          "unit.x86-nxvm-board-input-display-smoke",
+          "unit.x86-nxvm-board-instance-smoke",
+          "unit.x86-nxvm-board-interrupt-return-composition-smoke",
+          "unit.x86-nxvm-board-iret-smoke",
+          "unit.x86-nxvm-board-kbc-controller-smoke",
+          "unit.x86-nxvm-board-kbc-serial-cadence-smoke",
+          "unit.x86-nxvm-board-lahf-sahf-board-smoke",
+          "unit.x86-nxvm-board-lea-smoke",
+          "unit.x86-nxvm-board-legacy-sreg-stack-smoke",
+          "unit.x86-nxvm-board-les-lds-board-smoke",
+          "unit.x86-nxvm-board-les-lds-smoke",
+          "unit.x86-nxvm-board-lss-lfs-lgs-smoke",
+          "unit.x86-nxvm-board-moffs-smoke",
+          "unit.x86-nxvm-board-pic-command-priority-smoke",
+          "unit.x86-nxvm-board-pic-irq-lifecycle-smoke",
+          "unit.x86-nxvm-board-pic-lifecycle-smoke",
+          "unit.x86-nxvm-board-pic-ocw3-smoke",
+          "unit.x86-nxvm-board-pic-phase-smoke",
+          "unit.x86-nxvm-board-pit-divider-smoke",
+          "unit.x86-nxvm-board-pit-irq0-smoke",
+          "unit.x86-nxvm-board-plan-smoke",
+          "unit.x86-nxvm-board-planar-parity-nmi-smoke",
+          "unit.x86-nxvm-board-port-rollback-smoke",
+          "unit.x86-nxvm-board-prefix-attributes-smoke",
+          "unit.x86-nxvm-board-provider-composition-smoke",
+          "unit.x86-nxvm-board-push-immediate-smoke",
+          "unit.x86-nxvm-board-pusha-popa-smoke",
+          "unit.x86-nxvm-board-pushf-popf-board-smoke",
+          "unit.x86-nxvm-board-ram-create-smoke",
+          "unit.x86-nxvm-board-reset-rom-alias-smoke",
+          "unit.x86-nxvm-board-rotate-smoke",
+          "unit.x86-nxvm-board-rtc-cmos-smoke",
+          "unit.x86-nxvm-board-rtc-smoke",
+          "unit.x86-nxvm-board-rtc-storage-smoke",
+          "unit.x86-nxvm-board-setcc-smoke",
+          "unit.x86-nxvm-board-sign-extend-smoke",
+          "unit.x86-nxvm-board-software-int-smoke",
+          "unit.x86-nxvm-board-sreg-mov-smoke",
+          "unit.x86-nxvm-board-time-smoke",
+          "unit.x86-nxvm-board-timeline-smoke",
+          "unit.x86-nxvm-board-timing-checkpoint-smoke",
+          "unit.x86-nxvm-board-transaction-smoke",
+          "unit.x86-nxvm-board-xchg-smoke",
+          "unit.x86-nxvm-board-xebec-wiring-smoke",
+          "unit.x86-nxvm-board-xt-ppi-keyboard-smoke",
+          "unit.x86-nxvm-machine-media-provider-smoke",
+          "x86-core.chips/vl82c420/vl82c420_config",
+          "x86-core.corpus",
+          "x86-core.cpu/address-span-boundary",
+          "x86-core.cpu/cpu_486_nominal_timing",
+          "x86-core.cpu/cpu_486_repeat_timing",
+          "x86-core.cpu/cpu_address_span",
+          "x86-core.cpu/cpu_alignment_access",
+          "x86-core.cpu/cpu_arpl",
+          "x86-core.cpu/cpu_bit_scan",
+          "x86-core.cpu/cpu_bit_test",
+          "x86-core.cpu/cpu_bound",
+          "x86-core.cpu/cpu_bswap",
+          "x86-core.cpu/cpu_bus_timing",
+          "x86-core.cpu/cpu_cache",
+          "x86-core.cpu/cpu_cmps",
+          "x86-core.cpu/cpu_cmpxchg",
+          "x86-core.cpu/cpu_completion",
+          "x86-core.cpu/cpu_contract",
+          "x86-core.cpu/cpu_control_state",
+          "x86-core.cpu/cpu_control_transfer_branch",
+          "x86-core.cpu/cpu_control_transfer_far",
+          "x86-core.cpu/cpu_control_transfer_near",
+          "x86-core.cpu/cpu_cpuid_flags",
+          "x86-core.cpu/cpu_debug_state",
+          "x86-core.cpu/cpu_decode_admission",
+          "x86-core.cpu/cpu_descriptor_system",
+          "x86-core.cpu/cpu_descriptor_table_register",
+          "x86-core.cpu/cpu_direct_flags",
+          "x86-core.cpu/cpu_double_shift",
+          "x86-core.cpu/cpu_eflags_local",
+          "x86-core.cpu/cpu_enter_leave",
+          "x86-core.cpu/cpu_execution_bus",
+          "x86-core.cpu/cpu_execution_context",
+          "x86-core.cpu/cpu_execution_fault_event",
+          "x86-core.cpu/cpu_execution_lifecycle",
+          "x86-core.cpu/cpu_execution_paging",
+          "x86-core.cpu/cpu_execution_signal_prefetch",
+          "x86-core.cpu/cpu_fpu_interface_state",
+          "x86-core.cpu/cpu_fs_gs_stack",
+          "x86-core.cpu/cpu_gpr_mov",
+          "x86-core.cpu/cpu_gpr_push_pop",
+          "x86-core.cpu/cpu_idt_privilege_entry",
+          "x86-core.cpu/cpu_imul2",
+          "x86-core.cpu/cpu_imul_immediate",
+          "x86-core.cpu/cpu_inc_dec_final_group",
+          "x86-core.cpu/cpu_inc_dec_first_group",
+          "x86-core.cpu/cpu_inc_dec_second_group",
+          "x86-core.cpu/cpu_integer_multiply_divide",
+          "x86-core.cpu/cpu_iret_state",
+          "x86-core.cpu/cpu_lahf_sahf",
+          "x86-core.cpu/cpu_lar_lsl",
+          "x86-core.cpu/cpu_lea",
+          "x86-core.cpu/cpu_legacy_alu",
+          "x86-core.cpu/cpu_legacy_lock",
+          "x86-core.cpu/cpu_legacy_sreg_stack",
+          "x86-core.cpu/cpu_les_lds",
+          "x86-core.cpu/cpu_les_lds_profile_matrix",
+          "x86-core.cpu/cpu_lgdt_lidt",
+          "x86-core.cpu/cpu_lods",
+          "x86-core.cpu/cpu_lss_lfs_lgs",
+          "x86-core.cpu/cpu_moffs",
+          "x86-core.cpu/cpu_movs",
+          "x86-core.cpu/cpu_movx",
+          "x86-core.cpu/cpu_operand_address",
+          "x86-core.cpu/cpu_outer_return",
+          "x86-core.cpu/cpu_port_io",
+          "x86-core.cpu/cpu_port_strings",
+          "x86-core.cpu/cpu_prefix_attributes",
+          "x86-core.cpu/cpu_protected_data_access",
+          "x86-core.cpu/cpu_protected_far",
+          "x86-core.cpu/cpu_protected_iret_state",
+          "x86-core.cpu/cpu_push_immediate",
+          "x86-core.cpu/cpu_pusha_popa",
+          "x86-core.cpu/cpu_pushf_popf",
+          "x86-core.cpu/cpu_rmw_access",
+          "x86-core.cpu/cpu_rotate",
+          "x86-core.cpu/cpu_scas",
+          "x86-core.cpu/cpu_segment_selector",
+          "x86-core.cpu/cpu_setcc",
+          "x86-core.cpu/cpu_sgdt_sidt",
+          "x86-core.cpu/cpu_sign_extend",
+          "x86-core.cpu/cpu_smm",
+          "x86-core.cpu/cpu_software_int_state",
+          "x86-core.cpu/cpu_sreg_mov",
+          "x86-core.cpu/cpu_stos",
+          "x86-core.cpu/cpu_task_switch16",
+          "x86-core.cpu/cpu_task_switch32_decode",
+          "x86-core.cpu/cpu_task_switch32_state",
+          "x86-core.cpu/cpu_task_switch_cross_width_state",
+          "x86-core.cpu/cpu_test_register",
+          "x86-core.cpu/cpu_tlb",
+          "x86-core.cpu/cpu_transfer_boundary",
+          "x86-core.cpu/cpu_v30_alu",
+          "x86-core.cpu/cpu_v30_bit_field",
+          "x86-core.cpu/cpu_v30_bit_nibble",
+          "x86-core.cpu/cpu_v30_block_transfer",
+          "x86-core.cpu/cpu_v30_bus_lock",
+          "x86-core.cpu/cpu_v30_conditional_repeat",
+          "x86-core.cpu/cpu_v30_control_flow",
+          "x86-core.cpu/cpu_v30_decimal",
+          "x86-core.cpu/cpu_v30_elapsed",
+          "x86-core.cpu/cpu_v30_emulation",
+          "x86-core.cpu/cpu_v30_escape",
+          "x86-core.cpu/cpu_v30_flags",
+          "x86-core.cpu/cpu_v30_form_admission",
+          "x86-core.cpu/cpu_v30_interrupt",
+          "x86-core.cpu/cpu_v30_memory_transfer",
+          "x86-core.cpu/cpu_v30_mode_transition",
+          "x86-core.cpu/cpu_v30_multiply_divide",
+          "x86-core.cpu/cpu_v30_native",
+          "x86-core.cpu/cpu_v30_nominal_transfer",
+          "x86-core.cpu/cpu_v30_packed_bcd",
+          "x86-core.cpu/cpu_v30_port_transfer",
+          "x86-core.cpu/cpu_v30_segment",
+          "x86-core.cpu/cpu_v30_shift_rotate",
+          "x86-core.cpu/cpu_v30_software_arbitration",
+          "x86-core.cpu/cpu_v30_software_entry",
+          "x86-core.cpu/cpu_v30_stack",
+          "x86-core.cpu/cpu_v30_transfer",
+          "x86-core.cpu/cpu_verr_verw",
+          "x86-core.cpu/cpu_vm86_delivery_state",
+          "x86-core.cpu/cpu_vm86_iret_state",
+          "x86-core.cpu/cpu_vme",
+          "x86-core.cpu/cpu_xadd",
+          "x86-core.cpu/cpu_xchg",
+          "x86-core.cpu/decode-admission-boundary",
+          "x86-core.cpu/decoder-80186",
+          "x86-core.cpu/decoder-80286",
+          "x86-core.cpu/decoder-80386",
+          "x86-core.cpu/host-arithmetic-boundary",
+          "x86-core.cpu/host-arithmetic-verifier-negative",
+          "x86-core.cpu/inventory-80186",
+          "x86-core.cpu/inventory-80286",
+          "x86-core.cpu/inventory-80386",
+          "x86-core.cpu/stack-frame-boundary",
+          "x86-core.cpu/stack-frame-verifier-negative",
+          "x86-core.fpu/fpu_contract",
+          "x86-core.machine/80186-instruction-timing-ledger-smoke",
+          "x86-core.machine/80286-instruction-timing-ledger-smoke",
+          "x86-core.machine/80386-paging-smoke",
+          "x86-core.machine/80386-privileged-timing-smoke",
+          "x86-core.machine/80386-protected-io-timing-smoke",
+          "x86-core.machine/80386-secondary-integer-timing-smoke",
+          "x86-core.machine/8086-instruction-timing-ledger-smoke",
+          "x86-core.machine/attachment-phases-smoke",
+          "x86-core.machine/call-gate-smoke",
+          "x86-core.machine/chip-boundary",
+          "x86-core.machine/configuration-smoke",
+          "x86-core.machine/contract-smoke",
+          "x86-core.machine/cpu-profile-gate-smoke",
+          "x86-core.machine/cpu-timing-preview-smoke",
+          "x86-core.machine/debug-smoke",
+          "x86-core.machine/descriptor-system-smoke",
+          "x86-core.machine/entry-plan-smoke",
+          "x86-core.machine/executor-run-smoke",
+          "x86-core.machine/external-time-trace-smoke",
+          "x86-core.machine/fpu-8087-smoke",
+          "x86-core.machine/fpu-interface-smoke",
+          "x86-core.machine/immutable-rom-mapping-smoke",
+          "x86-core.machine/instruction-timing-ledger-smoke",
+          "x86-core.machine/instruction-timing-smoke",
+          "x86-core.machine/int-ivt-smoke",
+          "x86-core.machine/lifecycle-smoke",
+          "x86-core.machine/machine_v30_execution",
+          "x86-core.machine/machine_v30_time",
+          "x86-core.machine/memory-device-registration-smoke",
+          "x86-core.machine/memory-inspection-smoke",
+          "x86-core.machine/memory-reconfigure-smoke",
+          "x86-core.machine/neutral-link-smoke",
+          "x86-core.machine/non-pc-board-smoke",
+          "x86-core.machine/port-registration-smoke",
+          "x86-core.machine/prefetch-locality-smoke",
+          "x86-core.machine/protected-iret-smoke",
+          "x86-core.machine/ram-port-context-smoke",
+          "x86-core.machine/rational-clock-smoke",
+          "x86-core.machine/real-mode-386-address-smoke",
+          "x86-core.machine/real-mode-386-rep-cmps-smoke",
+          "x86-core.machine/real-mode-corpus-smoke",
+          "x86-core.machine/real-mode-tick-smoke",
+          "x86-core.machine/retirement-observation-smoke",
+          "x86-core.machine/rom-route-transaction-smoke",
+          "x86-core.machine/scheduler-smoke",
+          "x86-core.machine/stopped-lifecycle-smoke",
+          "x86-core.machine/string-io-timing-smoke",
+          "x86-core.machine/system_power",
+          "x86-core.machine/task-switch-cross-width-smoke",
+          "x86-core.machine/trace-smoke",
+          "x86-core.machine/transaction-lifecycle-smoke",
+          "x86-core.machine/transaction-smoke",
+          "x86-core.machine/tss-iomap-port-authorization-smoke",
+          "x86-core.machine/vm86-iret-smoke",
+          "x86-core.source-manifest",
+          "x86-core.test-manifest",
+          "x86-core.test-ownership",
+          "x86-core.test-types-boundary",
+          "x86-core.verifier-negative",
+          "x86-debug.corpus",
+          "x86-debug.corpus-negative",
+          "x86-debug.manifest",
+          "x86-debug.product/linear",
+          "x86-debug.product/machine",
+          "x86-debug.product/output",
+          "x86-debug.test-boundaries",
+          "x86-debug.test-manifest",
+          "x86-debug.test-types-boundary",
+          "x86-debug.xasm32/xasm32",
+          "x86-debug.xasm32/xasm32_bounds",
+          "x86-debug.xasm32/xasm32_contract",
+          "x86-ibmpc.corpus",
+          "x86-ibmpc.corpus-negative",
+          "x86-ibmpc.manifest",
+          "x86-ibmpc.product/command",
+          "x86-ibmpc.product/debug_result",
+          "x86-ibmpc.product/entry",
+          "x86-ibmpc.product/keyboard",
+          "x86-ibmpc.test-boundaries",
+          "x86-ibmpc.test-manifest",
+          "x86-ibmpc.test-types-boundary",
+          "x86-nxvm.app-test-support-boundary",
+          "x86-nxvm.board-at/parity",
+          "x86-nxvm.board-base/at_assembly",
+          "x86-nxvm.board-base/at_contract",
+          "x86-nxvm.board-base/board",
+          "x86-nxvm.board-base/board_kbc_aux_port",
+          "x86-nxvm.board-base/board_neutral_controller",
+          "x86-nxvm.board-base/composition/board_80286_protected_mode",
+          "x86-nxvm.board-base/composition/board_call_gate_privilege_entry_board",
+          "x86-nxvm.board-base/composition/board_fs_gs_stack",
+          "x86-nxvm.board-base/composition/board_legacy_alu",
+          "x86-nxvm.board-base/composition/board_legacy_lock",
+          "x86-nxvm.board-base/composition/board_movx",
+          "x86-nxvm.board-base/composition/board_operand_address",
+          "x86-nxvm.board-base/composition/board_protected_16_call_gate_board",
+          "x86-nxvm.board-base/composition/board_protected_16_external_board",
+          "x86-nxvm.board-base/composition/board_protected_16_gate_board",
+          "x86-nxvm.board-base/composition/board_protected_16_outer_board",
+          "x86-nxvm.board-base/composition/board_protected_16_outer_iret_board",
+          "x86-nxvm.board-base/composition/board_protected_ud_delivery",
+          "x86-nxvm.board-base/composition/board_real_exception_final",
+          "x86-nxvm.board-base/composition/board_real_ud_delivery",
+          "x86-nxvm.board-base/composition/board_segment_selector",
+          "x86-nxvm.board-base/composition/cpu_fault_diagnostic",
+          "x86-nxvm.board-base/composition/cpu_fpu_profile",
+          "x86-nxvm.board-base/composition/cpu_fpu_profile_closure",
+          "x86-nxvm.board-base/composition/dma_route_rollback",
+          "x86-nxvm.board-base/composition/machine_fpu_escape",
+          "x86-nxvm.board-base/composition/machine_protected_privilege_board",
+          "x86-nxvm.board-base/composition/machine_task_switch32_paging",
+          "x86-nxvm.board-base/construction_helpers",
+          "x86-nxvm.board-base/display_provider",
+          "x86-nxvm.board-base/dma_ports",
+          "x86-nxvm.board-base/pit_ports",
+          "x86-nxvm.board-xt/controller_registration",
+          "x86-nxvm.chips/ct-vga/ct_vga_contract",
+          "x86-nxvm.chips/dma8237/dma_contract",
+          "x86-nxvm.chips/fdc8272/fdc_allocation",
+          "x86-nxvm.chips/fdc8272/fdc_causes",
+          "x86-nxvm.chips/fdc8272/fdc_contract",
+          "x86-nxvm.chips/fdc8272/fdc_records",
+          "x86-nxvm.chips/hdc/hdc_allocation",
+          "x86-nxvm.chips/hdc/hdc_contract",
+          "x86-nxvm.chips/hdc/hdc_taskfile",
+          "x86-nxvm.chips/kbc8042/controller_contract",
+          "x86-nxvm.chips/keyboard/keyboard_contract",
+          "x86-nxvm.chips/pic8259/pic_commands",
+          "x86-nxvm.chips/pic8259/pic_contract",
+          "x86-nxvm.chips/pit825x/pit_8253",
+          "x86-nxvm.chips/pit825x/pit_contract",
+          "x86-nxvm.chips/pit825x/pit_readback",
+          "x86-nxvm.chips/pit825x/pit_waveform",
+          "x86-nxvm.chips/ppi8255/ppi_contract",
+          "x86-nxvm.chips/ps2mouse/mouse_contract",
+          "x86-nxvm.chips/rb5c396/rb5c396_contract",
+          "x86-nxvm.chips/rtc146818/rtc_calendar",
+          "x86-nxvm.chips/rtc146818/rtc_contract",
+          "x86-nxvm.chips/uart16550/uart16550_contract",
+          "x86-nxvm.chips/video/cga_640",
+          "x86-nxvm.chips/video/cga_graphics",
+          "x86-nxvm.chips/video/compaq_cecg_contract",
+          "x86-nxvm.chips/video/compaq_cecg_feature_environment",
+          "x86-nxvm.chips/video/compaq_cecg_input_status",
+          "x86-nxvm.chips/video/compaq_cecg_io_base",
+          "x86-nxvm.chips/video/compaq_cecg_odd_even_page",
+          "x86-nxvm.chips/video/compaq_ega_personality",
+          "x86-nxvm.chips/video/ega_controller",
+          "x86-nxvm.chips/video/ega_crtc_boundary_port",
+          "x86-nxvm.chips/video/ega_external",
+          "x86-nxvm.chips/video/ega_mode10",
+          "x86-nxvm.chips/video/ega_planar",
+          "x86-nxvm.chips/video/ega_sequencer",
+          "x86-nxvm.chips/video/video_allocation",
+          "x86-nxvm.chips/video/video_contract",
+          "x86-nxvm.chips/video/video_inspection",
+          "x86-nxvm.chips/video/video_text",
+          "x86-nxvm.chips/video/video_text_status",
+          "x86-nxvm.chips/xtkeyboard/xt_keyboard_contract",
+          "x86-nxvm.corpus",
+          "x86-nxvm.cpu-bus-boundary-negative",
+          "x86-nxvm.dependency-dag-negative",
+          "x86-nxvm.machine/construction",
+          "x86-nxvm.machine/debug_budget",
+          "x86-nxvm.machine/frame",
+          "x86-nxvm.machine/input",
+          "x86-nxvm.machine/mouse_mapper",
+          "x86-nxvm.machine/preparation",
+          "x86-nxvm.manifest",
+          "x86-nxvm.product/factory",
+          "x86-nxvm.product/ini",
+          "x86-nxvm.product/machine",
+          "x86-nxvm.product/startup",
+          "x86-nxvm.rom-mapping",
+          "x86-nxvm.test-manifest",
+          "x86-nxvm.test-ownership",
+          "x86-nxvm.test-route-partition",
+          "x86-nxvm.test-route-partition-negative",
+          "x86-nxvm.test-types-boundary",
+          "x86-nxvm.verifier-negative"
+        ],
+        "failed": 0,
+        "skipped": 0,
+        "junit_sha256": "6260abf1388aaf1c97d1d0a4186dc94847dd4692030be793ce3d76c8ac4e1b17"
+      },
+      "x64-integration": {
+        "count": 48,
+        "names": [
+          "integration.pc-product-ini-identity-smoke",
+          "integration.session-ini-status-smoke",
+          "integration.vm-app-default-profile-smoke",
+          "integration.vm-ata-pio-dos-smoke",
+          "integration.vm-cga-640-system-smoke",
+          "integration.vm-cga-graphics-dos-smoke",
+          "integration.vm-control-lifecycle-smoke",
+          "integration.vm-debug-pause-boundary-smoke",
+          "integration.vm-dos-keyboard-smoke",
+          "integration.vm-dos-mem-fault-smoke",
+          "integration.vm-dos-prompt-smoke",
+          "integration.vm-dos-video-port-smoke",
+          "integration.vm-ega-planar-dos-smoke",
+          "integration.vm-fdc-read-track-dos-smoke",
+          "integration.vm-full-pc-session-smoke",
+          "integration.vm-hdc-hdd-boot-smoke",
+          "integration.vm-mouse-driver-dos-smoke",
+          "integration.vm-no-media-video-port-smoke",
+          "integration.vm-profile-floppy-boot-matrix.default-pc-at-80386-1440k-hdd.ini",
+          "integration.vm-rom-ega-int10-dos-smoke",
+          "integration.vm-timer-firmware-smoke",
+          "integration.vm-unified-debug-backend-smoke",
+          "integration.vm-windows31-checkpoint",
+          "lib.integration/console_broker_display",
+          "lib.integration/kvm_window_modal",
+          "lib.integration/kvm_window_retirement",
+          "lib.integration/native_midi_output",
+          "mynes.integration.app-debug-commands-smoke",
+          "mynes.integration.app-media-commands-smoke",
+          "mynes.integration.app-snapshot-commands-smoke",
+          "mynes.integration.controller-rom-smoke",
+          "mynes.integration.debug-workflow-smoke",
+          "mynes.integration.lifecycle-smoke",
+          "mynes.integration.motion-rom-smoke",
+          "mynes.integration.native-console-smoke",
+          "mynes.integration.native-window-smoke",
+          "mynes.integration.ppu-timing-rom-smoke",
+          "mynes.integration.snapshot-transaction-smoke",
+          "mynes.integration.visual-rom-smoke",
+          "mypc110.integration/artifact-firmware",
+          "mypc110.integration/artifact-wrong-firmware",
+          "mypc110.integration/dstn-cmos-product",
+          "mypc110.integration/firmware-variants",
+          "mypc110.integration/product-composition",
+          "mypc110.integration/real-firmware-cold-boot-handoff",
+          "mypc110.integration/real-firmware-fdc-reset",
+          "mypc110.integration/real-firmware-resume-boot-handoff",
+          "mypc110.integration/tft-cmos-product"
+        ],
+        "failed": 0,
+        "skipped": 0,
+        "junit_sha256": "dcbe30e96c9086b768694d806152e1a27d4d96bf0fc642697133492e66e2d886"
+      },
+      "x86-unit": {
+        "count": 716,
+        "names": [
+          "emulator.corpus",
+          "emulator.machine/input_queue_capacity",
+          "emulator.machine/input_queue_mouse_fifo",
+          "emulator.machine/input_queue_ownership",
+          "emulator.machine/machine",
+          "emulator.machine/machine_wait",
+          "emulator.manifest",
+          "emulator.product/composition",
+          "emulator.product/monitor",
+          "emulator.session/control_reconciler",
+          "emulator.session/control_state_matrix",
+          "emulator.session/physical_key_identity",
+          "emulator.session/presentation_plan",
+          "emulator.session/reconciler",
+          "emulator.session/session_frame",
+          "emulator.session/session_monitor",
+          "emulator.session/session_queue_failure",
+          "emulator.session/sync",
+          "emulator.test-boundaries",
+          "emulator.test-manifest",
+          "emulator.test-types-boundary",
+          "emulator.ui/composition",
+          "emulator.verifier-negative",
+          "lib.audio/midi/linux/output",
+          "lib.audio/midi/midi_output",
+          "lib.audio/midi/win32/output",
+          "lib.audio/pcm/linux/stream",
+          "lib.audio/pcm/stream",
+          "lib.audio/pcm/win32/stream",
+          "lib.base/base_text",
+          "lib.base/clock",
+          "lib.base/linux/clock_failure",
+          "lib.base/linux/keyboard_decode",
+          "lib.base/linux/sync",
+          "lib.base/process_directory",
+          "lib.base/win32/clock_failure",
+          "lib.base/win32/keyboard_decode",
+          "lib.base/win32/keyboard_layout",
+          "lib.base/win32/sync",
+          "lib.component-control-ownership",
+          "lib.component-dag",
+          "lib.component-dag-forbidden-include",
+          "lib.component-dag-relative-include",
+          "lib.console-broker/broker_failure_output",
+          "lib.console-broker/console_broker",
+          "lib.console-broker/linux/console",
+          "lib.console-broker/win32/broker_blocking_gate",
+          "lib.console-broker/win32/console",
+          "lib.console-broker/win32/console_broker_cancel",
+          "lib.console-broker/win32/console_broker_reader_failure",
+          "lib.console/console_blocking_gate",
+          "lib.console/lib_console",
+          "lib.console/lib_console_event_gate",
+          "lib.kvm-base/frame_exchange",
+          "lib.kvm-base/hotkey_policy",
+          "lib.kvm-base/input_delivery",
+          "lib.kvm-base/kvm_component_contract",
+          "lib.kvm-base/kvm_frame_lock",
+          "lib.kvm-base/kvm_keyboard_lifetime",
+          "lib.kvm-base/kvm_mailbox_selection",
+          "lib.kvm-base/text_cursor",
+          "lib.kvm-console/console_failure_output",
+          "lib.kvm-console/linux/component",
+          "lib.kvm-console/text_frame_contract",
+          "lib.kvm-console/win32/console_keyboard_lifetime",
+          "lib.kvm-console/win32/kvm_console_retirement_barrier",
+          "lib.kvm-console/win32/kvm_shutdown_failure",
+          "lib.kvm-naming",
+          "lib.kvm-naming-forbidden",
+          "lib.kvm-window/geometry",
+          "lib.kvm-window/kvm_frame_copy",
+          "lib.kvm-window/kvm_frame_damage_mouse",
+          "lib.kvm-window/kvm_leaf_control_capacity",
+          "lib.kvm-window/linux/component",
+          "lib.kvm-window/win32/kvm_input_admission",
+          "lib.kvm-window/win32/kvm_window_capture_contract",
+          "lib.kvm-window/win32/modifier_state",
+          "lib.kvm-window/win32/window_keyboard_lifetime",
+          "lib.kvm-window/window_failure_output",
+          "lib.linux-build-contract",
+          "lib.manifest",
+          "lib.storage/linux/file",
+          "lib.storage/storage_failure_output",
+          "lib.storage/storage_file_writer_binary",
+          "lib.storage/storage_position",
+          "lib.storage/storage_utf8",
+          "lib.storage/win32/file",
+          "lib.test-boundaries",
+          "lib.test-boundaries-selftest",
+          "lib.test-manifest",
+          "lib.test-registration",
+          "lib.test-types-boundary",
+          "lib.test-types-boundary-selftest",
+          "lib.types-layout",
+          "lib.types-layout-selftest",
+          "lib.types/types_contract",
+          "mynes.app.battery-failure-smoke",
+          "mynes.app.command-smoke",
+          "mynes.app.composition-smoke",
+          "mynes.app.config-smoke",
+          "mynes.core.addressing-smoke",
+          "mynes.core.alu-exhaustive-smoke",
+          "mynes.core.alu-smoke",
+          "mynes.core.apu-smoke",
+          "mynes.core.branch-smoke",
+          "mynes.core.bus-smoke",
+          "mynes.core.cartridge-contract-smoke",
+          "mynes.core.control-smoke",
+          "mynes.core.controller-smoke",
+          "mynes.core.cycle-ledger-smoke",
+          "mynes.core.decode-ledger-smoke",
+          "mynes.core.dma-smoke",
+          "mynes.core.indirect-wrap-smoke",
+          "mynes.core.interrupt-smoke",
+          "mynes.core.load-semantics-smoke",
+          "mynes.core.logic-compare-smoke",
+          "mynes.core.machine-smoke",
+          "mynes.core.mapper-mapping-smoke",
+          "mynes.core.mapper1-smoke",
+          "mynes.core.mapper2-smoke",
+          "mynes.core.mapper3-smoke",
+          "mynes.core.mapper4-smoke",
+          "mynes.core.memory-increment-semantics-smoke",
+          "mynes.core.opcode-profile",
+          "mynes.core.ppu-smoke",
+          "mynes.core.register-semantics-smoke",
+          "mynes.core.reset-smoke",
+          "mynes.core.rmw-smoke",
+          "mynes.core.run-step-equivalence-smoke",
+          "mynes.core.shift-semantics-smoke",
+          "mynes.core.snapshot-fields",
+          "mynes.core.snapshot-smoke",
+          "mynes.core.stack-control-smoke",
+          "mynes.core.status-instruction-smoke",
+          "mynes.core.store-addressing-smoke",
+          "mynes.machine.battery_persistence_smoke",
+          "mynes.machine.media_failure_contract_smoke",
+          "mynes.machine.media_title_suffix_smoke",
+          "mynes.machine.owner_rom_probe",
+          "mynes.machine.pacing_smoke",
+          "mynes.machine.palette_smoke",
+          "myob300.unit/board",
+          "mypc110.unit/audio",
+          "mypc110.unit/config-route",
+          "mypc110.unit/ec-block",
+          "mypc110.unit/ec-mailbox",
+          "mypc110.unit/firmware-binding",
+          "mypc110.unit/font-rom",
+          "mypc110.unit/inking",
+          "mypc110.unit/lpt",
+          "mypc110.unit/machine-construction",
+          "mypc110.unit/pcic",
+          "mypc110.unit/vdisplay",
+          "myraidenii.core/board-bus-smoke",
+          "myraidenii.core/graphics-smoke",
+          "myraidenii.core/sound-smoke",
+          "myraidenii.core/sprite-buffer-smoke",
+          "myraidenii.core/sprite-smoke",
+          "myraidenii.unit.machine.audio",
+          "myraidenii.unit.machine.configuration",
+          "myraidenii.unit.machine.driver",
+          "myraidenii.unit.machine.image-hash",
+          "myraidenii.unit.machine.input-fifo",
+          "myraidenii.unit.product.composition",
+          "myraidenii.unit.product.config",
+          "myraidenii.unit.tools.rom-inventory",
+          "repository.build-cleanup",
+          "repository.build-environment",
+          "repository.line-endings",
+          "repository.product-publication",
+          "unit.core-machine-80286-protected-mode-smoke",
+          "unit.core-machine-8086-decoder-ledger",
+          "unit.core-machine-8086-timing-results",
+          "unit.core-machine-8088-timing-results",
+          "unit.core-machine-call-gate-privilege-entry-smoke",
+          "unit.core-machine-cpu-fault-diagnostic-smoke",
+          "unit.core-machine-cpu-fpu-profile-closure-smoke",
+          "unit.core-machine-cpu-fpu-profile-smoke",
+          "unit.core-machine-d4-memory-transaction-smoke",
+          "unit.core-machine-d4-platform-smoke",
+          "unit.core-machine-d4-refresh-hold-smoke",
+          "unit.core-machine-fs-gs-stack-smoke",
+          "unit.core-machine-legacy-alu-smoke",
+          "unit.core-machine-legacy-lock-smoke",
+          "unit.core-machine-movx-smoke",
+          "unit.core-machine-operand-address-smoke",
+          "unit.core-machine-protected-16-call-gate-smoke",
+          "unit.core-machine-protected-16-external-smoke",
+          "unit.core-machine-protected-16-gate-smoke",
+          "unit.core-machine-protected-16-outer-iret-smoke",
+          "unit.core-machine-protected-16-outer-smoke",
+          "unit.core-machine-protected-ud-delivery-smoke",
+          "unit.core-machine-real-exception-final-smoke",
+          "unit.core-machine-real-ud-delivery-smoke",
+          "unit.core-machine-segment-selector-smoke",
+          "unit.fdc-boundary-negative",
+          "unit.machine-80186-timing-manifest-runner",
+          "unit.machine-80286-timing-manifest-runner",
+          "unit.machine-80386-timing-manifest-runner",
+          "unit.machine-8086-timing-manifest-runner",
+          "unit.machine-8088-timing-manifest-runner",
+          "unit.machine-arithmetic-data-timing-smoke",
+          "unit.machine-arpl-board-smoke",
+          "unit.machine-bound-board-smoke",
+          "unit.machine-cli-sti-interrupt-smoke",
+          "unit.machine-cmps-board-smoke",
+          "unit.machine-control-stack-timing-smoke",
+          "unit.machine-control-state-board-smoke",
+          "unit.machine-debug-state-board-smoke",
+          "unit.machine-fpu-escape-smoke",
+          "unit.machine-fpu-irq-smoke",
+          "unit.machine-hardware-delivery-smoke",
+          "unit.machine-idt-privilege-pic-board-smoke",
+          "unit.machine-interrupt-entry-smoke",
+          "unit.machine-legacy-timing-normalization-smoke",
+          "unit.machine-lods-board-smoke",
+          "unit.machine-movs-board-smoke",
+          "unit.machine-outer-iret-pic-board-smoke",
+          "unit.machine-port-io-board-smoke",
+          "unit.machine-port-ownership-board-smoke",
+          "unit.machine-port-strings-board-smoke",
+          "unit.machine-protected-data-pic-board-smoke",
+          "unit.machine-protected-far-pic-board-smoke",
+          "unit.machine-protected-privilege-board-smoke",
+          "unit.machine-scas-board-smoke",
+          "unit.machine-stos-board-smoke",
+          "unit.machine-table-register-board-smoke",
+          "unit.machine-task-switch16-pic-board-smoke",
+          "unit.machine-task-switch32-paging-smoke",
+          "unit.machine-vm86-delivery-smoke",
+          "unit.machine-vm86-lgdt-lidt-smoke",
+          "unit.model40-d4-port-assembly-smoke",
+          "unit.model40-d4-prefetch-locality-smoke",
+          "unit.model40-d4-refresh-deadline-smoke",
+          "unit.my5160-dma-deadline-smoke",
+          "unit.my5170-clock-contract-smoke",
+          "unit.my5170-dma-deadline-smoke",
+          "unit.my5170-plan-smoke",
+          "unit.mydeskpro386-dma-deadline-smoke",
+          "unit.mydeskpro386-plan-smoke",
+          "unit.nxvm-default-dma-deadline-smoke",
+          "unit.nxvm-default-pc-at-plan-smoke",
+          "unit.nxvm-firmware-build",
+          "unit.nxvm-firmware-embedding",
+          "unit.nxvm-firmware-floppy-smoke",
+          "unit.nxvm-firmware-text-cursor-smoke",
+          "unit.vm-app-session-smoke",
+          "unit.vm-cga-graphics-system-smoke",
+          "unit.vm-cmos-rtc-port-smoke",
+          "unit.vm-console-pause-resume-smoke",
+          "unit.vm-core-executor-storage-smoke",
+          "unit.vm-default-ega-topology-smoke",
+          "unit.vm-default-pc-at-apply-smoke",
+          "unit.vm-default-pc-at-profile-smoke",
+          "unit.vm-default-pc-at-rom-materialization-smoke",
+          "unit.vm-display-composition-smoke",
+          "unit.vm-ega-controller-system-smoke",
+          "unit.vm-ega-sequencer-system-smoke",
+          "unit.vm-fault-outcome-runner-smoke",
+          "unit.vm-fdc-authority-smoke",
+          "unit.vm-fdc-port-smoke",
+          "unit.vm-fdc-read-track-smoke",
+          "unit.vm-hdc-port-smoke",
+          "unit.vm-host-cancellation-smoke",
+          "unit.vm-ibm-5170-model-339-cga-topology-smoke",
+          "unit.vm-ibm-5170-model-339-composition-smoke",
+          "unit.vm-ibm-5170-model-339-firmware-fdc-topology-smoke",
+          "unit.vm-kbc-aux-guest-smoke",
+          "unit.vm-keyboard-host-ingress-smoke",
+          "unit.vm-keyboard-set1-mapper-smoke",
+          "unit.vm-machine-executor-state-smoke",
+          "unit.vm-machine-frame-smoke",
+          "unit.vm-machine-initialization-atomicity-smoke",
+          "unit.vm-machine-media-lifecycle-smoke",
+          "unit.vm-machine-speed-policy-smoke",
+          "unit.vm-media-close-failure-smoke",
+          "unit.vm-media-direct-readonly-smoke",
+          "unit.vm-media-provider-smoke",
+          "unit.vm-model40-byob-boot-media-smoke",
+          "unit.vm-model40-byob-smoke",
+          "unit.vm-model40-cecg-cpu-video-gate-smoke",
+          "unit.vm-model40-cecg-feature-environment-smoke",
+          "unit.vm-model40-cecg-input-status-smoke",
+          "unit.vm-model40-cecg-io-base-smoke",
+          "unit.vm-model40-cecg-odd-even-smoke",
+          "unit.vm-model40-cecg-smoke",
+          "unit.vm-model40-cmos-seed-smoke",
+          "unit.vm-model40-composition-smoke",
+          "unit.vm-model40-d4-a20-reset-smoke",
+          "unit.vm-model40-d4-compatibility-smoke",
+          "unit.vm-model40-d4-map-smoke",
+          "unit.vm-model40-d4-parity-smoke",
+          "unit.vm-model40-dma-smoke",
+          "unit.vm-model40-fdc-smoke",
+          "unit.vm-model40-fdd-smoke",
+          "unit.vm-model40-hdc-smoke",
+          "unit.vm-model40-machine-contract-smoke",
+          "unit.vm-model40-rom-layout-smoke",
+          "unit.vm-pcat-composition-smoke",
+          "unit.vm-pcat-ownership-smoke",
+          "unit.vm-pcat-topology-smoke",
+          "unit.vm-profile-contract-smoke",
+          "unit.vm-runner-display-cadence-smoke",
+          "unit.vm-runner-error-propagation-smoke",
+          "unit.vm-two-session-isolation-smoke",
+          "unit.vm-x86-debug-mapping-smoke",
+          "unit.vm-xt-5160-268-profile-smoke",
+          "unit.x86-nxvm-board-arbitration-smoke",
+          "unit.x86-nxvm-board-auxiliary-pit-smoke",
+          "unit.x86-nxvm-board-bit-scan-smoke",
+          "unit.x86-nxvm-board-bit-test-smoke",
+          "unit.x86-nxvm-board-board-binding-identity-smoke",
+          "unit.x86-nxvm-board-board-timing-qualification-smoke",
+          "unit.x86-nxvm-board-cga-640-port-smoke",
+          "unit.x86-nxvm-board-cga-graphics-port-smoke",
+          "unit.x86-nxvm-board-checked-memory-smoke",
+          "unit.x86-nxvm-board-cli-sti-smoke",
+          "unit.x86-nxvm-board-compaq-cecg-contract-smoke",
+          "unit.x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke",
+          "unit.x86-nxvm-board-compaq-cecg-odd-even-page-smoke",
+          "unit.x86-nxvm-board-compaq-hdc-dual-drive-smoke",
+          "unit.x86-nxvm-board-compaq-hdc-machine-smoke",
+          "unit.x86-nxvm-board-competition-80386-smoke",
+          "unit.x86-nxvm-board-competition-smoke",
+          "unit.x86-nxvm-board-controller-authority-smoke",
+          "unit.x86-nxvm-board-cpu-pic-lifecycle-smoke",
+          "unit.x86-nxvm-board-cpu-reset-identity-smoke",
+          "unit.x86-nxvm-board-direct-flags-board-smoke",
+          "unit.x86-nxvm-board-display-authority-smoke",
+          "unit.x86-nxvm-board-dma-binding-token-smoke",
+          "unit.x86-nxvm-board-dma-channel-smoke",
+          "unit.x86-nxvm-board-dma-rtc-authority-smoke",
+          "unit.x86-nxvm-board-double-shift-smoke",
+          "unit.x86-nxvm-board-ega-controller-port-smoke",
+          "unit.x86-nxvm-board-ega-external-port-smoke",
+          "unit.x86-nxvm-board-ega-planar-port-smoke",
+          "unit.x86-nxvm-board-ega-registration-transaction-smoke",
+          "unit.x86-nxvm-board-ega-sequencer-port-smoke",
+          "unit.x86-nxvm-board-enter-leave-smoke",
+          "unit.x86-nxvm-board-explicit-time-smoke",
+          "unit.x86-nxvm-board-fdc-media-change-port-smoke",
+          "unit.x86-nxvm-board-fdc-smoke",
+          "unit.x86-nxvm-board-fdc-topology-port-smoke",
+          "unit.x86-nxvm-board-firmware-capability-smoke",
+          "unit.x86-nxvm-board-gpr-mov-smoke",
+          "unit.x86-nxvm-board-gpr-push-pop-smoke",
+          "unit.x86-nxvm-board-hdc-smoke",
+          "unit.x86-nxvm-board-hlt-smoke",
+          "unit.x86-nxvm-board-imul-immediate-smoke",
+          "unit.x86-nxvm-board-imul2-smoke",
+          "unit.x86-nxvm-board-inc-dec-final-group-board-smoke",
+          "unit.x86-nxvm-board-inc-dec-first-group-board-smoke",
+          "unit.x86-nxvm-board-inc-dec-second-group-board-smoke",
+          "unit.x86-nxvm-board-input-display-smoke",
+          "unit.x86-nxvm-board-instance-smoke",
+          "unit.x86-nxvm-board-interrupt-return-composition-smoke",
+          "unit.x86-nxvm-board-iret-smoke",
+          "unit.x86-nxvm-board-kbc-controller-smoke",
+          "unit.x86-nxvm-board-kbc-serial-cadence-smoke",
+          "unit.x86-nxvm-board-lahf-sahf-board-smoke",
+          "unit.x86-nxvm-board-lea-smoke",
+          "unit.x86-nxvm-board-legacy-sreg-stack-smoke",
+          "unit.x86-nxvm-board-les-lds-board-smoke",
+          "unit.x86-nxvm-board-les-lds-smoke",
+          "unit.x86-nxvm-board-lss-lfs-lgs-smoke",
+          "unit.x86-nxvm-board-moffs-smoke",
+          "unit.x86-nxvm-board-pic-command-priority-smoke",
+          "unit.x86-nxvm-board-pic-irq-lifecycle-smoke",
+          "unit.x86-nxvm-board-pic-lifecycle-smoke",
+          "unit.x86-nxvm-board-pic-ocw3-smoke",
+          "unit.x86-nxvm-board-pic-phase-smoke",
+          "unit.x86-nxvm-board-pit-divider-smoke",
+          "unit.x86-nxvm-board-pit-irq0-smoke",
+          "unit.x86-nxvm-board-plan-smoke",
+          "unit.x86-nxvm-board-planar-parity-nmi-smoke",
+          "unit.x86-nxvm-board-port-rollback-smoke",
+          "unit.x86-nxvm-board-prefix-attributes-smoke",
+          "unit.x86-nxvm-board-provider-composition-smoke",
+          "unit.x86-nxvm-board-push-immediate-smoke",
+          "unit.x86-nxvm-board-pusha-popa-smoke",
+          "unit.x86-nxvm-board-pushf-popf-board-smoke",
+          "unit.x86-nxvm-board-ram-create-smoke",
+          "unit.x86-nxvm-board-reset-rom-alias-smoke",
+          "unit.x86-nxvm-board-rotate-smoke",
+          "unit.x86-nxvm-board-rtc-cmos-smoke",
+          "unit.x86-nxvm-board-rtc-smoke",
+          "unit.x86-nxvm-board-rtc-storage-smoke",
+          "unit.x86-nxvm-board-setcc-smoke",
+          "unit.x86-nxvm-board-sign-extend-smoke",
+          "unit.x86-nxvm-board-software-int-smoke",
+          "unit.x86-nxvm-board-sreg-mov-smoke",
+          "unit.x86-nxvm-board-time-smoke",
+          "unit.x86-nxvm-board-timeline-smoke",
+          "unit.x86-nxvm-board-timing-checkpoint-smoke",
+          "unit.x86-nxvm-board-transaction-smoke",
+          "unit.x86-nxvm-board-xchg-smoke",
+          "unit.x86-nxvm-board-xebec-wiring-smoke",
+          "unit.x86-nxvm-board-xt-ppi-keyboard-smoke",
+          "unit.x86-nxvm-machine-media-provider-smoke",
+          "x86-core.chips/vl82c420/vl82c420_config",
+          "x86-core.corpus",
+          "x86-core.cpu/address-span-boundary",
+          "x86-core.cpu/cpu_486_nominal_timing",
+          "x86-core.cpu/cpu_486_repeat_timing",
+          "x86-core.cpu/cpu_address_span",
+          "x86-core.cpu/cpu_alignment_access",
+          "x86-core.cpu/cpu_arpl",
+          "x86-core.cpu/cpu_bit_scan",
+          "x86-core.cpu/cpu_bit_test",
+          "x86-core.cpu/cpu_bound",
+          "x86-core.cpu/cpu_bswap",
+          "x86-core.cpu/cpu_bus_timing",
+          "x86-core.cpu/cpu_cache",
+          "x86-core.cpu/cpu_cmps",
+          "x86-core.cpu/cpu_cmpxchg",
+          "x86-core.cpu/cpu_completion",
+          "x86-core.cpu/cpu_contract",
+          "x86-core.cpu/cpu_control_state",
+          "x86-core.cpu/cpu_control_transfer_branch",
+          "x86-core.cpu/cpu_control_transfer_far",
+          "x86-core.cpu/cpu_control_transfer_near",
+          "x86-core.cpu/cpu_cpuid_flags",
+          "x86-core.cpu/cpu_debug_state",
+          "x86-core.cpu/cpu_decode_admission",
+          "x86-core.cpu/cpu_descriptor_system",
+          "x86-core.cpu/cpu_descriptor_table_register",
+          "x86-core.cpu/cpu_direct_flags",
+          "x86-core.cpu/cpu_double_shift",
+          "x86-core.cpu/cpu_eflags_local",
+          "x86-core.cpu/cpu_enter_leave",
+          "x86-core.cpu/cpu_execution_bus",
+          "x86-core.cpu/cpu_execution_context",
+          "x86-core.cpu/cpu_execution_fault_event",
+          "x86-core.cpu/cpu_execution_lifecycle",
+          "x86-core.cpu/cpu_execution_paging",
+          "x86-core.cpu/cpu_execution_signal_prefetch",
+          "x86-core.cpu/cpu_fpu_interface_state",
+          "x86-core.cpu/cpu_fs_gs_stack",
+          "x86-core.cpu/cpu_gpr_mov",
+          "x86-core.cpu/cpu_gpr_push_pop",
+          "x86-core.cpu/cpu_idt_privilege_entry",
+          "x86-core.cpu/cpu_imul2",
+          "x86-core.cpu/cpu_imul_immediate",
+          "x86-core.cpu/cpu_inc_dec_final_group",
+          "x86-core.cpu/cpu_inc_dec_first_group",
+          "x86-core.cpu/cpu_inc_dec_second_group",
+          "x86-core.cpu/cpu_integer_multiply_divide",
+          "x86-core.cpu/cpu_iret_state",
+          "x86-core.cpu/cpu_lahf_sahf",
+          "x86-core.cpu/cpu_lar_lsl",
+          "x86-core.cpu/cpu_lea",
+          "x86-core.cpu/cpu_legacy_alu",
+          "x86-core.cpu/cpu_legacy_lock",
+          "x86-core.cpu/cpu_legacy_sreg_stack",
+          "x86-core.cpu/cpu_les_lds",
+          "x86-core.cpu/cpu_les_lds_profile_matrix",
+          "x86-core.cpu/cpu_lgdt_lidt",
+          "x86-core.cpu/cpu_lods",
+          "x86-core.cpu/cpu_lss_lfs_lgs",
+          "x86-core.cpu/cpu_moffs",
+          "x86-core.cpu/cpu_movs",
+          "x86-core.cpu/cpu_movx",
+          "x86-core.cpu/cpu_operand_address",
+          "x86-core.cpu/cpu_outer_return",
+          "x86-core.cpu/cpu_port_io",
+          "x86-core.cpu/cpu_port_strings",
+          "x86-core.cpu/cpu_prefix_attributes",
+          "x86-core.cpu/cpu_protected_data_access",
+          "x86-core.cpu/cpu_protected_far",
+          "x86-core.cpu/cpu_protected_iret_state",
+          "x86-core.cpu/cpu_push_immediate",
+          "x86-core.cpu/cpu_pusha_popa",
+          "x86-core.cpu/cpu_pushf_popf",
+          "x86-core.cpu/cpu_rmw_access",
+          "x86-core.cpu/cpu_rotate",
+          "x86-core.cpu/cpu_scas",
+          "x86-core.cpu/cpu_segment_selector",
+          "x86-core.cpu/cpu_setcc",
+          "x86-core.cpu/cpu_sgdt_sidt",
+          "x86-core.cpu/cpu_sign_extend",
+          "x86-core.cpu/cpu_smm",
+          "x86-core.cpu/cpu_software_int_state",
+          "x86-core.cpu/cpu_sreg_mov",
+          "x86-core.cpu/cpu_stos",
+          "x86-core.cpu/cpu_task_switch16",
+          "x86-core.cpu/cpu_task_switch32_decode",
+          "x86-core.cpu/cpu_task_switch32_state",
+          "x86-core.cpu/cpu_task_switch_cross_width_state",
+          "x86-core.cpu/cpu_test_register",
+          "x86-core.cpu/cpu_tlb",
+          "x86-core.cpu/cpu_transfer_boundary",
+          "x86-core.cpu/cpu_v30_alu",
+          "x86-core.cpu/cpu_v30_bit_field",
+          "x86-core.cpu/cpu_v30_bit_nibble",
+          "x86-core.cpu/cpu_v30_block_transfer",
+          "x86-core.cpu/cpu_v30_bus_lock",
+          "x86-core.cpu/cpu_v30_conditional_repeat",
+          "x86-core.cpu/cpu_v30_control_flow",
+          "x86-core.cpu/cpu_v30_decimal",
+          "x86-core.cpu/cpu_v30_elapsed",
+          "x86-core.cpu/cpu_v30_emulation",
+          "x86-core.cpu/cpu_v30_escape",
+          "x86-core.cpu/cpu_v30_flags",
+          "x86-core.cpu/cpu_v30_form_admission",
+          "x86-core.cpu/cpu_v30_interrupt",
+          "x86-core.cpu/cpu_v30_memory_transfer",
+          "x86-core.cpu/cpu_v30_mode_transition",
+          "x86-core.cpu/cpu_v30_multiply_divide",
+          "x86-core.cpu/cpu_v30_native",
+          "x86-core.cpu/cpu_v30_nominal_transfer",
+          "x86-core.cpu/cpu_v30_packed_bcd",
+          "x86-core.cpu/cpu_v30_port_transfer",
+          "x86-core.cpu/cpu_v30_segment",
+          "x86-core.cpu/cpu_v30_shift_rotate",
+          "x86-core.cpu/cpu_v30_software_arbitration",
+          "x86-core.cpu/cpu_v30_software_entry",
+          "x86-core.cpu/cpu_v30_stack",
+          "x86-core.cpu/cpu_v30_transfer",
+          "x86-core.cpu/cpu_verr_verw",
+          "x86-core.cpu/cpu_vm86_delivery_state",
+          "x86-core.cpu/cpu_vm86_iret_state",
+          "x86-core.cpu/cpu_vme",
+          "x86-core.cpu/cpu_xadd",
+          "x86-core.cpu/cpu_xchg",
+          "x86-core.cpu/decode-admission-boundary",
+          "x86-core.cpu/decoder-80186",
+          "x86-core.cpu/decoder-80286",
+          "x86-core.cpu/decoder-80386",
+          "x86-core.cpu/host-arithmetic-boundary",
+          "x86-core.cpu/host-arithmetic-verifier-negative",
+          "x86-core.cpu/inventory-80186",
+          "x86-core.cpu/inventory-80286",
+          "x86-core.cpu/inventory-80386",
+          "x86-core.cpu/stack-frame-boundary",
+          "x86-core.cpu/stack-frame-verifier-negative",
+          "x86-core.fpu/fpu_contract",
+          "x86-core.machine/80186-instruction-timing-ledger-smoke",
+          "x86-core.machine/80286-instruction-timing-ledger-smoke",
+          "x86-core.machine/80386-paging-smoke",
+          "x86-core.machine/80386-privileged-timing-smoke",
+          "x86-core.machine/80386-protected-io-timing-smoke",
+          "x86-core.machine/80386-secondary-integer-timing-smoke",
+          "x86-core.machine/8086-instruction-timing-ledger-smoke",
+          "x86-core.machine/attachment-phases-smoke",
+          "x86-core.machine/call-gate-smoke",
+          "x86-core.machine/chip-boundary",
+          "x86-core.machine/configuration-smoke",
+          "x86-core.machine/contract-smoke",
+          "x86-core.machine/cpu-profile-gate-smoke",
+          "x86-core.machine/cpu-timing-preview-smoke",
+          "x86-core.machine/debug-smoke",
+          "x86-core.machine/descriptor-system-smoke",
+          "x86-core.machine/entry-plan-smoke",
+          "x86-core.machine/executor-run-smoke",
+          "x86-core.machine/external-time-trace-smoke",
+          "x86-core.machine/fpu-8087-smoke",
+          "x86-core.machine/fpu-interface-smoke",
+          "x86-core.machine/immutable-rom-mapping-smoke",
+          "x86-core.machine/instruction-timing-ledger-smoke",
+          "x86-core.machine/instruction-timing-smoke",
+          "x86-core.machine/int-ivt-smoke",
+          "x86-core.machine/lifecycle-smoke",
+          "x86-core.machine/machine_v30_execution",
+          "x86-core.machine/machine_v30_time",
+          "x86-core.machine/memory-device-registration-smoke",
+          "x86-core.machine/memory-inspection-smoke",
+          "x86-core.machine/memory-reconfigure-smoke",
+          "x86-core.machine/neutral-link-smoke",
+          "x86-core.machine/non-pc-board-smoke",
+          "x86-core.machine/port-registration-smoke",
+          "x86-core.machine/prefetch-locality-smoke",
+          "x86-core.machine/protected-iret-smoke",
+          "x86-core.machine/ram-port-context-smoke",
+          "x86-core.machine/rational-clock-smoke",
+          "x86-core.machine/real-mode-386-address-smoke",
+          "x86-core.machine/real-mode-386-rep-cmps-smoke",
+          "x86-core.machine/real-mode-corpus-smoke",
+          "x86-core.machine/real-mode-tick-smoke",
+          "x86-core.machine/retirement-observation-smoke",
+          "x86-core.machine/rom-route-transaction-smoke",
+          "x86-core.machine/scheduler-smoke",
+          "x86-core.machine/stopped-lifecycle-smoke",
+          "x86-core.machine/string-io-timing-smoke",
+          "x86-core.machine/system_power",
+          "x86-core.machine/task-switch-cross-width-smoke",
+          "x86-core.machine/trace-smoke",
+          "x86-core.machine/transaction-lifecycle-smoke",
+          "x86-core.machine/transaction-smoke",
+          "x86-core.machine/tss-iomap-port-authorization-smoke",
+          "x86-core.machine/vm86-iret-smoke",
+          "x86-core.source-manifest",
+          "x86-core.test-manifest",
+          "x86-core.test-ownership",
+          "x86-core.test-types-boundary",
+          "x86-core.verifier-negative",
+          "x86-debug.corpus",
+          "x86-debug.corpus-negative",
+          "x86-debug.manifest",
+          "x86-debug.product/linear",
+          "x86-debug.product/machine",
+          "x86-debug.product/output",
+          "x86-debug.test-boundaries",
+          "x86-debug.test-manifest",
+          "x86-debug.test-types-boundary",
+          "x86-debug.xasm32/xasm32",
+          "x86-debug.xasm32/xasm32_bounds",
+          "x86-debug.xasm32/xasm32_contract",
+          "x86-ibmpc.corpus",
+          "x86-ibmpc.corpus-negative",
+          "x86-ibmpc.manifest",
+          "x86-ibmpc.product/command",
+          "x86-ibmpc.product/debug_result",
+          "x86-ibmpc.product/entry",
+          "x86-ibmpc.product/keyboard",
+          "x86-ibmpc.test-boundaries",
+          "x86-ibmpc.test-manifest",
+          "x86-ibmpc.test-types-boundary",
+          "x86-nxvm.app-test-support-boundary",
+          "x86-nxvm.board-at/parity",
+          "x86-nxvm.board-base/at_assembly",
+          "x86-nxvm.board-base/at_contract",
+          "x86-nxvm.board-base/board",
+          "x86-nxvm.board-base/board_kbc_aux_port",
+          "x86-nxvm.board-base/board_neutral_controller",
+          "x86-nxvm.board-base/composition/board_80286_protected_mode",
+          "x86-nxvm.board-base/composition/board_call_gate_privilege_entry_board",
+          "x86-nxvm.board-base/composition/board_fs_gs_stack",
+          "x86-nxvm.board-base/composition/board_legacy_alu",
+          "x86-nxvm.board-base/composition/board_legacy_lock",
+          "x86-nxvm.board-base/composition/board_movx",
+          "x86-nxvm.board-base/composition/board_operand_address",
+          "x86-nxvm.board-base/composition/board_protected_16_call_gate_board",
+          "x86-nxvm.board-base/composition/board_protected_16_external_board",
+          "x86-nxvm.board-base/composition/board_protected_16_gate_board",
+          "x86-nxvm.board-base/composition/board_protected_16_outer_board",
+          "x86-nxvm.board-base/composition/board_protected_16_outer_iret_board",
+          "x86-nxvm.board-base/composition/board_protected_ud_delivery",
+          "x86-nxvm.board-base/composition/board_real_exception_final",
+          "x86-nxvm.board-base/composition/board_real_ud_delivery",
+          "x86-nxvm.board-base/composition/board_segment_selector",
+          "x86-nxvm.board-base/composition/cpu_fault_diagnostic",
+          "x86-nxvm.board-base/composition/cpu_fpu_profile",
+          "x86-nxvm.board-base/composition/cpu_fpu_profile_closure",
+          "x86-nxvm.board-base/composition/dma_route_rollback",
+          "x86-nxvm.board-base/composition/machine_fpu_escape",
+          "x86-nxvm.board-base/composition/machine_protected_privilege_board",
+          "x86-nxvm.board-base/composition/machine_task_switch32_paging",
+          "x86-nxvm.board-base/construction_helpers",
+          "x86-nxvm.board-base/display_provider",
+          "x86-nxvm.board-base/dma_ports",
+          "x86-nxvm.board-base/pit_ports",
+          "x86-nxvm.board-xt/controller_registration",
+          "x86-nxvm.chips/ct-vga/ct_vga_contract",
+          "x86-nxvm.chips/dma8237/dma_contract",
+          "x86-nxvm.chips/fdc8272/fdc_allocation",
+          "x86-nxvm.chips/fdc8272/fdc_causes",
+          "x86-nxvm.chips/fdc8272/fdc_contract",
+          "x86-nxvm.chips/fdc8272/fdc_records",
+          "x86-nxvm.chips/hdc/hdc_allocation",
+          "x86-nxvm.chips/hdc/hdc_contract",
+          "x86-nxvm.chips/hdc/hdc_taskfile",
+          "x86-nxvm.chips/kbc8042/controller_contract",
+          "x86-nxvm.chips/keyboard/keyboard_contract",
+          "x86-nxvm.chips/pic8259/pic_commands",
+          "x86-nxvm.chips/pic8259/pic_contract",
+          "x86-nxvm.chips/pit825x/pit_8253",
+          "x86-nxvm.chips/pit825x/pit_contract",
+          "x86-nxvm.chips/pit825x/pit_readback",
+          "x86-nxvm.chips/pit825x/pit_waveform",
+          "x86-nxvm.chips/ppi8255/ppi_contract",
+          "x86-nxvm.chips/ps2mouse/mouse_contract",
+          "x86-nxvm.chips/rb5c396/rb5c396_contract",
+          "x86-nxvm.chips/rtc146818/rtc_calendar",
+          "x86-nxvm.chips/rtc146818/rtc_contract",
+          "x86-nxvm.chips/uart16550/uart16550_contract",
+          "x86-nxvm.chips/video/cga_640",
+          "x86-nxvm.chips/video/cga_graphics",
+          "x86-nxvm.chips/video/compaq_cecg_contract",
+          "x86-nxvm.chips/video/compaq_cecg_feature_environment",
+          "x86-nxvm.chips/video/compaq_cecg_input_status",
+          "x86-nxvm.chips/video/compaq_cecg_io_base",
+          "x86-nxvm.chips/video/compaq_cecg_odd_even_page",
+          "x86-nxvm.chips/video/compaq_ega_personality",
+          "x86-nxvm.chips/video/ega_controller",
+          "x86-nxvm.chips/video/ega_crtc_boundary_port",
+          "x86-nxvm.chips/video/ega_external",
+          "x86-nxvm.chips/video/ega_mode10",
+          "x86-nxvm.chips/video/ega_planar",
+          "x86-nxvm.chips/video/ega_sequencer",
+          "x86-nxvm.chips/video/video_allocation",
+          "x86-nxvm.chips/video/video_contract",
+          "x86-nxvm.chips/video/video_inspection",
+          "x86-nxvm.chips/video/video_text",
+          "x86-nxvm.chips/video/video_text_status",
+          "x86-nxvm.chips/xtkeyboard/xt_keyboard_contract",
+          "x86-nxvm.corpus",
+          "x86-nxvm.cpu-bus-boundary-negative",
+          "x86-nxvm.dependency-dag-negative",
+          "x86-nxvm.machine/construction",
+          "x86-nxvm.machine/debug_budget",
+          "x86-nxvm.machine/frame",
+          "x86-nxvm.machine/input",
+          "x86-nxvm.machine/mouse_mapper",
+          "x86-nxvm.machine/preparation",
+          "x86-nxvm.manifest",
+          "x86-nxvm.product/factory",
+          "x86-nxvm.product/ini",
+          "x86-nxvm.product/machine",
+          "x86-nxvm.product/startup",
+          "x86-nxvm.rom-mapping",
+          "x86-nxvm.test-manifest",
+          "x86-nxvm.test-ownership",
+          "x86-nxvm.test-route-partition",
+          "x86-nxvm.test-route-partition-negative",
+          "x86-nxvm.test-types-boundary",
+          "x86-nxvm.verifier-negative"
+        ],
+        "failed": 0,
+        "skipped": 0,
+        "junit_sha256": "57b783a389312875294fdc7ed41a6fd042ec2e93bcfe1fb6198723ae7f7175dc"
+      },
+      "x86-integration": {
+        "count": 48,
+        "names": [
+          "integration.pc-product-ini-identity-smoke",
+          "integration.session-ini-status-smoke",
+          "integration.vm-app-default-profile-smoke",
+          "integration.vm-ata-pio-dos-smoke",
+          "integration.vm-cga-640-system-smoke",
+          "integration.vm-cga-graphics-dos-smoke",
+          "integration.vm-control-lifecycle-smoke",
+          "integration.vm-debug-pause-boundary-smoke",
+          "integration.vm-dos-keyboard-smoke",
+          "integration.vm-dos-mem-fault-smoke",
+          "integration.vm-dos-prompt-smoke",
+          "integration.vm-dos-video-port-smoke",
+          "integration.vm-ega-planar-dos-smoke",
+          "integration.vm-fdc-read-track-dos-smoke",
+          "integration.vm-full-pc-session-smoke",
+          "integration.vm-hdc-hdd-boot-smoke",
+          "integration.vm-mouse-driver-dos-smoke",
+          "integration.vm-no-media-video-port-smoke",
+          "integration.vm-profile-floppy-boot-matrix.default-pc-at-80386-1440k-hdd.ini",
+          "integration.vm-rom-ega-int10-dos-smoke",
+          "integration.vm-timer-firmware-smoke",
+          "integration.vm-unified-debug-backend-smoke",
+          "integration.vm-windows31-checkpoint",
+          "lib.integration/console_broker_display",
+          "lib.integration/kvm_window_modal",
+          "lib.integration/kvm_window_retirement",
+          "lib.integration/native_midi_output",
+          "mynes.integration.app-debug-commands-smoke",
+          "mynes.integration.app-media-commands-smoke",
+          "mynes.integration.app-snapshot-commands-smoke",
+          "mynes.integration.controller-rom-smoke",
+          "mynes.integration.debug-workflow-smoke",
+          "mynes.integration.lifecycle-smoke",
+          "mynes.integration.motion-rom-smoke",
+          "mynes.integration.native-console-smoke",
+          "mynes.integration.native-window-smoke",
+          "mynes.integration.ppu-timing-rom-smoke",
+          "mynes.integration.snapshot-transaction-smoke",
+          "mynes.integration.visual-rom-smoke",
+          "mypc110.integration/artifact-firmware",
+          "mypc110.integration/artifact-wrong-firmware",
+          "mypc110.integration/dstn-cmos-product",
+          "mypc110.integration/firmware-variants",
+          "mypc110.integration/product-composition",
+          "mypc110.integration/real-firmware-cold-boot-handoff",
+          "mypc110.integration/real-firmware-fdc-reset",
+          "mypc110.integration/real-firmware-resume-boot-handoff",
+          "mypc110.integration/tft-cmos-product"
+        ],
+        "failed": 0,
+        "skipped": 0,
+        "junit_sha256": "d1a1bda2a5afb66b56d91d4db0bdb4aec016d394824ccefac4d475dd78116b50"
+      }
+    },
+    "profiles": {
+      "x64-previous": {
+        "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "4e3ffe5dc353cc2975899f455730de9e339e0335b2a2ceab1d1a2a72ab14960d",
+        "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "dcd5121b0164f174cfa8b257a7c8e8d448dbf50d589e0f7abe1c8101753108c2"
+      },
+      "x64": {
+        "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "700d3cd7c784a75d583a4abf9f3c5166dc074f089d4a91feac74a90ccb790d03",
+        "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "71263fdef5af3ab0b8ca6264c5e98ef31efe7dfe5ea8ff485af0942a378c1e25"
+      },
+      "x86-previous": {
+        "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "323847196c92df508e3153c9499cfbb14b09332f39f529f07800d2bf81370fb5",
+        "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "4a3b10be1dfcdeb85aa11a1ce8dec4d326e3ec934f7a43e8a2a6c1e3267c42db"
+      },
+      "x86": {
+        "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "929d2de92de23ba8c620e8942a10d1d73a8dd591f27ea082fe33f9826d7a4c71",
+        "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "92ccdac22db842f0dd45a694a2d848feb9f2d65c1142e63f27282c9ce8199bff"
+      }
+    },
+    "status": "passed",
+    "owner_inputs_before": {
+      "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+      "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+      "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+      "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f"
+    },
+    "artifacts_before": {
+      "assets/my5160/my5160_0_5_0594_x64.exe": "f28a05cf3b1d9b61a2419d480dc0bb515774f1716a04495d162b1fda6d0a10ac",
+      "assets/my5160/my5160_0_5_0594_x86.exe": "62917157957ab317ee572bfa9f7c36811ab8dadc64f4d451e591b1dfdae3bdce",
+      "assets/my5170/my5170_0_5_0594_x64.exe": "0d076181591327e00926e4194a39145cdb43abeeafac1d26e6e475cc6b435a5b",
+      "assets/my5170/my5170_0_5_0594_x86.exe": "eedf56037b2439d600e2b9fdef4e84ec9eee81f2259ea49629092e64af24ae47",
+      "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe": "44a885a84b28e383c0be1a436609fb472647d5574391873e1374a1a5de61f6ec",
+      "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe": "a45ff18e86e08a9fbd5fa24648976aa3a9a1ebe69d80918154969e04050278d0",
+      "assets/mynes/mynes_0_0_0044_x64.exe": "cefbe4689850f90cfa522d7146003374b7129cbce2c46dc097e2cdb8a1094d07",
+      "assets/mynes/mynes_0_0_0044_x86.exe": "b66ed1d4058433d8f38571c73ed351b424b83186600f47049881e04446cc9312",
+      "assets/myob300/myob300_0_5_0594_x64.exe": "0b6af1936ad638ba3c6dfdc341b97698660719183e1579a7cee5eb99429cc1e5",
+      "assets/myob300/myob300_0_5_0594_x86.exe": "f57e7abd46cef97c8f09f96b594ecf9dc3adc50caefa41a2e61b76e3b4336d44",
+      "assets/mypc110/mypc110_x64.exe": "19af3dd9497e0a0ed46b4329185bd9a7a8efea4483f5a57f9859df265ecfde26",
+      "assets/mypc110/mypc110_x86.exe": "60e53a2a52875cf2f11bc9845a5c76ee2b58663b2ab23087330bb9634a8e5e67",
+      "assets/myraidenii/myraidenii_0_0_0007_x64.exe": "c12bf526d32ddf5eb8a574a68cea0f73b861c88740696beb179141d1d2e1ffd9",
+      "assets/myraidenii/myraidenii_0_0_0007_x86.exe": "0d9781608f7b8dbfc230957103603d02da2247c38049e4e18171cf3eec7dfaf6",
+      "assets/nxvm/nxvm_0_5_0594_x64.exe": "dfda8628874ea34ea997b72659a6a49a6297fe0668de3713cf256d7689e9b8d1",
+      "assets/nxvm/nxvm_0_5_0594_x86.exe": "a67154ef6a3de2942f4e1b8bad94fc70045af227bc621de469b619e20ad05528"
+    },
+    "owner_inputs_after": {
+      "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+      "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+      "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+      "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f"
+    },
+    "artifacts_after": {
+      "assets/my5160/my5160_0_5_0594_x64.exe": "3cc787ea22f3dd2d23cf4048c8ec659a12151b0829d63a7c653460a9c3f08b8a",
+      "assets/my5160/my5160_0_5_0594_x86.exe": "7cdfdaef1a53590c70478636cfecf783087e7f0f151d7110ee6a4583a9a15e0c",
+      "assets/my5170/my5170_0_5_0594_x64.exe": "43197e63c8281edbb7fcc448ed3ac692673429d48615e5b687e539900daca226",
+      "assets/my5170/my5170_0_5_0594_x86.exe": "11970113dc7dd9d38c78a995710177d82a410cdb9d7848c0b00afc97ca67bd73",
+      "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe": "44d34aaa16f76dd97de0b20b832275b803fb8abd01a544019f5b69c12ace7a93",
+      "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe": "2724f72f75daa64f5f21d620b348e1afd593c646d9581a962c8062d6686c1bd9",
+      "assets/mynes/mynes_0_0_0044_x64.exe": "bb7ce22ccb586c4719944865f6f3417d7a942685702f4dd9d94406bba9fcc22d",
+      "assets/mynes/mynes_0_0_0044_x86.exe": "63f1b956ce4d3f743cd18154a9ef4a11cb61488c8cb187283f0ed086dc05fc55",
+      "assets/myob300/myob300_0_5_0594_x64.exe": "e516ca9337eba2679890f66cd24eee12a75329b8a8bfad445a68b45a52760bde",
+      "assets/myob300/myob300_0_5_0594_x86.exe": "a3e54a3668b004b5440582785bd567f7129d1e17ad10671040ae5d32eff99e7d",
+      "assets/mypc110/mypc110_x64.exe": "822fcb25c4e0348e6f873ebcfd21cb1a7af9bc64d736e2d5270966a062a57a4f",
+      "assets/mypc110/mypc110_x86.exe": "6c00c0d26b20d0ba5afa17c31055cdf634c8cbb45c1a018d0b6226994f3b2f16",
+      "assets/myraidenii/myraidenii_0_0_0007_x64.exe": "3c304046137052f2c47043dfc291066a71c5f6fafde340846f7105c530ce743b",
+      "assets/myraidenii/myraidenii_0_0_0007_x86.exe": "17ed730b149c4018b62f9ac1d137df9eea0b2c2b1985ece0fd3bcaca1270590d",
+      "assets/nxvm/nxvm_0_5_0594_x64.exe": "8c84801d6fc3f6c1ba783fa852f1d3d3d0f9a95f4b23bdec15576ac99b8581f3",
+      "assets/nxvm/nxvm_0_5_0594_x86.exe": "b4b4da768fd809074886fe3fee77b08ee0a326d98c7a4a320bc71c229e5f5673"
+    },
+    "artifacts": [
+      {
+        "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+        "architecture": "x64",
+        "version": "0.5.0594",
+        "sha256": "3cc787ea22f3dd2d23cf4048c8ec659a12151b0829d63a7c653460a9c3f08b8a",
+        "bytes": 1503489
+      },
+      {
+        "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+        "architecture": "x86",
+        "version": "0.5.0594",
+        "sha256": "7cdfdaef1a53590c70478636cfecf783087e7f0f151d7110ee6a4583a9a15e0c",
+        "bytes": 1626849
+      },
+      {
+        "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+        "architecture": "x64",
+        "version": "0.5.0594",
+        "sha256": "43197e63c8281edbb7fcc448ed3ac692673429d48615e5b687e539900daca226",
+        "bytes": 1516063
+      },
+      {
+        "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+        "architecture": "x86",
+        "version": "0.5.0594",
+        "sha256": "11970113dc7dd9d38c78a995710177d82a410cdb9d7848c0b00afc97ca67bd73",
+        "bytes": 1640730
+      },
+      {
+        "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+        "architecture": "x64",
+        "version": "0.5.0594",
+        "sha256": "44d34aaa16f76dd97de0b20b832275b803fb8abd01a544019f5b69c12ace7a93",
+        "bytes": 1504279
+      },
+      {
+        "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+        "architecture": "x86",
+        "version": "0.5.0594",
+        "sha256": "2724f72f75daa64f5f21d620b348e1afd593c646d9581a962c8062d6686c1bd9",
+        "bytes": 1627465
+      },
+      {
+        "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+        "architecture": "x64",
+        "version": "0.0.0044",
+        "sha256": "bb7ce22ccb586c4719944865f6f3417d7a942685702f4dd9d94406bba9fcc22d",
+        "bytes": 271886
+      },
+      {
+        "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+        "architecture": "x86",
+        "version": "0.0.0044",
+        "sha256": "63f1b956ce4d3f743cd18154a9ef4a11cb61488c8cb187283f0ed086dc05fc55",
+        "bytes": 271374
+      },
+      {
+        "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+        "architecture": "x64",
+        "version": "0.5.0594",
+        "sha256": "e516ca9337eba2679890f66cd24eee12a75329b8a8bfad445a68b45a52760bde",
+        "bytes": 1468525
+      },
+      {
+        "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+        "architecture": "x86",
+        "version": "0.5.0594",
+        "sha256": "a3e54a3668b004b5440582785bd567f7129d1e17ad10671040ae5d32eff99e7d",
+        "bytes": 1586571
+      },
+      {
+        "path": "assets/mypc110/mypc110_x64.exe",
+        "architecture": "x64",
+        "version": "0.5.0594",
+        "sha256": "822fcb25c4e0348e6f873ebcfd21cb1a7af9bc64d736e2d5270966a062a57a4f",
+        "bytes": 3093586
+      },
+      {
+        "path": "assets/mypc110/mypc110_x86.exe",
+        "architecture": "x86",
+        "version": "0.5.0594",
+        "sha256": "6c00c0d26b20d0ba5afa17c31055cdf634c8cbb45c1a018d0b6226994f3b2f16",
+        "bytes": 3223262
+      },
+      {
+        "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+        "architecture": "x64",
+        "version": "0.0.0007",
+        "sha256": "3c304046137052f2c47043dfc291066a71c5f6fafde340846f7105c530ce743b",
+        "bytes": 870530
+      },
+      {
+        "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+        "architecture": "x86",
+        "version": "0.0.0007",
+        "sha256": "17ed730b149c4018b62f9ac1d137df9eea0b2c2b1985ece0fd3bcaca1270590d",
+        "bytes": 931268
+      },
+      {
+        "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+        "architecture": "x64",
+        "version": "0.5.0594",
+        "sha256": "8c84801d6fc3f6c1ba783fa852f1d3d3d0f9a95f4b23bdec15576ac99b8581f3",
+        "bytes": 1515209
+      },
+      {
+        "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+        "architecture": "x86",
+        "version": "0.5.0594",
+        "sha256": "b4b4da768fd809074886fe3fee77b08ee0a326d98c7a4a320bc71c229e5f5673",
+        "bytes": 1639516
+      }
+    ],
+    "source_hashes": {
+      "src/x86-core/cpu/cpu_instructions.c": "6950847a4cff5775daf6532458be44aef683a556ec86743cc820e44b4bc17b60",
+      "src/x86-core/MANIFEST.sha256": "4581ba20afe1e78be7ad53c66cf8b39d429878b5d3b5bd6e46f9489a6c61c34f",
+      "test/x86-core/cpu/cpu_completion_smoke.c": "c4066050ff26a07ffc6b3c0c3e7331a44e3405da47f60ce07c51cd3fd88d3a7c",
+      "test/x86-core/cpu/support/cpu_bus_fixture.h": "352a04c9c757db5c1eed4e81ab55bd84f0bc83acb52b843e1ce69a878e641c0d",
+      "test/x86-core/MANIFEST.sha256": "b7ade7ce7991d87e665d06c63d93f27e60fd9cf3500bd4d48cc76f4e793578f0"
+    },
+    "final_gates": [
+      {
+        "stage": "x64-restore-aggregate",
+        "seconds": 6.2520810999994865,
+        "log_sha256": "771dc15083a43de5d047d9342d317fe612952189ac0fcecf78121f075533b4df",
+        "registered_names_match_tested_suites": true
+      },
+      {
+        "stage": "x86-restore-aggregate",
+        "seconds": 6.892056400000001,
+        "log_sha256": "95e72fc7a2d5ffcabfb9272cbad7d4f2caa5c51a0284d615fda0955865763233",
+        "registered_names_match_tested_suites": true
+      }
+    ]
+  },
+  "receiving": {
+    "status": "passed",
+    "runs": [
+      {
+        "architecture": "x64",
+        "exit": 0,
+        "seconds": 77.94611129999976
+      },
+      {
+        "architecture": "x86",
+        "exit": 0,
+        "seconds": 101.4268860000011
+      }
+    ]
+  },
+  "desktop": {
+    "x64": {
+      "input_sha256": {
+        "exe": "822fcb25c4e0348e6f873ebcfd21cb1a7af9bc64d736e2d5270966a062a57a4f",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "21f79700260ffcc52842ae3474fe9808a57cea055a675661cdf0e4db0a4f19c6",
+      "region": "full client",
+      "poll_seconds": 0.3,
+      "endpoint": "requested_pixel_checkpoint",
+      "pid": 24468,
+      "pause_resume_exit": true,
+      "initial_cpu_ms": 62.5,
+      "initial_cycles": 108418523,
+      "inputs_unchanged": true,
+      "checkpoint": {
+        "wall_ms": 75168,
+        "cpu_ms": 74375.0,
+        "cycles": 148522009969,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "samples_sha256": "39006afb234a8643a29845952c6b9195bb2fb7e9853a5dfe6f1df1b41c6ad1e8"
+    },
+    "x86": {
+      "input_sha256": {
+        "exe": "6c00c0d26b20d0ba5afa17c31055cdf634c8cbb45c1a018d0b6226994f3b2f16",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "21f79700260ffcc52842ae3474fe9808a57cea055a675661cdf0e4db0a4f19c6",
+      "region": "full client",
+      "poll_seconds": 0.3,
+      "endpoint": "requested_pixel_checkpoint",
+      "pid": 23156,
+      "pause_resume_exit": true,
+      "initial_cpu_ms": 62.5,
+      "initial_cycles": 125204891,
+      "inputs_unchanged": true,
+      "checkpoint": {
+        "wall_ms": 98920,
+        "cpu_ms": 98468.75,
+        "cycles": 196560777665,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "samples_sha256": "be8a08c82730b0fd583a3c759b97027ea274f13d387e3cfa4f95bca34e27bbfd"
+    }
+  },
+  "scripts": {
+    "archive.py": {
+      "sha256": "8873c605e8af401a8650c96a7169baa1974cbbd093cbce48e2e04b5f25e61afc",
+      "source": "from pathlib import Path\nimport hashlib,json,subprocess\nR=Path.cwd();W=R/'build/t594-s46';D=R/'docs/nxvm/etc/evidence'\ndef sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()\ndef clean(s):\n for old,new in [(str(R.parent/'nxvm-assets'),'<external-assets>'),((R.parent/'nxvm-assets').as_posix(),'<external-assets>'),(str(R),'<repo>'),(R.as_posix(),'<repo>'),('<python>','<python>')]:s=s.replace(old,new)\n return s\nq=json.loads((W/'qualification.json').read_text());assert q['status']=='passed'\nr=json.loads((W/'receiving.json').read_text());assert r['status']=='passed'\nd={'baseline':'2c0aef9ac','qualification':q,'receiving':r,'desktop':{},'scripts':{},'source_test_diff':subprocess.check_output(['git','diff','--numstat','--','src','test'],text=True),'retained_scopes':'ExecInt and special-cycle own asynchronous isolation; nested exception/interrupt entry and architectural checkpoint remain','review':'Single event dispatch, no public ABI or persistent state; complete suites and actual release receiving pass; no skipped cases or timing/timeout relaxations.'}\nfor arch in ('x64','x86'):\n x=json.loads((W/('released-'+arch)/'result.json').read_text());assert x['pause_resume_exit'] and x['inputs_unchanged'];d['desktop'][arch]={k:v for k,v in x.items() if k!='samples'};d['desktop'][arch]['checkpoint']=x['samples'][-1];d['desktop'][arch]['samples_sha256']=sha(W/('released-'+arch)/'result.json')\nfor p in W.glob('*.py'):d['scripts'][p.name]={'sha256':sha(p),'source':clean(p.read_text())}\nd['scratch_inventory']=[{'path':p.relative_to(W).as_posix(),'bytes':p.stat().st_size,'sha256':sha(p)} for p in W.rglob('*') if p.is_file()]\nbase=json.loads((W/'baseline.json').read_text());d['owner_inputs_after']={p:sha(R/p) for p in base['assets'] if not p.endswith('.exe')};assert d['owner_inputs_after']=={p:h for p,h in base['assets'].items() if not p.endswith('.exe')}\nassert all(sha(R/p)==h for p,h in q['artifacts_after'].items());assert all(sha(R/p)==h for p,h in q['source_hashes'].items())\n(D/'t594-s46-event-access.json').write_text(clean(json.dumps(d,indent=2))+'\\n',newline='\\n')\nprint('Archive ready:',len(d['scratch_inventory']),'files,16 verified artifacts')\n"
+    },
+    "finalize.py": {
+      "sha256": "7dd1b405dd9bdccd1667c7b138c76e0f63c847141dc1b59fa31e6582e6dbe550",
+      "source": "from pathlib import Path\nimport hashlib,json,subprocess,time,traceback\nR=Path.cwd();W=R/'build/t594-s46'\nq=json.loads((W/'qualification.json').read_text());assert q['status']=='passed'\ndef sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()\nq['final_gates']=[]\nfor arch in ('x64','x86'):\n    tree=R/'build/.ninja'/('gcc-'+arch+'-release');t=time.monotonic()\n    args=['cmake','-S',str(R),'-B',str(tree),'-DREPOSITORY_BUILD_NXVM=ON','-DREPOSITORY_BUILD_MYNES=ON','-DREPOSITORY_BUILD_MYRAIDENII=ON','-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd','-DREPOSITORY_USE_CCACHE=ON','-DREPOSITORY_CORE_PGO_DIRECTORY='+str(tree/'core-pgo-scratch')]\n    log=W/(arch+'-restore-aggregate.log')\n    with log.open('w') as output:subprocess.run(args,cwd=R,stdout=output,stderr=subprocess.STDOUT,timeout=180,check=True)\n    for label in ('unit','integration'):\n        data=json.loads(subprocess.check_output(['ctest','--test-dir',str(tree),'-L','^'+label+'$','--show-only=json-v1'],cwd=R,text=True))\n        assert sorted(t['name'] for t in data['tests'])==q['suites'][arch+'-'+label]['names']\n    q['final_gates'].append({'stage':arch+'-restore-aggregate','seconds':time.monotonic()-t,'log_sha256':sha(log),'registered_names_match_tested_suites':True})\nassert len(list((R/'assets').rglob('*.exe')))==16\nassert all(sha(R/p)==h for p,h in q['owner_inputs_after'].items())\nassert all(sha(R/p)==h for p,h in q['artifacts_after'].items())\nassert all(sha(R/p)==h for p,h in q['source_hashes'].items())\n(W/'qualification.json').write_text(json.dumps(q,indent=2)+'\\n',newline='\\n')\n"
+    },
+    "final_steps.py": {
+      "sha256": "58061488db3239c09ba193e7d7a38d2f51bc1cc73a00f517c1d03f2d507435cd",
+      "source": "import runpy\nfrom pathlib import Path\nw=Path('build/t594-s46')\nrunpy.run_path(str(w/'finalize.py'),run_name='__main__')\nrunpy.run_path(str(w/'receive.py'),run_name='__main__')\n"
+    },
+    "host_samples.py": {
+      "sha256": "391829ac52d97cd9cc6d376e75a08c1ccc2c0d848894861ed863a044cd514b80",
+      "source": "\"\"\"Optional AMD64 host-PC observations for the owned MyOB300 desktop probe.\n\nThis samples one CPU-active native thread, not guest state or inclusive cost.\nIt never writes thread context and resumes every successful suspension.\n\"\"\"\nimport ctypes as C\nfrom ctypes import wintypes as W\nimport struct\nimport time\n\n\nclass HostSamples:\n    def __init__(self, kernel, process):\n        if C.sizeof(C.c_void_p) != 8:\n            raise RuntimeError('Host-PC sampling requires 64-bit Python and an x64 product')\n        signatures = [\n            ('CreateToolhelp32Snapshot', W.HANDLE, [W.DWORD, W.DWORD]),\n            ('Thread32First', W.BOOL, [W.HANDLE, C.c_void_p]),\n            ('Thread32Next', W.BOOL, [W.HANDLE, C.c_void_p]),\n            ('OpenThread', W.HANDLE, [W.DWORD, W.BOOL, W.DWORD]),\n            ('GetThreadTimes', W.BOOL, [W.HANDLE] + [C.POINTER(W.FILETIME)] * 4),\n            ('SuspendThread', W.DWORD, [W.HANDLE]),\n            ('ResumeThread', W.DWORD, [W.HANDLE]),\n            ('GetThreadContext', W.BOOL, [W.HANDLE, C.c_void_p]),\n            ('K32EnumProcessModules', W.BOOL, [W.HANDLE, C.c_void_p, W.DWORD, C.POINTER(W.DWORD)]),\n        ]\n        for name, result, args in signatures:\n            fn = getattr(kernel, name)\n            fn.restype, fn.argtypes = result, args\n        modules, needed = (W.HMODULE * 256)(), W.DWORD()\n        if not kernel.K32EnumProcessModules(process.handle, modules, C.sizeof(modules), C.byref(needed)):\n            raise C.WinError(C.get_last_error())\n        self.kernel, self.process, self.base = kernel, process, modules[0]\n        self.handle, self.tid, self.rows = None, None, []\n        self.failures, self.suspended_seconds = 0, 0.0\n        # AMD64 CONTEXT_CONTROL: 16-byte alignment, flags at 48, RIP at 248.\n        self.storage = C.create_string_buffer(1232 + 15)\n        self.context = (C.addressof(self.storage) + 15) & ~15\n        C.c_uint32.from_address(self.context + 48).value = 0x100001\n\n    def choose_thread(self):\n        snapshot = self.kernel.CreateToolhelp32Snapshot(4, 0)\n        if snapshot == C.c_void_p(-1).value:\n            raise C.WinError(C.get_last_error())\n        entry = C.create_string_buffer(28)\n        struct.pack_into('<I', entry, 0, 28)\n        best = -1\n        try:\n            available = self.kernel.Thread32First(snapshot, entry)\n            while available:\n                tid, owner = struct.unpack_from('<II', entry, 8)\n                if owner == self.process.pid:\n                    handle = self.kernel.OpenThread(0x004a, False, tid)\n                    if handle:\n                        times = [W.FILETIME() for _ in range(4)]\n                        valid = self.kernel.GetThreadTimes(handle, *[C.byref(t) for t in times])\n                        cpu = sum((t.dwHighDateTime << 32) | t.dwLowDateTime for t in times[2:])\n                        if valid and cpu > best:\n                            self.close()\n                            self.handle, self.tid, best = handle, tid, cpu\n                        else:\n                            self.kernel.CloseHandle(handle)\n                available = self.kernel.Thread32Next(snapshot, entry)\n        finally:\n            self.kernel.CloseHandle(snapshot)\n        if not self.handle:\n            raise RuntimeError('No owned CPU-active thread available for sampling')\n\n    def sample(self, elapsed_ms):\n        if not self.handle:\n            self.choose_thread()\n        begin = time.perf_counter()\n        if self.kernel.SuspendThread(self.handle) == 0xffffffff:\n            self.failures += 1\n            return\n        try:\n            if self.kernel.GetThreadContext(self.handle, self.context):\n                rip = C.c_uint64.from_address(self.context + 248).value\n                self.rows.append([elapsed_ms, rip - self.base])\n            else:\n                self.failures += 1\n        finally:\n            resumed = self.kernel.ResumeThread(self.handle)\n            self.suspended_seconds += time.perf_counter() - begin\n            if resumed == 0xffffffff:\n                raise C.WinError(C.get_last_error())\n\n    def close(self):\n        if self.handle:\n            self.kernel.CloseHandle(self.handle)\n            self.handle = None\n"
+    },
+    "pc110_probe.py": {
+      "sha256": "21f79700260ffcc52842ae3474fe9808a57cea055a675661cdf0e4db0a4f19c6",
+      "source": "\"\"\"Observe a real MyPC110 process on a private, never switched Win32 desktop.\n\nThis opt-in external-media diagnostic is not a unit test or a guest executor.\nAll writable inputs live in a newly created work directory. A pixel checkpoint\nis an observation, not proof of identical guest instruction counts or timing.\n\"\"\"\nimport argparse\nimport ctypes as C\nfrom ctypes import wintypes as W\nimport configparser\nimport hashlib\nimport json\nfrom pathlib import Path\nimport shutil\nimport struct\nimport time\nimport uuid\nimport zlib\n\n\nclass Startup(C.Structure):\n    _fields_ = [('cb', W.DWORD), ('reserved', W.LPWSTR), ('desktop', W.LPWSTR),\n                ('title', W.LPWSTR)] + [(n, W.DWORD) for n in\n                ('x', 'y', 'width', 'height', 'cols', 'rows', 'fill', 'flags')] + [\n                ('show', W.WORD), ('reserved_size', W.WORD), ('reserved_data', C.c_void_p),\n                ('input', W.HANDLE), ('output', W.HANDLE), ('error', W.HANDLE)]\n\n\nclass Process(C.Structure):\n    _fields_ = [('handle', W.HANDLE), ('thread', W.HANDLE),\n                ('pid', W.DWORD), ('tid', W.DWORD)]\n\n\ndef sha(path):\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\n\ndef png(path, width, height, pixels):\n    def chunk(kind, data):\n        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))\n    # The DIB is BGRA; normalize it to opaque RGBA before writing PNG.\n    rgba = bytearray(pixels)\n    rgba[0::4], rgba[2::4], rgba[3::4] = pixels[2::4], pixels[0::4], b'\\xff' * (width * height)\n    rows = b''.join(b'\\0' + rgba[y * width * 4:(y + 1) * width * 4] for y in range(height))\n    path.write_bytes(b'\\x89PNG\\r\\n\\x1a\\n' + chunk(b'IHDR', struct.pack(\n        '>IIBBBBB', width, height, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))\n\n\ndef native():\n    kernel = C.WinDLL('kernel32', use_last_error=True)\n    user = C.WinDLL('user32', use_last_error=True)\n    gdi = C.WinDLL('gdi32', use_last_error=True)\n    signatures = [\n        (kernel, 'CreateProcessW', W.BOOL, [W.LPCWSTR, W.LPWSTR, C.c_void_p, C.c_void_p,\n         W.BOOL, W.DWORD, C.c_void_p, W.LPCWSTR, C.POINTER(Startup), C.POINTER(Process)]),\n        (kernel, 'AttachConsole', W.BOOL, [W.DWORD]),\n        (kernel, 'FreeConsole', W.BOOL, []),\n        (kernel, 'CreateFileW', W.HANDLE, [W.LPCWSTR, W.DWORD, W.DWORD, C.c_void_p, W.DWORD, W.DWORD, W.HANDLE]),\n        (kernel, 'WriteConsoleInputW', W.BOOL, [W.HANDLE, C.c_void_p, W.DWORD, C.POINTER(W.DWORD)]),\n        (kernel, 'ReadConsoleOutputCharacterW', W.BOOL, [W.HANDLE, W.LPWSTR, W.DWORD, W.DWORD, C.POINTER(W.DWORD)]),\n        (kernel, 'GetProcessTimes', W.BOOL, [W.HANDLE] + [C.POINTER(W.FILETIME)] * 4),\n        (kernel, 'QueryProcessCycleTime', W.BOOL, [W.HANDLE, C.POINTER(C.c_ulonglong)]),\n        (kernel, 'WaitForSingleObject', W.DWORD, [W.HANDLE, W.DWORD]),\n        (kernel, 'GetExitCodeProcess', W.BOOL, [W.HANDLE, C.POINTER(W.DWORD)]),\n        (kernel, 'TerminateProcess', W.BOOL, [W.HANDLE, W.UINT]),\n        (kernel, 'CloseHandle', W.BOOL, [W.HANDLE]),\n        (user, 'CreateDesktopW', W.HANDLE, [W.LPCWSTR, C.c_void_p, C.c_void_p, W.DWORD, W.DWORD, C.c_void_p]),\n        (user, 'CloseDesktop', W.BOOL, [W.HANDLE]),\n        (user, 'EnumDesktopWindows', W.BOOL, [W.HANDLE, C.c_void_p, W.LPARAM]),\n        (user, 'GetWindowThreadProcessId', W.DWORD, [W.HWND, C.POINTER(W.DWORD)]),\n        (user, 'GetWindowTextW', C.c_int, [W.HWND, W.LPWSTR, C.c_int]),\n        (user, 'IsWindowVisible', W.BOOL, [W.HWND]),\n        (user, 'PostMessageW', W.BOOL, [W.HWND, W.UINT, W.WPARAM, W.LPARAM]),\n        (user, 'GetClientRect', W.BOOL, [W.HWND, C.POINTER(W.RECT)]),\n        (user, 'GetDC', W.HDC, [W.HWND]),\n        (user, 'ReleaseDC', C.c_int, [W.HWND, W.HDC]),\n        (user, 'PrintWindow', W.BOOL, [W.HWND, W.HDC, W.UINT]),\n        (gdi, 'GdiFlush', W.BOOL, []),\n        (gdi, 'CreateCompatibleDC', W.HDC, [W.HDC]),\n        (gdi, 'CreateDIBSection', W.HANDLE, [W.HDC, C.c_void_p, W.UINT, C.POINTER(C.c_void_p), W.HANDLE, W.DWORD]),\n        (gdi, 'SelectObject', W.HANDLE, [W.HDC, W.HANDLE]),\n        (gdi, 'DeleteObject', W.BOOL, [W.HANDLE]),\n        (gdi, 'DeleteDC', W.BOOL, [W.HDC]),\n    ]\n    for dll, name, result, args in signatures:\n        fn = getattr(dll, name)\n        fn.restype, fn.argtypes = result, args\n    return kernel, user, gdi\n\n\ndef require(value, operation):\n    if not value:\n        raise OSError(C.get_last_error(), operation)\n    return value\n\n\ndef capture(user, gdi, window):\n    rect = W.RECT()\n    require(user.GetClientRect(window, C.byref(rect)), 'client rectangle')\n    width, height = rect.right, rect.bottom\n    if not (0 < width <= 2048 and 0 < height <= 1536):\n        return None\n    screen = require(user.GetDC(window), 'window DC')\n    dc, bitmap, previous = None, None, None\n    try:\n        dc = require(gdi.CreateCompatibleDC(screen), 'capture DC')\n        header = C.create_string_buffer(struct.pack('<IiiHHIIiiII', 40, width, -height,\n            1, 32, 0, width * height * 4, 0, 0, 0, 0))\n        bits = C.c_void_p()\n        bitmap = require(gdi.CreateDIBSection(dc, header, 0, C.byref(bits), None, 0), 'capture DIB')\n        previous = require(gdi.SelectObject(dc, bitmap), 'select capture DIB')\n        require(user.PrintWindow(window, dc, 3), 'capture full client content')\n        require(gdi.GdiFlush(), 'finish capture before reading DIB memory')\n        return width, height, C.string_at(bits, width * height * 4)\n    finally:\n        if previous:\n            gdi.SelectObject(dc, previous)\n        if bitmap:\n            gdi.DeleteObject(bitmap)\n        if dc:\n            gdi.DeleteDC(dc)\n        user.ReleaseDC(window, screen)\n\n\ndef observe(args, executable):\n    kernel, user, gdi = native()\n    process = Process()\n    desk = input_handle = output_handle = None\n    sampler = None\n    rows, result = [], {'endpoint': 'observation_limit'}\n    invalid = C.c_void_p(-1).value\n    try:\n        name = 'nxvm-pc110-' + uuid.uuid4().hex\n        desk = require(user.CreateDesktopW(name, None, None, 0, 0x01ff, None), 'private desktop')\n        # The desktop is never switched to. SW_HIDE would also suppress the\n        # product's first ShowWindow and make native client capture meaningless.\n        startup = Startup(cb=C.sizeof(Startup), desktop=name)\n        require(kernel.CreateProcessW(str(executable), None, None, None, False, 0x10,\n            None, str(executable.parent), C.byref(startup), C.byref(process)), 'launch product')\n        kernel.FreeConsole()\n        deadline = time.monotonic() + 10\n        while not kernel.AttachConsole(process.pid):\n            if time.monotonic() >= deadline or kernel.WaitForSingleObject(process.handle, 0) == 0:\n                raise RuntimeError('Product exited or Console attachment timed out')\n            time.sleep(0.02)\n        input_handle = kernel.CreateFileW('CONIN$', 0xc0000000, 3, None, 3, 0, None)\n        output_handle = kernel.CreateFileW('CONOUT$', 0xc0000000, 3, None, 3, 0, None)\n        if input_handle == invalid or output_handle == invalid:\n            raise OSError(C.get_last_error(), 'private Console handles')\n\n        def console_text():\n            text, count = C.create_unicode_buffer(16384), W.DWORD()\n            require(kernel.ReadConsoleOutputCharacterW(output_handle, text, 16383, 0,\n                C.byref(count)), 'read Console')\n            return text[:count.value]\n\n        def command(text):\n            for char in text + '\\r':\n                for pressed in (1, 0):\n                    event = C.create_string_buffer(struct.pack('<H2xIHHHHI', 1, pressed,\n                        1, 13 if char == '\\r' else 0, 0, ord(char) if pressed else 0, 0))\n                    count = W.DWORD()\n                    require(kernel.WriteConsoleInputW(input_handle, event, 1, C.byref(count))\n                        and count.value == 1, 'send monitor command')\n\n        def window():\n            found = []\n            @C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)\n            def visit(hwnd, unused):\n                pid, title = W.DWORD(), C.create_unicode_buffer(256)\n                user.GetWindowThreadProcessId(hwnd, C.byref(pid))\n                user.GetWindowTextW(hwnd, title, len(title))\n                if pid.value == process.pid and title.value.startswith('MyPC110 (') and user.IsWindowVisible(hwnd):\n                    found.append((hwnd, title.value))\n                return True\n            C.set_last_error(0)\n            if not user.EnumDesktopWindows(desk, visit, 0) and C.get_last_error():\n                raise OSError(C.get_last_error(), 'enumerate private windows')\n            return found[0] if found else (None, '')\n\n        def wait(predicate, label, seconds=10):\n            end = time.monotonic() + seconds\n            while not predicate():\n                if time.monotonic() >= end or kernel.WaitForSingleObject(process.handle, 0) == 0:\n                    raise RuntimeError(label + ' failed or timed out')\n                time.sleep(0.05)\n\n        def counters():\n            times, cycles = [W.FILETIME() for _ in range(4)], C.c_ulonglong()\n            require(kernel.GetProcessTimes(process.handle, *[C.byref(t) for t in times]), 'process times')\n            require(kernel.QueryProcessCycleTime(process.handle, C.byref(cycles)), 'process cycles')\n            return sum((t.dwHighDateTime << 32) | t.dwLowDateTime for t in times[2:]) / 10000, cycles.value\n\n        wait(lambda: '> ' in console_text(), 'initial monitor')\n        initial_cpu, initial_cycles = counters()\n        start = time.perf_counter()\n        command('start')\n        wait(lambda: window()[0] is not None, 'guest Window')\n        original = window()[0]\n        previous_crc = None\n        next_frame = 0.0\n        launch_time = None\n        while time.perf_counter() - start < args.seconds:\n            if kernel.WaitForSingleObject(process.handle, 0) == 0:\n                raise RuntimeError('Product exited during observation')\n            elapsed = time.perf_counter() - start\n            if args.sample_rip and elapsed >= 3:\n                if sampler is None:\n                    from host_samples import HostSamples\n                    sampler = HostSamples(kernel, process)\n                sampler.sample(round(elapsed * 1000))\n            if elapsed < next_frame:\n                time.sleep(0.01)\n                continue\n            next_frame = elapsed + 0.3\n            hwnd, title = window()\n            if hwnd != original:\n                raise RuntimeError('Guest Window unexpectedly replaced')\n            frame = capture(user, gdi, hwnd)\n            if frame:\n                width, height, pixels = frame\n                # Initial PC110 discovery records the complete client image.\n                region = pixels\n                crc = f'{zlib.crc32(region):08x}'\n                if (width, height, crc) != previous_crc:\n                    cpu, cycles = counters()\n                    row = dict(wall_ms=round((time.perf_counter() - start) * 1000), cpu_ms=cpu - initial_cpu,\n                               cycles=cycles - initial_cycles, width=width, height=height, crc=crc, title=title,\n                               nonuniform=len(set(pixels[0::4])) > 1)\n                    rows.append(row)\n                    png(args.work / f'frame-{len(rows):04}.png', width, height, pixels)\n                    print(json.dumps(row), flush=True)\n                    previous_crc = width, height, crc\n                if crc == args.complete_crc and launch_time is None:\n                    if not args.launch_selected:\n                        result['endpoint'] = 'requested_pixel_checkpoint'\n                        break\n                    cpu, cycles = counters()\n                    launch_time = time.perf_counter()\n                    result['launch'] = dict(wall_ms=round((launch_time - start) * 1000),\n                        cpu_ms=cpu - initial_cpu, cycles=cycles - initial_cycles,\n                        input='injected Window Enter make/break; not physical or RDP input')\n                    require(user.PostMessageW(hwnd, 0x100, 13, 1 | (0x1c << 16)), 'Enter make')\n                    require(user.PostMessageW(hwnd, 0x101, 13, 1 | (0x1c << 16) | (3 << 30)), 'Enter break')\n                if launch_time is not None and time.perf_counter() - launch_time >= 30:\n                    result['endpoint'] = 'post_launch_observation_limit'\n                    break\n            time.sleep(0.01 if args.sample_rip else 0.3)\n        if sampler:\n            result['host_samples'] = dict(thread_id=sampler.tid, image_base=sampler.base,\n                samples=sampler.rows, failures=sampler.failures,\n                suspended_seconds=sampler.suspended_seconds)\n            sampler.close()\n        command('pause')\n        wait(lambda: '(Paused)' in window()[1], 'pause')\n        command('resume')\n        wait(lambda: window()[0] == original and '(Running)' in window()[1], 'resume original Window')\n        command('exit')\n        require(kernel.WaitForSingleObject(process.handle, 10000) == 0, 'product exit')\n        code = W.DWORD()\n        require(kernel.GetExitCodeProcess(process.handle, C.byref(code)), 'exit status')\n        if code.value:\n            raise RuntimeError(f'Product exit code {code.value}')\n        result.update(pid=process.pid, samples=rows, pause_resume_exit=True,\n                      initial_cpu_ms=initial_cpu, initial_cycles=initial_cycles)\n        if not any(row['nonuniform'] for row in rows):\n            raise RuntimeError('No nonuniform client image was captured')\n        return result\n    finally:\n        if sampler:\n            sampler.close()\n        if process.handle and kernel.WaitForSingleObject(process.handle, 0) != 0:\n            require(kernel.TerminateProcess(process.handle, 1), 'terminate owned child')\n            require(kernel.WaitForSingleObject(process.handle, 10000) == 0, 'owned child termination')\n        for handle in (input_handle, output_handle, process.thread, process.handle):\n            if handle and handle != invalid:\n                kernel.CloseHandle(handle)\n        kernel.FreeConsole()\n        if desk:\n            require(user.CloseDesktop(desk), 'close private desktop')\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    for name in ('exe', 'ini', 'master', 'slave', 'cmos-dstn', 'cmos-tft', 'work'):\n        parser.add_argument('--' + name, required=True, type=Path)\n    parser.add_argument('--seconds', type=int, default=300)\n    parser.add_argument('--complete-crc')\n    parser.add_argument('--sample-rip', action='store_true')\n    args = parser.parse_args()\n    args.launch_selected = False\n    if not 1 <= args.seconds <= 300:\n        parser.error('--seconds must be 1..300')\n    args.work = args.work.resolve()\n    sources = {n: getattr(args, n).resolve(strict=True) for n in ('exe', 'ini', 'master', 'slave', 'cmos_dstn', 'cmos_tft')}\n    if args.work.exists():\n        parser.error('--work must not already exist')\n    if any(sources[n].stat().st_size != 128 for n in ('cmos_dstn', 'cmos_tft')):\n        parser.error('Both CMOS seeds must be 128 bytes')\n    before = {n: sha(p) for n, p in sources.items()}\n    app = args.work / 'product/assets/mypc110'\n    media = args.work / 'nxvm-assets/media-nxvm/pc110'\n    app.mkdir(parents=True); media.mkdir(parents=True)\n    executable = app / sources['exe'].name\n    for source, destination in ((sources['exe'], executable),\n            (sources['cmos_dstn'], app / 'mypc110-dstn.cmos'),\n            (sources['cmos_tft'], app / 'mypc110-tft.cmos'),\n            (sources['master'], media / 'pc110-personaware-master-derived.img'),\n            (sources['slave'], media / 'pc110-personaware-slave.img')):\n        shutil.copyfile(source, destination)\n    config = configparser.ConfigParser(); config.read(sources['ini'])\n    config['presentation'].update(display='window', console_control='1')\n    config['media']['fixed_disk0'] = '../../../nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img|overlay'\n    config['media']['fixed_disk1'] = '../../../nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img|overlay'\n    with (app / 'mypc110.ini').open('w', newline='\\n') as output:\n        config.write(output)\n    result = {'input_sha256': before, 'probe_sha256': sha(Path(__file__)),\n              'region': 'full client', 'poll_seconds': 0.3}\n    try:\n        result.update(observe(args, executable))\n    finally:\n        result['inputs_unchanged'] = all(sha(p) == before[n] for n, p in sources.items())\n        (args.work / 'result.json').write_text(json.dumps(result, indent=2) + '\\n', newline='\\n')\n    if not result['inputs_unchanged']:\n        raise RuntimeError('An original input changed during observation')\n    if args.complete_crc and result['endpoint'] != 'requested_pixel_checkpoint':\n        raise RuntimeError('Requested pixel checkpoint not reached')\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "qualify.py": {
+      "sha256": "10cc9be6050f1d74014028e2a4e846b6301f3ab47c2acad6654373b982fac7cb",
+      "source": "from pathlib import Path\nimport hashlib,json,subprocess,time,traceback,xml.etree.ElementTree as ET,struct,re\nR=Path.cwd();W=R/'build/t594-s46';PY='<python>'\ndef sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()\nprevious=json.loads((R/'docs/nxvm/etc/evidence/t594-s44-scratch-receiving.json').read_text())['qualification']\nreceipt={'baseline':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip(),'steps':[],'suites':{},'profiles':{},'status':'running'}\ndef save():(W/'qualification.json').write_text(json.dumps(receipt,indent=2)+'\\n',newline='\\n')\ndef run(stage,args,timeout=1800):\n    t=time.monotonic();log=W/(stage+'.log')\n    with log.open('w') as out:p=subprocess.run(args,cwd=R,stdout=out,stderr=subprocess.STDOUT,timeout=timeout)\n    receipt['steps'].append({'stage':stage,'command':args,'exit':p.returncode,'seconds':time.monotonic()-t,'log_sha256':sha(log)});save()\n    if p.returncode:raise RuntimeError(stage+' failed')\ndef inputs():return {p:sha(R/p) for p in previous['owner_inputs_after']}\ndef artifacts():return {p:sha(R/p) for p in previous['artifacts_after']}\ntry:\n    receipt['owner_inputs_before']=inputs();receipt['artifacts_before']=artifacts();save()\n    for name,root in [('source',R/'src/x86-core'),('test',R/'test/x86-core')]:\n        run(name+'-manifest',['cmake','-DCORPUS_ROOT='+str(root),'-P',str(R/'src/x86-core/verify_manifest.cmake')])\n    for arch in ('x64','x86'):\n        tree=R/'build/.ninja'/('gcc-'+arch+'-release');profile=tree/'core-pgo-scratch'\n        backup=tree/'core-pgo-previous'\n        assert not backup.exists(),'Unexpected previous profile directory'\n        if profile.exists():\n            assert profile.resolve().parent==tree.resolve() and not profile.is_symlink()\n            assert all(p.is_file() and p.suffix=='.gcda' for p in profile.iterdir())\n            receipt['profiles'][arch+'-previous']={p.name:sha(p) for p in profile.iterdir()}\n            profile.rename(backup)\n        common=['cmake','-S',str(R),'-B',str(tree),'-DREPOSITORY_BUILD_NXVM=ON','-DREPOSITORY_BUILD_MYNES=ON','-DREPOSITORY_BUILD_MYRAIDENII=ON','-DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd','-DREPOSITORY_USE_CCACHE=ON']\n        run(arch+'-configure-unprofiled',common+['-DREPOSITORY_CORE_PGO_DIRECTORY='])\n        run(arch+'-focused-build',['cmake','--build',str(tree),'--parallel','8','--target',\n            'x86-core-test-cpu-cpu_completion','x86-core-test-cpu-cpu_486_nominal_timing',\n            'x86-core-test-cpu-cpu_bus_timing','x86-core-test-cpu-cpu_debug_state','x86-core-test-cpu-cpu_smm'])\n        run(arch+'-focused',['ctest','--test-dir',str(tree),'-R',\n            '^x86-core.cpu/cpu_(completion|486_nominal_timing|bus_timing|debug_state|smm)$',\n            '--output-on-failure','--parallel','4'])\n        run(arch+'-train',[PY,str(R/'tools/shared/train_core_pgo.py'),str(tree),str(profile)])\n        receipt['profiles'][arch]={str(p.relative_to(profile)):sha(p) for p in profile.rglob('*.gcda')};save()\n        assert len(receipt['profiles'][arch])==2\n        run(arch+'-configure-release',common+['-DREPOSITORY_CORE_PGO_DIRECTORY='+str(profile)])\n        run(arch+'-build',['cmake','--build',str(tree),'--parallel','8'])\n        for label in ('unit','integration'):\n            key=arch+'-'+label\n            data=json.loads(subprocess.check_output(['ctest','--test-dir',str(tree),'-L','^'+label+'$','--show-only=json-v1'],cwd=R,text=True))\n            names=sorted(t['name'] for t in data['tests'])\n            assert names==sorted(previous['suites'][key]['names']),(key,'registered tests changed')\n            xml=W/(key+'.xml')\n            run(key,['ctest','--test-dir',str(tree),'-L','^'+label+'$','--parallel','8','--output-on-failure','--output-junit',str(xml)],2400)\n            cases=ET.parse(xml).getroot().findall('.//testcase')\n            failures=sum(c.find('failure') is not None or c.find('error') is not None for c in cases)\n            skipped=sum(c.find('skipped') is not None for c in cases)\n            receipt['suites'][key]={'count':len(cases),'names':sorted(c.attrib['name'] for c in cases),'failed':failures,'skipped':skipped,'junit_sha256':sha(xml)};save()\n            assert len(cases)==len(names) and failures==0 and skipped==0\n    run('publication',['cmake','-DPRODUCT=all','-P','cmake/BuildProducts.cmake'],2400)\n    receipt['owner_inputs_after']=inputs();assert receipt['owner_inputs_before']==receipt['owner_inputs_after']\n    receipt['artifacts_after']=artifacts();receipt['artifacts']=[]\n    publish=(W/'publication.log').read_text()\n    for relative,h in receipt['artifacts_after'].items():\n        p=R/relative;b=p.read_bytes();offset=struct.unpack_from('<I',b,0x3c)[0];machine=struct.unpack_from('<H',b,offset+4)[0]\n        arch='x64' if p.stem.endswith('x64') else 'x86';assert machine=={'x64':0x8664,'x86':0x14c}[arch]\n        version='0.0.0044' if 'mynes' in relative else '0.0.0007' if 'myraidenii' in relative else '0.5.0594'\n        assert version.encode() in b or version.encode('utf-16-le') in b\n        assert h.lower() in publish.lower(),(relative,'missing final publication hash')\n        receipt['artifacts'].append({'path':relative,'architecture':arch,'version':version,'sha256':h,'bytes':len(b)})\n    assert len(receipt['artifacts'])==16\n    run('documentation',['pwsh','-NoProfile','-File','tools/shared/Verify-DocumentationGovernance.ps1','-RepositoryRoot','.','-Product','nxvm'])\n    run('line-endings',['cmake','-DREPOSITORY_ROOT='+str(R),'-P','test/tools/verify_line_endings.cmake'])\n    run('diff-check',['git','diff','--check'])\n    receipt['source_hashes']={p:sha(R/p) for p in ['src/x86-core/cpu/cpu_instructions.c','src/x86-core/MANIFEST.sha256','test/x86-core/cpu/cpu_completion_smoke.c','test/x86-core/cpu/support/cpu_bus_fixture.h','test/x86-core/MANIFEST.sha256']}\n    receipt['status']='passed';save()\nexcept BaseException:\n    receipt['status']='failed';receipt['error']=traceback.format_exc();save();raise"
+    },
+    "receive.py": {
+      "sha256": "74fb2de73128e79cf1ef8568043434d758b687f90aca27684f6ec59f40f5a5e3",
+      "source": "from pathlib import Path\nimport json,subprocess,time,traceback\nR=Path.cwd();W=R/'build/t594-s46';receipt={'status':'running','runs':[]}\ndef save():(W/'receiving.json').write_text(json.dumps(receipt,indent=2)+'\\n',newline='\\n')\ntry:\n q=json.loads((W/'qualification.json').read_text());assert q['status']=='passed'\n for arch in ('x64','x86'):\n  name='released-'+arch\n  args=['<python>',str(W/'pc110_probe.py'),'--exe',str(R/'assets/mypc110'/('mypc110_'+arch+'.exe')),'--ini',str(R/'assets/mypc110/mypc110.ini'),'--master',str(R.parent/'nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img'),'--slave',str(R.parent/'nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img'),'--cmos-dstn',str(R/'assets/mypc110/mypc110-dstn.cmos'),'--cmos-tft',str(R/'assets/mypc110/mypc110-tft.cmos'),'--work',str(W/name),'--seconds','300','--complete-crc','68a22286']\n  start=time.monotonic();save()\n  with (W/(name+'.log')).open('w') as out,(W/(name+'.err')).open('w') as err:\n   result=subprocess.run(args,cwd=R,stdout=out,stderr=err,timeout=340)\n  receipt['runs'].append({'architecture':arch,'exit':result.returncode,'seconds':time.monotonic()-start});save()\n  assert result.returncode==0,name\n  d=json.loads((W/name/'result.json').read_text());assert d['pause_resume_exit'] and d['inputs_unchanged'] and d['samples'][-1]['crc']=='68a22286'\n receipt['status']='passed';save()\nexcept BaseException:receipt['status']='failed';receipt['error']=traceback.format_exc();save();raise\n"
+    }
+  },
+  "source_test_diff": "1\t1\tsrc/x86-core/MANIFEST.sha256\n28\t15\tsrc/x86-core/cpu/cpu_instructions.c\n2\t2\ttest/x86-core/MANIFEST.sha256\n35\t1\ttest/x86-core/cpu/cpu_completion_smoke.c\n5\t1\ttest/x86-core/cpu/support/cpu_bus_fixture.h\n",
+  "retained_scopes": "ExecInt and special-cycle own asynchronous isolation; nested exception/interrupt entry and architectural checkpoint remain",
+  "review": "Single event dispatch, no public ABI or persistent state; complete suites and actual release receiving pass; no skipped cases or timing/timeout relaxations.",
+  "scratch_inventory": [
+    {
+      "path": "archive.py",
+      "bytes": 2201,
+      "sha256": "8873c605e8af401a8650c96a7169baa1974cbbd093cbce48e2e04b5f25e61afc"
+    },
+    {
+      "path": "baseline.json",
+      "bytes": 3010,
+      "sha256": "d6405889a2ed9c74a62fba901a14c9c50561272c53bf144335d7d5850e546938"
+    },
+    {
+      "path": "candidate.patch",
+      "bytes": 5669,
+      "sha256": "5f30c24189c39cad6d5e2eaca3f68ec14c967131b758c0bafd541e2be753c2ea"
+    },
+    {
+      "path": "diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "documentation.log",
+      "bytes": 50,
+      "sha256": "1cd7ecd8795df79be840c8a01e85b60e6d385a281717fdb25698e6e840a89836"
+    },
+    {
+      "path": "final.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "final.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "finalize.py",
+      "bytes": 1571,
+      "sha256": "7dd1b405dd9bdccd1667c7b138c76e0f63c847141dc1b59fa31e6582e6dbe550"
+    },
+    {
+      "path": "final_steps.py",
+      "bytes": 176,
+      "sha256": "58061488db3239c09ba193e7d7a38d2f51bc1cc73a00f517c1d03f2d507435cd"
+    },
+    {
+      "path": "host_samples.py",
+      "bytes": 4204,
+      "sha256": "391829ac52d97cd9cc6d376e75a08c1ccc2c0d848894861ed863a044cd514b80"
+    },
+    {
+      "path": "line-endings.log",
+      "bytes": 39,
+      "sha256": "e682316a729f84d1ed5749bd8f1dab985b7d511ee7f96c95cb599b7c63142baa"
+    },
+    {
+      "path": "pc110_probe.py",
+      "bytes": 16912,
+      "sha256": "21f79700260ffcc52842ae3474fe9808a57cea055a675661cdf0e4db0a4f19c6"
+    },
+    {
+      "path": "publication.log",
+      "bytes": 30314,
+      "sha256": "dd571fb7ae8bd4ad3529e645cb1a7c91763bd2dda7aa2249e250b798b2b2f397"
+    },
+    {
+      "path": "qualification.json",
+      "bytes": 93753,
+      "sha256": "bbf3c61e6713e987445ee81663ac647f1c865865816598f0cfde2d2e3a21ce23"
+    },
+    {
+      "path": "qualify.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "qualify.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "qualify.py",
+      "bytes": 5990,
+      "sha256": "10cc9be6050f1d74014028e2a4e846b6301f3ab47c2acad6654373b982fac7cb"
+    },
+    {
+      "path": "receive.py",
+      "bytes": 1504,
+      "sha256": "74fb2de73128e79cf1ef8568043434d758b687f90aca27684f6ec59f40f5a5e3"
+    },
+    {
+      "path": "receiving.json",
+      "bytes": 229,
+      "sha256": "696c83c09c23ff56bc5f741e5491dd6c18746284b30ec9d114d6c560d2312607"
+    },
+    {
+      "path": "released-x64.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "released-x64.log",
+      "bytes": 21436,
+      "sha256": "9ba05dbd88c8879d3db3c6c09b13f01ce86e12e052e7352faf5c988deb40a90a"
+    },
+    {
+      "path": "released-x86.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "released-x86.log",
+      "bytes": 21618,
+      "sha256": "728c98a9b88533d3d2d8f8621a5c5ab811951b2da412698f3772bf0f0d62481f"
+    },
+    {
+      "path": "source-manifest.log",
+      "bytes": 64,
+      "sha256": "d43c7e5d279c90d831a18e8a48c37a3059aa744680a0a6bcf09dd76568fb7e3b"
+    },
+    {
+      "path": "test-manifest.log",
+      "bytes": 65,
+      "sha256": "2a7c3366110473727446bf9ba5a8f3c779e782830b7879071f03af17943050be"
+    },
+    {
+      "path": "x64-build.log",
+      "bytes": 53541,
+      "sha256": "2f550a6e0bfc6d4ce6ac5850ef6af555cd250d4d0f154f29aae865d18c438960"
+    },
+    {
+      "path": "x64-configure-release.log",
+      "bytes": 586,
+      "sha256": "afe0fad066d7cef78fb97c474790cc0b5eeec1d727f229b81ecadf7c699bf8e8"
+    },
+    {
+      "path": "x64-configure-unprofiled.log",
+      "bytes": 586,
+      "sha256": "1ba477496c7bb21a448455047225e8f354abc844bd4201daad754406e8c9f715"
+    },
+    {
+      "path": "x64-focused-build.log",
+      "bytes": 671,
+      "sha256": "1f0f952adeec2684c80fc1c2a310649146eb6624becb2166b3ac31cff96626ce"
+    },
+    {
+      "path": "x64-focused.log",
+      "bytes": 841,
+      "sha256": "8eb2204c9e3550bb404adbb807893872f224247831fb7a3226e2adbec4e40e9f"
+    },
+    {
+      "path": "x64-integration.log",
+      "bytes": 8905,
+      "sha256": "399276a3ec7aaf6e005f6584c1dc9590a68da586f7817c6ca1ba2562f995c85e"
+    },
+    {
+      "path": "x64-integration.xml",
+      "bytes": 19137,
+      "sha256": "dcbe30e96c9086b768694d806152e1a27d4d96bf0fc642697133492e66e2d886"
+    },
+    {
+      "path": "x64-restore-aggregate.log",
+      "bytes": 586,
+      "sha256": "771dc15083a43de5d047d9342d317fe612952189ac0fcecf78121f075533b4df"
+    },
+    {
+      "path": "x64-train.log",
+      "bytes": 67,
+      "sha256": "16047927f03475a5466fbfa12edbeb5f9345345ac195bbda4a380fb62f60b57d"
+    },
+    {
+      "path": "x64-unit.log",
+      "bytes": 120930,
+      "sha256": "5e27e8219ac4f37f0cd250d37b1c2c3c69737dc409582e3f6f0682c9bbca2410"
+    },
+    {
+      "path": "x64-unit.xml",
+      "bytes": 214622,
+      "sha256": "6260abf1388aaf1c97d1d0a4186dc94847dd4692030be793ce3d76c8ac4e1b17"
+    },
+    {
+      "path": "x86-build.log",
+      "bytes": 53419,
+      "sha256": "3d04841dde3e6bf91010e0a3b21300adec4d8a93598c53413a7ac0f7a6425a21"
+    },
+    {
+      "path": "x86-configure-release.log",
+      "bytes": 586,
+      "sha256": "4304ce20fc1425007cb512f8ad339941add05110a0b1bbf29b2a1d405eb42a50"
+    },
+    {
+      "path": "x86-configure-unprofiled.log",
+      "bytes": 586,
+      "sha256": "774d4f684cc4100b05bee9797924f5accebe924ca98f2729b758cbe9aedcfa29"
+    },
+    {
+      "path": "x86-focused-build.log",
+      "bytes": 671,
+      "sha256": "1f0f952adeec2684c80fc1c2a310649146eb6624becb2166b3ac31cff96626ce"
+    },
+    {
+      "path": "x86-focused.log",
+      "bytes": 841,
+      "sha256": "c5130c3c16f3f22323d318ffc6c8c22baaaacd23ca64eadfeedd4e04865bcae2"
+    },
+    {
+      "path": "x86-integration.log",
+      "bytes": 8905,
+      "sha256": "47a33703193e7612564e2f80e05489adad0372a280cb174a0692ee2af3a7a1fb"
+    },
+    {
+      "path": "x86-integration.xml",
+      "bytes": 19142,
+      "sha256": "d1a1bda2a5afb66b56d91d4db0bdb4aec016d394824ccefac4d475dd78116b50"
+    },
+    {
+      "path": "x86-restore-aggregate.log",
+      "bytes": 586,
+      "sha256": "95e72fc7a2d5ffcabfb9272cbad7d4f2caa5c51a0284d615fda0955865763233"
+    },
+    {
+      "path": "x86-train.log",
+      "bytes": 67,
+      "sha256": "c92a13990ad174e81049e5bd6eee4b8aee36f4fb368784483cfb5a5fe8b661c2"
+    },
+    {
+      "path": "x86-unit.log",
+      "bytes": 120929,
+      "sha256": "bfbe5f40fe9cf4de0a79665bc9f86ffeab672d1fdf2b81f70a0cc3cbbb9122d5"
+    },
+    {
+      "path": "x86-unit.xml",
+      "bytes": 215068,
+      "sha256": "57b783a389312875294fdc7ed41a6fd042ec2e93bcfe1fb6198723ae7f7175dc"
+    },
+    {
+      "path": "released-x64/frame-0001.png",
+      "bytes": 2559,
+      "sha256": "03bbec120373caf168ad6f500a9fcbd3efa0f393d8e7f16dd35ae12a91e574c1"
+    },
+    {
+      "path": "released-x64/frame-0002.png",
+      "bytes": 1220,
+      "sha256": "74949adbf60938db9ff58cd7248a71696ffc315cf389a18638f738e3c6cb6d2d"
+    },
+    {
+      "path": "released-x64/frame-0003.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x64/frame-0004.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x64/frame-0005.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x64/frame-0006.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x64/frame-0007.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x64/frame-0008.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x64/frame-0009.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x64/frame-0010.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x64/frame-0011.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x64/frame-0012.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x64/frame-0013.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x64/frame-0014.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x64/frame-0015.png",
+      "bytes": 2106,
+      "sha256": "d233b01e716d637e617c8912e50a433d51be484acf34144c9190579088ccef13"
+    },
+    {
+      "path": "released-x64/frame-0016.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0017.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0018.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0019.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0020.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0021.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0022.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0023.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0024.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0025.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0026.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0027.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0028.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0029.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0030.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0031.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0032.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0033.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0034.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0035.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0036.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0037.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0038.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0039.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0040.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0041.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0042.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0043.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x64/frame-0044.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0045.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0046.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0047.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0048.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0049.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0050.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0051.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0052.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0053.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0054.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0055.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0056.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0057.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0058.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0059.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0060.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0061.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0062.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0063.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0064.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0065.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0066.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0067.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0068.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0069.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0070.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0071.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0072.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0073.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0074.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0075.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0076.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0077.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0078.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0079.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0080.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0081.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0082.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0083.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0084.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0085.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0086.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0087.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0088.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0089.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0090.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0091.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0092.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0093.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0094.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0095.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0096.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0097.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0098.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0099.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0100.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0101.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0102.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0103.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0104.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0105.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x64/frame-0106.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x64/frame-0107.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x64/frame-0108.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0109.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0110.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0111.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0112.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0113.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0114.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0115.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0116.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0117.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0118.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0119.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0120.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0121.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0122.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0123.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0124.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x64/frame-0125.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x64/frame-0126.png",
+      "bytes": 2430,
+      "sha256": "43e5c643a511c1613c277e7d085a83a730a8675107e5ba79feb19e68a23724a6"
+    },
+    {
+      "path": "released-x64/frame-0127.png",
+      "bytes": 3733,
+      "sha256": "50e069916b1d327314073d839cdb3750b9eaff3acebaa58f2b267f14287722fe"
+    },
+    {
+      "path": "released-x64/frame-0128.png",
+      "bytes": 8822,
+      "sha256": "f9855ff0b6f037d8752b333b8dfa3649277981c82956b2ceee99f8897f70b1f9"
+    },
+    {
+      "path": "released-x64/frame-0129.png",
+      "bytes": 13406,
+      "sha256": "611a3f3eed590ee8d78f9566980c072ef037b35efa847f77ef1dd90d68dc2a59"
+    },
+    {
+      "path": "released-x64/frame-0130.png",
+      "bytes": 18489,
+      "sha256": "0fe9b9e6d8ee31d559151abd73f8717768652a24d3ebe58b8d317531729291d4"
+    },
+    {
+      "path": "released-x64/frame-0131.png",
+      "bytes": 18486,
+      "sha256": "ad1ab3267fb0b521fc740633b9fea1811570272736e4e24ccc8fd8e062457a3c"
+    },
+    {
+      "path": "released-x64/frame-0132.png",
+      "bytes": 26734,
+      "sha256": "ae4bd6438ab5cd0d8aed47eae30ffae52bef3d821f9a9a09708a647001af3fb5"
+    },
+    {
+      "path": "released-x64/frame-0133.png",
+      "bytes": 31164,
+      "sha256": "a5e23c02908947acbb4a20955288784bd1735b0e420f293aa2e3e1205d701117"
+    },
+    {
+      "path": "released-x64/result.json",
+      "bytes": 29996,
+      "sha256": "39006afb234a8643a29845952c6b9195bb2fb7e9853a5dfe6f1df1b41c6ad1e8"
+    },
+    {
+      "path": "released-x86/frame-0001.png",
+      "bytes": 2559,
+      "sha256": "03bbec120373caf168ad6f500a9fcbd3efa0f393d8e7f16dd35ae12a91e574c1"
+    },
+    {
+      "path": "released-x86/frame-0002.png",
+      "bytes": 1180,
+      "sha256": "1ccf977fa9d96f5444a152289cc2c28278d5c761596b0c8bb3df699444148784"
+    },
+    {
+      "path": "released-x86/frame-0003.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x86/frame-0004.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x86/frame-0005.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x86/frame-0006.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x86/frame-0007.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x86/frame-0008.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x86/frame-0009.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x86/frame-0010.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x86/frame-0011.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x86/frame-0012.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x86/frame-0013.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x86/frame-0014.png",
+      "bytes": 2106,
+      "sha256": "18298e5b86f2b288b72e84b0a70d7256153531b1acf54dca9d52c12e1c428b5b"
+    },
+    {
+      "path": "released-x86/frame-0015.png",
+      "bytes": 2106,
+      "sha256": "d233b01e716d637e617c8912e50a433d51be484acf34144c9190579088ccef13"
+    },
+    {
+      "path": "released-x86/frame-0016.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0017.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0018.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0019.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0020.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0021.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0022.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0023.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0024.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0025.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0026.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0027.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0028.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0029.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0030.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0031.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0032.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0033.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0034.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0035.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0036.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0037.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0038.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0039.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0040.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0041.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0042.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0043.png",
+      "bytes": 2473,
+      "sha256": "45b74c234ac81b19ad38179aad894817b768cda98ccf3158b378bae963c5267a"
+    },
+    {
+      "path": "released-x86/frame-0044.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0045.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0046.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0047.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0048.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0049.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0050.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0051.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0052.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0053.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0054.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0055.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0056.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0057.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0058.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0059.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0060.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0061.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0062.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0063.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0064.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0065.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0066.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0067.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0068.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0069.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0070.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0071.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0072.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0073.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0074.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0075.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0076.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0077.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0078.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0079.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0080.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0081.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0082.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0083.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0084.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0085.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0086.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0087.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0088.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0089.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0090.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0091.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0092.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0093.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0094.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0095.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0096.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0097.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0098.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0099.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0100.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0101.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0102.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0103.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0104.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0105.png",
+      "bytes": 2473,
+      "sha256": "a929b33c415081f4f2133936ac1b8f793f059eeaaa9850c5f77742ef552f277b"
+    },
+    {
+      "path": "released-x86/frame-0106.png",
+      "bytes": 2457,
+      "sha256": "24b578f935d258ff28bc1e1c9e9d15969f3e7c55f319ae6b9692a83abfbbb205"
+    },
+    {
+      "path": "released-x86/frame-0107.png",
+      "bytes": 2040,
+      "sha256": "88256f3ffdc97d189793329a19b80cb87033ab709230e0f2a82bf23513a87d1b"
+    },
+    {
+      "path": "released-x86/frame-0108.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0109.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0110.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0111.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0112.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0113.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0114.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0115.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0116.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0117.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0118.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0119.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0120.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0121.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0122.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0123.png",
+      "bytes": 2593,
+      "sha256": "b315c2708d93b62497905e8cd9f38ca1a7940176220e46c87284a3b502e52c58"
+    },
+    {
+      "path": "released-x86/frame-0124.png",
+      "bytes": 2610,
+      "sha256": "6107d3bbf4c193b42d77f46925f6f50f05f97c90675192dc51a4ee6cd4fe5b52"
+    },
+    {
+      "path": "released-x86/frame-0125.png",
+      "bytes": 11393,
+      "sha256": "3a7ea743998b857da466b7b6c6a03af0a9d41d28a19dc86e2fd407f88c5a2812"
+    },
+    {
+      "path": "released-x86/frame-0126.png",
+      "bytes": 2430,
+      "sha256": "43e5c643a511c1613c277e7d085a83a730a8675107e5ba79feb19e68a23724a6"
+    },
+    {
+      "path": "released-x86/frame-0127.png",
+      "bytes": 3707,
+      "sha256": "44836e9cd2b8542465a7c01c6490564fe3cdb380116b07c167893bbe37fed733"
+    },
+    {
+      "path": "released-x86/frame-0128.png",
+      "bytes": 3733,
+      "sha256": "50e069916b1d327314073d839cdb3750b9eaff3acebaa58f2b267f14287722fe"
+    },
+    {
+      "path": "released-x86/frame-0129.png",
+      "bytes": 10820,
+      "sha256": "cb297ed288e704d57d44b8e7c4092ce189d39b5837fe46d3686cc8fcef1c8109"
+    },
+    {
+      "path": "released-x86/frame-0130.png",
+      "bytes": 13406,
+      "sha256": "611a3f3eed590ee8d78f9566980c072ef037b35efa847f77ef1dd90d68dc2a59"
+    },
+    {
+      "path": "released-x86/frame-0131.png",
+      "bytes": 18489,
+      "sha256": "0fe9b9e6d8ee31d559151abd73f8717768652a24d3ebe58b8d317531729291d4"
+    },
+    {
+      "path": "released-x86/frame-0132.png",
+      "bytes": 18486,
+      "sha256": "ad1ab3267fb0b521fc740633b9fea1811570272736e4e24ccc8fd8e062457a3c"
+    },
+    {
+      "path": "released-x86/frame-0133.png",
+      "bytes": 26734,
+      "sha256": "ae4bd6438ab5cd0d8aed47eae30ffae52bef3d821f9a9a09708a647001af3fb5"
+    },
+    {
+      "path": "released-x86/frame-0134.png",
+      "bytes": 31164,
+      "sha256": "a5e23c02908947acbb4a20955288784bd1735b0e420f293aa2e3e1205d701117"
+    },
+    {
+      "path": "released-x86/result.json",
+      "bytes": 30236,
+      "sha256": "be8a08c82730b0fd583a3c759b97027ea274f13d387e3cfa4f95bca34e27bbfd"
+    },
+    {
+      "path": "released-x86/product/assets/mypc110/mypc110-dstn.cmos",
+      "bytes": 128,
+      "sha256": "79b3765cf124a96a79084309f8126d4985e9df7eaf470d06cf37a3f360524a0c"
+    },
+    {
+      "path": "released-x86/product/assets/mypc110/mypc110-tft.cmos",
+      "bytes": 128,
+      "sha256": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+    },
+    {
+      "path": "released-x86/product/assets/mypc110/mypc110.ini",
+      "bytes": 277,
+      "sha256": "034fc076ad34c3517ca559d41923c1561f9bf02556c07a330d70f895ffd990f9"
+    },
+    {
+      "path": "released-x86/product/assets/mypc110/mypc110_x86.exe",
+      "bytes": 3223262,
+      "sha256": "6c00c0d26b20d0ba5afa17c31055cdf634c8cbb45c1a018d0b6226994f3b2f16"
+    },
+    {
+      "path": "released-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "bytes": 4030464,
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "released-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "bytes": 4194304,
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "released-x64/product/assets/mypc110/mypc110-dstn.cmos",
+      "bytes": 128,
+      "sha256": "79b3765cf124a96a79084309f8126d4985e9df7eaf470d06cf37a3f360524a0c"
+    },
+    {
+      "path": "released-x64/product/assets/mypc110/mypc110-tft.cmos",
+      "bytes": 128,
+      "sha256": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+    },
+    {
+      "path": "released-x64/product/assets/mypc110/mypc110.ini",
+      "bytes": 277,
+      "sha256": "034fc076ad34c3517ca559d41923c1561f9bf02556c07a330d70f895ffd990f9"
+    },
+    {
+      "path": "released-x64/product/assets/mypc110/mypc110_x64.exe",
+      "bytes": 3093586,
+      "sha256": "822fcb25c4e0348e6f873ebcfd21cb1a7af9bc64d736e2d5270966a062a57a4f"
+    },
+    {
+      "path": "released-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "bytes": 4030464,
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "released-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "bytes": 4194304,
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    }
+  ],
+  "owner_inputs_after": {
+    "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+    "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+    "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+    "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+    "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+    "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+    "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+    "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+    "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+    "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f"
+  },
+  "obsolete_profiles_removed": [
+    {
+      "bytes": 72884,
+      "file": "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda",
+      "architecture": "x64",
+      "sha256": "4e3ffe5dc353cc2975899f455730de9e339e0335b2a2ceab1d1a2a72ab14960d"
+    },
+    {
+      "bytes": 5644,
+      "file": "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda",
+      "architecture": "x64",
+      "sha256": "dcd5121b0164f174cfa8b257a7c8e8d448dbf50d589e0f7abe1c8101753108c2"
+    },
+    {
+      "bytes": 73004,
+      "file": "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda",
+      "architecture": "x86",
+      "sha256": "323847196c92df508e3153c9499cfbb14b09332f39f529f07800d2bf81370fb5"
+    },
+    {
+      "bytes": 5644,
+      "file": "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda",
+      "architecture": "x86",
+      "sha256": "4a3b10be1dfcdeb85aa11a1ce8dec4d326e3ec934f7a43e8a2a6c1e3267c42db"
+    }
+  ],
+  "source_commit": "b28c26e36",
+  "pushed_receivers": {
+    "MyNES": "9047a5038",
+    "MyRaidenII": "650b56275"
+  }
+}

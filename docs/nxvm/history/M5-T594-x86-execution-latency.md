@@ -1375,3 +1375,19 @@ gates pass. The additional gate scratch contained two files (356 bytes), also
 previewed and removed after its process exited. HEAD was pushed and worktree
 clean before this pure closure. S45 closes under standing automatic acceptance;
 S46 receives the exact implementation and remaining qualification. T594 stays open.
+
+
+### S46 executor delivery
+
+Integrated S45's lazy asynchronous access isolation in the sole CPU event
+path, retaining architectural checkpoints, nested entry scopes, HALT queries
+and special-cycle accounting. Production +28/-15; existing test code net +38;
+three manifest hashes updated. No public API/state, Lib/Emulator or App source
+change. Both widths pass 716 unit and 48 integration cases without failures or
+skips; all sixteen products are rebuilt/published and verified. Released PC110
+reaches the genuine prompt in 75.168 seconds x64 / 98.920 seconds x86 and passes
+pause/resume/exit, preserving input hashes. See [delivery evidence](../etc/evidence/t594-s46-event-access.md)
+for full records and source-comparison limits. Native jobs exited; 329 scratch
+files (24,747,569 bytes) and four obsolete profile-counter files were safely
+removed while retaining caches. Coordinator actual-change review follows
+scoped pushed delivery. T594's overall performance objective remains open.
