@@ -1289,3 +1289,18 @@ absence of owned scratch. Actual source/test/manifest and publication review,
 documentation and LF checks pass. S42 closes under standing automatic acceptance.
 T594 remains open for further generic Windows execution improvements; there is
 no active S packet between this acceptance and the next admission.
+
+## S43 research delivery - instruction scratch lifetime
+
+The six-subject audit selects removal of four redundant entry clears, not their
+instruction-local producers. Source/test changes remain zero; the exact next
+implementation design is net -4 lines. The two-field candidate is superseded.
+132 existing-fixture executions and 124 fixed-work executions pass. Restoring
+linked addresses in research objects reverses the x86 real-mode synthetic
+slowdown; exact cache/predictor attribution and actual product improvement are
+not claimed. No padding is proposed for production. S44 receives actual-build
+qualification before publication, not permission to ignore the recorded slowdown.
+[Research and raw receipt](../etc/evidence/t594-s43-scratch-lifetime.md) retain
+all dispositions, measurements and receiving conditions. All sixteen EXEs and
+eleven owner inputs are unchanged. Native jobs exited; the real cleanup tool
+removed 481 owned files (108,759,906 bytes), preserving stable caches.
