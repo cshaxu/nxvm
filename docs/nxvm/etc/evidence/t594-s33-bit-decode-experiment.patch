@@ -1,0 +1,68 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -16477,7 +16477,7 @@
+     }
+     CPU_TRACE_CALL_END;
+ }
+-static void _d_bit_rmimm(x86_core_cpu_execution_context *context, lib_u8 regbyte, lib_u8 rmbyte, lib_u8 write)
++static void _d_bit_rmimm(x86_core_cpu_execution_context *context, lib_u8 regbyte, lib_u8 rmbyte)
+ {
+     /* xrm = actual destination, cimm = (1 << bitoffset) */
+     lib_i16 bitoff16 = 0;
+@@ -17929,7 +17929,7 @@
+ {
+     CPU_TRACE_CALL_BEGIN("BT_RM32_R32");
+     _adv;
+-    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize, 0));
++    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize));
+     CPU_TRACE_CHECK_RETURN(_m_read_rm(context, _GetOperandSize));
+     CPU_TRACE_CHECK_RETURN(_a_bt(context, (lib_u32)instruction_state.data.crm, (lib_u32)instruction_state.data.cimm, _GetOperandSize * 8));
+     CPU_TRACE_CALL_END;
+@@ -18522,7 +18522,7 @@
+ {
+     CPU_TRACE_CALL_BEGIN("BTS_RM32_R32");
+     _adv;
+-    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize, 1));
++    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize));
+     CPU_TRACE_CHECK_RETURN(_m_read_rmw(context, _GetOperandSize, LIB_FALSE));
+     CPU_TRACE_CHECK_RETURN(_a_bts(context, (lib_u32)instruction_state.data.crm, (lib_u32)instruction_state.data.cimm, _GetOperandSize * 8));
+     instruction_state.data.crm = instruction_state.data.result;
+@@ -18597,7 +18597,7 @@
+ {
+     CPU_TRACE_CALL_BEGIN("BTR_RM32_R32");
+     _adv;
+-    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize, 1));
++    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize));
+     CPU_TRACE_CHECK_RETURN(_m_read_rmw(context, _GetOperandSize, LIB_FALSE));
+     CPU_TRACE_CHECK_RETURN(_a_btr(context, (lib_u32)instruction_state.data.crm, (lib_u32)instruction_state.data.cimm, _GetOperandSize * 8));
+     instruction_state.data.crm = instruction_state.data.result;
+@@ -18677,18 +18677,11 @@
+ }
+ static void INS_0F_BA(x86_core_cpu_execution_context *context)
+ {
+-    lib_u8 write = 0;
+-    lib_u8 modrm = 0x00;
+     CPU_TRACE_CALL_BEGIN("INS_0F_BA");
+     _new_code_path_;
+     _adv;
+-    CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
+-    if (_GetModRM_REG(modrm) == 4)
+-        write = 0;
+-    else
+-        write = 1;
+-    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, 0, _GetOperandSize, write));
+-    if (write)
++    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, 0, _GetOperandSize));
++    if (instruction_state.data.cr != 4u)
+         CPU_TRACE_CHECK_RETURN(_m_read_rmw(context, _GetOperandSize, LIB_FALSE));
+     else
+         CPU_TRACE_CHECK_RETURN(_m_read_rm(context, _GetOperandSize));
+@@ -18751,7 +18744,7 @@
+     CPU_TRACE_CALL_BEGIN("BTC_RM32_R32");
+     _new_code_path_;
+     _adv;
+-    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize, 1));
++    CPU_TRACE_CHECK_RETURN(_d_bit_rmimm(context, _GetOperandSize, _GetOperandSize));
+     CPU_TRACE_CHECK_RETURN(_m_read_rmw(context, _GetOperandSize, LIB_FALSE));
+     CPU_TRACE_CHECK_RETURN(_a_btc(context, (lib_u32)instruction_state.data.crm, (lib_u32)instruction_state.data.cimm, _GetOperandSize * 8));
+     instruction_state.data.crm = instruction_state.data.result;

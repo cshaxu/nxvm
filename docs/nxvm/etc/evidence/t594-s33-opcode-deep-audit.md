@@ -127,3 +127,40 @@ and displacement faults, and invalid suboperations. In particular `_s_read_cs`
 can reuse prefetch data, so two function calls must not be reported as two
 physical bus reads without evidence. Existing BT-family and timing tests should
 be reused; the Intel encoding and exception comparison remains outstanding.
+
+### Group responsibilities and bit-decode screen
+
+The [group review](t594-s33-grouped-opcode-review.md) now explicitly maps all
+nineteen owners to ModRM suboperations and preserves width, access, privilege
+and publication distinctions. It records existing constant-work shift/rotate
+arithmetic as already implemented, not a new optimization. In particular POP's
+delayed destination EA and system-instruction privilege ordering prevent a
+blanket removal of all initial ModRM peeks.
+
+For BA, 80386 PRM pages 17-29 through 17-36 confirm /4 BT and /5-/7 modifying
+forms, operand widths and bit-index semantics. The isolated
+[candidate patch](t594-s33-bit-decode-experiment.patch) is +7/-14 in
+`cpu_instructions.c`: remove the unused private helper parameter and its five
+call arguments; decode BA once and classify read/RMW from `cr`. No public
+interface, state, helper or dispatch path is added.
+
+Five existing regressions passed for each reference/candidate arm and host
+width (20 runs): bit operations, legacy LOCK, signal/prefetch, execution paging
+and fault events. The bit test covers illegal /0-/3 register/memory forms and
+both operand widths on 386/486, asserting no operand read or write on rejection.
+This is preservation evidence, not proof of every malformed fetch sequence.
+
+A second instrumented fixture screen runs 32 normal forms per executable:
+386/486, 16/32-bit operands, register/memory destinations and /4-/7. Reference
+and candidate match on all four host/arm executions: final IP/AX/memory/CF,
+fetch/data access counts and ticks. See the
+[screen receipt](t594-s33-bit-decode-screen.json). Existing prefetch reuse means
+the eliminated internal read is not an eliminated physical read in these cases.
+The structural benefit is removing repeated checking/copying and an unused
+argument, with no measured throughput claim.
+
+Before implementation admission, finish non-prefetched instruction-read failure
+and boundary ordering review. The unchanged release archives were reused, so
+neither screen is a whole-program non-PGO benchmark. The candidate remains in
+scratch; no production, manifest, existing test or EXE has changed. S33 remains
+open for the complete opcode/form audit rather than closing on this one lead.

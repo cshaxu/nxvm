@@ -1,0 +1,274 @@
+{
+  "scope": "Isolated BA decode candidate; production unchanged",
+  "diff": {
+    "+": 7,
+    "-": 14
+  },
+  "regressions": [
+    {
+      "tag": "bit-x64-reference-compile",
+      "exit": 0,
+      "seconds": 21.57303940001293
+    },
+    {
+      "tag": "x64-reference-cpu_bit_test-link",
+      "exit": 0,
+      "seconds": 0.2795530000003055
+    },
+    {
+      "tag": "x64-reference-cpu_bit_test",
+      "exit": 0,
+      "seconds": 0.20042600002489053
+    },
+    {
+      "tag": "x64-reference-cpu_legacy_lock-link",
+      "exit": 0,
+      "seconds": 0.2699243000242859
+    },
+    {
+      "tag": "x64-reference-cpu_legacy_lock",
+      "exit": 0,
+      "seconds": 0.19662060000700876
+    },
+    {
+      "tag": "x64-reference-cpu_execution_signal_prefetch-link",
+      "exit": 0,
+      "seconds": 0.293621599994367
+    },
+    {
+      "tag": "x64-reference-cpu_execution_signal_prefetch",
+      "exit": 0,
+      "seconds": 1.3671317000116687
+    },
+    {
+      "tag": "x64-reference-cpu_execution_paging-link",
+      "exit": 0,
+      "seconds": 0.2874623999814503
+    },
+    {
+      "tag": "x64-reference-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.32475349999731407
+    },
+    {
+      "tag": "x64-reference-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.3003902999917045
+    },
+    {
+      "tag": "x64-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.5249893000000156
+    },
+    {
+      "tag": "bit-x64-candidate-compile",
+      "exit": 0,
+      "seconds": 21.82892620001803
+    },
+    {
+      "tag": "x64-candidate-cpu_bit_test-link",
+      "exit": 0,
+      "seconds": 0.27564919998985715
+    },
+    {
+      "tag": "x64-candidate-cpu_bit_test",
+      "exit": 0,
+      "seconds": 0.19416740001179278
+    },
+    {
+      "tag": "x64-candidate-cpu_legacy_lock-link",
+      "exit": 0,
+      "seconds": 0.2710069000022486
+    },
+    {
+      "tag": "x64-candidate-cpu_legacy_lock",
+      "exit": 0,
+      "seconds": 0.19850009999936447
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_signal_prefetch-link",
+      "exit": 0,
+      "seconds": 0.27612530000624247
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_signal_prefetch",
+      "exit": 0,
+      "seconds": 1.347610099997837
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_paging-link",
+      "exit": 0,
+      "seconds": 0.2655720000038855
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.3035548999905586
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.2751072999963071
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.4789831999805756
+    },
+    {
+      "tag": "bit-x86-reference-compile",
+      "exit": 0,
+      "seconds": 22.55955870001344
+    },
+    {
+      "tag": "x86-reference-cpu_bit_test-link",
+      "exit": 0,
+      "seconds": 0.29980959999375045
+    },
+    {
+      "tag": "x86-reference-cpu_bit_test",
+      "exit": 0,
+      "seconds": 0.15429040000890382
+    },
+    {
+      "tag": "x86-reference-cpu_legacy_lock-link",
+      "exit": 0,
+      "seconds": 0.2831692000036128
+    },
+    {
+      "tag": "x86-reference-cpu_legacy_lock",
+      "exit": 0,
+      "seconds": 0.13430590002099052
+    },
+    {
+      "tag": "x86-reference-cpu_execution_signal_prefetch-link",
+      "exit": 0,
+      "seconds": 0.28807020001113415
+    },
+    {
+      "tag": "x86-reference-cpu_execution_signal_prefetch",
+      "exit": 0,
+      "seconds": 0.12939859999460168
+    },
+    {
+      "tag": "x86-reference-cpu_execution_paging-link",
+      "exit": 0,
+      "seconds": 0.2786339999875054
+    },
+    {
+      "tag": "x86-reference-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.12854350000270642
+    },
+    {
+      "tag": "x86-reference-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.30568409999250434
+    },
+    {
+      "tag": "x86-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.4568581999919843
+    },
+    {
+      "tag": "bit-x86-candidate-compile",
+      "exit": 0,
+      "seconds": 22.60531269997591
+    },
+    {
+      "tag": "x86-candidate-cpu_bit_test-link",
+      "exit": 0,
+      "seconds": 0.2809941000014078
+    },
+    {
+      "tag": "x86-candidate-cpu_bit_test",
+      "exit": 0,
+      "seconds": 0.13918580001336522
+    },
+    {
+      "tag": "x86-candidate-cpu_legacy_lock-link",
+      "exit": 0,
+      "seconds": 0.27920970000559464
+    },
+    {
+      "tag": "x86-candidate-cpu_legacy_lock",
+      "exit": 0,
+      "seconds": 0.1446808000036981
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_signal_prefetch-link",
+      "exit": 0,
+      "seconds": 0.3019379999896046
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_signal_prefetch",
+      "exit": 0,
+      "seconds": 0.13001019999501295
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_paging-link",
+      "exit": 0,
+      "seconds": 0.3036736999929417
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.12564310000743717
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.3018127999966964
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.4634801000065636
+    }
+  ],
+  "access_screens": [
+    {
+      "width": "x64",
+      "arm": "reference",
+      "seconds": 0.12495029999990948,
+      "exit": 0,
+      "output": "p=0 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=0 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=1 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=7 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\np=1 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\n"
+    },
+    {
+      "width": "x64",
+      "arm": "candidate",
+      "seconds": 0.12511319998884574,
+      "exit": 0,
+      "output": "p=0 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=0 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=1 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=7 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\np=1 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\n"
+    },
+    {
+      "width": "x86",
+      "arm": "reference",
+      "seconds": 0.09954480000305921,
+      "exit": 0,
+      "output": "p=0 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=0 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=1 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=7 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\np=1 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\n"
+    },
+    {
+      "width": "x86",
+      "arm": "candidate",
+      "seconds": 0.096019000018714,
+      "exit": 0,
+      "output": "p=0 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=0 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=0 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=2 cf=1\r\np=0 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=6 ax=2 mem=0 cf=1\r\np=0 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=3 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=5 ax=2 mem=2 cf=1\r\np=0 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=5 ax=0 mem=2 cf=1\r\np=0 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=6 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=2 cf=1\r\np=0 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=0 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=8 ip=7 ax=2 mem=0 cf=1\r\np=1 w=0 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=5 fetch=0 read=1 write=0 ticks=6 ip=4 ax=2 mem=2 cf=1\r\np=1 w=0 m=0 g=6 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=0 g=7 fetch=0 read=1 write=0 ticks=6 ip=4 ax=0 mem=2 cf=1\r\np=1 w=0 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=5 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=2 cf=1\r\np=1 w=0 m=1 g=6 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=0 m=1 g=7 fetch=0 read=2 write=1 ticks=11 ip=6 ax=2 mem=0 cf=1\r\np=1 w=1 m=0 g=4 fetch=0 read=1 write=0 ticks=5 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=5 fetch=0 read=1 write=0 ticks=7 ip=5 ax=2 mem=2 cf=1\r\np=1 w=1 m=0 g=6 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=0 g=7 fetch=0 read=1 write=0 ticks=7 ip=5 ax=0 mem=2 cf=1\r\np=1 w=1 m=1 g=4 fetch=0 read=2 write=0 ticks=7 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=5 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=2 cf=1\r\np=1 w=1 m=1 g=6 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\np=1 w=1 m=1 g=7 fetch=0 read=2 write=1 ticks=12 ip=7 ax=2 mem=0 cf=1\r\n"
+    }
+  ],
+  "input_hashes": {
+    "bit_experiment_prepare.py": "b80c479cdef48b4950e21d81586a53c5534dd4fbe223b684013d165630df1fe6",
+    "bit_experiment.py": "6409d849105a96f292526733a4361fb85172a1ae82f588c37f9bc411067a6d80",
+    "bit_work.c": "6b7b0dd3c50043baca702ead2f1f364ba5e51878730fbd5fbf18bdc538740714",
+    "bit_work.py": "803988c9269e0338d6584fa292025fe7cb892f373251477e0220b3c95ab688af",
+    "bit-candidate.c": "0abd1d494b6d6c617b1b973abd8eef3428fb2e291a69538542339557db2c72ff",
+    "bit.out": "c3255521a9130e254acebbcd3d6a1669deae9498ff90fec0ba536b5c8acc13fc",
+    "bit.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bit-work.out": "6da7f6026a1faa1daa9183b0cdbb8251001adce8eadd36f99b6a80041df193af",
+    "bit-work.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "limits": [
+    "Normal access-count screen is real-mode 16/32-bit operands, register/memory, 386/486; no cold page-fault or MMIO-fetch proof",
+    "Unchanged release archives reused; not whole-program non-PGO performance qualification"
+  ]
+}
