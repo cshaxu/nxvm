@@ -1111,3 +1111,24 @@ case-name sets and no failure or skip. Recomputed source, sixteen artifact and
 eleven owner-input hashes match the receipt. Scratch absence is verified.
 Documentation, LF and whitespace checks pass. S36 is accepted under the owner's
 standing automatic acceptance; T594 remains open for further evidence-led work.
+
+### S37 research acceptance
+
+Research delivery `00d44bd5c` is pushed and matches origin/master. Review selects
+two exact existing-file designs: scalar Debug-value copies (+8/-1) and reuse of
+the private retirement helper's formula input (+7/-7). The proposed opcode
+filter is rejected because evaluator rejection also retires REP state.
+Both-width helper screens, eight no-PGO fixed-work runs, sixteen existing Debug/
+address/context fixture executions and ten combined retirement/timing/V30 tests
+passed. Guest instructions, ticks and final workload state remain equal. These
+results establish a candidate improvement, not a Windows desktop release gain.
+
+Production, tests, sixteen EXEs and eleven owner inputs remain unchanged. The
+119 owned scratch files (39,313,047 bytes) were archived and removed after actual
+process exit. Documentation/LF checks pass. The staged whitespace check exposed
+one blank context line in the stored unified diff; this acceptance update removes
+its trailing space and reruns the final checks. No production code was affected.
+See [research and exact designs](../etc/evidence/t594-s37-instruction-handoff-research.md).
+S37 is accepted under standing authorization. S38 is the planned implementation
+receiver; T594 remains open. The full entry checkpoint and ordinary no-observer
+admission remain intact; no test framework, persistent state or public API is added.
