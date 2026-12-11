@@ -1,0 +1,70 @@
+{
+  "endpoint": "requested_pixel_checkpoint",
+  "inputs_unchanged": true,
+  "pause_resume_exit": true,
+  "last_frame": {
+    "wall_ms": 74895,
+    "cpu_ms": 74031.25,
+    "cycles": 148035812928,
+    "width": 640,
+    "height": 475,
+    "crc": "68a22286",
+    "title": "MyPC110 (Running)",
+    "nonuniform": true
+  },
+  "sampling_failures": 0,
+  "suspended_seconds": 0.6852535999532847,
+  "phases": {
+    "before_dos": {
+      "ExecIns": 466,
+      "_execution_refresh.lto_priv.0": 441,
+      "x86_core_machine_advance_scheduler": 214,
+      "x86_core_machine_run": 188,
+      "x86_core_cpu_dispatch_primary": 126,
+      "_execution_refresh.lto_priv.0.cold": 115,
+      "kbc_keyboard_inputs": 110,
+      "x86_core_machine_clock_domain_advance": 106,
+      "_kma_read_physical.lto_priv.0": 104,
+      "x86_core_machine_cpu_bus_query_cache_memory": 90,
+      "x86_fdc_advance_at": 85,
+      "x86_nxvm_board_dma_advance_transaction": 83,
+      "x86_pit_advance": 72,
+      "x86_core_cpu_80486_operand_cache_penalty.lto_priv.0": 71,
+      "_kdf_code.constprop.0": 71
+    },
+    "dos_to_pen": {
+      "ExecIns": 219,
+      "_execution_refresh.lto_priv.0": 177,
+      "_kma_read_physical.lto_priv.0": 92,
+      "x86_core_machine_advance_scheduler": 78,
+      "x86_core_machine_run": 73,
+      "kbc_keyboard_inputs": 53,
+      "x86_core_cpu_dispatch_primary": 48,
+      "x86_core_machine_clock_domain_advance": 47,
+      "_execution_refresh.lto_priv.0.cold": 41,
+      "x86_fdc_advance_at": 30,
+      "x86_dma_get_signals": 29,
+      "x86_core_cpu_80486_operand_cache_penalty.lto_priv.0": 28,
+      "x86_nxvm_board_before_internal_advance": 27,
+      "x86_core_machine_cpu_bus_query_cache_memory": 27,
+      "x86_pit_advance": 25
+    }
+  },
+  "sampled_dos_checkpoint_ms": 54726,
+  "scope": "One x64 release run, one CPU-active native thread; RIP locations, not inclusive cost. PGO remains enabled; not a source-candidate comparison.",
+  "unperturbed_observation": {
+    "dos_ms": 57921,
+    "pen_ms": 77707,
+    "pen_cpu_ms": 76984.375,
+    "complete_exit_receipt": false,
+    "limitation": "Observer and child no longer exist, but no final result file was written; exit reason unproven."
+  },
+  "input_sha256": {
+    "exe": "19af3dd9497e0a0ed46b4329185bd9a7a8efea4483f5a57f9859df265ecfde26",
+    "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+    "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+    "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+    "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+    "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+  }
+}

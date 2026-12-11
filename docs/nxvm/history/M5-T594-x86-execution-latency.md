@@ -1343,3 +1343,20 @@ and unrelated old directories. HEAD matched origin/master and the workspace was
 clean before this pure closure record. S44 closes under standing automatic
 acceptance; T594 remains open. The owner-directed next task is MyPC110
 boot-to-pen-calibration latency, planned as S45.
+
+
+### S45 executor research delivery
+
+The owner redirected the next batch to MyPC110 boot-to-pen-location latency.
+The actual prompt was identified without bypassing firmware or providing pen
+input. Research selects lazy asynchronous access-timing isolation in X86 Core;
+no production, permanent test, build or artifact files changed. A no-PGO x64
+real-process pair reached the identical prompt in 95.350/87.594 seconds and
+passed pause/resume/exit with original inputs unchanged. This single pair is
+not a universal speedup claim. Eight focused dual-width regressions and a
+fixed-work port-poll probe pass; final legacy/full qualification and publication
+belong to the implementation receiver. See the [complete research record](../etc/evidence/t594-s45-pc110-design.md).
+The exact prototype patch and owned reproduction sources are archived there;
+819 task-owned temporary files (89,914,992 bytes) were safely removed after
+native process exit. S45 awaits coordinator actual-change review; T594 remains
+open and no performance completion or new release is claimed.
