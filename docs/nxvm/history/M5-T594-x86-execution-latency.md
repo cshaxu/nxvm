@@ -1546,3 +1546,24 @@ stable caches remain. Documentation/LF/diff gates passed, delivery HEAD matched
 origin/master and worktree was clean before this governance-only closure.
 Standing owner automatic acceptance closes S50, not T594 or the overall
 performance goal. Next S must use the integrated publication as its baseline.
+
+### S51 executor delivery
+
+Reassessed actual PC110 startup to pen location on S50 publication. Sampled
+76.015s comprises 56.800s to DOS and 19.215s afterward; 74.781s process CPU
+supports execution-dominated cost. Statistical samples identify CPU execution,
+Core service and memory/Board observations, not exclusive function costs.
+The dual-width assignment/copy compiler probe gives identical generated code,
+so no spelling-only production change is justified. Expanded 486 training
+preserves nine-case instruction/state/tick outputs but does not improve fixed
+work or actual receiving: current 67.671s, candidate 71.454s. Candidate rejected;
+no stable profiles or publications changed. No repeated run to select a faster
+observation, and no source speedup claim from the PGO experiment.
+
+[Evidence](../etc/evidence/t594-s51-integrated-startup.md) retains failed
+exploratory profile-path commands, limits and the next finite Core retirement
+handoff research boundary. All 1,513 source/test/asset hashes agree; permanent
+production/test diff is zero. Owned jobs exited and 535 scratch files were
+preview-first removed, caches retained. Documentation/LF/diff gates and actual
+research-diff review precede delivery; coordinator acceptance follows the
+pushed research P. T594 and actual startup latency remain open.
