@@ -37,6 +37,9 @@ typedef struct x86_nxvm_board_fdc_config {
      * reset wiring selects another CCR value must opt in explicitly. */
     lib_bool initial_ccr_configured;
     lib_u8 initial_ccr;
+    /* Some integrated controllers expose the board-owned DOR latch on reads.
+     * False retains the legacy write-only endpoint. */
+    lib_bool dor_readable;
 } x86_nxvm_board_fdc_config;
 
 /* Flat-media recording is a drive/board contract, not an 8272A identity rule.

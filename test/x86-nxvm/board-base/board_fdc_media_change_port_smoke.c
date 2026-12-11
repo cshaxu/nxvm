@@ -156,6 +156,10 @@ int main(void)
                 failed = 1;
             } else {
                 test_fdc_port_write(port, 0x03f2u, 0x1cu);
+                /* Legacy DOR writes do not install a read endpoint. */
+                lib_u32 dor = 0xa5u;
+                failed |= x86_core_machine_bus_read(port, 0x03f2u, &dor) !=
+                    LIB_STATUS_UNSUPPORTED || dor != 0xa5u;
                 x86_nxvm_test_fdc_change_require(&failed, &first_failure, 1,
                     (test_fdc_port_read(port, 0x03f7u) & VFDC_DIR_DC) != 0u);
                 failed |= !x86_nxvm_test_fdc_change_drain_reset(fdc, port);

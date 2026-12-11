@@ -397,7 +397,9 @@ static lib_status x86_nxvm_board_fdc_port_read(void *owner, lib_u16 id, lib_u64 
 
     if (fdc == LIB_NULL || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     value = (lib_u8)*out_value;
-    if (id == fdc->connect.config.status_port) {
+    if (id == fdc->connect.config.dor_port) {
+        value = fdc->data.dor;
+    } else if (id == fdc->connect.config.status_port) {
         value = x86_fdc_read_status(fdc->chip);
     } else if (id == fdc->connect.config.data_port) {
         x86_fdc_read_data(fdc->chip, &value);
@@ -521,6 +523,7 @@ lib_status x86_nxvm_board_fdc_initialize(x86_nxvm_board_fdc *fdc)
     }
     routes[route_count++] = (x86_core_machine_port_route) {
         .address = fdc->connect.config.dor_port,
+        .read = fdc->connect.config.dor_readable ? x86_nxvm_board_fdc_port_read : LIB_NULL,
         .write = x86_nxvm_board_fdc_port_write, .owner = fdc
     };
     routes[route_count++] = (x86_core_machine_port_route) {
