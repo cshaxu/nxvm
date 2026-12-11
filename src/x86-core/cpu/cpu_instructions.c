@@ -20126,7 +20126,7 @@ static void x86_core_cpu_legacy_string_interrupt_resume(
             instruction_state.data.oldcpu.data.eip + prefixes - retained);
 }
 
-static void ExecInt(x86_core_cpu_execution_context *context)
+static void ExecInt(x86_core_cpu_execution_context *context, lib_bool preserve_access)
 {
     lib_u8 intr = 0x00;
     lib_status acknowledge_status;
@@ -20134,10 +20134,22 @@ static void ExecInt(x86_core_cpu_execution_context *context)
         cpu_profile_has_protected_architecture(context->cpu_profile);
 
     if (context->stop_requested || x86_core_cpu_is_system_waiting(context)) return;
-    if (_system_flush_pending(context) && context->flush_asserted) return;
+    lib_bool intr_pending = LIB_FALSE;
+
+    /* Keep the one interrupt sample for entry. No other entry source can
+     * modify access timing when these pending sources and HALT are absent. */
+    if (!context->flush_pending && !context->flush_asserted && !context->smi_pending &&
+        !context->debug_trap_pending && !context->nmi_pending && !cpu_state.data.flagHalt) {
+        if (context->interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE || !_GetEFLAGS_IF ||
+            !context->bus->interrupt_pending(context->bus_context)) return;
+        intr_pending = LIB_TRUE;
+    }
+    x86_core_cpu_access_timing access;
+    if (preserve_access) access = _e_begin_access(context);
+    if (_system_flush_pending(context) && context->flush_asserted) goto complete;
     if (context->smi_pending && _smm_enter_pending(context)) {
         if (instruction_state.data.except) ExecFinal(context);
-        return;
+        goto complete;
     }
     if (cpu_state.data.flagHalt) {
         const lib_bool nmi_ready =
@@ -20149,13 +20161,13 @@ static void ExecInt(x86_core_cpu_execution_context *context)
             context->bus->interrupt_pending(context->bus_context);
         /* A queued step trap cannot wake HALT. Recheck delivery inputs after
          * the accepted wake, since handler entry can itself produce an edge. */
-        if (!nmi_ready && !intr_ready) return;
+        if (!nmi_ready && !intr_ready) goto complete;
         context->wait_state = CPU_WAIT_STATE_NONE;
         context->wait_poll_remaining_ticks = 0u;
         cpu_state.data.flagHalt = LIB_FALSE;
     }
     if (debug_first) _debug_deliver_trap(context);
-    if (context->stop_requested) return;
+    if (context->stop_requested) goto complete;
     /* hardware interrupt handler */
     if (context->interrupt_shadow != CPU_INTERRUPT_SHADOW_SEGMENT &&
         !context->nmi_masked && !context->nmi_in_service && context->nmi_pending)
@@ -20176,9 +20188,9 @@ static void ExecInt(x86_core_cpu_execution_context *context)
         else context->nmi_pending = LIB_TRUE;
         ExecFinal(context);
     }
-    if (context->stop_requested) return;
+    if (context->stop_requested) goto complete;
     if (context->interrupt_shadow == CPU_INTERRUPT_SHADOW_NONE && _GetEFLAGS_IF &&
-        context->bus->interrupt_pending(context->bus_context))
+        (intr_pending || context->bus->interrupt_pending(context->bus_context)))
     {
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30)
             x86_core_cpu_bus_complete_memory_lock(context,LIB_TRUE);
@@ -20190,7 +20202,7 @@ static void ExecInt(x86_core_cpu_execution_context *context)
             else ExecInit(context);
             _SetExcept_CE((lib_u32)acknowledge_status);
             ExecFinal(context);
-            return;
+            goto complete;
         }
         x86_core_cpu_legacy_string_interrupt_resume(context);
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX ||
@@ -20204,6 +20216,8 @@ static void ExecInt(x86_core_cpu_execution_context *context)
         ExecFinal(context);
     }
     if (!context->stop_requested && !debug_first) _debug_deliver_trap(context);
+complete:
+    if (preserve_access) _e_end_access(context, &access);
 }
 
 /* external interface */
@@ -20317,7 +20331,7 @@ static lib_bool _system_boundary(x86_core_cpu_execution_context *context)
         context->reset_requested == X86_CORE_CPU_RESET_NONE &&
         !instruction_state.data.memory_lock_active)) {
         ExecBoundary(context);
-        ExecInt(context);
+        ExecInt(context, LIB_FALSE);
         if (context->stop_requested || context->instruction_fault_delivered ||
             cpu_state.data.eip != instruction_state.data.oldcpu.data.eip ||
             cpu_state.data.cs.base != instruction_state.data.oldcpu.data.cs.base ||
@@ -20467,19 +20481,18 @@ static void _execution_refresh(
     }
     const lib_bool retired_sx = context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
         context->timing_result.ticks != 0u;
-    x86_core_cpu_access_timing event_scope = {0};
-    if (retired_sx) {
+    if (retired_sx)
         instruction_state.data.timing_entry_transfer_ticks = instruction_state.data.timing_transfer_ticks;
-        event_scope = _e_begin_access(context);
-    }
     if (context->special_cycle != X86_CORE_CPU_SPECIAL_NONE) {
+        x86_core_cpu_access_timing access;
+        if (retired_sx) access = _e_begin_access(context);
         _system_poll_cycle(context);
+        if (retired_sx) _e_end_access(context, &access);
     }
     const lib_bool dispatch_ready = context->special_cycle == X86_CORE_CPU_SPECIAL_NONE &&
         !context->stop_requested && !context->debug_pause_requested &&
         !context->instruction_software_entry;
-    if (dispatch_ready) ExecInt(context);
-    if (retired_sx) _e_end_access(context, &event_scope);
+    if (dispatch_ready) ExecInt(context, retired_sx);
     if (dispatch_ready && !executed && !cpu_state.data.flagHalt &&
         !context->stop_requested)
         context->instruction_fault_delivered = LIB_TRUE;

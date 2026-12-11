@@ -49,6 +49,36 @@ static lib_i32 cpu_completion_wake(x86_core_cpu_profile profile, lib_bool nmi, l
     return 0;
 }
 
+/* Entry must preserve the retired instruction's access record, including
+ * failed interrupt acknowledgement. Quiet IF-enabled execution samples once. */
+static lib_i32 cpu_completion_access(void)
+{
+    x86_core_cpu_access_timing retired = {0};
+    for (lib_u8 mode = 0u; mode < 4u; ++mode) {
+        cpu_bus_fixture fixture;
+        cpu_bus_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        if (mode != 3u) fixture.cpu.data.flags |= VCPU_EFLAGS_IF;
+        fixture.memory[0x100u] = 0xa1u;
+        fixture.memory[0x101u] = 0u;
+        fixture.memory[0x102u] = 4u;
+        fixture.memory[0x400u] = 0x34u;
+        fixture.memory[4u * 0x30u + 1u] = 2u;
+        fixture.interrupt = mode == 1u || mode == 2u;
+        fixture.fail_acknowledge = mode == 2u;
+        x86_core_cpu_execution_refresh(&fixture.execution);
+        if (mode == 0u) retired = fixture.instructions.data.access_timing;
+        if (retired.data_misses == 0u ||
+            fixture.interrupt_queries != (lib_u32)(mode != 3u) ||
+            fixture.acknowledgements != (lib_u32)(mode == 1u) ||
+            fixture.execution.stop_requested != (mode == 2u) ||
+            fixture.faults != (lib_u32)(mode == 2u) ||
+            fixture.cpu.data.ax != 0x34u ||
+            lib_memory_compare(&retired, &fixture.instructions.data.access_timing,
+                sizeof(retired))) return 1;
+    }
+    return 0;
+}
+
 static lib_i32 cpu_completion_divide(x86_core_cpu_profile profile)
 {
     cpu_bus_fixture fixture;
@@ -87,7 +117,11 @@ lib_i32 main(void)
     if (!rejected.execution.stop_requested || rejected.faults != 1u ||
         rejected.execution.completed_observation_valid ||
         x86_core_cpu_execution_consume_instruction_fault_delivery(&rejected.execution)) return 1;
-    lib_u32 cases=1u;
+    if (cpu_completion_access()) {
+        lib_c_printf("CPU:COMPLETION:ACCESS failed\n");
+        return 1;
+    }
+    lib_u32 cases=5u;
     for (lib_u8 index=0u; index < sizeof(profiles)/sizeof(profiles[0]); ++index) {
         if (cpu_completion_divide(profiles[index])) {
             lib_c_printf("CPU:COMPLETION:DIVIDE profile=%u\n",profiles[index]);

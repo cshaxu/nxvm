@@ -16,6 +16,7 @@ typedef struct cpu_bus_fixture {
     lib_u32 reset_fetches;
     lib_u32 completions;
     lib_u32 acknowledgements;
+    lib_u32 interrupt_queries;
     x86_core_cpu_state write_cpu;
     lib_u32 writes;
     x86_core_cpu_fault_snapshot fault;
@@ -97,7 +98,10 @@ static void cpu_bus_complete(void *opaque, lib_u16 port, lib_u8 bytes,
 
 static lib_bool cpu_bus_pending(void *opaque)
 {
-    return ((cpu_bus_fixture *)opaque)->interrupt;
+    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+
+    ++fixture->interrupt_queries;
+    return fixture->interrupt;
 }
 
 static lib_status cpu_bus_acknowledge(void *opaque, lib_u8 *vector)
