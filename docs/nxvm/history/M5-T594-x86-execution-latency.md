@@ -852,3 +852,24 @@ Finite probes support selecting it, without treating the incomplete experiment
 as production qualification. The original desktop objective and native variance
 remain open in T594. S27 closes under standing automatic acceptance; the next
 implementation needs its own active packet and full receiving.
+
+## S28 implementation delivery
+
+Shared `e9d2108e0`, MyNES `dc808b4e5` and MyRaidenII `96e5e1b21` are pushed.
+The NXVM delivery publishes the remaining twelve PC EXEs and the
+[qualification evidence](../etc/evidence/t594-s28-386-translation.md).
+The existing CPU TLB now serves 386/AM386SXLV with task, permission, preview,
+Debug and test-register contracts; descriptor tables use linear addressing.
+Production C is +59/-54 (net +5), test C +206/-58 (net +148), with no new
+production state or public interface. One board fixture adds its missing GDT
+page mapping; no board production or App-specific workaround is introduced.
+
+All sixteen releases are built and deployed. Both widths qualify 716 unit
+cases (x64 cumulative after two fixture failures) and 48 integration cases.
+No-PGO native icon CPU improves 16.140 to 13.359 seconds; separate final PGO
+release receiving improves 14.219 to 11.500 seconds. Original adverse results
+and physical RDP/native-x86 limits remain documented. Formal cleanup removed
+225 files / 58,400,110 bytes after exit verification; original assets remain.
+The owner reports noticeable improvement. S29 is planned manual-mechanism and
+opcode-coverage research, not an additional change in this delivery. S28 awaits
+coordinator actual-change acceptance; T594 remains open.

@@ -66,6 +66,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S25 | Resolve remaining CPU checkpoint and timing-selection work | Inventory live consumers and side effects, prove bounded generic reductions without PGO on both widths before selecting implementation; preserve exception restart, repeat, observation and guest timing. Research only; current release remains unchanged. |
 | S26 | Remove unused legacy timing preparation from the 386 path | Install S25's combined prefix/primary-transfer simplification, preserve every ledger and failure/repeat boundary, qualify dual-width tests and sixteen artifacts with actual desktop receiving. |
 | S27 | Refresh integrated Windows desktop execution attribution | Profile the exact S26 receiver by semantic phase, reconcile thread CPU and sampling disturbance, investigate release versus fixed-work evidence and design a bounded generic reduction with concrete owner, preserved contracts, diff and proof. Research only; no artifact or production change. |
+| S28 | Complete 386-family translation reuse | Reuse CPU-owned TLB with correct permissions, first-write, task/test-register and invalidation semantics; qualify finite/no-PGO and real desktop receiving, full cached dual-width tests and all sixteen EXEs. |
+| S29 | Audit manual-defined reuse across the supported opcode matrix | Research shared mechanisms first (translation, descriptor state, fetch, memory, repetition and exception/task boundaries), then reconcile supported opcode/profile/mode/width/addressing coverage. Separate specified architectural state from optional microarchitecture and host implementation choices; produce a complete bounded ledger, evidence, minimal designs and verification before implementation batches. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -274,3 +276,10 @@ complete dual-width unit/integration passes and sixteen artifacts, plus both
 native desktop pairs. The structural net reduction is retained; no desktop
 speedup is claimed, and unfavorable CPU/cycle results remain explicit.
 Windows desktop execution attribution remains an open T594 objective.
+
+The owner reports visibly faster desktop population after S28 and requests a
+systematic Intel-manual comparison for missed reuse. Planned S29 uses opcode
+coverage as an inventory, not one implementation task per instruction. It
+prioritizes cross-instruction owners, preserves guest timing and fault semantics,
+and does not assume recreating a hardware pipeline improves host execution.
+S28 publication qualification completes before S29 admission.
