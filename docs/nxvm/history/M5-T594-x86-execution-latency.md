@@ -1439,3 +1439,24 @@ Production and sixteen assets remain unchanged. Docs/LF/diff gates pass and
 reviewed scratch is removed. HEAD matched origin/master and the worktree was
 clean before pure closure. Automatic owner acceptance closes S47; S48 receives
 the explicit implementation and full qualification. T594 remains open.
+
+
+### S48 executor implementation delivery
+
+Integrated paired Core/Board DMA service observation and the empty FDC head
+unload scan guard. Production +15/-7 (net +8), existing tests +9/-1 (net +8);
+four manifests update six hashes. No new public API, persistent state or clock;
+Lib/Emulator/Debug/App source and owner inputs remain unchanged. Both cached
+aggregate builds, 716 unit plus 48 integration tests per width and all sixteen
+publications pass. Actual released PC110 reaches the pen-location checkpoint
+in x64 80.857s / x86 92.019s and passes lifecycle/input checks.
+These are single PGO receiving observations, not stable source speedup claims.
+[Evidence](../etc/evidence/t594-s48-idle-device-service.md) records preserved
+edge cases, source review, publication identity and verification limits.
+Coordinator review follows scoped pushed delivery; T594 remains open.
+
+The initial release timing difference received a bounded same-host follow-up:
+old/new x64 73.219/72.625s; old/new x86 98.297/92.019s. One old x86 probe
+aborted on a changed window handle and was retried once; both receipts remain.
+No stable x64 regression or percentage improvement is asserted. All comparisons
+used unchanged final source and artifact hashes; no qualification rerun was needed.
