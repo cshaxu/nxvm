@@ -40,6 +40,10 @@ static lib_i32 legacy_alu_run(legacy_alu_machine *state,
 {
     lib_status status;
 
+    state->instructions.data.bit = 0xa5u;
+    state->instructions.data.opr1 = 0xa5a5a5a5a5a5a5a5ull;
+    state->instructions.data.opr2 = 0x5a5a5a5a5a5a5a5aull;
+    state->instructions.data.result = 0xaaaaaaaaaaaaaaaaull;
     if (fault) state->cpu.data.idtr.limit = 0x17u;
     status = cpu_instruction_run(state, code, (lib_u8)bytes, after);
     return status == (fault ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) &&

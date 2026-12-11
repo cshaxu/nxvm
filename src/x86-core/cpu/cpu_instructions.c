@@ -17998,10 +17998,6 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
     instruction_state.data.source_lsl_granularity_valid = LIB_FALSE;
     instruction_state.data.source_lsl_page_granular = LIB_FALSE;
     instruction_state.data.flagInsLoop = LIB_FALSE;
-    instruction_state.data.bit = 0u;
-    instruction_state.data.opr1 = 0u;
-    instruction_state.data.opr2 = 0u;
-    instruction_state.data.result = 0u;
     instruction_state.data.udf = 0u;
     instruction_state.data.mrm.rsreg = LIB_NULL;
     instruction_state.data.mrm.offset = 0u;

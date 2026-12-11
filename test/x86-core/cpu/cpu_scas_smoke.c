@@ -9,6 +9,8 @@ static void scas_seed(cpu_instruction_fixture *state)
 {
     t_cpu *cpu = &state->cpu;
 
+    state->instructions.data.opr1 = 0xa5a5a5a5a5a5a5a5ull;
+    state->instructions.data.opr2 = 0x5a5a5a5a5a5a5a5aull;
     cpu->data.eax = 0xaabb0010u; cpu->data.ecx = 0x11220003u;
     cpu->data.edx = 0x778899aau; cpu->data.ebx = 0xbbccdEeu;
     cpu->data.esp = 0x8000u; cpu->data.ebp = 0x120u;
