@@ -1100,3 +1100,14 @@ files (849808 bytes) are removed after native process exit. This establishes a
 bounded reduction in repeated work, not a measured whole-desktop speedup.
 See [implementation and qualification](../etc/evidence/t594-s36-dma-request-reuse.md).
 Coordinator acceptance follows pushed delivery; T594 remains open.
+
+### S36 coordinator acceptance
+
+Delivery `95b9c07d3` matches remote master; the worktree was clean before this
+governance update. Review of the actual Shared diff confirms one observation
+owner, unchanged post-service queries and no new API/state. The retained four
+JUnit reports cover 716 unit and 48 integration cases per width, with unchanged
+case-name sets and no failure or skip. Recomputed source, sixteen artifact and
+eleven owner-input hashes match the receipt. Scratch absence is verified.
+Documentation, LF and whitespace checks pass. S36 is accepted under the owner's
+standing automatic acceptance; T594 remains open for further evidence-led work.

@@ -1,7 +1,6 @@
 # T594 S36 - Reuse one admitted DMA request observation
 
-Status: implementation and sixteen-artifact qualification complete; delivery
-and coordinator acceptance pending.
+Status: accepted and closed after pushed delivery `95b9c07d3`; T594 remains open.
 Baseline: S35 closure `c307e001f`. The selected design and isolated dual-width
 screens are in [S35 research](t594-s35-desktop-reassessment.md).
 
