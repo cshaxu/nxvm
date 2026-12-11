@@ -1212,3 +1212,14 @@ PE/version/hash checks, and eleven owner inputs remain unchanged. See the
 Structural repeated-work reduction is distinguished from a measured speedup;
 this paging optimization is not claimed to fix Windows standard-mode throughput.
 Coordinator acceptance follows pushed delivery and scratch cleanup.
+
+### S40 coordinator acceptance
+
+Delivery `6d452c5a9` matches origin/master and leaves a clean workspace. The
+coordinator rechecks the actual source/test/manifest changes against the screened
+design and recomputes all source, sixteen artifact and eleven owner-input hashes.
+Both complete registered suite sets, publication identities, final governance
+checks and owned-scratch removal are verified. P1 `142debaad`, P2 `f91c05ff7`,
+P3 `f54694653` and P4 were each pushed immediately. S40 closes under standing
+automatic acceptance. T594 remains open for generic Windows execution research;
+the paging-path reduction is not a claim of standard-mode performance completion.
