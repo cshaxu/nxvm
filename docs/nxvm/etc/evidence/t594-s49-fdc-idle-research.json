@@ -1,0 +1,956 @@
+{
+  "baseline": "f0e7d12c9bb7903ae7ba72ff561771bdb5102014",
+  "screen": {
+    "status": "passed",
+    "steps": [
+      {
+        "name": "x64-base-chip",
+        "seconds": 1.4703402999948594,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-chip",
+        "seconds": 1.575312999993912,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_contract-link",
+        "seconds": 0.19570699999894714,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_contract-run",
+        "seconds": 0.23967049999919254,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_contract-link",
+        "seconds": 0.1888087000043015,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_contract-run",
+        "seconds": 0.26137360000575427,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_records-link",
+        "seconds": 0.17774060000374448,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_records-run",
+        "seconds": 1.0602906999993138,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_records-link",
+        "seconds": 0.1615282999991905,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_records-run",
+        "seconds": 1.0343341999978293,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_causes-link",
+        "seconds": 0.18267009999544825,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_causes-run",
+        "seconds": 0.2652871000027517,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_causes-link",
+        "seconds": 0.1818654000016977,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_causes-run",
+        "seconds": 0.21126050000020768,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-allocation-compile",
+        "seconds": 1.802973000005295,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_allocation-link",
+        "seconds": 0.17400159999669995,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fdc_allocation-run",
+        "seconds": 0.1146219999936875,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-allocation-compile",
+        "seconds": 1.8887335999970674,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_allocation-link",
+        "seconds": 0.16370070000266423,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fdc_allocation-run",
+        "seconds": 0.10321039999689674,
+        "exit": 0
+      },
+      {
+        "name": "x64-probe-compile",
+        "seconds": 1.766740099999879,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-probe-link",
+        "seconds": 0.18424770000274293,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-finite",
+        "seconds": 0.6305109999957494,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-probe-link",
+        "seconds": 0.1922273000018322,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-finite",
+        "seconds": 0.6009992999970564,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-fixed",
+        "seconds": 0.20524079999449896,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-fixed",
+        "seconds": 0.21328300000459421,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-chip",
+        "seconds": 1.5802164999986417,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-chip",
+        "seconds": 1.775308700001915,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_contract-link",
+        "seconds": 0.2134247000067262,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_contract-run",
+        "seconds": 0.09177950000594137,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_contract-link",
+        "seconds": 0.223281999999017,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_contract-run",
+        "seconds": 0.09072350000496954,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_records-link",
+        "seconds": 0.22460480000154348,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_records-run",
+        "seconds": 0.10717889999796171,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_records-link",
+        "seconds": 0.21056210000097053,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_records-run",
+        "seconds": 0.08892419999756385,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_causes-link",
+        "seconds": 0.1901692000028561,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_causes-run",
+        "seconds": 0.07485520000045653,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_causes-link",
+        "seconds": 0.21315519999916432,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_causes-run",
+        "seconds": 0.08225940000556875,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-allocation-compile",
+        "seconds": 2.042532300001767,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_allocation-link",
+        "seconds": 0.20507449999422533,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fdc_allocation-run",
+        "seconds": 0.0889212000038242,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-allocation-compile",
+        "seconds": 1.981266200004029,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_allocation-link",
+        "seconds": 0.19585970000480302,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fdc_allocation-run",
+        "seconds": 0.08435810000082711,
+        "exit": 0
+      },
+      {
+        "name": "x86-probe-compile",
+        "seconds": 1.554274100002658,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-probe-link",
+        "seconds": 0.20802830000320682,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-finite",
+        "seconds": 0.09649429999990389,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-probe-link",
+        "seconds": 0.20470729999942705,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-finite",
+        "seconds": 0.09856759999820497,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-fixed",
+        "seconds": 0.26192989999981364,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-fixed",
+        "seconds": 0.21262850000493927,
+        "exit": 0
+      }
+    ],
+    "comparisons": {
+      "x64-finite": "FDC-FINITE cases=25600 digest=86195173 callbacks=136832\n",
+      "x64-fixed": "FDC-FIXED iterations=20000000 elapsed=20000000 invalid=20000000 digest=273924620 calls=0\n",
+      "x86-finite": "FDC-FINITE cases=25600 digest=86195173 callbacks=136832\n",
+      "x86-fixed": "FDC-FIXED iterations=20000000 elapsed=20000000 invalid=20000000 digest=273924620 calls=0\n"
+    }
+  },
+  "long_screen": {
+    "status": "passed",
+    "steps": [
+      {
+        "name": "x64-long-compile",
+        "seconds": 1.6022602999946685,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-long-link",
+        "seconds": 0.18446839999523945,
+        "exit": 0
+      },
+      {
+        "name": "x64-base-long-fixed",
+        "seconds": 2.755318499999703,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-long-link",
+        "seconds": 0.19235520000074757,
+        "exit": 0
+      },
+      {
+        "name": "x64-candidate-long-fixed",
+        "seconds": 2.186730699999316,
+        "exit": 0
+      },
+      {
+        "name": "x86-long-compile",
+        "seconds": 1.8179466000001412,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-long-link",
+        "seconds": 0.20780480000394164,
+        "exit": 0
+      },
+      {
+        "name": "x86-base-long-fixed",
+        "seconds": 2.6495337000014842,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-long-link",
+        "seconds": 0.1989331000004313,
+        "exit": 0
+      },
+      {
+        "name": "x86-candidate-long-fixed",
+        "seconds": 2.0039458999963244,
+        "exit": 0
+      }
+    ],
+    "comparisons": {
+      "x64": "FDC-FIXED iterations=200000000 elapsed=200000000 invalid=200000000 digest=3415343053 calls=0\n",
+      "x86": "FDC-FIXED iterations=200000000 elapsed=200000000 invalid=200000000 digest=3415343053 calls=0\n"
+    }
+  },
+  "production_assets_unchanged": true,
+  "unchanged_file_count": 1513,
+  "baseline_receipt_sha256": "7d0cdd71cea4d62c56b444fc17b5277a6c24a4b33e122610057f95dda64fe903",
+  "source_sha256": "44f19510acc622ce973e2709b040d6dbfde6e86cf5ae6a1cb1bd62ab9b3539bd",
+  "candidate_diff": "--- a/src/x86-nxvm/chips/fdc8272/fdc.c\n+++ b/src/x86-nxvm/chips/fdc8272/fdc.c\n@@ -1309,6 +1309,10 @@\n {\n     if (fdc == LIB_NULL || elapsed_ticks < fdc->data.elapsed_ticks) return;\n     fdc->data.elapsed_ticks = elapsed_ticks;\n+    if ((fdc->data.phase == x86_fdc_PHASE_COMMAND ||\n+         fdc->data.phase == x86_fdc_PHASE_RESULT) &&\n+        !fdc->data.reset_pending && fdc->data.seek_pending_mask == 0u &&\n+        fdc->data.head_unload_mask == 0u && !fdc->data.service_pending) return;\n     x86_fdc_unload_due_heads(fdc);\n     if (fdc->data.phase == x86_fdc_PHASE_HEAD_LOAD &&\n         (elapsed_ticks >= fdc->data.head_load_due_tick || !x86_fdc_drive_ready(fdc)))\n@@ -1352,6 +1356,7 @@\n         fdc->data.ndma_byte_gate_pending || fdc->data.service_pending ||\n         fdc->data.head_unload_mask != 0u || fdc->data.seek_pending_mask != 0u ||\n         fdc->data.phase == x86_fdc_PHASE_HEAD_LOAD;\n+    if (!pending) return LIB_STATUS_INVALID_STATE;\n     if (fdc->data.phase == x86_fdc_PHASE_HEAD_LOAD)\n         due_tick = fdc->data.head_load_due_tick;\n     if (fdc->data.reset_pending && fdc->data.reset_due_tick < due_tick) {\n@@ -1374,7 +1379,6 @@\n     }\n     if (fdc->data.service_pending && fdc->data.service_due_tick < due_tick)\n         due_tick = fdc->data.service_due_tick;\n-    if (!pending) return LIB_STATUS_INVALID_STATE;\n     *out_due_tick = due_tick;\n     return LIB_STATUS_OK;\n }\n",
+  "scripts": {
+    "allocation-base.c": {
+      "source": "#include \"fixture.h\"\n#include \"lib/types/test.h\"\n\nstatic lib_bool fail_allocation;\nstatic lib_u32 attempts, live_allocations;\n\nstatic void *allocate(lib_size count, lib_size size)\n{\n    ++attempts;\n    if (fail_allocation) return LIB_NULL;\n    void *memory = lib_allocate_zero(count, size);\n    if (memory != LIB_NULL) ++live_allocations;\n    return memory;\n}\n\nstatic void release(void *memory)\n{\n    if (memory != LIB_NULL) {\n        lib_test_assert(live_allocations != 0u);\n        --live_allocations;\n    }\n    lib_release(memory);\n}\n\n/* Owner-local failure injection, no allocator seam in the product contract. */\n#define lib_allocate_zero allocate\n#define lib_release release\n#include \"<repo>/build/t594-s49/fdc-base.c\"\n#undef lib_allocate_zero\n#undef lib_release\n\nint main(void)\n{\n    fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};\n    x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = 1u, .step_denominator = 1u, .fm_byte_ticks = 1u, .mfm_byte_ticks = 1u};\n\n    for (lib_u8 retry = 0u; retry < 3u; ++retry) {\n        fail_allocation = LIB_TRUE;\n        attempts = 0u;\n        state.chip = (x86_fdc *)&state;\n        lib_test_assert(fixture_create(&state, &timing) == LIB_STATUS_NO_MEMORY);\n        lib_test_assert(state.chip == LIB_NULL && attempts == 1u && live_allocations == 0u);\n        lib_test_assert(!state.irq && !state.drq);\n\n        fail_allocation = LIB_FALSE;\n        timing.step_denominator = 0u;\n        lib_test_assert(fixture_create(&state, &timing) == LIB_STATUS_INVALID_ARGUMENT);\n        lib_test_assert(state.chip == LIB_NULL && live_allocations == 0u);\n        timing.step_denominator = 1u;\n        lib_test_assert(fixture_create(&state, &timing) == LIB_STATUS_OK);\n        lib_test_assert(state.chip != LIB_NULL && live_allocations == 1u);\n        x86_fdc_set_reset(state.chip, LIB_TRUE);\n        fixture_command(&state, (const lib_u8[]){0x03u, 0xf0u, 0u}, 3u);\n        fixture_command(&state, (const lib_u8[]){0x46u, 0u, 0u, 0u, 1u, 2u, 1u, 0u, 0u}, 9u);\n        lib_test_assert(state.drq);\n        x86_fdc_destroy(state.chip);\n        state.chip = LIB_NULL;\n        lib_test_assert(live_allocations == 0u && !state.irq && !state.drq);\n    }\n    x86_fdc_destroy(LIB_NULL);\n    return 0;\n}\n",
+      "sha256": "e02f4e55a7e58bc53e5129b71373f1fadd44eb20c0e09b9c0833baa79f170af2"
+    },
+    "allocation-candidate.c": {
+      "source": "#include \"fixture.h\"\n#include \"lib/types/test.h\"\n\nstatic lib_bool fail_allocation;\nstatic lib_u32 attempts, live_allocations;\n\nstatic void *allocate(lib_size count, lib_size size)\n{\n    ++attempts;\n    if (fail_allocation) return LIB_NULL;\n    void *memory = lib_allocate_zero(count, size);\n    if (memory != LIB_NULL) ++live_allocations;\n    return memory;\n}\n\nstatic void release(void *memory)\n{\n    if (memory != LIB_NULL) {\n        lib_test_assert(live_allocations != 0u);\n        --live_allocations;\n    }\n    lib_release(memory);\n}\n\n/* Owner-local failure injection, no allocator seam in the product contract. */\n#define lib_allocate_zero allocate\n#define lib_release release\n#include \"<repo>/build/t594-s49/fdc-candidate.c\"\n#undef lib_allocate_zero\n#undef lib_release\n\nint main(void)\n{\n    fixture state = {.present = LIB_TRUE, .ready_mask = 0x0fu};\n    x86_fdc_timing timing = {.reset_ticks = 0u, .step_numerator = 1u, .step_denominator = 1u, .fm_byte_ticks = 1u, .mfm_byte_ticks = 1u};\n\n    for (lib_u8 retry = 0u; retry < 3u; ++retry) {\n        fail_allocation = LIB_TRUE;\n        attempts = 0u;\n        state.chip = (x86_fdc *)&state;\n        lib_test_assert(fixture_create(&state, &timing) == LIB_STATUS_NO_MEMORY);\n        lib_test_assert(state.chip == LIB_NULL && attempts == 1u && live_allocations == 0u);\n        lib_test_assert(!state.irq && !state.drq);\n\n        fail_allocation = LIB_FALSE;\n        timing.step_denominator = 0u;\n        lib_test_assert(fixture_create(&state, &timing) == LIB_STATUS_INVALID_ARGUMENT);\n        lib_test_assert(state.chip == LIB_NULL && live_allocations == 0u);\n        timing.step_denominator = 1u;\n        lib_test_assert(fixture_create(&state, &timing) == LIB_STATUS_OK);\n        lib_test_assert(state.chip != LIB_NULL && live_allocations == 1u);\n        x86_fdc_set_reset(state.chip, LIB_TRUE);\n        fixture_command(&state, (const lib_u8[]){0x03u, 0xf0u, 0u}, 3u);\n        fixture_command(&state, (const lib_u8[]){0x46u, 0u, 0u, 0u, 1u, 2u, 1u, 0u, 0u}, 9u);\n        lib_test_assert(state.drq);\n        x86_fdc_destroy(state.chip);\n        state.chip = LIB_NULL;\n        lib_test_assert(live_allocations == 0u && !state.irq && !state.drq);\n    }\n    x86_fdc_destroy(LIB_NULL);\n    return 0;\n}\n",
+      "sha256": "691777aed462ac8b929aafc3ec433786e7dc4e7a4571a309301f59799f3d42f5"
+    },
+    "fdc_long_probe.c": {
+      "source": "#define main fdc_existing_causes_main\n#include \"test/x86-nxvm/chips/fdc8272/fdc_causes_smoke.c\"\n#undef main\n\nstatic lib_u32 digest = 2166136261u;\nstatic lib_u32 calls;\nstatic void mix(lib_u32 value) { digest = (digest ^ value) * 16777619u; }\nstatic void bytes_hash(const void *bytes, lib_size count)\n{\n    const lib_u8 *data = bytes;\n    for (lib_size i = 0u; i < count; ++i) mix(data[i]);\n}\nstatic void probe_irq(void *owner, lib_bool asserted)\n{ ++calls; mix(1u); mix(asserted); irq(owner, asserted); }\nstatic void probe_drq(void *owner, lib_bool asserted)\n{ ++calls; mix(2u); mix(asserted); drq(owner, asserted); }\nstatic x86_fdc_pins probe_sample(void *owner, lib_u8 unit)\n{ ++calls; mix(3u); mix(unit); return sample(owner, unit); }\nstatic void probe_step(void *owner, lib_u8 unit, lib_bool outward)\n{ ++calls; mix(4u); mix(unit); mix(outward); step(owner, unit, outward); }\nstatic void probe_terminal(void *owner, const x86_fdc_terminal *result)\n{ ++calls; mix(5u); terminal(owner, result); }\n\nlib_i32 main(lib_i32 argc, char **argv)\n{\n    fixture state = {0};\n    (void)argv;\n    if (fdc_existing_causes_main() != 0) return 1;\n    const x86_fdc_timing timing = {.step_numerator = 1u, .step_denominator = 1u, .fm_byte_ticks = 2u, .mfm_byte_ticks = 2u};\n    if (fixture_create(&state, &timing) != LIB_STATUS_OK) return 2;\n    state.chip->connect.irq = probe_irq;\n    state.chip->connect.drq = probe_drq;\n    state.chip->connect.sample = probe_sample;\n    state.chip->connect.step = probe_step;\n    state.chip->connect.terminal = probe_terminal;\n    if (argc > 1) {\n        void (*volatile advance_call)(x86_fdc *, lib_u64) = x86_fdc_advance_at;\n        lib_status (*volatile deadline_call)(const x86_fdc *, lib_u64 *) = x86_fdc_next_due_tick;\n        lib_u64 due = 0x12345678u;\n        lib_u32 invalid = 0u;\n        fixture_arm(&state);\n        x86_fdc_advance_at(state.chip, 100u);\n        state.chip->data = (x86_fdc_data){0};\n        calls = 0u; digest = 2166136261u;\n        for (lib_u32 i = 1u; i <= 200000000u; ++i) {\n            advance_call(state.chip, i);\n            invalid += deadline_call(state.chip, &due) == LIB_STATUS_INVALID_STATE;\n        }\n        if (state.chip->data.elapsed_ticks != 200000000u || invalid != 200000000u ||\n            due != 0x12345678u || calls != 0u) return 3;\n        bytes_hash(&state.chip->data, sizeof(state.chip->data));\n        lib_c_printf(\"FDC-FIXED iterations=%u elapsed=%u invalid=%u digest=%u calls=%u\\n\",\n            200000000u, (lib_u32)state.chip->data.elapsed_ticks, invalid, digest, calls);\n    } else {\n        const lib_u64 times[] = {99u, 100u, 101u, 102u, LIB_UINT64_MAX};\n        lib_u32 cases = 0u;\n        calls = 0u; digest = 2166136261u;\n        for (lib_u32 phase = 0u; phase < 10u; ++phase)\n        for (lib_u32 flags = 0u; flags < 128u; ++flags)\n        for (lib_u32 ndma = 0u; ndma < 2u; ++ndma)\n        for (lib_u32 ready = 0u; ready < 2u; ++ready)\n        for (lib_u32 at = 0u; at < sizeof(times) / sizeof(times[0]); ++at) {\n            state.chip->data = (x86_fdc_data){0};\n            state.chip->irq = LIB_FALSE; state.chip->drq = LIB_FALSE;\n            state.chip->reset_released = LIB_TRUE;\n            state.ready_mask = ready ? 15u : 0u; state.present = LIB_TRUE;\n            lib_memory_set(state.cylinder, 0u, sizeof(state.cylinder));\n            lib_memory_set(state.step_count, 0u, sizeof(state.step_count));\n            state.terminals = state.read_count = state.track_queries = 0u;\n            state.chip->data.phase = (x86_fdc_phase)phase;\n            state.chip->data.elapsed_ticks = 100u;\n            state.chip->data.flagNDMA = (lib_u8)ndma;\n            state.chip->data.reset_pending = (flags & 1u) != 0u;\n            state.chip->data.seek_pending_mask = (flags & 2u) ? 15u : 0u;\n            state.chip->data.head_unload_mask = (flags & 4u) ? 15u : 0u;\n            state.chip->data.service_pending = (flags & 8u) != 0u;\n            state.chip->data.dma_byte_gate_pending = (flags & 16u) != 0u;\n            state.chip->data.ndma_byte_gate_pending = (flags & 32u) != 0u;\n            state.chip->data.reset_sense_mask = (flags & 64u) ? 15u : 0u;\n            state.chip->data.head_loaded_mask = 15u;\n            state.chip->data.reset_due_tick = state.chip->data.service_due_tick = 101u;\n            state.chip->data.head_load_due_tick = 101u;\n            state.chip->data.next_dma_byte_tick = state.chip->data.next_ndma_byte_tick = 101u;\n            state.chip->data.sector = state.chip->data.eot = 1u;\n            state.chip->data.transfer_remaining = 1u;\n            for (lib_u8 drive = 0u; drive < 4u; ++drive) {\n                state.chip->data.seek_due_tick[drive] = 101u;\n                state.chip->data.head_unload_due_tick[drive] = 101u;\n                state.chip->data.seek_target[drive] = 1u;\n            }\n            lib_u64 due = 0x12345678u;\n            mix((lib_u32)x86_fdc_next_due_tick(state.chip, &due));\n            mix((lib_u32)due); mix((lib_u32)(due >> 32));\n            x86_fdc_advance_at(state.chip, times[at]);\n            bytes_hash(&state.chip->data, sizeof(state.chip->data));\n            bytes_hash(state.cylinder, sizeof(state.cylinder));\n            bytes_hash(state.step_count, sizeof(state.step_count));\n            mix(state.chip->irq); mix(state.chip->drq);\n            mix(state.terminals); mix(state.read_count); mix(state.track_queries);\n            due = 0x12345678u;\n            mix((lib_u32)x86_fdc_next_due_tick(state.chip, &due));\n            mix((lib_u32)due); mix((lib_u32)(due >> 32));\n            ++cases;\n        }\n        lib_c_printf(\"FDC-FINITE cases=%u digest=%u callbacks=%u\\n\", cases, digest, calls);\n    }\n    x86_fdc_destroy(state.chip);\n    return 0;\n}\n",
+      "sha256": "54cfde12d3d3601bc3bb0d1804fbe7d846037290efe25097b34c7bd3d633222a"
+    },
+    "fdc_probe.c": {
+      "source": "#define main fdc_existing_causes_main\n#include \"test/x86-nxvm/chips/fdc8272/fdc_causes_smoke.c\"\n#undef main\n\nstatic lib_u32 digest = 2166136261u;\nstatic lib_u32 calls;\nstatic void mix(lib_u32 value) { digest = (digest ^ value) * 16777619u; }\nstatic void bytes_hash(const void *bytes, lib_size count)\n{\n    const lib_u8 *data = bytes;\n    for (lib_size i = 0u; i < count; ++i) mix(data[i]);\n}\nstatic void probe_irq(void *owner, lib_bool asserted)\n{ ++calls; mix(1u); mix(asserted); irq(owner, asserted); }\nstatic void probe_drq(void *owner, lib_bool asserted)\n{ ++calls; mix(2u); mix(asserted); drq(owner, asserted); }\nstatic x86_fdc_pins probe_sample(void *owner, lib_u8 unit)\n{ ++calls; mix(3u); mix(unit); return sample(owner, unit); }\nstatic void probe_step(void *owner, lib_u8 unit, lib_bool outward)\n{ ++calls; mix(4u); mix(unit); mix(outward); step(owner, unit, outward); }\nstatic void probe_terminal(void *owner, const x86_fdc_terminal *result)\n{ ++calls; mix(5u); terminal(owner, result); }\n\nlib_i32 main(lib_i32 argc, char **argv)\n{\n    fixture state = {0};\n    (void)argv;\n    if (fdc_existing_causes_main() != 0) return 1;\n    const x86_fdc_timing timing = {.step_numerator = 1u, .step_denominator = 1u, .fm_byte_ticks = 2u, .mfm_byte_ticks = 2u};\n    if (fixture_create(&state, &timing) != LIB_STATUS_OK) return 2;\n    state.chip->connect.irq = probe_irq;\n    state.chip->connect.drq = probe_drq;\n    state.chip->connect.sample = probe_sample;\n    state.chip->connect.step = probe_step;\n    state.chip->connect.terminal = probe_terminal;\n    if (argc > 1) {\n        void (*volatile advance_call)(x86_fdc *, lib_u64) = x86_fdc_advance_at;\n        lib_status (*volatile deadline_call)(const x86_fdc *, lib_u64 *) = x86_fdc_next_due_tick;\n        lib_u64 due = 0x12345678u;\n        lib_u32 invalid = 0u;\n        fixture_arm(&state);\n        x86_fdc_advance_at(state.chip, 100u);\n        state.chip->data = (x86_fdc_data){0};\n        calls = 0u; digest = 2166136261u;\n        for (lib_u32 i = 1u; i <= 20000000u; ++i) {\n            advance_call(state.chip, i);\n            invalid += deadline_call(state.chip, &due) == LIB_STATUS_INVALID_STATE;\n        }\n        if (state.chip->data.elapsed_ticks != 20000000u || invalid != 20000000u ||\n            due != 0x12345678u || calls != 0u) return 3;\n        bytes_hash(&state.chip->data, sizeof(state.chip->data));\n        lib_c_printf(\"FDC-FIXED iterations=%u elapsed=%u invalid=%u digest=%u calls=%u\\n\",\n            20000000u, (lib_u32)state.chip->data.elapsed_ticks, invalid, digest, calls);\n    } else {\n        const lib_u64 times[] = {99u, 100u, 101u, 102u, LIB_UINT64_MAX};\n        lib_u32 cases = 0u;\n        calls = 0u; digest = 2166136261u;\n        for (lib_u32 phase = 0u; phase < 10u; ++phase)\n        for (lib_u32 flags = 0u; flags < 128u; ++flags)\n        for (lib_u32 ndma = 0u; ndma < 2u; ++ndma)\n        for (lib_u32 ready = 0u; ready < 2u; ++ready)\n        for (lib_u32 at = 0u; at < sizeof(times) / sizeof(times[0]); ++at) {\n            state.chip->data = (x86_fdc_data){0};\n            state.chip->irq = LIB_FALSE; state.chip->drq = LIB_FALSE;\n            state.chip->reset_released = LIB_TRUE;\n            state.ready_mask = ready ? 15u : 0u; state.present = LIB_TRUE;\n            lib_memory_set(state.cylinder, 0u, sizeof(state.cylinder));\n            lib_memory_set(state.step_count, 0u, sizeof(state.step_count));\n            state.terminals = state.read_count = state.track_queries = 0u;\n            state.chip->data.phase = (x86_fdc_phase)phase;\n            state.chip->data.elapsed_ticks = 100u;\n            state.chip->data.flagNDMA = (lib_u8)ndma;\n            state.chip->data.reset_pending = (flags & 1u) != 0u;\n            state.chip->data.seek_pending_mask = (flags & 2u) ? 15u : 0u;\n            state.chip->data.head_unload_mask = (flags & 4u) ? 15u : 0u;\n            state.chip->data.service_pending = (flags & 8u) != 0u;\n            state.chip->data.dma_byte_gate_pending = (flags & 16u) != 0u;\n            state.chip->data.ndma_byte_gate_pending = (flags & 32u) != 0u;\n            state.chip->data.reset_sense_mask = (flags & 64u) ? 15u : 0u;\n            state.chip->data.head_loaded_mask = 15u;\n            state.chip->data.reset_due_tick = state.chip->data.service_due_tick = 101u;\n            state.chip->data.head_load_due_tick = 101u;\n            state.chip->data.next_dma_byte_tick = state.chip->data.next_ndma_byte_tick = 101u;\n            state.chip->data.sector = state.chip->data.eot = 1u;\n            state.chip->data.transfer_remaining = 1u;\n            for (lib_u8 drive = 0u; drive < 4u; ++drive) {\n                state.chip->data.seek_due_tick[drive] = 101u;\n                state.chip->data.head_unload_due_tick[drive] = 101u;\n                state.chip->data.seek_target[drive] = 1u;\n            }\n            lib_u64 due = 0x12345678u;\n            mix((lib_u32)x86_fdc_next_due_tick(state.chip, &due));\n            mix((lib_u32)due); mix((lib_u32)(due >> 32));\n            x86_fdc_advance_at(state.chip, times[at]);\n            bytes_hash(&state.chip->data, sizeof(state.chip->data));\n            bytes_hash(state.cylinder, sizeof(state.cylinder));\n            bytes_hash(state.step_count, sizeof(state.step_count));\n            mix(state.chip->irq); mix(state.chip->drq);\n            mix(state.terminals); mix(state.read_count); mix(state.track_queries);\n            due = 0x12345678u;\n            mix((lib_u32)x86_fdc_next_due_tick(state.chip, &due));\n            mix((lib_u32)due); mix((lib_u32)(due >> 32));\n            ++cases;\n        }\n        lib_c_printf(\"FDC-FINITE cases=%u digest=%u callbacks=%u\\n\", cases, digest, calls);\n    }\n    x86_fdc_destroy(state.chip);\n    return 0;\n}\n",
+      "sha256": "62ff92c821b21aec8f9f408c8dc1ff9fb77fbe2f221f4d4b90b18e6ba2b95081"
+    },
+    "long_screen.py": {
+      "source": "from pathlib import Path\nimport json,re,shlex,subprocess,time,traceback\nR=Path.cwd();W=R/'build/t594-s49';receipt={'status':'running','steps':[],'comparisons':{}}\ndef save():(W/'long-screen.json').write_text(json.dumps(receipt,indent=2)+'\\n',newline='\\n')\ndef tokens(line):return [v.strip('\"') for v in shlex.split(line,posix=False)]\ndef run(name,args,cwd):\n t=time.monotonic()\n with (W/(name+'.log')).open('w') as out:p=subprocess.run(args,cwd=cwd,stdout=out,stderr=subprocess.STDOUT,timeout=300)\n receipt['steps'].append({'name':name,'seconds':time.monotonic()-t,'exit':p.returncode});save()\n if p.returncode:raise RuntimeError(name)\n return (W/(name+'.log')).read_text()\ndef cc(line,source,obj):\n a=tokens(line);a=a[next(i for i,v in enumerate(a) if v.lower().endswith('gcc.exe')):];out=[];i=0\n while i<len(a):\n  v=a[i]\n  if v in ('-MT','-MF','-o','-c'):i+=2;continue\n  if v=='-MD' or v.startswith(('-fprofile','-Werror=missing-profile','-Werror=coverage-mismatch')):i+=1;continue\n  out.append(v);i+=1\n return out+['-I'+str(R),'-I'+str(R/'src/x86-nxvm/chips/fdc8272'),'-I'+str(R/'test/x86-nxvm/chips/fdc8272'),'-o',str(obj),'-c',str(source)]\ndef link_line(commands,exe):\n line=next(c for c in reversed(commands) if ' -o ' in c and '.exe ' in c and 'gcc.exe' in c)\n a=tokens(next(c for c in line.split(' && ') if 'gcc.exe' in c and ' -o ' in c));a[a.index('-o')+1]=str(exe)\n return [v for v in a if not v.startswith('-Wl,--out-implib,')]\ntry:\n for arch in ('x64','x86'):\n  T=R/('build/.ninja/gcc-'+arch+'-release');ninja=re.search(r'^CMAKE_MAKE_PROGRAM:[^=]+=(.*)$',(T/'CMakeCache.txt').read_text(),re.M).group(1)\n  commands=subprocess.check_output([ninja,'-C',str(T),'-t','commands','test/x86-nxvm/x86-nxvm-test-chips-fdc8272-fdc_causes.exe'],text=True).splitlines()\n  testcc=next(c for c in commands if ' -c ' in c and c.endswith('/fdc_causes_smoke.c'));obj=W/(arch+'-long-probe.obj');run(arch+'-long-compile',cc(testcc,W/'fdc_long_probe.c',obj),T)\n  outputs={}\n  for variant in ('base','candidate'):\n   exe=W/(arch+'-'+variant+'-long.exe');a=link_line(commands,exe);a[next(i for i,v in enumerate(a) if 'fdc_causes_smoke.c.obj' in v)]=str(obj);i=next(i for i,v in enumerate(a) if v.endswith('.a'));a.insert(i,str(W/(arch+'-'+variant+'.obj')));run(arch+'-'+variant+'-long-link',a,T)\n   outputs[variant]=run(arch+'-'+variant+'-long-fixed',[str(exe),'fixed'],T)\n  assert outputs['base']==outputs['candidate'];receipt['comparisons'][arch]=outputs['base'];save()\n receipt['status']='passed';save()\nexcept BaseException:receipt['status']='failed';receipt['error']=traceback.format_exc();save();raise\n",
+      "sha256": "f040626520be9e18c8218e0cd4842f52c1fa7dce935bf7d6b7cd4d473be32f65"
+    },
+    "screen.py": {
+      "source": "from pathlib import Path\nimport json,re,shlex,subprocess,time,traceback\nR=Path.cwd();W=R/'build/t594-s49';receipt={'status':'running','steps':[],'comparisons':{}}\ndef save():(W/'screen.json').write_text(json.dumps(receipt,indent=2)+'\\n',newline='\\n')\ndef tokens(line):return [v.strip('\"') for v in shlex.split(line,posix=False)]\ndef run(name,args,cwd):\n t=time.monotonic()\n with (W/(name+'.log')).open('w') as out:p=subprocess.run(args,cwd=cwd,stdout=out,stderr=subprocess.STDOUT,timeout=300)\n receipt['steps'].append({'name':name,'seconds':time.monotonic()-t,'exit':p.returncode});save()\n if p.returncode:raise RuntimeError(name)\n return (W/(name+'.log')).read_text()\ndef cc(line,source,obj):\n a=tokens(line);a=a[next(i for i,v in enumerate(a) if v.lower().endswith('gcc.exe')):];out=[];i=0\n while i<len(a):\n  v=a[i]\n  if v in ('-MT','-MF','-o','-c'):i+=2;continue\n  if v=='-MD' or v.startswith(('-fprofile','-Werror=missing-profile','-Werror=coverage-mismatch')):i+=1;continue\n  out.append(v);i+=1\n return out+['-I'+str(R),'-I'+str(R/'src/x86-nxvm/chips/fdc8272'),'-I'+str(R/'test/x86-nxvm/chips/fdc8272'),'-o',str(obj),'-c',str(source)]\ndef link_line(commands,exe):\n line=next(c for c in reversed(commands) if ' -o ' in c and '.exe ' in c and 'gcc.exe' in c)\n a=tokens(next(c for c in line.split(' && ') if 'gcc.exe' in c and ' -o ' in c));a[a.index('-o')+1]=str(exe)\n return [v for v in a if not v.startswith('-Wl,--out-implib,')]\ntry:\n for arch in ('x64','x86'):\n  T=R/('build/.ninja/gcc-'+arch+'-release');ninja=re.search(r'^CMAKE_MAKE_PROGRAM:[^=]+=(.*)$',(T/'CMakeCache.txt').read_text(),re.M).group(1)\n  for name in ('fdc_contract','fdc_records','fdc_causes','fdc_allocation'):\n   target='test/x86-nxvm/x86-nxvm-test-chips-fdc8272-'+name+'.exe';commands=subprocess.check_output([ninja,'-C',str(T),'-t','commands',target],text=True).splitlines()\n   testcc=next(c for c in commands if ' -c ' in c and c.endswith('/'+name+'_smoke.c'))\n   if name=='fdc_contract':\n    chipcc=next(c for c in commands if ' -c ' in c and c.endswith('/fdc.c'))\n    for variant in ('base','candidate'):run(arch+'-'+variant+'-chip',cc(chipcc,W/('fdc-'+variant+'.c'),W/(arch+'-'+variant+'.obj')),T)\n   for variant in ('base','candidate'):\n    exe=W/(arch+'-'+variant+'-'+name+'.exe');a=link_line(commands,exe)\n    if name=='fdc_allocation':\n     s=(R/'test/x86-nxvm/chips/fdc8272/fdc_allocation_smoke.c').read_text().replace('\"x86-nxvm/chips/fdc8272/fdc.c\"','\"'+(W/('fdc-'+variant+'.c')).as_posix()+'\"');f=W/('allocation-'+variant+'.c');f.write_text(s,newline='\\n');obj=W/(arch+'-allocation-'+variant+'.obj');run(arch+'-'+variant+'-allocation-compile',cc(testcc,f,obj),T);a[next(i for i,v in enumerate(a) if name+'_smoke.c.obj' in v)]=str(obj)\n    else:\n     i=next(i for i,v in enumerate(a) if v.endswith('.a'));a.insert(i,str(W/(arch+'-'+variant+'.obj')))\n    run(arch+'-'+variant+'-'+name+'-link',a,T);run(arch+'-'+variant+'-'+name+'-run',[str(exe)],T)\n   if name=='fdc_causes':probecc=testcc;probecommands=commands\n  obj=W/(arch+'-probe.obj');run(arch+'-probe-compile',cc(probecc,W/'fdc_probe.c',obj),T)\n  outputs={}\n  for variant in ('base','candidate'):\n   exe=W/(arch+'-'+variant+'-probe.exe');a=link_line(probecommands,exe);a[next(i for i,v in enumerate(a) if 'fdc_causes_smoke.c.obj' in v)]=str(obj);i=next(i for i,v in enumerate(a) if v.endswith('.a'));a.insert(i,str(W/(arch+'-'+variant+'.obj')));run(arch+'-'+variant+'-probe-link',a,T)\n   outputs[variant]=run(arch+'-'+variant+'-finite',[str(exe)],T)\n  assert outputs['base']==outputs['candidate'],(arch,'finite state/callback mismatch');receipt['comparisons'][arch+'-finite']=outputs['base'];save()\n  outputs={}\n  for variant in ('base','candidate'):outputs[variant]=run(arch+'-'+variant+'-fixed',[str(W/(arch+'-'+variant+'-probe.exe')),'fixed'],T)\n  assert outputs['base']==outputs['candidate'],(arch,'fixed work mismatch');receipt['comparisons'][arch+'-fixed']=outputs['base'];save()\n receipt['status']='passed';save()\nexcept BaseException:receipt['status']='failed';receipt['error']=traceback.format_exc();save();raise\n",
+      "sha256": "72061154078e69cc4b645f682d6ce0909a40a6e4064051c141873f07167fa2b8"
+    }
+  },
+  "scratch_inventory": [
+    {
+      "path": "allocation-base.c",
+      "bytes": 2257,
+      "sha256": "e02f4e55a7e58bc53e5129b71373f1fadd44eb20c0e09b9c0833baa79f170af2"
+    },
+    {
+      "path": "allocation-candidate.c",
+      "bytes": 2262,
+      "sha256": "691777aed462ac8b929aafc3ec433786e7dc4e7a4571a309301f59799f3d42f5"
+    },
+    {
+      "path": "baseline.json",
+      "bytes": 178831,
+      "sha256": "7d0cdd71cea4d62c56b444fc17b5277a6c24a4b33e122610057f95dda64fe903"
+    },
+    {
+      "path": "candidate.diff",
+      "bytes": 1396,
+      "sha256": "17b964ca6a2691cb73de455b4359d42ed785119495cb6d5fb3e627cef7b98bb4"
+    },
+    {
+      "path": "fdc-base.c",
+      "bytes": 57822,
+      "sha256": "44f19510acc622ce973e2709b040d6dbfde6e86cf5ae6a1cb1bd62ab9b3539bd"
+    },
+    {
+      "path": "fdc-candidate.c",
+      "bytes": 58081,
+      "sha256": "9ec3abb7758dc94334e5b8fd26f186740590ed6b622bace4ff03c80a02eff921"
+    },
+    {
+      "path": "fdc_long_probe.c",
+      "bytes": 5702,
+      "sha256": "54cfde12d3d3601bc3bb0d1804fbe7d846037290efe25097b34c7bd3d633222a"
+    },
+    {
+      "path": "fdc_probe.c",
+      "bytes": 5698,
+      "sha256": "62ff92c821b21aec8f9f408c8dc1ff9fb77fbe2f221f4d4b90b18e6ba2b95081"
+    },
+    {
+      "path": "long-screen.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "long-screen.json",
+      "bytes": 1324,
+      "sha256": "7ad4014bf5e3c4ef97164b4e53a073785afb056d7242051081a73a5dadd65845"
+    },
+    {
+      "path": "long-screen.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "long_screen.py",
+      "bytes": 2598,
+      "sha256": "f040626520be9e18c8218e0cd4842f52c1fa7dce935bf7d6b7cd4d473be32f65"
+    },
+    {
+      "path": "screen.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "screen.json",
+      "bytes": 6327,
+      "sha256": "892059063f7075b5ee5ac7122e32803bf2614fed57128aaac04d5a4b67c8e26d"
+    },
+    {
+      "path": "screen.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "screen.py",
+      "bytes": 4067,
+      "sha256": "72061154078e69cc4b645f682d6ce0909a40a6e4064051c141873f07167fa2b8"
+    },
+    {
+      "path": "x64-allocation-base.obj",
+      "bytes": 36164,
+      "sha256": "fe9c2ce634f548e91faf105861144e5cd65f94436b1a382df0411d0fe3848730"
+    },
+    {
+      "path": "x64-allocation-candidate.obj",
+      "bytes": 36331,
+      "sha256": "ad2c97fef0475363afa32bad451244a726a20025785b133d9122f446db188638"
+    },
+    {
+      "path": "x64-base-allocation-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-chip.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_allocation-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_allocation-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_allocation.exe",
+      "bytes": 84849,
+      "sha256": "7a6c32dc343f9fff217a10ae46a971108b1efba5e33bf234b38d46621a234863"
+    },
+    {
+      "path": "x64-base-fdc_causes-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_causes-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_causes.exe",
+      "bytes": 135073,
+      "sha256": "3cd867ce5792cc8cdd90ab5cc2514427d128267cc9f51c5538c778aa8e37ab70"
+    },
+    {
+      "path": "x64-base-fdc_contract-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_contract-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_contract.exe",
+      "bytes": 117914,
+      "sha256": "0e0357178f1babc1e2550f4dd7abe4fb464dd644a3ad94a90dd3e7036b01c01c"
+    },
+    {
+      "path": "x64-base-fdc_records-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_records-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-fdc_records.exe",
+      "bytes": 124862,
+      "sha256": "45fcf0bf6ff1a7f175c6a72e21b77ad9a6efb2c1a73fd79285cf857a50fbecf2"
+    },
+    {
+      "path": "x64-base-finite.log",
+      "bytes": 57,
+      "sha256": "e52b456d7bbc6a43ea944f0c686bf30d8277164cbfe3381b1bcf2b65e35e7ab0"
+    },
+    {
+      "path": "x64-base-fixed.log",
+      "bytes": 90,
+      "sha256": "d08e7be6441d3966aa97942789ce69d8d3619eda63b187b1b4c398bc4763be5e"
+    },
+    {
+      "path": "x64-base-long-fixed.log",
+      "bytes": 94,
+      "sha256": "6261172073b6e2bc072ad047522067201261acac33856689afea5e6580988b17"
+    },
+    {
+      "path": "x64-base-long-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-long.exe",
+      "bytes": 139433,
+      "sha256": "5966404a735d4724d0325b59ad9589db86fcfc0067fef9b6728f16536606b3fc"
+    },
+    {
+      "path": "x64-base-probe-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-probe.exe",
+      "bytes": 139433,
+      "sha256": "887884a72a5b95f86678b8c6fbeefe401952dce954fd5c9d4517eca386ccb93b"
+    },
+    {
+      "path": "x64-base.obj",
+      "bytes": 24227,
+      "sha256": "27598d9605975ff81f9e160d3b3124e75361b5628bffb7714edd969fcb37eb45"
+    },
+    {
+      "path": "x64-candidate-allocation-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-chip.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_allocation-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_allocation-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_allocation.exe",
+      "bytes": 84872,
+      "sha256": "c6cf53df3b2e8dc10a9306ab734ca814099a800360fd1393be06a5497c655e5d"
+    },
+    {
+      "path": "x64-candidate-fdc_causes-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_causes-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_causes.exe",
+      "bytes": 135073,
+      "sha256": "3567ec2caf03a589a7fce4fb049975c7572656f993295f6cdb3319a78f1a27f3"
+    },
+    {
+      "path": "x64-candidate-fdc_contract-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_contract-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_contract.exe",
+      "bytes": 117914,
+      "sha256": "68a565fea4f6b210835a3819894153d8e17a9bd2a8da9b5d4fbc5f61ae6c0c43"
+    },
+    {
+      "path": "x64-candidate-fdc_records-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_records-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-fdc_records.exe",
+      "bytes": 124862,
+      "sha256": "b8eb5dcb6935c1821b2228ab9207482ee79382c3412a792bcc81175dacfd3937"
+    },
+    {
+      "path": "x64-candidate-finite.log",
+      "bytes": 57,
+      "sha256": "e52b456d7bbc6a43ea944f0c686bf30d8277164cbfe3381b1bcf2b65e35e7ab0"
+    },
+    {
+      "path": "x64-candidate-fixed.log",
+      "bytes": 90,
+      "sha256": "d08e7be6441d3966aa97942789ce69d8d3619eda63b187b1b4c398bc4763be5e"
+    },
+    {
+      "path": "x64-candidate-long-fixed.log",
+      "bytes": 94,
+      "sha256": "6261172073b6e2bc072ad047522067201261acac33856689afea5e6580988b17"
+    },
+    {
+      "path": "x64-candidate-long-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-long.exe",
+      "bytes": 139433,
+      "sha256": "a89ff384e9655440ab53c32156b54d721dddf9e9b1670a8f5d56c92c150023f2"
+    },
+    {
+      "path": "x64-candidate-probe-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-candidate-probe.exe",
+      "bytes": 139433,
+      "sha256": "65ad774ba4a29945b1b91d2e854e79d5196ba9476a785ff3203d4dcd3f6e4413"
+    },
+    {
+      "path": "x64-candidate.obj",
+      "bytes": 24323,
+      "sha256": "ea550e819fc62fec04b49f0df1e69fdc5f8c8686bb576ab12df2dacd27dfe16a"
+    },
+    {
+      "path": "x64-long-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-long-probe.obj",
+      "bytes": 38206,
+      "sha256": "288b889c67182b4e69db5ba3c4305aafe25ffa98723ee4b708d65b674d7863cf"
+    },
+    {
+      "path": "x64-probe-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-probe.obj",
+      "bytes": 38206,
+      "sha256": "46aac611de28e1b468d13ce12359402a40987dba98e3dfcc279c0e411d59bd17"
+    },
+    {
+      "path": "x86-allocation-base.obj",
+      "bytes": 38979,
+      "sha256": "a28f14b1a0ec7b55b58389e513f990244b297ffac2337a6306e60401c53f8c3b"
+    },
+    {
+      "path": "x86-allocation-candidate.obj",
+      "bytes": 39198,
+      "sha256": "0e6f06638b33736a3bd216d47490cab3f9b206f8a218d79323470e1144ed420a"
+    },
+    {
+      "path": "x86-base-allocation-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-chip.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_allocation-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_allocation-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_allocation.exe",
+      "bytes": 90988,
+      "sha256": "3c9b4e6b7224aadc4c64ed755188b6c21c8051a6fec449fe790bb49a89a7358a"
+    },
+    {
+      "path": "x86-base-fdc_causes-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_causes-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_causes.exe",
+      "bytes": 111680,
+      "sha256": "25fc2f75d0df4c3dc4cef15e25556e2e95b26d31f0392a5e9f87d1ebd29f9557"
+    },
+    {
+      "path": "x86-base-fdc_contract-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_contract-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_contract.exe",
+      "bytes": 89859,
+      "sha256": "ef0eca214d834e5a20a5a3b42e27d2e2d093ffb951d32d19ac96971d178e8231"
+    },
+    {
+      "path": "x86-base-fdc_records-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_records-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-fdc_records.exe",
+      "bytes": 97324,
+      "sha256": "87c32b5708f7e76cdc4e9be36cbeac1661a4a5592a1a26d0e1e24fe9aa12a7df"
+    },
+    {
+      "path": "x86-base-finite.log",
+      "bytes": 57,
+      "sha256": "e52b456d7bbc6a43ea944f0c686bf30d8277164cbfe3381b1bcf2b65e35e7ab0"
+    },
+    {
+      "path": "x86-base-fixed.log",
+      "bytes": 90,
+      "sha256": "d08e7be6441d3966aa97942789ce69d8d3619eda63b187b1b4c398bc4763be5e"
+    },
+    {
+      "path": "x86-base-long-fixed.log",
+      "bytes": 94,
+      "sha256": "6261172073b6e2bc072ad047522067201261acac33856689afea5e6580988b17"
+    },
+    {
+      "path": "x86-base-long-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-long.exe",
+      "bytes": 116270,
+      "sha256": "37cbb16248871630e17cf7596209ecbdc1e1460b5907da0cb97035b861f38462"
+    },
+    {
+      "path": "x86-base-probe-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-probe.exe",
+      "bytes": 116270,
+      "sha256": "40f2f4875af7ec96d53808a5f550cf2fcebe26350f27c1bf89e72bc384adf937"
+    },
+    {
+      "path": "x86-base.obj",
+      "bytes": 27373,
+      "sha256": "80624129d09bcee8c21ae9778996daba184e7f8b2c02a3ff8787fef5f8ded8e5"
+    },
+    {
+      "path": "x86-candidate-allocation-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-chip.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_allocation-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_allocation-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_allocation.exe",
+      "bytes": 91011,
+      "sha256": "7bb87388b097b8bcf88ce9abc6891e488ec37cb3359cdba8f6e1682224849040"
+    },
+    {
+      "path": "x86-candidate-fdc_causes-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_causes-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_causes.exe",
+      "bytes": 111168,
+      "sha256": "a24ce57f4f1f2b5e995b4a92bd7b12b921fc761cf2fabc8fc3da352ce4701c81"
+    },
+    {
+      "path": "x86-candidate-fdc_contract-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_contract-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_contract.exe",
+      "bytes": 89347,
+      "sha256": "5443818a1fa9074c01dab82b93236e097e01b7f2c46077f31bc353818bfa3a8a"
+    },
+    {
+      "path": "x86-candidate-fdc_records-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_records-run.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-fdc_records.exe",
+      "bytes": 97324,
+      "sha256": "d9200ffa7fd95ae04527c0e046956a92e323e82571ed56c1fff5e52a889015c9"
+    },
+    {
+      "path": "x86-candidate-finite.log",
+      "bytes": 57,
+      "sha256": "e52b456d7bbc6a43ea944f0c686bf30d8277164cbfe3381b1bcf2b65e35e7ab0"
+    },
+    {
+      "path": "x86-candidate-fixed.log",
+      "bytes": 90,
+      "sha256": "d08e7be6441d3966aa97942789ce69d8d3619eda63b187b1b4c398bc4763be5e"
+    },
+    {
+      "path": "x86-candidate-long-fixed.log",
+      "bytes": 94,
+      "sha256": "6261172073b6e2bc072ad047522067201261acac33856689afea5e6580988b17"
+    },
+    {
+      "path": "x86-candidate-long-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-long.exe",
+      "bytes": 115758,
+      "sha256": "2ece6f3a4df3baaa622549e1088f20009865a73ed48f42490a0f6f8631cc3122"
+    },
+    {
+      "path": "x86-candidate-probe-link.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-candidate-probe.exe",
+      "bytes": 115758,
+      "sha256": "9536e3f8f7a232d259e33357c930a2bdfa034638e0e8f8267d0333dee4b8a3cb"
+    },
+    {
+      "path": "x86-candidate.obj",
+      "bytes": 27053,
+      "sha256": "3ca7a7ad980e2778d726c150474a1e295be2941b59a440790cd6b5a2c0c0abfa"
+    },
+    {
+      "path": "x86-long-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-long-probe.obj",
+      "bytes": 43862,
+      "sha256": "8d7714cd3e8fd6752283c26ac83427394b6eccd023eb778893165fee54a3acb3"
+    },
+    {
+      "path": "x86-probe-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-probe.obj",
+      "bytes": 43862,
+      "sha256": "06f16d4f3b2e6e7c4bdcaee739c01bf446268805f462af7784f5b883a479d4fc"
+    }
+  ]
+}

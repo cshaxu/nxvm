@@ -1483,3 +1483,18 @@ Documentation/LF/diff gates pass, owned processes exited and reviewed scratch
 was removed while caches remained. HEAD matched origin/master and the worktree
 was clean before this pure governance closure. Standing owner automatic
 acceptance closes S48. T594 remains open without a new active S packet.
+
+
+### S49 executor research delivery
+
+Selected one FDC owner-local +5/-1 design: retain absolute elapsed publication,
+skip no-effect COMMAND/RESULT work only when asynchronous pending causes are
+absent, and move existing no-deadline rejection before minimum selection.
+Existing four FDC fixtures pass baseline/candidate on both widths; finite
+25,600-case state/callback/deadline comparisons agree. A 200-million-operation
+no-PGO screen preserves exact final state and shows local x64 2.755/2.187s,
+x86 2.650/2.004s observations. Short noisy results are retained. No whole-boot
+speedup claim or new public state/API. [Evidence](../etc/evidence/t594-s49-fdc-idle-research.md)
+fixes the exact S50 implementation and existing-test receiver. Production,
+test sources, manifests and sixteen EXEs remain unchanged. Owned scratch is
+archived and safely removed. Coordinator review follows pushed research P.
