@@ -1585,3 +1585,24 @@ origin/master matched and worktree was clean before this closure. Standing
 owner automatic acceptance closes S51; the actual PC110 startup objective and
 T594 remain open. The next receiver is the finite Core retirement-handoff
 research described in S51 evidence, not another speculative training change.
+
+### S52 executor delivery
+
+Selected an exact +6/-2 local timing-result reuse in Core's retirement loop;
+all stop/reset/debug/READY/refresh and event/budget control boundaries remain.
+Forty existing fixture executions pass (ten cases, baseline/candidate, both
+widths). Nine fixed-work cases preserve exact state/instruction/tick results.
+Source-level timing captures fall from 23,236,575 to 13,941,945 in both widths.
+Uninstrumented no-PGO observations are x64 6.818/6.780s and x86 9.293/8.638s;
+actual no-PGO x64 pen prompt is 78.659/78.256s. No stable whole-boot gain or
+solution to remaining startup latency is claimed. Both native runs preserve
+original inputs and pass normal pause/resume/exit; no manual RDP claim.
+
+[Evidence and receiver](../etc/evidence/t594-s52-retirement-handoff.md) include
+the exact prototype, writer/control ledger, failed exploratory build receipts,
+operation-count interpretation and S53 implementation/full-publication duties.
+The retained post-execution control edge is necessary and is not bypassed.
+Permanent source/test/assets are unchanged (1,513 hashes). Owned tasks exited;
+461 reviewed scratch files (56,308,770 bytes) were preview-first removed;
+stable caches and profiles remain. Docs/LF/diff gates and actual research-diff
+review precede scoped research delivery. Coordinator review follows pushed P.
