@@ -1527,3 +1527,22 @@ original input identity passing. These observations do not establish a stable
 whole-boot speedup or solve the remaining latency. [Evidence and limits](../etc/evidence/t594-s50-fdc-idle-delivery.md).
 Owned scratch archived and preview-first cleaned; caches retained. Coordinator
 acceptance follows scoped pushed implementation and receiver commits.
+
+
+### S50 coordinator acceptance
+
+Accepted Shared ed77e8b65, MyNES 84be0074e, MyRaidenII f85db1223 and NXVM
+a73ab1a4e after actual source/test/manifest and publication/evidence review.
+The patch is exactly S49's screened owner-local change; elapsed and pending
+causes remain intact, no API/state/thread/cache or product exception added.
+All 1,528 unit/integration cases pass with zero skips. Sixteen published
+identities, eleven original owner inputs, source hashes, restored aggregate
+registrations and actual dual-width PC110 endpoint/lifecycle receipts were
+rechecked. Native private-desktop receiving is not manual RDP or pen calibration.
+No stable whole-boot speedup is claimed; 81--87s startup remains open work.
+
+Owned jobs exited and 315 reviewed scratch files were preview-first removed;
+stable caches remain. Documentation/LF/diff gates passed, delivery HEAD matched
+origin/master and worktree was clean before this governance-only closure.
+Standing owner automatic acceptance closes S50, not T594 or the overall
+performance goal. Next S must use the integrated publication as its baseline.
