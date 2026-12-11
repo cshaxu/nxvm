@@ -266,3 +266,13 @@ checkpoint framework is selected by S33.
 The permission-window follow-up is now screened against the explicit 486 rule;
 see the routing review. Page-split fault qualification and final source-path
 selection remain open. Production remains unchanged.
+
+### Selected receiving plan
+
+The [implementation review](t594-s33-implementation-review.md) consolidates five
+screened designs (+49/-109 estimated production lines) with actual test owners
+and unchanged interfaces. The 486 permission window now passes both-width
+actual page-fault screens. This supersedes the earlier unresolved bitmap lead;
+the first bitmap reuse patch is retained only as rejected research evidence.
+S33 still requires final audit/disposition review and owned evidence cleanup,
+not another open-ended round of per-opcode microbenchmarks.

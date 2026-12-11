@@ -132,3 +132,22 @@ as negative design evidence, not reused to waive this contract change. Remaining
 qualification is a page-split window and actual translation faults; the admitted
 implementation must reuse the existing logical memory owner for those cases.
 No new production helper, state or interface is warranted by this experiment.
+
+### Page-split permission window and implementation disposition
+
+The [page screen](t594-s33-iomap-page-screen.json) supplies 36 cases per host
+architecture: IN/OUT, byte/word/dword, starting permission bit 0/7, and both pages
+present or either page absent. The permission word spans linear 0x6FFF/0x7000.
+Actual missing PTEs deliver #PF with CR2 0x6FFF or 0x7000 respectively and zero
+port transfers. Successful cases transfer once. This uses the existing CPU
+port fixture and logical-memory translator, not a fabricated page-fault return.
+It does not prove concurrent page-table behavior or every exception frame field.
+
+Select the documented 486 branch (+14/-0) for the implementation receiver;
+retain the 386 policy unchanged, whose manual passage has a different documented
+boundary example. This is a profile-owned hardware rule, not a product branch.
+The first instruction-local byte-reuse patch is superseded and must not be
+installed. Reuse the existing port/paging fixtures for a small durable
+trailing-byte/page-split regression. This selection corrects the permission
+access contract while reducing repeated reads for wide operations; it is not a
+claim of reduced work for every byte operation or a measured Windows gain.
