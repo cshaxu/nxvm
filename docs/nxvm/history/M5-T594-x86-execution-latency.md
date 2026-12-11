@@ -1185,3 +1185,12 @@ Only the existing App desktop diagnostic gains an optional launch observation
 See [research and design](../etc/evidence/t594-s39-windows-throughput.md).
 S40 is the implementation receiver after S39 acceptance. Research gates,
 cleanup and coordinator acceptance are recorded separately before closure.
+
+### S39 acceptance and S40 admission
+
+Delivery `6483f8b2b` matches origin/master and left a clean workspace. Coordinator
+review confirms no production or artifact change, the bounded existing-observer
+extension, preserved sample limitations, passing research gates and removal of
+all owned scratch. S39 closes under standing acceptance. S40 receives the exact
+private TLB-way design and its minimal existing-fixture regression, with complete
+cached double-width qualification and sixteen publications required before closure.
