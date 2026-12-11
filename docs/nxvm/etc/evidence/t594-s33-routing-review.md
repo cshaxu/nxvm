@@ -112,3 +112,23 @@ label a blanket two-byte policy across profiles as proven by both manuals.
 The 486 rule is explicit; the 386 physical-read policy needs a separate sourced
 model decision while preserving its documented bit/limit behavior. This is a
 hardware-profile distinction, not an App-specific workaround.
+
+### Documented 486 window screen
+
+A second [isolated patch](t594-s33-iomap-word-experiment.patch) reads a word
+through `_s_read_tss` for 486, after validating the second byte against the TSS
+limit, then masks the covered permission bits. The 386 path is unchanged.
+This is +14/-0: a bounded profile experiment, not the final source simplification.
+Twelve existing regression executions pass. The updated probe passes 672 cases
+on each host width, now expecting the second-byte read failure even when all
+requested permission bits fit in the first byte. Its failure injection checks
+whether the failing address is within the full callback span, rather than only
+comparing the callback start. See [the receipt](t594-s33-iomap-word-screen.json).
+
+The probe confirms the new access-window assertions, not equivalence to the old
+incorrect one-byte policy. Final-state digests and ticks can intentionally differ
+on trailing-byte failures. The old stable-memory equivalence probe is retained
+as negative design evidence, not reused to waive this contract change. Remaining
+qualification is a page-split window and actual translation faults; the admitted
+implementation must reuse the existing logical memory owner for those cases.
+No new production helper, state or interface is warranted by this experiment.

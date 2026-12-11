@@ -1,0 +1,156 @@
+{
+  "scope": "486 two-byte permission window; 386 unchanged; isolated non-production screen",
+  "regressions": [
+    {
+      "tag": "x64-reference-cpu_port_io-link",
+      "exit": 0,
+      "seconds": 0.29481760002090596
+    },
+    {
+      "tag": "x64-reference-cpu_port_io",
+      "exit": 0,
+      "seconds": 0.17400289999204688
+    },
+    {
+      "tag": "x64-reference-cpu_port_strings-link",
+      "exit": 0,
+      "seconds": 0.2771364999935031
+    },
+    {
+      "tag": "x64-reference-cpu_port_strings",
+      "exit": 0,
+      "seconds": 0.18698890000814572
+    },
+    {
+      "tag": "x64-reference-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.24833760000183247
+    },
+    {
+      "tag": "x64-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.41410069999983534
+    },
+    {
+      "tag": "iomap-word-x64-candidate-compile",
+      "exit": 0,
+      "seconds": 19.98187859999598
+    },
+    {
+      "tag": "x64-candidate-cpu_port_io-link",
+      "exit": 0,
+      "seconds": 0.3383740000135731
+    },
+    {
+      "tag": "x64-candidate-cpu_port_io",
+      "exit": 0,
+      "seconds": 0.19971099999384023
+    },
+    {
+      "tag": "x64-candidate-cpu_port_strings-link",
+      "exit": 0,
+      "seconds": 0.3062872000155039
+    },
+    {
+      "tag": "x64-candidate-cpu_port_strings",
+      "exit": 0,
+      "seconds": 0.19459880000795238
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.2828023000038229
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.4350482999871019
+    },
+    {
+      "tag": "x86-reference-cpu_port_io-link",
+      "exit": 0,
+      "seconds": 0.324368500005221
+    },
+    {
+      "tag": "x86-reference-cpu_port_io",
+      "exit": 0,
+      "seconds": 0.12420049999491312
+    },
+    {
+      "tag": "x86-reference-cpu_port_strings-link",
+      "exit": 0,
+      "seconds": 0.2754733999900054
+    },
+    {
+      "tag": "x86-reference-cpu_port_strings",
+      "exit": 0,
+      "seconds": 0.12544689999776892
+    },
+    {
+      "tag": "x86-reference-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.2627667000051588
+    },
+    {
+      "tag": "x86-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.31761790000018664
+    },
+    {
+      "tag": "iomap-word-x86-candidate-compile",
+      "exit": 0,
+      "seconds": 15.31015119998483
+    },
+    {
+      "tag": "x86-candidate-cpu_port_io-link",
+      "exit": 0,
+      "seconds": 0.2557165000180248
+    },
+    {
+      "tag": "x86-candidate-cpu_port_io",
+      "exit": 0,
+      "seconds": 0.10997680001310073
+    },
+    {
+      "tag": "x86-candidate-cpu_port_strings-link",
+      "exit": 0,
+      "seconds": 0.2523718000156805
+    },
+    {
+      "tag": "x86-candidate-cpu_port_strings",
+      "exit": 0,
+      "seconds": 0.1206532999931369
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.22950209997361526
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.3531510999891907
+    }
+  ],
+  "boundary_probe": [
+    {
+      "width": "x64",
+      "arm": "candidate",
+      "seconds": 0.20145400002365932,
+      "exit": 0,
+      "output": "p=0 width=1 out=0 cases=56 reads=40 ticks=432 digest=308087109\r\np=0 width=1 out=1 cases=56 reads=40 ticks=400 digest=3220866821\r\np=0 width=2 out=0 cases=56 reads=65 ticks=405 digest=3562823993\r\np=0 width=2 out=1 cases=56 reads=65 ticks=375 digest=2904283606\r\np=0 width=4 out=0 cases=56 reads=115 ticks=351 digest=3229013178\r\np=0 width=4 out=1 cases=56 reads=115 ticks=325 digest=2009121445\r\np=1 width=1 out=0 cases=56 reads=40 ticks=256 digest=2403859525\r\np=1 width=1 out=1 cases=56 reads=40 ticks=272 digest=1839725061\r\np=1 width=2 out=0 cases=56 reads=40 ticks=256 digest=4100546629\r\np=1 width=2 out=1 cases=56 reads=40 ticks=272 digest=1839725061\r\np=1 width=4 out=0 cases=56 reads=40 ticks=264 digest=2139453781\r\np=1 width=4 out=1 cases=56 reads=40 ticks=280 digest=504777301\r\n"
+    },
+    {
+      "width": "x86",
+      "arm": "candidate",
+      "seconds": 0.12683500000275671,
+      "exit": 0,
+      "output": "p=0 width=1 out=0 cases=56 reads=40 ticks=432 digest=308087109\r\np=0 width=1 out=1 cases=56 reads=40 ticks=400 digest=3220866821\r\np=0 width=2 out=0 cases=56 reads=65 ticks=405 digest=3562823993\r\np=0 width=2 out=1 cases=56 reads=65 ticks=375 digest=2904283606\r\np=0 width=4 out=0 cases=56 reads=115 ticks=351 digest=3229013178\r\np=0 width=4 out=1 cases=56 reads=115 ticks=325 digest=2009121445\r\np=1 width=1 out=0 cases=56 reads=40 ticks=256 digest=2403859525\r\np=1 width=1 out=1 cases=56 reads=40 ticks=272 digest=1839725061\r\np=1 width=2 out=0 cases=56 reads=40 ticks=256 digest=4100546629\r\np=1 width=2 out=1 cases=56 reads=40 ticks=272 digest=1839725061\r\np=1 width=4 out=0 cases=56 reads=40 ticks=264 digest=2139453781\r\np=1 width=4 out=1 cases=56 reads=40 ticks=280 digest=504777301\r\n"
+    }
+  ],
+  "limitations": [
+    "No paging split or live Core device run",
+    "Candidate adds a profile branch pending final common-path design",
+    "No speedup claim"
+  ]
+}

@@ -1,0 +1,22 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -2983,6 +2983,19 @@
+     }
+     CPU_TRACE_CHECK_RETURN(_s_read_tss(context, 0x66u,
+         X86_CPU_REFERENCE_OF(iomap_base), 2u));
++    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
++        lib_u16 bitmap;
++        bitmap_offset = X86_CPU_MASK_U32(iomap_base) + (portid >> 3u);
++        if (bitmap_offset + 1u > cpu_state.data.tr.limit) {
++            CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
++        }
++        CPU_TRACE_CHECK_RETURN(_s_read_tss(context, bitmap_offset,
++            X86_CPU_REFERENCE_OF(bitmap), 2u));
++        if (((bitmap >> (portid & 7u)) & ((1u << byte) - 1u)) != 0u) {
++            CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
++        }
++        return;
++    }
+     for (checked_port = portid; checked_port < X86_CPU_MASK_U32(portid) +
+             byte; ++checked_port) {
+         bitmap_offset = X86_CPU_MASK_U32(iomap_base) +

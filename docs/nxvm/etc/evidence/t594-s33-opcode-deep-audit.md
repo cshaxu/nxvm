@@ -238,3 +238,31 @@ what either the existing loop or the first candidate expresses. Resolve this
 access/fault/timing contract before choosing its replacement. This finding is
 why existing passing tests are not treated as proof of complete opcode-form
 coverage. No production, test source, manifest or EXE changed in this research.
+
+### Timing consumer clarification and checkpoint ownership
+
+Following the cold BA difference through its consumer corrects the earlier
+producer-only explanation: `_kma_read_bus` records both fetch ticks and physical
+bus service. For ordinary 486 BA retirement, the operative path is
+`x86_core_cpu_bus_read_complete` -> `cpu_bus_account` ->
+`x86_core_cpu_80486_bus_scope_cost`, which floors the instruction at observed
+bus service after adding waits/stalls. It is not a generic direct addition of
+`timing_fetch_bus_ticks` to every 486 instruction. Removing the repeated
+one-byte read removes two modeled service clocks; the existing 56-case boundary
+screen already establishes the eight changed retirement results. Keep the
+single bus-service owner and do not add compensating fetch charges.
+
+The entry snapshot is likewise not solely a timing copy. `ExecFetchBoundary`
+precedes the assignment to `instruction_state.data.oldcpu`; exception delivery
+selects that checkpoint or the completed task-switch checkpoint, preserving
+fault-specific CR2/DR6 and repeat flags. The public Debug entry snapshot reads
+that same owner. Timing formulas consume entry operands, flags and segment
+facts after execution has modified live CPU state. Lexical preview already
+skips copying the oldcpu region and the task/cache/TLB region it does not need.
+These are distinct lifetimes, not evidence for deleting the entry checkpoint or
+merging it with live state. Retain this existing ownership; no replacement
+checkpoint framework is selected by S33.
+
+The permission-window follow-up is now screened against the explicit 486 rule;
+see the routing review. Page-split fault qualification and final source-path
+selection remain open. Production remains unchanged.
