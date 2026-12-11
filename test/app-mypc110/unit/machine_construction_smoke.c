@@ -586,6 +586,7 @@ int main(int argc, char **argv)
         construction.cmos_seed_bytes != X86_NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES ||
         !construction.topology.fdc_present || !construction.topology.dma_present ||
         construction.topology.fdc.ready_mask != 0x0fu ||
+        !construction.topology.fdc.dor_readable ||
         construction.topology.fdc_drives.double_sided_mask != 0x0fu ||
         construction.topology.fdc_drives.installed_mask != 0u)
         failed = 9;

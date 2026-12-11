@@ -1,0 +1,13 @@
+{
+  "target": "t594-s54",
+  "preview_passed": true,
+  "owned_processes_exited": true,
+  "result": {
+    "Target": "t594-s54",
+    "Bytes": 94820562,
+    "Files": 783,
+    "Deleted": true
+  },
+  "retained": "Stable .ninja/.ccache/PGO and pre-existing unrelated task directories",
+  "inventory": "t594-s54-dor-readback-delivery.json"
+}

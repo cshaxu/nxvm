@@ -208,6 +208,7 @@ static const x86_nxvm_board_plan_topology mypc110_machine_topology = {
         .irq = 6u,
         .dma_channel = 2u,
         .ready_mask = 0x0fu,
+        .dor_readable = LIB_TRUE,
         .clock_ticks_per_second = MYPC110_CPU_CLOCK_HZ},
     .fdc_drives = {.double_sided_mask = 0x0fu},
     /* The admitted BIOS probes the first 64 KiB beyond installed RAM to find

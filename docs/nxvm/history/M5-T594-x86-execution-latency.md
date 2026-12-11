@@ -1665,3 +1665,33 @@ Scratch is removed; delivery HEAD matched origin/master with a clean tree.
 Standing owner automatic acceptance closes S53. The next planned S54 focuses
 on actual PC110 startup-to-pen latency as requested; T594 is not closed and the
 remaining performance problem is not declared solved.
+
+## S54 - PC110 Board DOR readback
+
+Implemented the documented SMC DOR read capability through the existing Board
+latch and port route. PC110 opts in; legacy controllers retain write-only
+routing, with explicit My5160 initializer migration. Production +9/-2 and
+existing tests +12/-0, four manifest replacements; no CPU timing, firmware,
+Lib/Emulator change, duplicate state or new test target.
+
+The no-PGO experiment reduces redundant motor waits and approximately 46.38M
+execution rounds. Final cached qualification passes 716 unit plus 48 integration
+cases per width (1,528 total, no skips). The initial x64 run's one incorrect
+new legacy-read assertion was corrected to UNSUPPORTED/output-unchanged,
+rebuilt and rerun; the other 715 passes are retained. This did not alter
+production or lower a budget.
+
+All sixteen Release EXEs are rebuilt and deployed with exact width/version/hash
+checks. Existing PGO profiles and owner INI/CMOS/media remain unchanged.
+Released PC110 reaches the same 640x475 CRC 68a22286 pen prompt in x64 41.586s
+and x86 55.841s, followed by normal pause/resume/exit. These are single native
+private-desktop observations, not manual RDP or completed pen calibration.
+[Delivery](../etc/evidence/t594-s54-dor-readback-delivery.md) preserves raw
+receipts, source diff, scripts, initial failure and the remaining SMC gap.
+
+After actual process-exit verification, preview-first cleanup removed 783
+owned scratch files (94,820,562 bytes). Stable caches/PGO and pre-existing
+unrelated task directories remain. Actual implementation/test/manifest and
+artifact/task-document changes are reviewed before scoped pushes. Independent
+coordinator acceptance follows the complete pushed delivery. The owner asks
+for S54 closure then a pause; S55 is planned only, and T594 stays open.
