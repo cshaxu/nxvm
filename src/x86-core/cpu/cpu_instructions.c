@@ -1378,7 +1378,14 @@ static void _kma_record_access(x86_core_cpu_execution_context *context,
     data->mem[index].byte = bytes;
     if (index < X86_CORE_CPU_DEBUG_MEMORY_ACCESS_CAPACITY) {
         data->memory_values[index] = 0u;
-        lib_memory_copy(&data->memory_values[index], (const void *)buffer, bytes);
+        if (bytes == 1u)
+            lib_memory_copy(&data->memory_values[index], (const void *)buffer, 1u);
+        else if (bytes == 2u)
+            lib_memory_copy(&data->memory_values[index], (const void *)buffer, 2u);
+        else if (bytes == 4u)
+            lib_memory_copy(&data->memory_values[index], (const void *)buffer, 4u);
+        else
+            lib_memory_copy(&data->memory_values[index], (const void *)buffer, bytes);
     }
     if (write ? data->flagWW : data->flagWR) {
         const lib_u32 watch = write ? data->wwLinear : data->wrLinear;
