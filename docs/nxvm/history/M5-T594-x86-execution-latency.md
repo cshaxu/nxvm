@@ -966,3 +966,12 @@ The owner has authorized automatic acceptance of subsequent optimization S tasks
 S30 therefore closes; T594 and the inherited desktop/guest-latency objectives
 remain open. This is not a claim that every supported instruction or all future
 optimization opportunities have been exhausted.
+
+## S31 admitted for integrated receiving and attribution
+
+After clean pushed S30 closure at `28a036725`, coordinator admission continues
+the owner's authorized optimization iteration. S31 is research-only: reconcile
+the whole Windows desktop workload with the opcode reuse result, refresh exact
+current-code attribution and fully screen a bounded next design. Published
+assets and production sources remain fixed; existing checkpoint/sampling
+recipes and stable build graphs are reused with disposable copied inputs.

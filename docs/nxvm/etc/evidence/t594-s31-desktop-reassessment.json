@@ -1,0 +1,516 @@
+{
+  "baseline": "28a03672599e26f8e10007e5338c25c4ac998ea6",
+  "status": "active research; initial release observations only",
+  "assets": {
+    "assets\\my5160\\my5160_0_5_0594_x64.exe": "7d859a57983eadd44d6c1f5bbfb8fddc7bdfd47acf76f15a7d1b27f37efd066c",
+    "assets\\my5160\\my5160_0_5_0594_x86.exe": "70fec217077e1cc04ccbd215dbf53106ed89373768c3cf90fc59b2bccc07e201",
+    "assets\\my5170\\my5170_0_5_0594_x64.exe": "8dd3f709e2a1132961491a8e9e5d8be330a600dd71e8a4aa7cb70c23aad85db5",
+    "assets\\my5170\\my5170_0_5_0594_x86.exe": "f1057829ebc914ed5abe26851267af3f3a14f1e5260fb2253c05e508ee8c0674",
+    "assets\\mydeskpro386\\mydeskpro386_0_5_0594_x64.exe": "e1c3358249caa5697b1cbc83640ad766e6ff1e269e6e4f8a8a5b0bee45955312",
+    "assets\\mydeskpro386\\mydeskpro386_0_5_0594_x86.exe": "9c58c12242df143f457d638f231cb9d60aea611055f289a8806aa18b429278e5",
+    "assets\\mynes\\mynes_0_0_0044_x64.exe": "3ab1e278a026ae5911040609800dadbd28770ddbbd53076bee9b787cc474dee2",
+    "assets\\mynes\\mynes_0_0_0044_x86.exe": "f255dbfad56445fff3954831abadf72ed4b641fde0ad5478313fbcd09b7d7fbf",
+    "assets\\myob300\\myob300_0_5_0594_x64.exe": "3d0b8394715fb097f9d755891eb19ba49f34d400e82c4e6c8306d4e0c1216089",
+    "assets\\myob300\\myob300_0_5_0594_x86.exe": "47da9b767fc2c46c41da78e639df66124569ceac3499a087d57ebbfc60f6a86f",
+    "assets\\mypc110\\mypc110_x64.exe": "c36ba427907aaaf492c85a7089bca2a922da1c992cd78f50b301a0fa207bc2f2",
+    "assets\\mypc110\\mypc110_x86.exe": "2a270083627ffda6bae34bec02fcbc12ad36fcaf0af2dd2acf7f78d47b578be2",
+    "assets\\myraidenii\\myraidenii_0_0_0007_x64.exe": "77123f44cd9763aa8ffe8432153fe71c3811cb3eb0ad411c3b6ccac524061586",
+    "assets\\myraidenii\\myraidenii_0_0_0007_x86.exe": "15d3a623c749a718440dae4affdf15b03823c9396694c96542d4eca514356c7c",
+    "assets\\nxvm\\nxvm_0_5_0594_x64.exe": "01792cf8f4cf3ad3ed6511c50053378d4a5b7b141edb3a5e6f9e025d9f76e09a",
+    "assets\\nxvm\\nxvm_0_5_0594_x86.exe": "f65870b57cec95e43afa8a12c18a43fe26f91e4fe799b566100d77b328f5ac99"
+  },
+  "releases": [
+    {
+      "width": "x64",
+      "exit": 0,
+      "seconds": 78.19332249998115,
+      "executable_sha256": "3d0b8394715fb097f9d755891eb19ba49f34d400e82c4e6c8306d4e0c1216089",
+      "log": "SAMPLE 23152 1456582701885 10000000\nrunning client=640x400 nonuniform_pixels=255360\nat 15188 ms cpu_ms=12015 title=00000000 file=00000000\nat 30406 ms cpu_ms=25015 title=00000000 file=00000000\nFirst 640x480 frame ms=34016 cpu_ms=28093 title=11d71480 file=372cafe3\nat 45531 ms cpu_ms=38203 title=8f459e18 file=372cafe3\nProgram Manager frame ms=60375 cpu_ms=51625 title=4e46f95d file=118a3504\nIcon-region change ms=60375 cpu_ms=51640 digest=29137481\nIcon-region change ms=60719 cpu_ms=51921 digest=d247334f\nat 60719 ms cpu_ms=51921 title=4e46f95d file=118a3504\nIcon-region change ms=61047 cpu_ms=52187 digest=d45ac8cd\nIcon-region change ms=62688 cpu_ms=53671 digest=10ff2c95\nIcon-region change ms=75531 cpu_ms=65312 digest=b6b6f6a1\nIcon-region change ms=75875 cpu_ms=65640 digest=10ff2c95\nat 75875 ms cpu_ms=65640 title=4e46f95d file=118a3504\nIcon-region change ms=76203 cpu_ms=65937 digest=84000689\nIcon-region change ms=76531 cpu_ms=66218 digest=a28eca09\nDesktop observation changes=8 last_change_ms=76531 process_cpu_ms=66218\nComplete icons wall_ms=76563 cpu_ms=66218 cycles=131508815046 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    },
+    {
+      "width": "x86",
+      "exit": 0,
+      "seconds": 135.19460690001142,
+      "executable_sha256": "47da9b767fc2c46c41da78e639df66124569ceac3499a087d57ebbfc60f6a86f",
+      "log": "SAMPLE 20252 1457364862492 10000000\nrunning client=640x400 nonuniform_pixels=255360\nat 15265 ms cpu_ms=12343 title=00000000 file=00000000\nat 30453 ms cpu_ms=24875 title=00000000 file=00000000\nat 45609 ms cpu_ms=34140 title=00000000 file=00000000\nFirst 640x480 frame ms=49265 cpu_ms=37421 title=11d71480 file=372cafe3\nat 60890 ms cpu_ms=47609 title=8f459e18 file=372cafe3\nat 76109 ms cpu_ms=61265 title=6a9fdb67 file=eaa12acd\nProgram Manager frame ms=89703 cpu_ms=69234 title=4e46f95d file=118a3504\nIcon-region change ms=89703 cpu_ms=69265 digest=cfff4e25\nIcon-region change ms=90062 cpu_ms=69562 digest=29137481\nIcon-region change ms=90390 cpu_ms=69796 digest=6ad3ab3c\nIcon-region change ms=90703 cpu_ms=70078 digest=d45ac8cd\nat 91390 ms cpu_ms=70140 title=4e46f95d file=118a3504\nIcon-region change ms=100359 cpu_ms=72703 digest=10ff2c95\nat 106672 ms cpu_ms=76046 title=4e46f95d file=118a3504\nat 121937 ms cpu_ms=82765 title=4e46f95d file=118a3504\nIcon-region change ms=131531 cpu_ms=90328 digest=b6b6f6a1\nIcon-region change ms=132531 cpu_ms=91218 digest=10ff2c95\nIcon-region change ms=132859 cpu_ms=91531 digest=45055b27\nIcon-region change ms=133187 cpu_ms=91859 digest=d081e66f\nIcon-region change ms=133531 cpu_ms=92140 digest=a28eca09\nDesktop observation changes=10 last_change_ms=133531 process_cpu_ms=92140\nComplete icons wall_ms=133547 cpu_ms=92156 cycles=183352295893 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    }
+  ],
+  "inputs": {
+    "system_card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "81d8ea2a0c20fa62dc502771dc5ab0575c0a8264571b0e7b40ca2fe62dabdcf9"
+  },
+  "scratch_hashes": {
+    "archive.py": "95a4d5544f2bd1cc2b5ed91104f53643ce6155f3166cd59fd81e202e586bb7af",
+    "attribute.py": "4952eddee38854e4d1d90df0fa8e4d150542aa3ac042ef947cde3cfba5c70be4",
+    "observe.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observe.out": "457e8ec996a64955bfebf66dda32aa24ff04fee29d97ac37225f9f607414f5fd",
+    "observe.py": "c68ff90ca2a7176142b5cd1980542fe03d91a475fc911d24eb4610824e5ae1a8",
+    "profile.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile.out": "3ed9464e173ce5fb25295da1a9cd9c15be9506f74de4f1dffa49592951b0d1b9",
+    "window-probe.c": "d196a524b367b20eec8fade382a82adb935aa2fc9c521accc31106d98410cd08",
+    "profile-x64\\probe.log": "c4fc70efe0dc65519724c8bea9f386d5a08f9f527b71aad674e3a361a65218aa",
+    "profile-x64\\samples.log": "7de2359e19aee06d1c8f4f4713cd945d12542c7d81549f1916398eb9462f4d96",
+    "release-x64\\probe.log": "7c0559ca9b8258c53356bd99b5928df0e1ded7bd0a889366f4183abc6c15fee4",
+    "release-x86\\probe.log": "ccf7a6ae9870dc9ec60e0edf5954f86e1c00bdc735f3e2b1f5669d20544e27f5"
+  },
+  "profile-observation": [
+    {
+      "width": "x64",
+      "exit": 0,
+      "seconds": 63.85161659997539,
+      "executable_sha256": "3d0b8394715fb097f9d755891eb19ba49f34d400e82c4e6c8306d4e0c1216089",
+      "log": "SAMPLE 6548 1459182102029 10000000 109\nrunning client=640x400 nonuniform_pixels=255360\nat 15265 ms cpu_ms=13015 title=00000000 file=00000000\nFirst 640x480 frame ms=28203 cpu_ms=25062 title=11d71480 file=372cafe3\nat 30547 ms cpu_ms=27296 title=8f459e18 file=372cafe3\nat 45828 ms cpu_ms=41781 title=dafe0573 file=e76e830c\nProgram Manager frame ms=48484 cpu_ms=44312 title=4e46f95d file=118a3504\nIcon-region change ms=48484 cpu_ms=44328 digest=d34c3644\nIcon-region change ms=48843 cpu_ms=44625 digest=29137481\nIcon-region change ms=49172 cpu_ms=44953 digest=d45ac8cd\nIcon-region change ms=50500 cpu_ms=46125 digest=10ff2c95\nIcon-region change ms=55500 cpu_ms=50843 digest=b6b6f6a1\nIcon-region change ms=55843 cpu_ms=51156 digest=10ff2c95\nIcon-region change ms=61140 cpu_ms=56187 digest=b6b6f6a1\nat 61140 ms cpu_ms=56187 title=4e46f95d file=118a3504\nIcon-region change ms=61812 cpu_ms=56843 digest=221918d9\nIcon-region change ms=62140 cpu_ms=57187 digest=a28eca09\nDesktop observation changes=9 last_change_ms=62140 process_cpu_ms=57187\nComplete icons wall_ms=62172 cpu_ms=57187 cycles=114004715525 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    }
+  ],
+  "attribution": {
+    "text_sha256": "0c2b98940aaa3d582939a6e6ed92dd013119fdd67d9f1a01cd064151507d3ec9",
+    "boundaries_ms": [
+      28203,
+      48484,
+      62172
+    ],
+    "marker_origin": "QPC at child creation aligned to observer elapsed milliseconds",
+    "sampler_summary": "DONE samples=3684 failures=0 suspension_seconds=0.680144",
+    "phases": [
+      {
+        "name": "boot",
+        "samples": 1548,
+        "functions": [
+          [
+            "ExecIns",
+            158
+          ],
+          [
+            "x86_core_machine_advance_scheduler",
+            63
+          ],
+          [
+            "_execution_refresh.lto_priv.0",
+            59
+          ],
+          [
+            "x86_core_machine_run",
+            54
+          ],
+          [
+            "kbc_keyboard_inputs",
+            52
+          ],
+          [
+            "x86_core_machine_clock_domain_advance",
+            51
+          ],
+          [
+            "x86_pit_advance",
+            47
+          ],
+          [
+            "ExecInt.lto_priv.0",
+            42
+          ],
+          [
+            "x86_core_cpu_execution_preview_lexeme",
+            39
+          ],
+          [
+            "x86_core_cpu_dispatch_primary",
+            37
+          ],
+          [
+            "x86_dma_get_signals",
+            35
+          ],
+          [
+            "x86_nxvm_board_deadline_observe",
+            31
+          ],
+          [
+            "x86_nxvm_board_dma_has_pending_request",
+            31
+          ],
+          [
+            "x86_core_cpu_source_timing_primary_shape.lto_priv.0",
+            31
+          ],
+          [
+            "x86_core_cpu_primary_source_instruction_cost.part.0",
+            28
+          ],
+          [
+            "x86_core_cpu_string_io_source_instruction_cost",
+            28
+          ],
+          [
+            "_kdf_code.constprop.0",
+            28
+          ],
+          [
+            "x86_nxvm_board_dma_advance_transaction",
+            28
+          ],
+          [
+            "_kma_read_physical.lto_priv.0",
+            24
+          ],
+          [
+            "x86_kbc8042_advance",
+            22
+          ],
+          [
+            "x86_core_cpu_control_stack_source_instruction_cost.part.0",
+            20
+          ],
+          [
+            "x86_nxvm_board_after_internal_advance",
+            19
+          ],
+          [
+            "x86_core_machine_memory_read_routed.constprop.0",
+            18
+          ],
+          [
+            "x86_rtc_ticks_until_irq",
+            18
+          ],
+          [
+            "x86_core_machine_cpu_bus_read_prefetch_span",
+            18
+          ],
+          [
+            "_kdf_modrm_with_mod_quirk.constprop.2",
+            17
+          ],
+          [
+            "x86_nxvm_board_before_internal_advance",
+            17
+          ],
+          [
+            "x86_keyboard_get_signals",
+            16
+          ],
+          [
+            "outside executable text",
+            16
+          ],
+          [
+            "x86_core_machine_cpu_bus_read_memory",
+            15
+          ],
+          [
+            "x86_pit_ticks_until_next_output",
+            14
+          ],
+          [
+            "x86_nxvm_board_hdc_next_due_tick",
+            14
+          ],
+          [
+            "_kaf_set_flags.constprop.2",
+            13
+          ],
+          [
+            "_kma_read_bus.lto_priv.0",
+            13
+          ],
+          [
+            "board_consider_pit",
+            12
+          ]
+        ]
+      },
+      {
+        "name": "graphics-to-manager",
+        "samples": 1223,
+        "functions": [
+          [
+            "ExecIns",
+            115
+          ],
+          [
+            "_execution_refresh.lto_priv.0",
+            48
+          ],
+          [
+            "x86_core_machine_run",
+            36
+          ],
+          [
+            "x86_core_machine_cpu_bus_read_memory",
+            34
+          ],
+          [
+            "x86_core_machine_advance_scheduler",
+            33
+          ],
+          [
+            "x86_core_machine_clock_domain_advance",
+            32
+          ],
+          [
+            "_kma_read_bus.lto_priv.0",
+            31
+          ],
+          [
+            "kbc_keyboard_inputs",
+            31
+          ],
+          [
+            "_kma_prepare_physical_linear.lto_priv.0",
+            30
+          ],
+          [
+            "x86_dma_get_signals",
+            27
+          ],
+          [
+            "x86_core_cpu_primary_source_instruction_cost.part.0",
+            27
+          ],
+          [
+            "x86_core_machine_memory_read_routed.constprop.1",
+            26
+          ],
+          [
+            "x86_pit_advance",
+            25
+          ],
+          [
+            "x86_core_machine_memory_route_resolve.constprop.1",
+            25
+          ],
+          [
+            "_kma_read_physical.lto_priv.0",
+            23
+          ],
+          [
+            "outside executable text",
+            22
+          ],
+          [
+            "x86_core_cpu_dispatch_primary",
+            22
+          ],
+          [
+            "x86_core_cpu_execution_preview_lexeme",
+            22
+          ],
+          [
+            "x86_kbc8042_advance",
+            21
+          ],
+          [
+            "x86_core_cpu_source_timing_primary_shape.lto_priv.0",
+            21
+          ],
+          [
+            "_kdf_code.constprop.0",
+            20
+          ],
+          [
+            "ExecInt.lto_priv.0",
+            19
+          ],
+          [
+            "x86_nxvm_board_dma_has_pending_request",
+            18
+          ],
+          [
+            "x86_core_machine_memory_read_routed.constprop.0",
+            17
+          ],
+          [
+            "x86_nxvm_board_dma_advance_transaction",
+            17
+          ],
+          [
+            "_kdf_modrm_with_mod_quirk.constprop.2",
+            16
+          ],
+          [
+            "x86_nxvm_board_deadline_observe",
+            15
+          ],
+          [
+            "_kma_read_logical.constprop.0",
+            14
+          ],
+          [
+            "x86_core_cpu_string_io_source_instruction_cost",
+            14
+          ],
+          [
+            "myob300_card_transfer",
+            14
+          ],
+          [
+            "_kma_read_logical.constprop.1",
+            14
+          ],
+          [
+            "x86_nxvm_board_before_internal_advance",
+            12
+          ],
+          [
+            "board_consider_pit",
+            11
+          ],
+          [
+            "_kma_tlb_fill",
+            11
+          ],
+          [
+            "x86_core_cpu_control_stack_source_instruction_cost.part.0",
+            10
+          ]
+        ]
+      },
+      {
+        "name": "icons",
+        "samples": 822,
+        "functions": [
+          [
+            "ExecIns",
+            75
+          ],
+          [
+            "x86_core_machine_advance_scheduler",
+            30
+          ],
+          [
+            "x86_core_cpu_dispatch_primary",
+            30
+          ],
+          [
+            "x86_core_machine_run",
+            29
+          ],
+          [
+            "_execution_refresh.lto_priv.0",
+            27
+          ],
+          [
+            "kbc_keyboard_inputs",
+            22
+          ],
+          [
+            "x86_core_machine_memory_route_resolve.constprop.1",
+            20
+          ],
+          [
+            "x86_core_machine_clock_domain_advance",
+            19
+          ],
+          [
+            "x86_rtc_ticks_until_irq",
+            19
+          ],
+          [
+            "x86_core_machine_memory_read_routed.constprop.0",
+            18
+          ],
+          [
+            "x86_pit_advance",
+            18
+          ],
+          [
+            "x86_core_machine_memory_read_routed.constprop.1",
+            16
+          ],
+          [
+            "x86_nxvm_board_dma_advance_transaction",
+            16
+          ],
+          [
+            "x86_core_cpu_source_timing_primary_shape.lto_priv.0",
+            15
+          ],
+          [
+            "_kdf_modrm_with_mod_quirk.constprop.2",
+            14
+          ],
+          [
+            "x86_kbc8042_advance",
+            14
+          ],
+          [
+            "_kma_read_bus.lto_priv.0",
+            13
+          ],
+          [
+            "x86_nxvm_board_dma_has_pending_request",
+            13
+          ],
+          [
+            "x86_core_machine_cpu_bus_read_memory",
+            13
+          ],
+          [
+            "x86_nxvm_board_deadline_observe",
+            12
+          ],
+          [
+            "outside executable text",
+            12
+          ],
+          [
+            "_kma_prepare_physical_linear.lto_priv.0",
+            12
+          ],
+          [
+            "_kdf_code.constprop.0",
+            12
+          ],
+          [
+            "x86_core_cpu_primary_source_instruction_cost.part.0",
+            12
+          ],
+          [
+            "x86_dma_get_signals",
+            12
+          ],
+          [
+            "x86_core_cpu_control_stack_source_instruction_cost.part.0",
+            11
+          ],
+          [
+            "x86_core_machine_cpu_bus_write_memory",
+            10
+          ],
+          [
+            "x86_core_cpu_execution_preview_lexeme",
+            10
+          ],
+          [
+            "_kdf_modrm_with_mod_quirk.constprop.1",
+            10
+          ],
+          [
+            "_kma_read_physical.lto_priv.0",
+            9
+          ],
+          [
+            "x86_keyboard_get_signals",
+            9
+          ],
+          [
+            "ExecInt.lto_priv.0",
+            9
+          ],
+          [
+            "myob300_card_transfer",
+            8
+          ],
+          [
+            "_kma_physical_linear.part.0.lto_priv.0",
+            8
+          ],
+          [
+            "x86_kbc8042_ticks_until_event",
+            8
+          ]
+        ]
+      }
+    ]
+  }
+}

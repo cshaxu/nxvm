@@ -69,6 +69,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S28 | Complete 386-family translation reuse | Reuse CPU-owned TLB with correct permissions, first-write, task/test-register and invalidation semantics; qualify finite/no-PGO and real desktop receiving, full cached dual-width tests and all sixteen EXEs. |
 | S29 | Audit manual-defined reuse across the supported opcode matrix | Research shared mechanisms first (translation, descriptor state, fetch, memory, repetition and exception/task boundaries), then reconcile supported opcode/profile/mode/width/addressing coverage. Separate specified architectural state from optional microarchitecture and host implementation choices; produce a complete bounded ledger, evidence, minimal designs and verification before implementation batches. |
 | S30 | Implement audited bit-scan and descriptor reuse | Receive S29's combined two-file design, retain fault/commit boundaries, verify corrected cold-bus timing and no-PGO fixed work, then cached full double-width tests and sixteen-EXE publication. |
+| S31 | Reconcile desktop receiving and current execution hotspots after opcode reuse | Use matched no-PGO source receiving and separate unchanged release observations, then phase-specific exact-code attribution. Resolve at most two evidence-ranked generic designs with preserved boundaries and bounded experiments; no production or artifact change. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
