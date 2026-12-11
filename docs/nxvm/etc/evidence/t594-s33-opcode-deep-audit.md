@@ -190,3 +190,25 @@ lead: [narrow IDIV forms use unnecessary 64-bit host division](t594-s33-arithmet
 It leaves guest timing and the 32-bit guest form unchanged. Its existing-test
 and generated-code screen passed and the design is selected for a bounded
 implementation receiver; no source candidate is installed.
+
+### Scalar-stack paging screen and disposition
+
+The [paging receipt](t594-s33-stack-paging-screen.json) records 48 cases on each
+reference/candidate executable for x86 and x64: 386/486, 16/32-bit operands,
+single/split-page destination, initially clear/set A/D bits and failures reading
+the first/second stack PTE. All four runs succeed and every reported row agrees:
+ordered address/width/read-write trace summary, callback counts, page-table
+memory summary, destination, EIP/ESP, failure state and tick count. Failure
+cases assert no destination write. These are rolling summaries and injected bus
+errors, not exhaustive concurrent page-table or privilege proofs.
+
+Combined with the existing 44-run stack/paging/transfer regression screen and
+the protected fixed-work screen, the scalar-only design is selected for a
+bounded receiver. Exact production scope is `_kec_push` (+6/-1) and its manifest
+entry: retain its existing underflow conditions, let the unchanged write owner
+perform access validation, and publish SP only after successful write. Keep
+`_s_test_ss_push` and every whole-frame caller. Reuse the existing stack/fault
+fixtures for any necessary durable regression rather than installing the
+scratch experiment as another test framework. There is no demonstrated wall-
+clock gain; selection is justified by removing a duplicate validation path
+without new state, interfaces or adverse behavior in the checked cases.

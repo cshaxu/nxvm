@@ -6,7 +6,11 @@ S32 is coordinator-accepted and closed. T594 remains open; S33 is active.
 [Latest release qualification](../etc/evidence/t594-s32-live-write-release.md)
 
 [Active S33 audit](../etc/evidence/t594-s33-opcode-deep-audit.md): dispatch
-reconciliation completed; form-specific and manual review remains in progress.
+reconciliation and nineteen grouped-owner responsibility mapping are recorded.
+Narrow IDIV and scalar PUSH designs have passed isolated screens and are
+selected for bounded implementation receivers; production remains unchanged.
+The BA decode candidate has a documented cold-fetch timing difference to
+resolve. The complete form-specific and manual review remains in progress.
 
 | Progress | Evidence and boundary |
 | --- | --- |
