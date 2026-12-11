@@ -68,6 +68,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S27 | Refresh integrated Windows desktop execution attribution | Profile the exact S26 receiver by semantic phase, reconcile thread CPU and sampling disturbance, investigate release versus fixed-work evidence and design a bounded generic reduction with concrete owner, preserved contracts, diff and proof. Research only; no artifact or production change. |
 | S28 | Complete 386-family translation reuse | Reuse CPU-owned TLB with correct permissions, first-write, task/test-register and invalidation semantics; qualify finite/no-PGO and real desktop receiving, full cached dual-width tests and all sixteen EXEs. |
 | S29 | Audit manual-defined reuse across the supported opcode matrix | Research shared mechanisms first (translation, descriptor state, fetch, memory, repetition and exception/task boundaries), then reconcile supported opcode/profile/mode/width/addressing coverage. Separate specified architectural state from optional microarchitecture and host implementation choices; produce a complete bounded ledger, evidence, minimal designs and verification before implementation batches. |
+| S30 | Implement audited bit-scan and descriptor reuse | Receive S29's combined two-file design, retain fault/commit boundaries, verify corrected cold-bus timing and no-PGO fixed work, then cached full double-width tests and sixteen-EXE publication. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -300,3 +301,5 @@ fault/publication order and the deliberate correction of duplicated cold-bus
 descriptor charges. S30 receives this design with existing test extensions,
 cached dual-width qualification and sixteen-EXE publication; it must not claim a
 desktop gain from the short CPU probes alone.
+
+S29 is accepted at pushed research `7c44fbd6c`; S30 is admitted in CURRENT.

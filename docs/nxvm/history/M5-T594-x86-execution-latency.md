@@ -910,3 +910,19 @@ and LF checks pass, and formal cleanup removes 493 files / 101,383,542 bytes aft
 process exit verification. The archived research patch and receipts preserve the
 design and original probe mistakes. S29 awaits coordinator review of the pushed
 P; T594 and the desktop latency objective remain open.
+
+
+## S29 accepted; S30 admitted
+
+Coordinator actual-change review accepts pushed `7c44fbd6c`: nine files are
+NXVM research/governance records only. The archived design applies to the frozen
+source; current sixteen artifacts match S28, and owned scratch is absent.
+The audit maps every dispatch slot to a mechanism with an explicit disposition,
+records necessary ordering counterexamples and retains unsuccessful probes.
+The corrected 486 cold-bus aggregate is distinguished from unchanged nominal
+instruction cost and from host throughput. No full ISA or desktop claim is made.
+
+S29 closes under standing automatic acceptance. S30 receives the combined
+selected design with a new active packet, minimal existing-test extensions,
+full cached dual-width qualification and sixteen-artifact publication. T594
+remains open; there is no pending owner approval.
