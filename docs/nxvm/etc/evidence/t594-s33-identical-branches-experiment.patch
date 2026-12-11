@@ -1,0 +1,167 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -15070,16 +15070,8 @@
+ {
+     lib_u8 base;
+     CPU_TRACE_CALL_BEGIN("AAM");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
+-    }
+-    else
+-    {
+-        _adv;
+-        CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
+-    }
++    _adv;
++    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
+     base = X86_CPU_MASK_U8(instruction_state.data.cimm);
+     if (!_kdf_conversion_literal_valid(context->cpu_profile,base))
+     {
+@@ -15104,16 +15096,8 @@
+ {
+     lib_u8 base;
+     CPU_TRACE_CALL_BEGIN("AAD");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
+-    }
+-    else
+-    {
+-        _adv;
+-        CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
+-    }
++    _adv;
++    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
+     base = X86_CPU_MASK_U8(instruction_state.data.cimm);
+     if (!_kdf_conversion_literal_valid(context->cpu_profile,base))
+     {
+@@ -15640,31 +15624,15 @@
+ static void PREFIX_REPNZ(x86_core_cpu_execution_context *context)
+ {
+     CPU_TRACE_CALL_BEGIN("PREFIX_REPNZ");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        instruction_state.data.prefix_rep = PREFIX_REP_REPZNZ;
+-    }
+-    else
+-    {
+-        _adv;
+-        instruction_state.data.prefix_rep = PREFIX_REP_REPZNZ;
+-    }
++    _adv;
++    instruction_state.data.prefix_rep = PREFIX_REP_REPZNZ;
+     CPU_TRACE_CALL_END;
+ }
+ static void PREFIX_REPZ(x86_core_cpu_execution_context *context)
+ {
+     CPU_TRACE_CALL_BEGIN("PREFIX_REPZ");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        instruction_state.data.prefix_rep = PREFIX_REP_REPZ;
+-    }
+-    else
+-    {
+-        _adv;
+-        instruction_state.data.prefix_rep = PREFIX_REP_REPZ;
+-    }
++    _adv;
++    instruction_state.data.prefix_rep = PREFIX_REP_REPZ;
+     CPU_TRACE_CALL_END;
+ }
+ static void HLT(x86_core_cpu_execution_context *context)
+@@ -15686,16 +15654,8 @@
+ static void CMC(x86_core_cpu_execution_context *context)
+ {
+     CPU_TRACE_CALL_BEGIN("CMC");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        cpu_state.data.eflags ^= VCPU_EFLAGS_CF;
+-    }
+-    else
+-    {
+-        _adv;
+-        cpu_state.data.eflags ^= VCPU_EFLAGS_CF;
+-    }
++    _adv;
++    cpu_state.data.eflags ^= VCPU_EFLAGS_CF;
+     CPU_TRACE_CALL_END;
+ }
+ static void INS_F6(x86_core_cpu_execution_context *context)
+@@ -15891,31 +15851,15 @@
+ static void CLC(x86_core_cpu_execution_context *context)
+ {
+     CPU_TRACE_CALL_BEGIN("CLC");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        _ClrEFLAGS_CF;
+-    }
+-    else
+-    {
+-        _adv;
+-        _ClrEFLAGS_CF;
+-    }
++    _adv;
++    _ClrEFLAGS_CF;
+     CPU_TRACE_CALL_END;
+ }
+ static void STC(x86_core_cpu_execution_context *context)
+ {
+     CPU_TRACE_CALL_BEGIN("STC");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        _SetEFLAGS_CF;
+-    }
+-    else
+-    {
+-        _adv;
+-        _SetEFLAGS_CF;
+-    }
++    _adv;
++    _SetEFLAGS_CF;
+     CPU_TRACE_CALL_END;
+ }
+ static void CLI(x86_core_cpu_execution_context *context)
+@@ -16009,31 +15953,15 @@
+ static void CLD(x86_core_cpu_execution_context *context)
+ {
+     CPU_TRACE_CALL_BEGIN("CLD");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        _ClrEFLAGS_DF;
+-    }
+-    else
+-    {
+-        _adv;
+-        _ClrEFLAGS_DF;
+-    }
++    _adv;
++    _ClrEFLAGS_DF;
+     CPU_TRACE_CALL_END;
+ }
+ static void STD(x86_core_cpu_execution_context *context)
+ {
+     CPU_TRACE_CALL_BEGIN("STD");
+-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
+-    {
+-        _adv;
+-        _SetEFLAGS_DF;
+-    }
+-    else
+-    {
+-        _adv;
+-        _SetEFLAGS_DF;
+-    }
++    _adv;
++    _SetEFLAGS_DF;
+     CPU_TRACE_CALL_END;
+ }
+ static void INS_FE(x86_core_cpu_execution_context *context)

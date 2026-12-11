@@ -1,0 +1,216 @@
+{
+  "scope": "Nine token-identical pure profile branches",
+  "diff": {
+    "+": 18,
+    "-": 90
+  },
+  "runs": [
+    {
+      "tag": "x64-reference-cpu_direct_flags-link",
+      "exit": 0,
+      "seconds": 0.28741819999413565
+    },
+    {
+      "tag": "x64-reference-cpu_direct_flags",
+      "exit": 0,
+      "seconds": 0.17562439999892376
+    },
+    {
+      "tag": "x64-reference-cpu_prefix_attributes-link",
+      "exit": 0,
+      "seconds": 0.2371692000015173
+    },
+    {
+      "tag": "x64-reference-cpu_prefix_attributes",
+      "exit": 0,
+      "seconds": 0.18105499999364838
+    },
+    {
+      "tag": "x64-reference-cpu_v30_decimal-link",
+      "exit": 0,
+      "seconds": 0.2301817000261508
+    },
+    {
+      "tag": "x64-reference-cpu_v30_decimal",
+      "exit": 0,
+      "seconds": 4.119847199996002
+    },
+    {
+      "tag": "x64-reference-cpu_v30_conditional_repeat-link",
+      "exit": 0,
+      "seconds": 0.2988673999789171
+    },
+    {
+      "tag": "x64-reference-cpu_v30_conditional_repeat",
+      "exit": 0,
+      "seconds": 4.060670900013065
+    },
+    {
+      "tag": "branches-x64-candidate-compile",
+      "exit": 0,
+      "seconds": 19.151530400005868
+    },
+    {
+      "tag": "x64-candidate-cpu_direct_flags-link",
+      "exit": 0,
+      "seconds": 0.2649581999867223
+    },
+    {
+      "tag": "x64-candidate-cpu_direct_flags",
+      "exit": 0,
+      "seconds": 0.17903329999535345
+    },
+    {
+      "tag": "x64-candidate-cpu_prefix_attributes-link",
+      "exit": 0,
+      "seconds": 0.2922831000178121
+    },
+    {
+      "tag": "x64-candidate-cpu_prefix_attributes",
+      "exit": 0,
+      "seconds": 0.1766174999938812
+    },
+    {
+      "tag": "x64-candidate-cpu_v30_decimal-link",
+      "exit": 0,
+      "seconds": 0.24171120001119561
+    },
+    {
+      "tag": "x64-candidate-cpu_v30_decimal",
+      "exit": 0,
+      "seconds": 3.8727855999895837
+    },
+    {
+      "tag": "x64-candidate-cpu_v30_conditional_repeat-link",
+      "exit": 0,
+      "seconds": 0.24568340001860633
+    },
+    {
+      "tag": "x64-candidate-cpu_v30_conditional_repeat",
+      "exit": 0,
+      "seconds": 4.005876100010937
+    },
+    {
+      "tag": "x86-reference-cpu_direct_flags-link",
+      "exit": 0,
+      "seconds": 0.2865181999804918
+    },
+    {
+      "tag": "x86-reference-cpu_direct_flags",
+      "exit": 0,
+      "seconds": 0.12522899999748915
+    },
+    {
+      "tag": "x86-reference-cpu_prefix_attributes-link",
+      "exit": 0,
+      "seconds": 0.3185453000187408
+    },
+    {
+      "tag": "x86-reference-cpu_prefix_attributes",
+      "exit": 0,
+      "seconds": 0.13197089999448508
+    },
+    {
+      "tag": "x86-reference-cpu_v30_decimal-link",
+      "exit": 0,
+      "seconds": 0.27897690000827424
+    },
+    {
+      "tag": "x86-reference-cpu_v30_decimal",
+      "exit": 0,
+      "seconds": 3.2534433000255376
+    },
+    {
+      "tag": "x86-reference-cpu_v30_conditional_repeat-link",
+      "exit": 0,
+      "seconds": 0.27145329999621026
+    },
+    {
+      "tag": "x86-reference-cpu_v30_conditional_repeat",
+      "exit": 0,
+      "seconds": 3.451589000003878
+    },
+    {
+      "tag": "branches-x86-candidate-compile",
+      "exit": 0,
+      "seconds": 22.5709543999983
+    },
+    {
+      "tag": "x86-candidate-cpu_direct_flags-link",
+      "exit": 0,
+      "seconds": 0.29620000001159497
+    },
+    {
+      "tag": "x86-candidate-cpu_direct_flags",
+      "exit": 0,
+      "seconds": 0.11854739999398589
+    },
+    {
+      "tag": "x86-candidate-cpu_prefix_attributes-link",
+      "exit": 0,
+      "seconds": 0.2984957000007853
+    },
+    {
+      "tag": "x86-candidate-cpu_prefix_attributes",
+      "exit": 0,
+      "seconds": 0.12185739999404177
+    },
+    {
+      "tag": "x86-candidate-cpu_v30_decimal-link",
+      "exit": 0,
+      "seconds": 0.31385830001090653
+    },
+    {
+      "tag": "x86-candidate-cpu_v30_decimal",
+      "exit": 0,
+      "seconds": 3.6572596000041813
+    },
+    {
+      "tag": "x86-candidate-cpu_v30_conditional_repeat-link",
+      "exit": 0,
+      "seconds": 0.3041697000153363
+    },
+    {
+      "tag": "x86-candidate-cpu_v30_conditional_repeat",
+      "exit": 0,
+      "seconds": 3.7053678999945987
+    }
+  ],
+  "generated_code": {
+    "x64": {
+      "reference_functions": 385,
+      "candidate_functions": 381,
+      "changed_disassembly_functions": [
+        "PREFIX_OprSize",
+        "PUSH_ESI",
+        "PUSH_EDI",
+        "POP_EAX",
+        "AAM",
+        "AAD",
+        "x86_core_cpu_dispatch_primary"
+      ],
+      "candidate_object_sha256": "cbaee47bad4ba6c385fc4714e067acb514ef549e3f51e8d7cbd569666fe3123a"
+    },
+    "x86": {
+      "reference_functions": 386,
+      "candidate_functions": 383,
+      "changed_disassembly_functions": [
+        "_POP_EDX",
+        "_POP_ESI",
+        "_POP_EDI",
+        "_AAM",
+        "_AAD",
+        "_x86_core_cpu_dispatch_primary"
+      ],
+      "candidate_object_sha256": "046c207cbf743294b4fc06e32b7c0e5fcf63f80c439623b308d45f2cacd0465c"
+    }
+  },
+  "input_hashes": {
+    "branches_prepare.py": "8f0d50608409f2311e82dac05bb47469e595ec071ad8a60b1ae888db9d477e70",
+    "branches_experiment.py": "cc3653d81a01463291c81d9f4be0ee1ac6445a60342fbbde322f2574b5178d1c",
+    "branches-candidate.c": "67c4ebae3d4e54855f073340f5992abf279a59d6d539289676fe94fdf6049b4c",
+    "branches.out": "21e61c9c311d9416a74a1b6cf41ca8d1dd15de1ef5299a5c45014557ac625c65",
+    "branches.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "limit": "Source simplification; disassembly comparison is the isolated compiler recipe, not all future compilers or a throughput benchmark"
+}

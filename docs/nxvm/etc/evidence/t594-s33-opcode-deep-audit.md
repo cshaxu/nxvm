@@ -212,3 +212,19 @@ fixtures for any necessary durable regression rather than installing the
 scratch experiment as another test framework. There is no demonstrated wall-
 clock gain; selection is justified by removing a duplicate validation path
 without new state, interfaces or adverse behavior in the checked cases.
+
+### Operand/control routing follow-up
+
+The [routing review](t594-s33-routing-review.md) records data movement,
+conditional transfers, prefixes, I/O and direct-flags responsibilities against
+manual sections and current helper owners. Nine token-identical profile
+branches are selected for source flattening (+18/-90) after sixteen successful
+existing-test executions. Generated code does change beyond the edited wrappers;
+this is a source-maintenance benefit, not an unmeasured speedup claim.
+
+The same review identifies repeated reads of one TSS permission byte across the
+ports of a wide I/O operation. The bounded instruction-local reuse proposal
+still needs access-order/denial validation; it is not yet selected. Final S33
+disposition must resolve it together with the BA cold-fetch timing consumer and
+the remaining cross-family timing/checkpoint reconciliation, not accumulate an
+unowned candidate backlog.
