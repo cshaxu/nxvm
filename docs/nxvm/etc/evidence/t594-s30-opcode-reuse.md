@@ -1,6 +1,6 @@
 # T594 S30 - Opcode result and descriptor reuse
 
-Status: full dual-width qualification and final publication passed; delivery review pending.
+Status: coordinator-accepted and closed at pushed delivery `5564b528b`.
 Baseline: S29 accepted at `7cb969eaf`; source baseline remains S28.
 Qualified Shared source/test commit: `3ef403e6c`.
 

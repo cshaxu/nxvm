@@ -949,3 +949,20 @@ Two indentation-only corrections were followed by final publication; all
 expressions and line numbers remain the same as the tested implementation.
 No new Windows desktop latency or physical RDP measurement is claimed. S30
 awaits coordinator acceptance of its scoped delivery; T594 remains open.
+
+## S30 accepted and closed
+
+Coordinator actual-change review accepts pushed delivery `5564b528b` and its
+three preceding scoped commits, including Shared implementation `3ef403e6c`.
+The recorded source/test hashes match that commit and all sixteen final artifact
+hashes match the deployed files. Full double-width unit/integration qualification,
+the finite/reuse research and no-PGO fixed-work receipts cover the admitted
+batch without a new public interface or cross-instruction descriptor cache.
+
+Documentation, manifests, LF and whitespace checks pass. Formal cleanup removed
+71 owned files / 8,706,089 bytes after both background drivers exited. User INI,
+media and external inputs are unchanged; the delivery push leaves a clean tree.
+The owner has authorized automatic acceptance of subsequent optimization S tasks.
+S30 therefore closes; T594 and the inherited desktop/guest-latency objectives
+remain open. This is not a claim that every supported instruction or all future
+optimization opportunities have been exhausted.

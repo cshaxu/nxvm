@@ -303,3 +303,10 @@ cached dual-width qualification and sixteen-EXE publication; it must not claim a
 desktop gain from the short CPU probes alone.
 
 S29 is accepted at pushed research `7c44fbd6c`; S30 is admitted in CURRENT.
+
+S30 is coordinator-accepted and closed at delivery `5564b528b`. Its
+[qualification](../etc/evidence/t594-s30-opcode-reuse.md) records the combined
+instruction-local reuse implementation, corrected cold-bus penalty, no-PGO
+fixed-work results, full dual-width suites and sixteen final artifacts.
+The whole-machine latency objective remains open; no S30 desktop speedup is
+claimed from the CPU microbenchmark.

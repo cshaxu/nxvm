@@ -1,5 +1,5 @@
 {
-  "status": "Qualified final sixteen-artifact delivery; coordinator acceptance pending",
+  "status": "Coordinator-accepted and closed at pushed delivery 5564b528b",
   "focused": {
     "steps": [
       {
@@ -371,5 +371,6 @@
     "repository LF passed",
     "git diff --check passed"
   ],
-  "cleanup": "t594-s30-cleanup.json"
+  "cleanup": "t594-s30-cleanup.json",
+  "delivery_commit": "5564b528b01f7ef0e632262ba09a6fc5fb695134"
 }
