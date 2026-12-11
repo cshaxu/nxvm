@@ -1,7 +1,8 @@
 # T594 S35 - Retained desktop observation and hotspot reassessment
 
-Status: active research, not accepted or closed. Production baseline is S34
-closure `1049378a4`. No production source or published executable has changed.
+Status: coordinator-accepted research delivery `b5e6e6e6c`, verified on remote
+master. Production baseline is S34 closure `1049378a4`. No production source
+or published executable has changed. S36 receives the selected DMA reduction.
 
 ## Measurement owner and scope
 

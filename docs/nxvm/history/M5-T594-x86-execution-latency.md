@@ -1071,3 +1071,14 @@ The unchanged grant outcomes require two rather than three request observations.
 Shared production and all sixteen deployed artifact hashes remain unchanged.
 Research acceptance still requires final actual-change review, owned cleanup,
 commit and verified push. T594 remains open.
+
+### S35 coordinator acceptance
+
+Delivery `b5e6e6e6c` is verified on remote master with a clean worktree.
+Actual-change review confirms App-owned observation tooling only, no production
+or Shared-test changes, and unchanged sixteen-artifact hashes. Dual-width
+desktop receiving and isolated DMA screens pass; sampled x64 results retain
+their interpretation limits. Documentation/LF/whitespace gates pass and owned
+cleanup removed 337 files / 390245567 bytes. S35 closes under standing automatic
+acceptance. S36 is admitted solely for the screened DMA request reuse and its
+normal full release qualification; T594's broader performance objective remains.
