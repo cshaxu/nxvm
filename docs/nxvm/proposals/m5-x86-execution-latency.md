@@ -283,3 +283,8 @@ coverage as an inventory, not one implementation task per instruction. It
 prioritizes cross-instruction owners, preserves guest timing and fault semantics,
 and does not assume recreating a hardware pipeline improves host execution.
 S28 publication qualification completes before S29 admission.
+
+S28 is coordinator-accepted and closed at delivery `1b18bc05f`. Its
+[qualification](../etc/evidence/t594-s28-386-translation.md) records full
+dual-width coverage, sixteen artifacts and matched no-PGO/release desktop
+improvement. S29 remains planned and requires its own active packet.

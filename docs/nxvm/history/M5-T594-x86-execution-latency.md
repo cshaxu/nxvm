@@ -873,3 +873,18 @@ and physical RDP/native-x86 limits remain documented. Formal cleanup removed
 The owner reports noticeable improvement. S29 is planned manual-mechanism and
 opcode-coverage research, not an additional change in this delivery. S28 awaits
 coordinator actual-change acceptance; T594 remains open.
+
+## S28 accepted and closed
+
+Coordinator actual-change review accepts NXVM delivery `1b18bc05f` and its
+three preceding scoped commits. Recorded source and sixteen artifact hashes
+match the pushed tree; changed text is LF, documentation governance passes,
+and temporary S28 output is absent after formal cleanup. The board fixture
+correction preserves fault assertions; no production change escaped the
+CPU translation owner. The complete selected S27 design is received without
+claiming undefined test-register combinations or exact AMD replacement timing.
+
+The owner has reported visible improvement and authorized automatic S closure.
+S28 closes through this governance push. T594 remains open; planned S29 audits
+manual-defined mechanisms and opcode coverage rather than adding per-opcode
+implementation tasks or attributing all remaining desktop time to one symptom.
