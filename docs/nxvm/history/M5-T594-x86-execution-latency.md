@@ -1460,3 +1460,26 @@ old/new x64 73.219/72.625s; old/new x86 98.297/92.019s. One old x86 probe
 aborted on a changed window handle and was retried once; both receipts remain.
 No stable x64 regression or percentage improvement is asserted. All comparisons
 used unchanged final source and artifact hashes; no qualification rerun was needed.
+
+
+### S48 coordinator acceptance
+
+Accepted pushed NXVM P4 d36e36993 after actual source/test/manifest, publication,
+receipt and boundary review. Shared P1 is cd0806597; MyNES/MyRaidenII receiver
+P2/P3 are 563e7a10d and 842dd719e. The Board observes active-primary service
+correctly after secondary clear; Core skips only proven idle service. FDC's
+empty-mask guard leaves elapsed time and active head/media operations intact.
+No public signature, persistent state or Lib/Emulator/App source changes.
+
+Both cached builds and all 1,528 registered full-suite executions pass without
+failed/skipped tests or relaxed budgets. Sixteen publication PE/version/hash
+identities, source hashes and eleven owner INI/CMOS inputs match. Aggregate
+registration is restored. Actual new dual-width endpoint/lifecycle receiving
+passes. The extra same-host comparison retains its original failed old-x86
+probe and successful retry, plus the new x64 timing variation; it is not a
+stable speedup claim. The broader PC110 latency objective remains unresolved.
+
+Documentation/LF/diff gates pass, owned processes exited and reviewed scratch
+was removed while caches remained. HEAD matched origin/master and the worktree
+was clean before this pure governance closure. Standing owner automatic
+acceptance closes S48. T594 remains open without a new active S packet.
