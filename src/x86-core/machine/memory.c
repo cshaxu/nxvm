@@ -853,12 +853,14 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
     if (ram == LIB_NULL || source == 0u || byte == 0u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if ((cpu_access == LIB_FALSE || cpu_access == LIB_TRUE) &&
-        x86_core_machine_memory_page_route(ram, physical, byte, LIB_FALSE, LIB_TRUE) ==
-            X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
+    const lib_u8 page_route = (cpu_access == LIB_FALSE || cpu_access == LIB_TRUE) ?
+        x86_core_machine_memory_page_route(ram, physical, byte, LIB_FALSE, LIB_TRUE) : 0u;
+    if (page_route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
         offset = physical;
         goto copy_backing;
     }
+    if (page_route >= X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE)
+        provider = &ram->connect.device_providers[page_route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE];
     lib_bool split;
     status = x86_core_machine_memory_resolve_span(ram, physical, byte,
         X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &provider, &provider_physical,

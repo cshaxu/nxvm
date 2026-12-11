@@ -480,6 +480,9 @@ typedef struct registration_failure_provider {
     lib_status query_status;
     lib_status read_status;
     lib_status write_status;
+    lib_u32 query_count;
+    lib_u32 write_count;
+    x86_core_machine_memory_access query_access;
     lib_u32 failure_count;
     lib_u32 failure_address;
     lib_uptr failure_bytes;
@@ -507,7 +510,9 @@ static lib_status registration_failure_write(void *owner, lib_u32 physical,
     (void)physical;
     (void)source;
     (void)bytes;
-    return provider == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT : provider->write_status;
+    if (provider == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    ++provider->write_count;
+    return provider->write_status;
 }
 
 static lib_status registration_failure_query(void *owner, lib_u32 physical,
@@ -517,8 +522,10 @@ static lib_status registration_failure_query(void *owner, lib_u32 physical,
 
     (void)physical;
     (void)bytes;
-    (void)access;
-    return provider == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT : provider->query_status;
+    if (provider == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    ++provider->query_count;
+    provider->query_access = access;
+    return provider->query_status;
 }
 
 static void registration_failure_note(void *owner, lib_u32 physical, lib_uptr bytes,
@@ -575,6 +582,23 @@ static lib_i32 registration_failure_observer_contract(lib_size route_bytes)
     if (!failed) failed |= x86_core_machine_memory_write(machine, 0x8000u, &value, 1u) !=
         LIB_STATUS_IO_ERROR || provider.failure_count != 1u ||
         provider.failure_access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
+    const lib_u32 queries = provider.query_count;
+    provider.failure_count = 0u;
+    provider.write_status = LIB_STATUS_OK;
+    provider.query_status = LIB_STATUS_IO_ERROR;
+    if (!failed) failed |= x86_core_machine_memory_write(machine, 0x8000u, &value, 1u) !=
+        LIB_STATUS_IO_ERROR || provider.failure_count != 1u || provider.write_count != 1u ||
+        provider.query_count != queries + 1u ||
+        provider.query_access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
+    provider.failure_count = 0u;
+    provider.query_status = LIB_STATUS_UNSUPPORTED;
+    value = 0x44u;
+    if (!failed) failed |= x86_core_machine_memory_write(machine, 0x8000u, &value, 1u) !=
+        LIB_STATUS_OK || provider.write_count != 1u || provider.failure_count != 0u ||
+        provider.query_count != queries + 2u;
+    value = 0u;
+    if (!failed) failed |= x86_core_machine_memory_read(machine, 0x8000u, &value, 1u) !=
+        LIB_STATUS_OK || value != 0x44u;
     x86_core_machine_destroy(machine);
     return failed;
 }
@@ -1217,6 +1241,7 @@ static lib_i32 live_page_boundary_contract(void)
             X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL}
     };
     lib_u8 first = 0x5au, second = 0xa5u, output[2] = {0u, 0u};
+    const lib_u8 written[2] = {0x31u, 0x32u};
     x86_core_machine *machine = LIB_NULL;
     lib_i32 failed;
 
@@ -1231,10 +1256,16 @@ static lib_i32 live_page_boundary_contract(void)
         x86_core_machine_memory_read(machine, 0x8fffu, output, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machine, 0x9000u, output + 1u, 1u) != LIB_STATUS_OK ||
         output[0] != first || output[1] != second ||
+        x86_core_machine_memory_write_physical(&machine->executor_memory, 0x8fffu,
+            (lib_uptr)written, 1u, 2u) != LIB_STATUS_INVALID_ARGUMENT || first != 0x5au ||
+        x86_core_machine_memory_write(machine, 0x8fffu, written, sizeof(written)) != LIB_STATUS_OK ||
+        first != written[0] || second != written[1] ||
         x86_core_machine_memory_read_instruction_physical(&machine->executor_memory,
             0x8fffu, (lib_uptr)output, sizeof(output)) != LIB_STATUS_OK ||
         output[0] != first || output[1] != second ||
         x86_core_machine_signal_address_clear_mask(machine, 0x1000u) != LIB_STATUS_OK ||
+        x86_core_machine_memory_write(machine, 0x9000u, written, 1u) != LIB_STATUS_OK ||
+        second != written[1] ||
         x86_core_machine_memory_read_instruction_physical(&machine->executor_memory,
             0x8fffu, (lib_uptr)output, sizeof(output)) != LIB_STATUS_OK ||
         output[0] != first || output[1] != first ||
@@ -1244,8 +1275,12 @@ static lib_i32 live_page_boundary_contract(void)
         x86_core_machine_reindex_memory_device_range(machine, &second, 0xb000u, 4096u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machine, 0x9000u, output, 1u) != LIB_STATUS_OK ||
         output[0] != 0u ||
+        x86_core_machine_memory_write(machine, 0x9000u, written, 1u) != LIB_STATUS_OK ||
+        second != written[1] ||
         x86_core_machine_memory_read(machine, 0xb000u, output, 1u) != LIB_STATUS_OK ||
-        output[0] != second;
+        output[0] != second ||
+        x86_core_machine_memory_write(machine, 0xb000u, written, 1u) != LIB_STATUS_OK ||
+        second != written[0];
     x86_core_machine_destroy(machine);
     return failed;
 }
