@@ -797,10 +797,14 @@ static void _kma_tlb_touch(x86_core_cpu_execution_context *context,
 }
 
 static void _kma_tlb_fill(x86_core_cpu_execution_context *context,
-    lib_u32 linear, lib_u32 physical, lib_u32 attributes)
+    lib_u32 linear, lib_u32 physical, lib_u32 attributes, lib_u8 way)
 {
     const lib_u8 set = (linear >> 12u) & (X86_CPU_TLB_SETS - 1u);
-    lib_u8 way = _kma_tlb_way(context, linear);
+
+    /* A preceding page commit may have replaced the prepared hit. */
+    if (way >= X86_CPU_TLB_WAYS || !context->tlb[set][way].valid ||
+        context->tlb[set][way].linear != (linear & VCPU_CR3_BASE))
+        way = _kma_tlb_way(context, linear);
 
     if (way == X86_CPU_TLB_WAYS &&
         context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX) {
@@ -891,7 +895,7 @@ typedef struct t_kma_linear_translation {
     lib_u8 paging;
     lib_u8 pde_accessed;
     lib_u8 vpl;
-    lib_bool tlb_hit;
+    lib_u8 tlb_way;
     lib_u8 timing_update_attempts;
 } t_kma_linear_translation;
 
@@ -961,7 +965,7 @@ static void _kma_prepare_physical_linear(x86_core_cpu_execution_context *context
     lib_u32 ppde, ppte; /* page table entries */
     lib_u32 cpde, cpte;
     CPU_TRACE_CALL_BEGIN("_kma_prepare_physical_linear");
-    *translation = (t_kma_linear_translation) {0};
+    *translation = (t_kma_linear_translation) {.tlb_way = X86_CPU_TLB_WAYS};
     translation->linear = linear;
     translation->vpl = vpl;
     if (_GetLinear_Offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
@@ -997,7 +1001,7 @@ static void _kma_prepare_physical_linear(x86_core_cpu_execution_context *context
             translation->physical = entry->physical + _GetLinear_Offset(linear);
             translation->attributes = entry->attributes;
             translation->paging = LIB_TRUE;
-            translation->tlb_hit = LIB_TRUE;
+            translation->tlb_way = way;
             CPU_TRACE_CALL_END;
             return;
         }
@@ -1103,10 +1107,10 @@ static void _kma_commit_physical_linear(x86_core_cpu_execution_context *context,
         CPU_TRACE_CALL_END;
         return;
     }
-    if (translation->tlb_hit)
+    if (translation->tlb_way < X86_CPU_TLB_WAYS)
     {
         _kma_tlb_fill(context, translation->linear, translation->physical,
-            translation->attributes);
+            translation->attributes, translation->tlb_way);
         CPU_TRACE_CALL_END;
         return;
     }
@@ -1132,7 +1136,7 @@ static void _kma_commit_physical_linear(x86_core_cpu_execution_context *context,
             X86_CPU_REFERENCE_OF(translation->cpte), 4, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE, translation->cpde));
     }
     _kma_tlb_fill(context, translation->linear, translation->physical,
-        translation->attributes | (write ? 0x40u : 0u));
+        translation->attributes | (write ? 0x40u : 0u), X86_CPU_TLB_WAYS);
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
         ++instruction_state.data.access_timing.tlb_walks[translation->timing_update_attempts];
     CPU_TRACE_CALL_END;

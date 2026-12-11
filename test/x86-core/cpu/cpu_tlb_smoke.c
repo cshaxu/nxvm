@@ -65,6 +65,7 @@ typedef struct tlb_probe {
     lib_u32 fail_at;
     lib_bool fail_fetch;
     lib_bool fail_table_write;
+    lib_u32 invalidate_table_at;
 } tlb_probe;
 
 static lib_status tlb_probe_read(void *opaque, lib_u32 address, void *destination,
@@ -73,6 +74,12 @@ static lib_status tlb_probe_read(void *opaque, lib_u32 address, void *destinatio
 {
     tlb_probe *probe = opaque;
 
+    if (!observe_only && probe->invalidate_table_at != 0u &&
+        address == probe->invalidate_table_at &&
+        provenance == X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) {
+        probe->invalidate_table_at = 0u;
+        x86_core_cpu_execution_invalidate_tlb(&probe->instruction.execution);
+    }
     if (!observe_only && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA)
         ++probe->data_reads;
     if (!observe_only && probe->fail_fetch && address <= probe->fail_at &&
@@ -295,6 +302,32 @@ static lib_bool tlb_failed_fetch_and_commit(void)
                 return LIB_FALSE;
     }
     return LIB_TRUE;
+}
+
+static lib_bool tlb_prepared_hit_invalidation(x86_core_cpu_profile profile)
+{
+    static const lib_u8 warm[] = {0x67u, 0xa0u, 0xffu, 0x0fu, 4u, 0u};
+    static const lib_u8 crossing[] = {0x67u, 0xa1u, 0xffu, 0x0fu, 4u, 0u};
+    tlb_probe probe = {0};
+    cpu_instruction_fixture *fixture = &probe.instruction;
+
+    tlb_prepare_paging(fixture, profile);
+    fixture->execution.bus = &tlb_probe_bus;
+    fixture->execution.bus_context = &probe;
+    fixture->memory[0x40fffu] = 0x12u;
+    fixture->memory[0x41000u] = 0x34u;
+    if (!tlb_run(fixture, warm, sizeof(warm))) return LIB_FALSE;
+    /* Invalidate the prepared first-page hit during the second-page walk. */
+    probe.invalidate_table_at = 0x2104u;
+    if (!tlb_run(fixture, crossing, sizeof(crossing)) ||
+        probe.invalidate_table_at != 0u || fixture->cpu.data.ax != 0x3412u)
+        return LIB_FALSE;
+    for (lib_u8 way = 0u; way < X86_CPU_TLB_WAYS; ++way) {
+        const cpu_tlb_entry *entry = &fixture->execution.tlb[0][way];
+        if (entry->valid && entry->linear == 0x40000u && entry->physical == 0x40000u)
+            return LIB_TRUE;
+    }
+    return LIB_FALSE;
 }
 
 static lib_bool tlb_invlpg_rejections(void)
@@ -674,6 +707,7 @@ int main(void)
         if (!tlb_all_sets_ways(profiles[index]) ||
             !tlb_attribute_matching(profiles[index]) ||
             !tlb_cached_permissions(profiles[index]) ||
+            !tlb_prepared_hit_invalidation(profiles[index]) ||
             !tlb_walk_preview_and_debug(profiles[index]) ||
             !tlb_dirty_transition(profiles[index])) {
             lib_c_fprintf(lib_c_stderr, "TLB stage=walk-dirty-preview-debug profile=%u\n",
