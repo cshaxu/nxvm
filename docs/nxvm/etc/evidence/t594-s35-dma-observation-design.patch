@@ -1,0 +1,18 @@
+--- a/src/x86-core/machine/machine_scheduler.c
++++ b/src/x86-core/machine/machine_scheduler.c
+@@ -117 +117 @@
+-static inline lib_bool x86_core_machine_dma_hold_requested(const x86_core_machine *machine)
++static inline lib_bool x86_core_machine_dma_hold_supported(const x86_core_machine *machine)
+@@ -122,3 +122 @@
+-        machine->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) &&
+-        machine->attachment.dma_request != LIB_NULL &&
+-        machine->attachment.dma_request(machine->attachment.context);
++        machine->cpu_profile == X86_CORE_CPU_PROFILE_80486SX);
+@@ -225 +223 @@
+-            if ((!x86_core_machine_dma_hold_requested(machine) ||
++            if ((!x86_core_machine_dma_hold_supported(machine) ||
+@@ -232 +230,3 @@
+-    } else if (dma_ticks != 0u && x86_core_machine_dma_hold_requested(machine) &&
++    } else if (dma_ticks != 0u && x86_core_machine_dma_hold_supported(machine) &&
++        machine->attachment.dma_request != LIB_NULL &&
++        machine->attachment.dma_request(machine->attachment.context) &&

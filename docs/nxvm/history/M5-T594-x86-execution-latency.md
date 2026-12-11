@@ -1056,3 +1056,18 @@ test matrices pass without skips, owned cleanup is verified, and the worktree
 is clean before this governance record. S34 closes under standing automatic
 acceptance. T594 remains open; structural benefits are established without
 claiming an unmeasured Windows desktop speedup or exhaustive ISA certification.
+
+### S35 research delivery
+
+The retained native desktop observer runs published x64/x86 executables with
+private copied inputs and reaches the same visually reviewed complete icon
+region. A separate current-code x64 sampling run ranks generic execution,
+scheduler, DMA and keyboard locations without claiming inclusive costs.
+See [the research evidence](../etc/evidence/t594-s35-desktop-reassessment.md).
+
+One bounded DMA request-reuse design is selected for S36 after both widths pass
+reference/candidate screens of the existing executor fixture, including AMD.
+The unchanged grant outcomes require two rather than three request observations.
+Shared production and all sixteen deployed artifact hashes remain unchanged.
+Research acceptance still requires final actual-change review, owned cleanup,
+commit and verified push. T594 remains open.

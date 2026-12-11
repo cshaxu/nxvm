@@ -51,3 +51,14 @@ copied into this repository.
   integration investigation.  Do not version generated media or logs.
 - `prepare_ob300_disk.py` restores an owner-supplied OmniBook C backup to
   a new external disk image. See the [MyOB300 asset guide](../../assets/myob300/README.md).
+- [`desktop_probe.py`](../../test/app-myob300/integration/desktop_probe.py)
+  observes the real MyOB300 Window on a private, unswitched desktop. Supply
+  `--exe`, `--ini`, `--card`, `--disk`, `--cmos`, and a new `--work` directory
+  inside the admitted task's scratch area. It copies inputs, uses overlay disk
+  writes, captures client images, and verifies pause/resume/exit and original
+  input hashes. `--seconds` bounds observation to 1-300 seconds; native calls
+  still require the task runner's external lifetime budget. Run it hidden.
+  Optional `--complete-crc` selects a previously visually verified icon-region
+  endpoint. `--sample-rip` samples the x64 CPU-active native thread and changes
+  timing; report that run separately from unprofiled receiving. Neither pixel
+  equality nor host-PC samples prove identical guest work or inclusive costs.
