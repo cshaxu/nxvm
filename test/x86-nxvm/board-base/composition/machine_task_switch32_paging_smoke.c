@@ -129,7 +129,9 @@ static lib_i32 install(x86_core_machine *machine, lib_bool fault_case,
     if (pending_irq) return write_bytes(machine, IDT_BASE + 0x21u * 8u, irq_gate,
         sizeof(irq_gate)) && write_bytes(machine, KERNEL_BASE + 0x180u,
         halt, sizeof(halt));
+    /* Incoming descriptor loads use the new directory, including the GDT. */
     return write_u32(machine, 0x4000u, 0xc003u) &&
+        write_u32(machine, 0xc000u, 0x0003u) &&
         write_u32(machine, 0xc000u + 2u * 4u, 0xb003u) &&
         write_bytes(machine, 0xb100u, target_code, sizeof(target_code));
 }

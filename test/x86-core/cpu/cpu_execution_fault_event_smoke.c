@@ -460,14 +460,13 @@ static lib_bool cpu_286_double_fault_task(lib_bool double_fault)
 
 static lib_bool cpu_page_delivery_case(x86_core_cpu_profile profile, lib_u8 scenario)
 {
-    const lib_bool sx = profile == X86_CORE_CPU_PROFILE_80486SX;
     const lib_bool page_first = scenario >= 2u;
     const lib_bool missing_descriptor = scenario != 0u;
-    const lib_bool double_fault = scenario == 2u || (sx && scenario == 3u);
-    const lib_bool delivered_page = page_first || (sx && scenario == 1u);
-    const lib_u32 expected_error = !sx && scenario == 3u ? 2u : 0u;
+    const lib_bool double_fault = scenario == 2u || scenario == 3u;
+    const lib_bool delivered_page = page_first || scenario == 1u;
+    const lib_u32 expected_error = 0u;
     const lib_u16 expected_cs = double_fault ? 8u :
-        sx && scenario == 1u ? 0x1bu : page_first ? 0x1008u : 0x100bu;
+        scenario == 1u ? 0x1bu : page_first ? 0x1008u : 0x100bu;
     const lib_u16 expected_frame_cs = page_first ? 8u : 0x0bu;
     const lib_u8 descriptor[] = {0xffu,0xffu,0u,0x20u,0u,
         page_first ? 0x9au : 0xfau,0u,0u};
@@ -522,9 +521,9 @@ static lib_bool cpu_page_delivery_case(x86_core_cpu_profile profile, lib_u8 scen
             delivered_page ? VCPUINS_EXCEPT_PF : VCPUINS_EXCEPT_GP) ||
         state.delivered_exception.exception_code != expected_error ||
         state.delivered_exception.point.eip != 0u ||
-        /* SX's actual missing target-descriptor page faults at linear 1308;
+        /* The missing target-descriptor page faults at linear 1308;
          * GP then PF is serial, while PF then PF requires DF (PRM 9.9.8). */
-        state.cpu.data.cr2 != (sx && (scenario == 1u || scenario == 3u) ?
+        state.cpu.data.cr2 != ((scenario == 1u || scenario == 3u) ?
             0x1308u : page_first ? 0x1000u : 0u) ||
         state.cpu.data.eip != (double_fault ? 0x400u : delivered_page ? 0x300u : 0x100u) ||
         state.cpu.data.cs.selector != expected_cs ||

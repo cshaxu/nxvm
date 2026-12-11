@@ -802,6 +802,14 @@ static void _kma_tlb_fill(x86_core_cpu_execution_context *context,
     const lib_u8 set = (linear >> 12u) & (X86_CPU_TLB_SETS - 1u);
     lib_u8 way = _kma_tlb_way(context, linear);
 
+    if (way == X86_CPU_TLB_WAYS &&
+        context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX) {
+        for (lib_u8 candidate = 0u; candidate < X86_CPU_TLB_WAYS; ++candidate)
+            if (!context->tlb[set][candidate].valid) {
+                way = candidate;
+                break;
+            }
+    }
     if (way == X86_CPU_TLB_WAYS)
         way = _kma_tlb_replacement(context->tlb_lru[set]);
     context->tlb[set][way] = (cpu_tlb_entry) {
@@ -817,6 +825,7 @@ static void _kma_tlb_test(x86_core_cpu_execution_context *context,
     const lib_u8 set = (command >> 12u) & (X86_CPU_TLB_SETS - 1u);
     const lib_u32 linear = command & VCPU_CR3_BASE;
     const lib_u32 data = cpu_state.data.tr7;
+    const lib_bool is_486 = context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX;
     const lib_bool valid = (command & 0x800u) != 0u;
     lib_u8 way, matches = 0u, found = 0u;
 
@@ -830,8 +839,8 @@ static void _kma_tlb_test(x86_core_cpu_execution_context *context,
             .attributes = ((command & 0x400u) ? 0x40u : 0u) |
                 ((command & 0x100u) ? 4u : 0u) |
                 ((command & 0x40u) ? 2u : 0u) |
-                ((data & 0x800u) ? 0x10u : 0u) |
-                ((data & 0x400u) ? 8u : 0u),
+                ((is_486 && (data & 0x800u)) ? 0x10u : 0u) |
+                ((is_486 && (data & 0x400u)) ? 8u : 0u),
             .valid = valid};
         _kma_tlb_touch(context, set, way);
         return;
@@ -851,8 +860,8 @@ static void _kma_tlb_test(x86_core_cpu_execution_context *context,
         if (match) { found = way; ++matches; }
     }
     /* Duplicate tags and invalid-tag initialization are not defined tests. */
-    cpu_state.data.tr7 = (data & ~0x390u) |
-        ((lib_u32)context->tlb_lru[set] << 7u);
+    cpu_state.data.tr7 = is_486 ? (data & ~0x390u) |
+        ((lib_u32)context->tlb_lru[set] << 7u) : data & 0xfffff00cu;
     if (matches == 1u)
     {
         const cpu_tlb_entry *entry = &context->tlb[set][found];
@@ -863,9 +872,9 @@ static void _kma_tlb_test(x86_core_cpu_execution_context *context,
             ((attributes & 4u) ? 0x100u : 0x80u) |
             ((attributes & 2u) ? 0x40u : 0x20u);
         cpu_state.data.tr7 = entry->physical |
-            ((attributes & 0x10u) ? 0x800u : 0u) |
-            ((attributes & 8u) ? 0x400u : 0u) |
-            ((lib_u32)context->tlb_lru[set] << 7u) |
+            ((is_486 && (attributes & 0x10u)) ? 0x800u : 0u) |
+            ((is_486 && (attributes & 8u)) ? 0x400u : 0u) |
+            (is_486 ? (lib_u32)context->tlb_lru[set] << 7u : 0u) |
             0x10u | ((lib_u32)found << 2u);
         _kma_tlb_touch(context, set, found);
     }
@@ -964,35 +973,33 @@ static void _kma_prepare_physical_linear(x86_core_cpu_execution_context *context
         CPU_TRACE_CALL_END;
         return;
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
+    const lib_u8 set = (linear >> 12u) & (X86_CPU_TLB_SETS - 1u);
+    const lib_u8 way = _kma_tlb_way(context, linear);
+
+    if (way != X86_CPU_TLB_WAYS)
     {
-        const lib_u8 set = (linear >> 12u) & (X86_CPU_TLB_SETS - 1u);
-        const lib_u8 way = _kma_tlb_way(context, linear);
+        const cpu_tlb_entry *entry = &_kma_read_source(context)->tlb[set][way];
+        const lib_bool user = vpl == 3u;
+        const lib_bool protected_write = user ||
+            (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+             (cpu_state.data.cr0 & VCPU_CR0_WP) != 0u);
 
-        if (way != X86_CPU_TLB_WAYS)
+        if ((user && !_GetPageEntry_US(entry->attributes)) ||
+            (write && protected_write && !_IsPageEntryWritable(entry->attributes)))
         {
-            const cpu_tlb_entry *entry = &_kma_read_source(context)->tlb[set][way];
-            const lib_bool user = vpl == 3u;
-            const lib_bool protected_write = user ||
-                (cpu_state.data.cr0 & VCPU_CR0_WP) != 0u;
-
-            if ((user && !_GetPageEntry_US(entry->attributes)) ||
-                (write && protected_write && !_IsPageEntryWritable(entry->attributes)))
-            {
-                cpu_state.data.cr2 = linear;
-                CPU_TRACE_CHECK_RETURN(_SetExcept_PF(_MakePageFaultErrorCode(1, write, user)));
-            }
-            /* A first write to a clean translation must publish the page-table
-             * Dirty bit through the ordinary walk, not a stored host pointer. */
-            if (!write || (entry->attributes & 0x40u) != 0u)
-            {
-                translation->physical = entry->physical + _GetLinear_Offset(linear);
-                translation->attributes = entry->attributes;
-                translation->paging = LIB_TRUE;
-                translation->tlb_hit = LIB_TRUE;
-                CPU_TRACE_CALL_END;
-                return;
-            }
+            cpu_state.data.cr2 = linear;
+            CPU_TRACE_CHECK_RETURN(_SetExcept_PF(_MakePageFaultErrorCode(1, write, user)));
+        }
+        /* A first write to a clean translation must publish the page-table
+         * Dirty bit through the ordinary walk, not a stored host pointer. */
+        if (!write || (entry->attributes & 0x40u) != 0u)
+        {
+            translation->physical = entry->physical + _GetLinear_Offset(linear);
+            translation->attributes = entry->attributes;
+            translation->paging = LIB_TRUE;
+            translation->tlb_hit = LIB_TRUE;
+            CPU_TRACE_CALL_END;
+            return;
         }
     }
     ppde = _GetCR3_Base + _GetLinear_Dir(linear) * 4;
@@ -1124,11 +1131,10 @@ static void _kma_commit_physical_linear(x86_core_cpu_execution_context *context,
         CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, translation->ppte,
             X86_CPU_REFERENCE_OF(translation->cpte), 4, X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE, translation->cpde));
     }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
-        _kma_tlb_fill(context, translation->linear, translation->physical,
-            translation->attributes | (write ? 0x40u : 0u));
+    _kma_tlb_fill(context, translation->linear, translation->physical,
+        translation->attributes | (write ? 0x40u : 0u));
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
         ++instruction_state.data.access_timing.tlb_walks[translation->timing_update_attempts];
-    }
     CPU_TRACE_CALL_END;
 }
 
@@ -1730,8 +1736,7 @@ static void _m_write_shift(x86_core_cpu_execution_context *context,
 
 /* segment accessing unit: _s_ */
 /* kernel segment accessing */
-/* Intel486 PRM 5.2.5 places GDT/IDT in linear memory. Earlier profiles retain
- * their existing table-access contract pending their own qualification. */
+/* 386/486 descriptor-table bases are linear addresses, subject to paging. */
 static void _ksa_read_table(x86_core_cpu_execution_context *context,
     t_cpu_data_sreg *rtable, lib_u32 offset, lib_uptr rdata, lib_u8 byte)
 {
@@ -1740,7 +1745,7 @@ static void _ksa_read_table(x86_core_cpu_execution_context *context,
         rtable->base;
 
     CPU_TRACE_CALL_BEGIN("_ksa_read_table");
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
+    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
         CPU_TRACE_CHECK_RETURN(_kma_read_linear(context, base + offset,
             rdata, byte, 0u));
     else
@@ -1752,7 +1757,7 @@ static void _ksa_write_table(x86_core_cpu_execution_context *context,
     t_cpu_data_sreg *rtable, lib_u32 offset, lib_uptr rdata, lib_u8 byte)
 {
     CPU_TRACE_CALL_BEGIN("_ksa_write_table");
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
+    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
         CPU_TRACE_CHECK_RETURN(_kma_write_linear(context, rtable->base + offset,
             rdata, byte, 0u));
     else
@@ -5826,8 +5831,12 @@ static void _ser_task_transition_tss_plan(
     if (new_is_32) {
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
             CPU_TRACE_CHECK_RETURN(_s_write_cr3(context, incoming32.cr3));
-        else
+        else {
+            /* Unlike MOV CR3, a same-directory 386 task switch retains TLB. */
+            if (cpu_state.data.cr3 != incoming32.cr3)
+                x86_core_cpu_execution_invalidate_tlb(context);
             cpu_state.data.cr3 = incoming32.cr3;
+        }
         cpu_state.data.eip = incoming32.eip;
         cpu_state.data.eflags = _e_eflags_load(context, incoming32.eflags);
         _WriteGPR32(eax) = incoming32.eax;
@@ -17558,7 +17567,13 @@ static void MOV_TR_R32(x86_core_cpu_execution_context *context)
         CPU_TRACE_BLOCK_END;
     }
     CPU_TRACE_CHECK_RETURN(_d_modrm_treg(context));
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
+    if (instruction_state.data.rr == (lib_uptr)&cpu_state.data.tr6)
+        _kma_tlb_test(context, X86_CPU_MASK_U32(instruction_state.data.crm));
+    else if (instruction_state.data.rr == (lib_uptr)&cpu_state.data.tr7)
+        cpu_state.data.tr7 = X86_CPU_MASK_U32(instruction_state.data.crm) &
+            (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX ?
+                0xfffffc1cu : 0xfffff01cu);
+    else
     {
         if (instruction_state.data.rr == (lib_uptr)&cpu_state.data.tr3) {
             cpu_state.data.tr3 = X86_CPU_MASK_U32(instruction_state.data.crm);
@@ -17567,15 +17582,6 @@ static void MOV_TR_R32(x86_core_cpu_execution_context *context)
             cpu_state.data.tr4 = X86_CPU_MASK_U32(instruction_state.data.crm);
         else if (instruction_state.data.rr == (lib_uptr)&cpu_state.data.tr5)
             _kma_cache_test(context, X86_CPU_MASK_U32(instruction_state.data.crm));
-        else if (instruction_state.data.rr == (lib_uptr)&cpu_state.data.tr6)
-            _kma_tlb_test(context, X86_CPU_MASK_U32(instruction_state.data.crm));
-        else
-            cpu_state.data.tr7 = X86_CPU_MASK_U32(instruction_state.data.crm) & 0xfffffc1cu;
-    }
-    else
-    {
-        CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, instruction_state.data.rr,
-            X86_CPU_REFERENCE_OF(instruction_state.data.crm), 4));
     }
     CPU_TRACE_CALL_END;
 }
@@ -19081,8 +19087,7 @@ lib_u8 x86_core_cpu_execution_preview_lexeme(
     preview.diagnostic_provider = LIB_NULL;
     preview.diagnostic_context = LIB_NULL;
     preview.preview_mode = LIB_TRUE;
-    preview.preview_memory_source = context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX ?
-        context : LIB_NULL;
+    preview.preview_memory_source = context;
     ExecFetchBoundary(&preview);
     ExecPrefetch(&preview);
     if (preview_instructions.data.except) return LIB_FALSE;

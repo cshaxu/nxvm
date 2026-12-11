@@ -41,11 +41,12 @@ static lib_bool tlb_lookup(cpu_instruction_fixture *fixture,
     return LIB_TRUE;
 }
 
-static void tlb_prepare_paging(cpu_instruction_fixture *fixture)
+static void tlb_prepare_paging(cpu_instruction_fixture *fixture,
+    x86_core_cpu_profile profile)
 {
     lib_u32 entry = 0x2007u;
 
-    cpu_instruction_prepare(fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(fixture, profile);
     fixture->cpu.data.cr0 |= VCPU_CR0_PE | VCPU_CR0_PG;
     fixture->cpu.data.cr3 = 0x1000u;
     fixture->cpu.data.ds.limit = LIB_UINT32_MAX;
@@ -278,7 +279,7 @@ static lib_bool tlb_failed_fetch_and_commit(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         t_cpu before, after;
 
-        tlb_prepare_paging(fixture);
+        tlb_prepare_paging(fixture, X86_CORE_CPU_PROFILE_80486SX);
         fixture->execution.bus = &tlb_probe_bus;
         fixture->execution.bus_context = &probe;
         probe.fail_table_write = LIB_TRUE;
@@ -372,28 +373,28 @@ static lib_bool tlb_invlpg_rejections(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_all_sets_ways(void)
+static lib_bool tlb_all_sets_ways(x86_core_cpu_profile profile)
 {
     for (lib_u8 set = 0u; set < 8u; ++set) {
         for (lib_u8 way = 0u; way < 4u; ++way) {
             cpu_instruction_fixture fixture;
             const lib_u32 linear = 0x40000u + (set << 12u) + (way << 15u);
             const lib_u32 physical = 0x30000u + (set << 12u) + (way << 15u);
-            const lib_u32 cache_bits = ((way & 1u) ? 0x800u : 0u) |
-                ((way & 2u) ? 0x400u : 0u);
+            const lib_u32 cache_bits = profile == X86_CORE_CPU_PROFILE_80486SX ?
+                ((way & 1u) ? 0x800u : 0u) | ((way & 2u) ? 0x400u : 0u) : 0u;
             const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF | 2u;
             const lib_u8 read[] = {0x67u, 0xa0u, (lib_u8)linear,
                 (lib_u8)(linear >> 8u), (lib_u8)(linear >> 16u),
                 (lib_u8)(linear >> 24u)};
             lib_u32 result = 0u;
 
-            tlb_prepare_paging(&fixture);
+            tlb_prepare_paging(&fixture, profile);
             fixture.cpu.data.eflags = flags;
             fixture.memory[physical] = (lib_u8)(0x80u + set * 4u + way);
             fixture.memory[linear] = 0x5au;
             if (!tlb_write_test(&fixture, linear | 0xd40u,
                     physical | cache_bits | 0x10u | (way << 2u)) ||
-                !tlb_lookup(&fixture, linear | 0xfe0u, &result) ||
+                !tlb_lookup(&fixture, linear | 0xd40u, &result) ||
                 (result & 0xfffffc1cu) !=
                     (physical | cache_bits | 0x10u | (way << 2u)) ||
                 !tlb_run(&fixture, read, sizeof(read)) ||
@@ -411,11 +412,11 @@ static lib_bool tlb_all_sets_ways(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_attribute_matching(void)
+static lib_bool tlb_attribute_matching(x86_core_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, profile);
     for (lib_u8 attributes = 0u; attributes < 8u; ++attributes) {
         const lib_u32 command = 0x41000u | 0x800u |
             ((attributes & 4u) ? 0x400u : 0x200u) |
@@ -428,6 +429,9 @@ static lib_bool tlb_attribute_matching(void)
             const lib_u8 dirty = (pairs >> 4u) & 3u;
             const lib_u8 user = (pairs >> 2u) & 3u;
             const lib_u8 writable = pairs & 3u;
+            if (profile != X86_CORE_CPU_PROFILE_80486SX &&
+                (dirty == 0u || dirty == 3u || user == 0u || user == 3u ||
+                 writable == 0u || writable == 3u)) continue;
             const lib_bool expected =
                 (dirty & ((attributes & 4u) ? 2u : 1u)) &&
                 (user & ((attributes & 2u) ? 2u : 1u)) &&
@@ -489,7 +493,7 @@ static lib_bool tlb_replacement_and_invalidation(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_walk_preview_and_debug(void)
+static lib_bool tlb_walk_preview_and_debug(x86_core_cpu_profile profile)
 {
     static const lib_u8 read[] = {0x67u, 0xa0u, 0u, 0u, 4u, 0u};
     static const lib_u8 invalidate[] = {0x67u, 0x0fu, 0x01u, 0x3du,
@@ -500,11 +504,11 @@ static lib_bool tlb_walk_preview_and_debug(void)
     x86_core_cpu_debug_register_patch patch = {0};
     lib_u32 result, entry = 0x30007u;
 
-    tlb_prepare_paging(&fixture);
+    tlb_prepare_paging(&fixture, profile);
     fixture.memory[0x40000u] = 0x90u;
     fixture.memory[0x30000u] = 0xb8u;
     if (!tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u ||
-        !tlb_lookup(&fixture, 0x40fe0u, &result) ||
+        !tlb_lookup(&fixture, 0x40b40u, &result) ||
         (result & 0xfffff010u) != 0x40010u) return LIB_FALSE;
     lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
     if (!tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u)
@@ -522,7 +526,11 @@ static lib_bool tlb_walk_preview_and_debug(void)
     lib_memory_copy(&result, fixture.memory + 0x2100u, sizeof(result));
     if (result != entry) return LIB_FALSE;
     fixture.cpu.data.cs.base = 0u;
-    if (!tlb_run(&fixture, invalidate, sizeof(invalidate)) ||
+    static const lib_u8 reload[] = {0x0fu, 0x22u, 0xd8u};
+    fixture.cpu.data.eax = fixture.cpu.data.cr3;
+    if (!(profile == X86_CORE_CPU_PROFILE_80486SX ?
+            tlb_run(&fixture, invalidate, sizeof(invalidate)) :
+            tlb_run(&fixture, reload, sizeof(reload))) ||
         !tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0xb8u)
         return LIB_FALSE;
     entry = 0x40007u;
@@ -555,22 +563,22 @@ static lib_bool tlb_walk_preview_and_debug(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_dirty_transition(void)
+static lib_bool tlb_dirty_transition(x86_core_cpu_profile profile)
 {
     static const lib_u8 read[] = {0x67u, 0xa0u, 0u, 0u, 4u, 0u};
     static const lib_u8 write[] = {0x67u, 0xa2u, 0u, 0u, 4u, 0u};
     cpu_instruction_fixture fixture;
     lib_u32 entry, result, writes;
 
-    tlb_prepare_paging(&fixture);
+    tlb_prepare_paging(&fixture, profile);
     if (!tlb_run(&fixture, read, sizeof(read)) ||
-        !tlb_lookup(&fixture, 0x40be0u, &result) || !(result & 0x10u))
+        !tlb_lookup(&fixture, 0x40b40u, &result) || !(result & 0x10u))
         return LIB_FALSE;
     fixture.cpu.data.al = 0x5cu;
     if (!tlb_run(&fixture, write, sizeof(write)) || fixture.memory[0x40000u] != 0x5cu)
         return LIB_FALSE;
     lib_memory_copy(&entry, fixture.memory + 0x2100u, sizeof(entry));
-    if (!(entry & 0x40u) || !tlb_lookup(&fixture, 0x40de0u, &result) ||
+    if (!(entry & 0x40u) || !tlb_lookup(&fixture, 0x40d40u, &result) ||
         !(result & 0x10u)) return LIB_FALSE;
     /* Clearing memory D without invalidation must not clear cached D or
      * provoke repeated table updates on an already-dirty translation. */
@@ -581,7 +589,70 @@ static lib_bool tlb_dirty_transition(void)
     if (!tlb_run(&fixture, write, sizeof(write)) || fixture.writes != writes + 1u ||
         fixture.memory[0x40000u] != 0x6du) return LIB_FALSE;
     lib_memory_copy(&result, fixture.memory + 0x2100u, sizeof(result));
-    return result == entry;
+    if (result != entry) return LIB_FALSE;
+    /* A cached clean translation must rewalk on its first write, including
+     * a guest page-table remap made since the read. */
+    tlb_prepare_paging(&fixture, profile);
+    if (!tlb_run(&fixture, read, sizeof(read))) return LIB_FALSE;
+    entry = 0x30007u;
+    lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
+    fixture.cpu.data.al = 0x71u;
+    if (!tlb_run(&fixture, write, sizeof(write)) ||
+        fixture.memory[0x30000u] != 0x71u || fixture.memory[0x40000u] != 0u)
+        return LIB_FALSE;
+    lib_memory_copy(&result, fixture.memory + 0x2100u, sizeof(result));
+    if ((result & 0x60u) != 0x60u) return LIB_FALSE;
+    /* A non-present walk must not install a negative translation. */
+    tlb_prepare_paging(&fixture, profile);
+    entry = 0u;
+    lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
+    lib_u8 value = 0u;
+    if (!x86_core_cpu_execution_read_linear(&fixture.execution, 0x40000u,
+            (lib_uptr)&value, 1u)) return LIB_FALSE;
+    entry = 0x40007u;
+    fixture.memory[0x40000u] = 0x5au;
+    lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
+    return !x86_core_cpu_execution_read_linear(&fixture.execution, 0x40000u,
+        (lib_uptr)&value, 1u) && value == 0x5au;
+}
+
+static lib_bool tlb_cached_permissions(x86_core_cpu_profile profile)
+{
+    for (lib_u8 flags = 0u; flags < 16u; ++flags) {
+        cpu_instruction_fixture fixture;
+        const lib_bool user = (flags & 1u) != 0u;
+        const lib_bool write = (flags & 2u) != 0u;
+        const lib_bool user_page = (flags & 4u) != 0u;
+        const lib_bool writable = (flags & 8u) != 0u;
+        const lib_bool denied = (user && !user_page) ||
+            (write && !writable && (user || profile == X86_CORE_CPU_PROFILE_80486SX));
+        const lib_u32 entry = 0x40001u | (user_page ? 4u : 0u) |
+            (writable ? 2u : 0u);
+        const lib_u8 code[] = {0x67u, write ? 0xa2u : 0xa0u, 0u, 0u, 4u, 0u};
+        lib_u8 value = 0u;
+
+        tlb_prepare_paging(&fixture, profile);
+        fixture.memory[0x40000u] = 0x5au;
+        lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
+        if (x86_core_cpu_execution_read_linear(&fixture.execution, 0x40000u,
+                (lib_uptr)&value, 1u) || value != 0x5au) return LIB_FALSE;
+        if (profile == X86_CORE_CPU_PROFILE_80486SX) fixture.cpu.data.cr0 |= VCPU_CR0_WP;
+        if (user) {
+            fixture.cpu.data.cs.selector = 3u;
+            fixture.cpu.data.cs.dpl = 3u;
+            fixture.cpu.data.ds.selector = 0x13u;
+            fixture.cpu.data.ds.dpl = 3u;
+        }
+        fixture.cpu.data.al = 0x6bu;
+        if (tlb_run(&fixture, code, sizeof(code)) == denied ||
+            (denied && fixture.cpu.data.cr2 != 0x40000u) ||
+            fixture.memory[0x40000u] != (write && !denied ? 0x6bu : 0x5au)) {
+            lib_c_fprintf(lib_c_stderr, "TLB permission profile=%u flags=%u cr2=%x\n",
+                (unsigned)profile, (unsigned)flags, fixture.cpu.data.cr2);
+            return LIB_FALSE;
+        }
+    }
+    return LIB_TRUE;
 }
 
 int main(void)
@@ -592,26 +663,24 @@ int main(void)
         lib_c_fprintf(lib_c_stderr, "TLB stage=forms-failure\n");
         return 1;
     }
-    if (!tlb_all_sets_ways()) {
-        lib_c_fprintf(lib_c_stderr, "TLB stage=sets-ways\n");
-        return 1;
-    }
-    if (!tlb_attribute_matching()) {
-        lib_c_fprintf(lib_c_stderr, "TLB stage=attributes\n");
-        return 1;
-    }
     if (!tlb_replacement_and_invalidation()) {
         lib_c_fprintf(lib_c_stderr, "TLB stage=replacement-invalidation\n");
         return 1;
     }
-    if (!tlb_walk_preview_and_debug()) {
-        lib_c_fprintf(lib_c_stderr, "TLB stage=walk-preview-debug\n");
-        return 1;
+    static const x86_core_cpu_profile profiles[] = {
+        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_AM386SXLV,
+        X86_CORE_CPU_PROFILE_80486SX};
+    for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
+        if (!tlb_all_sets_ways(profiles[index]) ||
+            !tlb_attribute_matching(profiles[index]) ||
+            !tlb_cached_permissions(profiles[index]) ||
+            !tlb_walk_preview_and_debug(profiles[index]) ||
+            !tlb_dirty_transition(profiles[index])) {
+            lib_c_fprintf(lib_c_stderr, "TLB stage=walk-dirty-preview-debug profile=%u\n",
+                (unsigned)profiles[index]);
+            return 1;
+        }
     }
-    if (!tlb_dirty_transition()) {
-        lib_c_fprintf(lib_c_stderr, "TLB stage=dirty-transition\n");
-        return 1;
-    }
-    lib_c_fprintf(lib_c_stdout, "80486:TLB:OK\n");
+    lib_c_fprintf(lib_c_stdout, "CPU:TLB:OK\n");
     return 0;
 }

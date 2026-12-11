@@ -17,6 +17,15 @@ firmware detection without adding an FPU; undocumented bus values are not
 claimed silicon-exact. EM/TS still cause #NM, WAIT retains its own predicate,
 and earlier CPU/FPU personalities are unchanged.
 
+80386, AM386SXLV and 486 paging use one CPU-owned, 32-entry translation
+cache. Cached permissions and first-write Dirty publication use the ordinary
+page walker; MOV CR3, paging transitions, reset and SMM retain explicit
+invalidation. A 386 task switch retains translations only for the same CR3.
+Preview borrows the live cache read-only. TR6/TR7 access that same owner, with
+486-specific fields kept separate. GDT/IDT bases use linear translation.
+AMD family applicability and unsourced replacement choices are L2, not a
+new silicon-exact cycle or replacement claim.
+
 Only Lib Types and this package are allowed dependencies. CPU may consume FPU's
 public interface; FPU does not depend on CPU. Machine consumes their public
 contracts and owns the single guest timeline, bus transactions, memory/port

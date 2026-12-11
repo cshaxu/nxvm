@@ -1,8 +1,8 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file.h"
 
-/* Retained 386 storage behavior, not proof of 486 cache/TLB test operations. */
-static lib_bool test_register_retained_transfers(void)
+/* Instruction forms and register fields; cache effects live in cpu_tlb_smoke. */
+static lib_bool test_register_transfers(void)
 {
     for (lib_u8 mode = 0u; mode != 4u; ++mode) {
         const lib_bool code32 = (mode & 1u) != 0u;
@@ -17,9 +17,9 @@ static lib_bool test_register_retained_transfers(void)
                     cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
                     fixture.cpu.data.cs.seg.exec.defsize = code32;
                     if (mode >= 2u) fixture.cpu.data.cr0 |= VCPU_CR0_PE;
-                    fixture.cpu.data.eax = 0x12345678u;
+                    fixture.cpu.data.eax = reg == 6u ? 0x12345b40u : 0x12345014u;
                     fixture.cpu.data.tr6 = 0x87654321u;
-                    fixture.cpu.data.tr7 = 0xabcdef01u;
+                    fixture.cpu.data.tr7 = 0xabcde014u;
                     fixture.cpu.data.eflags = 0x8d7u;
                     if (prefixes & 1u) code[bytes++] = 0x66u;
                     if (prefixes & 2u) code[bytes++] = 0x67u;
@@ -200,7 +200,7 @@ static lib_bool test_register_failed_fetch(void)
 
 int main(void)
 {
-    if (!test_register_retained_transfers() || !test_register_invalid_forms() ||
+    if (!test_register_transfers() || !test_register_invalid_forms() ||
         !test_register_privilege() || !test_register_failed_fetch()) {
         lib_c_fprintf(lib_c_stderr, "CPU-TEST-REGISTER:FAIL\n");
         return 1;

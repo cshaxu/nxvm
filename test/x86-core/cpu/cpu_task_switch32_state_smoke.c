@@ -1065,11 +1065,71 @@ static lib_bool task32_test_vm86_entry_faults(void)
     return LIB_TRUE;
 }
 
+static lib_bool task32_test_translation_context(x86_core_cpu_profile profile,
+    lib_bool different_directory)
+{
+    cpu_instruction_fixture fixture;
+    const lib_u32 incoming_cr3 = different_directory ? 0x12000u : 0x10000u;
+    lib_u32 entry;
+    lib_u8 value = 0u;
+
+    task32_prepare(&fixture, profile, TASK32_DIRECT);
+    for (lib_u8 step = 0u; step < 13u; ++step)
+        x86_core_cpu_execution_refresh(&fixture.execution);
+    for (lib_u32 directory = 0x10000u; directory <= 0x12000u; directory += 0x2000u) {
+        entry = (directory + 0x1000u) | 7u;
+        lib_memory_copy(fixture.memory + directory, &entry, sizeof(entry));
+        for (lib_u32 page = 0u; page < 128u; ++page) {
+            entry = (page << 12u) | 7u;
+            lib_memory_copy(fixture.memory + directory + 0x1000u + page * 4u,
+                &entry, sizeof(entry));
+        }
+    }
+    fixture.cpu.data.cr3 = 0x10000u;
+    fixture.cpu.data.cr0 |= VCPU_CR0_PG;
+    fixture.memory[0x40000u] = 0x11u;
+    fixture.memory[0x50000u] = 0x22u;
+    fixture.memory[0x60000u] = 0x33u;
+    if (x86_core_cpu_execution_read_linear(&fixture.execution, 0x40000u,
+            (lib_uptr)&value, 1u) || value != 0x11u) return LIB_FALSE;
+    /* The old task deliberately retains its cached mapping; the new task
+     * uses a distinct directory and a distinct descriptor page. */
+    entry = 0x50007u;
+    lib_memory_copy(fixture.memory + 0x11100u, &entry, sizeof(entry));
+    entry = 0x60007u;
+    lib_memory_copy(fixture.memory + 0x13100u, &entry, sizeof(entry));
+    lib_memory_copy(fixture.memory + TASK32_B_BASE + 0x1cu,
+        &incoming_cr3, sizeof(incoming_cr3));
+    lib_memory_copy(fixture.memory + 0x70000u, fixture.memory, 0x1000u);
+    fixture.memory[0x70000u + TASK32_GDT_BASE + 0x10u + 3u] = 0u;
+    fixture.memory[0x70000u + TASK32_GDT_BASE + 0x10u + 4u] = 4u;
+    entry = 0x70007u;
+    lib_memory_copy(fixture.memory + 0x13000u, &entry, sizeof(entry));
+    for (lib_u8 step = 0u; step < 20u; ++step)
+        x86_core_cpu_execution_refresh(&fixture.execution);
+    if (!fixture.cpu.data.flagHalt || fixture.fault.valid ||
+        fixture.delivered_exception.valid || fixture.cpu.data.tr.selector != 0x30u ||
+        fixture.cpu.data.cr3 != incoming_cr3 ||
+        fixture.cpu.data.ds.base != (different_directory ? 0x40000u : TASK32_DATA_BASE))
+        return LIB_FALSE;
+    return !x86_core_cpu_execution_read_linear(&fixture.execution, 0x40000u,
+        (lib_uptr)&value, 1u) && value == (different_directory ? 0x33u : 0x11u);
+}
+
 int main(void)
 {
     static const x86_core_cpu_profile profiles[] = {
         X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
     };
+    static const x86_core_cpu_profile paging_profiles[] = {
+        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_AM386SXLV};
+    for (lib_size index = 0u; index < sizeof(paging_profiles) / sizeof(paging_profiles[0]); ++index)
+        for (lib_u8 different = 0u; different < 2u; ++different)
+            if (!task32_test_translation_context(paging_profiles[index], different != 0u)) {
+                lib_c_fprintf(lib_c_stderr, "task32 TLB profile=%u different=%u\n",
+                    (unsigned)paging_profiles[index], (unsigned)different);
+                return 1;
+            }
     if (!task32_test_completion_flags()) return 1;
     if (!task32_test_vm86_entry()) return 1;
     if (!task32_test_vm86_entry_faults()) return 1;

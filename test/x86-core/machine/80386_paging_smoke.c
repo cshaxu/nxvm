@@ -570,10 +570,12 @@ static lib_i32 paging_permission_prepare(paging_machine *state,
     lib_u32 pte_stack, lib_i32 user, lib_i32 set_reserved_cr0_bit,
     lib_u32 *out_program_eip);
 
-static lib_i32 paging_test_no_stale_translation(void)
+static lib_i32 paging_test_cached_translation(void)
 {
     static const lib_u8 program[] = {
         0x66u, 0x67u, 0x8bu, 0x03u,
+        0x66u, 0x67u, 0x8bu, 0x13u,
+        0x0fu, 0x20u, 0xd9u, 0x0fu, 0x22u, 0xd9u,
         0x66u, 0x67u, 0x8bu, 0x13u
     };
     const lib_u32 entry = TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
@@ -619,11 +621,24 @@ static lib_i32 paging_test_no_stale_translation(void)
         if (!failed) failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (!failed) failed |= diagnostic.first_fault.valid || cpu.eax != first_value ||
-            cpu.edx != second_value || cpu.eip != 8u ||
+            cpu.edx != first_value || cpu.eip != 8u ||
             cpu.cr3 != TEST_PAGE_DIRECTORY || cpu.eflags !=
                 0x00000002u || !paging_permission_read(state.machine,
                 TEST_PAGE_TABLE_SECOND + 3u * 4u, &pte, sizeof(pte)) ||
-            pte != (replacement | TEST_PAGE_ACCESSED);
+            pte != replacement;
+    }
+    if (!failed) {
+        /* Reloading the same CR3, not editing the PTE alone, publishes the
+         * replacement translation to subsequent guest accesses. */
+        failed |= x86_core_machine_run(state.machine,
+            (x86_core_machine_run_budget){3u, 0u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+            x86_core_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
+        if (!failed) failed |= cpu.edx != second_value || cpu.eip != sizeof(program) ||
+            cpu.cr3 != TEST_PAGE_DIRECTORY ||
+            !paging_permission_read(state.machine, TEST_PAGE_TABLE_SECOND + 3u * 4u,
+                &pte, sizeof(pte)) || pte != (replacement | TEST_PAGE_ACCESSED);
     }
     x86_core_machine_destroy(state.machine);
     return failed;
@@ -1244,16 +1259,16 @@ lib_i32 main(void)
     const lib_i32 delivered = paging_test_delivered_page_fault();
     const lib_i32 faults = paging_test_page_faults();
     const lib_i32 cr3_reload = paging_test_cr3_directory_reload();
-    const lib_i32 no_stale_translation = paging_test_no_stale_translation();
+    const lib_i32 cached_translation = paging_test_cached_translation();
     const lib_i32 permissions = paging_test_permissions();
     const lib_i32 cross_page = paging_test_cross_page();
 
     if (valid || sxlv || delivered || faults ||
-        cr3_reload || no_stale_translation || permissions || cross_page) {
+        cr3_reload || cached_translation || permissions || cross_page) {
         lib_c_fprintf(lib_c_stderr,
             "I386-PAGING:FAIL valid=%d sxlv=%d delivered=%d faults=%d cr3=%d stale=%d permissions=%d cross=%d\n",
             valid, sxlv, delivered, faults,
-            cr3_reload, no_stale_translation, permissions, cross_page);
+            cr3_reload, cached_translation, permissions, cross_page);
         return 1;
     }
     lib_c_printf("I386-PAGING:OK\n");

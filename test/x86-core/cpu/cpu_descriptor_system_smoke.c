@@ -557,7 +557,7 @@ static lib_i32 descriptor_test_c7_segment_override_real_mode(void)
     return observed == 0xffffu;
 }
 
-static lib_i32 descriptor_test_paged_physical_gdt(void)
+static lib_i32 descriptor_test_paged_linear_gdt(void)
 {
     static const lib_u8 code[] = {0x8eu,0xd8u,0xf4u};
     static const lib_u8 gdt[] = {
@@ -573,7 +573,9 @@ static lib_i32 descriptor_test_paged_physical_gdt(void)
     descriptor_set_tables(&state, 0x00008000u, (lib_u16)(sizeof(gdt) - 1u),
         0u, 0u);
     lib_memory_copy(state.memory, code, sizeof(code));
-    lib_memory_copy(state.memory + 0x8000u, gdt, sizeof(gdt));
+    lib_memory_copy(state.memory + 0x9000u, gdt, sizeof(gdt));
+    lib_memory_copy(state.memory + 0x2020u, (const lib_u32[]){0x00009003u},
+        sizeof(lib_u32));
     lib_memory_copy(state.memory + 0x1000u, (const lib_u32[]){0x00002003u},
         sizeof(lib_u32));
     lib_memory_copy(state.memory + 0x2000u, (const lib_u32[]){0x00000003u},
@@ -583,8 +585,9 @@ static lib_i32 descriptor_test_paged_physical_gdt(void)
     state.cpu.data.cr0 |= VCPU_CR0_PG;
     return descriptor_run(&state, code, sizeof(code), &after) &&
         after.data.ds.selector == 0x0010u &&
-        state.memory[0x8000u + 16u + 5u] == 0x93u &&
-        state.memory[0x2000u + 8u * sizeof(lib_u32)] == 0u;
+        state.memory[0x9000u + 16u + 5u] == 0x93u &&
+        state.memory[0x8000u + 16u + 5u] == 0u &&
+        (state.memory[0x2020u] & 0x60u) == 0x60u;
 }
 
 static lib_bool descriptor_test_selector_fault_vectors(x86_core_cpu_profile profile)
@@ -793,7 +796,7 @@ lib_i32 main(void)
     };
 
     if (!descriptor_test_c7_segment_override_real_mode() ||
-        !descriptor_test_paged_physical_gdt()) return 1;
+        !descriptor_test_paged_linear_gdt()) return 1;
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
         const lib_i32 stores = descriptor_test_store_layout(profiles[index]);
         const lib_i32 protected_stores = descriptor_test_protected_stores(profiles[index]);
