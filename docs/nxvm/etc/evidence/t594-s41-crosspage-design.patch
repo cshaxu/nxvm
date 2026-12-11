@@ -1,0 +1,151 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -1399,46 +1399,59 @@
+     }
+     ++data->msize;
+ }
++/* Keep the two-page transaction outside ordinary transfer frames. */
++#if defined(__GNUC__) || defined(__clang__)
++__attribute__((noinline))
++#endif
++static void _kma_transfer_cross_page(x86_core_cpu_execution_context *context,
++    lib_u32 linear, lib_uptr buffer, lib_u8 bytes, lib_u8 vpl, lib_bool write)
++{
++    const lib_u8 first = _GetPageSize - _GetLinear_Offset(linear);
++    const lib_u8 second = bytes - first;
++    lib_u32 physical1 = linear, physical2 = linear + first;
++    lib_u32 attributes1 = 0u, attributes2 = 0u;
++
++    if (_IsPaging) {
++        t_kma_linear_translation translation1, translation2;
++
++        CPU_TRACE_CHECK_RETURN(_kma_prepare_physical_linear(context,
++            linear, first, write, vpl, &translation1));
++        CPU_TRACE_CHECK_RETURN(_kma_prepare_physical_linear(context,
++            linear + first, second, write, vpl, &translation2));
++        CPU_TRACE_CHECK_RETURN(_kma_commit_physical_linear(context, &translation1, write));
++        CPU_TRACE_CHECK_RETURN(_kma_commit_physical_linear(context, &translation2, write));
++        physical1 = translation1.physical;
++        physical2 = translation2.physical;
++        attributes1 = translation1.attributes;
++        attributes2 = translation2.attributes;
++    }
++    if (write) {
++        CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, physical1,
++            buffer, first, context->memory_access_provenance, attributes1));
++        CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, physical2,
++            buffer + first, second, context->memory_access_provenance, attributes2));
++    } else {
++        CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, physical1,
++            buffer, first, context->memory_access_provenance, attributes1));
++        CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, physical2,
++            buffer + first, second, context->memory_access_provenance, attributes2));
++    }
++}
+ /* read content from logical */
+ static void _kma_read_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl)
+ {
+     const lib_u32 misses = instruction_state.data.access_timing.data_misses;
+-    lib_u32 phy1, phy2;
+-    lib_u32 attributes1, attributes2;
+-    lib_u8 byte1, byte2;
+-    CPU_TRACE_CALL_BEGIN("_kma_read_logical");
+-    if (_GetLinear_Offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
+-    {
+-        CPU_TRACE_BLOCK_BEGIN("Linear_Offset(>PageSize)");
+-        byte1 = _GetPageSize - _GetLinear_Offset(linear);
+-        byte2 = byte - byte1;
+-        {
+-            t_kma_linear_translation translation1, translation2;
+-
+-            CPU_TRACE_CHECK_RETURN(_kma_prepare_physical_linear(context,
+-                linear, byte1, 0, vpl, &translation1));
+-            CPU_TRACE_CHECK_RETURN(_kma_prepare_physical_linear(context,
+-                linear + byte1, byte2, 0, vpl, &translation2));
+-            CPU_TRACE_CHECK_RETURN(_kma_commit_physical_linear(context,
+-                &translation1, 0));
+-            CPU_TRACE_CHECK_RETURN(_kma_commit_physical_linear(context,
+-                &translation2, 0));
+-            phy1 = translation1.physical;
+-            phy2 = translation2.physical;
+-            attributes1 = translation1.attributes;
+-            attributes2 = translation2.attributes;
+-        }
+-        CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, phy1, rdata, byte1, context->memory_access_provenance, attributes1));
+-        CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, phy2, rdata + byte1, byte2, context->memory_access_provenance, attributes2));
+-        CPU_TRACE_BLOCK_END;
+-    }
+-    else
+-    {
+-        CPU_TRACE_BLOCK_BEGIN("Linear_Offset(<=PageSize)");
+-        byte1 = byte;
+-        CPU_TRACE_CHECK_RETURN(phy1 = _kma_physical_linear(context, linear, byte1, 0, vpl, &attributes1));
+-        CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, phy1, rdata, byte1, context->memory_access_provenance, attributes1));
+-        CPU_TRACE_BLOCK_END;
++    CPU_TRACE_CALL_BEGIN("_kma_read_linear");
++    if (_GetLinear_Offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte)) {
++        CPU_TRACE_CHECK_RETURN(_kma_transfer_cross_page(context, linear, rdata,
++            byte, vpl, LIB_FALSE));
++    } else {
++        lib_u32 physical, attributes;
++
++        CPU_TRACE_CHECK_RETURN(physical = _kma_physical_linear(context, linear,
++            byte, 0, vpl, &attributes));
++        CPU_TRACE_CHECK_RETURN(_kma_read_physical(context, physical, rdata,
++            byte, context->memory_access_provenance, attributes));
+     }
+     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+         !context->preview_mode && context->memory_access_provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) {
+@@ -1452,42 +1465,17 @@
+ /* write content to logical */
+ static void _kma_write_linear(x86_core_cpu_execution_context *context, lib_u32 linear, lib_uptr rdata, lib_u8 byte, lib_u8 vpl)
+ {
+-    lib_u32 phy1, phy2;
+-    lib_u32 attributes1, attributes2;
+-    lib_u8 byte1, byte2;
+     CPU_TRACE_CALL_BEGIN("_kma_write_linear");
+-    if (_GetLinear_Offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte))
+-    {
+-        CPU_TRACE_BLOCK_BEGIN("Linear_Offset(>PageSize)");
+-        byte1 = _GetPageSize - _GetLinear_Offset(linear);
+-        byte2 = byte - byte1;
+-        {
+-            t_kma_linear_translation translation1, translation2;
+-
+-            CPU_TRACE_CHECK_RETURN(_kma_prepare_physical_linear(context,
+-                linear, byte1, 1, vpl, &translation1));
+-            CPU_TRACE_CHECK_RETURN(_kma_prepare_physical_linear(context,
+-                linear + byte1, byte2, 1, vpl, &translation2));
+-            CPU_TRACE_CHECK_RETURN(_kma_commit_physical_linear(context,
+-                &translation1, 1));
+-            CPU_TRACE_CHECK_RETURN(_kma_commit_physical_linear(context,
+-                &translation2, 1));
+-            phy1 = translation1.physical;
+-            phy2 = translation2.physical;
+-            attributes1 = translation1.attributes;
+-            attributes2 = translation2.attributes;
+-        }
+-        CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, phy1, rdata, byte1, context->memory_access_provenance, attributes1));
+-        CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, phy2, rdata + byte1, byte2, context->memory_access_provenance, attributes2));
+-        CPU_TRACE_BLOCK_END;
+-    }
+-    else
+-    {
+-        CPU_TRACE_BLOCK_BEGIN("Linear_Offset(<=PageSize)");
+-        byte1 = byte;
+-        CPU_TRACE_CHECK_RETURN(phy1 = _kma_physical_linear(context, linear, byte1, 1, vpl, &attributes1));
+-        CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, phy1, rdata, byte1, context->memory_access_provenance, attributes1));
+-        CPU_TRACE_BLOCK_END;
++    if (_GetLinear_Offset(linear) > X86_CPU_MASK_U32(_GetPageSize - byte)) {
++        CPU_TRACE_CHECK_RETURN(_kma_transfer_cross_page(context, linear, rdata,
++            byte, vpl, LIB_TRUE));
++    } else {
++        lib_u32 physical, attributes;
++
++        CPU_TRACE_CHECK_RETURN(physical = _kma_physical_linear(context, linear,
++            byte, 1, vpl, &attributes));
++        CPU_TRACE_CHECK_RETURN(_kma_write_physical(context, physical, rdata,
++            byte, context->memory_access_provenance, attributes));
+     }
+     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+         !context->preview_mode && context->memory_access_provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA &&

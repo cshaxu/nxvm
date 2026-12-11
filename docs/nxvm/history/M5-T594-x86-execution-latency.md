@@ -1223,3 +1223,25 @@ checks and owned-scratch removal are verified. P1 `142debaad`, P2 `f91c05ff7`,
 P3 `f54694653` and P4 were each pushed immediately. S40 closes under standing
 automatic acceptance. T594 remains open for generic Windows execution research;
 the paging-path reduction is not a claim of standard-mode performance completion.
+
+### S41 non-paged transfer research delivery
+
+Research confirms the ordinary non-paged translation bypass and empty trace-entry
+macros already exist. The remaining concrete opportunity is crossing-page locals
+inflating ordinary transfer frames and redundant translation preparation when
+paging is disabled. The first extraction-only experiment exposed crossing cost;
+the refined single-helper design also removes that redundant work. It is +59/-71
+production lines on paper, not yet a production change.
+
+Seven existing fixtures pass for reference and both candidates on both widths.
+All fixed-work executions match instruction count, state, ticks and writes. Fixed
+CPU affinity reduces one measurement confound; ordinary results remain small and
+mixed, while protected crossing user CPU time drops about 7%/8% for x64/x86 in
+this bounded workload. Neither universal speedup nor Windows latency is claimed.
+See [design, receipts and limitations](../etc/evidence/t594-s41-nonpaged-transfer-research.md).
+
+The coordinator's actual-change review finds only NXVM research/proposal/history
+records. Four source/manifest hashes, sixteen release artifacts and eleven owner
+inputs match S40. Owned scratch is archived and deleted after native process exit:
+271 files, 66,887,777 bytes; stable caches remain. S42 is planned to integrate the
+selected design and complete production qualification under standing approval.

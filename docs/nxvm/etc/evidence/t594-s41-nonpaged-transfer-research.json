@@ -1,0 +1,2865 @@
+{
+  "baseline": "98054972a",
+  "admission": "c8972d030",
+  "unchanged_source_artifact_owner_inputs": {
+    "src/x86-core/cpu/cpu_instructions.c": "6a1f57863fd49dbef85984db25a0836217db255b88117309a26c0c59ced3a773",
+    "src/x86-core/MANIFEST.sha256": "4cf831e5e2948a8b8ae0dbddcfb161415a2cb35ad0aa1687d0d51f522536daa1",
+    "test/x86-core/cpu/cpu_tlb_smoke.c": "e8dc2995de621d93c5995ed05ab3d8a63a5b5b8e75938a4df25a8fe6e29eadc6",
+    "test/x86-core/MANIFEST.sha256": "232124e0c376abe228e820f101c211c2c6d8705177c3cf0767ede6357cfe42aa",
+    "assets/my5160/my5160_0_5_0594_x64.exe": "a549b129db424c607e2c3e339b0123e10a16713ad2cf787af508a5fa1db1bdd9",
+    "assets/my5160/my5160_0_5_0594_x86.exe": "b997c230031b3c7dac56ec07eb7c46d2989fd32f227c963e71d3256ea3af78a5",
+    "assets/my5170/my5170_0_5_0594_x64.exe": "2d0aa511360de8f24c575a83b1c52dbe633b3adcb015178c7e61e1ab17582c63",
+    "assets/my5170/my5170_0_5_0594_x86.exe": "1d9a0ab4e80fc9911865568e981b90c239d7eaf51e159934d20a7049b89f41ea",
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe": "cec07ad513839b16a3a200874659fc486bb5c96713d69fff12ad3518822e0548",
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe": "5271c67e512180fa986ec65fd821ee13626720d32b7337cebe401afba6c3a646",
+    "assets/mynes/mynes_0_0_0044_x64.exe": "7e8f13eb4f8bd58a4a5d78ab7386ad8ebe41a50dfdeb63e4e3645b59bc4493d2",
+    "assets/mynes/mynes_0_0_0044_x86.exe": "99be396aade7591e666fdf9d878ef3f33340c7f0ac8f46f628e9de7fe932bdc3",
+    "assets/myob300/myob300_0_5_0594_x64.exe": "4c75600733f3a3473c9a4fb414917f8f5185602af6133f8bc8ab23923241117a",
+    "assets/myob300/myob300_0_5_0594_x86.exe": "f5843ba11503ca3fefbe83e796771a0922e549a917dc7a285af38fb33b0e62d4",
+    "assets/mypc110/mypc110_x64.exe": "d9e408f0aa04991805cdcc9367a24286b0e8f8b42e12ee8dcf7aacf9c6eab70b",
+    "assets/mypc110/mypc110_x86.exe": "2864488d9e1a5fec5a07b2684b719e603e81d118773082fbad805b9ea5ff9732",
+    "assets/myraidenii/myraidenii_0_0_0007_x64.exe": "37781373e38ef3bdde8a31930ac72da0d8fd95226578bb268fd5e0eef9d448cb",
+    "assets/myraidenii/myraidenii_0_0_0007_x86.exe": "3901f6d145e6c6840f70569af19d1c6417868af73774a697700a5e64909b1e12",
+    "assets/nxvm/nxvm_0_5_0594_x64.exe": "9fd92a87aef86d5ad0a7b24d348afaad319c56eafb3d1c0061e97b6d5d244fec",
+    "assets/nxvm/nxvm_0_5_0594_x86.exe": "bfb97db5cd53fdd756e69d4a3aa7922a52d14258a31948211bf552058fb803b7",
+    "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+    "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+    "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+    "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+    "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+    "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+    "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+    "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+    "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+    "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f"
+  },
+  "compilations": [
+    {
+      "stage": "x64-compile",
+      "command": [
+        "gcc.exe",
+        "-I<repo>/src/x86-core/..",
+        "-I<repo>/src/lib/..",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-function",
+        "-Wno-empty-body",
+        "-Werror=missing-profile",
+        "-Werror=coverage-mismatch",
+        "-c",
+        "<repo>/src/x86-core/cpu/cpu_instructions.c",
+        "-fno-lto",
+        "-o",
+        "<repo>/build/t594-s41/x64-baseline.obj"
+      ],
+      "exit": 0,
+      "seconds": 19.19234169999254
+    },
+    {
+      "stage": "x86-compile",
+      "command": [
+        "i686-w64-mingw32-gcc.exe",
+        "-I<repo>/src/x86-core/..",
+        "-I<repo>/src/lib/..",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-function",
+        "-Wno-empty-body",
+        "-Werror=missing-profile",
+        "-Werror=coverage-mismatch",
+        "-c",
+        "<repo>/src/x86-core/cpu/cpu_instructions.c",
+        "-fno-lto",
+        "-o",
+        "<repo>/build/t594-s41/x86-baseline.obj"
+      ],
+      "exit": 0,
+      "seconds": 20.506095999997342
+    },
+    {
+      "stage": "x64-crosspage-compile",
+      "command": [
+        "gcc.exe",
+        "-I<repo>/src/x86-core/..",
+        "-I<repo>/src/lib/..",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-function",
+        "-Wno-empty-body",
+        "-Werror=missing-profile",
+        "-Werror=coverage-mismatch",
+        "-c",
+        "<repo>/build/t594-s41/cpu_crosspage.c",
+        "-fno-lto",
+        "-o",
+        "<repo>/build/t594-s41/x64-crosspage.obj"
+      ],
+      "exit": 0,
+      "seconds": 15.130678199988324
+    },
+    {
+      "stage": "x86-crosspage-compile",
+      "command": [
+        "i686-w64-mingw32-gcc.exe",
+        "-I<repo>/src/x86-core/..",
+        "-I<repo>/src/lib/..",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-function",
+        "-Wno-empty-body",
+        "-Werror=missing-profile",
+        "-Werror=coverage-mismatch",
+        "-c",
+        "<repo>/build/t594-s41/cpu_crosspage.c",
+        "-fno-lto",
+        "-o",
+        "<repo>/build/t594-s41/x86-crosspage.obj"
+      ],
+      "exit": 0,
+      "seconds": 16.327327899984084
+    },
+    {
+      "stage": "x64-bypass-compile",
+      "command": [
+        "gcc.exe",
+        "-I<repo>/src/x86-core/..",
+        "-I<repo>/src/lib/..",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-function",
+        "-Wno-empty-body",
+        "-Werror=missing-profile",
+        "-Werror=coverage-mismatch",
+        "-c",
+        "<repo>/build/t594-s41/cpu_crosspage_bypass.c",
+        "-fno-lto",
+        "-o",
+        "<repo>/build/t594-s41/x64-bypass.obj"
+      ],
+      "exit": 0,
+      "seconds": 20.754241099988576
+    },
+    {
+      "stage": "x86-bypass-compile",
+      "command": [
+        "i686-w64-mingw32-gcc.exe",
+        "-I<repo>/src/x86-core/..",
+        "-I<repo>/src/lib/..",
+        "-O3",
+        "-DNDEBUG",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-Werror",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-function",
+        "-Wno-empty-body",
+        "-Werror=missing-profile",
+        "-Werror=coverage-mismatch",
+        "-c",
+        "<repo>/build/t594-s41/cpu_crosspage_bypass.c",
+        "-fno-lto",
+        "-o",
+        "<repo>/build/t594-s41/x86-bypass.obj"
+      ],
+      "exit": 0,
+      "seconds": 21.795063300000038
+    }
+  ],
+  "semantic_runs": [
+    {
+      "stage": "x64-baseline-cpu_tlb-run",
+      "exit": 0,
+      "seconds": 0.20816069998545572,
+      "log_sha256": "46fc21f83c6e0235495261f08b79ed681b47e18c441f698e99709cec50c04a90",
+      "output": "CPU:TLB:OK\n"
+    },
+    {
+      "stage": "x64-crosspage-cpu_tlb-run",
+      "exit": 0,
+      "seconds": 0.21236999999382533,
+      "log_sha256": "46fc21f83c6e0235495261f08b79ed681b47e18c441f698e99709cec50c04a90",
+      "output": "CPU:TLB:OK\n"
+    },
+    {
+      "stage": "x64-baseline-cpu_execution_paging-run",
+      "exit": 0,
+      "seconds": 0.28859809998539276,
+      "log_sha256": "e8a14d216530d91594d65efd7652bc83be64c4bbfa1cb1e471c61150bc8f0b22",
+      "output": "CPU-EXECUTION-PAGING:OK\n"
+    },
+    {
+      "stage": "x64-crosspage-cpu_execution_paging-run",
+      "exit": 0,
+      "seconds": 0.24512269999831915,
+      "log_sha256": "e8a14d216530d91594d65efd7652bc83be64c4bbfa1cb1e471c61150bc8f0b22",
+      "output": "CPU-EXECUTION-PAGING:OK\n"
+    },
+    {
+      "stage": "x64-baseline-cpu_execution_bus-run",
+      "exit": 0,
+      "seconds": 0.4287276999966707,
+      "log_sha256": "9b15b223793f37ab8eea54bccd529930c0a6ee24d859393a2233e061187f22fa",
+      "output": "CPU-EXECUTION-BUS:OK\n"
+    },
+    {
+      "stage": "x64-crosspage-cpu_execution_bus-run",
+      "exit": 0,
+      "seconds": 0.4254740999895148,
+      "log_sha256": "9b15b223793f37ab8eea54bccd529930c0a6ee24d859393a2233e061187f22fa",
+      "output": "CPU-EXECUTION-BUS:OK\n"
+    },
+    {
+      "stage": "x64-baseline-cpu_cache-run",
+      "exit": 0,
+      "seconds": 0.3718548000033479,
+      "log_sha256": "e35fe83aeced2422604834e2b39e9cf3a0f23ee0d63be0721723d2ec0a4a0844",
+      "output": "CPU cache state and access: OK\n"
+    },
+    {
+      "stage": "x64-crosspage-cpu_cache-run",
+      "exit": 0,
+      "seconds": 0.3665669000183698,
+      "log_sha256": "e35fe83aeced2422604834e2b39e9cf3a0f23ee0d63be0721723d2ec0a4a0844",
+      "output": "CPU cache state and access: OK\n"
+    },
+    {
+      "stage": "x64-baseline-cpu_alignment_access-run",
+      "exit": 0,
+      "seconds": 0.1862509000056889,
+      "log_sha256": "b01f037fb8d68dfe60d868b64c25cde4c4a070d3d3f2733ead3c97d09a19d096",
+      "output": "CPU-ALIGNMENT-ACCESS:OK\n"
+    },
+    {
+      "stage": "x64-crosspage-cpu_alignment_access-run",
+      "exit": 0,
+      "seconds": 0.18875739999930374,
+      "log_sha256": "b01f037fb8d68dfe60d868b64c25cde4c4a070d3d3f2733ead3c97d09a19d096",
+      "output": "CPU-ALIGNMENT-ACCESS:OK\n"
+    },
+    {
+      "stage": "x64-baseline-cpu_v30_segment-run",
+      "exit": 0,
+      "seconds": 0.8012109000119381,
+      "log_sha256": "99964e41913b07cae4f235c96f6a9acb99df5021933658db1d4b0793e7790c4b",
+      "output": "V30:SEGMENT:OK\n"
+    },
+    {
+      "stage": "x64-crosspage-cpu_v30_segment-run",
+      "exit": 0,
+      "seconds": 0.8276782000029925,
+      "log_sha256": "99964e41913b07cae4f235c96f6a9acb99df5021933658db1d4b0793e7790c4b",
+      "output": "V30:SEGMENT:OK\n"
+    },
+    {
+      "stage": "x64-baseline-cpu_bus_timing-run",
+      "exit": 0,
+      "seconds": 0.2000568000075873,
+      "log_sha256": "35255e6df93d50e3b9a69f8e553c8bf79035123f688fb88b4d545221a1690d20",
+      "output": "80486:BUS-TIMING:OK\n"
+    },
+    {
+      "stage": "x64-crosspage-cpu_bus_timing-run",
+      "exit": 0,
+      "seconds": 0.1901380000053905,
+      "log_sha256": "35255e6df93d50e3b9a69f8e553c8bf79035123f688fb88b4d545221a1690d20",
+      "output": "80486:BUS-TIMING:OK\n"
+    },
+    {
+      "stage": "x86-baseline-cpu_tlb-run",
+      "exit": 0,
+      "seconds": 0.14273200000752695,
+      "log_sha256": "46fc21f83c6e0235495261f08b79ed681b47e18c441f698e99709cec50c04a90",
+      "output": "CPU:TLB:OK\n"
+    },
+    {
+      "stage": "x86-crosspage-cpu_tlb-run",
+      "exit": 0,
+      "seconds": 0.13737410001340322,
+      "log_sha256": "46fc21f83c6e0235495261f08b79ed681b47e18c441f698e99709cec50c04a90",
+      "output": "CPU:TLB:OK\n"
+    },
+    {
+      "stage": "x86-baseline-cpu_execution_paging-run",
+      "exit": 0,
+      "seconds": 0.13017519999993965,
+      "log_sha256": "e8a14d216530d91594d65efd7652bc83be64c4bbfa1cb1e471c61150bc8f0b22",
+      "output": "CPU-EXECUTION-PAGING:OK\n"
+    },
+    {
+      "stage": "x86-crosspage-cpu_execution_paging-run",
+      "exit": 0,
+      "seconds": 0.1258582000155002,
+      "log_sha256": "e8a14d216530d91594d65efd7652bc83be64c4bbfa1cb1e471c61150bc8f0b22",
+      "output": "CPU-EXECUTION-PAGING:OK\n"
+    },
+    {
+      "stage": "x86-baseline-cpu_execution_bus-run",
+      "exit": 0,
+      "seconds": 0.10892939998302609,
+      "log_sha256": "9b15b223793f37ab8eea54bccd529930c0a6ee24d859393a2233e061187f22fa",
+      "output": "CPU-EXECUTION-BUS:OK\n"
+    },
+    {
+      "stage": "x86-crosspage-cpu_execution_bus-run",
+      "exit": 0,
+      "seconds": 0.13560510001843795,
+      "log_sha256": "9b15b223793f37ab8eea54bccd529930c0a6ee24d859393a2233e061187f22fa",
+      "output": "CPU-EXECUTION-BUS:OK\n"
+    },
+    {
+      "stage": "x86-baseline-cpu_cache-run",
+      "exit": 0,
+      "seconds": 0.3488460000080522,
+      "log_sha256": "e35fe83aeced2422604834e2b39e9cf3a0f23ee0d63be0721723d2ec0a4a0844",
+      "output": "CPU cache state and access: OK\n"
+    },
+    {
+      "stage": "x86-crosspage-cpu_cache-run",
+      "exit": 0,
+      "seconds": 0.34038979999604635,
+      "log_sha256": "e35fe83aeced2422604834e2b39e9cf3a0f23ee0d63be0721723d2ec0a4a0844",
+      "output": "CPU cache state and access: OK\n"
+    },
+    {
+      "stage": "x86-baseline-cpu_alignment_access-run",
+      "exit": 0,
+      "seconds": 0.13032799999928102,
+      "log_sha256": "b01f037fb8d68dfe60d868b64c25cde4c4a070d3d3f2733ead3c97d09a19d096",
+      "output": "CPU-ALIGNMENT-ACCESS:OK\n"
+    },
+    {
+      "stage": "x86-crosspage-cpu_alignment_access-run",
+      "exit": 0,
+      "seconds": 0.1446122000052128,
+      "log_sha256": "b01f037fb8d68dfe60d868b64c25cde4c4a070d3d3f2733ead3c97d09a19d096",
+      "output": "CPU-ALIGNMENT-ACCESS:OK\n"
+    },
+    {
+      "stage": "x86-baseline-cpu_v30_segment-run",
+      "exit": 0,
+      "seconds": 1.9172232999990229,
+      "log_sha256": "99964e41913b07cae4f235c96f6a9acb99df5021933658db1d4b0793e7790c4b",
+      "output": "V30:SEGMENT:OK\n"
+    },
+    {
+      "stage": "x86-crosspage-cpu_v30_segment-run",
+      "exit": 0,
+      "seconds": 1.9163308000133839,
+      "log_sha256": "99964e41913b07cae4f235c96f6a9acb99df5021933658db1d4b0793e7790c4b",
+      "output": "V30:SEGMENT:OK\n"
+    },
+    {
+      "stage": "x86-baseline-cpu_bus_timing-run",
+      "exit": 0,
+      "seconds": 0.11992610001470894,
+      "log_sha256": "35255e6df93d50e3b9a69f8e553c8bf79035123f688fb88b4d545221a1690d20",
+      "output": "80486:BUS-TIMING:OK\n"
+    },
+    {
+      "stage": "x86-crosspage-cpu_bus_timing-run",
+      "exit": 0,
+      "seconds": 0.11796020000474527,
+      "log_sha256": "35255e6df93d50e3b9a69f8e553c8bf79035123f688fb88b4d545221a1690d20",
+      "output": "80486:BUS-TIMING:OK\n"
+    },
+    {
+      "stage": "x64-bypass-cpu_tlb-run",
+      "exit": 0,
+      "seconds": 0.2072061000217218,
+      "log_sha256": "46fc21f83c6e0235495261f08b79ed681b47e18c441f698e99709cec50c04a90",
+      "output": "CPU:TLB:OK\n"
+    },
+    {
+      "stage": "x64-bypass-cpu_execution_paging-run",
+      "exit": 0,
+      "seconds": 0.30220800000824966,
+      "log_sha256": "e8a14d216530d91594d65efd7652bc83be64c4bbfa1cb1e471c61150bc8f0b22",
+      "output": "CPU-EXECUTION-PAGING:OK\n"
+    },
+    {
+      "stage": "x64-bypass-cpu_execution_bus-run",
+      "exit": 0,
+      "seconds": 0.5558944999938831,
+      "log_sha256": "9b15b223793f37ab8eea54bccd529930c0a6ee24d859393a2233e061187f22fa",
+      "output": "CPU-EXECUTION-BUS:OK\n"
+    },
+    {
+      "stage": "x64-bypass-cpu_cache-run",
+      "exit": 0,
+      "seconds": 0.43028259999118745,
+      "log_sha256": "e35fe83aeced2422604834e2b39e9cf3a0f23ee0d63be0721723d2ec0a4a0844",
+      "output": "CPU cache state and access: OK\n"
+    },
+    {
+      "stage": "x64-bypass-cpu_alignment_access-run",
+      "exit": 0,
+      "seconds": 0.1771961999766063,
+      "log_sha256": "b01f037fb8d68dfe60d868b64c25cde4c4a070d3d3f2733ead3c97d09a19d096",
+      "output": "CPU-ALIGNMENT-ACCESS:OK\n"
+    },
+    {
+      "stage": "x64-bypass-cpu_v30_segment-run",
+      "exit": 0,
+      "seconds": 0.8992342000128701,
+      "log_sha256": "99964e41913b07cae4f235c96f6a9acb99df5021933658db1d4b0793e7790c4b",
+      "output": "V30:SEGMENT:OK\n"
+    },
+    {
+      "stage": "x64-bypass-cpu_bus_timing-run",
+      "exit": 0,
+      "seconds": 0.1702606999897398,
+      "log_sha256": "35255e6df93d50e3b9a69f8e553c8bf79035123f688fb88b4d545221a1690d20",
+      "output": "80486:BUS-TIMING:OK\n"
+    },
+    {
+      "stage": "x86-bypass-cpu_tlb-run",
+      "exit": 0,
+      "seconds": 0.14748920002602972,
+      "log_sha256": "46fc21f83c6e0235495261f08b79ed681b47e18c441f698e99709cec50c04a90",
+      "output": "CPU:TLB:OK\n"
+    },
+    {
+      "stage": "x86-bypass-cpu_execution_paging-run",
+      "exit": 0,
+      "seconds": 0.12036100000841543,
+      "log_sha256": "e8a14d216530d91594d65efd7652bc83be64c4bbfa1cb1e471c61150bc8f0b22",
+      "output": "CPU-EXECUTION-PAGING:OK\n"
+    },
+    {
+      "stage": "x86-bypass-cpu_execution_bus-run",
+      "exit": 0,
+      "seconds": 0.12191439999151044,
+      "log_sha256": "9b15b223793f37ab8eea54bccd529930c0a6ee24d859393a2233e061187f22fa",
+      "output": "CPU-EXECUTION-BUS:OK\n"
+    },
+    {
+      "stage": "x86-bypass-cpu_cache-run",
+      "exit": 0,
+      "seconds": 0.40457230000174604,
+      "log_sha256": "e35fe83aeced2422604834e2b39e9cf3a0f23ee0d63be0721723d2ec0a4a0844",
+      "output": "CPU cache state and access: OK\n"
+    },
+    {
+      "stage": "x86-bypass-cpu_alignment_access-run",
+      "exit": 0,
+      "seconds": 0.12879699998302385,
+      "log_sha256": "b01f037fb8d68dfe60d868b64c25cde4c4a070d3d3f2733ead3c97d09a19d096",
+      "output": "CPU-ALIGNMENT-ACCESS:OK\n"
+    },
+    {
+      "stage": "x86-bypass-cpu_v30_segment-run",
+      "exit": 0,
+      "seconds": 2.2919353999895975,
+      "log_sha256": "99964e41913b07cae4f235c96f6a9acb99df5021933658db1d4b0793e7790c4b",
+      "output": "V30:SEGMENT:OK\n"
+    },
+    {
+      "stage": "x86-bypass-cpu_bus_timing-run",
+      "exit": 0,
+      "seconds": 0.1285603000142146,
+      "log_sha256": "35255e6df93d50e3b9a69f8e553c8bf79035123f688fb88b4d545221a1690d20",
+      "output": "80486:BUS-TIMING:OK\n"
+    }
+  ],
+  "measurements": {
+    "initial_wall": [
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 1.607743999978993,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 1.5675399999890942,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 1.5516741999890655,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 1.6885488999832887,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 1.605512500012992,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 1.6930804000003263,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 2.029271500010509,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 1.6520390999794472,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 1.9219527999812271,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 1.6516895999957342,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 2.258923799992772,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 1.63954889998422,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 1.4889296000183094,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 1.5506200999952853,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 2.059674299991457,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 1.7266339999914635,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 1.504025600006571,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 1.5461500999808777,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 1.6135005000105593,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 1.7073932000203058,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 1.690303599985782,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 1.5935016000003088,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 2.3484176000056323,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 1.7531703000131529,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 2.548488799977349,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 2.3530082999786828,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 2.8590074999956414,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 3.2845233000116423,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 3.013772999984212,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 2.9067246000049636,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 3.1057280999957584,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 2.826031200005673,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 3.0812270999886096,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 2.947275000013178,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 3.1008773000212386,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 3.202866700012237,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 3.1193454999884125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 3.049624799983576,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 2.9448535999981686,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 2.8262076000100933,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 2.9879270999808796,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 3.0119170999969356,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "seconds": 3.3364095000142697,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "seconds": 3.034595500008436,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "seconds": 3.2394510000012815,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "seconds": 3.218603000015719,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "seconds": 3.1554089999990538,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "seconds": 3.3000048999965657,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      }
+    ],
+    "initial_cpu": [
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.9647333000029903,
+        "user_seconds": 1.734375,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.072615199984284,
+        "user_seconds": 1.78125,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.975079800002277,
+        "user_seconds": 1.78125,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.0726191000139806,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 1.9179253999900538,
+        "user_seconds": 1.640625,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 1.9474977999925613,
+        "user_seconds": 1.765625,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 2.274931399995694,
+        "user_seconds": 2.09375,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.073492299998179,
+        "user_seconds": 1.953125,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.9851686999900267,
+        "user_seconds": 1.765625,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.40844030000153,
+        "user_seconds": 2.265625,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 2.2601490000088234,
+        "user_seconds": 2.03125,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.1126829000131693,
+        "user_seconds": 1.90625,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.9204712000209838,
+        "user_seconds": 1.6875,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.9022801000101026,
+        "user_seconds": 1.609375,
+        "kernel_seconds": 0.171875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.8840550000022631,
+        "user_seconds": 1.734375,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 1.9030663000012282,
+        "user_seconds": 1.640625,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 1.9718731000029948,
+        "user_seconds": 1.796875,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 1.9078103000065312,
+        "user_seconds": 1.65625,
+        "kernel_seconds": 0.15625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 2.2112105000123847,
+        "user_seconds": 1.96875,
+        "kernel_seconds": 0.15625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.1306318000133615,
+        "user_seconds": 1.78125,
+        "kernel_seconds": 0.1875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.205967999994755,
+        "user_seconds": 1.96875,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.257241500017699,
+        "user_seconds": 2.015625,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 2.382641699980013,
+        "user_seconds": 2.0625,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.221033699985128,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.203125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 2.8936425000138115,
+        "user_seconds": 2.484375,
+        "kernel_seconds": 0.203125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 3.020609799976228,
+        "user_seconds": 2.71875,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 3.0518873000110034,
+        "user_seconds": 2.859375,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 3.02839479999966,
+        "user_seconds": 2.75,
+        "kernel_seconds": 0.171875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 2.807403400016483,
+        "user_seconds": 2.59375,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 3.036459399998421,
+        "user_seconds": 2.6875,
+        "kernel_seconds": 0.1875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 2.862520599999698,
+        "user_seconds": 2.640625,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.807582799985539,
+        "user_seconds": 2.5625,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 3.1369117999856826,
+        "user_seconds": 2.9375,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 3.0379868000163697,
+        "user_seconds": 2.765625,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 2.965127300005406,
+        "user_seconds": 2.8125,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.9270496999961324,
+        "user_seconds": 2.53125,
+        "kernel_seconds": 0.21875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 2.711252700013574,
+        "user_seconds": 2.5,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.8033127000089735,
+        "user_seconds": 2.609375,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 3.1409736999776214,
+        "user_seconds": 2.96875,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.9422991999890655,
+        "user_seconds": 2.65625,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 2.992176500003552,
+        "user_seconds": 2.734375,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 3.081137299974216,
+        "user_seconds": 2.875,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 3.0150449000066146,
+        "user_seconds": 2.765625,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 3.0110718000214547,
+        "user_seconds": 2.703125,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 3.0463173000025563,
+        "user_seconds": 2.8125,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.909263599984115,
+        "user_seconds": 2.734375,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "crosspage",
+        "wall_seconds": 3.087911599985091,
+        "user_seconds": 2.859375,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.9818713999993633,
+        "user_seconds": 2.671875,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      }
+    ],
+    "refined_cpu": [
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.202916299982462,
+        "user_seconds": 2.0,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.9953145000035875,
+        "user_seconds": 1.78125,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.9388764000032097,
+        "user_seconds": 1.671875,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.017387300002156,
+        "user_seconds": 1.828125,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 1.9700539999757893,
+        "user_seconds": 1.859375,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 1.8704844000167213,
+        "user_seconds": 1.703125,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.1068681000033394,
+        "user_seconds": 1.796875,
+        "kernel_seconds": 0.15625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.069674899976235,
+        "user_seconds": 1.8125,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.062815999990562,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.0610069000103977,
+        "user_seconds": 1.90625,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 2.047052799985977,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.0323071999882814,
+        "user_seconds": 1.859375,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.9621893000148702,
+        "user_seconds": 1.796875,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.7522292000066955,
+        "user_seconds": 1.515625,
+        "kernel_seconds": 0.15625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.9729279999737628,
+        "user_seconds": 1.75,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.8691251999989618,
+        "user_seconds": 1.71875,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 2.1811249000020325,
+        "user_seconds": 2.09375,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.1332511999935377,
+        "user_seconds": 1.9375,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.8984309999796096,
+        "user_seconds": 1.8125,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.107427300012205,
+        "user_seconds": 1.90625,
+        "kernel_seconds": 0.109375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.1510140000027604,
+        "user_seconds": 1.984375,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.2187356000067666,
+        "user_seconds": 1.9375,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 2.0759791000164114,
+        "user_seconds": 1.921875,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 1.8881426000152715,
+        "user_seconds": 1.734375,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.5680544000060763,
+        "user_seconds": 2.34375,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.9490788000111934,
+        "user_seconds": 2.6875,
+        "kernel_seconds": 0.140625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.764949299977161,
+        "user_seconds": 2.53125,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.4114585999923293,
+        "user_seconds": 2.203125,
+        "kernel_seconds": 0.125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 2.5473893999878783,
+        "user_seconds": 2.265625,
+        "kernel_seconds": 0.1875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.475071399996523,
+        "user_seconds": 2.34375,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.3148895999765955,
+        "user_seconds": 2.15625,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.8753017999988515,
+        "user_seconds": 2.65625,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.5620931000157725,
+        "user_seconds": 2.34375,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.2969642000098247,
+        "user_seconds": 2.109375,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 2.2564981000032276,
+        "user_seconds": 2.109375,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.3835240000043996,
+        "user_seconds": 2.265625,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.1362260000023525,
+        "user_seconds": 2.03125,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.3130745999806095,
+        "user_seconds": 2.234375,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.258488799998304,
+        "user_seconds": 2.09375,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.0122182000195608,
+        "user_seconds": 1.90625,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 2.0791516000172123,
+        "user_seconds": 2.0,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.25437109998893,
+        "user_seconds": 2.171875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.3818224999995437,
+        "user_seconds": 2.28125,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.3715824999962933,
+        "user_seconds": 2.28125,
+        "kernel_seconds": 0.078125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.347627500013914,
+        "user_seconds": 2.28125,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.2144396000076085,
+        "user_seconds": 2.140625,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "bypass",
+        "wall_seconds": 2.2566437000059523,
+        "user_seconds": 2.1875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 2,
+        "variant": "baseline",
+        "wall_seconds": 2.3879223999974784,
+        "user_seconds": 2.296875,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      }
+    ]
+  },
+  "cpu_time_medians": [
+    {
+      "phase": "initial_cpu",
+      "arch": "x64",
+      "mode": "protected",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.65625,
+        "crosspage": 1.6875
+      },
+      "candidate_time_percent": 1.8867924528301883
+    },
+    {
+      "phase": "initial_cpu",
+      "arch": "x64",
+      "mode": "protected",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 1.875,
+        "crosspage": 2.015625
+      },
+      "candidate_time_percent": 7.499999999999996
+    },
+    {
+      "phase": "initial_cpu",
+      "arch": "x64",
+      "mode": "real",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.78125,
+        "crosspage": 1.734375
+      },
+      "candidate_time_percent": -2.631578947368418
+    },
+    {
+      "phase": "initial_cpu",
+      "arch": "x64",
+      "mode": "real",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 1.90625,
+        "crosspage": 2.09375
+      },
+      "candidate_time_percent": 9.836065573770503
+    },
+    {
+      "phase": "initial_cpu",
+      "arch": "x86",
+      "mode": "protected",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 2.875,
+        "crosspage": 2.65625
+      },
+      "candidate_time_percent": -7.608695652173914
+    },
+    {
+      "phase": "initial_cpu",
+      "arch": "x86",
+      "mode": "protected",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 2.703125,
+        "crosspage": 2.765625
+      },
+      "candidate_time_percent": 2.3121387283236983
+    },
+    {
+      "phase": "initial_cpu",
+      "arch": "x86",
+      "mode": "real",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 2.71875,
+        "crosspage": 2.59375
+      },
+      "candidate_time_percent": -4.597701149425292
+    },
+    {
+      "phase": "initial_cpu",
+      "arch": "x86",
+      "mode": "real",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 2.5625,
+        "crosspage": 2.765625
+      },
+      "candidate_time_percent": 7.92682926829269
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x64",
+      "mode": "protected",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.75,
+        "bypass": 1.796875
+      },
+      "candidate_time_percent": 2.678571428571419
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x64",
+      "mode": "protected",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 1.90625,
+        "bypass": 1.921875
+      },
+      "candidate_time_percent": 0.8196721311475308
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x64",
+      "mode": "real",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.703125,
+        "bypass": 1.859375
+      },
+      "candidate_time_percent": 9.174311926605494
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x64",
+      "mode": "real",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 1.859375,
+        "bypass": 1.875
+      },
+      "candidate_time_percent": 0.8403361344537785
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x86",
+      "mode": "protected",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 2.171875,
+        "bypass": 2.0
+      },
+      "candidate_time_percent": -7.913669064748197
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x86",
+      "mode": "protected",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 2.28125,
+        "bypass": 2.1875
+      },
+      "candidate_time_percent": -4.109589041095896
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x86",
+      "mode": "real",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 2.53125,
+        "bypass": 2.265625
+      },
+      "candidate_time_percent": -10.49382716049383
+    },
+    {
+      "phase": "refined_cpu",
+      "arch": "x86",
+      "mode": "real",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 2.34375,
+        "bypass": 2.109375
+      },
+      "candidate_time_percent": -9.999999999999998
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x64",
+      "mode": "protected",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.1875,
+        "crosspage": 1.265625,
+        "bypass": 1.2109375
+      },
+      "candidate_time_percent": 1.9736842105263053
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x64",
+      "mode": "protected",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 1.328125,
+        "crosspage": 1.3515625,
+        "bypass": 1.234375
+      },
+      "candidate_time_percent": -7.058823529411762
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x64",
+      "mode": "real",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.1640625,
+        "crosspage": 1.2578125,
+        "bypass": 1.1953125
+      },
+      "candidate_time_percent": 2.684563758389258
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x64",
+      "mode": "real",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 1.2734375,
+        "crosspage": 1.4453125,
+        "bypass": 1.2578125
+      },
+      "candidate_time_percent": -1.2269938650306789
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x86",
+      "mode": "protected",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.953125,
+        "crosspage": 1.8828125,
+        "bypass": 1.875
+      },
+      "candidate_time_percent": -4.0000000000000036
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x86",
+      "mode": "protected",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 2.1328125,
+        "crosspage": 2.09375,
+        "bypass": 1.953125
+      },
+      "candidate_time_percent": -8.424908424908429
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x86",
+      "mode": "real",
+      "geometry": "aligned",
+      "seconds": {
+        "baseline": 1.8671875,
+        "crosspage": 1.8671875,
+        "bypass": 1.8984375
+      },
+      "candidate_time_percent": 1.673640167364021
+    },
+    {
+      "phase": "fixed_affinity",
+      "arch": "x86",
+      "mode": "real",
+      "geometry": "crossing",
+      "seconds": {
+        "baseline": 1.9609375,
+        "crosspage": 2.0,
+        "bypass": 1.921875
+      },
+      "candidate_time_percent": -1.9920318725099584
+    }
+  ],
+  "probe_source": "#include \"test/x86-core/cpu/support/cpu_instruction_fixture.h\"\n#include \"lib/types/file.h\"\n\nstatic cpu_instruction_fixture state;\n\nint main(int argc, char **argv)\n{\n    const lib_bool protected_mode = argc > 1 && argv[1][0] == 'p';\n    const lib_bool crossing = argc > 2 && argv[2][0] == 'c';\n    const lib_u32 rounds = 2000000u;\n    const lib_u16 offset = protected_mode ? (crossing ? 0x0fffu : 0x0200u) :\n        (crossing ? 0x4fffu : 0x4200u);\n    lib_u8 program[] = {0xa1u, (lib_u8)offset, (lib_u8)(offset >> 8u),\n        0x40u, 0xa3u, (lib_u8)offset, (lib_u8)(offset >> 8u), 0xebu, 0xf7u};\n    lib_u64 ticks = 0u;\n    lib_u64 events = 0u;\n    lib_u32 address;\n    lib_u32 writes;\n    lib_u16 value;\n\n    cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80386);\n    if (protected_mode && !cpu_instruction_boot_protected(&state)) return 2;\n    address = state.cpu.data.ds.base + offset;\n    lib_memory_copy(state.memory + state.cpu.data.cs.base, program, sizeof(program));\n    writes = state.writes;\n    for (lib_u32 i = 0u; i < rounds * 4u; ++i) {\n        x86_core_cpu_execution_refresh(&state.execution);\n        ticks += state.execution.timing_result.ticks;\n        events += state.execution.timing_result.event_ticks;\n        if (state.execution.stop_requested || state.fault.valid ||\n            state.delivered_exception.valid) return 3;\n    }\n    lib_memory_copy(&value, state.memory + address, sizeof(value));\n    if (value != (lib_u16)rounds || state.cpu.data.eip != 0u || events != 0u ||\n        state.writes - writes != rounds * (crossing ? 2u : 1u)) return 4;\n    lib_c_printf(\"instructions=%u ticks=%llu events=%llu writes=%u value=%u eip=%u eax=%u flags=%u\\n\",\n        rounds * 4u, (unsigned long long)ticks, (unsigned long long)events,\n        state.writes - writes, value, state.cpu.data.eip, state.cpu.data.eax,\n        state.cpu.data.eflags);\n    return 0;\n}\n",
+  "measurement_driver": "from pathlib import Path\nimport ctypes\nfrom ctypes import wintypes\nimport json\nimport os\nimport subprocess\nimport time\n\nWORK = Path(__file__).resolve().parent\nget_times = ctypes.WinDLL(\"kernel32\", use_last_error=True).GetProcessTimes\nget_times.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4\nget_times.restype = wintypes.BOOL\nreport = {\"measurements\": []}\n\ndef seconds(value):\n    return ((value.dwHighDateTime << 32) | value.dwLowDateTime) / 10000000\n\nfor arch in (\"x64\", \"x86\"):\n    for mode in (\"real\", \"protected\"):\n        for geometry in (\"aligned\", \"crossing\"):\n            expected = None\n            for repeat in range(3):\n                order = (\"crosspage\", \"baseline\") if repeat % 2 == 0 else (\"baseline\", \"crosspage\")\n                for variant in order:\n                    stage = \"-\".join((arch, mode, geometry, str(repeat), variant))\n                    command = [str(WORK / (arch + \"-\" + variant + \"-work.exe\")), mode, geometry]\n                    start = time.perf_counter()\n                    child = subprocess.Popen(command, cwd=WORK, stdout=subprocess.PIPE,\n                        stderr=subprocess.STDOUT, text=True, creationflags=subprocess.CREATE_NO_WINDOW)\n                    (WORK / \"cpu-measure-active.json\").write_text(json.dumps({\"stage\": stage,\n                        \"pid\": child.pid, \"parent\": os.getpid(), \"budget\": 120, \"started\": time.time()}))\n                    output, _ = child.communicate(timeout=120)\n                    wall = time.perf_counter() - start\n                    times = [wintypes.FILETIME() for _ in range(4)]\n                    if not get_times(wintypes.HANDLE(int(child._handle)), *[ctypes.byref(v) for v in times]):\n                        raise ctypes.WinError(ctypes.get_last_error())\n                    assert child.returncode == 0, (stage, output)\n                    result = output.strip()\n                    if expected is None:\n                        expected = result\n                    assert result == expected, (stage, result, expected)\n                    report[\"measurements\"].append({\"arch\": arch, \"mode\": mode,\n                        \"geometry\": geometry, \"repeat\": repeat, \"variant\": variant,\n                        \"wall_seconds\": wall, \"user_seconds\": seconds(times[3]),\n                        \"kernel_seconds\": seconds(times[2]), \"result\": result})\n                    (WORK / \"cpu-measurements.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\nreport[\"status\"] = \"48 matched executions with native process CPU accounting passed\"\n(WORK / \"cpu-measurements.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\n",
+  "candidate_sha256": "aad453e792c1752c3c9d42c1f79d88749324f7afcbc2d84d485ecdef350c2090",
+  "baseline_objects": {
+    "x64": {
+      "sha256": "6cbb2d527fa4f27273cce56b7f35ea1ead8eb0f2e0aff57e7a936aa65cc8ded6",
+      "bytes": 534372
+    },
+    "x86": {
+      "sha256": "8e59403f319076f3b0cc54e0dc433b54ab067f7d742379afc0e2e3b8034b9db9",
+      "bytes": 458771
+    }
+  },
+  "crosspage_objects": {
+    "x64": {
+      "sha256": "6a036dc9eda7105cccd063b023abe2843d3b9538420b2ff4baafc97423a0f930",
+      "bytes": 533797
+    },
+    "x86": {
+      "sha256": "4abbd11353eb3571da6b8fa0f88e595739e1a6ec2643ae7fd07531ffc85d29d3",
+      "bytes": 456619
+    }
+  },
+  "bypass_objects": {
+    "x64": {
+      "sha256": "3bfad9b11eaa0bd7cac4f1e1fe01dbb8a0cd78069eaf1c25d8a78482aa92d00f",
+      "bytes": 533896
+    },
+    "x86": {
+      "sha256": "34e76a879e0a1453766ec55d47cb4b6390362af4c7fd26720a0ac90d6f360987",
+      "bytes": 456750
+    }
+  },
+  "fixed_affinity": {
+    "affinity_mask": 1,
+    "measurements": [
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.2838910999998916,
+        "user_seconds": 1.21875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.289386899996316,
+        "user_seconds": 1.234375,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.2407070999906864,
+        "user_seconds": 1.203125,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.2660557000199333,
+        "user_seconds": 1.1875,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 1.3753453000099398,
+        "user_seconds": 1.28125,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.2421735000098124,
+        "user_seconds": 1.109375,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.3833937000017613,
+        "user_seconds": 1.3125,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.5037364000163507,
+        "user_seconds": 1.4375,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.319182900013402,
+        "user_seconds": 1.234375,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.3792742000077851,
+        "user_seconds": 1.28125,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 1.569501499994658,
+        "user_seconds": 1.453125,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.3547928999760188,
+        "user_seconds": 1.234375,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.2842117999971379,
+        "user_seconds": 1.234375,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.3374903000076301,
+        "user_seconds": 1.265625,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.2690122000058182,
+        "user_seconds": 1.1875,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.2813422000035644,
+        "user_seconds": 1.234375,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 1.3287535000126809,
+        "user_seconds": 1.265625,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.2588055999949574,
+        "user_seconds": 1.140625,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.4057128000131343,
+        "user_seconds": 1.328125,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.4431872999994084,
+        "user_seconds": 1.359375,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.337170499988133,
+        "user_seconds": 1.234375,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.3470809999853373,
+        "user_seconds": 1.234375,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 1.5793240999919362,
+        "user_seconds": 1.34375,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x64",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.393651000020327,
+        "user_seconds": 1.328125,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 1.9816852000076324,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.96667689998867,
+        "user_seconds": 1.859375,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.0192116999824066,
+        "user_seconds": 1.859375,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.990260099992156,
+        "user_seconds": 1.9375,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 1.9768238000106066,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 1.9389342999784276,
+        "user_seconds": 1.859375,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.0974452999944333,
+        "user_seconds": 1.953125,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 2.19082350001554,
+        "user_seconds": 2.0,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.9917789000028279,
+        "user_seconds": 1.90625,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.9762135999917518,
+        "user_seconds": 1.9375,
+        "kernel_seconds": 0.0,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.0922856999968644,
+        "user_seconds": 2.0,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "real",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.035112300014589,
+        "user_seconds": 1.96875,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.0571641999995336,
+        "user_seconds": 1.921875,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 1.964151899999706,
+        "user_seconds": 1.8125,
+        "kernel_seconds": 0.09375,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 1.9423673000128474,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 1.978365799994208,
+        "user_seconds": 1.875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.0848726000112947,
+        "user_seconds": 1.953125,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "aligned",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.1723392000130843,
+        "user_seconds": 1.984375,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=2000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "baseline",
+        "wall_seconds": 2.2205223999917507,
+        "user_seconds": 2.125,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "crosspage",
+        "wall_seconds": 2.212802099995315,
+        "user_seconds": 2.125,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 0,
+        "variant": "bypass",
+        "wall_seconds": 2.089443900011247,
+        "user_seconds": 1.9375,
+        "kernel_seconds": 0.046875,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "bypass",
+        "wall_seconds": 2.098955499997828,
+        "user_seconds": 1.96875,
+        "kernel_seconds": 0.03125,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "crosspage",
+        "wall_seconds": 2.211057600012282,
+        "user_seconds": 2.0625,
+        "kernel_seconds": 0.0625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      },
+      {
+        "arch": "x86",
+        "mode": "protected",
+        "geometry": "crossing",
+        "repeat": 1,
+        "variant": "baseline",
+        "wall_seconds": 2.2136204999987967,
+        "user_seconds": 2.140625,
+        "kernel_seconds": 0.015625,
+        "result": "instructions=8000000 ticks=34000000 events=0 writes=4000000 value=33920 eip=0 eax=33920 flags=146"
+      }
+    ],
+    "status": "48 matched executions with fixed-affinity native process CPU accounting passed"
+  },
+  "fixed_affinity_driver": "from pathlib import Path\nimport ctypes\nfrom ctypes import wintypes\nimport json\nimport os\nimport subprocess\nimport time\n\nWORK = Path(__file__).resolve().parent\nget_times = ctypes.WinDLL(\"kernel32\", use_last_error=True).GetProcessTimes\nget_times.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4\nget_times.restype = wintypes.BOOL\nget_affinity = ctypes.WinDLL(\"kernel32\", use_last_error=True).GetProcessAffinityMask\nget_affinity.argtypes = [wintypes.HANDLE, ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_size_t)]\nget_affinity.restype = wintypes.BOOL\nset_affinity = ctypes.WinDLL(\"kernel32\", use_last_error=True).SetProcessAffinityMask\nset_affinity.argtypes = [wintypes.HANDLE, ctypes.c_size_t]\nset_affinity.restype = wintypes.BOOL\nallowed, system = ctypes.c_size_t(), ctypes.c_size_t()\nif not get_affinity(wintypes.HANDLE(-1), ctypes.byref(allowed), ctypes.byref(system)):\n    raise ctypes.WinError(ctypes.get_last_error())\naffinity = allowed.value & -allowed.value\nreport = {\"affinity_mask\": affinity, \"measurements\": []}\n\ndef seconds(value):\n    return ((value.dwHighDateTime << 32) | value.dwLowDateTime) / 10000000\n\nfor arch in (\"x64\", \"x86\"):\n    for mode in (\"real\", \"protected\"):\n        for geometry in (\"aligned\", \"crossing\"):\n            expected = None\n            for repeat in range(2):\n                order = (\"baseline\", \"crosspage\", \"bypass\") if repeat % 2 == 0 else (\"bypass\", \"crosspage\", \"baseline\")\n                for variant in order:\n                    stage = \"-\".join((arch, mode, geometry, str(repeat), variant))\n                    command = [str(WORK / (arch + \"-\" + variant + \"-work.exe\")), mode, geometry]\n                    start = time.perf_counter()\n                    child = subprocess.Popen(command, cwd=WORK, stdout=subprocess.PIPE,\n                        stderr=subprocess.STDOUT, text=True, creationflags=subprocess.CREATE_NO_WINDOW)\n                    (WORK / \"pinned-measure-active.json\").write_text(json.dumps({\"stage\": stage,\n                        \"pid\": child.pid, \"parent\": os.getpid(), \"budget\": 120, \"started\": time.time()}))\n                    if not set_affinity(wintypes.HANDLE(int(child._handle)), affinity):\n                        raise ctypes.WinError(ctypes.get_last_error())\n                    output, _ = child.communicate(timeout=120)\n                    wall = time.perf_counter() - start\n                    times = [wintypes.FILETIME() for _ in range(4)]\n                    if not get_times(wintypes.HANDLE(int(child._handle)), *[ctypes.byref(v) for v in times]):\n                        raise ctypes.WinError(ctypes.get_last_error())\n                    assert child.returncode == 0, (stage, output)\n                    result = output.strip()\n                    if expected is None:\n                        expected = result\n                    assert result == expected, (stage, result, expected)\n                    report[\"measurements\"].append({\"arch\": arch, \"mode\": mode,\n                        \"geometry\": geometry, \"repeat\": repeat, \"variant\": variant,\n                        \"wall_seconds\": wall, \"user_seconds\": seconds(times[3]),\n                        \"kernel_seconds\": seconds(times[2]), \"result\": result})\n                    (WORK / \"pinned-measurements.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\nreport[\"status\"] = \"48 matched executions with fixed-affinity native process CPU accounting passed\"\n(WORK / \"pinned-measurements.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\n",
+  "ordinary_code_identity": {
+    "x64 _kma_read_linear": true,
+    "x64 _kma_write_linear": true,
+    "x86 _kma_read_linear": true,
+    "x86 _kma_write_linear": true
+  }
+}
