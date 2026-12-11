@@ -1,0 +1,367 @@
+{
+  "scope": "Isolated S37 candidates; not released production",
+  "helper": [
+    {
+      "architecture": "x64",
+      "variant": "reference",
+      "result": "RECORD-ACCESS:OK cases=1440",
+      "seconds": 20.465780300000915,
+      "exe_sha256": "3127fc78d94fb7e14c98e49cbb5ed54b4c3ccd55cf6d27edc4a8dfa82f69ad10"
+    },
+    {
+      "architecture": "x64",
+      "variant": "bounded",
+      "result": "RECORD-ACCESS:OK cases=1440",
+      "seconds": 19.025356899976032,
+      "exe_sha256": "c19cd25a6a2fad0a22fdf37830b492f9affadeb51df87573b05708c477e14f5d"
+    },
+    {
+      "architecture": "x86",
+      "variant": "reference",
+      "result": "RECORD-ACCESS:OK cases=1440",
+      "seconds": 18.563513199973386,
+      "exe_sha256": "7df98675abdf3bffc7694f04f62d26cef764a6eed7d99ffe6729d29caab0c26c"
+    },
+    {
+      "architecture": "x86",
+      "variant": "bounded",
+      "result": "RECORD-ACCESS:OK cases=1440",
+      "seconds": 20.708442300005117,
+      "exe_sha256": "f96467ce595422df720145681c91179c3094508cef7d8f2b5407ed78cf0b2a92"
+    },
+    {
+      "architecture": "x64",
+      "variant": "scalar",
+      "result": "RECORD-ACCESS:OK cases=1440",
+      "seconds": 15.759063999983482,
+      "exe_sha256": "ce99d6522516b76add80a4cf52f5b75a487a76c9bd75f25d0e17732c0ec7822f"
+    },
+    {
+      "architecture": "x86",
+      "variant": "scalar",
+      "result": "RECORD-ACCESS:OK cases=1440",
+      "seconds": 21.570029199996497,
+      "exe_sha256": "d38d5b722267b6f1b2ad558d3a01a0e8b82dd4d057c634681091f9933f1b74a3"
+    }
+  ],
+  "symbol_sizes": [
+    {
+      "architecture": "x64",
+      "variant": "reference",
+      "disassembly_rows": 131,
+      "bytes": 544
+    },
+    {
+      "architecture": "x64",
+      "variant": "bounded",
+      "disassembly_rows": 142,
+      "bytes": 560
+    },
+    {
+      "architecture": "x64",
+      "variant": "scalar",
+      "disassembly_rows": 154,
+      "bytes": 607
+    },
+    {
+      "architecture": "x86",
+      "variant": "reference",
+      "disassembly_rows": 122,
+      "bytes": 459
+    },
+    {
+      "architecture": "x86",
+      "variant": "bounded",
+      "disassembly_rows": 124,
+      "bytes": 472
+    },
+    {
+      "architecture": "x86",
+      "variant": "scalar",
+      "disassembly_rows": 144,
+      "bytes": 529
+    }
+  ],
+  "fixed_work": [
+    {
+      "architecture": "x64",
+      "variant": "reference",
+      "seconds": 4.38992970000254,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    },
+    {
+      "architecture": "x64",
+      "variant": "scalar",
+      "seconds": 1.747114199999487,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    },
+    {
+      "architecture": "x64",
+      "variant": "scalar",
+      "seconds": 1.5242622999940068,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    },
+    {
+      "architecture": "x64",
+      "variant": "reference",
+      "seconds": 4.66555890001473,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    },
+    {
+      "architecture": "x86",
+      "variant": "reference",
+      "seconds": 4.108037700003479,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    },
+    {
+      "architecture": "x86",
+      "variant": "scalar",
+      "seconds": 3.9733714000030886,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    },
+    {
+      "architecture": "x86",
+      "variant": "scalar",
+      "seconds": 3.4805692000081763,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    },
+    {
+      "architecture": "x86",
+      "variant": "reference",
+      "seconds": 4.197147099999711,
+      "exit_code": 0,
+      "pgo": false,
+      "lto": false,
+      "mappings": 3,
+      "instructions_per_mapping": 1549105,
+      "ticks_per_mapping": 6668907,
+      "final_dx_low16": 15552
+    }
+  ],
+  "semantic": [
+    {
+      "architecture": "x64",
+      "test": "machine_debug_smoke",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "DEBUG:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x64",
+      "test": "machine_debug_smoke",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "DEBUG:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x64",
+      "test": "cpu_debug_state",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "SS/LSS single-step cases=8 failures=0\nPOPF completion RF cases=16 failures=0; TF cases=32 failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nDEBUG-STATE:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x64",
+      "test": "cpu_debug_state",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "SS/LSS single-step cases=8 failures=0\nPOPF completion RF cases=16 failures=0; TF cases=32 failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nDEBUG-STATE:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x64",
+      "test": "cpu_operand_address",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "CPU-OPERAND-ADDRESS:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x64",
+      "test": "cpu_operand_address",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "CPU-OPERAND-ADDRESS:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x64",
+      "test": "cpu_execution_context",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "CPU-CONTEXT:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x64",
+      "test": "cpu_execution_context",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "CPU-CONTEXT:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "machine_debug_smoke",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "DEBUG:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "machine_debug_smoke",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "DEBUG:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "cpu_debug_state",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "SS/LSS single-step cases=8 failures=0\nPOPF completion RF cases=16 failures=0; TF cases=32 failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nDEBUG-STATE:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "cpu_debug_state",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "SS/LSS single-step cases=8 failures=0\nPOPF completion RF cases=16 failures=0; TF cases=32 failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nComparator cause/status cases=1024 failures=0\nRF fault/trap/image/rollback failures=0\nDEBUG-STATE:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "cpu_operand_address",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "CPU-OPERAND-ADDRESS:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "cpu_operand_address",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "CPU-OPERAND-ADDRESS:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "cpu_execution_context",
+      "variant": "reference",
+      "exit_code": 0,
+      "stdout": "CPU-CONTEXT:OK\n",
+      "stderr": ""
+    },
+    {
+      "architecture": "x86",
+      "test": "cpu_execution_context",
+      "variant": "scalar",
+      "exit_code": 0,
+      "stdout": "CPU-CONTEXT:OK\n",
+      "stderr": ""
+    }
+  ],
+  "sources": {
+    "src/x86-core/cpu/cpu_instructions.c": "da27b37dc84a3e23a3ec736ea88f6f8c0db0bc23828a7409c765558cf5773857",
+    "src/x86-core/machine/memory.c": "eb40d85327c4b428b3c2fe3a38e8bf22049031bf72ad3a46ac5b5148288ff436",
+    "tools/shared/core_pgo_workload.c": "dc17ab5594ab8d74eae860f80ce9fee6c729c230e04afdf008b07485c925142b"
+  },
+  "experiment_files": {
+    "archive_screen.py": "560d07e63a2883e822e61653229d09d144a111cb770a20afb6141b2fe6fe89b9",
+    "assembly.py": "b36f60ed47ef872d3944cefac988759cdb464482cebc31cbf840246870d6bfdd",
+    "bounded.c": "56d36d3d07ebec6817c603e28339ba30fb7d40f8e390858417fe0163228a6e78",
+    "copy_probe.c": "f8bd2e555c43f3a7693294c2f61398e4d75fd6022a83874435ac9f00eea1096a",
+    "copy_screen.py": "414337d9bd19c81d9c17ab7f7632355b1931976e7b04f148578f6fc43ddb4f10",
+    "reference.c": "2b3d9382aaf228c11932cdce5fa1d730a35bbdc98f5a662a8f4494174cb970a6",
+    "scalar.c": "ceca7fd146f2fc132df545124ed0f68337f7fabf6d6c1c1ea757ba04baafcf2d",
+    "semantic-x64-cpu_debug_state-reference.exe": "07742e63aa7cd471beb55b9d0496264ccbd14eaf7a76df1acfbfb2a86a2baa71",
+    "semantic-x64-cpu_debug_state-scalar.exe": "86b13e4b7f5f4fcbf4f203dcbc57276a4a6f76deaaa707debf23ea6bcf119af5",
+    "semantic-x64-cpu_execution_context-reference.exe": "8b45e8cb5c3b973579782f67f26c2baee00bc387456c74e76445f8903b78a1c7",
+    "semantic-x64-cpu_execution_context-scalar.exe": "a9b230467b592ee1e74d496bf8018bedf481996782f0f1243e46b579a70edbde",
+    "semantic-x64-cpu_operand_address-reference.exe": "9db653e9e14d1f3389b974eeebd58ed9dd326c45dfa6a393585abbef3c454399",
+    "semantic-x64-cpu_operand_address-scalar.exe": "b9f7f098ebee18c6b90739c65586d995738300c63bbebc3b84958b93d7f475fd",
+    "semantic-x64-machine_debug_smoke-reference.exe": "ad5c81bdc3bb42ead1735af847e5f391340599e15f2c1ff01676796571f7205f",
+    "semantic-x64-machine_debug_smoke-scalar.exe": "ff16656c164e0448e140e21009d39b4542b3f66795ccf96f386d36ba83f29658",
+    "semantic-x86-cpu_debug_state-reference.exe": "ca02d71fb4b2794dd8d9fea1f18a2515d171d023ee8c93cbc9eab5165a06d195",
+    "semantic-x86-cpu_debug_state-scalar.exe": "8a267a3f156767dfd78784534d1cab486585cba56d910f8d899501c53b158b3b",
+    "semantic-x86-cpu_execution_context-reference.exe": "bb69d161ce532083d6bb7edc15789479bab3b65f1057c348ddebad10b905a6af",
+    "semantic-x86-cpu_execution_context-scalar.exe": "4eee430c70892480c2ad2a67567e05a5967ab302461c650b56ebb70571c7d168",
+    "semantic-x86-cpu_operand_address-reference.exe": "cd35c47fbb4065f3886f96a5705dc1ae7d8dcdc24592c79f59af5cb33ae8a28e",
+    "semantic-x86-cpu_operand_address-scalar.exe": "3ddbe69380e88072380d93929cb56d95d0056a4308bef64d9d5d680f25a7915c",
+    "semantic-x86-machine_debug_smoke-reference.exe": "ac43bb2f552a8f16ca7ebe66f791a5453e1e0587bf02806a21b5151ef7c4750e",
+    "semantic-x86-machine_debug_smoke-scalar.exe": "7c452b35b1f7736c7a1afea6d27c4b773035407e6a486ffeccb5d6be9e458e74",
+    "semantic_screen.py": "1b0899398b238478c7414d80c1c32877d4b425ed5a4434e6879b6eb271010321",
+    "work-x64-cpu_instructions-reference.c": "da27b37dc84a3e23a3ec736ea88f6f8c0db0bc23828a7409c765558cf5773857",
+    "work-x64-cpu_instructions-reference.obj": "540b920e46698f90f8cb5039b3489c75733429d6844477bb25d906bf51618533",
+    "work-x64-cpu_instructions-scalar.c": "9db694836de85c5fe840b9d6356affad4c12ea71a3db84b7bdddff36db14294e",
+    "work-x64-cpu_instructions-scalar.obj": "0be1246f17f0db1130f9b5ff745577ff611ddbf45d40e6d3db69a9f5cb96fbaf",
+    "work-x64-memory-reference.c": "eb40d85327c4b428b3c2fe3a38e8bf22049031bf72ad3a46ac5b5148288ff436",
+    "work-x64-memory-reference.obj": "82b75600b3228bc9644abb7ee02e9681fb52790042eff5bce825e50c7f5cfdbc",
+    "work-x64-reference.exe": "71ec1eef77e5c0eaf78f4cb335149836136f4aa34f119c897da6cc9eac2a3e27",
+    "work-x64-scalar.exe": "f1ad5c2bdb52b45aae512260d523ed5abd7f91a1e4362859b337953f64a63924",
+    "work-x86-cpu_instructions-reference.c": "da27b37dc84a3e23a3ec736ea88f6f8c0db0bc23828a7409c765558cf5773857",
+    "work-x86-cpu_instructions-reference.obj": "19f9e8d6c67eca22f915314d7f12a92bb7ce8e7929b456b8eed65b912f67b2c8",
+    "work-x86-cpu_instructions-scalar.c": "9db694836de85c5fe840b9d6356affad4c12ea71a3db84b7bdddff36db14294e",
+    "work-x86-cpu_instructions-scalar.obj": "ecf3b4e9e918ef0c56743ef965d4a1890b1b79ef8a91883272278bb5b1e67939",
+    "work-x86-memory-reference.c": "eb40d85327c4b428b3c2fe3a38e8bf22049031bf72ad3a46ac5b5148288ff436",
+    "work-x86-memory-reference.obj": "a4867ff45550b396f3b1b85a6b6f63a6f16a69cf29a6baae93af3bc5b7d151ad",
+    "work-x86-reference.exe": "44e3c07e045f076291788ade96b5ce6ad27c1af7804ac8b4b1353bcad0504604",
+    "work-x86-scalar.exe": "8b75466565dd713356901582d60ff72516921b5282311f253f7aae4ed15621ed",
+    "work_screen.py": "c3d7d7b6cddda107c4dde25afb438a4254cf9ee75da8d13b54732455bd0124b1",
+    "x64-bounded.exe": "c19cd25a6a2fad0a22fdf37830b492f9affadeb51df87573b05708c477e14f5d",
+    "x64-reference.exe": "3127fc78d94fb7e14c98e49cbb5ed54b4c3ccd55cf6d27edc4a8dfa82f69ad10",
+    "x64-scalar.exe": "ce99d6522516b76add80a4cf52f5b75a487a76c9bd75f25d0e17732c0ec7822f",
+    "x86-bounded.exe": "f96467ce595422df720145681c91179c3094508cef7d8f2b5407ed78cf0b2a92",
+    "x86-reference.exe": "7df98675abdf3bffc7694f04f62d26cef764a6eed7d99ffe6729d29caab0c26c",
+    "x86-scalar.exe": "d38d5b722267b6f1b2ad558d3a01a0e8b82dd4d057c634681091f9933f1b74a3"
+  }
+}

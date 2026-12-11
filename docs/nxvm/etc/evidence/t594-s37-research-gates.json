@@ -1,0 +1,56 @@
+{
+  "unchanged_hashes": {
+    "src/x86-core/machine/machine_scheduler.c": "d0628679cd5dc58dff91fa0cab8f1929e4b22df045d6170be55bbcc26c9d5b5b",
+    "test/x86-core/machine/executor_run_smoke.c": "15c7ff63d52e9999dcbd2f2becd141d49e716e73e8ac59ddd427c55db461d8e6",
+    "src/x86-core/MANIFEST.sha256": "40bf558d193c675f3e46c0a472c14811a5b6d13e73279235f21bb4c704953006",
+    "test/x86-core/MANIFEST.sha256": "68293bc4337c1fe0a4b385d134aa6b1ca793d13ed3e5029806f04427ccdf1542",
+    "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+    "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+    "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+    "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+    "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+    "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+    "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+    "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+    "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+    "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+    "assets/my5160/my5160_0_5_0594_x64.exe": "e5a4b09e905ae48aef76c0181599884fed782ac753af98477bf7ed2220812919",
+    "assets/my5160/my5160_0_5_0594_x86.exe": "0305866611b88d1df9a5f9bf4e4021b4fc2e8c83adb3605f1601835f5e2de698",
+    "assets/my5170/my5170_0_5_0594_x64.exe": "3136d47c481e4ab5af5b9fd072262d0e9366f65cbfd1e07ed188e3466921517f",
+    "assets/my5170/my5170_0_5_0594_x86.exe": "a4ea174b6846230176c5df43eade26611a12c624e7c03e0c08bbd7ab55b528b5",
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe": "23897ea76df439419519ad55a78509b900a986ea313464d0785903587859d72a",
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe": "443b7884b2f042681586f39c0e33c6d861277a600754624846c8c4af000decfc",
+    "assets/mynes/mynes_0_0_0044_x64.exe": "7f82fcf0d227728bd206ad70882850f1760c1aa43992934929706126fab960bf",
+    "assets/mynes/mynes_0_0_0044_x86.exe": "01b7dbb694d35d69757e37a412679031b6c27723e9faf355d6afb1b7a29cf4d8",
+    "assets/myob300/myob300_0_5_0594_x64.exe": "e529a15b45b21de28e1bd14ca29f36b9d7df30e65603aba7825a48679137ed24",
+    "assets/myob300/myob300_0_5_0594_x86.exe": "52178cf0b14f976df665c0f6725c698b975912d6a37a357d959a741962e7b344",
+    "assets/mypc110/mypc110_x64.exe": "40cb0be6f2b2cf290f4d494fb27df5bda746d5d8dff3f63dbcd0f79cf8101faa",
+    "assets/mypc110/mypc110_x86.exe": "546758a81adaf4878b0b25c89cf8b066c8c668ac98842bc648218f0237bb5605",
+    "assets/myraidenii/myraidenii_0_0_0007_x64.exe": "fe0d60dad7f2fe8b131fe081981aece1ec357c09f88ea6ae2b4ef8a0dce7b05d",
+    "assets/myraidenii/myraidenii_0_0_0007_x86.exe": "bf921239f02cf0c867df0d8937a125838f0508ec7b2fd65f9b1480bf43004abb",
+    "assets/nxvm/nxvm_0_5_0594_x64.exe": "d22a8dd294ea3f1d29489e8486e799126c189ca09b0dce4f26af3f8c261a1283",
+    "assets/nxvm/nxvm_0_5_0594_x86.exe": "5c85db1fd46f59b13d1d02a9a35ff6c78d05fbb07cd6a94bba3fedf9bb15cbd9"
+  },
+  "gates": [
+    {
+      "command": "pwsh",
+      "exit_code": 0,
+      "seconds": 0.7667312000121456,
+      "output": "Documentation governance checks passed for nxvm.\n"
+    },
+    {
+      "command": "ctest",
+      "exit_code": 0,
+      "seconds": 3.1276755999715533,
+      "output": "Test project <repo>/build/.ninja/gcc-x64-release\n    Start 132: repository.line-endings\n1/1 Test #132: repository.line-endings ..........   Passed    2.99 sec\n\n100% tests passed, 0 tests failed out of 1\n\nLabel Time Summary:\nrepository    =   2.99 sec*proc (1 test)\nunit          =   2.99 sec*proc (1 test)\n\nTotal Test time (real) =   3.02 sec\n"
+    },
+    {
+      "command": "git",
+      "exit_code": 0,
+      "seconds": 0.11025330002303235,
+      "output": ""
+    }
+  ],
+  "production_test_assets_diff_empty": true
+}

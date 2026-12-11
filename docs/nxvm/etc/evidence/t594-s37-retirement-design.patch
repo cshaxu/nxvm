@@ -1,0 +1,51 @@
+--- reference
++++ candidate
+@@ -114,7 +114,7 @@
+ 
+ static void x86_core_machine_retirement_observation_capture_context(
+     x86_core_machine *machine, const x86_core_cpu_instruction_observation *data,
+-    x86_core_machine_retirement_observation *observation)
++    x86_core_machine_retirement_observation *observation, lib_u32 formula_inputs)
+ {
+     lib_u8 opcode_index;
+     lib_u8 modrm_index;
+@@ -135,9 +135,8 @@
+         observation->modrm_extension = (lib_u8)(
+             (data->point.bytes[modrm_index] >> 3u) & 7u);
+     }
+-    const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(machine->executor_cpu_execution);
+-    if ((timing.formula_inputs & X86_CORE_CPU_TIMING_INPUT_BRANCH) != 0u) {
+-        observation->control_outcome = (timing.formula_inputs & X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN) != 0u ?
++    if ((formula_inputs & X86_CORE_CPU_TIMING_INPUT_BRANCH) != 0u) {
++        observation->control_outcome = (formula_inputs & X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN) != 0u ?
+             X86_CORE_MACHINE_RETIREMENT_CONTROL_TAKEN : X86_CORE_MACHINE_RETIREMENT_CONTROL_FALLTHROUGH;
+     }
+     if (observation->control_outcome == X86_CORE_MACHINE_RETIREMENT_CONTROL_TAKEN &&
+@@ -212,7 +211,8 @@
+     observation->address_size_32 = data->address_size_32;
+     observation->lock_prefix = data->lock_prefix;
+     observation->repeat_prefix = data->repeat_prefix;
+-    x86_core_machine_retirement_observation_capture_context(machine, data, observation);
++    x86_core_machine_retirement_observation_capture_context(machine, data, observation,
++        x86_core_cpu_capture_timing(machine->executor_cpu_execution).formula_inputs);
+     x86_core_machine_retirement_observation_capture_io(observation, data, machine->cpu_profile);
+     machine->retirement_observation.pending =
+         machine->retirement_observation.provider.callback != LIB_NULL;
+@@ -241,7 +241,7 @@
+             (data.eax & 0xffffu) : data.eax;
+     }
+     x86_core_machine_retirement_observation_capture_context(machine,
+-        &data, observation);
++        &data, observation, timing.formula_inputs);
+     observation->repeat_phase = timing.repeat_phase;
+     opcode_index = x86_core_machine_retirement_observation_prefix_count(
+         &data, machine->cpu_profile);
+@@ -289,7 +289,7 @@
+     observation->timing_key_id = timing.key_id;
+     observation->formula_inputs = timing.formula_inputs;
+     x86_core_cpu_execution_copy_observation(machine->executor_cpu_execution, &data);
+-    x86_core_machine_retirement_observation_capture_context(machine, &data, observation);
++    x86_core_machine_retirement_observation_capture_context(machine, &data, observation, timing.formula_inputs);
+     observation->repeat_phase = timing.repeat_phase;
+     (void)x86_core_cpu_debug_capture_snapshot(machine->executor_cpu_execution,
+         X86_CORE_CPU_SNAPSHOT_CURRENT, &observation->current_cpu);

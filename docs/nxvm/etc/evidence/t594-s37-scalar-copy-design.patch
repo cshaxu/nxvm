@@ -1,0 +1,18 @@
+--- reference/cpu_instructions.c
++++ candidate/cpu_instructions.c
+@@ -1378,7 +1378,14 @@
+     data->mem[index].byte = bytes;
+     if (index < X86_CORE_CPU_DEBUG_MEMORY_ACCESS_CAPACITY) {
+         data->memory_values[index] = 0u;
+-        lib_memory_copy(&data->memory_values[index], (const void *)buffer, bytes);
++        if (bytes == 1u)
++            lib_memory_copy(&data->memory_values[index], (const void *)buffer, 1u);
++        else if (bytes == 2u)
++            lib_memory_copy(&data->memory_values[index], (const void *)buffer, 2u);
++        else if (bytes == 4u)
++            lib_memory_copy(&data->memory_values[index], (const void *)buffer, 4u);
++        else
++            lib_memory_copy(&data->memory_values[index], (const void *)buffer, bytes);
+     }
+     if (write ? data->flagWW : data->flagWR) {
+         const lib_u32 watch = write ? data->wwLinear : data->wrLinear;

@@ -1,0 +1,62 @@
+[
+  {
+    "architecture": "x64",
+    "test": "machine_retirement_observation_smoke",
+    "exit_code": 0,
+    "stdout": "RETIREMENT-OBSERVATION:OK\n"
+  },
+  {
+    "architecture": "x64",
+    "test": "machine_instruction_timing_smoke",
+    "exit_code": 0,
+    "stdout": "ELIGIBILITY-KEY:OK\nPHYSICAL-ABSENT-KEY:OK\nINSTRUCTION-TIMING:OK\n"
+  },
+  {
+    "architecture": "x64",
+    "test": "machine_instruction_timing_ledger_smoke",
+    "exit_code": 0,
+    "stdout": "INSTRUCTION-TIMING-LEDGER:OK\n"
+  },
+  {
+    "architecture": "x64",
+    "test": "machine_v30_execution_smoke",
+    "exit_code": 0,
+    "stdout": "V30:MACHINE:OK\n"
+  },
+  {
+    "architecture": "x64",
+    "test": "machine_v30_time_smoke",
+    "exit_code": 0,
+    "stdout": "V30:TIME-RECEIVER:OK\n"
+  },
+  {
+    "architecture": "x86",
+    "test": "machine_retirement_observation_smoke",
+    "exit_code": 0,
+    "stdout": "RETIREMENT-OBSERVATION:OK\n"
+  },
+  {
+    "architecture": "x86",
+    "test": "machine_instruction_timing_smoke",
+    "exit_code": 0,
+    "stdout": "ELIGIBILITY-KEY:OK\nPHYSICAL-ABSENT-KEY:OK\nINSTRUCTION-TIMING:OK\n"
+  },
+  {
+    "architecture": "x86",
+    "test": "machine_instruction_timing_ledger_smoke",
+    "exit_code": 0,
+    "stdout": "INSTRUCTION-TIMING-LEDGER:OK\n"
+  },
+  {
+    "architecture": "x86",
+    "test": "machine_v30_execution_smoke",
+    "exit_code": 0,
+    "stdout": "V30:MACHINE:OK\n"
+  },
+  {
+    "architecture": "x86",
+    "test": "machine_v30_time_smoke",
+    "exit_code": 0,
+    "stdout": "V30:TIME-RECEIVER:OK\n"
+  }
+]

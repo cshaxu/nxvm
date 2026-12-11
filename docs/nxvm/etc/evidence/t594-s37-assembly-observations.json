@@ -1,0 +1,77 @@
+{
+  "status": "baseline assembly only; no candidate qualification",
+  "inputs": [
+    {
+      "architecture": "x64",
+      "source": "src/x86-core/cpu/cpu_instructions.c",
+      "source_sha256": "da27b37dc84a3e23a3ec736ea88f6f8c0db0bc23828a7409c765558cf5773857",
+      "assembly_sha256": "f4aab4c1b0e49be99369076d6e93b487102a88dcee084019cc4daedf55f1b0cd",
+      "seconds": 16.445829400006915,
+      "pgo": false,
+      "lto": false
+    },
+    {
+      "architecture": "x64",
+      "source": "src/x86-core/cpu/cpu_timing.c",
+      "source_sha256": "b63cab9553cbffc3d15a5e5c162c228c10100db6c080ad740c2c04304f37efe4",
+      "assembly_sha256": "b58c733755da0db5b3de808f1fb8c236ac7a7aba47a64788c5bf4969aa888828",
+      "seconds": 0.9059105000051204,
+      "pgo": false,
+      "lto": false
+    },
+    {
+      "architecture": "x64",
+      "source": "src/x86-core/cpu/cpu_timing_model.c",
+      "source_sha256": "ffa7d1c4236791cb3a657958a0ed5cdfc7bef9a72ea6ac0b78262c3f253459e4",
+      "assembly_sha256": "38c038680aeefc7ef91a40ff7cf241371cc754ac4e63ef1ca864b356bac479f0",
+      "seconds": 3.4330254000087734,
+      "pgo": false,
+      "lto": false
+    },
+    {
+      "architecture": "x64",
+      "source": "src/x86-core/machine/retirement_observation_interface.c",
+      "source_sha256": "12fd723eba2a0c64401cbb2b518a97b8e1254b4f5b6f5b2e7549b97db1f7c8f5",
+      "assembly_sha256": "d665ac4d4bce4baa69bb6a043cf7a52aa31fc95e6457605611c56f2b378f8470",
+      "seconds": 0.4496909999870695,
+      "pgo": false,
+      "lto": false
+    },
+    {
+      "architecture": "x86",
+      "source": "src/x86-core/cpu/cpu_instructions.c",
+      "source_sha256": "da27b37dc84a3e23a3ec736ea88f6f8c0db0bc23828a7409c765558cf5773857",
+      "assembly_sha256": "f9fcaaa34dba3b126756b9a26a17a0de06d07733d4ec98a437ba6700d9f25871",
+      "seconds": 17.84002650002367,
+      "pgo": false,
+      "lto": false
+    },
+    {
+      "architecture": "x86",
+      "source": "src/x86-core/cpu/cpu_timing.c",
+      "source_sha256": "b63cab9553cbffc3d15a5e5c162c228c10100db6c080ad740c2c04304f37efe4",
+      "assembly_sha256": "452d79c378711149ebe2bf98ae22ee912888165201177a73b3ad0c7a198ce9b7",
+      "seconds": 0.985902000014903,
+      "pgo": false,
+      "lto": false
+    },
+    {
+      "architecture": "x86",
+      "source": "src/x86-core/cpu/cpu_timing_model.c",
+      "source_sha256": "ffa7d1c4236791cb3a657958a0ed5cdfc7bef9a72ea6ac0b78262c3f253459e4",
+      "assembly_sha256": "c0e339672780b23e2fe396777e90b2b0b99643fe3de7ca15647e3d97cf419a9f",
+      "seconds": 4.0405582000094,
+      "pgo": false,
+      "lto": false
+    },
+    {
+      "architecture": "x86",
+      "source": "src/x86-core/machine/retirement_observation_interface.c",
+      "source_sha256": "12fd723eba2a0c64401cbb2b518a97b8e1254b4f5b6f5b2e7549b97db1f7c8f5",
+      "assembly_sha256": "63ea4cdcaa53a22c797da9587ea3431c9bf6da7b463a912cbf0c93cc570a3372",
+      "seconds": 0.7126008000050206,
+      "pgo": false,
+      "lto": false
+    }
+  ]
+}

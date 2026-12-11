@@ -75,6 +75,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S34 | Integrate five screened instruction reductions | Reuse scalar PUSH checks and BA decode, narrow IDIV host arithmetic, remove identical branches and implement the documented 486 permission window; qualify dual-width full tests and sixteen artifacts. Accepted at 1049378a4. |
 | S35 | Reassess accumulated Windows desktop work with retained measurement | Retain the small native measurement source rather than lose it with scratch cleanup; observe current release and matched no-PGO work separately, rank actual remaining CPU/Machine cost and resolve at most two bounded generic designs. Research/tooling only. |
 | S36 | Reuse the admitted DMA request inside one wait slice | Received S35's private HOLD-support predicate, preserving service boundaries. Existing fixture includes AMD and reduced call counts. Both widths pass full qualification; sixteen artifacts published. Accepted delivery 95b9c07d3; no new state or public interface. |
+| S37 | Resolve per-instruction preparation and retirement work | Trace timing/observation readers, checkpoint lifetimes and observer-disabled paths against the S36 baseline. Resolve at most three concrete reductions using existing fixed-work and semantic fixtures, without changing production or repeating the opcode inventory. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
