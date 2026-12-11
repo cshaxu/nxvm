@@ -63,3 +63,52 @@ across instructions, since the guest can update its TSS. Source repetition alone
 does not certify externally visible access changes; count/ordering and the
 existing port tests must be inspected before accepting this design. This remains
 an explicit S33 research item, not an unreviewed production optimization.
+
+## Bitmap experiment and manual correction
+
+The [isolated candidate](t594-s33-iomap-experiment.patch) adds 3 and removes 2
+lines. It reuses the existing local bitmap byte until the covered port crosses
+an eight-bit boundary. No new persistent state or public interface is involved.
+The [receipt](t594-s33-iomap-screen.json) preserves twelve passing existing
+regression executions and 672 probe cases per executable, for reference and
+candidate on both host widths. Probe groups cover 386/486, IN/OUT, byte/word/
+dword, all eight starting bits, first/last-bit denial, TSS limits and injected
+first/second-byte read errors. Recorded architectural summaries match; every
+failure case asserts that no device I/O occurs. These are stable-memory bus
+failure experiments, not paging-boundary or concurrent-memory proofs.
+
+Within each 56-case group, word accesses reduce bitmap reads from 65 to 44;
+dword accesses reduce them from 115 to 52. Byte accesses remain at 40. The
+corresponding 386 tick totals agree. Some 486 totals decrease: `_s_read_tss`
+records miss/field counts consumed by the existing timing model. Thus fewer
+calls are not merely invisible host work. Short probe runtimes are not useful
+whole-machine throughput evidence. The first probe compile failed on an unused
+fixture helper; the corrected probe uses that helper rather than suppressing
+warnings. All four corrected runs complete successfully.
+
+**Disposition: reject this exact patch as the final implementation design.**
+Further manual reading changes the premise. The archived 486 PRM section 8.3.2,
+printed pages 8-7/8-8, explicitly describes a two-byte bitmap read for every I/O
+permission lookup and the required trailing byte within the TSS limit. The
+current per-port byte loop and the experimental read-only-covered-bytes loop
+both fail to encode that complete access contract. Passing existing fixtures
+cannot settle the missing trailing-byte and page-boundary behavior.
+
+The replacement design must use the existing TSS read owner for the documented
+permission window, check all requested permission bits, and finish admission
+before any port transfer. It must retain instruction-local lifetime and the
+existing fault propagation; no permission cache or new memory path is justified.
+Before implementation, resolve the corresponding 386 rule separately, then
+cover trailing-byte TSS bounds, a window crossing a page, first/second-page
+faults, and the existing 486 permission timing consumer. Do not compensate
+removed reads with invented timing or claim that fewer callbacks automatically
+mean equivalent observable behavior. This is a concrete S33 research gap, not
+permission to silently change production semantics.
+
+The archived 1986 386 PRM section 8.3.2 (printed 8-6) specifies the covered-bit
+checks and gives the example map-base + 31 mapping the first 256 ports; it does
+not state the 486 edition's unconditional two-byte read in that passage. Do not
+label a blanket two-byte policy across profiles as proven by both manuals.
+The 486 rule is explicit; the 386 physical-read policy needs a separate sourced
+model decision while preserving its documented bit/limit behavior. This is a
+hardware-profile distinction, not an App-specific workaround.

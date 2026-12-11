@@ -228,3 +228,13 @@ still needs access-order/denial validation; it is not yet selected. Final S33
 disposition must resolve it together with the BA cold-fetch timing consumer and
 the remaining cross-family timing/checkpoint reconciliation, not accumulate an
 unowned candidate backlog.
+
+### I/O permission follow-up: evidence changes the design
+
+The [routing review](t594-s33-routing-review.md#bitmap-experiment-and-manual-correction)
+now records the completed bitmap reuse screen and the reason its exact patch
+is not selected. The 486 manual requires a two-byte permission window, beyond
+what either the existing loop or the first candidate expresses. Resolve this
+access/fault/timing contract before choosing its replacement. This finding is
+why existing passing tests are not treated as proof of complete opcode-form
+coverage. No production, test source, manifest or EXE changed in this research.

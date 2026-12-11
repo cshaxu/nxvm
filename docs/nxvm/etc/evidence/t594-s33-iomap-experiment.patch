@@ -1,0 +1,14 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -2990,8 +2990,9 @@
+         if (bitmap_offset > cpu_state.data.tr.limit) {
+             CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
+         }
+-        CPU_TRACE_CHECK_RETURN(_s_read_tss(context, bitmap_offset,
+-            X86_CPU_REFERENCE_OF(bitmap_byte), 1u));
++        if (checked_port == portid || (checked_port & 7u) == 0u)
++            CPU_TRACE_CHECK_RETURN(_s_read_tss(context, bitmap_offset,
++                X86_CPU_REFERENCE_OF(bitmap_byte), 1u));
+         if (X86_CPU_BIT_IS_SET(bitmap_byte, 1u << (checked_port & 7u))) {
+             CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
+         }
