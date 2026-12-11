@@ -1030,3 +1030,19 @@ permission-byte draft is superseded, with both the unfavorable and correcting
 evidence retained. Production and sixteen release artifacts remain at S32.
 The [closure review](../etc/evidence/t594-s33-closure.md) maps all five criteria,
 limits the claims, and records owned cleanup. T594 remains open.
+
+### S34 qualified implementation delivery
+
+All five S33 designs are implemented in the existing CPU instruction owner:
+scalar PUSH preflight reuse, narrow IDIV arithmetic, identical profile branch
+removal, BA decode reuse and the documented 486 permission window. Production
+changes +48/-109; four existing tests change +95/-12. No new public interface,
+state or helper is introduced. Both manifests are updated.
+
+Both widths pass 134 CPU tests, the combined matched no-PGO workload, and full
+qualification of 716 unit and 48 integration tests without skips. All sixteen
+final EXEs pass deployed hash, name, embedded-version and PE-width checks.
+The [delivery evidence](../etc/evidence/t594-s34-instruction-reuse.md) distinguishes
+structural reductions from measured throughput and does not claim new MyOB300
+desktop latency results. Owned scratch is cleaned; persistent caches remain.
+Coordinator acceptance follows verification of the complete pushed delivery.
