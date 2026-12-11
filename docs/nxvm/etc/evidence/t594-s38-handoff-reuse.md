@@ -1,6 +1,6 @@
 # T594 S38 - Integrate screened instruction handoff reductions
 
-Status: implementation and release qualification complete; awaiting pushed delivery review.
+Status: accepted and closed after pushed delivery `5d6e9d0f1` and coordinator review.
 Baseline: S37 acceptance `ce7b60717` and its
 [screened designs](t594-s37-instruction-handoff-research.md).
 

@@ -1148,3 +1148,15 @@ the receipt. All 29 scratch files (876847 bytes) were archived and removed.
 See [delivery evidence](../etc/evidence/t594-s38-handoff-reuse.md).
 Coordinator acceptance follows scoped pushes and actual-change review; the
 reported mouse gain/latency and program-launch concerns are assigned to S39.
+
+### S38 coordinator acceptance
+
+Delivery `5d6e9d0f1` matches origin/master and the worktree is clean before this
+acceptance update. Actual Shared diff review confirms the two screened owners,
+unchanged fallback/watchpoint ordering and separate entry timing capture. The
+retained receipts cover all 716 unit and 48 integration names per width, without
+failures/skips; original publication-copy failure and its successful resolution
+remain explicit. Recomputed sixteen artifact, three source and eleven input
+hashes match. Scratch absence and documentation/LF/whitespace gates are verified.
+S38 closes under standing automatic acceptance. T594 stays open; S39 receives
+pointer displacement-versus-latency and Windows program-launch investigation.
