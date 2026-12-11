@@ -1,0 +1,22 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -3995,13 +3995,18 @@
+ {
+     lib_u32 cesp;
+     CPU_TRACE_CALL_BEGIN("_kec_push");
+-    CPU_TRACE_CHECK_RETURN(_s_test_ss_push(context, byte));
+     switch (_GetStackSize)
+     {
+     case 2:
++        if (cpu_profile_has_protected_architecture(context->cpu_profile) &&
++            cpu_state.data.sp && cpu_state.data.sp < byte)
++            CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
+         cesp = X86_CPU_MASK_U16(cpu_state.data.sp - byte);
+         break;
+     case 4:
++        if (cpu_profile_has_protected_architecture(context->cpu_profile) &&
++            cpu_state.data.esp && cpu_state.data.esp < byte)
++            CPU_TRACE_CHECK_RETURN(_SetExcept_SS(0));
+         cesp = X86_CPU_MASK_U32(cpu_state.data.esp - byte);
+         break;
+     default:

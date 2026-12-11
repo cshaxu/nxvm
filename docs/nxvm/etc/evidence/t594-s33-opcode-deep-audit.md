@@ -64,3 +64,27 @@ that observation alone does not prove equivalent ordering for every profile.
 This lead is unresolved, not selected. It needs caller/failure analysis and a
 matched existing stack/paging regression experiment before a concrete design
 can be accepted. Whole-frame preflight remains a distinct responsibility.
+
+### Initial scalar-stack experiment
+
+The [scratch design](t594-s33-scalar-stack-experiment.patch) removes the scalar
+owner's `_s_test_ss_push` call and retains its two width-specific underflow
+checks before the unchanged logical write. Whole-frame callers and the helper
+remain untouched. This is +6/-1 in an uninstalled source copy, not a production
+change or an accepted timing alteration.
+
+Both reference and candidate override the real instruction object using the
+existing Ninja compiler recipe with PGO and LTO removed from that object.
+Existing test objects and unchanged CPU/FPU archives are reused. Eleven existing
+tests pass for each arm and architecture: GPR push/pop, immediate push, flags,
+PUSHA/POPA, FS/GS, legacy segment stack, V30 stack, execution paging, execution
+fault events, protected far transfers and 16-bit task switching. All 44 runs
+passed; see the [screen receipt](t594-s33-stack-screen.json). No build tree,
+production source, manifest or released EXE changed; all sixteen release hashes
+still match S32.
+
+These tests establish preservation of their existing assertions only. The
+experiment has not yet proven equal fixed-work retirement/ticks, complete
+page-table side-effect ordering or a stable throughput gain. Those remain
+required before selecting this candidate; the test count is not a replacement
+for that analysis. Scratch logs and source remain owned by active S33.

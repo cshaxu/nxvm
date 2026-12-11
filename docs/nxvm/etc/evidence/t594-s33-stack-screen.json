@@ -1,0 +1,298 @@
+{
+  "status": "Existing regression screen passed; fixed-work and side-effect proof outstanding",
+  "baseline": "77118a395",
+  "source_sha256": "d62efd6648e6ce604e9695af73bec2662a5f636b4139e28f609e1fc2b51016c9",
+  "candidate_sha256": "1cfc2947051afe66eea06fe0362cc1ae818e11a9753ae0adbd6cdc8156f48cdb",
+  "script_sha256": "a163962673130da6bd42d4d2d38fbe1cf91b491a6e298aec88d0dec623db5c1e",
+  "method": "Existing Ninja compiler recipe with PGO and LTO removed from the overridden instruction object; unchanged existing test objects and CPU/FPU archives; no stable build reconfiguration",
+  "tests": [
+    {
+      "tag": "x64-reference-cpu_gpr_push_pop",
+      "exit": 0,
+      "seconds": 0.18639290001010522
+    },
+    {
+      "tag": "x64-reference-cpu_push_immediate",
+      "exit": 0,
+      "seconds": 0.1716131999855861
+    },
+    {
+      "tag": "x64-reference-cpu_pushf_popf",
+      "exit": 0,
+      "seconds": 0.20711700001265854
+    },
+    {
+      "tag": "x64-reference-cpu_pusha_popa",
+      "exit": 0,
+      "seconds": 0.1746419999981299
+    },
+    {
+      "tag": "x64-reference-cpu_fs_gs_stack",
+      "exit": 0,
+      "seconds": 0.16552850001608022
+    },
+    {
+      "tag": "x64-reference-cpu_legacy_sreg_stack",
+      "exit": 0,
+      "seconds": 0.18231929998728447
+    },
+    {
+      "tag": "x64-reference-cpu_v30_stack",
+      "exit": 0,
+      "seconds": 5.0774264999781735
+    },
+    {
+      "tag": "x64-reference-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.2866857000044547
+    },
+    {
+      "tag": "x64-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.41929930000333115
+    },
+    {
+      "tag": "x64-reference-cpu_protected_far",
+      "exit": 0,
+      "seconds": 0.18280400001094677
+    },
+    {
+      "tag": "x64-reference-cpu_task_switch16",
+      "exit": 0,
+      "seconds": 0.18605200000456534
+    },
+    {
+      "tag": "x64-candidate-cpu_gpr_push_pop",
+      "exit": 0,
+      "seconds": 0.17738730000564829
+    },
+    {
+      "tag": "x64-candidate-cpu_push_immediate",
+      "exit": 0,
+      "seconds": 0.17239630001131445
+    },
+    {
+      "tag": "x64-candidate-cpu_pushf_popf",
+      "exit": 0,
+      "seconds": 0.2117220000072848
+    },
+    {
+      "tag": "x64-candidate-cpu_pusha_popa",
+      "exit": 0,
+      "seconds": 0.17947400000412017
+    },
+    {
+      "tag": "x64-candidate-cpu_fs_gs_stack",
+      "exit": 0,
+      "seconds": 0.1682925999921281
+    },
+    {
+      "tag": "x64-candidate-cpu_legacy_sreg_stack",
+      "exit": 0,
+      "seconds": 0.1822923000145238
+    },
+    {
+      "tag": "x64-candidate-cpu_v30_stack",
+      "exit": 0,
+      "seconds": 5.087258999992628
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.280924499995308
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.40524680001544766
+    },
+    {
+      "tag": "x64-candidate-cpu_protected_far",
+      "exit": 0,
+      "seconds": 0.16852999999537133
+    },
+    {
+      "tag": "x64-candidate-cpu_task_switch16",
+      "exit": 0,
+      "seconds": 0.19272640001145191
+    },
+    {
+      "tag": "x86-reference-cpu_gpr_push_pop",
+      "exit": 0,
+      "seconds": 0.13133010000456125
+    },
+    {
+      "tag": "x86-reference-cpu_push_immediate",
+      "exit": 0,
+      "seconds": 0.11138579997350462
+    },
+    {
+      "tag": "x86-reference-cpu_pushf_popf",
+      "exit": 0,
+      "seconds": 0.15470579999964684
+    },
+    {
+      "tag": "x86-reference-cpu_pusha_popa",
+      "exit": 0,
+      "seconds": 0.11568970000371337
+    },
+    {
+      "tag": "x86-reference-cpu_fs_gs_stack",
+      "exit": 0,
+      "seconds": 0.13718839999637567
+    },
+    {
+      "tag": "x86-reference-cpu_legacy_sreg_stack",
+      "exit": 0,
+      "seconds": 0.11536500000511296
+    },
+    {
+      "tag": "x86-reference-cpu_v30_stack",
+      "exit": 0,
+      "seconds": 14.195406900020316
+    },
+    {
+      "tag": "x86-reference-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.12079660000745207
+    },
+    {
+      "tag": "x86-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.3713916999986395
+    },
+    {
+      "tag": "x86-reference-cpu_protected_far",
+      "exit": 0,
+      "seconds": 0.11775669999769889
+    },
+    {
+      "tag": "x86-reference-cpu_task_switch16",
+      "exit": 0,
+      "seconds": 0.1256440000142902
+    },
+    {
+      "tag": "x86-candidate-cpu_gpr_push_pop",
+      "exit": 0,
+      "seconds": 0.12512780001270585
+    },
+    {
+      "tag": "x86-candidate-cpu_push_immediate",
+      "exit": 0,
+      "seconds": 0.11014900001464412
+    },
+    {
+      "tag": "x86-candidate-cpu_pushf_popf",
+      "exit": 0,
+      "seconds": 0.14424269998562522
+    },
+    {
+      "tag": "x86-candidate-cpu_pusha_popa",
+      "exit": 0,
+      "seconds": 0.1132383999938611
+    },
+    {
+      "tag": "x86-candidate-cpu_fs_gs_stack",
+      "exit": 0,
+      "seconds": 0.11273130000336096
+    },
+    {
+      "tag": "x86-candidate-cpu_legacy_sreg_stack",
+      "exit": 0,
+      "seconds": 0.1165733999805525
+    },
+    {
+      "tag": "x86-candidate-cpu_v30_stack",
+      "exit": 0,
+      "seconds": 13.934382799983723
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_paging",
+      "exit": 0,
+      "seconds": 0.11938620000728406
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.3508434000250418
+    },
+    {
+      "tag": "x86-candidate-cpu_protected_far",
+      "exit": 0,
+      "seconds": 0.12179369997465983
+    },
+    {
+      "tag": "x86-candidate-cpu_task_switch16",
+      "exit": 0,
+      "seconds": 0.12221719999797642
+    }
+  ],
+  "compilation": [
+    {
+      "tag": "stack-x64-reference-compile",
+      "exit": 0,
+      "seconds": 16.12767889999668
+    },
+    {
+      "tag": "stack-x64-candidate-compile",
+      "exit": 0,
+      "seconds": 16.669295100000454
+    },
+    {
+      "tag": "stack-x86-reference-compile",
+      "exit": 0,
+      "seconds": 17.326550499972655
+    },
+    {
+      "tag": "stack-x86-candidate-compile",
+      "exit": 0,
+      "seconds": 17.111650700011523
+    }
+  ],
+  "outputs": {
+    "x64-reference-cpu_gpr_push_pop": "GPR-PUSH-POP:OK\nGPR-PUSH-POP-PROFILES:OK\nGROUP5-PUSH-RM-PROFILES:OK",
+    "x64-reference-cpu_push_immediate": "PUSH-IMMEDIATE:OK",
+    "x64-reference-cpu_pushf_popf": "protected POPF profile=4 cases=1024 failures=0\nprotected POPF profile=5 cases=2048 failures=0\nprotected POPF profile=6 cases=2048 failures=0\nPUSHF-POPF:OK\nPUSHF-POPF:OK\nPUSHF-POPF-PROFILES:OK\nCPU-PUSHF-POPF:OK",
+    "x64-reference-cpu_pusha_popa": "PUSHA-POPA:OK\nPUSHA-POPA-PROFILES:OK",
+    "x64-reference-cpu_fs_gs_stack": "CPU-FS-GS-STACK:OK",
+    "x64-reference-cpu_legacy_sreg_stack": "CPU-LEGACY-SREG-STACK:OK\nSREG-PUSH-POP-PROFILES:OK",
+    "x64-reference-cpu_v30_stack": "V30:STACK:OK\nV30:NOMINAL-STACK:OK\nV30:STACK-ALIGNMENT-MODEL:OK cases=4380",
+    "x64-reference-cpu_execution_paging": "CPU-EXECUTION-PAGING:OK",
+    "x64-reference-cpu_execution_fault_event": "STRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=2 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=3 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=4 operand=9 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=2 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=3 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=4 operand=9 initial=8d5 last=44 fault=8d5\nArchitectural exception-pair decisions=1321\n286 DF task fixture: software INT control passed\nSerial GP/PF fixture: mapped GP control passed\nSerial GP/PF fixture: mapped GP control passed\nDivide return contexts=176 failures=0\nCPU-EXECUTION-FAULT-EVENT:OK",
+    "x64-reference-cpu_protected_far": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK",
+    "x64-reference-cpu_task_switch16": "TASK16:OK",
+    "x64-candidate-cpu_gpr_push_pop": "GPR-PUSH-POP:OK\nGPR-PUSH-POP-PROFILES:OK\nGROUP5-PUSH-RM-PROFILES:OK",
+    "x64-candidate-cpu_push_immediate": "PUSH-IMMEDIATE:OK",
+    "x64-candidate-cpu_pushf_popf": "protected POPF profile=4 cases=1024 failures=0\nprotected POPF profile=5 cases=2048 failures=0\nprotected POPF profile=6 cases=2048 failures=0\nPUSHF-POPF:OK\nPUSHF-POPF:OK\nPUSHF-POPF-PROFILES:OK\nCPU-PUSHF-POPF:OK",
+    "x64-candidate-cpu_pusha_popa": "PUSHA-POPA:OK\nPUSHA-POPA-PROFILES:OK",
+    "x64-candidate-cpu_fs_gs_stack": "CPU-FS-GS-STACK:OK",
+    "x64-candidate-cpu_legacy_sreg_stack": "CPU-LEGACY-SREG-STACK:OK\nSREG-PUSH-POP-PROFILES:OK",
+    "x64-candidate-cpu_v30_stack": "V30:STACK:OK\nV30:NOMINAL-STACK:OK\nV30:STACK-ALIGNMENT-MODEL:OK cases=4380",
+    "x64-candidate-cpu_execution_paging": "CPU-EXECUTION-PAGING:OK",
+    "x64-candidate-cpu_execution_fault_event": "STRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=2 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=3 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=4 operand=9 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=2 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=3 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=4 operand=9 initial=8d5 last=44 fault=8d5\nArchitectural exception-pair decisions=1321\n286 DF task fixture: software INT control passed\nSerial GP/PF fixture: mapped GP control passed\nSerial GP/PF fixture: mapped GP control passed\nDivide return contexts=176 failures=0\nCPU-EXECUTION-FAULT-EVENT:OK",
+    "x64-candidate-cpu_protected_far": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK",
+    "x64-candidate-cpu_task_switch16": "TASK16:OK",
+    "x86-reference-cpu_gpr_push_pop": "GPR-PUSH-POP:OK\nGPR-PUSH-POP-PROFILES:OK\nGROUP5-PUSH-RM-PROFILES:OK",
+    "x86-reference-cpu_push_immediate": "PUSH-IMMEDIATE:OK",
+    "x86-reference-cpu_pushf_popf": "protected POPF profile=4 cases=1024 failures=0\nprotected POPF profile=5 cases=2048 failures=0\nprotected POPF profile=6 cases=2048 failures=0\nPUSHF-POPF:OK\nPUSHF-POPF:OK\nPUSHF-POPF-PROFILES:OK\nCPU-PUSHF-POPF:OK",
+    "x86-reference-cpu_pusha_popa": "PUSHA-POPA:OK\nPUSHA-POPA-PROFILES:OK",
+    "x86-reference-cpu_fs_gs_stack": "CPU-FS-GS-STACK:OK",
+    "x86-reference-cpu_legacy_sreg_stack": "CPU-LEGACY-SREG-STACK:OK\nSREG-PUSH-POP-PROFILES:OK",
+    "x86-reference-cpu_v30_stack": "V30:STACK:OK\nV30:NOMINAL-STACK:OK\nV30:STACK-ALIGNMENT-MODEL:OK cases=4380",
+    "x86-reference-cpu_execution_paging": "CPU-EXECUTION-PAGING:OK",
+    "x86-reference-cpu_execution_fault_event": "STRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=2 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=3 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=4 operand=9 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=2 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=3 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=4 operand=9 initial=8d5 last=44 fault=8d5\nArchitectural exception-pair decisions=1321\n286 DF task fixture: software INT control passed\nSerial GP/PF fixture: mapped GP control passed\nSerial GP/PF fixture: mapped GP control passed\nDivide return contexts=176 failures=0\nCPU-EXECUTION-FAULT-EVENT:OK",
+    "x86-reference-cpu_protected_far": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK",
+    "x86-reference-cpu_task_switch16": "TASK16:OK",
+    "x86-candidate-cpu_gpr_push_pop": "GPR-PUSH-POP:OK\nGPR-PUSH-POP-PROFILES:OK\nGROUP5-PUSH-RM-PROFILES:OK",
+    "x86-candidate-cpu_push_immediate": "PUSH-IMMEDIATE:OK",
+    "x86-candidate-cpu_pushf_popf": "protected POPF profile=4 cases=1024 failures=0\nprotected POPF profile=5 cases=2048 failures=0\nprotected POPF profile=6 cases=2048 failures=0\nPUSHF-POPF:OK\nPUSHF-POPF:OK\nPUSHF-POPF-PROFILES:OK\nCPU-PUSHF-POPF:OK",
+    "x86-candidate-cpu_pusha_popa": "PUSHA-POPA:OK\nPUSHA-POPA-PROFILES:OK",
+    "x86-candidate-cpu_fs_gs_stack": "CPU-FS-GS-STACK:OK",
+    "x86-candidate-cpu_legacy_sreg_stack": "CPU-LEGACY-SREG-STACK:OK\nSREG-PUSH-POP-PROFILES:OK",
+    "x86-candidate-cpu_v30_stack": "V30:STACK:OK\nV30:NOMINAL-STACK:OK\nV30:STACK-ALIGNMENT-MODEL:OK cases=4380",
+    "x86-candidate-cpu_execution_paging": "CPU-EXECUTION-PAGING:OK",
+    "x86-candidate-cpu_execution_fault_event": "STRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=2 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=1 operand=3 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=5 operation=4 operand=9 initial=8d5 last=44 fault=44\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=2 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=1 operand=3 initial=8d5 last=44 fault=8d5\nSTRING-COMPARE-CHECKPOINT profile=6 operation=4 operand=9 initial=8d5 last=44 fault=8d5\nArchitectural exception-pair decisions=1321\n286 DF task fixture: software INT control passed\nSerial GP/PF fixture: mapped GP control passed\nSerial GP/PF fixture: mapped GP control passed\nDivide return contexts=176 failures=0\nCPU-EXECUTION-FAULT-EVENT:OK",
+    "x86-candidate-cpu_protected_far": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK",
+    "x86-candidate-cpu_task_switch16": "TASK16:OK"
+  }
+}
