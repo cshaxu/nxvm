@@ -1,0 +1,66 @@
+# T594 S33 - Opcode and form-specific implementation audit
+
+Status: active research; no production or artifact change. Baseline `49c3f199e`.
+
+## Inventory reconciliation
+
+The existing S29 512-slot inventory matches the current Intel dispatch mapping:
+256 explicit primary slots and 89 explicit 0F slots, with the remaining 0F
+slots using the undefined default. The [reconciliation receipt](t594-s33-opcode-reconciliation.json)
+records the exact instruction source hash and the nineteen group entry owners.
+This is lexical reconciliation, not execution-admission or ISA correctness proof.
+
+The first scanner deliberately recognized only unconditional handlers and
+therefore reported primary 66/67 as missing. Source review confirms conditional
+dispatch: Intel uses operand/address size prefixes, V30 uses FPU_ESCAPE. The
+scanner now records both paths explicitly. No production defect follows from
+that scanner omission. The Intel inventory is unchanged; NEC remains a
+preservation boundary, not silently certified by the Intel review.
+
+## Form expansion in progress
+
+Nineteen INS_* group entries require deeper review. Their extracted numeric
+case labels include nested width/profile switches and are not yet a normalized
+ModRM suboperation matrix. The next review must distinguish those dimensions,
+register versus memory access, privilege, width/sign extension and failure
+publication order before assigning a disposition.
+
+Initial source inspection confirms that group 80 prepares ModRM, immediate and
+read access once, but uses read-modify-write for arithmetic/logical suboperations
+and read-only for CMP. Those paths cannot be merged by removing the write-access
+distinction. The existing arithmetic macro's 12/20 selectors represent sign-
+extended immediate forms with 16/32-bit arithmetic; they are not new hardware
+operand widths. A generic width table must preserve that distinction and the
+existing flag consumer. These are retained semantics, not a selected optimization.
+
+The complete manual/form audit, generated-code review and screened designs are
+still outstanding. S29's existing optimized mechanisms and rejected candidates
+remain authoritative prior evidence; this record does not restart their work
+or claim that no remaining optimization exists.
+
+## Primary sources and scalar-stack lead
+
+The existing external 1979 8086 family manual, 1985 80286 PRM, 1986 80386 PRM
+and 1992 486 family PRM were extracted read-only. The
+[source receipt](t594-s33-manual-sources.json) records original and extraction
+hashes. Originals remain in the existing manuals-nxvm/cpu archive; extracted
+text is temporary research material, not committed. An initial invocation used
+an incorrect Poppler path and exited before extraction; the corrected local
+tool completed all four sources. This was a research-tool setup error, not a
+product failure.
+
+80386 PRM printed pages 17-131/132 specify PUSH's operand/stack-width behavior,
+the old ESP source value and stack/page exceptions. Current `_kec_push` calls
+`_s_test_ss_push`, computes the destination, and calls `_s_write_ss`; the latter
+re-enters logical address/alignment/translation handling. `_s_test_ss_push`
+also has whole-frame callers in CALL and interrupt paths, so deleting that
+helper or replacing all callers would not be a valid optimization.
+
+The bounded lead is whether the scalar push owner can avoid a duplicate access
+probe while retaining the explicit protected-family underflow rule, cross-page
+failure atomicity, page-table side effects, stack-pointer publication and guest
+timing. The write path already prepares both translations before a split write;
+that observation alone does not prove equivalent ordering for every profile.
+This lead is unresolved, not selected. It needs caller/failure analysis and a
+matched existing stack/paging regression experiment before a concrete design
+can be accepted. Whole-frame preflight remains a distinct responsibility.

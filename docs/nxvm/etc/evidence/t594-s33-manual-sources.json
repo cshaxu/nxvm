@@ -1,0 +1,22 @@
+[
+  {
+    "name": "intel-8086-family-users-manual-oct1979.pdf",
+    "sha256": "717194ec03520d6499a40523abdfd4ed15a2b8ccc45a21c653e2b443c248664c",
+    "extraction_sha256": "c8f62c1eb2528ce2ce213b77838cf39016896fd5bceca82bf88f15694d1fb1a1"
+  },
+  {
+    "name": "intel-80286-programmers-reference-1985.pdf",
+    "sha256": "9c6067e777ae694d5f71d8ade23014558be4e9d156041c778aed84c1246d8538",
+    "extraction_sha256": "0e155a7a05f54a1cfddd9cb7595648fa4f7333b65fb5b0ac9808ba2ccbfe97ee"
+  },
+  {
+    "name": "intel-80386-programmers-reference-1986.pdf",
+    "sha256": "e97605911bc589e5d33ffbc7b7e742dd6ab0dda69e12ad972cdc8d32a1cdc775",
+    "extraction_sha256": "b5ded12c4abd84c81f12c7df7baba2d8b2976c32d142c199fdcc02253569eaf3"
+  },
+  {
+    "name": "intel-486-family-programmers-reference-1992.pdf",
+    "sha256": "d86207aaebd9b10464f2058efc61559e6141d3b072db100e89bfe17c8187e143",
+    "extraction_sha256": "ffe8fed512eb15b5e96460dda14416cb9cf76c4cc679718c2ceb06c7c7c5540c"
+  }
+]

@@ -5,6 +5,9 @@ S32 is coordinator-accepted and closed. T594 remains open; S33 is active.
 [Task history](../history/M5-T594-x86-execution-latency.md) |
 [Latest release qualification](../etc/evidence/t594-s32-live-write-release.md)
 
+[Active S33 audit](../etc/evidence/t594-s33-opcode-deep-audit.md): dispatch
+reconciliation completed; form-specific and manual review remains in progress.
+
 | Progress | Evidence and boundary |
 | --- | --- |
 | S32 delivery | Pushed a9dc58cd6; Shared 490704541, MyNES c357bb655, MyRaidenII bdd803893. Production +5/-3, existing test +39/-4. No API/state/helper added. |
