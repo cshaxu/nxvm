@@ -88,3 +88,42 @@ experiment has not yet proven equal fixed-work retirement/ticks, complete
 page-table side-effect ordering or a stable throughput gain. Those remain
 required before selecting this candidate; the test count is not a replacement
 for that analysis. Scratch logs and source remain owned by active S33.
+
+### Fixed-work scalar-stack screen
+
+The [fixed-work receipt](t594-s33-stack-work.json) records eight executions:
+reference/candidate/candidate/reference on each host width. Each execution uses
+the existing CPU instruction fixture and real protected-mode bootstrap, then
+runs three million PUSH AX / POP BX / JMP instructions for each of 286, 386 and
+486SX. Every arm finishes with EIP 0, ESP 32768 and BX 4660. Guest ticks are
+respectively 16, 14 and 13 million; write counts also match exactly. This covers
+protected 16-bit, non-paged scalar stacks, not all stack forms or paging.
+
+x64 reference runs took 3.523/3.508 seconds and candidate 3.602/3.484 seconds;
+x86 reference took 4.986/4.910 and candidate 5.007/4.951 seconds. There is no
+demonstrated throughput improvement in these short screens. The instruction
+override and probe are compiled without PGO/LTO, but unchanged archives are
+reused from the existing release tree: this is not a fully rebuilt non-PGO
+performance qualification. The result supports this scenario's final-state and
+tick equivalence, not a production selection or a measured desktop gain.
+
+The first script completed x64, then failed to recognize the prefixed x86 GCC
+executable name. The script now reads the exact compiler name from CMakeCache;
+only the unexecuted x86 branch was resumed. Both processes have exited. No
+production source, existing test source or release artifact was changed.
+
+### Additional bit-immediate decode lead
+
+`INS_0F_BA` reads ModRM through `_s_read_cs` to classify BT versus modifying
+bit operations, then `_d_bit_rmimm` calls `_d_modrm` and reads that byte again.
+The helper's `write` parameter is unused in its body. Its five callers already
+select the real read-only or RMW access after decoding. A possible single-owner
+design is to decode once, classify using the decoded `cr`, and remove the unused
+argument from this private helper and its callers. No public contract is needed.
+
+This is a source-confirmed duplication, not yet an accepted patch. Before
+selection, verify prefix/LOCK admission, instruction fetch side effects, immediate
+and displacement faults, and invalid suboperations. In particular `_s_read_cs`
+can reuse prefetch data, so two function calls must not be reported as two
+physical bus reads without evidence. Existing BT-family and timing tests should
+be reused; the Intel encoding and exception comparison remains outstanding.

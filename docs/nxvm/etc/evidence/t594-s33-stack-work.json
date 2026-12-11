@@ -1,0 +1,73 @@
+{
+  "scope": "Protected 16-bit non-paged PUSH/POP/JMP fixed-work screen; not full ISA or full non-PGO qualification",
+  "runs": [
+    {
+      "width": "x64",
+      "arm": "reference",
+      "seconds": 3.523207599995658,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    },
+    {
+      "width": "x64",
+      "arm": "candidate",
+      "seconds": 3.601671200012788,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    },
+    {
+      "width": "x64",
+      "arm": "candidate",
+      "seconds": 3.4838784000021406,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    },
+    {
+      "width": "x64",
+      "arm": "reference",
+      "seconds": 3.508089699986158,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    },
+    {
+      "width": "x86",
+      "arm": "reference",
+      "seconds": 4.9860752999957185,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    },
+    {
+      "width": "x86",
+      "arm": "candidate",
+      "seconds": 5.006844699993962,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    },
+    {
+      "width": "x86",
+      "arm": "candidate",
+      "seconds": 4.950520499987761,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    },
+    {
+      "width": "x86",
+      "arm": "reference",
+      "seconds": 4.9098172999802046,
+      "exit": 0,
+      "output": "profile=4 eip=0 esp=32768 bx=4660 ticks=16000000 writes=1000007\r\nprofile=5 eip=0 esp=32768 bx=4660 ticks=14000000 writes=1000007\r\nprofile=6 eip=0 esp=32768 bx=4660 ticks=13000000 writes=1000006\r\n"
+    }
+  ],
+  "inputs": {
+    "stack_work.c": "1e2e190a8e198cc042ad24508a3f13b2d31320276b76b1b5ef8ceb75045685d0",
+    "stack_work.py": "6b040b86a45d532b4134e59d88716db16c8a495c5b1a6ea8794997ebd3d7c6e6",
+    "stack-candidate.c": "1cfc2947051afe66eea06fe0362cc1ae818e11a9753ae0adbd6cdc8156f48cdb",
+    "stack-work-results.json": "2b4edbd412ff69410e6918f38ee280e91c4fa6ad18b6bea315df0d3019b49f37",
+    "work.out": "e16213748e096e01f97eddbc4861c55f9b8be6eb9118d7091c3ebedb9d313df3",
+    "work.err": "1664152d4f1211d8bae3a1db2bc1c247bf3714f3fa83dae8e1b187a10946534a",
+    "work-x86.out": "5e0881db479d01ca92c39cf50da03e053197c1a65b4a6167a9ae65111c3f5c7b",
+    "work-x86.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "compiler_policy": "Instruction overrides and probe omit PGO/LTO; unchanged release archives reused",
+  "production_changed": false
+}
