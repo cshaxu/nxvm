@@ -688,6 +688,24 @@ static lib_bool tlb_cached_permissions(x86_core_cpu_profile profile)
     return LIB_TRUE;
 }
 
+static lib_bool tlb_nonpaged_crossing(x86_core_cpu_profile profile)
+{
+    static const lib_u8 read_word[] = {0xa1u, 0xffu, 0x3fu};
+    static const lib_u8 write_word[] = {0xa3u, 0xffu, 0x3fu};
+    cpu_instruction_fixture fixture;
+
+    cpu_instruction_prepare(&fixture, profile);
+    fixture.memory[0x3fffu] = 0x5au;
+    fixture.memory[0x4000u] = 0xa5u;
+    if (!tlb_run(&fixture, read_word, sizeof(read_word)) ||
+        fixture.cpu.data.ax != 0xa55au || fixture.writes != 0u)
+        return LIB_FALSE;
+    fixture.cpu.data.ax = 0x1234u;
+    return tlb_run(&fixture, write_word, sizeof(write_word)) &&
+        fixture.memory[0x3fffu] == 0x34u && fixture.memory[0x4000u] == 0x12u &&
+        fixture.writes == 2u;
+}
+
 int main(void)
 {
     if (!tlb_instruction_forms() || !tlb_effective_addresses() ||
@@ -704,7 +722,8 @@ int main(void)
         X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_AM386SXLV,
         X86_CORE_CPU_PROFILE_80486SX};
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        if (!tlb_all_sets_ways(profiles[index]) ||
+        if (!tlb_nonpaged_crossing(profiles[index]) ||
+            !tlb_all_sets_ways(profiles[index]) ||
             !tlb_attribute_matching(profiles[index]) ||
             !tlb_cached_permissions(profiles[index]) ||
             !tlb_prepared_hit_invalidation(profiles[index]) ||
