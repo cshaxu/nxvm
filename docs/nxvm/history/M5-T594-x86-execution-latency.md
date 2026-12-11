@@ -1425,3 +1425,17 @@ implementation, a proven empty FDC head-unload scan guard, existing-test updates
 and full publication qualification. [Evidence](../etc/evidence/t594-s47-execution-chain.md)
 records scope and limits. No permanent source, manifest or publication changes.
 Coordinator review follows pushed research delivery; T594 remains open.
+
+
+### S47 coordinator acceptance
+
+Accepted pushed research P1 5fd0e1c94 after actual patch/fixture/receipt review.
+The initial Core-only inference is explicitly rejected by the preserved secondary
+master-clear case; paired observation/service ownership is the accepted design.
+All six dual-width temporary owner tests and both exact-work probes pass; CPU
+state, guest ticks and actual DMA service agree. The one real combined x64 run
+passes checkpoint/lifecycle/input checks, without a stable speedup claim.
+Production and sixteen assets remain unchanged. Docs/LF/diff gates pass and
+reviewed scratch is removed. HEAD matched origin/master and the worktree was
+clean before pure closure. Automatic owner acceptance closes S47; S48 receives
+the explicit implementation and full qualification. T594 remains open.
