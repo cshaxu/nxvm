@@ -1108,7 +1108,7 @@ static lib_bool executor_dma_hold(void)
 {
     const x86_core_cpu_profile profiles[] = {
         X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+        X86_CORE_CPU_PROFILE_AM386SXLV, X86_CORE_CPU_PROFILE_80486SX
     };
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
@@ -1203,7 +1203,7 @@ static lib_bool executor_dma_hold(void)
                 machine->dma_cycle_wait_remaining != 0u || probe.granted_ticks != before + 1u ||
                 probe.requested || probe.bad_grant;
             failed = failed || idle != 1u || blocked != 1u ||
-                probe.request_observations != 3u;
+                probe.request_observations != 2u;
         }
         x86_core_machine_destroy(machine);
         failed = failed || probe.bad_grant;

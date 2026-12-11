@@ -114,14 +114,12 @@ void x86_core_machine_capture_time_observation_private(const x86_core_machine *m
     }
 }
 
-static inline lib_bool x86_core_machine_dma_hold_requested(const x86_core_machine *machine)
+static inline lib_bool x86_core_machine_dma_hold_supported(const x86_core_machine *machine)
 {
     return (machine->cpu_profile == X86_CORE_CPU_PROFILE_80286 ||
         machine->cpu_profile == X86_CORE_CPU_PROFILE_80386 ||
         machine->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV ||
-        machine->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) &&
-        machine->attachment.dma_request != LIB_NULL &&
-        machine->attachment.dma_request(machine->attachment.context);
+        machine->cpu_profile == X86_CORE_CPU_PROFILE_80486SX);
 }
 
 static lib_bool x86_core_machine_dma_grant_advance(x86_core_machine *machine,
@@ -222,14 +220,16 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
             }
             remaining_ticks -= (lib_u64)wait_ticks + 1u;
             machine->dma_cycle_wait_remaining += wait_ticks;
-            if ((!x86_core_machine_dma_hold_requested(machine) ||
+            if ((!x86_core_machine_dma_hold_supported(machine) ||
                  !x86_core_machine_dma_grant_advance(machine, 1u)) &&
                 machine->attachment.dma_advance != LIB_NULL) {
                 machine->attachment.dma_advance(machine->attachment.context, 1u);
             }
             machine->dma_cycle_wait_remaining = 0u;
         }
-    } else if (dma_ticks != 0u && x86_core_machine_dma_hold_requested(machine) &&
+    } else if (dma_ticks != 0u && x86_core_machine_dma_hold_supported(machine) &&
+        machine->attachment.dma_request != LIB_NULL &&
+        machine->attachment.dma_request(machine->attachment.context) &&
         x86_core_machine_dma_grant_advance(machine, dma_ticks)) {
         bus_used = LIB_TRUE;
     } else {
