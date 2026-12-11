@@ -2,6 +2,19 @@
 #include "lib/types/file.h"
 
 /* Far transfer owns descriptor lookup and cached segment state. */
+static lib_u32 pft_target_descriptor_bytes;
+
+static lib_status pft_read(void *opaque, lib_u32 address, void *destination,
+    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
+{
+    if (address >= CPU_PROTECTED_GDT_BASE + 0x18u &&
+        address < CPU_PROTECTED_GDT_BASE + 0x20u)
+        pft_target_descriptor_bytes += bytes;
+    return cpu_instruction_read(opaque, address, destination, bytes, provenance,
+        observe_only, reset_fetch, cache_control);
+}
+
 static lib_bool pft_same(const t_cpu *before, const t_cpu *after)
 {
     return before->data.eax == after->data.eax &&
@@ -20,6 +33,8 @@ static lib_bool pft_same(const t_cpu *before, const t_cpu *after)
 
 static lib_bool pft_run_forms(x86_core_cpu_profile profile)
 {
+    x86_core_cpu_bus_provider bus = cpu_instruction_bus;
+    bus.read_memory = pft_read;
     static const lib_u8 jmp[] = {0xeau,0,0,0x18u,0};
     static const lib_u8 call[] = {0x9au,0,0,0x18u,0};
     static const lib_u8 indirect_jmp[] = {0xffu,0x2eu,0,1};
@@ -37,9 +52,12 @@ static lib_bool pft_run_forms(x86_core_cpu_profile profile)
         if (index >= 2u) lib_memory_copy(state.memory + CPU_PROTECTED_DATA_BASE + 0x100u,
             pointer, sizeof(pointer));
         before = state.cpu;
+        state.execution.bus = &bus;
+        pft_target_descriptor_bytes = 0u;
         if (!cpu_protected_step(&state, forms[index], sizes[index], &after) ||
             after.data.cs.selector != 0x18u || after.data.cs.base != 0x4000u ||
-            after.data.eip != 0u || after.data.eflags != before.data.eflags) return LIB_FALSE;
+            after.data.eip != 0u || after.data.eflags != before.data.eflags ||
+            pft_target_descriptor_bytes != 8u) return LIB_FALSE;
         if (index == 1u || index == 3u) {
             lib_memory_copy(frame, state.memory + CPU_PROTECTED_DATA_BASE + 0x7ffcu,
                 sizeof(frame));
@@ -250,6 +268,7 @@ int main(void)
     if (!pft_run_forms(X86_CORE_CPU_PROFILE_80286) ||
         !pft_run_forms(X86_CORE_CPU_PROFILE_80386) ||
         !pft_run_forms(X86_CORE_CPU_PROFILE_80486SX) ||
+        !pft_run_forms(X86_CORE_CPU_PROFILE_AM386SXLV) ||
         !pft_run_extended_forms(X86_CORE_CPU_PROFILE_80386) ||
         !pft_run_extended_forms(X86_CORE_CPU_PROFILE_80486SX) ||
         !pft_descriptor_and_rollback(X86_CORE_CPU_PROFILE_80386) ||

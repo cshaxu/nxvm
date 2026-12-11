@@ -2084,6 +2084,47 @@ static lib_bool _ksa_compatible_data_reload(
     return LIB_FALSE;
 }
 
+static void _ksa_check_direct_code(x86_core_cpu_execution_context *context,
+    lib_u16 selector, lib_u64 descriptor)
+{
+    CPU_TRACE_CALL_BEGIN("_ksa_check_direct_code");
+    if (_IsDescCodeConform(descriptor) ? _GetDesc_DPL(descriptor) > _GetCPL :
+        (_GetDesc_DPL(descriptor) != _GetCPL || _GetSelector_RPL(selector) > _GetCPL))
+        CPU_TRACE_CHECK_RETURN(_SetExcept_GP(selector & 0xfffcu));
+    if (!_IsDescPresent(descriptor))
+        CPU_TRACE_CHECK_RETURN(_SetExcept_NP(selector & 0xfffcu));
+    CPU_TRACE_CALL_END;
+}
+static void _ksa_load_code_descriptor(x86_core_cpu_execution_context *context,
+    t_cpu_data_sreg *rsreg, lib_u16 selector, lib_u64 descriptor)
+{
+    CPU_TRACE_CALL_BEGIN("_ksa_load_code_descriptor");
+    if (!_IsDescCode(descriptor))
+    {
+        CPU_TRACE_BLOCK_BEGIN("!DescCode");
+        CPU_TRACE_CHECK_RETURN(_SetExcept_GP(selector & 0xfffcu));
+        CPU_TRACE_BLOCK_END;
+    }
+    if (!_IsDescPresent(descriptor))
+    {
+        CPU_TRACE_BLOCK_BEGIN("!DescPresent");
+        CPU_TRACE_CHECK_RETURN(_SetExcept_NP(selector & 0xfffcu));
+        CPU_TRACE_BLOCK_END;
+    }
+    CPU_TRACE_CHECK_RETURN(_ksa_write_xdt(context, selector, X86_CPU_REFERENCE_OF(descriptor)));
+    rsreg->flagValid = LIB_TRUE;
+    rsreg->base = (lib_u32)_GetDescSeg_Base(descriptor);
+    if (_IsDescCodeNonConform(descriptor))
+        rsreg->dpl = (lib_u8)_GetDesc_DPL(descriptor);
+    rsreg->limit = (lib_u32)((_IsDescSegGranularLarge(descriptor) ? ((_GetDescSeg_Limit(descriptor) << 12) | 0x0fff) : (_GetDescSeg_Limit(descriptor))));
+    rsreg->accessed = (lib_u8)_IsDescUserAccessed(descriptor);
+    rsreg->seg.executable = (lib_u8)_IsDescUserExecutable(descriptor);
+    rsreg->seg.exec.defsize = (lib_u8)_IsDescCode32(descriptor);
+    rsreg->seg.exec.conform = (lib_u8)_IsDescCodeConform(descriptor);
+    rsreg->seg.exec.readable = (lib_u8)_IsDescCodeReadable(descriptor);
+    rsreg->selector = (selector & ~VCPU_SELECTOR_RPL) | _GetCPL;
+    CPU_TRACE_CALL_END;
+}
 static void _ksa_load_sreg(x86_core_cpu_execution_context *context, t_cpu_data_sreg *rsreg, lib_u16 selector)
 {
     lib_u64 descriptor = 0u;
@@ -2103,30 +2144,7 @@ static void _ksa_load_sreg(x86_core_cpu_execution_context *context, t_cpu_data_s
                 CPU_TRACE_BLOCK_END;
             }
             CPU_TRACE_CHECK_RETURN(_ksa_read_xdt(context, selector, X86_CPU_REFERENCE_OF(descriptor)));
-            if (!_IsDescCode(descriptor))
-            {
-                CPU_TRACE_BLOCK_BEGIN("!DescCode");
-                CPU_TRACE_CHECK_RETURN(_SetExcept_GP(selector & 0xfffcu));
-                CPU_TRACE_BLOCK_END;
-            }
-            if (!_IsDescPresent(descriptor))
-            {
-                CPU_TRACE_BLOCK_BEGIN("!DescPresent");
-                CPU_TRACE_CHECK_RETURN(_SetExcept_NP(selector & 0xfffcu));
-                CPU_TRACE_BLOCK_END;
-            }
-            CPU_TRACE_CHECK_RETURN(_ksa_write_xdt(context, selector, X86_CPU_REFERENCE_OF(descriptor)));
-            rsreg->flagValid = LIB_TRUE;
-            rsreg->base = (lib_u32)_GetDescSeg_Base(descriptor);
-            if (_IsDescCodeNonConform(descriptor))
-                rsreg->dpl = (lib_u8)_GetDesc_DPL(descriptor);
-            rsreg->limit = (lib_u32)((_IsDescSegGranularLarge(descriptor) ? ((_GetDescSeg_Limit(descriptor) << 12) | 0x0fff) : (_GetDescSeg_Limit(descriptor))));
-            rsreg->accessed = (lib_u8)_IsDescUserAccessed(descriptor);
-            rsreg->seg.executable = (lib_u8)_IsDescUserExecutable(descriptor);
-            rsreg->seg.exec.defsize = (lib_u8)_IsDescCode32(descriptor);
-            rsreg->seg.exec.conform = (lib_u8)_IsDescCodeConform(descriptor);
-            rsreg->seg.exec.readable = (lib_u8)_IsDescCodeReadable(descriptor);
-            rsreg->selector = (selector & ~VCPU_SELECTOR_RPL) | _GetCPL;
+            CPU_TRACE_CHECK_RETURN(_ksa_load_code_descriptor(context, rsreg, selector, descriptor));
             CPU_TRACE_BLOCK_END;
         }
         else
@@ -4039,7 +4057,7 @@ static void _kec_pop(x86_core_cpu_execution_context *context, lib_uptr rdata, li
     }
     CPU_TRACE_CALL_END;
 }
-static void _kec_call_far(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte)
+static void _kec_call_far(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte, lib_u64 descriptor)
 {
     lib_u32 oldcs = cpu_state.data.cs.selector;
     t_cpu_data_sreg ccs = cpu_state.data.cs;
@@ -4050,7 +4068,10 @@ static void _kec_call_far(x86_core_cpu_execution_context *context, lib_u16 newcs
         CPU_TRACE_BLOCK_BEGIN("byte(2)");
         CPU_TRACE_CHECK_RETURN(_s_test_ss_push(context, 4));
         neweip = X86_CPU_MASK_U16(neweip);
-        CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
+        if (_IsProtected)
+            CPU_TRACE_CHECK_RETURN(_ksa_load_code_descriptor(context, &ccs, newcs, descriptor));
+        else
+            CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
         CPU_TRACE_CHECK_RETURN(_kma_test_logical(context, &ccs, neweip, 0x01, 0, 0x00, 1));
         CPU_TRACE_CHECK_RETURN(_kec_push(context, X86_CPU_REFERENCE_OF(oldcs), 2));
         CPU_TRACE_CHECK_RETURN(_kec_push(context, X86_CPU_REFERENCE_OF(cpu_state.data.ip), 2));
@@ -4060,7 +4081,10 @@ static void _kec_call_far(x86_core_cpu_execution_context *context, lib_u16 newcs
         CPU_TRACE_BLOCK_BEGIN("byte(4)");
         CPU_TRACE_CHECK_RETURN(_s_test_ss_push(context, 8));
         neweip = X86_CPU_MASK_U32(neweip);
-        CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
+        if (_IsProtected)
+            CPU_TRACE_CHECK_RETURN(_ksa_load_code_descriptor(context, &ccs, newcs, descriptor));
+        else
+            CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
         CPU_TRACE_CHECK_RETURN(_kma_test_logical(context, &ccs, neweip, 0x01, 0, 0x00, 1));
         CPU_TRACE_CHECK_RETURN(_kec_push(context, X86_CPU_REFERENCE_OF(oldcs), 4));
         CPU_TRACE_CHECK_RETURN(_kec_push(context, X86_CPU_REFERENCE_OF(cpu_state.data.eip), 4));
@@ -4104,7 +4128,7 @@ static void _kec_call_near(x86_core_cpu_execution_context *context, lib_u32 newe
     cpu_state.data.eip = neweip;
     CPU_TRACE_CALL_END;
 }
-static void _kec_jmp_far(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte)
+static void _kec_jmp_far(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte, lib_u64 descriptor)
 {
     t_cpu_data_sreg ccs = cpu_state.data.cs;
     CPU_TRACE_CALL_BEGIN("_kec_jmp_far");
@@ -4122,7 +4146,10 @@ static void _kec_jmp_far(x86_core_cpu_execution_context *context, lib_u16 newcs,
         CPU_TRACE_BLOCK_END;
         break;
     }
-    CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
+    if (_IsProtected)
+        CPU_TRACE_CHECK_RETURN(_ksa_load_code_descriptor(context, &ccs, newcs, descriptor));
+    else
+        CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
     CPU_TRACE_CHECK_RETURN(_kma_test_logical(context, &ccs, neweip, 0x01, 0, 0x00, 1));
     cpu_state.data.cs = ccs;
     cpu_state.data.eip = neweip;
@@ -4149,7 +4176,7 @@ static void _kec_jmp_near(x86_core_cpu_execution_context *context, lib_u32 newei
     cpu_state.data.eip = neweip;
     CPU_TRACE_CALL_END;
 }
-static void _kec_ret_far(x86_core_cpu_execution_context *context, lib_u32 newcs, lib_u32 neweip, lib_u16 parambyte, lib_u16 byte)
+static void _kec_ret_far(x86_core_cpu_execution_context *context, lib_u32 newcs, lib_u32 neweip, lib_u16 parambyte, lib_u16 byte, lib_u64 descriptor)
 {
     t_cpu_data_sreg ccs = cpu_state.data.cs;
     CPU_TRACE_CALL_BEGIN("_kec_ret_far");
@@ -4167,7 +4194,10 @@ static void _kec_ret_far(x86_core_cpu_execution_context *context, lib_u32 newcs,
         CPU_TRACE_BLOCK_END;
         break;
     }
-    CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
+    if (_IsProtected)
+        CPU_TRACE_CHECK_RETURN(_ksa_load_code_descriptor(context, &ccs, newcs, descriptor));
+    else
+        CPU_TRACE_CHECK_RETURN(_ksa_load_sreg(context, &ccs, newcs));
     CPU_TRACE_CHECK_RETURN(_kma_test_logical(context, &ccs, neweip, 0x01, 0, 0x00, 1));
     cpu_state.data.cs = ccs;
     cpu_state.data.eip = neweip;
@@ -4230,56 +4260,7 @@ static void _ser_call_far_real(x86_core_cpu_execution_context *context, lib_u16 
     CPU_TRACE_CALL_BEGIN("_ser_call_far_real");
     if (_IsProtected)
         CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_kec_call_far(context, newcs, neweip, byte));
-    CPU_TRACE_CALL_END;
-}
-_______todo _ser_call_far_cs_conf(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte)
-{
-    lib_u64 descriptor = 0u;
-    CPU_TRACE_CALL_BEGIN("_ser_call_far_cs_conf");
-    if (!_IsProtected)
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs, X86_CPU_REFERENCE_OF(descriptor)));
-    if (!_IsDescCodeConform(descriptor))
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    if (_GetDesc_DPL(descriptor) > _GetCPL)
-    {
-        CPU_TRACE_BLOCK_BEGIN("DPL(>CPL)");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_GP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    if (!_IsDescPresent(descriptor))
-    {
-        CPU_TRACE_BLOCK_BEGIN("!DescPresent");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_NP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    CPU_TRACE_CHECK_RETURN(_kec_call_far(context, newcs, neweip, byte));
-    CPU_TRACE_CALL_END;
-}
-_______todo _ser_call_far_cs_nonc(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte)
-{
-    lib_u64 descriptor;
-    CPU_TRACE_CALL_BEGIN("_ser_call_far_cs_nonc");
-    if (!_IsProtected)
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs, X86_CPU_REFERENCE_OF(descriptor)));
-    if (!_IsDescCodeNonConform(descriptor))
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    if (_GetDesc_DPL(descriptor) != _GetCPL ||
-        _GetSelector_RPL(newcs) > _GetCPL)
-    {
-        CPU_TRACE_BLOCK_BEGIN("DPL(!CPL)/RPL(>CPL)");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_GP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    if (!_IsDescPresent(descriptor))
-    {
-        CPU_TRACE_BLOCK_BEGIN("!DescPresent");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_NP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    CPU_TRACE_CHECK_RETURN(_kec_call_far(context, newcs, neweip, byte));
+    CPU_TRACE_CHECK_RETURN(_kec_call_far(context, newcs, neweip, byte, 0u));
     CPU_TRACE_CALL_END;
 }
 static void _ser_check_call_gate_stack_sreg(
@@ -4304,9 +4285,8 @@ static void _ser_check_call_gate_stack_sreg(
     CPU_TRACE_CALL_END;
 }
 static void _ser_call_far_call_gate_32(x86_core_cpu_execution_context *context,
-    lib_u16 gate_selector)
+    lib_u16 gate_selector, lib_u64 gate_desc)
 {
-    lib_u64 gate_desc;
     lib_u64 code_desc;
     lib_u64 ss_desc;
     lib_u16 newcs;
@@ -4329,8 +4309,6 @@ static void _ser_call_far_call_gate_32(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_BEGIN("_ser_call_far_call_gate_32");
     if (!_IsProtected || _GetEFLAGS_VM)
         CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, gate_selector,
-        X86_CPU_REFERENCE_OF(gate_desc)));
     if (!_IsDescCallGate32(gate_desc))
         CPU_TRACE_CHECK_RETURN(_SetExcept_GP(gate_selector & 0xfffcu));
     oldcpl = _GetCPL;
@@ -4413,9 +4391,8 @@ static void _ser_call_far_call_gate_32(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_END;
 }
 static void _ser_call_far_call_gate(x86_core_cpu_execution_context *context,
-    lib_u16 gate_selector, lib_u8 byte)
+    lib_u16 gate_selector, lib_u8 byte, lib_u64 gate_desc)
 {
-    lib_u64 gate_desc;
     lib_u64 code_desc;
     lib_u64 ss_desc;
     lib_u16 newcs;
@@ -4439,14 +4416,12 @@ static void _ser_call_far_call_gate(x86_core_cpu_execution_context *context,
         CPU_TRACE_IMPOSSIBLE_RETURN;
     if (byte == 4u) {
         CPU_TRACE_CHECK_RETURN(_ser_call_far_call_gate_32(context,
-            gate_selector));
+            gate_selector, gate_desc));
         CPU_TRACE_CALL_END;
         return;
     }
     if (byte != 2u)
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(byte));
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, gate_selector,
-        X86_CPU_REFERENCE_OF(gate_desc)));
     if (!_IsDescCallGate16(gate_desc))
         CPU_TRACE_CHECK_RETURN(_SetExcept_GP(gate_selector & 0xfffcu));
     oldcpl = _GetCPL;
@@ -4547,7 +4522,7 @@ static void _ser_call_far_call_gate(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_END;
 }
 static void _ser_task_switch_tss(x86_core_cpu_execution_context *context,
-    lib_u16 newcs, lib_u8 nested, lib_u8 check_tss_privilege);
+    lib_u16 newcs, lib_u8 nested, lib_u8 check_tss_privilege, const lib_u64 *captured_descriptor);
 static void _ser_task_return_tss(x86_core_cpu_execution_context *context);
 
 static void _ser_task_gate_descriptor(
@@ -4568,20 +4543,17 @@ static void _ser_task_gate_descriptor(
     if (_IsSelectorNull(target_selector) || _GetSelector_TI(target_selector))
         CPU_TRACE_CHECK_RETURN(_SetExcept_GP(target_selector & 0xfffcu));
     CPU_TRACE_CHECK_RETURN(_ser_task_switch_tss(context, target_selector,
-        nested, LIB_FALSE));
+        nested, LIB_FALSE, LIB_NULL));
     CPU_TRACE_CALL_END;
 }
 
 static void _ser_task_gate_target(x86_core_cpu_execution_context *context,
-    lib_u16 gate_selector, lib_u8 nested)
+    lib_u16 gate_selector, lib_u8 nested, lib_u64 descriptor)
 {
-    lib_u64 descriptor;
 
     CPU_TRACE_CALL_BEGIN("_ser_task_gate_target");
     if (!_IsProtected || _GetEFLAGS_VM)
         CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, gate_selector,
-        X86_CPU_REFERENCE_OF(descriptor)));
     if (!_IsDescTaskGate(descriptor))
         CPU_TRACE_IMPOSSIBLE_RETURN;
     if (_GetDesc_DPL(descriptor) < _GetSelector_RPL(gate_selector))
@@ -4592,19 +4564,19 @@ static void _ser_task_gate_target(x86_core_cpu_execution_context *context,
 }
 
 static void _ser_call_far_task_gate(x86_core_cpu_execution_context *context,
-    lib_u16 newcs)
+    lib_u16 newcs, lib_u64 descriptor)
 {
     CPU_TRACE_CALL_BEGIN("_ser_call_far_task_gate");
-    CPU_TRACE_CHECK_RETURN(_ser_task_gate_target(context, newcs, LIB_TRUE));
+    CPU_TRACE_CHECK_RETURN(_ser_task_gate_target(context, newcs, LIB_TRUE, descriptor));
     CPU_TRACE_CALL_END;
 }
 
 static void _ser_call_far_tss(x86_core_cpu_execution_context *context,
-    lib_u16 newcs)
+    lib_u16 newcs, lib_u64 descriptor)
 {
     CPU_TRACE_CALL_BEGIN("_ser_call_far_tss");
     CPU_TRACE_CHECK_RETURN(_ser_task_switch_tss(context, newcs, LIB_TRUE,
-        LIB_TRUE));
+        LIB_TRUE, &descriptor));
     CPU_TRACE_CALL_END;
 }
 static void _ser_int_real(x86_core_cpu_execution_context *context, lib_u8 intid,
@@ -5101,15 +5073,15 @@ static void _ser_ret_far_real(x86_core_cpu_execution_context *context, lib_u16 n
     CPU_TRACE_CALL_BEGIN("_ser_ret_far_real");
     if (_IsProtected)
         CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_kec_ret_far(context, newcs, neweip, parambyte, byte));
+    CPU_TRACE_CHECK_RETURN(_kec_ret_far(context, newcs, neweip, parambyte, byte, 0u));
     CPU_TRACE_CALL_END;
 }
-static void _ser_ret_far_same(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u16 parambyte, lib_u16 byte)
+static void _ser_ret_far_same(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u16 parambyte, lib_u16 byte, lib_u64 descriptor)
 {
     CPU_TRACE_CALL_BEGIN("_ser_ret_far_same");
     if (!_IsProtected)
         CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_kec_ret_far(context, newcs, neweip, parambyte, byte));
+    CPU_TRACE_CHECK_RETURN(_kec_ret_far(context, newcs, neweip, parambyte, byte, descriptor));
     CPU_TRACE_CALL_END;
 }
 static void _ser_return_outer_cleanup_sreg(t_cpu_data_sreg *rsreg,
@@ -5140,9 +5112,8 @@ static void _ser_return_outer_cleanup_sregs(
 
 static void _ser_ret_far_outer(x86_core_cpu_execution_context *context,
     lib_u16 newcs, lib_u32 neweip, lib_u16 parambyte,
-    lib_u16 byte)
+    lib_u16 byte, lib_u64 code_desc)
 {
-    lib_u64 code_desc;
     lib_u64 ss_desc;
     lib_u16 newss;
     lib_u32 newesp;
@@ -5189,8 +5160,6 @@ static void _ser_ret_far_outer(x86_core_cpu_execution_context *context,
     newss_cache = cpu_state.data.ss;
     CPU_TRACE_CHECK_RETURN(_ksa_prepare_stack_sreg(context, newss, target_cpl,
         &newss_cache, ss_desc));
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs,
-        X86_CPU_REFERENCE_OF(code_desc)));
     if (!_IsDescCode(code_desc) ||
         (_IsDescCodeNonConform(code_desc) &&
             _GetDesc_DPL(code_desc) != target_cpl) ||
@@ -5224,62 +5193,12 @@ static void _ser_jmp_far_real(x86_core_cpu_execution_context *context, lib_u16 n
     CPU_TRACE_CALL_BEGIN("_ser_jmp_far_real");
     if (_IsProtected)
         CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_kec_jmp_far(context, newcs, neweip, byte));
-    CPU_TRACE_CALL_END;
-}
-static void _ser_jmp_far_cs_conf(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte)
-{
-    lib_u64 descriptor;
-    CPU_TRACE_CALL_BEGIN("_ser_jmp_far_cs_conf");
-    if (!_IsProtected)
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs, X86_CPU_REFERENCE_OF(descriptor)));
-    if (!_IsDescCodeConform(descriptor))
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    if (_GetDesc_DPL(descriptor) > _GetCPL)
-    {
-        CPU_TRACE_BLOCK_BEGIN("DPL(>CPL)");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_GP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    if (!_IsDescPresent(descriptor))
-    {
-        CPU_TRACE_BLOCK_BEGIN("!DescPresent");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_NP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    CPU_TRACE_CHECK_RETURN(_kec_jmp_far(context, newcs, neweip, byte));
-    CPU_TRACE_CALL_END;
-}
-static void _ser_jmp_far_cs_nonc(x86_core_cpu_execution_context *context, lib_u16 newcs, lib_u32 neweip, lib_u8 byte)
-{
-    lib_u64 descriptor;
-    CPU_TRACE_CALL_BEGIN("_ser_jmp_far_cs_nonc");
-    if (!_IsProtected)
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs, X86_CPU_REFERENCE_OF(descriptor)));
-    if (!_IsDescCodeNonConform(descriptor))
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-    if (_GetDesc_DPL(descriptor) != _GetCPL ||
-        _GetSelector_RPL(newcs) > _GetCPL)
-    {
-        CPU_TRACE_BLOCK_BEGIN("DPL(!CPL)/RPL(>CPL)");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_GP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    if (!_IsDescPresent(descriptor))
-    {
-        CPU_TRACE_BLOCK_BEGIN("!DescPresent");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_NP(newcs & 0xfffcu));
-        CPU_TRACE_BLOCK_END;
-    }
-    CPU_TRACE_CHECK_RETURN(_kec_jmp_far(context, newcs, neweip, byte));
+    CPU_TRACE_CHECK_RETURN(_kec_jmp_far(context, newcs, neweip, byte, 0u));
     CPU_TRACE_CALL_END;
 }
 static void _ser_jmp_far_call_gate(x86_core_cpu_execution_context *context,
-    lib_u16 gate_selector)
+    lib_u16 gate_selector, lib_u64 gate_desc)
 {
-    lib_u64 gate_desc;
     lib_u64 code_desc;
     lib_u16 target_selector;
     lib_u8 cpl;
@@ -5289,8 +5208,6 @@ static void _ser_jmp_far_call_gate(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_BEGIN("_ser_jmp_far_call_gate");
     if (!_IsProtected)
         CPU_TRACE_IMPOSSIBLE_RETURN;
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, gate_selector,
-        X86_CPU_REFERENCE_OF(gate_desc)));
     /* The 80386 extends the same-privilege JMP gate route to both 16- and
      * 32-bit call gates.  It transfers directly to the target: no return
      * frame, stack switch, or parameter copy is performed. */
@@ -5332,10 +5249,10 @@ static void _ser_jmp_far_call_gate(x86_core_cpu_execution_context *context,
     CPU_TRACE_CALL_END;
 }
 static void _ser_jmp_far_task_gate(x86_core_cpu_execution_context *context,
-    lib_u16 newcs)
+    lib_u16 newcs, lib_u64 descriptor)
 {
     CPU_TRACE_CALL_BEGIN("_ser_jmp_far_task_gate");
-    CPU_TRACE_CHECK_RETURN(_ser_task_gate_target(context, newcs, LIB_FALSE));
+    CPU_TRACE_CHECK_RETURN(_ser_task_gate_target(context, newcs, LIB_FALSE, descriptor));
     CPU_TRACE_CALL_END;
 }
 typedef struct task_switch_state_16 {
@@ -5696,7 +5613,7 @@ static void _s_task_write_state_16(x86_core_cpu_execution_context *context,
 static void _ser_task_transition_tss_plan(
     x86_core_cpu_execution_context *context, lib_u16 newcs,
     lib_u8 nested, lib_u8 returning, lib_u8 old_is_32,
-    lib_u8 new_is_32, lib_u8 check_tss_privilege)
+    lib_u8 new_is_32, lib_u8 check_tss_privilege, const lib_u64 *captured_descriptor)
 {
     lib_u64 old_descriptor;
     lib_u64 new_descriptor;
@@ -5728,8 +5645,11 @@ static void _ser_task_transition_tss_plan(
         !_IsDescPresent(old_descriptor) || cpu_state.data.tr.limit <
         (old_is_32 ? 0x67u : 0x2bu))
         CPU_TRACE_CHECK_RETURN(_SetExcept_TS(cpu_state.data.tr.selector & 0xfffcu));
-    CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs,
-        X86_CPU_REFERENCE_OF(new_descriptor)));
+    if (captured_descriptor != LIB_NULL)
+        new_descriptor = *captured_descriptor;
+    else
+        CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs,
+            X86_CPU_REFERENCE_OF(new_descriptor)));
     if ((new_is_32 && ((returning && !_IsDescTSS32Busy(new_descriptor)) ||
         (!returning && (!_IsDescTSS32Avl(new_descriptor) ||
             _IsDescTSS32Busy(new_descriptor))))) ||
@@ -5954,7 +5874,7 @@ static void _ser_task_transition_tss_plan(
 
 static void _ser_task_transition_tss(x86_core_cpu_execution_context *context,
     lib_u16 newcs, lib_u8 nested, lib_u8 returning,
-    lib_u8 check_tss_privilege)
+    lib_u8 check_tss_privilege, const lib_u64 *captured_descriptor)
 {
     lib_u64 cross_descriptor = 0u;
     lib_u8 old_is_32;
@@ -5968,24 +5888,27 @@ static void _ser_task_transition_tss(x86_core_cpu_execution_context *context,
         !_GetSelector_TI(newcs)) {
         const lib_u32 misses = instruction_state.data.access_timing.missed_descriptors;
 
-        CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs,
-            X86_CPU_REFERENCE_OF(cross_descriptor)));
+        if (captured_descriptor == LIB_NULL) {
+            CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs,
+                X86_CPU_REFERENCE_OF(cross_descriptor)));
+            captured_descriptor = &cross_descriptor;
+        }
         if (!context->preview_mode && instruction_state.data.access_timing.missed_descriptors != misses)
             instruction_state.data.access_timing.task_gate_miss_mask |= 2u;
-        new_is_32 = _IsDescTSS32Avl(cross_descriptor) ||
-            _IsDescTSS32Busy(cross_descriptor);
+        new_is_32 = _IsDescTSS32Avl(*captured_descriptor) ||
+            _IsDescTSS32Busy(*captured_descriptor);
     } else new_is_32 = LIB_FALSE;
     CPU_TRACE_CHECK_RETURN(_ser_task_transition_tss_plan(context, newcs,
-        nested, returning, old_is_32, new_is_32, check_tss_privilege));
+        nested, returning, old_is_32, new_is_32, check_tss_privilege, captured_descriptor));
     CPU_TRACE_CALL_END;
 }
 
 static void _ser_task_switch_tss(x86_core_cpu_execution_context *context,
-    lib_u16 newcs, lib_u8 nested, lib_u8 check_tss_privilege)
+    lib_u16 newcs, lib_u8 nested, lib_u8 check_tss_privilege, const lib_u64 *captured_descriptor)
 {
     CPU_TRACE_CALL_BEGIN("_ser_task_switch_tss");
     CPU_TRACE_CHECK_RETURN(_ser_task_transition_tss(context, newcs, nested,
-        LIB_FALSE, check_tss_privilege));
+        LIB_FALSE, check_tss_privilege, captured_descriptor));
     CPU_TRACE_CALL_END;
 }
 
@@ -6005,7 +5928,7 @@ static void _ser_task_return_tss(x86_core_cpu_execution_context *context)
     if (_IsSelectorNull(backlink) || _GetSelector_TI(backlink))
         CPU_TRACE_CHECK_RETURN(_SetExcept_TS(backlink & 0xfffcu));
     CPU_TRACE_CHECK_RETURN(_ser_task_transition_tss(context, backlink,
-        LIB_FALSE, LIB_TRUE, LIB_FALSE));
+        LIB_FALSE, LIB_TRUE, LIB_FALSE, LIB_NULL));
     CPU_TRACE_CALL_END;
 }
 /* regular execute control */
@@ -6055,18 +5978,18 @@ static void _e_call_far(x86_core_cpu_execution_context *context, lib_u16 newcs, 
         CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs, X86_CPU_REFERENCE_OF(descriptor)));
         instruction_state.data.timing_transfer_type = _IsDescSys(descriptor) ?
             (lib_u8)_GetDesc_Type(descriptor) : 0u;
-        if (_IsDescCodeConform(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_call_far_cs_conf(context, newcs, neweip, byte));
-        else if (_IsDescCodeNonConform(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_call_far_cs_nonc(context, newcs, neweip, byte));
+        if (_IsDescCode(descriptor)) {
+            CPU_TRACE_CHECK_RETURN(_ksa_check_direct_code(context, newcs, descriptor));
+            CPU_TRACE_CHECK_RETURN(_kec_call_far(context, newcs, neweip, byte, descriptor));
+        }
         else if (_IsDescCallGate(descriptor))
             CPU_TRACE_CHECK_RETURN(_ser_call_far_call_gate(context, newcs,
                 context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX ?
-                    (_IsDescCallGate32(descriptor) ? 4u : 2u) : byte));
+                    (_IsDescCallGate32(descriptor) ? 4u : 2u) : byte, descriptor));
         else if (_IsDescTaskGate(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_call_far_task_gate(context, newcs));
+            CPU_TRACE_CHECK_RETURN(_ser_call_far_task_gate(context, newcs, descriptor));
         else if (_IsDescTSS(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_call_far_tss(context, newcs));
+            CPU_TRACE_CHECK_RETURN(_ser_call_far_tss(context, newcs, descriptor));
         else
         {
             CPU_TRACE_BLOCK_BEGIN("desc(invalid)");
@@ -6952,17 +6875,17 @@ static void _e_jmp_far(x86_core_cpu_execution_context *context, lib_u16 newcs, l
         CPU_TRACE_CHECK_RETURN(_s_read_xdt(context, newcs, X86_CPU_REFERENCE_OF(descriptor)));
         instruction_state.data.timing_transfer_type = _IsDescSys(descriptor) ?
             (lib_u8)_GetDesc_Type(descriptor) : 0u;
-        if (_IsDescCodeConform(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_jmp_far_cs_conf(context, newcs, neweip, byte));
-        else if (_IsDescCodeNonConform(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_jmp_far_cs_nonc(context, newcs, neweip, byte));
+        if (_IsDescCode(descriptor)) {
+            CPU_TRACE_CHECK_RETURN(_ksa_check_direct_code(context, newcs, descriptor));
+            CPU_TRACE_CHECK_RETURN(_kec_jmp_far(context, newcs, neweip, byte, descriptor));
+        }
         else if (_IsDescCallGate(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_jmp_far_call_gate(context, newcs));
+            CPU_TRACE_CHECK_RETURN(_ser_jmp_far_call_gate(context, newcs, descriptor));
         else if (_IsDescTaskGate(descriptor))
-            CPU_TRACE_CHECK_RETURN(_ser_jmp_far_task_gate(context, newcs));
+            CPU_TRACE_CHECK_RETURN(_ser_jmp_far_task_gate(context, newcs, descriptor));
         else if (_IsDescTSS(descriptor))
             CPU_TRACE_CHECK_RETURN(_ser_task_switch_tss(context, newcs,
-                LIB_FALSE, LIB_TRUE));
+                LIB_FALSE, LIB_TRUE, &descriptor));
         else
         {
             CPU_TRACE_BLOCK_BEGIN("newcs(invalid)");
@@ -7178,14 +7101,14 @@ static void _e_ret_far(x86_core_cpu_execution_context *context, lib_u16 parambyt
         if (_GetSelector_RPL(newcs) > _GetCPL)
         {
             CPU_TRACE_BLOCK_BEGIN("RPL(>CPL)");
-            CPU_TRACE_CHECK_RETURN(_ser_ret_far_outer(context, newcs, neweip, parambyte, byte));
+            CPU_TRACE_CHECK_RETURN(_ser_ret_far_outer(context, newcs, neweip, parambyte, byte, descriptor));
             CPU_TRACE_BLOCK_END;
         }
         else
         {
             CPU_TRACE_BLOCK_BEGIN("RPL(<=CPL)");
             CPU_TRACE_CHECK_RETURN(_ser_ret_far_same(context, newcs, neweip,
-                X86_CPU_MASK_U16(parambyte + byte * 2u), byte));
+                X86_CPU_MASK_U16(parambyte + byte * 2u), byte, descriptor));
             CPU_TRACE_BLOCK_END;
         }
         CPU_TRACE_BLOCK_END;
@@ -16655,57 +16578,35 @@ static void _d_bit_rmimm(x86_core_cpu_execution_context *context, lib_u8 regbyte
 
 static void _a_bscc(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u8 bit, lib_u8 forward)
 {
-    lib_u32 temp;
+    lib_u32 value;
+    lib_u32 index = 0u;
     CPU_TRACE_CALL_BEGIN("_a_bscc");
-    if (forward)
-        temp = 0;
-    else
-        temp = bit - 1;
-    switch (bit)
-    {
-    case 16:
-        CPU_TRACE_BLOCK_BEGIN("bit(16)");
-        instruction_state.data.opr1 = X86_CPU_MASK_U16(csrc);
-        if (!instruction_state.data.opr1)
-            _SetEFLAGS_ZF;
-        else
-        {
-            _ClrEFLAGS_ZF;
-            while (!X86_CPU_BIT_IS_SET(instruction_state.data.opr1, X86_CPU_MASK_U64(UINT64_C(1) << temp)))
-            {
-                if (forward)
-                    temp++;
-                else
-                    temp--;
-            }
-            instruction_state.data.result = X86_CPU_MASK_U16(temp);
-        }
-        CPU_TRACE_BLOCK_END;
-        break;
-    case 32:
-        CPU_TRACE_BLOCK_BEGIN("bit(32)");
-        instruction_state.data.opr1 = X86_CPU_MASK_U32(csrc);
-        if (!instruction_state.data.opr1)
-            _SetEFLAGS_ZF;
-        else
-        {
-            _ClrEFLAGS_ZF;
-            while (!X86_CPU_BIT_IS_SET(instruction_state.data.opr1, X86_CPU_MASK_U64(UINT64_C(1) << temp)))
-            {
-                if (forward)
-                    temp++;
-                else
-                    temp--;
-            }
-            instruction_state.data.result = X86_CPU_MASK_U32(temp);
-        }
-        CPU_TRACE_BLOCK_END;
-        break;
-    default:
-        CPU_TRACE_BLOCK_BEGIN("bit");
+    if (bit != 16u && bit != 32u)
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-        CPU_TRACE_BLOCK_END;
-        break;
+    value = bit == 16u ? (lib_u32)X86_CPU_MASK_U16(csrc) : (lib_u32)csrc;
+    instruction_state.data.opr1 = value;
+    if (value == 0u) {
+        _SetEFLAGS_ZF;
+    } else {
+        _ClrEFLAGS_ZF;
+        if (forward) value &= 0u - value;
+        if (value >> 16u) {
+            value >>= 16u;
+            index += 16u;
+        }
+        if (value >> 8u) {
+            value >>= 8u;
+            index += 8u;
+        }
+        if (value >> 4u) {
+            value >>= 4u;
+            index += 4u;
+        }
+        if (value >> 2u) {
+            value >>= 2u;
+            index += 2u;
+        }
+        instruction_state.data.result = index + (value >> 1u);
     }
     CPU_TRACE_CALL_END;
 }

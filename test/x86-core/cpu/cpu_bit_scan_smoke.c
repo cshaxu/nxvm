@@ -1,4 +1,5 @@
 #include "support/cpu_operand_probe_fixture.h"
+#include "x86-core/cpu/cpu_timing.h"
 #include "lib/types/file.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: unsupported-profile #UD is CPU-owned. */
@@ -47,7 +48,18 @@ static lib_i32 scan_test_forms(x86_core_cpu_profile profile)
         if (!zero)
             failed |= (width ? after.data.ecx : (after.data.ecx & 0xffffu)) !=
                 expected || X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF);
-        else failed |= !X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF);
+        else failed |= !X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF) ||
+            after.data.ecx != 0xaabbccddu;
+        if (profile != X86_CORE_CPU_PROFILE_80486SX) {
+            lib_u64 ticks = 0u;
+            const lib_u32 scanned = zero ? (width ? 32u : 16u) :
+                opcode ? 0u : 5u;
+
+            failed |= !x86_core_cpu_80386_secondary_source_instruction_cost(
+                &state.execution, &ticks,
+                cpu_instruction_fixture_prefixes(&state.execution)) ||
+                ticks != (opcode ? 9u : 11u) + 3u * scanned;
+        }
         if (memory)
             failed |= cpu_instruction_read(&state, 0x4000u, &read,
                 width ? 4u : 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA,
@@ -146,7 +158,8 @@ static lib_bool scan_test_single_bits(x86_core_cpu_profile profile)
 lib_i32 main(void)
 {
     const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX,
+        X86_CORE_CPU_PROFILE_AM386SXLV
     };
 
     if (!scan_test_profile()) return 1;

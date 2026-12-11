@@ -1,4 +1,5 @@
 #include "support/cpu_task_switch16_fixture.h"
+#include "x86-core/cpu/cpu_timing.h"
 #include "lib/types/file.h"
 
 static lib_bool cpu_task16_expect_success(x86_core_cpu_profile profile,
@@ -9,7 +10,21 @@ static lib_bool cpu_task16_expect_success(x86_core_cpu_profile profile,
     lib_u16 marker = 0u;
 
     cpu_task16_prepare(&fixture, profile, test_case);
-    cpu_task16_refresh(&fixture, 8u);
+    for (lib_u8 step = 0u; step < 8u; ++step) {
+        x86_core_cpu_execution_refresh(&fixture.execution);
+        if (profile == X86_CORE_CPU_PROFILE_80486SX &&
+            fixture.execution.instruction_task_switched &&
+            test_case != CPU_TASK16_INDIRECT) {
+            lib_u64 ticks = 0u;
+            lib_bool modeled = LIB_FALSE;
+
+            /* E-8/E-9 transfer penalty 3 plus E-13 incoming TSS16 penalty 31. */
+            if (!x86_core_cpu_80486_memory_penalty(&fixture.execution,
+                    &ticks, &modeled,
+                    cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                ticks != 34u || !modeled) return LIB_FALSE;
+        }
+    }
     after = fixture.cpu;
     lib_memory_copy(&marker, fixture.memory + CPU_TASK16_DATA_BASE,
         sizeof(marker));

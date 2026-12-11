@@ -3608,26 +3608,6 @@ lib_i32 x86_core_cpu_80386_dynamic_multiply_cost(x86_core_cpu_execution_context 
  * below.  The dynamic IMUL early-out remains in the dedicated helper above;
  * both helpers consume the decoder's completed operand capture after the one
  * successful-retirement publisher, never a handler-local timing decision. */
-static lib_u64 x86_core_cpu_80386_timing_zero_scan_count(
-    lib_u64 value, lib_u8 operand_bytes, lib_i32 reverse)
-{
-    lib_u64 mask;
-    lib_u64 bit;
-    lib_u64 count = 0u;
-    lib_u8 bits;
-
-    bits = (lib_u8)(operand_bytes * 8u);
-    mask = operand_bytes == 4u ? LIB_UINT32_MAX : LIB_UINT16_MAX;
-    value &= mask;
-    if (value == 0u) return bits;
-    bit = reverse ? UINT64_C(1) << (bits - 1u) : 1u;
-    while ((value & bit) == 0u) {
-        ++count;
-        bit = reverse ? bit >> 1u : bit << 1u;
-    }
-    return count;
-}
-
 lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(
     x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
@@ -3727,8 +3707,8 @@ lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(
         return 1;
     case 0xbcu: case 0xbdu:
         *out_ticks = (secondary == 0xbcu ? 11u : 9u) + 3u *
-            x86_core_cpu_80386_timing_zero_scan_count(data->crm, operand_bytes,
-                secondary == 0xbdu);
+            (data->opr1 == 0u ? operand_bytes * 8u : secondary == 0xbcu ?
+                data->result : operand_bytes * 8u - 1u - data->result);
         context->timing_result.form_id = (lib_u32)(secondary == 0xbcu ?
             X86_CORE_CPU_SOURCE_TIMING_DYNAMIC_BSF :
             X86_CORE_CPU_SOURCE_TIMING_DYNAMIC_BSR);
