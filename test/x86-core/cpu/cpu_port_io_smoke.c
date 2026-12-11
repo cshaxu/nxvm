@@ -232,6 +232,56 @@ static lib_i32 port_io_test_tss_iomap(x86_core_cpu_profile profile)
     return 1;
 }
 
+/* The 486 reads both permission bytes even for a one-byte port operation. */
+static lib_bool port_io_permission_window(void)
+{
+    for (lib_u8 output = 0u; output < 2u; ++output)
+    for (lib_u8 width = 0u; width < 3u; ++width)
+    for (lib_u8 failure = 0u; failure < 4u; ++failure) {
+        cpu_port_instruction_fixture state;
+        cpu_instruction_fixture *fixture = &state.instruction;
+        const lib_u16 base = 0x69e3u;
+        lib_u32 entry;
+        lib_u8 code[2], bytes = 0u;
+        t_cpu after;
+
+        cpu_port_prepare(&state, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare_protected_exception(fixture, 3u);
+        lib_memory_copy(fixture->memory + 0x470u, fixture->memory + 0x468u, 8u);
+        fixture->cpu.data.tr.flagValid = LIB_TRUE;
+        fixture->cpu.data.tr.selector = 0x28u;
+        fixture->cpu.data.tr.base = 0x600u;
+        fixture->cpu.data.tr.limit = failure == 3u ? 0x69ffu : 0xffffu;
+        fixture->cpu.data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
+        fixture->cpu.data.dx = 0xe0u;
+        fixture->cpu.data.eax = 0x12345678u;
+        state.input_value = 0xaabbccddu;
+        lib_memory_copy(fixture->memory + 0x666u, &base, sizeof(base));
+        fixture->cpu.data.cr0 |= VCPU_CR0_PG;
+        fixture->cpu.data.cr3 = 0x10000u;
+        entry = 0x11007u;
+        lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
+        for (lib_u32 page = 0u; page < 32u; ++page) {
+            entry = page * 4096u + 7u;
+            if ((failure == 1u && page == 6u) || (failure == 2u && page == 7u))
+                entry &= ~1u;
+            lib_memory_copy(fixture->memory + 0x11000u + page * 4u, &entry, sizeof(entry));
+        }
+        if (width == 2u) code[bytes++] = 0x66u;
+        code[bytes++] = (lib_u8)((output ? 0xeeu : 0xecu) + (width != 0u));
+        (void)cpu_instruction_run(fixture, code, bytes, &after);
+        if (failure != 0u) {
+            if (state.transfer_count != 0u || !fixture->delivered_exception.valid ||
+                fixture->delivered_exception.exception_mask !=
+                    (failure == 3u ? VCPUINS_EXCEPT_GP : VCPUINS_EXCEPT_PF) ||
+                (failure < 3u && after.data.cr2 != (failure == 1u ? 0x6fffu : 0x7000u)))
+                return LIB_FALSE;
+        } else if (state.transfer_count != 1u || fixture->fault.valid ||
+            fixture->execution.stop_requested) return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
 static lib_i32 port_io_expect_ud(x86_core_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
@@ -350,7 +400,8 @@ lib_i32 main(void)
         X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
     };
 
-    if (!port_io_test_default_forms() || !port_io_test_provider_failure()) {
+    if (!port_io_test_default_forms() || !port_io_test_provider_failure() ||
+        !port_io_permission_window()) {
         lib_c_printf("Scalar port I/O CPU default/failure semantics failed\n");
         return 1;
     }

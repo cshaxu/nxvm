@@ -1011,8 +1011,8 @@ static lib_bool nominal_ports(void)
                         return LIB_FALSE;
                     }
                     if (!repeat) {
-                        const lib_u8 width = (opcode & 1u) == 0u ? 1u : dword ? 4u : 2u;
-                        const lib_u32 misses = (mode >= 2u ? 1u + width : 0u) +
+                        /* One map-base read and one two-byte permission window. */
+                        const lib_u32 misses = (mode >= 2u ? 2u : 0u) +
                             (lib_u32)(opcode == 0x6eu || opcode == 0x6fu);
                         lib_bool modeled = LIB_TRUE;
 
@@ -1045,10 +1045,11 @@ static lib_bool port_memory_timing(void)
         const lib_u16 addresses[] = {0x666u, 0x68fu, 0x200fu};
         const lib_bool permission = mode >= 2u, output = opcode == 0x6eu || opcode == 0x6fu;
         const lib_u32 permission_misses = permission ? ((warm & 1u) ? 0u : 1u) +
-            ((warm & 2u) ? 0u : width == 1u ? 1u : 2u) : 0u;
+            ((warm & 2u) ? 0u : 2u) : 0u;
         const lib_u32 data_misses = output && (warm & 4u) == 0u ? (width == 1u ? 1u : 2u) : 0u;
         const lib_u32 misses = permission_misses + data_misses;
-        const lib_u32 reads = permission_misses + (lib_u32)(data_misses != 0u);
+        const lib_u32 reads = (permission ? ((warm & 1u) ? 0u : 1u) +
+            ((warm & 2u) ? 0u : 1u) : 0u) + (lib_u32)(data_misses != 0u);
         lib_u8 code[3], bytes = 0u;
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
@@ -1094,7 +1095,7 @@ static lib_bool port_memory_timing(void)
         x86_core_cpu_execution_invalidate_prefetch(&fixture.instruction.execution);
         fixture.fail_status = failure ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
         const lib_u64 expected = 2u * (lib_u64)reads + 5u * (lib_u64)(misses - reads) +
-            (output && width != 1u ? 3u : 0u);
+            (output && width != 1u ? 3u : 0u) + (permission ? 3u : 0u);
         const lib_status status = cpu_instruction_run(&fixture.instruction, code, bytes, &after);
         if (failure) {
             if (!fixture.instruction.fault.valid || fixture.transfer_count != 0u || fixture.complete_count != 0u ||

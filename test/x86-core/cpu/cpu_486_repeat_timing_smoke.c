@@ -156,8 +156,8 @@ static lib_bool repeat_ports(void)
             }
             lib_u64 ticks = 999u;
             lib_bool modeled = LIB_FALSE;
-            const lib_u8 width = (opcode & 1u) == 0u ? 1u : (sizes & 1u) ? 4u : 2u;
-            const lib_u64 permissions = count && mode >= 2u ? 1u + width : 0u;
+            /* Map base plus the full permission window, regardless of port width. */
+            const lib_u64 permissions = count && mode >= 2u ? 2u : 0u;
             const lib_u64 deferred = opcode >= 0x6eu && step != 0u ? 2u : 0u;
             if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
@@ -250,12 +250,12 @@ static lib_bool repeat_port_cache(void)
         if (cpu_instruction_run(fixture, code, bytes, &after) != LIB_STATUS_OK) return LIB_FALSE;
         for (lib_u8 step = 0u; step < 3u; ++step) {
             const lib_u64 map = step || (warm & 1u) ? 0u : 1u;
-            const lib_u64 bitmap = step || (warm & 2u) ? 0u : !split && width != 1u ? 2u : 1u;
-            const lib_u64 fields = map + bitmap, fragments = (split ? 2u : 1u) * map + bitmap;
+            const lib_u64 bitmap = step || (warm & 2u) ? 0u : 1u;
+            const lib_u64 fields = map + bitmap, fragments = (split ? 2u : 1u) * map + (split ? 1u : 2u) * bitmap;
             const lib_u32 misses = !output || (warm & 4u) ? 0u : step == 0u ?
                 (width == 1u ? 1u : 2u) : step == 1u && width == 1u ? 1u : 0u;
             const lib_u64 expected = 2u * fields + 5u * (fragments - fields) + 2u * previous +
-                (misses ? 5u * (misses - 1u) : 0u) + 3u * (split + (lib_u64)(output && width != 1u));
+                (misses ? 5u * (misses - 1u) : 0u) + 3u * (1u + (lib_u64)(output && width != 1u));
             lib_u64 ticks = 999u;
             lib_bool modeled = LIB_FALSE;
 

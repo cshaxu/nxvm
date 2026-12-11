@@ -301,6 +301,36 @@ static lib_bool bit_test_register_indices(x86_core_cpu_profile profile)
     return LIB_TRUE;
 }
 
+/* Retain one profile-admission peek and one decode, not a third handler peek. */
+static lib_bool bit_test_cold_modrm(x86_core_cpu_profile profile)
+{
+    for (lib_u8 operation = 4u; operation < 8u; ++operation) {
+        cpu_operand_probe_fixture state;
+
+        cpu_operand_probe_prepare(&state, profile);
+        state.instruction.cpu.data.eip = 0x4ffeu;
+        state.instruction.cpu.data.eax = 2u;
+        state.instruction.memory[0x4ffeu] = 0x0fu;
+        state.instruction.memory[0x4fffu] = 0xbau;
+        state.instruction.memory[0x5000u] = (lib_u8)(0xc0u | (operation << 3u));
+        state.instruction.memory[0x5001u] = 1u;
+        x86_core_cpu_execution_refresh(&state.instruction.execution);
+        if (state.instruction.fault.valid || state.instruction.execution.stop_requested ||
+            state.instruction.cpu.data.eip != 0x5002u || state.operand_reads != 2u ||
+            state.instruction.cpu.data.eax != (operation < 6u ? 2u : 0u) ||
+            (state.instruction.cpu.data.eflags & VCPU_EFLAGS_CF) == 0u) {
+            lib_c_fprintf(lib_c_stderr,
+                "cold BA profile=%u operation=%u reads=%u ip=%x ax=%x flags=%x stop=%u\n",
+                (unsigned)profile, operation, (unsigned)state.operand_reads,
+                (unsigned)state.instruction.cpu.data.eip, (unsigned)state.instruction.cpu.data.eax,
+                (unsigned)state.instruction.cpu.data.eflags,
+                (unsigned)state.instruction.execution.stop_requested);
+            return LIB_FALSE;
+        }
+    }
+    return LIB_TRUE;
+}
+
 lib_i32 main(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -309,7 +339,8 @@ lib_i32 main(void)
 
     if (!bit_test_rejection()) return 1;
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index)
-        if (!bit_test_register_forms(profiles[index]) ||
+        if (!bit_test_cold_modrm(profiles[index]) ||
+            !bit_test_register_forms(profiles[index]) ||
             !bit_test_register_indices(profiles[index]) ||
             !bit_test_immediate_and_memory(profiles[index]) ||
             !bit_test_memory_destination_forms(profiles[index])) return 1;
