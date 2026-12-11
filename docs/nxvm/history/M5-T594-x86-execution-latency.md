@@ -1498,3 +1498,18 @@ speedup claim or new public state/API. [Evidence](../etc/evidence/t594-s49-fdc-i
 fixes the exact S50 implementation and existing-test receiver. Production,
 test sources, manifests and sixteen EXEs remain unchanged. Owned scratch is
 archived and safely removed. Coordinator review follows pushed research P.
+
+
+### S49 coordinator acceptance
+
+Accepted pushed research 3fce9114c after reviewing the actual two-site prototype,
+phase/pending preservation proof, original fixture source inclusion and all
+receipts. Both-width four-fixture pairs and 25,600-case finite comparisons pass;
+200-million-operation results retain elapsed time, caller output and zero
+callbacks. The short noisy screen and absence of an actual-boot comparison are
+explicit. No unsupported state cache or external source was introduced.
+All tracked production/test/asset hashes remain unchanged, docs/LF/diff gates
+pass, owned processes exited and preview-first cleanup completed. HEAD matched
+origin/master with a clean worktree before this pure closure. Standing owner
+automatic acceptance closes S49; S50 receives exact implementation and full
+publication qualification. T594 remains open.
