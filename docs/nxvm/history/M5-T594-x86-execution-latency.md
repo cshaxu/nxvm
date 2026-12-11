@@ -1567,3 +1567,21 @@ production/test diff is zero. Owned jobs exited and 535 scratch files were
 preview-first removed, caches retained. Documentation/LF/diff gates and actual
 research-diff review precede delivery; coordinator acceptance follows the
 pushed research P. T594 and actual startup latency remain open.
+
+### S51 coordinator acceptance
+
+Accepted pushed 925f4137c after reviewing actual research/document changes,
+archived workload and native receipts, preservation hashes and cleanup record.
+The candidate reproduces guest state/ticks but is not faster in the retained
+fixed-work and actual endpoint observations. Rejection is the correct bounded
+research result, not a claim that no further optimization exists. No production,
+test, stable-profile or asset mutation is present. Dual-width compiler probes
+and x64 candidate experiments are distinguished; S50 qualification is not
+misreported as newly rerun tests. No manual RDP or calibration claim is made.
+
+Documentation/LF/diff gates pass. All 535 owned scratch files (70,859,749 bytes)
+were preview-first removed after process exit; caches remain. Pushed HEAD and
+origin/master matched and worktree was clean before this closure. Standing
+owner automatic acceptance closes S51; the actual PC110 startup objective and
+T594 remain open. The next receiver is the finite Core retirement-handoff
+research described in S51 evidence, not another speculative training change.
