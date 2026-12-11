@@ -1245,3 +1245,14 @@ records. Four source/manifest hashes, sixteen release artifacts and eleven owner
 inputs match S40. Owned scratch is archived and deleted after native process exit:
 271 files, 66,887,777 bytes; stable caches remain. S42 is planned to integrate the
 selected design and complete production qualification under standing approval.
+
+### S41 coordinator acceptance and S42 admission
+
+Delivery `0e6f16ba2` is pushed and matches origin/master with a clean worktree.
+Coordinator review confirms the selected patch and preservation argument, all
+targeted results and measurement limitations, all 31 unchanged source/artifact/
+owner-input identities and completed owned-scratch cleanup. Documentation, LF
+and actual diff checks pass. S41 closes; its superseded experiment is not left
+as pending work. S42 is admitted to integrate the exact refined design and
+perform production qualification/publication. Research does not refresh EXEs
+or claim the Windows throughput objective complete.
