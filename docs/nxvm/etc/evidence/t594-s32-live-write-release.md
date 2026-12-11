@@ -1,7 +1,7 @@
 # T594 S32 - Live device-page write reuse
 
-Status: implementation reviewed and full release qualification passed;
-scoped delivery and coordinator acceptance follow. Admission baseline: `5c29846fe`.
+Status: coordinator-accepted and closed at pushed delivery `a9dc58cd6`.
+Admission baseline: `5c29846fe`.
 
 ## Implementation and actual-change review
 

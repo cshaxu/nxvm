@@ -355,3 +355,8 @@ S33 is planned, not active while S32 release qualification runs.
    backlog or claim that a family-level survey proves every ISA combination.
    Native Windows receiving is performed on accumulated implementation batches,
    with release PGO assessed separately from source-level performance.
+
+
+S32 is coordinator-accepted and closed at pushed delivery `a9dc58cd6`, with
+complete dual-width qualification and sixteen final artifacts. S33 is now
+admitted in CURRENT under the scope and completion criteria above.
