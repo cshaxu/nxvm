@@ -438,6 +438,7 @@ static void x86_fdc_end_head_execution(x86_fdc *fdc)
 
 static void x86_fdc_unload_due_heads(x86_fdc *fdc)
 {
+    if (fdc->data.head_unload_mask == 0u) return;
     for (lib_u8 drive = 0u; drive < X86_FDC_DRIVE_COUNT; ++drive) {
         const lib_u8 mask = (lib_u8)(1u << drive);
         if ((fdc->data.head_unload_mask & mask) != 0u &&

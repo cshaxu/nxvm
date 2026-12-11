@@ -228,10 +228,14 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
             machine->dma_cycle_wait_remaining = 0u;
         }
     } else if (dma_ticks != 0u && x86_core_machine_dma_hold_supported(machine) &&
-        machine->attachment.dma_request != LIB_NULL &&
-        machine->attachment.dma_request(machine->attachment.context) &&
-        x86_core_machine_dma_grant_advance(machine, dma_ticks)) {
-        bus_used = LIB_TRUE;
+        machine->attachment.dma_request != LIB_NULL) {
+        if (machine->attachment.dma_request(machine->attachment.context)) {
+            if (x86_core_machine_dma_grant_advance(machine, dma_ticks)) {
+                bus_used = LIB_TRUE;
+            } else if (machine->attachment.dma_advance != LIB_NULL) {
+                machine->attachment.dma_advance(machine->attachment.context, dma_ticks);
+            }
+        }
     } else {
         if (machine->attachment.dma_advance != LIB_NULL)
             machine->attachment.dma_advance(machine->attachment.context, dma_ticks);

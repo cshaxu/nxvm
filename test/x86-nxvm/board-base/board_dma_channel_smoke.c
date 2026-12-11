@@ -1043,7 +1043,7 @@ lib_i32 main(void)
     lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 0u).active_channel == 2u);
     lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 1u).enabled);
     lib_test_assert(x86_nxvm_board_dma_get_signals(bus, 1u).active_channel == 4u);
-    lib_test_assert(!x86_nxvm_board_dma_has_pending_request(bus));
+    lib_test_assert(x86_nxvm_board_dma_has_pending_request(bus));
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     lib_test_assert(fixture.next == 1u);
     lib_test_assert(x86_core_machine_memory_read(machine, 0x1a00u, bytes, 1u) == LIB_STATUS_OK);

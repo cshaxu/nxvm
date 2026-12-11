@@ -29,7 +29,8 @@ typedef void (*x86_core_machine_attachment_refresh_complete_provider)(void *owne
 typedef lib_bool (*x86_core_machine_attachment_cpu_hold_asserted_provider)(void *owner);
 typedef lib_u64 (*x86_core_machine_attachment_dma_ticks_provider)(void *owner,
     lib_u64 source_ticks);
-/* Observe the current request without advancing controller time or state. */
+/* Observe pending or ongoing DMA service without advancing time or state.
+ * False means there is no service to advance; dma_ticks still owns clock phase. */
 typedef lib_bool (*x86_core_machine_attachment_dma_request_provider)(void *owner);
 typedef void (*x86_core_machine_attachment_dma_advance_provider)(void *owner,
     lib_u64 dma_ticks);

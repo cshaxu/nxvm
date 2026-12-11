@@ -1156,6 +1156,14 @@ static lib_bool executor_dma_hold(void)
                 x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before + 1u || machine->dma_cycle_wait_remaining != 0u;
         }
+        if (!failed && wait == 0u) {
+            stage = "idle-dma";
+            before = probe.granted_ticks;
+            probe.requested = LIB_FALSE;
+            failed = x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+                probe.bad_grant || probe.granted_ticks != before;
+            probe.requested = LIB_TRUE;
+        }
         if (!failed) {
             stage = "lock";
             before = probe.granted_ticks;
