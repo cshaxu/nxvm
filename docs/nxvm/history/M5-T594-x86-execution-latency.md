@@ -1314,3 +1314,18 @@ test and publication hashes remain unchanged. Documentation/LF/diff gates pass,
 owned native jobs exited and scratch was safely removed. S43 is closed; T594
 remains open. S44 is the next actual-source qualification receiver under the
 owner's standing automatic admission/acceptance authorization.
+
+## S44 delivery - instruction-local scratch ownership
+
+Implemented exactly S43's four-clear design: production +0/-4, existing tests
++8/-0, with four content hashes updated in two manifests. No new API, state,
+helper, branch, padding, guest timing policy or mouse multiplier. Instruction-local
+producers, restart checkpoints and observation semantics remain intact.
+The paired no-PGO desktop receiver reaches the same complete icon checkpoint
+and passes pause/resume/exit on both widths. x64 is 63.121 to 63.980 seconds;
+x86 is 104.055 to 81.491 seconds. These are individual observations, not a
+universal throughput claim. See [actual review and qualification](../etc/evidence/t594-s44-scratch-receiving.md).
+Both widths pass all 716 unit and 48 integration cases with no failures/skips;
+all sixteen source-matched publications pass PE/version/hash checks. Owner inputs
+remain unchanged. The next owner-directed scope is MyPC110 boot-to-pen-calibration
+latency, not further scattered MyOB300 micro-optimization. T594 remains open.
