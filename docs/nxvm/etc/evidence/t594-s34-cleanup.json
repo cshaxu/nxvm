@@ -450,5 +450,7 @@
       "bytes": 215040,
       "sha256": "b9097dbef2c9aa3b06f70af1ba39bcaa75762178db122a6d4b4c21c26a412ddb"
     }
-  ]
+  ],
+  "apply_passed": true,
+  "target_absent_verified": true
 }

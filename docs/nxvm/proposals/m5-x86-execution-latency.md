@@ -368,3 +368,10 @@ scalar PUSH, narrow IDIV, identical branches, BA decode and the documented 486
 permission window. It must implement the small missing durable regressions,
 qualify the combined no-PGO work and cached dual-width suites, publish sixteen
 EXEs and assess Windows receiving separately. No per-opcode benchmark expansion.
+
+S34 is coordinator-accepted and closed after pushed delivery `8fb6f808d`.
+All five designs are integrated; dual-width full qualification and sixteen
+deployed artifacts are verified in the [delivery evidence](../etc/evidence/t594-s34-instruction-reuse.md).
+The source-level workload does not establish a universal speedup, and no new
+MyOB300 desktop latency result is claimed. T594 remains open for further bounded
+performance reassessment of the integrated baseline.

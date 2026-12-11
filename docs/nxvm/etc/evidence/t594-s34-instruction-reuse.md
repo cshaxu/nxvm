@@ -1,8 +1,8 @@
 # T594 S34 - Joint CPU instruction cleanup
 
-Status: implementation, matched no-PGO comparison, full dual-width qualification
-and final sixteen-artifact deployment review complete. Commit/push and coordinator
-acceptance remain pending.
+Status: coordinator-accepted and closed after pushed delivery `8fb6f808d`.
+Implementation, matched no-PGO comparison, full dual-width qualification and
+final sixteen-artifact deployment review are complete. T594 remains open.
 Baseline: `5a6806f18`. S33 designs are the research authority for this batch.
 
 Production `cpu_instructions.c` changes +48/-109 (net -61). Scalar PUSH retains

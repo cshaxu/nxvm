@@ -1046,3 +1046,13 @@ The [delivery evidence](../etc/evidence/t594-s34-instruction-reuse.md) distingui
 structural reductions from measured throughput and does not claim new MyOB300
 desktop latency results. Owned scratch is cleaned; persistent caches remain.
 Coordinator acceptance follows verification of the complete pushed delivery.
+
+### S34 coordinator acceptance
+
+Coordinator actual-change review accepts implementation delivery `8fb6f808d`
+and its Shared, MyNES and MyRaidenII commits. Remote master matches that delivery;
+source and all sixteen deployed hashes match the retained receipts. Both full
+test matrices pass without skips, owned cleanup is verified, and the worktree
+is clean before this governance record. S34 closes under standing automatic
+acceptance. T594 remains open; structural benefits are established without
+claiming an unmeasured Windows desktop speedup or exhaustive ISA certification.
