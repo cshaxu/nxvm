@@ -975,3 +975,17 @@ the whole Windows desktop workload with the opcode reuse result, refresh exact
 current-code attribution and fully screen a bounded next design. Published
 assets and production sources remain fixed; existing checkpoint/sampling
 recipes and stable build graphs are reused with disposable copied inputs.
+
+### S31 research delivered
+
+Both unchanged releases reach complete desktop icons and pass native
+pause/resume/exit. Exact-text sampling and matched no-PGO source comparisons
+are recorded in the [reassessment](../etc/evidence/t594-s31-desktop-reassessment.md),
+including the unfavorable x64 icon subinterval. A sole selected follow-up reuses
+the existing live device-page proof for writes: +5/-3 production design, no
+state or API, and one million redundant route lookups removed while retaining
+all one million device queries. Both widths pass the complete existing
+registration test and bounded live-query failure/fallback probes. All sixteen
+artifacts and original inputs remain unchanged; stable PGO configuration was
+never altered. Formal cleanup removed 159 files / 300,058,886 bytes. Research
+does not claim implementation, full release qualification or physical RDP.

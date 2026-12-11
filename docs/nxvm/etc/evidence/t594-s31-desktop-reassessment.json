@@ -1,6 +1,6 @@
 {
   "baseline": "28a03672599e26f8e10007e5338c25c4ac998ea6",
-  "status": "active research; initial release observations only",
+  "status": "research delivered; source implementation not yet admitted",
   "assets": {
     "assets\\my5160\\my5160_0_5_0594_x64.exe": "7d859a57983eadd44d6c1f5bbfb8fddc7bdfd47acf76f15a7d1b27f37efd066c",
     "assets\\my5160\\my5160_0_5_0594_x86.exe": "70fec217077e1cc04ccbd215dbf53106ed89373768c3cf90fc59b2bccc07e201",
@@ -41,18 +41,68 @@
     "cmos": "81d8ea2a0c20fa62dc502771dc5ab0575c0a8264571b0e7b40ca2fe62dabdcf9"
   },
   "scratch_hashes": {
-    "archive.py": "95a4d5544f2bd1cc2b5ed91104f53643ce6155f3166cd59fd81e202e586bb7af",
+    "after-compare.py": "b0b0f487b7437a9fc00c45468b750d16454a0ebfa197f1a701cf816a045c46a4",
+    "archive.py": "df093f1df15607e3413edbc92d2c8b63fa0a37fc2c560ba21cf07e84cd39240f",
     "attribute.py": "4952eddee38854e4d1d90df0fa8e4d150542aa3ac042ef947cde3cfba5c70be4",
+    "compare.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compare.out": "76ffb93b2b8d9b706b3dd300afd7dbf052af56cd32af8a943171c0d70289bda3",
+    "compare.py": "c2cc7730ea77065ba2a057c857deab4dfac790324d435d98bdf57fdd155a67e6",
     "observe.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "observe.out": "457e8ec996a64955bfebf66dda32aa24ff04fee29d97ac37225f9f607414f5fd",
     "observe.py": "c68ff90ca2a7176142b5cd1980542fe03d91a475fc911d24eb4610824e5ae1a8",
     "profile.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "profile.out": "3ed9464e173ce5fb25295da1a9cd9c15be9506f74de4f1dffa49592951b0d1b9",
+    "prove-write.py": "51e58fa219fad4995da19bb92af71518435d739b9860556c7a2e0f9ecea0791e",
     "window-probe.c": "d196a524b367b20eec8fade382a82adb935aa2fc9c521accc31106d98410cd08",
+    "write-proof.c": "9906f6470f02665725a1d60c126b10757274ba9acb69c235719fe42513733ff0",
+    "write-proof.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "write-proof.out": "3edd7f4b73e1e41aca508c55ff93595123cbe9a5634e53c38abbe77889b6ae6b",
+    "x64-baseline-desktop.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-baseline-instructions.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-baseline-link.log": "36b91bd7ceb635998ebcd88c62c5cefa67c477feed529378b9567416e3e2a013",
+    "x64-baseline-timing.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-baseline-write-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-baseline-write-link.log": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d",
+    "x64-baseline-write-run.log": "1ebeb92a7c980ca4629d3d332fbb07a2c63ae4f527587b055e965ddcefdfe609",
+    "x64-candidate-write-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-candidate-write-link.log": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d",
+    "x64-candidate-write-run.log": "c9b2186cd53344f1bea60d715da0ec222134f204acde454ad467bb7586290675",
+    "x64-current-desktop.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-current-instructions.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-current-link.log": "36b91bd7ceb635998ebcd88c62c5cefa67c477feed529378b9567416e3e2a013",
+    "x64-current-memory.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64-current-timing.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-baseline-desktop.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-baseline-instructions.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-baseline-link.log": "36b91bd7ceb635998ebcd88c62c5cefa67c477feed529378b9567416e3e2a013",
+    "x86-baseline-timing.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-baseline-write-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-baseline-write-link.log": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d",
+    "x86-baseline-write-run.log": "d1af731f1395dd31afc1113d70dc24eaa6f50330b8b6fe958fc13f91d8db25c6",
+    "x86-candidate-write-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-candidate-write-link.log": "39a13ab79212c2ff8ebace386e4edbc848b59bc1027e9184f0195c80ffedb72d",
+    "x86-candidate-write-run.log": "1b9a7458a3a0ca19f9eeaaaa2074336f922635b0122997a88cba06fc6cb9cbb6",
+    "x86-current-desktop.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-current-instructions.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-current-link.log": "36b91bd7ceb635998ebcd88c62c5cefa67c477feed529378b9567416e3e2a013",
+    "x86-current-memory.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86-current-timing.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "profile-x64\\probe.log": "c4fc70efe0dc65519724c8bea9f386d5a08f9f527b71aad674e3a361a65218aa",
     "profile-x64\\samples.log": "7de2359e19aee06d1c8f4f4713cd945d12542c7d81549f1916398eb9462f4d96",
     "release-x64\\probe.log": "7c0559ca9b8258c53356bd99b5928df0e1ded7bd0a889366f4183abc6c15fee4",
-    "release-x86\\probe.log": "ccf7a6ae9870dc9ec60e0edf5954f86e1c00bdc735f3e2b1f5669d20544e27f5"
+    "release-x86\\probe.log": "ccf7a6ae9870dc9ec60e0edf5954f86e1c00bdc735f3e2b1f5669d20544e27f5",
+    "write-proof-x86\\baseline\\memory.c": "05d135bbb8e85ecfaa08b54c9f4bb43a0e44903893f1585c66c877b9e3031c08",
+    "write-proof-x86\\candidate\\memory.c": "401ab08e9ed024e2fe2ed53ccc73878a0e722f11849a6dd41346b7a4256f41db",
+    "write-proof-x64\\baseline\\memory.c": "05d135bbb8e85ecfaa08b54c9f4bb43a0e44903893f1585c66c877b9e3031c08",
+    "write-proof-x64\\candidate\\memory.c": "401ab08e9ed024e2fe2ed53ccc73878a0e722f11849a6dd41346b7a4256f41db",
+    "compare-x86\\baseline\\cpu_instructions.c": "e41438d897c4cbf8823481e523604ad6f0a4f3c04a75a0ebe3abf147069b8b66",
+    "compare-x86\\baseline\\cpu_timing_model.c": "5a02d724061a1e0caef89849790939c9e49a3ffdfd37ea7f3f110172579f1ca7",
+    "compare-x86\\run-baseline\\probe.log": "eea3c26259d624f7b8dbba721428651272ccbd453e518a8d4ef4cb5c825c3d98",
+    "compare-x86\\run-current\\probe.log": "13bbb167370241ea16c9c5420000a47c5d88910147ceab58e27f49561ceed7d3",
+    "compare-x64\\baseline\\cpu_instructions.c": "e41438d897c4cbf8823481e523604ad6f0a4f3c04a75a0ebe3abf147069b8b66",
+    "compare-x64\\baseline\\cpu_timing_model.c": "5a02d724061a1e0caef89849790939c9e49a3ffdfd37ea7f3f110172579f1ca7",
+    "compare-x64\\run-baseline\\probe.log": "bcfc33c4b42d932631a049931c006c4fef01422b48e862b08d40c0523a9834f9",
+    "compare-x64\\run-current\\probe.log": "98a79600766986c0f5c8e97ab59d253aa047ac8eca4819b63ab9d40e547007e3"
   },
   "profile-observation": [
     {
@@ -512,5 +562,193 @@
         ]
       }
     ]
+  },
+  "compare-observations": [
+    {
+      "width": "x64",
+      "variant": "baseline",
+      "sha256": "837e603e1e8147b3568ef2ab42caf39e4287aa4b16d6e14b15c5fe02a46d74b7",
+      "log": "SAMPLE 21960 1463158245400 10000000 109\nrunning client=640x400 nonuniform_pixels=223360\nat 15125 ms cpu_ms=12781 title=00000000 file=00000000\nFirst 640x480 frame ms=28625 cpu_ms=25312 title=11d71480 file=372cafe3\nat 30250 ms cpu_ms=26750 title=8f459e18 file=372cafe3\nat 45375 ms cpu_ms=39687 title=6a9fdb67 file=eaa12acd\nProgram Manager frame ms=52594 cpu_ms=45390 title=4e46f95d file=118a3504\nIcon-region change ms=52594 cpu_ms=45390 digest=cfff4e25\nIcon-region change ms=52922 cpu_ms=45546 digest=29137481\nIcon-region change ms=53234 cpu_ms=45750 digest=6ad3ab3c\nIcon-region change ms=53578 cpu_ms=45968 digest=d45ac8cd\nIcon-region change ms=55188 cpu_ms=47562 digest=10ff2c95\nat 60453 ms cpu_ms=52250 title=4e46f95d file=118a3504\nIcon-region change ms=67219 cpu_ms=58062 digest=b6b6f6a1\nIcon-region change ms=68188 cpu_ms=58875 digest=b48b274d\nIcon-region change ms=68531 cpu_ms=59156 digest=a28eca09\nDesktop observation changes=8 last_change_ms=68531 process_cpu_ms=59156\nComplete icons wall_ms=68547 cpu_ms=59156 cycles=117592662553 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    },
+    {
+      "width": "x64",
+      "variant": "current",
+      "sha256": "ef5afad44341f8fcb9c073b1d896b9af6f4fd9d5688cfa9098b17a4824209c67",
+      "log": "SAMPLE 28428 1463860946784 10000000 94\nrunning client=640x400 nonuniform_pixels=223360\nat 15000 ms cpu_ms=11578 title=00000000 file=00000000\nFirst 640x480 frame ms=26922 cpu_ms=22343 title=11d71480 file=372cafe3\nat 30219 ms cpu_ms=25437 title=8f459e18 file=372cafe3\nat 45375 ms cpu_ms=38750 title=6a9fdb67 file=eaa12acd\nProgram Manager frame ms=49672 cpu_ms=42750 title=4e46f95d file=118a3504\nIcon-region change ms=49672 cpu_ms=42765 digest=d34c3644\nIcon-region change ms=50016 cpu_ms=43078 digest=29137481\nIcon-region change ms=50344 cpu_ms=43406 digest=d45ac8cd\nIcon-region change ms=51953 cpu_ms=44890 digest=10ff2c95\nat 60375 ms cpu_ms=52109 title=4e46f95d file=118a3504\nIcon-region change ms=65297 cpu_ms=55765 digest=b6b6f6a1\nIcon-region change ms=65953 cpu_ms=56312 digest=10ff2c95\nIcon-region change ms=66282 cpu_ms=56593 digest=1848bda8\nIcon-region change ms=66610 cpu_ms=56890 digest=a28eca09\nDesktop observation changes=8 last_change_ms=66610 process_cpu_ms=56890\nComplete icons wall_ms=66641 cpu_ms=56890 cycles=114449633904 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    },
+    {
+      "width": "x86",
+      "variant": "baseline",
+      "sha256": "01ed8790017153381f0f0ddf579c7850aaf66b295e96cbd532ff05991bd7b5e7",
+      "log": "SAMPLE 10124 1465551140390 10000000 47\nrunning client=640x400 nonuniform_pixels=255360\nat 15265 ms cpu_ms=10890 title=00000000 file=00000000\nat 30484 ms cpu_ms=22296 title=00000000 file=00000000\nFirst 640x480 frame ms=43765 cpu_ms=32187 title=11d71480 file=372cafe3\nat 45703 ms cpu_ms=33828 title=8f459e18 file=372cafe3\nat 60844 ms cpu_ms=44875 title=8f459e18 file=372cafe3\nat 75984 ms cpu_ms=55328 title=dafe0573 file=e76e830c\nProgram Manager frame ms=78312 cpu_ms=57187 title=4e46f95d file=118a3504\nIcon-region change ms=78312 cpu_ms=57203 digest=d34c3644\nIcon-region change ms=78672 cpu_ms=57500 digest=29137481\nIcon-region change ms=78984 cpu_ms=57828 digest=b6b6f6a1\nIcon-region change ms=79297 cpu_ms=58109 digest=d45ac8cd\nIcon-region change ms=81250 cpu_ms=59875 digest=b6b6f6a1\nIcon-region change ms=81578 cpu_ms=60171 digest=10ff2c95\nat 91031 ms cpu_ms=69078 title=4e46f95d file=118a3504\nIcon-region change ms=97734 cpu_ms=75078 digest=b6b6f6a1\nIcon-region change ms=98703 cpu_ms=75875 digest=10ff2c95\nIcon-region change ms=99015 cpu_ms=76156 digest=45055b27\nIcon-region change ms=99328 cpu_ms=76453 digest=d081e66f\nIcon-region change ms=99640 cpu_ms=76734 digest=a28eca09\nDesktop observation changes=11 last_change_ms=99640 process_cpu_ms=76734\nComplete icons wall_ms=99656 cpu_ms=76750 cycles=153155720194 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    },
+    {
+      "width": "x86",
+      "variant": "current",
+      "sha256": "413ac379adbc50fabe2e66aadab9a39c8b872be3a0477e87fd57e9ae23edcee5",
+      "log": "SAMPLE 11852 1466564390375 10000000 47\nrunning client=640x400 nonuniform_pixels=255360\nat 15281 ms cpu_ms=12750 title=00000000 file=00000000\nat 30391 ms cpu_ms=26390 title=00000000 file=00000000\nFirst 640x480 frame ms=33625 cpu_ms=29375 title=11d71480 file=372cafe3\nat 45687 ms cpu_ms=39750 title=8f459e18 file=372cafe3\nat 60750 ms cpu_ms=53531 title=dafe0573 file=e76e830c\nProgram Manager frame ms=62016 cpu_ms=54750 title=4e46f95d file=118a3504\nIcon-region change ms=62016 cpu_ms=54781 digest=cfff4e25\nIcon-region change ms=62359 cpu_ms=55062 digest=6ad3ab3c\nIcon-region change ms=62672 cpu_ms=55343 digest=d45ac8cd\nIcon-region change ms=64578 cpu_ms=57203 digest=10ff2c95\nat 75750 ms cpu_ms=67718 title=4e46f95d file=118a3504\nIcon-region change ms=79594 cpu_ms=71312 digest=b6b6f6a1\nIcon-region change ms=80578 cpu_ms=72218 digest=45055b27\nIcon-region change ms=80906 cpu_ms=72531 digest=a28eca09\nDesktop observation changes=7 last_change_ms=80906 process_cpu_ms=72531\nComplete icons wall_ms=80937 cpu_ms=72531 cycles=145403811046 digest=a28eca09\npaused client=640x480\nresume used original window\nstage=0 product_exit=0\n"
+    }
+  ],
+  "write-proof-results": [
+    {
+      "step": "x64-baseline-write-compile",
+      "exit": 0,
+      "seconds": 1.5444570000108797
+    },
+    {
+      "step": "x64-baseline-write-link",
+      "exit": 0,
+      "seconds": 31.874541400000453
+    },
+    {
+      "step": "x64-baseline-write-run",
+      "exit": 0,
+      "seconds": 1.6379066999943461,
+      "output": "CORE-MEMORY-DEVICE:OK\nWRITE count=1000000 queries=1000000 candidates=1000000 known=0 value=51 seconds=0.046231\nWRITE live query failure and fallback: OK\n"
+    },
+    {
+      "step": "x64-candidate-write-compile",
+      "exit": 0,
+      "seconds": 1.7100052000023425
+    },
+    {
+      "step": "x64-candidate-write-link",
+      "exit": 0,
+      "seconds": 31.555689400003757
+    },
+    {
+      "step": "x64-candidate-write-run",
+      "exit": 0,
+      "seconds": 1.4240549000096507,
+      "output": "CORE-MEMORY-DEVICE:OK\nWRITE count=1000000 queries=1000000 candidates=0 known=1000000 value=51 seconds=0.043418\nWRITE live query failure and fallback: OK\n"
+    },
+    {
+      "step": "x86-baseline-write-compile",
+      "exit": 0,
+      "seconds": 1.816125600016676
+    },
+    {
+      "step": "x86-baseline-write-link",
+      "exit": 0,
+      "seconds": 30.72308840000187
+    },
+    {
+      "step": "x86-baseline-write-run",
+      "exit": 0,
+      "seconds": 0.18442099998355843,
+      "output": "CORE-MEMORY-DEVICE:OK\nWRITE count=1000000 queries=1000000 candidates=1000000 known=0 value=51 seconds=0.052032\nWRITE live query failure and fallback: OK\n"
+    },
+    {
+      "step": "x86-candidate-write-compile",
+      "exit": 0,
+      "seconds": 1.7578144999861252
+    },
+    {
+      "step": "x86-candidate-write-link",
+      "exit": 0,
+      "seconds": 31.659495400002925
+    },
+    {
+      "step": "x86-candidate-write-run",
+      "exit": 0,
+      "seconds": 0.15065209998283535,
+      "output": "CORE-MEMORY-DEVICE:OK\nWRITE count=1000000 queries=1000000 candidates=0 known=1000000 value=51 seconds=0.029923\nWRITE live query failure and fallback: OK\n"
+    }
+  ],
+  "compare-build": [
+    {
+      "step": "x64-current-instructions",
+      "exit": 0,
+      "seconds": 20.90021560000605
+    },
+    {
+      "step": "x64-current-timing",
+      "exit": 0,
+      "seconds": 4.6416178999934345
+    },
+    {
+      "step": "x64-current-memory",
+      "exit": 0,
+      "seconds": 1.4603323000192177
+    },
+    {
+      "step": "x64-current-link",
+      "exit": 0,
+      "seconds": 31.08466779999435
+    },
+    {
+      "step": "x64-baseline-instructions",
+      "exit": 0,
+      "seconds": 25.447744900011458
+    },
+    {
+      "step": "x64-baseline-timing",
+      "exit": 0,
+      "seconds": 6.465333700005431
+    },
+    {
+      "step": "x64-baseline-link",
+      "exit": 0,
+      "seconds": 28.259238300001016
+    },
+    {
+      "step": "x64-baseline-desktop",
+      "exit": 0,
+      "seconds": 70.12013999998453
+    },
+    {
+      "step": "x64-current-desktop",
+      "exit": 0,
+      "seconds": 68.20187419999274
+    },
+    {
+      "step": "x86-current-instructions",
+      "exit": 0,
+      "seconds": 19.105183500010753
+    },
+    {
+      "step": "x86-current-timing",
+      "exit": 0,
+      "seconds": 4.103286700003082
+    },
+    {
+      "step": "x86-current-memory",
+      "exit": 0,
+      "seconds": 1.4805494000029285
+    },
+    {
+      "step": "x86-current-link",
+      "exit": 0,
+      "seconds": 27.921725099993637
+    },
+    {
+      "step": "x86-baseline-instructions",
+      "exit": 0,
+      "seconds": 16.535268400009954
+    },
+    {
+      "step": "x86-baseline-timing",
+      "exit": 0,
+      "seconds": 3.7682912000163924
+    },
+    {
+      "step": "x86-baseline-link",
+      "exit": 0,
+      "seconds": 26.837691699998686
+    },
+    {
+      "step": "x86-baseline-desktop",
+      "exit": 0,
+      "seconds": 101.18750020000152
+    },
+    {
+      "step": "x86-current-desktop",
+      "exit": 0,
+      "seconds": 82.48284030001378
+    }
+  ],
+  "stable_pgo_configuration": {
+    "x64": "unchanged core-pgo-opcode-reuse",
+    "x86": "unchanged core-pgo-opcode-reuse"
   }
 }
