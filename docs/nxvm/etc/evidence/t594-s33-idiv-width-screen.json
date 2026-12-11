@@ -1,0 +1,195 @@
+{
+  "scope": "IDIV 8/16 operand narrowing; existing regression and generated-code screen",
+  "results": [
+    {
+      "tag": "div-x64-reference-compile",
+      "exit": 0,
+      "seconds": 22.324319800012745
+    },
+    {
+      "tag": "x64-reference-cpu_integer_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.29165180001291446
+    },
+    {
+      "tag": "x64-reference-cpu_integer_multiply_divide",
+      "exit": 0,
+      "seconds": 1.40064869998605
+    },
+    {
+      "tag": "x64-reference-cpu_v30_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.2897864000115078
+    },
+    {
+      "tag": "x64-reference-cpu_v30_multiply_divide",
+      "exit": 0,
+      "seconds": 6.591256499988958
+    },
+    {
+      "tag": "x64-reference-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.27656080000451766
+    },
+    {
+      "tag": "x64-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.48430400001234375
+    },
+    {
+      "tag": "div-x64-candidate-compile",
+      "exit": 0,
+      "seconds": 20.090642900002422
+    },
+    {
+      "tag": "x64-candidate-cpu_integer_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.25130110001191497
+    },
+    {
+      "tag": "x64-candidate-cpu_integer_multiply_divide",
+      "exit": 0,
+      "seconds": 1.5268114999926183
+    },
+    {
+      "tag": "x64-candidate-cpu_v30_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.2573289999854751
+    },
+    {
+      "tag": "x64-candidate-cpu_v30_multiply_divide",
+      "exit": 0,
+      "seconds": 6.79724400001578
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.28870390000520274
+    },
+    {
+      "tag": "x64-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.47319320001406595
+    },
+    {
+      "tag": "div-x86-reference-compile",
+      "exit": 0,
+      "seconds": 18.83197579998523
+    },
+    {
+      "tag": "x86-reference-cpu_integer_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.3449407999869436
+    },
+    {
+      "tag": "x86-reference-cpu_integer_multiply_divide",
+      "exit": 0,
+      "seconds": 0.19207819999428466
+    },
+    {
+      "tag": "x86-reference-cpu_v30_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.3296907000185456
+    },
+    {
+      "tag": "x86-reference-cpu_v30_multiply_divide",
+      "exit": 0,
+      "seconds": 6.582936199993128
+    },
+    {
+      "tag": "x86-reference-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.28405600000405684
+    },
+    {
+      "tag": "x86-reference-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.43690000000060536
+    },
+    {
+      "tag": "div-x86-candidate-compile",
+      "exit": 0,
+      "seconds": 20.41275599997607
+    },
+    {
+      "tag": "x86-candidate-cpu_integer_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.27658590002101846
+    },
+    {
+      "tag": "x86-candidate-cpu_integer_multiply_divide",
+      "exit": 0,
+      "seconds": 0.16424499999266118
+    },
+    {
+      "tag": "x86-candidate-cpu_v30_multiply_divide-link",
+      "exit": 0,
+      "seconds": 0.2649387999845203
+    },
+    {
+      "tag": "x86-candidate-cpu_v30_multiply_divide",
+      "exit": 0,
+      "seconds": 5.0904576999892015
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_fault_event-link",
+      "exit": 0,
+      "seconds": 0.27539329999126494
+    },
+    {
+      "tag": "x86-candidate-cpu_execution_fault_event",
+      "exit": 0,
+      "seconds": 0.36919359999592416
+    }
+  ],
+  "disassembly": {
+    "x64": {
+      "reference": {
+        "division_instructions_or_relocations": [
+          "54:\t49 f7 f8             \tidiv   %r8",
+          "118:\t49 f7 f8             \tidiv   %r8",
+          "18b:\t49 f7 fb             \tidiv   %r11"
+        ],
+        "object_sha256": "52e7b411c34abe0e0dfc3e76f864edd34b4167570d46b01d0c534dbabe58dae9",
+        "function_disassembly_sha256": "778af7d13a6b1c7faf13a1e162e36c9d11a5fb5f8fad8df497b8b8cd217aaf1f"
+      },
+      "candidate": {
+        "division_instructions_or_relocations": [
+          "50:\t41 f7 f8             \tidiv   %r8d",
+          "118:\t49 f7 f8             \tidiv   %r8",
+          "185:\t41 f7 f8             \tidiv   %r8d"
+        ],
+        "object_sha256": "e279e7f0a1691e7432ba257edc263c00d8a0e58f9cf785888674bd62346fb740",
+        "function_disassembly_sha256": "9af0301c7eb38965fe9556c5643401c84e643e75f891f47695b74639f02a268f"
+      }
+    },
+    "x86": {
+      "reference": {
+        "division_instructions_or_relocations": [
+          "a4: DISP32\t___divmoddi4",
+          "1e7: DISP32\t___divmoddi4",
+          "2a0: DISP32\t___divmoddi4"
+        ],
+        "object_sha256": "164b440eea242bb327c3feb4853d11e2ab4eb517d72531a759757eb243b2a130",
+        "function_disassembly_sha256": "8ea343ab2e570b170b5c99d9e506bbdc40a6068c359582443a09d71a45e1bade"
+      },
+      "candidate": {
+        "division_instructions_or_relocations": [
+          "88:\tf7 ff                \tidiv   %edi",
+          "1b3: DISP32\t___divmoddi4",
+          "25e:\tf7 fb                \tidiv   %ebx"
+        ],
+        "object_sha256": "5872ef62069f27898f99390eea2e80b922d04521e6badff9863cf5ae1a3b9d2a",
+        "function_disassembly_sha256": "30b7115ecb85cda6af7465ae11fd3b594ac3c28c3807cc1f2613f66ec5559115"
+      }
+    }
+  },
+  "input_hashes": {
+    "div_experiment_prepare.py": "13274d6a606e934b9f3c9680d6d7d6a14fc7f29694055bcffede785072279f73",
+    "div_experiment.py": "d48919c59a11ac4127330b40f6bb6388756ad5bed35a280f783c5405c417df42",
+    "div-candidate.c": "4eaec31aae6bc3aeadef87aff568dac72ee7d6ef024d810223f11ff62b055ea3",
+    "div.out": "cde7cd2a9265ed9638f1ddb2e48d84d84e657e49b1350c8634acb45df5c04dae",
+    "div.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "limit": "No wall-clock speedup or real Windows claim; instruction overrides omit PGO/LTO, unchanged release archives reused"
+}

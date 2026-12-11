@@ -164,3 +164,29 @@ and boundary ordering review. The unchanged release archives were reused, so
 neither screen is a whole-program non-PGO benchmark. The candidate remains in
 scratch; no production, manifest, existing test or EXE has changed. S33 remains
 open for the complete opcode/form audit rather than closing on this one lead.
+
+### Non-prefetched BA boundary evidence
+
+The [boundary receipt](t594-s33-bit-boundary-screen.json) adds 56 cases per
+host/arm: instruction starts at 0xFFE so its ModRM is outside the page-limited
+initial prefetch, with register/memory /4-/7 on 386/486 and optional bus failures
+at ModRM, immediate or displacement. All four executions exit successfully.
+Across each matched pair, architectural outputs and failure fields agree;
+failed instruction reads publish no destination write. These are synthetic bus
+I/O failures, not page-permission faults or a full board experiment.
+
+Forty cases per host remove one physical fetch callback. Eight successful 486
+cases also lose two ticks. `_kma_read_bus` adds
+`1 + ((physical & 3) + bytes + 3) / 4` for each completed 486 fetch; the redundant
+one-byte ModRM fetch at 0x1000 therefore contributes exactly two. The cold-path
+candidate is not tick-identical: implementation admission must explicitly treat
+this as removing duplicate modeled fetch service, verify the timing consumer,
+and preserve that evidence in its regression. Do not hide the difference by
+adding an artificial charge or report the earlier warm-prefetch equality as
+covering this case.
+
+The arithmetic-family review has also found an independent, bounded host-width
+lead: [narrow IDIV forms use unnecessary 64-bit host division](t594-s33-arithmetic-width-review.md).
+It leaves guest timing and the 32-bit guest form unchanged. Its existing-test
+and generated-code screen passed and the design is selected for a bounded
+implementation receiver; no source candidate is installed.

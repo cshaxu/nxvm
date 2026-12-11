@@ -1,0 +1,38 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -7845,7 +7845,7 @@
+             CPU_TRACE_BLOCK_BEGIN("opr2(!0)");
+             dividend = (lib_i16)cpu_state.data.ax;
+             divisor = (lib_i8)csrc;
+-            temp = dividend / divisor;
++            temp = (lib_i32)dividend / (lib_i32)divisor;
+             if (temp > 0x7f || temp <
+                 (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ? -0x7f : -0x80))
+             {
+@@ -7856,7 +7856,7 @@
+             else
+             {
+                 _WriteGPR8(al) = X86_CPU_MASK_U8(temp);
+-                _WriteGPR8(ah) = X86_CPU_MASK_U8(dividend % divisor);
++                _WriteGPR8(ah) = X86_CPU_MASK_U8((lib_i32)dividend % (lib_i32)divisor);
+             }
+             CPU_TRACE_BLOCK_END;
+         }
+@@ -7885,7 +7885,7 @@
+                 CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
+                 CPU_TRACE_BLOCK_END;
+             }
+-            else if ((temp = dividend / divisor) > 0x7fff || temp <
++            else if ((temp = (lib_i32)dividend / (lib_i32)divisor) > 0x7fff || temp <
+                 (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ? -0x7fff : -0x8000))
+             {
+                 CPU_TRACE_BLOCK_BEGIN("temp(>0x7fff/<0x8000)");
+@@ -7895,7 +7895,7 @@
+             else
+             {
+                 _WriteGPR16(ax) = X86_CPU_MASK_U16(temp);
+-                _WriteGPR16(dx) = X86_CPU_MASK_U16(dividend % divisor);
++                _WriteGPR16(dx) = X86_CPU_MASK_U16((lib_i32)dividend % (lib_i32)divisor);
+             }
+             CPU_TRACE_BLOCK_END;
+         }
