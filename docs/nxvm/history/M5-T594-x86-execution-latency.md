@@ -1082,3 +1082,21 @@ their interpretation limits. Documentation/LF/whitespace gates pass and owned
 cleanup removed 337 files / 390245567 bytes. S35 closes under standing automatic
 acceptance. S36 is admitted solely for the screened DMA request reuse and its
 normal full release qualification; T594's broader performance objective remains.
+
+### S36 implementation delivery
+
+The admitted DMA wait slice now reuses its request observation until service;
+the next iteration and post-service boundaries still re-observe. The existing
+private helper only classifies CPU HOLD support. Production +6/-6 and the
+existing executor fixture +2/-2 add no state or public API. AMD joins the existing
+profile matrix; withdrawal needs two observations rather than three with the
+same granted clocks and final state.
+
+Both cached complete builds pass. Each width passes all 716 unit and 48
+integration tests without failures or skips. All sixteen products are published
+and individually matched to their publication hashes, PE widths and embedded
+versions. Eleven original INI/CMOS hashes are unchanged. The task's 26 scratch
+files (849808 bytes) are removed after native process exit. This establishes a
+bounded reduction in repeated work, not a measured whole-desktop speedup.
+See [implementation and qualification](../etc/evidence/t594-s36-dma-request-reuse.md).
+Coordinator acceptance follows pushed delivery; T594 remains open.

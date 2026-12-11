@@ -1,0 +1,6401 @@
+{
+  "baseline": "c307e001f36d1e0411cd6a70ad9efcc9e509cdd0",
+  "steps": [
+    {
+      "stage": "src-x86-core-manifest",
+      "exit": 0,
+      "seconds": 2.036339999991469,
+      "log_sha256": "d43c7e5d279c90d831a18e8a48c37a3059aa744680a0a6bcf09dd76568fb7e3b"
+    },
+    {
+      "stage": "test-x86-core-manifest",
+      "exit": 0,
+      "seconds": 2.0239473000110593,
+      "log_sha256": "2a7c3366110473727446bf9ba5a8f3c779e782830b7879071f03af17943050be"
+    },
+    {
+      "stage": "core-boundary",
+      "exit": 0,
+      "seconds": 2.0247701999905985,
+      "log_sha256": "918bbd682561819c980f356c9b0dce80c5a34fdb8493a3790a8cf7bd2c1a25bb"
+    },
+    {
+      "stage": "x64-focused-build",
+      "exit": 0,
+      "seconds": 4.02530919999117,
+      "log_sha256": "9253d129623c6d1238b368a1f03b8b38bedd2926f39bd1244a0916d007a4c487"
+    },
+    {
+      "stage": "x64-focused-test",
+      "exit": 0,
+      "seconds": 2.008734699978959,
+      "log_sha256": "ae6dd46b4eb2a7514b882bd765b865d1574d587e8962201f8b1c2c2087e8d339"
+    },
+    {
+      "stage": "x86-focused-build",
+      "exit": 0,
+      "seconds": 2.019342700019479,
+      "log_sha256": "9253d129623c6d1238b368a1f03b8b38bedd2926f39bd1244a0916d007a4c487"
+    },
+    {
+      "stage": "x86-focused-test",
+      "exit": 0,
+      "seconds": 2.0279610000143293,
+      "log_sha256": "7ac9ea5f50ce60bde17fc351df6adb2b32d9b251f8fdc867142c9a3c40976680"
+    },
+    {
+      "stage": "x64-build-all",
+      "exit": 0,
+      "seconds": 170.09621040002094,
+      "log_sha256": "e10e97311926f3190c370de37a21e67573d757fab648bbaa5aa1308c2c8dcc67"
+    },
+    {
+      "stage": "x64-unit",
+      "exit": 0,
+      "seconds": 264.07139070000267,
+      "log_sha256": "cfb21a50d6d0768a669f91afe724ec4f2b570dab17c2d2f7161f63a57b07e5bc"
+    },
+    {
+      "stage": "x64-integration",
+      "exit": 0,
+      "seconds": 88.04121960001066,
+      "log_sha256": "72607db57f59ed04205c3f11b941aa1ce45606a916392c66f1fce2df569c2dc1"
+    },
+    {
+      "stage": "x86-build-all",
+      "exit": 0,
+      "seconds": 182.06206629998633,
+      "log_sha256": "5be2d5f604561d888527eb25516efe2a9ba97bac20a12708218f87f108c2fad7"
+    },
+    {
+      "stage": "x86-unit",
+      "exit": 0,
+      "seconds": 110.03159949998371,
+      "log_sha256": "395b9f2e2b6ae176a9b79e398ca32dd834985aee9274f906e21b6fe328c4413a"
+    },
+    {
+      "stage": "x86-integration",
+      "exit": 0,
+      "seconds": 108.04220560000977,
+      "log_sha256": "8de401a2f48a2f54a36a42e2312327d262c9b0ddd70aa06a6b7d2fd65cf89504"
+    },
+    {
+      "stage": "publish-sixteen",
+      "exit": 0,
+      "seconds": 516.1295392999891,
+      "log_sha256": "88f5dda9324c1ae6184bf214c6c2c4f991e46c6a7002b68782a169dce8ea66e0"
+    }
+  ],
+  "suites": [
+    {
+      "architecture": "x64",
+      "suite": "unit",
+      "passed": 716,
+      "failed": 0,
+      "skipped": 0,
+      "matches_unchanged_registration_baseline": true,
+      "cases": [
+        {
+          "name": "unit.machine-8086-timing-manifest-runner",
+          "seconds": "6.18851"
+        },
+        {
+          "name": "unit.machine-8088-timing-manifest-runner",
+          "seconds": "6.22018"
+        },
+        {
+          "name": "unit.machine-80186-timing-manifest-runner",
+          "seconds": "3.61155"
+        },
+        {
+          "name": "unit.machine-80286-timing-manifest-runner",
+          "seconds": "5.97454"
+        },
+        {
+          "name": "unit.machine-80386-timing-manifest-runner",
+          "seconds": "5.8829"
+        },
+        {
+          "name": "unit.core-machine-8086-timing-results",
+          "seconds": "3.66502"
+        },
+        {
+          "name": "unit.core-machine-8088-timing-results",
+          "seconds": "3.98394"
+        },
+        {
+          "name": "unit.core-machine-8086-decoder-ledger",
+          "seconds": "3.88531"
+        },
+        {
+          "name": "x86-nxvm.cpu-bus-boundary-negative",
+          "seconds": "4.09242"
+        },
+        {
+          "name": "unit.fdc-boundary-negative",
+          "seconds": "3.17521"
+        },
+        {
+          "name": "x86-nxvm.test-route-partition",
+          "seconds": "6.57186"
+        },
+        {
+          "name": "x86-nxvm.test-route-partition-negative",
+          "seconds": "2.78374"
+        },
+        {
+          "name": "x86-nxvm.app-test-support-boundary",
+          "seconds": "4.52175"
+        },
+        {
+          "name": "x86-nxvm.dependency-dag-negative",
+          "seconds": "2.48326"
+        },
+        {
+          "name": "unit.nxvm-firmware-floppy-smoke",
+          "seconds": "5.07095"
+        },
+        {
+          "name": "unit.nxvm-firmware-text-cursor-smoke",
+          "seconds": "1.9883"
+        },
+        {
+          "name": "unit.vm-default-pc-at-profile-smoke",
+          "seconds": "0.20987"
+        },
+        {
+          "name": "unit.vm-pcat-topology-smoke",
+          "seconds": "4.70751"
+        },
+        {
+          "name": "unit.vm-pcat-composition-smoke",
+          "seconds": "6.27124"
+        },
+        {
+          "name": "unit.vm-ibm-5170-model-339-composition-smoke",
+          "seconds": "1.96239"
+        },
+        {
+          "name": "unit.vm-model40-composition-smoke",
+          "seconds": "4.7992"
+        },
+        {
+          "name": "unit.vm-model40-cmos-seed-smoke",
+          "seconds": "5.28696"
+        },
+        {
+          "name": "unit.vm-model40-machine-contract-smoke",
+          "seconds": "2.62784"
+        },
+        {
+          "name": "unit.vm-model40-cecg-smoke",
+          "seconds": "3.41153"
+        },
+        {
+          "name": "unit.vm-model40-cecg-feature-environment-smoke",
+          "seconds": "0.984919"
+        },
+        {
+          "name": "unit.vm-model40-cecg-cpu-video-gate-smoke",
+          "seconds": "5.67585"
+        },
+        {
+          "name": "unit.vm-model40-cecg-io-base-smoke",
+          "seconds": "3.35661"
+        },
+        {
+          "name": "unit.vm-model40-cecg-input-status-smoke",
+          "seconds": "3.18888"
+        },
+        {
+          "name": "unit.vm-model40-cecg-odd-even-smoke",
+          "seconds": "1.33936"
+        },
+        {
+          "name": "unit.vm-model40-d4-compatibility-smoke",
+          "seconds": "3.83802"
+        },
+        {
+          "name": "unit.vm-model40-d4-map-smoke",
+          "seconds": "4.51098"
+        },
+        {
+          "name": "unit.vm-model40-d4-parity-smoke",
+          "seconds": "2.52717"
+        },
+        {
+          "name": "unit.vm-model40-fdc-smoke",
+          "seconds": "3.89632"
+        },
+        {
+          "name": "unit.vm-model40-d4-a20-reset-smoke",
+          "seconds": "4.08731"
+        },
+        {
+          "name": "unit.vm-model40-dma-smoke",
+          "seconds": "4.75476"
+        },
+        {
+          "name": "unit.vm-model40-fdd-smoke",
+          "seconds": "1.06129"
+        },
+        {
+          "name": "unit.vm-model40-byob-smoke",
+          "seconds": "2.31487"
+        },
+        {
+          "name": "unit.vm-model40-byob-boot-media-smoke",
+          "seconds": "3.01609"
+        },
+        {
+          "name": "unit.vm-model40-hdc-smoke",
+          "seconds": "3.7176"
+        },
+        {
+          "name": "unit.vm-ibm-5170-model-339-cga-topology-smoke",
+          "seconds": "0.224502"
+        },
+        {
+          "name": "unit.vm-default-ega-topology-smoke",
+          "seconds": "5.41642"
+        },
+        {
+          "name": "unit.vm-ibm-5170-model-339-firmware-fdc-topology-smoke",
+          "seconds": "1.28585"
+        },
+        {
+          "name": "unit.vm-hdc-port-smoke",
+          "seconds": "2.22224"
+        },
+        {
+          "name": "unit.vm-default-pc-at-apply-smoke",
+          "seconds": "3.45061"
+        },
+        {
+          "name": "unit.vm-default-pc-at-rom-materialization-smoke",
+          "seconds": "4.12347"
+        },
+        {
+          "name": "unit.vm-two-session-isolation-smoke",
+          "seconds": "6.09623"
+        },
+        {
+          "name": "unit.vm-core-executor-storage-smoke",
+          "seconds": "6.72418"
+        },
+        {
+          "name": "unit.model40-d4-prefetch-locality-smoke",
+          "seconds": "1.01834"
+        },
+        {
+          "name": "unit.model40-d4-refresh-deadline-smoke",
+          "seconds": "1.18442"
+        },
+        {
+          "name": "unit.model40-d4-port-assembly-smoke",
+          "seconds": "1.04112"
+        },
+        {
+          "name": "unit.core-machine-d4-refresh-hold-smoke",
+          "seconds": "4.11769"
+        },
+        {
+          "name": "unit.core-machine-operand-address-smoke",
+          "seconds": "2.81506"
+        },
+        {
+          "name": "unit.core-machine-legacy-lock-smoke",
+          "seconds": "1.76732"
+        },
+        {
+          "name": "unit.core-machine-movx-smoke",
+          "seconds": "3.47784"
+        },
+        {
+          "name": "unit.core-machine-legacy-alu-smoke",
+          "seconds": "4.97921"
+        },
+        {
+          "name": "unit.core-machine-fs-gs-stack-smoke",
+          "seconds": "2.6904"
+        },
+        {
+          "name": "unit.core-machine-protected-16-gate-smoke",
+          "seconds": "3.42888"
+        },
+        {
+          "name": "unit.core-machine-protected-16-external-smoke",
+          "seconds": "2.37274"
+        },
+        {
+          "name": "unit.core-machine-protected-16-outer-smoke",
+          "seconds": "1.63519"
+        },
+        {
+          "name": "unit.core-machine-protected-16-outer-iret-smoke",
+          "seconds": "5.70216"
+        },
+        {
+          "name": "unit.core-machine-protected-16-call-gate-smoke",
+          "seconds": "4.41885"
+        },
+        {
+          "name": "unit.core-machine-80286-protected-mode-smoke",
+          "seconds": "2.64735"
+        },
+        {
+          "name": "unit.core-machine-segment-selector-smoke",
+          "seconds": "1.80102"
+        },
+        {
+          "name": "unit.machine-protected-privilege-board-smoke",
+          "seconds": "3.886"
+        },
+        {
+          "name": "unit.core-machine-call-gate-privilege-entry-smoke",
+          "seconds": "2.49199"
+        },
+        {
+          "name": "unit.machine-task-switch32-paging-smoke",
+          "seconds": "4.17539"
+        },
+        {
+          "name": "unit.machine-fpu-escape-smoke",
+          "seconds": "3.87763"
+        },
+        {
+          "name": "unit.core-machine-real-exception-final-smoke",
+          "seconds": "1.77139"
+        },
+        {
+          "name": "unit.core-machine-protected-ud-delivery-smoke",
+          "seconds": "4.99943"
+        },
+        {
+          "name": "unit.core-machine-real-ud-delivery-smoke",
+          "seconds": "3.77053"
+        },
+        {
+          "name": "unit.core-machine-cpu-fault-diagnostic-smoke",
+          "seconds": "5.55552"
+        },
+        {
+          "name": "unit.core-machine-d4-platform-smoke",
+          "seconds": "1.15309"
+        },
+        {
+          "name": "unit.core-machine-d4-memory-transaction-smoke",
+          "seconds": "4.13125"
+        },
+        {
+          "name": "unit.vm-kbc-aux-guest-smoke",
+          "seconds": "2.49224"
+        },
+        {
+          "name": "unit.vm-ega-sequencer-system-smoke",
+          "seconds": "2.70618"
+        },
+        {
+          "name": "unit.vm-cga-graphics-system-smoke",
+          "seconds": "1.30142"
+        },
+        {
+          "name": "unit.vm-ega-controller-system-smoke",
+          "seconds": "5.80002"
+        },
+        {
+          "name": "unit.vm-display-composition-smoke",
+          "seconds": "5.61712"
+        },
+        {
+          "name": "unit.vm-keyboard-host-ingress-smoke",
+          "seconds": "2.10842"
+        },
+        {
+          "name": "unit.vm-host-cancellation-smoke",
+          "seconds": "5.87558"
+        },
+        {
+          "name": "unit.vm-fault-outcome-runner-smoke",
+          "seconds": "4.19824"
+        },
+        {
+          "name": "unit.vm-runner-error-propagation-smoke",
+          "seconds": "3.15072"
+        },
+        {
+          "name": "unit.vm-cmos-rtc-port-smoke",
+          "seconds": "2.98126"
+        },
+        {
+          "name": "unit.vm-pcat-ownership-smoke",
+          "seconds": "2.78056"
+        },
+        {
+          "name": "unit.vm-fdc-port-smoke",
+          "seconds": "3.62267"
+        },
+        {
+          "name": "unit.vm-fdc-read-track-smoke",
+          "seconds": "0.742096"
+        },
+        {
+          "name": "unit.vm-runner-display-cadence-smoke",
+          "seconds": "1.16402"
+        },
+        {
+          "name": "unit.vm-console-pause-resume-smoke",
+          "seconds": "4.13682"
+        },
+        {
+          "name": "unit.vm-x86-debug-mapping-smoke",
+          "seconds": "2.3944"
+        },
+        {
+          "name": "unit.vm-app-session-smoke",
+          "seconds": "2.02368"
+        },
+        {
+          "name": "unit.vm-machine-initialization-atomicity-smoke",
+          "seconds": "5.30556"
+        },
+        {
+          "name": "unit.vm-machine-media-lifecycle-smoke",
+          "seconds": "3.55328"
+        },
+        {
+          "name": "unit.vm-machine-speed-policy-smoke",
+          "seconds": "2.73819"
+        },
+        {
+          "name": "unit.nxvm-default-dma-deadline-smoke",
+          "seconds": "4.73862"
+        },
+        {
+          "name": "unit.my5170-dma-deadline-smoke",
+          "seconds": "1.012"
+        },
+        {
+          "name": "unit.mydeskpro386-dma-deadline-smoke",
+          "seconds": "2.0253"
+        },
+        {
+          "name": "unit.my5160-dma-deadline-smoke",
+          "seconds": "1.58949"
+        },
+        {
+          "name": "unit.nxvm-default-pc-at-plan-smoke",
+          "seconds": "0.154329"
+        },
+        {
+          "name": "unit.my5170-plan-smoke",
+          "seconds": "0.143928"
+        },
+        {
+          "name": "unit.mydeskpro386-plan-smoke",
+          "seconds": "0.336825"
+        },
+        {
+          "name": "unit.vm-xt-5160-268-profile-smoke",
+          "seconds": "0.310878"
+        },
+        {
+          "name": "unit.my5170-clock-contract-smoke",
+          "seconds": "1.14727"
+        },
+        {
+          "name": "unit.vm-model40-rom-layout-smoke",
+          "seconds": "3.49412"
+        },
+        {
+          "name": "unit.vm-fdc-authority-smoke",
+          "seconds": "3.3214"
+        },
+        {
+          "name": "unit.core-machine-cpu-fpu-profile-smoke",
+          "seconds": "2.79549"
+        },
+        {
+          "name": "unit.core-machine-cpu-fpu-profile-closure-smoke",
+          "seconds": "1.31634"
+        },
+        {
+          "name": "unit.nxvm-firmware-embedding",
+          "seconds": "2.76378"
+        },
+        {
+          "name": "unit.nxvm-firmware-build",
+          "seconds": "4.70918"
+        },
+        {
+          "name": "repository.line-endings",
+          "seconds": "1.92349"
+        },
+        {
+          "name": "repository.build-cleanup",
+          "seconds": "4.15932"
+        },
+        {
+          "name": "repository.build-environment",
+          "seconds": "5.4454"
+        },
+        {
+          "name": "repository.product-publication",
+          "seconds": "0.773866"
+        },
+        {
+          "name": "lib.test-boundaries",
+          "seconds": "4.55272"
+        },
+        {
+          "name": "lib.test-boundaries-selftest",
+          "seconds": "4.93129"
+        },
+        {
+          "name": "lib.test-registration",
+          "seconds": "4.07867"
+        },
+        {
+          "name": "lib.console/lib_console",
+          "seconds": "0.0511109"
+        },
+        {
+          "name": "lib.types/types_contract",
+          "seconds": "0.186793"
+        },
+        {
+          "name": "lib.base/clock",
+          "seconds": "0.0716144"
+        },
+        {
+          "name": "lib.base/process_directory",
+          "seconds": "0.124195"
+        },
+        {
+          "name": "lib.base/base_text",
+          "seconds": "0.109428"
+        },
+        {
+          "name": "lib.storage/storage_file_writer_binary",
+          "seconds": "0.778873"
+        },
+        {
+          "name": "lib.storage/storage_position",
+          "seconds": "0.139644"
+        },
+        {
+          "name": "lib.storage/storage_utf8",
+          "seconds": "1.00094"
+        },
+        {
+          "name": "lib.storage/storage_failure_output",
+          "seconds": "0.201557"
+        },
+        {
+          "name": "lib.audio/midi/midi_output",
+          "seconds": "0.172409"
+        },
+        {
+          "name": "lib.audio/midi/linux/output",
+          "seconds": "0.108528"
+        },
+        {
+          "name": "lib.kvm-base/kvm_component_contract",
+          "seconds": "0.153561"
+        },
+        {
+          "name": "lib.kvm-base/kvm_mailbox_selection",
+          "seconds": "0.46422"
+        },
+        {
+          "name": "lib.kvm-base/frame_exchange",
+          "seconds": "0.234356"
+        },
+        {
+          "name": "lib.kvm-base/text_cursor",
+          "seconds": "0.670654"
+        },
+        {
+          "name": "lib.kvm-window/kvm_frame_copy",
+          "seconds": "0.150403"
+        },
+        {
+          "name": "lib.kvm-window/window_failure_output",
+          "seconds": "0.130825"
+        },
+        {
+          "name": "lib.kvm-console/text_frame_contract",
+          "seconds": "0.0648652"
+        },
+        {
+          "name": "lib.kvm-console/console_failure_output",
+          "seconds": "0.109636"
+        },
+        {
+          "name": "lib.console-broker/broker_failure_output",
+          "seconds": "0.158903"
+        },
+        {
+          "name": "lib.console-broker/linux/console",
+          "seconds": "0.092577"
+        },
+        {
+          "name": "lib.kvm-base/hotkey_policy",
+          "seconds": "0.165681"
+        },
+        {
+          "name": "lib.kvm-base/input_delivery",
+          "seconds": "0.0939668"
+        },
+        {
+          "name": "lib.kvm-window/geometry",
+          "seconds": "0.0323157"
+        },
+        {
+          "name": "lib.base/linux/sync",
+          "seconds": "0.166091"
+        },
+        {
+          "name": "lib.storage/linux/file",
+          "seconds": "0.971879"
+        },
+        {
+          "name": "lib.base/linux/keyboard_decode",
+          "seconds": "0.98391"
+        },
+        {
+          "name": "lib.base/linux/clock_failure",
+          "seconds": "0.0875634"
+        },
+        {
+          "name": "lib.audio/pcm/linux/stream",
+          "seconds": "0.0462635"
+        },
+        {
+          "name": "lib.kvm-console/linux/component",
+          "seconds": "0.760133"
+        },
+        {
+          "name": "lib.kvm-window/linux/component",
+          "seconds": "0.0812799"
+        },
+        {
+          "name": "lib.storage/win32/file",
+          "seconds": "0.112883"
+        },
+        {
+          "name": "lib.audio/pcm/win32/stream",
+          "seconds": "0.708635"
+        },
+        {
+          "name": "lib.audio/midi/win32/output",
+          "seconds": "1.00352"
+        },
+        {
+          "name": "lib.console/lib_console_event_gate",
+          "seconds": "0.13726"
+        },
+        {
+          "name": "lib.kvm-base/kvm_frame_lock",
+          "seconds": "1.15009"
+        },
+        {
+          "name": "lib.console-broker/console_broker",
+          "seconds": "0.150011"
+        },
+        {
+          "name": "lib.base/win32/clock_failure",
+          "seconds": "0.109069"
+        },
+        {
+          "name": "lib.kvm-window/win32/modifier_state",
+          "seconds": "0.0463385"
+        },
+        {
+          "name": "lib.base/win32/keyboard_layout",
+          "seconds": "0.0802208"
+        },
+        {
+          "name": "lib.base/win32/keyboard_decode",
+          "seconds": "1.01842"
+        },
+        {
+          "name": "lib.kvm-window/kvm_leaf_control_capacity",
+          "seconds": "0.115183"
+        },
+        {
+          "name": "lib.kvm-console/win32/kvm_console_retirement_barrier",
+          "seconds": "0.0815155"
+        },
+        {
+          "name": "lib.kvm-window/kvm_frame_damage_mouse",
+          "seconds": "1.98423"
+        },
+        {
+          "name": "lib.kvm-window/win32/kvm_input_admission",
+          "seconds": "0.0718338"
+        },
+        {
+          "name": "lib.kvm-window/win32/window_keyboard_lifetime",
+          "seconds": "1.13156"
+        },
+        {
+          "name": "lib.console-broker/win32/console_broker_reader_failure",
+          "seconds": "0.0973696"
+        },
+        {
+          "name": "lib.console-broker/win32/broker_blocking_gate",
+          "seconds": "0.135237"
+        },
+        {
+          "name": "lib.console-broker/win32/console",
+          "seconds": "0.0996978"
+        },
+        {
+          "name": "lib.console/console_blocking_gate",
+          "seconds": "0.159669"
+        },
+        {
+          "name": "lib.base/win32/sync",
+          "seconds": "0.0371119"
+        },
+        {
+          "name": "lib.kvm-base/kvm_keyboard_lifetime",
+          "seconds": "0.482131"
+        },
+        {
+          "name": "lib.kvm-console/win32/console_keyboard_lifetime",
+          "seconds": "0.0642876"
+        },
+        {
+          "name": "lib.kvm-console/win32/kvm_shutdown_failure",
+          "seconds": "1.41155"
+        },
+        {
+          "name": "lib.kvm-window/win32/kvm_window_capture_contract",
+          "seconds": "1.08627"
+        },
+        {
+          "name": "lib.audio/pcm/stream",
+          "seconds": "0.667579"
+        },
+        {
+          "name": "lib.console-broker/win32/console_broker_cancel",
+          "seconds": "0.32728"
+        },
+        {
+          "name": "lib.types-layout",
+          "seconds": "4.1926"
+        },
+        {
+          "name": "lib.test-manifest",
+          "seconds": "3.75751"
+        },
+        {
+          "name": "lib.manifest",
+          "seconds": "3.79695"
+        },
+        {
+          "name": "lib.linux-build-contract",
+          "seconds": "0.537613"
+        },
+        {
+          "name": "lib.component-dag",
+          "seconds": "0.349525"
+        },
+        {
+          "name": "lib.component-dag-forbidden-include",
+          "seconds": "0.852812"
+        },
+        {
+          "name": "lib.component-dag-relative-include",
+          "seconds": "0.18602"
+        },
+        {
+          "name": "lib.kvm-naming",
+          "seconds": "0.212981"
+        },
+        {
+          "name": "lib.component-control-ownership",
+          "seconds": "0.176047"
+        },
+        {
+          "name": "lib.kvm-naming-forbidden",
+          "seconds": "0.480235"
+        },
+        {
+          "name": "lib.types-layout-selftest",
+          "seconds": "28.8602"
+        },
+        {
+          "name": "lib.test-types-boundary",
+          "seconds": "4.11377"
+        },
+        {
+          "name": "lib.test-types-boundary-selftest",
+          "seconds": "4.09434"
+        },
+        {
+          "name": "emulator.test-boundaries",
+          "seconds": "2.51067"
+        },
+        {
+          "name": "emulator.session/sync",
+          "seconds": "0.147778"
+        },
+        {
+          "name": "emulator.session/session_queue_failure",
+          "seconds": "0.116619"
+        },
+        {
+          "name": "emulator.session/presentation_plan",
+          "seconds": "0.177822"
+        },
+        {
+          "name": "emulator.session/reconciler",
+          "seconds": "0.885509"
+        },
+        {
+          "name": "emulator.session/control_state_matrix",
+          "seconds": "0.0485425"
+        },
+        {
+          "name": "emulator.session/control_reconciler",
+          "seconds": "0.0321421"
+        },
+        {
+          "name": "emulator.machine/input_queue_mouse_fifo",
+          "seconds": "0.0489013"
+        },
+        {
+          "name": "emulator.machine/input_queue_ownership",
+          "seconds": "0.130776"
+        },
+        {
+          "name": "emulator.machine/input_queue_capacity",
+          "seconds": "0.0920811"
+        },
+        {
+          "name": "emulator.machine/machine_wait",
+          "seconds": "0.0654473"
+        },
+        {
+          "name": "emulator.session/physical_key_identity",
+          "seconds": "0.732825"
+        },
+        {
+          "name": "emulator.session/session_frame",
+          "seconds": "0.0426646"
+        },
+        {
+          "name": "emulator.session/session_monitor",
+          "seconds": "0.678939"
+        },
+        {
+          "name": "emulator.ui/composition",
+          "seconds": "0.689659"
+        },
+        {
+          "name": "emulator.product/composition",
+          "seconds": "0.175345"
+        },
+        {
+          "name": "emulator.product/monitor",
+          "seconds": "0.161263"
+        },
+        {
+          "name": "emulator.machine/machine",
+          "seconds": "0.113396"
+        },
+        {
+          "name": "emulator.manifest",
+          "seconds": "3.26865"
+        },
+        {
+          "name": "emulator.corpus",
+          "seconds": "1.17974"
+        },
+        {
+          "name": "emulator.verifier-negative",
+          "seconds": "7.9054"
+        },
+        {
+          "name": "emulator.test-types-boundary",
+          "seconds": "1.77096"
+        },
+        {
+          "name": "emulator.test-manifest",
+          "seconds": "2.09334"
+        },
+        {
+          "name": "x86-debug.test-boundaries",
+          "seconds": "1.20566"
+        },
+        {
+          "name": "x86-debug.product/output",
+          "seconds": "0.709651"
+        },
+        {
+          "name": "x86-debug.product/linear",
+          "seconds": "0.502935"
+        },
+        {
+          "name": "x86-debug.product/machine",
+          "seconds": "0.683723"
+        },
+        {
+          "name": "x86-debug.xasm32/xasm32",
+          "seconds": "1.01127"
+        },
+        {
+          "name": "x86-debug.xasm32/xasm32_contract",
+          "seconds": "1.03854"
+        },
+        {
+          "name": "x86-debug.xasm32/xasm32_bounds",
+          "seconds": "0.0368541"
+        },
+        {
+          "name": "x86-debug.corpus",
+          "seconds": "2.44328"
+        },
+        {
+          "name": "x86-debug.corpus-negative",
+          "seconds": "2.98377"
+        },
+        {
+          "name": "x86-debug.test-manifest",
+          "seconds": "3.17581"
+        },
+        {
+          "name": "x86-debug.test-types-boundary",
+          "seconds": "2.48805"
+        },
+        {
+          "name": "x86-debug.manifest",
+          "seconds": "3.24829"
+        },
+        {
+          "name": "x86-ibmpc.test-boundaries",
+          "seconds": "2.04734"
+        },
+        {
+          "name": "x86-ibmpc.product/keyboard",
+          "seconds": "0.12923"
+        },
+        {
+          "name": "x86-ibmpc.product/debug_result",
+          "seconds": "0.271018"
+        },
+        {
+          "name": "x86-ibmpc.product/entry",
+          "seconds": "0.664494"
+        },
+        {
+          "name": "x86-ibmpc.product/command",
+          "seconds": "1.32094"
+        },
+        {
+          "name": "x86-ibmpc.corpus",
+          "seconds": "3.27324"
+        },
+        {
+          "name": "x86-ibmpc.corpus-negative",
+          "seconds": "1.30401"
+        },
+        {
+          "name": "x86-ibmpc.test-manifest",
+          "seconds": "3.38275"
+        },
+        {
+          "name": "x86-ibmpc.test-types-boundary",
+          "seconds": "1.55682"
+        },
+        {
+          "name": "x86-ibmpc.manifest",
+          "seconds": "1.89649"
+        },
+        {
+          "name": "x86-nxvm.product/machine",
+          "seconds": "0.200639"
+        },
+        {
+          "name": "x86-nxvm.machine/frame",
+          "seconds": "0.182377"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_8253",
+          "seconds": "0.0811308"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_readback",
+          "seconds": "0.0319588"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_waveform",
+          "seconds": "0.726792"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_contract",
+          "seconds": "0.15676"
+        },
+        {
+          "name": "x86-nxvm.chips/rtc146818/rtc_calendar",
+          "seconds": "0.331919"
+        },
+        {
+          "name": "x86-nxvm.chips/rtc146818/rtc_contract",
+          "seconds": "0.0317671"
+        },
+        {
+          "name": "x86-nxvm.chips/pic8259/pic_contract",
+          "seconds": "0.0328532"
+        },
+        {
+          "name": "x86-nxvm.chips/pic8259/pic_commands",
+          "seconds": "0.0328779"
+        },
+        {
+          "name": "x86-nxvm.chips/dma8237/dma_contract",
+          "seconds": "0.0977832"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_contract",
+          "seconds": "0.0995118"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_records",
+          "seconds": "0.0538341"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_causes",
+          "seconds": "0.0550188"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_allocation",
+          "seconds": "0.140674"
+        },
+        {
+          "name": "x86-nxvm.chips/hdc/hdc_contract",
+          "seconds": "0.13383"
+        },
+        {
+          "name": "x86-nxvm.chips/hdc/hdc_taskfile",
+          "seconds": "0.081491"
+        },
+        {
+          "name": "x86-nxvm.chips/hdc/hdc_allocation",
+          "seconds": "0.737454"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_contract",
+          "seconds": "0.264692"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_inspection",
+          "seconds": "0.14252"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_allocation",
+          "seconds": "0.062476"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_text",
+          "seconds": "0.209866"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_text_status",
+          "seconds": "0.124199"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_contract",
+          "seconds": "1.20783"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_feature_environment",
+          "seconds": "0.0931151"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_io_base",
+          "seconds": "1.94065"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_input_status",
+          "seconds": "1.33839"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_crtc_boundary_port",
+          "seconds": "0.693324"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_sequencer",
+          "seconds": "0.122014"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_controller",
+          "seconds": "0.384972"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_external",
+          "seconds": "1.91409"
+        },
+        {
+          "name": "x86-nxvm.chips/video/cga_graphics",
+          "seconds": "0.191482"
+        },
+        {
+          "name": "x86-nxvm.chips/video/cga_640",
+          "seconds": "1.42123"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_mode10",
+          "seconds": "0.231493"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_ega_personality",
+          "seconds": "1.22793"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_odd_even_page",
+          "seconds": "0.0722848"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_planar",
+          "seconds": "0.964072"
+        },
+        {
+          "name": "x86-nxvm.chips/ct-vga/ct_vga_contract",
+          "seconds": "1.51579"
+        },
+        {
+          "name": "x86-nxvm.chips/rb5c396/rb5c396_contract",
+          "seconds": "1.25584"
+        },
+        {
+          "name": "x86-nxvm.chips/uart16550/uart16550_contract",
+          "seconds": "0.0540224"
+        },
+        {
+          "name": "x86-nxvm.chips/ps2mouse/mouse_contract",
+          "seconds": "0.101271"
+        },
+        {
+          "name": "x86-nxvm.chips/keyboard/keyboard_contract",
+          "seconds": "0.694756"
+        },
+        {
+          "name": "x86-nxvm.chips/kbc8042/controller_contract",
+          "seconds": "0.0980702"
+        },
+        {
+          "name": "x86-nxvm.chips/ppi8255/ppi_contract",
+          "seconds": "0.0704942"
+        },
+        {
+          "name": "x86-nxvm.chips/xtkeyboard/xt_keyboard_contract",
+          "seconds": "0.081704"
+        },
+        {
+          "name": "x86-nxvm.product/ini",
+          "seconds": "0.227921"
+        },
+        {
+          "name": "x86-nxvm.product/factory",
+          "seconds": "0.113918"
+        },
+        {
+          "name": "x86-nxvm.product/startup",
+          "seconds": "0.106858"
+        },
+        {
+          "name": "x86-nxvm.test-types-boundary",
+          "seconds": "2.74051"
+        },
+        {
+          "name": "x86-nxvm.test-ownership",
+          "seconds": "1.90018"
+        },
+        {
+          "name": "x86-nxvm.manifest",
+          "seconds": "0.603381"
+        },
+        {
+          "name": "x86-nxvm.corpus",
+          "seconds": "1.5453"
+        },
+        {
+          "name": "x86-nxvm.verifier-negative",
+          "seconds": "9.21213"
+        },
+        {
+          "name": "x86-nxvm.test-manifest",
+          "seconds": "2.0437"
+        },
+        {
+          "name": "unit.vm-profile-contract-smoke",
+          "seconds": "0.18364"
+        },
+        {
+          "name": "x86-nxvm.board-base/construction_helpers",
+          "seconds": "0.0841188"
+        },
+        {
+          "name": "x86-nxvm.board-base/board_neutral_controller",
+          "seconds": "0.65024"
+        },
+        {
+          "name": "x86-nxvm.board-base/at_contract",
+          "seconds": "0.218233"
+        },
+        {
+          "name": "x86-nxvm.board-base/at_assembly",
+          "seconds": "0.76066"
+        },
+        {
+          "name": "x86-nxvm.rom-mapping",
+          "seconds": "0.124676"
+        },
+        {
+          "name": "unit.vm-media-provider-smoke",
+          "seconds": "0.189459"
+        },
+        {
+          "name": "unit.vm-media-direct-readonly-smoke",
+          "seconds": "1.18498"
+        },
+        {
+          "name": "unit.vm-media-close-failure-smoke",
+          "seconds": "0.0490239"
+        },
+        {
+          "name": "unit.vm-machine-frame-smoke",
+          "seconds": "0.126698"
+        },
+        {
+          "name": "unit.vm-keyboard-set1-mapper-smoke",
+          "seconds": "1.21139"
+        },
+        {
+          "name": "x86-nxvm.machine/mouse_mapper",
+          "seconds": "0.0759027"
+        },
+        {
+          "name": "unit.vm-machine-executor-state-smoke",
+          "seconds": "0.0872644"
+        },
+        {
+          "name": "x86-nxvm.machine/debug_budget",
+          "seconds": "0.113939"
+        },
+        {
+          "name": "x86-nxvm.machine/construction",
+          "seconds": "1.70662"
+        },
+        {
+          "name": "x86-nxvm.machine/preparation",
+          "seconds": "1.11341"
+        },
+        {
+          "name": "x86-nxvm.machine/input",
+          "seconds": "0.0328086"
+        },
+        {
+          "name": "unit.x86-nxvm-board-provider-composition-smoke",
+          "seconds": "1.74447"
+        },
+        {
+          "name": "unit.x86-nxvm-board-arbitration-smoke",
+          "seconds": "4.49605"
+        },
+        {
+          "name": "unit.x86-nxvm-board-reset-rom-alias-smoke",
+          "seconds": "3.51134"
+        },
+        {
+          "name": "unit.x86-nxvm-machine-media-provider-smoke",
+          "seconds": "0.292489"
+        },
+        {
+          "name": "unit.machine-port-ownership-board-smoke",
+          "seconds": "4.37455"
+        },
+        {
+          "name": "unit.machine-debug-state-board-smoke",
+          "seconds": "4.30654"
+        },
+        {
+          "name": "unit.machine-control-state-board-smoke",
+          "seconds": "4.11929"
+        },
+        {
+          "name": "unit.machine-cli-sti-interrupt-smoke",
+          "seconds": "2.93465"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cli-sti-smoke",
+          "seconds": "1.81106"
+        },
+        {
+          "name": "unit.x86-nxvm-board-hlt-smoke",
+          "seconds": "1.86583"
+        },
+        {
+          "name": "unit.machine-interrupt-entry-smoke",
+          "seconds": "3.39587"
+        },
+        {
+          "name": "unit.x86-nxvm-board-software-int-smoke",
+          "seconds": "3.52226"
+        },
+        {
+          "name": "unit.machine-vm86-delivery-smoke",
+          "seconds": "3.13031"
+        },
+        {
+          "name": "unit.machine-hardware-delivery-smoke",
+          "seconds": "4.26468"
+        },
+        {
+          "name": "unit.machine-vm86-lgdt-lidt-smoke",
+          "seconds": "3.18156"
+        },
+        {
+          "name": "unit.x86-nxvm-board-iret-smoke",
+          "seconds": "2.59324"
+        },
+        {
+          "name": "unit.x86-nxvm-board-interrupt-return-composition-smoke",
+          "seconds": "1.56282"
+        },
+        {
+          "name": "x86-nxvm.board-base/display_provider",
+          "seconds": "0.0987731"
+        },
+        {
+          "name": "x86-nxvm.board-base/board",
+          "seconds": "0.824922"
+        },
+        {
+          "name": "x86-nxvm.board-base/pit_ports",
+          "seconds": "0.678317"
+        },
+        {
+          "name": "x86-nxvm.board-base/dma_ports",
+          "seconds": "0.625228"
+        },
+        {
+          "name": "x86-nxvm.board-at/parity",
+          "seconds": "1.46327"
+        },
+        {
+          "name": "x86-nxvm.board-base/board_kbc_aux_port",
+          "seconds": "1.18622"
+        },
+        {
+          "name": "unit.x86-nxvm-board-kbc-serial-cadence-smoke",
+          "seconds": "0.265504"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rtc-storage-smoke",
+          "seconds": "1.1332"
+        },
+        {
+          "name": "unit.x86-nxvm-board-time-smoke",
+          "seconds": "4.39787"
+        },
+        {
+          "name": "unit.x86-nxvm-board-competition-smoke",
+          "seconds": "3.45363"
+        },
+        {
+          "name": "unit.x86-nxvm-board-dma-binding-token-smoke",
+          "seconds": "2.20411"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-hdc-machine-smoke",
+          "seconds": "1.19161"
+        },
+        {
+          "name": "unit.x86-nxvm-board-auxiliary-pit-smoke",
+          "seconds": "1.23964"
+        },
+        {
+          "name": "unit.x86-nxvm-board-fdc-topology-port-smoke",
+          "seconds": "1.62323"
+        },
+        {
+          "name": "unit.x86-nxvm-board-fdc-media-change-port-smoke",
+          "seconds": "1.53194"
+        },
+        {
+          "name": "unit.x86-nxvm-board-fdc-smoke",
+          "seconds": "1.90154"
+        },
+        {
+          "name": "unit.x86-nxvm-board-hdc-smoke",
+          "seconds": "2.30856"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-hdc-dual-drive-smoke",
+          "seconds": "3.24436"
+        },
+        {
+          "name": "unit.x86-nxvm-board-xebec-wiring-smoke",
+          "seconds": "3.19188"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pit-divider-smoke",
+          "seconds": "1.19462"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rtc-smoke",
+          "seconds": "0.350525"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rtc-cmos-smoke",
+          "seconds": "0.946921"
+        },
+        {
+          "name": "unit.x86-nxvm-board-dma-rtc-authority-smoke",
+          "seconds": "1.92331"
+        },
+        {
+          "name": "unit.x86-nxvm-board-gpr-mov-smoke",
+          "seconds": "3.26628"
+        },
+        {
+          "name": "unit.x86-nxvm-board-gpr-push-pop-smoke",
+          "seconds": "3.85857"
+        },
+        {
+          "name": "unit.x86-nxvm-board-lea-smoke",
+          "seconds": "0.649278"
+        },
+        {
+          "name": "unit.x86-nxvm-board-moffs-smoke",
+          "seconds": "2.72346"
+        },
+        {
+          "name": "unit.x86-nxvm-board-sign-extend-smoke",
+          "seconds": "1.85268"
+        },
+        {
+          "name": "unit.x86-nxvm-board-xchg-smoke",
+          "seconds": "1.82864"
+        },
+        {
+          "name": "unit.x86-nxvm-board-push-immediate-smoke",
+          "seconds": "2.56899"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pusha-popa-smoke",
+          "seconds": "1.58504"
+        },
+        {
+          "name": "unit.x86-nxvm-board-enter-leave-smoke",
+          "seconds": "1.74646"
+        },
+        {
+          "name": "unit.x86-nxvm-board-legacy-sreg-stack-smoke",
+          "seconds": "4.39519"
+        },
+        {
+          "name": "unit.x86-nxvm-board-les-lds-board-smoke",
+          "seconds": "2.2489"
+        },
+        {
+          "name": "unit.x86-nxvm-board-les-lds-smoke",
+          "seconds": "4.83202"
+        },
+        {
+          "name": "unit.x86-nxvm-board-lss-lfs-lgs-smoke",
+          "seconds": "4.80732"
+        },
+        {
+          "name": "unit.x86-nxvm-board-sreg-mov-smoke",
+          "seconds": "2.41912"
+        },
+        {
+          "name": "unit.x86-nxvm-board-prefix-attributes-smoke",
+          "seconds": "3.37123"
+        },
+        {
+          "name": "unit.x86-nxvm-board-bit-scan-smoke",
+          "seconds": "2.48389"
+        },
+        {
+          "name": "unit.x86-nxvm-board-bit-test-smoke",
+          "seconds": "4.72284"
+        },
+        {
+          "name": "unit.x86-nxvm-board-double-shift-smoke",
+          "seconds": "1.61224"
+        },
+        {
+          "name": "unit.x86-nxvm-board-imul2-smoke",
+          "seconds": "1.0809"
+        },
+        {
+          "name": "unit.x86-nxvm-board-imul-immediate-smoke",
+          "seconds": "1.87473"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rotate-smoke",
+          "seconds": "2.91072"
+        },
+        {
+          "name": "unit.x86-nxvm-board-setcc-smoke",
+          "seconds": "1.43083"
+        },
+        {
+          "name": "unit.x86-nxvm-board-direct-flags-board-smoke",
+          "seconds": "2.68974"
+        },
+        {
+          "name": "unit.x86-nxvm-board-lahf-sahf-board-smoke",
+          "seconds": "2.53261"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pushf-popf-board-smoke",
+          "seconds": "1.1949"
+        },
+        {
+          "name": "unit.x86-nxvm-board-inc-dec-first-group-board-smoke",
+          "seconds": "2.42303"
+        },
+        {
+          "name": "unit.x86-nxvm-board-inc-dec-second-group-board-smoke",
+          "seconds": "1.72258"
+        },
+        {
+          "name": "unit.x86-nxvm-board-inc-dec-final-group-board-smoke",
+          "seconds": "2.12072"
+        },
+        {
+          "name": "unit.machine-lods-board-smoke",
+          "seconds": "4.37179"
+        },
+        {
+          "name": "unit.machine-movs-board-smoke",
+          "seconds": "3.54152"
+        },
+        {
+          "name": "unit.machine-scas-board-smoke",
+          "seconds": "3.25623"
+        },
+        {
+          "name": "unit.machine-stos-board-smoke",
+          "seconds": "1.78328"
+        },
+        {
+          "name": "unit.machine-cmps-board-smoke",
+          "seconds": "2.9055"
+        },
+        {
+          "name": "unit.machine-arpl-board-smoke",
+          "seconds": "1.66397"
+        },
+        {
+          "name": "unit.machine-bound-board-smoke",
+          "seconds": "1.21325"
+        },
+        {
+          "name": "unit.machine-port-io-board-smoke",
+          "seconds": "1.77379"
+        },
+        {
+          "name": "unit.machine-port-strings-board-smoke",
+          "seconds": "3.27731"
+        },
+        {
+          "name": "unit.machine-table-register-board-smoke",
+          "seconds": "2.81081"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cga-graphics-port-smoke",
+          "seconds": "0.553479"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cga-640-port-smoke",
+          "seconds": "1.40366"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-cecg-contract-smoke",
+          "seconds": "0.981212"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke",
+          "seconds": "3.81034"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-cecg-odd-even-page-smoke",
+          "seconds": "1.13261"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-controller-port-smoke",
+          "seconds": "5.69994"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-sequencer-port-smoke",
+          "seconds": "5.30659"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-planar-port-smoke",
+          "seconds": "0.14146"
+        },
+        {
+          "name": "unit.x86-nxvm-board-display-authority-smoke",
+          "seconds": "3.90511"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-external-port-smoke",
+          "seconds": "0.136111"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-irq-lifecycle-smoke",
+          "seconds": "0.939537"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-command-priority-smoke",
+          "seconds": "3.1192"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-ocw3-smoke",
+          "seconds": "3.61127"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-lifecycle-smoke",
+          "seconds": "1.99552"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pit-irq0-smoke",
+          "seconds": "1.38928"
+        },
+        {
+          "name": "unit.x86-nxvm-board-dma-channel-smoke",
+          "seconds": "1.88977"
+        },
+        {
+          "name": "unit.machine-fpu-irq-smoke",
+          "seconds": "2.32805"
+        },
+        {
+          "name": "unit.x86-nxvm-board-kbc-controller-smoke",
+          "seconds": "1.40438"
+        },
+        {
+          "name": "unit.x86-nxvm-board-xt-ppi-keyboard-smoke",
+          "seconds": "6.42585"
+        },
+        {
+          "name": "x86-nxvm.board-xt/controller_registration",
+          "seconds": "1.0165"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cpu-pic-lifecycle-smoke",
+          "seconds": "5.39926"
+        },
+        {
+          "name": "unit.x86-nxvm-board-board-timing-qualification-smoke",
+          "seconds": "0.774613"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/dma_route_rollback",
+          "seconds": "0.534252"
+        },
+        {
+          "name": "unit.x86-nxvm-board-input-display-smoke",
+          "seconds": "3.02944"
+        },
+        {
+          "name": "unit.x86-nxvm-board-controller-authority-smoke",
+          "seconds": "1.5765"
+        },
+        {
+          "name": "unit.x86-nxvm-board-board-binding-identity-smoke",
+          "seconds": "1.32564"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ram-create-smoke",
+          "seconds": "3.74473"
+        },
+        {
+          "name": "unit.x86-nxvm-board-port-rollback-smoke",
+          "seconds": "3.2169"
+        },
+        {
+          "name": "unit.x86-nxvm-board-plan-smoke",
+          "seconds": "3.92103"
+        },
+        {
+          "name": "unit.x86-nxvm-board-instance-smoke",
+          "seconds": "2.18626"
+        },
+        {
+          "name": "unit.x86-nxvm-board-checked-memory-smoke",
+          "seconds": "2.16243"
+        },
+        {
+          "name": "unit.x86-nxvm-board-timing-checkpoint-smoke",
+          "seconds": "4.48393"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-registration-transaction-smoke",
+          "seconds": "3.44526"
+        },
+        {
+          "name": "unit.x86-nxvm-board-planar-parity-nmi-smoke",
+          "seconds": "4.22264"
+        },
+        {
+          "name": "unit.x86-nxvm-board-competition-80386-smoke",
+          "seconds": "5.10877"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-phase-smoke",
+          "seconds": "3.51845"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cpu-reset-identity-smoke",
+          "seconds": "2.66066"
+        },
+        {
+          "name": "unit.x86-nxvm-board-transaction-smoke",
+          "seconds": "1.98938"
+        },
+        {
+          "name": "unit.x86-nxvm-board-explicit-time-smoke",
+          "seconds": "6.34611"
+        },
+        {
+          "name": "unit.x86-nxvm-board-timeline-smoke",
+          "seconds": "6.5225"
+        },
+        {
+          "name": "unit.machine-arithmetic-data-timing-smoke",
+          "seconds": "2.509"
+        },
+        {
+          "name": "unit.machine-control-stack-timing-smoke",
+          "seconds": "5.20182"
+        },
+        {
+          "name": "unit.machine-legacy-timing-normalization-smoke",
+          "seconds": "1.66476"
+        },
+        {
+          "name": "unit.x86-nxvm-board-firmware-capability-smoke",
+          "seconds": "2.63832"
+        },
+        {
+          "name": "unit.machine-idt-privilege-pic-board-smoke",
+          "seconds": "1.20264"
+        },
+        {
+          "name": "unit.machine-outer-iret-pic-board-smoke",
+          "seconds": "2.45171"
+        },
+        {
+          "name": "unit.machine-protected-far-pic-board-smoke",
+          "seconds": "2.18177"
+        },
+        {
+          "name": "unit.machine-protected-data-pic-board-smoke",
+          "seconds": "1.89224"
+        },
+        {
+          "name": "unit.machine-task-switch16-pic-board-smoke",
+          "seconds": "0.677745"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_80286_protected_mode",
+          "seconds": "2.93979"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_call_gate_privilege_entry_board",
+          "seconds": "3.65939"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_fs_gs_stack",
+          "seconds": "2.77211"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_legacy_alu",
+          "seconds": "4.58095"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_legacy_lock",
+          "seconds": "3.14125"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_movx",
+          "seconds": "3.68323"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_operand_address",
+          "seconds": "1.21889"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_call_gate_board",
+          "seconds": "1.91333"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_external_board",
+          "seconds": "3.10779"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_gate_board",
+          "seconds": "2.83249"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_outer_board",
+          "seconds": "0.718622"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_outer_iret_board",
+          "seconds": "4.62277"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_ud_delivery",
+          "seconds": "2.34678"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_real_exception_final",
+          "seconds": "2.45901"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_real_ud_delivery",
+          "seconds": "2.75879"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_segment_selector",
+          "seconds": "2.90682"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/cpu_fault_diagnostic",
+          "seconds": "3.45259"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/cpu_fpu_profile_closure",
+          "seconds": "1.37265"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/cpu_fpu_profile",
+          "seconds": "3.44939"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/machine_fpu_escape",
+          "seconds": "1.37128"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/machine_protected_privilege_board",
+          "seconds": "3.22216"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/machine_task_switch32_paging",
+          "seconds": "2.51093"
+        },
+        {
+          "name": "x86-core.fpu/fpu_contract",
+          "seconds": "0.112808"
+        },
+        {
+          "name": "x86-core.chips/vl82c420/vl82c420_config",
+          "seconds": "0.814661"
+        },
+        {
+          "name": "x86-core.cpu/cpu_contract",
+          "seconds": "0.696522"
+        },
+        {
+          "name": "x86-core.cpu/cpu_completion",
+          "seconds": "0.758319"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_native",
+          "seconds": "1.44841"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_nominal_transfer",
+          "seconds": "5.42052"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_elapsed",
+          "seconds": "2.30044"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_interrupt",
+          "seconds": "1.15236"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_software_arbitration",
+          "seconds": "1.14527"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_bit_nibble",
+          "seconds": "1.35718"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_packed_bcd",
+          "seconds": "3.27659"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_bit_field",
+          "seconds": "1.68217"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_conditional_repeat",
+          "seconds": "8.48381"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_memory_transfer",
+          "seconds": "1.35159"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_port_transfer",
+          "seconds": "1.07424"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_block_transfer",
+          "seconds": "11.5545"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_shift_rotate",
+          "seconds": "3.10038"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_form_admission",
+          "seconds": "3.14977"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_stack",
+          "seconds": "5.90368"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_segment",
+          "seconds": "3.53203"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_transfer",
+          "seconds": "4.89787"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_alu",
+          "seconds": "8.12125"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_decimal",
+          "seconds": "9.19738"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_bus_lock",
+          "seconds": "0.276301"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_escape",
+          "seconds": "3.64369"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_multiply_divide",
+          "seconds": "12.9026"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_control_flow",
+          "seconds": "6.55753"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_flags",
+          "seconds": "2.34718"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_software_entry",
+          "seconds": "20.8781"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_mode_transition",
+          "seconds": "2.71342"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_emulation",
+          "seconds": "30.5433"
+        },
+        {
+          "name": "x86-core.cpu/cpu_inc_dec_first_group",
+          "seconds": "1.57676"
+        },
+        {
+          "name": "x86-core.cpu/cpu_inc_dec_second_group",
+          "seconds": "1.03516"
+        },
+        {
+          "name": "x86-core.cpu/cpu_inc_dec_final_group",
+          "seconds": "0.246881"
+        },
+        {
+          "name": "x86-core.cpu/cpu_legacy_alu",
+          "seconds": "1.3915"
+        },
+        {
+          "name": "x86-core.cpu/cpu_rotate",
+          "seconds": "1.87389"
+        },
+        {
+          "name": "x86-core.cpu/cpu_direct_flags",
+          "seconds": "0.720904"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lahf_sahf",
+          "seconds": "0.963926"
+        },
+        {
+          "name": "x86-core.cpu/cpu_pushf_popf",
+          "seconds": "0.311379"
+        },
+        {
+          "name": "x86-core.cpu/cpu_xchg",
+          "seconds": "0.758842"
+        },
+        {
+          "name": "x86-core.cpu/cpu_gpr_mov",
+          "seconds": "1.7901"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bswap",
+          "seconds": "0.159427"
+        },
+        {
+          "name": "x86-core.cpu/cpu_xadd",
+          "seconds": "1.11872"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cmpxchg",
+          "seconds": "0.150484"
+        },
+        {
+          "name": "x86-core.cpu/cpu_test_register",
+          "seconds": "0.973237"
+        },
+        {
+          "name": "x86-core.cpu/cpu_tlb",
+          "seconds": "2.48782"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cache",
+          "seconds": "0.525876"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cpuid_flags",
+          "seconds": "0.226842"
+        },
+        {
+          "name": "x86-core.cpu/cpu_486_nominal_timing",
+          "seconds": "3.33623"
+        },
+        {
+          "name": "x86-core.cpu/cpu_486_repeat_timing",
+          "seconds": "1.05701"
+        },
+        {
+          "name": "x86-core.cpu/cpu_gpr_push_pop",
+          "seconds": "0.819136"
+        },
+        {
+          "name": "x86-core.cpu/cpu_push_immediate",
+          "seconds": "0.489448"
+        },
+        {
+          "name": "x86-core.cpu/cpu_pusha_popa",
+          "seconds": "0.104472"
+        },
+        {
+          "name": "x86-core.cpu/cpu_enter_leave",
+          "seconds": "0.940136"
+        },
+        {
+          "name": "x86-core.cpu/cpu_fs_gs_stack",
+          "seconds": "0.93906"
+        },
+        {
+          "name": "x86-core.cpu/cpu_legacy_sreg_stack",
+          "seconds": "0.778044"
+        },
+        {
+          "name": "x86-core.cpu/cpu_les_lds",
+          "seconds": "0.300087"
+        },
+        {
+          "name": "x86-core.cpu/cpu_les_lds_profile_matrix",
+          "seconds": "1.90867"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lss_lfs_lgs",
+          "seconds": "0.472759"
+        },
+        {
+          "name": "x86-core.cpu/cpu_sreg_mov",
+          "seconds": "2.17871"
+        },
+        {
+          "name": "x86-core.cpu/cpu_segment_selector",
+          "seconds": "0.236023"
+        },
+        {
+          "name": "x86-core.cpu/cpu_moffs",
+          "seconds": "2.35569"
+        },
+        {
+          "name": "x86-core.cpu/cpu_movs",
+          "seconds": "0.937283"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lods",
+          "seconds": "0.0813092"
+        },
+        {
+          "name": "x86-core.cpu/cpu_stos",
+          "seconds": "1.0385"
+        },
+        {
+          "name": "x86-core.cpu/cpu_scas",
+          "seconds": "0.100675"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cmps",
+          "seconds": "0.73892"
+        },
+        {
+          "name": "x86-core.cpu/cpu_port_io",
+          "seconds": "0.0336563"
+        },
+        {
+          "name": "x86-core.cpu/cpu_port_strings",
+          "seconds": "1.2007"
+        },
+        {
+          "name": "x86-core.cpu/cpu_arpl",
+          "seconds": "0.273065"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bound",
+          "seconds": "0.189155"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lar_lsl",
+          "seconds": "1.33223"
+        },
+        {
+          "name": "x86-core.cpu/cpu_verr_verw",
+          "seconds": "1.23048"
+        },
+        {
+          "name": "x86-core.cpu/cpu_descriptor_system",
+          "seconds": "0.172013"
+        },
+        {
+          "name": "x86-core.cpu/cpu_descriptor_table_register",
+          "seconds": "1.21099"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lgdt_lidt",
+          "seconds": "1.20461"
+        },
+        {
+          "name": "x86-core.cpu/cpu_sgdt_sidt",
+          "seconds": "2.06589"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_state",
+          "seconds": "1.23365"
+        },
+        {
+          "name": "x86-core.cpu/cpu_rmw_access",
+          "seconds": "1.05264"
+        },
+        {
+          "name": "x86-core.cpu/cpu_integer_multiply_divide",
+          "seconds": "1.23259"
+        },
+        {
+          "name": "x86-core.cpu/cpu_alignment_access",
+          "seconds": "0.281013"
+        },
+        {
+          "name": "x86-core.cpu/cpu_debug_state",
+          "seconds": "0.824557"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_bus",
+          "seconds": "2.53126"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bus_timing",
+          "seconds": "0.888943"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_lifecycle",
+          "seconds": "1.96842"
+        },
+        {
+          "name": "x86-core.cpu/cpu_smm",
+          "seconds": "0.837321"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_signal_prefetch",
+          "seconds": "0.881573"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_paging",
+          "seconds": "0.923682"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_fault_event",
+          "seconds": "0.556752"
+        },
+        {
+          "name": "x86-core.cpu/cpu_decode_admission",
+          "seconds": "1.21556"
+        },
+        {
+          "name": "x86-core.cpu/cpu_address_span",
+          "seconds": "0.421666"
+        },
+        {
+          "name": "x86-core.cpu/cpu_transfer_boundary",
+          "seconds": "0.912812"
+        },
+        {
+          "name": "x86-core.cpu/cpu_outer_return",
+          "seconds": "0.257487"
+        },
+        {
+          "name": "x86-core.cpu/cpu_protected_far",
+          "seconds": "0.985644"
+        },
+        {
+          "name": "x86-core.cpu/cpu_protected_data_access",
+          "seconds": "0.681732"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch16",
+          "seconds": "1.10193"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch32_decode",
+          "seconds": "1.09512"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch32_state",
+          "seconds": "1.13829"
+        },
+        {
+          "name": "x86-core.cpu/cpu_setcc",
+          "seconds": "1.50107"
+        },
+        {
+          "name": "x86-core.cpu/cpu_movx",
+          "seconds": "0.0684019"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lea",
+          "seconds": "0.112679"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bit_test",
+          "seconds": "0.0384389"
+        },
+        {
+          "name": "x86-core.cpu/cpu_sign_extend",
+          "seconds": "2.14623"
+        },
+        {
+          "name": "x86-core.cpu/cpu_double_shift",
+          "seconds": "0.721182"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bit_scan",
+          "seconds": "0.905459"
+        },
+        {
+          "name": "x86-core.cpu/cpu_imul2",
+          "seconds": "0.0815232"
+        },
+        {
+          "name": "x86-core.cpu/cpu_operand_address",
+          "seconds": "1.4169"
+        },
+        {
+          "name": "x86-core.cpu/cpu_prefix_attributes",
+          "seconds": "0.242722"
+        },
+        {
+          "name": "x86-core.cpu/cpu_legacy_lock",
+          "seconds": "1.58124"
+        },
+        {
+          "name": "x86-core.cpu/cpu_imul_immediate",
+          "seconds": "0.259749"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_transfer_branch",
+          "seconds": "2.92912"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_transfer_near",
+          "seconds": "0.0561854"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_transfer_far",
+          "seconds": "0.154231"
+        },
+        {
+          "name": "x86-core.cpu/cpu_idt_privilege_entry",
+          "seconds": "1.11257"
+        },
+        {
+          "name": "x86-core.cpu/cpu_software_int_state",
+          "seconds": "0.802178"
+        },
+        {
+          "name": "x86-core.cpu/cpu_fpu_interface_state",
+          "seconds": "2.16987"
+        },
+        {
+          "name": "x86-core.cpu/cpu_vme",
+          "seconds": "2.47911"
+        },
+        {
+          "name": "x86-core.cpu/cpu_vm86_delivery_state",
+          "seconds": "0.133572"
+        },
+        {
+          "name": "x86-core.cpu/cpu_vm86_iret_state",
+          "seconds": "0.155782"
+        },
+        {
+          "name": "x86-core.cpu/cpu_protected_iret_state",
+          "seconds": "1.11488"
+        },
+        {
+          "name": "x86-core.cpu/cpu_iret_state",
+          "seconds": "1.26203"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch_cross_width_state",
+          "seconds": "0.27788"
+        },
+        {
+          "name": "x86-core.cpu/cpu_eflags_local",
+          "seconds": "2.12554"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_context",
+          "seconds": "1.23739"
+        },
+        {
+          "name": "x86-core.cpu/decoder-80186",
+          "seconds": "1.2213"
+        },
+        {
+          "name": "x86-core.cpu/inventory-80186",
+          "seconds": "1.56835"
+        },
+        {
+          "name": "x86-core.cpu/decoder-80286",
+          "seconds": "0.923663"
+        },
+        {
+          "name": "x86-core.cpu/inventory-80286",
+          "seconds": "1.24622"
+        },
+        {
+          "name": "x86-core.cpu/decoder-80386",
+          "seconds": "1.612"
+        },
+        {
+          "name": "x86-core.cpu/inventory-80386",
+          "seconds": "2.22413"
+        },
+        {
+          "name": "x86-core.cpu/address-span-boundary",
+          "seconds": "1.62151"
+        },
+        {
+          "name": "x86-core.cpu/decode-admission-boundary",
+          "seconds": "1.9955"
+        },
+        {
+          "name": "x86-core.cpu/host-arithmetic-boundary",
+          "seconds": "2.47024"
+        },
+        {
+          "name": "x86-core.cpu/stack-frame-boundary",
+          "seconds": "1.01437"
+        },
+        {
+          "name": "x86-core.cpu/host-arithmetic-verifier-negative",
+          "seconds": "4.58105"
+        },
+        {
+          "name": "x86-core.cpu/stack-frame-verifier-negative",
+          "seconds": "1.24759"
+        },
+        {
+          "name": "x86-core.source-manifest",
+          "seconds": "0.219922"
+        },
+        {
+          "name": "x86-core.test-manifest",
+          "seconds": "0.482206"
+        },
+        {
+          "name": "x86-core.corpus",
+          "seconds": "1.27612"
+        },
+        {
+          "name": "x86-core.test-types-boundary",
+          "seconds": "3.00528"
+        },
+        {
+          "name": "x86-core.test-ownership",
+          "seconds": "4.52868"
+        },
+        {
+          "name": "x86-core.verifier-negative",
+          "seconds": "1.49597"
+        },
+        {
+          "name": "x86-core.machine/chip-boundary",
+          "seconds": "1.83814"
+        },
+        {
+          "name": "x86-core.machine/prefetch-locality-smoke",
+          "seconds": "1.19852"
+        },
+        {
+          "name": "x86-core.machine/vm86-iret-smoke",
+          "seconds": "3.6433"
+        },
+        {
+          "name": "x86-core.machine/protected-iret-smoke",
+          "seconds": "2.90747"
+        },
+        {
+          "name": "x86-core.machine/call-gate-smoke",
+          "seconds": "2.06916"
+        },
+        {
+          "name": "x86-core.machine/tss-iomap-port-authorization-smoke",
+          "seconds": "3.62507"
+        },
+        {
+          "name": "x86-core.machine/task-switch-cross-width-smoke",
+          "seconds": "3.32586"
+        },
+        {
+          "name": "x86-core.machine/80286-instruction-timing-ledger-smoke",
+          "seconds": "3.00473"
+        },
+        {
+          "name": "x86-core.machine/neutral-link-smoke",
+          "seconds": "2.76299"
+        },
+        {
+          "name": "x86-core.machine/ram-port-context-smoke",
+          "seconds": "0.457111"
+        },
+        {
+          "name": "x86-core.machine/port-registration-smoke",
+          "seconds": "1.52991"
+        },
+        {
+          "name": "x86-core.machine/attachment-phases-smoke",
+          "seconds": "1.25675"
+        },
+        {
+          "name": "x86-core.machine/real-mode-386-address-smoke",
+          "seconds": "0.520939"
+        },
+        {
+          "name": "x86-core.machine/real-mode-386-rep-cmps-smoke",
+          "seconds": "3.09895"
+        },
+        {
+          "name": "x86-core.machine/real-mode-corpus-smoke",
+          "seconds": "3.29211"
+        },
+        {
+          "name": "x86-core.machine/real-mode-tick-smoke",
+          "seconds": "3.83575"
+        },
+        {
+          "name": "x86-core.machine/int-ivt-smoke",
+          "seconds": "2.04979"
+        },
+        {
+          "name": "x86-core.machine/configuration-smoke",
+          "seconds": "2.27219"
+        },
+        {
+          "name": "x86-core.machine/memory-device-registration-smoke",
+          "seconds": "2.14321"
+        },
+        {
+          "name": "x86-core.machine/retirement-observation-smoke",
+          "seconds": "2.90129"
+        },
+        {
+          "name": "x86-core.machine/fpu-8087-smoke",
+          "seconds": "5.49293"
+        },
+        {
+          "name": "x86-core.machine/transaction-lifecycle-smoke",
+          "seconds": "1.19115"
+        },
+        {
+          "name": "x86-core.machine/transaction-smoke",
+          "seconds": "1.83614"
+        },
+        {
+          "name": "x86-core.machine/instruction-timing-ledger-smoke",
+          "seconds": "3.12522"
+        },
+        {
+          "name": "x86-core.machine/scheduler-smoke",
+          "seconds": "3.70328"
+        },
+        {
+          "name": "x86-core.machine/cpu-timing-preview-smoke",
+          "seconds": "1.70364"
+        },
+        {
+          "name": "x86-core.machine/rom-route-transaction-smoke",
+          "seconds": "1.53387"
+        },
+        {
+          "name": "x86-core.machine/immutable-rom-mapping-smoke",
+          "seconds": "1.10065"
+        },
+        {
+          "name": "x86-core.machine/rational-clock-smoke",
+          "seconds": "3.4006"
+        },
+        {
+          "name": "x86-core.machine/executor-run-smoke",
+          "seconds": "0.161317"
+        },
+        {
+          "name": "x86-core.machine/memory-inspection-smoke",
+          "seconds": "0.965914"
+        },
+        {
+          "name": "x86-core.machine/80386-protected-io-timing-smoke",
+          "seconds": "4.37423"
+        },
+        {
+          "name": "x86-core.machine/string-io-timing-smoke",
+          "seconds": "5.15832"
+        },
+        {
+          "name": "x86-core.machine/80386-privileged-timing-smoke",
+          "seconds": "1.99641"
+        },
+        {
+          "name": "x86-core.machine/8086-instruction-timing-ledger-smoke",
+          "seconds": "7.23139"
+        },
+        {
+          "name": "x86-core.machine/80186-instruction-timing-ledger-smoke",
+          "seconds": "2.71262"
+        },
+        {
+          "name": "x86-core.machine/80386-secondary-integer-timing-smoke",
+          "seconds": "5.10436"
+        },
+        {
+          "name": "x86-core.machine/cpu-profile-gate-smoke",
+          "seconds": "0.874093"
+        },
+        {
+          "name": "x86-core.machine/instruction-timing-smoke",
+          "seconds": "2.112"
+        },
+        {
+          "name": "x86-core.machine/descriptor-system-smoke",
+          "seconds": "2.73139"
+        },
+        {
+          "name": "x86-core.machine/80386-paging-smoke",
+          "seconds": "1.3562"
+        },
+        {
+          "name": "x86-core.machine/contract-smoke",
+          "seconds": "5.39532"
+        },
+        {
+          "name": "x86-core.machine/lifecycle-smoke",
+          "seconds": "3.70287"
+        },
+        {
+          "name": "x86-core.machine/stopped-lifecycle-smoke",
+          "seconds": "2.56506"
+        },
+        {
+          "name": "x86-core.machine/memory-reconfigure-smoke",
+          "seconds": "0.807061"
+        },
+        {
+          "name": "x86-core.machine/trace-smoke",
+          "seconds": "4.21003"
+        },
+        {
+          "name": "x86-core.machine/external-time-trace-smoke",
+          "seconds": "1.55079"
+        },
+        {
+          "name": "x86-core.machine/debug-smoke",
+          "seconds": "2.76281"
+        },
+        {
+          "name": "x86-core.machine/non-pc-board-smoke",
+          "seconds": "1.31478"
+        },
+        {
+          "name": "x86-core.machine/system_power",
+          "seconds": "4.19614"
+        },
+        {
+          "name": "x86-core.machine/machine_v30_time",
+          "seconds": "1.39731"
+        },
+        {
+          "name": "x86-core.machine/machine_v30_execution",
+          "seconds": "2.90863"
+        },
+        {
+          "name": "x86-core.machine/fpu-interface-smoke",
+          "seconds": "2.93821"
+        },
+        {
+          "name": "x86-core.machine/entry-plan-smoke",
+          "seconds": "2.12536"
+        },
+        {
+          "name": "mypc110.unit/audio",
+          "seconds": "1.64019"
+        },
+        {
+          "name": "mypc110.unit/vdisplay",
+          "seconds": "1.17578"
+        },
+        {
+          "name": "mypc110.unit/config-route",
+          "seconds": "1.17484"
+        },
+        {
+          "name": "mypc110.unit/firmware-binding",
+          "seconds": "0.453452"
+        },
+        {
+          "name": "mypc110.unit/font-rom",
+          "seconds": "0.21592"
+        },
+        {
+          "name": "mypc110.unit/machine-construction",
+          "seconds": "2.17713"
+        },
+        {
+          "name": "mypc110.unit/lpt",
+          "seconds": "0.906708"
+        },
+        {
+          "name": "mypc110.unit/inking",
+          "seconds": "1.07746"
+        },
+        {
+          "name": "mypc110.unit/pcic",
+          "seconds": "0.492078"
+        },
+        {
+          "name": "mypc110.unit/ec-mailbox",
+          "seconds": "1.08248"
+        },
+        {
+          "name": "mypc110.unit/ec-block",
+          "seconds": "0.113085"
+        },
+        {
+          "name": "myob300.unit/board",
+          "seconds": "1.10436"
+        },
+        {
+          "name": "mynes.core.machine-smoke",
+          "seconds": "0.0518466"
+        },
+        {
+          "name": "mynes.core.opcode-profile",
+          "seconds": "0.958142"
+        },
+        {
+          "name": "mynes.core.addressing-smoke",
+          "seconds": "0.756883"
+        },
+        {
+          "name": "mynes.core.alu-smoke",
+          "seconds": "0.740093"
+        },
+        {
+          "name": "mynes.core.rmw-smoke",
+          "seconds": "1.21199"
+        },
+        {
+          "name": "mynes.core.control-smoke",
+          "seconds": "0.710503"
+        },
+        {
+          "name": "mynes.core.decode-ledger-smoke",
+          "seconds": "0.0546709"
+        },
+        {
+          "name": "mynes.core.cycle-ledger-smoke",
+          "seconds": "0.899478"
+        },
+        {
+          "name": "mynes.core.alu-exhaustive-smoke",
+          "seconds": "21.202"
+        },
+        {
+          "name": "mynes.core.interrupt-smoke",
+          "seconds": "1.11592"
+        },
+        {
+          "name": "mynes.core.reset-smoke",
+          "seconds": "0.0354555"
+        },
+        {
+          "name": "mynes.core.branch-smoke",
+          "seconds": "0.0345017"
+        },
+        {
+          "name": "mynes.core.stack-control-smoke",
+          "seconds": "0.0915481"
+        },
+        {
+          "name": "mynes.core.bus-smoke",
+          "seconds": "0.0480848"
+        },
+        {
+          "name": "mynes.core.apu-smoke",
+          "seconds": "0.0520639"
+        },
+        {
+          "name": "mynes.core.shift-semantics-smoke",
+          "seconds": "0.114368"
+        },
+        {
+          "name": "mynes.core.logic-compare-smoke",
+          "seconds": "0.181956"
+        },
+        {
+          "name": "mynes.core.register-semantics-smoke",
+          "seconds": "0.203076"
+        },
+        {
+          "name": "mynes.core.store-addressing-smoke",
+          "seconds": "0.70025"
+        },
+        {
+          "name": "mynes.core.memory-increment-semantics-smoke",
+          "seconds": "0.053189"
+        },
+        {
+          "name": "mynes.core.load-semantics-smoke",
+          "seconds": "0.054359"
+        },
+        {
+          "name": "mynes.core.status-instruction-smoke",
+          "seconds": "0.795128"
+        },
+        {
+          "name": "mynes.core.indirect-wrap-smoke",
+          "seconds": "0.0340303"
+        },
+        {
+          "name": "mynes.core.run-step-equivalence-smoke",
+          "seconds": "0.298608"
+        },
+        {
+          "name": "mynes.core.cartridge-contract-smoke",
+          "seconds": "0.0704561"
+        },
+        {
+          "name": "mynes.core.mapper1-smoke",
+          "seconds": "0.779712"
+        },
+        {
+          "name": "mynes.core.mapper2-smoke",
+          "seconds": "0.0336825"
+        },
+        {
+          "name": "mynes.core.mapper3-smoke",
+          "seconds": "0.6925"
+        },
+        {
+          "name": "mynes.core.mapper4-smoke",
+          "seconds": "0.0330659"
+        },
+        {
+          "name": "mynes.core.ppu-smoke",
+          "seconds": "0.794809"
+        },
+        {
+          "name": "mynes.core.dma-smoke",
+          "seconds": "0.641867"
+        },
+        {
+          "name": "mynes.core.controller-smoke",
+          "seconds": "0.11889"
+        },
+        {
+          "name": "mynes.core.snapshot-smoke",
+          "seconds": "2.87739"
+        },
+        {
+          "name": "mynes.core.snapshot-fields",
+          "seconds": "6.21892"
+        },
+        {
+          "name": "mynes.core.mapper-mapping-smoke",
+          "seconds": "1.03538"
+        },
+        {
+          "name": "mynes.machine.owner_rom_probe",
+          "seconds": "0.990973"
+        },
+        {
+          "name": "mynes.machine.pacing_smoke",
+          "seconds": "0.171318"
+        },
+        {
+          "name": "mynes.machine.battery_persistence_smoke",
+          "seconds": "0.134903"
+        },
+        {
+          "name": "mynes.machine.media_title_suffix_smoke",
+          "seconds": "0.512624"
+        },
+        {
+          "name": "mynes.machine.media_failure_contract_smoke",
+          "seconds": "0.699668"
+        },
+        {
+          "name": "mynes.machine.palette_smoke",
+          "seconds": "0.25349"
+        },
+        {
+          "name": "mynes.app.config-smoke",
+          "seconds": "0.136924"
+        },
+        {
+          "name": "mynes.app.command-smoke",
+          "seconds": "0.879466"
+        },
+        {
+          "name": "mynes.app.composition-smoke",
+          "seconds": "1.12043"
+        },
+        {
+          "name": "mynes.app.battery-failure-smoke",
+          "seconds": "0.403332"
+        },
+        {
+          "name": "myraidenii.unit.tools.rom-inventory",
+          "seconds": "5.72833"
+        },
+        {
+          "name": "myraidenii.core/board-bus-smoke",
+          "seconds": "1.34425"
+        },
+        {
+          "name": "myraidenii.core/graphics-smoke",
+          "seconds": "3.27607"
+        },
+        {
+          "name": "myraidenii.core/sprite-buffer-smoke",
+          "seconds": "0.941126"
+        },
+        {
+          "name": "myraidenii.core/sprite-smoke",
+          "seconds": "0.98843"
+        },
+        {
+          "name": "myraidenii.core/sound-smoke",
+          "seconds": "2.39986"
+        },
+        {
+          "name": "myraidenii.unit.machine.audio",
+          "seconds": "0.678436"
+        },
+        {
+          "name": "myraidenii.unit.machine.driver",
+          "seconds": "0.130915"
+        },
+        {
+          "name": "myraidenii.unit.machine.input-fifo",
+          "seconds": "0.542349"
+        },
+        {
+          "name": "myraidenii.unit.machine.image-hash",
+          "seconds": "0.0485657"
+        },
+        {
+          "name": "myraidenii.unit.machine.configuration",
+          "seconds": "0.0888336"
+        },
+        {
+          "name": "myraidenii.unit.product.config",
+          "seconds": "0.0681269"
+        },
+        {
+          "name": "myraidenii.unit.product.composition",
+          "seconds": "1.44279"
+        }
+      ],
+      "junit_sha256": "59b02ce162b2e9744d840270618fd5bcff333022f98a327e2a6b2de464f374e4"
+    },
+    {
+      "architecture": "x64",
+      "suite": "integration",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "matches_unchanged_registration_baseline": true,
+      "cases": [
+        {
+          "name": "integration.vm-timer-firmware-smoke",
+          "seconds": "3.02693"
+        },
+        {
+          "name": "integration.vm-debug-pause-boundary-smoke",
+          "seconds": "0.384985"
+        },
+        {
+          "name": "integration.vm-unified-debug-backend-smoke",
+          "seconds": "0.408452"
+        },
+        {
+          "name": "integration.vm-control-lifecycle-smoke",
+          "seconds": "17.0051"
+        },
+        {
+          "name": "integration.vm-dos-prompt-smoke",
+          "seconds": "2.57912"
+        },
+        {
+          "name": "integration.vm-dos-keyboard-smoke",
+          "seconds": "6.66959"
+        },
+        {
+          "name": "integration.vm-dos-mem-fault-smoke",
+          "seconds": "4.51688"
+        },
+        {
+          "name": "integration.vm-dos-video-port-smoke",
+          "seconds": "2.6734"
+        },
+        {
+          "name": "integration.vm-cga-graphics-dos-smoke",
+          "seconds": "1.72351"
+        },
+        {
+          "name": "integration.vm-cga-640-system-smoke",
+          "seconds": "0.46011"
+        },
+        {
+          "name": "integration.vm-no-media-video-port-smoke",
+          "seconds": "1.03751"
+        },
+        {
+          "name": "integration.vm-ega-planar-dos-smoke",
+          "seconds": "1.81724"
+        },
+        {
+          "name": "integration.vm-rom-ega-int10-dos-smoke",
+          "seconds": "1.76929"
+        },
+        {
+          "name": "integration.vm-mouse-driver-dos-smoke",
+          "seconds": "1.78777"
+        },
+        {
+          "name": "integration.vm-fdc-read-track-dos-smoke",
+          "seconds": "3.21628"
+        },
+        {
+          "name": "integration.vm-hdc-hdd-boot-smoke",
+          "seconds": "0.488148"
+        },
+        {
+          "name": "integration.vm-app-default-profile-smoke",
+          "seconds": "0.146348"
+        },
+        {
+          "name": "integration.vm-full-pc-session-smoke",
+          "seconds": "0.247678"
+        },
+        {
+          "name": "integration.vm-windows31-checkpoint",
+          "seconds": "5.91399"
+        },
+        {
+          "name": "integration.vm-ata-pio-dos-smoke",
+          "seconds": "1.99912"
+        },
+        {
+          "name": "integration.session-ini-status-smoke",
+          "seconds": "0.124989"
+        },
+        {
+          "name": "integration.pc-product-ini-identity-smoke",
+          "seconds": "0.425923"
+        },
+        {
+          "name": "integration.vm-profile-floppy-boot-matrix.default-pc-at-80386-1440k-hdd.ini",
+          "seconds": "1.78354"
+        },
+        {
+          "name": "lib.integration/native_midi_output",
+          "seconds": "0.645465"
+        },
+        {
+          "name": "lib.integration/kvm_window_retirement",
+          "seconds": "5.83909"
+        },
+        {
+          "name": "lib.integration/kvm_window_modal",
+          "seconds": "0.465801"
+        },
+        {
+          "name": "lib.integration/console_broker_display",
+          "seconds": "0.583684"
+        },
+        {
+          "name": "mypc110.integration/firmware-variants",
+          "seconds": "0.766638"
+        },
+        {
+          "name": "mypc110.integration/product-composition",
+          "seconds": "1.99272"
+        },
+        {
+          "name": "mypc110.integration/tft-cmos-product",
+          "seconds": "3.47773"
+        },
+        {
+          "name": "mypc110.integration/dstn-cmos-product",
+          "seconds": "3.48013"
+        },
+        {
+          "name": "mypc110.integration/artifact-firmware",
+          "seconds": "1.1664"
+        },
+        {
+          "name": "mypc110.integration/artifact-wrong-firmware",
+          "seconds": "1.43098"
+        },
+        {
+          "name": "mypc110.integration/real-firmware-fdc-reset",
+          "seconds": "14.9566"
+        },
+        {
+          "name": "mypc110.integration/real-firmware-resume-boot-handoff",
+          "seconds": "31.726"
+        },
+        {
+          "name": "mypc110.integration/real-firmware-cold-boot-handoff",
+          "seconds": "27.3557"
+        },
+        {
+          "name": "mynes.integration.lifecycle-smoke",
+          "seconds": "0.164187"
+        },
+        {
+          "name": "mynes.integration.snapshot-transaction-smoke",
+          "seconds": "1.25171"
+        },
+        {
+          "name": "mynes.integration.app-snapshot-commands-smoke",
+          "seconds": "0.556563"
+        },
+        {
+          "name": "mynes.integration.debug-workflow-smoke",
+          "seconds": "0.218057"
+        },
+        {
+          "name": "mynes.integration.app-debug-commands-smoke",
+          "seconds": "0.291722"
+        },
+        {
+          "name": "mynes.integration.app-media-commands-smoke",
+          "seconds": "0.249958"
+        },
+        {
+          "name": "mynes.integration.controller-rom-smoke",
+          "seconds": "0.137062"
+        },
+        {
+          "name": "mynes.integration.visual-rom-smoke",
+          "seconds": "0.26207"
+        },
+        {
+          "name": "mynes.integration.motion-rom-smoke",
+          "seconds": "0.189249"
+        },
+        {
+          "name": "mynes.integration.ppu-timing-rom-smoke",
+          "seconds": "0.294269"
+        },
+        {
+          "name": "mynes.integration.native-window-smoke",
+          "seconds": "0.348913"
+        },
+        {
+          "name": "mynes.integration.native-console-smoke",
+          "seconds": "0.626031"
+        }
+      ],
+      "junit_sha256": "48c4314ea655d47acb9660bd546ac17bc917d77b2c226588ace9e723166f07e9"
+    },
+    {
+      "architecture": "x86",
+      "suite": "unit",
+      "passed": 716,
+      "failed": 0,
+      "skipped": 0,
+      "matches_unchanged_registration_baseline": true,
+      "cases": [
+        {
+          "name": "unit.machine-8086-timing-manifest-runner",
+          "seconds": "6.17612"
+        },
+        {
+          "name": "unit.machine-8088-timing-manifest-runner",
+          "seconds": "6.20892"
+        },
+        {
+          "name": "unit.machine-80186-timing-manifest-runner",
+          "seconds": "2.68008"
+        },
+        {
+          "name": "unit.machine-80286-timing-manifest-runner",
+          "seconds": "3.21075"
+        },
+        {
+          "name": "unit.machine-80386-timing-manifest-runner",
+          "seconds": "5.61684"
+        },
+        {
+          "name": "unit.core-machine-8086-timing-results",
+          "seconds": "3.5799"
+        },
+        {
+          "name": "unit.core-machine-8088-timing-results",
+          "seconds": "3.99296"
+        },
+        {
+          "name": "unit.core-machine-8086-decoder-ledger",
+          "seconds": "3.55776"
+        },
+        {
+          "name": "x86-nxvm.cpu-bus-boundary-negative",
+          "seconds": "4.08627"
+        },
+        {
+          "name": "unit.fdc-boundary-negative",
+          "seconds": "1.26856"
+        },
+        {
+          "name": "x86-nxvm.test-route-partition",
+          "seconds": "7.00623"
+        },
+        {
+          "name": "x86-nxvm.test-route-partition-negative",
+          "seconds": "0.347602"
+        },
+        {
+          "name": "x86-nxvm.app-test-support-boundary",
+          "seconds": "0.119727"
+        },
+        {
+          "name": "x86-nxvm.dependency-dag-negative",
+          "seconds": "0.86786"
+        },
+        {
+          "name": "unit.nxvm-firmware-floppy-smoke",
+          "seconds": "5.24849"
+        },
+        {
+          "name": "unit.nxvm-firmware-text-cursor-smoke",
+          "seconds": "0.452209"
+        },
+        {
+          "name": "unit.vm-default-pc-at-profile-smoke",
+          "seconds": "0.239849"
+        },
+        {
+          "name": "unit.vm-pcat-topology-smoke",
+          "seconds": "0.383679"
+        },
+        {
+          "name": "unit.vm-pcat-composition-smoke",
+          "seconds": "0.279797"
+        },
+        {
+          "name": "unit.vm-ibm-5170-model-339-composition-smoke",
+          "seconds": "0.38705"
+        },
+        {
+          "name": "unit.vm-model40-composition-smoke",
+          "seconds": "0.386624"
+        },
+        {
+          "name": "unit.vm-model40-cmos-seed-smoke",
+          "seconds": "0.30627"
+        },
+        {
+          "name": "unit.vm-model40-machine-contract-smoke",
+          "seconds": "0.303051"
+        },
+        {
+          "name": "unit.vm-model40-cecg-smoke",
+          "seconds": "0.332769"
+        },
+        {
+          "name": "unit.vm-model40-cecg-feature-environment-smoke",
+          "seconds": "0.296574"
+        },
+        {
+          "name": "unit.vm-model40-cecg-cpu-video-gate-smoke",
+          "seconds": "0.318269"
+        },
+        {
+          "name": "unit.vm-model40-cecg-io-base-smoke",
+          "seconds": "0.224668"
+        },
+        {
+          "name": "unit.vm-model40-cecg-input-status-smoke",
+          "seconds": "0.291968"
+        },
+        {
+          "name": "unit.vm-model40-cecg-odd-even-smoke",
+          "seconds": "0.384573"
+        },
+        {
+          "name": "unit.vm-model40-d4-compatibility-smoke",
+          "seconds": "0.230332"
+        },
+        {
+          "name": "unit.vm-model40-d4-map-smoke",
+          "seconds": "0.322824"
+        },
+        {
+          "name": "unit.vm-model40-d4-parity-smoke",
+          "seconds": "0.273422"
+        },
+        {
+          "name": "unit.vm-model40-fdc-smoke",
+          "seconds": "0.298909"
+        },
+        {
+          "name": "unit.vm-model40-d4-a20-reset-smoke",
+          "seconds": "0.278135"
+        },
+        {
+          "name": "unit.vm-model40-dma-smoke",
+          "seconds": "0.389888"
+        },
+        {
+          "name": "unit.vm-model40-fdd-smoke",
+          "seconds": "0.286818"
+        },
+        {
+          "name": "unit.vm-model40-byob-smoke",
+          "seconds": "0.29264"
+        },
+        {
+          "name": "unit.vm-model40-byob-boot-media-smoke",
+          "seconds": "0.397858"
+        },
+        {
+          "name": "unit.vm-model40-hdc-smoke",
+          "seconds": "0.341266"
+        },
+        {
+          "name": "unit.vm-ibm-5170-model-339-cga-topology-smoke",
+          "seconds": "0.335057"
+        },
+        {
+          "name": "unit.vm-default-ega-topology-smoke",
+          "seconds": "0.393343"
+        },
+        {
+          "name": "unit.vm-ibm-5170-model-339-firmware-fdc-topology-smoke",
+          "seconds": "0.345428"
+        },
+        {
+          "name": "unit.vm-hdc-port-smoke",
+          "seconds": "0.315715"
+        },
+        {
+          "name": "unit.vm-default-pc-at-apply-smoke",
+          "seconds": "0.183594"
+        },
+        {
+          "name": "unit.vm-default-pc-at-rom-materialization-smoke",
+          "seconds": "0.403577"
+        },
+        {
+          "name": "unit.vm-two-session-isolation-smoke",
+          "seconds": "0.284098"
+        },
+        {
+          "name": "unit.vm-core-executor-storage-smoke",
+          "seconds": "0.318223"
+        },
+        {
+          "name": "unit.model40-d4-prefetch-locality-smoke",
+          "seconds": "0.271047"
+        },
+        {
+          "name": "unit.model40-d4-refresh-deadline-smoke",
+          "seconds": "0.306899"
+        },
+        {
+          "name": "unit.model40-d4-port-assembly-smoke",
+          "seconds": "0.36387"
+        },
+        {
+          "name": "unit.core-machine-d4-refresh-hold-smoke",
+          "seconds": "0.332577"
+        },
+        {
+          "name": "unit.core-machine-operand-address-smoke",
+          "seconds": "0.176937"
+        },
+        {
+          "name": "unit.core-machine-legacy-lock-smoke",
+          "seconds": "0.304301"
+        },
+        {
+          "name": "unit.core-machine-movx-smoke",
+          "seconds": "0.276618"
+        },
+        {
+          "name": "unit.core-machine-legacy-alu-smoke",
+          "seconds": "0.246122"
+        },
+        {
+          "name": "unit.core-machine-fs-gs-stack-smoke",
+          "seconds": "0.310904"
+        },
+        {
+          "name": "unit.core-machine-protected-16-gate-smoke",
+          "seconds": "0.441878"
+        },
+        {
+          "name": "unit.core-machine-protected-16-external-smoke",
+          "seconds": "0.233498"
+        },
+        {
+          "name": "unit.core-machine-protected-16-outer-smoke",
+          "seconds": "0.364604"
+        },
+        {
+          "name": "unit.core-machine-protected-16-outer-iret-smoke",
+          "seconds": "0.283893"
+        },
+        {
+          "name": "unit.core-machine-protected-16-call-gate-smoke",
+          "seconds": "0.190846"
+        },
+        {
+          "name": "unit.core-machine-80286-protected-mode-smoke",
+          "seconds": "0.432168"
+        },
+        {
+          "name": "unit.core-machine-segment-selector-smoke",
+          "seconds": "0.272751"
+        },
+        {
+          "name": "unit.machine-protected-privilege-board-smoke",
+          "seconds": "0.257913"
+        },
+        {
+          "name": "unit.core-machine-call-gate-privilege-entry-smoke",
+          "seconds": "0.43409"
+        },
+        {
+          "name": "unit.machine-task-switch32-paging-smoke",
+          "seconds": "0.348693"
+        },
+        {
+          "name": "unit.machine-fpu-escape-smoke",
+          "seconds": "0.341289"
+        },
+        {
+          "name": "unit.core-machine-real-exception-final-smoke",
+          "seconds": "0.356773"
+        },
+        {
+          "name": "unit.core-machine-protected-ud-delivery-smoke",
+          "seconds": "0.330815"
+        },
+        {
+          "name": "unit.core-machine-real-ud-delivery-smoke",
+          "seconds": "0.34117"
+        },
+        {
+          "name": "unit.core-machine-cpu-fault-diagnostic-smoke",
+          "seconds": "0.266775"
+        },
+        {
+          "name": "unit.core-machine-d4-platform-smoke",
+          "seconds": "0.333511"
+        },
+        {
+          "name": "unit.core-machine-d4-memory-transaction-smoke",
+          "seconds": "0.235316"
+        },
+        {
+          "name": "unit.vm-kbc-aux-guest-smoke",
+          "seconds": "0.193626"
+        },
+        {
+          "name": "unit.vm-ega-sequencer-system-smoke",
+          "seconds": "0.287021"
+        },
+        {
+          "name": "unit.vm-cga-graphics-system-smoke",
+          "seconds": "0.310197"
+        },
+        {
+          "name": "unit.vm-ega-controller-system-smoke",
+          "seconds": "0.390269"
+        },
+        {
+          "name": "unit.vm-display-composition-smoke",
+          "seconds": "0.353388"
+        },
+        {
+          "name": "unit.vm-keyboard-host-ingress-smoke",
+          "seconds": "0.217521"
+        },
+        {
+          "name": "unit.vm-host-cancellation-smoke",
+          "seconds": "0.338854"
+        },
+        {
+          "name": "unit.vm-fault-outcome-runner-smoke",
+          "seconds": "0.332011"
+        },
+        {
+          "name": "unit.vm-runner-error-propagation-smoke",
+          "seconds": "0.360181"
+        },
+        {
+          "name": "unit.vm-cmos-rtc-port-smoke",
+          "seconds": "0.29276"
+        },
+        {
+          "name": "unit.vm-pcat-ownership-smoke",
+          "seconds": "0.297178"
+        },
+        {
+          "name": "unit.vm-fdc-port-smoke",
+          "seconds": "0.343627"
+        },
+        {
+          "name": "unit.vm-fdc-read-track-smoke",
+          "seconds": "0.3401"
+        },
+        {
+          "name": "unit.vm-runner-display-cadence-smoke",
+          "seconds": "0.166703"
+        },
+        {
+          "name": "unit.vm-console-pause-resume-smoke",
+          "seconds": "0.397836"
+        },
+        {
+          "name": "unit.vm-x86-debug-mapping-smoke",
+          "seconds": "0.23369"
+        },
+        {
+          "name": "unit.vm-app-session-smoke",
+          "seconds": "0.334949"
+        },
+        {
+          "name": "unit.vm-machine-initialization-atomicity-smoke",
+          "seconds": "0.241392"
+        },
+        {
+          "name": "unit.vm-machine-media-lifecycle-smoke",
+          "seconds": "0.169699"
+        },
+        {
+          "name": "unit.vm-machine-speed-policy-smoke",
+          "seconds": "0.423303"
+        },
+        {
+          "name": "unit.nxvm-default-dma-deadline-smoke",
+          "seconds": "0.357703"
+        },
+        {
+          "name": "unit.my5170-dma-deadline-smoke",
+          "seconds": "0.419328"
+        },
+        {
+          "name": "unit.mydeskpro386-dma-deadline-smoke",
+          "seconds": "0.252558"
+        },
+        {
+          "name": "unit.my5160-dma-deadline-smoke",
+          "seconds": "0.388488"
+        },
+        {
+          "name": "unit.nxvm-default-pc-at-plan-smoke",
+          "seconds": "0.15304"
+        },
+        {
+          "name": "unit.my5170-plan-smoke",
+          "seconds": "0.14283"
+        },
+        {
+          "name": "unit.mydeskpro386-plan-smoke",
+          "seconds": "0.138913"
+        },
+        {
+          "name": "unit.vm-xt-5160-268-profile-smoke",
+          "seconds": "0.332737"
+        },
+        {
+          "name": "unit.my5170-clock-contract-smoke",
+          "seconds": "0.259274"
+        },
+        {
+          "name": "unit.vm-model40-rom-layout-smoke",
+          "seconds": "0.363966"
+        },
+        {
+          "name": "unit.vm-fdc-authority-smoke",
+          "seconds": "0.30893"
+        },
+        {
+          "name": "unit.core-machine-cpu-fpu-profile-smoke",
+          "seconds": "0.215276"
+        },
+        {
+          "name": "unit.core-machine-cpu-fpu-profile-closure-smoke",
+          "seconds": "0.335204"
+        },
+        {
+          "name": "unit.nxvm-firmware-embedding",
+          "seconds": "0.448879"
+        },
+        {
+          "name": "unit.nxvm-firmware-build",
+          "seconds": "0.452577"
+        },
+        {
+          "name": "repository.line-endings",
+          "seconds": "1.94158"
+        },
+        {
+          "name": "repository.build-cleanup",
+          "seconds": "1.87629"
+        },
+        {
+          "name": "repository.build-environment",
+          "seconds": "4.52315"
+        },
+        {
+          "name": "repository.product-publication",
+          "seconds": "0.729789"
+        },
+        {
+          "name": "lib.test-boundaries",
+          "seconds": "0.336521"
+        },
+        {
+          "name": "lib.test-boundaries-selftest",
+          "seconds": "5.31957"
+        },
+        {
+          "name": "lib.test-registration",
+          "seconds": "1.34913"
+        },
+        {
+          "name": "lib.console/lib_console",
+          "seconds": "0.0346461"
+        },
+        {
+          "name": "lib.types/types_contract",
+          "seconds": "0.107089"
+        },
+        {
+          "name": "lib.base/clock",
+          "seconds": "0.105956"
+        },
+        {
+          "name": "lib.base/process_directory",
+          "seconds": "0.098001"
+        },
+        {
+          "name": "lib.base/base_text",
+          "seconds": "0.146771"
+        },
+        {
+          "name": "lib.storage/storage_file_writer_binary",
+          "seconds": "0.234715"
+        },
+        {
+          "name": "lib.storage/storage_position",
+          "seconds": "0.0418682"
+        },
+        {
+          "name": "lib.storage/storage_utf8",
+          "seconds": "0.125002"
+        },
+        {
+          "name": "lib.storage/storage_failure_output",
+          "seconds": "0.0568456"
+        },
+        {
+          "name": "lib.audio/midi/midi_output",
+          "seconds": "0.186692"
+        },
+        {
+          "name": "lib.audio/midi/linux/output",
+          "seconds": "0.051601"
+        },
+        {
+          "name": "lib.kvm-base/kvm_component_contract",
+          "seconds": "0.0609096"
+        },
+        {
+          "name": "lib.kvm-base/kvm_mailbox_selection",
+          "seconds": "0.0423724"
+        },
+        {
+          "name": "lib.kvm-base/frame_exchange",
+          "seconds": "0.123671"
+        },
+        {
+          "name": "lib.kvm-base/text_cursor",
+          "seconds": "0.038417"
+        },
+        {
+          "name": "lib.kvm-window/kvm_frame_copy",
+          "seconds": "0.0774853"
+        },
+        {
+          "name": "lib.kvm-window/window_failure_output",
+          "seconds": "0.0962539"
+        },
+        {
+          "name": "lib.kvm-console/text_frame_contract",
+          "seconds": "0.129657"
+        },
+        {
+          "name": "lib.kvm-console/console_failure_output",
+          "seconds": "0.158467"
+        },
+        {
+          "name": "lib.console-broker/broker_failure_output",
+          "seconds": "0.123567"
+        },
+        {
+          "name": "lib.console-broker/linux/console",
+          "seconds": "0.123442"
+        },
+        {
+          "name": "lib.kvm-base/hotkey_policy",
+          "seconds": "0.0957579"
+        },
+        {
+          "name": "lib.kvm-base/input_delivery",
+          "seconds": "0.139829"
+        },
+        {
+          "name": "lib.kvm-window/geometry",
+          "seconds": "0.174943"
+        },
+        {
+          "name": "lib.base/linux/sync",
+          "seconds": "0.0765116"
+        },
+        {
+          "name": "lib.storage/linux/file",
+          "seconds": "0.109284"
+        },
+        {
+          "name": "lib.base/linux/keyboard_decode",
+          "seconds": "0.0367285"
+        },
+        {
+          "name": "lib.base/linux/clock_failure",
+          "seconds": "0.125592"
+        },
+        {
+          "name": "lib.audio/pcm/linux/stream",
+          "seconds": "0.234046"
+        },
+        {
+          "name": "lib.kvm-console/linux/component",
+          "seconds": "0.0896401"
+        },
+        {
+          "name": "lib.kvm-window/linux/component",
+          "seconds": "0.0412163"
+        },
+        {
+          "name": "lib.storage/win32/file",
+          "seconds": "0.164918"
+        },
+        {
+          "name": "lib.audio/pcm/win32/stream",
+          "seconds": "0.227916"
+        },
+        {
+          "name": "lib.audio/midi/win32/output",
+          "seconds": "0.154291"
+        },
+        {
+          "name": "lib.console/lib_console_event_gate",
+          "seconds": "0.0403137"
+        },
+        {
+          "name": "lib.kvm-base/kvm_frame_lock",
+          "seconds": "0.0914978"
+        },
+        {
+          "name": "lib.console-broker/console_broker",
+          "seconds": "0.205089"
+        },
+        {
+          "name": "lib.base/win32/clock_failure",
+          "seconds": "0.0717894"
+        },
+        {
+          "name": "lib.kvm-window/win32/modifier_state",
+          "seconds": "0.0970566"
+        },
+        {
+          "name": "lib.base/win32/keyboard_layout",
+          "seconds": "0.0988087"
+        },
+        {
+          "name": "lib.base/win32/keyboard_decode",
+          "seconds": "0.0588125"
+        },
+        {
+          "name": "lib.kvm-window/kvm_leaf_control_capacity",
+          "seconds": "0.0755092"
+        },
+        {
+          "name": "lib.kvm-console/win32/kvm_console_retirement_barrier",
+          "seconds": "0.0602649"
+        },
+        {
+          "name": "lib.kvm-window/kvm_frame_damage_mouse",
+          "seconds": "1.63257"
+        },
+        {
+          "name": "lib.kvm-window/win32/kvm_input_admission",
+          "seconds": "0.229493"
+        },
+        {
+          "name": "lib.kvm-window/win32/window_keyboard_lifetime",
+          "seconds": "0.0571772"
+        },
+        {
+          "name": "lib.console-broker/win32/console_broker_reader_failure",
+          "seconds": "0.0536368"
+        },
+        {
+          "name": "lib.console-broker/win32/broker_blocking_gate",
+          "seconds": "0.0798788"
+        },
+        {
+          "name": "lib.console-broker/win32/console",
+          "seconds": "0.144331"
+        },
+        {
+          "name": "lib.console/console_blocking_gate",
+          "seconds": "0.131723"
+        },
+        {
+          "name": "lib.base/win32/sync",
+          "seconds": "0.128631"
+        },
+        {
+          "name": "lib.kvm-base/kvm_keyboard_lifetime",
+          "seconds": "0.179407"
+        },
+        {
+          "name": "lib.kvm-console/win32/console_keyboard_lifetime",
+          "seconds": "0.212911"
+        },
+        {
+          "name": "lib.kvm-console/win32/kvm_shutdown_failure",
+          "seconds": "0.252148"
+        },
+        {
+          "name": "lib.kvm-window/win32/kvm_window_capture_contract",
+          "seconds": "0.261206"
+        },
+        {
+          "name": "lib.audio/pcm/stream",
+          "seconds": "0.185665"
+        },
+        {
+          "name": "lib.console-broker/win32/console_broker_cancel",
+          "seconds": "0.254245"
+        },
+        {
+          "name": "lib.types-layout",
+          "seconds": "1.08622"
+        },
+        {
+          "name": "lib.test-manifest",
+          "seconds": "0.122243"
+        },
+        {
+          "name": "lib.manifest",
+          "seconds": "0.197909"
+        },
+        {
+          "name": "lib.linux-build-contract",
+          "seconds": "0.369981"
+        },
+        {
+          "name": "lib.component-dag",
+          "seconds": "0.306645"
+        },
+        {
+          "name": "lib.component-dag-forbidden-include",
+          "seconds": "0.197968"
+        },
+        {
+          "name": "lib.component-dag-relative-include",
+          "seconds": "0.183736"
+        },
+        {
+          "name": "lib.kvm-naming",
+          "seconds": "0.228622"
+        },
+        {
+          "name": "lib.component-control-ownership",
+          "seconds": "0.157231"
+        },
+        {
+          "name": "lib.kvm-naming-forbidden",
+          "seconds": "0.182246"
+        },
+        {
+          "name": "lib.types-layout-selftest",
+          "seconds": "27.7357"
+        },
+        {
+          "name": "lib.test-types-boundary",
+          "seconds": "0.36076"
+        },
+        {
+          "name": "lib.test-types-boundary-selftest",
+          "seconds": "3.5728"
+        },
+        {
+          "name": "emulator.test-boundaries",
+          "seconds": "0.18541"
+        },
+        {
+          "name": "emulator.session/sync",
+          "seconds": "0.120163"
+        },
+        {
+          "name": "emulator.session/session_queue_failure",
+          "seconds": "0.0841699"
+        },
+        {
+          "name": "emulator.session/presentation_plan",
+          "seconds": "0.0594524"
+        },
+        {
+          "name": "emulator.session/reconciler",
+          "seconds": "0.246916"
+        },
+        {
+          "name": "emulator.session/control_state_matrix",
+          "seconds": "0.0406398"
+        },
+        {
+          "name": "emulator.session/control_reconciler",
+          "seconds": "0.0531045"
+        },
+        {
+          "name": "emulator.machine/input_queue_mouse_fifo",
+          "seconds": "0.164214"
+        },
+        {
+          "name": "emulator.machine/input_queue_ownership",
+          "seconds": "0.137414"
+        },
+        {
+          "name": "emulator.machine/input_queue_capacity",
+          "seconds": "0.115364"
+        },
+        {
+          "name": "emulator.machine/machine_wait",
+          "seconds": "0.12887"
+        },
+        {
+          "name": "emulator.session/physical_key_identity",
+          "seconds": "0.0600163"
+        },
+        {
+          "name": "emulator.session/session_frame",
+          "seconds": "0.146479"
+        },
+        {
+          "name": "emulator.session/session_monitor",
+          "seconds": "0.151575"
+        },
+        {
+          "name": "emulator.ui/composition",
+          "seconds": "0.14115"
+        },
+        {
+          "name": "emulator.product/composition",
+          "seconds": "0.0963054"
+        },
+        {
+          "name": "emulator.product/monitor",
+          "seconds": "0.143935"
+        },
+        {
+          "name": "emulator.machine/machine",
+          "seconds": "0.259057"
+        },
+        {
+          "name": "emulator.manifest",
+          "seconds": "0.14944"
+        },
+        {
+          "name": "emulator.corpus",
+          "seconds": "0.165065"
+        },
+        {
+          "name": "emulator.verifier-negative",
+          "seconds": "7.07295"
+        },
+        {
+          "name": "emulator.test-types-boundary",
+          "seconds": "0.306069"
+        },
+        {
+          "name": "emulator.test-manifest",
+          "seconds": "0.181346"
+        },
+        {
+          "name": "x86-debug.test-boundaries",
+          "seconds": "0.142162"
+        },
+        {
+          "name": "x86-debug.product/output",
+          "seconds": "0.173819"
+        },
+        {
+          "name": "x86-debug.product/linear",
+          "seconds": "0.126826"
+        },
+        {
+          "name": "x86-debug.product/machine",
+          "seconds": "0.238204"
+        },
+        {
+          "name": "x86-debug.xasm32/xasm32",
+          "seconds": "0.193531"
+        },
+        {
+          "name": "x86-debug.xasm32/xasm32_contract",
+          "seconds": "0.0780994"
+        },
+        {
+          "name": "x86-debug.xasm32/xasm32_bounds",
+          "seconds": "0.0914439"
+        },
+        {
+          "name": "x86-debug.corpus",
+          "seconds": "0.334575"
+        },
+        {
+          "name": "x86-debug.corpus-negative",
+          "seconds": "3.2028"
+        },
+        {
+          "name": "x86-debug.test-manifest",
+          "seconds": "0.258414"
+        },
+        {
+          "name": "x86-debug.test-types-boundary",
+          "seconds": "0.177895"
+        },
+        {
+          "name": "x86-debug.manifest",
+          "seconds": "0.126823"
+        },
+        {
+          "name": "x86-ibmpc.test-boundaries",
+          "seconds": "0.155007"
+        },
+        {
+          "name": "x86-ibmpc.product/keyboard",
+          "seconds": "0.182434"
+        },
+        {
+          "name": "x86-ibmpc.product/debug_result",
+          "seconds": "0.0980353"
+        },
+        {
+          "name": "x86-ibmpc.product/entry",
+          "seconds": "0.133086"
+        },
+        {
+          "name": "x86-ibmpc.product/command",
+          "seconds": "0.337361"
+        },
+        {
+          "name": "x86-ibmpc.corpus",
+          "seconds": "0.198258"
+        },
+        {
+          "name": "x86-ibmpc.corpus-negative",
+          "seconds": "1.35158"
+        },
+        {
+          "name": "x86-ibmpc.test-manifest",
+          "seconds": "0.11852"
+        },
+        {
+          "name": "x86-ibmpc.test-types-boundary",
+          "seconds": "0.168453"
+        },
+        {
+          "name": "x86-ibmpc.manifest",
+          "seconds": "0.3743"
+        },
+        {
+          "name": "x86-nxvm.product/machine",
+          "seconds": "0.147977"
+        },
+        {
+          "name": "x86-nxvm.machine/frame",
+          "seconds": "0.184753"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_8253",
+          "seconds": "0.0653644"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_readback",
+          "seconds": "0.0850781"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_waveform",
+          "seconds": "0.109124"
+        },
+        {
+          "name": "x86-nxvm.chips/pit825x/pit_contract",
+          "seconds": "0.0435919"
+        },
+        {
+          "name": "x86-nxvm.chips/rtc146818/rtc_calendar",
+          "seconds": "0.145616"
+        },
+        {
+          "name": "x86-nxvm.chips/rtc146818/rtc_contract",
+          "seconds": "0.124027"
+        },
+        {
+          "name": "x86-nxvm.chips/pic8259/pic_contract",
+          "seconds": "0.214859"
+        },
+        {
+          "name": "x86-nxvm.chips/pic8259/pic_commands",
+          "seconds": "0.0398856"
+        },
+        {
+          "name": "x86-nxvm.chips/dma8237/dma_contract",
+          "seconds": "0.204854"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_contract",
+          "seconds": "0.168669"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_records",
+          "seconds": "0.107618"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_causes",
+          "seconds": "0.204665"
+        },
+        {
+          "name": "x86-nxvm.chips/fdc8272/fdc_allocation",
+          "seconds": "0.0814071"
+        },
+        {
+          "name": "x86-nxvm.chips/hdc/hdc_contract",
+          "seconds": "0.0788154"
+        },
+        {
+          "name": "x86-nxvm.chips/hdc/hdc_taskfile",
+          "seconds": "0.170819"
+        },
+        {
+          "name": "x86-nxvm.chips/hdc/hdc_allocation",
+          "seconds": "0.377092"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_contract",
+          "seconds": "0.140983"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_inspection",
+          "seconds": "0.105018"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_allocation",
+          "seconds": "0.115689"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_text",
+          "seconds": "0.169265"
+        },
+        {
+          "name": "x86-nxvm.chips/video/video_text_status",
+          "seconds": "0.162249"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_contract",
+          "seconds": "0.346592"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_feature_environment",
+          "seconds": "0.234324"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_io_base",
+          "seconds": "0.214908"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_input_status",
+          "seconds": "0.138755"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_crtc_boundary_port",
+          "seconds": "0.351537"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_sequencer",
+          "seconds": "0.0711266"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_controller",
+          "seconds": "0.164685"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_external",
+          "seconds": "0.145563"
+        },
+        {
+          "name": "x86-nxvm.chips/video/cga_graphics",
+          "seconds": "0.209716"
+        },
+        {
+          "name": "x86-nxvm.chips/video/cga_640",
+          "seconds": "0.123204"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_mode10",
+          "seconds": "0.21396"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_ega_personality",
+          "seconds": "0.261813"
+        },
+        {
+          "name": "x86-nxvm.chips/video/compaq_cecg_odd_even_page",
+          "seconds": "0.375374"
+        },
+        {
+          "name": "x86-nxvm.chips/video/ega_planar",
+          "seconds": "0.252371"
+        },
+        {
+          "name": "x86-nxvm.chips/ct-vga/ct_vga_contract",
+          "seconds": "0.0992248"
+        },
+        {
+          "name": "x86-nxvm.chips/rb5c396/rb5c396_contract",
+          "seconds": "0.216339"
+        },
+        {
+          "name": "x86-nxvm.chips/uart16550/uart16550_contract",
+          "seconds": "0.157757"
+        },
+        {
+          "name": "x86-nxvm.chips/ps2mouse/mouse_contract",
+          "seconds": "0.213703"
+        },
+        {
+          "name": "x86-nxvm.chips/keyboard/keyboard_contract",
+          "seconds": "0.0752549"
+        },
+        {
+          "name": "x86-nxvm.chips/kbc8042/controller_contract",
+          "seconds": "0.192012"
+        },
+        {
+          "name": "x86-nxvm.chips/ppi8255/ppi_contract",
+          "seconds": "0.0559684"
+        },
+        {
+          "name": "x86-nxvm.chips/xtkeyboard/xt_keyboard_contract",
+          "seconds": "0.0764524"
+        },
+        {
+          "name": "x86-nxvm.product/ini",
+          "seconds": "0.281428"
+        },
+        {
+          "name": "x86-nxvm.product/factory",
+          "seconds": "0.196827"
+        },
+        {
+          "name": "x86-nxvm.product/startup",
+          "seconds": "0.0627035"
+        },
+        {
+          "name": "x86-nxvm.test-types-boundary",
+          "seconds": "1.78325"
+        },
+        {
+          "name": "x86-nxvm.test-ownership",
+          "seconds": "0.900987"
+        },
+        {
+          "name": "x86-nxvm.manifest",
+          "seconds": "0.367613"
+        },
+        {
+          "name": "x86-nxvm.corpus",
+          "seconds": "0.570558"
+        },
+        {
+          "name": "x86-nxvm.verifier-negative",
+          "seconds": "8.34711"
+        },
+        {
+          "name": "x86-nxvm.test-manifest",
+          "seconds": "0.345351"
+        },
+        {
+          "name": "unit.vm-profile-contract-smoke",
+          "seconds": "0.112477"
+        },
+        {
+          "name": "x86-nxvm.board-base/construction_helpers",
+          "seconds": "0.161971"
+        },
+        {
+          "name": "x86-nxvm.board-base/board_neutral_controller",
+          "seconds": "0.111083"
+        },
+        {
+          "name": "x86-nxvm.board-base/at_contract",
+          "seconds": "0.1747"
+        },
+        {
+          "name": "x86-nxvm.board-base/at_assembly",
+          "seconds": "0.124256"
+        },
+        {
+          "name": "x86-nxvm.rom-mapping",
+          "seconds": "0.0413838"
+        },
+        {
+          "name": "unit.vm-media-provider-smoke",
+          "seconds": "0.169185"
+        },
+        {
+          "name": "unit.vm-media-direct-readonly-smoke",
+          "seconds": "0.28154"
+        },
+        {
+          "name": "unit.vm-media-close-failure-smoke",
+          "seconds": "0.115194"
+        },
+        {
+          "name": "unit.vm-machine-frame-smoke",
+          "seconds": "0.185418"
+        },
+        {
+          "name": "unit.vm-keyboard-set1-mapper-smoke",
+          "seconds": "0.329253"
+        },
+        {
+          "name": "x86-nxvm.machine/mouse_mapper",
+          "seconds": "0.26706"
+        },
+        {
+          "name": "unit.vm-machine-executor-state-smoke",
+          "seconds": "0.343874"
+        },
+        {
+          "name": "x86-nxvm.machine/debug_budget",
+          "seconds": "0.218123"
+        },
+        {
+          "name": "x86-nxvm.machine/construction",
+          "seconds": "0.188726"
+        },
+        {
+          "name": "x86-nxvm.machine/preparation",
+          "seconds": "0.15331"
+        },
+        {
+          "name": "x86-nxvm.machine/input",
+          "seconds": "0.059465"
+        },
+        {
+          "name": "unit.x86-nxvm-board-provider-composition-smoke",
+          "seconds": "0.339292"
+        },
+        {
+          "name": "unit.x86-nxvm-board-arbitration-smoke",
+          "seconds": "0.39462"
+        },
+        {
+          "name": "unit.x86-nxvm-board-reset-rom-alias-smoke",
+          "seconds": "0.319458"
+        },
+        {
+          "name": "unit.x86-nxvm-machine-media-provider-smoke",
+          "seconds": "0.312074"
+        },
+        {
+          "name": "unit.machine-port-ownership-board-smoke",
+          "seconds": "0.297409"
+        },
+        {
+          "name": "unit.machine-debug-state-board-smoke",
+          "seconds": "0.3867"
+        },
+        {
+          "name": "unit.machine-control-state-board-smoke",
+          "seconds": "0.292258"
+        },
+        {
+          "name": "unit.machine-cli-sti-interrupt-smoke",
+          "seconds": "0.412751"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cli-sti-smoke",
+          "seconds": "0.338699"
+        },
+        {
+          "name": "unit.x86-nxvm-board-hlt-smoke",
+          "seconds": "0.375612"
+        },
+        {
+          "name": "unit.machine-interrupt-entry-smoke",
+          "seconds": "0.374603"
+        },
+        {
+          "name": "unit.x86-nxvm-board-software-int-smoke",
+          "seconds": "0.426545"
+        },
+        {
+          "name": "unit.machine-vm86-delivery-smoke",
+          "seconds": "0.359667"
+        },
+        {
+          "name": "unit.machine-hardware-delivery-smoke",
+          "seconds": "0.26796"
+        },
+        {
+          "name": "unit.machine-vm86-lgdt-lidt-smoke",
+          "seconds": "0.352173"
+        },
+        {
+          "name": "unit.x86-nxvm-board-iret-smoke",
+          "seconds": "0.338057"
+        },
+        {
+          "name": "unit.x86-nxvm-board-interrupt-return-composition-smoke",
+          "seconds": "0.358851"
+        },
+        {
+          "name": "x86-nxvm.board-base/display_provider",
+          "seconds": "0.132167"
+        },
+        {
+          "name": "x86-nxvm.board-base/board",
+          "seconds": "0.17502"
+        },
+        {
+          "name": "x86-nxvm.board-base/pit_ports",
+          "seconds": "0.104228"
+        },
+        {
+          "name": "x86-nxvm.board-base/dma_ports",
+          "seconds": "0.223742"
+        },
+        {
+          "name": "x86-nxvm.board-at/parity",
+          "seconds": "0.121422"
+        },
+        {
+          "name": "x86-nxvm.board-base/board_kbc_aux_port",
+          "seconds": "0.212736"
+        },
+        {
+          "name": "unit.x86-nxvm-board-kbc-serial-cadence-smoke",
+          "seconds": "0.195758"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rtc-storage-smoke",
+          "seconds": "0.298912"
+        },
+        {
+          "name": "unit.x86-nxvm-board-time-smoke",
+          "seconds": "0.283354"
+        },
+        {
+          "name": "unit.x86-nxvm-board-competition-smoke",
+          "seconds": "0.3561"
+        },
+        {
+          "name": "unit.x86-nxvm-board-dma-binding-token-smoke",
+          "seconds": "0.340932"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-hdc-machine-smoke",
+          "seconds": "0.29256"
+        },
+        {
+          "name": "unit.x86-nxvm-board-auxiliary-pit-smoke",
+          "seconds": "0.200661"
+        },
+        {
+          "name": "unit.x86-nxvm-board-fdc-topology-port-smoke",
+          "seconds": "0.417473"
+        },
+        {
+          "name": "unit.x86-nxvm-board-fdc-media-change-port-smoke",
+          "seconds": "0.341273"
+        },
+        {
+          "name": "unit.x86-nxvm-board-fdc-smoke",
+          "seconds": "0.352107"
+        },
+        {
+          "name": "unit.x86-nxvm-board-hdc-smoke",
+          "seconds": "0.335421"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-hdc-dual-drive-smoke",
+          "seconds": "0.270581"
+        },
+        {
+          "name": "unit.x86-nxvm-board-xebec-wiring-smoke",
+          "seconds": "0.384777"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pit-divider-smoke",
+          "seconds": "0.123386"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rtc-smoke",
+          "seconds": "0.302494"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rtc-cmos-smoke",
+          "seconds": "0.241547"
+        },
+        {
+          "name": "unit.x86-nxvm-board-dma-rtc-authority-smoke",
+          "seconds": "0.228004"
+        },
+        {
+          "name": "unit.x86-nxvm-board-gpr-mov-smoke",
+          "seconds": "0.47775"
+        },
+        {
+          "name": "unit.x86-nxvm-board-gpr-push-pop-smoke",
+          "seconds": "0.347304"
+        },
+        {
+          "name": "unit.x86-nxvm-board-lea-smoke",
+          "seconds": "0.443033"
+        },
+        {
+          "name": "unit.x86-nxvm-board-moffs-smoke",
+          "seconds": "0.29462"
+        },
+        {
+          "name": "unit.x86-nxvm-board-sign-extend-smoke",
+          "seconds": "0.30668"
+        },
+        {
+          "name": "unit.x86-nxvm-board-xchg-smoke",
+          "seconds": "0.181697"
+        },
+        {
+          "name": "unit.x86-nxvm-board-push-immediate-smoke",
+          "seconds": "0.253951"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pusha-popa-smoke",
+          "seconds": "0.275849"
+        },
+        {
+          "name": "unit.x86-nxvm-board-enter-leave-smoke",
+          "seconds": "0.362085"
+        },
+        {
+          "name": "unit.x86-nxvm-board-legacy-sreg-stack-smoke",
+          "seconds": "0.30338"
+        },
+        {
+          "name": "unit.x86-nxvm-board-les-lds-board-smoke",
+          "seconds": "0.33101"
+        },
+        {
+          "name": "unit.x86-nxvm-board-les-lds-smoke",
+          "seconds": "0.289228"
+        },
+        {
+          "name": "unit.x86-nxvm-board-lss-lfs-lgs-smoke",
+          "seconds": "0.402865"
+        },
+        {
+          "name": "unit.x86-nxvm-board-sreg-mov-smoke",
+          "seconds": "0.259934"
+        },
+        {
+          "name": "unit.x86-nxvm-board-prefix-attributes-smoke",
+          "seconds": "0.371196"
+        },
+        {
+          "name": "unit.x86-nxvm-board-bit-scan-smoke",
+          "seconds": "0.413883"
+        },
+        {
+          "name": "unit.x86-nxvm-board-bit-test-smoke",
+          "seconds": "0.29797"
+        },
+        {
+          "name": "unit.x86-nxvm-board-double-shift-smoke",
+          "seconds": "0.326644"
+        },
+        {
+          "name": "unit.x86-nxvm-board-imul2-smoke",
+          "seconds": "0.422226"
+        },
+        {
+          "name": "unit.x86-nxvm-board-imul-immediate-smoke",
+          "seconds": "0.328551"
+        },
+        {
+          "name": "unit.x86-nxvm-board-rotate-smoke",
+          "seconds": "0.289085"
+        },
+        {
+          "name": "unit.x86-nxvm-board-setcc-smoke",
+          "seconds": "0.396221"
+        },
+        {
+          "name": "unit.x86-nxvm-board-direct-flags-board-smoke",
+          "seconds": "0.23003"
+        },
+        {
+          "name": "unit.x86-nxvm-board-lahf-sahf-board-smoke",
+          "seconds": "0.277861"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pushf-popf-board-smoke",
+          "seconds": "0.344962"
+        },
+        {
+          "name": "unit.x86-nxvm-board-inc-dec-first-group-board-smoke",
+          "seconds": "0.418345"
+        },
+        {
+          "name": "unit.x86-nxvm-board-inc-dec-second-group-board-smoke",
+          "seconds": "0.264101"
+        },
+        {
+          "name": "unit.x86-nxvm-board-inc-dec-final-group-board-smoke",
+          "seconds": "0.187788"
+        },
+        {
+          "name": "unit.machine-lods-board-smoke",
+          "seconds": "0.250752"
+        },
+        {
+          "name": "unit.machine-movs-board-smoke",
+          "seconds": "0.33489"
+        },
+        {
+          "name": "unit.machine-scas-board-smoke",
+          "seconds": "0.415772"
+        },
+        {
+          "name": "unit.machine-stos-board-smoke",
+          "seconds": "0.4173"
+        },
+        {
+          "name": "unit.machine-cmps-board-smoke",
+          "seconds": "0.38311"
+        },
+        {
+          "name": "unit.machine-arpl-board-smoke",
+          "seconds": "0.279643"
+        },
+        {
+          "name": "unit.machine-bound-board-smoke",
+          "seconds": "0.238234"
+        },
+        {
+          "name": "unit.machine-port-io-board-smoke",
+          "seconds": "0.484052"
+        },
+        {
+          "name": "unit.machine-port-strings-board-smoke",
+          "seconds": "0.22761"
+        },
+        {
+          "name": "unit.machine-table-register-board-smoke",
+          "seconds": "0.460843"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cga-graphics-port-smoke",
+          "seconds": "0.321612"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cga-640-port-smoke",
+          "seconds": "0.300456"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-cecg-contract-smoke",
+          "seconds": "0.0954175"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-cecg-cpu-video-gate-smoke",
+          "seconds": "0.349496"
+        },
+        {
+          "name": "unit.x86-nxvm-board-compaq-cecg-odd-even-page-smoke",
+          "seconds": "0.195573"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-controller-port-smoke",
+          "seconds": "0.308195"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-sequencer-port-smoke",
+          "seconds": "0.330213"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-planar-port-smoke",
+          "seconds": "0.419777"
+        },
+        {
+          "name": "unit.x86-nxvm-board-display-authority-smoke",
+          "seconds": "0.342257"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-external-port-smoke",
+          "seconds": "0.41927"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-irq-lifecycle-smoke",
+          "seconds": "0.253202"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-command-priority-smoke",
+          "seconds": "0.252515"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-ocw3-smoke",
+          "seconds": "0.140206"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-lifecycle-smoke",
+          "seconds": "0.299068"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pit-irq0-smoke",
+          "seconds": "0.451787"
+        },
+        {
+          "name": "unit.x86-nxvm-board-dma-channel-smoke",
+          "seconds": "0.271168"
+        },
+        {
+          "name": "unit.machine-fpu-irq-smoke",
+          "seconds": "0.22016"
+        },
+        {
+          "name": "unit.x86-nxvm-board-kbc-controller-smoke",
+          "seconds": "0.252899"
+        },
+        {
+          "name": "unit.x86-nxvm-board-xt-ppi-keyboard-smoke",
+          "seconds": "0.362556"
+        },
+        {
+          "name": "x86-nxvm.board-xt/controller_registration",
+          "seconds": "0.341062"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cpu-pic-lifecycle-smoke",
+          "seconds": "0.252436"
+        },
+        {
+          "name": "unit.x86-nxvm-board-board-timing-qualification-smoke",
+          "seconds": "0.153336"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/dma_route_rollback",
+          "seconds": "0.096166"
+        },
+        {
+          "name": "unit.x86-nxvm-board-input-display-smoke",
+          "seconds": "0.35338"
+        },
+        {
+          "name": "unit.x86-nxvm-board-controller-authority-smoke",
+          "seconds": "0.315745"
+        },
+        {
+          "name": "unit.x86-nxvm-board-board-binding-identity-smoke",
+          "seconds": "0.378553"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ram-create-smoke",
+          "seconds": "0.455381"
+        },
+        {
+          "name": "unit.x86-nxvm-board-port-rollback-smoke",
+          "seconds": "0.357014"
+        },
+        {
+          "name": "unit.x86-nxvm-board-plan-smoke",
+          "seconds": "0.265659"
+        },
+        {
+          "name": "unit.x86-nxvm-board-instance-smoke",
+          "seconds": "0.31353"
+        },
+        {
+          "name": "unit.x86-nxvm-board-checked-memory-smoke",
+          "seconds": "0.230473"
+        },
+        {
+          "name": "unit.x86-nxvm-board-timing-checkpoint-smoke",
+          "seconds": "0.362853"
+        },
+        {
+          "name": "unit.x86-nxvm-board-ega-registration-transaction-smoke",
+          "seconds": "0.321627"
+        },
+        {
+          "name": "unit.x86-nxvm-board-planar-parity-nmi-smoke",
+          "seconds": "0.243758"
+        },
+        {
+          "name": "unit.x86-nxvm-board-competition-80386-smoke",
+          "seconds": "0.238636"
+        },
+        {
+          "name": "unit.x86-nxvm-board-pic-phase-smoke",
+          "seconds": "0.237481"
+        },
+        {
+          "name": "unit.x86-nxvm-board-cpu-reset-identity-smoke",
+          "seconds": "0.369337"
+        },
+        {
+          "name": "unit.x86-nxvm-board-transaction-smoke",
+          "seconds": "0.314939"
+        },
+        {
+          "name": "unit.x86-nxvm-board-explicit-time-smoke",
+          "seconds": "0.270601"
+        },
+        {
+          "name": "unit.x86-nxvm-board-timeline-smoke",
+          "seconds": "0.343425"
+        },
+        {
+          "name": "unit.machine-arithmetic-data-timing-smoke",
+          "seconds": "0.230693"
+        },
+        {
+          "name": "unit.machine-control-stack-timing-smoke",
+          "seconds": "0.328495"
+        },
+        {
+          "name": "unit.machine-legacy-timing-normalization-smoke",
+          "seconds": "0.291979"
+        },
+        {
+          "name": "unit.x86-nxvm-board-firmware-capability-smoke",
+          "seconds": "0.473449"
+        },
+        {
+          "name": "unit.machine-idt-privilege-pic-board-smoke",
+          "seconds": "0.303444"
+        },
+        {
+          "name": "unit.machine-outer-iret-pic-board-smoke",
+          "seconds": "0.258355"
+        },
+        {
+          "name": "unit.machine-protected-far-pic-board-smoke",
+          "seconds": "0.321446"
+        },
+        {
+          "name": "unit.machine-protected-data-pic-board-smoke",
+          "seconds": "0.285392"
+        },
+        {
+          "name": "unit.machine-task-switch16-pic-board-smoke",
+          "seconds": "0.446268"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_80286_protected_mode",
+          "seconds": "0.478411"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_call_gate_privilege_entry_board",
+          "seconds": "0.210104"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_fs_gs_stack",
+          "seconds": "0.362732"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_legacy_alu",
+          "seconds": "0.315931"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_legacy_lock",
+          "seconds": "0.293477"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_movx",
+          "seconds": "0.308646"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_operand_address",
+          "seconds": "0.295506"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_call_gate_board",
+          "seconds": "0.272422"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_external_board",
+          "seconds": "0.277567"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_gate_board",
+          "seconds": "0.257547"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_outer_board",
+          "seconds": "0.153326"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_16_outer_iret_board",
+          "seconds": "0.376989"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_protected_ud_delivery",
+          "seconds": "0.408158"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_real_exception_final",
+          "seconds": "0.383005"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_real_ud_delivery",
+          "seconds": "0.2405"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/board_segment_selector",
+          "seconds": "0.284745"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/cpu_fault_diagnostic",
+          "seconds": "0.359236"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/cpu_fpu_profile_closure",
+          "seconds": "0.322757"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/cpu_fpu_profile",
+          "seconds": "0.412078"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/machine_fpu_escape",
+          "seconds": "0.18634"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/machine_protected_privilege_board",
+          "seconds": "0.426236"
+        },
+        {
+          "name": "x86-nxvm.board-base/composition/machine_task_switch32_paging",
+          "seconds": "0.305773"
+        },
+        {
+          "name": "x86-core.fpu/fpu_contract",
+          "seconds": "0.0611736"
+        },
+        {
+          "name": "x86-core.chips/vl82c420/vl82c420_config",
+          "seconds": "0.147378"
+        },
+        {
+          "name": "x86-core.cpu/cpu_contract",
+          "seconds": "0.0698517"
+        },
+        {
+          "name": "x86-core.cpu/cpu_completion",
+          "seconds": "0.271203"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_native",
+          "seconds": "0.157426"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_nominal_transfer",
+          "seconds": "1.32832"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_elapsed",
+          "seconds": "0.330688"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_interrupt",
+          "seconds": "0.275686"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_software_arbitration",
+          "seconds": "0.379802"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_bit_nibble",
+          "seconds": "0.330089"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_packed_bcd",
+          "seconds": "0.843051"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_bit_field",
+          "seconds": "0.612594"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_conditional_repeat",
+          "seconds": "8.8433"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_memory_transfer",
+          "seconds": "0.673719"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_port_transfer",
+          "seconds": "0.352671"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_block_transfer",
+          "seconds": "35.8805"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_shift_rotate",
+          "seconds": "0.501138"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_form_admission",
+          "seconds": "0.440386"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_stack",
+          "seconds": "17.5941"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_segment",
+          "seconds": "2.45682"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_transfer",
+          "seconds": "2.94045"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_alu",
+          "seconds": "9.02971"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_decimal",
+          "seconds": "10.2837"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_bus_lock",
+          "seconds": "0.227365"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_escape",
+          "seconds": "0.548569"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_multiply_divide",
+          "seconds": "15.548"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_control_flow",
+          "seconds": "5.75076"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_flags",
+          "seconds": "2.3544"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_software_entry",
+          "seconds": "24.6509"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_mode_transition",
+          "seconds": "3.00031"
+        },
+        {
+          "name": "x86-core.cpu/cpu_v30_emulation",
+          "seconds": "31.0137"
+        },
+        {
+          "name": "x86-core.cpu/cpu_inc_dec_first_group",
+          "seconds": "0.336553"
+        },
+        {
+          "name": "x86-core.cpu/cpu_inc_dec_second_group",
+          "seconds": "0.16047"
+        },
+        {
+          "name": "x86-core.cpu/cpu_inc_dec_final_group",
+          "seconds": "0.381259"
+        },
+        {
+          "name": "x86-core.cpu/cpu_legacy_alu",
+          "seconds": "1.05704"
+        },
+        {
+          "name": "x86-core.cpu/cpu_rotate",
+          "seconds": "0.385915"
+        },
+        {
+          "name": "x86-core.cpu/cpu_direct_flags",
+          "seconds": "0.129783"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lahf_sahf",
+          "seconds": "0.288009"
+        },
+        {
+          "name": "x86-core.cpu/cpu_pushf_popf",
+          "seconds": "0.341325"
+        },
+        {
+          "name": "x86-core.cpu/cpu_xchg",
+          "seconds": "0.167998"
+        },
+        {
+          "name": "x86-core.cpu/cpu_gpr_mov",
+          "seconds": "0.329838"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bswap",
+          "seconds": "0.264088"
+        },
+        {
+          "name": "x86-core.cpu/cpu_xadd",
+          "seconds": "0.400472"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cmpxchg",
+          "seconds": "0.306651"
+        },
+        {
+          "name": "x86-core.cpu/cpu_test_register",
+          "seconds": "0.244813"
+        },
+        {
+          "name": "x86-core.cpu/cpu_tlb",
+          "seconds": "0.360895"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cache",
+          "seconds": "0.409688"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cpuid_flags",
+          "seconds": "0.221541"
+        },
+        {
+          "name": "x86-core.cpu/cpu_486_nominal_timing",
+          "seconds": "5.36272"
+        },
+        {
+          "name": "x86-core.cpu/cpu_486_repeat_timing",
+          "seconds": "0.354518"
+        },
+        {
+          "name": "x86-core.cpu/cpu_gpr_push_pop",
+          "seconds": "0.394158"
+        },
+        {
+          "name": "x86-core.cpu/cpu_push_immediate",
+          "seconds": "0.450219"
+        },
+        {
+          "name": "x86-core.cpu/cpu_pusha_popa",
+          "seconds": "0.308703"
+        },
+        {
+          "name": "x86-core.cpu/cpu_enter_leave",
+          "seconds": "0.169859"
+        },
+        {
+          "name": "x86-core.cpu/cpu_fs_gs_stack",
+          "seconds": "0.331443"
+        },
+        {
+          "name": "x86-core.cpu/cpu_legacy_sreg_stack",
+          "seconds": "0.194331"
+        },
+        {
+          "name": "x86-core.cpu/cpu_les_lds",
+          "seconds": "0.358887"
+        },
+        {
+          "name": "x86-core.cpu/cpu_les_lds_profile_matrix",
+          "seconds": "0.364516"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lss_lfs_lgs",
+          "seconds": "0.200185"
+        },
+        {
+          "name": "x86-core.cpu/cpu_sreg_mov",
+          "seconds": "0.208802"
+        },
+        {
+          "name": "x86-core.cpu/cpu_segment_selector",
+          "seconds": "0.319697"
+        },
+        {
+          "name": "x86-core.cpu/cpu_moffs",
+          "seconds": "0.40231"
+        },
+        {
+          "name": "x86-core.cpu/cpu_movs",
+          "seconds": "0.259423"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lods",
+          "seconds": "0.323498"
+        },
+        {
+          "name": "x86-core.cpu/cpu_stos",
+          "seconds": "0.238026"
+        },
+        {
+          "name": "x86-core.cpu/cpu_scas",
+          "seconds": "0.380711"
+        },
+        {
+          "name": "x86-core.cpu/cpu_cmps",
+          "seconds": "0.238192"
+        },
+        {
+          "name": "x86-core.cpu/cpu_port_io",
+          "seconds": "0.0509827"
+        },
+        {
+          "name": "x86-core.cpu/cpu_port_strings",
+          "seconds": "0.143616"
+        },
+        {
+          "name": "x86-core.cpu/cpu_arpl",
+          "seconds": "0.203985"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bound",
+          "seconds": "0.315011"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lar_lsl",
+          "seconds": "0.493515"
+        },
+        {
+          "name": "x86-core.cpu/cpu_verr_verw",
+          "seconds": "0.48953"
+        },
+        {
+          "name": "x86-core.cpu/cpu_descriptor_system",
+          "seconds": "0.356601"
+        },
+        {
+          "name": "x86-core.cpu/cpu_descriptor_table_register",
+          "seconds": "0.277185"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lgdt_lidt",
+          "seconds": "0.306913"
+        },
+        {
+          "name": "x86-core.cpu/cpu_sgdt_sidt",
+          "seconds": "0.228814"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_state",
+          "seconds": "0.253427"
+        },
+        {
+          "name": "x86-core.cpu/cpu_rmw_access",
+          "seconds": "0.342557"
+        },
+        {
+          "name": "x86-core.cpu/cpu_integer_multiply_divide",
+          "seconds": "0.335904"
+        },
+        {
+          "name": "x86-core.cpu/cpu_alignment_access",
+          "seconds": "0.224547"
+        },
+        {
+          "name": "x86-core.cpu/cpu_debug_state",
+          "seconds": "0.671701"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_bus",
+          "seconds": "0.28616"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bus_timing",
+          "seconds": "0.33431"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_lifecycle",
+          "seconds": "0.357768"
+        },
+        {
+          "name": "x86-core.cpu/cpu_smm",
+          "seconds": "0.219177"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_signal_prefetch",
+          "seconds": "0.297545"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_paging",
+          "seconds": "0.280681"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_fault_event",
+          "seconds": "0.540075"
+        },
+        {
+          "name": "x86-core.cpu/cpu_decode_admission",
+          "seconds": "0.541009"
+        },
+        {
+          "name": "x86-core.cpu/cpu_address_span",
+          "seconds": "0.230627"
+        },
+        {
+          "name": "x86-core.cpu/cpu_transfer_boundary",
+          "seconds": "0.0885423"
+        },
+        {
+          "name": "x86-core.cpu/cpu_outer_return",
+          "seconds": "0.323003"
+        },
+        {
+          "name": "x86-core.cpu/cpu_protected_far",
+          "seconds": "0.0892663"
+        },
+        {
+          "name": "x86-core.cpu/cpu_protected_data_access",
+          "seconds": "0.358642"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch16",
+          "seconds": "0.273669"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch32_decode",
+          "seconds": "0.362066"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch32_state",
+          "seconds": "0.252524"
+        },
+        {
+          "name": "x86-core.cpu/cpu_setcc",
+          "seconds": "0.284736"
+        },
+        {
+          "name": "x86-core.cpu/cpu_movx",
+          "seconds": "0.219661"
+        },
+        {
+          "name": "x86-core.cpu/cpu_lea",
+          "seconds": "0.178206"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bit_test",
+          "seconds": "0.0572896"
+        },
+        {
+          "name": "x86-core.cpu/cpu_sign_extend",
+          "seconds": "0.350696"
+        },
+        {
+          "name": "x86-core.cpu/cpu_double_shift",
+          "seconds": "0.245857"
+        },
+        {
+          "name": "x86-core.cpu/cpu_bit_scan",
+          "seconds": "0.215953"
+        },
+        {
+          "name": "x86-core.cpu/cpu_imul2",
+          "seconds": "0.208629"
+        },
+        {
+          "name": "x86-core.cpu/cpu_operand_address",
+          "seconds": "0.317219"
+        },
+        {
+          "name": "x86-core.cpu/cpu_prefix_attributes",
+          "seconds": "0.179636"
+        },
+        {
+          "name": "x86-core.cpu/cpu_legacy_lock",
+          "seconds": "0.294377"
+        },
+        {
+          "name": "x86-core.cpu/cpu_imul_immediate",
+          "seconds": "0.167165"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_transfer_branch",
+          "seconds": "0.290137"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_transfer_near",
+          "seconds": "0.314184"
+        },
+        {
+          "name": "x86-core.cpu/cpu_control_transfer_far",
+          "seconds": "0.217086"
+        },
+        {
+          "name": "x86-core.cpu/cpu_idt_privilege_entry",
+          "seconds": "0.249523"
+        },
+        {
+          "name": "x86-core.cpu/cpu_software_int_state",
+          "seconds": "0.272654"
+        },
+        {
+          "name": "x86-core.cpu/cpu_fpu_interface_state",
+          "seconds": "0.456936"
+        },
+        {
+          "name": "x86-core.cpu/cpu_vme",
+          "seconds": "0.678154"
+        },
+        {
+          "name": "x86-core.cpu/cpu_vm86_delivery_state",
+          "seconds": "0.226605"
+        },
+        {
+          "name": "x86-core.cpu/cpu_vm86_iret_state",
+          "seconds": "0.2799"
+        },
+        {
+          "name": "x86-core.cpu/cpu_protected_iret_state",
+          "seconds": "0.432884"
+        },
+        {
+          "name": "x86-core.cpu/cpu_iret_state",
+          "seconds": "0.14869"
+        },
+        {
+          "name": "x86-core.cpu/cpu_task_switch_cross_width_state",
+          "seconds": "0.243152"
+        },
+        {
+          "name": "x86-core.cpu/cpu_eflags_local",
+          "seconds": "0.257846"
+        },
+        {
+          "name": "x86-core.cpu/cpu_execution_context",
+          "seconds": "0.350476"
+        },
+        {
+          "name": "x86-core.cpu/decoder-80186",
+          "seconds": "0.291456"
+        },
+        {
+          "name": "x86-core.cpu/inventory-80186",
+          "seconds": "0.273028"
+        },
+        {
+          "name": "x86-core.cpu/decoder-80286",
+          "seconds": "0.246498"
+        },
+        {
+          "name": "x86-core.cpu/inventory-80286",
+          "seconds": "0.291284"
+        },
+        {
+          "name": "x86-core.cpu/decoder-80386",
+          "seconds": "0.358086"
+        },
+        {
+          "name": "x86-core.cpu/inventory-80386",
+          "seconds": "0.294576"
+        },
+        {
+          "name": "x86-core.cpu/address-span-boundary",
+          "seconds": "0.930479"
+        },
+        {
+          "name": "x86-core.cpu/decode-admission-boundary",
+          "seconds": "0.255982"
+        },
+        {
+          "name": "x86-core.cpu/host-arithmetic-boundary",
+          "seconds": "0.123119"
+        },
+        {
+          "name": "x86-core.cpu/stack-frame-boundary",
+          "seconds": "1.22175"
+        },
+        {
+          "name": "x86-core.cpu/host-arithmetic-verifier-negative",
+          "seconds": "0.718393"
+        },
+        {
+          "name": "x86-core.cpu/stack-frame-verifier-negative",
+          "seconds": "0.579802"
+        },
+        {
+          "name": "x86-core.source-manifest",
+          "seconds": "0.255934"
+        },
+        {
+          "name": "x86-core.test-manifest",
+          "seconds": "0.500148"
+        },
+        {
+          "name": "x86-core.corpus",
+          "seconds": "0.379207"
+        },
+        {
+          "name": "x86-core.test-types-boundary",
+          "seconds": "2.03968"
+        },
+        {
+          "name": "x86-core.test-ownership",
+          "seconds": "0.801929"
+        },
+        {
+          "name": "x86-core.verifier-negative",
+          "seconds": "1.51115"
+        },
+        {
+          "name": "x86-core.machine/chip-boundary",
+          "seconds": "0.22355"
+        },
+        {
+          "name": "x86-core.machine/prefetch-locality-smoke",
+          "seconds": "0.391155"
+        },
+        {
+          "name": "x86-core.machine/vm86-iret-smoke",
+          "seconds": "0.376712"
+        },
+        {
+          "name": "x86-core.machine/protected-iret-smoke",
+          "seconds": "0.44769"
+        },
+        {
+          "name": "x86-core.machine/call-gate-smoke",
+          "seconds": "0.367364"
+        },
+        {
+          "name": "x86-core.machine/tss-iomap-port-authorization-smoke",
+          "seconds": "0.318227"
+        },
+        {
+          "name": "x86-core.machine/task-switch-cross-width-smoke",
+          "seconds": "0.266351"
+        },
+        {
+          "name": "x86-core.machine/80286-instruction-timing-ledger-smoke",
+          "seconds": "0.323967"
+        },
+        {
+          "name": "x86-core.machine/neutral-link-smoke",
+          "seconds": "0.256262"
+        },
+        {
+          "name": "x86-core.machine/ram-port-context-smoke",
+          "seconds": "0.289464"
+        },
+        {
+          "name": "x86-core.machine/port-registration-smoke",
+          "seconds": "0.175411"
+        },
+        {
+          "name": "x86-core.machine/attachment-phases-smoke",
+          "seconds": "0.222196"
+        },
+        {
+          "name": "x86-core.machine/real-mode-386-address-smoke",
+          "seconds": "0.28469"
+        },
+        {
+          "name": "x86-core.machine/real-mode-386-rep-cmps-smoke",
+          "seconds": "0.29476"
+        },
+        {
+          "name": "x86-core.machine/real-mode-corpus-smoke",
+          "seconds": "0.264403"
+        },
+        {
+          "name": "x86-core.machine/real-mode-tick-smoke",
+          "seconds": "0.167162"
+        },
+        {
+          "name": "x86-core.machine/int-ivt-smoke",
+          "seconds": "0.254361"
+        },
+        {
+          "name": "x86-core.machine/configuration-smoke",
+          "seconds": "0.341558"
+        },
+        {
+          "name": "x86-core.machine/memory-device-registration-smoke",
+          "seconds": "0.224374"
+        },
+        {
+          "name": "x86-core.machine/retirement-observation-smoke",
+          "seconds": "0.681265"
+        },
+        {
+          "name": "x86-core.machine/fpu-8087-smoke",
+          "seconds": "0.304055"
+        },
+        {
+          "name": "x86-core.machine/transaction-lifecycle-smoke",
+          "seconds": "0.348341"
+        },
+        {
+          "name": "x86-core.machine/transaction-smoke",
+          "seconds": "0.274614"
+        },
+        {
+          "name": "x86-core.machine/instruction-timing-ledger-smoke",
+          "seconds": "0.389525"
+        },
+        {
+          "name": "x86-core.machine/scheduler-smoke",
+          "seconds": "0.286396"
+        },
+        {
+          "name": "x86-core.machine/cpu-timing-preview-smoke",
+          "seconds": "0.261039"
+        },
+        {
+          "name": "x86-core.machine/rom-route-transaction-smoke",
+          "seconds": "0.296288"
+        },
+        {
+          "name": "x86-core.machine/immutable-rom-mapping-smoke",
+          "seconds": "0.107009"
+        },
+        {
+          "name": "x86-core.machine/rational-clock-smoke",
+          "seconds": "0.286468"
+        },
+        {
+          "name": "x86-core.machine/executor-run-smoke",
+          "seconds": "0.18631"
+        },
+        {
+          "name": "x86-core.machine/memory-inspection-smoke",
+          "seconds": "0.119461"
+        },
+        {
+          "name": "x86-core.machine/80386-protected-io-timing-smoke",
+          "seconds": "0.271085"
+        },
+        {
+          "name": "x86-core.machine/string-io-timing-smoke",
+          "seconds": "0.320555"
+        },
+        {
+          "name": "x86-core.machine/80386-privileged-timing-smoke",
+          "seconds": "0.359363"
+        },
+        {
+          "name": "x86-core.machine/8086-instruction-timing-ledger-smoke",
+          "seconds": "0.536176"
+        },
+        {
+          "name": "x86-core.machine/80186-instruction-timing-ledger-smoke",
+          "seconds": "0.819863"
+        },
+        {
+          "name": "x86-core.machine/80386-secondary-integer-timing-smoke",
+          "seconds": "0.432872"
+        },
+        {
+          "name": "x86-core.machine/cpu-profile-gate-smoke",
+          "seconds": "0.20684"
+        },
+        {
+          "name": "x86-core.machine/instruction-timing-smoke",
+          "seconds": "0.40062"
+        },
+        {
+          "name": "x86-core.machine/descriptor-system-smoke",
+          "seconds": "0.207599"
+        },
+        {
+          "name": "x86-core.machine/80386-paging-smoke",
+          "seconds": "0.234496"
+        },
+        {
+          "name": "x86-core.machine/contract-smoke",
+          "seconds": "0.218611"
+        },
+        {
+          "name": "x86-core.machine/lifecycle-smoke",
+          "seconds": "0.418117"
+        },
+        {
+          "name": "x86-core.machine/stopped-lifecycle-smoke",
+          "seconds": "0.25581"
+        },
+        {
+          "name": "x86-core.machine/memory-reconfigure-smoke",
+          "seconds": "0.193788"
+        },
+        {
+          "name": "x86-core.machine/trace-smoke",
+          "seconds": "0.283305"
+        },
+        {
+          "name": "x86-core.machine/external-time-trace-smoke",
+          "seconds": "0.311695"
+        },
+        {
+          "name": "x86-core.machine/debug-smoke",
+          "seconds": "0.238407"
+        },
+        {
+          "name": "x86-core.machine/non-pc-board-smoke",
+          "seconds": "0.147645"
+        },
+        {
+          "name": "x86-core.machine/system_power",
+          "seconds": "0.203465"
+        },
+        {
+          "name": "x86-core.machine/machine_v30_time",
+          "seconds": "0.320021"
+        },
+        {
+          "name": "x86-core.machine/machine_v30_execution",
+          "seconds": "0.347857"
+        },
+        {
+          "name": "x86-core.machine/fpu-interface-smoke",
+          "seconds": "0.234838"
+        },
+        {
+          "name": "x86-core.machine/entry-plan-smoke",
+          "seconds": "0.29909"
+        },
+        {
+          "name": "mypc110.unit/audio",
+          "seconds": "0.201861"
+        },
+        {
+          "name": "mypc110.unit/vdisplay",
+          "seconds": "0.144466"
+        },
+        {
+          "name": "mypc110.unit/config-route",
+          "seconds": "0.213574"
+        },
+        {
+          "name": "mypc110.unit/firmware-binding",
+          "seconds": "0.13541"
+        },
+        {
+          "name": "mypc110.unit/font-rom",
+          "seconds": "0.0652365"
+        },
+        {
+          "name": "mypc110.unit/machine-construction",
+          "seconds": "0.189992"
+        },
+        {
+          "name": "mypc110.unit/lpt",
+          "seconds": "0.127445"
+        },
+        {
+          "name": "mypc110.unit/inking",
+          "seconds": "0.0702013"
+        },
+        {
+          "name": "mypc110.unit/pcic",
+          "seconds": "0.147772"
+        },
+        {
+          "name": "mypc110.unit/ec-mailbox",
+          "seconds": "0.339055"
+        },
+        {
+          "name": "mypc110.unit/ec-block",
+          "seconds": "0.171061"
+        },
+        {
+          "name": "myob300.unit/board",
+          "seconds": "0.155401"
+        },
+        {
+          "name": "mynes.core.machine-smoke",
+          "seconds": "0.218587"
+        },
+        {
+          "name": "mynes.core.opcode-profile",
+          "seconds": "0.0908359"
+        },
+        {
+          "name": "mynes.core.addressing-smoke",
+          "seconds": "0.0536444"
+        },
+        {
+          "name": "mynes.core.alu-smoke",
+          "seconds": "0.0835988"
+        },
+        {
+          "name": "mynes.core.rmw-smoke",
+          "seconds": "0.118785"
+        },
+        {
+          "name": "mynes.core.control-smoke",
+          "seconds": "0.0736633"
+        },
+        {
+          "name": "mynes.core.decode-ledger-smoke",
+          "seconds": "0.0846568"
+        },
+        {
+          "name": "mynes.core.cycle-ledger-smoke",
+          "seconds": "0.214735"
+        },
+        {
+          "name": "mynes.core.alu-exhaustive-smoke",
+          "seconds": "32.0731"
+        },
+        {
+          "name": "mynes.core.interrupt-smoke",
+          "seconds": "0.195326"
+        },
+        {
+          "name": "mynes.core.reset-smoke",
+          "seconds": "0.0705214"
+        },
+        {
+          "name": "mynes.core.branch-smoke",
+          "seconds": "0.155317"
+        },
+        {
+          "name": "mynes.core.stack-control-smoke",
+          "seconds": "0.0607386"
+        },
+        {
+          "name": "mynes.core.bus-smoke",
+          "seconds": "0.237055"
+        },
+        {
+          "name": "mynes.core.apu-smoke",
+          "seconds": "0.17805"
+        },
+        {
+          "name": "mynes.core.shift-semantics-smoke",
+          "seconds": "0.214842"
+        },
+        {
+          "name": "mynes.core.logic-compare-smoke",
+          "seconds": "0.0797644"
+        },
+        {
+          "name": "mynes.core.register-semantics-smoke",
+          "seconds": "0.100922"
+        },
+        {
+          "name": "mynes.core.store-addressing-smoke",
+          "seconds": "0.107966"
+        },
+        {
+          "name": "mynes.core.memory-increment-semantics-smoke",
+          "seconds": "0.0593902"
+        },
+        {
+          "name": "mynes.core.load-semantics-smoke",
+          "seconds": "0.038219"
+        },
+        {
+          "name": "mynes.core.status-instruction-smoke",
+          "seconds": "0.0357606"
+        },
+        {
+          "name": "mynes.core.indirect-wrap-smoke",
+          "seconds": "0.168591"
+        },
+        {
+          "name": "mynes.core.run-step-equivalence-smoke",
+          "seconds": "0.0691316"
+        },
+        {
+          "name": "mynes.core.cartridge-contract-smoke",
+          "seconds": "0.174894"
+        },
+        {
+          "name": "mynes.core.mapper1-smoke",
+          "seconds": "0.150984"
+        },
+        {
+          "name": "mynes.core.mapper2-smoke",
+          "seconds": "0.255559"
+        },
+        {
+          "name": "mynes.core.mapper3-smoke",
+          "seconds": "0.202193"
+        },
+        {
+          "name": "mynes.core.mapper4-smoke",
+          "seconds": "0.191187"
+        },
+        {
+          "name": "mynes.core.ppu-smoke",
+          "seconds": "0.191934"
+        },
+        {
+          "name": "mynes.core.dma-smoke",
+          "seconds": "0.155314"
+        },
+        {
+          "name": "mynes.core.controller-smoke",
+          "seconds": "0.073429"
+        },
+        {
+          "name": "mynes.core.snapshot-smoke",
+          "seconds": "3.08954"
+        },
+        {
+          "name": "mynes.core.snapshot-fields",
+          "seconds": "0.119347"
+        },
+        {
+          "name": "mynes.core.mapper-mapping-smoke",
+          "seconds": "0.299264"
+        },
+        {
+          "name": "mynes.machine.owner_rom_probe",
+          "seconds": "0.195927"
+        },
+        {
+          "name": "mynes.machine.pacing_smoke",
+          "seconds": "0.140226"
+        },
+        {
+          "name": "mynes.machine.battery_persistence_smoke",
+          "seconds": "0.333446"
+        },
+        {
+          "name": "mynes.machine.media_title_suffix_smoke",
+          "seconds": "0.221536"
+        },
+        {
+          "name": "mynes.machine.media_failure_contract_smoke",
+          "seconds": "0.24931"
+        },
+        {
+          "name": "mynes.machine.palette_smoke",
+          "seconds": "0.239223"
+        },
+        {
+          "name": "mynes.app.config-smoke",
+          "seconds": "0.104204"
+        },
+        {
+          "name": "mynes.app.command-smoke",
+          "seconds": "0.230606"
+        },
+        {
+          "name": "mynes.app.composition-smoke",
+          "seconds": "0.341009"
+        },
+        {
+          "name": "mynes.app.battery-failure-smoke",
+          "seconds": "0.324853"
+        },
+        {
+          "name": "myraidenii.unit.tools.rom-inventory",
+          "seconds": "2.29971"
+        },
+        {
+          "name": "myraidenii.core/board-bus-smoke",
+          "seconds": "0.892086"
+        },
+        {
+          "name": "myraidenii.core/graphics-smoke",
+          "seconds": "2.50182"
+        },
+        {
+          "name": "myraidenii.core/sprite-buffer-smoke",
+          "seconds": "0.112092"
+        },
+        {
+          "name": "myraidenii.core/sprite-smoke",
+          "seconds": "0.129929"
+        },
+        {
+          "name": "myraidenii.core/sound-smoke",
+          "seconds": "2.59435"
+        },
+        {
+          "name": "myraidenii.unit.machine.audio",
+          "seconds": "0.0388286"
+        },
+        {
+          "name": "myraidenii.unit.machine.driver",
+          "seconds": "0.185354"
+        },
+        {
+          "name": "myraidenii.unit.machine.input-fifo",
+          "seconds": "0.18487"
+        },
+        {
+          "name": "myraidenii.unit.machine.image-hash",
+          "seconds": "0.110549"
+        },
+        {
+          "name": "myraidenii.unit.machine.configuration",
+          "seconds": "0.237364"
+        },
+        {
+          "name": "myraidenii.unit.product.config",
+          "seconds": "0.0576813"
+        },
+        {
+          "name": "myraidenii.unit.product.composition",
+          "seconds": "0.282292"
+        }
+      ],
+      "junit_sha256": "f46c5c3ea3f2482761eeaae99040c3afdf6837b471b7a6059fa79ddddb9b2e57"
+    },
+    {
+      "architecture": "x86",
+      "suite": "integration",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "matches_unchanged_registration_baseline": true,
+      "cases": [
+        {
+          "name": "integration.vm-timer-firmware-smoke",
+          "seconds": "1.88801"
+        },
+        {
+          "name": "integration.vm-debug-pause-boundary-smoke",
+          "seconds": "0.327911"
+        },
+        {
+          "name": "integration.vm-unified-debug-backend-smoke",
+          "seconds": "0.237518"
+        },
+        {
+          "name": "integration.vm-control-lifecycle-smoke",
+          "seconds": "17.1726"
+        },
+        {
+          "name": "integration.vm-dos-prompt-smoke",
+          "seconds": "2.53023"
+        },
+        {
+          "name": "integration.vm-dos-keyboard-smoke",
+          "seconds": "6.55506"
+        },
+        {
+          "name": "integration.vm-dos-mem-fault-smoke",
+          "seconds": "4.44356"
+        },
+        {
+          "name": "integration.vm-dos-video-port-smoke",
+          "seconds": "2.52426"
+        },
+        {
+          "name": "integration.vm-cga-graphics-dos-smoke",
+          "seconds": "2.16944"
+        },
+        {
+          "name": "integration.vm-cga-640-system-smoke",
+          "seconds": "0.594935"
+        },
+        {
+          "name": "integration.vm-no-media-video-port-smoke",
+          "seconds": "0.175129"
+        },
+        {
+          "name": "integration.vm-ega-planar-dos-smoke",
+          "seconds": "2.16466"
+        },
+        {
+          "name": "integration.vm-rom-ega-int10-dos-smoke",
+          "seconds": "2.19849"
+        },
+        {
+          "name": "integration.vm-mouse-driver-dos-smoke",
+          "seconds": "2.16796"
+        },
+        {
+          "name": "integration.vm-fdc-read-track-dos-smoke",
+          "seconds": "4.18773"
+        },
+        {
+          "name": "integration.vm-hdc-hdd-boot-smoke",
+          "seconds": "0.172274"
+        },
+        {
+          "name": "integration.vm-app-default-profile-smoke",
+          "seconds": "0.252585"
+        },
+        {
+          "name": "integration.vm-full-pc-session-smoke",
+          "seconds": "0.167671"
+        },
+        {
+          "name": "integration.vm-windows31-checkpoint",
+          "seconds": "6.09742"
+        },
+        {
+          "name": "integration.vm-ata-pio-dos-smoke",
+          "seconds": "2.41716"
+        },
+        {
+          "name": "integration.session-ini-status-smoke",
+          "seconds": "0.0847938"
+        },
+        {
+          "name": "integration.pc-product-ini-identity-smoke",
+          "seconds": "0.443178"
+        },
+        {
+          "name": "integration.vm-profile-floppy-boot-matrix.default-pc-at-80386-1440k-hdd.ini",
+          "seconds": "1.94478"
+        },
+        {
+          "name": "lib.integration/native_midi_output",
+          "seconds": "0.739891"
+        },
+        {
+          "name": "lib.integration/kvm_window_retirement",
+          "seconds": "5.40067"
+        },
+        {
+          "name": "lib.integration/kvm_window_modal",
+          "seconds": "0.59715"
+        },
+        {
+          "name": "lib.integration/console_broker_display",
+          "seconds": "0.634335"
+        },
+        {
+          "name": "mypc110.integration/firmware-variants",
+          "seconds": "0.187206"
+        },
+        {
+          "name": "mypc110.integration/product-composition",
+          "seconds": "1.0809"
+        },
+        {
+          "name": "mypc110.integration/tft-cmos-product",
+          "seconds": "3.32422"
+        },
+        {
+          "name": "mypc110.integration/dstn-cmos-product",
+          "seconds": "3.27558"
+        },
+        {
+          "name": "mypc110.integration/artifact-firmware",
+          "seconds": "1.14623"
+        },
+        {
+          "name": "mypc110.integration/artifact-wrong-firmware",
+          "seconds": "0.937588"
+        },
+        {
+          "name": "mypc110.integration/real-firmware-fdc-reset",
+          "seconds": "18.0067"
+        },
+        {
+          "name": "mypc110.integration/real-firmware-resume-boot-handoff",
+          "seconds": "42.8346"
+        },
+        {
+          "name": "mypc110.integration/real-firmware-cold-boot-handoff",
+          "seconds": "36.4332"
+        },
+        {
+          "name": "mynes.integration.lifecycle-smoke",
+          "seconds": "0.171588"
+        },
+        {
+          "name": "mynes.integration.snapshot-transaction-smoke",
+          "seconds": "0.895547"
+        },
+        {
+          "name": "mynes.integration.app-snapshot-commands-smoke",
+          "seconds": "0.237284"
+        },
+        {
+          "name": "mynes.integration.debug-workflow-smoke",
+          "seconds": "0.0895198"
+        },
+        {
+          "name": "mynes.integration.app-debug-commands-smoke",
+          "seconds": "0.152359"
+        },
+        {
+          "name": "mynes.integration.app-media-commands-smoke",
+          "seconds": "0.147982"
+        },
+        {
+          "name": "mynes.integration.controller-rom-smoke",
+          "seconds": "0.104223"
+        },
+        {
+          "name": "mynes.integration.visual-rom-smoke",
+          "seconds": "0.133671"
+        },
+        {
+          "name": "mynes.integration.motion-rom-smoke",
+          "seconds": "0.210571"
+        },
+        {
+          "name": "mynes.integration.ppu-timing-rom-smoke",
+          "seconds": "0.342298"
+        },
+        {
+          "name": "mynes.integration.native-window-smoke",
+          "seconds": "0.297247"
+        },
+        {
+          "name": "mynes.integration.native-console-smoke",
+          "seconds": "0.618307"
+        }
+      ],
+      "junit_sha256": "0eafed631aec3657e7056c8758d62ff4c0bd911af7e7bb0088d9f6058d01285b"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "bytes": 1506854,
+      "sha256": "e5a4b09e905ae48aef76c0181599884fed782ac753af98477bf7ed2220812919",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "bytes": 1631428,
+      "sha256": "0305866611b88d1df9a5f9bf4e4021b4fc2e8c83adb3605f1601835f5e2de698",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "bytes": 1518916,
+      "sha256": "3136d47c481e4ab5af5b9fd072262d0e9366f65cbfd1e07ed188e3466921517f",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "bytes": 1645309,
+      "sha256": "a4ea174b6846230176c5df43eade26611a12c624e7c03e0c08bbd7ab55b528b5",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "bytes": 1506620,
+      "sha256": "23897ea76df439419519ad55a78509b900a986ea313464d0785903587859d72a",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "bytes": 1631532,
+      "sha256": "443b7884b2f042681586f39c0e33c6d861277a600754624846c8c4af000decfc",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "width": "x64",
+      "version": "0.0.0044",
+      "bytes": 271886,
+      "sha256": "7f82fcf0d227728bd206ad70882850f1760c1aa43992934929706126fab960bf",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "width": "x86",
+      "version": "0.0.0044",
+      "bytes": 271374,
+      "sha256": "01b7dbb694d35d69757e37a412679031b6c27723e9faf355d6afb1b7a29cf4d8",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "bytes": 1471890,
+      "sha256": "e529a15b45b21de28e1bd14ca29f36b9d7df30e65603aba7825a48679137ed24",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "bytes": 1590638,
+      "sha256": "52178cf0b14f976df665c0f6725c698b975912d6a37a357d959a741962e7b344",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "bytes": 3095927,
+      "sha256": "40cb0be6f2b2cf290f4d494fb27df5bda746d5d8dff3f63dbcd0f79cf8101faa",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "bytes": 3227863,
+      "sha256": "546758a81adaf4878b0b25c89cf8b066c8c668ac98842bc648218f0237bb5605",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "width": "x64",
+      "version": "0.0.0007",
+      "bytes": 872361,
+      "sha256": "fe0d60dad7f2fe8b131fe081981aece1ec357c09f88ea6ae2b4ef8a0dce7b05d",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "width": "x86",
+      "version": "0.0.0007",
+      "bytes": 934324,
+      "sha256": "bf921239f02cf0c867df0d8937a125838f0508ec7b2fd65f9b1480bf43004abb",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "width": "x64",
+      "version": "0.5.0594",
+      "bytes": 1517550,
+      "sha256": "d22a8dd294ea3f1d29489e8486e799126c189ca09b0dce4f26af3f8c261a1283",
+      "identity": "matching per-product publication receipt"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "width": "x86",
+      "version": "0.5.0594",
+      "bytes": 1644607,
+      "sha256": "5c85db1fd46f59b13d1d02a9a35ff6c78d05fbb07cd6a94bba3fedf9bb15cbd9",
+      "identity": "matching per-product publication receipt"
+    }
+  ],
+  "owner_inputs_unchanged": true,
+  "owner_input_hashes": {
+    "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+    "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+    "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+    "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+    "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+    "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+    "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+    "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+    "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+    "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f"
+  },
+  "source_hashes": {
+    "src/x86-core/machine/machine_scheduler.c": "d0628679cd5dc58dff91fa0cab8f1929e4b22df045d6170be55bbcc26c9d5b5b",
+    "test/x86-core/machine/executor_run_smoke.c": "15c7ff63d52e9999dcbd2f2becd141d49e716e73e8ac59ddd427c55db461d8e6",
+    "src/x86-core/MANIFEST.sha256": "40bf558d193c675f3e46c0a472c14811a5b6d13e73279235f21bb4c704953006",
+    "test/x86-core/MANIFEST.sha256": "68293bc4337c1fe0a4b385d134aa6b1ca793d13ed3e5029806f04427ccdf1542"
+  },
+  "limitations": [
+    "No new whole-desktop speedup claim.",
+    "Registered integration tests do not certify every physical RDP interaction."
+  ]
+}

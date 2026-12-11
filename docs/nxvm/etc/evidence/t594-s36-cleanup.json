@@ -1,0 +1,152 @@
+{
+  "files": [
+    {
+      "path": "active.json",
+      "bytes": 268,
+      "sha256": "76cff7926bdf8159c66cfeb710755dfa42125b93a4b74749d84dbc07af89a2e3"
+    },
+    {
+      "path": "complete.json",
+      "bytes": 2761,
+      "sha256": "93c3b22594799d3dabc0a9461271fe51af40fe329ce3a4d9411ccbd983031ec6"
+    },
+    {
+      "path": "core-boundary.log",
+      "bytes": 55,
+      "sha256": "918bbd682561819c980f356c9b0dce80c5a34fdb8493a3790a8cf7bd2c1a25bb"
+    },
+    {
+      "path": "owner-inputs.json",
+      "bytes": 1130,
+      "sha256": "75fa1c36b34b62ed12355e2af1cb0b662500c8534bbf02e7a19ee4d1cdc1b49e"
+    },
+    {
+      "path": "publish-sixteen.log",
+      "bytes": 30314,
+      "sha256": "88f5dda9324c1ae6184bf214c6c2c4f991e46c6a7002b68782a169dce8ea66e0"
+    },
+    {
+      "path": "qualify.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "qualify.out",
+      "bytes": 606,
+      "sha256": "3bde7b136953d45b20ff7f378fc6fe13d9143a33c5ccd3ac131f5c168e0d13be"
+    },
+    {
+      "path": "qualify.py",
+      "bytes": 3394,
+      "sha256": "410aad167cfd5dd4f0ce8788ce3d2437872d4482d9d59d607513d39cfa95dd40"
+    },
+    {
+      "path": "receipt.py",
+      "bytes": 3597,
+      "sha256": "2e49c801086e072fa1663f405f3d5057d16ae67825a1cca3dd172e29ba4c2568"
+    },
+    {
+      "path": "src-x86-core-manifest.log",
+      "bytes": 64,
+      "sha256": "d43c7e5d279c90d831a18e8a48c37a3059aa744680a0a6bcf09dd76568fb7e3b"
+    },
+    {
+      "path": "steps.json",
+      "bytes": 2545,
+      "sha256": "8b557d1a8003ac19b9b5ea3d23ed65fd650dccd3b1e3023bce728622122b5311"
+    },
+    {
+      "path": "test-x86-core-manifest.log",
+      "bytes": 65,
+      "sha256": "2a7c3366110473727446bf9ba5a8f3c779e782830b7879071f03af17943050be"
+    },
+    {
+      "path": "x64-build-all.log",
+      "bytes": 37900,
+      "sha256": "e10e97311926f3190c370de37a21e67573d757fab648bbaa5aa1308c2c8dcc67"
+    },
+    {
+      "path": "x64-focused-build.log",
+      "bytes": 374,
+      "sha256": "9253d129623c6d1238b368a1f03b8b38bedd2926f39bd1244a0916d007a4c487"
+    },
+    {
+      "path": "x64-focused-test.log",
+      "bytes": 369,
+      "sha256": "ae6dd46b4eb2a7514b882bd765b865d1574d587e8962201f8b1c2c2087e8d339"
+    },
+    {
+      "path": "x64-integration.log",
+      "bytes": 8905,
+      "sha256": "72607db57f59ed04205c3f11b941aa1ce45606a916392c66f1fce2df569c2dc1"
+    },
+    {
+      "path": "x64-integration.xml",
+      "bytes": 19136,
+      "sha256": "48c4314ea655d47acb9660bd546ac17bc917d77b2c226588ace9e723166f07e9"
+    },
+    {
+      "path": "x64-unit.log",
+      "bytes": 120930,
+      "sha256": "cfb21a50d6d0768a669f91afe724ec4f2b570dab17c2d2f7161f63a57b07e5bc"
+    },
+    {
+      "path": "x64-unit.xml",
+      "bytes": 214698,
+      "sha256": "59b02ce162b2e9744d840270618fd5bcff333022f98a327e2a6b2de464f374e4"
+    },
+    {
+      "path": "x86-build-all.log",
+      "bytes": 37900,
+      "sha256": "5be2d5f604561d888527eb25516efe2a9ba97bac20a12708218f87f108c2fad7"
+    },
+    {
+      "path": "x86-focused-build.log",
+      "bytes": 374,
+      "sha256": "9253d129623c6d1238b368a1f03b8b38bedd2926f39bd1244a0916d007a4c487"
+    },
+    {
+      "path": "x86-focused-test.log",
+      "bytes": 369,
+      "sha256": "7ac9ea5f50ce60bde17fc351df6adb2b32d9b251f8fdc867142c9a3c40976680"
+    },
+    {
+      "path": "x86-integration.log",
+      "bytes": 8905,
+      "sha256": "8de401a2f48a2f54a36a42e2312327d262c9b0ddd70aa06a6b7d2fd65cf89504"
+    },
+    {
+      "path": "x86-integration.xml",
+      "bytes": 19145,
+      "sha256": "0eafed631aec3657e7056c8758d62ff4c0bd911af7e7bb0088d9f6058d01285b"
+    },
+    {
+      "path": "x86-unit.log",
+      "bytes": 120929,
+      "sha256": "395b9f2e2b6ae176a9b79e398ca32dd834985aee9274f906e21b6fe328c4413a"
+    },
+    {
+      "path": "x86-unit.xml",
+      "bytes": 215075,
+      "sha256": "f46c5c3ea3f2482761eeaae99040c3afdf6837b471b7a6059fa79ddddb9b2e57"
+    }
+  ],
+  "ownership": "Task-owned qualification scripts, logs and JUnit reports; native driver and publication processes exited before cleanup.",
+  "apply": [
+    {
+      "Target": "t594-s36",
+      "Bytes": 849808,
+      "Files": 26,
+      "Deleted": true
+    }
+  ],
+  "preview": [
+    {
+      "Target": "t594-s36",
+      "Bytes": 849808,
+      "Files": 26,
+      "Deleted": false
+    }
+  ],
+  "task": "T594 S36"
+}
