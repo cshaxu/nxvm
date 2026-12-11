@@ -1,23 +1,18 @@
 # M5 T594 - Shared x86 execution architecture and latency
 
-S52 closed at ad6d24cb2. S53 qualification and sixteen-product publication passed; scoped delivery and coordinator acceptance are pending.
+S53 is coordinator-accepted after pushed delivery b6e97ff34. No active S packet.
 T594 remains open. [Proposal](../proposals/m5-x86-execution-latency.md).
 
-| Field | Required record |
+| Progress | Evidence and boundary |
 | --- | --- |
-| Identifier Mode | Continuation NXVM M5 T594 S53, single-session coordinator/executor. |
-| Admission And Approval | Owner standing automatic admission/acceptance, instruction to integrate justified work reductions and prioritize actual PC110 startup; all Shared changes require sixteen-product qualification. S52 is verified progress, not goal completion. |
-| Objective | Integrate S52's exact local timing reuse, preserve control/time semantics and deliver fully qualified current products. |
-| Non-goals | No new API, persistent state, skipped control boundary, CPU timing change, product fast path, PGO retraining or guest firmware/media/INI/CMOS change. No new permanent test framework or unnecessary test duplication. |
-| Reference Baseline | Clean pushed ad6d24cb2 and S52 exact patch/equivalence proof. S50 full qualification and current sixteen EXEs are the pre-change baseline. |
-| Candidate Proposal | Apply +6/-2 to src/x86-core/machine/machine.c: extend existing timing-result local to one run, initialize resumed pending work from CPU and reuse its event subtotal. Keep refresh capture and all stop/reset/debug/READY/refresh/event/budget/qualification logic intact. Update the source manifest only. |
-| Files And ABI Surface | Shared src/x86-core/machine/machine.c and MANIFEST.sha256; NXVM packet/proposal/history/evidence. Receiver artifacts for six PC Apps, MyNES and MyRaidenII (16 EXEs); no App sources, public interfaces, Lib/Emulator or test source changes. |
-| Applicable Rules | NXVM guide reading set, CONTRIBUTING; shared EXECUTION/ARCHITECTURE/CODING/DOCUMENT, NXVM architecture/layout/source policy; architecture/coding governance. CPU remains timing owner; the existing local is not new persistent Machine state. |
-| Verification | Exact S52 diff review; manifests and cached x64/x86 complete registered unit/integration suites with original budgets; sixteen Release product builds/deployment/PE/version/hash checks; restore aggregate registrations. Actual released PC110 reaches pen prompt in both widths and passes pause/resume/exit with original inputs unchanged. Docs/LF/diff gates. |
-| Expected Markers | All registered suites pass without skips; all sixteen product identities verified; PC110 640x475 CRC 68a22286. Report actual runtime without inferring stable speedup from a single sample. |
-| Asset Needs | Existing external owner inputs and copied PC110 media. Preserve original INI/CMOS hashes, external media and snapshots. Current versions: PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
-| Reporting Requirements | Actual source/test/manifest diff, full qualification and publication hashes, actual receiving and limitations, immediate scoped P pushes and final clean coordinator closure. |
-| Stop Conditions | Hidden background jobs in build/t594-s53; poll live handles, do not restart on observation timeout. Build stages 1800s, suites/publication 2400s, native endpoint 300s. Retain stable Ninja/ccache and valid CPU/memory PGO profiles. Archive then preview-first clean owned scratch after exit. |
-| Exit Criteria | Exact selected patch, all required cached builds/tests/publications/receiving and owner preservation, actual diff review, archived evidence and cleanup, scoped pushed delivery and coordinator acceptance. Remaining whole-startup latency keeps T594 open. |
-| Original Owner Request | Improve generic x86 performance and actual PC110 boot to user pen-location prompt; integrate justified incremental simplifications without firmware bypass or hiding regression. |
-| Similar-Issue Sweep | S52 finite writer/control ledger is the boundary proof. Keep independent physical/observer timing captures and post-execution control edge; check no other timing snapshot gained stale cross-run lifetime. |
+| S53 integrated reduction | Source 9211a8800, +6/-2 Core Machine C and one manifest hash; existing local timing result reused without skipping any control boundary. |
+| Complete qualification | 716 unit + 48 integration tests in each architecture, 1,528 passed with zero skips; sixteen current EXEs published and hashes verified. |
+| Product delivery | MyNES 8dbd8d6df, MyRaidenII 00476cf95, six PC Apps and evidence b6e97ff34. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
+| Actual PC110 endpoint | Released x64 65.397s, x86 85.621s to 640x475 pen-location prompt CRC 68a22286; pause/resume/exit and original input preservation pass. Single observations are not a stable whole-boot speedup claim. |
+| Clean handoff | Source/artifact/input hashes checked against archived receipts; stable caches and PGO profiles retained; 330 owned temporary files removed after process exit. |
+| Owner priority | Next bounded S investigates actual MyPC110 startup to the user pen-location prompt, separating useful guest execution from redundant CPU/Core/Board work; no DIR surrogate, firmware bypass, altered media or host presentation shortcut. |
+
+[Delivery and limits](../etc/evidence/t594-s53-timing-reuse-delivery.md).
+The overall performance goal remains active; manual RDP/pen calibration was not
+part of this receiving test. Source comparisons remain no-PGO, with release PGO
+assessed separately. Admit the next packet before implementing further changes.
