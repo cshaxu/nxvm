@@ -14,7 +14,7 @@ S31 is coordinator-accepted and closed. T594 remains open; S32 is active.
 | Selected next change | Reuse an existing read-proven live device-page route during writes. Both scratch widths preserve one million device queries/writes while removing one million candidate-route lookups. Production design +5/-3, no API/state/helper. |
 | Cleanup and unchanged scope | S31 touched research documents only. All sixteen artifact hashes, original inputs and stable PGO settings remain unchanged. Formal cleanup removed 159 owned files / 300,058,886 bytes. |
 | Current artifacts | PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. Eight Apps retain their x64/x86 pairs. |
-| Remaining objective | Generic execution latency and Windows responsiveness remain open. S32 implementation and release qualification have not yet occurred. |
+| Remaining objective | Generic execution latency and Windows responsiveness remain open. S32's +5/-3 implementation is reviewed; both widths pass six focused regressions, 716 unit tests and 48 integration tests. Sixteen final artifacts are verified; scoped delivery and acceptance remain. See the [qualification](../etc/evidence/t594-s32-live-write-release.md). |
 
 ## S32 active packet
 

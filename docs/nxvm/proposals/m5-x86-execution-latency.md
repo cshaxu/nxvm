@@ -71,6 +71,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S30 | Implement audited bit-scan and descriptor reuse | Receive S29's combined two-file design, retain fault/commit boundaries, verify corrected cold-bus timing and no-PGO fixed work, then cached full double-width tests and sixteen-EXE publication. |
 | S31 | Reconcile desktop receiving and current execution hotspots after opcode reuse | Use matched no-PGO source receiving and separate unchanged release observations, then phase-specific exact-code attribution. Resolve at most two evidence-ranked generic designs with preserved boundaries and bounded experiments; no production or artifact change. |
 | S32 | Reuse the existing live-page proof during device writes | Apply S31's one-function design; retain every dynamic write query and existing failure/side-effect path. Extend existing registration tests, run cached full dual-width qualification and publish sixteen artifacts with updated release PGO. |
+| S33 | Deepen the opcode/manual audit against the integrated implementation | Continue S29's 512-slot inventory rather than recreating it. Resolve form-specific repeated work and missing evidence, distinguish architectural obligations from host implementation choices, and deliver concrete minimal designs and preservation proofs before implementation. Admit only after S32 acceptance. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -318,3 +319,39 @@ exact-text sampling and the live-write experiment are archived in the
 [reassessment](../etc/evidence/t594-s31-desktop-reassessment.md), including the
 unfavorable x64 icon subinterval. S32 is the sole receiver of the selected
 +5/-3 design; S31 changed no production source or release artifact.
+
+## Planned S33 audit depth and completion criteria
+
+The owner's renewed opcode request requires more than a dispatch inventory.
+S29 completed a mechanism-level survey and selected the changes implemented in
+S30. It did not exhaustively prove every operand, mode and exception variant.
+S33 is planned, not active while S32 release qualification runs.
+
+1. Reconcile every existing primary/0F inventory row with the final S32 source.
+   For grouped forms, explicitly identify ModRM suboperations; for shared
+   handlers, name width, addressing, prefix and profile distinctions rather
+   than counting each wrapper as an independent algorithm. Record unsupported
+   forms and NEC/FPU preservation boundaries without silently treating them as
+   certified Intel implementations.
+2. For each family, link the relevant local Intel manual section and current
+   implementation owner. Separate required reads, faults, flags and guest
+   timing from avoidable host work. Existing hidden segment state, TLBs,
+   prefetch and descriptor handoff are already implemented, not new candidates.
+3. Inspect concrete decode, address, flag, timing and checkpoint consumers for
+   repeated calculations or copies. Record a reason to retain each necessary
+   operation. Earlier rejected designs retain their evidence; reopening one
+   requires a changed design or a diagnosis of the adverse result, not a new
+   label. Table presence or an existing test name alone is not proof.
+4. Prioritize experiments using the current Windows execution evidence while
+   completing the inventory review. For each selected change, specify files,
+   estimated diff, owner, invalidation or exception boundary, and how existing
+   tests can prove it. Use matched no-PGO fixed work, final state and guest tick
+   checks when measurements are needed. Structural reductions and measured
+   speedups must be stated separately. Do not benchmark every opcode merely to
+   fill a table or use a fresh real boot for each small experiment.
+5. Finish with an explicit implemented/retain/reject/receiver disposition for
+   each researched mechanism, including unresolved evidence. Selected designs
+   must be ready for a bounded implementation receiver; no vague candidate
+   backlog or claim that a family-level survey proves every ISA combination.
+   Native Windows receiving is performed on accumulated implementation batches,
+   with release PGO assessed separately from source-level performance.

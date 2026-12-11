@@ -1394,3 +1394,6 @@ another principal document.
 - [T594 S26 timing preparation release](evidence/t594-s26-timing-preparation-release.md): net-reducing implementation, complete dual-width qualification, sixteen artifacts and both adverse/reversed desktop observations; [receipt](evidence/t594-s26-timing-preparation-release.json).
 
 - [T594 S27 desktop attribution](evidence/t594-s27-desktop-attribution.md): current native samples and dual-width repeated paging counts; active research, not a qualified optimization.
+
+
+- [T594 S32 live-write release](evidence/t594-s32-live-write-release.md): existing device-page proof reuse, full dual-width qualification and sixteen final artifacts; [receipt](evidence/t594-s32-live-write-release.json), [cleanup](evidence/t594-s32-cleanup.json).

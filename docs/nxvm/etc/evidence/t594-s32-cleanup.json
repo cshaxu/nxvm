@@ -1,0 +1,148 @@
+{
+  "target": "t594-s32",
+  "files": [
+    {
+      "path": "t594-s32/artifacts.json",
+      "bytes": 3075,
+      "sha256": "510b34ee4242aced15f4989297d462de25fd2cb69b0a024d880d9d2765ded2b3"
+    },
+    {
+      "path": "t594-s32/collect.py",
+      "bytes": 4565,
+      "sha256": "021fd82d68b360551ff9bd9b79845fa6dbb14f1ff200c0b70ee1c7833368d242"
+    },
+    {
+      "path": "t594-s32/final-deploy.log",
+      "bytes": 1424,
+      "sha256": "9880d060beadb25248dd371b8895b66db57919a8d9c2c412cb76db5f4ff406ce"
+    },
+    {
+      "path": "t594-s32/publish-sixteen.log",
+      "bytes": 31174,
+      "sha256": "0f4a80c1d1483134b7e9abab50e49c4f70aba5bcbdff2a68f5d09d799abd1d48"
+    },
+    {
+      "path": "t594-s32/qualify.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "t594-s32/qualify.out",
+      "bytes": 521,
+      "sha256": "94b80961a0828b8d5771d588b10518049788a3c676411542da38d2cca369533e"
+    },
+    {
+      "path": "t594-s32/qualify.py",
+      "bytes": 3368,
+      "sha256": "a18f50b0e5ee010ea51cb9e71bdb334f792bbc0b6c3e19e1e20c475e2e134380"
+    },
+    {
+      "path": "t594-s32/steps.json",
+      "bytes": 1594,
+      "sha256": "782db9548bcb4acf6f3c8f1e8cdba8d7bcc8c3753b88c4cf5d6e21015779b86e"
+    },
+    {
+      "path": "t594-s32/x64-build-all.log",
+      "bytes": 48723,
+      "sha256": "f4236c48dd9a89734a472729e98e37c66524d7bd9ae3da41587fc327ab650231"
+    },
+    {
+      "path": "t594-s32/x64-configure-no-pgo.log",
+      "bytes": 586,
+      "sha256": "6212c79856c72559706238e56ca3fb1f38fe11f7682bce6356a4d7cb1db9b058"
+    },
+    {
+      "path": "t594-s32/x64-configure-pgo.log",
+      "bytes": 586,
+      "sha256": "7e4156553da5b4a208076c5060500fc490c9f2baa75091db56c42d929b74cfe4"
+    },
+    {
+      "path": "t594-s32/x64-focused-build.log",
+      "bytes": 1026,
+      "sha256": "1643109179846552d0d392571d6468a2fd31014cf3f214eeadf9d8a636eb73ec"
+    },
+    {
+      "path": "t594-s32/x64-focused-tests.log",
+      "bytes": 1138,
+      "sha256": "52281fc204a25a294e0485c6cb0dc5492ca82c5c402412faadd6aef7b92ad3ed"
+    },
+    {
+      "path": "t594-s32/x64-integration.log",
+      "bytes": 8905,
+      "sha256": "db7280b5307bf4ac32a0ec3212f3f925bb2c3b8c6ffdf582c0b89ea15c7cdd5e"
+    },
+    {
+      "path": "t594-s32/x64-integration.xml",
+      "bytes": 19144,
+      "sha256": "8eba6d32a4c21a39f86382440fe8b6a8d9840e15917729ad17dbd3cedd8fb24c"
+    },
+    {
+      "path": "t594-s32/x64-train-pgo.log",
+      "bytes": 70,
+      "sha256": "cdd654fcffff759972ea78d5ae23da6eb16fc6bf365292c06494fa8b4ebe32b1"
+    },
+    {
+      "path": "t594-s32/x64-unit.log",
+      "bytes": 120930,
+      "sha256": "7e1d40246cc0ee4e035b2f2fe4a53cc352c5d114c6cb68759c95f72788af552b"
+    },
+    {
+      "path": "t594-s32/x64-unit.xml",
+      "bytes": 214630,
+      "sha256": "7db7e4278aba398f5148402774571e968867914b3beaa5994fe90e3b77744dc3"
+    },
+    {
+      "path": "t594-s32/x86-build-all.log",
+      "bytes": 48723,
+      "sha256": "5338ad64f412b5a4d508947010154917392294deb614f7245bcc9d5915beee29"
+    },
+    {
+      "path": "t594-s32/x86-configure-no-pgo.log",
+      "bytes": 586,
+      "sha256": "cd5a20c9ed28c787e879bccd85803de221e529c1cf7964ef06304890b82b232e"
+    },
+    {
+      "path": "t594-s32/x86-configure-pgo.log",
+      "bytes": 586,
+      "sha256": "7e505d90c3d8d12cd2a2e1f9348d4b386a9524fde5eedbd57333e155dffc7893"
+    },
+    {
+      "path": "t594-s32/x86-focused-build.log",
+      "bytes": 1026,
+      "sha256": "25bc4520c0772d569c260b6a1b3442df16f18f876381fb1b7f5a187251b018bc"
+    },
+    {
+      "path": "t594-s32/x86-focused-tests.log",
+      "bytes": 1138,
+      "sha256": "97fac129ff608ba3a5767c341c9502cbc848757a1ed7881a297b51a78a1fcca1"
+    },
+    {
+      "path": "t594-s32/x86-integration.log",
+      "bytes": 8905,
+      "sha256": "bf6d3506105184a51e494282f42c58eff1ed8ce2f37a134fcea6df8cd71d87ba"
+    },
+    {
+      "path": "t594-s32/x86-integration.xml",
+      "bytes": 19146,
+      "sha256": "b01e2325f922974ebb77d7729ee43e8660b6352cf518b139610c50c4ca52dc79"
+    },
+    {
+      "path": "t594-s32/x86-train-pgo.log",
+      "bytes": 70,
+      "sha256": "35881bc1ed83c24f7383672af12c8d838e3408f1a86f7ec635e26f90049d551d"
+    },
+    {
+      "path": "t594-s32/x86-unit.log",
+      "bytes": 120929,
+      "sha256": "c7b1ea9539b164a64c6bd400330ead4216d39c9f163f95b97663f9f73492733b"
+    },
+    {
+      "path": "t594-s32/x86-unit.xml",
+      "bytes": 215069,
+      "sha256": "f2ec2997f274c10e0ef8f541e5ea179b0aa05ba327e5e0ea551000dcb5a2fc2a"
+    }
+  ],
+  "count": 28,
+  "bytes": 877637,
+  "status": "previewed and deleted after verified task exit"
+}

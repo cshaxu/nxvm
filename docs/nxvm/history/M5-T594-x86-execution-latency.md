@@ -273,7 +273,7 @@ scratch result; scope confirmation is pending. No source or release change.
 ## S4 P16 acceptance and closure
 
 Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
-artifact/verification delivery P13â€“P15 (3917b053d, ba65dc774, 2243a35c1).
+artifact/verification delivery P13Ã¢â‚¬â€œP15 (3917b053d, ba65dc774, 2243a35c1).
 The coordinator reviewed the actual X86 Core source, tests and manifests;
 only the raw lower bound, existing replacement order and exact identity
 clock conversion changed. Both widths passed 717 unit and 48 integration
@@ -999,3 +999,15 @@ the x64 icon-only negative observation remains explicit. S31 closes. S32 is
 admitted to install the existing live-page write proof through the single span
 resolver, extend owned regressions and deliver full cached double-width tests
 and sixteen rebuilt artifacts. T594's broader latency objective remains open.
+
+
+### S32 qualified delivery
+
+The selected live-page write reuse is implemented without new interfaces,
+state or helpers. Production +5/-3, existing test +39/-4; both manifests are
+updated. Both widths pass six focused regressions, 716 unit tests and 48
+integration tests. All sixteen final EXEs are verified after publication and
+full-build refresh. The [qualification](../etc/evidence/t594-s32-live-write-release.md)
+records exact hashes, test cases, retained semantics and cleanup. The next
+planned S33 deepens S29's opcode inventory; it is not admitted before S32
+acceptance. T594 remains open.
