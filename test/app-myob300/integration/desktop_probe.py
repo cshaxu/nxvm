@@ -70,6 +70,7 @@ def native():
         (user, 'GetWindowThreadProcessId', W.DWORD, [W.HWND, C.POINTER(W.DWORD)]),
         (user, 'GetWindowTextW', C.c_int, [W.HWND, W.LPWSTR, C.c_int]),
         (user, 'IsWindowVisible', W.BOOL, [W.HWND]),
+        (user, 'PostMessageW', W.BOOL, [W.HWND, W.UINT, W.WPARAM, W.LPARAM]),
         (user, 'GetClientRect', W.BOOL, [W.HWND, C.POINTER(W.RECT)]),
         (user, 'GetDC', W.HDC, [W.HWND]),
         (user, 'ReleaseDC', C.c_int, [W.HWND, W.HDC]),
@@ -198,6 +199,7 @@ def observe(args, executable):
         original = window()[0]
         previous_crc = None
         next_frame = 0.0
+        launch_time = None
         while time.perf_counter() - start < args.seconds:
             if kernel.WaitForSingleObject(process.handle, 0) == 0:
                 raise RuntimeError('Product exited during observation')
@@ -229,8 +231,19 @@ def observe(args, executable):
                     png(args.work / f'frame-{len(rows):04}.png', width, height, pixels)
                     print(json.dumps(row), flush=True)
                     previous_crc = width, height, crc
-                if width == 640 and height == 480 and crc == args.complete_crc:
-                    result['endpoint'] = 'requested_pixel_checkpoint'
+                if width == 640 and height == 480 and crc == args.complete_crc and launch_time is None:
+                    if not args.launch_selected:
+                        result['endpoint'] = 'requested_pixel_checkpoint'
+                        break
+                    cpu, cycles = counters()
+                    launch_time = time.perf_counter()
+                    result['launch'] = dict(wall_ms=round((launch_time - start) * 1000),
+                        cpu_ms=cpu - initial_cpu, cycles=cycles - initial_cycles,
+                        input='injected Window Enter make/break; not physical or RDP input')
+                    require(user.PostMessageW(hwnd, 0x100, 13, 1 | (0x1c << 16)), 'Enter make')
+                    require(user.PostMessageW(hwnd, 0x101, 13, 1 | (0x1c << 16) | (3 << 30)), 'Enter break')
+                if launch_time is not None and time.perf_counter() - launch_time >= 30:
+                    result['endpoint'] = 'post_launch_observation_limit'
                     break
             time.sleep(0.01 if args.sample_rip else 0.3)
         if sampler:
@@ -274,9 +287,13 @@ def main():
     parser.add_argument('--seconds', type=int, default=180)
     parser.add_argument('--complete-crc', help='CRC32 of the documented 640x480 icon region')
     parser.add_argument('--sample-rip', action='store_true', help='sample the x64 CPU-active host thread; changes timing')
+    parser.add_argument('--launch-selected', action='store_true',
+        help='at the pixel checkpoint inject Enter, then observe for 30 seconds; does not assert launch completion')
     args = parser.parse_args()
     if not 1 <= args.seconds <= 300:
         parser.error('--seconds must be 1..300')
+    if args.launch_selected and not args.complete_crc:
+        parser.error('--launch-selected requires --complete-crc')
     args.work = args.work.resolve()
     sources = {n: getattr(args, n).resolve(strict=True) for n in ('exe', 'ini', 'card', 'disk', 'cmos')}
     if args.sample_rip:
@@ -313,7 +330,8 @@ def main():
         (args.work / 'result.json').write_text(json.dumps(result, indent=2) + '\n', newline='\n')
     if not result['inputs_unchanged']:
         raise RuntimeError('An original input changed during observation')
-    if args.complete_crc and result['endpoint'] != 'requested_pixel_checkpoint':
+    expected = 'post_launch_observation_limit' if args.launch_selected else 'requested_pixel_checkpoint'
+    if args.complete_crc and result['endpoint'] != expected:
         raise RuntimeError('Requested pixel checkpoint was not reached')
 
 

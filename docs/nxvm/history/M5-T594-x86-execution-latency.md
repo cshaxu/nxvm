@@ -1160,3 +1160,28 @@ remain explicit. Recomputed sixteen artifact, three source and eleven input
 hashes match. Scratch absence and documentation/LF/whitespace gates are verified.
 S38 closes under standing automatic acceptance. T594 stays open; S39 receives
 pointer displacement-versus-latency and Windows program-launch investigation.
+
+### S39 research delivery
+
+The owner's clarification prioritizes generic Windows execution throughput;
+mouse sensitivity calibration is not the task's main objective. The S38 release
+reaches the complete desktop at 66.987 seconds wall / 65.109 seconds CPU in one
+unsampled x64 observation. A separate sampled Window-Enter launch reaches Word's
+splash and Document1; CPU execution, memory routes and scheduling remain hot.
+Sampling is not a performance comparison, and no physical RDP input or complete
+application responsiveness qualification is claimed.
+
+The selected CPU-only design reuses the prepared TLB way with a valid/tag guard
+and ordinary-search fallback: +12/-8, no public API or persistent-state growth.
+Original and candidate objects pass twelve existing TLB/paging/cache fixture
+runs on both widths. Four additional temporary fixture runs cover twelve
+crossing-page invalidation cases. Eight unprofiled fixed-work runs agree on
+300,000 instructions, checksum 27,000,000 and 1,200,000 guest ticks; short timings
+do not prove a speedup. The structural reduction is selected under the owner's
+incremental optimization criterion, not presented as a solution to Windows speed.
+
+Only the existing App desktop diagnostic gains an optional launch observation
+(+21/-3); production, Shared tests and sixteen release artifacts are unchanged.
+See [research and design](../etc/evidence/t594-s39-windows-throughput.md).
+S40 is the implementation receiver after S39 acceptance. Research gates,
+cleanup and coordinator acceptance are recorded separately before closure.

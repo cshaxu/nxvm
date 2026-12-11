@@ -1,0 +1,30 @@
+--- a/src/x86-core/cpu/cpu_instructions.c
++++ b/src/x86-core/cpu/cpu_instructions.c
+@@ -800 +800 @@
+-    lib_u32 linear, lib_u32 physical, lib_u32 attributes)
++    lib_u32 linear, lib_u32 physical, lib_u32 attributes, lib_u8 way)
+@@ -803 +803,5 @@
+-    lib_u8 way = _kma_tlb_way(context, linear);
++
++    /* A preceding page commit may have replaced the prepared hit. */
++    if (way >= X86_CPU_TLB_WAYS || !context->tlb[set][way].valid ||
++        context->tlb[set][way].linear != (linear & VCPU_CR3_BASE))
++        way = _kma_tlb_way(context, linear);
+@@ -894 +898 @@
+-    lib_bool tlb_hit;
++    lib_u8 tlb_way;
+@@ -964 +968 @@
+-    *translation = (t_kma_linear_translation) {0};
++    *translation = (t_kma_linear_translation) {.tlb_way = X86_CPU_TLB_WAYS};
+@@ -1000 +1004 @@
+-            translation->tlb_hit = LIB_TRUE;
++            translation->tlb_way = way;
+@@ -1106 +1110 @@
+-    if (translation->tlb_hit)
++    if (translation->tlb_way < X86_CPU_TLB_WAYS)
+@@ -1109 +1113 @@
+-            translation->attributes);
++            translation->attributes, translation->tlb_way);
+@@ -1135 +1139 @@
+-        translation->attributes | (write ? 0x40u : 0u));
++        translation->attributes | (write ? 0x40u : 0u), X86_CPU_TLB_WAYS);

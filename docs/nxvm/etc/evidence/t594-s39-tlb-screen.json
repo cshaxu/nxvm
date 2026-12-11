@@ -1,0 +1,406 @@
+{
+  "tlb-screen.json": [
+    {
+      "label": "x64 reference compile (no PGO/LTO)",
+      "seconds": 13.136902400001418,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference link x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.24216980001074262,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference run x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.1287253000191413,
+      "exit_code": 0,
+      "stdout": "CPU:TLB:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference link x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.2210633000067901,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference run x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.12226520001422614,
+      "exit_code": 0,
+      "stdout": "CPU-EXECUTION-PAGING:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference link x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.13039959999150597,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference run x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.17969859999720939,
+      "exit_code": 0,
+      "stdout": "CPU cache state and access: OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate compile (no PGO/LTO)",
+      "seconds": 11.353865399985807,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate link x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.23067459999583662,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate run x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.1330149999994319,
+      "exit_code": 0,
+      "stdout": "CPU:TLB:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate link x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.2332213000045158,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate run x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.24329630000283942,
+      "exit_code": 0,
+      "stdout": "CPU-EXECUTION-PAGING:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate link x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.2749358000000939,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate run x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.35722829998121597,
+      "exit_code": 0,
+      "stdout": "CPU cache state and access: OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference compile (no PGO/LTO)",
+      "seconds": 19.04044780001277,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference link x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.3293732999882195,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference run x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.1272101000067778,
+      "exit_code": 0,
+      "stdout": "CPU:TLB:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference link x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.2580487999948673,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference run x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.10088730001007207,
+      "exit_code": 0,
+      "stdout": "CPU-EXECUTION-PAGING:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference link x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.2592581000062637,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference run x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.3375256999861449,
+      "exit_code": 0,
+      "stdout": "CPU cache state and access: OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate compile (no PGO/LTO)",
+      "seconds": 19.266001999989385,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate link x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.25224890001118183,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate run x86-core-test-cpu-cpu_tlb.exe",
+      "seconds": 0.09109870000975206,
+      "exit_code": 0,
+      "stdout": "CPU:TLB:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate link x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.24151369999162853,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate run x86-core-test-cpu-cpu_execution_paging.exe",
+      "seconds": 0.08056990001932718,
+      "exit_code": 0,
+      "stdout": "CPU-EXECUTION-PAGING:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate link x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.273728400003165,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate run x86-core-test-cpu-cpu_cache.exe",
+      "seconds": 0.31485710002016276,
+      "exit_code": 0,
+      "stdout": "CPU cache state and access: OK\n",
+      "stderr": ""
+    }
+  ],
+  "tlb-stale-screen.json": [
+    {
+      "label": "x64 stale compile",
+      "seconds": 1.9145531000103801,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference stale link",
+      "seconds": 0.2868325999879744,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference stale run",
+      "seconds": 0.18215190002229065,
+      "exit_code": 0,
+      "stdout": "TLB:STALE-PREPARED-HIT:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate stale link",
+      "seconds": 0.2761389999941457,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate stale run",
+      "seconds": 0.17964250000659376,
+      "exit_code": 0,
+      "stdout": "TLB:STALE-PREPARED-HIT:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 stale compile",
+      "seconds": 2.0950621999800205,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference stale link",
+      "seconds": 0.34606159999384545,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference stale run",
+      "seconds": 0.09749999997438863,
+      "exit_code": 0,
+      "stdout": "TLB:STALE-PREPARED-HIT:OK\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate stale link",
+      "seconds": 0.2940050000033807,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate stale run",
+      "seconds": 0.10412019997602329,
+      "exit_code": 0,
+      "stdout": "TLB:STALE-PREPARED-HIT:OK\n",
+      "stderr": ""
+    }
+  ],
+  "tlb-work-screen.json": [
+    {
+      "label": "x64 fixed-work compile",
+      "seconds": 1.7069122999964748,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference fixed-work link",
+      "seconds": 0.27604380002594553,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference fixed-work run",
+      "seconds": 0.3165168999985326,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate fixed-work link",
+      "seconds": 0.27758740002173,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate fixed-work run",
+      "seconds": 0.31622899998910725,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate fixed-work link",
+      "seconds": 0.23977459999150597,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 candidate fixed-work run",
+      "seconds": 0.3139497000083793,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference fixed-work link",
+      "seconds": 0.23444969998672605,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x64 reference fixed-work run",
+      "seconds": 0.3120450999995228,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 fixed-work compile",
+      "seconds": 3.295167699980084,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference fixed-work link",
+      "seconds": 0.2808239000150934,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference fixed-work run",
+      "seconds": 0.28067639999790117,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate fixed-work link",
+      "seconds": 0.26977449998958036,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate fixed-work run",
+      "seconds": 0.2795322999882046,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate fixed-work link",
+      "seconds": 0.2598594999872148,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 candidate fixed-work run",
+      "seconds": 0.28708549999282695,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference fixed-work link",
+      "seconds": 0.2470245000149589,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "x86 reference fixed-work run",
+      "seconds": 0.23350039997603744,
+      "exit_code": 0,
+      "stdout": "instructions=300000 checksum=27000000 ticks=1200000\n",
+      "stderr": ""
+    }
+  ],
+  "hashes": {
+    "src\\x86-core\\cpu\\cpu_instructions.c": "9db694836de85c5fe840b9d6356affad4c12ea71a3db84b7bdddff36db14294e",
+    "build\\t594-s39\\cpu_instructions_candidate.c": "6a1f57863fd49dbef85984db25a0836217db255b88117309a26c0c59ced3a773",
+    "build\\t594-s39\\tlb_stale_screen.c": "d7e26829e7ae6a0d8bfd3d31fe3c5f0a255bdb9564f42fca89e8ec9d013ebfb2",
+    "build\\t594-s39\\tlb_work_screen.c": "ab099a2523e2c0ce72482d6f0ab3c245419d9673208db949d3a0b771594a0458"
+  }
+}

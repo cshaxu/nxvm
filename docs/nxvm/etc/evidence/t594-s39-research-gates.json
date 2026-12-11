@@ -1,0 +1,60 @@
+{
+  "baseline": "0b5772c81",
+  "unchanged_hashes": {
+    "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+    "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+    "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+    "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+    "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+    "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+    "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+    "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+    "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+    "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+    "src/x86-core/cpu/cpu_instructions.c": "9db694836de85c5fe840b9d6356affad4c12ea71a3db84b7bdddff36db14294e",
+    "src/x86-core/machine/retirement_observation_interface.c": "a3410805377cad404caa19b7aaf2d85c2512905e5955b84a8419b03c501f425b",
+    "src/x86-core/MANIFEST.sha256": "9171e2de169d7bd01d8ad6b5cd41ee3ba8d97a21e5587f6669a9b5777daa9c34",
+    "assets/my5160/my5160_0_5_0594_x64.exe": "08257f1c424839baed75fe7ef08d439927745867deb63374c7a1835bb250cbab",
+    "assets/my5160/my5160_0_5_0594_x86.exe": "e1d22b91cfdf63a91e687fc2649876287ad43aa941b69a2a8a53563f6d5d6072",
+    "assets/my5170/my5170_0_5_0594_x64.exe": "72b661da5386929841893f62027134092d86d11e2fef8b62bc2df559e3a63945",
+    "assets/my5170/my5170_0_5_0594_x86.exe": "a92936c97d5cea5a35d73078ca657006363035165396ef1e209c8f7180034ff4",
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe": "23956c301aae0bf83f8d453e7bdcf4fc0f3077ccb6b3e20ae4cc4b27ad0113d6",
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe": "5be5704fc0d40a6cf4048516015b0709a8183c28359d8fd2a7940f67da39c041",
+    "assets/mynes/mynes_0_0_0044_x64.exe": "3c2f88ec44464c4e88643b3d2885d30607bbea1cd4031770ba2304d7055a9591",
+    "assets/mynes/mynes_0_0_0044_x86.exe": "fd9b9029d2a87f046a9a081f9819e59d6bd3d2b66768a342c5dda5b1732e5371",
+    "assets/myob300/myob300_0_5_0594_x64.exe": "4349fec6bd12d76d6906f80cb4e8c163f30b3d6196586f56e443de6f8d2fd0ba",
+    "assets/myob300/myob300_0_5_0594_x86.exe": "c8058e05bbebd8baef88b8c8ec3090bf4a8040fe4292ff93611b97bc57de7fe1",
+    "assets/mypc110/mypc110_x64.exe": "78446d698fcd9806908ad9d5f3380e17c02f917de2aa0fa14fd9deca84992d7d",
+    "assets/mypc110/mypc110_x86.exe": "05e52f8e927d9acbcc15b715a92b6c3865bbbcf8b3bb83c029e6239c231bfdb5",
+    "assets/myraidenii/myraidenii_0_0_0007_x64.exe": "0576d45c1e8564cc4c3ded6acff7e636f2b59d2774125a90c5108bf672c233a5",
+    "assets/myraidenii/myraidenii_0_0_0007_x86.exe": "07516d100f37b455664ac9db9c3fd26eeeb50be896284bafbf8f7631af55fac5",
+    "assets/nxvm/nxvm_0_5_0594_x64.exe": "57081f19c8745941147a651e336b7665950dcce627e9528f07540a4c8442623b",
+    "assets/nxvm/nxvm_0_5_0594_x86.exe": "19f1451834a29dd1883d4a1216982018cca7401397bb3c913432a3b764204e6c"
+  },
+  "python_syntax": "pass",
+  "production_and_artifacts_unchanged": true,
+  "checks": [
+    {
+      "name": "documentation",
+      "exit_code": 0,
+      "seconds": 0.7812698000052478,
+      "stdout": "Documentation governance checks passed for nxvm.\n",
+      "stderr": ""
+    },
+    {
+      "name": "line-endings",
+      "exit_code": 0,
+      "seconds": 3.543271599977743,
+      "stdout": "Test project O:/repos.hobby/nxvm/build/.ninja/gcc-x64-release\n    Start 132: repository.line-endings\n1/1 Test #132: repository.line-endings ..........   Passed    2.96 sec\n\n100% tests passed, 0 tests failed out of 1\n\nLabel Time Summary:\nrepository    =   2.96 sec*proc (1 test)\nunit          =   2.96 sec*proc (1 test)\n\nTotal Test time (real) =   3.47 sec\n",
+      "stderr": ""
+    },
+    {
+      "name": "whitespace",
+      "exit_code": 0,
+      "seconds": 0.09247639999375679,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}
