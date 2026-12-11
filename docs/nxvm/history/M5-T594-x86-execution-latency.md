@@ -1194,3 +1194,21 @@ extension, preserved sample limitations, passing research gates and removal of
 all owned scratch. S39 closes under standing acceptance. S40 receives the exact
 private TLB-way design and its minimal existing-fixture regression, with complete
 cached double-width qualification and sixteen publications required before closure.
+
+### S40 delivery
+
+The prepared-TLB-way design is integrated at the existing CPU owner: production
++12/-8, the existing TLB fixture +34/-0, and two one-line manifest updates.
+There is no public ABI, persistent-state, timing or App implementation change.
+The retained slot is validated before reuse; misses or changed slots use the
+existing lookup and replacement path. Crossing-page invalidation is exercised
+through real instruction dispatch for 386, AM386SXLV and 486.
+
+Both cached Release builds pass with refreshed source-matched PGO. Each width
+passes all 716 unit and 48 integration tests without failures or skips; exact
+test names match registration and S38. All sixteen final publications pass
+PE/version/hash checks, and eleven owner inputs remain unchanged. See the
+[actual-change review and receipts](../etc/evidence/t594-s40-prepared-tlb-way.md).
+Structural repeated-work reduction is distinguished from a measured speedup;
+this paging optimization is not claimed to fix Windows standard-mode throughput.
+Coordinator acceptance follows pushed delivery and scratch cleanup.
