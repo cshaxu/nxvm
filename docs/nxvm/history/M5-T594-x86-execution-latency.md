@@ -1606,3 +1606,21 @@ Permanent source/test/assets are unchanged (1,513 hashes). Owned tasks exited;
 461 reviewed scratch files (56,308,770 bytes) were preview-first removed;
 stable caches and profiles remain. Docs/LF/diff gates and actual research-diff
 review precede scoped research delivery. Coordinator review follows pushed P.
+
+### S52 coordinator acceptance
+
+Accepted pushed a02ae0d62 after reviewing the exact archived +6/-2 patch,
+writer/control ledger, existing test ownership, candidate build inputs and
+raw correctness/count/native receipts. The timing local is initialized at a
+resumed run and overwritten by each actual refresh; no control edge or live
+state owner is removed. All 40 fixture runs and nine-case dual-width output
+comparisons pass. Count instrumentation is separate from uninstrumented
+throughput; native prompt equality is not an instruction-count or calibration
+claim. The modest actual runtime difference is not called a stable speedup.
+
+All 1,513 production/test/asset hashes remain unchanged, no protected input is
+committed, and owned scratch was cleaned only after terminal processes. Docs,
+LF and diff gates pass; research HEAD matched origin/master with a clean tree.
+Standing owner automatic acceptance closes S52 and selects its candidate for
+the mandatory S53 source integration and sixteen-product qualification, not
+further indefinite screening. T594 and PC110 startup latency remain open.
