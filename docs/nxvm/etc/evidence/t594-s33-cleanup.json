@@ -1,0 +1,142 @@
+{
+  "owner": "NXVM M5 T594 S33",
+  "files": 460,
+  "bytes": 101288590,
+  "inventory_sha256": "6770ee19a3fd79c31716010d94e8529b78a50add160a79dc07db60ce189057f7",
+  "research_programs": [
+    {
+      "path": "bit_boundary.c",
+      "bytes": 3143,
+      "sha256": "1b83093728c9398c77a77f59aff73798e7deaf1409d2398a8665fd8d2c88c8f4"
+    },
+    {
+      "path": "bit_boundary.py",
+      "bytes": 3267,
+      "sha256": "b64ee68d3abef423327c8d85671c5282baa3bdd98a73167889ccffb17bd94e27"
+    },
+    {
+      "path": "bit_experiment.py",
+      "bytes": 3120,
+      "sha256": "6409d849105a96f292526733a4361fb85172a1ae82f588c37f9bc411067a6d80"
+    },
+    {
+      "path": "bit_experiment_prepare.py",
+      "bytes": 2041,
+      "sha256": "b80c479cdef48b4950e21d81586a53c5534dd4fbe223b684013d165630df1fe6"
+    },
+    {
+      "path": "bit_work.c",
+      "bytes": 2483,
+      "sha256": "6b7b0dd3c50043baca702ead2f1f364ba5e51878730fbd5fbf18bdc538740714"
+    },
+    {
+      "path": "bit_work.py",
+      "bytes": 3231,
+      "sha256": "803988c9269e0338d6584fa292025fe7cb892f373251477e0220b3c95ab688af"
+    },
+    {
+      "path": "branches_experiment.py",
+      "bytes": 3207,
+      "sha256": "cc3653d81a01463291c81d9f4be0ee1ac6445a60342fbbde322f2574b5178d1c"
+    },
+    {
+      "path": "branches_prepare.py",
+      "bytes": 2444,
+      "sha256": "8f0d50608409f2311e82dac05bb47469e595ec071ad8a60b1ae888db9d477e70"
+    },
+    {
+      "path": "div_experiment.py",
+      "bytes": 3088,
+      "sha256": "d48919c59a11ac4127330b40f6bb6388756ad5bed35a280f783c5405c417df42"
+    },
+    {
+      "path": "div_experiment_prepare.py",
+      "bytes": 1407,
+      "sha256": "13274d6a606e934b9f3c9680d6d7d6a14fc7f29694055bcffede785072279f73"
+    },
+    {
+      "path": "inventory.py",
+      "bytes": 2551,
+      "sha256": "b8e3f169ec4f0a766e25fa04afcb6c738e54528717128cb45df3ff0923f84e39"
+    },
+    {
+      "path": "iomap_experiment.py",
+      "bytes": 3166,
+      "sha256": "939b7a3fd35a813c0e15b53907a57ea4a5d8d36b62c43d220dd3e11c00eb88cd"
+    },
+    {
+      "path": "iomap_page_work.c",
+      "bytes": 2343,
+      "sha256": "2d8ab066d1c64769ca42719911817c2835df9b00cadd5d741b1551b40712595f"
+    },
+    {
+      "path": "iomap_page_work.py",
+      "bytes": 3359,
+      "sha256": "23551a3d1f926be7c43cec0969d2ca02b000a59ec2712979ece25ce91ac371d4"
+    },
+    {
+      "path": "iomap_prepare.py",
+      "bytes": 1432,
+      "sha256": "ddb7c4442e0f46547948e8f88b7ac63de74fba4af76a5ff89dad97f5b8802cf2"
+    },
+    {
+      "path": "iomap_word_experiment.py",
+      "bytes": 3186,
+      "sha256": "01e7371dcd53ae7cf809f8d17570e608a69bb678da52f78f880c85d0fbda3e40"
+    },
+    {
+      "path": "iomap_word_work.c",
+      "bytes": 4354,
+      "sha256": "6eec255ce037bd5ef24dc7e9d90a90a9d74e3380f25f305bcced2f82412e914b"
+    },
+    {
+      "path": "iomap_word_work.py",
+      "bytes": 3359,
+      "sha256": "93890f440dc3d68a7118289c4b5f9b157e39c19eb802605e329bcf18ca6f67e8"
+    },
+    {
+      "path": "iomap_work.c",
+      "bytes": 4301,
+      "sha256": "20c0b0e0cb1a20b2fdb8b6e93d8473f48d1e4b93fdd74ab23592966e1c28cc8a"
+    },
+    {
+      "path": "iomap_work.py",
+      "bytes": 3335,
+      "sha256": "ed230541a8883cc4e5f13f9244e7434786cdb3497ba6a66781de18768b169236"
+    },
+    {
+      "path": "manuals.py",
+      "bytes": 1011,
+      "sha256": "f1e73894e99c625432446d087594d9e76d549dbc107a6cc24f39f2d0b4f4f402"
+    },
+    {
+      "path": "stack_experiment.py",
+      "bytes": 4060,
+      "sha256": "a163962673130da6bd42d4d2d38fbe1cf91b491a6e298aec88d0dec623db5c1e"
+    },
+    {
+      "path": "stack_paging.c",
+      "bytes": 3887,
+      "sha256": "b9b22eae8e15718b08db9e402d60e4c3a17fa6b60f27e16db531cb81ee0dc687"
+    },
+    {
+      "path": "stack_paging.py",
+      "bytes": 3259,
+      "sha256": "797186a82e5de432a0bd85d4ca58f7031d936f79f502ba24b9af54a8ef6bec04"
+    },
+    {
+      "path": "stack_work.c",
+      "bytes": 1420,
+      "sha256": "1e2e190a8e198cc042ad24508a3f13b2d31320276b76b1b5ef8ceb75045685d0"
+    },
+    {
+      "path": "stack_work.py",
+      "bytes": 3267,
+      "sha256": "6b040b86a45d532b4134e59d88716db16c8a495c5b1a6ea8794997ebd3d7c6e6"
+    }
+  ],
+  "retained_evidence": "t594-s33-*.json, *.patch and review Markdown in this directory",
+  "process_review": "No matching research Python/compiler/executable process reported by native process inventory before cleanup",
+  "preview": "Clear-Build t594-s33: 460 files, 101288590 bytes, Deleted=False",
+  "cleanup": "Clear-Build applied; target absent; stable caches retained"
+}

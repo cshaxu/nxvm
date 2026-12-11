@@ -1,6 +1,8 @@
 # T594 S33 - Opcode and form-specific implementation audit
 
-Status: active research; no production or artifact change. Baseline `49c3f199e`.
+Status: research accepted; no production or artifact change. Baseline `49c3f199e`.
+Final dispositions and verification boundaries: [closure review](t594-s33-closure.md).
+The entries below preserve the investigation sequence; later dispositions supersede earlier leads.
 
 ## Inventory reconciliation
 

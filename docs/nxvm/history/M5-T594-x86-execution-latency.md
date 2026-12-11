@@ -1020,3 +1020,13 @@ are evidenced, final artifacts and source match the receipts, owned cleanup
 is complete, remote HEAD matches and the tracked worktree is clean. S32 closes
 under standing automatic acceptance. S33 is admitted for the deeper opcode/manual
 research defined by the proposal; no production change or release is implied.
+
+
+### S33 research acceptance
+
+Coordinator actual-change review accepts the research through `6989ae1f3` and
+its final closure record. Five screened designs are selected for S34; the first
+permission-byte draft is superseded, with both the unfavorable and correcting
+evidence retained. Production and sixteen release artifacts remain at S32.
+The [closure review](../etc/evidence/t594-s33-closure.md) maps all five criteria,
+limits the claims, and records owned cleanup. T594 remains open.

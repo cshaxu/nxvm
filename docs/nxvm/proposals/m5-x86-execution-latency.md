@@ -360,3 +360,11 @@ S33 is planned, not active while S32 release qualification runs.
 S32 is coordinator-accepted and closed at pushed delivery `a9dc58cd6`, with
 complete dual-width qualification and sixteen final artifacts. S33 is now
 admitted in CURRENT under the scope and completion criteria above.
+
+
+S33 research is coordinator-accepted: [closure review](../etc/evidence/t594-s33-closure.md).
+S34 is the next planned receiver of all five [selected designs](../etc/evidence/t594-s33-implementation-review.md):
+scalar PUSH, narrow IDIV, identical branches, BA decode and the documented 486
+permission window. It must implement the small missing durable regressions,
+qualify the combined no-PGO work and cached dual-width suites, publish sixteen
+EXEs and assess Windows receiving separately. No per-opcode benchmark expansion.
