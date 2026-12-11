@@ -926,3 +926,26 @@ S29 closes under standing automatic acceptance. S30 receives the combined
 selected design with a new active packet, minimal existing-test extensions,
 full cached dual-width qualification and sixteen-artifact publication. T594
 remains open; there is no pending owner approval.
+
+## S30 implementation delivery
+
+The [opcode reuse qualification](../etc/evidence/t594-s30-opcode-reuse.md)
+receives the complete S29 B1/D1-D3 design: bounded bit scan with result reuse
+in timing, and instruction-local descriptor handoff for direct/gated far
+transfers and task transitions. Two CPU production files change +142/-261
+(net -119); three existing tests change +51/-4 (net +47). No public interface,
+persistent cache, alternate executor, Lib/Emulator or App source changes.
+
+Both host widths pass fixed-work no-PGO comparisons with equal results, the
+focused twelve-test group, all 716 unit tests and all 48 integration tests.
+The corrected no-cache TSS16 penalty is 34 rather than the old duplicated 40;
+this guest-timing correction is distinguished from host throughput. The existing
+cache/fault matrix remains unchanged. Final PGO training and all sixteen
+releases pass; final hashes and PE widths are recorded. An initial stale-PGO
+rejection and existing serial-LTO warnings are retained, not suppressed.
+
+The change review preserves architectural checks and publication ordering.
+Two indentation-only corrections were followed by final publication; all
+expressions and line numbers remain the same as the tested implementation.
+No new Windows desktop latency or physical RDP measurement is claimed. S30
+awaits coordinator acceptance of its scoped delivery; T594 remains open.

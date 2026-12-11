@@ -1,0 +1,375 @@
+{
+  "status": "Qualified final sixteen-artifact delivery; coordinator acceptance pending",
+  "focused": {
+    "steps": [
+      {
+        "architecture": "x64",
+        "phase": "configure",
+        "exit": 0,
+        "seconds": 6.548141600011149,
+        "log": "x64-configure.log"
+      },
+      {
+        "architecture": "x64",
+        "phase": "build",
+        "exit": 0,
+        "seconds": 22.12189340000623,
+        "log": "x64-build.log"
+      },
+      {
+        "architecture": "x64",
+        "phase": "test",
+        "exit": 0,
+        "seconds": 4.856455400004052,
+        "log": "x64-test.log"
+      },
+      {
+        "architecture": "x86",
+        "phase": "configure",
+        "exit": 0,
+        "seconds": 7.208180799992988,
+        "log": "x86-configure.log"
+      },
+      {
+        "architecture": "x86",
+        "phase": "build",
+        "exit": 0,
+        "seconds": 23.87886629998684,
+        "log": "x86-build.log"
+      },
+      {
+        "architecture": "x86",
+        "phase": "test",
+        "exit": 0,
+        "seconds": 4.923959199979436,
+        "log": "x86-test.log"
+      }
+    ],
+    "complete": true
+  },
+  "measurement": {
+    "configuration": "same Release O3/LTO configuration, PGO disabled; fixed CPU work, not desktop timing",
+    "builds": [
+      {
+        "label": "x64-base-cpu_instructions",
+        "exit": 0,
+        "seconds": 22.54562829999486,
+        "output": ""
+      },
+      {
+        "label": "x64-base-cpu_timing_model",
+        "exit": 0,
+        "seconds": 5.125610900024185,
+        "output": ""
+      },
+      {
+        "label": "x64-base-link",
+        "exit": 0,
+        "seconds": 32.181578099989565,
+        "output": ""
+      },
+      {
+        "label": "x64-candidate-link",
+        "exit": 0,
+        "seconds": 27.823996299994178,
+        "output": ""
+      },
+      {
+        "label": "x86-base-cpu_instructions",
+        "exit": 0,
+        "seconds": 20.30178400001023,
+        "output": ""
+      },
+      {
+        "label": "x86-base-cpu_timing_model",
+        "exit": 0,
+        "seconds": 4.486708099982934,
+        "output": ""
+      },
+      {
+        "label": "x86-base-link",
+        "exit": 0,
+        "seconds": 27.636302700004308,
+        "output": ""
+      },
+      {
+        "label": "x86-candidate-link",
+        "exit": 0,
+        "seconds": 28.35050090000732,
+        "output": ""
+      }
+    ],
+    "runs": [
+      {
+        "label": "x64-base-0",
+        "exit": 0,
+        "seconds": 3.0645844000100624,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      },
+      {
+        "label": "x64-candidate-1",
+        "exit": 0,
+        "seconds": 2.557090699992841,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      },
+      {
+        "label": "x64-candidate-2",
+        "exit": 0,
+        "seconds": 2.4934911000018474,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      },
+      {
+        "label": "x64-base-3",
+        "exit": 0,
+        "seconds": 2.7157501000037882,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      },
+      {
+        "label": "x86-base-0",
+        "exit": 0,
+        "seconds": 3.2594204999913927,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      },
+      {
+        "label": "x86-candidate-1",
+        "exit": 0,
+        "seconds": 2.814464900002349,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      },
+      {
+        "label": "x86-candidate-2",
+        "exit": 0,
+        "seconds": 2.473450999998022,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      },
+      {
+        "label": "x86-base-3",
+        "exit": 0,
+        "seconds": 3.242971200001193,
+        "output": "form=0 count=2000000 digest=6490a458 ticks=35125000 writes=0\nform=1 count=2000000 digest=338ecc5d ticks=111187500 writes=0\nform=2 count=2000000 digest=00000000 ticks=0 writes=2000000\n"
+      }
+    ],
+    "complete": true
+  },
+  "source_hashes": {
+    "src/x86-core/cpu/cpu_instructions.c": "d62efd6648e6ce604e9695af73bec2662a5f636b4139e28f609e1fc2b51016c9",
+    "src/x86-core/cpu/cpu_timing_model.c": "ffa7d1c4236791cb3a657958a0ed5cdfc7bef9a72ea6ac0b78262c3f253459e4",
+    "test/x86-core/cpu/cpu_bit_scan_smoke.c": "15efa03c632789453a79391796e332755e7d1b07530e2c6d532d4ce270ba57e5",
+    "test/x86-core/cpu/cpu_protected_far_smoke.c": "84edabcb9c56b97b55c7bd411dbfb5a25d3dd42b2ed7de603001e2c54caed026",
+    "test/x86-core/cpu/cpu_task_switch16_smoke.c": "dff9786ae60b2a0ac0cfffe5f322ad3bd2b4a002b624741ceec1e4d61bbe928b"
+  },
+  "initial_failure": {
+    "reason": "S28 PGO counters no longer match modified source; warning retained; PGO disabled before the successful focused build and source comparison",
+    "receipt": {
+      "steps": [
+        {
+          "architecture": "x64",
+          "phase": "build",
+          "exit": 1,
+          "seconds": 17.674244900001213,
+          "log": "x64-build.log"
+        }
+      ]
+    },
+    "log_sha256": "7e0ace76e9a4e505d122039c52143616042cf1c2c50b56e12a9dbe7a4aea0f94"
+  },
+  "workload_sha256": "49658aa294300bca626f95d9430bd72b170027d8803e7c3fa1f563651259260c",
+  "artifacts": {
+    "assets/my5160/my5160_0_5_0594_x64.exe": {
+      "sha256": "7d859a57983eadd44d6c1f5bbfb8fddc7bdfd47acf76f15a7d1b27f37efd066c",
+      "bytes": 1508581,
+      "architecture": "x64"
+    },
+    "assets/my5160/my5160_0_5_0594_x86.exe": {
+      "sha256": "70fec217077e1cc04ccbd215dbf53106ed89373768c3cf90fc59b2bccc07e201",
+      "bytes": 1632997,
+      "architecture": "x86"
+    },
+    "assets/my5170/my5170_0_5_0594_x64.exe": {
+      "sha256": "8dd3f709e2a1132961491a8e9e5d8be330a600dd71e8a4aa7cb70c23aad85db5",
+      "bytes": 1521155,
+      "architecture": "x64"
+    },
+    "assets/my5170/my5170_0_5_0594_x86.exe": {
+      "sha256": "f1057829ebc914ed5abe26851267af3f3a14f1e5260fb2253c05e508ee8c0674",
+      "bytes": 1646878,
+      "architecture": "x86"
+    },
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe": {
+      "sha256": "e1c3358249caa5697b1cbc83640ad766e6ff1e269e6e4f8a8a5b0bee45955312",
+      "bytes": 1509371,
+      "architecture": "x64"
+    },
+    "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe": {
+      "sha256": "9c58c12242df143f457d638f231cb9d60aea611055f289a8806aa18b429278e5",
+      "bytes": 1633613,
+      "architecture": "x86"
+    },
+    "assets/mynes/mynes_0_0_0044_x64.exe": {
+      "sha256": "3ab1e278a026ae5911040609800dadbd28770ddbbd53076bee9b787cc474dee2",
+      "bytes": 271886,
+      "architecture": "x64"
+    },
+    "assets/mynes/mynes_0_0_0044_x86.exe": {
+      "sha256": "f255dbfad56445fff3954831abadf72ed4b641fde0ad5478313fbcd09b7d7fbf",
+      "bytes": 271374,
+      "architecture": "x86"
+    },
+    "assets/myob300/myob300_0_5_0594_x64.exe": {
+      "sha256": "3d0b8394715fb097f9d755891eb19ba49f34d400e82c4e6c8306d4e0c1216089",
+      "bytes": 1473606,
+      "architecture": "x64"
+    },
+    "assets/myob300/myob300_0_5_0594_x86.exe": {
+      "sha256": "47da9b767fc2c46c41da78e639df66124569ceac3499a087d57ebbfc60f6a86f",
+      "bytes": 1592784,
+      "architecture": "x86"
+    },
+    "assets/mypc110/mypc110_x64.exe": {
+      "sha256": "c36ba427907aaaf492c85a7089bca2a922da1c992cd78f50b301a0fa207bc2f2",
+      "bytes": 3098155,
+      "architecture": "x64"
+    },
+    "assets/mypc110/mypc110_x86.exe": {
+      "sha256": "2a270083627ffda6bae34bec02fcbc12ad36fcaf0af2dd2acf7f78d47b578be2",
+      "bytes": 3229451,
+      "architecture": "x86"
+    },
+    "assets/myraidenii/myraidenii_0_0_0007_x64.exe": {
+      "sha256": "77123f44cd9763aa8ffe8432153fe71c3811cb3eb0ad411c3b6ccac524061586",
+      "bytes": 875406,
+      "architecture": "x64"
+    },
+    "assets/myraidenii/myraidenii_0_0_0007_x86.exe": {
+      "sha256": "15d3a623c749a718440dae4affdf15b03823c9396694c96542d4eca514356c7c",
+      "bytes": 935895,
+      "architecture": "x86"
+    },
+    "assets/nxvm/nxvm_0_5_0594_x64.exe": {
+      "sha256": "01792cf8f4cf3ad3ed6511c50053378d4a5b7b141edb3a5e6f9e025d9f76e09a",
+      "bytes": 1519789,
+      "architecture": "x64"
+    },
+    "assets/nxvm/nxvm_0_5_0594_x86.exe": {
+      "sha256": "f65870b57cec95e43afa8a12c18a43fe26f91e4fe799b566100d77b328f5ac99",
+      "bytes": 1645664,
+      "architecture": "x86"
+    }
+  },
+  "publication_verification": "Sixteen deployed hashes match the formal publisher log and expected PE architectures; no tracked non-EXE asset diff.",
+  "review_formatting": {
+    "published_initial_source_sha256": "779966666e2416c41bbba5de93d8761b33df1032c567240f41e6f8e19fab1879",
+    "final_source_sha256": "d62efd6648e6ce604e9695af73bec2662a5f636b4139e28f609e1fc2b51016c9",
+    "change": "Two existing protected far-transfer branches: leading indentation only; every line after lstrip and all line numbers are identical.",
+    "qualification": "Final publication passed from reviewed source; expression and line-number sequences match the full-suite input."
+  },
+  "qualification": {
+    "steps": [
+      {
+        "label": "x64-train",
+        "exit": 0,
+        "seconds": 75.58197870000731
+      },
+      {
+        "label": "x64-configure-pgo",
+        "exit": 0,
+        "seconds": 7.1718522000010125
+      },
+      {
+        "label": "x86-train",
+        "exit": 0,
+        "seconds": 80.28194840002107
+      },
+      {
+        "label": "x86-configure-pgo",
+        "exit": 0,
+        "seconds": 7.7001984999806155
+      },
+      {
+        "label": "publish-sixteen",
+        "exit": 0,
+        "seconds": 676.0384660999989
+      },
+      {
+        "label": "x64-build-all",
+        "exit": 0,
+        "seconds": 191.6514989999996
+      },
+      {
+        "label": "x64-unit",
+        "exit": 0,
+        "seconds": 327.76077300001634
+      },
+      {
+        "label": "x64-integration",
+        "exit": 0,
+        "seconds": 175.31544760000543
+      },
+      {
+        "label": "x86-build-all",
+        "exit": 0,
+        "seconds": 220.37738359998912
+      },
+      {
+        "label": "x86-unit",
+        "exit": 0,
+        "seconds": 119.36178259999724
+      },
+      {
+        "label": "x86-integration",
+        "exit": 0,
+        "seconds": 164.10678639999242
+      }
+    ],
+    "complete": true
+  },
+  "final_publication": {
+    "exit": 0,
+    "seconds": 510.0081407999969,
+    "reason": "Final publication after two indentation-only branch corrections; no expression or line number changed."
+  },
+  "full_tests": {
+    "x64-unit": {
+      "passed": 716,
+      "failed": 0,
+      "log_sha256": "3f529318a6ca414ed1a34647a0c70a1d0d7ec020d676541e7d5d14f7b708071c"
+    },
+    "x64-integration": {
+      "passed": 48,
+      "failed": 0,
+      "log_sha256": "7d0aa6158b1dbcfe63992dc7a4790211ced8d48b13dd1479412ed5b16a58b70c"
+    },
+    "x86-unit": {
+      "passed": 716,
+      "failed": 0,
+      "log_sha256": "cac7326f7524410505c7974c715289c9e6fb5c4cbb039937d0dd882f554ce47a"
+    },
+    "x86-integration": {
+      "passed": 48,
+      "failed": 0,
+      "log_sha256": "e959911c38656b435f56ad8130aa66eb6b3ba9a6329beca0138d3076b0cf1b2e"
+    }
+  },
+  "actual_diff_numstat": [
+    "2\t2\tsrc/x86-core/MANIFEST.sha256",
+    "140\t239\tsrc/x86-core/cpu/cpu_instructions.c",
+    "2\t22\tsrc/x86-core/cpu/cpu_timing_model.c",
+    "3\t3\ttest/x86-core/MANIFEST.sha256",
+    "15\t2\ttest/x86-core/cpu/cpu_bit_scan_smoke.c",
+    "20\t1\ttest/x86-core/cpu/cpu_protected_far_smoke.c",
+    "16\t1\ttest/x86-core/cpu/cpu_task_switch16_smoke.c"
+  ],
+  "unverified": [
+    "S30 native Windows desktop latency",
+    "physical RDP interaction",
+    "silicon-exact internal descriptor-cache role timing"
+  ],
+  "source_commit": "3ef403e6c9beac7e9a4c0b4e4373895ff70e6bcf",
+  "static_checks": [
+    "source and test X86 Core manifests passed",
+    "NXVM documentation governance passed",
+    "repository LF passed",
+    "git diff --check passed"
+  ],
+  "cleanup": "t594-s30-cleanup.json"
+}

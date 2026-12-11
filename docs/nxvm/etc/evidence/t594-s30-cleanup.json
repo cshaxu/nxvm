@@ -1,0 +1,364 @@
+{
+  "target": "build/t594-s30",
+  "files": [
+    {
+      "path": "archive_cleanup.py",
+      "bytes": 855,
+      "sha256": "fa9d9021b66f7f82e3c96ebf1bf58eb71c12f806c0da74e727b161d6e7da6089"
+    },
+    {
+      "path": "baseline-cpu_instructions.c",
+      "bytes": 840272,
+      "sha256": "e41438d897c4cbf8823481e523604ad6f0a4f3c04a75a0ebe3abf147069b8b66"
+    },
+    {
+      "path": "baseline-cpu_timing_model.c",
+      "bytes": 237895,
+      "sha256": "5a02d724061a1e0caef89849790939c9e49a3ffdfd37ea7f3f110172579f1ca7"
+    },
+    {
+      "path": "final-driver.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "final-driver.out",
+      "bytes": 75,
+      "sha256": "d1e96cbd5f6efc371d6c6a3f6940b2af2a7eb75d12f07d16a402290303de62b7"
+    },
+    {
+      "path": "final-publication.json",
+      "bytes": 171,
+      "sha256": "0a7207f748ef3b530f00fb00624ba5a4ca236794ebac7dbf7ab699e4c3642222"
+    },
+    {
+      "path": "final-publication.log",
+      "bytes": 30470,
+      "sha256": "83591cbd14ae02fc1642187641acf4744baf56b1c8c49aba1870b78925b86d8a"
+    },
+    {
+      "path": "final_publication.py",
+      "bytes": 1432,
+      "sha256": "0747e15cdbb7f40affebc1aeff5c8c12cfeea5a5899bd9fd35e8c037fb8b1881"
+    },
+    {
+      "path": "focused.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "focused.json",
+      "bytes": 987,
+      "sha256": "4ee6ec940b182ccc1a2a785ec1bc0eaa8db2530e02315f67ee4c86787f5b5cc5"
+    },
+    {
+      "path": "focused.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "focused.py",
+      "bytes": 1783,
+      "sha256": "a9d37a7f847cd3457d3349b71c8ac505503e3a27b8060713bee2c4f8320f6ecc"
+    },
+    {
+      "path": "initial-pgo-mismatch.json",
+      "bytes": 180,
+      "sha256": "6ddace5095435c51f4bb9c7e3390a63184efcf89acaa6a6130300250de6469b4"
+    },
+    {
+      "path": "initial-pgo-mismatch.log",
+      "bytes": 315326,
+      "sha256": "7e0ace76e9a4e505d122039c52143616042cf1c2c50b56e12a9dbe7a4aea0f94"
+    },
+    {
+      "path": "measure.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "measure.json",
+      "bytes": 3688,
+      "sha256": "819de600aaf0a1e9bc21f2cde7a78b137c7801b87eb75157f700cad1dda96d7f"
+    },
+    {
+      "path": "measure.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "measure.py",
+      "bytes": 3086,
+      "sha256": "813de68207c25f078044f4ea648b6ca91028e3625930d1d9176258b4c3519681"
+    },
+    {
+      "path": "publish-sixteen.log",
+      "bytes": 30942,
+      "sha256": "6bbec745395d6054bf72341800a88af4627a433a84d50767be89ad8ac24c7889"
+    },
+    {
+      "path": "qualification.json",
+      "bytes": 1170,
+      "sha256": "c06e33243e8a330dbcf2a8d37503c7bd43ca2b9949a055b1fcf0ad719b957607"
+    },
+    {
+      "path": "qualify.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "qualify.out",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "qualify.py",
+      "bytes": 2104,
+      "sha256": "6d37b000e87515dc79b5fa78c959a71cf7d5793546ec479c8649050e3779e803"
+    },
+    {
+      "path": "record_qualification.py",
+      "bytes": 1816,
+      "sha256": "068c4acc6ba35fa5235c26c403734a77b3aa05e7d9f31687f1571c5ef7308da5"
+    },
+    {
+      "path": "record_review.py",
+      "bytes": 1821,
+      "sha256": "cdd9a5510f5a42fcea9f5241f641f7c5d2bb62e700aebc727eea3d9874217807"
+    },
+    {
+      "path": "verify_publication.py",
+      "bytes": 1644,
+      "sha256": "925e907edcbb7240a21611cda44e1d62b9f4c015c2c83b27fe8ca4e36cd4ecdc"
+    },
+    {
+      "path": "workload.c",
+      "bytes": 1732,
+      "sha256": "49658aa294300bca626f95d9430bd72b170027d8803e7c3fa1f563651259260c"
+    },
+    {
+      "path": "x64-base-0.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x64-base-3.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x64-base-cpu_instructions.d",
+      "bytes": 4558,
+      "sha256": "e9ecf1209600fbbdf3392cf1d43d8ab4527246d9eed85f70af352f563c520848"
+    },
+    {
+      "path": "x64-base-cpu_instructions.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-cpu_instructions.obj",
+      "bytes": 1946327,
+      "sha256": "6a5bc859836eb44051f13c01def80837eeee826b0df1db0a42daa572d36414da"
+    },
+    {
+      "path": "x64-base-cpu_timing_model.d",
+      "bytes": 4505,
+      "sha256": "e00021f9bb84b695e36786c88c8d9f68c4dcfe1f26e5afaf145b83bf52222681"
+    },
+    {
+      "path": "x64-base-cpu_timing_model.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x64-base-cpu_timing_model.obj",
+      "bytes": 384174,
+      "sha256": "ead7a25cc2d26eb23043a9fa6d1c109dcc045ad20c6f490a268b41a0b7cee3bc"
+    },
+    {
+      "path": "x64-base-link.log",
+      "bytes": 152,
+      "sha256": "a65c8bae6f1a691527a9704c5bbfdeea8f73a2ae6bdbce4dfbb42f3f520e9671"
+    },
+    {
+      "path": "x64-base-workload.exe",
+      "bytes": 561697,
+      "sha256": "c52723f986b431fadec10b0b55b19a1da8d53f71eb94d979fa4b06fb46a1b630"
+    },
+    {
+      "path": "x64-build-all.log",
+      "bytes": 48723,
+      "sha256": "8682087eaf2f9b3ebb1247409d20ae43e157369509d408eda8fe22411a8e4b06"
+    },
+    {
+      "path": "x64-build.log",
+      "bytes": 1196,
+      "sha256": "1d8584b9521b28d44f4104c00b584e95f20c56cfca5356e065448c10cdc4bc73"
+    },
+    {
+      "path": "x64-candidate-1.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x64-candidate-2.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x64-candidate-link.log",
+      "bytes": 152,
+      "sha256": "a65c8bae6f1a691527a9704c5bbfdeea8f73a2ae6bdbce4dfbb42f3f520e9671"
+    },
+    {
+      "path": "x64-candidate-workload.exe",
+      "bytes": 563279,
+      "sha256": "f9f307493c8fda693ececdc31f1e65a92a1a94ba54ffcef8ab3ad23ab4cc052e"
+    },
+    {
+      "path": "x64-configure-pgo.log",
+      "bytes": 586,
+      "sha256": "8f3c1da33926b5c3aa711a3edd03773994f5c55292d7b3812d538be1e280728c"
+    },
+    {
+      "path": "x64-configure.log",
+      "bytes": 586,
+      "sha256": "2d1d12fc12c61d1299290bec7b8cdbf21525ab18534a950d293a4082a6cfa43e"
+    },
+    {
+      "path": "x64-integration.log",
+      "bytes": 8905,
+      "sha256": "7d0aa6158b1dbcfe63992dc7a4790211ced8d48b13dd1479412ed5b16a58b70c"
+    },
+    {
+      "path": "x64-test.log",
+      "bytes": 1928,
+      "sha256": "82c0d1521b4f76c79a1e2b0f184c1b7f97c222997e2f68610494d0df75bbe69b"
+    },
+    {
+      "path": "x64-train.log",
+      "bytes": 72,
+      "sha256": "51d984aed93c244dd04dcf5295541cfcdb8cb09aab809f186bad60c778d95b00"
+    },
+    {
+      "path": "x64-unit.log",
+      "bytes": 120930,
+      "sha256": "3f529318a6ca414ed1a34647a0c70a1d0d7ec020d676541e7d5d14f7b708071c"
+    },
+    {
+      "path": "x86-base-0.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x86-base-3.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x86-base-cpu_instructions.d",
+      "bytes": 4470,
+      "sha256": "46f102d616be5015747617c53fa1ea6253d0fe63a419834bab39ee84dcf41131"
+    },
+    {
+      "path": "x86-base-cpu_instructions.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-cpu_instructions.obj",
+      "bytes": 1821413,
+      "sha256": "acf353f73332d057429e3b10d684934a1c731b9cf2d417cd5b7e0a4dcdddf66b"
+    },
+    {
+      "path": "x86-base-cpu_timing_model.d",
+      "bytes": 4417,
+      "sha256": "861cd1a8e05319e220b780268ac7742e981912065c9f3bd76a9901147a5b4c47"
+    },
+    {
+      "path": "x86-base-cpu_timing_model.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "x86-base-cpu_timing_model.obj",
+      "bytes": 384967,
+      "sha256": "5a053d704eb6d8e61de214891f293f342a9fe05a179ce6c67d4751c24632987d"
+    },
+    {
+      "path": "x86-base-link.log",
+      "bytes": 152,
+      "sha256": "1d3647aa10e2acc0644af9e95008f1d994f1e1747fe5898616ecd56e60c6aef2"
+    },
+    {
+      "path": "x86-base-workload.exe",
+      "bytes": 591402,
+      "sha256": "b8a28fa771c1d6852d6ed1db181e11db840a0b2a253a61653a8e6bc08e452dab"
+    },
+    {
+      "path": "x86-build-all.log",
+      "bytes": 48887,
+      "sha256": "6e821211145dd631bc6efb864b8ba4e203f508861ff02c879f3e3b0bf73a72d1"
+    },
+    {
+      "path": "x86-build.log",
+      "bytes": 1659,
+      "sha256": "a6bfeadbd4d46f3082d950956b8bae42bab400cba7c3e21174291ba05de6122c"
+    },
+    {
+      "path": "x86-candidate-1.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x86-candidate-2.log",
+      "bytes": 186,
+      "sha256": "a34b3a2d5478fe50abe9964da440966f238c5b7ba743ca6b829ba5b57377f116"
+    },
+    {
+      "path": "x86-candidate-link.log",
+      "bytes": 152,
+      "sha256": "1d3647aa10e2acc0644af9e95008f1d994f1e1747fe5898616ecd56e60c6aef2"
+    },
+    {
+      "path": "x86-candidate-workload.exe",
+      "bytes": 588857,
+      "sha256": "c64820413604b94795052d155d9392cdcb6661d58102758778c6847a6f2a3828"
+    },
+    {
+      "path": "x86-configure-pgo.log",
+      "bytes": 586,
+      "sha256": "941646a0e54c1d0d2547b1761b3f90c9769bb6e2d474a7e45a71d0bc3d5983d0"
+    },
+    {
+      "path": "x86-configure.log",
+      "bytes": 586,
+      "sha256": "9487e19f0e382104eee61cabf910a163b9d8d8be202935809d042821b61109b0"
+    },
+    {
+      "path": "x86-integration.log",
+      "bytes": 8905,
+      "sha256": "e959911c38656b435f56ad8130aa66eb6b3ba9a6329beca0138d3076b0cf1b2e"
+    },
+    {
+      "path": "x86-test.log",
+      "bytes": 1928,
+      "sha256": "9b01efdf65bc6c7a7f7faf80353cfa096fdc087ea33e9e4fa07a48553e3e4775"
+    },
+    {
+      "path": "x86-train.log",
+      "bytes": 72,
+      "sha256": "ab0be2892afa4bee241d2fc980756a55b9e4ebbe900d55fd44ed1de2638a4f89"
+    },
+    {
+      "path": "x86-unit.log",
+      "bytes": 120929,
+      "sha256": "cac7326f7524410505c7974c715289c9e6fb5c4cbb039937d0dd882f554ce47a"
+    }
+  ],
+  "file_count": 71,
+  "bytes": 8706089,
+  "process_exit": "CIM inspection found no remaining task process after qualification and final publication completed",
+  "deleted": true
+}

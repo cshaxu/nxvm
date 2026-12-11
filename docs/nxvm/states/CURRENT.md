@@ -9,9 +9,11 @@ S29 is coordinator-accepted and closed. T594 remains open; S30 is active.
 | Research baseline | Pushed 7c44fbd6c contains the completed bounded S29 manual/opcode reuse audit, design patch and experiment receipts. No production or release changes. |
 | Selected implementation | Bit-scan/result reuse and instruction-local descriptor reuse through direct far transfers, gates and tasks; research estimate +138/-269, net -131 across two CPU files. |
 | Timing boundary | Cold no-cache TSS16 duplicate descriptor charges become 34 rather than 40; manual aggregate and existing cache/failure matrix support this correction. It is separate from host throughput. |
-| Current artifacts | Sixteen S28 releases retain their verified hashes; PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. S30 has not published replacements. |
+| Current artifacts | All sixteen final S30 EXEs are published, with verified deployed hashes and PE widths. Both widths pass 716 unit and 48 integration tests. Product versions remain PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. No tracked non-EXE asset changed. |
 | S29 qualification | Both-width finite and focused no-PGO experiments pass; existing CPU cache matrix passes. Docs/LF/diff pass, 493 scratch files / 101,383,542 bytes cleaned after exit verification. |
-| Remaining objective | Generic execution latency and Windows desktop responsiveness remain open. No S30 desktop or full-release qualification yet. |
+| Remaining objective | Generic execution latency and Windows desktop responsiveness remain open. No new S30 desktop-latency measurement is claimed. Scoped delivery and coordinator acceptance remain. |
+| S30 implementation progress | Combined design installed in two CPU files; existing three tests extended and two manifests updated. Production C +142/-261 (net -119), test C +51/-4 (net +47). Both widths pass focused tests, fixed-work no-PGO comparison, final PGO training, aggregate builds and full unit/integration suites. Final sixteen publication after two indentation-only review corrections also passes. |
+| S30 build boundary | Initial build correctly rejected stale S28 PGO counters. Original mismatch evidence retained; no-PGO receiving and final PGO qualification passed. Final publication is verified against Shared source/test commit 3ef403e6c. All owned processes exited and 71 scratch files / 8,706,089 bytes were cleaned; scoped delivery is being finalized. |
 
 ## S30 active packet
 
