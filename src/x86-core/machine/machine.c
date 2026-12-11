@@ -757,11 +757,15 @@ static lib_status x86_core_machine_execute_budget(
 
     machine->lifecycle = X86_CORE_MACHINE_RUNNING;
     {
+        x86_core_cpu_timing_result timing_result = {0};
+
+        /* A resumed retirement borrows the last completed CPU round. */
+        if (machine->cpu_retirement_wait_pending)
+            timing_result = x86_core_cpu_capture_timing(machine->executor_cpu_execution);
         while ((machine->cpu_retirement_wait_pending || budget.instructions == 0u ||
                 result->executed < budget.instructions) &&
                (budget.ticks == 0u || result->ticks < budget.ticks)) {
             const lib_bool cpu_fault_pending = machine->fault_detail != 0u;
-            x86_core_cpu_timing_result timing_result;
 
             if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
                 result->reason = X86_CORE_MACHINE_STOP_FAULT;
@@ -859,7 +863,7 @@ static lib_status x86_core_machine_execute_budget(
             }
             if (machine->cpu_retirement_wait_pending) {
                 const lib_u64 event_ticks = machine->cpu_retirement_wait_retires ?
-                    x86_core_cpu_capture_timing(machine->executor_cpu_execution).event_ticks : 0u;
+                    timing_result.event_ticks : 0u;
                 const lib_u64 retiring_ticks = machine->cpu_retirement_completion_ticks >= event_ticks ?
                     machine->cpu_retirement_completion_ticks - event_ticks : 0u;
 
