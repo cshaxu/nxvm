@@ -1410,3 +1410,18 @@ completed. HEAD matched origin/master and the worktree was clean before this
 pure closure. S46 closes under standing automatic acceptance. T594 stays open;
 S47 will investigate the remaining integrated execution-chain cost, without
 claiming PC110's overall startup latency solved.
+
+
+### S47 executor research delivery
+
+Measured the real PC110 path and the registered Core/Board scheduler chain.
+Selected a paired DMA observation/service reduction after the existing secondary
+master-clear test disproved a Core-only shortcut. Both-width executor, prefetch
+and DMA owner fixtures pass. Four million instruction probes preserve CPU state,
+16 million guest ticks and ordered DMA service, removing 3,984,375 idle callbacks.
+A single no-PGO x64 actual prompt observation changes from 87.012 to 80.274 seconds;
+this is not a repeated statistical or release-PGO claim. S48 receives the paired
+implementation, a proven empty FDC head-unload scan guard, existing-test updates
+and full publication qualification. [Evidence](../etc/evidence/t594-s47-execution-chain.md)
+records scope and limits. No permanent source, manifest or publication changes.
+Coordinator review follows pushed research delivery; T594 remains open.
