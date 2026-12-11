@@ -1,6 +1,6 @@
 # T594 S31 - Current desktop receiving and execution reassessment
 
-Status: research delivered for coordinator acceptance; no production change.
+Status: coordinator-accepted and closed at pushed research `7d9afeac2`; no production change.
 Baseline is pushed S30 closure `28a036725`; Shared source is `3ef403e6c`.
 
 ## Initial unchanged-release receiving

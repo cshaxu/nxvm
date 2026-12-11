@@ -70,6 +70,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S29 | Audit manual-defined reuse across the supported opcode matrix | Research shared mechanisms first (translation, descriptor state, fetch, memory, repetition and exception/task boundaries), then reconcile supported opcode/profile/mode/width/addressing coverage. Separate specified architectural state from optional microarchitecture and host implementation choices; produce a complete bounded ledger, evidence, minimal designs and verification before implementation batches. |
 | S30 | Implement audited bit-scan and descriptor reuse | Receive S29's combined two-file design, retain fault/commit boundaries, verify corrected cold-bus timing and no-PGO fixed work, then cached full double-width tests and sixteen-EXE publication. |
 | S31 | Reconcile desktop receiving and current execution hotspots after opcode reuse | Use matched no-PGO source receiving and separate unchanged release observations, then phase-specific exact-code attribution. Resolve at most two evidence-ranked generic designs with preserved boundaries and bounded experiments; no production or artifact change. |
+| S32 | Reuse the existing live-page proof during device writes | Apply S31's one-function design; retain every dynamic write query and existing failure/side-effect path. Extend existing registration tests, run cached full dual-width qualification and publish sixteen artifacts with updated release PGO. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -311,3 +312,9 @@ instruction-local reuse implementation, corrected cold-bus penalty, no-PGO
 fixed-work results, full dual-width suites and sixteen final artifacts.
 The whole-machine latency objective remains open; no S30 desktop speedup is
 claimed from the CPU microbenchmark.
+
+S31 research is accepted at pushed `7d9afeac2`. Matched no-PGO desktop pairs,
+exact-text sampling and the live-write experiment are archived in the
+[reassessment](../etc/evidence/t594-s31-desktop-reassessment.md), including the
+unfavorable x64 icon subinterval. S32 is the sole receiver of the selected
++5/-3 design; S31 changed no production source or release artifact.

@@ -989,3 +989,13 @@ registration test and bounded live-query failure/fallback probes. All sixteen
 artifacts and original inputs remain unchanged; stable PGO configuration was
 never altered. Formal cleanup removed 159 files / 300,058,886 bytes. Research
 does not claim implementation, full release qualification or physical RDP.
+
+### S31 accepted; S32 admitted
+
+Coordinator review accepts pushed `7d9afeac2` under the owner's standing
+automatic optimization acceptance. S31's requested receiving, exact attribution,
+matched source comparison, bounded design, verification and cleanup are present;
+the x64 icon-only negative observation remains explicit. S31 closes. S32 is
+admitted to install the existing live-page write proof through the single span
+resolver, extend owned regressions and deliver full cached double-width tests
+and sixteen rebuilt artifacts. T594's broader latency objective remains open.
