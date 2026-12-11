@@ -888,3 +888,25 @@ The owner has reported visible improvement and authorized automatic S closure.
 S28 closes through this governance push. T594 remains open; planned S29 audits
 manual-defined mechanisms and opcode coverage rather than adding per-opcode
 implementation tasks or attributing all remaining desktop time to one symptom.
+
+
+## S29 research delivery
+
+The [manual reuse audit](../etc/evidence/t594-s29-manual-reuse-audit.md)
+reconciles 512 dispatch slots with 19 mechanism families and existing regression
+owners. It selects one combined bit-scan and instruction-local descriptor reuse
+design: two production files, +138/-269 (net -131), no public API or persistent
+state. The archived patch is not installed production. Intermediate drafts are
+superseded rather than retained as parallel candidates.
+
+Dual-width no-PGO finite bit-scan, protected transfer/task and full existing CPU
+cache regressions pass. Short throughput windows and adverse samples remain in
+the evidence; no new desktop claim is made. A no-cache TSS16 probe identifies
+old duplicate descriptor charges: 40 becomes the manual aggregate 34. The role
+split remains explicitly L2; required state transfers and failure tests remain.
+
+Only NXVM records change. All sixteen S28 EXE hashes are unchanged, documentation
+and LF checks pass, and formal cleanup removes 493 files / 101,383,542 bytes after
+process exit verification. The archived research patch and receipts preserve the
+design and original probe mistakes. S29 awaits coordinator review of the pushed
+P; T594 and the desktop latency objective remain open.

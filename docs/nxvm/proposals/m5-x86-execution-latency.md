@@ -287,4 +287,16 @@ S28 publication qualification completes before S29 admission.
 S28 is coordinator-accepted and closed at delivery `1b18bc05f`. Its
 [qualification](../etc/evidence/t594-s28-386-translation.md) records full
 dual-width coverage, sixteen artifacts and matched no-PGO/release desktop
-improvement. S29 remains planned and requires its own active packet.
+improvement. S29 is admitted in CURRENT. Its
+[active mechanism audit](../etc/evidence/t594-s29-manual-reuse-audit.md)
+records the frozen opcode-family inventory and bounded candidate experiments;
+production implementation and complete S29 acceptance remain outstanding.
+
+
+S29 research delivery selects the combined two-file B1/D1-D3 design: bounded bit
+scan with timing-result reuse, plus instruction-local descriptor handoff through
+far transfers, gates and task transitions. The evidence preserves the necessary
+fault/publication order and the deliberate correction of duplicated cold-bus
+descriptor charges. S30 receives this design with existing test extensions,
+cached dual-width qualification and sixteen-EXE publication; it must not claim a
+desktop gain from the short CPU probes alone.

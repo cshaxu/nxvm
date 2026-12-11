@@ -1,0 +1,2409 @@
+{
+  "status": "S29 active research; production and release unchanged",
+  "baseline": "4b1e4b69110445d0a7bb0557f386d7dc5e9e36c4",
+  "configuration": "GCC O3, C11, no PGO, no LTO; existing narrow cpu_instructions warning exceptions",
+  "experiments": {
+    "scan": {
+      "complete": true,
+      "builds": [
+        {
+          "label": "x64-cpu",
+          "exit": 0,
+          "seconds": 1.2952984000148717
+        },
+        {
+          "label": "x64-cpu_bus",
+          "exit": 0,
+          "seconds": 0.5640370000037365
+        },
+        {
+          "label": "x64-cpu_timing",
+          "exit": 0,
+          "seconds": 1.3192403000139166
+        },
+        {
+          "label": "x64-fpu",
+          "exit": 0,
+          "seconds": 0.6548593000043184
+        },
+        {
+          "label": "x64-base-cpu_instructions",
+          "exit": 0,
+          "seconds": 22.046569299971452
+        },
+        {
+          "label": "x64-base-cpu_timing_model",
+          "exit": 0,
+          "seconds": 4.621065100014675
+        },
+        {
+          "label": "x64-scan-cpu_instructions",
+          "exit": 0,
+          "seconds": 21.84225139999762
+        },
+        {
+          "label": "x64-scan-cpu_timing_model",
+          "exit": 0,
+          "seconds": 4.524667899997439
+        },
+        {
+          "label": "x86-cpu",
+          "exit": 0,
+          "seconds": 1.1824944000109099
+        },
+        {
+          "label": "x86-cpu_bus",
+          "exit": 0,
+          "seconds": 0.6007955999812111
+        },
+        {
+          "label": "x86-cpu_timing",
+          "exit": 0,
+          "seconds": 1.3076587000105064
+        },
+        {
+          "label": "x86-fpu",
+          "exit": 0,
+          "seconds": 0.6519335999910254
+        },
+        {
+          "label": "x86-base-cpu_instructions",
+          "exit": 0,
+          "seconds": 22.47777500000666
+        },
+        {
+          "label": "x86-base-cpu_timing_model",
+          "exit": 0,
+          "seconds": 5.108329899987439
+        },
+        {
+          "label": "x86-scan-cpu_instructions",
+          "exit": 0,
+          "seconds": 21.68458970001666
+        },
+        {
+          "label": "x86-scan-cpu_timing_model",
+          "exit": 0,
+          "seconds": 4.836066599993501
+        },
+        {
+          "label": "x64-base-finite-link",
+          "exit": 0,
+          "seconds": 0.6071649999939837
+        },
+        {
+          "label": "x64-base-forms-link",
+          "exit": 0,
+          "seconds": 0.7595271999889519
+        },
+        {
+          "label": "x64-base-nominal-link",
+          "exit": 0,
+          "seconds": 3.210445999982767
+        },
+        {
+          "label": "x64-scan-finite-link",
+          "exit": 0,
+          "seconds": 0.5971202000218909
+        },
+        {
+          "label": "x64-scan-forms-link",
+          "exit": 0,
+          "seconds": 0.734295000002021
+        },
+        {
+          "label": "x64-scan-nominal-link",
+          "exit": 0,
+          "seconds": 3.4487596999970265
+        },
+        {
+          "label": "x86-base-finite-link",
+          "exit": 0,
+          "seconds": 0.6552870000014082
+        },
+        {
+          "label": "x86-base-forms-link",
+          "exit": 0,
+          "seconds": 0.7646626999776345
+        },
+        {
+          "label": "x86-base-nominal-link",
+          "exit": 0,
+          "seconds": 3.1000387000094634
+        },
+        {
+          "label": "x86-scan-finite-link",
+          "exit": 0,
+          "seconds": 0.6210991999832913
+        },
+        {
+          "label": "x86-scan-forms-link",
+          "exit": 0,
+          "seconds": 0.6931985999981407
+        },
+        {
+          "label": "x86-scan-nominal-link",
+          "exit": 0,
+          "seconds": 3.275811400002567
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base-finite",
+          "exit": 0,
+          "seconds": 0.4343539999972563,
+          "output": "SCAN cases=786432 digest=14154ac9 ticks=22464534\n"
+        },
+        {
+          "label": "x64-base-forms",
+          "exit": 0,
+          "seconds": 0.14765690002241172,
+          "output": "CPU-BIT-SCAN:OK\n"
+        },
+        {
+          "label": "x64-base-nominal",
+          "exit": 0,
+          "seconds": 3.8802459000144154,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x64-scan-finite",
+          "exit": 0,
+          "seconds": 0.4520417000167072,
+          "output": "SCAN cases=786432 digest=14154ac9 ticks=22464534\n"
+        },
+        {
+          "label": "x64-scan-forms",
+          "exit": 0,
+          "seconds": 0.15963989999727346,
+          "output": "CPU-BIT-SCAN:OK\n"
+        },
+        {
+          "label": "x64-scan-nominal",
+          "exit": 0,
+          "seconds": 3.440223099983996,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x64-base-benchmark-0",
+          "exit": 0,
+          "seconds": 0.3100325000123121,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        },
+        {
+          "label": "x64-scan-benchmark-1",
+          "exit": 0,
+          "seconds": 0.29591119999531657,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        },
+        {
+          "label": "x64-scan-benchmark-2",
+          "exit": 0,
+          "seconds": 0.2982651000202168,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        },
+        {
+          "label": "x64-base-benchmark-3",
+          "exit": 0,
+          "seconds": 0.3689952999993693,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        },
+        {
+          "label": "x86-base-finite",
+          "exit": 0,
+          "seconds": 0.5007840000034776,
+          "output": "SCAN cases=786432 digest=14154ac9 ticks=22464534\n"
+        },
+        {
+          "label": "x86-base-forms",
+          "exit": 0,
+          "seconds": 0.10753039998235181,
+          "output": "CPU-BIT-SCAN:OK\n"
+        },
+        {
+          "label": "x86-base-nominal",
+          "exit": 0,
+          "seconds": 3.577072299987776,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x86-scan-finite",
+          "exit": 0,
+          "seconds": 0.49175350001314655,
+          "output": "SCAN cases=786432 digest=14154ac9 ticks=22464534\n"
+        },
+        {
+          "label": "x86-scan-forms",
+          "exit": 0,
+          "seconds": 0.10936050000600517,
+          "output": "CPU-BIT-SCAN:OK\n"
+        },
+        {
+          "label": "x86-scan-nominal",
+          "exit": 0,
+          "seconds": 3.633703700004844,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x86-base-benchmark-0",
+          "exit": 0,
+          "seconds": 0.43472920000203885,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        },
+        {
+          "label": "x86-scan-benchmark-1",
+          "exit": 0,
+          "seconds": 0.39043060000403784,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        },
+        {
+          "label": "x86-scan-benchmark-2",
+          "exit": 0,
+          "seconds": 0.3070331999915652,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        },
+        {
+          "label": "x86-base-benchmark-3",
+          "exit": 0,
+          "seconds": 0.46565530000953004,
+          "output": "SCAN cases=1000000 digest=56c2edc5 ticks=44500000\n"
+        }
+      ]
+    },
+    "far": {
+      "complete": true,
+      "builds": [
+        {
+          "label": "x64-far-compile",
+          "exit": 0,
+          "seconds": 21.73164410001482
+        },
+        {
+          "label": "x86-far-compile",
+          "exit": 0,
+          "seconds": 22.45911110000452
+        },
+        {
+          "label": "x64-base-reads-link",
+          "exit": 0,
+          "seconds": 0.6061459000047762
+        },
+        {
+          "label": "x64-base-workload-link",
+          "exit": 0,
+          "seconds": 0.5150662000232842
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9003890999883879
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.7275234000117052
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.333301999984542
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8991370000003371
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.6619681000011042
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.5808544000028633
+        },
+        {
+          "label": "x64-far-reads-link",
+          "exit": 0,
+          "seconds": 0.5685111000202596
+        },
+        {
+          "label": "x64-far-workload-link",
+          "exit": 0,
+          "seconds": 0.4980634000094142
+        },
+        {
+          "label": "x64-far-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 1.0229544000176247
+        },
+        {
+          "label": "x64-far-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.939999700000044
+        },
+        {
+          "label": "x64-far-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.653673399996478
+        },
+        {
+          "label": "x64-far-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8727307000081055
+        },
+        {
+          "label": "x64-far-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.6419678000092972
+        },
+        {
+          "label": "x64-far-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6041703000082634
+        },
+        {
+          "label": "x86-base-reads-link",
+          "exit": 0,
+          "seconds": 0.6235108000109904
+        },
+        {
+          "label": "x86-base-workload-link",
+          "exit": 0,
+          "seconds": 0.5289939999929629
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9133731999900192
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8394178000162356
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.3482008000137284
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.9571074999985285
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.778215900005307
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6745674999838229
+        },
+        {
+          "label": "x86-far-reads-link",
+          "exit": 0,
+          "seconds": 0.5772544000064954
+        },
+        {
+          "label": "x86-far-workload-link",
+          "exit": 0,
+          "seconds": 0.5407751000020653
+        },
+        {
+          "label": "x86-far-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8924201999907382
+        },
+        {
+          "label": "x86-far-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8216193999978714
+        },
+        {
+          "label": "x86-far-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.2994398000009824
+        },
+        {
+          "label": "x86-far-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.9398137999814935
+        },
+        {
+          "label": "x86-far-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8341951000038534
+        },
+        {
+          "label": "x86-far-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.777345200011041
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base-reads",
+          "exit": 0,
+          "seconds": 0.1560278999968432,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.14977940000244416,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.1457613999955356,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.14712410001084208,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.2668085000186693,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.14559589998680167,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.2510736999975052,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-far-reads",
+          "exit": 0,
+          "seconds": 0.15976499998942018,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-far-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.1945621999911964,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-far-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.19750390000990592,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-far-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.16021319999708794,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-far-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.26765540000633337,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-far-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.15777240000898018,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-far-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.27126040001166984,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-base-workload-0",
+          "exit": 0,
+          "seconds": 0.5259527000016533,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-far-workload-1",
+          "exit": 0,
+          "seconds": 0.47948780001024716,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-far-workload-2",
+          "exit": 0,
+          "seconds": 0.3954843000101391,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-base-workload-3",
+          "exit": 0,
+          "seconds": 0.5286871999851428,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-reads",
+          "exit": 0,
+          "seconds": 0.11135420002392493,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.11066480001318268,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.1123566999740433,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.11702880001394078,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.24792640001396649,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.14433149999240413,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.11167270000441931,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-far-reads",
+          "exit": 0,
+          "seconds": 0.1068614000105299,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-far-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.11494309999397956,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-far-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.10970580001594499,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-far-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.11204609999549575,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-far-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.28725459999986924,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-far-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.12022039998555556,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-far-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.11795410001650453,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-base-workload-0",
+          "exit": 0,
+          "seconds": 0.6636975000146776,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-far-workload-1",
+          "exit": 0,
+          "seconds": 0.565563399984967,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-far-workload-2",
+          "exit": 0,
+          "seconds": 0.5293737000029068,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-workload-3",
+          "exit": 0,
+          "seconds": 0.5946416000078898,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        }
+      ]
+    },
+    "far2": {
+      "complete": true,
+      "builds": [
+        {
+          "label": "x64-base-reads-link",
+          "exit": 0,
+          "seconds": 0.5792680000013206
+        },
+        {
+          "label": "x64-base-workload-link",
+          "exit": 0,
+          "seconds": 0.512197699979879
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9033425000088755
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.7525930000119843
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.3517338999954518
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8878534999967087
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.6442470000183675
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.5661682000209112
+        },
+        {
+          "label": "x64-far2-reads-link",
+          "exit": 0,
+          "seconds": 0.5362998000055086
+        },
+        {
+          "label": "x64-far2-workload-link",
+          "exit": 0,
+          "seconds": 0.5010722999868449
+        },
+        {
+          "label": "x64-far2-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8482683000038378
+        },
+        {
+          "label": "x64-far2-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8094910999934655
+        },
+        {
+          "label": "x64-far2-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.4879523999989033
+        },
+        {
+          "label": "x64-far2-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.9610889000177849
+        },
+        {
+          "label": "x64-far2-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.6733153000241145
+        },
+        {
+          "label": "x64-far2-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.5739694000221789
+        },
+        {
+          "label": "x86-base-reads-link",
+          "exit": 0,
+          "seconds": 0.6177591999876313
+        },
+        {
+          "label": "x86-base-workload-link",
+          "exit": 0,
+          "seconds": 0.5432420000142884
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8891501000034623
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8133653000113554
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.3843082000094
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.0924256000143941
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.758306999981869
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6490121000097133
+        },
+        {
+          "label": "x86-far2-reads-link",
+          "exit": 0,
+          "seconds": 0.5877285999886226
+        },
+        {
+          "label": "x86-far2-workload-link",
+          "exit": 0,
+          "seconds": 0.5561177999770734
+        },
+        {
+          "label": "x86-far2-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9081373999943025
+        },
+        {
+          "label": "x86-far2-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9328691000118852
+        },
+        {
+          "label": "x86-far2-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.4818761000060476
+        },
+        {
+          "label": "x86-far2-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.0156543999910355
+        },
+        {
+          "label": "x86-far2-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.7924953000037931
+        },
+        {
+          "label": "x86-far2-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6450990999874193
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base-reads",
+          "exit": 0,
+          "seconds": 0.15812380000716075,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.16067880002083257,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.15932800000882708,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.162943000002997,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.2907277000194881,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.1581432999810204,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.24133489999803714,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-far2-reads",
+          "exit": 0,
+          "seconds": 0.16091770000639372,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-far2-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.16522540000732988,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-far2-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.16269560001092032,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-far2-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.2062768000178039,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-far2-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.2802398999920115,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-far2-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.17508260000613518,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-far2-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.23771069999202155,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-base-workload-0",
+          "exit": 0,
+          "seconds": 0.5295434000145178,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-far2-workload-1",
+          "exit": 0,
+          "seconds": 0.4696254000009503,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-far2-workload-2",
+          "exit": 0,
+          "seconds": 0.3874702999892179,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-base-workload-3",
+          "exit": 0,
+          "seconds": 0.46543879999080673,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-reads",
+          "exit": 0,
+          "seconds": 0.10711260000243783,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.11521289998199791,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.11842809998779558,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.12524829999892972,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.2910200000042096,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.11958420000155456,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.12458359997253865,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-far2-reads",
+          "exit": 0,
+          "seconds": 0.12559440001496114,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-far2-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.11665779998293146,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-far2-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.12168479998945259,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-far2-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.13920750000397675,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-far2-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.3151907999999821,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-far2-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.11490369998500682,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-far2-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.12699610000709072,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-base-workload-0",
+          "exit": 0,
+          "seconds": 0.7038202999974601,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-far2-workload-1",
+          "exit": 0,
+          "seconds": 0.636344900005497,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-far2-workload-2",
+          "exit": 0,
+          "seconds": 0.5472446999920066,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-workload-3",
+          "exit": 0,
+          "seconds": 0.7186184999882244,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        }
+      ]
+    },
+    "far2-initial-runner-error": {
+      "complete": false,
+      "builds": [
+        {
+          "label": "x64-far-compile",
+          "exit": 0,
+          "seconds": 21.216857299994444
+        },
+        {
+          "label": "x86-far-compile",
+          "exit": 0,
+          "seconds": 22.045281099999556
+        },
+        {
+          "label": "x64-base-reads-link",
+          "exit": 0,
+          "seconds": 0.6638748999976087
+        },
+        {
+          "label": "x64-base-workload-link",
+          "exit": 1,
+          "seconds": 0.12860500000533648
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base-reads",
+          "exit": 0,
+          "seconds": 0.16802480001933873,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        }
+      ]
+    },
+    "gates": {
+      "complete": true,
+      "builds": [
+        {
+          "label": "x64-far-compile",
+          "exit": 0,
+          "seconds": 21.539678399974946,
+          "output": ""
+        },
+        {
+          "label": "x86-far-compile",
+          "exit": 0,
+          "seconds": 22.450745400012238,
+          "output": ""
+        },
+        {
+          "label": "x64-base-reads-link",
+          "exit": 0,
+          "seconds": 0.5985275999992155,
+          "output": ""
+        },
+        {
+          "label": "x64-base-workload-link",
+          "exit": 0,
+          "seconds": 0.48220510000828654,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9233376999909524,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.857941900001606,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.4554392000136431,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.9015172999934293,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.676900199992815,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6521221000002697,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 1.346923799981596,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 3.2701315000012983,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-reads-link",
+          "exit": 0,
+          "seconds": 0.5655111000232864,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-workload-link",
+          "exit": 0,
+          "seconds": 0.49986339997849427,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8950330000079703,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.8000649000168778,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.4689763000060339,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.9106549000134692,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.7950049999926705,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.5619481999892741,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 1.3646589000127278,
+          "output": ""
+        },
+        {
+          "label": "x64-gates-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 3.2465301000047475,
+          "output": ""
+        },
+        {
+          "label": "x86-base-reads-link",
+          "exit": 0,
+          "seconds": 0.7597855000058189,
+          "output": ""
+        },
+        {
+          "label": "x86-base-workload-link",
+          "exit": 0,
+          "seconds": 0.5714583000226412,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 1.001344699994661,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9334214999980759,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.6061492000008002,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.1871457999804989,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8655247999995481,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.7462306000234094,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 1.7504215000080876,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 4.217564199992921,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-reads-link",
+          "exit": 0,
+          "seconds": 0.7326673999777995,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-workload-link",
+          "exit": 0,
+          "seconds": 0.6070928999979515,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 1.1175273999979254,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9992673999804538,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.7949566000024788,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.1564790999982506,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8548156999750063,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.7685957999783568,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 1.7863052999891806,
+          "output": ""
+        },
+        {
+          "label": "x86-gates-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 4.250225600000704,
+          "output": ""
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base-reads",
+          "exit": 0,
+          "seconds": 0.1918811000068672,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.19012149999616668,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.17753970000194386,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.1716465000063181,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.3214332000061404,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.2013691000174731,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.28737249999539927,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.1691790999902878,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 3.5598832999821752,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x64-gates-reads",
+          "exit": 0,
+          "seconds": 0.1959711000090465,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-gates-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.1770429000025615,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-gates-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.18890350000583567,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-gates-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.1673331999918446,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-gates-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.2983109999913722,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-gates-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.15804809998371638,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-gates-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.283146100002341,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-gates-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.17380679998314008,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x64-gates-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 3.437655599991558,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x64-base-workload-0",
+          "exit": 0,
+          "seconds": 0.6604822000081185,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-gates-workload-1",
+          "exit": 0,
+          "seconds": 0.6641881000250578,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-gates-workload-2",
+          "exit": 0,
+          "seconds": 0.5569201000034809,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-base-workload-3",
+          "exit": 0,
+          "seconds": 0.6954787999857217,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-reads",
+          "exit": 0,
+          "seconds": 0.11272760000429116,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.12334399999235757,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.12285860002157278,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.13041939999675378,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.29501679999521,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.1366367000155151,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.13220190000720322,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.14101689998642541,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 4.268702999979723,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x86-gates-reads",
+          "exit": 0,
+          "seconds": 0.12663809998775832,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-gates-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.1358491999853868,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-gates-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.14070380001794547,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-gates-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.13494709998485632,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-gates-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.32442140000057407,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-gates-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.13281690000439994,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-gates-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.13544049998745322,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-gates-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.1550180000194814,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x86-gates-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 4.331764699978521,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x86-base-workload-0",
+          "exit": 0,
+          "seconds": 0.9070187000033911,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-gates-workload-1",
+          "exit": 0,
+          "seconds": 0.875911899987841,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-gates-workload-2",
+          "exit": 0,
+          "seconds": 0.7546683000109624,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-workload-3",
+          "exit": 0,
+          "seconds": 0.8453771999920718,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        }
+      ],
+      "draft_diff": {
+        "added": 97,
+        "deleted": 180,
+        "net": -83
+      },
+      "scratch_source_sha256": "981087d5c7499d1c2977c10eeccc106cb7433df354a628ffb20d743f5cb32626"
+    },
+    "tasks": {
+      "complete": true,
+      "builds": [
+        {
+          "label": "x64-far-compile",
+          "exit": 0,
+          "seconds": 23.457170999987284,
+          "output": ""
+        },
+        {
+          "label": "x86-far-compile",
+          "exit": 0,
+          "seconds": 24.34305499997572,
+          "output": ""
+        },
+        {
+          "label": "x64-base-reads-link",
+          "exit": 0,
+          "seconds": 0.6909423999895807,
+          "output": ""
+        },
+        {
+          "label": "x64-base-workload-link",
+          "exit": 0,
+          "seconds": 0.5562119000242092,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 1.0760252000181936,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9704414999869186,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.613947299978463,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.0583935000177007,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8113566000247374,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6872775999945588,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 1.5343415999959689,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_task_switch32_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.5715157999948133,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_task_switch32_decode_smoke-link",
+          "exit": 0,
+          "seconds": 0.7542163000034634,
+          "output": ""
+        },
+        {
+          "label": "x64-base-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 3.6410503999795765,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-reads-link",
+          "exit": 0,
+          "seconds": 0.6570244999893475,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-workload-link",
+          "exit": 0,
+          "seconds": 0.5679261999903247,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 1.1082336000108626,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9751384999835864,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.742655999987619,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.061387099995045,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.752240100002382,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6481389999971725,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 1.5201799000205938,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch32_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.4297147000033874,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch32_decode_smoke-link",
+          "exit": 0,
+          "seconds": 0.7427061000198592,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 3.427827300009085,
+          "output": ""
+        },
+        {
+          "label": "x86-base-reads-link",
+          "exit": 0,
+          "seconds": 0.6735341000021435,
+          "output": ""
+        },
+        {
+          "label": "x86-base-workload-link",
+          "exit": 0,
+          "seconds": 0.588426200003596,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 1.1104557999933604,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 1.00787400000263,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.5233159000054002,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.07943179999711,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.7990878999989945,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.6606444999924861,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 1.3773990999907255,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_task_switch32_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.3937015999981668,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_task_switch32_decode_smoke-link",
+          "exit": 0,
+          "seconds": 0.7368389000184834,
+          "output": ""
+        },
+        {
+          "label": "x86-base-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 3.471665499993833,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-reads-link",
+          "exit": 0,
+          "seconds": 0.5840667000156827,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-workload-link",
+          "exit": 0,
+          "seconds": 0.5354740000038873,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_protected_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9034211999969557,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_control_transfer_far_smoke-link",
+          "exit": 0,
+          "seconds": 0.9449989999993704,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_outer_return_smoke-link",
+          "exit": 0,
+          "seconds": 1.5080908999952953,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_protected_iret_state_smoke-link",
+          "exit": 0,
+          "seconds": 1.0286137000075541,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch_cross_width_state_smoke-link",
+          "exit": 0,
+          "seconds": 0.8824427000072319,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_execution_paging_smoke-link",
+          "exit": 0,
+          "seconds": 0.9101584999880288,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch16_smoke-link",
+          "exit": 0,
+          "seconds": 2.0867305000138003,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch32_state_smoke-link",
+          "exit": 0,
+          "seconds": 2.0013937999901827,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch32_decode_smoke-link",
+          "exit": 0,
+          "seconds": 1.024413800012553,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks-cpu_486_nominal_timing_smoke-link",
+          "exit": 0,
+          "seconds": 4.723115100001451,
+          "output": ""
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base-reads",
+          "exit": 0,
+          "seconds": 0.1923444999847561,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.20139560001553036,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.1906384000030812,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.17287799998302944,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.36544389999471605,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.21347229997627437,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.32384309999179095,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.18738879999727942,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch32_state_smoke",
+          "exit": 0,
+          "seconds": 0.2658723999920767,
+          "output": "Task completion flags cases=3152 failures=0\nTASK32-STATE:OK\nTASK32-NESTING:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_task_switch32_decode_smoke",
+          "exit": 0,
+          "seconds": 0.17048070000601,
+          "output": "TASK32-DECODE:OK\n"
+        },
+        {
+          "label": "x64-base-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 4.218376699980581,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x64-tasks-reads",
+          "exit": 0,
+          "seconds": 0.18269310001051053,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x64-tasks-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.1850233000004664,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.2033508000022266,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.1760532000043895,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.3458219000021927,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.17420060001313686,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.28096020000521094,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.19322810001904145,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch32_state_smoke",
+          "exit": 0,
+          "seconds": 0.2831175999890547,
+          "output": "Task completion flags cases=3152 failures=0\nTASK32-STATE:OK\nTASK32-NESTING:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_task_switch32_decode_smoke",
+          "exit": 0,
+          "seconds": 0.1673843000025954,
+          "output": "TASK32-DECODE:OK\n"
+        },
+        {
+          "label": "x64-tasks-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 3.947113900008844,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x64-base-workload-0",
+          "exit": 0,
+          "seconds": 0.7090161000087392,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-tasks-workload-1",
+          "exit": 0,
+          "seconds": 0.6363490000076126,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-tasks-workload-2",
+          "exit": 0,
+          "seconds": 0.4564087000035215,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x64-base-workload-3",
+          "exit": 0,
+          "seconds": 0.5842356999928597,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-reads",
+          "exit": 0,
+          "seconds": 0.11088959997869097,
+          "output": "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.1702011000015773,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.13646119998884387,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.11972630000673234,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.2885039999964647,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.12448699999367818,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.11244460000307299,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.12627229999634437,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch32_state_smoke",
+          "exit": 0,
+          "seconds": 0.21448289998807013,
+          "output": "Task completion flags cases=3152 failures=0\nTASK32-STATE:OK\nTASK32-NESTING:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_task_switch32_decode_smoke",
+          "exit": 0,
+          "seconds": 0.1078914999961853,
+          "output": "TASK32-DECODE:OK\n"
+        },
+        {
+          "label": "x86-base-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 3.3751090000150725,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x86-tasks-reads",
+          "exit": 0,
+          "seconds": 0.10147779999533668,
+          "output": "4,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n4,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n5,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,JMP-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,CALL-far,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2\n6,RETF,ok=1,reads=1,bytes=8,cs=18,ip=0\n6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0\n8,JMP-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,CALL-far,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2\n8,RETF,ok=1,reads=4,bytes=8,cs=18,ip=0\n8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0\n"
+        },
+        {
+          "label": "x86-tasks-cpu_protected_far_smoke",
+          "exit": 0,
+          "seconds": 0.11564109998289496,
+          "output": "PROTECTED-FAR:OK\nCPU-PROTECTED-FAR:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_control_transfer_far_smoke",
+          "exit": 0,
+          "seconds": 0.11984349999693222,
+          "output": "M5::CONTROL-TRANSFER:OK\nFAR-RETURN-PROFILES:OK\nCPU-CONTROL-TRANSFER-FAR:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_outer_return_smoke",
+          "exit": 0,
+          "seconds": 0.10454400000162423,
+          "output": "CPU-OUTER-RETURN:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_protected_iret_state_smoke",
+          "exit": 0,
+          "seconds": 0.30684830000973307,
+          "output": "IRET flags cases=18368 failures=0\nPROTECTED-IRET-CPU-STATE:OK\nPROTECTED-IRET:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch_cross_width_state_smoke",
+          "exit": 0,
+          "seconds": 0.13529790000757203,
+          "output": "TASK-SWITCH:OK\nTASK-SWITCH:CORPUS:OK\nSS-CACHE:OK\nTSS16-JMP:OK\nTSS32-JMP:OK\nTSS32-IMAGE:OK\nTSS-CALL-GATE:OK\nTASK-RETURN:OK\nTASK-LDT:OK\nTASK-TRANSITION:OK\nTASK-CROSS-WIDTH:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_execution_paging_smoke",
+          "exit": 0,
+          "seconds": 0.141839699994307,
+          "output": "CPU-EXECUTION-PAGING:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch16_smoke",
+          "exit": 0,
+          "seconds": 0.15399969997815788,
+          "output": "TASK16:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch32_state_smoke",
+          "exit": 0,
+          "seconds": 0.2686043999856338,
+          "output": "Task completion flags cases=3152 failures=0\nTASK32-STATE:OK\nTASK32-NESTING:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_task_switch32_decode_smoke",
+          "exit": 0,
+          "seconds": 0.15152579999994487,
+          "output": "TASK32-DECODE:OK\n"
+        },
+        {
+          "label": "x86-tasks-cpu_486_nominal_timing_smoke",
+          "exit": 0,
+          "seconds": 4.711533199995756,
+          "output": "80486:NOMINAL-TIMING:OK\n"
+        },
+        {
+          "label": "x86-base-workload-0",
+          "exit": 0,
+          "seconds": 1.0445673000067472,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-tasks-workload-1",
+          "exit": 0,
+          "seconds": 0.9151536999852397,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-tasks-workload-2",
+          "exit": 0,
+          "seconds": 0.8913806999917142,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        },
+        {
+          "label": "x86-base-workload-3",
+          "exit": 0,
+          "seconds": 0.9976930000120774,
+          "output": "FAR count=1000000 digest=8c171705 writes=1000000\n"
+        }
+      ],
+      "draft_diff": {
+        "added": 121,
+        "deleted": 198,
+        "net": -77
+      },
+      "scratch_source_sha256": "4942e978c00c4f53ec8dd31dd9c389e17c0ee6fa089c0d145023d08544a0f94e"
+    },
+    "task-reads": {
+      "builds": [
+        {
+          "label": "x64-base",
+          "exit": 0,
+          "seconds": 0.7331577999866568,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks",
+          "exit": 0,
+          "seconds": 0.744941499986453,
+          "output": ""
+        },
+        {
+          "label": "x86-base",
+          "exit": 0,
+          "seconds": 0.8870247000013478,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks",
+          "exit": 0,
+          "seconds": 0.8612647000118159,
+          "output": ""
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base",
+          "exit": 0,
+          "seconds": 0.16934230001061223,
+          "output": "p=4 case=0 transition=0 old=1 new=2 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=13 transition=0 old=1 new=2 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=14 transition=0 old=1 new=1 gate=2 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=0 transition=0 old=1 new=3 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=13 transition=0 old=1 new=3 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=14 transition=0 old=1 new=2 gate=2 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=6 case=0 transition=0 old=1 new=3 gate=0 penalty=40 mask=2 misses=11 descriptors=8 missed_descriptors=8\np=6 case=13 transition=0 old=1 new=3 gate=0 penalty=40 mask=2 misses=11 descriptors=8 missed_descriptors=8\np=6 case=14 transition=0 old=1 new=2 gate=2 penalty=40 mask=3 misses=12 descriptors=9 missed_descriptors=9\np=8 case=0 transition=0 old=4 new=12 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=13 transition=0 old=4 new=12 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=14 transition=0 old=4 new=8 gate=8 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\n"
+        },
+        {
+          "label": "x64-tasks",
+          "exit": 0,
+          "seconds": 0.20610839998698793,
+          "output": "p=4 case=0 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=13 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=14 transition=0 old=1 new=1 gate=1 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=0 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=13 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=14 transition=0 old=1 new=1 gate=1 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=6 case=0 transition=0 old=1 new=1 gate=0 penalty=34 mask=0 misses=9 descriptors=6 missed_descriptors=6\np=6 case=13 transition=0 old=1 new=1 gate=0 penalty=34 mask=0 misses=9 descriptors=6 missed_descriptors=6\np=6 case=14 transition=0 old=1 new=1 gate=1 penalty=34 mask=3 misses=10 descriptors=7 missed_descriptors=7\np=8 case=0 transition=0 old=4 new=4 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=13 transition=0 old=4 new=4 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=14 transition=0 old=4 new=4 gate=4 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\n"
+        },
+        {
+          "label": "x86-base",
+          "exit": 0,
+          "seconds": 0.10649869998451322,
+          "output": "p=4 case=0 transition=0 old=1 new=2 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=13 transition=0 old=1 new=2 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=14 transition=0 old=1 new=1 gate=2 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=0 transition=0 old=1 new=3 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=13 transition=0 old=1 new=3 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=14 transition=0 old=1 new=2 gate=2 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=6 case=0 transition=0 old=1 new=3 gate=0 penalty=40 mask=2 misses=11 descriptors=8 missed_descriptors=8\np=6 case=13 transition=0 old=1 new=3 gate=0 penalty=40 mask=2 misses=11 descriptors=8 missed_descriptors=8\np=6 case=14 transition=0 old=1 new=2 gate=2 penalty=40 mask=3 misses=12 descriptors=9 missed_descriptors=9\np=8 case=0 transition=0 old=4 new=12 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=13 transition=0 old=4 new=12 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=14 transition=0 old=4 new=8 gate=8 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\n"
+        },
+        {
+          "label": "x86-tasks",
+          "exit": 0,
+          "seconds": 0.11167909999494441,
+          "output": "p=4 case=0 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=13 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=4 case=14 transition=0 old=1 new=1 gate=1 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=0 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=13 transition=0 old=1 new=1 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=5 case=14 transition=0 old=1 new=1 gate=1 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=6 case=0 transition=0 old=1 new=1 gate=0 penalty=34 mask=0 misses=9 descriptors=6 missed_descriptors=6\np=6 case=13 transition=0 old=1 new=1 gate=0 penalty=34 mask=0 misses=9 descriptors=6 missed_descriptors=6\np=6 case=14 transition=0 old=1 new=1 gate=1 penalty=34 mask=3 misses=10 descriptors=7 missed_descriptors=7\np=8 case=0 transition=0 old=4 new=4 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=13 transition=0 old=4 new=4 gate=0 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\np=8 case=14 transition=0 old=4 new=4 gate=4 penalty=0 mask=0 misses=0 descriptors=0 missed_descriptors=0\n"
+        }
+      ],
+      "complete": true
+    },
+    "cache": {
+      "builds": [
+        {
+          "label": "x64-base",
+          "exit": 0,
+          "seconds": 7.161430200008908,
+          "output": ""
+        },
+        {
+          "label": "x64-tasks",
+          "exit": 0,
+          "seconds": 6.849492300010752,
+          "output": ""
+        },
+        {
+          "label": "x86-base",
+          "exit": 0,
+          "seconds": 7.333285699976841,
+          "output": ""
+        },
+        {
+          "label": "x86-tasks",
+          "exit": 0,
+          "seconds": 7.055116100003943,
+          "output": ""
+        }
+      ],
+      "runs": [
+        {
+          "label": "x64-base",
+          "exit": 0,
+          "seconds": 0.45507110000471584,
+          "output": "CPU cache state and access: OK\n"
+        },
+        {
+          "label": "x64-tasks",
+          "exit": 0,
+          "seconds": 0.43477550000534393,
+          "output": "CPU cache state and access: OK\n"
+        },
+        {
+          "label": "x86-base",
+          "exit": 0,
+          "seconds": 0.3969419999921229,
+          "output": "CPU cache state and access: OK\n"
+        },
+        {
+          "label": "x86-tasks",
+          "exit": 0,
+          "seconds": 0.405755500018131,
+          "output": "CPU cache state and access: OK\n"
+        }
+      ],
+      "complete": true
+    },
+    "task-reads-runner-corrections": {
+      "compile": "Initial scratch build rejected local bus pointer stored in static fixture; bus lifetime made static. No warning suppression added.",
+      "fixture": "Initial run stopped on IDT recipe lacking its separate IDT setup. Count probe limited to fully assembled direct JMP/CALL and GDT task gate; existing task/cache suites retain IDT and nested-return coverage."
+    }
+  },
+  "hashes": {
+    "scratch/scan-probe.c": "ac3d37de7245f63ba0bfe29ad7e20e04d7beed246a93074b82657bc68e3a16cf",
+    "scratch/prepare_scan.py": "70252070c451b87f508083d4b6946f09bbb07f862bf8a0a1f9c01b43bdd0561d",
+    "scratch/run_scan.py": "c869248c685ad48f954f6cb4974516df9865fb5608d99cfd033db1298091a383",
+    "scratch/scan.patch": "0d3eedebc11d80a1523ee40ed27edc8aaa4750a8deebfda4b0cd0fe8e7936afb",
+    "scratch/descriptor-probe.c": "56b6769a1a43cc02d3358a099b05f54c0cc0c63964740c26383c82baced11f10",
+    "scratch/far-workload.c": "edc30d124ed8aea4aa0bcf890d97cb31371840bf064de657751ea74d6d9bc091",
+    "scratch/prepare_far.py": "e88b3a9d28c4006d808797e151ddf8f532873ddaa060ed964009699436c27008",
+    "scratch/prepare_far_v2.py": "0f7f45f7bae6058d838a3bfb5a87322fb20a8e92d4d5c9bd4855427c453a52ae",
+    "scratch/run_far.py": "4eaac66fc30b36c2d90a54f07ec083c7e0194a2deff0db6802a49ee7370e744a",
+    "scratch/run_far2.py": "1c3e99b9fc039f2ac87cdc2ed29403a570ced80044e88883237df8b6ae56cf0e",
+    "scratch/far.patch": "1f3589abed64786073ce207dd543cefd8945a10ee25f118a4b75e9bdc6632e41",
+    "scratch/far2.patch": "26b12326f4777ef924198c09b7f15193cbd4982d7b47fe7f83567df36172f93f",
+    "scratch/map_families.py": "c3095839550965e6acc2d8e23a2f72fa0eafa0a9f34f6819d00a85cc0463e300",
+    "src/x86-core/cpu/cpu_instructions.c": "e41438d897c4cbf8823481e523604ad6f0a4f3c04a75a0ebe3abf147069b8b66",
+    "src/x86-core/cpu/cpu_timing_model.c": "5a02d724061a1e0caef89849790939c9e49a3ffdfd37ea7f3f110172579f1ca7",
+    "docs/nxvm/etc/evidence/t594-s29-opcode-mechanisms.csv": "f4e360e8de10a12c247ab9e9b576cb8edddf79ad2c95814c414a70edf9542a18"
+  },
+  "manuals": {
+    "intel-8086-family-users-manual-oct1979": {
+      "sha256": "717194ec03520d6499a40523abdfd4ed15a2b8ccc45a21c653e2b443c248664c",
+      "exit": 0,
+      "seconds": 3.3463031999999657,
+      "stderr": ""
+    },
+    "intel-80286-programmers-reference-1985": {
+      "sha256": "9c6067e777ae694d5f71d8ade23014558be4e9d156041c778aed84c1246d8538",
+      "exit": 0,
+      "seconds": 1.7197888999944553,
+      "stderr": ""
+    },
+    "intel-80386-programmers-reference-1986": {
+      "sha256": "e97605911bc589e5d33ffbc7b7e742dd6ab0dda69e12ad972cdc8d32a1cdc775",
+      "exit": 0,
+      "seconds": 1.278887799999211,
+      "stderr": ""
+    },
+    "intel-80386-system-software-writers-guide-1987": {
+      "sha256": "e16c70ec593ae3fba0c630edc798a98f65b570e7adfb0273895e6734791c6fd8",
+      "exit": 0,
+      "seconds": 0.5798644000024069,
+      "stderr": ""
+    },
+    "intel-486-family-programmers-reference-1992": {
+      "sha256": "d86207aaebd9b10464f2058efc61559e6141d3b072db100e89bfe17c8187e143",
+      "exit": 0,
+      "seconds": 3.218499399983557,
+      "stderr": ""
+    }
+  },
+  "combined_design": {
+    "path": "t594-s29-reuse-design.patch",
+    "sha256": "b1e037cb680c880a2eb1bc25d35c1fdeca0d550435d98d4492fb098618d01155",
+    "added": 138,
+    "deleted": 269,
+    "net": -131,
+    "status": "Research design only; individual constituent experiments passed, joint production qualification belongs to implementation."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "baseline": "4b1e4b69110445d0a7bb0557f386d7dc5e9e36c4",
+  "status": "active research; not performance qualification",
+  "descriptor_builds": {
+    "x64": {
+      "build": 0,
+      "seconds": 26.298902700014878,
+      "run": 0
+    },
+    "x86": {
+      "build": 0,
+      "seconds": 25.877637999976287,
+      "run": 0
+    }
+  },
+  "descriptor_results": [
+    "4,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0",
+    "4,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0",
+    "4,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2",
+    "4,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0",
+    "4,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0",
+    "5,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0",
+    "5,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0",
+    "5,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2",
+    "5,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0",
+    "5,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0",
+    "6,JMP-far,ok=1,reads=3,bytes=24,cs=18,ip=0",
+    "6,CALL-far,ok=1,reads=3,bytes=24,cs=18,ip=0",
+    "6,MOV-DS,ok=1,reads=1,bytes=8,cs=8,ip=2",
+    "6,RETF,ok=1,reads=2,bytes=16,cs=18,ip=0",
+    "6,IRET,ok=1,reads=1,bytes=8,cs=18,ip=0",
+    "8,JMP-far,ok=1,reads=12,bytes=24,cs=18,ip=0",
+    "8,CALL-far,ok=1,reads=12,bytes=24,cs=18,ip=0",
+    "8,MOV-DS,ok=1,reads=4,bytes=8,cs=8,ip=2",
+    "8,RETF,ok=1,reads=8,bytes=16,cs=18,ip=0",
+    "8,IRET,ok=1,reads=4,bytes=8,cs=18,ip=0"
+  ],
+  "descriptor_dual_width_equal": true,
+  "lexical_dual_width_equal": true,
+  "lexical_rows": 20480,
+  "hashes": {
+    "descriptor-probe.c": "56b6769a1a43cc02d3358a099b05f54c0cc0c63964740c26383c82baced11f10",
+    "descriptor.py": "150a474dd0c4fb5a24ac5c75d5c3b7d8f78417b4191d9bb264e4d49c398fc31d",
+    "descriptor-x64.csv": "dc27693df290265b824d6c1af16fac1307dec5a03b20f1b502f7f6b06378e0f3",
+    "descriptor-x86.csv": "dc27693df290265b824d6c1af16fac1307dec5a03b20f1b502f7f6b06378e0f3",
+    "lexical-inventory.c": "4ad2a9b04d1509c782e1209425dbbec589871a6892132586a74e86774b4123ce",
+    "lexical-x64.csv": "703ba03d6d608c98f0e4de3da887e29c17fd56a9a3d327fc85346a3cb8c18188",
+    "lexical-x86.csv": "703ba03d6d608c98f0e4de3da887e29c17fd56a9a3d327fc85346a3cb8c18188",
+    "dispatch.json": "e7e5a84f7e0f14862a636cdbb947837a80ad349af5448f5f39b2be12844613f5"
+  }
+}
