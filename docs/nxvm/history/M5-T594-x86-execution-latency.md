@@ -1279,3 +1279,13 @@ pushed immediately. Owned scratch cleanup removes 31 files, 2,428,406 bytes,
 after native task exit. NXVM delivery contains the twelve PC EXEs and evidence.
 This is correctness/publication qualification, not a measured fix for remaining
 Windows launch latency or physical RDP mouse responsiveness.
+
+### S42 coordinator acceptance
+
+NXVM delivery `ad8360cc9` is pushed and matches origin/master with a clean
+workspace. The coordinator rechecks all four source/manifest, sixteen artifact
+and eleven owner-input identities, the complete 1,528 passing executions and
+absence of owned scratch. Actual source/test/manifest and publication review,
+documentation and LF checks pass. S42 closes under standing automatic acceptance.
+T594 remains open for further generic Windows execution improvements; there is
+no active S packet between this acceptance and the next admission.
