@@ -28,8 +28,8 @@ need an interactive Windows host. A headless failure is not a passing test.
 Independent Lib/Emulator source/test entries use the same build policy:
 
 ```powershell
-pwsh -File tools/mynes/Verify-SharedStandalone.ps1 -Architecture x64 -UseCcache
-pwsh -File tools/mynes/Verify-SharedStandalone.ps1 -Architecture x86 -UseCcache
+cmake "-DARCHITECTURE=x64" "-DUSE_CCACHE=ON" -P tools/mynes/verify_shared_standalone.cmake
+cmake "-DARCHITECTURE=x86" "-DUSE_CCACHE=ON" -P tools/mynes/verify_shared_standalone.cmake
 ```
 
 The tool selects the matching compiler, uses stable standalone trees under
@@ -37,7 +37,7 @@ build/.ninja, injects the repository's real CMake configuration contract and
 executes the owned suites serially. Native integration still requires an
 interactive host; a headless failure is not a pass. Logs/results go to the
 temporary build/standalone-verification-<architecture> directory, not a cache.
-The caller records necessary results and cleans it at phase end. It restores
+The output directory must be absent before the run; `-DOUTPUT_DIRECTORY=<new directory>` selects another owned location. The caller records necessary results and cleans it at phase end. It restores
 its process PATH. Root paths are inputs, not another component implementation.
 
 Plain/cache-enabled presets share each configuration's build directory.
@@ -46,16 +46,26 @@ Cache, task-output budgets and cleanup follow the single shared
 
 Performance probes are explicit diagnostics, not timing assertions in CTest.
 Build `mynes-performance-probe` in an optimized MyNES-only cache, then run
-`Measure-Performance.ps1 -BuildDirectory build/.ninja/mynes-gcc-x64-release
--AssetDirectory ../nxvm-assets/roms-mynes -OutputDirectory build/performance`.
-Use the matching x86 cache for that width. `-ProcessorIndex` selects one allowed
-logical CPU (default zero); the probe inherits that affinity before execution
-and the tool restores its own original affinity. `-ProbeExecutable` can select
+`node tools/mynes/measure_performance.js --build-directory build/.ninja/mynes-gcc-x64-release
+--asset-directory ../nxvm-assets/roms-mynes --output-directory build/performance`.
+Use the matching x86 cache for that width. `--processor-index` selects one allowed
+logical CPU (default zero); the native measurement fixture pins the suspended
+probe before execution. The caller's affinity is unchanged. `--probe-executable` can select
 a pre-change reference retained beneath ignored `build/`. Both variants must
 use the same input, compiler, flags, processor and workload. Report conversion
 separately from Core cost; these unpaced measures do not describe displayed FPS.
-`-Workloads` and `-Modes` select a bounded diagnostic subset without changing
+`--workloads` and `--modes` take comma-separated names for a diagnostic subset without changing
 the full default matrix. Pair reference/candidate runs per workload. The CSV's
 `probe_cpu_ms` is one complete process CPU total, repeated on its batch rows;
 it includes warmup and checksum work, so never sum it five times or call it
 per-stage time. It helps distinguish descheduling from computational cost.
+
+JS owns workload selection, exact arguments, paired CSV checks and input hashes.
+Building the probe also builds `mynes-performance-process`, a native diagnostic
+fixture that sets Win32 process affinity and reads completed process CPU time.
+`--process-probe` may select an x64 fixture under `build/` when measuring an x86
+probe; use that fixture for processor indices above 31. No product code depends
+on it, and publication does not include it. Verified headless-run v2.0.0 bounds
+the whole process tree; install its cache explicitly as described in
+[the NXVM tooling guide](../nxvm/README.md). Ordinary builds do not download it.
+`--deadline-seconds` sets the per-probe deadline (default 60).
