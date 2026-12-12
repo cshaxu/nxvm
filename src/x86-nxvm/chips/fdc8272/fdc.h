@@ -18,6 +18,8 @@ typedef enum x86_fdc_phase {
 
 typedef struct {
 
+    lib_u8 perpendicular;
+    lib_bool locked;
     lib_u8 hut; /* head unload duration */
     lib_u8 hlt; /* head load duration */
     lib_u8 srt; /* step rate duration */
@@ -81,6 +83,7 @@ typedef struct {
 
 
 struct x86_fdc {
+    x86_fdc_model model;
     x86_fdc_data data;
     x86_fdc_connection connect;
     x86_fdc_timing timing;

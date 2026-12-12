@@ -499,7 +499,7 @@ lib_status x86_nxvm_board_fdc_initialize(x86_nxvm_board_fdc *fdc)
         .irq = x86_nxvm_board_fdc_irq, .drq = x86_nxvm_board_fdc_drq,
         .terminal = x86_nxvm_board_fdc_terminal, .context = fdc
     };
-    status = x86_fdc_create(&connection, &timing, &fdc->chip);
+    status = x86_fdc_create(fdc->connect.config.model, &connection, &timing, &fdc->chip);
     if (status != LIB_STATUS_OK) return status;
     routes[route_count++] = (x86_core_machine_port_route) {
         .address = fdc->connect.config.status_port,

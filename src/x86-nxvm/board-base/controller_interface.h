@@ -1,6 +1,7 @@
 #ifndef X86_NXVM_BOARD_CONTROLLER_INTERFACE_H
 #define X86_NXVM_BOARD_CONTROLLER_INTERFACE_H
 #include "lib/types/types_interface.h"
+#include "x86-nxvm/chips/fdc8272/fdc8272_interface.h"
 
 
 #include "x86-nxvm/board-base/media_interface.h"
@@ -40,6 +41,7 @@ typedef struct x86_nxvm_board_fdc_config {
     /* Some integrated controllers expose the board-owned DOR latch on reads.
      * False retains the legacy write-only endpoint. */
     lib_bool dor_readable;
+    x86_fdc_model model;
 } x86_nxvm_board_fdc_config;
 
 /* Flat-media recording is a drive/board contract, not an 8272A identity rule.

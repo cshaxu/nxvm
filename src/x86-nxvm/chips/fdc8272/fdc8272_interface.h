@@ -6,6 +6,12 @@
 #define X86_FDC_DRIVE_COUNT 4u
 typedef struct x86_fdc x86_fdc;
 
+typedef enum x86_fdc_model {
+    X86_FDC_MODEL_8272A,
+    /* Selected enhanced configuration commands; not a FIFO/flux model. */
+    X86_FDC_MODEL_SMC_FDC37C665IR
+} x86_fdc_model;
+
 typedef struct x86_fdc_pins {
     lib_bool ready;
     lib_bool track_zero;
@@ -108,7 +114,7 @@ typedef struct x86_fdc_connection {
     void *context;
 } x86_fdc_connection;
 
-lib_status x86_fdc_create(const x86_fdc_connection *connection,
+lib_status x86_fdc_create(x86_fdc_model model, const x86_fdc_connection *connection,
     const x86_fdc_timing *timing, x86_fdc **out_fdc);
 void x86_fdc_destroy(x86_fdc *fdc);
 void x86_fdc_reset(x86_fdc *fdc);

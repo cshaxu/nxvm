@@ -4,6 +4,7 @@
 
 typedef struct fixture {
     x86_fdc *chip;
+    x86_fdc_model model;
     lib_u64 now;
     lib_u16 cylinder[4];
     lib_u16 step_count[4];
@@ -171,6 +172,6 @@ static lib_status fixture_create(fixture *state, const x86_fdc_timing *timing)
         .read_mark = read_mark, .write_mark = write_mark, .format = format,
         .irq = irq, .drq = drq, .terminal = terminal, .context = state
     };
-    return x86_fdc_create(&connection, timing, &state->chip);
+    return x86_fdc_create(state->model, &connection, timing, &state->chip);
 }
 #endif

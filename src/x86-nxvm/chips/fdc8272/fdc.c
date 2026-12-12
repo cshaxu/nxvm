@@ -1,6 +1,9 @@
 /* Copyright 2012-2026 Neko. */
 #include "x86-nxvm/chips/fdc8272/fdc.h"
 
+#define x86_fdc_CMD_PERPENDICULAR 0x12u
+#define x86_fdc_CMD_LOCK 0x14u
+
 #define x86_fdc_CMD_SPECIFY 0x03u
 #define x86_fdc_CMD_SENSE_DRIVE_STATUS 0x04u
 #define x86_fdc_CMD_RECALIBRATE 0x07u
@@ -90,6 +93,9 @@ static lib_u8 x86_fdc_msr(const x86_fdc *fdc)
             value |= VFDC_MSR_NDM;
             if (!fdc->data.ndma_byte_gate_pending) value |= VFDC_MSR_RQM;
         }
+        break;
+    case x86_fdc_PHASE_COMMAND:
+        value = VFDC_MSR_RQM | (fdc->data.command_index != 0u ? VFDC_MSR_CB : 0u);
         break;
     default:
         value = VFDC_MSR_RQM; break;
@@ -796,13 +802,18 @@ void x86_fdc_terminal_count(x86_fdc *fdc)
     }
 }
 
-static lib_u8 x86_fdc_command_opcode(lib_u8 command)
+static lib_u8 x86_fdc_command_opcode(const x86_fdc *fdc, lib_u8 command)
 {
     lib_u8 flags;
     lib_u8 opcode = command & 0x1fu;
 
     /* Intel Table 4 fixes the unused high bits for each command form. */
     switch (opcode) {
+    case x86_fdc_CMD_PERPENDICULAR:
+    case x86_fdc_CMD_LOCK:
+        if (fdc->model != X86_FDC_MODEL_SMC_FDC37C665IR) return 0xffu;
+        flags = opcode == x86_fdc_CMD_LOCK ? 0x80u : 0u;
+        break;
     case x86_fdc_CMD_READ_DATA:
     case x86_fdc_CMD_READ_DELETED_DATA:
     case x86_fdc_CMD_SCAN_EQUAL:
@@ -818,9 +829,10 @@ static lib_u8 x86_fdc_command_opcode(lib_u8 command)
     return (command & 0xe0u & (lib_u8)~flags) == 0u ? opcode : 0xffu;
 }
 
-static lib_u8 x86_fdc_command_length(lib_u8 opcode)
+static lib_u8 x86_fdc_command_length(const x86_fdc *fdc, lib_u8 opcode)
 {
-    switch (x86_fdc_command_opcode(opcode)) {
+    switch (x86_fdc_command_opcode(fdc, opcode)) {
+    case x86_fdc_CMD_PERPENDICULAR: return 2u;
     case x86_fdc_CMD_SPECIFY: return 3u;
     case x86_fdc_CMD_SENSE_DRIVE_STATUS: return 2u;
     case x86_fdc_CMD_RECALIBRATE: return 2u;
@@ -933,7 +945,7 @@ static void x86_fdc_start_read_track(x86_fdc *fdc)
 
 static void x86_fdc_execute(x86_fdc *fdc)
 {
-    lib_u8 opcode = x86_fdc_command_opcode(fdc->data.cmd[0]);
+    lib_u8 opcode = x86_fdc_command_opcode(fdc, fdc->data.cmd[0]);
     x86_fdc_track info = {0};
     lib_i32 media_ok;
 
@@ -962,6 +974,18 @@ static void x86_fdc_execute(x86_fdc *fdc)
     }
     if (x86_fdc_wait_head_load(fdc, opcode)) return;
     switch (opcode) {
+    case x86_fdc_CMD_PERPENDICULAR:
+        /* OW replaces drive bits; GAP/WGATE are written on every command. */
+        fdc->data.perpendicular = (fdc->data.cmd[1] & 0x80u ?
+            fdc->data.cmd[1] & 0x3cu : fdc->data.perpendicular & 0x3cu) |
+            (fdc->data.cmd[1] & 3u);
+        x86_fdc_command_phase(fdc);
+        break;
+    case x86_fdc_CMD_LOCK:
+        fdc->data.locked = (fdc->data.cmd[0] & 0x80u) != 0u;
+        fdc->data.ret[0] = fdc->data.locked ? 0x10u : 0u;
+        x86_fdc_result_phase(fdc, 1u);
+        break;
     case x86_fdc_CMD_SPECIFY:
         fdc->data.hut = fdc->data.cmd[1] & 0x0fu;
         fdc->data.srt = fdc->data.cmd[1] >> 4u;
@@ -1123,6 +1147,8 @@ static void x86_fdc_reset_controller(x86_fdc *fdc)
 {
     lib_u8 hut = fdc->data.hut, hlt = fdc->data.hlt, srt = fdc->data.srt;
     lib_bool ndma = fdc->data.flagNDMA;
+    lib_u8 perpendicular = fdc->data.perpendicular & 0x3cu;
+    lib_bool locked = fdc->data.locked;
     lib_u64 elapsed_ticks = fdc->data.elapsed_ticks;
     x86_fdc_cancel_execution(fdc);
     lib_memory_set(&fdc->data, 0u, sizeof(fdc->data));
@@ -1130,6 +1156,8 @@ static void x86_fdc_reset_controller(x86_fdc *fdc)
     fdc->data.hlt = hlt;
     fdc->data.srt = srt;
     fdc->data.flagNDMA = ndma;
+    fdc->data.perpendicular = perpendicular;
+    fdc->data.locked = locked;
     fdc->data.elapsed_ticks = elapsed_ticks;
     x86_fdc_sample_ready(fdc);
     x86_fdc_command_phase(fdc);
@@ -1224,7 +1252,7 @@ void x86_fdc_write_data(x86_fdc *fdc, lib_u8 byte)
     if (fdc->data.phase != x86_fdc_PHASE_COMMAND) return;
     if (fdc->data.command_index == 0u) {
         fdc->data.command_length = x86_fdc_command_length(
-            byte);
+            fdc, byte);
     }
     if (fdc->data.command_index >= sizeof(fdc->data.cmd)) return;
     fdc->data.cmd[fdc->data.command_index++] = byte;
@@ -1239,6 +1267,8 @@ void x86_fdc_reset(x86_fdc *fdc)
     x86_fdc_set_irq(fdc, LIB_FALSE);
     fdc->data.elapsed_ticks = 0u;
     x86_fdc_reset_controller(fdc);
+    fdc->data.perpendicular = 0u;
+    fdc->data.locked = LIB_FALSE;
     fdc->reset_released = LIB_FALSE;
 }
 
@@ -1414,14 +1444,15 @@ lib_status x86_fdc_set_timing(x86_fdc *fdc, const x86_fdc_timing *timing)
     return LIB_STATUS_OK;
 }
 
-lib_status x86_fdc_create(const x86_fdc_connection *connection,
+lib_status x86_fdc_create(x86_fdc_model model, const x86_fdc_connection *connection,
     const x86_fdc_timing *timing, x86_fdc **out_fdc)
 {
     x86_fdc *fdc;
     lib_status status;
     if (out_fdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_fdc = LIB_NULL;
-    if (connection == LIB_NULL || connection->sample == LIB_NULL ||
+    if ((model != X86_FDC_MODEL_8272A && model != X86_FDC_MODEL_SMC_FDC37C665IR) ||
+        connection == LIB_NULL || connection->sample == LIB_NULL ||
         connection->step == LIB_NULL || connection->track == LIB_NULL ||
         connection->read == LIB_NULL || connection->write == LIB_NULL ||
         connection->read_mark == LIB_NULL || connection->write_mark == LIB_NULL ||
@@ -1434,6 +1465,7 @@ lib_status x86_fdc_create(const x86_fdc_connection *connection,
         lib_release(fdc);
         return status;
     }
+    fdc->model = model;
     fdc->connect = *connection;
     x86_fdc_sample_ready(fdc);
     x86_fdc_command_phase(fdc);

@@ -104,6 +104,7 @@ int main(void)
         .direction_port = 0x03f7u, .control_port = 0x03f7u,
         .irq = 6u, .dma_channel = 2u, .ready_mask = 0x0fu,
         .dor_readable = LIB_TRUE,
+        .model = X86_FDC_MODEL_SMC_FDC37C665IR,
         .clock_ticks_per_second = 8000000u
     };
     const x86_nxvm_board_fdc_drive_bindings drives = {
@@ -231,6 +232,14 @@ int main(void)
                     drive0.read_count != 512u || drive1.read_count != 512u) ? 0x400 : 0;
                 x86_nxvm_board_fdc_reset(fdc);
                 failed |= test_fdc_port_read(port, fdc_config.dor_port) != 0u;
+                test_fdc_port_write(port, fdc_config.dor_port, 0x1cu);
+                x86_nxvm_test_fdc_topology_command(fdc, port,
+                    (const lib_u8[]){0x12u, 0x80u}, 2u);
+                failed |= (test_fdc_port_read(port, fdc_config.status_port) & 0xd0u) != 0x80u;
+                x86_nxvm_test_fdc_topology_command(fdc, port,
+                    (const lib_u8[]){0x94u}, 1u);
+                failed |= !x86_nxvm_test_fdc_topology_result(fdc, port, result, 1u) ||
+                    result[0] != 0x10u;
             }
         }
     }

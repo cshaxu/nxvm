@@ -46,14 +46,14 @@ static lib_status port_assembly_install_ports(x86_core_machine *machine,
 #undef x86_core_machine_install_port_routes
 
 static lib_bool fail_fdc_create;
-static lib_status port_assembly_create_fdc(const x86_fdc_connection *connection,
+static lib_status port_assembly_create_fdc(x86_fdc_model model, const x86_fdc_connection *connection,
     const x86_fdc_timing *timing, x86_fdc **out_fdc)
 {
     if (fail_fdc_create) {
         *out_fdc = LIB_NULL;
         return LIB_STATUS_NO_MEMORY;
     }
-    return x86_fdc_create(connection, timing, out_fdc);
+    return x86_fdc_create(model, connection, timing, out_fdc);
 }
 
 /* Inject a failed dependency at the adapter's existing create boundary. */

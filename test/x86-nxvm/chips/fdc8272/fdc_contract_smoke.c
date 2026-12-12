@@ -2,7 +2,7 @@
 #include "lib/types/file.h"
 #include "x86-nxvm/chips/fdc8272/fdc.h"
 
-static lib_bool command_grammar(void)
+static lib_bool command_grammar(x86_fdc_model model)
 {
     static const struct { lib_u8 command, flags, length; } forms[] = {
         {0x03u, 0u, 3u}, {0x04u, 0u, 2u}, {0x07u, 0u, 2u},
@@ -15,7 +15,7 @@ static lib_bool command_grammar(void)
     lib_bool failed = LIB_FALSE;
 
     for (lib_u16 code = 0u; code < 256u; ++code) {
-        fixture state = {0};
+        fixture state = {.model = model};
         const x86_fdc_timing timing = {.step_denominator = 1u};
         lib_u8 length = 1u, result = 0u;
         lib_bool valid = LIB_FALSE;
@@ -26,6 +26,11 @@ static lib_bool command_grammar(void)
                 break;
             }
         }
+        if (model == X86_FDC_MODEL_SMC_FDC37C665IR &&
+            (code == 0x12u || code == 0x14u || code == 0x94u)) {
+            valid = LIB_TRUE;
+            length = code == 0x12u ? 2u : 1u;
+        }
         if (fixture_create(&state, &timing) != LIB_STATUS_OK) return LIB_FALSE;
         x86_fdc_write_data(state.chip, (lib_u8)code);
         failed |= state.chip->data.command_length != length;
@@ -35,7 +40,8 @@ static lib_bool command_grammar(void)
                 state.irq || state.drq || state.track_queries != 0u || state.read_count != 0u;
         } else if (length > 1u) {
             failed |= state.chip->data.phase != x86_fdc_PHASE_COMMAND ||
-                state.chip->data.command_index != 1u;
+                state.chip->data.command_index != 1u ||
+                x86_fdc_read_status(state.chip) != 0x90u;
         }
         x86_fdc_destroy(state.chip);
         if (failed) {
@@ -44,6 +50,49 @@ static lib_bool command_grammar(void)
             return LIB_FALSE;
         }
     }
+    return !failed;
+}
+
+static lib_bool enhanced_configuration(void)
+{
+    fixture state = {.model = X86_FDC_MODEL_SMC_FDC37C665IR};
+    const x86_fdc_timing timing = {.step_denominator = 1u};
+    lib_bool failed = LIB_FALSE;
+    lib_u8 result;
+    if (fixture_create(&state, &timing) != LIB_STATUS_OK) return LIB_FALSE;
+    for (lib_u16 parameter = 0u; parameter < 256u; ++parameter) {
+        fixture_command(&state, (lib_u8[]) {0x12u, 0xbfu}, 2u);
+        x86_fdc_write_data(state.chip, 0x12u);
+        advance(&state);
+        failed |= x86_fdc_read_status(state.chip) != 0x90u ||
+            state.chip->data.perpendicular != 0x3fu;
+        result = 0xa5u;
+        x86_fdc_read_data(state.chip, &result);
+        failed |= result != 0xa5u;
+        x86_fdc_write_data(state.chip, (lib_u8)parameter);
+        advance(&state);
+        failed |= x86_fdc_read_status(state.chip) != 0x80u ||
+            state.chip->data.perpendicular !=
+                ((parameter & 0x80u ? parameter & 0x3cu : 0x3cu) | (parameter & 3u)) ||
+            state.irq || state.drq || state.track_queries != 0u;
+    }
+    fixture_command(&state, (lib_u8[]) {0x94u}, 1u);
+    failed |= !fixture_result(&state, &result, 1u) || result != 0x10u ||
+        !state.chip->data.locked;
+    x86_fdc_set_reset(state.chip, LIB_FALSE);
+    x86_fdc_set_reset(state.chip, LIB_TRUE);
+    failed |= state.chip->data.perpendicular != 0x3cu || !state.chip->data.locked;
+    fixture_command(&state, (lib_u8[]) {0x14u}, 1u);
+    failed |= !fixture_result(&state, &result, 1u) || result != 0u ||
+        state.chip->data.locked;
+    fixture_command(&state, (lib_u8[]) {0x94u}, 1u);
+    failed |= !fixture_result(&state, &result, 1u) || result != 0x10u;
+    x86_fdc_reset(state.chip);
+    failed |= state.chip->data.perpendicular != 0u || state.chip->data.locked;
+    x86_fdc_destroy(state.chip);
+    state.model = (x86_fdc_model)2u;
+    failed |= fixture_create(&state, &timing) != LIB_STATUS_INVALID_ARGUMENT ||
+        state.chip != LIB_NULL;
     return !failed;
 }
 
@@ -115,7 +164,9 @@ int main(void)
     lib_u8 result[7] = {0};
     lib_u64 due;
     lib_i32 failed = !recording_boundary();
-    failed |= !command_grammar();
+    failed |= !command_grammar(X86_FDC_MODEL_8272A);
+    failed |= !command_grammar(X86_FDC_MODEL_SMC_FDC37C665IR);
+    failed |= !enhanced_configuration();
     if (fixture_create(&state, &timing) != LIB_STATUS_OK) return 1;
     x86_fdc_set_reset(state.chip, LIB_TRUE);
     failed |= x86_fdc_next_due_tick(state.chip, &due) != LIB_STATUS_OK || due != 2u;
