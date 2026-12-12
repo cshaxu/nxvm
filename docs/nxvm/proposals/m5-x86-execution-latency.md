@@ -107,6 +107,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S66 | Separate PC110 worker and elapsed boot costs | Accepted ccb72d7a2. [Measurements and review](../etc/evidence/t594-s66-worker.md) select decoder locality. |
 | S67 | Group active decode fields and simplify lexical preview | Accepted 41eadfb5c and [all sixteen releases](../etc/evidence/t594-s67-layout.md). [Pre-DOS attribution](../etc/evidence/t594-s67-post.md) retains the SMC fidelity gap. |
 | S68 | Attribute pre-DOS CPU work on MyPC110 | Accepted [operation counts](../etc/evidence/t594-s68-post.md). Select empty cache sets and unbuffered completion. |
+| S69 | Simplify 486 cache validity and bus write completion | Qualified [cache changes](../etc/evidence/t594-s69-cache.md) and all sixteen releases. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
