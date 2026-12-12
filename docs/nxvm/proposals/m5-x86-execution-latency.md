@@ -117,7 +117,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S76 | Attribute pre-DOS polling cost | Accepted [fixed-interval comparison](../etc/evidence/t594-s76-polling.md). Select read-only geometry reuse for S77. |
 | S77 | Reduce repeated route searches on fetch | Accepted [read-only mask comparison](../etc/evidence/t594-s77-routing.md). S80 receives guard with live provider and partial-claim checks. |
 | S78 | Review SMM state transfers | Accepted [raw registration mask](../etc/evidence/t594-s78-raw.md) for S80. Preserve ordered transfers. |
-| S79 | Review per-round Machine costs | Qualify any reductions against clocks, interrupts and device order. |
+| S79 | Review per-round Machine costs | Accepted [RTC arithmetic](../etc/evidence/t594-s79-periodic.md) for S80. Preserve scheduling order. |
 | S80 | Integrate and qualify selected changes | Compare identical workloads without feedback, then verify releases separately. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.

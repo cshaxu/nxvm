@@ -1961,3 +1961,10 @@ Removed 116 scratch files (16,597,718 bytes). S77 closed, T594 open.
 [Dual-width routing study](../etc/evidence/t594-s78-raw.md) selected the
 raw mask on top of S77 for S80. Six matching differential traces.
 Removed 31 temporary files (1,185,901 bytes). S78 closed, T594 open.
+
+## S79 Machine deadline review
+
+[RTC arithmetic](../etc/evidence/t594-s79-periodic.md) selected for S80.
+Dual-width baseline and candidate passed the RTC contracts and calendar
+checks with matching differential traces. Removed 23 scratch files
+(1,154,439 bytes). S79 closed, T594 open.

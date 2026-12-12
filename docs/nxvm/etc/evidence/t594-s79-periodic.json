@@ -1,0 +1,214 @@
+{
+  "base": "6a7e122173124510ebb54e832f9921382e6cc2cee161371132102e089f5f4679",
+  "candidate": "f7304045bac7f50b005148ba52277dd4fa1efb37849f8b898834651c8645f34e",
+  "patch": "--- \n+++ \n@@ -61,6 +61,17 @@\n \n     if ((control & 0x70u) > 0x20u || rate == 0u) return 0u;\n     return (rate < 3u && (control & 0x70u) == 0x20u ? 9u : 16u) - rate;\n+}\n+\n+/* Distance to the next periodic edge in units of 1 / (2^shift) input ticks. */\n+static lib_u32 rtc_periodic_remaining(const x86_rtc *rtc, lib_u32 shift)\n+{\n+    const lib_u32 divisor = rtc->ticks_per_second;\n+    const lib_u64 phase = rtc->calendar.periodic_ticks << shift;\n+    if ((divisor & (divisor - 1u)) == 0u)\n+        return divisor - ((lib_u32)phase & (divisor - 1u));\n+    return divisor - (phase <= LIB_UINT32_MAX ?\n+        (lib_u32)phase % divisor : (lib_u32)(phase % divisor));\n }\n \n static lib_u32 rtc_phase_ticks(lib_u32 configured,\n@@ -365,8 +376,7 @@\n         const lib_u32 shift = rtc_periodic_shift(rtc);\n \n         if (shift != 0u && (seconds != 0u ||\n-            (phase << shift) / ticks_per_second !=\n-            (rtc->calendar.periodic_ticks << shift) / ticks_per_second))\n+            (partial << shift) >= rtc_periodic_remaining(rtc, shift)))\n             rtc->registers[X86_RTC_REG_C] |= X86_RTC_REG_C_PF;\n     }\n     rtc->calendar.periodic_ticks =\n@@ -412,15 +422,8 @@\n     if ((enable & X86_RTC_REG_B_PIE) != 0u) {\n         const lib_u32 shift = rtc_periodic_shift(rtc);\n \n-        if (shift != 0u) {\n-            const lib_u64 phase = (rtc->calendar.periodic_ticks << shift);\n-            const lib_u32 divisor = rtc->ticks_per_second;\n-            const lib_u32 remainder = phase <= LIB_UINT32_MAX ?\n-                (lib_u32)phase % divisor : (lib_u32)(phase % divisor);\n-            const lib_u32 remaining = divisor - remainder;\n-\n-            ticks = ((remaining - 1u) >> shift) + 1u;\n-        }\n+        if (shift != 0u)\n+            ticks = ((rtc_periodic_remaining(rtc, shift) - 1u) >> shift) + 1u;\n     }\n     if ((enable & X86_RTC_REG_B_UIE) != 0u &&\n         (enable & X86_RTC_REG_B_SET) == 0u) {\n@@ -445,6 +448,5 @@\n     if (rtc == LIB_NULL || !rtc_divider_running(rtc) ||\n         (rtc->registers[X86_RTC_REG_B] & X86_RTC_REG_B_SQWE) == 0u) return LIB_FALSE;\n     const lib_u32 shift = rtc_periodic_shift(rtc);\n-    return shift != 0u && ((rtc->calendar.periodic_ticks << shift) %\n-        rtc->ticks_per_second) * 2u >= rtc->ticks_per_second;\n-}\n+    return shift != 0u && rtc_periodic_remaining(rtc, shift) <= rtc->ticks_per_second / 2u;\n+}\n",
+  "trace": {
+    "x64base": "1179648 164210 59d1861f3d631ffb",
+    "x64edge": "1179648 164210 59d1861f3d631ffb",
+    "x86base": "1179648 164210 59d1861f3d631ffb",
+    "x86edge": "1179648 164210 59d1861f3d631ffb"
+  },
+  "times": {
+    "x64base": [
+      [
+        11068,
+        11171,
+        11271,
+        15762,
+        14729,
+        14218,
+        7078,
+        7265,
+        7095
+      ],
+      [
+        11814,
+        11028,
+        15711,
+        16214,
+        18557,
+        14187,
+        8153,
+        9067,
+        7086
+      ],
+      [
+        11082,
+        11944,
+        13530,
+        19821,
+        18542,
+        16232,
+        7449,
+        7960,
+        7756
+      ]
+    ],
+    "x64edge": [
+      [
+        10305,
+        13599,
+        12002,
+        13963,
+        13215,
+        14550,
+        6595,
+        7065,
+        7503
+      ],
+      [
+        10551,
+        11228,
+        11020,
+        12407,
+        14969,
+        12419,
+        5482,
+        8875,
+        7076
+      ],
+      [
+        14028,
+        11198,
+        18283,
+        12340,
+        15397,
+        12565,
+        5616,
+        7168,
+        7080
+      ]
+    ],
+    "x86base": [
+      [
+        16234,
+        21028,
+        16071,
+        46380,
+        43181,
+        44933,
+        17131,
+        17714,
+        18683
+      ],
+      [
+        17649,
+        16710,
+        19537,
+        46169,
+        41139,
+        40586,
+        17509,
+        17518,
+        17207
+      ],
+      [
+        16216,
+        15559,
+        17861,
+        43255,
+        40234,
+        40507,
+        17296,
+        17276,
+        17106
+      ]
+    ],
+    "x86edge": [
+      [
+        14583,
+        16648,
+        16328,
+        30051,
+        29376,
+        29543,
+        10202,
+        10816,
+        11194
+      ],
+      [
+        14648,
+        15884,
+        19165,
+        31691,
+        32680,
+        34065,
+        10989,
+        11369,
+        11250
+      ],
+      [
+        16699,
+        18670,
+        18483,
+        34254,
+        34911,
+        29863,
+        10244,
+        10857,
+        10916
+      ]
+    ]
+  },
+  "work": [
+    [
+      "32768",
+      "0",
+      "33000000"
+    ],
+    [
+      "1000000",
+      "0",
+      "984847641"
+    ],
+    [
+      "4294967295",
+      "0",
+      "8355859210816"
+    ],
+    [
+      "32768",
+      "1",
+      "12000976"
+    ],
+    [
+      "1000000",
+      "1",
+      "393248"
+    ],
+    [
+      "4294967295",
+      "1",
+      "0"
+    ],
+    [
+      "32768",
+      "2",
+      "1000000"
+    ],
+    [
+      "1000000",
+      "2",
+      "986553"
+    ],
+    [
+      "4294967295",
+      "2",
+      "0"
+    ]
+  ],
+  "scripts": {
+    "run.py": "from pathlib import Path\nimport subprocess as sp,hashlib,difflib,json,concurrent.futures as cf,ctypes as c,statistics\nD=Path(__file__).resolve().parent\nbase=Path('src/x86-nxvm/chips/rtc146818/rtc.c').read_text()\ns=base.replace('static lib_u32 rtc_phase_ticks(','''/* Distance to the next periodic edge in units of 1 / (2^shift) input ticks. */\nstatic lib_u32 rtc_periodic_remaining(const x86_rtc *rtc, lib_u32 shift)\n{\n    const lib_u32 divisor = rtc->ticks_per_second;\n    const lib_u64 phase = rtc->calendar.periodic_ticks << shift;\n    if ((divisor & (divisor - 1u)) == 0u)\n        return divisor - ((lib_u32)phase & (divisor - 1u));\n    return divisor - (phase <= LIB_UINT32_MAX ?\n        (lib_u32)phase % divisor : (lib_u32)(phase % divisor));\n}\n\nstatic lib_u32 rtc_phase_ticks(''')\na=s.index('            (phase << shift)')\nb=s.index('            rtc->registers',a)\ns=s[:a]+'''            (partial << shift) >= rtc_periodic_remaining(rtc, shift)))\n'''+s[b:]\na=s.index('        if (shift != 0u) {',s.index('lib_status x86_rtc_ticks_until_irq'))\nb=s.index('    }\\n    if ((enable',a)\ns=s[:a]+'''        if (shift != 0u)\n            ticks = ((rtc_periodic_remaining(rtc, shift) - 1u) >> shift) + 1u;\n'''+s[b:]\na=s.index('    return shift != 0u && ((')\nb=s.index('\\n}',a)\ns=s[:a]+'''    return shift != 0u && rtc_periodic_remaining(rtc, shift) <= rtc->ticks_per_second / 2u;'''+s[b:]\ndef sha(t):return hashlib.sha256(t.encode()).hexdigest()\nout={'base':sha(base),'candidate':sha(s),'patch':''.join(difflib.unified_diff(base.splitlines(True),s.splitlines(True)))}\nprint(out['patch'])\nfor v,src in [('base',base),('edge',s)]: (D/(v+'.c')).write_text(src,newline='\\n')\ndef run(cmd,t):return sp.check_output(cmd,cwd=t,timeout=90,creationflags=sp.CREATE_NO_WINDOW)\ndef build(pair):\n w,v=pair\n t=Path('build/.ninja/gcc-'+w+'-release')\n for name in ['rtc_contract','rtc_calendar']:\n  rows=run(['ninja','-t','commands','x86-nxvm-test-chips-rtc146818-'+name],t).decode().splitlines()\n  row=next(x for x in rows if x.endswith('/chips/rtc146818/rtc.c'))\n  flags=[x for x in row.split('ccache.exe ')[-1].split(' -MD ')[0].split() if not x.startswith(('-fprofile','-flto'))]+['-fno-lto']\n  obj=D/(w+v+'.obj')\n  if name=='rtc_contract':run(flags+['-c',D/(v+'.c'),'-o',obj],t)\n  link=[a for a in rows[-1].split(' && ')[-2].split() if 'out-implib' not in a]\n  exe=D/(w+v+name+'.exe')\n  link[link.index('-o')+1]=exe\n  link.insert(link.index('-o'),obj)\n  run(link,t)\n  run([exe],D)\n  print(w,v,name,'passed')\n exe=D/(w+v+'.exe')\n run(flags+[D/'bench.c',obj,'-o',exe]+link[link.index('-o')+2:],t)\n trace=run([exe],D).decode().strip()\n print(w,v,trace)\n return trace\npairs=[(w,v) for w in ['x64','x86'] for v in ['base','edge']]\nwith cf.ThreadPoolExecutor(2) as pool:out['trace']=dict(zip([w+v for w,v in pairs],pool.map(build,pairs)))\nassert len(set(out['trace'].values()))==1\nassert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\ntimes={}\nref=None\nfor w in ['x64','x86']:\n for v in ['base','edge','edge','base','edge','base']:\n  rows=run([D/(w+v+'.exe'),'bench'],D).decode().splitlines()\n  sig=[x.split()[:-1] for x in rows]\n  if ref is None:ref=sig\n  assert ref==sig\n  times.setdefault(w+v,[]).append([int(x.split()[-1]) for x in rows])\nfor k,val in times.items():print(k,list(map(statistics.median,zip(*val))))\nout.update(times=times,work=ref)\n(D/'result.json').write_text(json.dumps(out,indent=2))\n",
+    "bench.c": "#include <stdio.h>\n#include \"x86-nxvm/chips/rtc146818/rtc.h\"\nextern int __stdcall QueryPerformanceCounter(long long *);\nextern int __stdcall QueryPerformanceFrequency(long long *);\nstatic lib_u64 hash,edges;\nstatic void note(lib_u64 x){ hash=(hash^x)*1099511628211ULL; }\nstatic void irq(void *ctx,lib_bool asserted){(void)ctx;note(asserted);edges++;}\nstatic void check(x86_rtc *r){\n lib_u64 t=0;\n note(x86_rtc_ticks_until_irq(r,&t));note(t);note(x86_rtc_get_square_wave(r));\n note(r->calendar.second_ticks);note(r->calendar.periodic_ticks);note(r->calendar.second);\n note(r->calendar.minute);note(r->calendar.hour);note(r->registers[X86_RTC_REG_C]);\n}\nstatic void verify(void){\n unsigned n=0, seed=41;\n unsigned divs[]={1,2,3,13,32767,32768,32769,1000000,1048576,4194304,0x80000000u,0xffffffffu};\n for(unsigned d=0;d<12;d++)for(unsigned a=0;a<128;a++)for(unsigned i=0;i<128;i++){\n  unsigned div=divs[d];\n  seed=seed*1664525u+1013904223u;\n  unsigned pos=i==0?0:i==1?div-1:seed%div;\n  lib_u64 steps[]={0,1,div-1,div,(lib_u64)div+1,2ULL*div+pos};\n  for(unsigned j=0;j<6;j++){\n   x86_rtc r={0};\n   r.output=irq;r.ticks_per_second=div;r.registers[X86_RTC_REG_A]=(lib_u8)a;\n   r.registers[X86_RTC_REG_B]=(lib_u8)(10u|((i&7)<<5));\n   r.registers[X86_RTC_REG_C]=i&8?0x40:0;\n   r.calendar.periodic_ticks=pos;r.calendar.second_ticks=div-1-pos;\n   r.calendar.day_month=1;r.calendar.month=1;\n   check(&r);x86_rtc_advance(&r,steps[j]);check(&r);n++;\n  }\n }\n printf(\"%u %llu %016llx\\n\",n,(unsigned long long)edges,(unsigned long long)hash);\n}\nstatic void bench(unsigned div,unsigned kind){\n x86_rtc r={0};lib_u64 t=0,sum=0;\n r.ticks_per_second=div;r.registers[X86_RTC_REG_A]=0x26;r.registers[X86_RTC_REG_B]=0x4a;\n long long freq,start,end;QueryPerformanceFrequency(&freq);QueryPerformanceCounter(&start);\n for(unsigned i=0;i<2000000;i++){\n  if(kind==0){r.calendar.periodic_ticks=i&32767u;sum+=x86_rtc_ticks_until_irq(&r,&t);sum+=t;}\n  else if(kind==1){r.registers[X86_RTC_REG_C]=0;x86_rtc_advance(&r,1);sum+=r.registers[X86_RTC_REG_C];}\n  else {r.calendar.periodic_ticks=i&32767u;sum+=x86_rtc_get_square_wave(&r);}\n }\n QueryPerformanceCounter(&end);\n printf(\"%u %u %llu %lld\\n\",div,kind,(unsigned long long)sum,(end-start)*1000000/freq);\n}\nint main(int argc,char **argv){\n (void)argv;\n if(argc==1)verify();\n else for(unsigned k=0;k<3;k++){bench(32768,k);bench(1000000,k);bench(0xffffffffu,k);}\n return 0;\n}\n"
+  },
+  "smokes": {
+    "x64basertc_calendar.exe": 0,
+    "x64basertc_contract.exe": 0,
+    "x64edgertc_calendar.exe": 0,
+    "x64edgertc_contract.exe": 0,
+    "x86basertc_calendar.exe": 0,
+    "x86basertc_contract.exe": 0,
+    "x86edgertc_calendar.exe": 0,
+    "x86edgertc_contract.exe": 0
+  }
+}
