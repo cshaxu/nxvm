@@ -22,20 +22,6 @@ lib_status x86_core_machine_set_cpu_bus_ready(x86_core_machine *machine, lib_i32
     return LIB_STATUS_OK;
 }
 
-static lib_u8 x86_core_machine_deadline_consider_absolute(const x86_core_machine *machine,
-    lib_u64 due_tick, lib_u64 *io_source_ticks)
-{
-    lib_u64 source_ticks;
-
-    if (machine == LIB_NULL || io_source_ticks == LIB_NULL) return LIB_FALSE;
-    if (due_tick <= machine->elapsed_ticks) return LIB_TRUE;
-    source_ticks = due_tick - machine->elapsed_ticks;
-    if (*io_source_ticks == 0u || source_ticks < *io_source_ticks) {
-        *io_source_ticks = source_ticks;
-    }
-    return LIB_FALSE;
-}
-
 static inline void x86_core_machine_select_deadline(const x86_core_machine *machine,
     x86_core_machine_attachment_deadline_observation *deadline)
 {
@@ -46,11 +32,8 @@ static inline void x86_core_machine_select_deadline(const x86_core_machine *mach
 
     if (x86_fpu_ticks_until_completion(machine->fpu, &device_ticks) ==
         LIB_STATUS_OK) {
-        if (device_ticks <= LIB_UINT64_MAX - machine->elapsed_ticks &&
-            x86_core_machine_deadline_consider_absolute(machine,
-                machine->elapsed_ticks + device_ticks, &source_ticks)) {
-            immediate_due = LIB_TRUE;
-        }
+        source_ticks = device_ticks;
+        immediate_due = device_ticks == 0u;
     }
     /* NEC's initial POLL sample belongs to the completing instruction; its
      * next idle deadline starts only after that retirement is published. */
@@ -59,12 +42,10 @@ static inline void x86_core_machine_select_deadline(const x86_core_machine *mach
            machine->cpu_retirement_wait_pending)) &&
         x86_core_cpu_execution_wait_poll_ticks(
             machine->executor_cpu_execution, &device_ticks) == LIB_STATUS_OK) {
-        if (device_ticks <= LIB_UINT64_MAX - machine->elapsed_ticks &&
-            x86_core_machine_deadline_consider_absolute(machine,
-                machine->elapsed_ticks + device_ticks, &source_ticks)) {
-            immediate_due = LIB_TRUE;
-        }
+        if (device_ticks == 0u) immediate_due = LIB_TRUE;
+        else if (source_ticks == 0u || device_ticks < source_ticks) source_ticks = device_ticks;
     }
+    if (source_ticks > LIB_UINT64_MAX - machine->elapsed_ticks) source_ticks = 0u;
     if (machine->refresh_cycle_ticks_remaining != 0u &&
         (source_ticks == 0u || machine->refresh_cycle_ticks_remaining < source_ticks))
         source_ticks = machine->refresh_cycle_ticks_remaining;
