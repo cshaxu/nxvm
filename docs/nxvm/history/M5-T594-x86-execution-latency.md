@@ -1812,3 +1812,14 @@ Production +16/-15, tests +2/-0. Three manifest replacements. All 16
 artifact and five source/test hashes checked after publication. Full 1,531
 tests passed. No universal speedup claim. Scratch removed. Queue unchanged.
 Standing owner acceptance applies. S62 closed and T594 remains open.
+
+## S63 PC110 release attribution
+
+Reviewed 11921f766 against ecfa8e9cd, the packet, three published images
+per pinned comparison and the [receipt](../etc/evidence/t594-s63-boot.md).
+Eight complete observations, all matching the requested pen checkpoint.
+The current pair took longer than S59 in this comparison. A single pinned
+middle revision cannot attribute that difference to one source change.
+No executable or test changed. Documentation, LF and diff checks passed.
+After process exit and archival, preview and removal matched 666 files
+and 105,101,611 bytes. Standing acceptance applies. S63 closed, T594 open.
