@@ -63,6 +63,17 @@ static lib_u32 rtc_periodic_shift(const x86_rtc *rtc)
     return (rate < 3u && (control & 0x70u) == 0x20u ? 9u : 16u) - rate;
 }
 
+/* Distance to the next periodic edge in units of 1 / (2^shift) input ticks. */
+static lib_u32 rtc_periodic_remaining(const x86_rtc *rtc, lib_u32 shift)
+{
+    const lib_u32 divisor = rtc->ticks_per_second;
+    const lib_u64 phase = rtc->calendar.periodic_ticks << shift;
+    if ((divisor & (divisor - 1u)) == 0u)
+        return divisor - ((lib_u32)phase & (divisor - 1u));
+    return divisor - (phase <= LIB_UINT32_MAX ?
+        (lib_u32)phase % divisor : (lib_u32)(phase % divisor));
+}
+
 static lib_u32 rtc_phase_ticks(lib_u32 configured,
     lib_u32 ticks_per_second, lib_u32 microseconds)
 {
@@ -365,8 +376,7 @@ void x86_rtc_advance(x86_rtc *rtc, lib_u64 elapsed_ticks)
         const lib_u32 shift = rtc_periodic_shift(rtc);
 
         if (shift != 0u && (seconds != 0u ||
-            (phase << shift) / ticks_per_second !=
-            (rtc->calendar.periodic_ticks << shift) / ticks_per_second))
+            (partial << shift) >= rtc_periodic_remaining(rtc, shift)))
             rtc->registers[X86_RTC_REG_C] |= X86_RTC_REG_C_PF;
     }
     rtc->calendar.periodic_ticks =
@@ -412,15 +422,8 @@ lib_status x86_rtc_ticks_until_irq(const x86_rtc *rtc,
     if ((enable & X86_RTC_REG_B_PIE) != 0u) {
         const lib_u32 shift = rtc_periodic_shift(rtc);
 
-        if (shift != 0u) {
-            const lib_u64 phase = (rtc->calendar.periodic_ticks << shift);
-            const lib_u32 divisor = rtc->ticks_per_second;
-            const lib_u32 remainder = phase <= LIB_UINT32_MAX ?
-                (lib_u32)phase % divisor : (lib_u32)(phase % divisor);
-            const lib_u32 remaining = divisor - remainder;
-
-            ticks = ((remaining - 1u) >> shift) + 1u;
-        }
+        if (shift != 0u)
+            ticks = ((rtc_periodic_remaining(rtc, shift) - 1u) >> shift) + 1u;
     }
     if ((enable & X86_RTC_REG_B_UIE) != 0u &&
         (enable & X86_RTC_REG_B_SET) == 0u) {
@@ -445,6 +448,5 @@ lib_bool x86_rtc_get_square_wave(const x86_rtc *rtc)
     if (rtc == LIB_NULL || !rtc_divider_running(rtc) ||
         (rtc->registers[X86_RTC_REG_B] & X86_RTC_REG_B_SQWE) == 0u) return LIB_FALSE;
     const lib_u32 shift = rtc_periodic_shift(rtc);
-    return shift != 0u && ((rtc->calendar.periodic_ticks << shift) %
-        rtc->ticks_per_second) * 2u >= rtc->ticks_per_second;
+    return shift != 0u && rtc_periodic_remaining(rtc, shift) <= rtc->ticks_per_second / 2u;
 }

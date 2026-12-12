@@ -21,15 +21,10 @@ x86_core_machine_memory_cached_route_page(const t_ram_data *cache, lib_u32 key)
     return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;
 }
 
-/* A key identifies a decoded page, and zero represents an unused entry.
- * Eligibility depends only on registered ranges, never on query results. */
-static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,
-    t_ram_data *cache, lib_u32 address)
+/* Index only registration geometry. Live acceptance stays with the provider. */
+static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,
+    t_ram_data *cache, lib_u32 key)
 {
-    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;
-    const x86_core_machine_memory_route_page *cached =
-        x86_core_machine_memory_cached_route_page(cache, key);
-    if (cached != LIB_NULL) return cached->mask;
     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
     lib_u64 mask = 0u;
@@ -50,10 +45,14 @@ static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,
 static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,
     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)
 {
-    if (cache != LIB_NULL && ram->connect.mappings_frozen &&
+    if (ram->connect.mappings_frozen &&
         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {
-        return x86_core_machine_memory_route_mask(ram, cache, physical);
+        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;
+        const x86_core_machine_memory_route_page *cached =
+            x86_core_machine_memory_cached_route_page(&ram->data, key);
+        if (cached != LIB_NULL) return cached->mask;
+        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);
     }
     const lib_uptr count = ram->connect.device_provider_count;
     return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;
@@ -181,12 +180,14 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
         goto query_proved_span;
     }
     /* Raw ranges are immutable between registration-order rebuilds. */
-    const lib_uptr raw_count = physical < ram->connect.raw_provider_first ?
-        0u : ram->connect.device_provider_count;
-    for (index = 0u; index < raw_count; ++index) {
+    if (physical >= ram->connect.raw_provider_first)
+        candidates = ram->connect.raw_provider_mask;
+    while (candidates != 0u) {
+        index = x86_core_machine_memory_first_candidate(candidates);
+        candidates &= candidates - 1u;
         provider = &ram->connect.device_providers[index];
 
-        if (!provider->raw_decode || (provider->cpu_only && !cpu_access) ||
+        if ((!cpu_access && provider->cpu_only) ||
             physical < provider->physical_start ||
             physical_end - provider->physical_start >
                 provider->bytes) continue;
@@ -227,7 +228,8 @@ static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
         index = x86_core_machine_memory_first_candidate(candidates);
         candidates &= candidates - 1u;
         provider = &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];
-        if (provider->cpu_only && !cpu_access) continue;
+        if (wrapped < provider->physical_start && out_partial_candidate == LIB_NULL) continue;
+        if (!cpu_access && provider->cpu_only) continue;
         if (wrapped >= provider->physical_start &&
             wrapped_end - provider->physical_start <= provider->bytes) {
 query_proved_span:
@@ -551,14 +553,17 @@ void x86_core_machine_memory_order_devices(t_ram *ram)
 {
     lib_uptr position = 0u;
     ram->data.route_pages[0].key = ram->data.route_pages[1].key = 0u;
+    ram->connect.raw_provider_mask = 0u;
     ram->connect.raw_provider_first = LIB_UINT32_MAX;
     for (lib_u8 tier = 0u; tier < 3u; ++tier) {
         for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
             const x86_core_machine_memory_device_provider *provider =
                 &ram->connect.device_providers[index];
-            if (tier == 0u && provider->raw_decode &&
-                provider->physical_start < ram->connect.raw_provider_first)
-                ram->connect.raw_provider_first = provider->physical_start;
+            if (tier == 0u && provider->raw_decode) {
+                ram->connect.raw_provider_mask |= (lib_u64)1u << index;
+                if (provider->physical_start < ram->connect.raw_provider_first)
+                    ram->connect.raw_provider_first = provider->physical_start;
+            }
             const lib_u8 provider_tier = provider->replacement ? 0u :
                 provider->fallback ? 2u : 1u;
             if (provider_tier == tier)
@@ -616,7 +621,8 @@ static lib_u8 x86_core_machine_memory_classify_page(t_ram *ram, lib_u32 start, l
     if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&
         x86_core_machine_memory_decode_address(ram, start) == start &&
         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {
-        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);
+        const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,
+            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);
 
         if (mask != 0u && (mask & (mask - 1u)) == 0u) {
             const lib_u8 index = ram->connect.decoded_provider_order[
@@ -701,7 +707,7 @@ static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physic
 {
     lib_size offset;
     const x86_core_machine_memory_device_provider *provider = LIB_NULL;
-    lib_u32 provider_physical;
+    lib_u32 provider_physical = physical;
     lib_status status;
 
     if (ram == LIB_NULL || destination == 0u || byte == 0u) {
@@ -847,7 +853,7 @@ lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
     lib_size offset;
     lib_uptr index;
     const x86_core_machine_memory_device_provider *provider = LIB_NULL;
-    lib_u32 provider_physical;
+    lib_u32 provider_physical = physical;
     lib_status status;
 
     if (ram == LIB_NULL || source == 0u || byte == 0u) {

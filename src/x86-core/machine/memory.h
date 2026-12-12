@@ -93,6 +93,7 @@ typedef struct {
     lib_u32 raw_provider_first;
     lib_u8 decoded_provider_order[X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT];
     x86_core_machine_address_decode address_decode;
+    lib_u64 raw_provider_mask;
 } t_ram_connect;
 
 typedef struct t_ram {

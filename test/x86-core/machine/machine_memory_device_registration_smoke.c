@@ -414,6 +414,7 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
     failed |= x86_core_machine_install_memory_device_routes(&machine, routes, 2u,
         registration_observer, &parity, &owner) != expected ||
         memory->connect.device_provider_count != providers_before ||
+        memory->connect.raw_provider_mask != 0u ||
         memory->connect.write_observer_count != observers_before ||
         memory->connect.parity != parity_before;
 
@@ -429,6 +430,7 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
         memory->connect.device_providers[0].owner != &owner ||
         memory->connect.device_providers[1].owner != &owner ||
         memory->connect.device_providers[0].raw_decode != raw ||
+        memory->connect.raw_provider_mask != (raw ? 3u : 0u) ||
         memory->connect.device_providers[1].raw_decode != raw ||
         memory->connect.device_providers[0].replacement != !raw ||
         memory->connect.device_providers[1].replacement != !raw ||
@@ -436,6 +438,7 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
     if (raw) failed |= memory->connect.raw_provider_first != 0x80000000u;
     failed |= x86_core_machine_remove_memory_device_routes(&machine, &owner) !=
         LIB_STATUS_OK || memory->connect.device_provider_count != 0u ||
+        memory->connect.raw_provider_mask != 0u ||
         memory->connect.write_observer_count != 0u || memory->connect.parity != 0u;
     if (raw) failed |= memory->connect.raw_provider_first != LIB_UINT32_MAX;
     x86_core_machine_memory_finalize(memory);
