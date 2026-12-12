@@ -1873,3 +1873,20 @@ and bus completion owners, and selected a common CPU change for evaluation.
 Unchanged released binaries and original inputs. After archival and process
 exit the cleanup matched the preview of 179 files and 33,664,687 bytes.
 Standing acceptance applies. S68 closed, T594 open.
+
+## S69 Per-set validity and unbuffered write completion
+
+Reviewed Shared 26fdb040b and [qualification](../etc/evidence/t594-s69-cache.md).
+The CPU context shrank by 1,920 bytes. The isolated store workload
+used 10.6 percent fewer host cycles. Overall unprofiled boot time was
+effectively unchanged. Retain the supplementary capture mismatch as
+an unresolved observation. Both deployed PC110 runs passed full-image
+checks. Both widths passed all 1,531 registered tests in aggregate.
+The [receipt](../etc/evidence/t594-s69-cache.json) records all hashes.
+Reviewed scratch cleanup matched 665 files and 104,054,950 bytes.
+
+The owner granted standing approval for complete cross-target deliveries
+to push atomically after separate scoped commits. This overrides immediate
+individual pushes for that batch. Remote master reached dba9a5d51 with
+NXVM 0cf9bd1f8, MyNES 80ae99212 and MyRaidenII dba9a5d51 following
+Shared. Verified a clean worktree. S69 closed, T594 open.
