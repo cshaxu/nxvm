@@ -12,6 +12,9 @@ direction; transfer is not a repair or a claim of implementation.
   distinct future receivers. Complete enhanced FDC configuration/FIFO/flux
   behavior also remains separate from the bounded
   [startup command contract](../etc/evidence/t594-s59-fdc-design.md).
+  The [PC110 POST trace](../etc/evidence/t594-s67-post.md) confirms SMC
+  CONFIGURE rejection. Cover polling, lock/reset, model-specific recalibration
+  and absent-drive retries together before claiming a performance benefit.
   Keep the current single guest clock and actual
   component ownership; do not infer them from a memory card, UART loopback or
   fixed AC status. Admit a focused receiver when a concrete guest or external

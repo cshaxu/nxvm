@@ -6,10 +6,10 @@ S66 closed. S67 active under the [proposal](../proposals/m5-x86-execution-latenc
 | --- | --- |
 | Identifier Mode | Continuation NXVM M5 T594 S67. One coordinator and executor session. |
 | Admission And Approval | Owner standing x86 performance, architecture simplification and automatic acceptance approval following ccb72d7a2. No exceptions. |
-| Objective | Group private hot decoder fields, simplify lexical preview copy and remove redundant context guards in initialization and reset. |
+| Objective | First attribute the owner-prioritized pre-DOS PC110 waits on the S65 baseline. Group private hot decoder fields, simplify lexical preview copy and remove redundant context guards in initialization and reset. |
 | Non-goals | No scheduling, public ABI, guest behavior, timing grade, debugger capacity or snapshot changes. |
 | Reference Baseline | S65 d98ad595c and [S66 layout](../etc/evidence/t594-s66-worker.md). |
-| Candidate Proposal | Move msize through receip before oldcpu. Copy only the preview prefix. Keep full execution checkpoints and validate private layout dependencies. |
+| Candidate Proposal | P1 uses isolated x64 FDC port tracing and measured firmware checkpoints to order work before implementation. Move msize through receip before oldcpu. Copy only the preview prefix. Keep full execution checkpoints and validate private layout dependencies. |
 | Files And ABI Surface | Shared X86 Core cpu_instructions.h, cpu_instructions.c, cpu.c and manifest. Receive NXVM, My5160, My5170, MyDeskPro386, MyPC110, MyOB300, MyNES and MyRaidenII. No public interface change. |
 | Applicable Rules | Guide, execution, contributing, queue, roadmap, documentation, architecture, coding, layout and source policy. |
 | Verification | Dual-width pre-PGO matched work, preview, lifecycle, debug, timing and exception checks. On adoption retrain, publish all sixteen cached releases and run full dual unit and integration tests. Check identities, manifest, LF, docs, diff and remote. |
