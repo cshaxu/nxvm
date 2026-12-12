@@ -2029,3 +2029,11 @@ covers 900 fixed-work cases and 1,024 state comparisons per width.
 Select the wait-only clear. Keep the second Machine control boundary.
 Removed 83 scratch files (15,587,510 bytes). S86 releases unchanged.
 S87 closed, T594 open.
+
+## S88 Firmware scheduler attribution
+
+[Ten launches](../etc/evidence/t594-s88-scheduler.md) matched the 134
+pre-DOS checkpoints. Controller comparison matched 32,928 input cases
+per arm and width. Carry the compact 8042 timers and idle serial guard
+with S87 wait into S89. Removed 670 temporary files (149,364,267 bytes).
+S88 closed, T594 open. S86 releases retained.
