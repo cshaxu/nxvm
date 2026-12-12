@@ -655,23 +655,24 @@ void x86_kbc8042_advance(x86_kbc8042 *controller, lib_u64 elapsed_ticks)
     if (controller == LIB_NULL) return;
     if (controller->data.output_pulse_mask != 0u) {
         if (elapsed_ticks < controller->data.output_pulse_remaining_ticks) {
-            controller->data.output_pulse_remaining_ticks -= elapsed_ticks;
+            controller->data.output_pulse_remaining_ticks -= (lib_u32)elapsed_ticks;
         } else {
             controller->data.output_pulse_remaining_ticks = 0u;
             controller->data.output_pulse_mask = 0u;
             x86_kbc8042_apply_output_port(controller, controller->data.output_port);
         }
     }
-    if (elapsed_ticks >= controller->data.serial_delivery_remaining_ticks) {
+    if (elapsed_ticks < controller->data.serial_delivery_remaining_ticks) {
+        controller->data.serial_delivery_remaining_ticks -= (lib_u32)elapsed_ticks;
+    } else if (controller->data.serial_delivery_remaining_ticks != 0u ||
+        controller->data.keyboard_serial_count != 0u) {
         controller->data.serial_delivery_remaining_ticks = 0u;
-    } else {
-        controller->data.serial_delivery_remaining_ticks -= elapsed_ticks;
+        x86_kbc8042_drain_keyboard_serial(controller);
     }
-    x86_kbc8042_drain_keyboard_serial(controller);
     response_pending = controller->data.delayed_response_count != 0u;
     if (response_pending) {
         if (elapsed_ticks < controller->data.response_remaining_ticks) {
-            controller->data.response_remaining_ticks -= elapsed_ticks;
+            controller->data.response_remaining_ticks -= (lib_u32)elapsed_ticks;
         } else {
             controller->data.response_remaining_ticks = 0u;
             if (x86_kbc8042_response_can_publish(controller,

@@ -144,7 +144,7 @@ lib_bool x86_core_cpu_execution_consume_wait_stall(
 
     if (context == LIB_NULL) return LIB_FALSE;
     stalled = context->instruction_wait_stall;
-    context->instruction_wait_stall = LIB_FALSE;
+    if (stalled) context->instruction_wait_stall = LIB_FALSE;
     return stalled;
 }
 

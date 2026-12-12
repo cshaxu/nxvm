@@ -59,12 +59,12 @@ typedef struct kbc_data {
     lib_u8 delayed_response_count;
     lib_u8 delayed_response_index;
     lib_u8 response_status_polls_remaining;
-    lib_u64 response_remaining_ticks;
-    lib_u64 serial_delivery_remaining_ticks;
+    lib_u32 response_remaining_ticks;
+    lib_u32 serial_delivery_remaining_ticks;
     lib_u32 command_response_ticks;
     lib_u32 serial_delivery_ticks;
     lib_u32 output_pulse_ticks;
-    lib_u64 output_pulse_remaining_ticks;
+    lib_u32 output_pulse_remaining_ticks;
     lib_u8 output_pulse_mask;
     lib_u8 command_response_status_polls;
 } kbc_data;
