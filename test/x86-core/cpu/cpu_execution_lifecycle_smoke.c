@@ -244,6 +244,7 @@ static lib_i32 cpu_soft_reset_case(void)
         return 1;
 
     lib_memory_set(context->cache, 0x5au, sizeof(context->cache));
+    lib_memory_set(context->cache_valid, 0x5au, sizeof(context->cache_valid));
     lib_memory_set(context->cache_lru, 0x5au, sizeof(context->cache_lru));
     lib_memory_set(context->cache_fill, 0x5au, sizeof(context->cache_fill));
     lib_memory_set(context->cache_read, 0x5au, sizeof(context->cache_read));
@@ -277,6 +278,7 @@ static lib_i32 cpu_soft_reset_case(void)
         context->nmi_in_service || context->nmi_pending || context->nmi_masked ||
         context->wait_state != CPU_WAIT_STATE_NONE || context->wait_poll_remaining_ticks ||
         lib_memory_compare(context->cache, empty.cache, sizeof(empty.cache)) ||
+        lib_memory_compare(context->cache_valid, empty.cache_valid, sizeof(empty.cache_valid)) ||
         lib_memory_compare(context->cache_lru, empty.cache_lru, sizeof(empty.cache_lru)) ||
         lib_memory_compare(context->cache_fill, empty.cache_fill, sizeof(empty.cache_fill)) ||
         lib_memory_compare(context->cache_read, empty.cache_read, sizeof(empty.cache_read)) ||

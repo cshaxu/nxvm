@@ -641,6 +641,7 @@ void x86_core_cpu_execution_context_initialize(
     lib_memory_set(context->tlb, 0u, sizeof(context->tlb));
     lib_memory_set(context->tlb_lru, 0u, sizeof(context->tlb_lru));
     lib_memory_set(context->cache, 0u, sizeof(context->cache));
+    lib_memory_set(context->cache_valid, 0u, sizeof(context->cache_valid));
     lib_memory_set(context->cache_lru, 0u, sizeof(context->cache_lru));
     lib_memory_set(context->cache_fill, 0u, sizeof(context->cache_fill));
     lib_memory_set(context->cache_read, 0u, sizeof(context->cache_read));

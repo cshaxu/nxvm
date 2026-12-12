@@ -242,7 +242,6 @@ typedef struct cpu_bus_timing {
 typedef struct cpu_cache_line {
     lib_u32 tag;
     lib_u32 data[X86_CPU_CACHE_LINE_DWORDS];
-    lib_bool valid;
 } cpu_cache_line;
 
 typedef struct cpu_tlb_entry {
@@ -348,6 +347,7 @@ struct x86_core_cpu_execution_context {
     cpu_tlb_entry tlb[X86_CPU_TLB_SETS][X86_CPU_TLB_WAYS];
     lib_u8 tlb_lru[X86_CPU_TLB_SETS];
     cpu_cache_line cache[X86_CPU_CACHE_SETS][X86_CPU_CACHE_WAYS];
+    lib_u8 cache_valid[X86_CPU_CACHE_SETS]; /* Bit per way, in TR4 order. */
     lib_u8 cache_lru[X86_CPU_CACHE_SETS];
     lib_u32 cache_fill[X86_CPU_CACHE_LINE_DWORDS];
     lib_u32 cache_read[X86_CPU_CACHE_LINE_DWORDS];

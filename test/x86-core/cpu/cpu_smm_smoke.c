@@ -967,10 +967,11 @@ static lib_bool smm_nmi_and_cache(smm_fixture *fixture)
     const lib_u8 handler[] = {0xcdu,0x40u,0x0fu,0xaau};
     const lib_u32 positions[] = {0x8010u,0x8020u,0x8002u,0u};
     x86_core_cpu_execution_context *context = &fixture->instruction.execution;
-    cpu_cache_line cached = {.tag = 0x70000u, .data = {0x11223344u,0u,0u,0u}, .valid = LIB_TRUE};
+    cpu_cache_line cached = {.tag = 0x70000u, .data = {0x11223344u,0u,0u,0u}};
 
     smm_prepare(fixture);
     fixture->instruction.cpu.data.esp = 0x8000u;
+    context->cache_valid[0] = 1u;
     context->cache[0][0] = cached;
     context->tlb[0][0] = (cpu_tlb_entry){.linear = 0x1000u,
         .physical = 0x2000u, .valid = LIB_TRUE};
@@ -979,12 +980,14 @@ static lib_bool smm_nmi_and_cache(smm_fixture *fixture)
     lib_memory_copy(fixture->instruction.memory + 0x38000u, handler, sizeof(handler));
     fixture->instruction.memory[0x38010u] = fixture->instruction.memory[0x38020u] = 0xcfu;
     if (!smm_enter(fixture) || context->tlb[0][0].valid ||
+        !(context->cache_valid[0] & 1u) ||
         lib_memory_compare(&cached, &context->cache[0][0], sizeof(cached)) ||
         !x86_core_cpu_request_nmi(context)) return LIB_FALSE;
     for (lib_u8 step = 0u; step < 4u; ++step) {
         x86_core_cpu_execution_refresh(context);
         if (fixture->instruction.cpu.data.eip != positions[step] ||
             context->smm_active != (step < 3u) || fixture->instruction.fault.valid ||
+            !(context->cache_valid[0] & 1u) ||
             lib_memory_compare(&cached, &context->cache[0][0], sizeof(cached))) return LIB_FALSE;
         if (step == 0u && (!context->nmi_pending || !context->nmi_in_service)) return LIB_FALSE;
         if (step == 1u && (context->nmi_pending || !context->nmi_in_service)) return LIB_FALSE;
@@ -1129,18 +1132,19 @@ static lib_bool smm_power_wait(smm_fixture *fixture)
         x86_core_cpu_set_clock_running(context, LIB_TRUE) != LIB_STATUS_OK ||
         x86_core_cpu_set_flush(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
     fixture->instruction.cpu.data.cr0 &= ~VCPU_CR0_NW;
-    context->cache[0][0] = (cpu_cache_line){.tag = 0x70000u, .valid = LIB_TRUE};
+    context->cache[0][0] = (cpu_cache_line){.tag = 0x70000u};
+    context->cache_valid[0] = 1u;
     x86_core_cpu_signal_cache_write(context, 0x70000u, 1u);
-    if (context->cache[0][0].valid || !context->stop_granted || fixture->cycle_polls != polls)
+    if ((context->cache_valid[0] & 1u) || !context->stop_granted || fixture->cycle_polls != polls)
         return LIB_FALSE;
-    context->cache[0][0].valid = LIB_TRUE;
+    context->cache_valid[0] = 1u;
     x86_core_cpu_execution_refresh(context);
-    if (!context->cache[0][0].valid || !context->flush_pending ||
+    if (!(context->cache_valid[0] & 1u) || !context->flush_pending ||
         fixture->cycle_polls != polls ||
         x86_core_cpu_set_flush(context, LIB_FALSE) != LIB_STATUS_OK ||
         x86_core_cpu_set_stop_clock(context, LIB_FALSE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
-    return !x86_core_cpu_is_system_waiting(context) && !context->cache[0][0].valid &&
+    return !x86_core_cpu_is_system_waiting(context) && !(context->cache_valid[0] & 1u) &&
         !context->flush_pending && fixture->instruction.cpu.data.eip == 1u &&
         !fixture->instruction.fault.valid && fixture->cycle_polls == polls && !fixture->bad_order;
 }
@@ -1188,13 +1192,13 @@ static lib_bool smm_power_wake(smm_fixture *fixture)
         x86_core_cpu_set_flush(context, LIB_FALSE) != LIB_STATUS_OK ||
         x86_core_cpu_set_stop_clock(context, LIB_FALSE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
-    context->cache[0][0].valid = LIB_TRUE;
+    context->cache_valid[0] = 1u;
     x86_core_cpu_execution_refresh(context);
     if (!x86_core_cpu_is_halted(context) || fixture->halt_cycles != 2u ||
-        fixture->stop_cycles != 1u || !context->flush_pending || !context->cache[0][0].valid ||
+        fixture->stop_cycles != 1u || !context->flush_pending || !(context->cache_valid[0] & 1u) ||
         x86_core_cpu_set_nmi(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
-    return !context->flush_pending && !context->cache[0][0].valid &&
+    return !context->flush_pending && !(context->cache_valid[0] & 1u) &&
         !x86_core_cpu_is_halted(context) && fixture->instruction.cpu.data.eip == 0x200u &&
         fixture->halt_cycles == 2u && !fixture->instruction.fault.valid && !fixture->bad_order;
 }
@@ -1207,9 +1211,9 @@ static lib_bool smm_flush_and_priority(smm_fixture *fixture)
     fixture->instruction.memory[0] = 0x90u;
     if (x86_core_cpu_set_flush(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
     for (lib_u8 round = 0u; round < 2u; ++round) {
-        context->cache[0][0].valid = LIB_TRUE;
+        context->cache_valid[0] = 1u;
         x86_core_cpu_execution_refresh(context);
-        if (context->cache[0][0].valid || fixture->instruction.cpu.data.eip ||
+        if ((context->cache_valid[0] & 1u) || fixture->instruction.cpu.data.eip ||
             x86_core_cpu_capture_timing(context).ticks || !context->instruction_wait_stall ||
             context->timing_result.event_ticks != 1u || fixture->cycle_polls) return LIB_FALSE;
     }
@@ -1228,12 +1232,12 @@ static lib_bool smm_flush_and_priority(smm_fixture *fixture)
         fixture->instruction.fault.valid) return LIB_FALSE;
 
     smm_prepare(fixture);
-    context->cache[0][0].valid = LIB_TRUE;
+    context->cache_valid[0] = 1u;
     if (x86_core_cpu_set_stop_clock(context, LIB_TRUE) != LIB_STATUS_OK ||
         x86_core_cpu_set_flush(context, LIB_TRUE) != LIB_STATUS_OK ||
         x86_core_cpu_set_smi(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
-    if (context->cache[0][0].valid || context->smm_active || fixture->cycle_polls ||
+    if ((context->cache_valid[0] & 1u) || context->smm_active || fixture->cycle_polls ||
         !context->smi_pending ||
         x86_core_cpu_set_flush(context, LIB_FALSE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);

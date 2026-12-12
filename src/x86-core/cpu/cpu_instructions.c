@@ -333,8 +333,11 @@ static lib_u8 _kma_cache_way(x86_core_cpu_execution_context *context,
 {
     const lib_u8 set = (address >> 4u) & (X86_CPU_CACHE_SETS - 1u);
     const x86_core_cpu_execution_context *source = _kma_read_source(context);
+    const lib_u8 valid = source->cache_valid[set];
+
+    if (!valid) return X86_CPU_CACHE_WAYS;
     for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way)
-        if (source->cache[set][way].valid &&
+        if ((valid & (1u << way)) &&
             source->cache[set][way].tag == (address & 0xfffff800u)) return way;
     return X86_CPU_CACHE_WAYS;
 }
@@ -344,7 +347,7 @@ static lib_u8 _kma_cache_replacement(x86_core_cpu_execution_context *context,
 {
     const lib_u8 lru = context->cache_lru[set];
     for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way)
-        if (!context->cache[set][way].valid) return way;
+        if (!(context->cache_valid[set] & (1u << way))) return way;
     return lru & 1u ? (lib_u8)(2u + ((lru >> 2u) & 1u)) :
         (lib_u8)((lru >> 1u) & 1u);
 }
@@ -514,8 +517,8 @@ static void _kma_read_physical(x86_core_cpu_execution_context *context,
             CPU_TRACE_CHECK_RETURN(_kma_read_bus(context, memory.address & ~15u,
                 (lib_uptr)data, sizeof(data), provenance, attributes));
             way = _kma_cache_replacement(context, set);
-            context->cache[set][way] = (cpu_cache_line){
-                .tag = memory.address & 0xfffff800u, .valid = LIB_TRUE};
+            context->cache[set][way].tag = memory.address & 0xfffff800u;
+            context->cache_valid[set] |= 1u << way;
             lib_memory_copy(context->cache[set][way].data, data, sizeof(data));
             lib_memory_copy(context->cache_fill, data, sizeof(data));
             _kma_cache_touch(context, set, way);
@@ -556,10 +559,12 @@ static void _kma_write_bus(x86_core_cpu_execution_context *context,
     }
     const lib_u64 wait_ticks = _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
         X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical, byte, LIB_TRUE, provenance);
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode)
-        x86_core_cpu_bus_write_complete(context, physical, byte, wait_ticks,
-            _kma_cache_way(context, physical) != X86_CPU_CACHE_WAYS,
-            (cpu_state.data.cr0 & VCPU_CR0_CD) == 0u);
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX && !context->preview_mode) {
+        const lib_bool buffered = (cpu_state.data.cr0 & VCPU_CR0_CD) == 0u;
+        const lib_bool hit = buffered && _kma_cache_way(context, physical) != X86_CPU_CACHE_WAYS;
+
+        x86_core_cpu_bus_write_complete(context, physical, byte, wait_ticks, hit, buffered);
+    }
     CPU_TRACE_CALL_END;
 }
 
@@ -606,7 +611,7 @@ static void _kma_write_physical(x86_core_cpu_execution_context *context, lib_u32
                     rdata + done, part, provenance, attributes);
                 if (instruction_state.data.except) {
                     if (way != X86_CPU_CACHE_WAYS)
-                        context->cache[set][way].valid = LIB_FALSE;
+                        context->cache_valid[set] &= ~(1u << way);
                     CPU_TRACE_CALL_END;
                     return;
                 }
@@ -630,11 +635,8 @@ static void _kma_write_physical(x86_core_cpu_execution_context *context, lib_u32
 static void _kma_cache_invalidate(x86_core_cpu_execution_context *context)
 {
     x86_core_cpu_bus_invalidate(context);
-    for (lib_u8 set = 0u; set < X86_CPU_CACHE_SETS; ++set) {
-        for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way)
-            context->cache[set][way].valid = LIB_FALSE;
-        context->cache_lru[set] = 0u;
-    }
+    lib_memory_set(context->cache_valid, 0u, sizeof(context->cache_valid));
+    lib_memory_set(context->cache_lru, 0u, sizeof(context->cache_lru));
 }
 
 static void ExecFinal(x86_core_cpu_execution_context *context);
@@ -686,7 +688,8 @@ static void _kma_cache_test(x86_core_cpu_execution_context *context,
     case 1u:
         x86_core_cpu_bus_invalidate(context);
         line->tag = cpu_state.data.tr4 & 0xfffff800u;
-        line->valid = (cpu_state.data.tr4 & 0x400u) != 0u;
+        if (cpu_state.data.tr4 & 0x400u) context->cache_valid[set] |= 1u << way;
+        else context->cache_valid[set] &= ~(1u << way);
         lib_memory_copy(line->data, context->cache_fill, sizeof(line->data));
         _kma_cache_touch(context, set, way);
         break;
@@ -705,11 +708,10 @@ static void _kma_cache_report(x86_core_cpu_execution_context *context,
     lib_u8 set, lib_u8 way)
 {
     const cpu_cache_line *line = &context->cache[set][way];
-    cpu_state.data.tr4 = line->tag | (line->valid ? 0x400u : 0u) |
-        ((lib_u32)context->cache_lru[set] << 7u);
-    for (lib_u8 entry = 0u; entry < X86_CPU_CACHE_WAYS; ++entry)
-        if (context->cache[set][entry].valid)
-            cpu_state.data.tr4 |= 1u << (entry + 3u);
+    const lib_u8 valid = context->cache_valid[set];
+
+    cpu_state.data.tr4 = line->tag | ((valid & (1u << way)) ? 0x400u : 0u) |
+        ((lib_u32)context->cache_lru[set] << 7u) | ((lib_u32)valid << 3u);
     lib_memory_copy(context->cache_read, line->data, sizeof(line->data));
 }
 
@@ -728,7 +730,7 @@ static void _kma_invalidate_cache_range(x86_core_cpu_execution_context *context,
             const lib_u8 set = (address >> 4u) & (X86_CPU_CACHE_SETS - 1u);
             for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way)
                 if (context->cache[set][way].tag == ((lib_u32)address & 0xfffff800u))
-                    context->cache[set][way].valid = LIB_FALSE;
+                    context->cache_valid[set] &= ~(1u << way);
         }
     } else {
         for (lib_u8 set = 0u; set < X86_CPU_CACHE_SETS; ++set)
@@ -736,7 +738,7 @@ static void _kma_invalidate_cache_range(x86_core_cpu_execution_context *context,
             cpu_cache_line *line = &context->cache[set][way];
             const lib_u32 address = line->tag | ((lib_u32)set << 4u);
             if ((lib_u64)address < end && (lib_u64)address + 16u > physical)
-                line->valid = LIB_FALSE;
+                context->cache_valid[set] &= ~(1u << way);
         }
     }
 }
@@ -942,8 +944,8 @@ static void _kma_update_page_entry(x86_core_cpu_execution_context *context,
         if (!instruction_state.data.except) ++instruction_state.data.access_timing.tlb_updates;
         if (way != X86_CPU_CACHE_WAYS) {
             cpu_cache_line *line = &context->cache[set][way];
-            if (instruction_state.data.except) line->valid = LIB_FALSE;
-            else if (line->valid) {
+            if (instruction_state.data.except) context->cache_valid[set] &= ~(1u << way);
+            else if (context->cache_valid[set] & (1u << way)) {
                 lib_memory_copy((lib_u8 *)line->data + (memory.address & 15u),
                     &entry, sizeof(entry));
                 _kma_cache_touch(context, set, way);
@@ -20361,6 +20363,7 @@ void x86_core_cpu_execution_reset(
     lib_memory_set(context->tlb, 0u, sizeof(context->tlb));
     lib_memory_set(context->tlb_lru, 0u, sizeof(context->tlb_lru));
     lib_memory_set(context->cache, 0u, sizeof(context->cache));
+    lib_memory_set(context->cache_valid, 0u, sizeof(context->cache_valid));
     lib_memory_set(context->cache_lru, 0u, sizeof(context->cache_lru));
     lib_memory_set(context->cache_fill, 0u, sizeof(context->cache_fill));
     lib_memory_set(context->cache_read, 0u, sizeof(context->cache_read));

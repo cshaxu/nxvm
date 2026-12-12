@@ -189,6 +189,8 @@ static lib_bool cache_test_observation_and_fetch(void)
                 lib_memory_compare(&before_cpu, &after, sizeof(after)) ||
                 lib_memory_compare(before.cache, probe.instruction.execution.cache,
                     sizeof(before.cache)) ||
+                lib_memory_compare(before.cache_valid, probe.instruction.execution.cache_valid,
+                    sizeof(before.cache_valid)) ||
                 lib_memory_compare(before.cache_lru, probe.instruction.execution.cache_lru,
                     sizeof(before.cache_lru)) ||
                 lib_memory_compare(before.cache_fill, probe.instruction.execution.cache_fill,
@@ -604,21 +606,19 @@ static lib_bool cache_replacement_matrix(void)
             &cache_memory_bus, &probe);
         fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
         fixture->execution.cache_lru[0] = lru;
-        for (lib_u8 way = 0u; way < 4u; ++way) {
+        fixture->execution.cache_valid[0] = valid;
+        for (lib_u8 way = 0u; way < 4u; ++way)
             fixture->execution.cache[0][way].tag = 0x10000000u | ((lib_u32)way << 20u);
-            fixture->execution.cache[0][way].valid = (valid & (1u << way)) != 0u;
-        }
         for (lib_u8 way = 0u; way < 4u; ++way)
             if (!(valid & (1u << way))) { victim = way; break; }
         if (!cache_run(fixture, read, sizeof(read)) || probe.data_reads != 1u ||
             probe.read_bytes != 16u || probe.fill_probes != 1u ||
+            fixture->execution.cache_valid[0] != (valid | (1u << victim)) ||
             fixture->execution.cache_lru[0] != touched[lru][victim])
             return LIB_FALSE;
         for (lib_u8 way = 0u; way < 4u; ++way)
             if (fixture->execution.cache[0][way].tag != (way == victim ? 0x2000u :
-                    (0x10000000u | ((lib_u32)way << 20u))) ||
-                fixture->execution.cache[0][way].valid !=
-                    (way == victim || (valid & (1u << way)) != 0u))
+                    (0x10000000u | ((lib_u32)way << 20u))))
                 return LIB_FALSE;
     }
     for (lib_u8 lru = 0u; lru < 8u; ++lru)
@@ -635,9 +635,9 @@ static lib_bool cache_replacement_matrix(void)
         fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
         fixture->cpu.data.ax = 0x5678u;
         fixture->execution.cache_lru[0] = lru;
+        fixture->execution.cache_valid[0] = 0x0fu;
         for (lib_u8 way = 0u; way < 4u; ++way) {
             fixture->execution.cache[0][way].tag = 0x2000u + ((lib_u32)way << 11u);
-            fixture->execution.cache[0][way].valid = LIB_TRUE;
             fixture->execution.cache[0][way].data[0] = 0x1230u + way;
         }
         const lib_u32 expected = write ? 0x5678u : 0x1230u + hit;
@@ -724,8 +724,9 @@ static lib_bool cache_locked_operands(void)
         if (mode) fixture->cpu.data.cr0 |= VCPU_CR0_CD;
         if (mode == 2u) fixture->cpu.data.cr0 |= VCPU_CR0_NW;
         fixture->cpu.data.eax = input;
+        fixture->execution.cache_valid[0] = 1u;
         fixture->execution.cache[0][0] = (cpu_cache_line){
-            .tag = 0x2000u, .valid = LIB_TRUE, .data = {cached}};
+            .tag = 0x2000u, .data = {cached}};
         lib_memory_copy(fixture->memory + 0x2000u, &ram, sizeof(ram));
         if (prefix) code[bytes++] = 0xf0u;
         if (widths[size] == 4u) code[bytes++] = 0x66u;
@@ -1155,7 +1156,6 @@ static lib_bool cache_failed_publication(void)
         if (write && !cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x20u}, 3u))
             return LIB_FALSE;
         before = fixture->execution.cache[0][0];
-        if (write) before.valid = LIB_FALSE;
         probe.fail_read = !write;
         probe.fail_write = write != 0u;
         fixture->cpu.data.ax = 0x1234u;
@@ -1163,6 +1163,7 @@ static lib_bool cache_failed_publication(void)
             fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
             fixture->instructions.data.access_timing.data_misses != 0u ||
             fixture->instructions.data.access_timing.unaligned_accesses != 0u ||
+            (fixture->execution.cache_valid[0] & 1u) ||
             lib_memory_compare(&before, &fixture->execution.cache[0][0], sizeof(before)) ||
             fixture->memory[0x2000u] != 0u || fixture->memory[0x2001u] != 0u)
             return LIB_FALSE;
@@ -1185,15 +1186,15 @@ static lib_bool cache_snoop_write(void)
             return LIB_FALSE;
         if (nw) fixture->cpu.data.cr0 |= VCPU_CR0_CD | VCPU_CR0_NW;
         x86_core_cpu_signal_cache_write(&fixture->execution, 0x200fu, 2u);
-        if (fixture->execution.cache[0][0].valid != (nw != 0u) ||
-            fixture->execution.cache[1][0].valid != (nw != 0u) ||
-            !fixture->execution.cache[0][1].valid) return LIB_FALSE;
+        if ((fixture->execution.cache_valid[0] & 1u) != nw ||
+            (fixture->execution.cache_valid[1] & 1u) != nw ||
+            !(fixture->execution.cache_valid[0] & 2u)) return LIB_FALSE;
         x86_core_cpu_signal_cache_write(&fixture->execution, 0u, 0x4000u);
-        if (fixture->execution.cache[0][1].valid != (nw != 0u)) return LIB_FALSE;
+        if (((fixture->execution.cache_valid[0] >> 1u) & 1u) != nw) return LIB_FALSE;
         x86_core_cpu_execution_invalidate_memory_view(&fixture->execution, 0x3000u, 16u);
-        if (fixture->execution.cache[0][1].valid ||
-            fixture->execution.cache[0][0].valid != (nw != 0u) ||
-            fixture->execution.cache[1][0].valid != (nw != 0u)) return LIB_FALSE;
+        if ((fixture->execution.cache_valid[0] & 2u) ||
+            (fixture->execution.cache_valid[0] & 1u) != nw ||
+            (fixture->execution.cache_valid[1] & 1u) != nw) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
@@ -1205,33 +1206,36 @@ static lib_bool cache_reset_and_snoop_bounds(void)
     cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
     fixture.cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
     fixture.execution.cache[0][0] = (cpu_cache_line){
-        .tag = 0u, .valid = LIB_TRUE, .data = {0x1234u}};
+        .tag = 0u, .data = {0x1234u}};
     fixture.execution.cache[127][0] = (cpu_cache_line){
-        .tag = 0xfffff800u, .valid = LIB_TRUE, .data = {0x5678u}};
+        .tag = 0xfffff800u, .data = {0x5678u}};
+    fixture.execution.cache_valid[0] = 1u;
+    fixture.execution.cache_valid[127] = 1u;
     fixture.execution.cache_lru[127] = 7u;
     x86_core_cpu_signal_cache_write(&fixture.execution, 0xfffffff8u, 0u);
-    if (!fixture.execution.cache[127][0].valid) return LIB_FALSE;
+    if (!fixture.execution.cache_valid[127]) return LIB_FALSE;
     x86_core_cpu_signal_cache_write(&fixture.execution, 0xfffffff8u,
         (lib_size)LIB_UINT64_MAX);
-    if (fixture.execution.cache[127][0].valid ||
-        !fixture.execution.cache[0][0].valid ||
+    if (fixture.execution.cache_valid[127] ||
+        !fixture.execution.cache_valid[0] ||
         fixture.execution.cache[127][0].tag != 0xfffff800u ||
         fixture.execution.cache[127][0].data[0] != 0x5678u ||
         fixture.execution.cache_lru[127] != 7u) return LIB_FALSE;
     x86_core_cpu_signal_cache_write(&fixture.execution, 0u,
         (lib_size)LIB_UINT64_MAX);
-    if (fixture.execution.cache[0][0].valid) return LIB_FALSE;
+    if (fixture.execution.cache_valid[0]) return LIB_FALSE;
 
     lib_memory_set(fixture.execution.cache, 0xffu, sizeof(fixture.execution.cache));
+    lib_memory_set(fixture.execution.cache_valid, 0x0fu, sizeof(fixture.execution.cache_valid));
     lib_memory_set(fixture.execution.cache_lru, 0xffu, sizeof(fixture.execution.cache_lru));
     lib_memory_set(fixture.execution.cache_fill, 0xffu, sizeof(fixture.execution.cache_fill));
     lib_memory_set(fixture.execution.cache_read, 0xffu, sizeof(fixture.execution.cache_read));
     x86_core_cpu_state_reset(&fixture.execution);
     for (lib_u32 set = 0u; set < 128u; ++set) {
-        if (fixture.execution.cache_lru[set] != 0u) return LIB_FALSE;
+        if (fixture.execution.cache_valid[set] || fixture.execution.cache_lru[set] != 0u) return LIB_FALSE;
         for (lib_u32 way = 0u; way < 4u; ++way) {
             const cpu_cache_line *line = &fixture.execution.cache[set][way];
-            if (line->valid || line->tag != 0u) return LIB_FALSE;
+            if (line->tag != 0u) return LIB_FALSE;
             for (lib_u32 word = 0u; word < 4u; ++word)
                 if (line->data[word] != 0u) return LIB_FALSE;
         }
@@ -1291,6 +1295,7 @@ static lib_bool cache_flush_failed_fetch(void)
         if (cache_run(fixture, code, sizeof(code)) || !fixture->fault.valid ||
             fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
             probe.operation_count != 0u ||
+            !(fixture->execution.cache_valid[0] & 1u) ||
             lib_memory_compare(&before, &fixture->execution.cache[0][0], sizeof(before)))
             return LIB_FALSE;
     }
@@ -1333,7 +1338,7 @@ static lib_bool cache_flush_operations(void)
             probe.operations[0] != (writeback ? X86_CORE_CPU_CACHE_WRITEBACK :
                 X86_CORE_CPU_CACHE_FLUSH) ||
             (writeback && probe.operations[1] != X86_CORE_CPU_CACHE_FLUSH) ||
-            fixture->execution.cache[0][0].valid ||
+            fixture->execution.cache_valid[0] ||
             fixture->execution.cache[0][0].tag != tag) {
             lib_c_printf("Flush form %u/%u/%u/%u: count=%u fault=%x eip=%x\n",
                 (lib_u32)writeback, (lib_u32)mode, (lib_u32)prefixes,
@@ -1354,7 +1359,7 @@ static lib_bool cache_flush_operations(void)
         probe.fail_operation = fail;
         if (cache_run(fixture, (const lib_u8[]){0x0fu, 9u}, 2u) ||
             !fixture->fault.valid || fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
-            fixture->execution.cache[0][0].valid || probe.operation_count != fail ||
+            fixture->execution.cache_valid[0] || probe.operation_count != fail ||
             fixture->cpu.data.eip != 0u) {
             lib_c_printf("Flush failure %u: count=%u fault=%x eip=%x\n",
                 (lib_u32)fail, (lib_u32)probe.operation_count,
