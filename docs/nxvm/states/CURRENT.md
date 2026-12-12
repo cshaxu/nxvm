@@ -1,15 +1,22 @@
 # M5 T594 - Shared x86 execution architecture and latency
 
-T594 remains open. S59 is accepted and closed under the owner's standing
-permission for automatic S delivery/acceptance. No S is active.
-[Proposal](../proposals/m5-x86-execution-latency.md).
+S59 closed at 5c925e5c2. S60 active under the [proposal](../proposals/m5-x86-execution-latency.md).
 
-| Progress | Retained baseline |
+| Field | Required record |
 | --- | --- |
-| Latest accepted S | S59 PC110 enhanced FDC handshake: Shared 6b92ad572, NXVM a8881a2b4, MyNES 503084ad4 and MyRaidenII a5a6cd965, all pushed. |
-| Qualification | Cached x64 718 unit/48 integration and x86 717 unit/48 integration: 1,531 passed, zero skips; both specialized gates passed. |
-| Artifacts | All sixteen Release EXEs published and hash/PE/identity checked. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
-| Performance | Same pen prompt without PGO: x64 50.955 to 45.078 s, x86 63.527 to 59.282 s. Release: 39.043/53.586 s. Single observations, not universal throughput claims. |
-| Review | Actual source/test/interface/reset/legacy/default and delivery diff reviewed; [evidence and retained limitations](../etc/evidence/t594-s59-fdc-delivery.md). |
-| Cleanup | Owned S59 scratch removed after process exit and evidence archival; stable caches, original inputs and pre-existing unrelated task trees retained. |
-| Remaining boundary | Full enhanced FDC/FIFO fidelity remains in the existing TODO. No manual RDP or separate native TFT full-boot claim. No new S or queue task admitted. |
+| Identifier Mode | Continuation NXVM M5 T594 S60, single session coordinator and executor. |
+| Admission And Approval | Owner's ongoing x86 performance goal, automatic optimization sequence and architectural simplification request following S59. |
+| Objective | Identify redundant work in the scheduler and Board. Test direct relative deadline selection against the current implementation. |
+| Non-goals | No new scheduler, cache, ownership transfer, production changes or product publication in this research step. |
+| Reference Baseline | Clean 5c925e5c2, S47 execution-chain counts are historical context only. |
+| Candidate Proposal | Compare FPU and CPU WAIT remaining ticks directly, preserve representability, immediate and attachment semantics. Audit related short circuits and defenses. |
+| Files And ABI Surface | Scratch X86 Core Machine selector and NXVM research records. No ABI or deployed changes. |
+| Applicable Rules | Guide, CONTRIBUTING, execution, coding, architecture, documentation, roadmap, queue, layout and source policy. Preserve singular time and device owners. |
+| Verification | Both cached-tree GCC toolchains without PGO, old/new selector output and query order across deadline edges, emitted code comparison, docs and LF checks. |
+| Expected Markers | Zero mismatches including V30 retirement, refresh, attachment flags and overflow. Distinguish structure from measured performance. |
+| Asset Needs | Repository sources only. No guest media required for isolated selector. |
+| Reporting Requirements | Scope, experiments, limitations, dispositions, actual diff review and pushed record. |
+| Stop Conditions | Owned build/t594-s60, 64 MiB, 120 seconds per background probe. Stop on mismatch and investigate. Preview cleanup after archival. |
+| Exit Criteria | Tested decision on relative selection and explicit disposition of associated shortcuts, evidence saved, reviewed and pushed. Continue implementation separately under T594. |
+| Original Owner Request | Optimize x86 simulation, examine direct connections, decoupling, short circuits and unnecessary special cases or defenses. |
+| Similar-Issue Sweep | Check both selector callers, V30 advancement, Board deadline conversion, PIT, UART, media wrappers and ordinary bus boundaries. |
