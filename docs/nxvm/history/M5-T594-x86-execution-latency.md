@@ -1754,3 +1754,22 @@ dynamic status and card delegation agree with the evidence. Both MyOB300
 Release artifacts share the source commit. No common component changed.
 Documentation governance passed. Queue and identifier order are consistent.
 S58 closes with T594 open and enhanced command work still unadmitted.
+
+## S59 PC110 enhanced FDC handshake
+
+Accepted Shared 6b92ad572, NXVM a8881a2b4, MyNES 503084ad4 and MyRaidenII
+a5a6cd965 after coordinator review of the actual changes from 2280b4f23.
+The packet and owner request require startup improvement, retained controller
+ownership and full delivery; the [evidence](../etc/evidence/t594-s59-fdc-delivery.md)
+maps each to source, manual, measurements, tests and artifact hashes.
+All 1,531 dual-width unit/integration cases passed, with no skips; all sixteen
+Release executables were built, deployed, verified and pushed. Original inputs
+were unchanged. Native private-desktop startup reached the same pen prompt;
+manual RDP and a separate TFT full boot were not performed.
+
+The review checked command legality, reset/result/MSR ownership, constructor
+callers, legacy defaults, regression coverage, manifests and scope. Remaining
+full-controller fidelity stays in the existing TODO. The sole owned scratch
+tree was safely cleaned after evidence archival and process exit; stable
+caches and unrelated prior task trees remain. Standing owner authorization
+permits automatic acceptance. S59 is closed; T594 stays open, with no active S.

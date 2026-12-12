@@ -93,3 +93,15 @@ constructor callers, zero/default initialization, command legality, reset and
 result ownership, tests, manifests, unchanged inner packages, complete receipts
 and artifact identities. This is a bounded startup correction, not a complete
 SMC peripheral implementation or a universal emulator-throughput claim.
+
+## Accepted delivery
+
+Source and all sixteen artifacts were pushed in Shared 6b92ad572, NXVM
+a8881a2b4, MyNES 503084ad4 and MyRaidenII a5a6cd965. Final artifact hashes
+still match the receipt. The coordinator accepted S59 under the owner's
+standing automatic S acceptance; T594 remains open.
+
+The [cleanup receipt](t594-s59-cleanup.json) records preview and deletion of
+the owned scratch tree: 628 files, 119,243,306 bytes. Owned processes had
+exited and necessary evidence was archived first. Stable caches, PGO,
+pre-existing task directories and external masters were preserved.

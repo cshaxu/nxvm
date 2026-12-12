@@ -97,7 +97,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S56 | Consolidate native test/tool ownership | Closed; [evidence](../etc/evidence/t594-s56-native-tooling.md). |
 | S57 | Simplify PC110 FM execution | Closed at 76305bc6e; [evidence](../etc/evidence/t594-s57-pc110-fm.md). |
 | S58 | Flatten MyOB300 indexed registers | Closed at 2280b4f23; [evidence](../etc/evidence/t594-s58-ob300-registers.md). |
-| S59 | Correct the PC110 enhanced FDC command handshake | Admitted after owner resumes startup optimization. Reconcile captured 12h/14h and related command/reset contracts against SMC; preserve Intel legality and the sole chip owner. Correct the model rather than ignore commands or shorten BIOS timeouts, then prove startup and complete cached dual-width tests/sixteen EXEs. No full-SMC/FIFO claim. |
+| S59 | Correct the PC110 enhanced FDC command handshake | Closed after pushed 6b92ad572/a8881a2b4/503084ad4/a5a6cd965 and coordinator review. Model-gated 12h/14h contract, preserved Intel grammar, non-PGO startup 50.955 to 45.078 s x64 and 63.527 to 59.282 s x86. All 1,531 unit/integration cases and sixteen releases pass. [Delivery and limits](../etc/evidence/t594-s59-fdc-delivery.md); no full-SMC/FIFO claim. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
