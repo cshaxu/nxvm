@@ -1,0 +1,296 @@
+{
+  "results": [
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 7.75461,
+      "cpu": 6.21875,
+      "cycles": 12393122502,
+      "sha": "f19985803496afc051f2aa5fe1a7eec4e0c231785c47264d4341c7aa92fcdb82"
+    },
+    {
+      "width": "x64",
+      "variant": "fixed",
+      "seconds": 8.7734,
+      "cpu": 7.34375,
+      "cycles": 14511261897,
+      "sha": "f509912a3a8520add3c8d70e612bfab01c300374de8ee294d1bfbaf4c6a1c6e9"
+    },
+    {
+      "width": "x64",
+      "variant": "fixed",
+      "seconds": 8.74859,
+      "cpu": 7.53125,
+      "cycles": 15233932251,
+      "sha": "f509912a3a8520add3c8d70e612bfab01c300374de8ee294d1bfbaf4c6a1c6e9"
+    },
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 6.1092,
+      "cpu": 5.8125,
+      "cycles": 11708032447,
+      "sha": "f19985803496afc051f2aa5fe1a7eec4e0c231785c47264d4341c7aa92fcdb82"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 8.47451,
+      "cpu": 7.875,
+      "cycles": 15901445147,
+      "sha": "9c356dd5e8fe1d0baa30639d9e0a9a0f0d4e391016336f1f442e6168a6d085bb"
+    },
+    {
+      "width": "x86",
+      "variant": "fixed",
+      "seconds": 8.96414,
+      "cpu": 8.421875,
+      "cycles": 16696913696,
+      "sha": "dc3688149bfd1302c665e0ebd68d6b65431ea73177eb6422c6885e0d87832383"
+    },
+    {
+      "width": "x86",
+      "variant": "fixed",
+      "seconds": 9.98038,
+      "cpu": 9.21875,
+      "cycles": 18148563442,
+      "sha": "dc3688149bfd1302c665e0ebd68d6b65431ea73177eb6422c6885e0d87832383"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 8.55653,
+      "cpu": 8.015625,
+      "cycles": 16053552778,
+      "sha": "9c356dd5e8fe1d0baa30639d9e0a9a0f0d4e391016336f1f442e6168a6d085bb"
+    }
+  ],
+  "cases": [
+    "profile=8 mapping=0 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+    "profile=8 mapping=1 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+    "profile=8 mapping=2 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+    "profile=6 mapping=0 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+    "profile=6 mapping=1 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+    "profile=6 mapping=2 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+    "profile=6 mapping=0 cache=1 executed=1549105 ticks=3691193 value=15552 passed=1",
+    "profile=6 mapping=1 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1",
+    "profile=6 mapping=2 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1"
+  ],
+  "source": {
+    "cpu.c": "afff78339a90823d115e2d93f01780b1dc873fd7c2a2aa1dfed1d4ab2c69def8",
+    "cpu_instructions.c": "78bceace47edb2c17ed5dc426d6fb523d47d8acc590ac88fe245615ce6191bb3",
+    "cpu_instructions.h": "5fa8eb7930a3cb00ea80ca89cbfa16e8744ddba2fa19069a3fa58ed6b89711f9"
+  },
+  "base": "bdc1f86ac",
+  "scripts": {
+    "match.py": "from pathlib import Path\nimport json,difflib\nd=Path(__file__).resolve().parent\nsrc=Path('src/x86-core/cpu/cpu_instructions.c')\ns=src.read_text()\nstart=s.index('        if (!is_prefix && context->prefetch_valid')\nend=s.index('        } else {',start)\nnew='''        /* Prefixes advance sequentially through the original prefetch.\n         * A later code read can extend oplen beyond those bytes. */\n        const lib_u32 offset = cpu_state.data.eip - instruction_state.data.receip;\n        if (context->prefetch_valid && offset < prefetched &&\n            (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 || cpu_state.data.eip <= 0xffffu)) {\n            opcode = instruction_state.data.opcodes[offset];\n'''\nafter=s[:start]+new+s[end:]\nk=after.index('    do\\n',after.index('static void ExecIns(x86_core_cpu_execution_context *context)\\n{'))\nafter=after[:k]+'''    const lib_u8 prefetched = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&\n        instruction_state.data.oplen > 10u ? 10u : instruction_state.data.oplen;\n'''+after[k:]\n(d/src.name).write_text(after,newline='\\n')\n(d/'delta.patch').write_text(''.join(difflib.unified_diff(s.splitlines(True),after.splitlines(True),'a/'+src.as_posix(),'b/'+src.as_posix())),newline='\\n')\nscript=json.loads(Path('docs/nxvm/etc/evidence/t594-s72-record.json').read_text())['scripts']['match.py']\nexec(script[script.index('orig=json.loads'):])\n",
+    "boundary.c": "#include <stdio.h>\n#include <string.h>\n#include \"support/cpu_bus_fixture.h\"\n#include \"both.h\"\nstatic cpu_bus_fixture f,before,expected;\nint main(void){\n unsigned count=0,bad=0,irq=0,fault=0,change=0;\n const unsigned starts[]={0x100,0xfffe,0xfff,0xfffffffcu};\n const unsigned char prefixes[]={0xf3,0x26,0x66,0x67,0xf2,0xf0,0x64,0x65};\n const unsigned char ops[]={0x90,0xab,0xa4,0x90,0xa6,0x90,0x90,0x90};\n for(unsigned profile=1;profile<=8;profile++)\n for(unsigned mode=0;mode<10;mode++)\n for(unsigned prefix=0;prefix<8;prefix++)\n for(unsigned n=0;n<=16;n++)\n for(unsigned avail=0;avail<=15;avail++){\n   cpu_bus_prepare(&f,profile);\n   x86_core_cpu_execution_context *context=&f.execution;\n   if(avail>context->prefetch_capacity)continue;\n   unsigned ip=starts[mode%4];\n   f.cpu.data.eip=ip;f.cpu.data.ecx=3;\n   f.cpu.data.esi=0x400;f.cpu.data.edi=0x500;\n   if(mode==3)f.cpu.data.cs.limit=0xffffffffu;\n   if(mode==4){f.interrupt=1;f.cpu.data.eflags|=0x200;}\n   if(mode==5)f.fail_transfer=1;\n   if(mode==6)f.cpu.data.cs.limit=ip+2;\n   for(unsigned i=0;i<=n;i++)\n     f.memory[(ip+i)%sizeof(f.memory)]=i==n?ops[prefix]:prefixes[prefix];\n   if(avail){\n     unsigned lead=(mode==8&&avail<context->prefetch_capacity)?1:0;\n     context->prefetch_linear=ip-lead;context->prefetch_count=avail+lead;\n     context->prefetch_valid=1;\n     for(unsigned i=0;i<avail;i++)context->prefetch_bytes[lead+i]=f.memory[(ip+i)%sizeof(f.memory)];\n     if(mode==8)f.memory[ip%sizeof(f.memory)]=0x90;\n     if(mode==9)x86_core_cpu_execution_invalidate_prefetch(context);\n   }\n   memcpy(&before,&f,sizeof f);old_step(context);memcpy(&expected,&f,sizeof f);\n   memcpy(&f,&before,sizeof f);_execution_refresh(context);\n   if(memcmp(&f,&expected,sizeof f)){printf(\"mismatch %u %u %u %u %u\\n\",profile,mode,prefix,n,avail);return 1;}\n   ++count;irq+=f.acknowledgements;fault+=f.faults+f.delivered_exceptions;\n   if(profile==X86_CORE_CPU_PROFILE_80286 && n==10 && avail>10 && mode==0 && prefix==0){\n     memcpy(&f,&before,sizeof f);bad_step(context);bad+=memcmp(&f,&expected,sizeof f)!=0;\n   }\n   if(mode==0&&prefix==0&&n==1&&ops[prefix]==0x90){\n     memcpy(&f,&expected,sizeof f);f.cpu.data.eip=ip;f.memory[ip]=0x90;x86_core_cpu_execution_invalidate_prefetch(context);\n     memcpy(&before,&f,sizeof f);old_step(context);memcpy(&expected,&f,sizeof f);\n     memcpy(&f,&before,sizeof f);_execution_refresh(context);\n     if(memcmp(&f,&expected,sizeof f))return 3;\n     ++change;\n   }\n }\n printf(\"matched=%u after_change=%u reused=%u irq=%u faults=%u rejected=%u\\n\",count,change,saved,irq,fault,bad);\n return !(irq&&bad&&saved&&fault);\n}\n",
+    "check.py": "from pathlib import Path\nimport json,subprocess as sp,concurrent.futures\nd=Path(__file__).resolve().parent\nsrc=Path('src/x86-core/cpu/cpu_instructions.c').read_text()\ns=(d/'cpu_instructions.c').read_text()\ndef ins(t):\n return t[t.index('static void ExecIns('):t.index('static void x86_core_cpu_legacy_string_interrupt_resume(')]\ndef refresh(t):\n return t[t.index('static void _execution_refresh('):t.index('/* One actual execution scope')]\nextra=ins(src).replace('ExecIns','OldIns')+refresh(src).replace('ExecIns','OldIns').replace('_execution_refresh','old_step')\nextra+=ins(s).replace('ExecIns','BadIns').replace('10u ? 10u','10u ? 15u')+refresh(src).replace('ExecIns','BadIns').replace('_execution_refresh','bad_step')\ns=s.replace('opcode = instruction_state.data.opcodes[offset];','opcode = instruction_state.data.opcodes[offset]; if(offset) ++saved;')\n(d/'check.c').write_text('static unsigned saved;\\n'+(d/'boundary.c').read_text().replace('#include \"both.h\"',s+extra),newline='\\n')\nscript=json.loads(Path('docs/nxvm/etc/evidence/t594-s72-record.json').read_text())['scripts']['test.py']\nexec(script[script.index('def run(width)'):])\n",
+    "revise.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ntext=(d/'match.py').read_text()\nexec(text[:text.index('exec(script')].replace('offset < prefetched &&','offset < prefetched &&\\n            cpu_state.data.cs.base + cpu_state.data.eip >= context->prefetch_linear &&'))\nif __name__=='__main__' and 'measure' in __import__('sys').argv:\n script=script[script.index('orig=json.loads'):]\n exec(script[:script.index('exec(orig)')])\n orig=orig.replace(\"for version in ['base','local']:\",\"for version in ['fixed']:\").replace(\"if version=='local'\",\"if version=='fixed'\").replace(\"'local','local'\",\"'fixed','fixed'\").replace(\"'match.json'\",\"'fixed.json'\").replace(\"w.write_text(\",\"if not w.exists():w.write_text(\")\n exec(orig)\n",
+    "repeat.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ncode=(d/'check.py').read_text()\nextra=r'''\n unsigned first=saved,rounds=0;\n for(unsigned mode=0;mode<4;mode++){\n   cpu_bus_prepare(&f,X86_CORE_CPU_PROFILE_80486SX);\n   x86_core_cpu_execution_context *context=&f.execution;\n   f.cpu.data.ecx=64;f.cpu.data.edi=0x400;\n   f.memory[0x100]=0x66;f.memory[0x101]=0xf3;f.memory[0x102]=0xab;\n   f.cpu.data.eflags|=0x200;\n   for(unsigned i=0;i<64;i++){\n     if(i==20){\n       if(mode==1)f.interrupt=1;\n       if(mode==2)f.memory[0x100]=0x90;\n       if(mode==3)f.fail_transfer=1;\n     }\n     memcpy(&before,&f,sizeof f);old_step(context);memcpy(&expected,&f,sizeof f);\n     memcpy(&f,&before,sizeof f);_execution_refresh(context);\n     if(memcmp(&f,&expected,sizeof f)){printf(\"repeat mismatch %u %u\\n\",mode,i);return 4;}\n     ++rounds;\n     if(i==20&&mode){\n       printf(\"mode=%u ip=%x cx=%u irq=%u fault=%u stop=%u\\n\",mode,f.cpu.data.eip,f.cpu.data.ecx,f.acknowledgements,f.faults,context->stop_requested);\n       if((mode==1&&!f.acknowledgements)||(mode==2&&f.cpu.data.eip!=0x101)||(mode==3&&!context->stop_requested&&!f.faults))return 5;\n       break;\n     }\n   }\n   if(!mode&&(f.cpu.data.ecx||f.cpu.data.edi!=0x500||f.cpu.data.eip!=0x103))return 6;\n }\n printf(\"REP rounds=%u reused=%u\\n\",rounds,saved-first);\n'''\nbody=(d/'boundary.c').read_text().replace(' printf(\"matched=',extra+' printf(\"matched=')\n(d/'repeat.c').write_text(body,newline='\\n')\nexec(code.replace('boundary.c','repeat.c').replace(\"exec(script[script.index('def run(width)'):])\",\"exec(script[script.index('def run(width)'):].replace('check.exe','rep.exe').replace('check.c','repcheck.c'))\").replace(\"d/'check.c'\",\"d/'repcheck.c'\"))\n",
+    "receipt.py": "import json,hashlib,statistics\nfrom pathlib import Path\nd=Path(__file__).resolve().parent\noutput=json.loads((d/'fixed.json').read_text())\noutput['base']='bdc1f86ac'\noutput['scripts']={n:(d/n).read_text() for n in ['match.py','boundary.c','check.py','revise.py','repeat.py','receipt.py']}\noutput['patch']=(d/'delta.patch').read_text()\noutput['candidate']=hashlib.sha256((d/'cpu_instructions.c').read_bytes()).hexdigest()\noutput['boundary']=[x for x in (d/'repeat.out').read_text().splitlines() if x]\nassert sum('matched=146880' in x and 'rejected=5' in x for x in output['boundary'])==2\nassert len(output['results'])==8\nassert output['cases']==json.loads(Path('docs/nxvm/etc/evidence/t594-s72-record.json').read_text())['cases']\nfor width in ('x64','x86'):\n for v in ('base','fixed'):\n  a=[r for r in output['results'] if r['width']==width and r['variant']==v]\n  assert len(a)==2 and all(r['sha']==hashlib.sha256((d/(width+v+'.exe')).read_bytes()).hexdigest() for r in a)\n  print(width,v,statistics.mean(r['cpu'] for r in a),statistics.mean(r['cycles'] for r in a))\nPath('docs/nxvm/etc/evidence/t594-s74-prefix.json').write_text(json.dumps(output,indent=2)+'\\n',newline='\\n')\n",
+    "reverse.py": "from pathlib import Path\nimport json,ctypes as C,time,subprocess as sp,hashlib\nd=Path(__file__).resolve().parent\np=Path('src/x86-core/cpu')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\ncode=json.loads(Path('docs/nxvm/etc/evidence/t594-s69-cache.json').read_text())['scripts']['match.py']\nexec(code[code.index(\"k=C.WinDLL\"):].replace(\"'base','local','local','base'\",\"'fixed','base','base','fixed'\").replace('match.json','reverse.json'))\n",
+    "split.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\nscript=(d/'revise.py').read_text()\nexec(script[:script.index(\"if __name__\")])\nafter=after.replace('''    const lib_u8 prefetched = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&\n        instruction_state.data.oplen > 10u ? 10u : instruction_state.data.oplen;''','''    const lib_u8 prefetched = instruction_state.data.oplen;''')\nafter=after.replace('''            cpu_state.data.cs.base + cpu_state.data.eip >= context->prefetch_linear &&''','''            (!is_prefix || ((offset < 10u || context->cpu_profile != X86_CORE_CPU_PROFILE_80286) &&\n                cpu_state.data.cs.base + cpu_state.data.eip >= context->prefetch_linear)) &&''')\n(d/'split.c').write_text(after,newline='\\n')\n(d/'split.patch').write_text(''.join(difflib.unified_diff(s.splitlines(True),after.splitlines(True),'a/'+src.as_posix(),'b/'+src.as_posix())),newline='\\n')\nrunner=(d/'revise.py').read_text()\nexec(runner[runner.index('if __name__'):].replace('fixed','split').replace(' exec(orig)',\"\"\" exec(orig.replace('src=d/src.name',\"src=d/'split.c'\"))\"\"\"))\n",
+    "splitcheck.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ncode=(d/'check.py').read_text().replace(\"s=(d/'cpu_instructions.c')\",\"s=(d/'split.c')\").replace(\"replace('10u ? 10u','10u ? 15u')\",\"replace('offset < 10u','offset < 15u')\").replace('boundary.c','repeat.c').replace(\"exec(script[script.index('def run(width)'):])\",\"exec(script[script.index('def run(width)'):].replace('check.exe','splitcheck.exe').replace('check.c','splitcheck.c'))\").replace(\"d/'check.c'\",\"d/'splitcheck.c'\")\nexec(code)\n",
+    "focus.py": "from pathlib import Path\nimport json,subprocess as sp,concurrent.futures\nd=Path(__file__).resolve().parent\ns=(d/'splitcheck.c').read_text().split('int main(void)')[0]\ns=s.replace('if(offset) ++saved;','').replace('static unsigned saved;','')\nfixed=(d/'cpu_instructions.c').read_text()\ns+=fixed[fixed.index('static void ExecIns('):fixed.index('static void x86_core_cpu_legacy_string_interrupt_resume(')].replace('ExecIns','FixedIns')\ns+=fixed[fixed.index('static void _execution_refresh('):fixed.index('/* One actual execution scope')].replace('ExecIns','FixedIns').replace('_execution_refresh','fixed_step')\ns+=r'''\n#include <time.h>\nint main(void){\n void (*steps[])(x86_core_cpu_execution_context*)={old_step,fixed_step,_execution_refresh};\n unsigned order[]={0,1,2,2,1,0};\n for(unsigned mode=0;mode<=2;mode++){\n  cpu_bus_prepare(&f,X86_CORE_CPU_PROFILE_80486SX);\n  f.memory[0x100]=mode==0?0x90:mode==1?0x26:0x66;\n  f.memory[0x101]=mode==2?0xf3:0x90;\n  f.memory[0x102]=0xab;\n  memcpy(&before,&f,sizeof f);\n  for(unsigned trial=0;trial<6;trial++){\n   memcpy(&f,&before,sizeof f);\n   void (*step)(x86_core_cpu_execution_context*)=steps[order[trial]];\n   clock_t t=clock();\n   for(unsigned i=0;i<8192;i++){\n    f.cpu.data.ecx=64;f.cpu.data.edi=0x400;\n    for(unsigned j=0;j<64;j++){\n     if(mode!=2||j==0)f.cpu.data.eip=0x100;\n     step(&f.execution);\n    }\n   }\n   printf(\"mode=%u variant=%u ticks=%lu freq=%lu\\n\",mode,order[trial],(unsigned long)(clock()-t),(unsigned long)CLOCKS_PER_SEC);\n   if(!trial)memcpy(&expected,&f,sizeof f);\n   if(memcmp(&expected,&f,sizeof f)||f.faults||f.cpu.data.eip!=0x101+mode)return 1;\n  }\n }\n return 0;\n}\n'''\n(d/'focus.c').write_text(s,newline='\\n')\nscript=json.loads(Path('docs/nxvm/etc/evidence/t594-s72-record.json').read_text())['scripts']['test.py']\nexec(script[script.index('def run(width)'):script.index('with concurrent.')].replace('check.exe','focus.exe').replace('check.c','focus.c').replace(\"'-O1'\",\"'-O3'\"))\nfor w in ['x64','x86']:run(w)\n",
+    "archive.py": "from pathlib import Path\nimport json,hashlib,re,statistics as st\nd=Path(__file__).resolve().parent\npath=Path('docs/nxvm/etc/evidence/t594-s74-prefix.json')\noutput=json.loads(path.read_text())\nfor name in ['reverse','split']:\n group=json.loads((d/(name+'.json')).read_text())\n assert len(group['results'])==8 and group['cases']==output['cases']\n output[name]=group['results']\nfor group in ['results','reverse','split']:\n for w in ['x64','x86']:\n  r=[x for x in output[group] if x['width']==w]\n  for x in r:assert x['sha']==hashlib.sha256((d/(w+x['variant']+'.exe')).read_bytes()).hexdigest()\n  a,b=[st.mean(x['cpu'] for x in r if (x['variant']=='base')==v) for v in (True,False)]\n  print(group,w,a,b,round(100*(b/a-1),2))\noutput['split_check']=[x for x in (d/'splitcheck.out').read_text().splitlines() if x]\nassert output['split_check']==output['boundary']\noutput['scripts'].update({f:(d/f).read_text() for f in ['reverse.py','split.py','splitcheck.py','focus.py','archive.py']})\noutput['focus']=[x for x in (d/'focus.out').read_text().splitlines() if x]\nfor w in ('x64','x86'):\n z=output['focus'][output['focus'].index(next(t for t in output['focus'] if t.startswith(w+' 0 '))):][:18]\n for m in range(3):\n  print(w,m,[st.mean(int(re.search('ticks=([0-9]+)',t)[1]) for t in z if 'mode=%d variant=%d '%(m,v) in t) for v in range(3)])\noutput['split_patch']=(d/'split.patch').read_text()\noutput['split_sha256']=hashlib.sha256((d/'split.c').read_bytes()).hexdigest()\npath.write_text(json.dumps(output,indent=2)+'\\n',newline='\\n')\n"
+  },
+  "patch": "--- a/src/x86-core/cpu/cpu_instructions.c\n+++ b/src/x86-core/cpu/cpu_instructions.c\n@@ -20018,6 +20018,8 @@\n     if (!context->primary_opcode_traits_valid ||\n         context->primary_opcode_profile != context->cpu_profile)\n         x86_core_cpu_prepare_primary_opcode_traits(context);\n+    const lib_u8 prefetched = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&\n+        instruction_state.data.oplen > 10u ? 10u : instruction_state.data.oplen;\n     do\n     {\n         CPU_TRACE_CALL_BEGIN(\"ExecIns\");\n@@ -20026,10 +20028,13 @@\n             NEC_EMULATION(context);\n             break;\n         }\n-        if (!is_prefix && context->prefetch_valid && instruction_state.data.oplen != 0u &&\n-            cpu_state.data.eip == instruction_state.data.receip &&\n+        /* Prefixes advance sequentially through the original prefetch.\n+         * A later code read can extend oplen beyond those bytes. */\n+        const lib_u32 offset = cpu_state.data.eip - instruction_state.data.receip;\n+        if (context->prefetch_valid && offset < prefetched &&\n+            cpu_state.data.cs.base + cpu_state.data.eip >= context->prefetch_linear &&\n             (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 || cpu_state.data.eip <= 0xffffu)) {\n-            opcode = instruction_state.data.opcodes[0];\n+            opcode = instruction_state.data.opcodes[offset];\n         } else {\n             CPU_TRACE_CHECK_BREAK(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(opcode), 1));\n         }\n",
+  "candidate": "1f6bd17c4f296a00ebaef6e2bee08a5fa6ab8bfce837c28d1186c48524d32e56",
+  "boundary": [
+    "x64 0 mode=1 ip=0 cx=43 irq=1 fault=0 stop=0",
+    "mode=2 ip=101 cx=44 irq=0 fault=0 stop=0",
+    "mode=3 ip=100 cx=44 irq=0 fault=1 stop=1",
+    "REP rounds=127 reused=250",
+    "matched=146880 after_change=108 reused=329883 irq=9184 faults=75284 rejected=5",
+    "x86 0 mode=1 ip=0 cx=43 irq=1 fault=0 stop=0",
+    "mode=2 ip=101 cx=44 irq=0 fault=0 stop=0",
+    "mode=3 ip=100 cx=44 irq=0 fault=1 stop=1",
+    "REP rounds=127 reused=250",
+    "matched=146880 after_change=108 reused=329883 irq=9184 faults=75284 rejected=5"
+  ],
+  "reverse": [
+    {
+      "width": "x64",
+      "variant": "fixed",
+      "seconds": 6.95079,
+      "cpu": 6.484375,
+      "cycles": 13006334375,
+      "sha": "f509912a3a8520add3c8d70e612bfab01c300374de8ee294d1bfbaf4c6a1c6e9"
+    },
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 6.43269,
+      "cpu": 6.140625,
+      "cycles": 12241233650,
+      "sha": "f19985803496afc051f2aa5fe1a7eec4e0c231785c47264d4341c7aa92fcdb82"
+    },
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 6.49766,
+      "cpu": 6.078125,
+      "cycles": 12274292055,
+      "sha": "f19985803496afc051f2aa5fe1a7eec4e0c231785c47264d4341c7aa92fcdb82"
+    },
+    {
+      "width": "x64",
+      "variant": "fixed",
+      "seconds": 7.51356,
+      "cpu": 6.984375,
+      "cycles": 13971852867,
+      "sha": "f509912a3a8520add3c8d70e612bfab01c300374de8ee294d1bfbaf4c6a1c6e9"
+    },
+    {
+      "width": "x86",
+      "variant": "fixed",
+      "seconds": 10.23476,
+      "cpu": 9.328125,
+      "cycles": 18870843113,
+      "sha": "dc3688149bfd1302c665e0ebd68d6b65431ea73177eb6422c6885e0d87832383"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 10.97915,
+      "cpu": 10.09375,
+      "cycles": 20371755663,
+      "sha": "9c356dd5e8fe1d0baa30639d9e0a9a0f0d4e391016336f1f442e6168a6d085bb"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 11.13012,
+      "cpu": 10.359375,
+      "cycles": 20404840709,
+      "sha": "9c356dd5e8fe1d0baa30639d9e0a9a0f0d4e391016336f1f442e6168a6d085bb"
+    },
+    {
+      "width": "x86",
+      "variant": "fixed",
+      "seconds": 14.15382,
+      "cpu": 11.15625,
+      "cycles": 22785977325,
+      "sha": "dc3688149bfd1302c665e0ebd68d6b65431ea73177eb6422c6885e0d87832383"
+    }
+  ],
+  "split": [
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 9.16338,
+      "cpu": 8.28125,
+      "cycles": 16449250196,
+      "sha": "f19985803496afc051f2aa5fe1a7eec4e0c231785c47264d4341c7aa92fcdb82"
+    },
+    {
+      "width": "x64",
+      "variant": "split",
+      "seconds": 10.2854,
+      "cpu": 8.15625,
+      "cycles": 16690720631,
+      "sha": "d2b3c04ec422f01d3102f6a8c1963b9e5b8b747c12ce824def8e16150bd77106"
+    },
+    {
+      "width": "x64",
+      "variant": "split",
+      "seconds": 8.15423,
+      "cpu": 7.59375,
+      "cycles": 15087409337,
+      "sha": "d2b3c04ec422f01d3102f6a8c1963b9e5b8b747c12ce824def8e16150bd77106"
+    },
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 7.56738,
+      "cpu": 7.1875,
+      "cycles": 14313167515,
+      "sha": "f19985803496afc051f2aa5fe1a7eec4e0c231785c47264d4341c7aa92fcdb82"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 9.45671,
+      "cpu": 8.921875,
+      "cycles": 17821770387,
+      "sha": "9c356dd5e8fe1d0baa30639d9e0a9a0f0d4e391016336f1f442e6168a6d085bb"
+    },
+    {
+      "width": "x86",
+      "variant": "split",
+      "seconds": 10.32434,
+      "cpu": 9.578125,
+      "cycles": 18863411418,
+      "sha": "7366052b9b964da292025d5563586347a410417576476e70ac46f5f14d8fb0ff"
+    },
+    {
+      "width": "x86",
+      "variant": "split",
+      "seconds": 8.76707,
+      "cpu": 8.21875,
+      "cycles": 16597935970,
+      "sha": "7366052b9b964da292025d5563586347a410417576476e70ac46f5f14d8fb0ff"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 7.91845,
+      "cpu": 7.671875,
+      "cycles": 15230492946,
+      "sha": "9c356dd5e8fe1d0baa30639d9e0a9a0f0d4e391016336f1f442e6168a6d085bb"
+    }
+  ],
+  "split_check": [
+    "x64 0 mode=1 ip=0 cx=43 irq=1 fault=0 stop=0",
+    "mode=2 ip=101 cx=44 irq=0 fault=0 stop=0",
+    "mode=3 ip=100 cx=44 irq=0 fault=1 stop=1",
+    "REP rounds=127 reused=250",
+    "matched=146880 after_change=108 reused=329883 irq=9184 faults=75284 rejected=5",
+    "x86 0 mode=1 ip=0 cx=43 irq=1 fault=0 stop=0",
+    "mode=2 ip=101 cx=44 irq=0 fault=0 stop=0",
+    "mode=3 ip=100 cx=44 irq=0 fault=1 stop=1",
+    "REP rounds=127 reused=250",
+    "matched=146880 after_change=108 reused=329883 irq=9184 faults=75284 rejected=5"
+  ],
+  "focus": [
+    "x64 0 mode=0 variant=0 ticks=153 freq=1000",
+    "mode=0 variant=1 ticks=166 freq=1000",
+    "mode=0 variant=2 ticks=140 freq=1000",
+    "mode=0 variant=2 ticks=145 freq=1000",
+    "mode=0 variant=1 ticks=179 freq=1000",
+    "mode=0 variant=0 ticks=164 freq=1000",
+    "mode=1 variant=0 ticks=174 freq=1000",
+    "mode=1 variant=1 ticks=173 freq=1000",
+    "mode=1 variant=2 ticks=145 freq=1000",
+    "mode=1 variant=2 ticks=172 freq=1000",
+    "mode=1 variant=1 ticks=172 freq=1000",
+    "mode=1 variant=0 ticks=162 freq=1000",
+    "mode=2 variant=0 ticks=283 freq=1000",
+    "mode=2 variant=1 ticks=294 freq=1000",
+    "mode=2 variant=2 ticks=281 freq=1000",
+    "mode=2 variant=2 ticks=281 freq=1000",
+    "mode=2 variant=1 ticks=333 freq=1000",
+    "mode=2 variant=0 ticks=306 freq=1000",
+    "x86 0 mode=0 variant=0 ticks=204 freq=1000",
+    "mode=0 variant=1 ticks=205 freq=1000",
+    "mode=0 variant=2 ticks=208 freq=1000",
+    "mode=0 variant=2 ticks=173 freq=1000",
+    "mode=0 variant=1 ticks=190 freq=1000",
+    "mode=0 variant=0 ticks=184 freq=1000",
+    "mode=1 variant=0 ticks=240 freq=1000",
+    "mode=1 variant=1 ticks=214 freq=1000",
+    "mode=1 variant=2 ticks=234 freq=1000",
+    "mode=1 variant=2 ticks=206 freq=1000",
+    "mode=1 variant=1 ticks=214 freq=1000",
+    "mode=1 variant=0 ticks=207 freq=1000",
+    "mode=2 variant=0 ticks=378 freq=1000",
+    "mode=2 variant=1 ticks=349 freq=1000",
+    "mode=2 variant=2 ticks=363 freq=1000",
+    "mode=2 variant=2 ticks=355 freq=1000",
+    "mode=2 variant=1 ticks=367 freq=1000",
+    "mode=2 variant=0 ticks=355 freq=1000"
+  ],
+  "split_patch": "--- a/src/x86-core/cpu/cpu_instructions.c\n+++ b/src/x86-core/cpu/cpu_instructions.c\n@@ -20018,6 +20018,7 @@\n     if (!context->primary_opcode_traits_valid ||\n         context->primary_opcode_profile != context->cpu_profile)\n         x86_core_cpu_prepare_primary_opcode_traits(context);\n+    const lib_u8 prefetched = instruction_state.data.oplen;\n     do\n     {\n         CPU_TRACE_CALL_BEGIN(\"ExecIns\");\n@@ -20026,10 +20027,14 @@\n             NEC_EMULATION(context);\n             break;\n         }\n-        if (!is_prefix && context->prefetch_valid && instruction_state.data.oplen != 0u &&\n-            cpu_state.data.eip == instruction_state.data.receip &&\n+        /* Prefixes advance sequentially through the original prefetch.\n+         * A later code read can extend oplen beyond those bytes. */\n+        const lib_u32 offset = cpu_state.data.eip - instruction_state.data.receip;\n+        if (context->prefetch_valid && offset < prefetched &&\n+            (!is_prefix || ((offset < 10u || context->cpu_profile != X86_CORE_CPU_PROFILE_80286) &&\n+                cpu_state.data.cs.base + cpu_state.data.eip >= context->prefetch_linear)) &&\n             (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 || cpu_state.data.eip <= 0xffffu)) {\n-            opcode = instruction_state.data.opcodes[0];\n+            opcode = instruction_state.data.opcodes[offset];\n         } else {\n             CPU_TRACE_CHECK_BREAK(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(opcode), 1));\n         }\n",
+  "split_sha256": "8ead9e4f9c71443f8ad7a83d7cd2020049d1a9e57916c36131473c43d71fcd0c"
+}

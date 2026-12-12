@@ -1925,3 +1925,10 @@ S72 closed, T594 open.
 empty-set guard for S75. Both widths matched all context vectors.
 Retain the routing contract. Removed 135 reviewed temporary files
 (18,699,266 bytes). No production change. S73 closed, T594 open.
+
+## S74 Primary prefix dispatch
+
+[Paired CPU runs](../etc/evidence/t594-s74-prefix.md) found a wrapped
+address counterexample and verified the revised guard on both widths.
+Select split for S75 with an x86 omission check. Removed 99 reviewed
+files (35,870,782 bytes). No production change. S74 closed, T594 open.
