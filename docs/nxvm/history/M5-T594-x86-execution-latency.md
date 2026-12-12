@@ -1801,3 +1801,14 @@ No new PC110 pen timing or manual RDP run. This is a structural gain only.
 Owned scratch cleanup removed 12 files (383,724 bytes) after process exit,
 archival and preview. Queue order unchanged. Standing owner authorization
 applies. S61 closed, T594 open.
+
+## S62 486 stack dependency work
+
+Accepted pushed Shared 3c969bde2, NXVM 0eb99cb29, MyNES 70ab3bfd3 and
+MyRaidenII e7bc1926c. The coordinator reviewed the actual changes since
+b7a6d90be against the continued optimization request, packet, prior opcode
+consumer, E.2 rule, paired output and [delivery](../etc/evidence/t594-s62-agi.md).
+Production +16/-15, tests +2/-0. Three manifest replacements. All 16
+artifact and five source/test hashes checked after publication. Full 1,531
+tests passed. No universal speedup claim. Scratch removed. Queue unchanged.
+Standing owner acceptance applies. S62 closed and T594 remains open.
