@@ -1,22 +1,22 @@
 # M5 T594 - Shared x86 execution architecture and latency
 
-S63 closed at d96d6197a. S64 active under the [proposal](../proposals/m5-x86-execution-latency.md).
+S64 closed. S65 active under the [proposal](../proposals/m5-x86-execution-latency.md).
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation NXVM M5 T594 S64, single-session coordinator and executor. |
-| Admission And Approval | Standing owner approval for shared execution simplification and PC110 performance at S63 closure. No exceptions. |
-| Objective | Compare the three source revisions at fixed guest work before PGO and test direct first opcode consumption. |
-| Non-goals | No changes to production, ABI, releases, guest time, fetch count on the bus, debugger semantics or ROM. |
-| Reference Baseline | Clean d96d6197a, S59 5c925e5c2 and S61 b7a6d90be. |
-| Candidate Proposal | Use only an already supplied first opcode. Keep prefix continuations, invalidation, wrap and exceptions with the normal reader. |
-| Files And ABI Surface | Disposable CPU objects and workload in build/t594-s64, NXVM evidence and task records. No installed changes. |
-| Applicable Rules | Guide, CONTRIBUTING, execution, coding, architecture, documentation, roadmap, queue, layout and source policy. Preserve singular execution and routing. |
-| Verification | Both cached graph toolchains without PGO, nine fixed guest cases per binary, elapsed and CPU time, differential counts and existing CPU checks. Documentation, LF, diff checks. |
-| Expected Markers | Matching output, ticks, executed counts, stop and EDX. Identify actual shortcuts and preserve exception boundaries. |
-| Asset Needs | Existing sources and archives for fixed work. Also receive on x64 isolated PC110 copies of INI, CMOS and two overlay disks to separate work volume and per-round cost in actual startup. |
-| Reporting Requirements | Actual diff, phase limits, experiment outcome, next production decision and remote verification. |
-| Stop Conditions | Own build/t594-s64 only, 512 MiB, 300 seconds per compile or test. Stop on mismatch, investigate before selection. |
-| Exit Criteria | Verified decision on first-byte work and comparative cost, record limitations, clean scratch, review and push. |
-| Original Owner Request | Optimize x86 simulation and PC110 boot through direct paths and less duplicated work. Investigate regressions. |
-| Similar-Issue Sweep | Prefix limits, initial prefetch, invalidation, V30, 8080 mode, preview, watchpoint, retirement and fault consumers. |
+| Identifier Mode | Continuation NXVM M5 T594 S65. One session coordinator and executor. |
+| Admission And Approval | Standing owner authorization for x86 execution performance improvements and automatic acceptance following S64. No exceptions. |
+| Objective | Implement the S64 initial opcode short circuit in the one execution path. |
+| Non-goals | No guest timing, device, prefetch policy, ABI, profile or other product behavior changes. |
+| Reference Baseline | S64 receipt and experiment against d96d6197a, published S62. |
+| Candidate Proposal | Apply the measured first-iteration guard, retaining all subsequent reads and original fallback. |
+| Files And ABI Surface | Shared X86 Core cpu_instructions.c and manifest. Receive across NXVM, My5160, My5170, MyDeskPro386, MyPC110, MyOB300, MyNES and MyRaidenII. No public surface delta. |
+| Applicable Rules | Guide, CONTRIBUTING, execution, documentation, architecture and coding rules, layout, roadmap, queue and source policy. |
+| Verification | Match scratch source, verify manifest and focused tests, retrain from uncached-profile graph, cached all-product dual Release publication, specialized gates, both unit and integration suites, identity, LF, documentation, diff and push checks. |
+| Expected Markers | S64 fixed outcomes and deployed hashes, all registered cases pass with no skips. |
+| Asset Needs | Existing external build inputs and integration copies only. Preserve original owner data. |
+| Reporting Requirements | Record pre-PGO limits separately from deployment, tests, exact files, artifact hashes and commits. |
+| Stop Conditions | Own build/t594-s65 only, 256 MiB logs, 20 minutes per training or test stage and 40 minutes publish. Stop on failure, mismatched deployment or ownership. |
+| Exit Criteria | Verified Shared delta and all sixteen releases, tests passed, scoped commits pushed, scratch cleaned and reviewed. |
+| Original Owner Request | Reduce redundant execution work for PC110 startup and general x86 while preserving existing products. |
+| Similar-Issue Sweep | Initial byte, prefix continuation, diagnostic invalidation, V30 wrap, NEC emulation, page and exception behavior per S64. |

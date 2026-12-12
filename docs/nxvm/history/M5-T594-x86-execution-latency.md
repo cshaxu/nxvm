@@ -1823,3 +1823,13 @@ middle revision cannot attribute that difference to one source change.
 No executable or test changed. Documentation, LF and diff checks passed.
 After process exit and archival, preview and removal matched 666 files
 and 105,101,611 bytes. Standing acceptance applies. S63 closed, T594 open.
+
+## S64 Pre-PGO attribution and initial byte
+
+Reviewed research commit 3e8850fb2, the [exact change and observations](../etc/evidence/t594-s64-fetch.md)
+and the S63 request. All three baselines and the candidate agreed at 66
+native checkpoints. Fixed work and 28 focused tests passed. Proceed with
+the measured initial byte guard. No repeatable attribution of the release
+gap to extra guest execution. Documentation, LF and diff checks passed.
+Sealed evidence before cleanup of 435 owned files, 105,903,347 bytes.
+Standing acceptance applies. S64 closed, T594 open.
