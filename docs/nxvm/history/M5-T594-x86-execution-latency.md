@@ -1998,3 +1998,10 @@ dispatch, target preview and retirement. All 380 case executions matched
 the ten reference rows. Select SX idle bus work first and 386 preview
 second. Removed 57 scratch files (17,310,845 bytes). S83 closed, T594
 open. Retain S82 releases and the separate S67 controller issue.
+
+## S84 Idle bus selection
+
+[Both widths](../etc/evidence/t594-s84-idle.md) matched 219,520 differential
+cases each and all 134 PC110 checkpoints. Select the two guards for S86.
+Cleaned 937 files (183,152,206 bytes). S84 closed, T594 open.
+S82 artifacts remain unchanged.

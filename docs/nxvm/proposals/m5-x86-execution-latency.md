@@ -122,8 +122,9 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S81 | Attribute small-route overhead before PC110 DOS | Closed with [dual-width counts and isolated comparisons](../etc/evidence/t594-s81-routes.md). |
 | S82 | Reduce the work before device cache rejection | Closed with [raw overlap evidence](../etc/evidence/t594-s82-raw.md), both widths and sixteen releases. |
 | S83 | Attribute polling cost after S82 | Closed with [dual-width phase and bus counts](../etc/evidence/t594-s83-polling.md). |
-| S84 | Reduce idle CPU bus work | Check SX invalidations, queue and service credit independently. Compare equal pre-DOS work before feedback and retain real arbitration. |
+| S84 | Reduce idle CPU bus work | Closed with [idle bus selection](../etc/evidence/t594-s84-idle.md). Carry the exact +3/-2 patch into S86. |
 | S85 | Reduce branch preview copies | Audit 386 lexical fetch inputs and narrow copying where safe. Preserve real fetch, fault and timing behavior. |
+| S86 | Qualify joint CPU reductions | Apply the S84 selection and any proven S85 change. Validate both widths, train release profiles, verify all sixteen EXEs and full suites. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
