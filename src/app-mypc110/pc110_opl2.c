@@ -43,6 +43,21 @@ static lib_status mypc110_opl2_read(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
+static void mypc110_opl2_key(mypc110_opl2 *device, lib_u8 channel, lib_u8 value)
+{
+    if (((device->registers[0xb0u + channel] ^ value) & 0x20u) == 0u) return;
+    if ((value & 0x20u) == 0u) {
+        device->envelope[channel][0] = device->envelope[channel][1] = MYPC110_OPL2_RELEASE;
+        return;
+    }
+    for (lib_u8 op = 0u; op < 2u; ++op) {
+        device->envelope[channel][op] = MYPC110_OPL2_ATTACK;
+        device->phase[channel][op] = 0u;
+        device->level[channel][op] = 0.0;
+    }
+    device->feedback[channel] = 0.0;
+}
+
 static lib_status mypc110_opl2_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
@@ -60,21 +75,8 @@ static lib_status mypc110_opl2_write(void *owner, lib_u16 port,
         if (status != LIB_STATUS_OK) return status;
     }
     mypc110_opl2_update(device, tick);
-    if (device->address >= 0xb0u && device->address <= 0xb8u) {
-        const lib_u8 channel = (lib_u8)(device->address - 0xb0u);
-        const lib_bool was_on = (device->registers[device->address] & 0x20u) != 0u;
-        const lib_bool is_on = (value & 0x20u) != 0u;
-        if (was_on != is_on) {
-            for (lib_u8 op = 0u; op < 2u; ++op) {
-                device->envelope[channel][op] = is_on ? 1u : 4u;
-                if (is_on) {
-                    device->phase[channel][op] = 0u;
-                    device->level[channel][op] = 0.0;
-                }
-            }
-            if (is_on) device->feedback[channel] = 0.0;
-        }
-    }
+    if (device->address >= 0xb0u && device->address <= 0xb8u)
+        mypc110_opl2_key(device, (lib_u8)(device->address - 0xb0u), (lib_u8)value);
     device->registers[device->address] = (lib_u8)value;
     if (device->address == 4u) {
         if ((value & 0x80u) != 0u) device->overflow = 0u;

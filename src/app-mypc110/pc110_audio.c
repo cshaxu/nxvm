@@ -13,10 +13,8 @@ static void mypc110_audio_step(mypc110_audio *audio)
 
 static lib_bool mypc110_audio_fm_active(const mypc110_opl2 *opl2)
 {
-    if (opl2 == LIB_NULL) return LIB_FALSE;
     for (lib_u8 channel = 0u; channel < 9u; ++channel)
-        if (opl2->envelope[channel][0] != 0u || opl2->envelope[channel][1] != 0u)
-            return LIB_TRUE;
+        if (mypc110_opl2_channel_active(opl2, channel)) return LIB_TRUE;
     return LIB_FALSE;
 }
 
@@ -24,7 +22,8 @@ lib_bool mypc110_audio_needs_deadline(const mypc110_audio *audio, lib_u64 tick)
 {
     return audio != LIB_NULL && audio->stream != LIB_NULL && audio->device != LIB_NULL &&
         (audio->device->playing || audio->device->sample_count != 0u ||
-         audio->pcm_until > tick || mypc110_audio_fm_active(audio->opl2));
+         audio->pcm_until > tick ||
+         (audio->opl2 != LIB_NULL && mypc110_audio_fm_active(audio->opl2)));
 }
 
 static void mypc110_audio_reset_pending(mypc110_audio *audio)
@@ -51,6 +50,17 @@ lib_status mypc110_audio_open(mypc110_audio *audio, mypc110_es488 *device,
         LIB_STATUS_OK : status;
 }
 
+static void mypc110_audio_start_clock(mypc110_audio *audio, lib_u64 tick)
+{
+    const mypc110_es488 *device = audio->device;
+    audio->next_tick = device->sample_count != 0u &&
+        device->sample_ticks[device->sample_read] < tick ?
+        device->sample_ticks[device->sample_read] : tick;
+    audio->tick_phase = 0u;
+    mypc110_audio_step(audio);
+    audio->clock_valid = LIB_TRUE;
+}
+
 lib_status mypc110_audio_advance(mypc110_audio *audio, lib_u64 tick)
 {
     mypc110_es488 *device;
@@ -66,14 +76,7 @@ lib_status mypc110_audio_advance(mypc110_audio *audio, lib_u64 tick)
         audio->clock_valid = LIB_FALSE;
         return LIB_STATUS_OK;
     }
-    if (!audio->clock_valid) {
-        audio->next_tick = device->sample_count != 0u &&
-            device->sample_ticks[device->sample_read] < tick ?
-            device->sample_ticks[device->sample_read] : tick;
-        audio->tick_phase = 0u;
-        mypc110_audio_step(audio);
-        audio->clock_valid = LIB_TRUE;
-    }
+    if (!audio->clock_valid) mypc110_audio_start_clock(audio, tick);
     while (audio->next_tick < tick) {
         while (device->sample_count != 0u &&
             device->sample_ticks[device->sample_read] <= audio->next_tick) {
@@ -83,21 +86,19 @@ lib_status mypc110_audio_advance(mypc110_audio *audio, lib_u64 tick)
             device->sample_read = (index + 1u) % MYPC110_ES488_SAMPLE_CAPACITY;
             --device->sample_count;
         }
-        if (audio->next_tick >= audio->pcm_until && !mypc110_audio_fm_active(audio->opl2)) {
-            if (device->sample_count != 0u && device->sample_ticks[device->sample_read] < tick)
-                audio->next_tick = device->sample_ticks[device->sample_read];
-            else audio->next_tick = tick;
-            audio->tick_phase = 0u;
-            mypc110_audio_step(audio);
+        const lib_bool fm_active = mypc110_audio_fm_active(audio->opl2);
+        const lib_bool pcm_active = audio->next_tick < audio->pcm_until;
+        if (!pcm_active && !fm_active) {
+            mypc110_audio_start_clock(audio, tick);
             continue;
         }
         if (audio->count == MYPC110_AUDIO_FRAME_CAPACITY) return LIB_STATUS_LIMIT_EXCEEDED;
         {
             lib_i16 fm = 0;
             lib_i32 mixed;
-            if (mypc110_audio_fm_active(audio->opl2))
+            if (fm_active)
                 mypc110_opl2_render(audio->opl2, &fm, 1u);
-            mixed = (audio->next_tick < audio->pcm_until ? audio->pcm_sample : 0) +
+            mixed = (pcm_active ? audio->pcm_sample : 0) +
                 (lib_i32)fm * 45 / 100;
             if (mixed > LIB_INT16_MAX) mixed = LIB_INT16_MAX;
             if (mixed < LIB_INT16_MIN) mixed = LIB_INT16_MIN;

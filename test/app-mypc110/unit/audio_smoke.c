@@ -48,11 +48,44 @@ lib_status lib_audio_pcm_stream_destroy(lib_audio_pcm_stream **stream)
     return LIB_STATUS_OK;
 }
 
+static lib_bool envelope_transitions(void)
+{
+    mypc110_opl2 fm = {0};
+    lib_i16 sample;
+    fm.feedback[0] = 0.5;
+    fm.envelope[8][1] = MYPC110_OPL2_ATTACK;
+    fm.registers[0xa8u] = 0xffu;
+    mypc110_opl2_render(&fm, &sample, 1u);
+    if (sample != 0 || fm.feedback[0] != 0.0 || fm.phase[8][1] == 0u ||
+        fm.envelope[8][1] != MYPC110_OPL2_ATTACK) return LIB_FALSE;
+
+    /* Channel eight's carrier is slot 21. A zero decay rate must hold. */
+    fm.registers[0x60u + 21u] = 0xf0u;
+    fm.level[8][1] = 0.99999;
+    mypc110_opl2_render(&fm, &sample, 1u);
+    mypc110_opl2_render(&fm, &sample, 1u);
+    if (fm.envelope[8][1] != MYPC110_OPL2_DECAY || fm.level[8][1] != 1.0)
+        return LIB_FALSE;
+    fm.registers[0x60u + 21u] = 0xffu;
+    fm.registers[0x80u + 21u] = 0x0fu;
+    mypc110_opl2_render(&fm, &sample, 1u);
+    if (fm.envelope[8][1] != MYPC110_OPL2_SUSTAIN) return LIB_FALSE;
+    const double held = 1.0 / 8192.0;
+    fm.level[8][1] = held;
+    fm.registers[0x20u + 21u] = 0x20u;
+    mypc110_opl2_render(&fm, &sample, 1u);
+    if (fm.level[8][1] != held) return LIB_FALSE;
+    fm.registers[0x20u + 21u] = 0u;
+    mypc110_opl2_render(&fm, &sample, 1u);
+    return fm.envelope[8][1] == MYPC110_OPL2_OFF && fm.level[8][1] == 0.0;
+}
+
 int main(void)
 {
     mypc110_es488 device = {0};
     mypc110_audio audio;
     mypc110_opl2 opl2 = {0};
+    if (!envelope_transitions()) return 20;
     device.samples[0] = 0u;
     device.samples[1] = 128u;
     device.samples[2] = 255u;
@@ -87,7 +120,7 @@ int main(void)
     opl2.registers[0x80u] = opl2.registers[0x83u] = 0x0fu;
     opl2.registers[0xa0u] = 0x98u;
     opl2.registers[0xb0u] = 0x31u;
-    opl2.envelope[0][0] = opl2.envelope[0][1] = 1u;
+    opl2.envelope[0][0] = opl2.envelope[0][1] = MYPC110_OPL2_ATTACK;
     if (mypc110_audio_pump(&audio, 66000u) != LIB_STATUS_OK) return 10;
     {
         lib_bool nonzero = LIB_FALSE;

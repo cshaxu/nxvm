@@ -237,11 +237,17 @@ static lib_bool mypc110_test_opl2(void)
             if (low_crossings < 5u || high_crossings < low_crossings * 17u / 10u ||
                 high_crossings > low_crossings * 23u / 10u) goto done;
         }
+        /* A pitch change with the key held must not retrigger either operator. */
+        const lib_u32 phase = device.phase[0][1];
         if (!nonzero || x86_core_machine_bus_write(core, 0x388u, 0xb0u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(core, 0x389u, 0x11u) != LIB_STATUS_OK)
+            x86_core_machine_bus_write(core, 0x389u, 0x32u) != LIB_STATUS_OK ||
+            device.phase[0][1] != phase || device.level[0][0] == 0.0 ||
+            x86_core_machine_bus_write(core, 0x389u, 0x11u) != LIB_STATUS_OK ||
+            device.envelope[0][0] != MYPC110_OPL2_RELEASE ||
+            device.envelope[0][1] != MYPC110_OPL2_RELEASE)
             goto done;
         for (lib_u8 i = 0u; i < 20u; ++i) mypc110_opl2_render(&device, samples, 512u);
-        if (device.envelope[0][0] != 0u || device.envelope[0][1] != 0u) goto done;
+        if (mypc110_opl2_channel_active(&device, 0u)) goto done;
     }
     mypc110_opl2_reset(&device);
     ok = device.control == 0u && device.overflow == 0u;
