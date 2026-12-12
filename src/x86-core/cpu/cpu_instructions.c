@@ -18897,15 +18897,9 @@ lib_u8 x86_core_cpu_execution_preview_lexeme(
         return LIB_FALSE;
     }
     preview_cpu = *context->cpu;
-    {
-        /* Lexical preview neither executes handlers nor records data accesses. */
-        const lib_size first = lib_offsetof(t_cpuins, data.oldcpu);
-        const lib_size last = lib_offsetof(t_cpuins, data.msize);
-        lib_memory_copy(&preview_instructions, context->instructions, first);
-        lib_memory_copy((lib_u8 *)&preview_instructions + last,
-            (const lib_u8 *)context->instructions + last,
-            sizeof(t_cpuins) - last);
-    }
+    /* Preview never enters dispatch, takes a checkpoint or records accesses. */
+    lib_memory_copy(&preview_instructions, context->instructions,
+        lib_offsetof(t_cpuins, data.oldcpu));
     {
         /* Preview never executes a task switch, so it does not need the
          * task checkpoint or the cache and TLB it borrows from its owner. */

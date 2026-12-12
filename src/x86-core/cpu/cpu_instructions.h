@@ -195,19 +195,18 @@ typedef struct {
 
     /* CPU retirement observation */
     lib_u8 flagIgnore;
-    /* ExecBoundary overwrites the checkpoint. Keep it adjacent to mem so
-     * lexical preview can omit both from its initial private copy. */
+    lib_u16 msize;
+    lib_u8 oplen;
+    lib_u8 opcodes[15];
+    lib_u16 reccs;
+    lib_u32 receip;
+    /* Lexical preview copies only the fields before the execution checkpoint. */
     t_cpu oldcpu;
     /* ENTER accepts an 80186 lexical level up to 255 and performs at most 510
      * recorded stack accesses. This is executor bookkeeping for CPU debug
      * breakpoints, not the copied debugger-observation limit. */
     t_cpuins_data_memory mem[X86_CORE_CPU_INSTRUCTION_MEMORY_ACCESS_CAPACITY];
     lib_u64 memory_values[X86_CORE_CPU_DEBUG_MEMORY_ACCESS_CAPACITY];
-    lib_u16 msize;
-    lib_u8 oplen;
-    lib_u8 opcodes[15];
-    lib_u16 reccs;
-    lib_u32 receip;
 } t_cpuins_data;
 
 typedef struct t_cpuins t_cpuins;

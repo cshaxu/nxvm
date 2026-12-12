@@ -726,31 +726,29 @@ void x86_core_cpu_state_initialize(
     x86_core_cpu_execution_context *context) {
     if (context == LIB_NULL || context->cpu == LIB_NULL ||
         context->instructions == LIB_NULL) return;
-    if (context != LIB_NULL) {
-        context->stop_requested = LIB_FALSE;
-        context->debug_pause_requested = LIB_FALSE;
-        context->reset_requested = X86_CORE_CPU_RESET_NONE;
-        context->smbase = X86_CPU_DEFAULT_SMBASE;
-        context->shutdown_requested = LIB_FALSE;
-        context->debug_trap_pending = LIB_FALSE;
-        context->shutdown_state = CPU_SHUTDOWN_NONE;
-        context->debug_tf_before = LIB_FALSE;
-        context->debug_rf_before = LIB_FALSE;
-        context->instruction_task_switched = LIB_FALSE;
-        context->interrupt_shadow = CPU_INTERRUPT_SHADOW_NONE;
-        context->debug_segment_shadow_before = LIB_FALSE;
-        context->nmi_in_service = LIB_FALSE;
-        context->nmi_masked = LIB_FALSE;
-        context->nmi_pending = LIB_FALSE;
-        context->debug_trap_cause = 0u;
-        context->prefetch_count = 0u;
-        context->prefetch_capacity = cpu_profile_prefetch_capacity(context->cpu_profile);
-        context->prefetch_valid = LIB_FALSE;
-        context->prefetch_expected_valid = LIB_FALSE;
-        context->prefetch_reservation_valid = LIB_FALSE;
-        context->prefetch_reservation_linear = 0u;
-        context->prefetch_reservation_count = 0u;
-    }
+    context->stop_requested = LIB_FALSE;
+    context->debug_pause_requested = LIB_FALSE;
+    context->reset_requested = X86_CORE_CPU_RESET_NONE;
+    context->smbase = X86_CPU_DEFAULT_SMBASE;
+    context->shutdown_requested = LIB_FALSE;
+    context->debug_trap_pending = LIB_FALSE;
+    context->shutdown_state = CPU_SHUTDOWN_NONE;
+    context->debug_tf_before = LIB_FALSE;
+    context->debug_rf_before = LIB_FALSE;
+    context->instruction_task_switched = LIB_FALSE;
+    context->interrupt_shadow = CPU_INTERRUPT_SHADOW_NONE;
+    context->debug_segment_shadow_before = LIB_FALSE;
+    context->nmi_in_service = LIB_FALSE;
+    context->nmi_masked = LIB_FALSE;
+    context->nmi_pending = LIB_FALSE;
+    context->debug_trap_cause = 0u;
+    context->prefetch_count = 0u;
+    context->prefetch_capacity = cpu_profile_prefetch_capacity(context->cpu_profile);
+    context->prefetch_valid = LIB_FALSE;
+    context->prefetch_expected_valid = LIB_FALSE;
+    context->prefetch_reservation_valid = LIB_FALSE;
+    context->prefetch_reservation_linear = 0u;
+    context->prefetch_reservation_count = 0u;
     context->instructions->dispatch_initialized = LIB_TRUE;
     context->instructions->dispatch_v30 = context->cpu_profile == X86_CORE_CPU_PROFILE_V30;
 }
@@ -773,19 +771,17 @@ static void x86_core_cpu_state_apply_reset(
     context->source_repeat_operand_size = LIB_FALSE;
     context->source_repeat_address_size = LIB_FALSE;
     lib_memory_set((void *)context->cpu, 0u, sizeof(t_cpu));
-    if (context != LIB_NULL) {
-        context->stop_requested = LIB_FALSE;
-        context->debug_pause_requested = LIB_FALSE;
-        context->reset_requested = X86_CORE_CPU_RESET_NONE;
-        context->shutdown_requested = LIB_FALSE;
-        context->prefetch_count = 0u;
-        context->prefetch_capacity = cpu_profile_prefetch_capacity(context->cpu_profile);
-        context->prefetch_valid = LIB_FALSE;
-        context->prefetch_expected_valid = LIB_FALSE;
-        context->prefetch_reservation_valid = LIB_FALSE;
-        context->prefetch_reservation_linear = 0u;
-        context->prefetch_reservation_count = 0u;
-    }
+    context->stop_requested = LIB_FALSE;
+    context->debug_pause_requested = LIB_FALSE;
+    context->reset_requested = X86_CORE_CPU_RESET_NONE;
+    context->shutdown_requested = LIB_FALSE;
+    context->prefetch_count = 0u;
+    context->prefetch_capacity = cpu_profile_prefetch_capacity(context->cpu_profile);
+    context->prefetch_valid = LIB_FALSE;
+    context->prefetch_expected_valid = LIB_FALSE;
+    context->prefetch_reservation_valid = LIB_FALSE;
+    context->prefetch_reservation_linear = 0u;
+    context->prefetch_reservation_count = 0u;
 
     cpu_state.data.eip = early ? 0u : 0x0000fff0u;
     cpu_state.data.eflags = 0x00000002;
