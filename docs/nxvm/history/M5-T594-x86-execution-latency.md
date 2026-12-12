@@ -1941,3 +1941,10 @@ sixteen deployments, 1,435 unit and 96 integration tests passed.
 Both release observations passed. Retain two earlier private capture
 failures separately. Reviewed and removed 1,399 temporary files
 (257,442,380 bytes). S75 closed, T594 open.
+
+## S76 Polling attribution
+
+[Fixed-interval review](../etc/evidence/t594-s76-polling.md) accepted.
+Eight isolated boot probes, 134 checkpoints each, both widths. Select
+read-only route-mask reuse for S77. No production change. Reviewed and
+removed 725 temporary files (164,684,985 bytes). S76 closed, T594 open.
