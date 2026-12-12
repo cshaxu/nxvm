@@ -1843,3 +1843,12 @@ tests and both native pen prompts. No reliable release speedup inferred.
 Preview and cleanup matched 191 files and 23,849,627 bytes after both
 workers exited and measurements were archived. Standing acceptance applies.
 S65 closed, T594 open.
+
+## S66 PC110 worker and decoder layout
+
+Reviewed ccb72d7a2 against the S65 release. The [four native runs and layout
+probe](../etc/evidence/t594-s66-worker.md) identify concentrated execution
+cost without establishing a scheduling cause. No production change.
+Documentation, LF and diff checks passed. Both probes exited before
+preview and cleanup of 338 files and 46,727,018 bytes. Standing acceptance
+applies. S66 closed, T594 open.

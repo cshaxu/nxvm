@@ -1,22 +1,22 @@
 # M5 T594 - Shared x86 execution architecture and latency
 
-S65 closed. S66 active under the [proposal](../proposals/m5-x86-execution-latency.md).
+S66 closed. S67 active under the [proposal](../proposals/m5-x86-execution-latency.md).
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation NXVM M5 T594 S66, one coordinator and executor session. |
-| Admission And Approval | Owner standing approval to continue PC110 optimization and accept bounded S work after d98ad595c. No exceptions. |
-| Objective | Attribute worker cost and elapsed time separately through the pen prompt and select a safe shared optimization direction. |
-| Non-goals | No product or host configuration changes, release changes, PGO changes or guest shortcuts. |
-| Reference Baseline | S65 published x64 MyPC110 and S64 observer. |
-| Candidate Proposal | Compare thread CPU under default scheduling and child-only mask 4. Inspect the shared refresh and dispatch owners. |
-| Files And ABI Surface | NXVM records and temporary observations only. No production or public changes. |
+| Identifier Mode | Continuation NXVM M5 T594 S67. One coordinator and executor session. |
+| Admission And Approval | Owner standing x86 performance, architecture simplification and automatic acceptance approval following ccb72d7a2. No exceptions. |
+| Objective | Group private hot decoder fields, simplify lexical preview copy and remove redundant context guards in initialization and reset. |
+| Non-goals | No scheduling, public ABI, guest behavior, timing grade, debugger capacity or snapshot changes. |
+| Reference Baseline | S65 d98ad595c and [S66 layout](../etc/evidence/t594-s66-worker.md). |
+| Candidate Proposal | Move msize through receip before oldcpu. Copy only the preview prefix. Keep full execution checkpoints and validate private layout dependencies. |
+| Files And ABI Surface | Shared X86 Core cpu_instructions.h, cpu_instructions.c, cpu.c and manifest. Receive NXVM, My5160, My5170, MyDeskPro386, MyPC110, MyOB300, MyNES and MyRaidenII. No public interface change. |
 | Applicable Rules | Guide, execution, contributing, queue, roadmap, documentation, architecture, coding, layout and source policy. |
-| Verification | Check image and input hashes, native DOS and pen markers, process and thread times, lifecycle, documentation, LF, diff and push. |
-| Expected Markers | Pen CRC 68a22286 at 640x475, clean exit, unchanged originals. |
-| Asset Needs | Private copies of S65 inputs only. |
-| Reporting Requirements | Attribute CPU shares separately from wall time, disclose sampling limits and inspect duplicate work. |
-| Stop Conditions | Own build/t594-s66, 256 MiB, 180 seconds to prompt per launch, 265 seconds per child. Stop on mismatch or failure. |
-| Exit Criteria | Reviewed measurements, concrete next decision, archived evidence, scratch cleanup, scoped push. |
-| Original Owner Request | Improve x86 performance and PC110 boot through direct data flow and eliminating redundant work. |
-| Similar-Issue Sweep | Compare before and after DOS, process versus active thread cost, CPU and Machine ownership. |
+| Verification | Dual-width pre-PGO matched work, preview, lifecycle, debug, timing and exception checks. On adoption retrain, publish all sixteen cached releases and run full dual unit and integration tests. Check identities, manifest, LF, docs, diff and remote. |
+| Expected Markers | Matching retired count, ticks and outcome. No material regression or lost preview state. All registered cases pass on adoption. |
+| Asset Needs | Existing external inputs and private test copies only. Preserve owner files. |
+| Reporting Requirements | Record code and layout deltas, algorithm and release observations separately, test counts, hashes and commits. |
+| Stop Conditions | Own build/t594-s67 only. 256 MiB logs, 20 minutes per test or training stage, 40 minutes publish. Stop on drift, mismatch or failure. |
+| Exit Criteria | Reviewed implementation or evidence-based rejection, qualification for all changed consumers, scoped pushes and clean scratch. |
+| Original Owner Request | Continue PC110 and general x86 optimization, removing unnecessary indirection and defensive checks. |
+| Similar-Issue Sweep | Check all private layout users, execution and preview, dispatch binding, initialization, hard and soft reset, checkpoint and debug data consumers. |
