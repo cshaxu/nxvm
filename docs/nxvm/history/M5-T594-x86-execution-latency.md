@@ -1833,3 +1833,13 @@ the measured initial byte guard. No repeatable attribution of the release
 gap to extra guest execution. Documentation, LF and diff checks passed.
 Sealed evidence before cleanup of 435 owned files, 105,903,347 bytes.
 Standing acceptance applies. S64 closed, T594 open.
+
+## S65 Initial opcode reuse
+
+Reviewed 04eda887f against S64 and verified the manifest. Retrained and
+published sixteen releases in 95039c6d9, 6e29f2843 and f493800b6.
+[Qualification](../etc/evidence/t594-s65-opcode.md) covers 1,531 passing
+tests and both native pen prompts. No reliable release speedup inferred.
+Preview and cleanup matched 191 files and 23,849,627 bytes after both
+workers exited and measurements were archived. Standing acceptance applies.
+S65 closed, T594 open.

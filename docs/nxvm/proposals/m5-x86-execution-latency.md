@@ -103,7 +103,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S62 | Short-circuit 486 address dependency work | Accepted after e7bc1926c. [Evidence](../etc/evidence/t594-s62-agi.md) confirms reduced classification work and equivalent guest results. Host timing is mixed. Full publication and tests passed. |
 | S63 | Reprofile PC110 boot to pen calibration | Accepted after 11921f766. [Eight observations](../etc/evidence/t594-s63-boot.md) identify a longer DOS-to-pen interval and repeated CPU work. No source change. |
 | S64 | Separate pre-PGO source cost and first-byte reuse | Accepted after 3e8850fb2. [Matched checkpoints and differential results](../etc/evidence/t594-s64-fetch.md) select the first-byte guard. |
-| S65 | Consume the initial opcode from the delivered prefetch | Apply the S64 guard, retrain, publish and qualify all receivers. |
+| S65 | Consume the initial opcode from the delivered prefetch | Accepted 04eda887f and all sixteen releases. [Qualification and timing limits](../etc/evidence/t594-s65-opcode.md). |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
