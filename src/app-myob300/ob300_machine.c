@@ -39,14 +39,26 @@ static lib_status myob300_machine_capture_display(void *owner,
     return myob300_board_capture_display(setup->profile, out_snapshot);
 }
 
+static lib_i32 myob300_machine_mouse_counts(lib_i32 delta, lib_i32 scale, lib_i32 limit)
+{
+    const lib_i64 counts = (lib_i64)delta * scale;
+
+    if (counts < -limit) return -limit;
+    if (counts > limit) return limit;
+    return (lib_i32)counts;
+}
+
 static lib_bool myob300_machine_handle_input(void *owner, const kvm_input_event *event)
 {
     const myob300_board_setup *setup = owner;
 
     if (myob300_board_handle_power_input(setup->profile, event)) return LIB_TRUE;
     if (event->type != KVM_EVENT_MOUSE) return LIB_FALSE;
-    myob300_board_receive_mouse(setup->profile, event->data.mouse.delta_x,
-        event->data.mouse.delta_y, event->data.mouse.buttons);
+    /* L2 OEM calibration. Bound each report before the wrapping counters. */
+    myob300_board_receive_mouse(setup->profile,
+        myob300_machine_mouse_counts(event->data.mouse.delta_x, 8, 320),
+        myob300_machine_mouse_counts(event->data.mouse.delta_y, 5, 240),
+        event->data.mouse.buttons);
     return LIB_TRUE;
 }
 
