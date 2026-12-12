@@ -100,6 +100,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S59 | Correct the PC110 enhanced FDC command handshake | Closed after pushed 6b92ad572/a8881a2b4/503084ad4/a5a6cd965 and coordinator review. Model-gated 12h/14h contract, preserved Intel grammar, non-PGO startup 50.955 to 45.078 s x64 and 63.527 to 59.282 s x86. All 1,531 unit/integration cases and sixteen releases pass. [Delivery and limits](../etc/evidence/t594-s59-fdc-delivery.md); no full-SMC/FIFO claim. |
 | S60 | Screen scheduler simplifications | Compare the actual deadline selector with relative reduction, audit dormant-device short circuits and prove which work can safely disappear. Dual-width no-PGO differential and compiled output before shared implementation. Closed after [differential review](../etc/evidence/t594-s60-scheduler.md) at da4483bd0. |
 | S61 | Apply the selected direct delay reduction | Accepted and closed after 73b490ae8. Removed 19 net lines, preserved S60 candidate bytes, passed [full qualification](../etc/evidence/t594-s61-scheduler.json) and deployed sixteen EXEs. |
+| S62 | Short-circuit 486 address dependency work | Guard previous prefix scanning and stack exemption classification by actual ESP dependencies. Check fixed work before training and full dual-width receiving. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
