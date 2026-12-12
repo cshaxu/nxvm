@@ -288,6 +288,14 @@ static lib_bool x86_core_machine_memory_is_plain_span(const t_ram *ram,
         end > ram->connect.address_decode.first) return LIB_FALSE;
     if (check_aliases && x86_core_machine_memory_has_alias_overlap(ram, physical, end))
         return LIB_FALSE;
+    /* One overlapping raw window disproves ordinary backing. Acceptance
+     * and precedence still belong to the live route resolver. */
+    if (physical >= ram->connect.raw_provider_first && ram->connect.raw_provider_mask != 0u) {
+        const x86_core_machine_memory_device_provider *raw = &ram->connect.device_providers[
+            x86_core_machine_memory_first_candidate(ram->connect.raw_provider_mask)];
+        if (physical >= raw->physical_start && physical - raw->physical_start < raw->bytes)
+            return LIB_FALSE;
+    }
     /* An empty cached physical page has no registered device window. */
     if (ram->connect.mappings_frozen &&
         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -
