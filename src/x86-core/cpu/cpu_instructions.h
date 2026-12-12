@@ -200,7 +200,6 @@ typedef struct {
     lib_u8 opcodes[15];
     lib_u16 reccs;
     lib_u32 receip;
-    /* Lexical preview copies only the fields before the execution checkpoint. */
     t_cpu oldcpu;
     /* ENTER accepts an 80186 lexical level up to 255 and performs at most 510
      * recorded stack accesses. This is executor bookkeeping for CPU debug

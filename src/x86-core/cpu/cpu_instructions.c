@@ -18907,19 +18907,20 @@ lib_u8 x86_core_cpu_execution_preview_lexeme(
         return LIB_FALSE;
     }
     preview_cpu = *context->cpu;
-    /* Preview never enters dispatch, takes a checkpoint or records accesses. */
-    lib_memory_copy(&preview_instructions, context->instructions,
-        lib_offsetof(t_cpuins, data.oldcpu));
+    /* Fetch initializes the opcode record. Preserve lock eligibility for
+     * span reads and keep all memory accounting local to the preview. */
+    preview_instructions.data.memory_lock_active = context->instructions->data.memory_lock_active;
+    preview_instructions.data.access_timing = (x86_core_cpu_access_timing){0};
     {
-        /* Preview never executes a task switch, so it does not need the
-         * task checkpoint or the cache and TLB it borrows from its owner. */
-        const lib_size first = lib_offsetof(x86_core_cpu_execution_context,
-            instruction_task_checkpoint);
-        const lib_size last = lib_offsetof(x86_core_cpu_execution_context,
-            memory_access_provenance);
-        lib_memory_copy(&preview, context, first);
-        lib_memory_copy((lib_u8 *)&preview + last, (const lib_u8 *)context + last,
-            sizeof(preview) - last);
+        /* Fetch uses the bus binding and prefetch state, not retirement,
+         * repeat or write-buffer state. Cache and TLB reads borrow the owner. */
+        const lib_size bus = lib_offsetof(x86_core_cpu_execution_context, timing_bus_active);
+        const lib_size end = lib_offsetof(x86_core_cpu_execution_context, instruction_task_checkpoint);
+        const lib_size fetch = lib_offsetof(x86_core_cpu_execution_context, memory_access_provenance);
+
+        lib_memory_copy((lib_u8 *)&preview + bus, (const lib_u8 *)context + bus, end - bus);
+        lib_memory_copy((lib_u8 *)&preview + fetch, (const lib_u8 *)context + fetch,
+            sizeof(preview) - fetch);
     }
     preview.cpu = &preview_cpu;
     preview.instructions = &preview_instructions;

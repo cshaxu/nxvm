@@ -89,14 +89,15 @@ void x86_core_cpu_execution_advance_bus(
         context->bus_timing.invalid || elapsed_ticks == 0u) return;
     /* PRM E-2 note 9. Atomic execution supplies a conservative resource-use
      * interval, not the exact internal-cache port arbitration of a pipeline. */
-    if ((context->cpu->data.cr0 & VCPU_CR0_NW) == 0u &&
+    if (invalidation_cycles != 0u && (context->cpu->data.cr0 & VCPU_CR0_NW) == 0u &&
         (context->instructions->data.timing_cache_used ||
          context->bus_timing.service_credit != 0u || context->bus_timing.count != 0u)) {
         if (!cpu_bus_add(context, &context->instructions->data.access_timing.bus_invalidation_ticks,
                 invalidation_cycles < elapsed_ticks ? invalidation_cycles : elapsed_ticks))
             return;
     }
-    if (!bus_available) return;
+    if (!bus_available ||
+        (context->bus_timing.count == 0u && context->bus_timing.service_credit == 0u)) return;
     const lib_u64 reconciled = elapsed_ticks < context->bus_timing.service_credit ?
         elapsed_ticks : context->bus_timing.service_credit;
 
