@@ -1,0 +1,564 @@
+{
+ "base": "401784042",
+ "sources": {
+  "src/app-myob300/ob300_machine.c": "4347e56394566aceab117cbc3f887f0ab7c0c5d02102c053d54f4f5bccf18721",
+  "test/app-myob300/unit/board_smoke.c": "edbed41c99633380de403e31512cbf9aa3a1d8924b67799f50c8bee0155b8713"
+ },
+ "scripts": {
+  "series.py": "from pathlib import Path\nimport subprocess as sp,sys,json\nD=Path(__file__).resolve().parent\ndef go(w,tag,plan):\n (D/'plan.json').write_text(json.dumps(plan),newline='\\n')\n print(tag,plan)\n sp.run([sys.executable,D/'sweep.py',w,tag],timeout=305,creationflags=sp.CREATE_NO_WINDOW,check=True)\n r=json.loads((D/tag/'result.json').read_text())\n assert r['inputs_unchanged'] and r['pause_resume_exit']\n print('ok',len(r['changes']))\n\nfor w in sys.argv[1:]:\n t=Path('build/.ninja/gcc-'+w+'-release')\n def run(*args):\n  print(args,flush=True)\n  sp.run(args,creationflags=sp.CREATE_NO_WINDOW,check=True,timeout=360)\n run('cmake','--build',t,'--parallel','8','--target','myob300-board-smoke','myob300-desktop-native','publish-myob300')\n run('ctest','--test-dir',t,'--output-on-failure','-R','myob300','--no-tests=error')\n run(sys.executable,D/'compile.py',w)\n go(w,w+'small',[[0,0,350],[-8,-6,3400,160,8],[320,240,1200,12,8],[-320,-240,1200,12,8]])\n go(w,w+'fast',[[0,0,350],[-320,-240,1550,12,8],[1,1,360],[1,1,360],[1,1,360],[1,1,360],[-1,-1,360],[-1,-1,360],[-1,-1,360],[-1,-1,360]])\n\n",
+  "compile.py": "from pathlib import Path\nimport subprocess as sp,sys,time,hashlib\nD=Path(__file__).resolve().parent\nW=sys.argv[1]\nT=Path('build/.ninja/gcc-'+W+'-release')\nN=Path('test/app-myob300/integration')\ndef run(args):\n return sp.check_output(args,cwd=T,text=True,timeout=360,creationflags=sp.CREATE_NO_WINDOW)\ncmds=run(['ninja','-t','commands','myob300','myob300-desktop-native']).splitlines()\nhdr=r'''\n#include <stdio.h>\n#include <windows.h>\nstatic void event90(int from,int x,int y,int flags){\n static double logtime[4096];\n static int args[4096][4],n;\n LARGE_INTEGER a,b;\n QueryPerformanceCounter(&a); QueryPerformanceFrequency(&b);\n if(!n)atexit(dump90);\n if(n<4096){\n  logtime[n]=(double)a.QuadPart/(double)b.QuadPart;\n  args[n][0]=from;args[n][1]=x;args[n][2]=y;args[n++][3]=flags;\n }\n}\n'''.replace('static void event90(int from,int x,int y,int flags){','').replace(' LARGE_INTEGER a,b;',r'''\nstatic void dump90(void){\n FILE *f=fopen(LOG90,\"w\");\n if(f){for(int i=0;i<n;i++)fprintf(f,\"%.7f %d %d %d %d\\n\",logtime[i],args[i][0],args[i][1],args[i][2],args[i][3]);fclose(f);}\n}\nstatic void event90(int from,int x,int y,int flags){\n LARGE_INTEGER a,b;''')\ndef make(path,arm):\n p=Path(path)\n s=p.read_text()\n if arm=='window':\n  a='    case LIB_WIN32_WM_INPUT:'\n  assert s.count(a)==1\n  s=s.replace(a,'''    case LIB_WIN32_WM_APP + 89u:\n        if (win32_window_accepting_content_input(context)) {\n            event90(1,(int)wparam,(int)lparam,(int)context->surface_width);\n            win32_window_queue_mouse(window,context,(int)wparam,(int)lparam);\n        }\n        return 0;\n'''+a)\n  a='    event.type = KVM_EVENT_MOUSE;'\n  s=s.replace(a,'    event90(2,dx,dy,buttons);\\n'+a)\n elif arm=='oem':\n  s=s.replace('    mouse->buttons = next_buttons;', '    mouse->buttons = next_buttons;\\n    event90(3,dx,dy,mouse->control);')\n  s=s.replace('    case 3u:\\n        *value', '    case 3u:\\n        if(n)event90(4,mouse->x,mouse->y,(int)tick);\\n        *value')\n else:\n  a='        else if (strcmp(request, \"capture\") == 0)'\n  s=s.replace(a,r'''        else if (strncmp(request,\"move \",5u)==0){\n            int dx,dy;\n            success=sscanf(request+5,\"%d %d\",&dx,&dy)==2 && find_window(&probe) && probe.window;\n            double t=clock_seconds();\n            if(success)success=PostMessageW(probe.window,WM_APP+89u,(WPARAM)dx,(LPARAM)dy);\n            if(success)printf(\"{\\\"sent\\\":%.7f}\\n\",t);\n        }\n'''+a)\n  s=s.replace('    if (!previous ||','    double t=clock_seconds();\\n    if (!previous ||').replace('printf(\"{\\\\\"frame\\\\\":true','printf(\"{\\\\\"before\\\\\":%.7f,\\\\\"after\\\\\":%.7f,\",t,clock_seconds());\\n    printf(\"\\\\\"frame\\\\\":true')\n  s=s.replace('    printf(\"{\\\\\"before', '    CloseHandle(file);file=INVALID_HANDLE_VALUE;\\n    printf(\"{\\\\\"before')\n  s=s.replace('int wmain(',r'''\nstatic HWND receiver;\nstatic int count90,gap90,dx90,dy90;\nstatic HANDLE sender;\nstatic DWORD WINAPI stroke(void *param){\n (void)param;\n for(int i=0;i<count90;i++){\n  if(i)Sleep(gap90);\n  if(!PostMessageW(receiver,WM_APP+89u,(WPARAM)dx90,(LPARAM)dy90))return 1;\n }\n return 0;\n}\nstatic BOOL finish90(void){\n if(!sender)return TRUE;\n DWORD code;\n BOOL ok=WaitForSingleObject(sender,5000u)==WAIT_OBJECT_0&&GetExitCodeThread(sender,&code)&&!code;\n CloseHandle(sender);sender=NULL;return ok;\n}\nint wmain(''')\n  s=s.replace('            int dx,dy;',r'''            int dx,dy;\n            if(!finish90()){success=FALSE;break;}''').replace('sscanf(request+5,\"%d %d\",&dx,&dy)==2','sscanf(request+5,\"%d %d %d %d\",&dx,&dy,&count90,&gap90)==4').replace('if(success)success=PostMessageW(probe.window,WM_APP+89u,(WPARAM)dx,(LPARAM)dy);','if(success){receiver=probe.window;dx90=dx;dy90=dy;sender=CreateThread(NULL,0,stroke,NULL,0,NULL);success=sender!=NULL;}')\n  s=s.replace('    if (!close_probe(&probe))','    if(!finish90())success=FALSE;\\n    if (!close_probe(&probe))')\n if arm!='native':s='#define LOG90 \"'+arm+'.txt\"\\n'+hdr+s\n f=D/(W+arm+'.c')\n f.write_text(s,newline='\\n')\n row=next(x for x in cmds if x.endswith('/'+path))\n flags=row.split('ccache.exe ')[-1].split(' -MD ')[0].split()\n obj=f.with_suffix('.obj')\n run(flags+['-I'+str(p.resolve().parent),'-c',f,'-o',obj])\n if arm=='native':\n  run([flags[0],'-O3','-municode',obj,'-o',D/('native-'+W+'.exe'),'-luser32','-lgdi32','-lpsapi'])\n return str(obj)\nmake('test/app-myob300/integration/desktop_native.c','native')\nobjs=[make('src/lib/kvm-window/win32/component.c','window'),make('src/app-myob300/ob300_mouse.c','oem')]\nlk=next(x for x in cmds if ' -o src\\\\app-myob300\\\\myob300.exe ' in x).split(' && ')[-2].split()\nexe=D/('myob300_0_5_0594_'+W+'.exe')\nlk[lk.index('-o')+1]=str(exe)\nlk=[a for a in lk if 'out-implib' not in a]\nlk[lk.index('-o'):lk.index('-o')]=objs\nrun(lk)\nprint('linked',hashlib.sha256(exe.read_bytes()).hexdigest())\n\n",
+  "sweep.py": "from pathlib import Path\nimport subprocess as sp,sys,shutil\nD=Path(__file__).resolve().parent\ns=Path('test/app-myob300/integration/desktop_probe.js').read_text().replace(\"path.resolve(__dirname, '../../..')\",\"process.cwd()\")\na=\"if (!args['launch-selected']) { result.endpoint = 'requested_pixel_checkpoint'; break; }\"\nassert s.count(a)==1\ns=s.replace(a,(D/'motion.js').read_text())\n(D/'desktop.js').write_text(s,newline='\\n')\nw=sys.argv[1]\napp=Path('assets/myob300')\nmedia=Path('../nxvm-assets/media-nxvm/ob300')\nexe=D/('myob300_0_5_0594_'+w+'.exe')\nassert exe.stat().st_size>1000000\nsp.run([shutil.which('node'),D/'desktop.js','--work',D/sys.argv[2],'--exe',exe,'--native-probe',D/('native-'+w+'.exe'),'--ini',app/'myob300.ini','--cmos',app/'myob300.cmos','--card',media/'system10-aba-common.bin','--disk',media/'ob300-c.img','--seconds','180','--complete-crc','302f07c5'],stdout=(D/(sys.argv[2]+\".log\")).open(\"w\"),stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW,timeout=290,check=True)\n",
+  "motion.js": "await sleep(1500);\nlet last=null, step=0;\nconst changes=[];\nfor(const [dx,dy,period,repeat=1,gap=0] of JSON.parse(fs.readFileSync(path.join(__dirname,'plan.json')))){\n let sent=0;\n if(dx||dy)sent=(await client.request('move '+dx+' '+dy+' '+repeat+' '+gap)).sent;\n (result.strokes??=[]).push({step,dx,dy,sent,repeat,gap});\n const end=performance.now()+period;\n let samples=0;\n while(performance.now()<end){\n   const cap=await client.request('capture');\n   check(cap.width===640&&cap.height===480&&cap.window===original,'changed window');\n   const data=fs.readFileSync(framePath).subarray(8);\n   const sig=crc32(data);\n   samples++;\n   if(!last || !last.equals(data)){\n    let x0=640,x1=-1,y0=480,y1=-1,count=0;\n    if(last)for(let k=0;k<data.length;k+=4){\n     if(last.readUInt32LE(k)===data.readUInt32LE(k))continue;\n     let x=(k/4)%640,y=Math.floor(k/2560);\n     x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);count++;\n    }\n    check(changes.length<480,'frame budget');\n    let rec={step,dx,dy,sent,ms:sent?Math.round(10000*(cap.before-sent))/10:null,from:cap.before,to:cap.after,sig,id:changes.length,x0,x1,y0,y1,count};\n    fs.writeFileSync(path.join(args.work,'move'+rec.id+'.png'),png(640,480,data));\n    changes.push(rec);console.log(JSON.stringify(rec));last=data;\n   }\n   await sleep(2);\n }\n console.log('samples',step,samples);\n step++;\n}\nresult.changes=changes; result.endpoint='requested_pixel_checkpoint';break;\n",
+  "loc.py": "from pathlib import Path\nimport sys,zlib,json\nD=Path(__file__).resolve().parent\ndef read(p):\n b=p.read_bytes()\n a=zlib.decompress(b[41:-16])\n assert len(a)==480*2561 and not any(a[::2561])\n return b''.join(a[y*2561+1:y*2561+2561:4] for y in range(480))\ndef find(a):\n # Black fill and light edges. Match the upper diagonal of the arrow.\n results=[]\n for y in range(480):\n  p=y*640\n  while True:\n   p=a.find(b'\\x00'*9,p,(y+1)*640)\n   if p<0:break\n   if y>=9 and p%640<=626 and a[p-640*7:p-640*7+2]==bytes(2) and a[p-640*6+4]>120:\n    q=p-640*9\n    score=sum(a[q+i*640:q+i*640+i]==bytes(i) for i in range(1,14))\n    if score==13:results.append([q%640-1,q//640-2,score])\n   p+=1\n return results\nif __name__=='__main__':\n for n in sys.argv[1:]:\n  for f in sorted((D/n).glob('move*.png'),key=lambda p:int(p.stem[4:])):\n   print(n,f.stem,find(read(f)))\n",
+  "observe.py": "from loc import *\nimport hashlib\ndef sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()\ndef observe(tag):\n d=D/tag\n j=json.loads((d/'result.json').read_text())\n assert j['inputs_unchanged'] and j['pause_resume_exit'] and j['endpoint']=='requested_pixel_checkpoint'\n def events(name):\n  return [list(map(float,l.split())) for l in (d/'product/assets/myob300'/(name+'.txt')).read_text().splitlines()]\n window,chip=events('window'),events('oem')\n report=[]\n for idx,st in enumerate(j['strokes']):\n  a=st['sent']\n  b=(j['strokes'][idx+1]['sent'] if idx+1<len(j['strokes']) else 1e20)\n  groups=[[y for y in ev if y[1]==k and a<=y[0]<b] for ev,k in [(window,1),(window,2),(chip,3),(chip,4)]]\n  locs=[]\n  for x in j['changes']:\n   if x['step']!=idx:continue\n   pts=find(read(d/('move%d.png'%x['id'])))\n   locs.append([round((x['from']-a)*1000,2) if a else 0,round((x['to']-a)*1000,2) if a else 0,[p[:2] for p in pts]])\n  corner=next((r[:2] for r in locs if [0,1] in r[2]),None)\n  v=dict(input=[st['dx'],st['dy'],st['repeat'],st['gap']],counts=list(map(len,groups)),oem=sorted(set(tuple(map(int,y[2:4])) for y in groups[2])),corner_ms=corner,first_last_queue_ms=[round(1000*(x[0]-a),2) for x in groups[0][::max(1,len(groups[0])-1)]] if a else [],captures=locs)\n  report.append(v)\n  print(tag,idx,v['counts'],v['oem'][:4],corner,locs[-1:] if locs else '-')\n return {k:j[k] for k in ['input_sha256','native_probe_sha256','probe_sha256','inputs_unchanged','pause_resume_exit','endpoint']}|{'observations':report}\nif __name__=='__main__':\n for tag in sys.argv[1:]:\n  (D/(tag+'.json')).write_text(json.dumps(observe(tag)),newline='\\n')\n\n",
+  "unit.py": "from pathlib import Path\nimport subprocess as sp\nt=Path('build/.ninja/gcc-x64-release')\nfor a in [['cmake','--build',t,'--parallel','8','--target','myob300-board-smoke'],['ctest','--test-dir',t,'--output-on-failure','-R','myob300','--no-tests=error']]:\n p=sp.run(a,creationflags=sp.CREATE_NO_WINDOW,timeout=360,stdout=sp.PIPE,stderr=sp.STDOUT,text=True)\n print(p.stdout[-600:])\n p.check_returncode()\n",
+  "deploy.py": "from pathlib import Path\nimport subprocess as sp,sys,shutil\nD=Path(__file__).resolve().parent\nw=sys.argv[1]\napp=Path('assets/myob300')\nmedia=Path('../nxvm-assets/media-nxvm/ob300')\nexe=app/('myob300_0_5_0594_'+w+'.exe')\nassert exe.stat().st_size>1000000\nsp.run([shutil.which('node'),Path('test/app-myob300/integration/desktop_probe.js'),'--work',D/sys.argv[2],'--exe',exe,'--native-probe',Path('build/.ninja/gcc-'+w+'-release/test/app-myob300/myob300-desktop-native.exe'),'--ini',app/'myob300.ini','--cmos',app/'myob300.cmos','--card',media/'system10-aba-common.bin','--disk',media/'ob300-c.img','--seconds','180','--complete-crc','302f07c5'],stdout=(D/(sys.argv[2]+\".log\")).open(\"w\"),stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW,timeout=290,check=True)\n",
+  "release.py": "from pathlib import Path\nimport subprocess as sp,sys,json,time\nD=Path(__file__).resolve().parent\nfor w in sys.argv[1:]:\n print('release',w)\n sp.run([sys.executable,D/'deploy.py',w,w+'release'],creationflags=sp.CREATE_NO_WINDOW,timeout=305,check=True)\n r=json.loads((D/(w+'release')/'result.json').read_text())\n assert r['inputs_unchanged'] and r['pause_resume_exit'] and r['endpoint']=='requested_pixel_checkpoint'\n print('ok',w,r['samples'][-1])\n\n",
+  "fine.py": "from pathlib import Path\nimport subprocess as sp,sys,json\nD=Path(__file__).resolve().parent\ndef go(w,tag,plan):\n (D/'plan.json').write_text(json.dumps(plan),newline='\\n')\n print(tag,plan)\n sp.run([sys.executable,D/'sweep.py',w,tag],timeout=305,creationflags=sp.CREATE_NO_WINDOW,check=True)\n r=json.loads((D/tag/'result.json').read_text())\n assert r['inputs_unchanged'] and r['pause_resume_exit']\n print('ok',len(r['changes']))\nfor w in sys.argv[1:]:\n go(w,w+'fine',[[0,0,350]]+[[1,1,320]]*4+[[-1,-1,320]]*4)\n\n",
+  "verify.py": "from pathlib import Path\nimport subprocess as sp,sys,json,time\nD=Path(__file__).resolve().parent\nfor w in sys.argv[1:]:\n print('release',w)\n sp.run([sys.executable,D/'deploy.py',w,w+'verified'],creationflags=sp.CREATE_NO_WINDOW,timeout=305,check=True)\n r=json.loads((D/(w+'verified')/'result.json').read_text())\n assert r['inputs_unchanged'] and r['pause_resume_exit'] and r['endpoint']=='requested_pixel_checkpoint'\n print('ok',w,r['samples'][-1])\n\n",
+  "official.py": "from pathlib import Path\nimport subprocess as sp,sys,json,time\nD=Path(__file__).resolve().parent\nfor w in sys.argv[1:]:\n print('release',w)\n if sp.run([sys.executable,D/'deploy.py',w,w+'official'],creationflags=sp.CREATE_NO_WINDOW,timeout=305).returncode: continue\n r=json.loads((D/(w+'official')/'result.json').read_text())\n assert r['inputs_unchanged'] and r['pause_resume_exit'] and r['endpoint']=='requested_pixel_checkpoint'\n print('ok',w,r['samples'][-1])\n\n"
+ },
+ "observed": {
+  "x64small": {
+   "input_sha256": {
+    "exe": "168f36932ca6d0a814a32e18c8fc1aa5723ed048de26b3e1dd4047ab89807ef7",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "native_probe_sha256": "8baf66f2304fa5183d4dd44d98f695a20c9b5314f52174a6828f30f44217e4fa",
+   "probe_sha256": "e61df2f31f4c6c8e4d92fda2318dc73213489c48956b6cfbaf976904230133c8",
+   "inputs_unchanged": true,
+   "pause_resume_exit": true,
+   "endpoint": "requested_pixel_checkpoint",
+   "observations": [
+    {
+     "input": [ 0, 0, 1, 0 ],
+     "counts": [ 0, 0, 0, 0 ],
+     "oem": [],
+     "corner_ms": null,
+     "first_last_queue_ms": [],
+     "captures": [ [ 0, 0, [ [ 320, 240 ] ] ] ]
+    },
+    {
+     "input": [ -8, -6, 160, 8 ],
+     "counts": [ 160, 160, 160, 160 ],
+     "oem": [ [ -64, -30 ] ],
+     "corner_ms": [ 447.96, 461.82 ],
+     "first_last_queue_ms": [ 0.64, 2456.97 ],
+     "captures": [ [ 30.11, 50.3, [ [ 304, 233 ] ] ], [ 138.07, 164.29, [ [ 209, 192 ], [ 230, 197 ], [ 250, 203 ], [ 271, 209 ] ] ], [ 245.75, 263.86, [ [ 60, 81 ], [ 81, 93 ], [ 102, 106 ], [ 123, 119 ], [ 145, 132 ], [ 166, 145 ], [ 188, 159 ] ] ], [ 339.1, 364.41, [ [ 0, 10 ], [ 17, 57 ], [ 38, 69 ], [ 60, 81 ] ] ], [ 447.96, 461.82, [ [ 0, 1 ], [ 17, 57 ], [ 38, 69 ] ] ], [ 533.22, 545.91, [ [ 0, 1 ], [ 17, 57 ] ] ], [ 624.65, 644.98, [ [ 0, 1 ] ] ], [ 718.89, 730.72, [ [ 0, 1 ] ] ], [ 828.44, 847.39, [ [ 0, 1 ] ] ], [ 921.23, 944.44, [ [ 0, 1 ] ] ], [ 1014.28, 1028.03, [ [ 0, 1 ] ] ] ]
+    },
+    {
+     "input": [ 320, 240, 12, 8 ],
+     "counts": [ 12, 12, 12, 12 ],
+     "oem": [ [ 320, 240 ] ],
+     "corner_ms": [ 31.71, 42.56 ],
+     "first_last_queue_ms": [ 0.54, 169.4 ],
+     "captures": [ [ 31.71, 42.56, [ [ 0, 1 ], [ 16, 1 ] ] ], [ 125.03, 142.35, [ [ 16, 1 ], [ 100, 51 ], [ 203, 175 ], [ 300, 308 ] ] ], [ 216.85, 226.04, [ [ 100, 51 ], [ 203, 175 ], [ 300, 308 ] ] ], [ 308.67, 327.85, [ [ 203, 175 ], [ 300, 308 ] ] ], [ 402.79, 427.05, [ [ 300, 308 ] ] ], [ 527.27, 544.69, [] ] ]
+    },
+    {
+     "input": [ -320, -240, 12, 8 ],
+     "counts": [ 12, 12, 12, 12 ],
+     "oem": [ [ -320, -240 ] ],
+     "corner_ms": [ 141.04, 154.05 ],
+     "first_last_queue_ms": [ 0.53, 170.76 ],
+     "captures": [ [ 46.28, 71.99, [ [ 505, 274 ], [ 596, 410 ] ] ], [ 141.04, 154.05, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ], [ 288, 28 ], [ 505, 274 ], [ 596, 410 ] ] ], [ 295.64, 319.69, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ], [ 288, 28 ], [ 505, 274 ] ] ], [ 419.73, 436.3, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ], [ 288, 28 ] ] ], [ 544.09, 570.62, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ] ] ], [ 639.33, 651.81, [ [ 0, 1 ], [ 62, 1 ] ] ], [ 762.53, 788.91, [ [ 0, 1 ] ] ] ]
+    }
+   ]
+  },
+  "x64fast": {
+   "input_sha256": {
+    "exe": "168f36932ca6d0a814a32e18c8fc1aa5723ed048de26b3e1dd4047ab89807ef7",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "native_probe_sha256": "8baf66f2304fa5183d4dd44d98f695a20c9b5314f52174a6828f30f44217e4fa",
+   "probe_sha256": "e61df2f31f4c6c8e4d92fda2318dc73213489c48956b6cfbaf976904230133c8",
+   "inputs_unchanged": true,
+   "pause_resume_exit": true,
+   "endpoint": "requested_pixel_checkpoint",
+   "observations": [
+    {
+     "input": [ 0, 0, 1, 0 ],
+     "counts": [ 0, 0, 0, 0 ],
+     "oem": [],
+     "corner_ms": null,
+     "first_last_queue_ms": [],
+     "captures": [ [ 0, 0, [ [ 320, 240 ] ] ] ]
+    },
+    {
+     "input": [ -320, -240, 12, 8 ],
+     "counts": [ 12, 12, 12, 12 ],
+     "oem": [ [ -320, -240 ] ],
+     "corner_ms": [ 148.85, 173.11 ],
+     "first_last_queue_ms": [ 0.65, 179.1 ],
+     "captures": [ [ 40.42, 59.1, [ [ 181, 69 ], [ 279, 196 ] ] ], [ 148.85, 173.11, [ [ 0, 1 ], [ 66, 1 ], [ 181, 69 ] ] ], [ 305.23, 323.28, [ [ 0, 1 ], [ 66, 1 ] ] ], [ 428.95, 440.96, [ [ 0, 1 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.47 ],
+     "captures": []
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.3 ],
+     "captures": []
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.94 ],
+     "captures": []
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.97 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.56 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.64 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.96 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.8 ],
+     "captures": []
+    }
+   ]
+  },
+  "x64fine": {
+   "input_sha256": {
+    "exe": "168f36932ca6d0a814a32e18c8fc1aa5723ed048de26b3e1dd4047ab89807ef7",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "native_probe_sha256": "8baf66f2304fa5183d4dd44d98f695a20c9b5314f52174a6828f30f44217e4fa",
+   "probe_sha256": "e61df2f31f4c6c8e4d92fda2318dc73213489c48956b6cfbaf976904230133c8",
+   "inputs_unchanged": true,
+   "pause_resume_exit": true,
+   "endpoint": "requested_pixel_checkpoint",
+   "observations": [
+    {
+     "input": [ 0, 0, 1, 0 ],
+     "counts": [ 0, 0, 0, 0 ],
+     "oem": [],
+     "corner_ms": null,
+     "first_last_queue_ms": [],
+     "captures": [ [ 0, 0, [ [ 320, 240 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.96 ],
+     "captures": [ [ 43.1, 56.48, [ [ 321, 247 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.06 ],
+     "captures": [ [ 49.3, 72.82, [ [ 322, 248 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.54 ],
+     "captures": [ [ 1.15, 28.03, [ [ 323, 249 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.62 ],
+     "captures": [ [ 1.28, 19.81, [ [ 324, 250 ] ] ], [ 83.18, 105.56, [ [ 324, 250 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.45 ],
+     "captures": [ [ 1.17, 26.54, [ [ 323, 249 ] ] ], [ 151.66, 175.47, [ [ 323, 249 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.74 ],
+     "captures": [ [ 1.34, 23.52, [ [ 322, 248 ], [ 323, 249 ] ] ], [ 81.49, 109.66, [ [ 322, 248 ] ] ], [ 167.32, 190.51, [ [ 322, 248 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.6 ],
+     "captures": [ [ 31.19, 52.26, [ [ 321, 247 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.63 ],
+     "captures": [ [ 35.4, 55.29, [ [ 320, 246 ] ] ], [ 116.53, 137.46, [ [ 320, 246 ] ] ] ]
+    }
+   ]
+  },
+  "x86small": {
+   "input_sha256": {
+    "exe": "4ae05d5eb5feef002aee95327a6d241bcf349b8ee369acd79f9503616f61c435",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "native_probe_sha256": "e69d4deef5a10fa73e9fbac88a95d6c0eccb7e4615cb30101ff1e09ea1e32897",
+   "probe_sha256": "e61df2f31f4c6c8e4d92fda2318dc73213489c48956b6cfbaf976904230133c8",
+   "inputs_unchanged": true,
+   "pause_resume_exit": true,
+   "endpoint": "requested_pixel_checkpoint",
+   "observations": [
+    {
+     "input": [ 0, 0, 1, 0 ],
+     "counts": [ 0, 0, 0, 0 ],
+     "oem": [],
+     "corner_ms": null,
+     "first_last_queue_ms": [],
+     "captures": [ [ 0, 0, [ [ 320, 240 ] ] ] ]
+    },
+    {
+     "input": [ -8, -6, 160, 8 ],
+     "counts": [ 160, 160, 160, 160 ],
+     "oem": [ [ -64, -30 ] ],
+     "corner_ms": [ 400.14, 425.81 ],
+     "first_last_queue_ms": [ 0.65, 2567.96 ],
+     "captures": [ [ 48.98, 77.95, [ [ 296, 227 ] ] ], [ 148.91, 175.05, [ [ 209, 192 ], [ 250, 203 ], [ 271, 209 ] ] ], [ 231.81, 258.55, [ [ 145, 132 ], [ 166, 145 ], [ 188, 159 ], [ 209, 192 ], [ 250, 203 ], [ 271, 209 ] ] ], [ 320.06, 342.11, [ [ 0, 45 ], [ 17, 57 ], [ 38, 69 ], [ 60, 81 ], [ 81, 93 ], [ 145, 132 ], [ 166, 145 ] ] ], [ 400.14, 425.81, [ [ 0, 1 ], [ 17, 57 ] ] ], [ 649.5, 674.95, [ [ 0, 1 ] ] ], [ 782.21, 807.46, [ [ 0, 1 ] ] ], [ 915.73, 942.78, [ [ 0, 1 ] ] ], [ 1041.37, 1059.12, [ [ 0, 1 ] ] ], [ 1164.46, 1175.54, [ [ 0, 1 ] ] ] ]
+    },
+    {
+     "input": [ 320, 240, 12, 8 ],
+     "counts": [ 12, 12, 12, 12 ],
+     "oem": [ [ 320, 240 ] ],
+     "corner_ms": [ 44.26, 58.35 ],
+     "first_last_queue_ms": [ 0.76, 184.04 ],
+     "captures": [ [ 44.26, 58.35, [ [ 0, 1 ], [ 16, 1 ] ] ], [ 133.18, 159.09, [ [ 100, 51 ], [ 203, 175 ], [ 300, 308 ], [ 390, 450 ] ] ], [ 260.35, 278.16, [ [ 203, 175 ], [ 300, 308 ], [ 390, 450 ] ] ], [ 387.33, 409.24, [ [ 300, 308 ], [ 390, 450 ] ] ], [ 521.57, 540.39, [ [ 390, 450 ] ] ], [ 686.81, 706.79, [] ] ]
+    },
+    {
+     "input": [ -320, -240, 12, 8 ],
+     "counts": [ 12, 12, 12, 12 ],
+     "oem": [ [ -320, -240 ] ],
+     "corner_ms": [ 149.68, 169.74 ],
+     "first_last_queue_ms": [ 0.7, 177.57 ],
+     "captures": [ [ 66.44, 86.82, [ [ 505, 274 ], [ 596, 410 ] ] ], [ 149.68, 169.74, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ], [ 288, 28 ], [ 399, 146 ], [ 505, 274 ], [ 596, 410 ] ] ], [ 365.66, 387.83, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ], [ 288, 28 ], [ 399, 146 ], [ 505, 274 ] ] ], [ 518.4, 537.33, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ], [ 288, 28 ], [ 399, 146 ] ] ], [ 631.07, 653.16, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ], [ 288, 28 ] ] ], [ 751.49, 770.55, [ [ 0, 1 ], [ 62, 1 ], [ 172, 1 ] ] ], [ 915.19, 938.16, [ [ 0, 1 ], [ 62, 1 ] ] ], [ 994.69, 1017.63, [ [ 0, 1 ] ] ] ]
+    }
+   ]
+  },
+  "x86fast": {
+   "input_sha256": {
+    "exe": "4ae05d5eb5feef002aee95327a6d241bcf349b8ee369acd79f9503616f61c435",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "native_probe_sha256": "e69d4deef5a10fa73e9fbac88a95d6c0eccb7e4615cb30101ff1e09ea1e32897",
+   "probe_sha256": "e61df2f31f4c6c8e4d92fda2318dc73213489c48956b6cfbaf976904230133c8",
+   "inputs_unchanged": true,
+   "pause_resume_exit": true,
+   "endpoint": "requested_pixel_checkpoint",
+   "observations": [
+    {
+     "input": [ 0, 0, 1, 0 ],
+     "counts": [ 0, 0, 0, 0 ],
+     "oem": [],
+     "corner_ms": null,
+     "first_last_queue_ms": [],
+     "captures": [ [ 0, 0, [ [ 320, 240 ] ] ] ]
+    },
+    {
+     "input": [ -320, -240, 12, 8 ],
+     "counts": [ 12, 12, 12, 12 ],
+     "oem": [ [ -320, -240 ] ],
+     "corner_ms": [ 135.39, 155.4 ],
+     "first_last_queue_ms": [ 0.75, 182.36 ],
+     "captures": [ [ 36.9, 57.77, [ [ 66, 1 ], [ 181, 69 ], [ 279, 196 ], [ 320, 240 ] ] ], [ 135.39, 155.4, [ [ 0, 1 ], [ 66, 1 ], [ 181, 69 ], [ 279, 196 ] ] ], [ 258.95, 275.54, [ [ 0, 1 ], [ 66, 1 ], [ 181, 69 ] ] ], [ 370.6, 389.31, [ [ 0, 1 ], [ 66, 1 ] ] ], [ 582.8, 607.27, [ [ 0, 1 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 3.11 ],
+     "captures": []
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.73 ],
+     "captures": []
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.99 ],
+     "captures": []
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.98 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 2.18 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.59 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.93 ],
+     "captures": []
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 2.36 ],
+     "captures": []
+    }
+   ]
+  },
+  "x86fine": {
+   "input_sha256": {
+    "exe": "4ae05d5eb5feef002aee95327a6d241bcf349b8ee369acd79f9503616f61c435",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "native_probe_sha256": "e69d4deef5a10fa73e9fbac88a95d6c0eccb7e4615cb30101ff1e09ea1e32897",
+   "probe_sha256": "e61df2f31f4c6c8e4d92fda2318dc73213489c48956b6cfbaf976904230133c8",
+   "inputs_unchanged": true,
+   "pause_resume_exit": true,
+   "endpoint": "requested_pixel_checkpoint",
+   "observations": [
+    {
+     "input": [ 0, 0, 1, 0 ],
+     "counts": [ 0, 0, 0, 0 ],
+     "oem": [],
+     "corner_ms": null,
+     "first_last_queue_ms": [],
+     "captures": [ [ 0, 0, [ [ 320, 240 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.84 ],
+     "captures": [ [ 45.97, 68.05, [ [ 321, 247 ] ] ], [ 144.12, 168.04, [ [ 321, 247 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.9 ],
+     "captures": [ [ 49.9, 73.45, [ [ 322, 248 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.56 ],
+     "captures": [ [ 47.02, 69.35, [ [ 323, 249 ] ] ] ]
+    },
+    {
+     "input": [ 1, 1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ 8, 5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 2.17 ],
+     "captures": [ [ 50.11, 74.5, [ [ 324, 250 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.76 ],
+     "captures": [ [ 46.91, 68.71, [ [ 323, 249 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 0.87 ],
+     "captures": [ [ 1.54, 25.27, [ [ 322, 248 ] ] ], [ 83.09, 106.67, [ [ 322, 248 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 2.44 ],
+     "captures": [ [ 45.91, 72.23, [ [ 321, 247 ] ] ], [ 133.91, 154.62, [ [ 321, 247 ] ] ] ]
+    },
+    {
+     "input": [ -1, -1, 1, 0 ],
+     "counts": [ 1, 1, 1, 1 ],
+     "oem": [ [ -8, -5 ] ],
+     "corner_ms": null,
+     "first_last_queue_ms": [ 1.46 ],
+     "captures": [ [ 0.6, 24.75, [ [ 320, 246 ] ] ], [ 167.66, 191.67, [ [ 320, 246 ] ] ] ]
+    }
+   ]
+  }
+ },
+ "release": {
+  "assets/myob300/myob300_0_5_0594_x64.exe": {
+   "size": 1472672,
+   "pe": "0x8664",
+   "input_sha256": {
+    "exe": "2b82542d2cc4576f4259cdab6a92f85d04c3079f6615155e343e8e9b4d33a9eb",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "checkpoint": {
+    "wall_ms": 67678,
+    "cpu_ms": 64984.375,
+    "cycles": 129576739854,
+    "width": 640,
+    "height": 480,
+    "crc": "302f07c5",
+    "title": "MyOB300 (Running)",
+    "nonuniform": true
+   },
+   "pause_resume_exit": true,
+   "inputs_unchanged": true
+  },
+  "assets/myob300/myob300_0_5_0594_x86.exe": {
+   "size": 1592534,
+   "pe": "0x14c",
+   "input_sha256": {
+    "exe": "c6bb799a7b36646b98aba628b53c36d843a086639f79241c021947121114232c",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+   },
+   "checkpoint": {
+    "wall_ms": 82638,
+    "cpu_ms": 80468.75,
+    "cycles": 159711881425,
+    "width": 640,
+    "height": 480,
+    "crc": "302f07c5",
+    "title": "MyOB300 (Running)",
+    "nonuniform": true
+   },
+   "pause_resume_exit": true,
+   "inputs_unchanged": true
+  }
+ },
+ "initial_x64_release": {
+  "inputs_unchanged": true,
+  "incomplete": "guest Window failed or timed out"
+ },
+ "second_x64_release": {
+  "inputs_unchanged": true,
+  "incomplete": [
+   "{\"wall_ms\":69248,\"cpu_ms\":65593.75,\"cycles\":131419421382,\"width\":640,\"height\":480,\"crc\":\"302f07c5\",\"title\":\"MyOB300 (Running)\",\"nonuniform\":true}",
+   "pause failed or timed out"
+  ]
+ },
+ "asset_sha256": {
+  "assets/my5160/my5160_0_5_0594_x64.exe": "3403c47f14f3aa73db70f5adfb304cc2c2012d94653f18becbe41e7f8f408b84",
+  "assets/my5160/my5160_0_5_0594_x86.exe": "6cf21ceafaad5c60a3987630fb9a77884fab5af871910b034f48a7e38b71694d",
+  "assets/my5170/my5170_0_5_0594_x64.exe": "170cd03175a84869ebe6d349bb01890d3c2e4f227e88dd0a0fdaa2be5cc3647d",
+  "assets/my5170/my5170_0_5_0594_x86.exe": "505bfc104bb92d718c74130e7079a196bfd177a61418905d0e9056c10e7608b3",
+  "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe": "9ca25fd06656935af9be978a91fbe46f34314b8959c7060e8808212749adf6ff",
+  "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe": "5776d396758824778ff0f2c65e774494d64008b62bf57b137d84715cdb944012",
+  "assets/mynes/mynes_0_0_0044_x64.exe": "17b27bbf8af5a810751355cbae5a6cb66a03785c6c78b2349980ede94fef5ef4",
+  "assets/mynes/mynes_0_0_0044_x86.exe": "03a052650ae94a512553ba4aede49ba55af12830f1d48d9536d28fba693c3d7f",
+  "assets/myob300/myob300_0_5_0594_x64.exe": "2b82542d2cc4576f4259cdab6a92f85d04c3079f6615155e343e8e9b4d33a9eb",
+  "assets/myob300/myob300_0_5_0594_x86.exe": "c6bb799a7b36646b98aba628b53c36d843a086639f79241c021947121114232c",
+  "assets/mypc110/mypc110_x64.exe": "c3f3d7a6446dc3e1789d1b2ea71f151dd72df0fa1f237eed51a3104fd6961f99",
+  "assets/mypc110/mypc110_x86.exe": "caeedd7cc3db97c81a059340601459496a2629e09e8dfb6d1c7f6af68eda96a2",
+  "assets/myraidenii/myraidenii_0_0_0007_x64.exe": "63e35fab46d1ad7a252b5af10a422777bee1e746855778b1192d5ac2fe585b43",
+  "assets/myraidenii/myraidenii_0_0_0007_x86.exe": "6c616b6214cfa43ae380e8bede9c399f2c916bedec66f2becbdc4cde86f27c12",
+  "assets/nxvm/nxvm_0_5_0594_x64.exe": "6a91c24d55f86c9c6691921b8a2dd0a4944bca67a5418444cb70ee9554ec53b0",
+  "assets/nxvm/nxvm_0_5_0594_x86.exe": "744f669c45845986c4f591ccaf00962b027781d2a62ab2351cf643b12866ee5e"
+ }
+}

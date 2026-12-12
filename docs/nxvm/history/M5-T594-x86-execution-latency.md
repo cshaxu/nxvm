@@ -2051,3 +2051,10 @@ temporary files (30,691,119 bytes). S89 closed, T594 open.
 corner arrival from the original trail. Select 8 / 5 for S91. Twelve
 complete observations and two incomplete attempts. Cleaned 1,536 files
 (549,691,423 bytes). S90 closed, T594 open. S89 products unchanged.
+
+## S91 MyOB300 OEM motion
+
+[Calibrated input](../etc/evidence/t594-s91-motion.md) in c5e829126.
+Published the verified pair in d86294c33. Both final Windows desktop
+checks passed after two incomplete x64 attempts. Cleaned 801 temporary
+files (366,889,535 bytes). S91 closed, T594 open.

@@ -129,7 +129,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S88 | Inspect elapsed time and board callbacks | Closed with [PC110 attribution](../etc/evidence/t594-s88-scheduler.md). Select the controller reduction with S87 wait. |
 | S89 | Qualify wait and controller reductions | Closed with [release qualification](../etc/evidence/t594-s89-controller.md). |
 | S90 | MyOB300 Windows 3.1 mouse | Closed with [motion measurements](../etc/evidence/t594-s90-pointer.md). Preserve trails and calibrate at the App. |
-| S91 | MyOB300 OEM motion | Implement the S90 conversion, bound extreme reports and verify direction, center-to-corner speed and fine control on both widths. |
+| S91 | MyOB300 OEM motion | Closed with [calibration and dual-width measurements](../etc/evidence/t594-s91-motion.md). Original trails retained. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
