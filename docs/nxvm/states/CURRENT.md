@@ -1,12 +1,12 @@
 # M5 T594 - Shared x86 execution architecture and latency
 
-T594 remains open. S82 accepted and closed. No S active.
+T594 remains open. S83 accepted and closed. No S active.
 [Proposal](../proposals/m5-x86-execution-latency.md).
 
 | Progress | Retained baseline |
 | --- | --- |
-| Latest accepted S | S82 [raw overlap](../etc/evidence/t594-s82-raw.md) at e0894f844. Shared cf03ee7f8. |
+| Latest accepted S | S83 [polling attribution](../etc/evidence/t594-s83-polling.md) at fd3a4b1af. Shared cf03ee7f8. |
 | Qualification | S82 both widths, 1,435 unit and 96 integration tests passed. [Receipts](../etc/evidence/t594-s82-raw.json). |
 | Artifacts | Sixteen releases in 989b9f3c8, 8c4c58343 and 46bd9fb80. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
-| Performance | S83 next. Separate port dispatch from execution-boundary costs in firmware polling. |
+| Performance | S84 next. Reduce idle 486SX bus work, then examine 386 lexical preview in S85. |
 | Delivery | Owner grants standing approval for scoped commits and one atomic push of a complete cross-target batch. Verify remote and clean worktree. |

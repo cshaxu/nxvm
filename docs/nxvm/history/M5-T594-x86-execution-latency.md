@@ -1990,3 +1990,11 @@ bytes). S81 closed, T594 open. S80 releases retained.
 artifacts and 1,531 tests verified. Supplemental x86 observation passed
 after an interrupted run. Cleaned 534 files (89,937,315 bytes).
 S82 closed, T594 open.
+
+## S83 Polling and retirement attribution
+
+[Dual-width research](../etc/evidence/t594-s83-polling.md) separated port
+dispatch, target preview and retirement. All 380 case executions matched
+the ten reference rows. Select SX idle bus work first and 386 preview
+second. Removed 57 scratch files (17,310,845 bytes). S83 closed, T594
+open. Retain S82 releases and the separate S67 controller issue.
