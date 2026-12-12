@@ -1,0 +1,1578 @@
+{
+  "baseline": "44aa15b13322fa57f3f25e7e7146039d1065b8de",
+  "scripts": {
+    "archive.py": "from run import *\ndef read(name):return json.loads((D/(name+'.json')).read_text())\nrecords={name:read(name) for name in ['summary','compare','single','early','order','precision','cycles']}\nrecords['reverse']=read('reverse')\nscripts={f.name:f.read_text() for f in sorted(D.glob('*.py'))}\nscripts['bench.c']=(D/'bench.c').read_text()\nassert all((D/(name+'.out')).read_text().strip().endswith('PASS') for name in ['run','compare','single','early','refine','precision','cycles','reverse'])\nassert not any(f.stat().st_size for f in D.glob('*.err'))\nassert len({r['trace'] for n in ['precision','cycles'] for r in records[n]['proof'].values()})==1\nassert len({sha(f.read_bytes()) for f in D.glob('*/trace.txt')})==1\nassert all('CORE-MEMORY-DEVICE:OK' in r['smoke'] for name in ('compare','single','early','order','cycles') for r in records[name]['contract' if name=='cycles' else 'proof'])\nresult=dict(baseline=sp.check_output(['git','rev-parse','HEAD']).decode().strip(),scripts=scripts,records=records)\ntarget=Path('docs/nxvm/etc/evidence/t594-s77-routing.json')\ntarget.write_text(json.dumps(result,indent=2)+'\\n',newline='\\n')\nprint(sha(target.read_bytes()))\n",
+    "compare.py": "import run as r\nfrom run import *\nmore=s[:s.index('    /* An empty cached physical page')]+'''    lib_u64 candidates = x86_core_machine_memory_route_candidates(ram,\n        LIB_NULL, physical, bytes);\n    while (candidates != 0u) {\n        const lib_uptr index = x86_core_machine_memory_first_candidate(candidates);\n        const x86_core_machine_memory_device_provider *provider =\n            &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];\n        candidates &= candidates - 1u;\n'''+s[s.index('        if ((lib_u64)physical < (lib_u64)provider->physical_start'):]\nr.variants['both']=more\nif __name__=='__main__':\n with cf.ThreadPoolExecutor(2) as pool:\n  proof=list(pool.map(build,[(w,'both') for w in widths]))\n baseline=json.loads((D/'summary.json').read_text())\n assert all(x['trace_sha']==baseline['proof']['x64base']['trace_sha'] for x in proof)\n times={}\n assert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\n for w in widths:\n  vs=['both','base','reuse','reuse','base','both']\n  for v in vs:\n   lines=run([D/(w+v)/'bench.exe','bench'],D).decode().splitlines()\n   assert [l.split()[:3]+l.split()[4:] for l in lines]==baseline['signature']\n   ms=[int(l.split()[3]) for l in lines]\n   print(w,v,ms)\n   times.setdefault(w+v,[]).append(ms)\n (D/'compare.json').write_text(json.dumps(dict(proof=proof,times=times,patch=''.join(difflib.unified_diff(base.splitlines(True),more.splitlines(True),'a/'+p.as_posix(),'b/'+p.as_posix()))),indent=2)+'\\n',newline='\\n')\n print('PASS')\n",
+    "cycles.py": "from precision import *\nimport precision as pr\nfrom statistics import median\nguard=order.replace('        if (!cpu_access && provider->cpu_only) continue;', '''        if (wrapped < provider->physical_start && out_partial_candidate == LIB_NULL) continue;\n        if (!cpu_access && provider->cpu_only) continue;''')\nvariants['guard']=guard\ndel variants['reuse']\npr.src=src.replace('__declspec(dllimport) int __stdcall QueryPerformanceCounter(long long*);','''__declspec(dllimport) int __stdcall QueryThreadCycleTime(void*,unsigned long long*);\n__declspec(dllimport) void* __stdcall GetCurrentThread(void);''').replace('long long t; QueryPerformanceCounter(&t);return t;','unsigned long long t; if(!QueryThreadCycleTime(GetCurrentThread(),&t))abort();return t;').replace('long long hz;QueryPerformanceFrequency(&hz);','').replace('((now()-start)*1000000/hz)','((now()-start)/100)').replace('i<500000','i<300000')\npr.src=pr.src.replace('     t_ram_data before=ram.data;', '     t_ram_data before=ram.data;')\nif __name__=='__main__':\n with cf.ThreadPoolExecutor(2) as pool: p1=list(pool.map(build,[(w,'guard') for w in widths]))\n (D/'qpc.c').write_text(pr.src,newline='\\n')\n args=[(w,v) for w in widths for v in variants]\n with cf.ThreadPoolExecutor(3) as pool:\n  proof=dict(zip([w+v for w,v in args],pool.map(compile_test,args)))\n assert len({r['trace'] for r in proof.values()})==1\n times={}\n assert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\n ref=None\n for w in widths:\n  for v in ['base','order','guard','guard','order','base','order','guard','base','base','guard','order']:\n   out=run([D/(w+v)/'qpc.exe','bench'],D).decode().splitlines()\n   sig=[l.split()[:3]+l.split()[4:] for l in out]\n   if ref is None:ref=sig\n   assert sig==ref\n   times.setdefault(w+v,[]).append([round(int(l.split()[3])/3000,2) for l in out])\n  for v in variants:print(w,v,[round(median(x),1) for x in zip(*times[w+v])])\n (D/'cycles.json').write_text(json.dumps(dict(contract=p1,proof=proof,cycles_per_call=times,signature=ref,patch=''.join(difflib.unified_diff(base.splitlines(True),guard.splitlines(True),'a/'+p.as_posix(),'b/'+p.as_posix()))),indent=2)+'\\n',newline='\\n')\n print('PASS')\n",
+    "early.py": "from run import *\nimport run as r\ndef ahead(z):\n a='        if (provider->cpu_only && !cpu_access) continue;'\n assert z.count(a)==1\n return z.replace(a,'''        if (provider->physical_start >= wrapped_end ||\n            (!cpu_access && provider->cpu_only)) continue;''').replace('            provider->physical_start < wrapped_end &&\\n','')\nearly=ahead(s)\nr.variants['early']=early\nif __name__=='__main__':\n with cf.ThreadPoolExecutor(2) as pool:\n  proof=list(pool.map(build,[(w,'early') for w in widths]))\n baseline=json.loads((D/'summary.json').read_text())\n assert all(x['trace_sha']==baseline['proof']['x64base']['trace_sha'] for x in proof)\n times={}\n assert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\n for w in widths:\n  for v in ['base','early','early','base']:\n   lines=run([D/(w+v)/'bench.exe','bench'],D).decode().splitlines()\n   assert [l.split()[:3]+l.split()[4:] for l in lines]==baseline['signature']\n   ms=[int(l.split()[3]) for l in lines]\n   print(w,v,ms)\n   times.setdefault(w+v,[]).append(ms)\n (D/'early.json').write_text(json.dumps(dict(proof=proof,times=times,patch=''.join(difflib.unified_diff(base.splitlines(True),early.splitlines(True),'a/'+p.as_posix(),'b/'+p.as_posix()))),indent=2)+'\\n',newline='\\n')\n print('PASS')\n",
+    "precision.py": "from run import *\nimport run as r\nfrom refine import order\nvariants['order']=order\nsrc=(D/'bench.c').read_text().replace('#include <time.h>',r'''__declspec(dllimport) int __stdcall QueryPerformanceCounter(long long*);\n__declspec(dllimport) int __stdcall QueryPerformanceFrequency(long long*);\nstatic long long now(void){long long t; QueryPerformanceCounter(&t);return t;}''')\nsrc=src.replace('clock_t start=clock();','long long hz;QueryPerformanceFrequency(&hz);long long start=now();').replace('(long)(clock()-start)','(long)((now()-start)*1000000/hz)').replace('i<1000000','i<500000')\nsrc=src.replace('if(removed){','if(removed){').replace('   unsigned addr[]=',r'''   for(unsigned alias=0;alias<2;alias++){\n   ram.connect.mapping_count=alias;\n   ram.connect.mappings[0]=(x86_core_machine_memory_mapping){0x8000,0x5000,16,1,1};\n   unsigned addr[]=''').replace('   }\\n  }\\n  printf','   }\\n   }\\n  }\\n  printf')\nsrc=src.replace('     note(st);note(route);',r'''     note(st);note(route);\n     const x86_core_machine_memory_device_provider *picked=0;\n     lib_u32 dest=0;lib_size off=0;lib_bool partial=0;\n     st=x86_core_machine_memory_route_resolve(&ram,addr[j],n,mode&1,1,&picked,&dest,&off,cpu,0,&partial,0);\n     note(st);note(partial);note(picked?1+(unsigned)(picked-devices):0);note(dest);note((unsigned)off);''')\ndef compile_test(wv):\n w,v=wv\n t=Path('build/.ninja/gcc-'+w+'-release')\n rows=run(['ninja','-t','commands',target],t).decode().splitlines()\n row=next(x for x in rows if x.endswith('/src/x86-core/machine/memory.c'))\n flags=[x for x in row.split('ccache.exe ')[-1].split(' -MD ')[0].split() if not x.startswith(('-fprofile','-Werror=')) and 'lto' not in x]\n out=D/(w+v)\n assert (out/'variant.c').read_text()==variants[v]\n link=rows[-1].split(' && ')[-2].split()\n libs=link[link.index('src/x86-core/libx86-core-machine.a'):]\n exe=out/'qpc.exe'\n run(flags+['-I'+str(out),D/'qpc.c','-o',exe]+libs,t)\n result=run([exe],D)\n print(w,v,result.splitlines()[-1])\n return dict(last=result.splitlines()[-1].decode(),trace=sha(result),binary=sha(exe.read_bytes()))\nif __name__=='__main__':\n (D/'qpc.c').write_text(src,newline='\\n')\n args=[(w,v) for w in widths for v in variants]\n with cf.ThreadPoolExecutor(3) as pool:\n  proof=dict(zip([w+v for w,v in args],pool.map(compile_test,args)))\n assert len({r['trace'] for r in proof.values()})==1\n results={}\n ref=None\n assert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\n for w in widths:\n  for v in ['order','base','reuse','reuse','base','order','base','order','reuse']:\n   lines=run([D/(w+v)/'qpc.exe','bench'],D).decode().splitlines()\n   sig=[l.split()[:3]+l.split()[4:] for l in lines]\n   if ref is None:ref=sig\n   assert sig==ref\n   ms=[int(l.split()[3]) for l in lines]\n   print(w,v,ms)\n   results.setdefault(w+v,[]).append(ms)\n (D/'precision.json').write_text(json.dumps(dict(proof=proof,times=results,signature=ref),indent=2)+'\\n',newline='\\n')\n print('PASS')\n",
+    "refine.py": "from run import *\nimport run as r\norder=s.replace('if (provider->cpu_only && !cpu_access) continue;','if (!cpu_access && provider->cpu_only) continue;')\nr.variants['order']=order\nif __name__=='__main__':\n with cf.ThreadPoolExecutor(2) as pool:\n  proof=list(pool.map(build,[(w,'order') for w in widths]))\n baseline=json.loads((D/'summary.json').read_text())\n assert all(x['trace_sha']==baseline['proof']['x64base']['trace_sha'] for x in proof)\n (D/'order.json').write_text(json.dumps(dict(proof=proof,patch=''.join(difflib.unified_diff(base.splitlines(True),order.splitlines(True),'a/'+p.as_posix(),'b/'+p.as_posix()))),indent=2)+'\\n',newline='\\n')\n print('PASS')\n",
+    "reverse.py": "from run import *\nfrom statistics import median\nbaseproof=json.loads((D/'cycles.json').read_text())\nassert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\nresult={}\nfor w in widths:\n for v in ['guard','base','base','guard','base','guard','guard','base']:\n  f=D/(w+v)/'qpc.exe'\n  assert sha(f.read_bytes())==baseproof['proof'][w+v]['binary']\n  lines=run([f,'bench'],D).decode().splitlines()\n  assert [l.split()[:3]+l.split()[4:] for l in lines]==baseproof['signature']\n  result.setdefault(w+v,[]).append([round(int(l.split()[3])/3000,2) for l in lines])\n for v in ['base','guard']:\n  print(w,v,[round(median(x),1) for x in zip(*(result[w+v]+baseproof['cycles_per_call'][w+v]))])\n(D/'reverse.json').write_text(json.dumps(result,indent=2)+'\\n',newline='\\n')\nprint('PASS')\n",
+    "run.py": "import subprocess as sp,hashlib,difflib,ctypes as c,json,concurrent.futures as cf\nfrom pathlib import Path\nD=Path(__file__).resolve().parent\np=Path('src/x86-core/machine/memory.c')\nbase=p.read_text()\ndef sha(b):return hashlib.sha256(b).hexdigest()\ns=base\na=s.index('/* A key identifies')\nb=s.index('    const lib_u64 first = ',a)\ns=s[:a]+'''/* Index only registration geometry. Live acceptance stays with the provider. */\nstatic lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,\n    t_ram_data *cache, lib_u32 key)\n{\n'''+s[b:]\ns=s.replace('if (cache != LIB_NULL && ram->connect.mappings_frozen &&','if (ram->connect.mappings_frozen &&').replace('        return x86_core_machine_memory_route_mask(ram, cache, physical);','''        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n        const x86_core_machine_memory_route_page *cached =\n            x86_core_machine_memory_cached_route_page(&ram->data, key);\n        if (cached != LIB_NULL) return cached->mask;\n        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);''').replace('x86_core_machine_memory_route_mask(ram, &ram->data, start);','x86_core_machine_memory_route_candidates(ram,\\n            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);')\nassert 'memory_route_mask' not in s\nvariants={'base':base,'reuse':s}\ndef run(args,t):return sp.check_output(args,cwd=t,timeout=150,creationflags=sp.CREATE_NO_WINDOW)\ntarget='x86-core-machine-memory-device-registration-smoke'\ndef build(arg):\n w,v=arg\n t=Path('build/.ninja/gcc-'+w+'-release')\n rows=run(['ninja','-t','commands',target],t).decode().splitlines()\n row=next(x for x in rows if x.endswith('/src/x86-core/machine/memory.c'))\n flags=[x for x in row.split('ccache.exe ')[-1].split(' -MD ')[0].split() if not x.startswith(('-fprofile','-Werror='))]\n out=D/(w+v)\n out.mkdir(exist_ok=True)\n (out/'variant.c').write_text(variants[v],newline='\\n')\n obj=out/'mem.obj'\n run(flags+['-c',out/'variant.c','-o',obj],t)\n link=[a for a in rows[-1].split(' && ')[-2].split() if 'out-implib' not in a]\n exe=out/'contract.exe'\n link[link.index('-o')+1]=exe\n link.insert(link.index('-o'),obj)\n run(link,t)\n smoke=run([exe],D).decode().strip()\n assert 'CORE-MEMORY-DEVICE:OK' in smoke\n code=[x for x in flags if 'lto' not in x]+['-I'+str(out),D/'bench.c','-o',out/'bench.exe']+link[link.index(exe)+1:]\n run(code,t)\n trace=run([out/'bench.exe'],D)\n (out/'trace.txt').write_bytes(trace)\n size=run([Path(flags[0]).with_name('size.exe'),obj],t).decode().splitlines()[1].split()[:3]\n print(w,v,smoke,trace.splitlines()[-1],size)\n return dict(smoke=smoke,trace_sha=sha(trace),last=trace.splitlines()[-1].decode(),size=size,source_sha=sha(variants[v].encode()))\nwidths=['x64','x86']\nif __name__=='__main__':\n args=[(w,v) for w in widths for v in variants]\n with cf.ThreadPoolExecutor(3) as pool: proof=dict(zip([w+v for w,v in args],pool.map(build,args)))\n assert len({r['trace_sha'] for r in proof.values()})==1\n assert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\n results={}\n ref=None\n for w in widths:\n  for v in ['base','reuse','reuse','base']:\n   out=D/(w+v)\n   data=[row.split() for row in run([out/'bench.exe','bench'],D).decode().splitlines()]\n   signature=[row[:3]+row[4:] for row in data]\n   if ref is None:ref=signature\n   assert ref==signature\n   times=[int(r[3]) for r in data]\n   results.setdefault(w+v,[]).append(times)\n   print(w,v,times)\n patch=''.join(difflib.unified_diff(base.splitlines(True),s.splitlines(True),'a/'+p.as_posix(),'b/'+p.as_posix()))\n (D/'summary.json').write_text(json.dumps(dict(proof=proof,times=results,signature=ref,patch=patch),indent=2)+'\\n',newline='\\n')\n print('PASS')\n",
+    "single.py": "from run import *\nimport run as r\npart=s.index('/* Index only registration')\none=s[:part]+'''static lib_bool x86_core_machine_memory_overlaps(\n    const x86_core_machine_memory_device_provider *provider, lib_u32 start, lib_u64 end)\n{\n    return provider->physical_start < end &&\n        (lib_u64)provider->physical_start + provider->bytes > start;\n}\n\n'''+s[part:]\none=one.replace('provider->bytes != 0u && provider->physical_start < last &&\\n            (lib_u64)provider->physical_start + provider->bytes > first','provider->bytes != 0u && x86_core_machine_memory_overlaps(provider, (lib_u32)first, last)')\none=one.replace('    /* An empty cached physical page has no registered device window. */','    /* A single page candidate still needs an exact span check. */').replace('        if (cached != LIB_NULL && cached->mask == 0u) return LIB_TRUE;', '''        if (cached != LIB_NULL) {\n            if (cached->mask == 0u) return LIB_TRUE;\n            if ((cached->mask & (cached->mask - 1u)) == 0u) {\n                const lib_uptr index = x86_core_machine_memory_first_candidate(cached->mask);\n                return !x86_core_machine_memory_overlaps(&ram->connect.device_providers[\n                    ram->connect.decoded_provider_order[index]], physical, end);\n            }\n        }''')\none=one.replace('if ((lib_u64)physical < (lib_u64)provider->physical_start + provider->bytes &&\\n            (lib_u64)provider->physical_start < (lib_u64)physical + bytes)','if (x86_core_machine_memory_overlaps(provider, physical, end))')\nr.variants['one']=one\nif __name__=='__main__':\n with cf.ThreadPoolExecutor(2) as pool:\n  proof=list(pool.map(build,[(w,'one') for w in widths]))\n baseline=json.loads((D/'summary.json').read_text())\n assert all(x['trace_sha']==baseline['proof']['x64base']['trace_sha'] for x in proof)\n times={}\n assert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\n for w in widths:\n  for v in ['base','one','one','base']:\n   lines=run([D/(w+v)/'bench.exe','bench'],D).decode().splitlines()\n   assert [l.split()[:3]+l.split()[4:] for l in lines]==baseline['signature']\n   ms=[int(l.split()[3]) for l in lines]\n   print(w,v,ms)\n   times.setdefault(w+v,[]).append(ms)\n (D/'single.json').write_text(json.dumps(dict(proof=proof,times=times,patch=''.join(difflib.unified_diff(base.splitlines(True),one.splitlines(True),'a/'+p.as_posix(),'b/'+p.as_posix()))),indent=2)+'\\n',newline='\\n')\n print('PASS')\n",
+    "bench.c": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n#include \"variant.c\"\ntypedef struct { unsigned id,mode; } owner;\nstatic owner ids[64];\nstatic x86_core_machine_memory_device_provider devices[64];\nstatic unsigned long long h,events;\nstatic void note(unsigned x){h=(h^x)*1099511628211ULL;events++;}\nstatic lib_status query(void *ptr,lib_u32 a,lib_uptr n,x86_core_machine_memory_access op){\n owner *o=ptr; note(o->id);note(a);note(n);note(op);\n if(o->mode==1 || (o->mode==3 && n>1)) return LIB_STATUS_UNSUPPORTED;\n if(o->mode==2)return LIB_STATUS_IO_ERROR;\n return LIB_STATUS_OK;\n}\nstatic lib_bool probe(void *ptr,lib_u32 a,lib_size n){\n owner *o=ptr;note(128+o->id);note(a);note(n);return o->mode!=4;\n}\nstatic void fail(void *ptr,lib_u32 a,lib_uptr n,x86_core_machine_memory_access op,lib_status s){\n note(256+((owner*)ptr)->id);note(a);note(n);note(op);note(s);\n}\nstatic t_ram ram;\nstatic void init(unsigned count,unsigned shape){\n memset(&ram,0,sizeof ram);ram.connect.device_providers=devices;\n ram.connect.device_provider_count=count;ram.connect.installed_bytes=0x200000;\n ram.connect.backing=1;ram.connect.address_decode.last=0xffffffff;\n for(unsigned i=0;i<count;i++){\n  ids[i]=(owner){i,0};\n  devices[i]=(x86_core_machine_memory_device_provider){\n    .owner=ids+i,.query=query,.failure=fail,.cache_probe=probe,\n    .physical_start=i==count-1?0x8000:0x20000+4096*i,.bytes=4096};\n }\n if(count>1&&shape){\n  devices[0].physical_start=shape==1?0x8008:shape==2?0x108000:0x8000;\n  devices[0].bytes=shape==1?1:4096;\n  devices[0].raw_decode=shape==2;\n  devices[0].replacement=shape==1||shape==3;\n  devices[0].partial_claim=shape==1;\n  devices[0].fallback=shape==4;\n  devices[0].cpu_only=shape==5;\n }\n x86_core_machine_memory_order_devices(&ram);\n ram.connect.mappings_frozen=1;\n}\nstatic void warm(unsigned a){\n (void)x86_core_machine_memory_route_candidates(&ram,&ram.data,a,1);\n}\nstatic void verify(void){\n unsigned cases=0;\n for(unsigned count=1;count<=64;count=count==1?2:count==2?12:count==12?64:65)\n for(unsigned shape=0;shape<6;shape++)\n for(unsigned frozen=0;frozen<=1;frozen++)\n for(unsigned mask=0;mask<=1;mask++)\n for(unsigned temp=0;temp<4;temp++){\n  init(count,shape);ram.connect.mappings_frozen=frozen;\n  ram.data.address_clear_mask=mask<<20;\n  if(temp){warm(0x8000);if(temp>=2)warm(0x7000);if(temp==3)warm(0x6000);}\n  for(unsigned removed=0;removed<2;removed++){\n   if(removed){\n    x86_core_machine_memory_unregister_owner(&ram,ids);\n    if(ram.data.route_pages[0].key||ram.data.route_pages[1].key)abort();\n    warm(0x8000);\n   }\n   unsigned addr[]={0x8000,0x8008,0x7fff,0x8fff,0x9000,0x108000,0x108008,0x108fff,0xfffff,0xffffffff};\n   for(unsigned j=0;j<10;j++)for(unsigned mode=0;mode<5;mode++)\n   for(unsigned n=1;n<=16;n*=2){\n    ids[count-1].mode=mode;ids[0].mode=(mode+1)%5;\n    t_ram_data before=ram.data;\n    for(unsigned cpu=0;cpu<2;cpu++){\n     x86_core_machine_memory_route route=0;\n     lib_status st=x86_core_machine_memory_query_physical(&ram,addr[j],n,mode&1,&route,cpu);\n     note(st);note(route);\n     lib_bool enabled=0;lib_u32 a=0;\n     st=x86_core_machine_memory_query_cpu_cache(&ram,addr[j],cpu,1,&a,&enabled);\n     note(st);note(a);note(enabled);\n     if(memcmp(&ram.data,&before,sizeof before))abort();\n     cases++;\n    }\n   }\n  }\n  printf(\"%u %llu %016llx\\n\",cases,events,h);\n }\n}\nstatic void bench(unsigned count,unsigned temp,unsigned mode){\n init(count,0);ids[count-1].mode=mode;\n if(temp){warm(0x8000);if(temp==2)warm(0x7000);}\n clock_t start=clock();\n for(unsigned i=0;i<1000000;i++){\n  lib_bool enabled=0;lib_u32 a=0;\n  lib_status st=x86_core_machine_memory_query_cpu_cache(&ram,0x8000+(i&15),0,1,&a,&enabled);\n  note(st);note(a);note(enabled);\n }\n printf(\"%u %u %u %ld %llu %016llx\\n\",count,temp,mode,(long)(clock()-start),events,h);\n}\nint main(int argc,char **argv){\n (void)argv;\n if(argc==1){verify();return 0;}\n unsigned counts[]={2,12,64};\n for(unsigned k=0;k<3;k++){\n  for(unsigned temp=0;temp<3;temp++)bench(counts[k],temp,4);\n }\n return 0;\n}\n"
+  },
+  "records": {
+    "summary": {
+      "proof": {
+        "x64base": {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "99568",
+            "0",
+            "0"
+          ],
+          "source_sha": "eb40d85327c4b428b3c2fe3a38e8bf22049031bf72ad3a46ac5b5148288ff436"
+        },
+        "x64reuse": {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "99435",
+            "0",
+            "0"
+          ],
+          "source_sha": "432eccc32d4fa4da05df412f88894f4bdf74ec466029db66218b87c2c632daab"
+        },
+        "x86base": {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "102989",
+            "0",
+            "0"
+          ],
+          "source_sha": "eb40d85327c4b428b3c2fe3a38e8bf22049031bf72ad3a46ac5b5148288ff436"
+        },
+        "x86reuse": {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "102656",
+            "0",
+            "0"
+          ],
+          "source_sha": "432eccc32d4fa4da05df412f88894f4bdf74ec466029db66218b87c2c632daab"
+        }
+      },
+      "times": {
+        "x64base": [
+          [
+            31,
+            24,
+            24,
+            35,
+            44,
+            49,
+            193,
+            217,
+            189
+          ],
+          [
+            34,
+            27,
+            30,
+            54,
+            51,
+            61,
+            200,
+            203,
+            225
+          ]
+        ],
+        "x64reuse": [
+          [
+            30,
+            23,
+            21,
+            47,
+            31,
+            37,
+            231,
+            79,
+            63
+          ],
+          [
+            24,
+            24,
+            24,
+            49,
+            34,
+            31,
+            260,
+            63,
+            80
+          ]
+        ],
+        "x86base": [
+          [
+            59,
+            50,
+            48,
+            95,
+            100,
+            109,
+            422,
+            390,
+            390
+          ],
+          [
+            48,
+            55,
+            52,
+            91,
+            94,
+            97,
+            389,
+            391,
+            380
+          ]
+        ],
+        "x86reuse": [
+          [
+            46,
+            43,
+            43,
+            96,
+            59,
+            69,
+            406,
+            179,
+            180
+          ],
+          [
+            50,
+            50,
+            51,
+            101,
+            65,
+            68,
+            407,
+            174,
+            172
+          ]
+        ]
+      },
+      "signature": [
+        [
+          "2",
+          "0",
+          "4",
+          "10000000",
+          "26e809ecd0415280"
+        ],
+        [
+          "2",
+          "1",
+          "4",
+          "20000000",
+          "b3910c37ac6ce300"
+        ],
+        [
+          "2",
+          "2",
+          "4",
+          "30000000",
+          "acaed296544d3580"
+        ],
+        [
+          "12",
+          "0",
+          "4",
+          "40000000",
+          "b4f957ccd6ddc800"
+        ],
+        [
+          "12",
+          "1",
+          "4",
+          "50000000",
+          "25cf77cc6942e880"
+        ],
+        [
+          "12",
+          "2",
+          "4",
+          "60000000",
+          "22b90cd66cf87b00"
+        ],
+        [
+          "64",
+          "0",
+          "4",
+          "70000000",
+          "9ff36405fc923e80"
+        ],
+        [
+          "64",
+          "1",
+          "4",
+          "80000000",
+          "58acb286af66e000"
+        ],
+        [
+          "64",
+          "2",
+          "4",
+          "90000000",
+          "dc3f7644cc47a380"
+        ]
+      ],
+      "patch": "--- a/src/x86-core/machine/memory.c\n+++ b/src/x86-core/machine/memory.c\n@@ -21,15 +21,10 @@\n     return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;\n }\n \n-/* A key identifies a decoded page, and zero represents an unused entry.\n- * Eligibility depends only on registered ranges, never on query results. */\n-static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,\n-    t_ram_data *cache, lib_u32 address)\n-{\n-    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n-    const x86_core_machine_memory_route_page *cached =\n-        x86_core_machine_memory_cached_route_page(cache, key);\n-    if (cached != LIB_NULL) return cached->mask;\n+/* Index only registration geometry. Live acceptance stays with the provider. */\n+static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,\n+    t_ram_data *cache, lib_u32 key)\n+{\n     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;\n     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;\n     lib_u64 mask = 0u;\n@@ -50,10 +45,14 @@\n static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,\n     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)\n {\n-    if (cache != LIB_NULL && ram->connect.mappings_frozen &&\n+    if (ram->connect.mappings_frozen &&\n         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n-        return x86_core_machine_memory_route_mask(ram, cache, physical);\n+        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n+        const x86_core_machine_memory_route_page *cached =\n+            x86_core_machine_memory_cached_route_page(&ram->data, key);\n+        if (cached != LIB_NULL) return cached->mask;\n+        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);\n     }\n     const lib_uptr count = ram->connect.device_provider_count;\n     return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;\n@@ -616,7 +615,8 @@\n     if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&\n         x86_core_machine_memory_decode_address(ram, start) == start &&\n         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {\n-        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);\n+        const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,\n+            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);\n \n         if (mask != 0u && (mask & (mask - 1u)) == 0u) {\n             const lib_u8 index = ram->connect.decoded_provider_order[\n"
+    },
+    "compare": {
+      "proof": [
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "99157",
+            "0",
+            "0"
+          ],
+          "source_sha": "a16efdf5c90ec0aeb26d6aa16ffa6cf04ded2bf65c57deede48393a18f4ac3cf"
+        },
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "102489",
+            "0",
+            "0"
+          ],
+          "source_sha": "a16efdf5c90ec0aeb26d6aa16ffa6cf04ded2bf65c57deede48393a18f4ac3cf"
+        }
+      ],
+      "times": {
+        "x64both": [
+          [
+            29,
+            24,
+            31,
+            88,
+            29,
+            11,
+            339,
+            29,
+            12
+          ],
+          [
+            26,
+            28,
+            26,
+            85,
+            24,
+            36,
+            349,
+            25,
+            8
+          ]
+        ],
+        "x64base": [
+          [
+            25,
+            32,
+            32,
+            47,
+            32,
+            54,
+            184,
+            208,
+            191
+          ],
+          [
+            23,
+            16,
+            32,
+            47,
+            32,
+            52,
+            189,
+            185,
+            211
+          ]
+        ],
+        "x64reuse": [
+          [
+            22,
+            32,
+            16,
+            48,
+            31,
+            49,
+            241,
+            59,
+            81
+          ],
+          [
+            21,
+            24,
+            15,
+            47,
+            32,
+            48,
+            223,
+            85,
+            58
+          ]
+        ],
+        "x86both": [
+          [
+            54,
+            44,
+            46,
+            112,
+            50,
+            47,
+            373,
+            46,
+            48
+          ],
+          [
+            55,
+            47,
+            60,
+            123,
+            51,
+            54,
+            389,
+            93,
+            56
+          ]
+        ],
+        "x86base": [
+          [
+            45,
+            45,
+            44,
+            97,
+            94,
+            94,
+            398,
+            428,
+            384
+          ],
+          [
+            56,
+            56,
+            56,
+            100,
+            112,
+            146,
+            446,
+            422,
+            423
+          ]
+        ],
+        "x86reuse": [
+          [
+            46,
+            43,
+            46,
+            97,
+            61,
+            59,
+            413,
+            190,
+            159
+          ],
+          [
+            45,
+            43,
+            48,
+            106,
+            58,
+            62,
+            407,
+            177,
+            184
+          ]
+        ]
+      },
+      "patch": "--- a/src/x86-core/machine/memory.c\n+++ b/src/x86-core/machine/memory.c\n@@ -21,15 +21,10 @@\n     return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;\n }\n \n-/* A key identifies a decoded page, and zero represents an unused entry.\n- * Eligibility depends only on registered ranges, never on query results. */\n-static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,\n-    t_ram_data *cache, lib_u32 address)\n-{\n-    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n-    const x86_core_machine_memory_route_page *cached =\n-        x86_core_machine_memory_cached_route_page(cache, key);\n-    if (cached != LIB_NULL) return cached->mask;\n+/* Index only registration geometry. Live acceptance stays with the provider. */\n+static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,\n+    t_ram_data *cache, lib_u32 key)\n+{\n     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;\n     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;\n     lib_u64 mask = 0u;\n@@ -50,10 +45,14 @@\n static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,\n     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)\n {\n-    if (cache != LIB_NULL && ram->connect.mappings_frozen &&\n+    if (ram->connect.mappings_frozen &&\n         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n-        return x86_core_machine_memory_route_mask(ram, cache, physical);\n+        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n+        const x86_core_machine_memory_route_page *cached =\n+            x86_core_machine_memory_cached_route_page(&ram->data, key);\n+        if (cached != LIB_NULL) return cached->mask;\n+        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);\n     }\n     const lib_uptr count = ram->connect.device_provider_count;\n     return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;\n@@ -286,18 +285,13 @@\n         end > ram->connect.address_decode.first) return LIB_FALSE;\n     if (check_aliases && x86_core_machine_memory_has_alias_overlap(ram, physical, end))\n         return LIB_FALSE;\n-    /* An empty cached physical page has no registered device window. */\n-    if (ram->connect.mappings_frozen &&\n-        bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n-            (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n-        const x86_core_machine_memory_route_page *cached =\n-            x86_core_machine_memory_cached_route_page(&ram->data,\n-                (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u);\n-        if (cached != LIB_NULL && cached->mask == 0u) return LIB_TRUE;\n-    }\n-    for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {\n+    lib_u64 candidates = x86_core_machine_memory_route_candidates(ram,\n+        LIB_NULL, physical, bytes);\n+    while (candidates != 0u) {\n+        const lib_uptr index = x86_core_machine_memory_first_candidate(candidates);\n         const x86_core_machine_memory_device_provider *provider =\n-            &ram->connect.device_providers[index];\n+            &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];\n+        candidates &= candidates - 1u;\n         if ((lib_u64)physical < (lib_u64)provider->physical_start + provider->bytes &&\n             (lib_u64)provider->physical_start < (lib_u64)physical + bytes)\n             return LIB_FALSE;\n@@ -616,7 +610,8 @@\n     if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&\n         x86_core_machine_memory_decode_address(ram, start) == start &&\n         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {\n-        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);\n+        const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,\n+            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);\n \n         if (mask != 0u && (mask & (mask - 1u)) == 0u) {\n             const lib_u8 index = ram->connect.decoded_provider_order[\n"
+    },
+    "single": {
+      "proof": [
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "100113",
+            "0",
+            "0"
+          ],
+          "source_sha": "c3ac82a1211c1f23809dd87b8a646e0601d473ba886b67b075532d627331b0d5"
+        },
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "103368",
+            "0",
+            "0"
+          ],
+          "source_sha": "c3ac82a1211c1f23809dd87b8a646e0601d473ba886b67b075532d627331b0d5"
+        }
+      ],
+      "times": {
+        "x64base": [
+          [
+            17,
+            32,
+            16,
+            57,
+            57,
+            47,
+            194,
+            187,
+            189
+          ],
+          [
+            25,
+            21,
+            29,
+            35,
+            49,
+            38,
+            187,
+            195,
+            208
+          ]
+        ],
+        "x64one": [
+          [
+            31,
+            33,
+            17,
+            49,
+            32,
+            17,
+            259,
+            32,
+            16
+          ],
+          [
+            32,
+            16,
+            33,
+            49,
+            33,
+            16,
+            259,
+            33,
+            16
+          ]
+        ],
+        "x86base": [
+          [
+            48,
+            45,
+            46,
+            91,
+            95,
+            96,
+            438,
+            438,
+            460
+          ],
+          [
+            63,
+            51,
+            55,
+            375,
+            363,
+            231,
+            642,
+            889,
+            447
+          ]
+        ],
+        "x86one": [
+          [
+            45,
+            48,
+            51,
+            93,
+            49,
+            55,
+            370,
+            44,
+            47
+          ],
+          [
+            52,
+            48,
+            46,
+            94,
+            43,
+            46,
+            385,
+            42,
+            46
+          ]
+        ]
+      },
+      "patch": "--- a/src/x86-core/machine/memory.c\n+++ b/src/x86-core/machine/memory.c\n@@ -21,23 +21,24 @@\n     return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;\n }\n \n-/* A key identifies a decoded page, and zero represents an unused entry.\n- * Eligibility depends only on registered ranges, never on query results. */\n-static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,\n-    t_ram_data *cache, lib_u32 address)\n-{\n-    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n-    const x86_core_machine_memory_route_page *cached =\n-        x86_core_machine_memory_cached_route_page(cache, key);\n-    if (cached != LIB_NULL) return cached->mask;\n+static lib_bool x86_core_machine_memory_overlaps(\n+    const x86_core_machine_memory_device_provider *provider, lib_u32 start, lib_u64 end)\n+{\n+    return provider->physical_start < end &&\n+        (lib_u64)provider->physical_start + provider->bytes > start;\n+}\n+\n+/* Index only registration geometry. Live acceptance stays with the provider. */\n+static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,\n+    t_ram_data *cache, lib_u32 key)\n+{\n     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;\n     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;\n     lib_u64 mask = 0u;\n     for (lib_uptr i = 0u; i < ram->connect.device_provider_count; ++i) {\n         const x86_core_machine_memory_device_provider *provider =\n             &ram->connect.device_providers[ram->connect.decoded_provider_order[i]];\n-        if (provider->bytes != 0u && provider->physical_start < last &&\n-            (lib_u64)provider->physical_start + provider->bytes > first)\n+        if (provider->bytes != 0u && x86_core_machine_memory_overlaps(provider, (lib_u32)first, last))\n             mask |= (lib_u64)1u << i;\n     }\n     cache->route_pages[1] = cache->route_pages[0];\n@@ -50,10 +51,14 @@\n static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,\n     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)\n {\n-    if (cache != LIB_NULL && ram->connect.mappings_frozen &&\n+    if (ram->connect.mappings_frozen &&\n         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n-        return x86_core_machine_memory_route_mask(ram, cache, physical);\n+        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n+        const x86_core_machine_memory_route_page *cached =\n+            x86_core_machine_memory_cached_route_page(&ram->data, key);\n+        if (cached != LIB_NULL) return cached->mask;\n+        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);\n     }\n     const lib_uptr count = ram->connect.device_provider_count;\n     return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;\n@@ -286,20 +291,26 @@\n         end > ram->connect.address_decode.first) return LIB_FALSE;\n     if (check_aliases && x86_core_machine_memory_has_alias_overlap(ram, physical, end))\n         return LIB_FALSE;\n-    /* An empty cached physical page has no registered device window. */\n+    /* A single page candidate still needs an exact span check. */\n     if (ram->connect.mappings_frozen &&\n         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n         const x86_core_machine_memory_route_page *cached =\n             x86_core_machine_memory_cached_route_page(&ram->data,\n                 (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u);\n-        if (cached != LIB_NULL && cached->mask == 0u) return LIB_TRUE;\n+        if (cached != LIB_NULL) {\n+            if (cached->mask == 0u) return LIB_TRUE;\n+            if ((cached->mask & (cached->mask - 1u)) == 0u) {\n+                const lib_uptr index = x86_core_machine_memory_first_candidate(cached->mask);\n+                return !x86_core_machine_memory_overlaps(&ram->connect.device_providers[\n+                    ram->connect.decoded_provider_order[index]], physical, end);\n+            }\n+        }\n     }\n     for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {\n         const x86_core_machine_memory_device_provider *provider =\n             &ram->connect.device_providers[index];\n-        if ((lib_u64)physical < (lib_u64)provider->physical_start + provider->bytes &&\n-            (lib_u64)provider->physical_start < (lib_u64)physical + bytes)\n+        if (x86_core_machine_memory_overlaps(provider, physical, end))\n             return LIB_FALSE;\n     }\n     return LIB_TRUE;\n@@ -616,7 +627,8 @@\n     if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&\n         x86_core_machine_memory_decode_address(ram, start) == start &&\n         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {\n-        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);\n+        const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,\n+            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);\n \n         if (mask != 0u && (mask & (mask - 1u)) == 0u) {\n             const lib_u8 index = ram->connect.decoded_provider_order[\n"
+    },
+    "early": {
+      "proof": [
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "99427",
+            "0",
+            "0"
+          ],
+          "source_sha": "bbf7359dbf8533d3bf7f07dc224248b69814c5eb11a9a87b2b362765210b13d4"
+        },
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "102808",
+            "0",
+            "0"
+          ],
+          "source_sha": "bbf7359dbf8533d3bf7f07dc224248b69814c5eb11a9a87b2b362765210b13d4"
+        }
+      ],
+      "times": {
+        "x64base": [
+          [
+            31,
+            16,
+            32,
+            47,
+            70,
+            57,
+            207,
+            236,
+            175
+          ],
+          [
+            41,
+            38,
+            37,
+            73,
+            66,
+            76,
+            267,
+            299,
+            306
+          ]
+        ],
+        "x64early": [
+          [
+            15,
+            32,
+            46,
+            34,
+            48,
+            35,
+            192,
+            76,
+            99
+          ],
+          [
+            47,
+            63,
+            45,
+            91,
+            45,
+            46,
+            225,
+            110,
+            109
+          ]
+        ],
+        "x86base": [
+          [
+            59,
+            56,
+            64,
+            123,
+            111,
+            154,
+            581,
+            559,
+            493
+          ],
+          [
+            60,
+            64,
+            73,
+            195,
+            320,
+            157,
+            452,
+            563,
+            544
+          ]
+        ],
+        "x86early": [
+          [
+            69,
+            80,
+            75,
+            121,
+            90,
+            123,
+            397,
+            220,
+            243
+          ],
+          [
+            62,
+            59,
+            66,
+            109,
+            101,
+            86,
+            437,
+            230,
+            258
+          ]
+        ]
+      },
+      "patch": "--- a/src/x86-core/machine/memory.c\n+++ b/src/x86-core/machine/memory.c\n@@ -21,15 +21,10 @@\n     return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;\n }\n \n-/* A key identifies a decoded page, and zero represents an unused entry.\n- * Eligibility depends only on registered ranges, never on query results. */\n-static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,\n-    t_ram_data *cache, lib_u32 address)\n-{\n-    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n-    const x86_core_machine_memory_route_page *cached =\n-        x86_core_machine_memory_cached_route_page(cache, key);\n-    if (cached != LIB_NULL) return cached->mask;\n+/* Index only registration geometry. Live acceptance stays with the provider. */\n+static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,\n+    t_ram_data *cache, lib_u32 key)\n+{\n     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;\n     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;\n     lib_u64 mask = 0u;\n@@ -50,10 +45,14 @@\n static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,\n     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)\n {\n-    if (cache != LIB_NULL && ram->connect.mappings_frozen &&\n+    if (ram->connect.mappings_frozen &&\n         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n-        return x86_core_machine_memory_route_mask(ram, cache, physical);\n+        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n+        const x86_core_machine_memory_route_page *cached =\n+            x86_core_machine_memory_cached_route_page(&ram->data, key);\n+        if (cached != LIB_NULL) return cached->mask;\n+        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);\n     }\n     const lib_uptr count = ram->connect.device_provider_count;\n     return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;\n@@ -227,7 +226,8 @@\n         index = x86_core_machine_memory_first_candidate(candidates);\n         candidates &= candidates - 1u;\n         provider = &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];\n-        if (provider->cpu_only && !cpu_access) continue;\n+        if (provider->physical_start >= wrapped_end ||\n+            (!cpu_access && provider->cpu_only)) continue;\n         if (wrapped >= provider->physical_start &&\n             wrapped_end - provider->physical_start <= provider->bytes) {\n query_proved_span:\n@@ -249,7 +249,6 @@\n          * own a byte. The decoded provider order already encodes its rank. */\n         if (out_partial_candidate != LIB_NULL && !*out_partial_candidate &&\n             provider->replacement && provider->partial_claim && provider->bytes != 0u &&\n-            provider->physical_start < wrapped_end &&\n             wrapped < (lib_u64)provider->physical_start + provider->bytes)\n             *out_partial_candidate = LIB_TRUE;\n     }\n@@ -616,7 +615,8 @@\n     if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&\n         x86_core_machine_memory_decode_address(ram, start) == start &&\n         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {\n-        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);\n+        const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,\n+            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);\n \n         if (mask != 0u && (mask & (mask - 1u)) == 0u) {\n             const lib_u8 index = ram->connect.decoded_provider_order[\n"
+    },
+    "order": {
+      "proof": [
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "99386",
+            "0",
+            "0"
+          ],
+          "source_sha": "b3fbf948fc2aad0fbd01a552102391dde186d19ab7e3f88aaf839a7c13bfa2b2"
+        },
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "102678",
+            "0",
+            "0"
+          ],
+          "source_sha": "b3fbf948fc2aad0fbd01a552102391dde186d19ab7e3f88aaf839a7c13bfa2b2"
+        }
+      ],
+      "patch": "--- a/src/x86-core/machine/memory.c\n+++ b/src/x86-core/machine/memory.c\n@@ -21,15 +21,10 @@\n     return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;\n }\n \n-/* A key identifies a decoded page, and zero represents an unused entry.\n- * Eligibility depends only on registered ranges, never on query results. */\n-static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,\n-    t_ram_data *cache, lib_u32 address)\n-{\n-    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n-    const x86_core_machine_memory_route_page *cached =\n-        x86_core_machine_memory_cached_route_page(cache, key);\n-    if (cached != LIB_NULL) return cached->mask;\n+/* Index only registration geometry. Live acceptance stays with the provider. */\n+static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,\n+    t_ram_data *cache, lib_u32 key)\n+{\n     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;\n     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;\n     lib_u64 mask = 0u;\n@@ -50,10 +45,14 @@\n static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,\n     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)\n {\n-    if (cache != LIB_NULL && ram->connect.mappings_frozen &&\n+    if (ram->connect.mappings_frozen &&\n         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n-        return x86_core_machine_memory_route_mask(ram, cache, physical);\n+        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n+        const x86_core_machine_memory_route_page *cached =\n+            x86_core_machine_memory_cached_route_page(&ram->data, key);\n+        if (cached != LIB_NULL) return cached->mask;\n+        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);\n     }\n     const lib_uptr count = ram->connect.device_provider_count;\n     return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;\n@@ -227,7 +226,7 @@\n         index = x86_core_machine_memory_first_candidate(candidates);\n         candidates &= candidates - 1u;\n         provider = &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];\n-        if (provider->cpu_only && !cpu_access) continue;\n+        if (!cpu_access && provider->cpu_only) continue;\n         if (wrapped >= provider->physical_start &&\n             wrapped_end - provider->physical_start <= provider->bytes) {\n query_proved_span:\n@@ -616,7 +615,8 @@\n     if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&\n         x86_core_machine_memory_decode_address(ram, start) == start &&\n         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {\n-        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);\n+        const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,\n+            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);\n \n         if (mask != 0u && (mask & (mask - 1u)) == 0u) {\n             const lib_u8 index = ram->connect.decoded_provider_order[\n"
+    },
+    "precision": {
+      "proof": {
+        "x64base": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "af4ecb718674e3c367b2136af73f5295e6b338fd6d23bbadcf557317ec5df38a"
+        },
+        "x64reuse": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "31acdfc6fbeeb19a699bdfc6410cdbc370b8125cc6a62cce6398b7f30f94195e"
+        },
+        "x64order": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "1cba9b0c2d24f695cda7310d7e547d45f7c93bc863a2d4daf629421ca11274eb"
+        },
+        "x86base": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "69d5bfd1b12dddce5e4078c8ba1215f18738975e265e752efb32acb5b4f30f32"
+        },
+        "x86reuse": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "547ccd42ed15ccade8c30e2ef1a785eac8d6bd31d0e6f904539c42a0aaf4e684"
+        },
+        "x86order": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "1a70b81a6ae96f4fa8b376c6101c061fd999b0ccb4651b3baf394eb4c8743da1"
+        }
+      },
+      "times": {
+        "x64order": [
+          [
+            11746,
+            18490,
+            11596,
+            24700,
+            14622,
+            14912,
+            129484,
+            55253,
+            45143
+          ],
+          [
+            13698,
+            13649,
+            11567,
+            27449,
+            23782,
+            18585,
+            150517,
+            47309,
+            40570
+          ],
+          [
+            20482,
+            17226,
+            16541,
+            29341,
+            22467,
+            15363,
+            136252,
+            37827,
+            42646
+          ]
+        ],
+        "x64base": [
+          [
+            29062,
+            13780,
+            17362,
+            33438,
+            39446,
+            31792,
+            119909,
+            158048,
+            158948
+          ],
+          [
+            24165,
+            17856,
+            15410,
+            38741,
+            42449,
+            25147,
+            119766,
+            137890,
+            116267
+          ],
+          [
+            20525,
+            12317,
+            14794,
+            23855,
+            29996,
+            30397,
+            126464,
+            122220,
+            112764
+          ]
+        ],
+        "x64reuse": [
+          [
+            17731,
+            19844,
+            17869,
+            43419,
+            27459,
+            17335,
+            132940,
+            31849,
+            35871
+          ],
+          [
+            14459,
+            11877,
+            14129,
+            33185,
+            14574,
+            21688,
+            135944,
+            42384,
+            39665
+          ],
+          [
+            12060,
+            16614,
+            16720,
+            47165,
+            19253,
+            17033,
+            176340,
+            43657,
+            40606
+          ]
+        ],
+        "x86order": [
+          [
+            28776,
+            26512,
+            25263,
+            59180,
+            31318,
+            35202,
+            233640,
+            87709,
+            103763
+          ],
+          [
+            36989,
+            23351,
+            21825,
+            52802,
+            95360,
+            37808,
+            272842,
+            128403,
+            184551
+          ],
+          [
+            25293,
+            25716,
+            26562,
+            53543,
+            32674,
+            33949,
+            211815,
+            97359,
+            82218
+          ]
+        ],
+        "x86base": [
+          [
+            25929,
+            26732,
+            42732,
+            74272,
+            55324,
+            67018,
+            273868,
+            316983,
+            273854
+          ],
+          [
+            26698,
+            33949,
+            31867,
+            67376,
+            64256,
+            83168,
+            400391,
+            252210,
+            219556
+          ],
+          [
+            35020,
+            31908,
+            31522,
+            236522,
+            99084,
+            83242,
+            256422,
+            228439,
+            224482
+          ]
+        ],
+        "x86reuse": [
+          [
+            30824,
+            31493,
+            26927,
+            61667,
+            36007,
+            37301,
+            353006,
+            112241,
+            109629
+          ],
+          [
+            32109,
+            30517,
+            27361,
+            65217,
+            43953,
+            52864,
+            295502,
+            105185,
+            123974
+          ],
+          [
+            25473,
+            22742,
+            23184,
+            47409,
+            30336,
+            30451,
+            213501,
+            79429,
+            79621
+          ]
+        ]
+      },
+      "signature": [
+        [
+          "2",
+          "0",
+          "4",
+          "5000000",
+          "509748f1087a82c0"
+        ],
+        [
+          "2",
+          "1",
+          "4",
+          "10000000",
+          "26e809ecd0415280"
+        ],
+        [
+          "2",
+          "2",
+          "4",
+          "15000000",
+          "9888e6b0326b8140"
+        ],
+        [
+          "12",
+          "0",
+          "4",
+          "20000000",
+          "c64761ae0f40f400"
+        ],
+        [
+          "12",
+          "1",
+          "4",
+          "25000000",
+          "8fdb78160c2eedc0"
+        ],
+        [
+          "12",
+          "2",
+          "4",
+          "30000000",
+          "bbcef05c240f1480"
+        ],
+        [
+          "64",
+          "0",
+          "4",
+          "35000000",
+          "74f809340759d6c0"
+        ],
+        [
+          "64",
+          "1",
+          "4",
+          "40000000",
+          "db77ef60ec39b600"
+        ],
+        [
+          "64",
+          "2",
+          "4",
+          "45000000",
+          "4f4eb7de50c9e640"
+        ]
+      ]
+    },
+    "cycles": {
+      "contract": [
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "99563",
+            "0",
+            "0"
+          ],
+          "source_sha": "ea06d18c5b74160b153d13612f56835fe7e22f1aa7b4a716bd15f86cb4b2a17b"
+        },
+        {
+          "smoke": "CORE-MEMORY-DEVICE:OK",
+          "trace_sha": "291d91fb13f7028c593600557f93697f3f25a92cd82a193ed6e9877d15883fd7",
+          "last": "384000 5999112 fc1c82a36c382670",
+          "size": [
+            "102861",
+            "0",
+            "0"
+          ],
+          "source_sha": "ea06d18c5b74160b153d13612f56835fe7e22f1aa7b4a716bd15f86cb4b2a17b"
+        }
+      ],
+      "proof": {
+        "x64base": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "e521d1178a9eceb00229306eef2b77ba1f2aa2444e72e7350197131e94ac6a7b"
+        },
+        "x64order": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "7d7f5a25edea665aaffd1fe093f8bd65267d8762dd9dca4a0b886f6f60f8cc62"
+        },
+        "x64guard": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "cd2c41578d5859da013b061e1a40b803283b0ceddd853027443c0b939e633c9e"
+        },
+        "x86base": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "bfc2a5f6b8ffb5c7510ca13e578d7bfda83a74289a6f22a42c03bab960c38dbf"
+        },
+        "x86order": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "c69633ad04bd3bf0bf6b75b542cda535c3c56d743e0fa881cd375367a4f2bad6"
+        },
+        "x86guard": {
+          "last": "768000 14202480 5970a39e2335c9e0",
+          "trace": "f9c0c015917730d272886ab0e08bcbbc504ce1ccdb2877d596c69f8f13f85c87",
+          "binary": "5065795329e1ca8bf444055f9ad9905e5d4ec0d9ace3dd23740600ad014ef452"
+        }
+      },
+      "cycles_per_call": {
+        "x64base": [
+          [
+            53.73,
+            58.95,
+            84.07,
+            117.38,
+            97.35,
+            126.29,
+            446.28,
+            468.41,
+            454.9
+          ],
+          [
+            83.68,
+            88.69,
+            86.41,
+            157.25,
+            158.24,
+            152.73,
+            577.53,
+            548.14,
+            567.33
+          ],
+          [
+            46.65,
+            46.73,
+            46.99,
+            86.42,
+            86.24,
+            86.38,
+            366.99,
+            364.14,
+            375.87
+          ],
+          [
+            47.78,
+            47.89,
+            48.1,
+            86.95,
+            86.55,
+            86.59,
+            419.44,
+            409.15,
+            377.23
+          ]
+        ],
+        "x64order": [
+          [
+            71.98,
+            54.9,
+            57.34,
+            144.29,
+            70.2,
+            68.49,
+            603.55,
+            160.52,
+            158.22
+          ],
+          [
+            47.35,
+            55.6,
+            81.23,
+            99.89,
+            85.44,
+            65.34,
+            528.86,
+            123.57,
+            123.14
+          ],
+          [
+            79.5,
+            78.55,
+            61.69,
+            161.55,
+            64.25,
+            90.11,
+            502.57,
+            133.8,
+            169.47
+          ],
+          [
+            48.27,
+            53.02,
+            50.32,
+            101.07,
+            74.28,
+            69.27,
+            470.12,
+            128.4,
+            140.98
+          ]
+        ],
+        "x64guard": [
+          [
+            82.69,
+            55.8,
+            52.78,
+            92.83,
+            75.89,
+            100.12,
+            312.15,
+            154.43,
+            153.19
+          ],
+          [
+            62.37,
+            46.72,
+            47.09,
+            130.47,
+            60.55,
+            74.97,
+            305.8,
+            154.24,
+            124.22
+          ],
+          [
+            56.69,
+            48.14,
+            47.14,
+            89.63,
+            60.7,
+            61.96,
+            282.35,
+            124.45,
+            122.92
+          ],
+          [
+            49.85,
+            54.18,
+            47.21,
+            84.28,
+            61.44,
+            59.86,
+            273.62,
+            128.08,
+            123.53
+          ]
+        ],
+        "x86base": [
+          [
+            91.14,
+            94.61,
+            91.12,
+            186.5,
+            205.37,
+            192.92,
+            942.49,
+            860.72,
+            858.91
+          ],
+          [
+            122.54,
+            94.21,
+            120.94,
+            246.76,
+            251.18,
+            231.97,
+            1044.18,
+            983.74,
+            962.68
+          ],
+          [
+            114.29,
+            130.39,
+            124.08,
+            230.22,
+            231.4,
+            232.19,
+            853.4,
+            883.74,
+            855.04
+          ],
+          [
+            121.66,
+            91.65,
+            91.51,
+            188.98,
+            185.31,
+            184.94,
+            771.24,
+            828.07,
+            751.36
+          ]
+        ],
+        "x86order": [
+          [
+            135.28,
+            104.02,
+            103.51,
+            218.57,
+            164.47,
+            157.28,
+            947.61,
+            399.24,
+            379.28
+          ],
+          [
+            149.71,
+            105.92,
+            123.72,
+            307.8,
+            156.09,
+            179.99,
+            1095.01,
+            422.81,
+            409.83
+          ],
+          [
+            109.74,
+            119.27,
+            113.19,
+            207.76,
+            163.76,
+            142.15,
+            855.31,
+            343.7,
+            327.04
+          ],
+          [
+            91.21,
+            84.97,
+            86.29,
+            180.12,
+            117.5,
+            118.91,
+            807.35,
+            315.69,
+            335.6
+          ]
+        ],
+        "x86guard": [
+          [
+            117.92,
+            105.72,
+            98.78,
+            196.06,
+            144.26,
+            181.41,
+            759.74,
+            442.9,
+            380.9
+          ],
+          [
+            123.58,
+            100.92,
+            91.66,
+            187.77,
+            152.68,
+            151.81,
+            784.26,
+            438.12,
+            456.94
+          ],
+          [
+            106.84,
+            86.38,
+            113.82,
+            160.1,
+            120.47,
+            121.26,
+            630.95,
+            373.86,
+            375.91
+          ],
+          [
+            127.82,
+            85.97,
+            86.61,
+            150.97,
+            121.57,
+            122.81,
+            618.1,
+            324.47,
+            314.42
+          ]
+        ]
+      },
+      "signature": [
+        [
+          "2",
+          "0",
+          "4",
+          "3000000",
+          "02f09de11a7e2c40"
+        ],
+        [
+          "2",
+          "1",
+          "4",
+          "6000000",
+          "4708b36f0dbb8b80"
+        ],
+        [
+          "2",
+          "2",
+          "4",
+          "9000000",
+          "1b0bf3a00ad449c0"
+        ],
+        [
+          "12",
+          "0",
+          "4",
+          "12000000",
+          "bf5ae39d6901fe00"
+        ],
+        [
+          "12",
+          "1",
+          "4",
+          "15000000",
+          "f8ad3a67a4893940"
+        ],
+        [
+          "12",
+          "2",
+          "4",
+          "18000000",
+          "1d736dec71bbc780"
+        ],
+        [
+          "64",
+          "0",
+          "4",
+          "21000000",
+          "00dc90954db2f640"
+        ],
+        [
+          "64",
+          "1",
+          "4",
+          "24000000",
+          "89bb527488a78800"
+        ],
+        [
+          "64",
+          "2",
+          "4",
+          "27000000",
+          "54f34bed8a716ac0"
+        ]
+      ],
+      "patch": "--- a/src/x86-core/machine/memory.c\n+++ b/src/x86-core/machine/memory.c\n@@ -21,15 +21,10 @@\n     return cache->route_pages[1].key == key ? &cache->route_pages[1] : LIB_NULL;\n }\n \n-/* A key identifies a decoded page, and zero represents an unused entry.\n- * Eligibility depends only on registered ranges, never on query results. */\n-static lib_u64 x86_core_machine_memory_route_mask(const t_ram *ram,\n-    t_ram_data *cache, lib_u32 address)\n-{\n-    const lib_u32 key = (address >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n-    const x86_core_machine_memory_route_page *cached =\n-        x86_core_machine_memory_cached_route_page(cache, key);\n-    if (cached != LIB_NULL) return cached->mask;\n+/* Index only registration geometry. Live acceptance stays with the provider. */\n+static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,\n+    t_ram_data *cache, lib_u32 key)\n+{\n     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;\n     const lib_u64 last = first + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;\n     lib_u64 mask = 0u;\n@@ -50,10 +45,14 @@\n static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,\n     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)\n {\n-    if (cache != LIB_NULL && ram->connect.mappings_frozen &&\n+    if (ram->connect.mappings_frozen &&\n         bytes <= X86_CORE_MACHINE_MEMORY_PAGE_BYTES -\n             (physical & (X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u))) {\n-        return x86_core_machine_memory_route_mask(ram, cache, physical);\n+        const lib_u32 key = (physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT) + 1u;\n+        const x86_core_machine_memory_route_page *cached =\n+            x86_core_machine_memory_cached_route_page(&ram->data, key);\n+        if (cached != LIB_NULL) return cached->mask;\n+        if (cache != LIB_NULL) return x86_core_machine_memory_index_page(ram, cache, key);\n     }\n     const lib_uptr count = ram->connect.device_provider_count;\n     return count == 64u ? LIB_UINT64_MAX : ((lib_u64)1u << count) - 1u;\n@@ -227,7 +226,8 @@\n         index = x86_core_machine_memory_first_candidate(candidates);\n         candidates &= candidates - 1u;\n         provider = &ram->connect.device_providers[ram->connect.decoded_provider_order[index]];\n-        if (provider->cpu_only && !cpu_access) continue;\n+        if (wrapped < provider->physical_start && out_partial_candidate == LIB_NULL) continue;\n+        if (!cpu_access && provider->cpu_only) continue;\n         if (wrapped >= provider->physical_start &&\n             wrapped_end - provider->physical_start <= provider->bytes) {\n query_proved_span:\n@@ -616,7 +616,8 @@\n     if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&\n         x86_core_machine_memory_decode_address(ram, start) == start &&\n         !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {\n-        const lib_u64 mask = x86_core_machine_memory_route_mask(ram, &ram->data, start);\n+        const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,\n+            &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);\n \n         if (mask != 0u && (mask & (mask - 1u)) == 0u) {\n             const lib_u8 index = ram->connect.decoded_provider_order[\n"
+    },
+    "reverse": {
+      "x64guard": [
+        [
+          49.7,
+          46.14,
+          46.62,
+          83.27,
+          58.92,
+          58.4,
+          274.14,
+          123.72,
+          122.58
+        ],
+        [
+          73.36,
+          48.19,
+          61.52,
+          91.17,
+          66.84,
+          88.59,
+          301.73,
+          146.06,
+          161.09
+        ],
+        [
+          68.35,
+          60.97,
+          64.27,
+          91.9,
+          60.04,
+          58.8,
+          289.61,
+          148.58,
+          153.6
+        ],
+        [
+          58.44,
+          50.37,
+          46.23,
+          100.86,
+          78.44,
+          62.56,
+          271.87,
+          123.48,
+          127.29
+        ]
+      ],
+      "x64base": [
+        [
+          48.01,
+          46.87,
+          47.67,
+          85.62,
+          96.54,
+          86.26,
+          363.32,
+          378.7,
+          362.59
+        ],
+        [
+          54.73,
+          52.97,
+          53.98,
+          97.64,
+          94.89,
+          118.19,
+          430.27,
+          385.7,
+          420.5
+        ],
+        [
+          54.19,
+          55.4,
+          50.23,
+          91.66,
+          87.35,
+          86.67,
+          365.93,
+          362.02,
+          402.0
+        ],
+        [
+          56.02,
+          46.78,
+          47.58,
+          94.38,
+          97.73,
+          88.52,
+          495.61,
+          548.02,
+          492.4
+        ]
+      ],
+      "x86guard": [
+        [
+          127.08,
+          98.94,
+          118.25,
+          179.09,
+          162.46,
+          134.98,
+          683.36,
+          347.76,
+          337.96
+        ],
+        [
+          102.16,
+          107.6,
+          110.19,
+          211.86,
+          143.33,
+          152.03,
+          686.23,
+          368.59,
+          345.44
+        ],
+        [
+          103.49,
+          97.43,
+          92.14,
+          154.56,
+          147.02,
+          134.12,
+          707.87,
+          414.19,
+          400.2
+        ],
+        [
+          107.31,
+          97.77,
+          126.01,
+          234.27,
+          152.18,
+          148.55,
+          670.14,
+          346.79,
+          313.26
+        ]
+      ],
+      "x86base": [
+        [
+          104.09,
+          115.15,
+          91.03,
+          217.55,
+          207.8,
+          200.24,
+          852.45,
+          892.38,
+          827.84
+        ],
+        [
+          99.08,
+          103.16,
+          96.45,
+          220.84,
+          229.43,
+          196.1,
+          889.1,
+          1018.18,
+          1099.06
+        ],
+        [
+          113.2,
+          111.0,
+          115.44,
+          216.83,
+          205.03,
+          259.41,
+          822.56,
+          876.62,
+          890.71
+        ],
+        [
+          134.49,
+          102.99,
+          91.21,
+          208.99,
+          186.75,
+          187.64,
+          807.04,
+          757.9,
+          827.58
+        ]
+      ]
+    }
+  }
+}

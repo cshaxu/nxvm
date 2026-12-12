@@ -1948,3 +1948,10 @@ failures separately. Reviewed and removed 1,399 temporary files
 Eight isolated boot probes, 134 checkpoints each, both widths. Select
 read-only route-mask reuse for S77. No production change. Reviewed and
 removed 725 temporary files (164,684,985 bytes). S76 closed, T594 open.
+
+## S77 Read-only route masks
+
+[Dual-width differential review](../etc/evidence/t594-s77-routing.md)
+selected guard for S80. Preserved partial claims and live queries.
+Both widths matched 768,000 extended request groups. No release change.
+Removed 116 scratch files (16,597,718 bytes). S77 closed, T594 open.

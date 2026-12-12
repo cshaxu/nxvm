@@ -115,7 +115,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S74 | Audit repeated decode reuse | Accepted [prefix comparison](../etc/evidence/t594-s74-prefix.md). Select split for S75. |
 | S75 | Integrate proven CPU reductions | Accepted [joint reduction and full qualification](../etc/evidence/t594-s75-joint.md). |
 | S76 | Attribute pre-DOS polling cost | Accepted [fixed-interval comparison](../etc/evidence/t594-s76-polling.md). Select read-only geometry reuse for S77. |
-| S77 | Reduce repeated fetch or decode work | Check the selected mechanism against observable refills, faults and changed code. |
+| S77 | Reduce repeated route searches on fetch | Accepted [read-only mask comparison](../etc/evidence/t594-s77-routing.md). S80 receives guard with live provider and partial-claim checks. |
 | S78 | Review SMM state transfers | Preserve ordered bus access while identifying redundant routing. |
 | S79 | Review per-round Machine costs | Qualify any reductions against clocks, interrupts and device order. |
 | S80 | Integrate and qualify selected changes | Compare identical workloads without feedback, then verify releases separately. |
