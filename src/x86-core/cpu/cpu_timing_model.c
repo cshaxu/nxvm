@@ -4526,16 +4526,17 @@ lib_bool x86_core_cpu_80486_decode_penalty(
     if (data->timing_ea_indexed && opcode != 0x8du) ++ticks;
     if (data->timing_ea_displacement && data->timing_immediate) ++ticks;
     {
-        const lib_u16 current_opcode = opcode | (prefixes + 1u < data->oplen ?
-            (lib_u32)data->opcodes[prefixes + 1u] << 8u : 0u);
-        lib_u8 writes = data->timing_previous_gpr_writes;
         const lib_u8 bases = data->timing_ea_base_mask | (data->timing_stack_access ? 0x10u : 0u);
+        const lib_u8 dependencies = data->timing_previous_gpr_writes & bases;
 
         /* E.2 exempts back-to-back PUSH/POP stack adjustment, not a POP's
          * non-SP destination subsequently used as an ordinary address base. */
-        if (x86_core_cpu_80486_push_pop_opcode(current_opcode) &&
-            x86_core_cpu_80486_push_pop_opcode(data->timing_previous_opcode)) writes &= (lib_u8)~0x10u;
-        if ((writes & bases) != 0u) ++ticks;
+        if (dependencies == 0x10u) {
+            const lib_u16 current_opcode = opcode | (prefixes + 1u < data->oplen ?
+                (lib_u32)data->opcodes[prefixes + 1u] << 8u : 0u);
+            if (!x86_core_cpu_80486_push_pop_opcode(current_opcode) ||
+                !x86_core_cpu_80486_push_pop_opcode(data->timing_previous_opcode)) ++ticks;
+        } else if (dependencies != 0u) ++ticks;
     }
     *out_ticks = ticks;
     if (out_modeled != LIB_NULL) *out_modeled = modeled;

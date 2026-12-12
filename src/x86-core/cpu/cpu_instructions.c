@@ -17954,16 +17954,16 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
         instruction_state.data.nec_repeat_opcode = 0u;
         instruction_state.data.nec_lock_prefix = LIB_FALSE;
     } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
-        lib_u8 prefixes = 0u;
-
-        while (prefixes < instruction_state.data.oplen &&
-            x86_core_cpu_instruction_is_prefix(instruction_state.data.opcodes[prefixes], context->cpu_profile)) ++prefixes;
-        instruction_state.data.timing_previous_opcode = prefixes < instruction_state.data.oplen ?
-            instruction_state.data.opcodes[prefixes] : 0u;
-        if (prefixes + 1u < instruction_state.data.oplen)
-            instruction_state.data.timing_previous_opcode |=
-                (lib_u16)instruction_state.data.opcodes[prefixes + 1u] << 8u;
         instruction_state.data.timing_previous_gpr_writes = instruction_state.data.timing_gpr_writes;
+        /* Only an SP write can qualify for the PUSH/POP dependency exemption. */
+        if (instruction_state.data.timing_gpr_writes & 0x10u) {
+            const lib_u32 prefixes = x86_core_cpu_instruction_prefix_count(context, &instruction_state.data);
+            instruction_state.data.timing_previous_opcode = prefixes < instruction_state.data.oplen ?
+                instruction_state.data.opcodes[prefixes] : 0u;
+            if (prefixes + 1u < instruction_state.data.oplen)
+                instruction_state.data.timing_previous_opcode |=
+                    (lib_u16)instruction_state.data.opcodes[prefixes + 1u] << 8u;
+        }
         instruction_state.data.timing_stack_access = LIB_FALSE;
         instruction_state.data.timing_ea_base_mask = 0u;
         instruction_state.data.timing_ea_indexed = LIB_FALSE;
