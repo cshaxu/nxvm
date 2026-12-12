@@ -102,6 +102,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S61 | Apply the selected direct delay reduction | Accepted and closed after 73b490ae8. Removed 19 net lines, preserved S60 candidate bytes, passed [full qualification](../etc/evidence/t594-s61-scheduler.json) and deployed sixteen EXEs. |
 | S62 | Short-circuit 486 address dependency work | Accepted after e7bc1926c. [Evidence](../etc/evidence/t594-s62-agi.md) confirms reduced classification work and equivalent guest results. Host timing is mixed. Full publication and tests passed. |
 | S63 | Reprofile PC110 boot to pen calibration | Accepted after 11921f766. [Eight observations](../etc/evidence/t594-s63-boot.md) identify a longer DOS-to-pen interval and repeated CPU work. No source change. |
+| S64 | Separate pre-PGO source cost and first-byte reuse | Rebuild the S59, S61 and S62 paths at fixed work. Measure direct use of delivered opcode bytes and check fallback boundaries. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
