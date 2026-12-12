@@ -2,11 +2,14 @@
 
 This directory contains project-owned research glue only. It does not contain
 Bochs, Bochs-derived patches, BIOS files, guest media, generated traces, or a
-product bridge. The optional target is absent unless CMake receives
-`-DPROJECT_ENABLE_BOCHX_RESEARCH=ON`.
+product bridge. Run the opt-in checker from the repository root.
 
-`research-bochx-manifest-check` validates the required identity and budget fields
-for one bounded CPU experiment. A local manifest is ignored by Git and must
+```cmd
+cmake "-DMANIFEST=<path-to-local-manifest>" -P tools/nxvm/research/bochx/bochx_manifest_check.cmake
+```
+
+The checker validates the required identity and budget fields for one bounded
+CPU experiment. A local manifest is ignored by Git and must
 name an owner-local Bochs 2.6 source root plus the historical Bochx patch ZIP.
 It checks that the source root identifies itself as Bochs 2.6 and that the
 named patch exists; SHA-256 values are declared experiment identity and must be

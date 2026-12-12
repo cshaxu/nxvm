@@ -20,9 +20,15 @@ external waits and device response; those are not silently treated as L1.
 | `unallocated` | 1 | 20 | `XLAT` is the only base form without a 80386 route; the remaining 19 are separately generated legal LOCK contexts whose terminal is also not yet allocated |
 | `conforming` / `wrong-value` | 0 | 0 | S8 makes no runtime correctness claim |
 
-The figures are checked by `Verify-80386DecoderLedger.ps1`; a future S11 P
+The figures are checked by `node tools/nxvm/verify_protected_decoder_ledger.js 80386DX`; a future S11 P
 must update the manifest and focused result evidence together, never merely
 change a summary count.
+
+S55 migration note: the figures above preserve the original S8 record.
+The current manifest and migrated command report 451 base / 1,413 canonical
+keys. Base statuses are 258 `missing-test`, 192 `missing-input` and one
+`unallocated`; canonical statuses are 339, 1,054 and 20 respectively.
+The old and new commands agreed on these current values.
 
 ## Receiver boundary
 

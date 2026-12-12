@@ -20,7 +20,9 @@ endforeach()
 foreach(required "x86_core_machine_install_memory_device_routes(core, routes, 2u"
     "mydeskpro386_d4_memory_write_observer, &parity, memory"
     "memory->configured = LIB_TRUE"
-    "x86_core_machine_memory_register_replacement_device_provider(memory"
+    "x86_core_machine_memory_register_device_route(memory, &routes[index], owner)"
+    ".replacement = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT ||"
+    "route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL"
     "x86_core_machine_memory_enable_parity(memory"
     "x86_core_machine_memory_release_parity(memory)")
     string(FIND "${d4}${core}" "${required}" position)

@@ -1,0 +1,264 @@
+'use strict';
+
+// JS owns the observation plan, staged inputs, image encoding and JSON evidence.
+// desktop_native.c owns only Win32 observations of its privately launched child.
+const fs = require('node:fs');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const {spawn, spawnSync} = require('node:child_process');
+const {deflateSync, crc32} = require('node:zlib');
+const root = path.resolve(__dirname, '../../..');
+const check = (condition, message) => { if (!condition) throw new Error(message); };
+const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+function png(width, height, pixels) {
+    const chunk = (kind, data) => {
+        const output = Buffer.alloc(data.length + 12);
+        output.writeUInt32BE(data.length);
+        output.write(kind, 4, 'ascii');
+        data.copy(output, 8);
+        output.writeUInt32BE(crc32(output.subarray(4, -4)), output.length - 4);
+        return output;
+    };
+    const header = Buffer.alloc(13);
+    header.writeUInt32BE(width); header.writeUInt32BE(height, 4);
+    header[8] = 8; header[9] = 6;
+    const rows = Buffer.alloc((width * 4 + 1) * height);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const input = (y * width + x) * 4, output = y * (width * 4 + 1) + 1 + x * 4;
+        rows[output] = pixels[input + 2]; rows[output + 1] = pixels[input + 1];
+        rows[output + 2] = pixels[input]; rows[output + 3] = 255;
+    }
+    return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),
+        chunk('IHDR', header), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+function stagedIni(text) {
+    const sections = new Map();
+    let section, key, indentation = 0;
+    for (const line of text.split(/\r?\n/)) {
+        const stripped = line.trim();
+        if (/^[#;]/.test(stripped)) continue;
+        if (!stripped) {
+            if (section && key != null) section.set(key, section.get(key) + '\n');
+            continue;
+        }
+        const indent = line.search(/\S/);
+        if (section && key != null && indent > indentation) {
+            section.set(key, section.get(key) + '\n' + stripped);
+            continue;
+        }
+        const header = stripped.match(/^\[([^\]]+)\]/);
+        if (header) {
+            check(!sections.has(header[1]), `Duplicate INI section: ${header[1]}`);
+            section = new Map(); sections.set(header[1], section); key = null;
+            continue;
+        }
+        const option = stripped.match(/^([^=:]+?)\s*[:=]\s*(.*)$/);
+        check(section && option, 'Invalid INI option or missing section');
+        key = option[1].trim().toLowerCase(); indentation = indent;
+        check(!section.has(key), `Duplicate INI option: ${key}`);
+        section.set(key, option[2]);
+    }
+    check(sections.has('presentation') && sections.has('media'), 'INI requires presentation and media sections');
+    sections.get('presentation').set('display', 'window');
+    sections.get('presentation').set('console_control', '1');
+    sections.get('media').set('fixed_disk0', '../../../nxvm-assets/media-nxvm/ob300/ob300-c.img|overlay');
+    const ordered = [...sections].filter(([name]) => name !== 'DEFAULT');
+    if (sections.get('DEFAULT')?.size) ordered.unshift(['DEFAULT', sections.get('DEFAULT')]);
+    return ordered.map(([name, fields]) => `[${name}]\n` + [...fields]
+        .map(([key, value]) => `${key} = ${value.trimEnd().replace(/\n/g, '\n\t')}\n`).join('') + '\n').join('');
+}
+
+function options(argv) {
+    const flags = new Set(['sample-rip', 'launch-selected']);
+    const fields = new Set(['exe','ini','card','disk','cmos','work','seconds','complete-crc','native-probe']);
+    const result = {seconds:180};
+    const seen = new Set();
+    for (let index = 0; index < argv.length; index++) {
+        const name = argv[index].slice(2);
+        check(argv[index].startsWith('--') && (flags.has(name) || fields.has(name)) && !seen.has(name), `Unknown or repeated option: ${argv[index]}`);
+        seen.add(name);
+        result[name] = flags.has(name) ? true : argv[++index];
+        check(result[name] != null, `Missing --${name} value`);
+    }
+    for (const field of ['exe','ini','card','disk','cmos','work','native-probe']) check(result[field], `Missing --${field}`);
+    result.seconds = Number(result.seconds);
+    check(Number.isInteger(result.seconds) && result.seconds >= 1 && result.seconds <= 300, '--seconds must be 1..300');
+    check(!result['launch-selected'] || result['complete-crc'], '--launch-selected requires --complete-crc');
+    return result;
+}
+
+class NativeProbe {
+    constructor(supervisor, native, executable, framePath, seconds) {
+        this.lines = []; this.pending = []; this.buffer = ''; this.stderr = ''; this.error = null;
+        this.process = spawn(supervisor, ['--tray=false', '--timeout', `${seconds + 90}s`, '--', native, executable, framePath],
+            {windowsHide:true, stdio:['pipe','pipe','pipe']});
+        this.process.stdout.setEncoding('utf8');
+        this.process.stderr.setEncoding('utf8');
+        this.process.stderr.on('data', text => { this.stderr = (this.stderr + text).slice(-65536); });
+        this.process.stdout.on('data', text => {
+            this.buffer += text;
+            let end;
+            while ((end = this.buffer.indexOf('\n')) !== -1) {
+                const line = this.buffer.slice(0, end); this.buffer = this.buffer.slice(end + 1);
+                try {
+                    const value = JSON.parse(line);
+                    if (this.pending.length) this.pending.shift().resolve(value);
+                    else this.lines.push(value);
+                } catch (error) { this.fail(error); this.process.kill(); }
+            }
+        });
+        this.closed = new Promise(resolve => {
+            this.process.on('error', error => { this.fail(error); resolve(-1); });
+            this.process.on('close', code => {
+                this.fail(new Error(`Native desktop probe ended (${code}): ${this.stderr}`));
+                resolve(code);
+            });
+        });
+        this.process.stdin.on('error', error => this.fail(error));
+    }
+    fail(error) {
+        this.error = error;
+        for (const waiter of this.pending.splice(0)) waiter.reject(error);
+    }
+    read() {
+        if (this.lines.length) return Promise.resolve(this.lines.shift());
+        if (this.error) return Promise.reject(this.error);
+        return new Promise((resolve, reject) => this.pending.push({resolve, reject}));
+    }
+    async request(command) {
+        if (this.error) throw this.error;
+        this.process.stdin.write(command + '\n');
+        return this.read();
+    }
+    async close() {
+        if (!this.error) this.process.stdin.end('close\n');
+        const code = await this.closed;
+        check(code === 0, `Native desktop probe cleanup failed (${code}): ${this.stderr}`);
+    }
+}
+
+async function observe(args, executable, native, supervisor) {
+    const framePath = path.join(args.work, 'native-frame.bin');
+    const client = new NativeProbe(supervisor, native, executable, framePath, args.seconds);
+    const rows = [], result = {endpoint:'observation_limit'};
+    const wait = async (predicate, label) => {
+        const deadline = performance.now() + 10000;
+        while (!await predicate()) {
+            check(performance.now() < deadline && (await client.request('status')).alive, `${label} failed or timed out`);
+            await sleep(50);
+        }
+    };
+    try {
+        const ready = await client.read();
+        check(!args['sample-rip'] || ready.pointer_bits === 64, 'Host-PC sampling requires an x64 native fixture');
+        await wait(async () => (await client.request('console')).text.includes('> '), 'initial monitor');
+        const initial = await client.request('counters'), start = performance.now();
+        await client.request('start');
+        await wait(async () => (await client.request('status')).window !== '0', 'guest Window');
+        const original = (await client.request('status')).window;
+        let previousCrc = null, nextFrame = 0, launchTime = null, hostSamples = null;
+        while ((performance.now() - start) / 1000 < args.seconds) {
+            check((await client.request('status')).alive, 'Product exited during observation');
+            const elapsed = (performance.now() - start) / 1000;
+            if (args['sample-rip'] && elapsed >= 3) {
+                const sample = await client.request('sample');
+                hostSamples ??= {samples:[]};
+                Object.assign(hostSamples, {thread_id:sample.thread_id, image_base:sample.image_base,
+                    failures:sample.failures, suspended_seconds:sample.suspended_seconds});
+                if (sample.sampled) hostSamples.samples.push([Math.round(elapsed * 1000), sample.offset]);
+            }
+            if (elapsed < nextFrame) { await sleep(10); continue; }
+            nextFrame = elapsed + 0.3;
+            const window = await client.request('status');
+            check(window.window === original, 'Guest Window unexpectedly replaced');
+            const frame = await client.request('capture');
+            if (frame.frame) {
+                check(frame.window === original, 'Guest Window unexpectedly replaced during capture');
+                const bytes = fs.readFileSync(framePath), {width, height} = frame;
+                check(bytes.length === 8 + width * height * 4 && bytes.readUInt32LE() === width && bytes.readUInt32LE(4) === height, 'Invalid native capture data');
+                const pixels = bytes.subarray(8), region = pixels.subarray(80 * width * 4, Math.min(height, 440) * width * 4);
+                const crc = crc32(region).toString(16).padStart(8, '0');
+                const identity = `${width}/${height}/${crc}`;
+                if (identity !== previousCrc) {
+                    const counters = await client.request('counters');
+                    let nonuniform = false;
+                    for (let index = 4; index < pixels.length; index += 4) if (pixels[index] !== pixels[0]) { nonuniform = true; break; }
+                    const row = {wall_ms:Math.round(performance.now() - start), cpu_ms:counters.cpu_ms - initial.cpu_ms,
+                        cycles:counters.cycles - initial.cycles, width, height, crc, title:window.title, nonuniform};
+                    rows.push(row);
+                    fs.writeFileSync(path.join(args.work, `frame-${String(rows.length).padStart(4, '0')}.png`), png(width, height, pixels));
+                    console.log(JSON.stringify(row)); previousCrc = identity;
+                }
+                if (width === 640 && height === 480 && crc === args['complete-crc'] && launchTime == null) {
+                    if (!args['launch-selected']) { result.endpoint = 'requested_pixel_checkpoint'; break; }
+                    const counters = await client.request('counters'); launchTime = performance.now();
+                    result.launch = {wall_ms:Math.round(launchTime - start), cpu_ms:counters.cpu_ms - initial.cpu_ms,
+                        cycles:counters.cycles - initial.cycles, input:'injected Window Enter make/break; not physical or RDP input'};
+                    await client.request('enter');
+                }
+                if (launchTime != null && performance.now() - launchTime >= 30000) { result.endpoint = 'post_launch_observation_limit'; break; }
+            }
+            await sleep(args['sample-rip'] ? 10 : 300);
+        }
+        if (hostSamples) result.host_samples = hostSamples;
+        await client.request('pause');
+        await wait(async () => (await client.request('status')).title.includes('(Paused)'), 'pause');
+        await client.request('resume');
+        await wait(async () => { const window = await client.request('status'); return window.window === original && window.title.includes('(Running)'); }, 'resume original Window');
+        await client.request('exit');
+        check((await client.request('wait-exit')).exit_code === 0, 'Product exit code is nonzero');
+        check(rows.some(row => row.nonuniform), 'No nonuniform client image was captured');
+        return {...result, pid:ready.pid, samples:rows, pause_resume_exit:true, initial_cpu_ms:initial.cpu_ms, initial_cycles:initial.cycles};
+    } finally {
+        await client.close();
+        if (fs.existsSync(framePath)) fs.unlinkSync(framePath);
+    }
+}
+
+async function run(args) {
+    check(process.platform === 'win32', 'Private desktop observation requires Windows');
+    args.work = path.resolve(args.work);
+    const names = ['exe','ini','card','disk','cmos'];
+    const sources = Object.fromEntries(names.map(name => [name, fs.realpathSync(args[name])]));
+    const native = fs.realpathSync(args['native-probe']);
+    if (args['sample-rip']) {
+        const image = fs.readFileSync(sources.exe);
+        check(image.length >= 64 && image.readUInt32LE(60) + 6 <= image.length &&
+            image.readUInt16LE(image.readUInt32LE(60) + 4) === 0x8664, '--sample-rip requires an AMD64 executable');
+    }
+    check(!fs.existsSync(args.work), '--work must not already exist');
+    check(fs.statSync(sources.card).size === 16777216 && fs.statSync(sources.cmos).size === 128, 'System Card must be 16 MiB and CMOS seed 128 bytes');
+    const lookup = spawnSync('cmake', ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', path.join(root, 'tools/shared/headless_run.cmake')],
+        {encoding:'utf8', windowsHide:true, timeout:30000});
+    check(lookup.status === 0, lookup.error?.message || lookup.stderr || 'Verified headless-run lookup failed');
+    const before = Object.fromEntries(names.map(name => [name, sha(sources[name])]));
+    const config = stagedIni(fs.readFileSync(sources.ini, 'utf8'));
+    fs.mkdirSync(path.dirname(args.work), {recursive:true});
+    fs.mkdirSync(args.work);
+    const app = path.join(args.work, 'product/assets/myob300');
+    const media = path.join(args.work, 'nxvm-assets/media-nxvm/ob300');
+    fs.mkdirSync(app, {recursive:true}); fs.mkdirSync(media, {recursive:true});
+    const executable = path.join(app, path.basename(sources.exe));
+    for (const [source, destination] of [[sources.exe, executable], [sources.cmos, path.join(app, 'myob300.cmos')],
+        [sources.card, path.join(media, 'system10-aba-common.bin')], [sources.disk, path.join(media, 'ob300-c.img')]]) {
+        fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
+    }
+    fs.writeFileSync(path.join(app, 'myob300.ini'), config, {flag:'wx'});
+    const result = {input_sha256:before, probe_sha256:sha(__filename), native_probe_sha256:sha(native), region:[0,80,640,440], poll_seconds:0.3};
+    try { Object.assign(result, await observe(args, executable, native, lookup.stdout.trim())); }
+    finally {
+        result.inputs_unchanged = names.every(name => sha(sources[name]) === before[name]);
+        fs.writeFileSync(path.join(args.work, 'result.json'), JSON.stringify(result, null, 2) + '\n');
+    }
+    check(result.inputs_unchanged, 'An original input changed during observation');
+    const expected = args['launch-selected'] ? 'post_launch_observation_limit' : 'requested_pixel_checkpoint';
+    check(!args['complete-crc'] || result.endpoint === expected, 'Requested pixel checkpoint was not reached');
+    return result;
+}
+
+module.exports = {png, stagedIni, options, run};
+if (require.main === module) Promise.resolve().then(() => run(options(process.argv.slice(2))))
+    .catch(error => { console.error(error.message); process.exitCode = 1; });

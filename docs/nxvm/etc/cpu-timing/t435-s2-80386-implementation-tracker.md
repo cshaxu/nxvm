@@ -7,8 +7,7 @@ Manual-L3 and two External-L2), plus
 shared [context-legality contract](t435-s2-context-legality.md). Each key retains one Chapter
 17 rule, route, status, batch and regression identity.
 
-Run `powershell -NoProfile -ExecutionPolicy Bypass -File
-tools/Verify-80386TimingManifest.ps1` before any tracker P. The current
+Run `node tools/nxvm/verify_later_cpu_timing_manifest.js 80386DX` before any tracker P. The current
 baseline is deliberately strict: no aggregate smoke or selector presence can
 make a key conforming. Closure requires every generated key to emit its ticks,
 formula inputs, origin and `unallocated=false`, then be marked conforming

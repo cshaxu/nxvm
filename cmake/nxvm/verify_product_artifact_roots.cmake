@@ -51,7 +51,7 @@ endforeach()
 set(project_live_path_authorities
     ".gitignore"
     "cmake/nxvm/NxvmProduct.cmake"
-    "src/x86-nxvm/product/deploy_artifact.cmake"
+    "cmake/PublishProduct.cmake"
     "src/x86-nxvm/product/verify_artifact_optimized.cmake"
     "cmake/nxvm/verify_integration_ini_boundary.cmake"
     "src/app-mynes/product/CMakeLists.txt"
@@ -67,7 +67,7 @@ foreach(project_live_path_authority IN LISTS project_live_path_authorities)
     endif()
 endforeach()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/deploy_artifact.cmake" project_deployment)
+file(READ "${PROJECT_SOURCE_DIR}/cmake/PublishProduct.cmake" project_deployment)
 if(project_deployment MATCHES "file\\([ \t\r\n]*(WRITE|APPEND)[ \t\r\n]")
     message(FATAL_ERROR "EXE deployment must not write owner configuration files")
 endif()

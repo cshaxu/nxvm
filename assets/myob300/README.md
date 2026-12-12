@@ -20,10 +20,11 @@ Keep protected card bytes outside this Git repository.
 The sample INI points to
 `../../../nxvm-assets/media-nxvm/ob300/ob300-c.img`. Create that directory
 in your external asset location, then run this from the repository root
-with Python 3.9 or later and your own System 1.0 ABA C-drive ZIP:
+with Node.js 22.15 or later and your own stored or DEFLATE-compressed
+System 1.0 ABA C-drive ZIP:
 
 ```cmd
-python tools/nxvm/prepare_ob300_disk.py <C-drive-backup.zip> ../nxvm-assets/media-nxvm/ob300/ob300-c.img
+node tools/nxvm/prepare_ob300_disk.js <C-drive-backup.zip> ../nxvm-assets/media-nxvm/ob300/ob300-c.img
 ```
 
 The tool restores the ZIP hierarchy into an active FAT16 partition on a raw

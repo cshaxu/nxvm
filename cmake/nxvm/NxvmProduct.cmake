@@ -1,6 +1,3 @@
-option(PROJECT_ENABLE_BOCHX_RESEARCH
-    "Build the local-only Bochx experiment manifest validator" OFF)
-
 if(CMAKE_BUILD_TYPE STREQUAL "Release" AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     set(nxvm_release_flags "${CMAKE_C_FLAGS} ${CMAKE_C_FLAGS_RELEASE}")
     if(NOT nxvm_release_flags MATCHES "(^|[ \t])-O(1|2|3|s|z|fast)([ \t]|$)" OR
@@ -688,15 +685,11 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(x86-core-machine-debug-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
-if(POWERSHELL_EXECUTABLE)
+find_program(PROJECT_NODE_EXECUTABLE NAMES node)
+if(PROJECT_NODE_EXECUTABLE)
     add_custom_target(generate-m1-probe
-        COMMAND "${CMAKE_COMMAND}" -E make_directory "${PROJECT_PROBE_DIR}"
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/New-DosProbe.ps1"
-            -OutputDirectory "${PROJECT_PROBE_DIR}"
-            -Name "m1-text-exit"
-            -Marker "NTVDM64:M1:TEXT:OK"
-            -ExitCode 42
+        COMMAND "${PROJECT_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/nxvm/new_dos_probe.js"
+            "${PROJECT_PROBE_DIR}" "m1-text-exit" "NTVDM64:M1:TEXT:OK" 42
         BYPRODUCTS
             "${PROJECT_PROBE_DIR}/m1-text-exit.com"
             "${PROJECT_PROBE_DIR}/m1-text-exit.json"
@@ -1927,8 +1920,7 @@ function(add_current_vm_artifact target version)
     set(directory "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}")
     set(PROJECT_CURRENT_VM_RUNTIME_PATH "${directory}/${task_artifact_filename}" PARENT_SCOPE)
     ibmpc_add_product(${target} "${NXVM_PRODUCT_ENTRY}"
-        "${task_artifact_filename}" "${PROJECT_ARTIFACT_ARCHITECTURE}"
-        "${directory}" vm-app nxvm-product-firmware)
+        "${PROJECT_ARTIFACT_ARCHITECTURE}" vm-app nxvm-product-firmware)
     target_compile_definitions(${target} PRIVATE
         APP_PRODUCT_INI_NAME="${NXVM_PRODUCT_INI_NAME}")
 endfunction()
@@ -1944,7 +1936,7 @@ set(PROJECT_CURRENT_VM_ARTIFACT_TARGET "vm-${pc_product_target_version}")
 add_current_vm_artifact("${PROJECT_CURRENT_VM_ARTIFACT_TARGET}" "${NXVM_PC_PRODUCT_VERSION}")
 add_dependencies(pc-product-ini-identity-smoke ${PROJECT_CURRENT_VM_ARTIFACT_TARGET})
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test/pc-product-ini-identity")
-project_add_test(pc-product-ini-identity-smoke integration "${PROJECT_CURRENT_VM_RUNTIME_PATH}"
+project_add_test(pc-product-ini-identity-smoke integration "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
         "${NXVM_PRODUCT_INI_NAME}" "${CMAKE_BINARY_DIR}/test/pc-product-ini-identity")
 set_tests_properties(integration.pc-product-ini-identity-smoke PROPERTIES
     LABELS "x86-nxvm;integration" TIMEOUT 45 RUN_SERIAL TRUE)
@@ -2004,13 +1996,8 @@ if(NOT project_ini_boot_registered_case_count EQUAL 1)
     message(FATAL_ERROR "Fixed product build must register exactly one matching boot row.")
 endif()
 set(PROJECT_UNIT_TEST_AUXILIARY_TESTS
-    nxvm-firmware-embedding nxvm-firmware-build fdc-boundary-negative)
-if(POWERSHELL_EXECUTABLE)
-    list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS
-        core-machine-8086-timing-results
-        core-machine-8088-timing-results
-        core-machine-8086-decoder-ledger)
-endif()
+    nxvm-firmware-embedding nxvm-firmware-build fdc-boundary-negative
+    core-machine-8086-timing-results core-machine-8088-timing-results core-machine-8086-decoder-ledger)
 file(GENERATE
     OUTPUT "${CMAKE_BINARY_DIR}/unit-test-targets.txt"
     CONTENT "$<JOIN:${project_unit_test_single_targets},\n>\n")
@@ -2050,50 +2037,35 @@ add_dependencies(build-unit-tests
 add_custom_target(build-integration-tests)
 add_dependencies(build-integration-tests ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS})
 
-if(POWERSHELL_EXECUTABLE)
+if(WIN32)
     add_custom_target(run-unit-tests
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/RunTestAggregate.ps1"
-            -CTestPath "${CMAKE_CTEST_COMMAND}"
-            -TestDirectory "${CMAKE_BINARY_DIR}"
-            -ParallelJobs "${PROJECT_UNIT_TEST_JOBS}"
-            -DeadlineSeconds "${PROJECT_UNIT_TEST_DEADLINE_SECONDS}"
-        COMMENT "Building and executing repository-only unit tests"
-        VERBATIM)
+        COMMAND "${CMAKE_COMMAND}" "-DCTEST_PATH=${CMAKE_CTEST_COMMAND}"
+            "-DTEST_DIRECTORY=${CMAKE_BINARY_DIR}" "-DPARALLEL_JOBS=${PROJECT_UNIT_TEST_JOBS}"
+            "-DDEADLINE_SECONDS=${PROJECT_UNIT_TEST_DEADLINE_SECONDS}" -DROUTE=unit
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/run_test_aggregate.cmake"
+        COMMENT "Building and executing repository-only unit tests" VERBATIM)
     add_dependencies(run-unit-tests build-unit-tests)
-
     set(project_integration_deadline "${PROJECT_UNIT_TEST_DEADLINE_SECONDS}")
     if(NXVM_PRODUCT_PROFILE STREQUAL "compaq-deskpro-386-model-40-1200k")
-        # Allow the 300-second boot receiver plus setup, other rows and cleanup.
         set(project_integration_deadline 330)
     endif()
     add_custom_target(run-integration-tests
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/RunTestAggregate.ps1"
-            -CTestPath "${CMAKE_CTEST_COMMAND}"
-            -TestDirectory "${CMAKE_BINARY_DIR}"
-            -ParallelJobs "${PROJECT_INTEGRATION_TEST_JOBS}"
-            -DeadlineSeconds "${project_integration_deadline}"
-            -Route integration
-        COMMENT "Building and executing owner-provided integration tests"
-        VERBATIM)
+        COMMAND "${CMAKE_COMMAND}" "-DCTEST_PATH=${CMAKE_CTEST_COMMAND}"
+            "-DTEST_DIRECTORY=${CMAKE_BINARY_DIR}" "-DPARALLEL_JOBS=${PROJECT_INTEGRATION_TEST_JOBS}"
+            "-DDEADLINE_SECONDS=${project_integration_deadline}" -DROUTE=integration
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/run_test_aggregate.cmake"
+        COMMENT "Building and executing owner-provided integration tests" VERBATIM)
     add_dependencies(run-integration-tests build-integration-tests)
-
     add_custom_target(verify-unit-aggregate
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/VerifyTestAggregate.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
-        COMMENT "Verifying unit aggregate deadline and cleanup"
-        VERBATIM)
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            "-DTEST_WORK_DIR=${CMAKE_BINARY_DIR}" -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_test_aggregate.cmake"
+        COMMENT "Verifying unit aggregate deadline and cleanup" VERBATIM)
 else()
-    add_custom_target(run-unit-tests
-        COMMAND "${CMAKE_COMMAND}" -E false
-        COMMENT "run-unit-tests requires PowerShell process-tree cleanup on this host")
-    add_custom_target(run-integration-tests
-        COMMAND "${CMAKE_COMMAND}" -E false
-        COMMENT "run-integration-tests requires PowerShell process-tree cleanup on this host")
+    add_custom_target(run-unit-tests COMMAND "${CMAKE_COMMAND}" -E false
+        COMMENT "run-unit-tests requires Windows headless-run process-tree cleanup")
+    add_custom_target(run-integration-tests COMMAND "${CMAKE_COMMAND}" -E false
+        COMMENT "run-integration-tests requires Windows headless-run process-tree cleanup")
 endif()
-
 project_configure_strict_cpu_smokes()
 
 add_custom_target(verify-cpu-fixture-lifecycle
@@ -2151,60 +2123,51 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         project_verify_target_source_owners(${target})
     endforeach()
 
-    if(POWERSHELL_EXECUTABLE)
     add_custom_target(verify-dependency-dag
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/Verify-DependencyDag.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DREPOSITORY_ROOT=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_dependency_dag.cmake"
         COMMENT "Verifying M5 source dependency allowlist"
         VERBATIM)
 
     add_custom_target(verify-live-machine-authority
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/VerifyLiveMachineAuthority.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_live_machine_authority.cmake"
         COMMENT "Verifying M5 live-machine storage closure"
         VERBATIM)
 
     add_custom_target(verify-facade-ownership
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/VerifyFacadeOwnership.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_facade_ownership.cmake"
         COMMENT "Verifying M5 residual facade ownership baseline"
         VERBATIM)
 
     add_custom_target(verify-executor-closure
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/VerifyExecutorClosure.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_executor_closure.cmake"
         COMMENT "Verifying M5 single executor closure"
         VERBATIM)
 
     add_custom_target(verify-public-raw-borrow-closure
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/VerifyPublicRawBorrowClosure.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_public_raw_borrow_closure.cmake"
         COMMENT "Verifying M5 public raw-borrow closure"
         VERBATIM)
 
     add_custom_target(verify-session-readiness
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/VerifySessionReadiness.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_session_readiness.cmake"
         COMMENT "Verifying M5 mutable-state inventory"
         VERBATIM)
 
     add_custom_target(verify-product-session-manager
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/VerifyProductSessionManager.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_product_session_manager.cmake"
         COMMENT "Verifying M5 product single-session closure"
         VERBATIM)
 
     add_custom_target(verify-c-facade-headers
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/nxvm/Verify-CFacadeHeaders.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
+        COMMAND "${CMAKE_COMMAND}" "-DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_c_facade_headers.cmake"
         COMMENT "Verifying ISO C header facade ownership"
         VERBATIM)
 
@@ -2215,15 +2178,10 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         VERBATIM)
 
     add_custom_target(verify-documentation-governance
-        COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-            -File "${CMAKE_SOURCE_DIR}/tools/shared/Verify-DocumentationGovernance.ps1"
-            -RepositoryRoot "${CMAKE_SOURCE_DIR}"
-            -Product nxvm
+        COMMAND "${CMAKE_COMMAND}" "-DREPOSITORY_ROOT=${CMAKE_SOURCE_DIR}" -DPRODUCT=nxvm
+            -P "${CMAKE_SOURCE_DIR}/tools/shared/verify_documentation_governance.cmake"
         COMMENT "Verifying documentation governance closure"
         VERBATIM)
-    else()
-        message(STATUS "PowerShell verification targets are unavailable on this host.")
-    endif()
 
     add_custom_target(verify-vm-provider-composition
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
@@ -2737,16 +2695,6 @@ string(REPLACE ";" "\n" project_current_specialized_dependencies
 file(GENERATE
     OUTPUT "${CMAKE_BINARY_DIR}/unit-dependencies.txt"
     CONTENT "[unit]\n${project_unit_test_dependencies}\n[specialized]\n${project_current_specialized_dependencies}\n")
-
-if(PROJECT_ENABLE_BOCHX_RESEARCH)
-    add_executable(research-bochx-manifest-check
-        tools/nxvm/research/bochx/bochx_manifest_check.c
-    )
-    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-        target_compile_options(research-bochx-manifest-check PRIVATE
-            -Wall -Wextra -Wpedantic -Werror)
-    endif()
-endif()
 
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-machine-executor-state-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)

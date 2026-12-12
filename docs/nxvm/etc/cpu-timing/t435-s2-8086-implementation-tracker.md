@@ -14,8 +14,7 @@ per-key conformance is maintained only in the current runtime
 [S5 result artifact](t435-s5-8086-timing-results.json).  The S4 artifact is
 immutable historical evidence for its original 649-key frozen inventory.
 
-Run `powershell -NoProfile -ExecutionPolicy Bypass -File
-tools/Verify-8086TimingManifest.ps1` before every tracker-changing P. It
+Run `node tools/nxvm/verify_later_cpu_timing_manifest.js 8086` before every tracker-changing P. It
 expands all base keys, rejects duplicate/missing/invalid records and reports
 the level/status totals. A later focused runtime test must consume the same
 key IDs; the verifier is deliberately a tracker-integrity gate, not a

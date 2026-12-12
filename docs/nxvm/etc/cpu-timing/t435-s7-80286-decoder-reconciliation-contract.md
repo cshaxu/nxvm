@@ -6,7 +6,7 @@ committed inventory records its 61,803 accepted candidates, 249 accepted
 primary opcodes, each primary ModR/M acceptance mask and the separate masks
 for escaped `0F 00`, `0F 01`, `0F 02`, `0F 03` and `0F 06` forms.
 
-`tools/Verify-80286DecoderLedger.ps1` is the closure gate. It:
+`node tools/nxvm/verify_protected_decoder_ledger.js 80286` is the migrated closure gate. It:
 
 1. rejects a changed inventory denominator;
 2. requires every S1 grouped row to carry a manual locator and requires the
@@ -22,6 +22,11 @@ The exact required result is 286 base keys and 807 canonical keys. Base
 statuses are 238 `missing-test`, 47 `missing-input`, one `unallocated`
 (`I286-XLAT`), and zero `conforming` or `wrong-value`. These are current
 implementation facts, not an implementation waiver.
+
+S55 migration note: the figures above preserve the original S7 record.
+The current manifest and migrated command report 286 base / 771 canonical
+keys, with 239 `missing-test`, 47 `missing-input`, and zero `unallocated`
+base keys. The old and new commands agreed on these current values.
 
 Markers: `M5:T435:S7:I286-DECODER-LEDGER-ZERO-DIFFERENCE:PASS` and
 `M5:T435:S7:I286-S2-CANONICAL-STATUS-RECONCILED:PASS`.

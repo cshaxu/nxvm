@@ -7,8 +7,7 @@ accepted [80286 ledger](t435-s1-80286-ledger.md). Every key has an Appendix-B
 source rule, observed route, current status, implementation batch and focused
 regression identity.
 
-Run `powershell -NoProfile -ExecutionPolicy Bypass -File
-tools/Verify-80286TimingManifest.ps1` before every tracker-changing P.  The
+Run `node tools/nxvm/verify_later_cpu_timing_manifest.js 80286` before every tracker-changing P.  The
 gate rejects an incorrect profile, absent record fields, non-L3 substitution,
 duplicate keys and count drift.  A later focused timing test must consume the
 same IDs and emit value, mode/path/EA/repeat/next-byte inputs, origin and the

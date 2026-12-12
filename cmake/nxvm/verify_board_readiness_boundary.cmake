@@ -26,7 +26,7 @@ if(before_internal LESS 0 OR internal LESS before_internal OR
    after_internal LESS internal OR fpu LESS 0 OR wait LESS fpu)
     message(FATAL_ERROR "Core lost board/internal readiness order")
 endif()
-string(FIND "${board}" "x86_nxvm_board_pic_refresh(" pic)
+string(FIND "${board}" "x86_nxvm_board_pic_refresh_pending(" pic)
 string(FIND "${board}" "x86_nxvm_board_fdc_advance_at(" fdc)
 string(FIND "${board}" "x86_nxvm_board_hdc_advance_at(" hdc)
 string(FIND "${board}" "void x86_nxvm_board_after_internal_advance(" after_boundary)

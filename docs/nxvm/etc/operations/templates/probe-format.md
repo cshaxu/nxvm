@@ -6,7 +6,7 @@ files or third-party applications are required.
 
 ## Version 1 Text And Exit Probe
 
-`tools/New-DosProbe.ps1` produces a COM image loaded at `CS:0100h`:
+`tools/nxvm/new_dos_probe.js` produces a COM image loaded at `CS:0100h`:
 
 ```text
 BA 0C 01       mov dx, 010ch

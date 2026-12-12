@@ -217,7 +217,9 @@ endforeach()
 # classifier and its maximum/preflight boundary mechanically visible.
 foreach(instruction_timing_s5_anchor IN ITEMS
     "x86_core_cpu_80386_secondary_source_instruction_cost"
-    "x86_core_cpu_80386_timing_zero_scan_count"
+    "X86_CORE_CPU_SOURCE_TIMING_DYNAMIC_BSF"
+    "X86_CORE_CPU_SOURCE_TIMING_DYNAMIC_BSR"
+    "data->result : operand_bytes \\* 8u - 1u - data->result"
     "X86_CORE_CPU_80386_SOURCE_MAXIMUM_TICKS 106u"
     "0xafu")
     instruction_timing_require("${instruction_timing_machine_text}" "${instruction_timing_s5_anchor}"

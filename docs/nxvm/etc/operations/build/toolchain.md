@@ -52,11 +52,11 @@ configuration, not a second source or product route.
 Windows GCC Ninja Release can use profile-guided optimization for the CPU
 instruction and Machine memory compilation units. Configure both normal Release
 trees first. Train each architecture with its own compiler and the synthetic
-repository workload. This requires Windows Python 3.9 or later.
+repository workload using CMake.
 
 ```cmd
-python tools/shared/train_core_pgo.py build/.ninja/gcc-x64-release build/.ninja/gcc-x64-release/core-pgo
-python tools/shared/train_core_pgo.py build/.ninja/gcc-x86-release build/.ninja/gcc-x86-release/core-pgo
+cmake "-DTREE=build/.ninja/gcc-x64-release" "-DDESTINATION=build/.ninja/gcc-x64-release/core-pgo" -P tools/shared/train_core_pgo.cmake
+cmake "-DTREE=build/.ninja/gcc-x86-release" "-DDESTINATION=build/.ninja/gcc-x86-release/core-pgo" -P tools/shared/train_core_pgo.cmake
 cmake -S . -B build/.ninja/gcc-x64-release "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=%CD%/build/.ninja/gcc-x64-release/core-pgo"
 cmake -S . -B build/.ninja/gcc-x86-release "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=%CD%/build/.ninja/gcc-x86-release/core-pgo"
 tools\build.cmd all --no-pause

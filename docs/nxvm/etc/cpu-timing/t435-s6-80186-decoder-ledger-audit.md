@@ -26,8 +26,8 @@ manifest gates from the repository root:
 cmake -S . -B build/t435-s6-p3 -G "MinGW Makefiles"
 cmake --build build/t435-s6-p3 --target core-machine-80186-decoder-inventory-runner -- -j1
 build/t435-s6-p3/core-machine-80186-decoder-inventory-runner.exe
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/Verify-80186TimingManifest.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/Verify-80186DecoderLedger.ps1
+node tools/nxvm/verify_later_cpu_timing_manifest.js 80186
+node tools/nxvm/verify_80186_decoder_ledger.js
 ```
 
 The first runner invokes `core_machine_cpu_instruction_lexeme_scan`; the P3

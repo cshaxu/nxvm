@@ -67,12 +67,17 @@ Template IDs and axes remain the compact authoring form, but B0 must emit the
 fully materialized record before a key can receive a result. Prefix bytes that
 do not change a legal semantic axis never create a separate key.
 
-S2's shared `Verify-CpuTimingManifestContract.ps1` materializes the provisional
+S2's shared `node tools/nxvm/cpu_timing_manifest.js --emit` materializes the provisional
 canonical inventory and rejects count/field/duplicate drift across all four
 profiles. Its `decoder-form:<key_id>` encoding and `not-observed` tick value
 are audit facts, not B0 results. B0 must replace that provisional descriptor
 with the registered decoder form and a real result record before it may mark
 any key conforming.
+
+S55 migration note: the current corpus includes the derived 8088 profile,
+for five profiles and 4,906 keys. The command uses stable ordinal key order;
+its fields remain equal to the retired PowerShell implementation. The counts
+below preserve the original S2 baseline.
 
 `Verify-CpuTimingResults.ps1 -ResultPath <file>` consumes that materialized
 3,316-key inventory and rejects a missing, duplicate, unknown, unallocated or

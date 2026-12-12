@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.23)
 foreach(name IN ITEMS PROJECT_ARTIFACT_PATH PROJECT_ARTIFACT_ARCHITECTURE
         DEPLOYED_PATH EXPECTED_BIOS OTHER_BIOS FONT_FILE SOURCE_ROOT)
     if(NOT DEFINED ${name})
@@ -5,9 +6,29 @@ foreach(name IN ITEMS PROJECT_ARTIFACT_PATH PROJECT_ARTIFACT_ARCHITECTURE
     endif()
 endforeach()
 
-include("${SOURCE_ROOT}/src/x86-nxvm/product/verify_artifact_architecture.cmake")
+set(output "${DEPLOYED_PATH}")
+cmake_path(ABSOLUTE_PATH output NORMALIZE)
+set(build_root "${SOURCE_ROOT}/build")
+cmake_path(NORMAL_PATH build_root)
+cmake_path(IS_PREFIX build_root "${output}" NORMALIZE in_build)
+if(NOT in_build)
+    message(FATAL_ERROR "Firmware integration requires a build-tree deployment path")
+endif()
+get_filename_component(output_parent "${output}" DIRECTORY)
+file(MAKE_DIRECTORY "${output_parent}")
+file(REAL_PATH "${output_parent}" resolved_parent)
+file(REAL_PATH "${build_root}" resolved_build)
+cmake_path(IS_PREFIX resolved_build "${resolved_parent}" NORMALIZE in_build)
+if(NOT in_build OR EXISTS "${output}" OR IS_SYMLINK "${output}")
+    message(FATAL_ERROR "Firmware integration deployment path is already in use or outside the build tree")
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}"
+    "-DINPUT=${PROJECT_ARTIFACT_PATH}" "-DOUTPUT=${output}"
+    "-DPROJECT_ARTIFACT_ARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}"
+    -P "${SOURCE_ROOT}/cmake/PublishProduct.cmake" COMMAND_ERROR_IS_FATAL ANY)
 file(SHA256 "${PROJECT_ARTIFACT_PATH}" built_hash)
-file(SHA256 "${DEPLOYED_PATH}" deployed_hash)
+file(SHA256 "${output}" deployed_hash)
+file(REMOVE "${output}")
 if(NOT built_hash STREQUAL deployed_hash)
     message(FATAL_ERROR "Deployed PC110 artifact differs from its built target")
 endif()

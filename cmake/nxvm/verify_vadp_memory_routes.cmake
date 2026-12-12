@@ -9,7 +9,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/memory_interface.c" core)
 foreach(required "x86_core_machine_install_memory_device_routes(adapter->machine"
     "x86_core_machine_remove_memory_device_routes(adapter->machine"
     "x86_core_machine_memory_inspect(context, address, destination, bytes)"
-    "x86_core_machine_memory_register_device_provider(memory"
+    "x86_core_machine_memory_register_device_route(memory, &routes[index], owner)"
     "x86_core_machine_memory_register_write_observer(memory"
     "memory->connect.device_provider_count = provider_count"
     "memory->connect.write_observer_count = observer_count")

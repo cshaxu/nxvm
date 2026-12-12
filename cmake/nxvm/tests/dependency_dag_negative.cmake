@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.23)
-if(NOT DEFINED PROJECT_SOURCE_DIR OR NOT DEFINED POWERSHELL_EXECUTABLE OR
+if(NOT DEFINED PROJECT_SOURCE_DIR OR
         NOT DEFINED WORK)
-    message(FATAL_ERROR "Project source, PowerShell and work roots are required.")
+    message(FATAL_ERROR "Project source and work roots are required.")
 endif()
 
 file(REMOVE_RECURSE "${WORK}")
@@ -14,9 +14,8 @@ file(WRITE "${WORK}/src/x86-nxvm/chips/probe/reverse.c"
 file(WRITE "${WORK}/src/app-probe/product/binding_interface.h" "\n")
 
 execute_process(
-    COMMAND "${POWERSHELL_EXECUTABLE}" -NoProfile -ExecutionPolicy Bypass
-        -File "${PROJECT_SOURCE_DIR}/tools/nxvm/Verify-DependencyDag.ps1"
-        -RepositoryRoot "${WORK}"
+    COMMAND "${CMAKE_COMMAND}" "-DREPOSITORY_ROOT=${WORK}"
+        -P "${PROJECT_SOURCE_DIR}/cmake/nxvm/verify_dependency_dag.cmake"
     RESULT_VARIABLE result
     OUTPUT_VARIABLE output
     ERROR_VARIABLE error)

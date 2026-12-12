@@ -44,7 +44,7 @@ endif()
 math(EXPR refresh_length "${entry_start} - ${refresh_start}")
 string(SUBSTRING "${execution_text}" ${refresh_start} ${refresh_length} refresh_text)
 string(FIND "${refresh_text}" "x86_core_cpu_timing_select(" timing_position)
-string(FIND "${refresh_text}" "ExecInt(context)" interrupt_position)
+string(FIND "${refresh_text}" "ExecInt(context, retired_sx)" interrupt_position)
 if(timing_position LESS 0 OR interrupt_position LESS timing_position)
     message(FATAL_ERROR "CPU timing must be selected before asynchronous interrupt entry")
 endif()
@@ -54,10 +54,18 @@ cpu_timing_seam_require_count("${timing_text}" "lib_i32 x86_core_cpu_timing_sele
     "cpu_timing.c must own one selector")
 cpu_timing_seam_require_count("${timing_text}"
     "context->timing_result.retirement_origin[ \t]*=[^=]" 3
-    "cpu_timing.c must own its two resets and one successful assignment")
+    "cpu_timing.c owns candidate reset, successful origin and compatibility attribution")
 cpu_timing_seam_require_count("${timing_text}"
-    "context->timing_result.retirement_origin[ \t]*=[ \t\r\n]*X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED" 2
-    "selector and candidate admission must clear stale timing origin")
+    "context->timing_result.retirement_origin[ \t]*=[ \t\r\n]*X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED" 1
+    "candidate admission must clear stale timing origin")
+cpu_timing_seam_require_count("${refresh_text}"
+    "context->timing_result = \\(x86_core_cpu_timing_result\\) \\{0\\}" 2
+    "execution scope and failed selection must clear the complete timing result")
+string(FIND "${refresh_text}" "context->timing_result = (x86_core_cpu_timing_result) {0}" clear_position)
+string(FIND "${refresh_text}" "_system_boundary(context)" boundary_position)
+if(boundary_position LESS clear_position)
+    message(FATAL_ERROR "Execution must clear timing before boundary handling")
+endif()
 cpu_timing_seam_require_count("${timing_text}"
     "context->timing_result.retirement_origin[ \t]*=[ \t]*origin" 1
     "successful selection must assign one final timing origin")

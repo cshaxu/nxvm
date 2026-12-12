@@ -44,7 +44,8 @@ endif()
 
 foreach(required "attachment->connect.set_a20"
     "x86_core_machine_signal_address_clear_mask(machine, clear_mask)"
-    "case X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK:")
+    ".fallback = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK"
+    "x86_core_machine_memory_register_device_route(memory, &routes[index], owner)")
     string(FIND "${kbc}${machine}${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core A20/fallback operation is missing ${required}")

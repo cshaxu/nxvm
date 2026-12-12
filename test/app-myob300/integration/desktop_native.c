@@ -1,0 +1,316 @@
+#include <windows.h>
+#include <tlhelp32.h>
+#include <psapi.h>
+#include <stdio.h>
+#include <wchar.h>
+
+#include "lib/types/types_interface.h"
+
+/* Native observation fixture for one owned child. JS owns media preparation,
+ * polling, PNG encoding and evidence. No desktop is ever switched to. The
+ * enclosing headless-run job owns forced process-tree termination. */
+typedef struct desktop_probe {
+    HDESK desktop;
+    PROCESS_INFORMATION child;
+    HANDLE input, output, sampled_thread;
+    HWND window;
+    wchar_t title[256];
+    const wchar_t *frame_path;
+    DWORD sampled_tid, sample_failures;
+    lib_uptr image_base;
+    double suspended_seconds;
+} desktop_probe;
+
+static lib_u64 ticks(FILETIME value)
+{
+    return ((lib_u64)value.dwHighDateTime << 32) | value.dwLowDateTime;
+}
+
+static double clock_seconds(void)
+{
+    LARGE_INTEGER counter, frequency;
+    if (!QueryPerformanceCounter(&counter) || !QueryPerformanceFrequency(&frequency)) return 0.0;
+    return (double)counter.QuadPart / (double)frequency.QuadPart;
+}
+
+static void json_text(const wchar_t *text)
+{
+    const int size = WideCharToMultiByte(CP_UTF8, 0, text, -1, NULL, 0, NULL, NULL);
+    char *bytes = size > 0 ? malloc((lib_size)size) : NULL;
+    putchar('"');
+    if (bytes && WideCharToMultiByte(CP_UTF8, 0, text, -1, bytes, size, NULL, NULL)) {
+        for (int index = 0; index < size - 1; ++index) {
+            const unsigned char value = (unsigned char)bytes[index];
+            if (value == '"' || value == '\\') { putchar('\\'); putchar(value); }
+            else if (value < 32u) printf("\\u%04x", (unsigned)value);
+            else putchar(value);
+        }
+    }
+    free(bytes);
+    putchar('"');
+}
+
+static BOOL CALLBACK visit_window(HWND window, LPARAM context)
+{
+    desktop_probe *probe = (desktop_probe *)context;
+    DWORD pid = 0u;
+    wchar_t title[256] = {0};
+    GetWindowThreadProcessId(window, &pid);
+    if (pid != probe->child.dwProcessId || !IsWindowVisible(window)) return TRUE;
+    GetWindowTextW(window, title, 256);
+    if (wcsncmp(title, L"MyOB300 (", 9u) != 0) return TRUE;
+    if (!probe->window) {
+        probe->window = window;
+        memcpy(probe->title, title, sizeof(title));
+        probe->title[255] = L'\0';
+    }
+    return TRUE;
+}
+
+static BOOL find_window(desktop_probe *probe)
+{
+    BOOL enumerated;
+    probe->window = NULL;
+    probe->title[0] = L'\0';
+    SetLastError(ERROR_SUCCESS);
+    enumerated = EnumDesktopWindows(probe->desktop, visit_window, (LPARAM)probe);
+    return enumerated || GetLastError() == ERROR_SUCCESS;
+}
+
+static BOOL counters(desktop_probe *probe)
+{
+    FILETIME created, exited, kernel, user;
+    ULONG64 cycles;
+    if (!GetProcessTimes(probe->child.hProcess, &created, &exited, &kernel, &user) ||
+            !QueryProcessCycleTime(probe->child.hProcess, &cycles)) return FALSE;
+    printf("{\"cpu_ms\":%.4f,\"cycles\":%llu}\n",
+        (double)(ticks(kernel) + ticks(user)) / 10000.0, (unsigned long long)cycles);
+    return TRUE;
+}
+
+static BOOL command(desktop_probe *probe, const char *text)
+{
+    for (lib_size index = 0u; index <= strlen(text); ++index) {
+        const wchar_t value = text[index] ? (wchar_t)(unsigned char)text[index] : L'\r';
+        for (int pressed = 1; pressed >= 0; --pressed) {
+            INPUT_RECORD event = {0};
+            DWORD count = 0u;
+            event.EventType = KEY_EVENT;
+            event.Event.KeyEvent.bKeyDown = pressed;
+            event.Event.KeyEvent.wRepeatCount = 1u;
+            event.Event.KeyEvent.wVirtualKeyCode = value == L'\r' ? VK_RETURN : 0u;
+            event.Event.KeyEvent.uChar.UnicodeChar = pressed ? value : L'\0';
+            if (!WriteConsoleInputW(probe->input, &event, 1u, &count) || count != 1u) return FALSE;
+        }
+    }
+    puts("{}");
+    return TRUE;
+}
+
+static BOOL capture(desktop_probe *probe)
+{
+    RECT rectangle;
+    HDC screen = NULL, dc = NULL;
+    HBITMAP bitmap = NULL;
+    HGDIOBJ previous = NULL;
+    BITMAPINFO info = {0};
+    void *pixels = NULL;
+    HANDLE file = INVALID_HANDLE_VALUE;
+    DWORD written = 0u, dimensions[2], count;
+    BOOL success = FALSE;
+
+    if (!find_window(probe) || !probe->window || !GetClientRect(probe->window, &rectangle)) return FALSE;
+    if (rectangle.right <= 0 || rectangle.right > 2048 || rectangle.bottom <= 0 || rectangle.bottom > 1536) {
+        puts("{\"frame\":false}");
+        return TRUE;
+    }
+    dimensions[0] = (DWORD)rectangle.right;
+    dimensions[1] = (DWORD)rectangle.bottom;
+    count = dimensions[0] * dimensions[1] * 4u;
+    screen = GetDC(probe->window);
+    if (!screen) goto done;
+    dc = CreateCompatibleDC(screen);
+    if (!dc) goto done;
+    info.bmiHeader.biSize = sizeof(info.bmiHeader);
+    info.bmiHeader.biWidth = rectangle.right;
+    info.bmiHeader.biHeight = -rectangle.bottom;
+    info.bmiHeader.biPlanes = 1u;
+    info.bmiHeader.biBitCount = 32u;
+    info.bmiHeader.biSizeImage = count;
+    bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, NULL, 0u);
+    if (!bitmap) goto done;
+    previous = SelectObject(dc, bitmap);
+    if (!previous || previous == HGDI_ERROR || !PrintWindow(probe->window, dc, 3u) || !GdiFlush()) goto done;
+    file = CreateFileW(probe->frame_path, GENERIC_WRITE, 0u, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE ||
+            !WriteFile(file, dimensions, sizeof(dimensions), &written, NULL) || written != sizeof(dimensions) ||
+            !WriteFile(file, pixels, count, &written, NULL) || written != count) goto done;
+    printf("{\"frame\":true,\"width\":%lu,\"height\":%lu,\"window\":\"%llu\"}\n",
+        (unsigned long)dimensions[0], (unsigned long)dimensions[1], (unsigned long long)(lib_uptr)probe->window);
+    success = TRUE;
+done:
+    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+    if (previous && previous != HGDI_ERROR) SelectObject(dc, previous);
+    if (bitmap) DeleteObject(bitmap);
+    if (dc) DeleteDC(dc);
+    if (screen) ReleaseDC(probe->window, screen);
+    return success;
+}
+
+#if defined(_WIN64)
+static BOOL select_thread(desktop_probe *probe)
+{
+    HANDLE snapshot;
+    THREADENTRY32 entry = {0};
+    lib_u64 best = 0u;
+    HMODULE modules[256];
+    DWORD needed = 0u;
+
+    if (!K32EnumProcessModules(probe->child.hProcess, modules, sizeof(modules), &needed) || needed == 0u) return FALSE;
+    probe->image_base = (lib_uptr)modules[0];
+    snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0u);
+    if (snapshot == INVALID_HANDLE_VALUE) return FALSE;
+    entry.dwSize = sizeof(entry);
+    for (BOOL available = Thread32First(snapshot, &entry); available; available = Thread32Next(snapshot, &entry)) {
+        HANDLE thread;
+        FILETIME created, exited, kernel, user;
+        lib_u64 cpu;
+        if (entry.th32OwnerProcessID != probe->child.dwProcessId) continue;
+        thread = OpenThread(THREAD_QUERY_INFORMATION | THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, FALSE, entry.th32ThreadID);
+        if (!thread) continue;
+        if (!GetThreadTimes(thread, &created, &exited, &kernel, &user)) { CloseHandle(thread); continue; }
+        cpu = ticks(kernel) + ticks(user);
+        if (!probe->sampled_thread || cpu > best) {
+            if (probe->sampled_thread) CloseHandle(probe->sampled_thread);
+            probe->sampled_thread = thread;
+            probe->sampled_tid = entry.th32ThreadID;
+            best = cpu;
+        } else CloseHandle(thread);
+    }
+    CloseHandle(snapshot);
+    return probe->sampled_thread != NULL;
+}
+#endif
+
+static BOOL sample_thread(desktop_probe *probe)
+{
+#if defined(_WIN64)
+    CONTEXT context = {0};
+    double begin;
+    BOOL sampled = FALSE;
+    if (!probe->sampled_thread && !select_thread(probe)) return FALSE;
+    begin = clock_seconds();
+    if (SuspendThread(probe->sampled_thread) == (DWORD)-1) {
+        ++probe->sample_failures;
+    } else {
+        context.ContextFlags = CONTEXT_CONTROL;
+        sampled = GetThreadContext(probe->sampled_thread, &context);
+        if (!sampled) ++probe->sample_failures;
+        if (ResumeThread(probe->sampled_thread) == (DWORD)-1) return FALSE;
+        probe->suspended_seconds += clock_seconds() - begin;
+    }
+    printf("{\"sampled\":%s,\"offset\":%lld,\"thread_id\":%lu,\"image_base\":%llu,\"failures\":%lu,\"suspended_seconds\":%.9f}\n",
+        sampled ? "true" : "false", sampled ? (long long)(context.Rip - probe->image_base) : 0ll,
+        (unsigned long)probe->sampled_tid, (unsigned long long)probe->image_base,
+        (unsigned long)probe->sample_failures, probe->suspended_seconds);
+    return TRUE;
+#else
+    (void)probe;
+    SetLastError(ERROR_NOT_SUPPORTED);
+    return FALSE;
+#endif
+}
+
+static BOOL start(desktop_probe *probe, const wchar_t *executable)
+{
+    wchar_t name[96], directory[32768], *separator;
+    STARTUPINFOW startup = {0};
+    double deadline;
+    if (wcslen(executable) >= sizeof(directory) / sizeof(directory[0])) return FALSE;
+    wcscpy(directory, executable);
+    separator = wcsrchr(directory, L'\\');
+    if (!separator) return FALSE;
+    *separator = L'\0';
+    swprintf(name, 96u, L"nxvm-ob300-%lu-%llu", (unsigned long)GetCurrentProcessId(), (unsigned long long)GetTickCount64());
+    probe->desktop = CreateDesktopW(name, NULL, NULL, 0u, 0x01ffu, NULL);
+    if (!probe->desktop) return FALSE;
+    startup.cb = sizeof(startup);
+    startup.lpDesktop = name;
+    if (!CreateProcessW(executable, NULL, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, directory, &startup, &probe->child)) return FALSE;
+    FreeConsole();
+    deadline = clock_seconds() + 10.0;
+    while (!AttachConsole(probe->child.dwProcessId)) {
+        if (clock_seconds() >= deadline || WaitForSingleObject(probe->child.hProcess, 0u) == WAIT_OBJECT_0) return FALSE;
+        Sleep(20u);
+    }
+    probe->input = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
+    probe->output = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
+    return probe->input != INVALID_HANDLE_VALUE && probe->output != INVALID_HANDLE_VALUE;
+}
+
+static BOOL close_probe(desktop_probe *probe)
+{
+    BOOL success = TRUE;
+    if (probe->sampled_thread) CloseHandle(probe->sampled_thread);
+    if (probe->child.hProcess && WaitForSingleObject(probe->child.hProcess, 0u) != WAIT_OBJECT_0) {
+        success = TerminateProcess(probe->child.hProcess, 1u) && WaitForSingleObject(probe->child.hProcess, 10000u) == WAIT_OBJECT_0;
+    }
+    if (probe->input && probe->input != INVALID_HANDLE_VALUE) CloseHandle(probe->input);
+    if (probe->output && probe->output != INVALID_HANDLE_VALUE) CloseHandle(probe->output);
+    if (probe->child.hThread) CloseHandle(probe->child.hThread);
+    if (probe->child.hProcess) CloseHandle(probe->child.hProcess);
+    FreeConsole();
+    if (probe->desktop && !CloseDesktop(probe->desktop)) success = FALSE;
+    return success;
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    desktop_probe probe = {0};
+    char request[128];
+    const char *operation = "startup";
+    BOOL success = FALSE;
+    if (argc != 3) return 2;
+    setvbuf(stdout, NULL, _IONBF, 0u);
+    probe.frame_path = argv[2];
+    if (!start(&probe, argv[1])) goto done;
+    printf("{\"pid\":%lu,\"pointer_bits\":%u}\n", (unsigned long)probe.child.dwProcessId, (unsigned)(sizeof(void *) * 8u));
+    success = TRUE;
+    while (fgets(request, sizeof(request), stdin)) {
+        request[strcspn(request, "\r\n")] = '\0';
+        operation = request;
+        if (strcmp(request, "close") == 0) break;
+        if (strcmp(request, "status") == 0) {
+            if (!find_window(&probe)) { success = FALSE; break; }
+            printf("{\"alive\":%s,\"window\":\"%llu\",\"title\":",
+                WaitForSingleObject(probe.child.hProcess, 0u) == WAIT_OBJECT_0 ? "false" : "true",
+                (unsigned long long)(lib_uptr)probe.window);
+            json_text(probe.title); puts("}");
+        } else if (strcmp(request, "console") == 0) {
+            wchar_t text[16384];
+            DWORD count = 0u;
+            if (!ReadConsoleOutputCharacterW(probe.output, text, 16383u, (COORD){0, 0}, &count)) { success = FALSE; break; }
+            text[count] = L'\0';
+            printf("{\"text\":"); json_text(text); puts("}");
+        } else if (strcmp(request, "counters") == 0) success = counters(&probe);
+        else if (strcmp(request, "capture") == 0) success = capture(&probe);
+        else if (strcmp(request, "sample") == 0) success = sample_thread(&probe);
+        else if (strcmp(request, "enter") == 0) {
+            success = find_window(&probe) && probe.window &&
+                PostMessageW(probe.window, WM_KEYDOWN, VK_RETURN, 1 | (0x1c << 16)) &&
+                PostMessageW(probe.window, WM_KEYUP, VK_RETURN, (LPARAM)(1u | (0x1cu << 16) | (3u << 30)));
+            if (success) puts("{}");
+        } else if (strcmp(request, "wait-exit") == 0) {
+            DWORD code;
+            success = WaitForSingleObject(probe.child.hProcess, 10000u) == WAIT_OBJECT_0 && GetExitCodeProcess(probe.child.hProcess, &code);
+            if (success) printf("{\"exit_code\":%lu}\n", (unsigned long)code);
+        } else if (strcmp(request, "start") == 0 || strcmp(request, "pause") == 0 ||
+                strcmp(request, "resume") == 0 || strcmp(request, "exit") == 0) success = command(&probe, request);
+        else { SetLastError(ERROR_INVALID_PARAMETER); success = FALSE; }
+        if (!success) break;
+    }
+done:
+    if (!success) fprintf(stderr, "Native desktop observation failed during %s: %lu\n", operation, (unsigned long)GetLastError());
+    if (!close_probe(&probe)) { fprintf(stderr, "Private desktop cleanup failed\n"); success = FALSE; }
+    return success ? 0 : 1;
+}

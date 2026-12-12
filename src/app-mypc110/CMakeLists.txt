@@ -109,8 +109,7 @@ if(COMMAND nxvm_require_manifest)
     endif()
     set(artifact_name "mypc110_${PROJECT_ARTIFACT_ARCHITECTURE}.exe")
     ibmpc_add_product(mypc110 "${CMAKE_CURRENT_SOURCE_DIR}/main.c"
-        "${artifact_name}" "${PROJECT_ARTIFACT_ARCHITECTURE}"
-        "${CMAKE_SOURCE_DIR}/assets/mypc110" mypc110-product)
+        "${PROJECT_ARTIFACT_ARCHITECTURE}" mypc110-product)
     target_compile_definitions(mypc110 PRIVATE MYPC110_PRODUCT_NAME="MyPC110")
     set_target_properties(mypc110 PROPERTIES MYPC110_ARTIFACT_NAME "${artifact_name}"
         MYPC110_DSTN_BIOS_PATH "${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-dstn-derived/firmware/pc110-dstn-derived-2026-07-27.rom"

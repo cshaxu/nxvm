@@ -22,19 +22,28 @@ if(NOT project_real_exception_retired_helper EQUAL -1)
         "The superseded parallel real-delivery helper remains.")
 endif()
 
-string(FIND "${project_real_exception_cpu_text}" "static void ExecFinal(x86_core_cpu_execution_context *context)
-{"
+# The cold delivery body is shared by ExecFinal; classification remains there,
+# while ExecFinal owns lock completion and the sole dispatch to that body.
+string(FIND "${project_real_exception_cpu_text}" "static void x86_core_cpu_execution_deliver_exception(
+"
     project_real_exception_final_start)
-string(FIND "${project_real_exception_cpu_text}" "static void ExecIns("
+string(FIND "${project_real_exception_cpu_text}" "static lib_u8 *_nec_byte_register("
     project_real_exception_final_end)
 if(project_real_exception_final_start EQUAL -1 OR project_real_exception_final_end EQUAL -1 OR
         project_real_exception_final_end LESS project_real_exception_final_start)
-    message(FATAL_ERROR "could not locate the ExecFinal body.")
+    message(FATAL_ERROR "could not locate the exception delivery and ExecFinal bodies.")
 endif()
 math(EXPR project_real_exception_final_length
     "${project_real_exception_final_end} - ${project_real_exception_final_start}")
 string(SUBSTRING "${project_real_exception_cpu_text}" ${project_real_exception_final_start}
     ${project_real_exception_final_length} project_real_exception_final_text)
+string(REGEX MATCHALL "x86_core_cpu_execution_deliver_exception\\(context, next_eip\\)"
+    delivery_calls "${project_real_exception_final_text}")
+list(LENGTH delivery_calls delivery_count)
+if(NOT delivery_count EQUAL 1 OR NOT project_real_exception_final_text MATCHES
+        "static void ExecFinal\\(x86_core_cpu_execution_context \\*context\\)")
+    message(FATAL_ERROR "ExecFinal must retain one exception-delivery dispatch.")
+endif()
 string(REGEX MATCHALL
     "vector = _e_exception_vector\\(context, active\\)"
     project_real_exception_primary_classification "${project_real_exception_final_text}")

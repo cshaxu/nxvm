@@ -13,9 +13,9 @@ cannot change a key's source rule, level, status, batch or regression ID.
 Run:
 
 ```text
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/Verify-80186TimingManifest.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/Verify-80186DecoderLedger.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/Verify-80186TimingResults.ps1 -ResultPath <real-result.json>
+node tools/nxvm/verify_later_cpu_timing_manifest.js 80186
+node tools/nxvm/verify_80186_decoder_ledger.js
+node tools/nxvm/verify_cpu_timing_results.js 80186 <generated-catalog.inc> <real-result.json>
 ```
 
 before every 80186 tracker-changing P.  The verifier rejects duplicate keys,

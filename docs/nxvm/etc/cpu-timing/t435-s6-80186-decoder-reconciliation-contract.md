@@ -52,7 +52,7 @@ P2 alone does not claim `I186-DECODER-LEDGER-ZERO-DIFFERENCE:PASS`.
 
 ## P3 recipe/key reconciliation
 
-`tools/Verify-80186DecoderLedger.ps1` expands all 279 S2 base keys, requires a
+`tools/nxvm/verify_80186_decoder_ledger.js` expands all 279 S2 base keys, requires a
 Table 2-9 primary or Table 1-16 supplemental source rule for each one, assigns
 a legal representative 80186 opcode/ModR/M recipe, and checks that recipe
 against the P2 matrix emitted by the real lexical decoder.  The verifier also
