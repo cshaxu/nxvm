@@ -1918,3 +1918,10 @@ failed the crossing re-read control. Select the explicit range check
 for S75 and verify its mixed x64 timing there. No production or release
 changes. Reviewed 80 temporary files and removed 21,767,245 bytes.
 S72 closed, T594 open.
+
+## S73 Wide invalidation
+
+[Range comparison](../etc/evidence/t594-s73-range.md) selected the
+empty-set guard for S75. Both widths matched all context vectors.
+Retain the routing contract. Removed 135 reviewed temporary files
+(18,699,266 bytes). No production change. S73 closed, T594 open.

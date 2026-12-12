@@ -111,7 +111,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S70 | Diagnose first-row mismatch in PC110 capture | Accepted [native capture controls](../etc/evidence/t594-s70-capture.md). Full CRC gates unchanged. |
 | S71 | Attribute repeated CPU work before DOS | Accepted [fixed phase attribution](../etc/evidence/t594-s71-dispatch.md). Prioritize instruction byte reuse and range invalidation. |
 | S72 | Prove instruction record reuse | Accepted [dual-width comparison](../etc/evidence/t594-s72-record.md). Select A for S75 with matched omission control. |
-| S73 | Reduce range invalidation work | Planned. Count occupied sets and audit SMM routing. |
+| S73 | Reduce range invalidation work | Accepted [range comparison](../etc/evidence/t594-s73-range.md). Select skip for S75. |
 | S74 | Audit repeated decode reuse | Planned. Preserve fetch and fault boundaries. |
 | S75 | Integrate proven CPU reductions | Planned. Verify the combined source and release all products. |
 

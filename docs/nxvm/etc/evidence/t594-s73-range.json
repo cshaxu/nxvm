@@ -1,0 +1,521 @@
+{
+  "base": "ae41a03a0",
+  "scripts": {
+    "once.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ns=(d/'range.py').read_text()\na=s.index('    const lib_u32 lines =')\nb=s.index(\"\\n    }\\n}\\n\\n'''\",a)\ns=s[:a]+'''    const lib_u32 span = last - first;\n    const lib_u32 lines = span / 16u + 1u;\n    const lib_u32 sets = lines < X86_CPU_CACHE_SETS ? lines : X86_CPU_CACHE_SETS;\n    for (lib_u32 index = 0u; index < sets; ++index) {\n        const lib_u32 set = ((first >> 4u) + index) & (X86_CPU_CACHE_SETS - 1u);\n        lib_u8 valid = context->cache_valid[set];\n        if (!valid) continue;\n        for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way) {\n            const lib_u32 address = context->cache[set][way].tag | (set << 4u);\n            if (address - first <= span) valid &= ~(1u << way);\n        }\n        context->cache_valid[set] = valid;'''+s[b:]\nexec(s.replace(\"range.patch\",\"once.patch\").replace(\"ranges.json\",\"once.json\").replace(\"d/(w+'.exe')\",\"d/(w+'once.exe')\"))\n",
+    "range.py": "from pathlib import Path\nimport subprocess as sp,difflib,hashlib,json\nd=Path(__file__).resolve().parent\np=Path('src/x86-core/cpu/cpu_instructions.c')\ns=p.read_text()\norig=s[s.index('static void _kma_invalidate_cache_range('):s.index('void x86_core_cpu_signal_cache_write(')]\nnew=orig[:orig.index('    lib_u64 end, remaining;')]+'''    if (context == LIB_NULL || bytes == 0u ||\n        context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX) return;\n    x86_core_cpu_bus_invalidate(context);\n\n    const lib_u32 first = physical & ~15u;\n    const lib_u32 last = bytes - 1u > LIB_UINT32_MAX - physical ?\n        LIB_UINT32_MAX : physical + (lib_u32)(bytes - 1u);\n    /* Consecutive lines visit every set once before the index repeats. */\n    const lib_u32 lines = (last - first) / 16u + 1u;\n    for (lib_u32 index = 0u; index < lines && index < X86_CPU_CACHE_SETS; ++index) {\n        const lib_u32 set = ((first >> 4u) + index) & (X86_CPU_CACHE_SETS - 1u);\n        if (!context->cache_valid[set]) continue;\n        for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way) {\n            const lib_u32 address = context->cache[set][way].tag | (set << 4u);\n            if (address >= first && address <= last)\n                context->cache_valid[set] &= ~(1u << way);\n        }\n    }\n}\n\n'''\nafter=s.replace(orig,new)\nassert after!=s\n(d/'range.patch').write_text(''.join(difflib.unified_diff(s.splitlines(True),after.splitlines(True),'a/'+p.as_posix(),'b/'+p.as_posix())),newline='\\n')\nbus=Path('src/x86-core/cpu/cpu_bus.c').read_text()\nbus=bus[bus.index('void x86_core_cpu_bus_invalidate('):bus.index('void x86_core_cpu_bus_prepare_read(')]\n(d/'pair.h').write_text('#include \"x86-core/cpu/cpu_instructions.h\"\\n'+bus+orig.replace('_kma_invalidate_cache_range','baseline')+new.replace('_kma_invalidate_cache_range','candidate'),newline='\\n')\noutput={'base':'ae41a03a0','candidate':hashlib.sha256(after.encode()).hexdigest()}\nfor w in ['x64','x86']:\n tree=Path('build/.ninja/gcc-'+w+'-release')\n gcc=next(l.split('=',1)[1] for l in (tree/'CMakeCache.txt').read_text().splitlines() if l.startswith('CMAKE_C_COMPILER:'))\n exe=d/(w+'.exe')\n sp.run([gcc,'-std=c11','-O3','-Wall','-Wextra','-Werror','-I'+str(Path('src').resolve()),d/'range.c','-o',exe],check=True,timeout=240,creationflags=sp.CREATE_NO_WINDOW)\n output[w]=[]\n for mode in ['check','base','candidate','candidate','base']:\n  result=sp.check_output([exe,mode],timeout=70,creationflags=sp.CREATE_NO_WINDOW,text=True)\n  print(w,mode,result.strip())\n  output[w].append([mode,result.strip()])\n (d/'ranges.json').write_text(json.dumps(output,indent=2)+'\\n',newline='\\n')\n",
+    "receipt.py": "import json,hashlib\nfrom pathlib import Path\nd=Path(__file__).resolve().parent\ns=Path('src/x86-core/cpu/cpu_instructions.c').read_text()\nq={'base':'ae41a03a0','scripts':{f.name:f.read_text() for f in [*sorted(d.glob('*.py')),d/'range.c'] if f.name!='observer.py'},'observer':json.loads((d/'times.json').read_text())['pin-count'],'counts':[list(map(int,l.split())) for l in (d/'pin-count/product/assets/mypc110/counts.txt').read_text().splitlines()],'variants':{},'patch':(d/'skip.patch').read_text()}\nu,v=q['counts'][:2]\ndelta=[y-x for x,y in zip(u,v)]\nprint(delta,delta[8]+delta[14],(delta[8]+delta[14])/6797568)\nfor n in ['range','span','once','tag','skip','wide']:\n r=json.loads((d/('ranges.json' if n=='range' else n+'.json')).read_text())\n h=(d/(n+'.patch')).read_text().splitlines()[3:]\n a='\\n'.join(x[1:] for x in h if not x.startswith('+'))\n b='\\n'.join(x[1:] for x in h if not x.startswith('-'))\n assert s.count(a)==1 and hashlib.sha256(s.replace(a,b).encode()).hexdigest()==r['candidate'],n\n for w in ['x64','x86']:\n  assert r[w][0][1]=='32768 context pairs matched'\n  rows=[[list(map(int,l.split())) for l in t.splitlines()[1:]] for k,t in r[w][1:]]\n  assert len(rows)==4 and len(set(str([z[:2]+z[3:] for z in row]) for row in rows))==1\n  print(n,w,[( (x[2]+y[2])/2,(j[2]+k[2])/2 ) for x,j,k,y in zip(*rows)])\n q['variants'][n]=r\nPath('docs/nxvm/etc/evidence/t594-s73-range.json').write_text(json.dumps(q,indent=2)+'\\n',newline='\\n')\n",
+    "skip.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ncode=(d/'range.py').read_text()\nexec(code[:code.index('new=orig')])\nk=orig.index('        for (lib_u8 way',orig.index('    } else {'))\ne=orig.index('\\n    }\\n}',k)\nnew=orig[:k].rstrip()+' {\\n            if (!context->cache_valid[set]) continue;\\n'+'\\n'.join('    '+v for v in orig[k:e].splitlines())+'\\n        }'+orig[e:]\nexec(code[code.index('after=s.replace'):].replace(\"range.patch\",\"skip.patch\").replace(\"ranges.json\",\"skip.json\").replace(\"d/(w+'.exe')\",\"d/(w+'skip.exe')\"))\n",
+    "span.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ns=(d/'range.py').read_text()\ns=s.replace(\"const lib_u32 lines = (last - first) / 16u + 1u;\",\"const lib_u32 span = last - first;\\n    const lib_u32 lines = span / 16u + 1u;\").replace(\"address >= first && address <= last\",\"address - first <= span\").replace(\"range.patch\",\"span.patch\").replace(\"ranges.json\",\"span.json\").replace(\"d/(w+'.exe')\",\"d/(w+'span.exe')\")\nexec(s)\n",
+    "tag.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ns=(d/'range.py').read_text()\na=s.index('    const lib_u32 lines =')\nb=s.index(\"\\n    }\\n}\\n\\n'''\",a)\ns=s[:a]+'''    const lib_u32 span = last - first;\n    const lib_u32 lines = span / 16u + 1u;\n    const lib_u32 sets = lines < X86_CPU_CACHE_SETS ? lines : X86_CPU_CACHE_SETS;\n    for (lib_u32 index = 0u; index < sets; ++index) {\n        const lib_u32 set = ((first >> 4u) + index) & (X86_CPU_CACHE_SETS - 1u);\n        if (!context->cache_valid[set]) continue;\n        const lib_u32 base = first - (set << 4u);\n        for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way)\n            if (context->cache[set][way].tag - base <= span)\n                context->cache_valid[set] &= ~(1u << way);'''+s[b:]\nexec(s.replace(\"range.patch\",\"tag.patch\").replace(\"ranges.json\",\"tag.json\").replace(\"d/(w+'.exe')\",\"d/(w+'tag.exe')\"))\n",
+    "trace.py": "import json\nfrom pathlib import Path\nbasecode=json.loads(Path('docs/nxvm/etc/evidence/t594-s68-post.json').read_text())['probe.py']\nexec(basecode[:basecode.index(\"s='#include\")])\ns='''#include <stdio.h>\nstatic unsigned long qround,qrange[4][7],qmem[5];\nextern unsigned long qroute[4];\n'''+Path(src).read_text()\ndef repl(a,b):\n global s\n assert s.count(a)==1,a\n s=s.replace(a,b)\na='    if ((end - (physical & ~15u)) / 16u < X86_CPU_CACHE_SETS) {'\nrepl(a,'''    unsigned kind=((end-(physical&~15u))/16u<X86_CPU_CACHE_SETS)?0:\n        (physical==0x30000 && bytes==65536)?(context->smm_active?1:2):3;\n    ++qrange[kind][0];\n'''+a)\na='    for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way)'\ni=s.index('static void _kma_invalidate_cache_range(')\nj=s.index('void x86_core_cpu_signal_cache_write',i)\npiece=s[i:j]\nassert piece.count(a)==2\npiece=piece.replace(a,'    ++qrange[kind][1+__builtin_popcount(context->cache_valid[set])];\\n        '+a,1)\npiece=piece.replace('++set)\\n        for','++set) {\\n        ++qrange[kind][1+__builtin_popcount(context->cache_valid[set])];\\n        for').replace('        }\\n    }\\n}\\n','        }\\n        }\\n    }\\n}\\n')\ns=s[:i]+piece+s[j:]\na='    _execution_refresh(context);'\nrepl(a,a+r'''\n    if(++qround==8388608||qround==16252928||qround==35127296||qround==68157440){\n        FILE *q=fopen(\"counts.txt\",\"a\");\n        if(q){\n            fprintf(q,\"%lu\",qround);\n            for(unsigned i=0;i<4;i++)for(unsigned k=0;k<6;k++)fprintf(q,\" %lu\",qrange[i][k]);\n            for(unsigned k=0;k<4;k++)fprintf(q,\" %lu\",qroute[k]);\n            fprintf(q,\"\\n\");fclose(q);\n        }\n    }''')\nobj=build(src,s)\nm='src/x86-core/machine/memory.c'\ns='unsigned long qroute[4];\\n'+Path(m).read_text()\na='    *out_address = reset_fetch ? physical : x86_core_machine_memory_decode_address(ram, physical);'\nrepl(a,'''    if(physical>=0x30000 && physical<0x40000)++qroute[check_fill?1:0];\n'''+a)\na='        lib_status status = x86_core_machine_memory_route_resolve(ram, first + byte,'\nrepl(a,'''        if(first>=0x30000 && first<0x40000)++qroute[byte?3:2];\n'''+a)\nmobj=build(m,s)\nexec(orig[orig.index(\"exe=D/\"):].replace(\"run(link)\",\"link.insert(link.index('-o'),mobj)\\nrun(link)\").replace(\"pin-fdc\",\"pin-count\"))\n\n",
+    "wide.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ncode=(d/'skip.py').read_text()\nexec(code[:code.index('exec(code[code.index')])\nnew=new.replace('    } else {\\n','''    } else {\n        const lib_u32 first = physical & ~15u;\n        const lib_u32 last = (lib_u32)(end - 1u);\n''').replace('(lib_u64)address < end && (lib_u64)address + 16u > physical','address >= first && address <= last')\nexec(code[code.index('after=s.replace'):].replace(\"range.patch\",\"wide.patch\").replace(\"ranges.json\",\"wide.json\").replace(\"d/(w+'.exe')\",\"d/(w+'wide.exe')\"))\n",
+    "range.c": "#include <stdio.h>\n#include <string.h>\n#include <time.h>\n#include \"pair.h\"\nstatic unsigned seed=73;\nstatic unsigned next(void){seed=seed*1664525u+1013904223u;return seed;}\nstatic x86_core_cpu_execution_context a,b;\ntypedef void (*invalidate_fn)(x86_core_cpu_execution_context*,lib_u32,lib_size);\nstatic int check(void){\n    const lib_size sizes[]={0,1,2,4,15,16,17,2032,2033,2047,2048,2049,4096,65536,0x7fffffffu,0xffffffffu,~(lib_size)0};\n    const unsigned places[]={0,1,15,16,2031,2032,2047,2048,0x30000,0xfffff7ffu,0xfffff800u,0xfffffff0u,0xffffffffu};\n    for(unsigned i=0;i<32768;i++){\n        unsigned start=i%3?places[(i/3)%13]:next();\n        lib_size size=i%5?sizes[(i/39)%17]:next();\n        if(i%11==0)size=next()%4096;\n        a.cpu_profile=i%37?X86_CORE_CPU_PROFILE_80486SX:X86_CORE_CPU_PROFILE_80386;\n        a.preview_mode=i%41==0;\n        a.bus_timing.count=i%5;a.bus_timing.head=i%4;\n        for(unsigned w=0;w<4;w++)a.bus_timing.writes[w].cache_hit=1;\n        for(unsigned s=0;s<128;s++){\n            a.cache_valid[s]=(i+s)&15;\n            a.cache_lru[s]=next()>>29;\n            for(unsigned w=0;w<4;w++){\n                unsigned tag=(w==0?start:w==1?start+(unsigned)size-1:w==2?(i%2?0:0xffffffffu):next());\n                a.cache[s][w].tag=tag&0xfffff800u;\n                a.cache[s][w].data[0]=next();\n            }\n        }\n        memcpy(&b,&a,sizeof a);\n        baseline(&a,start,size);\n        candidate(&b,start,size);\n        if(memcmp(&a,&b,sizeof a)){printf(\"mismatch %u %x %llu\\n\",i,start,(unsigned long long)size);return 1;}\n    }\n    puts(\"32768 context pairs matched\");return 0;\n}\nstatic void bench(invalidate_fn f,unsigned width,unsigned occupancy,unsigned n){\n    a.cpu_profile=X86_CORE_CPU_PROFILE_80486SX;\n    unsigned sum=0;\n    for(unsigned s=0;s<128;s++){\n        a.cache_valid[s]=s<occupancy?15:0;\n        for(unsigned w=0;w<4;w++)a.cache[s][w].tag=0x100000u+w*2048u;\n    }\n    clock_t begin=clock();\n    for(unsigned i=0;i<n;i++){\n        f(&a,0x30000u+(i&15),width);\n        sum+=a.cache_valid[i&127u];\n    }\n    printf(\"%u %u %u %u\\n\",width,occupancy,(unsigned)(clock()-begin),sum);\n}\nint main(int argc,char **argv){\n    if(argc<2)return 1;\n    if(!strcmp(argv[1],\"check\"))return check();\n    invalidate_fn f=argv[1][0]=='b'?baseline:candidate;\n    printf(\"clock=%lu\\n\",(unsigned long)CLOCKS_PER_SEC);\n    bench(f,65536,0,400000);\n    bench(f,65536,16,400000);\n    bench(f,65536,128,400000);\n    bench(f,1,128,16000000);\n    bench(f,4,0,16000000);\n    return 0;\n}\n"
+  },
+  "observer": {
+    "input_sha256": {
+      "exe": "6e0def1a959ebb97c91acf377fb39a732c514113952481c653709447dbb30075",
+      "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+      "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+      "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+      "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+    },
+    "probe_sha256": "9270eb218f2841577e9e3094ab6652350238d2df999a5bf61f8a85a68533a560",
+    "inputs_unchanged": true,
+    "pause_resume_exit": true,
+    "initial": {
+      "16120": 31.25,
+      "6256": 0.0,
+      "26052": 0.0,
+      "22372": 31.25,
+      "19472": 0.0,
+      "18912": 0.0,
+      "30008": 0.0,
+      "5508": 0.0
+    },
+    "dos": {
+      "wall_ms": 23817,
+      "cpu_ms": 23203.125,
+      "cycles": 46318321547,
+      "width": 640,
+      "height": 400,
+      "crc": "67ceedb2",
+      "title": "MyPC110 (Running)",
+      "nonuniform": true,
+      "threads": {
+        "16120": 31.25,
+        "6256": 0.0,
+        "26052": 0.0,
+        "22372": 31.25,
+        "19472": 0.0,
+        "18912": 0.0,
+        "30008": 23062.5,
+        "20776": 109.375,
+        "18708": 125.0,
+        "15620": 0.0,
+        "19108": 0.0,
+        "31380": 0.0,
+        "7316": 0.0,
+        "10200": 0.0,
+        "25732": 0.0,
+        "11208": 0.0,
+        "21540": 0.0,
+        "12616": 0.0,
+        "4604": 0.0,
+        "30048": 0.0,
+        "31024": 0.0,
+        "8336": 0.0
+      }
+    },
+    "pen": {
+      "wall_ms": 42268,
+      "cpu_ms": 41281.25,
+      "cycles": 82220806713,
+      "width": 640,
+      "height": 475,
+      "crc": "68a22286",
+      "title": "MyPC110 (Running)",
+      "nonuniform": true,
+      "threads": {
+        "16120": 31.25,
+        "6256": 0.0,
+        "26052": 0.0,
+        "22372": 31.25,
+        "19472": 0.0,
+        "18912": 0.0,
+        "30008": 41046.875,
+        "20776": 171.875,
+        "18708": 140.625,
+        "15620": 0.0,
+        "19108": 0.0,
+        "31380": 0.0,
+        "7316": 0.0,
+        "10200": 0.0,
+        "25732": 0.0,
+        "21540": 0.0,
+        "12616": 0.0,
+        "4604": 15.625,
+        "30048": 0.0,
+        "31024": 0.0,
+        "8336": 0.0
+      }
+    }
+  },
+  "counts": [
+    [
+      8388608,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      656,
+      68059,
+      15272,
+      637,
+      0,
+      0,
+      657,
+      68214,
+      15246,
+      636,
+      0,
+      0,
+      56,
+      7168,
+      0,
+      0,
+      0,
+      0,
+      569401,
+      222602,
+      222602,
+      0
+    ],
+    [
+      16252928,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      27209,
+      2749912,
+      705650,
+      27190,
+      0,
+      0,
+      27210,
+      2750067,
+      705624,
+      27189,
+      0,
+      0,
+      56,
+      7168,
+      0,
+      0,
+      0,
+      0,
+      14031948,
+      8958677,
+      8958677,
+      0
+    ],
+    [
+      35127296,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      27257,
+      2753105,
+      706755,
+      27625,
+      451,
+      960,
+      27259,
+      2753359,
+      706756,
+      27626,
+      451,
+      960,
+      59,
+      7458,
+      82,
+      8,
+      4,
+      0,
+      14069436,
+      8986491,
+      8986491,
+      0
+    ],
+    [
+      68157440,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      27308,
+      2753121,
+      706816,
+      27980,
+      711,
+      6796,
+      27310,
+      2753375,
+      706817,
+      27981,
+      711,
+      6796,
+      59,
+      7458,
+      82,
+      8,
+      4,
+      0,
+      15310932,
+      9006912,
+      9006912,
+      53475
+    ]
+  ],
+  "variants": {
+    "range": {
+      "base": "ae41a03a0",
+      "candidate": "088a32a76aec5ba61b6d03d649e5073e1d24b1219ac7e608bcdbb6b1048e805c",
+      "x64": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 214 0\n65536 16 226 750000\n65536 128 206 6000000\n1 128 159 240000000\n4 0 187 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 94 0\n65536 16 104 750000\n65536 128 236 6000000\n1 128 169 240000000\n4 0 129 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 74 0\n65536 16 105 750000\n65536 128 235 6000000\n1 128 175 240000000\n4 0 110 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 155 0\n65536 16 118 750000\n65536 128 116 6000000\n1 128 91 240000000\n4 0 110 0"
+        ]
+      ],
+      "x86": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 242 0\n65536 16 256 750000\n65536 128 210 6000000\n1 128 193 240000000\n4 0 274 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 45 0\n65536 16 78 750000\n65536 128 292 6000000\n1 128 186 240000000\n4 0 140 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 55 0\n65536 16 80 750000\n65536 128 295 6000000\n1 128 141 240000000\n4 0 142 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 194 0\n65536 16 242 750000\n65536 128 245 6000000\n1 128 249 240000000\n4 0 250 0"
+        ]
+      ]
+    },
+    "span": {
+      "base": "ae41a03a0",
+      "candidate": "59d2a6660076cf9a191f75032cf57c4386f3689de88547c1bc316c040e239d31",
+      "x64": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 200 0\n65536 16 182 750000\n65536 128 194 6000000\n1 128 129 240000000\n4 0 160 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 69 0\n65536 16 80 750000\n65536 128 214 6000000\n1 128 134 240000000\n4 0 103 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 68 0\n65536 16 97 750000\n65536 128 220 6000000\n1 128 175 240000000\n4 0 112 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 212 0\n65536 16 194 750000\n65536 128 225 6000000\n1 128 156 240000000\n4 0 173 0"
+        ]
+      ],
+      "x86": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 244 0\n65536 16 260 750000\n65536 128 258 6000000\n1 128 222 240000000\n4 0 267 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 54 0\n65536 16 94 750000\n65536 128 286 6000000\n1 128 191 240000000\n4 0 129 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 58 0\n65536 16 76 750000\n65536 128 289 6000000\n1 128 175 240000000\n4 0 126 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 226 0\n65536 16 250 750000\n65536 128 243 6000000\n1 128 218 240000000\n4 0 246 0"
+        ]
+      ]
+    },
+    "once": {
+      "base": "ae41a03a0",
+      "candidate": "758cf63dcee02fc2268889bb197334251bef13528fab73dd5ee3dcbb0d157ce8",
+      "x64": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 154 0\n65536 16 171 750000\n65536 128 195 6000000\n1 128 143 240000000\n4 0 168 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 68 0\n65536 16 92 750000\n65536 128 249 6000000\n1 128 171 240000000\n4 0 108 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 60 0\n65536 16 88 750000\n65536 128 243 6000000\n1 128 173 240000000\n4 0 125 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 195 0\n65536 16 199 750000\n65536 128 185 6000000\n1 128 141 240000000\n4 0 179 0"
+        ]
+      ],
+      "x86": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 214 0\n65536 16 219 750000\n65536 128 220 6000000\n1 128 215 240000000\n4 0 257 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 54 0\n65536 16 104 750000\n65536 128 257 6000000\n1 128 198 240000000\n4 0 133 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 66 0\n65536 16 88 750000\n65536 128 267 6000000\n1 128 175 240000000\n4 0 105 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 259 0\n65536 16 220 750000\n65536 128 197 6000000\n1 128 171 240000000\n4 0 245 0"
+        ]
+      ]
+    },
+    "tag": {
+      "base": "ae41a03a0",
+      "candidate": "9b05f483621eb3824a79dc8caf58fc9112d226f84b7cea943060f8c0f0d27814",
+      "x64": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 88 0\n65536 16 73 750000\n65536 128 88 6000000\n1 128 97 240000000\n4 0 104 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 21 0\n65536 16 48 750000\n65536 128 177 6000000\n1 128 117 240000000\n4 0 79 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 30 0\n65536 16 32 750000\n65536 128 191 6000000\n1 128 116 240000000\n4 0 91 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 81 0\n65536 16 83 750000\n65536 128 91 6000000\n1 128 89 240000000\n4 0 126 0"
+        ]
+      ],
+      "x86": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 246 0\n65536 16 219 750000\n65536 128 198 6000000\n1 128 192 240000000\n4 0 251 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 50 0\n65536 16 67 750000\n65536 128 178 6000000\n1 128 117 240000000\n4 0 79 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 28 0\n65536 16 44 750000\n65536 128 157 6000000\n1 128 140 240000000\n4 0 87 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 196 0\n65536 16 166 750000\n65536 128 169 6000000\n1 128 147 240000000\n4 0 216 0"
+        ]
+      ]
+    },
+    "skip": {
+      "base": "ae41a03a0",
+      "candidate": "e8b72b1508ba184f59d392e3fbc375d16315af002188881326094a3da9469bdb",
+      "x64": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 181 0\n65536 16 205 750000\n65536 128 161 6000000\n1 128 164 240000000\n4 0 179 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 44 0\n65536 16 62 750000\n65536 128 164 6000000\n1 128 135 240000000\n4 0 153 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 56 0\n65536 16 73 750000\n65536 128 184 6000000\n1 128 139 240000000\n4 0 139 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 198 0\n65536 16 189 750000\n65536 128 191 6000000\n1 128 146 240000000\n4 0 154 0"
+        ]
+      ],
+      "x86": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 264 0\n65536 16 232 750000\n65536 128 185 6000000\n1 128 191 240000000\n4 0 256 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 57 0\n65536 16 79 750000\n65536 128 284 6000000\n1 128 203 240000000\n4 0 256 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 63 0\n65536 16 62 750000\n65536 128 259 6000000\n1 128 248 240000000\n4 0 241 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 231 0\n65536 16 237 750000\n65536 128 240 6000000\n1 128 191 240000000\n4 0 222 0"
+        ]
+      ]
+    },
+    "wide": {
+      "base": "ae41a03a0",
+      "candidate": "4f19f1b886d61d5b82a6ffc3e13da567b519eeb127c1bff43a14b08c75d95f56",
+      "x64": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 125 0\n65536 16 135 750000\n65536 128 124 6000000\n1 128 126 240000000\n4 0 175 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 47 0\n65536 16 63 750000\n65536 128 174 6000000\n1 128 126 240000000\n4 0 126 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 46 0\n65536 16 61 750000\n65536 128 192 6000000\n1 128 115 240000000\n4 0 129 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 121 0\n65536 16 142 750000\n65536 128 142 6000000\n1 128 128 240000000\n4 0 140 0"
+        ]
+      ],
+      "x86": [
+        [
+          "check",
+          "32768 context pairs matched"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 256 0\n65536 16 242 750000\n65536 128 239 6000000\n1 128 218 240000000\n4 0 244 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 51 0\n65536 16 67 750000\n65536 128 182 6000000\n1 128 222 240000000\n4 0 244 0"
+        ],
+        [
+          "candidate",
+          "clock=1000\n65536 0 50 0\n65536 16 68 750000\n65536 128 173 6000000\n1 128 217 240000000\n4 0 245 0"
+        ],
+        [
+          "base",
+          "clock=1000\n65536 0 241 0\n65536 16 239 750000\n65536 128 256 6000000\n1 128 195 240000000\n4 0 228 0"
+        ]
+      ]
+    }
+  },
+  "patch": "--- a/src/x86-core/cpu/cpu_instructions.c\n+++ b/src/x86-core/cpu/cpu_instructions.c\n@@ -733,12 +733,14 @@\n                     context->cache_valid[set] &= ~(1u << way);\n         }\n     } else {\n-        for (lib_u8 set = 0u; set < X86_CPU_CACHE_SETS; ++set)\n-        for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way) {\n-            cpu_cache_line *line = &context->cache[set][way];\n-            const lib_u32 address = line->tag | ((lib_u32)set << 4u);\n-            if ((lib_u64)address < end && (lib_u64)address + 16u > physical)\n-                context->cache_valid[set] &= ~(1u << way);\n+        for (lib_u8 set = 0u; set < X86_CPU_CACHE_SETS; ++set) {\n+            if (!context->cache_valid[set]) continue;\n+            for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way) {\n+                cpu_cache_line *line = &context->cache[set][way];\n+                const lib_u32 address = line->tag | ((lib_u32)set << 4u);\n+                if ((lib_u64)address < end && (lib_u64)address + 16u > physical)\n+                    context->cache_valid[set] &= ~(1u << way);\n+            }\n         }\n     }\n }\n"
+}
