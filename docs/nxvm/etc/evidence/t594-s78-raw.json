@@ -1,0 +1,395 @@
+{
+  "proof": {
+    "x64guard": "b8ea84b6bc29fe4c591b4b2a0a1032ac5145cabbac8d6c21b9136df946c824a7",
+    "x64bounds": "b8ea84b6bc29fe4c591b4b2a0a1032ac5145cabbac8d6c21b9136df946c824a7",
+    "x64mask": "b8ea84b6bc29fe4c591b4b2a0a1032ac5145cabbac8d6c21b9136df946c824a7",
+    "x86guard": "b8ea84b6bc29fe4c591b4b2a0a1032ac5145cabbac8d6c21b9136df946c824a7",
+    "x86bounds": "b8ea84b6bc29fe4c591b4b2a0a1032ac5145cabbac8d6c21b9136df946c824a7",
+    "x86mask": "b8ea84b6bc29fe4c591b4b2a0a1032ac5145cabbac8d6c21b9136df946c824a7"
+  },
+  "times": {
+    "x64guard": [
+      [
+        39484,
+        40024,
+        36304,
+        134704,
+        28962,
+        40668,
+        68960,
+        128836,
+        22602,
+        23152,
+        24564,
+        22392
+      ],
+      [
+        36823,
+        39383,
+        35222,
+        105537,
+        21341,
+        24906,
+        40620,
+        106279,
+        27058,
+        19906,
+        19744,
+        25538
+      ],
+      [
+        35261,
+        35957,
+        34852,
+        105642,
+        25881,
+        26272,
+        37049,
+        112479,
+        29265,
+        23778,
+        25172,
+        30075
+      ]
+    ],
+    "x64bounds": [
+      [
+        35241,
+        35544,
+        44702,
+        35321,
+        25159,
+        32349,
+        46699,
+        30208,
+        27477,
+        30000,
+        30062,
+        22644
+      ],
+      [
+        34336,
+        35598,
+        35041,
+        41487,
+        24158,
+        31505,
+        37681,
+        21752,
+        19794,
+        26499,
+        22820,
+        22475
+      ],
+      [
+        50245,
+        34944,
+        35014,
+        42060,
+        31171,
+        30515,
+        34017,
+        22965,
+        27124,
+        23534,
+        20994,
+        21970
+      ]
+    ],
+    "x64mask": [
+      [
+        35667,
+        37374,
+        35582,
+        36839,
+        30642,
+        36040,
+        21446,
+        25019,
+        19758,
+        19850,
+        23877,
+        21849
+      ],
+      [
+        34977,
+        36469,
+        34894,
+        35854,
+        25573,
+        21825,
+        25740,
+        25236,
+        20633,
+        23887,
+        22497,
+        19884
+      ],
+      [
+        35286,
+        37849,
+        35165,
+        34864,
+        22323,
+        23106,
+        21917,
+        23209,
+        20032,
+        32710,
+        23237,
+        19690
+      ]
+    ],
+    "x86guard": [
+      [
+        62014,
+        86851,
+        65536,
+        274956,
+        55094,
+        72229,
+        98965,
+        286034,
+        46648,
+        39430,
+        46521,
+        46913
+      ],
+      [
+        76104,
+        80384,
+        66391,
+        304513,
+        67916,
+        94345,
+        106501,
+        317757,
+        57045,
+        47202,
+        47863,
+        50139
+      ],
+      [
+        63650,
+        63330,
+        61649,
+        229468,
+        51348,
+        54702,
+        92341,
+        232757,
+        51686,
+        32475,
+        36191,
+        28823
+      ]
+    ],
+    "x86bounds": [
+      [
+        63433,
+        64624,
+        71663,
+        62602,
+        60964,
+        70248,
+        115032,
+        53572,
+        57248,
+        41869,
+        55472,
+        48420
+      ],
+      [
+        59698,
+        57096,
+        57813,
+        59046,
+        54671,
+        61999,
+        110400,
+        49289,
+        44026,
+        43835,
+        44077,
+        54703
+      ],
+      [
+        63423,
+        65305,
+        70845,
+        58660,
+        38707,
+        51546,
+        49359,
+        38258,
+        36386,
+        43486,
+        46069,
+        41682
+      ]
+    ],
+    "x86mask": [
+      [
+        78562,
+        58940,
+        62984,
+        63598,
+        52121,
+        41356,
+        39583,
+        37446,
+        36605,
+        33329,
+        36661,
+        42455
+      ],
+      [
+        57443,
+        57185,
+        59987,
+        61077,
+        36340,
+        34173,
+        43452,
+        36462,
+        29595,
+        32555,
+        48416,
+        55586
+      ],
+      [
+        61234,
+        67613,
+        61239,
+        60451,
+        47417,
+        39239,
+        40397,
+        50254,
+        31417,
+        31106,
+        39517,
+        74549
+      ]
+    ]
+  },
+  "work": [
+    [
+      "2",
+      "0",
+      "0",
+      "14000000",
+      "43d3036ed363b000"
+    ],
+    [
+      "6",
+      "1",
+      "0",
+      "28000000",
+      "97a562f39dded500"
+    ],
+    [
+      "12",
+      "1",
+      "0",
+      "42000000",
+      "a359d6c1ec821e00"
+    ],
+    [
+      "64",
+      "62",
+      "0",
+      "56000000",
+      "f3820bda2d1f2b80"
+    ],
+    [
+      "2",
+      "0",
+      "1",
+      "62000000",
+      "98e16675e705d780"
+    ],
+    [
+      "6",
+      "1",
+      "1",
+      "68000000",
+      "1fa3523637550380"
+    ],
+    [
+      "12",
+      "1",
+      "1",
+      "74000000",
+      "5fe0e3339448ef80"
+    ],
+    [
+      "64",
+      "62",
+      "1",
+      "80000000",
+      "3894a92414c35b80"
+    ],
+    [
+      "2",
+      "0",
+      "2",
+      "86000000",
+      "fd2bdd8fa8b63f80"
+    ],
+    [
+      "6",
+      "1",
+      "2",
+      "92000000",
+      "9cfdcaad3156c380"
+    ],
+    [
+      "12",
+      "1",
+      "2",
+      "98000000",
+      "0ea6919c51fd4780"
+    ],
+    [
+      "64",
+      "62",
+      "2",
+      "104000000",
+      "c7316d00cdd44b80"
+    ]
+  ],
+  "patches": {
+    "guard": [
+      "",
+      ""
+    ],
+    "bounds": [
+      "--- \n+++ \n@@ -180,9 +180,9 @@\n         goto query_proved_span;\n     }\n     /* Raw ranges are immutable between registration-order rebuilds. */\n-    const lib_uptr raw_count = physical < ram->connect.raw_provider_first ?\n-        0u : ram->connect.device_provider_count;\n-    for (index = 0u; index < raw_count; ++index) {\n+    const lib_uptr raw_end = physical < ram->connect.raw_provider_first ?\n+        0u : ram->connect.raw_end;\n+    for (index = ram->connect.raw_begin; index < raw_end; ++index) {\n         provider = &ram->connect.device_providers[index];\n \n         if (!provider->raw_decode || (provider->cpu_only && !cpu_access) ||\n@@ -551,14 +551,18 @@\n {\n     lib_uptr position = 0u;\n     ram->data.route_pages[0].key = ram->data.route_pages[1].key = 0u;\n+    ram->connect.raw_begin = ram->connect.raw_end = 0u;\n     ram->connect.raw_provider_first = LIB_UINT32_MAX;\n     for (lib_u8 tier = 0u; tier < 3u; ++tier) {\n         for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {\n             const x86_core_machine_memory_device_provider *provider =\n                 &ram->connect.device_providers[index];\n-            if (tier == 0u && provider->raw_decode &&\n-                provider->physical_start < ram->connect.raw_provider_first)\n-                ram->connect.raw_provider_first = provider->physical_start;\n+            if (tier == 0u && provider->raw_decode) {\n+                if (ram->connect.raw_end == 0u) ram->connect.raw_begin = (lib_u8)index;\n+                ram->connect.raw_end = (lib_u8)(index + 1u);\n+                if (provider->physical_start < ram->connect.raw_provider_first)\n+                    ram->connect.raw_provider_first = provider->physical_start;\n+            }\n             const lib_u8 provider_tier = provider->replacement ? 0u :\n                 provider->fallback ? 2u : 1u;\n             if (provider_tier == tier)\n",
+      "--- \n+++ \n@@ -90,6 +90,8 @@\n     lib_uptr device_provider_capacity;\n     x86_core_machine_memory_test_allocation *device_provider_test_allocation;\n     lib_u8 mappings_frozen;\n+    lib_u8 raw_begin;\n+    lib_u8 raw_end;\n     lib_u32 raw_provider_first;\n     lib_u8 decoded_provider_order[X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT];\n     x86_core_machine_address_decode address_decode;\n"
+    ],
+    "mask": [
+      "--- \n+++ \n@@ -180,12 +180,14 @@\n         goto query_proved_span;\n     }\n     /* Raw ranges are immutable between registration-order rebuilds. */\n-    const lib_uptr raw_count = physical < ram->connect.raw_provider_first ?\n-        0u : ram->connect.device_provider_count;\n-    for (index = 0u; index < raw_count; ++index) {\n+    if (physical >= ram->connect.raw_provider_first)\n+        candidates = ram->connect.raw_provider_mask;\n+    while (candidates != 0u) {\n+        index = x86_core_machine_memory_first_candidate(candidates);\n+        candidates &= candidates - 1u;\n         provider = &ram->connect.device_providers[index];\n \n-        if (!provider->raw_decode || (provider->cpu_only && !cpu_access) ||\n+        if ((!cpu_access && provider->cpu_only) ||\n             physical < provider->physical_start ||\n             physical_end - provider->physical_start >\n                 provider->bytes) continue;\n@@ -551,14 +553,17 @@\n {\n     lib_uptr position = 0u;\n     ram->data.route_pages[0].key = ram->data.route_pages[1].key = 0u;\n+    ram->connect.raw_provider_mask = 0u;\n     ram->connect.raw_provider_first = LIB_UINT32_MAX;\n     for (lib_u8 tier = 0u; tier < 3u; ++tier) {\n         for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {\n             const x86_core_machine_memory_device_provider *provider =\n                 &ram->connect.device_providers[index];\n-            if (tier == 0u && provider->raw_decode &&\n-                provider->physical_start < ram->connect.raw_provider_first)\n-                ram->connect.raw_provider_first = provider->physical_start;\n+            if (tier == 0u && provider->raw_decode) {\n+                ram->connect.raw_provider_mask |= (lib_u64)1u << index;\n+                if (provider->physical_start < ram->connect.raw_provider_first)\n+                    ram->connect.raw_provider_first = provider->physical_start;\n+            }\n             const lib_u8 provider_tier = provider->replacement ? 0u :\n                 provider->fallback ? 2u : 1u;\n             if (provider_tier == tier)\n",
+      "--- \n+++ \n@@ -93,6 +93,7 @@\n     lib_u32 raw_provider_first;\n     lib_u8 decoded_provider_order[X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT];\n     x86_core_machine_address_decode address_decode;\n+    lib_u64 raw_provider_mask;\n } t_ram_connect;\n \n typedef struct t_ram {\n"
+    ]
+  },
+  "script": "import subprocess as sp,hashlib,difflib,ctypes as c,json,concurrent.futures as cf,re,statistics\nfrom pathlib import Path\nD=Path(__file__).resolve().parent\np=Path('src/x86-core/machine/memory.c')\ns=p.read_text()\nh=p.with_suffix('.h').read_text()\ndef sha(b):return hashlib.sha256(b).hexdigest()\nr=json.loads(Path('docs/nxvm/etc/evidence/t594-s77-routing.json').read_text())\nfor block in re.split(r'^@@ .*?@@\\n',r['records']['cycles']['patch'],flags=re.M)[1:]:\n old,new=[''.join(x[1:] for x in block.splitlines(True) if not x.startswith(ex)) for ex in '+-']\n assert s.count(old)==1\n s=s.replace(old,new)\nassert sha(s.encode())==r['records']['cycles']['contract'][0]['source_sha']\na=s.index('    const lib_uptr raw_count')\nb=s.index('        provider =',a)\nx=s.index('            if (tier == 0u && provider->raw_decode')\ny=s.index('            const lib_u8 provider_tier',x)\ndef edit(loop,clear,register):\n return (s[:a]+loop+s[b:x]+'''            if (tier == 0u && provider->raw_decode) {\n'''+register+'''                if (provider->physical_start < ram->connect.raw_provider_first)\n                    ram->connect.raw_provider_first = provider->physical_start;\n            }\n'''+s[y:]).replace('    ram->connect.raw_provider_first = LIB_UINT32_MAX;',clear+'    ram->connect.raw_provider_first = LIB_UINT32_MAX;')\nbounds=edit('''    const lib_uptr raw_end = physical < ram->connect.raw_provider_first ?\n        0u : ram->connect.raw_end;\n    for (index = ram->connect.raw_begin; index < raw_end; ++index) {\n''','''    ram->connect.raw_begin = ram->connect.raw_end = 0u;\n''','''                if (ram->connect.raw_end == 0u) ram->connect.raw_begin = (lib_u8)index;\n                ram->connect.raw_end = (lib_u8)(index + 1u);\n''')\nmask=edit('''    if (physical >= ram->connect.raw_provider_first)\n        candidates = ram->connect.raw_provider_mask;\n    while (candidates != 0u) {\n        index = x86_core_machine_memory_first_candidate(candidates);\n        candidates &= candidates - 1u;\n''','''    ram->connect.raw_provider_mask = 0u;\n''','''                ram->connect.raw_provider_mask |= (lib_u64)1u << index;\n''').replace('!provider->raw_decode || (provider->cpu_only && !cpu_access)','(!cpu_access && provider->cpu_only)')\nvariants={'guard':(s,h),'bounds':(bounds,h.replace('    lib_u32 raw_provider_first;', '    lib_u8 raw_begin;\\n    lib_u8 raw_end;\\n    lib_u32 raw_provider_first;')),'mask':(mask,h.replace('} t_ram_connect;', '    lib_u64 raw_provider_mask;\\n} t_ram_connect;'))}\nbench=r['scripts']['bench.c'].split('static void bench(')[0].replace('shape<6','shape<10').replace(' x86_core_machine_memory_order_devices(&ram);',''' if(shape>=6){\n  for(unsigned i=0;i<count;i++){\n   devices[i].raw_decode=i==count-1||i==count/2||(shape==9&&i%3==0);\n   devices[i].cpu_only=shape==7||i==count/2;\n   if(devices[i].raw_decode)devices[i].physical_start=shape==8?0x108000:0x8000;\n  }\n }\n x86_core_machine_memory_order_devices(&ram);''').replace('     cases++;','''     const x86_core_machine_memory_device_provider *selected=NULL;\n     lib_u32 loc=0;lib_size off=0;\n     st=x86_core_machine_memory_route_resolve(&ram,addr[j],n,mode&1,1,&selected,&loc,&off,cpu,NULL,NULL,NULL);\n     note(st);note(selected?(unsigned)(selected-devices)+1:0);note(loc);\n     cases++;''')+'''\nextern int __stdcall QueryPerformanceCounter(long long *);\nextern int __stdcall QueryPerformanceFrequency(long long *);\nstatic void bench(unsigned count,unsigned pos,unsigned kind){\n init(count,0);\n devices[pos].raw_decode=1;devices[pos].cpu_only=1;devices[pos].physical_start=0x30000;devices[pos].bytes=0x10000;\n devices[count-1].raw_decode=1;devices[count-1].physical_start=0xffff0000;\n x86_core_machine_memory_order_devices(&ram);\n unsigned addr=kind==0?0x3fe00:kind==1?0xf6440:0x7000;\n long long start,end,freq; QueryPerformanceFrequency(&freq);QueryPerformanceCounter(&start);\n for(unsigned i=0;i<2000000;i++){\n  const x86_core_machine_memory_device_provider *sel=NULL;\n  lib_u32 a=0;lib_size off=0;\n  lib_status st=x86_core_machine_memory_route_resolve(&ram,addr+4*(i&127),4,i&1,1,&sel,&a,&off,1,&ram.data,NULL,NULL);\n  if(st!=LIB_STATUS_OK||sel!=(kind==0?devices+pos:NULL))abort();\n  note(st);note(a);note(sel!=NULL);\n }\n QueryPerformanceCounter(&end); printf(\"%u %u %u %ld %llu %016llx\\\\n\",count,pos,kind,(long)((end-start)*1000000/freq),events,h);\n}\nint main(int argc,char **argv){\n (void)argv;\n if(argc==1){verify();return 0;}\n for(unsigned j=0;j<3;j++){bench(2,0,j);bench(6,1,j);bench(12,1,j);bench(64,62,j);}\n return 0;\n}\n'''\n(D/'bench.c').write_text(bench)\ndef run(args,t):return sp.check_output(args,cwd=t,timeout=150,creationflags=sp.CREATE_NO_WINDOW)\ndef build(arg):\n w,v=arg\n t=Path('build/.ninja/gcc-'+w+'-release')\n rows=run(['ninja','-t','commands','x86-core-machine-memory-device-registration-smoke'],t).decode().splitlines()\n row=next(x for x in rows if x.endswith('/src/x86-core/machine/memory.c'))\n flags=[x for x in row.split('ccache.exe ')[-1].split(' -MD ')[0].split() if not x.startswith(('-fprofile','-Werror=','-flto'))]\n out=D/(w+v)\n header=out/'x86-core/machine/memory.h'\n header.parent.mkdir(exist_ok=True,parents=True)\n src,hdr=variants[v]\n (out/'variant.c').write_text(src,newline='\\n')\n header.write_text(hdr,newline='\\n')\n link=[a for a in rows[-1].split(' && ')[-2].split() if 'out-implib' not in a]\n run(flags[:1]+['-I'+str(out)]+flags[1:]+['-ffunction-sections','-Wl,--gc-sections',D/'bench.c','-o',out/'bench.exe']+link[link.index('-o')+2:],t)\n trace=run([out/'bench.exe'],D)\n print(w,v,trace.splitlines()[-1])\n return sha(trace)\nargs=[(w,v) for w in ['x64','x86'] for v in variants]\nwith cf.ThreadPoolExecutor(3) as pool: proof=dict(zip([w+v for w,v in args],pool.map(build,args)))\nassert len(set(proof.values()))==1\nassert c.windll.kernel32.SetProcessAffinityMask(c.c_void_p(-1),4)\ntimes={}\nref=None\nfor w in ['x64','x86']:\n for v in ['guard','bounds','mask','mask','bounds','guard','bounds','guard','mask']:\n  data=[row.split() for row in run([D/(w+v)/'bench.exe','time'],D).decode().splitlines()]\n  sig=[row[:3]+row[4:] for row in data]\n  if ref==None:ref=sig\n  assert ref==sig\n  times.setdefault(w+v,[]).append([int(row[3]) for row in data])\nfor k,val in times.items():print(k,list(map(statistics.median,zip(*val))))\n(D/'final.json').write_text(json.dumps(dict(proof=proof,times=times,work=ref,patches={v:[''.join(difflib.unified_diff(a.splitlines(True),b.splitlines(True))) for a,b in zip((s,h),pair)] for v,pair in variants.items()}),indent=2))\n",
+  "summary": [
+    "x64 mask b'640000 13273768 085df3236e5d33f8'",
+    "x64 bounds b'640000 13273768 085df3236e5d33f8'",
+    "x64 guard b'640000 13273768 085df3236e5d33f8'",
+    "x86 bounds b'640000 13273768 085df3236e5d33f8'",
+    "x86 mask b'640000 13273768 085df3236e5d33f8'",
+    "x86 guard b'640000 13273768 085df3236e5d33f8'",
+    "x64guard [36823, 39383, 35222, 105642, 25881, 26272, 40620, 112479, 27058, 23152, 24564, 25538]",
+    "x64bounds [35241, 35544, 35041, 41487, 25159, 31505, 37681, 22965, 27124, 26499, 22820, 22475]",
+    "x64mask [35286, 37374, 35165, 35854, 25573, 23106, 21917, 25019, 20032, 23887, 23237, 19884]",
+    "x86guard [63650, 80384, 65536, 274956, 55094, 72229, 98965, 286034, 51686, 39430, 46521, 46913]",
+    "x86bounds [63423, 64624, 70845, 59046, 54671, 61999, 110400, 49289, 44026, 43486, 46069, 48420]",
+    "x86mask [61234, 58940, 61239, 61077, 47417, 39239, 40397, 37446, 31417, 32555, 39517, 55586]"
+  ],
+  "sha256": {
+    "variant.c": "515de943b061aa4ed046c8afff2009315fe4d0d20e488f22f1dbba5b17968111",
+    "memory.h": "726dfa2a65fa1f6cb394a1c376944b25d854c0badfabb2586093aa47ac045bde"
+  }
+}

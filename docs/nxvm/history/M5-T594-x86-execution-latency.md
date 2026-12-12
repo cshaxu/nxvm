@@ -1955,3 +1955,9 @@ removed 725 temporary files (164,684,985 bytes). S76 closed, T594 open.
 selected guard for S80. Preserved partial claims and live queries.
 Both widths matched 768,000 extended request groups. No release change.
 Removed 116 scratch files (16,597,718 bytes). S77 closed, T594 open.
+
+## S78 Raw registration scan
+
+[Dual-width routing study](../etc/evidence/t594-s78-raw.md) selected the
+raw mask on top of S77 for S80. Six matching differential traces.
+Removed 31 temporary files (1,185,901 bytes). S78 closed, T594 open.

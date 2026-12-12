@@ -116,7 +116,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S75 | Integrate proven CPU reductions | Accepted [joint reduction and full qualification](../etc/evidence/t594-s75-joint.md). |
 | S76 | Attribute pre-DOS polling cost | Accepted [fixed-interval comparison](../etc/evidence/t594-s76-polling.md). Select read-only geometry reuse for S77. |
 | S77 | Reduce repeated route searches on fetch | Accepted [read-only mask comparison](../etc/evidence/t594-s77-routing.md). S80 receives guard with live provider and partial-claim checks. |
-| S78 | Review SMM state transfers | Preserve ordered bus access while identifying redundant routing. |
+| S78 | Review SMM state transfers | Accepted [raw registration mask](../etc/evidence/t594-s78-raw.md) for S80. Preserve ordered transfers. |
 | S79 | Review per-round Machine costs | Qualify any reductions against clocks, interrupts and device order. |
 | S80 | Integrate and qualify selected changes | Compare identical workloads without feedback, then verify releases separately. |
 
