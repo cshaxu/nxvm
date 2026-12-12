@@ -1932,3 +1932,12 @@ Retain the routing contract. Removed 135 reviewed temporary files
 address counterexample and verified the revised guard on both widths.
 Select split for S75 with an x86 omission check. Removed 99 reviewed
 files (35,870,782 bytes). No production change. S74 closed, T594 open.
+
+## S75 Integrated CPU reduction
+
+[Joint review](../etc/evidence/t594-s75-joint.md) accepted the three
+shared reductions in 15a09ac7d. Full cached dual-width builds,
+sixteen deployments, 1,435 unit and 96 integration tests passed.
+Both release observations passed. Retain two earlier private capture
+failures separately. Reviewed and removed 1,399 temporary files
+(257,442,380 bytes). S75 closed, T594 open.

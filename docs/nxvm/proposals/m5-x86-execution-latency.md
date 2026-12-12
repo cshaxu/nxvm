@@ -113,7 +113,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S72 | Prove instruction record reuse | Accepted [dual-width comparison](../etc/evidence/t594-s72-record.md). Select A for S75 with matched omission control. |
 | S73 | Reduce range invalidation work | Accepted [range comparison](../etc/evidence/t594-s73-range.md). Select skip for S75. |
 | S74 | Audit repeated decode reuse | Accepted [prefix comparison](../etc/evidence/t594-s74-prefix.md). Select split for S75. |
-| S75 | Integrate proven CPU reductions | Planned. Verify the combined source and release all products. |
+| S75 | Integrate proven CPU reductions | Accepted [joint reduction and full qualification](../etc/evidence/t594-s75-joint.md). |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
