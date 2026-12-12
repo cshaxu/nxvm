@@ -3,7 +3,7 @@
 
 #include "app-myob300/ob300_card.h"
 
-#define MYOB300_CHIPSET_STARTUP_REGISTER_COUNT 36u
+#define MYOB300_CHIPSET_REGISTER_SPAN 0x49u
 #define MYOB300_KEYBOARD_ROWS 8u
 #define MYOB300_KEYBOARD_COLUMNS 16u
 #define MYOB300_CHIPSET_AB_SHADOW_BYTES 0x20000u
@@ -22,7 +22,7 @@ typedef struct myob300_chipset {
     lib_u8 miscellaneous;
     lib_u8 sleep_control;
     lib_u8 management_control;
-    lib_u8 startup_registers[MYOB300_CHIPSET_STARTUP_REGISTER_COUNT];
+    lib_u8 startup_registers[MYOB300_CHIPSET_REGISTER_SPAN];
     lib_u8 keyboard_row_select;
     lib_u16 keyboard_columns[MYOB300_KEYBOARD_ROWS];
     lib_u8 ab_access;

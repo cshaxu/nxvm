@@ -59,9 +59,17 @@ static void test_chipset(x86_core_machine *core, myob300_board *profile)
     write_port(core, 0xedu, 0x37u);
     write_port(core, 0xedu, 0x20u);
     expect_port(core, 0xedu, 0x37u);
-    write_port(core, 0xecu, 0xffu);
-    lib_test_assert(x86_core_machine_bus_read(core, 0xedu, &value) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(x86_core_machine_bus_write(core, 0xedu, 0u) == LIB_STATUS_UNSUPPORTED);
+    /* Holes inside the latch bank and the first index past it must stay unmapped. */
+    const lib_u8 holes[] = {0x01u, 0x04u, 0x1du, 0x49u, 0xffu};
+    for (lib_size i = 0u; i < sizeof(holes); ++i) {
+        write_port(core, 0xecu, holes[i]);
+        lib_test_assert(x86_core_machine_bus_read(core, 0xedu, &value) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(x86_core_machine_bus_write(core, 0xedu, 0u) == LIB_STATUS_UNSUPPORTED);
+    }
+    write_port(core, 0xecu, 0x07u);
+    expect_port(core, 0xedu, 0x10u);
+    write_indexed(core, 0xecu, 0xedu, 0x48u, 0xffu);
+    expect_port(core, 0xedu, 0xffu);
     lib_test_assert(x86_core_machine_bus_read(core, 0x3d8u, &value) == LIB_STATUS_UNSUPPORTED);
 
     write_port(core, 0xecu, 0x03u);
