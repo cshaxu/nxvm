@@ -1,0 +1,651 @@
+{
+  "baseline": "ecfa8e9cd",
+  "prior": "5c925e5c2",
+  "runs": {
+    "new-x64": {
+      "inputs": {
+        "mypc110_x64.exe": "2f312bf1724f381da25fc4fac9c62f5fb75180ee6697a49cff44fc5238ab83e0",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 7419,
+          "cpu_ms": 7562.5,
+          "cycles": 15085401407,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 24481,
+          "cpu_ms": 24390.625,
+          "cycles": 48664064845,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 41418,
+          "cpu_ms": 41000,
+          "cycles": 81866423230,
+          "width": 640,
+          "height": 480,
+          "crc": "3f136cf8",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 46647,
+          "cpu_ms": 46187.5,
+          "cycles": 92176968393,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    },
+    "old-x64": {
+      "inputs": {
+        "mypc110_x64.exe": "41bf24937a713825c1d4c35d584d7df5e2248e03c0329623d9dd4a5b9d96cc97",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 7736,
+          "cpu_ms": 7859.375,
+          "cycles": 15732289768,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 24389,
+          "cpu_ms": 24187.5,
+          "cycles": 48487687334,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 37608,
+          "cpu_ms": 37250,
+          "cycles": 74696548443,
+          "width": 640,
+          "height": 480,
+          "crc": "bb17c838",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 42039,
+          "cpu_ms": 41656.25,
+          "cycles": 83504118991,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    },
+    "old-x86": {
+      "inputs": {
+        "mypc110_x86.exe": "052750c7d76fc47869b4a9f35849509ccb9464a56e973c2ca78fad196945f7b3",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 9356,
+          "cpu_ms": 9562.5,
+          "cycles": 19194496884,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 28843,
+          "cpu_ms": 29015.625,
+          "cycles": 57962854268,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 45826,
+          "cpu_ms": 45843.75,
+          "cycles": 91747982429,
+          "width": 640,
+          "height": 480,
+          "crc": "bb17c838",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 51645,
+          "cpu_ms": 51609.375,
+          "cycles": 103381623309,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    },
+    "new-x86-2": {
+      "inputs": {
+        "mypc110_x86.exe": "bc6993aeed41662b12cd5790d3d265ad9bb64826dc7b5f3f34a56fd5128c4013",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 6436,
+          "cpu_ms": 6562.5,
+          "cycles": 13050245753,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 27874,
+          "cpu_ms": 27812.5,
+          "cycles": 55294239879,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 47392,
+          "cpu_ms": 47296.875,
+          "cycles": 93946319215,
+          "width": 640,
+          "height": 480,
+          "crc": "1fd80d60",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 53571,
+          "cpu_ms": 53484.375,
+          "cycles": 106287045514,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    },
+    "sample-x64": {
+      "inputs": {
+        "mypc110_x64.exe": "2f312bf1724f381da25fc4fac9c62f5fb75180ee6697a49cff44fc5238ab83e0",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 6232,
+          "cpu_ms": 6484.375,
+          "cycles": 12719485069,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 19807,
+          "cpu_ms": 20000,
+          "cycles": 39617483004,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 35200,
+          "cpu_ms": 35343.75,
+          "cycles": 70157176252,
+          "width": 640,
+          "height": 480,
+          "crc": "bb17c838",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 39876,
+          "cpu_ms": 39921.875,
+          "cycles": 79473450718,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    },
+    "old-x64-pin": {
+      "inputs": {
+        "mypc110_x64.exe": "41bf24937a713825c1d4c35d584d7df5e2248e03c0329623d9dd4a5b9d96cc97",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 8312,
+          "cpu_ms": 7171.875,
+          "cycles": 14229645519,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 23444,
+          "cpu_ms": 21718.75,
+          "cycles": 43258040806,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 36399,
+          "cpu_ms": 34328.125,
+          "cycles": 68163465725,
+          "width": 640,
+          "height": 480,
+          "crc": "bb17c838",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 40864,
+          "cpu_ms": 38703.125,
+          "cycles": 76834863571,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    },
+    "new-x64-pin": {
+      "inputs": {
+        "mypc110_x64.exe": "2f312bf1724f381da25fc4fac9c62f5fb75180ee6697a49cff44fc5238ab83e0",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 7677,
+          "cpu_ms": 7328.125,
+          "cycles": 14745889300,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 23840,
+          "cpu_ms": 22953.125,
+          "cycles": 45852236929,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 38097,
+          "cpu_ms": 36953.125,
+          "cycles": 73689008176,
+          "width": 640,
+          "height": 480,
+          "crc": "3f136cf8",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 43278,
+          "cpu_ms": 41875,
+          "cycles": 83579765212,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    },
+    "mid-x64-pin": {
+      "inputs": {
+        "mypc110_x64.exe": "c635a438d7e71ecf48faf8139b9a7caae166d49c018c7c119cb7654d8059a13c",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      },
+      "milestones": [
+        {
+          "wall_ms": 7951,
+          "cpu_ms": 7406.25,
+          "cycles": 14743449421,
+          "width": 640,
+          "height": 400,
+          "crc": "4610bb0b",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 23631,
+          "cpu_ms": 22500,
+          "cycles": 44551094479,
+          "width": 640,
+          "height": 400,
+          "crc": "67ceedb2",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 37816,
+          "cpu_ms": 36000,
+          "cycles": 71563393464,
+          "width": 640,
+          "height": 480,
+          "crc": "bb17c838",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        },
+        {
+          "wall_ms": 42418,
+          "cpu_ms": 40375,
+          "cycles": 80251082869,
+          "width": 640,
+          "height": 475,
+          "crc": "68a22286",
+          "title": "MyPC110 (Running)",
+          "nonuniform": true
+        }
+      ],
+      "unchanged": true,
+      "lifecycle": true
+    }
+  },
+  "sampling": {
+    "failures": 0,
+    "suspended_seconds": 0.1455201,
+    "phases": {
+      "preDOS": {
+        "count": 890,
+        "functions": {
+          "ExecIns": 96,
+          "_execution_refresh.lto_priv.0": 64,
+          "x86_core_machine_run": 51,
+          "x86_core_machine_advance_scheduler": 36,
+          "x86_nxvm_board_dma_has_pending_request": 30,
+          "kbc_keyboard_inputs": 29,
+          "x86_core_machine_clock_domain_advance": 26,
+          "_kma_read_physical.lto_priv.0": 24,
+          "x86_fdc_advance_at": 23,
+          "_kdf_code.constprop.0": 18,
+          "x86_pit_advance": 17,
+          "x86_nxvm_board_deadline_observe": 17,
+          "x86_core_machine_memory_route_resolve.constprop.1": 17,
+          "x86_core_cpu_80486_operand_cache_penalty.lto_priv.0": 16,
+          "x86_dma_get_signals": 15,
+          "x86_nxvm_board_before_internal_advance": 15,
+          "x86_core_machine_cpu_bus_query_cache_memory": 14,
+          "_kma_read_bus.lto_priv.0": 13,
+          "ExecInt.lto_priv.0": 12,
+          "_kma_linear_logical.constprop.0": 11,
+          "mypc110_audio_needs_deadline": 10,
+          "board_consider_pit": 10,
+          "x86_core_machine_memory_read_routed.constprop.1": 9,
+          "x86_core_cpu_dispatch_primary": 9,
+          "x86_kbc8042_advance": 9,
+          "x86_core_machine_memory_is_plain_span.lto_priv.0": 9,
+          "x86_core_machine_port_execute_read_current.lto_priv.0": 9,
+          "_kma_write_physical.lto_priv.0": 8,
+          "mypc110_firmware_read": 8,
+          "_kdf_skip.constprop.0": 8
+        },
+        "offsets": {
+          "8303": 4,
+          "90acf": 16,
+          "1020f2": 12,
+          "10206a": 10,
+          "6f725": 8,
+          "6f759": 8,
+          "10120a": 7,
+          "82ba": 6,
+          "f5e7a": 6,
+          "82b1": 5,
+          "90aba": 5,
+          "6f7c3": 4
+        }
+      },
+      "all": {
+        "count": 1944,
+        "functions": {
+          "ExecIns": 228,
+          "_execution_refresh.lto_priv.0": 171,
+          "x86_core_machine_run": 125,
+          "x86_core_machine_advance_scheduler": 81,
+          "_kma_read_physical.lto_priv.0": 80,
+          "kbc_keyboard_inputs": 53,
+          "x86_core_machine_clock_domain_advance": 52,
+          "x86_nxvm_board_dma_has_pending_request": 48,
+          "x86_pit_advance": 36,
+          "x86_core_machine_cpu_bus_query_cache_memory": 33,
+          "x86_nxvm_board_deadline_observe": 32,
+          "x86_fdc_advance_at": 32,
+          "x86_core_cpu_80486_operand_cache_penalty.lto_priv.0": 32,
+          "x86_nxvm_board_before_internal_advance": 32,
+          "x86_dma_get_signals": 31,
+          "x86_core_cpu_dispatch_primary": 28,
+          "ExecInt.lto_priv.0": 27,
+          "_kdf_code.constprop.0": 26,
+          "x86_kbc8042_advance": 24,
+          "_kma_linear_logical.constprop.0": 22,
+          "_kma_write_physical.lto_priv.0": 18,
+          "_kma_read_logical.constprop.0": 18,
+          "board_consider_pit": 18,
+          "mypc110_audio_needs_deadline": 17,
+          "x86_core_machine_memory_route_resolve.constprop.1": 17,
+          "mypc110_machine_profile_advance": 17,
+          "x86_nxvm_board_after_internal_advance": 16,
+          "x86_keyboard_get_signals": 15,
+          "x86_core_cpu_80486_bus_scope_cost": 14,
+          "_kma_read_bus.lto_priv.0": 13
+        },
+        "offsets": {
+          "1020f2": 45,
+          "90acf": 28,
+          "10206a": 25,
+          "10629b": 14,
+          "6f759": 13,
+          "10120a": 12,
+          "82ba": 12,
+          "7bf25": 10,
+          "f5e7a": 10,
+          "82b1": 9,
+          "6f79f": 9,
+          "90aba": 9
+        }
+      },
+      "DOS": {
+        "count": 810,
+        "functions": {
+          "ExecIns": 102,
+          "_execution_refresh.lto_priv.0": 86,
+          "x86_core_machine_run": 60,
+          "_kma_read_physical.lto_priv.0": 44,
+          "x86_core_machine_advance_scheduler": 38,
+          "x86_core_machine_clock_domain_advance": 21,
+          "kbc_keyboard_inputs": 18,
+          "x86_nxvm_board_before_internal_advance": 15,
+          "x86_nxvm_board_dma_has_pending_request": 15,
+          "x86_pit_advance": 14,
+          "x86_core_cpu_dispatch_primary": 14,
+          "x86_kbc8042_advance": 12,
+          "x86_nxvm_board_deadline_observe": 11,
+          "x86_core_machine_cpu_bus_query_cache_memory": 11,
+          "ExecInt.lto_priv.0": 10,
+          "x86_core_cpu_80486_operand_cache_penalty.lto_priv.0": 10,
+          "_kma_write_physical.lto_priv.0": 10,
+          "_kma_linear_logical.constprop.0": 10,
+          "x86_dma_get_signals": 10,
+          "x86_nxvm_board_after_internal_advance": 9,
+          "_kdf_modrm_with_mod_quirk.constprop.1": 9,
+          "x86_hdc_advance_at": 9,
+          "x86_core_cpu_bus_write_complete": 8,
+          "mypc110_machine_profile_advance": 8,
+          "_kdf_code.constprop.0": 8,
+          "_kma_read_logical.constprop.1": 8,
+          "board_consider_pit": 8,
+          "x86_fdc_advance_at": 8,
+          "_kdf_modrm_with_mod_quirk.constprop.2": 7,
+          "_kma_read_logical.constprop.0": 7
+        },
+        "offsets": {
+          "1020f2": 27,
+          "10206a": 12,
+          "90acf": 10,
+          "10629b": 10,
+          "82ba": 6,
+          "ff919": 5,
+          "6f759": 5,
+          "b554": 5,
+          "10120a": 5,
+          "fda1e": 4,
+          "7a3fe": 4,
+          "6fef1": 4
+        }
+      },
+      "transition": {
+        "count": 244,
+        "functions": {
+          "ExecIns": 30,
+          "_execution_refresh.lto_priv.0": 21,
+          "x86_core_machine_run": 14,
+          "_kma_read_physical.lto_priv.0": 12,
+          "x86_core_machine_cpu_bus_query_cache_memory": 8,
+          "x86_core_machine_advance_scheduler": 7,
+          "x86_core_cpu_80486_operand_cache_penalty.lto_priv.0": 6,
+          "x86_dma_get_signals": 6,
+          "kbc_keyboard_inputs": 6,
+          "_kma_prepare_physical_linear.lto_priv.0": 6,
+          "x86_pit_advance": 5,
+          "x86_core_machine_clock_domain_advance": 5,
+          "ExecInt.lto_priv.0": 5,
+          "x86_core_cpu_dispatch_primary": 5,
+          "_kma_read_logical.constprop.0": 5,
+          "x86_keyboard_get_signals": 5,
+          "x86_nxvm_board_deadline_observe": 4,
+          "x86_nxvm_board_dma_has_pending_request": 3,
+          "x86_pic_advance": 3,
+          "_kma_tlb_fill": 3,
+          "x86_kbc8042_advance": 3,
+          "MOV_R32_RM32.lto_priv.0": 2,
+          "_kma_physical_linear.part.0.lto_priv.0": 2,
+          "x86_nxvm_board_fdc_next_due_tick": 2,
+          "x86_core_cpu_80486_bus_scope_cost": 2,
+          "_kma_linear_logical.constprop.1": 2,
+          "_kma_physical_linear.part.0.lto_priv.0.cold": 2,
+          "_kma_read_logical.constprop.1": 2,
+          "___chkstk_ms": 2,
+          "x86_nxvm_machine_frame_from_display": 2
+        },
+        "offsets": {
+          "15453": 2,
+          "102093": 2,
+          "106184": 2,
+          "107830": 2,
+          "1020f2": 6,
+          "b4f4": 3,
+          "c450": 3,
+          "7bf25": 3,
+          "10206a": 3,
+          "7bcc": 2,
+          "90acf": 2,
+          "6f747": 2
+        }
+      }
+    }
+  },
+  "probe_hashes": {
+    "probe.c": "52feba7ec5b6c811204a135a5688252f7e9a656997f4deae2ac9ba169115e3f1",
+    "run.js": "99bd3f617c97ffcfe04c59b3f219753c2722b6e5dccff2063647f0b6f649c62d",
+    "resume.js": "7b8713df45cfd5abb4cbea3b0ce5f4783172d39909a55975e1ce9714eb8860ba",
+    "observe.js": "3886c362c762ee41c83ba90210aff02768b1cba627aeae41dcf690ff99958a57",
+    "pin.c": "89ffba5ef71577a81cf08b2f6df52ce010d051064ba784169cefae675989f7a8",
+    "pinned.js": "4c8d4f51e3825d0e00b14b42940cf046c6e282a6f5cd63b9f2588afe5b94d56f",
+    "middle.js": "ef4fda3cc013e03001779bb3a2ef3129ea8ca31cb689c13991979352da34500d",
+    "report.js": "8ed0d01783d577b42cc0d87e27f02cf9c25e2785b313cdc1aa5cc3c79d5f7f89"
+  },
+  "middle": "b7a6d90be"
+}
