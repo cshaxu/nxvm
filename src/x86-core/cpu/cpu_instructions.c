@@ -19981,7 +19981,7 @@ static void x86_core_cpu_prepare_primary_opcode_traits(
 static void ExecIns(x86_core_cpu_execution_context *context)
 {
     lib_u8 opcode = 0;
-    lib_bool is_prefix;
+    lib_bool is_prefix = LIB_FALSE;
     lib_u32 debug_cause;
     lib_u32 debug_matches;
     const lib_bool smm_before = context->smm_active;
@@ -20030,7 +20030,13 @@ static void ExecIns(x86_core_cpu_execution_context *context)
             NEC_EMULATION(context);
             break;
         }
-        CPU_TRACE_CHECK_BREAK(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(opcode), 1));
+        if (!is_prefix && context->prefetch_valid && instruction_state.data.oplen != 0u &&
+            cpu_state.data.eip == instruction_state.data.receip &&
+            (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 || cpu_state.data.eip <= 0xffffu)) {
+            opcode = instruction_state.data.opcodes[0];
+        } else {
+            CPU_TRACE_CHECK_BREAK(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(opcode), 1));
+        }
         const lib_u8 traits = context->primary_opcode_traits[opcode];
         if ((traits & X86_CORE_CPU_PRIMARY_OPCODE_ADMITTED) == 0u) {
             UndefinedOpcode(context);
