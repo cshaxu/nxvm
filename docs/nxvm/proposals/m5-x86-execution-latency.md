@@ -124,7 +124,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S83 | Attribute polling cost after S82 | Closed with [dual-width phase and bus counts](../etc/evidence/t594-s83-polling.md). |
 | S84 | Reduce idle CPU bus work | Closed with [idle bus selection](../etc/evidence/t594-s84-idle.md). Carry the exact +3/-2 patch into S86. |
 | S85 | Reduce branch preview copies | Closed with [paired measurements and read-set audit](../etc/evidence/t594-s85-preview.md). Select the narrow copy for S86. |
-| S86 | Qualify joint CPU reductions | Apply the S84 selection and any proven S85 change. Validate both widths, train release profiles, verify all sixteen EXEs and full suites. |
+| S86 | Qualify joint CPU reductions | Closed with [joint evidence](../etc/evidence/t594-s86-joint.md). Sixteen releases and both complete suites verified after one integration rerun. |
+| S87 | Attribute 486SX retirement and PC110 variance | Compare fixed guest work and process cycles before feedback. Check repeated Machine work across pending retirement without bypassing control or bus boundaries. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

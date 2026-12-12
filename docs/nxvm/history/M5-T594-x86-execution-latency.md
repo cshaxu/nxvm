@@ -2012,3 +2012,12 @@ S82 artifacts remain unchanged.
 copy for S86. Each width passed 42 fixtures and matched 393,216 inputs.
 Cleaned 134 files (73,674,666 bytes). S85 closed, T594 open.
 S82 artifacts remain unchanged.
+
+## S86 Joint CPU delivery
+
+[Qualification](../etc/evidence/t594-s86-joint.md) integrates S84 and S85
+in 8e9ddf12f. Verified all sixteen releases and 1,531 test results after
+rerunning x86 integration for a MyNES native Window timeout. Retained
+the initial failure and interrupted supplemental probe. Startup samples
+vary on identical binaries. Cleaned 1,426 files (258,086,102 bytes).
+S86 closed, T594 open.
