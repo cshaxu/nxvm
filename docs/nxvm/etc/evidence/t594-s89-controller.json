@@ -1,0 +1,604 @@
+{
+  "selected": {
+    "src/x86-core/cpu/cpu.c": "3c76ecef47732149aefb03ad66082f8ebf074ec8893e7d516d5b87539f4946ff",
+    "src/x86-nxvm/chips/kbc8042/controller.h": "2188847feac64de7ecb1ba2a16a40a6adcc97ff366449ea87cc8e638ad5ae3a4",
+    "src/x86-nxvm/chips/kbc8042/controller.c": "50f24273361cc15887b574b1ca70396524c1fdf5f499ce39c1c45377bc1c096d",
+    "src/x86-core/MANIFEST.sha256": "9838553c96e417c108d88022d29e00a3cf9224d2b67f995c654458dc36e0c331",
+    "src/x86-nxvm/MANIFEST.sha256": "9db184470591ba8f5622bea5bc901545ec1e27eec04285e1bcaff924183baea5"
+  },
+  "delivery": {
+    "base": "cba8a4381",
+    "sources": {
+      "src/x86-core/cpu/cpu.c": "3c76ecef47732149aefb03ad66082f8ebf074ec8893e7d516d5b87539f4946ff",
+      "src/x86-nxvm/chips/kbc8042/controller.h": "2188847feac64de7ecb1ba2a16a40a6adcc97ff366449ea87cc8e638ad5ae3a4",
+      "src/x86-nxvm/chips/kbc8042/controller.c": "50f24273361cc15887b574b1ca70396524c1fdf5f499ce39c1c45377bc1c096d",
+      "src/x86-core/MANIFEST.sha256": "9838553c96e417c108d88022d29e00a3cf9224d2b67f995c654458dc36e0c331",
+      "src/x86-nxvm/MANIFEST.sha256": "9db184470591ba8f5622bea5bc901545ec1e27eec04285e1bcaff924183baea5"
+    },
+    "assets": {
+      "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "assets/my5160/README.md": "bffac87ab107ee902683f63d80af191fb7e539b3c04710d940dc22793af6a5c1",
+      "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "assets/my5170/README.md": "c8f72f53c4ccac880f9c5552916c4b3709de072151629477dbf4a57ff81d5cef",
+      "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "assets/mydeskpro386/README.md": "65d8714a1738838720958f3df450cdfd2be48acbe2ea1e448830ce6aa3b704aa",
+      "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "assets/mynes/README.md": "411b1ba9b827a650f4d868d9c72f5cfb3d6e9b66042e6c2127e0f04081a4dcce",
+      "assets/mynes/snapshot": "b68f9ce4bc41bbd447db68832128b266d7d503a0971d4a9c66b6d30fd53ebebd",
+      "assets/myob300/.gitignore": "5c5686a820345f5b94563723e0c3a210573c3deacba19bb428e47204abaedba9",
+      "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+      "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "assets/myob300/README.md": "676aa84deb94dbafa8ba85b83c77d27b7c6bbf62ed5bc8891fd3080386ddbfee",
+      "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+      "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+      "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "assets/mypc110/README.md": "e54dd543e233e41127b5badd13dcc219a70fd47e788837daecda0bcb4931ba5b",
+      "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "assets/myraidenii/README.md": "c619aa635e559645a6d9371958789c004013e329097729de8395a952867acead",
+      "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "assets/nxvm/README.md": "51020592e9c4d94580a16453f729253a2ab5a12e0d4fda5273f52275ef4d205f",
+      "assets/readme/debugger_w32c.jpg": "75de47340f7767065b08c38e8e68d64bb47a095d3cba3768d63edd9aaa5c1d8e",
+      "assets/readme/defrag_w32c.jpg": "f448f221402b31d04138f8a512473d9d027180188d6847ed92f8af1c2fef15dc",
+      "assets/readme/edit95_w32c.jpg": "28b61c584177889bf670e0148a3ec29390dfba43461acd91eb9b22f4ad69ab0d",
+      "assets/readme/edit_linux.jpg": "249805f61335ccd42d5ce513280c02c9063a7d68627c950a1d87253423c11040",
+      "assets/readme/edit_w32a.jpg": "f55ba843f67940cb8f05d1f72293e4a8797ef15b9f314f73fec5d6ce09bacec6",
+      "assets/readme/msav_w32c.jpg": "e98d6a2841ef58a951a425edf1fc13e3198d5f30b2b0f70bbf99dbfa2aba4a32",
+      "assets/readme/msdos_hma_w32c.jpg": "c27c922474b35a83bcae639bdf28c2c4ad9f15c9c685ef5776a8efc67a1c351e",
+      "assets/readme/msdos_linux.jpg": "03646972a41d8295c8e41da3855f01afdeb59a4fbc1b31133a466cc34a6d46f7",
+      "assets/readme/msdos_uma_w32c.jpg": "1d41d9f5dcb997ec27a87ade350a497cf8ccc61c1b9a24a0bd5868c66444e32e",
+      "assets/readme/msdos_w32c.jpg": "226d39e5a029bcbef5fe1162fa94f10815077bcac3f8e48ae8a95b5ea7baf21f",
+      "assets/readme/nxvm_on_surface_rt_arm.jpg": "5e692bb2393afc8c310c5ed58d57c4e92c1e0f2946e0a0bb9b65a481ce5743f7",
+      "assets/readme/nyet_exec_w32c.jpg": "ccf4da736c225d061d63f26f6620e0a6d31e31c06adec36a6e1db7b701037b01",
+      "assets/readme/nyet_start_w32c.jpg": "de2a97c291bce86f0d4aef38e66c7f4e2ced93f250f06e89a399427280c6abab",
+      "assets/readme/pv12_w32a.jpg": "5c689f9f6b03502a0251a1acf21297c6823f36b929d6c179fc400687ae1d9c11",
+      "assets/readme/qbasic_w32c.jpg": "d83ec675efa21fc02cc89ab15fd2153fc7367acead7fae27f2048e854df38f97",
+      "assets/readme/tc2_w32c.jpg": "b48bbce7b4a4049ca7bd21c6b3f0aa8dbb084716f4eacf8434108e19c46b772b",
+      "assets/readme/tt_exec_w32c.jpg": "d9570892cfca310ea18eb1e8ad8a68f282e175e8ed4566a6d8ba92eaf8fd3cd7",
+      "assets/readme/tt_start_w32c.jpg": "2bab4ed28bdbfc607593c5876fe4d92c0db29f4a00b0551cb9bf0d33e03e536e",
+      "assets/readme/vminfo_w32c.jpg": "bcbc27e1d2a08be2f52aa676fbb783cd5f26cb0b6ff92bde0fe57909160e0f91"
+    },
+    "steps": [
+      {
+        "name": "x64-plain",
+        "cmd": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build/.ninja/gcc-x64-release",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=",
+          "-DREPOSITORY_USE_CCACHE=ON"
+        ],
+        "status": 0,
+        "seconds": 16.545,
+        "log_sha256": "dc200134e1c2e9598a81d43dfb03f37e1e67ad663a2aa4b13b2492cda28240cd",
+        "verified": true
+      },
+      {
+        "name": "x64-train",
+        "cmd": "cmake",
+        "args": [
+          "-DTREE=build/.ninja/gcc-x64-release",
+          "-DDESTINATION=build/.ninja/gcc-x64-release/core-pgo-wait-3c76ecef",
+          "-P",
+          "tools/shared/train_core_pgo.cmake"
+        ],
+        "status": 0,
+        "seconds": 63.627,
+        "log_sha256": "c0bd92b83bef2e9d67f16c8efdf36b90143e7b351182bd153e1c437d669883bc",
+        "verified": true
+      },
+      {
+        "name": "x64-feedback",
+        "cmd": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build/.ninja/gcc-x64-release",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=<repo>/build/.ninja/gcc-x64-release/core-pgo-wait-3c76ecef"
+        ],
+        "status": 0,
+        "seconds": 6.743,
+        "log_sha256": "58d4161a1e89cc2b848d24c01cfdafbf372a170aa05e7965c4f0835f7ecf96f7",
+        "verified": true
+      },
+      {
+        "name": "x86-plain",
+        "cmd": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build/.ninja/gcc-x86-release",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=",
+          "-DREPOSITORY_USE_CCACHE=ON"
+        ],
+        "status": 0,
+        "seconds": 7.788,
+        "log_sha256": "1bfe1c4fbfb8816fa342ab08c8eb505d876ee7ef1e597004e5d690c0622828c4",
+        "verified": true
+      },
+      {
+        "name": "x86-train",
+        "cmd": "cmake",
+        "args": [
+          "-DTREE=build/.ninja/gcc-x86-release",
+          "-DDESTINATION=build/.ninja/gcc-x86-release/core-pgo-wait-3c76ecef",
+          "-P",
+          "tools/shared/train_core_pgo.cmake"
+        ],
+        "status": 0,
+        "seconds": 75.951,
+        "log_sha256": "c7bb5c9b4f220bcafae360155496c38e2c81f2ca38f32acaf38cf850708814d3",
+        "verified": true
+      },
+      {
+        "name": "x86-feedback",
+        "cmd": "cmake",
+        "args": [
+          "-S",
+          ".",
+          "-B",
+          "build/.ninja/gcc-x86-release",
+          "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=<repo>/build/.ninja/gcc-x86-release/core-pgo-wait-3c76ecef"
+        ],
+        "status": 0,
+        "seconds": 8.083,
+        "log_sha256": "486d9da7873f557586b87c857992cbb221bdf4faa5726e4af7c92ddfc4dc71e7",
+        "verified": true
+      },
+      {
+        "name": "publish",
+        "cmd": "cmake",
+        "args": [
+          "-DPRODUCT=all",
+          "-P",
+          "cmake/BuildProducts.cmake"
+        ],
+        "status": 0,
+        "seconds": 620.097,
+        "log_sha256": "95415d3a5bd2b71519859474a92b2dce951ca34925a8afd0961d3f6a09df7778",
+        "verified": true
+      },
+      {
+        "name": "x64-build",
+        "cmd": "cmake",
+        "args": [
+          "--build",
+          "build/.ninja/gcc-x64-release",
+          "--target",
+          "build-unit-tests",
+          "build-integration-tests",
+          "verify-current-specialized-gates",
+          "--parallel",
+          "8"
+        ],
+        "status": 0,
+        "seconds": 189.882,
+        "log_sha256": "7055c34228c70d98e2f21186d49d7259f08a9c14693be6b42ee9b43a3f1d7323",
+        "verified": true
+      },
+      {
+        "name": "x64-unit",
+        "cmd": "ctest",
+        "args": [
+          "--test-dir",
+          "build/.ninja/gcc-x64-release",
+          "-L",
+          "^unit$",
+          "--parallel",
+          "8",
+          "--output-on-failure"
+        ],
+        "status": 0,
+        "seconds": 400.889,
+        "log_sha256": "f30a992f589da24a738724a8d4aa617cd3377dfd133f2fc1c6eea942529a0307",
+        "tests": 718,
+        "junit": "e31949c336b6f910e62376eb6b81b9c56ceafec3f680d881b3427658f7a9be63",
+        "verified": true
+      },
+      {
+        "name": "x64-integration",
+        "cmd": "ctest",
+        "args": [
+          "--test-dir",
+          "build/.ninja/gcc-x64-release",
+          "-L",
+          "^integration$",
+          "--parallel",
+          "1",
+          "--output-on-failure"
+        ],
+        "status": 0,
+        "seconds": 139.417,
+        "log_sha256": "66a8d0b0fb9e4b47385545609ef2b39a9294f0996940bc7262896e6e138c4674",
+        "tests": 48,
+        "junit": "b1c7bd7b27c915bc5fecb92f010592ec575b9f6ac33d5258f65448c056822794",
+        "verified": true
+      },
+      {
+        "name": "x86-build",
+        "cmd": "cmake",
+        "args": [
+          "--build",
+          "build/.ninja/gcc-x86-release",
+          "--target",
+          "build-unit-tests",
+          "build-integration-tests",
+          "verify-current-specialized-gates",
+          "--parallel",
+          "8"
+        ],
+        "status": 0,
+        "seconds": 212.957,
+        "log_sha256": "3468cf8144bada7c4f07e31466fb68d0d4e71888d0f21e7445b1332e88307998",
+        "verified": true
+      },
+      {
+        "name": "x86-unit",
+        "cmd": "ctest",
+        "args": [
+          "--test-dir",
+          "build/.ninja/gcc-x86-release",
+          "-L",
+          "^unit$",
+          "--parallel",
+          "8",
+          "--output-on-failure"
+        ],
+        "status": 0,
+        "seconds": 197.586,
+        "log_sha256": "405a79a1b8a3457b246d8dd923f78fdb035ef67240828b6388bc34253c93832d",
+        "tests": 717,
+        "junit": "2777d9cbcdd7d82cfc6501b14ad8345009d04f72d6dc358937f4a11d0b4a21d2",
+        "verified": true
+      },
+      {
+        "name": "x86-integration",
+        "cmd": "ctest",
+        "args": [
+          "--test-dir",
+          "build/.ninja/gcc-x86-release",
+          "-L",
+          "^integration$",
+          "--parallel",
+          "1",
+          "--output-on-failure"
+        ],
+        "status": 0,
+        "seconds": 173.325,
+        "log_sha256": "c0ac249e594640a737fba70a273b4782c9c2bc12ca231205c38c4df0b612abe5",
+        "tests": 48,
+        "junit": "1bebf36621d497bb59657a8662197c0a672f8e3b5a011cd5514d1b6669878baf",
+        "verified": true
+      }
+    ],
+    "matrix": {
+      "x64": 497,
+      "x86": 497
+    },
+    "profiles": {
+      "x64": {
+        "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "0328d7ff59167f58c1552a1653e6d131f15cbd247f8ce0938480269d35dd38ad",
+        "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "7ef5ec7b1298cf7542e653b139336517038a071e1405fd423a1d880d59bb2fb8"
+      },
+      "x86": {
+        "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "283eba0138ae169def6ee3c02dd71d399cd3ecbbd0798eabd1b16aaf82c7558d",
+        "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "0c5353ed69ddfd4df9485907d24e4a35a618b735b938a0c76c1a1c7f99ad7d48"
+      }
+    },
+    "artifacts": [
+      {
+        "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+        "sha256": "3403c47f14f3aa73db70f5adfb304cc2c2012d94653f18becbe41e7f8f408b84",
+        "machine": 34404,
+        "version": "0.5.0594",
+        "product": "My5160"
+      },
+      {
+        "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+        "sha256": "6cf21ceafaad5c60a3987630fb9a77884fab5af871910b034f48a7e38b71694d",
+        "machine": 332,
+        "version": "0.5.0594",
+        "product": "My5160"
+      },
+      {
+        "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+        "sha256": "170cd03175a84869ebe6d349bb01890d3c2e4f227e88dd0a0fdaa2be5cc3647d",
+        "machine": 34404,
+        "version": "0.5.0594",
+        "product": "My5170"
+      },
+      {
+        "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+        "sha256": "505bfc104bb92d718c74130e7079a196bfd177a61418905d0e9056c10e7608b3",
+        "machine": 332,
+        "version": "0.5.0594",
+        "product": "My5170"
+      },
+      {
+        "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+        "sha256": "9ca25fd06656935af9be978a91fbe46f34314b8959c7060e8808212749adf6ff",
+        "machine": 34404,
+        "version": "0.5.0594",
+        "product": "MyDeskPro386"
+      },
+      {
+        "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+        "sha256": "5776d396758824778ff0f2c65e774494d64008b62bf57b137d84715cdb944012",
+        "machine": 332,
+        "version": "0.5.0594",
+        "product": "MyDeskPro386"
+      },
+      {
+        "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+        "sha256": "17b27bbf8af5a810751355cbae5a6cb66a03785c6c78b2349980ede94fef5ef4",
+        "machine": 34404,
+        "version": "0.0.0044",
+        "product": "MyNES"
+      },
+      {
+        "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+        "sha256": "03a052650ae94a512553ba4aede49ba55af12830f1d48d9536d28fba693c3d7f",
+        "machine": 332,
+        "version": "0.0.0044",
+        "product": "MyNES"
+      },
+      {
+        "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+        "sha256": "94b5b4dacb85d5f531a67ced81665d91f937df83d9a75ba91a3903dd3efd6edc",
+        "machine": 34404,
+        "version": "0.5.0594",
+        "product": "MyOB300"
+      },
+      {
+        "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+        "sha256": "178976a83bd645e191642f230676e5e432ab3e8d91ce8b9ab483538b4c03a948",
+        "machine": 332,
+        "version": "0.5.0594",
+        "product": "MyOB300"
+      },
+      {
+        "path": "assets/mypc110/mypc110_x64.exe",
+        "sha256": "c3f3d7a6446dc3e1789d1b2ea71f151dd72df0fa1f237eed51a3104fd6961f99",
+        "machine": 34404,
+        "version": "0.5.0594",
+        "product": "MyPC110"
+      },
+      {
+        "path": "assets/mypc110/mypc110_x86.exe",
+        "sha256": "caeedd7cc3db97c81a059340601459496a2629e09e8dfb6d1c7f6af68eda96a2",
+        "machine": 332,
+        "version": "0.5.0594",
+        "product": "MyPC110"
+      },
+      {
+        "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+        "sha256": "63e35fab46d1ad7a252b5af10a422777bee1e746855778b1192d5ac2fe585b43",
+        "machine": 34404,
+        "version": "0.0.0007",
+        "product": "MyRaidenII"
+      },
+      {
+        "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+        "sha256": "6c616b6214cfa43ae380e8bede9c399f2c916bedec66f2becbdc4cde86f27c12",
+        "machine": 332,
+        "version": "0.0.0007",
+        "product": "MyRaidenII"
+      },
+      {
+        "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+        "sha256": "6a91c24d55f86c9c6691921b8a2dd0a4944bca67a5418444cb70ee9554ec53b0",
+        "machine": 34404,
+        "version": "0.5.0594",
+        "product": "Neko's x86 Virtual Machine"
+      },
+      {
+        "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+        "sha256": "744f669c45845986c4f591ccaf00962b027781d2a62ab2351cf643b12866ee5e",
+        "machine": 332,
+        "version": "0.5.0594",
+        "product": "Neko's x86 Virtual Machine"
+      }
+    ]
+  },
+  "deployed-x64": {
+    "default-release-x64": {
+      "input_sha256": {
+        "exe": "c3f3d7a6446dc3e1789d1b2ea71f151dd72df0fa1f237eed51a3104fd6961f99",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "9270eb218f2841577e9e3094ab6652350238d2df999a5bf61f8a85a68533a560",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "initial": {
+        "33404": 46.875,
+        "27544": 0.0,
+        "28948": 0.0,
+        "19700": 0.0,
+        "22824": 31.25,
+        "29768": 0.0,
+        "32892": 0.0,
+        "29072": 0.0,
+        "31860": 0.0
+      },
+      "dos": {
+        "wall_ms": 22892,
+        "cpu_ms": 22921.875,
+        "cycles": 45707198539,
+        "width": 640,
+        "height": 400,
+        "crc": "67ceedb2",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "33404": 62.5,
+          "27544": 15.625,
+          "28948": 31.25,
+          "19700": 15.625,
+          "22824": 31.25,
+          "29768": 0.0,
+          "32892": 15.625,
+          "29072": 22656.25,
+          "20672": 78.125,
+          "33168": 171.875,
+          "31868": 0.0,
+          "26456": 0.0,
+          "20864": 0.0,
+          "26364": 0.0,
+          "20756": 0.0,
+          "25244": 0.0,
+          "25172": 15.625,
+          "6908": 15.625,
+          "31712": 0.0,
+          "21148": 0.0
+        }
+      },
+      "pen": {
+        "wall_ms": 42328,
+        "cpu_ms": 42171.875,
+        "cycles": 84168469061,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "33404": 62.5,
+          "27544": 15.625,
+          "28948": 31.25,
+          "19700": 15.625,
+          "22824": 31.25,
+          "29768": 0.0,
+          "32892": 15.625,
+          "29072": 41859.375,
+          "20672": 125.0,
+          "33168": 171.875,
+          "31868": 0.0,
+          "26456": 0.0,
+          "20864": 0.0,
+          "26364": 0.0,
+          "20756": 0.0,
+          "25244": 0.0,
+          "6908": 15.625,
+          "31712": 0.0,
+          "21148": 0.0
+        }
+      }
+    }
+  },
+  "deployed-x86": {
+    "default-release-x86": {
+      "input_sha256": {
+        "exe": "caeedd7cc3db97c81a059340601459496a2629e09e8dfb6d1c7f6af68eda96a2",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "9270eb218f2841577e9e3094ab6652350238d2df999a5bf61f8a85a68533a560",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "initial": {
+        "3328": 31.25,
+        "12132": 15.625,
+        "30696": 0.0,
+        "2612": 15.625,
+        "25992": 15.625,
+        "20904": 0.0,
+        "19836": 0.0
+      },
+      "dos": {
+        "wall_ms": 28872,
+        "cpu_ms": 28984.375,
+        "cycles": 57984065227,
+        "width": 640,
+        "height": 400,
+        "crc": "67ceedb2",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "3328": 31.25,
+          "12132": 15.625,
+          "30696": 0.0,
+          "2612": 15.625,
+          "25992": 15.625,
+          "20904": 28765.625,
+          "33708": 156.25,
+          "33244": 218.75,
+          "32360": 0.0,
+          "31200": 0.0,
+          "8808": 0.0,
+          "21440": 0.0,
+          "21844": 0.0,
+          "32976": 0.0,
+          "8708": 0.0,
+          "33456": 0.0,
+          "9552": 0.0,
+          "25364": 0.0,
+          "12084": 0.0,
+          "32944": 0.0,
+          "14512": 0.0
+        }
+      },
+      "pen": {
+        "wall_ms": 55476,
+        "cpu_ms": 55125.0,
+        "cycles": 110131214432,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "3328": 31.25,
+          "12132": 15.625,
+          "30696": 0.0,
+          "2612": 15.625,
+          "25992": 15.625,
+          "20904": 54796.875,
+          "33708": 265.625,
+          "33244": 218.75,
+          "32360": 0.0,
+          "31200": 0.0,
+          "8808": 0.0,
+          "21440": 0.0,
+          "21844": 0.0,
+          "32976": 0.0,
+          "33456": 0.0,
+          "9552": 0.0,
+          "25364": 0.0,
+          "12084": 0.0,
+          "32944": 0.0,
+          "14512": 0.0
+        }
+      }
+    }
+  },
+  "revisions": [
+    "ec7a783325d022ab5e6e06d1ec1edbc498911146",
+    "e08d4f51ada9262e81ee8f8b05eda32a59279bd0",
+    "b0a41223645787d1d4f1f5e3c552923cfc94ef95",
+    "9d1396742716cff62083cf42ae971695b5c9d372"
+  ],
+  "scripts": {
+    "apply.py": "import json,hashlib\nfrom pathlib import Path\nD=Path(__file__).resolve().parent\nR=Path('docs/nxvm/etc/evidence')\nget=lambda f:json.loads((R/f).read_text())\nfor n in ['matrix.py','trials.py']:(D/n).write_text(get('t594-s75-joint.json')['scripts'][n],newline='\\n')\ns=get('t594-s88-scheduler.json')\nq=get('t594-s87-retirement.json')\ncpu=Path('src/x86-core/cpu/cpu.c')\nkb=Path('src/x86-nxvm/chips/kbc8042')\ntextsha=lambda t:hashlib.sha256(t.encode()).hexdigest()\nedits={}\nx=cpu.read_text()\na='    stalled = context->instruction_wait_stall;\\n    context->instruction_wait_stall = LIB_FALSE;'\ny=x.replace(a,a.replace('\\n    context','\\n    if (stalled) context'))\nassert textsha(y)==q['wait_hash']\nedits[cpu]=y\nfor name,h in zip(['controller.h','controller.c'],s['controller']['hashes']['serial']):\n f=kb/name\n x=f.read_text()\n patch=s['controller']['patch'].split('--- a/'+f.as_posix()+'\\n')[1].split('--- a/')[0]\n for chunk in patch.split('\\n@@ ')[1:]:\n  lines=chunk.splitlines(True)[1:]\n  old,new=[''.join(l[1:] for l in lines if not l.startswith(skip)) for skip in '+-']\n  assert x.count(old)==1\n  x=x.replace(old,new)\n assert textsha(x)==h\n edits[f]=x\nfor f,data in list(edits.items()):\n orig=hashlib.sha256(f.read_bytes()).hexdigest()\n assert orig==s['sources'][f.as_posix()]\n root=Path(*f.parts[:2])\n m=root/'MANIFEST.sha256'\n body=edits.get(m,m.read_text())\n match=orig.upper()+'  '+f.relative_to(root).as_posix()\n assert body.count(match)==1\n edits[m]=body.replace(match,textsha(data).upper()+match[64:])\nfor p,t in edits.items():p.write_text(t,newline='\\n')\n(D/'selected.json').write_text(json.dumps({p.as_posix():textsha(t) for p,t in edits.items()},indent=2)+'\\n',newline='\\n')\n",
+    "qualify.py": "from matrix import *\nimport xml.etree.ElementTree as ET,struct\nold=json.loads((R/'t594-s69-cache.json').read_text())\nselected=json.loads((D/'selected.json').read_text())\ndestination='core-pgo-wait-'+sha(P.parent/'cpu.c')[:8]\ndef assets():\n return {p.as_posix():sha(p) for p in Path('assets').rglob('*') if p.is_file() and p.suffix.lower()!='.exe'}\ndef binaries():\n log=(D/'publish.log').read_text(errors='replace').lower()\n files=[]\n assert sorted(f.as_posix() for f in Path('assets').rglob('*.exe'))==sorted(x['path'] for x in old['artifacts'])\n for x in old['artifacts']:\n  p=Path(x['path']);b=p.read_bytes()\n  a=struct.unpack_from('<I',b,0x3c)[0]\n  assert b[a:a+4]==b'PE\\0\\0' and struct.unpack_from('<H',b,a+4)[0]==x['machine']\n  for text in [x['product'],x['version']]:assert text.encode() in b or text.encode('utf-16-le') in b,(p,text)\n  h=sha(p)\n  assert h in log,(p,h)\n  files.append(dict(x,sha256=h))\n return files\ndef sources():\n return {p.as_posix():sha(p) for p in map(Path,selected)}\nf=D/'delivery.json'\nif f.exists():\n state=json.loads(f.read_text())\n assert state['sources']==sources() and state['assets']==assets()\nelse:\n state=dict(base='cba8a4381',sources=sources(),assets=assets(),steps=[],matrix={},profiles={})\n record(f,state)\nassert all(sha(Path(n))==h for n,h in selected.items())\nfor step in old['steps']:\n name=step['name']\n if 'focused' in name:continue\n if any(x['name']==name and x['status']==0 and x.get('verified') for x in state['steps']):continue\n args=[x.replace('core-pgo-cache-validity',destination).replace('<repo>',Path.cwd().as_posix()) for x in step['args']]\n print('START',name,time.strftime('%H:%M:%S'))\n cmd=[step['cmd']]+args\n if step['cmd']=='ctest':\n  xml=D/(name+'.xml')\n  cmd+=['--output-junit',xml]\n log=D/(name+'.log')\n start=time.monotonic()\n with log.open('w') as out:rc=sp.run(cmd,stdout=out,stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW,timeout=2400).returncode\n row=dict(name=name,cmd=step['cmd'],args=[v.replace(Path.cwd().as_posix(),'<repo>') for v in args],status=rc,seconds=round(time.monotonic()-start,3),log_sha256=sha(log))\n state['steps'].append(row);record(f,state)\n assert rc==0,name\n if step['cmd']=='ctest':\n  cases=ET.parse(xml).findall('.//testcase')\n  assert len(cases)==step['tests'] and not any(x.find('failure') is not None or x.find('error') is not None or x.find('skipped') is not None for x in cases)\n  row.update(tests=len(cases),junit=sha(xml))\n if name=='publish':state['artifacts']=binaries()\n if name.endswith('-build') and 'focused' not in name:\n  w=name[:3]\n  t=Path('build/.ninja/gcc-'+w+'-release')\n  rows=(t/'direct-compilation-matrix.txt').read_text().splitlines()\n  assert len(rows)==old['matrix'][w] and all('strict' in x for x in rows)\n  state['matrix'][w]=len(rows)\n if name.endswith('-train'):\n  t=Path('build/.ninja/gcc-'+name[:3]+'-release')/destination\n  profiles={p.name:sha(p) for p in t.glob('*.gcda')}\n  assert len(profiles)==2\n  state['profiles'][name[:3]]=profiles\n row['verified']=True\n record(f,state)\n print('PASS',name,row['seconds'])\nassert sources()==state['sources'] and assets()==state['assets'] and binaries()==state['artifacts']\nprint('QUALIFIED')\nfrom trials import boot\nfor w in ['x64','x86']:\n import shutil\n shutil.copyfile(Path('assets/mypc110/mypc110_'+w+'.exe'),D/('mypc110-release_'+w+'.exe'))\n boot(['default-release-'+w],'deployed-'+w)\nprint('DELIVERED')\n\n",
+    "receipt.py": "from matrix import *\nimport xml.etree.ElementTree as ET\ndef get(n):return json.loads((D/(n+'.json')).read_text())\ndef git(*args):return sp.check_output(['git',*args],creationflags=sp.CREATE_NO_WINDOW).decode().strip()\ns={n:get(n) for n in ['selected','delivery','deployed-x64','deployed-x86']}\nq=s['delivery']\nassert len(q['artifacts'])==16 and q['matrix']=={'x64':497,'x86':497}\nfor x in q['artifacts']:assert sha(Path(x['path']))==x['sha256']\nfor f,h in (q['assets']|q['sources']).items():assert sha(Path(f))==h\nfor row in q['steps']:\n assert row['status']==0 and row['verified'] and sha(D/(row['name']+'.log'))==row['log_sha256']\n if 'junit' not in row:continue\n xml=D/(row['name']+'.xml')\n assert sha(xml)==row['junit']\n cases=ET.parse(xml).findall('.//testcase')\n assert len(cases)==row['tests'] and all(not any(t.find(k) is not None for k in ['failure','skipped','error']) for t in cases)\nassert sum(row.get('tests',0) for row in q['steps'])==1531\ns['revisions']=git('log','--reverse','--format=%H','cba8a4381..HEAD').splitlines()\nassert len(s['revisions'])==4\nfor f,h in q['sources'].items():assert hashlib.sha256(sp.check_output(['git','show',s['revisions'][0]+':'+f])).hexdigest()==h\nfor w in ['x64','x86']:\n a=s['deployed-'+w]['default-release-'+w]\n assert a['pause_resume_exit'] and a['inputs_unchanged'] and a['pen']['crc']=='68a22286'\n assert a['input_sha256']['exe']==sha(Path('assets/mypc110/mypc110_'+w+'.exe'))\ns['scripts']={n+'.py':(D/(n+'.py')).read_text() for n in ['apply','qualify','receipt']}\ns['hashes']={n:sha(D/n) for n in ['matrix.py','trials.py','observer.py']}\nfor x in q['artifacts']:\n assert hashlib.sha256(sp.check_output(['git','show','HEAD:'+x['path']])).hexdigest()==x['sha256']\nassert s['selected']==q['sources']\ns['disposable_cmos']={p.parts[-5]:sha(p) for p in D.rglob('mypc110-dstn.cmos')}\ndef check(v):\n if isinstance(v,dict):check(list(v.keys())+list(v.values()))\n elif isinstance(v,list):\n  for i in v:check(i)\n elif isinstance(v,str):assert not re.search(r'(?<![a-zA-Z])[a-zA-Z]:[/\\\\]',v)\ncheck(s)\nrecord(R/'t594-s89-controller.json',s)\nprint('ARCHIVED')\n\n"
+  },
+  "hashes": {
+    "matrix.py": "46a15c69c8a65876de94933db74cb87db1dd9f3cad3075eaab3a3ef47aa5d0b3",
+    "trials.py": "13fe6cbfd2a1bec5c4fc917c371a72a3670e80cb53d3f2c15811c0a143bf8ee7",
+    "observer.py": "9270eb218f2841577e9e3094ab6652350238d2df999a5bf61f8a85a68533a560"
+  },
+  "disposable_cmos": {
+    "default-release-x86": "b52ca7005118be51547b7da15ca07653f143ea125d40b14623f01e27edb5acdf",
+    "default-release-x64": "b52ca7005118be51547b7da15ca07653f143ea125d40b14623f01e27edb5acdf"
+  }
+}

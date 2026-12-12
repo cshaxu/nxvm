@@ -2037,3 +2037,10 @@ pre-DOS checkpoints. Controller comparison matched 32,928 input cases
 per arm and width. Carry the compact 8042 timers and idle serial guard
 with S87 wait into S89. Removed 670 temporary files (149,364,267 bytes).
 S88 closed, T594 open. S86 releases retained.
+
+## S89 Wait and controller delivery
+
+[Dual-width delivery](../etc/evidence/t594-s89-controller.md) integrates
+S87 and S88 in ec7a78332. All 1,531 tests passed on the first run.
+Verified sixteen EXEs and both PC110 calibration frames. Removed 196
+temporary files (30,691,119 bytes). S89 closed, T594 open.

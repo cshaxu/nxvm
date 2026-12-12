@@ -127,7 +127,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S86 | Qualify joint CPU reductions | Closed with [joint evidence](../etc/evidence/t594-s86-joint.md). Sixteen releases and both complete suites verified after one integration rerun. |
 | S87 | Attribute 486SX retirement and PC110 variance | Closed with [measurement and selection](../etc/evidence/t594-s87-retirement.md). Keep boundary checks and select the idle wait clear for combined verification. |
 | S88 | Inspect elapsed time and board callbacks | Closed with [PC110 attribution](../etc/evidence/t594-s88-scheduler.md). Select the controller reduction with S87 wait. |
-| S89 | Qualify wait and controller reductions | Verify selected edits, both cached graphs, feedback training, all sixteen artifacts, full unit and integration suites and release receiving. |
+| S89 | Qualify wait and controller reductions | Closed with [release qualification](../etc/evidence/t594-s89-controller.md). |
+| S90 | MyOB300 Windows 3.1 mouse | Measure fastest repeatable visible center-to-top-left motion after desktop startup, attribute latency and optimize without sacrificing accuracy. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
