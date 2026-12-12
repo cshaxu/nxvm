@@ -1773,3 +1773,12 @@ full-controller fidelity stays in the existing TODO. The sole owned scratch
 tree was safely cleaned after evidence archival and process exit; stable
 caches and unrelated prior task trees remain. Standing owner authorization
 permits automatic acceptance. S59 is closed; T594 stays open, with no active S.
+
+## S60 Scheduler screen
+
+Reviewed pushed da4483bd0 against the packet, selector callers and
+[differential results](../etc/evidence/t594-s60-scheduler.md). Both widths
+matched across 3,538,944 cases each for both alternatives. Retain the
+minimum-first variant for S61. No production or release change. Previewed
+and removed 21 owned files (237,773 bytes) after the probes exited. Queue
+unchanged. S60 accepted and closed under standing owner authorization.

@@ -1,0 +1,235 @@
+{
+  "baseline": "da4483bd0",
+  "source": "src/x86-core/machine/machine_scheduler.c",
+  "sha256": "72dcd7822271389e6ad98d792cee855a0e55c49d84039a67ee2aae3f06c10861",
+  "steps": [
+    {
+      "name": "publish",
+      "cmd": "cmake",
+      "args": [
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ],
+      "seconds": 612.231,
+      "status": 0,
+      "log_sha256": "c64741fcb68afc5178f3e4f5bf42601bcab5ca57cc6506caeaa430eb74b1b1a7"
+    },
+    {
+      "name": "x64-build",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 171.79,
+      "status": 0,
+      "log_sha256": "13653934ad774343b71cc3db05752f70d4b562531e40159ac9dc7119d6891574"
+    },
+    {
+      "name": "x64-unit",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ],
+      "seconds": 360.89,
+      "status": 0,
+      "log_sha256": "772681a05a39b8654449d6784a6b2f40b0cbf5f3e4e9fb123a3499dac902070a",
+      "passed": 718
+    },
+    {
+      "name": "x64-integration",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ],
+      "seconds": 138.864,
+      "status": 0,
+      "log_sha256": "b642c0f72ddee696476feedf72bd7b67b146a9e90308d750d7c4d3aaa8962fe6",
+      "passed": 48
+    },
+    {
+      "name": "x86-build",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 152.414,
+      "status": 0,
+      "log_sha256": "b5bfa57c51849c83acdf18ef62b284012af5b1d352ff3e401d90bf185d8ff3cc"
+    },
+    {
+      "name": "x86-unit",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ],
+      "seconds": 147.348,
+      "status": 0,
+      "log_sha256": "9441a463b2bf9c9b8df83ff591f66513ccfdf57cf8fe15cefd4962792c805d62",
+      "passed": 717
+    },
+    {
+      "name": "x86-integration",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ],
+      "seconds": 172.854,
+      "status": 0,
+      "log_sha256": "1131611ef24f2117e97161862b6f2a768b13c84f5ba0c6327b5705ec6ba76c49",
+      "passed": 48
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "208daf59215ec643968e97ca311d7153072b646642047c54fc60974f570f445f",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "fdb379b2f815f0f1de7ae13a0f432043edf4ad5dd95761b306ba0a9e111dd106",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "a9359b1fd0126ca64ce861b7d11ba08e7e05d35d80b407eabdb5e1bbfdc19950",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "838d6e4ee9462e0734a487bf1b90e7eb17272cc4b9d1a3a910024c95bf1714ff",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "e728730dd69cc794a09da7cfa956950fce253963ad2a1faaa4a1bfc707017f07",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "aba56e47f178b064bbcb295fbde3830a735aa7f0d4bb4751e5ccb523d27ca752",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "43792b7992c1e90bb1aff65fa7f909fc2431aae0e1027b508b532ba79af01f3c",
+      "machine": 34404,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "79f79ccf3f552068e87e45a45c54506690d4fa66f547d84f487bd9eec2654e84",
+      "machine": 332,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "be1562758d97dda1d9533e2b56c6e406b8ecc143689fe77cc70f65eef269e6c2",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "63554d1b0e6415e7cd15091ab4b294563a4ed0180e73403772a7d8414717492f",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "c635a438d7e71ecf48faf8139b9a7caae166d49c018c7c119cb7654d8059a13c",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "248fb27b57c8e6d12198ac74c14cba69cfcb9eb5eadab112be7cd915342ad285",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "066042fb7a22cc640a92858fc74b1356fa03fa2d636499ac307bb8cbad03db1d",
+      "machine": 34404,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "31f226cc925d108fb0ebb9dd95fe636b95d740c96ef3bd67f2d49bc44971ccdc",
+      "machine": 332,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "e6448f030f1c6a2ff7addc790bbf03459b5bdfdf47d71a48f12906f307c1a245",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "7e539d8ddfe0d1f1f8859e47cbeab7cacc5db0d9d8e35d6533a614d6f587722e",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    }
+  ]
+}
