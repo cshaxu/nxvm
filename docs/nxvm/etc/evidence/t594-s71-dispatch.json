@@ -1,0 +1,865 @@
+{
+  "base": "baf30a6aa",
+  "fields": [
+    "dispatch rounds",
+    "refills",
+    "valid range expected PC mismatch",
+    "prefixes",
+    "completed writes",
+    "loop flag after refresh",
+    "start PC F6440"
+  ],
+  "intervals": {
+    "2621440": {
+      "start": 0,
+      "clock": 4857,
+      "total": [
+        2621440,
+        1029427,
+        798488,
+        964649,
+        497817,
+        609571,
+        0
+      ],
+      "top": {
+        "e4": [
+          298808,
+          89750,
+          89749,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ab": [
+          291106,
+          290831,
+          290826,
+          516128,
+          291106,
+          290826,
+          0
+        ],
+        "eb": [
+          216014,
+          1147,
+          23,
+          0,
+          0,
+          0,
+          0
+        ],
+        "02": [
+          175200,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "8a": [
+          118032,
+          3710,
+          410,
+          966,
+          0,
+          0,
+          0
+        ],
+        "8b": [
+          106474,
+          819,
+          2,
+          486,
+          0,
+          0,
+          0
+        ],
+        "b0": [
+          105288,
+          104622,
+          15,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "7602176": {
+      "start": 2621440,
+      "clock": 11033,
+      "total": [
+        4980736,
+        4908480,
+        4902476,
+        9795759,
+        4899536,
+        4891755,
+        0
+      ],
+      "top": {
+        "ab": [
+          4892290,
+          4891660,
+          4891659,
+          9783912,
+          4892290,
+          4891658,
+          0
+        ],
+        "75": [
+          11417,
+          14,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fe": [
+          8287,
+          287,
+          0,
+          0,
+          299,
+          0,
+          0
+        ],
+        "81": [
+          7421,
+          5,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        "02": [
+          5048,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ee": [
+          4098,
+          3893,
+          3568,
+          0,
+          128,
+          0,
+          0
+        ],
+        "42": [
+          3858,
+          33,
+          32,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "8388608": {
+      "start": 7602176,
+      "clock": 11723,
+      "total": [
+        786432,
+        316800,
+        235926,
+        190206,
+        223434,
+        93242,
+        0
+      ],
+      "top": {
+        "e2": [
+          105488,
+          65669,
+          65565,
+          0,
+          3,
+          0,
+          0
+        ],
+        "ab": [
+          89422,
+          89082,
+          89081,
+          177872,
+          89422,
+          89080,
+          0
+        ],
+        "74": [
+          55472,
+          74,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "e6": [
+          53898,
+          20,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        "24": [
+          43436,
+          136,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "3a": [
+          42313,
+          93,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "e4": [
+          42271,
+          41910,
+          41892,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "16252928": {
+      "start": 8388608,
+      "clock": 18931,
+      "total": [
+        7864320,
+        1992910,
+        159660,
+        292439,
+        4939896,
+        0,
+        0
+      ],
+      "top": {
+        "eb": [
+          823166,
+          265540,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ba": [
+          690409,
+          53106,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "c3": [
+          478147,
+          26602,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "e8": [
+          425041,
+          132817,
+          5,
+          0,
+          425041,
+          0,
+          0
+        ],
+        "ee": [
+          424867,
+          26553,
+          0,
+          0,
+          3398784,
+          0,
+          0
+        ],
+        "b0": [
+          292131,
+          79664,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ec": [
+          265565,
+          79659,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "16515072": {
+      "start": 16252928,
+      "clock": 19076,
+      "total": [
+        262144,
+        64487,
+        61567,
+        313,
+        5290,
+        0,
+        6708
+      ],
+      "top": {
+        "e4": [
+          62036,
+          61658,
+          61362,
+          0,
+          0,
+          0,
+          6708
+        ],
+        "74": [
+          61599,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "24": [
+          61438,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "3a": [
+          61397,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "8a": [
+          2683,
+          65,
+          4,
+          30,
+          0,
+          0,
+          0
+        ],
+        "e2": [
+          2403,
+          267,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "eb": [
+          851,
+          275,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "27262976": {
+      "start": 16515072,
+      "clock": 24793,
+      "total": [
+        10747904,
+        2662768,
+        2498952,
+        10727,
+        4924,
+        8732,
+        1977712
+      ],
+      "top": {
+        "e4": [
+          2614320,
+          2534050,
+          2454922,
+          0,
+          0,
+          0,
+          1977712
+        ],
+        "74": [
+          2536985,
+          446,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "3a": [
+          2535761,
+          8,
+          0,
+          380,
+          0,
+          0,
+          0
+        ],
+        "24": [
+          2535078,
+          58,
+          1,
+          0,
+          18,
+          0,
+          0
+        ],
+        "e2": [
+          133647,
+          79307,
+          198,
+          0,
+          0,
+          0,
+          0
+        ],
+        "8a": [
+          101962,
+          674,
+          70,
+          544,
+          0,
+          0,
+          0
+        ],
+        "75": [
+          81788,
+          62,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "35127296": {
+      "start": 27262976,
+      "clock": 28378,
+      "total": [
+        7864320,
+        1574409,
+        1571967,
+        1217,
+        4951,
+        255,
+        0
+      ],
+      "top": {
+        "74": [
+          1571363,
+          13,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        "24": [
+          1571126,
+          19,
+          0,
+          0,
+          32,
+          0,
+          0
+        ],
+        "e2": [
+          1569070,
+          9,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ec": [
+          1568624,
+          1568459,
+          1568386,
+          0,
+          25,
+          0,
+          0
+        ],
+        "3c": [
+          1568535,
+          30,
+          15,
+          0,
+          3,
+          0,
+          0
+        ],
+        "e4": [
+          2674,
+          2610,
+          2609,
+          0,
+          0,
+          0,
+          0
+        ],
+        "3a": [
+          2649,
+          12,
+          0,
+          4,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "68157440": {
+      "start": 35127296,
+      "clock": 49223,
+      "total": [
+        33030144,
+        10830104,
+        4532988,
+        4242156,
+        7259863,
+        1384969,
+        0
+      ],
+      "top": {
+        "80": [
+          1857563,
+          892775,
+          334922,
+          199578,
+          166060,
+          0,
+          0
+        ],
+        "74": [
+          1787510,
+          218598,
+          210,
+          0,
+          30,
+          0,
+          0
+        ],
+        "e2": [
+          1760329,
+          1327368,
+          1305779,
+          0,
+          0,
+          0,
+          0
+        ],
+        "75": [
+          1246057,
+          344330,
+          101,
+          0,
+          24,
+          0,
+          0
+        ],
+        "83": [
+          1238624,
+          469129,
+          408397,
+          86532,
+          22685,
+          0,
+          0
+        ],
+        "8b": [
+          1164003,
+          51385,
+          5026,
+          225534,
+          6,
+          0,
+          0
+        ],
+        "e9": [
+          1019646,
+          411567,
+          27,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "observer": {
+    "pin-count": {
+      "input_sha256": {
+        "exe": "e13945365eee25e8882e122ed21fc199a9c10509ec71839c84cfe6dc8524b4d9",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "9270eb218f2841577e9e3094ab6652350238d2df999a5bf61f8a85a68533a560",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "initial": {
+        "20568": 15.625,
+        "31516": 0.0,
+        "29116": 0.0,
+        "21012": 31.25,
+        "31028": 0.0,
+        "23016": 0.0,
+        "20968": 0.0,
+        "26448": 0.0,
+        "12760": 0.0
+      },
+      "dos": {
+        "wall_ms": 26158,
+        "cpu_ms": 24390.625,
+        "cycles": 48742484507,
+        "width": 640,
+        "height": 400,
+        "crc": "67ceedb2",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "20568": 15.625,
+          "31516": 0.0,
+          "29116": 0.0,
+          "21012": 31.25,
+          "31028": 0.0,
+          "23016": 0.0,
+          "20968": 0.0,
+          "26448": 24203.125,
+          "27684": 93.75,
+          "25432": 171.875,
+          "15908": 0.0,
+          "20988": 0.0,
+          "27912": 0.0,
+          "19480": 0.0,
+          "24372": 0.0,
+          "24956": 0.0,
+          "22088": 0.0,
+          "23924": 0.0,
+          "23380": 0.0,
+          "19156": 0.0,
+          "6860": 0.0
+        }
+      },
+      "pen": {
+        "wall_ms": 46675,
+        "cpu_ms": 43125.0,
+        "cycles": 86314165151,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "20568": 15.625,
+          "31516": 0.0,
+          "29116": 0.0,
+          "21012": 31.25,
+          "31028": 0.0,
+          "23016": 0.0,
+          "20968": 0.0,
+          "26448": 42796.875,
+          "27684": 234.375,
+          "25432": 171.875,
+          "15908": 0.0,
+          "20988": 0.0,
+          "27912": 0.0,
+          "19480": 0.0,
+          "24372": 0.0,
+          "24956": 0.0,
+          "23924": 0.0,
+          "23380": 0.0,
+          "19156": 0.0,
+          "6860": 0.0
+        }
+      }
+    }
+  },
+  "probe": "import json\nfrom pathlib import Path\nbasecode=json.loads(Path('docs/nxvm/etc/evidence/t594-s68-post.json').read_text())['probe.py']\nexec(basecode[:basecode.index(\"s='#include\")])\ns=r'''#include <stdio.h>\n#include <time.h>\nstatic unsigned long qround,qop,qfill,qwrite,qmis,qprefix,qloop,qpc;\nstatic unsigned long qcounts[257][7];\n'''+Path(src).read_text()\ndef repl(a,b):\n global s\n assert s.count(a)==1,a\n s=s.replace(a,b)\na='lib_u8 prefetch_bytes = context->prefetch_capacity;'\nrepl(a,a+' ++qfill; qmis+=context->prefetch_valid && context->prefetch_expected_valid && instruction_state.data.linear != context->prefetch_expected_linear && instruction_state.data.linear>=context->prefetch_linear && instruction_state.data.linear-context->prefetch_linear<context->prefetch_count;')\na='const lib_u8 traits = context->primary_opcode_traits[opcode];'\nrepl(a,a+' qop=opcode; qprefix+=!!(traits & X86_CORE_CPU_PRIMARY_OPCODE_PREFIX);')\na='x86_core_cpu_bus_write_complete(context, physical, byte, wait_ticks, hit, buffered);'\nrepl(a,'++qwrite; '+a)\na='    _execution_refresh(context);'\nrepl(a,r'''    qop=256;qfill=qwrite=qmis=qprefix=0;\n    qpc=cpu_state.data.cs.base+cpu_state.data.eip;\n    _execution_refresh(context);\n    unsigned long *c=qcounts[qop];\n    ++c[0];c[1]+=qfill;c[2]+=qmis;c[3]+=qprefix;c[4]+=qwrite;\n    c[5]+=instruction_state.data.flagInsLoop!=0;c[6]+=qpc==0xf6440;\n    if(++qround==2621440||qround==7602176||qround==8388608||qround==16252928||\n       qround==16515072||qround==27262976||qround==35127296||qround==68157440){\n        FILE *q=fopen(\"counts.txt\",\"a\");\n        if(q){\n            fprintf(q,\"@ %lu %lu\\n\",qround,(unsigned long)clock());\n            for(unsigned i=0;i<257;i++)if(qcounts[i][0]){\n                fprintf(q,\"%02x\",i);\n                for(unsigned k=0;k<7;k++){fprintf(q,\" %lu\",qcounts[i][k]);qcounts[i][k]=0;}\n                fprintf(q,\"\\n\");\n            }\n            fclose(q);\n        }\n    }''')\nexec(basecode[basecode.index('obj=build(src,s)'):])\n",
+  "report": "from pathlib import Path\nimport json\nd=Path(__file__).resolve().parent\nq=(d/'pin-count/product/assets/mypc110/counts.txt').read_text()\nprev=0\nout={}\nfor chunk in q.split('@ ')[1:]:\n head,*rows=chunk.splitlines()\n end,tm=map(int,head.split())\n stats={s.split()[0]:list(map(int,s.split()[1:])) for s in rows}\n total=list(map(sum,zip(*stats.values())))\n assert total[0]==end-prev\n top=sorted(stats,key=lambda op:-stats[op][0])[:7]\n print(end,total,[(op,stats[op])for op in top[:4]])\n out[end]=dict(start=prev,clock=tm,total=total,top={op:stats[op] for op in top})\n prev=end\nif (d/'times.json').exists():\n data=dict(base='baf30a6aa',fields=['dispatch rounds','refills','valid range expected PC mismatch','prefixes','completed writes','loop flag after refresh','start PC F6440'],intervals=out,observer=json.loads((d/'times.json').read_text()),probe=(d/'profile.py').read_text(),report=Path(__file__).read_text())\n Path('docs/nxvm/etc/evidence/t594-s71-dispatch.json').write_text(json.dumps(data,indent=2)+'\\n',newline='\\n')\n",
+  "verify.py": "from pathlib import Path\nimport json\nD=Path(__file__).resolve().parent\nexe=D/'confirm_x64.exe'\norig=json.loads(Path('docs/nxvm/etc/evidence/t594-s67-post.json').read_text())['probes']['trace.py']\nexec(orig[orig.index('s=json.loads'):].replace('pin-fdc','pin-check').replace(\"exec(s)\",\"exec(s.replace('times.json','check.json').replace('observer.py','checkobserver.py'))\"))\nassert (D/'pin-check/product/assets/mypc110/counts.txt').exists()\n",
+  "confirm.py": "from pathlib import Path\ns0=Path(__file__).with_name('profile.py').read_text()\ns0=s0[:s0.index(\"exec(basecode[basecode.index('obj=build\")]\nexec(s0)\ns=s.replace('static unsigned long qround','static unsigned long enters,leaves,writes,reads,asmi,incopy,dup,other,hot,port;static unsigned long qround')\na='    if (!amd) _smm_build_image(context, image);'\nrepl(a,'    if(!amd){++enters;incopy=1;hot+=qop==0xee&&port==0x15ee;}\\n'+a)\na='    if (!x86_core_cpu_80486_smm_cost(context, LIB_TRUE,'\nrepl(a,'    incopy=0;\\n'+a)\nrepl('++qwrite;', '++qwrite;writes+=incopy;')\na='    CPU_TRACE_CALL_BEGIN(\"_p_output\");'\nrepl(a,a+'port=portid;asmi+=port==0x15ee;')\na='    _adv;\\n    for (lib_u16 remaining = X86_CPU_SMM_IMAGE_BYTES;'\nrepl(a,'    ++leaves;\\n'+a)\nrepl('    smbase = _smm_get(image, 0x7ef8u);','    reads+=128;\\n    smbase = _smm_get(image, 0x7ef8u);')\na='        lib_memory_copy(instruction_state.data.opcodes + instruction_offset,'\nrepl(a,'''        if(instruction_end<=instruction_state.data.oplen && !lib_memory_compare(instruction_state.data.opcodes+instruction_offset,(const void*)rdata,byte))++dup;else ++other;\\n'''+a)\na='            fclose(q);'\nrepl(a,r'''            fprintf(q,\"smm %lu %lu %lu %lu %lu %lu %lu %lu\\n\",enters,leaves,writes,reads,asmi,hot,dup,other);\n            enters=leaves=writes=reads=asmi=hot=dup=other=0;\n'''+a)\nexec(basecode[basecode.index('obj=build(src,s)'):].replace('pin-count','pin-confirm').replace(\"mobj=build(m,Path(m).read_text())\",\"mobj=str(D/'memory.obj');orig=orig.replace('times.json','confirm.json').replace('mypc110_x64.exe','confirm_x64.exe')\"))\n\n",
+  "archive.py": "from pathlib import Path\nimport hashlib,json\nd=Path(__file__).resolve().parent\np=Path('docs/nxvm/etc/evidence/t594-s71-dispatch.json')\nout=json.loads(p.read_text())\nfor k in ('verify.py','confirm.py','archive.py'):out[k]=(d/k).read_text()\na=(d/'pin-count/product/assets/mypc110/counts.txt').read_text()\nb=(d/'pin-check/product/assets/mypc110/counts.txt').read_text()\nout['confirmation']={}\nfor x,y in zip(a.split('@ ')[1:],b.split('@ ')[1:],strict=True):\n z=x.splitlines();w=y.splitlines()\n assert z[1:]==w[1:-1]\n k=z[0].split()[0]\n stats=sorted(z[1:],key=lambda v:-int(v.split()[5]))\n out['confirmation'][k]=dict(ee=next((v for v in stats if v.startswith('ee ')),None),smm=w[-1])\nout['observer2']=json.loads((d/'check.json').read_text())\nassert out['observer2']['pin-check']['input_sha256']['exe']==hashlib.sha256((d/'confirm_x64.exe').read_bytes()).hexdigest()\nprint(out['confirmation'])\np.write_text(json.dumps(out,indent=2)+'\\n',newline='\\n')\n",
+  "confirmation": {
+    "2621440": {
+      "ee": "ee 9055 2289 2054 0 0 0 0",
+      "smm": "smm 0 0 0 0 1 0 2753032 106877"
+    },
+    "7602176": {
+      "ee": "ee 4098 3893 3568 0 128 0 0",
+      "smm": "smm 1 1 128 128 1 1 9863261 6917"
+    },
+    "8388608": {
+      "ee": "ee 11493 706 0 0 83840 0 0",
+      "smm": "smm 655 654 83840 83712 655 655 885872 10066"
+    },
+    "16252928": {
+      "ee": "ee 424867 26553 0 0 3398784 0 0",
+      "smm": "smm 26553 26553 3398784 3398784 26553 26553 6722566 371806"
+    },
+    "16515072": {
+      "ee": "ee 446 31 0 0 3328 0 0",
+      "smm": "smm 26 27 3328 3456 26 26 260094 707"
+    },
+    "27262976": {
+      "ee": "ee 523 21 0 0 896 0 0",
+      "smm": "smm 7 7 896 896 7 7 10636648 80066"
+    },
+    "35127296": {
+      "ee": "ee 296 20 0 0 1920 0 0",
+      "smm": "smm 15 15 1920 1920 15 15 6295715 402"
+    },
+    "68157440": {
+      "ee": "ee 94042 299 4 0 6528 0 0",
+      "smm": "smm 51 51 6528 6528 51 51 33903206 1240188"
+    }
+  },
+  "observer2": {
+    "pin-check": {
+      "input_sha256": {
+        "exe": "d11a1fb7f27a41d6d8bd9163de66ccc62e42d6b96c8ea4cf4dc0a2169596babf",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "9270eb218f2841577e9e3094ab6652350238d2df999a5bf61f8a85a68533a560",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "initial": {
+        "7780": 31.25,
+        "18884": 0.0,
+        "8552": 0.0,
+        "11484": 15.625,
+        "25788": 0.0
+      },
+      "dos": {
+        "wall_ms": 49750,
+        "cpu_ms": 23484.375,
+        "cycles": 46635752408,
+        "width": 640,
+        "height": 400,
+        "crc": "67ceedb2",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "7780": 31.25,
+          "18884": 0.0,
+          "8552": 0.0,
+          "11484": 15.625,
+          "25788": 23265.625,
+          "13180": 125.0,
+          "25540": 125.0,
+          "30332": 0.0,
+          "5824": 0.0,
+          "29060": 0.0,
+          "31488": 0.0,
+          "26456": 0.0,
+          "23432": 15.625,
+          "31528": 0.0,
+          "27932": 0.0,
+          "19336": 0.0,
+          "26228": 0.0,
+          "29852": 0.0,
+          "2172": 0.0
+        }
+      },
+      "pen": {
+        "wall_ms": 88551,
+        "cpu_ms": 41750.0,
+        "cycles": 82939855365,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true,
+        "threads": {
+          "7780": 46.875,
+          "11484": 15.625,
+          "25788": 41406.25,
+          "13180": 218.75,
+          "25540": 125.0,
+          "30332": 0.0,
+          "5824": 0.0,
+          "29060": 15.625,
+          "31488": 0.0,
+          "26456": 0.0,
+          "23432": 15.625,
+          "31528": 0.0,
+          "27932": 0.0,
+          "19336": 0.0,
+          "26228": 0.0,
+          "29852": 0.0,
+          "2172": 0.0
+        }
+      }
+    }
+  },
+  "excluded": {
+    "input_sha256": {
+      "exe": "4282a01b824d73c0c3c05d786b0f48afcd0b566208f4d21157b55e50b6a52c7c",
+      "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+      "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+      "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+      "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+    },
+    "endpoint": "observation_limit",
+    "inputs_unchanged": true,
+    "pause_resume_exit": true,
+    "body_sha256": "407973032e391d1295730278164ca53b9038a4e79c51585e61395de0c88c7e18"
+  },
+  "control.py": "import json,zlib,hashlib\nfrom pathlib import Path\nd=Path(__file__).resolve().parent\np=Path('docs/nxvm/etc/evidence/t594-s71-dispatch.json')\nout=json.loads(p.read_text())\ndef image(label,key):\n root=d/label\n r=json.loads((root/'result.json').read_text())\n n=next(i for i,x in enumerate(r['samples'],1) if x['crc']==key)\n a=zlib.decompress((root/('frame-%04d.png'%n)).read_bytes()[41:-16])\n b=b''.join(a[i+1:i+2561] for i in range(0,len(a),2561))\n assert '%08x'%zlib.crc32(b)==key\n return b\na=image('pin-count','68a22286')\nb=image('pin-confirm','a1363b2c')\nr=json.loads((d/'pin-confirm/result.json').read_text())\nassert a[2560:]==b[2560:] and b[:2560]==bytes([85,85,85,255])*640\nout['excluded']={k:r[k] for k in ('input_sha256','endpoint','inputs_unchanged','pause_resume_exit')}\nout['excluded']['body_sha256']=hashlib.sha256(b[2560:]).hexdigest()\nout['control.py']=Path(__file__).read_text()\nprint(out['excluded'])\np.write_text(json.dumps(out,indent=2)+'\\n',newline='\\n')\n"
+}

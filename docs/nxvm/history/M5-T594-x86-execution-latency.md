@@ -1900,3 +1900,12 @@ the S69 DOS phase pairing and reproduces the pen difference. Kept
 the failed observation and original gates. Reviewed scratch deletion
 matched 210 files and 74,976,198 bytes. No product changes. S70 closed,
 T594 open.
+
+## S71 Dispatch and system management attribution
+
+[Two instrumented x64 runs](../etc/evidence/t594-s71-dispatch.md)
+matched per-opcode counts through 68,157,440 rounds. The excluded
+release observation reproduced S70. Review selected instruction
+recording and range invalidation for further work, without changing
+execution or release artifacts. Cleared 279 reviewed scratch files
+(44,328,820 bytes). S71 closed, T594 open.

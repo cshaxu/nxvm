@@ -109,6 +109,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S68 | Attribute pre-DOS CPU work on MyPC110 | Accepted [operation counts](../etc/evidence/t594-s68-post.md). Select empty cache sets and unbuffered completion. |
 | S69 | Simplify 486 cache validity and bus write completion | Accepted 26fdb040b [cache changes](../etc/evidence/t594-s69-cache.md) and all sixteen releases. |
 | S70 | Diagnose first-row mismatch in PC110 capture | Accepted [native capture controls](../etc/evidence/t594-s70-capture.md). Full CRC gates unchanged. |
+| S71 | Attribute repeated CPU work before DOS | Accepted [fixed phase attribution](../etc/evidence/t594-s71-dispatch.md). Prioritize instruction byte reuse and range invalidation. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
