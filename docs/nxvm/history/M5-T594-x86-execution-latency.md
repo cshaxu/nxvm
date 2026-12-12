@@ -2044,3 +2044,10 @@ S88 closed, T594 open. S86 releases retained.
 S87 and S88 in ec7a78332. All 1,531 tests passed on the first run.
 Verified sixteen EXEs and both PC110 calibration frames. Removed 196
 temporary files (30,691,119 bytes). S89 closed, T594 open.
+
+## S90 MyOB300 pointer travel
+
+[Measurements](../etc/evidence/t594-s90-pointer.md) distinguish first
+corner arrival from the original trail. Select 8 / 5 for S91. Twelve
+complete observations and two incomplete attempts. Cleaned 1,536 files
+(549,691,423 bytes). S90 closed, T594 open. S89 products unchanged.
