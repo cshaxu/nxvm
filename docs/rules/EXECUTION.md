@@ -481,7 +481,7 @@ does not create a task artifact or change the current artifact version.
 Every task and standalone `Td` closure runs:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/shared/Verify-DocumentationGovernance.ps1 -RepositoryRoot . -Product <product>
+cmake "-DREPOSITORY_ROOT=." "-DPRODUCT=<product>" -P tools/shared/verify_documentation_governance.cmake
 ```
 
 The shared structural check validates the root rules plus the selected product's
@@ -566,7 +566,9 @@ retain the one task revision. Original default-386 hardware is the NXVM App.
 
 ## Build Tree Hygiene
 
-Only `build/.ccache/` and `build/.ninja/` are reusable across tasks. Optional
+Reusable build data lives under `build/.ccache/` and `build/.ninja/`.
+`build/.tools/` stores explicitly installed and SHA-256-verified external
+build tools. Optional
 ccache uses the repository cache, `build/.ccache/tmp` and a5G maximum, fixed
 in generated compiler commands even for direct `cmake --build`. Disabled
 configurations clear old launchers. Never delete or relocate a user's global
@@ -582,25 +584,26 @@ CMake metadata. Objects, libraries, generated compiler inputs, CMake metadata
 and Ninja dependency logs stay in their owning build tree. Preserve valid
 cache state across commits and task switches.
 
-Everything else below `build/` is disposable task output, not a third cache.
+Other content below `build/` is disposable task output.
 Each active packet names its temporary directory, owner, time/size/no-progress
 budgets and cleanup. Do not hide task logs, probes, screenshots, copied media
-or research in either cache. Reusable tooling belongs in tracked tools/test.
+or research in any of these directories. Reusable tooling belongs in tracked tools/test.
 Before task/phase cleanup, stop and wait for owned background work, retain
 necessary results/hashes in task records and then remove obsolete output.
 Never kill unrelated work for cleanup or delete the entire build root.
 
-`tools/shared/Clear-Build.ps1` is the one cleanup safety owner: explicit
-build-relative targets, preview by default, `-Apply` to remove. It checks every
+`node tools/shared/clear_build.js` is the one cleanup safety owner: explicit
+build-relative targets, preview by default, `--apply` to remove. It checks every
 target before any deletion, rejects links/junctions, traversal, Git data and
 persistent cache paths, and requires exact reviewed hashes for sensitive
 config/media/research/archive files. A hash pins reviewed bytes, not their
 ownership/disposability; the caller must establish that separately.
-`-TasksExited` is an acknowledgement, not process detection: the caller must
+`--tasks-exited` is an acknowledgement, not process detection: the caller must
 actually verify no task uses the targets.
 Unknown ownership stops deletion. An old Git checkout requires independent
 origin/status/local-commit review, not a blanket generated-file exemption.
-Use `-RequireClean` to require no disposable children after a reviewed batch.
+Supply each reviewed digest with `--reviewed SHA256=build-relative-file`.
+Use `--require-clean` to require no disposable children after a reviewed batch.
 Cleanup tests invoke the real tool; configuration tests invoke real CMake.
 Documentation checks inspect documentation only, not duplicate cleanup policy
 or preset parsers. Tooling-only governance does not refresh unaffected product

@@ -5,7 +5,7 @@ set(output "${work}/output/program.exe")
 set(publish "${REPOSITORY_ROOT}/cmake/PublishProduct.cmake")
 function(run_publish)
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DINPUT=${INPUT}"
-        "-DOUTPUT=${output}"
+        "-DOUTPUT=${output}" "-DPROJECT_ARTIFACT_ARCHITECTURE=${ARCHITECTURE}"
         -P "${publish}" COMMAND_ERROR_IS_FATAL ANY)
 endfunction()
 run_publish()
@@ -31,6 +31,18 @@ execute_process(COMMAND "${CMAKE_COMMAND}" "-DINPUT=${work}/absent"
 file(SHA256 "${output}" retained)
 if(result EQUAL 0 OR NOT original STREQUAL retained)
     message(FATAL_ERROR "Missing input was accepted or damaged the published file")
+endif()
+if(ARCHITECTURE STREQUAL "x64")
+    set(other_architecture x86)
+else()
+    set(other_architecture x64)
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DINPUT=${INPUT}"
+    "-DOUTPUT=${output}" "-DPROJECT_ARTIFACT_ARCHITECTURE=${other_architecture}"
+    -P "${publish}" RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE error)
+file(SHA256 "${output}" retained)
+if(result EQUAL 0 OR NOT error MATCHES "architecture does not match" OR NOT original STREQUAL retained)
+    message(FATAL_ERROR "Wrong-width input was accepted or damaged the published file")
 endif()
 execute_process(COMMAND cmd /d /c "${REPOSITORY_ROOT}/tools/build.cmd" invalid --no-pause
     RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)

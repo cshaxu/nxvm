@@ -20,7 +20,7 @@ function(ibmpc_embed_firmware target output BIOS_0 BIOS_1 VIDEO CMOS FONT)
     target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../..")
 endfunction()
 
-function(ibmpc_add_product target entry filename architecture directory)
+function(ibmpc_add_product target entry architecture)
     if(NOT architecture MATCHES "^(x64|x86)$")
         message(FATAL_ERROR "PC product architecture must be x64 or x86")
     endif()
@@ -39,13 +39,6 @@ function(ibmpc_add_product target entry filename architecture directory)
         add_custom_command(TARGET ${target} PRE_LINK
             COMMAND "${CMAKE_COMMAND}" "-DPROJECT_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
                 -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/verify_artifact_optimized.cmake"
-            VERBATIM)
-        add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND "${CMAKE_COMMAND}" "-DPROJECT_ARTIFACT_PATH=$<TARGET_FILE:${target}>"
-                "-DPROJECT_ARTIFACT_ARCHITECTURE=${architecture}"
-                "-DPROJECT_ARTIFACT_FILENAME=${filename}"
-                "-DPROJECT_ARTIFACT_DIRECTORY=${directory}"
-                -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/deploy_artifact.cmake"
             VERBATIM)
     endif()
 endfunction()

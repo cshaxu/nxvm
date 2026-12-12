@@ -34,7 +34,6 @@ if(DEFINED PROJECT_ARTIFACT_ARCHITECTURE AND
 endif()
 set(PROJECT_ARTIFACT_ARCHITECTURE "${project_artifact_architecture}")
 
-find_program(POWERSHELL_EXECUTABLE NAMES powershell pwsh)
 add_subdirectory(test/tools)
 if(NOT WIN32)
     add_compile_definitions(_POSIX_C_SOURCE=200809L _DEFAULT_SOURCE=1)

@@ -46,9 +46,7 @@ Git-recognized binary files are exempt. Generated build trees are not sources.
 Run the lightweight structural check for each affected product:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass `
-  -File tools/shared/Verify-DocumentationGovernance.ps1 `
-  -RepositoryRoot . -Product nxvm
+cmake "-DREPOSITORY_ROOT=." "-DPRODUCT=nxvm" -P tools/shared/verify_documentation_governance.cmake
 ```
 
 Replace `nxvm` with `mynes` or `myraidenii` for the selected product. This gate

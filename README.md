@@ -50,7 +50,7 @@ boundaries.
 ## Build
 
 The supported development path is 64-bit MinGW-w64 GCC, CMake 3.23 or later,
-and Ninja on Windows. Ensure `gcc` and `ninja` are available on `PATH`, then
+and Ninja on Windows. Ensure `gcc`, `ninja` and Node.js are available on `PATH`, then
 from the repository root run:
 
 ```powershell
@@ -58,28 +58,28 @@ cmake --preset mingw-gcc-x64-release
 cmake --build --preset current-gcc
 ```
 
-The current developer x64 artifact is copied to `build/output/` after a
-successful build. Task closure also emits the corresponding `_x86.exe` from
-the same source target using the documented x86 MinGW-w64 preset. Run the
-documentation governance gate with:
+The developer artifact remains in the configured build tree. Publication is
+explicit: `tools\build.cmd nxvm --no-pause` builds both widths and copies the
+verified EXEs to `assets/nxvm/`, preserving the owner INI. Use `all` instead of
+`nxvm` for all eight products. Run the documentation governance gate with:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/Verify-DocumentationGovernance.ps1 -RepositoryRoot .
+cmake "-DREPOSITORY_ROOT=." -DPRODUCT=nxvm -P tools/shared/verify_documentation_governance.cmake
 ```
 
-All Ninja presets invoke `ccache` through a stable repository-local cache at
-`build/.ccache`. This keeps repeat builds warm even when the host supplies a
-temporary user-profile directory. `ccache` must be available on `PATH`.
+The optional ccache presets use the stable repository-local cache at
+`build/.ccache`; plain presets work without ccache. The build menu enables it
+when available. See the [tool guide](tools/nxvm/README.md) for explicit verified
+headless-run installation before running the bounded test aggregates.
 
 Visual Studio is not required for the supported development path. The legacy
 manual-project, Autotools, and Makefile instructions are retired.
 
 ## Quick Start
 
-1. Build NXVM using the commands above.
+1. Build and publish NXVM using the commands above.
 2. Start the generated `nxvm_0_5_NNNN_x64.exe` or `nxvm_0_5_NNNN_x86.exe`
-   developer artifact from
-   `build/output/`.
+   product from `assets/nxvm/` beside its owner INI.
 3. In the NXVM Console, use `help` to inspect available commands.
 4. Supply only your own legally obtained boot media when experimenting with a
    guest; the repository does not provide or distribute guest media.
@@ -87,7 +87,7 @@ manual-project, Autotools, and Makefile instructions are retired.
    and resume the session as supported by the current command surface.
 
 The exact current product and media boundaries are maintained in the
-[documentation guide](docs/README.md) and its linked authorities.
+[documentation guide](docs/nxvm/README.md) and its linked authorities.
 
 ## Components
 
