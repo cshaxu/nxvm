@@ -1982,3 +1982,11 @@ firmware checkpoints across widths. Only 553 whole-line checks against
 55,809,349 preliminary device visits. Prioritize the preliminary scan.
 All 108 isolated cases passed. Removed 216 scratch files (50,629,266
 bytes). S81 closed, T594 open. S80 releases retained.
+
+## S82 Raw overlap proof
+
+[Dual-width evidence](../etc/evidence/t594-s82-raw.md) shows at least
+32,322,521 fewer device entry checks in pre-DOS fill probes. All 16
+artifacts and 1,531 tests verified. Supplemental x86 observation passed
+after an interrupted run. Cleaned 534 files (89,937,315 bytes).
+S82 closed, T594 open.
