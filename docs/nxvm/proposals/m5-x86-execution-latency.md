@@ -119,7 +119,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S78 | Review SMM state transfers | Accepted [raw registration mask](../etc/evidence/t594-s78-raw.md) for S80. Preserve ordered transfers. |
 | S79 | Review per-round Machine costs | Accepted [RTC arithmetic](../etc/evidence/t594-s79-periodic.md) for S80. Preserve scheduling order. |
 | S80 | Integrate and qualify selected changes | Closed with [joint evidence](../etc/evidence/t594-s80-joint.md) and sixteen verified releases. |
-| S81 | Attribute small-route overhead before PC110 DOS | Isolate RAM, overlapping ROM and disjoint routes without PGO. Count repeated geometry checks per cache line and measure their share before DOS. Preserve live acceptance, narrow overlays and whole-line checks. |
+| S81 | Attribute small-route overhead before PC110 DOS | Closed with [dual-width counts and isolated comparisons](../etc/evidence/t594-s81-routes.md). |
+| S82 | Reduce the work before device cache rejection | Compare deferring ordinary RAM proof against S80. Preserve fast RAM, aliases, live callbacks, narrow overlays, full-line and fault behavior. Qualify selected code on both widths. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

@@ -1974,3 +1974,11 @@ checks with matching differential traces. Removed 23 scratch files
 [Integrated results](../etc/evidence/t594-s80-joint.md) retain S77-S79.
 All sixteen releases verified and 1,531 tests passed. The x64 fixed
 workload slowdown did not repeat consistently. S80 closed, T594 open.
+
+## S81 Cache probe attribution
+
+[Route measurements](../etc/evidence/t594-s81-routes.md) matched 134
+firmware checkpoints across widths. Only 553 whole-line checks against
+55,809,349 preliminary device visits. Prioritize the preliminary scan.
+All 108 isolated cases passed. Removed 216 scratch files (50,629,266
+bytes). S81 closed, T594 open. S80 releases retained.
