@@ -1968,3 +1968,9 @@ Removed 31 temporary files (1,185,901 bytes). S78 closed, T594 open.
 Dual-width baseline and candidate passed the RTC contracts and calendar
 checks with matching differential traces. Removed 23 scratch files
 (1,154,439 bytes). S79 closed, T594 open.
+
+## S80 Joint routing and RTC qualification
+
+[Integrated results](../etc/evidence/t594-s80-joint.md) retain S77-S79.
+All sixteen releases verified and 1,531 tests passed. The x64 fixed
+workload slowdown did not repeat consistently. S80 closed, T594 open.
