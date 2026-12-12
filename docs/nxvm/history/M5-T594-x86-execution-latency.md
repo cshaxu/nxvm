@@ -2005,3 +2005,10 @@ open. Retain S82 releases and the separate S67 controller issue.
 cases each and all 134 PC110 checkpoints. Select the two guards for S86.
 Cleaned 937 files (183,152,206 bytes). S84 closed, T594 open.
 S82 artifacts remain unchanged.
+
+## S85 Lexical preview selection
+
+[Preview audit](../etc/evidence/t594-s85-preview.md) selected the reduced
+copy for S86. Each width passed 42 fixtures and matched 393,216 inputs.
+Cleaned 134 files (73,674,666 bytes). S85 closed, T594 open.
+S82 artifacts remain unchanged.
