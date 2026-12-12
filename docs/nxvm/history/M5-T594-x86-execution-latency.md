@@ -1864,3 +1864,12 @@ in 3b9e138da, 4744cd54d and fc17a5f5b, all 1,531 tests and both native
 PC110 observations. Original inputs unchanged. After process exit and
 archival, preview and cleanup matched 415 files and 64,324,109 bytes.
 Standing acceptance applies. S67 closed, T594 open.
+
+## S68 MyPC110 pre-DOS work
+
+Reviewed [two instrumented boots](../etc/evidence/t594-s68-post.md)
+against 27da05f22. Confirmed matching counts, reviewed the cache validity
+and bus completion owners, and selected a common CPU change for evaluation.
+Unchanged released binaries and original inputs. After archival and process
+exit the cleanup matched the preview of 179 files and 33,664,687 bytes.
+Standing acceptance applies. S68 closed, T594 open.
