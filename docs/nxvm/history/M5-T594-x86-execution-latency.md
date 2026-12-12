@@ -1743,3 +1743,14 @@ gain values, clock restart and idle feedback are covered. No common component
 changed. Remote master matched P1. Documentation governance passed and
 the queue and identifier sequence remain consistent. S57 closes with T594
 open and the enhanced command work still unadmitted.
+
+## S58 MyOB300 indexed configuration
+
+Accepted NXVM aa915131d after review of the actual pushed diff from
+76305bc6e against the packet, proposal, queue, [measurements and release
+identity](../etc/evidence/t594-s58-ob300-registers.md). Remote master
+matched P1. Register ownership, gate ordering, sparse holes, reset defaults,
+dynamic status and card delegation agree with the evidence. Both MyOB300
+Release artifacts share the source commit. No common component changed.
+Documentation governance passed. Queue and identifier order are consistent.
+S58 closes with T594 open and enhanced command work still unadmitted.
