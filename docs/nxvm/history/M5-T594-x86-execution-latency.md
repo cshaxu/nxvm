@@ -1852,3 +1852,15 @@ cost without establishing a scheduling cause. No production change.
 Documentation, LF and diff checks passed. Both probes exited before
 preview and cleanup of 338 files and 46,727,018 bytes. Standing acceptance
 applies. S66 closed, T594 open.
+
+## S67 Decoder locality and PC110 POST
+
+Reviewed [controller tracing](../etc/evidence/t594-s67-post.md) in
+bf64fe365. The handshake-only probe increased mechanical retries and
+remained isolated. Reviewed Shared 41eadfb5c against the fixed baseline,
+the preview boundaries and the CPU reset diff. The [qualification
+record](../etc/evidence/t594-s67-layout.md) covers the sixteen releases
+in 3b9e138da, 4744cd54d and fc17a5f5b, all 1,531 tests and both native
+PC110 observations. Original inputs unchanged. After process exit and
+archival, preview and cleanup matched 415 files and 64,324,109 bytes.
+Standing acceptance applies. S67 closed, T594 open.
