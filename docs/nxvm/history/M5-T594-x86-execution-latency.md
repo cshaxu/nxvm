@@ -1890,3 +1890,13 @@ to push atomically after separate scoped commits. This overrides immediate
 individual pushes for that batch. Remote master reached dba9a5d51 with
 NXVM 0cf9bd1f8, MyNES 80ae99212 and MyRaidenII dba9a5d51 following
 Shared. Verified a clean worktree. S69 closed, T594 open.
+
+## S70 Private desktop capture attribution
+
+Compared x64 input, surface and native screenshots. A pure black
+Win32 control reproduced the resize-dependent first row without
+an emulator. [CRC replay](../etc/evidence/t594-s70-capture.md) corrects
+the S69 DOS phase pairing and reproduces the pen difference. Kept
+the failed observation and original gates. Reviewed scratch deletion
+matched 210 files and 74,976,198 bytes. No product changes. S70 closed,
+T594 open.

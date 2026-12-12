@@ -1,0 +1,292 @@
+{
+  "base": "87bb6f05e",
+  "controls": {
+    "black": [
+      "",
+      "320",
+      "320 350 3 0=ff555555 other=0",
+      "",
+      "640 400 3 0=ff555555 328=ff000000 other=0",
+      "",
+      "640 475 3 0=ff555555 328=ff141414 329=ff000000 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff3d454e other=0",
+      "",
+      "",
+      "400",
+      "400 350 3 0=ff555555 other=0",
+      "",
+      "640 400 3 0=ff555555 408=ff000000 other=0",
+      "",
+      "640 475 3 0=ff555555 408=ff181818 409=ff000000 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff555555 408=ff181818 409=ff000000 other=0",
+      "",
+      "",
+      "0",
+      "640 400 3 0=ff555555 other=0",
+      "",
+      "640 475 3 0=ff555555 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff3d454e other=0",
+      "",
+      "",
+      "320 popup",
+      "320 350 3 0=ff000000 other=0",
+      "",
+      "640 400 3 0=ff000000 other=0",
+      "",
+      "640 475 3 0=ff000000 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff000000 other=0",
+      "",
+      ""
+    ],
+    "skip": [
+      "",
+      "320",
+      "640 400 3 0=ff555555 328=ff000000 other=0",
+      "",
+      "640 475 3 0=ff555555 328=ff141414 329=ff000000 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff3d454e other=0",
+      "",
+      "",
+      "400",
+      "640 400 3 0=ff555555 408=ff000000 other=0",
+      "",
+      "640 475 3 0=ff555555 408=ff181818 409=ff000000 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff555555 408=ff181818 409=ff000000 other=0",
+      "",
+      "",
+      "0",
+      "640 400 3 0=ff555555 other=0",
+      "",
+      "640 475 3 0=ff555555 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff3d454e other=0",
+      "",
+      "",
+      "320 popup",
+      "640 400 3 0=ff000000 other=0",
+      "",
+      "640 475 3 0=ff000000 other=0",
+      "",
+      "640 475 1 0=33333333 other=303360",
+      "",
+      "640 475 3 0=ff000000 other=0",
+      "",
+      ""
+    ]
+  },
+  "runs": {
+    "a1": {
+      "input_sha256": {
+        "exe": "1f7fd3379d77cc92d4416f76d576e166738c478c124534a7617b04760bcc765e",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "52e57b93ae1655d336b28397585655179e3fb9a736ed30b38879616ba989776d",
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "endpoint": "observation_limit",
+      "observed": [
+        [
+          "400",
+          23,
+          [
+            "0 0"
+          ]
+        ]
+      ]
+    },
+    "b1": {
+      "input_sha256": {
+        "exe": "1f7fd3379d77cc92d4416f76d576e166738c478c124534a7617b04760bcc765e",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "8fd5c704472c2568ff75a8c99da3892f090cd28e5a5fe0c9b943b571cb548e37",
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "endpoint": "observation_limit",
+      "observed": [
+        [
+          "400",
+          23,
+          [
+            "0 0"
+          ]
+        ]
+      ]
+    },
+    "b2": {
+      "input_sha256": {
+        "exe": "1f7fd3379d77cc92d4416f76d576e166738c478c124534a7617b04760bcc765e",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "8fd5c704472c2568ff75a8c99da3892f090cd28e5a5fe0c9b943b571cb548e37",
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "endpoint": "observation_limit",
+      "observed": [
+        [
+          "400",
+          24,
+          [
+            "0 0"
+          ]
+        ]
+      ]
+    },
+    "c1": {
+      "input_sha256": {
+        "exe": "1f7fd3379d77cc92d4416f76d576e166738c478c124534a7617b04760bcc765e",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "78c6f7fff4bb721ee04cf7007dbbced6c8d67c19b7ef44402896566a07a33be9",
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "endpoint": "observation_limit",
+      "observed": [
+        [
+          "400",
+          24,
+          [
+            "0 0"
+          ]
+        ]
+      ]
+    },
+    "d1": {
+      "input_sha256": {
+        "exe": "1f7fd3379d77cc92d4416f76d576e166738c478c124534a7617b04760bcc765e",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "deec15cf4780b6927a6daff952e451666eb2d6700c3e1f2c49560cdb0867925d",
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "endpoint": "observation_limit",
+      "observed": [
+        [
+          "400",
+          84,
+          [
+            "0 0"
+          ]
+        ],
+        [
+          "475",
+          32,
+          [
+            "0 0"
+          ]
+        ],
+        [
+          "480",
+          15,
+          [
+            "0 0",
+            "195 195"
+          ]
+        ]
+      ]
+    },
+    "e1": {
+      "input_sha256": {
+        "exe": "35a7d3c7af1889a523b67888ad91b4dfe3943a9381789340f96a93f6fc73bdba",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "master": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "slave": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "cmos_dstn": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "cmos_tft": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "probe_sha256": "deec15cf4780b6927a6daff952e451666eb2d6700c3e1f2c49560cdb0867925d",
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "endpoint": "observation_limit",
+      "observed": [
+        [
+          "400",
+          25,
+          [
+            "0 0"
+          ]
+        ]
+      ],
+      "client_sizes": [
+        "664 521",
+        "320 350",
+        "640 400"
+      ]
+    }
+  },
+  "replay": {
+    "6f851d58": [
+      400,
+      814,
+      "6a9b8953",
+      "4641c1896e0b96a0fe954495fd9901006a3385767cc3fa89f33d97137fc71542"
+    ],
+    "67ceedb2": [
+      400,
+      23132,
+      "62d079b9",
+      "d0188b2a8cfd221ffaf5e356f00831cb8cffef2b1da32103a897e1c4c8557b73"
+    ],
+    "f6f9c88f": [
+      400,
+      23797,
+      "f3e75c84",
+      "48d2ae102812382a3470f49f5ae2a2628d18d4f8d13f471f056b46cfa7082e48"
+    ],
+    "68a22286": [
+      475,
+      41483,
+      "a1363b2c",
+      "407973032e391d1295730278164ca53b9038a4e79c51585e61395de0c88c7e18"
+    ]
+  },
+  "scripts": {
+    "black.c": "#include <windows.h>\n#include <stdio.h>\nstatic HWND win;\nstatic HANDLE ready;\nstatic HDESK desk;\nstatic DWORD style=WS_OVERLAPPEDWINDOW;\nstatic LRESULT CALLBACK wnd(HWND w,UINT m,WPARAM a,LPARAM b){\n if(m==WM_PAINT){\n  PAINTSTRUCT ps;HDC dc=BeginPaint(w,&ps);RECT r;\n  GetClientRect(w,&r);FillRect(dc,&r,GetStockObject(BLACK_BRUSH));EndPaint(w,&ps);return 0;\n }\n if(m==WM_ERASEBKGND)return 1;\n if(m==WM_APP){\n  RECT r={0,0,(LONG)a,(LONG)b};\n  AdjustWindowRectEx(&r,style,FALSE,0);\n  SetWindowPos(w,0,0,0,r.right-r.left,r.bottom-r.top,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);\n  InvalidateRect(w,NULL,FALSE);UpdateWindow(w);return 0;\n }\n if(m==WM_DESTROY)PostQuitMessage(0);\n return DefWindowProcW(w,m,a,b);\n}\nstatic DWORD WINAPI run(void *arg){\n if(!SetThreadDesktop(desk))return 1;\n WNDCLASSW c={0};c.lpfnWndProc=wnd;c.hInstance=GetModuleHandle(NULL);\n c.hbrBackground=GetStockObject(BLACK_BRUSH);c.lpszClassName=L\"Probe\";\n if(!RegisterClassW(&c))return 2;\n win=CreateWindowExW(0,c.lpszClassName,L\"Probe\",style,80,80,680,560,0,0,c.hInstance,0);\n if(!win)return 3;\n ShowWindow(win,SW_SHOW);UpdateWindow(win);SetEvent(ready);\n MSG msg;while(GetMessageW(&msg,0,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}\n return 0;\n}\nstatic void grab(int flags){\n RECT r;GetClientRect(win,&r);int w=r.right,h=r.bottom;\n HDC dc=CreateCompatibleDC(NULL);\n BITMAPINFO bi={0};bi.bmiHeader.biSize=40;bi.bmiHeader.biWidth=w;bi.bmiHeader.biHeight=-h;\n bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;\n DWORD *p;HBITMAP bm=CreateDIBSection(dc,&bi,DIB_RGB_COLORS,(void**)&p,0,0);\n HGDIOBJ old=SelectObject(dc,bm);memset(p,0x33,w*h*4);\n if(!PrintWindow(win,dc,flags))ExitProcess(7);GdiFlush();\n printf(\"%d %d %d\",w,h,flags);\n for(int i=0;i<w;i++)if(i==0||p[i]!=p[i-1])printf(\" %d=%08lx\",i,p[i]);\n int other=0;for(int i=w;i<w*h;i++)if(p[i]&0xffffff)other++;\n printf(\" other=%d\\n\",other);fflush(stdout);\n SelectObject(dc,old);DeleteObject(bm);DeleteDC(dc);\n}\nint main(int argc,char**argv){\n char name[64];sprintf(name,\"Capture%lu\",GetCurrentProcessId());\n desk=CreateDesktopA(name,0,0,0,GENERIC_ALL,0);if(!desk)return 2;\n if(argc>2)style=WS_POPUP;\n ready=CreateEvent(0,1,0,0);HANDLE th=CreateThread(0,0,run,0,0,0);\n if(WaitForSingleObject(ready,5000))return 3;\n Sleep(170);int width=atoi(argv[1]);\n if(width){SendMessage(win,WM_APP,width,350);Sleep(240);grab(3);}\n SendMessage(win,WM_APP,640,400);Sleep(200);grab(3);\n SendMessage(win,WM_APP,640,475);Sleep(200);grab(3);grab(1);grab(3);\n PostMessage(win,WM_CLOSE,0,0);\n if(WaitForSingleObject(th,5000))return 4;\n CloseHandle(th);CloseHandle(ready);CloseDesktop(desk);return 0;\n}\n",
+    "black.py": "import subprocess as sp\nfrom pathlib import Path\nD=Path(__file__).resolve().parent\ndef call(args):print(sp.run(args,stdout=sp.PIPE,cwd=D,check=True,timeout=20,creationflags=sp.CREATE_NO_WINDOW).stdout.decode())\ncall(['gcc','black.c','-o','black.exe','-lgdi32','-luser32'])\nfor width in ['320','400','0','320 popup']:\n print(width)\n call([D/'black.exe']+width.split())\n",
+    "skip.py": "from pathlib import Path\nD=Path(__file__).resolve().parent\n(D/'skip.c').write_text((D/'black.c').read_text().replace('Sleep(240);grab(3);','Sleep(240);'))\nexec((D/'black.py').read_text().replace('black.c','skip.c').replace('black.exe','skip.exe'))\n",
+    "build.py": "import json\nfrom pathlib import Path\norig=json.loads(Path('docs/nxvm/etc/evidence/t594-s67-post.json').read_text())['probes']['trace.py']\nexec(orig[:orig.index(\"src='src/\")])\nsrc='src/lib/kvm-window/win32/component.c'\ns='#include <stdio.h>\\n'+Path(src).read_text()\ni=s.index('static lib_bool win32_window_paint(')\ns=s[:i]+r'''static void trace_row(kvm_win32_window_context *c,char event) {\n static FILE *out;static int n;\n if(!c->surface_pixels||c->surface_width!=640||!c->frame||n>5000)return;\n unsigned count=0,frame=0,last=0;\n for(unsigned x=328;x<640;x++){\n  count+=(c->surface_pixels[x]&0xffffff)!=0;\n  if (c->frame->graphics)frame+=!!(c->frame->graphics->pixels[x]&0xffffff);\n  else if(c->frame->text && c->frame->text->base.text_columns==80){\n   const kvm_window_text_frame *t=c->frame->text;\n   const kvm_text_cell *cell=&t->base.cells[x/8];\n   const lib_u8 *font=cell->glyph_bank?t->secondary_font:t->font;\n   lib_u8 bits=font[(lib_size)cell->glyph_index*KVM_WINDOW_FONT_HEIGHT];\n   if(cell->underline && t->base.underline_row==0)bits=255;\n   frame+=!!(t->base.text_palette[(bits&(128u>>(x%8)))?cell->foreground:cell->background]&0xffffff);\n  }\n  last=c->surface_pixels[x];\n }\n if(!out)out=fopen(\"rows.txt\",\"w\");\n if(out){fprintf(out,\"%d %c %u %u %u %08x\\n\",++n,event,(unsigned)c->surface_height,frame,count,last);fflush(out);}\n}\n'''+s[i:]\ns=s.replace('    new_visible = win32_window_cursor_visible(context)',\"    trace_row(context,'R');\\n    new_visible = win32_window_cursor_visible(context)\").replace('    switch (message) {',\"\"\"    if(message==0x317||message==0x318)trace_row(context,'P');\n    switch (message) {\"\"\")\nobj=build(src,s)\nexec(orig[orig.index(\"exe=D/\"):orig.index(\"s=json.loads\")])\n",
+    "long.py": "import json,subprocess as sp,sys,hashlib\nfrom pathlib import Path\nD=Path(__file__).resolve().parent\ns=json.loads(Path('docs/nxvm/etc/evidence/t594-s52-retirement-handoff.json').read_text())['scripts']['pc110_probe.py']\ns=s[:s.index('    config = configparser')]+\"\"\"    shutil.copyfile(sources['ini'],app/'mypc110.ini')\n\"\"\"+s[s.index(\"    result = {'input_sha256'\"):]\ns=s.replace('def capture(user, gdi, window):','def capture(user, gdi, window, mode=3):').replace(\"        require(user.PrintWindow(window, dc, 3),\",\"\"\"        if mode!=3: C.memset(bits,0x33,width*height*4)\n        require(user.PrintWindow(window, dc, mode&3),\"\"\")\ns=s.replace('                if (width, height, crc) != previous_crc:',\"\"\"                if width==640 and height in (400,475):\n                    def strip(b):\n                        return [sum(b[i]!=0 for i in range(328*4,640*4,4)),b[328*4:328*4+4].hex(),b[639*4:640*4].hex(),f'{zlib.crc32(b[2560:]):08x}']\n                    a=strip(pixels)\n                    if previous_crc!=(width,height,crc):\n                        compare=[strip(capture(user,gdi,hwnd,n)[2]) for n in (3,)]\n                        with (args.work/'capture.txt').open('a') as output: print(round(elapsed,3),crc,a,compare,file=output)\n                        checks+=1\n                if (width, height, crc) != previous_crc:\"\"\").replace('        previous_crc = None','        checks=0\\n        previous_crc = None')\ns=s.replace('        command(\\'pause\\')',\"\"\"        command('pause')\"\"\")\nf=D/'longobs.py';f.write_text(s,newline='\\n')\napp=Path('assets/mypc110');media=Path('../nxvm-assets/media-nxvm/pc110')\nfor label in sys.argv[1:]:\n d=D/label\n exe=D/'mypc110_x64.exe'\n args=[sys.executable,f,'--exe',exe,'--ini',app/'mypc110.ini','--master',media/'pc110-personaware-master-derived.img','--slave',media/'pc110-personaware-slave.img','--cmos-dstn',app/'mypc110-dstn.cmos','--cmos-tft',app/'mypc110-tft.cmos','--work',d,'--seconds','56']\n with (D/(label+'.log')).open('w') as log:sp.run(args,creationflags=sp.CREATE_NO_WINDOW,timeout=95,stdout=log,stderr=sp.STDOUT,check=True)\n r=json.loads((d/'result.json').read_text())\n assert r['inputs_unchanged'] and r['pause_resume_exit']\n trace=(d/'product/assets/mypc110/rows.txt').read_text().splitlines()\n print(label,len(trace),trace[-1],(d/'capture.txt').read_text().splitlines()[-1])\n if len((d/'capture.txt').read_text().splitlines())>2:break\n",
+    "size.py": "from pathlib import Path\nimport sys\nD=Path(__file__).resolve().parent\ncode=(D/'build.py').read_text().replace(\"obj=build(src,s)\",r'''s=s.replace('        kvm_win32_snap previous_snap = context->snap;',\"\"\"        FILE *log=fopen(\"size.txt\",\"a\");\n        if(log){fprintf(log,\"%u %u\\\\\\\\n\",(unsigned)context->client_width,(unsigned)context->client_height);fclose(log);}\n        kvm_win32_snap previous_snap = context->snap;\"\"\".replace('\\\\\\\\n','\\\\n')).replace('        FILE *log=', '        win32_window_capture_client_size(window, context); FILE *log=')\nobj=build(src,s)\norig=orig.replace('mypc110_x64.exe','size_x64.exe')''')\nexec(code)\nsys.argv=['size.py','e1']\nexec((D/'long.py').read_text().replace('mypc110_x64.exe','size_x64.exe').replace(\"'56']\",\"'5']\").replace('longobs.py','sizeobs.py'))\n",
+    "receipt.py": "from pathlib import Path\nimport json,hashlib,zlib\nd=Path(__file__).resolve().parent\ndef crc(b):return '%08x'%zlib.crc32(b)\nout={'base':'87bb6f05e','controls':{k:(d/(k+'.out')).read_text().splitlines() for k in ('black','skip')},'runs':{},'replay':{}}\nfor name in ('a1','b1','b2','c1','d1','e1'):\n p=d/name\n if not p.exists() and name not in ('d1','e1'):continue\n j=json.loads((p/'result.json').read_text())\n assert j['inputs_unchanged'] and j['pause_resume_exit']\n a={k:j[k] for k in ('input_sha256','probe_sha256','pause_resume_exit','inputs_unchanged','endpoint')}\n rows=(p/'product/assets/mypc110/rows.txt').read_text().splitlines()\n a['observed']=[(h,len(z),sorted(set(' '.join(v.split()[3:5]) for v in z))) for h in ('400','475','480') if (z:=[v for v in rows if v.split()[2]==h])]\n if name=='e1':a['client_sizes']=(p/'product/assets/mypc110/size.txt').read_text().splitlines()\n out['runs'][name]=a\n if name!='d1':continue\n targets={'6f851d58':'6a9b8953','67ceedb2':'62d079b9','f6f9c88f':'f3e75c84','68a22286':'a1363b2c'}\n for i,r in enumerate(j['samples'],1):\n  k=r['crc']\n  if k not in targets or k in out['replay']:continue\n  raw=zlib.decompress((p/('frame-%04d.png'%i)).read_bytes()[41:-16])\n  b=b''.join(raw[u+1:u+2561] for u in range(0,len(raw),2561))\n  assert crc(b)==k\n  grey=bytes([85,85,85,255])\n  assert b[:328*4]==grey*328\n  assert b[328*4:2560]==(bytes([20,20,20,255]) if r['height']==475 else bytes([0,0,0,255]))+bytes([0,0,0,255])*311\n  alt=grey*640+b[2560:]\n  assert crc(alt)==targets[k]\n  out['replay'][k]=[r['height'],r['wall_ms'],crc(alt),hashlib.sha256(b[2560:]).hexdigest()]\n assert len(out['replay'])==4\nout['scripts']={f:(d/f).read_text() for f in ('black.c','black.py','skip.py','build.py','long.py','size.py','receipt.py')}\nPath('docs/nxvm/etc/evidence/t594-s70-capture.json').write_text(json.dumps(out,indent=2)+'\\n',newline='\\n')\nprint(out['replay'])\n"
+  }
+}
