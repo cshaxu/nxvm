@@ -2021,3 +2021,11 @@ rerunning x86 integration for a MyNES native Window timeout. Retained
 the initial failure and interrupted supplemental probe. Startup samples
 vary on identical binaries. Cleaned 1,426 files (258,086,102 bytes).
 S86 closed, T594 open.
+
+## S87 Pending retirement costs
+
+[Probe and disassembly evidence](../etc/evidence/t594-s87-retirement.md)
+covers 900 fixed-work cases and 1,024 state comparisons per width.
+Select the wait-only clear. Keep the second Machine control boundary.
+Removed 83 scratch files (15,587,510 bytes). S86 releases unchanged.
+S87 closed, T594 open.
