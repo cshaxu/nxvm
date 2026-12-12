@@ -733,12 +733,14 @@ static void _kma_invalidate_cache_range(x86_core_cpu_execution_context *context,
                     context->cache_valid[set] &= ~(1u << way);
         }
     } else {
-        for (lib_u8 set = 0u; set < X86_CPU_CACHE_SETS; ++set)
-        for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way) {
-            cpu_cache_line *line = &context->cache[set][way];
-            const lib_u32 address = line->tag | ((lib_u32)set << 4u);
-            if ((lib_u64)address < end && (lib_u64)address + 16u > physical)
-                context->cache_valid[set] &= ~(1u << way);
+        for (lib_u8 set = 0u; set < X86_CPU_CACHE_SETS; ++set) {
+            if (!context->cache_valid[set]) continue;
+            for (lib_u8 way = 0u; way < X86_CPU_CACHE_WAYS; ++way) {
+                cpu_cache_line *line = &context->cache[set][way];
+                const lib_u32 address = line->tag | ((lib_u32)set << 4u);
+                if ((lib_u64)address < end && (lib_u64)address + 16u > physical)
+                    context->cache_valid[set] &= ~(1u << way);
+            }
         }
     }
 }
@@ -2468,6 +2470,12 @@ static void _s_read_cs(x86_core_cpu_execution_context *context, lib_u32 offset, 
             prefetch_offset) {
         lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,
             byte);
+        /* ExecPrefetch recorded this suffix. A crossing fetch can extend
+         * the record and replace part of it, so require the original end. */
+        const lib_u32 start = instruction_state.data.linear - context->prefetch_linear;
+        if (start + instruction_offset == prefetch_offset &&
+            start + instruction_state.data.oplen == context->prefetch_count)
+            return;
     } else {
         const x86_core_cpu_memory_access_provenance previous = context->memory_access_provenance;
         context->memory_access_provenance = X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH;
@@ -20018,6 +20026,7 @@ static void ExecIns(x86_core_cpu_execution_context *context)
     if (!context->primary_opcode_traits_valid ||
         context->primary_opcode_profile != context->cpu_profile)
         x86_core_cpu_prepare_primary_opcode_traits(context);
+    const lib_u8 prefetched = instruction_state.data.oplen;
     do
     {
         CPU_TRACE_CALL_BEGIN("ExecIns");
@@ -20026,10 +20035,14 @@ static void ExecIns(x86_core_cpu_execution_context *context)
             NEC_EMULATION(context);
             break;
         }
-        if (!is_prefix && context->prefetch_valid && instruction_state.data.oplen != 0u &&
-            cpu_state.data.eip == instruction_state.data.receip &&
+        /* Prefixes advance sequentially through the original prefetch.
+         * A later code read can extend oplen beyond those bytes. */
+        const lib_u32 offset = cpu_state.data.eip - instruction_state.data.receip;
+        if (context->prefetch_valid && offset < prefetched &&
+            (!is_prefix || ((offset < 10u || context->cpu_profile != X86_CORE_CPU_PROFILE_80286) &&
+                cpu_state.data.cs.base + cpu_state.data.eip >= context->prefetch_linear)) &&
             (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 || cpu_state.data.eip <= 0xffffu)) {
-            opcode = instruction_state.data.opcodes[0];
+            opcode = instruction_state.data.opcodes[offset];
         } else {
             CPU_TRACE_CHECK_BREAK(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(opcode), 1));
         }
