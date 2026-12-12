@@ -9,7 +9,10 @@ direction; transfer is not a repair or a claim of implementation.
   current bounded device qualification retains external PC Card I/O-card
   transport, UART host serial/IR/modem connection, dynamic AC/battery/lid
   modeling, complete ES488/OPL2 synthesis, and physical panel fidelity as
-  distinct future receivers. Keep the current single guest clock and actual
+  distinct future receivers. Complete enhanced FDC configuration/FIFO/flux
+  behavior also remains separate from the bounded
+  [startup command contract](../etc/evidence/t594-s59-fdc-design.md).
+  Keep the current single guest clock and actual
   component ownership; do not infer them from a memory card, UART loopback or
   fixed AC status. Admit a focused receiver when a concrete guest or external
   endpoint and verification corpus exist; until then software using those

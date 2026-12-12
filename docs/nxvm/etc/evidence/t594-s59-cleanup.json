@@ -1,0 +1,122 @@
+{
+  "target": "t594-s59",
+  "preview_passed": true,
+  "owned_processes_exited": true,
+  "reviewed": [
+    {
+      "path": "t594-s59/baseline-no-pgo-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/baseline-no-pgo-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/baseline-no-pgo-x64/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/baseline-no-pgo-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/baseline-no-pgo-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/baseline-no-pgo-x86/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/baseline-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/baseline-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/baseline-x64/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/baseline-x64-measured/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/baseline-x64-measured/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/baseline-x64-measured/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/baseline-x64-valid/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/baseline-x64-valid/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/baseline-x64-valid/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/candidate-no-pgo-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/candidate-no-pgo-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/candidate-no-pgo-x64/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/candidate-no-pgo-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/candidate-no-pgo-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/candidate-no-pgo-x86/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/release-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/release-x64/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/release-x64/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    },
+    {
+      "path": "t594-s59/release-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-master-derived.img",
+      "sha256": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a"
+    },
+    {
+      "path": "t594-s59/release-x86/nxvm-assets/media-nxvm/pc110/pc110-personaware-slave.img",
+      "sha256": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+    },
+    {
+      "path": "t594-s59/release-x86/product/assets/mypc110/mypc110.ini",
+      "sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95"
+    }
+  ],
+  "result": {
+    "Target": "t594-s59",
+    "Bytes": 119243306,
+    "Files": 628,
+    "Deleted": true
+  },
+  "retained": "Existing .ninja/.ccache/.tools/PGO and pre-existing unrelated task directories; no external input removed"
+}

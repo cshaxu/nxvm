@@ -593,6 +593,7 @@ int main(int argc, char **argv)
         !construction.topology.fdc_present || !construction.topology.dma_present ||
         construction.topology.fdc.ready_mask != 0x0fu ||
         !construction.topology.fdc.dor_readable ||
+        construction.topology.fdc.model != X86_FDC_MODEL_SMC_FDC37C665IR ||
         construction.topology.fdc_drives.double_sided_mask != 0x0fu ||
         construction.topology.fdc_drives.installed_mask != 0u)
         failed = 9;

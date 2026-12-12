@@ -1399,3 +1399,8 @@ another principal document.
 - [T594 S32 live-write release](evidence/t594-s32-live-write-release.md): existing device-page proof reuse, full dual-width qualification and sixteen final artifacts; [receipt](evidence/t594-s32-live-write-release.json), [cleanup](evidence/t594-s32-cleanup.json).
 
 - [T594 S36 DMA request reuse](evidence/t594-s36-dma-request-reuse.md): one admitted request observation, preserved service boundaries, existing fixture coverage and qualification status.
+
+- [T594 S59 PC110 FDC handshake](evidence/t594-s59-fdc-delivery.md): bounded
+  enhanced-command ownership, non-PGO startup comparison and publication
+  qualification; [receipt](evidence/t594-s59-fdc-delivery.json) and
+  [manual/design review](evidence/t594-s59-fdc-design.md).

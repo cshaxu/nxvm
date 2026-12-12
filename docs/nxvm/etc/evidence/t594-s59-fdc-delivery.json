@@ -1,0 +1,623 @@
+{
+  "baseline": "2280b4f23",
+  "qualification": "Native private-desktop boot plus cached Release suites; not manual RDP or full peripheral fidelity",
+  "commands": [
+    "cmake -DPRODUCT=all -P cmake/BuildProducts.cmake",
+    "cmake --build build/.ninja/gcc-<arch>-release --target build-unit-tests build-integration-tests verify-current-specialized-gates --parallel 8",
+    "ctest --test-dir build/.ninja/gcc-<arch>-release -L ^unit$ --parallel 8 --output-on-failure",
+    "ctest --test-dir build/.ninja/gcc-<arch>-release -L ^integration$ --output-on-failure"
+  ],
+  "source_performance": "PGO disabled on both baseline and candidate, same stable Ninja trees and copied owner inputs; one measured run per case; source correction intentionally removes guest wait work",
+  "focused": [
+    {
+      "name": "baseline-x64",
+      "code": 0,
+      "seconds": 45.76
+    },
+    {
+      "name": "x64-focused-build",
+      "code": 0,
+      "seconds": 8.405
+    },
+    {
+      "name": "x64-focused-test",
+      "code": 0,
+      "seconds": 2.709
+    },
+    {
+      "name": "x86-focused-build",
+      "code": 0,
+      "seconds": 8.58
+    },
+    {
+      "name": "x86-focused-test",
+      "code": 0,
+      "seconds": 1.24
+    }
+  ],
+  "comparison": [
+    {
+      "name": "x64-no-pgo-configure",
+      "code": 0,
+      "seconds": 21.099
+    },
+    {
+      "name": "x64-baseline-build",
+      "code": 0,
+      "seconds": 42.18
+    },
+    {
+      "name": "x86-no-pgo-configure",
+      "code": 0,
+      "seconds": 9.593
+    },
+    {
+      "name": "x86-baseline-build",
+      "code": 0,
+      "seconds": 42.672
+    },
+    {
+      "name": "x64-candidate-build",
+      "code": 0,
+      "seconds": 41.365
+    },
+    {
+      "name": "baseline-no-pgo-x64",
+      "code": 0,
+      "seconds": 54.946
+    },
+    {
+      "name": "candidate-no-pgo-x64",
+      "code": 0,
+      "seconds": 48.972
+    },
+    {
+      "name": "x86-candidate-build",
+      "code": 0,
+      "seconds": 44.599
+    },
+    {
+      "name": "baseline-no-pgo-x86",
+      "code": 0,
+      "seconds": 67.572
+    },
+    {
+      "name": "candidate-no-pgo-x86",
+      "code": 0,
+      "seconds": 63.323
+    }
+  ],
+  "qualification_steps": [
+    {
+      "name": "x64-restore-pgo",
+      "code": 0,
+      "seconds": 10.488
+    },
+    {
+      "name": "x86-restore-pgo",
+      "code": 0,
+      "seconds": 10.416
+    },
+    {
+      "name": "publish-sixteen",
+      "code": 0,
+      "seconds": 697.889
+    },
+    {
+      "name": "x64-complete-build",
+      "code": 0,
+      "seconds": 236.249
+    },
+    {
+      "name": "x64-unit",
+      "code": 0,
+      "seconds": 363.64
+    },
+    {
+      "name": "x64-integration",
+      "code": 0,
+      "seconds": 156.032
+    },
+    {
+      "name": "x64-release-pc110",
+      "code": 0,
+      "seconds": 42.572
+    },
+    {
+      "name": "x86-complete-build",
+      "code": 0,
+      "seconds": 256.313
+    },
+    {
+      "name": "x86-unit",
+      "code": 0,
+      "seconds": 179.454
+    },
+    {
+      "name": "x86-integration",
+      "code": 0,
+      "seconds": 177.356
+    },
+    {
+      "name": "x86-release-pc110",
+      "code": 0,
+      "seconds": 57.328
+    }
+  ],
+  "specialized": {
+    "x64": {
+      "rows": 497,
+      "strict": 497,
+      "deferred": 0,
+      "log_sha256": "fa1ae77d1c29f75d52a14e9dbb743592c3d860a96c9138a6a6d8db1a670db842"
+    },
+    "x86": {
+      "rows": 497,
+      "strict": 497,
+      "deferred": 0,
+      "log_sha256": "9e30138ef430f2d057e4885545fe43efbf9c7979caac6be3003e298b07c572cd"
+    }
+  },
+  "suites": {
+    "x64-unit": {
+      "passed": 718,
+      "seconds": "363.38",
+      "log_sha256": "71e673b01ba895bd44d96b8421bea914b85fccce96be5fa07c303f24fef531cc"
+    },
+    "x64-integration": {
+      "passed": 48,
+      "seconds": "155.82",
+      "log_sha256": "8192731521d154f37325eeb54b8976d76de3d6057b2b0a5b315579c45a95d724"
+    },
+    "x86-unit": {
+      "passed": 717,
+      "seconds": "179.21",
+      "log_sha256": "5a5da5dc62b2ef3205631d91eb31a2fefcb3b2c42ee80c18eadcd1f9eb26946c"
+    },
+    "x86-integration": {
+      "passed": 48,
+      "seconds": "177.15",
+      "log_sha256": "e31856e6d78755d02bdb59033adee3acdab8a3e81f61d83c9d3599a7b566e6cb"
+    }
+  },
+  "observations": {
+    "baseline-x64-measured": {
+      "endpoint": "requested_pixel_checkpoint",
+      "frame": {
+        "wall_ms": 41657,
+        "cpu_ms": 41921.875,
+        "cycles": 83464353198,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "inputs": {
+        "mypc110_x64.exe": "152a4febd4cdb0ea8bff24b1fe8b2fd0e8120da3b6df9c5738ca070d89c7e32d",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      }
+    },
+    "baseline-no-pgo-x64": {
+      "endpoint": "requested_pixel_checkpoint",
+      "frame": {
+        "wall_ms": 50955,
+        "cpu_ms": 50875,
+        "cycles": 101606770111,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "inputs": {
+        "baseline-no-pgo-x64.exe": "420cd24dbb1562b45f05bc9c3f9147808e96a228cd8dec73d92b1ac46396fbf1",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      }
+    },
+    "candidate-no-pgo-x64": {
+      "endpoint": "requested_pixel_checkpoint",
+      "frame": {
+        "wall_ms": 45078,
+        "cpu_ms": 45312.5,
+        "cycles": 90263001228,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "inputs": {
+        "candidate-no-pgo-x64.exe": "1036056b40e6482513139bc413cfaaff762ce1078a3f9ba6e2881206f615201c",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      }
+    },
+    "baseline-no-pgo-x86": {
+      "endpoint": "requested_pixel_checkpoint",
+      "frame": {
+        "wall_ms": 63527,
+        "cpu_ms": 63828.125,
+        "cycles": 127141592593,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "inputs": {
+        "baseline-no-pgo-x86.exe": "8c979f940d4c2fe153fed14de1516e36ddf38d868b27b4d633095f959bbc134c",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      }
+    },
+    "candidate-no-pgo-x86": {
+      "endpoint": "requested_pixel_checkpoint",
+      "frame": {
+        "wall_ms": 59282,
+        "cpu_ms": 59546.875,
+        "cycles": 118786789962,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "inputs": {
+        "candidate-no-pgo-x86.exe": "e2ece28c5192723ee1bdf0b6c6597d0dc3cea722ede004459ef074fe616fc834",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      }
+    },
+    "release-x64": {
+      "endpoint": "requested_pixel_checkpoint",
+      "frame": {
+        "wall_ms": 39043,
+        "cpu_ms": 39171.875,
+        "cycles": 78008832499,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "inputs": {
+        "mypc110_x64.exe": "41bf24937a713825c1d4c35d584d7df5e2248e03c0329623d9dd4a5b9d96cc97",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      }
+    },
+    "release-x86": {
+      "endpoint": "requested_pixel_checkpoint",
+      "frame": {
+        "wall_ms": 53586,
+        "cpu_ms": 53406.25,
+        "cycles": 106812823866,
+        "width": 640,
+        "height": 475,
+        "crc": "68a22286",
+        "title": "MyPC110 (Running)",
+        "nonuniform": true
+      },
+      "pause_resume_exit": true,
+      "inputs_unchanged": true,
+      "inputs": {
+        "mypc110_x86.exe": "052750c7d76fc47869b4a9f35849509ccb9464a56e973c2ca78fad196945f7b3",
+        "mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034",
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e"
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "8881f0bf80906f9da9c9e11479ab63adbec46d6d9fb57ee548740008e2e2a9c3",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "2088bdd0c0cf9b9d64eccc7fc227aa46bda489f174168a2610424841a21329f4",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "8d2b446df94e3b0016274dc40c777630b4a81f7b205fe400bb6c00cdef0f31b3",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "a795e5a861eac944838541cb777cfd672420d4cbcb1659d4386f517e3119c84f",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "1e3544dfcdde74f30628615317338315b453b95b3e9874d20014b9a72a3e2711",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "19bb6a0a24370e870273d74d36144fc11c9fb23b35d080ffb6c15d2c8e591b58",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "603cfd17c6cae986154687b85297f825e5072e4428d5a80de33fd1cf6bc6784f",
+      "machine": 34404,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "7bb7ce2faf57966340ded7fcfcf420d832b46eb9b8ac29f6a6cc8807c09d0067",
+      "machine": 332,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "7719f8d93c832e6b390313d0dc0a609d1c74f5d2271913156b606267c90bd1b2",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "c986821f738d230f3442589cde365637df6a375647f97a4a64bcdf126c288c82",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "41bf24937a713825c1d4c35d584d7df5e2248e03c0329623d9dd4a5b9d96cc97",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "052750c7d76fc47869b4a9f35849509ccb9464a56e973c2ca78fad196945f7b3",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "f319ad81a854011186a2a1d273f1aa3bd1308cc8693a841a1eb0c8a19c0cac54",
+      "machine": 34404,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "bc6226a145ee030efa9134a03b7474e2b587a9995bc71b80aec8641b3f4cc5ae",
+      "machine": 332,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "11c8f29f79b5990370d3c2477d2e66240c65b8ac177cb77697d81f9d1546b722",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "f81e72e17cae4f822f4949645557d7918dd75abd0b0d9db1b1a1470e385d85e3",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    }
+  ],
+  "owner_inputs_unchanged": true,
+  "owner_inputs": {
+    "assets/my5160/README.md": "bffac87ab107ee902683f63d80af191fb7e539b3c04710d940dc22793af6a5c1",
+    "assets/my5160/my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+    "assets/my5170/README.md": "c8f72f53c4ccac880f9c5552916c4b3709de072151629477dbf4a57ff81d5cef",
+    "assets/my5170/my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+    "assets/mydeskpro386/README.md": "65d8714a1738838720958f3df450cdfd2be48acbe2ea1e448830ce6aa3b704aa",
+    "assets/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+    "assets/mynes/README.md": "411b1ba9b827a650f4d868d9c72f5cfb3d6e9b66042e6c2127e0f04081a4dcce",
+    "assets/mynes/mynes.ini": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+    "assets/mynes/snapshot": "b68f9ce4bc41bbd447db68832128b266d7d503a0971d4a9c66b6d30fd53ebebd",
+    "assets/myob300/.gitignore": "5c5686a820345f5b94563723e0c3a210573c3deacba19bb428e47204abaedba9",
+    "assets/myob300/README.md": "676aa84deb94dbafa8ba85b83c77d27b7c6bbf62ed5bc8891fd3080386ddbfee",
+    "assets/myob300/myob300.ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "assets/mypc110/README.md": "e54dd543e233e41127b5badd13dcc219a70fd47e788837daecda0bcb4931ba5b",
+    "assets/mypc110/mypc110.ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+    "assets/myraidenii/README.md": "c619aa635e559645a6d9371958789c004013e329097729de8395a952867acead",
+    "assets/myraidenii/myraidenii.ini": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+    "assets/nxvm/README.md": "51020592e9c4d94580a16453f729253a2ab5a12e0d4fda5273f52275ef4d205f",
+    "assets/nxvm/nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+    "assets/readme/debugger_w32c.jpg": "75de47340f7767065b08c38e8e68d64bb47a095d3cba3768d63edd9aaa5c1d8e",
+    "assets/readme/defrag_w32c.jpg": "f448f221402b31d04138f8a512473d9d027180188d6847ed92f8af1c2fef15dc",
+    "assets/readme/edit95_w32c.jpg": "28b61c584177889bf670e0148a3ec29390dfba43461acd91eb9b22f4ad69ab0d",
+    "assets/readme/edit_linux.jpg": "249805f61335ccd42d5ce513280c02c9063a7d68627c950a1d87253423c11040",
+    "assets/readme/edit_w32a.jpg": "f55ba843f67940cb8f05d1f72293e4a8797ef15b9f314f73fec5d6ce09bacec6",
+    "assets/readme/msav_w32c.jpg": "e98d6a2841ef58a951a425edf1fc13e3198d5f30b2b0f70bbf99dbfa2aba4a32",
+    "assets/readme/msdos_hma_w32c.jpg": "c27c922474b35a83bcae639bdf28c2c4ad9f15c9c685ef5776a8efc67a1c351e",
+    "assets/readme/msdos_linux.jpg": "03646972a41d8295c8e41da3855f01afdeb59a4fbc1b31133a466cc34a6d46f7",
+    "assets/readme/msdos_uma_w32c.jpg": "1d41d9f5dcb997ec27a87ade350a497cf8ccc61c1b9a24a0bd5868c66444e32e",
+    "assets/readme/msdos_w32c.jpg": "226d39e5a029bcbef5fe1162fa94f10815077bcac3f8e48ae8a95b5ea7baf21f",
+    "assets/readme/nxvm_on_surface_rt_arm.jpg": "5e692bb2393afc8c310c5ed58d57c4e92c1e0f2946e0a0bb9b65a481ce5743f7",
+    "assets/readme/nyet_exec_w32c.jpg": "ccf4da736c225d061d63f26f6620e0a6d31e31c06adec36a6e1db7b701037b01",
+    "assets/readme/nyet_start_w32c.jpg": "de2a97c291bce86f0d4aef38e66c7f4e2ced93f250f06e89a399427280c6abab",
+    "assets/readme/pv12_w32a.jpg": "5c689f9f6b03502a0251a1acf21297c6823f36b929d6c179fc400687ae1d9c11",
+    "assets/readme/qbasic_w32c.jpg": "d83ec675efa21fc02cc89ab15fd2153fc7367acead7fae27f2048e854df38f97",
+    "assets/readme/tc2_w32c.jpg": "b48bbce7b4a4049ca7bd21c6b3f0aa8dbb084716f4eacf8434108e19c46b772b",
+    "assets/readme/tt_exec_w32c.jpg": "d9570892cfca310ea18eb1e8ad8a68f282e175e8ed4566a6d8ba92eaf8fd3cd7",
+    "assets/readme/tt_start_w32c.jpg": "2bab4ed28bdbfc607593c5876fe4d92c0db29f4a00b0551cb9bf0d33e03e536e",
+    "assets/readme/vminfo_w32c.jpg": "bcbc27e1d2a08be2f52aa676fbb783cd5f26cb0b6ff92bde0fe57909160e0f91",
+    "assets/myob300/myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa",
+    "assets/mypc110/mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+    "assets/mypc110/mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+  },
+  "native_fixture": {
+    "original": "test/app-myob300/integration/desktop_native.c",
+    "original_sha256": "103eb574dfe3ff3131279aa4418272f9e86c4723c661301ded1353e4b61590dd",
+    "research_sha256": "1d91e1b2f544a0a39de13bd833d724d46118a82b0273b921040f9439b9758cf9",
+    "change": "Scratch-only title filter changed from MyOB300 ( to MyPC110 (; native message/capture/control/cleanup unchanged",
+    "collector_sha256": "0f1b43278cf23e17488823d1eca8247e4d710d10be6f8573090abd28ec10e4e3",
+    "collector_source": "test/app-myob300/integration/desktop_probe.js at baseline; unchanged native IPC/observation code with full-pixel CRC, 640x475 endpoint, PC110 input copies and 300-second observation budget",
+    "supervisor_sha256": "e3758a557a20fcfce2d7555f624ba76c4e233eaac059212235c875ce23d5d0d8"
+  },
+  "diff": [
+    {
+      "path": "src/app-my5160/machine_config.c",
+      "added": 1,
+      "deleted": 1,
+      "net": 0
+    },
+    {
+      "path": "src/app-mypc110/pc110_plan.c",
+      "added": 1,
+      "deleted": 0,
+      "net": 1
+    },
+    {
+      "path": "src/x86-nxvm/MANIFEST.sha256",
+      "added": 5,
+      "deleted": 5,
+      "net": 0
+    },
+    {
+      "path": "src/x86-nxvm/board-base/controller_interface.h",
+      "added": 2,
+      "deleted": 0,
+      "net": 2
+    },
+    {
+      "path": "src/x86-nxvm/board-base/fdc.c",
+      "added": 1,
+      "deleted": 1,
+      "net": 0
+    },
+    {
+      "path": "src/x86-nxvm/chips/fdc8272/fdc.c",
+      "added": 39,
+      "deleted": 7,
+      "net": 32
+    },
+    {
+      "path": "src/x86-nxvm/chips/fdc8272/fdc.h",
+      "added": 3,
+      "deleted": 0,
+      "net": 3
+    },
+    {
+      "path": "src/x86-nxvm/chips/fdc8272/fdc8272_interface.h",
+      "added": 7,
+      "deleted": 1,
+      "net": 6
+    },
+    {
+      "path": "test/app-mypc110/unit/machine_construction_smoke.c",
+      "added": 1,
+      "deleted": 0,
+      "net": 1
+    },
+    {
+      "path": "test/x86-nxvm/MANIFEST.sha256",
+      "added": 4,
+      "deleted": 4,
+      "net": 0
+    },
+    {
+      "path": "test/x86-nxvm/board-base/board_fdc_topology_port_smoke.c",
+      "added": 9,
+      "deleted": 0,
+      "net": 9
+    },
+    {
+      "path": "test/x86-nxvm/board-base/port_assembly_board_fixture.c",
+      "added": 2,
+      "deleted": 2,
+      "net": 0
+    },
+    {
+      "path": "test/x86-nxvm/chips/fdc8272/fdc_contract_smoke.c",
+      "added": 55,
+      "deleted": 4,
+      "net": 51
+    },
+    {
+      "path": "test/x86-nxvm/chips/fdc8272/fixture.h",
+      "added": 2,
+      "deleted": 1,
+      "net": 1
+    }
+  ],
+  "source_sha256": {
+    "src/app-my5160/machine_config.c": "5e0adfc63e5d0f05bbe66fbc60621144cec0716d758537a13e31eeb54f78af5f",
+    "src/app-mypc110/pc110_plan.c": "d8e0e61cd270df4468ce24a37f905c198255f8aef9ec846e00589faf6d72839d",
+    "src/x86-nxvm/MANIFEST.sha256": "4df1eda2a7529a00a0dad6418ed5b0c140ec272c1499d93ba4b78bcd47f55925",
+    "src/x86-nxvm/board-base/controller_interface.h": "1600b0c464ca4d8e78482610ae7aefaf3a5cc440547d2848010eeee9e9dd1cdc",
+    "src/x86-nxvm/board-base/fdc.c": "6311dc9a1d81d0f21043333c915e8c9f4e20a991e9f5e49b27b5d06b358bde85",
+    "src/x86-nxvm/chips/fdc8272/fdc.c": "9dbdd294920391d90b221702952202cd72524b23e3682b5eb9ede2bfa7b527d7",
+    "src/x86-nxvm/chips/fdc8272/fdc.h": "7656a54b0ed0db97bc02ded7d6bf56b25fd1a43cfb3b76ac2362a754cd275665",
+    "src/x86-nxvm/chips/fdc8272/fdc8272_interface.h": "bd6650143ccb8d6601dad71b1dc5c19f54fb7e96e57953dab093760cb62e6995",
+    "test/app-mypc110/unit/machine_construction_smoke.c": "df1de140df81b449ef1e754e7791ac79469fe1f2b6f73fb57ebcc0d37d659b2d",
+    "test/x86-nxvm/MANIFEST.sha256": "31da8a28807e990f5b0f50e549692952992e9b0c01c23a2d0114506f146a3a66",
+    "test/x86-nxvm/board-base/board_fdc_topology_port_smoke.c": "8078a655ad4e56996e3df4fe4ee7aae62f1bcf01944090a2524373ad26d963d7",
+    "test/x86-nxvm/board-base/port_assembly_board_fixture.c": "c8e1f19ff4e12271d3ea5fd8904b36071e6c272d7f5a3547ba6e50ad644f7e63",
+    "test/x86-nxvm/chips/fdc8272/fdc_contract_smoke.c": "158e9570ade10f5081c5899e2064a207f7f38dbc8d4a15efbb1f664f988d5ded",
+    "test/x86-nxvm/chips/fdc8272/fixture.h": "e93354eab25dda7f0be8d1ad86c1878b92ce397abc5efc6814a0b36c9a38cbf3"
+  },
+  "limitations": [
+    "No manual RDP test",
+    "Not a complete SMC FIFO/flux or external floppy-drive qualification",
+    "One-run elapsed comparisons are observations, not a statistical throughput guarantee"
+  ],
+  "measurement_corrections": [
+    "Initial borrowed observer only recognized MyOB300 and missed the live MyPC110 Window; stopped its owned job and corrected the scratch filter. Those waits are invalid measurement, not a product failure.",
+    "An attempted reuse of an existing scratch directory was rejected before launch; measured runs use fresh copied inputs."
+  ]
+}
