@@ -1,0 +1,436 @@
+{
+  "results": [
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 6.46979,
+      "cpu": 5.625,
+      "cycles": 11175414558,
+      "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+    },
+    {
+      "width": "x64",
+      "variant": "local",
+      "seconds": 7.83425,
+      "cpu": 6.625,
+      "cycles": 13376284552,
+      "sha": "f752bc557d5d9386182e5428e5afe9d41c105b48a2d03c899a171160a2cce2c5"
+    },
+    {
+      "width": "x64",
+      "variant": "local",
+      "seconds": 6.3606,
+      "cpu": 5.96875,
+      "cycles": 11999652808,
+      "sha": "f752bc557d5d9386182e5428e5afe9d41c105b48a2d03c899a171160a2cce2c5"
+    },
+    {
+      "width": "x64",
+      "variant": "base",
+      "seconds": 6.88294,
+      "cpu": 6.375,
+      "cycles": 12724748866,
+      "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 8.45132,
+      "cpu": 7.890625,
+      "cycles": 15821288388,
+      "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+    },
+    {
+      "width": "x86",
+      "variant": "local",
+      "seconds": 7.97345,
+      "cpu": 7.546875,
+      "cycles": 15029404563,
+      "sha": "45b250f6e4dff9022a3079484208064d22e4c38d79037153691c8430c8c6753d"
+    },
+    {
+      "width": "x86",
+      "variant": "local",
+      "seconds": 8.46154,
+      "cpu": 8.03125,
+      "cycles": 15900315678,
+      "sha": "45b250f6e4dff9022a3079484208064d22e4c38d79037153691c8430c8c6753d"
+    },
+    {
+      "width": "x86",
+      "variant": "base",
+      "seconds": 8.24852,
+      "cpu": 7.9375,
+      "cycles": 15639106654,
+      "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+    }
+  ],
+  "cases": [
+    "profile=8 mapping=0 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+    "profile=8 mapping=1 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+    "profile=8 mapping=2 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+    "profile=6 mapping=0 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+    "profile=6 mapping=1 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+    "profile=6 mapping=2 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+    "profile=6 mapping=0 cache=1 executed=1549105 ticks=3691193 value=15552 passed=1",
+    "profile=6 mapping=1 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1",
+    "profile=6 mapping=2 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1"
+  ],
+  "source": {
+    "cpu.c": "afff78339a90823d115e2d93f01780b1dc873fd7c2a2aa1dfed1d4ab2c69def8",
+    "cpu_instructions.c": "78bceace47edb2c17ed5dc426d6fb523d47d8acc590ac88fe245615ce6191bb3",
+    "cpu_instructions.h": "5fa8eb7930a3cb00ea80ca89cbfa16e8744ddba2fa19069a3fa58ed6b89711f9"
+  },
+  "base": "12e4172a4",
+  "boundary": [
+    "x64 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730",
+    "",
+    "",
+    "x86 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730"
+  ],
+  "scripts": {
+    "match.py": "from pathlib import Path\nimport json,difflib\nd=Path(__file__).resolve().parent\nsrc=Path('src/x86-core/cpu/cpu_instructions.c')\ns=src.read_text()\nneedle='''        lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,\n            byte);'''\nassert s.count(needle)==1\nafter=s.replace(needle,needle+'''\n        /* ExecPrefetch recorded this suffix. A crossing fetch can extend\n         * the record and replace part of it, so require the original end. */\n        const lib_u32 start = instruction_state.data.linear - context->prefetch_linear;\n        if (start + instruction_offset == prefetch_offset &&\n            start + instruction_state.data.oplen == context->prefetch_count)\n            return;''')\n(d/src.name).write_text(after,newline='\\n')\n(d/'delta.patch').write_text(''.join(difflib.unified_diff(s.splitlines(True),after.splitlines(True),'a/'+str(src),'b/'+str(src))),newline='\\n')\norig=json.loads(Path('docs/nxvm/etc/evidence/t594-s69-cache.json').read_text())['scripts']['match.py']\norig=orig[:orig.index(\"  if version=='base':\")]+\"\"\"  if version=='local' and path=='cpu/cpu_instructions.c':\n   a.insert(1,'-I'+str(p.resolve()))\n   src=d/src.name\n\"\"\"+orig[orig.index('  obj=d/'):]\nexec(orig)\n",
+    "boundary.c": "#include <stdio.h>\n#include <string.h>\n#include \"support/cpu_bus_fixture.h\"\n#include \"cpu_instructions.c\"\n#include \"old.inc\"\nstatic unsigned n,hits,limits,mutants;\nstatic int run(x86_core_cpu_profile profile,unsigned start,unsigned available,unsigned mode,unsigned offset,unsigned size)\n{\n    cpu_bus_fixture fixture;\n    x86_core_cpu_execution_context *context=&fixture.execution;\n    cpu_bus_prepare(&fixture,profile);\n    for(unsigned i=0;i<sizeof fixture.memory;i++)fixture.memory[i]=(unsigned char)(i+17);\n    if(mode==1)cpu_state.data.eip=0xfffe;\n    if(mode==2)cpu_state.data.eip=0xfffffffc;\n    if(mode==3)cpu_state.data.cs.base=0xfffffefe;\n    context->preview_mode=mode==4;\n    if(mode==4)context->preview_memory_source=context;\n    ExecFetchBoundary(context);\n    context->prefetch_valid=LIB_TRUE;\n    context->prefetch_linear=instruction_state.data.linear-start;\n    context->prefetch_count=start+available;\n    for(unsigned i=0;i<start+available;i++)context->prefetch_bytes[i]=(unsigned char)(0xb0+i);\n    ExecPrefetch(context);\n    if(instruction_state.data.except)return 0;\n    unsigned probe=cpu_state.data.eip+offset;\n    if(mode==5)x86_core_cpu_execution_invalidate_prefetch(context);\n    if(mode==6)fixture.fail_transfer=LIB_TRUE;\n    if(mode==7 && available<10){\n        unsigned scratch=0;\n        probe=cpu_state.data.eip+available-1;\n        original_read(context,probe,(lib_uptr)&scratch,2);\n        if(instruction_state.data.except)return 0;\n        size=1;\n    }\n    cpu_bus_fixture before=fixture;\n    unsigned a=0,b=0,c=0;\n    original_read(context,probe,(lib_uptr)&a,size);\n    cpu_bus_fixture expected=fixture;\n    fixture=before;\n    _s_read_cs(context,probe,(lib_uptr)&b,size);\n    if(a!=b||memcmp(&expected,&fixture,sizeof fixture)){\n        printf(\"mismatch %d %u %u %u %u %u\\n\",profile,start,available,mode,offset,size);\n        return 1;\n    }\n    if(mode==7){\n        fixture=before;\n        naive_read(context,probe,(lib_uptr)&c,size);\n        mutants+=c!=a||memcmp(&expected,&fixture,sizeof fixture)!=0;\n    }\n    ++n;limits+=expected.instructions.data.except!=0;\n    return 0;\n}\nint main(void)\n{\n    const x86_core_cpu_profile p[]={X86_CORE_CPU_PROFILE_8086,X86_CORE_CPU_PROFILE_8088,X86_CORE_CPU_PROFILE_80186,X86_CORE_CPU_PROFILE_80286,X86_CORE_CPU_PROFILE_80386,X86_CORE_CPU_PROFILE_80486SX,X86_CORE_CPU_PROFILE_AM386SXLV,X86_CORE_CPU_PROFILE_V30};\n    for(unsigned i=0;i<8;i++)\n    for(unsigned mode=0;mode<8;mode++)\n    for(unsigned start=0;start<cpu_profile_prefetch_capacity(p[i]);start+=3)\n    for(unsigned available=1;available+start<=cpu_profile_prefetch_capacity(p[i]);available++)\n    for(unsigned offset=0;offset<=16;offset++)\n    for(unsigned size=1;size<=4;size*=2)\n        if(run(p[i],start,available,mode,offset,size))return 1;\n    printf(\"matched=%u suppressed=%u exceptions=%u naive_mismatch=%u\\n\",n,hits,limits,mutants);\n    return !mutants||!hits;\n}\n",
+    "test.py": "from pathlib import Path\nimport subprocess as sp,concurrent.futures\nd=Path(__file__).resolve().parent\ns=Path('src/x86-core/cpu/cpu_instructions.c').read_text()\nf=s[s.index('static void _s_read_cs('):s.index('static void _s_read_ss(')]\nneedle='''        lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,\n            byte);'''\n(d/'old.inc').write_text(f.replace('_s_read_cs','original_read')+f.replace('_s_read_cs','naive_read').replace(needle,needle+'\\n        if(instruction_end<=instruction_state.data.oplen)return;'),newline='\\n')\n(d/'check.c').write_text('static unsigned hits;\\n'+(d/'boundary.c').read_text().replace('#include \"cpu_instructions.c\"',(d/'cpu_instructions.c').read_text().replace('start + instruction_state.data.oplen == context->prefetch_count)\\n            return;','start + instruction_state.data.oplen == context->prefetch_count) {++hits;return;}')).replace('n,hits,limits,mutants;','n,limits,mutants;'),newline='\\n')\ndef run(width):\n tree=Path('build/.ninja/gcc-'+width+'-release')\n cmds=sp.check_output(['ninja','-t','commands','mypc110'],cwd=tree,text=True,creationflags=sp.CREATE_NO_WINDOW).splitlines()\n c=next(x for x in cmds if x.endswith('/src/x86-core/cpu/cpu_instructions.c'))\n a=c.split('ccache.exe ')[-1].split(' -MD ')[0].split()\n args=[x for x in a if not x.startswith(('-fprofile','-Werror','-flto','-O'))]\n exe=d/(width+'check.exe')\n sp.run(args+['-O1','-I'+str(Path('test/x86-core/cpu').resolve()),'-I'+str(Path('src/x86-core/cpu').resolve()),d/'check.c','src/x86-core/libx86-core-cpu.a','src/x86-core/libx86-core-fpu.a','-o',exe],cwd=tree,timeout=240,creationflags=sp.CREATE_NO_WINDOW,check=True)\n\n r=sp.run([exe],timeout=90,creationflags=sp.CREATE_NO_WINDOW,stdout=sp.PIPE)\n print(width,r.returncode,r.stdout.decode())\n r.check_returncode()\nwith concurrent.futures.ThreadPoolExecutor(2) as pool:list(pool.map(run,['x64','x86']))\n",
+    "receipt.py": "import json,statistics as st,hashlib\nfrom pathlib import Path\nd=Path(__file__).resolve().parent\nout=json.loads((d/'match.json').read_text())\nout['base']='12e4172a4'\nout['boundary']=(d/'test.out').read_text().strip().splitlines()\nassert sum('matched=115872' in s for s in out['boundary'])==2\nout['scripts']={f:(d/f).read_text() for f in ['match.py','boundary.c','test.py','receipt.py']}\nout['patch']=(d/'delta.patch').read_text().replace('\\\\','/')\nout['candidate']=hashlib.sha256((d/'cpu_instructions.c').read_bytes()).hexdigest()\nfor w in ('x64','x86'):\n for v in ('base','local'):\n  r=[a for a in out['results'] if a['width']==w and a['variant']==v]\n  assert len(r)==2\n  print(w,v,st.mean(x['cpu'] for x in r),st.mean(x['cycles'] for x in r))\nPath('docs/nxvm/etc/evidence/t594-s72-record.json').write_text(json.dumps(out,indent=2)+'\\n',newline='\\n')\n",
+    "end.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ncode=(d/'match.py').read_text()\na=code.index('        /* ExecPrefetch')\nb=code.index('            return;',a)\ncode=code[:a]+\"\"\"        /* ExecPrefetch recorded this suffix. A crossing fetch can replace\n         * overlapping bytes and extend the record beyond the queue. */\n        if (instruction_offset + (context->prefetch_count - prefetch_offset) ==\n            instruction_state.data.oplen)\n\"\"\"+code[b:]\ncode=code.replace('delta.patch','end.patch').replace(\"exec(orig)\",'''orig=orig.replace(\"  sp.run(a+\",\"  if path!='cpu/cpu_instructions.c':return a[0],str(obj)\\\\n  sp.run(a+\").replace(\"for version in ['base','local']:\",\"for version in ['local']:\").replace(\"width+version+'.exe'\",\"width+('end' if version=='local' else 'base')+'.exe'\").replace(\"match.json\",\"end.json\").replace(\"['base','local','local','base']\",\"['local','base','base','local']\")\nexec(orig)''')\nexec(code)\n",
+    "endtest.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\nexec((d/'test.py').read_text().replace('start + instruction_state.data.oplen == context->prefetch_count)','            instruction_state.data.oplen)').replace(\"width+'check.exe'\",\"width+'endcheck.exe'\"))\n",
+    "endreceipt.py": "import json,statistics as st,hashlib\nfrom pathlib import Path\nd=Path(__file__).resolve().parent\np=Path('docs/nxvm/etc/evidence/t594-s72-record.json')\nout=json.loads(p.read_text())\nend=json.loads((d/'end.json').read_text())\nassert end['cases']==out['cases']\nend['boundary']=(d/'endtest.out').read_text().strip().splitlines()\nassert sorted(x for x in out['boundary'] if x)==sorted(x for x in end['boundary'] if x)\nend['patch']=(d/'end.patch').read_text().replace('\\\\','/')\nend['candidate']=hashlib.sha256((d/'cpu_instructions.c').read_bytes()).hexdigest()\nout['end']=end\nfor f in ['end.py','endtest.py','endreceipt.py']:out['scripts'][f]=(d/f).read_text()\nfor w in ('x64','x86'):\n for v in ('base','local'):\n  r=[a for a in end['results'] if a['width']==w and a['variant']==v]\n  assert len(r)==2\n  if v=='base':assert r[0]['sha']==next(a['sha'] for a in out['results'] if a['width']==w and a['variant']==v)\n  print(w,v,st.mean(x['cpu'] for x in r),st.mean(x['cycles'] for x in r))\np.write_text(json.dumps(out,indent=2)+'\\n',newline='\\n')\n",
+    "recheck.py": "from pathlib import Path\nimport json,hashlib,ctypes as C,subprocess as sp,time\nd=Path(__file__).resolve().parent\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\np=Path('src/x86-core/cpu')\ns=json.loads(Path('docs/nxvm/etc/evidence/t594-s69-cache.json').read_text())['scripts']['match.py']\nexec(s[s.index('k=C.WinDLL'):].replace(\"['x64','x86']\",\"['x86']\").replace(\"width+version+'.exe'\",\"width+('end' if version=='local' else 'base')+'.exe'\").replace('match.json','repeat.json'))\nrecord=Path('docs/nxvm/etc/evidence/t594-s72-record.json')\nj=json.loads(record.read_text())\nj['repeat']=json.loads((d/'repeat.json').read_text())\nassert j['repeat']['cases']==j['cases']\nfor r in j['repeat']['results']:\n assert any(a['sha']==r['sha'] and a['variant']==r['variant'] for a in j['end']['results'])\nj['scripts']['recheck.py']=Path(__file__).read_text()\nrecord.write_text(json.dumps(j,indent=2)+'\\n',newline='\\n')\n",
+    "before.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\nexec((d/'end.py').read_text().split('exec(code)')[0])\na=code.index(\"after=s.replace\")\nb=code.index(\"(d/src.name)\",a)\ncode=code[:a]+\"\"\"after=s.replace(needle,'''        /* ExecPrefetch recorded this suffix unless a crossing read\n         * extended the record and replaced overlapping bytes. */\n        const lib_bool recorded = instruction_offset +\n            (context->prefetch_count - prefetch_offset) == instruction_state.data.oplen;\n'''+needle+'''\n        if (recorded) return;''')\n\"\"\"+code[b:]\nexec(code.replace(\"'end' if\",\"'before' if\").replace('end.json','before.json').replace('end.patch','before.patch'))\n",
+    "beforetest.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ns=(d/'test.py').read_text()\nexec(s[:s.index(\".replace('start +\")]+\"\"\".replace('if (recorded) return;','if (recorded) {++hits;return;}')\"\"\"+s[s.index(\").replace('n,hits\"):].replace(\"width+'check.exe'\",\"width+'beforecheck.exe'\"))\n",
+    "final.py": "from pathlib import Path\nimport statistics,json,hashlib\nd=Path(__file__).resolve().parent\np=Path('docs/nxvm/etc/evidence/t594-s72-record.json')\nj=json.loads(p.read_text())\nr=json.loads((d/'before.json').read_text())\nassert j['cases']==r['cases'] and len(r['results'])==8\nr['boundary']=(d/'beforetest.out').read_text().strip().splitlines()\nassert sorted(x for x in j['boundary'] if x)==sorted(x for x in r['boundary'] if x)\nr['patch']=(d/'before.patch').read_text().replace('\\\\','/')\nr['candidate']=hashlib.sha256((d/'cpu_instructions.c').read_bytes()).hexdigest()\nj['before']=r\nfor name in ('before.py','beforetest.py','final.py'):j['scripts'][name]=(d/name).read_text()\nfor k in ('start','end','repeat','before'):\n z=j if k=='start' else j[k]\n for width in ('x64','x86'):\n  rows=[x for x in z['results'] if x['width']==width]\n  if not rows: continue\n  assert all(a['sha']==next(b['sha'] for b in j['results'] if b['width']==width and b['variant']=='base') for a in rows if a['variant']=='base')\n  a,b=[statistics.mean(x['cpu'] for x in rows if x['variant']==v) for v in ('base','local')]\n  print(k,width,a,b,round(100*(b/a-1),2))\np.write_text(json.dumps(j,indent=2)+'\\n',newline='\\n')\n",
+    "byte.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\nexec((d/'end.py').read_text().split('exec(code)')[0])\na=code.index(\"after=s.replace\")\nb=code.index(\"(d/src.name)\",a)\ncode=code[:a]+\"\"\"after=s.replace(needle,'''        /* ExecPrefetch recorded this suffix unless a crossing read\n         * extended the record and replaced overlapping bytes. */\n        const lib_bool recorded = instruction_offset +\n            (context->prefetch_count - prefetch_offset) == instruction_state.data.oplen;\n        if (byte == 1u)\n            *(lib_u8 *)rdata = context->prefetch_bytes[prefetch_offset];\n        else\n            lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset, byte);\n        if (recorded) return;''')\n\"\"\"+code[b:]\nexec(code.replace(\"'end' if\",\"'byte' if\").replace('end.json','byte.json').replace('end.patch','byte.patch'))\n",
+    "bytefinal.py": "from pathlib import Path\nd=Path(__file__).resolve().parent\ns=(d/'final.py').read_text().replace('before.json','byte.json').replace('before.patch','byte.patch').replace(\"j['before']=r\",\"j['byte']=r\").replace(\"'before.py','beforetest.py','final.py'\",\"'byte.py','bytefinal.py'\").replace(\"'repeat','before'\",\"'repeat','before','byte'\")\nexec(s)\n"
+  },
+  "patch": "--- a/src/x86-core/cpu/cpu_instructions.c\n+++ b/src/x86-core/cpu/cpu_instructions.c\n@@ -2468,6 +2468,12 @@\n             prefetch_offset) {\n         lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,\n             byte);\n+        /* ExecPrefetch recorded this suffix. A crossing fetch can extend\n+         * the record and replace part of it, so require the original end. */\n+        const lib_u32 start = instruction_state.data.linear - context->prefetch_linear;\n+        if (start + instruction_offset == prefetch_offset &&\n+            start + instruction_state.data.oplen == context->prefetch_count)\n+            return;\n     } else {\n         const x86_core_cpu_memory_access_provenance previous = context->memory_access_provenance;\n         context->memory_access_provenance = X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH;\n",
+  "candidate": "f116a77a9c9ad9b66dbb959b6dc6a0ec4e7edf36f89181a1ac2b8e9eec167085",
+  "end": {
+    "results": [
+      {
+        "width": "x64",
+        "variant": "local",
+        "seconds": 6.2673,
+        "cpu": 5.328125,
+        "cycles": 10785050654,
+        "sha": "bf9aa0ade5fb5e4d9bdfb607b971c7f981ab7c8c10297e899b7845f198dc682e"
+      },
+      {
+        "width": "x64",
+        "variant": "base",
+        "seconds": 5.91709,
+        "cpu": 5.671875,
+        "cycles": 11322831579,
+        "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+      },
+      {
+        "width": "x64",
+        "variant": "base",
+        "seconds": 6.55467,
+        "cpu": 6.140625,
+        "cycles": 12328859860,
+        "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+      },
+      {
+        "width": "x64",
+        "variant": "local",
+        "seconds": 5.96397,
+        "cpu": 5.75,
+        "cycles": 11289564453,
+        "sha": "bf9aa0ade5fb5e4d9bdfb607b971c7f981ab7c8c10297e899b7845f198dc682e"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 9.92281,
+        "cpu": 8.1875,
+        "cycles": 16428587114,
+        "sha": "b25936e8c56463595e7f893c59cf2dcbe985694f6531f1d3d728d91e624a29c9"
+      },
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 7.40914,
+        "cpu": 7.171875,
+        "cycles": 14231057481,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      },
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 7.3085,
+        "cpu": 7.0,
+        "cycles": 13919940389,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 7.6434,
+        "cpu": 7.203125,
+        "cycles": 14481129920,
+        "sha": "b25936e8c56463595e7f893c59cf2dcbe985694f6531f1d3d728d91e624a29c9"
+      }
+    ],
+    "cases": [
+      "profile=8 mapping=0 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=1 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=2 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=6 mapping=0 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=1 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=2 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=0 cache=1 executed=1549105 ticks=3691193 value=15552 passed=1",
+      "profile=6 mapping=1 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1",
+      "profile=6 mapping=2 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1"
+    ],
+    "source": {
+      "cpu.c": "afff78339a90823d115e2d93f01780b1dc873fd7c2a2aa1dfed1d4ab2c69def8",
+      "cpu_instructions.c": "78bceace47edb2c17ed5dc426d6fb523d47d8acc590ac88fe245615ce6191bb3",
+      "cpu_instructions.h": "5fa8eb7930a3cb00ea80ca89cbfa16e8744ddba2fa19069a3fa58ed6b89711f9"
+    },
+    "boundary": [
+      "x64 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730",
+      "",
+      "",
+      "x86 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730"
+    ],
+    "patch": "--- a/src/x86-core/cpu/cpu_instructions.c\n+++ b/src/x86-core/cpu/cpu_instructions.c\n@@ -2468,6 +2468,11 @@\n             prefetch_offset) {\n         lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,\n             byte);\n+        /* ExecPrefetch recorded this suffix. A crossing fetch can replace\n+         * overlapping bytes and extend the record beyond the queue. */\n+        if (instruction_offset + (context->prefetch_count - prefetch_offset) ==\n+            instruction_state.data.oplen)\n+            return;\n     } else {\n         const x86_core_cpu_memory_access_provenance previous = context->memory_access_provenance;\n         context->memory_access_provenance = X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH;\n",
+    "candidate": "b0b4afb3747124cc33773e0a89287481a66864656bf9cf2e86c0b81a90503153"
+  },
+  "repeat": {
+    "results": [
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 7.27651,
+        "cpu": 7.0,
+        "cycles": 13972764436,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 8.56664,
+        "cpu": 8.0,
+        "cycles": 16131490759,
+        "sha": "b25936e8c56463595e7f893c59cf2dcbe985694f6531f1d3d728d91e624a29c9"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 8.1603,
+        "cpu": 7.8125,
+        "cycles": 15432980562,
+        "sha": "b25936e8c56463595e7f893c59cf2dcbe985694f6531f1d3d728d91e624a29c9"
+      },
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 7.86043,
+        "cpu": 7.4375,
+        "cycles": 14747198531,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      }
+    ],
+    "cases": [
+      "profile=8 mapping=0 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=1 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=2 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=6 mapping=0 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=1 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=2 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=0 cache=1 executed=1549105 ticks=3691193 value=15552 passed=1",
+      "profile=6 mapping=1 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1",
+      "profile=6 mapping=2 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1"
+    ],
+    "source": {
+      "cpu.c": "afff78339a90823d115e2d93f01780b1dc873fd7c2a2aa1dfed1d4ab2c69def8",
+      "cpu_instructions.c": "78bceace47edb2c17ed5dc426d6fb523d47d8acc590ac88fe245615ce6191bb3",
+      "cpu_instructions.h": "5fa8eb7930a3cb00ea80ca89cbfa16e8744ddba2fa19069a3fa58ed6b89711f9"
+    }
+  },
+  "before": {
+    "results": [
+      {
+        "width": "x64",
+        "variant": "local",
+        "seconds": 6.37897,
+        "cpu": 5.484375,
+        "cycles": 10893400353,
+        "sha": "a3d7edde2a1a2f54c75cf52b7174e965cfe0dcb5d902ca884ce3fc98d2682d42"
+      },
+      {
+        "width": "x64",
+        "variant": "base",
+        "seconds": 6.35179,
+        "cpu": 5.75,
+        "cycles": 11497098071,
+        "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+      },
+      {
+        "width": "x64",
+        "variant": "base",
+        "seconds": 6.1106,
+        "cpu": 5.921875,
+        "cycles": 11679115792,
+        "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+      },
+      {
+        "width": "x64",
+        "variant": "local",
+        "seconds": 5.57714,
+        "cpu": 5.359375,
+        "cycles": 10721092846,
+        "sha": "a3d7edde2a1a2f54c75cf52b7174e965cfe0dcb5d902ca884ce3fc98d2682d42"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 8.13163,
+        "cpu": 7.703125,
+        "cycles": 15428738872,
+        "sha": "e16fffd168776088813d6f21579d7e4e0798cdbcb10f57a56dd830656e401268"
+      },
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 7.50342,
+        "cpu": 7.1875,
+        "cycles": 14350855153,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      },
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 7.35741,
+        "cpu": 7.03125,
+        "cycles": 14066589274,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 8.34881,
+        "cpu": 7.796875,
+        "cycles": 15650454553,
+        "sha": "e16fffd168776088813d6f21579d7e4e0798cdbcb10f57a56dd830656e401268"
+      }
+    ],
+    "cases": [
+      "profile=8 mapping=0 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=1 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=2 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=6 mapping=0 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=1 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=2 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=0 cache=1 executed=1549105 ticks=3691193 value=15552 passed=1",
+      "profile=6 mapping=1 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1",
+      "profile=6 mapping=2 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1"
+    ],
+    "source": {
+      "cpu.c": "afff78339a90823d115e2d93f01780b1dc873fd7c2a2aa1dfed1d4ab2c69def8",
+      "cpu_instructions.c": "78bceace47edb2c17ed5dc426d6fb523d47d8acc590ac88fe245615ce6191bb3",
+      "cpu_instructions.h": "5fa8eb7930a3cb00ea80ca89cbfa16e8744ddba2fa19069a3fa58ed6b89711f9"
+    },
+    "boundary": [
+      "x64 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730",
+      "",
+      "",
+      "x86 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730"
+    ],
+    "patch": "--- a/src/x86-core/cpu/cpu_instructions.c\n+++ b/src/x86-core/cpu/cpu_instructions.c\n@@ -2466,8 +2466,13 @@\n         (prefetch_offset = linear - context->prefetch_linear) <=\n             context->prefetch_count && byte <= context->prefetch_count -\n             prefetch_offset) {\n+        /* ExecPrefetch recorded this suffix unless a crossing read\n+         * extended the record and replaced overlapping bytes. */\n+        const lib_bool recorded = instruction_offset +\n+            (context->prefetch_count - prefetch_offset) == instruction_state.data.oplen;\n         lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,\n             byte);\n+        if (recorded) return;\n     } else {\n         const x86_core_cpu_memory_access_provenance previous = context->memory_access_provenance;\n         context->memory_access_provenance = X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH;\n",
+    "candidate": "c39ed0056949a46afd66dcc0de023142565217ee8dc5931080688801a0074c00"
+  },
+  "byte": {
+    "results": [
+      {
+        "width": "x64",
+        "variant": "local",
+        "seconds": 10.52461,
+        "cpu": 8.96875,
+        "cycles": 17847495423,
+        "sha": "4331fca5e601451c305f011b6bfdeee9e41a02b73497ad4b2d60e804d81cf00b"
+      },
+      {
+        "width": "x64",
+        "variant": "base",
+        "seconds": 9.50926,
+        "cpu": 8.8125,
+        "cycles": 17289378162,
+        "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+      },
+      {
+        "width": "x64",
+        "variant": "base",
+        "seconds": 10.10919,
+        "cpu": 8.953125,
+        "cycles": 18024547464,
+        "sha": "3c67b915b2d79b7fe12e0b3c2bec95f8b947b5f3a0da31256da4463aaf886d09"
+      },
+      {
+        "width": "x64",
+        "variant": "local",
+        "seconds": 9.70061,
+        "cpu": 8.578125,
+        "cycles": 17095872759,
+        "sha": "4331fca5e601451c305f011b6bfdeee9e41a02b73497ad4b2d60e804d81cf00b"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 12.09121,
+        "cpu": 10.625,
+        "cycles": 21322662815,
+        "sha": "68676a7b1d4f1a3383af66d0fae3bd0e72347119be8a38da6ea7d10082dca85e"
+      },
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 10.53703,
+        "cpu": 9.5,
+        "cycles": 19001607647,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      },
+      {
+        "width": "x86",
+        "variant": "base",
+        "seconds": 8.47705,
+        "cpu": 8.03125,
+        "cycles": 16064026968,
+        "sha": "bf555226a4b162fea57278fbaf65d8b3560dac3dc32088d816ed99b752a6274c"
+      },
+      {
+        "width": "x86",
+        "variant": "local",
+        "seconds": 8.21601,
+        "cpu": 7.765625,
+        "cycles": 15671405989,
+        "sha": "68676a7b1d4f1a3383af66d0fae3bd0e72347119be8a38da6ea7d10082dca85e"
+      }
+    ],
+    "cases": [
+      "profile=8 mapping=0 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=1 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=8 mapping=2 cache=0 executed=1549105 ticks=6668907 value=15552 passed=1",
+      "profile=6 mapping=0 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=1 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=2 cache=0 executed=1549105 ticks=7811305 value=15552 passed=1",
+      "profile=6 mapping=0 cache=1 executed=1549105 ticks=3691193 value=15552 passed=1",
+      "profile=6 mapping=1 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1",
+      "profile=6 mapping=2 cache=1 executed=1549105 ticks=6309896 value=15552 passed=1"
+    ],
+    "source": {
+      "cpu.c": "afff78339a90823d115e2d93f01780b1dc873fd7c2a2aa1dfed1d4ab2c69def8",
+      "cpu_instructions.c": "78bceace47edb2c17ed5dc426d6fb523d47d8acc590ac88fe245615ce6191bb3",
+      "cpu_instructions.h": "5fa8eb7930a3cb00ea80ca89cbfa16e8744ddba2fa19069a3fa58ed6b89711f9"
+    },
+    "boundary": [
+      "x64 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730",
+      "",
+      "",
+      "x86 0 matched=115872 suppressed=20819 exceptions=34516 naive_mismatch=11730"
+    ],
+    "patch": "--- a/src/x86-core/cpu/cpu_instructions.c\n+++ b/src/x86-core/cpu/cpu_instructions.c\n@@ -2466,8 +2466,15 @@\n         (prefetch_offset = linear - context->prefetch_linear) <=\n             context->prefetch_count && byte <= context->prefetch_count -\n             prefetch_offset) {\n-        lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset,\n-            byte);\n+        /* ExecPrefetch recorded this suffix unless a crossing read\n+         * extended the record and replaced overlapping bytes. */\n+        const lib_bool recorded = instruction_offset +\n+            (context->prefetch_count - prefetch_offset) == instruction_state.data.oplen;\n+        if (byte == 1u)\n+            *(lib_u8 *)rdata = context->prefetch_bytes[prefetch_offset];\n+        else\n+            lib_memory_copy((void *)rdata, context->prefetch_bytes + prefetch_offset, byte);\n+        if (recorded) return;\n     } else {\n         const x86_core_cpu_memory_access_provenance previous = context->memory_access_provenance;\n         context->memory_access_provenance = X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH;\n",
+    "candidate": "444e4e59e376a80a8735b20c562694f0bd78376756218598c41937290dc7183f"
+  }
+}

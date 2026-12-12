@@ -1909,3 +1909,12 @@ release observation reproduced S70. Review selected instruction
 recording and range invalidation for further work, without changing
 execution or release artifacts. Cleared 279 reviewed scratch files
 (44,328,820 bytes). S71 closed, T594 open.
+
+## S72 Instruction byte recording
+
+[Four scratch variants](../etc/evidence/t594-s72-record.md) passed
+dual-width fixture and mixed workload differentials. Length alone
+failed the crossing re-read control. Select the explicit range check
+for S75 and verify its mixed x64 timing there. No production or release
+changes. Reviewed 80 temporary files and removed 21,767,245 bytes.
+S72 closed, T594 open.
