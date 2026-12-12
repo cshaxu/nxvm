@@ -22,6 +22,14 @@ foreach(line IN LISTS ctest_lines)
         # Component-owned registrations retain their component-relative names.
         # Match the real executable target rather than inventing a second name.
         get_filename_component(shared_target "${CMAKE_MATCH_2}" NAME_WE)
+        if(shared_target STREQUAL "cmake" AND
+           line MATCHES "^add_test\\(\\[=\\[x86-core\\.cpu/inventory-([0-9]+)\\]=\\] \"[^\"]+\" \"-DRUNNER=([^\"]+)\" .* \"-P\" \"[^\"]+/decoder_inventory\\.cmake\"\\)$")
+            set(profile "${CMAKE_MATCH_1}")
+            get_filename_component(shared_target "${CMAKE_MATCH_2}" NAME_WE)
+            if(NOT shared_target STREQUAL "x86-core-inventory-${profile}")
+                message(FATAL_ERROR "decoder inventory runner does not match CPU ${profile}")
+            endif()
+        endif()
         if(shared_target IN_LIST targets)
             list(APPEND registered "${shared_target}")
         endif()

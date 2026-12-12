@@ -3,7 +3,7 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
+#include "test/setup/console_process.h"
 
 typedef struct boot_window {
     DWORD process;
@@ -149,6 +149,14 @@ static lib_bool boot_monitor_prompt(HANDLE output)
     return lib_text_compare(line, ">") == 0;
 }
 
+/* A raw presenter may have switched the active screen buffer. */
+static void boot_refresh_output(HANDLE *output)
+{
+    if (*output != INVALID_HANDLE_VALUE) CloseHandle(*output);
+    *output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+}
+
 static lib_bool boot_wait_paused(HANDLE input, HANDLE *output, FILE *log)
 {
     char text[8192];
@@ -159,9 +167,7 @@ static lib_bool boot_wait_paused(HANDLE input, HANDLE *output, FILE *log)
     /* A fixed sleep is not a lifecycle acknowledgement. Only type into the
      * current monitor prompt, then confirm its fresh INFO says Running: No. */
     do {
-        CloseHandle(*output);
-        *output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
-            FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+        boot_refresh_output(output);
         if (boot_read_console(*output, text, sizeof(text)) && boot_monitor_prompt(*output)) {
             lib_size info_count = 0u;
             char *info = text;
@@ -199,9 +205,7 @@ static lib_bool boot_wait_paused(HANDLE input, HANDLE *output, FILE *log)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    STARTUPINFOA startup = {0};
-    PROCESS_INFORMATION process = {0};
-    HANDLE input = INVALID_HANDLE_VALUE, output = INVALID_HANDLE_VALUE;
+    emulator_console_child child;
     char text[8192] = {0};
     char previous[8192] = {0};
     DWORD begin, code = STILL_ACTIVE;
@@ -235,26 +239,14 @@ lib_i32 main(lib_i32 argc, char **argv)
         lib_text_compare(argv[7], "post-hold")) return 2;
     log = fopen(argv[4], "wb");
     if (!log) return 2;
-    startup.cb = sizeof(startup);
-    startup.dwFlags = STARTF_USESHOWWINDOW;
-    startup.wShowWindow = SW_HIDE;
-    if (!CreateProcessA(argv[1], NULL, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
-            NULL, argv[2], &startup, &process)) goto done;
-    window.process = process.dwProcessId;
-    FreeConsole();
-    begin = GetTickCount();
-    while (!AttachConsole(process.dwProcessId) && GetTickCount() - begin < 5000)
-        Sleep(20);
-    input = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
-    output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
-    if (input == INVALID_HANDLE_VALUE || output == INVALID_HANDLE_VALUE) goto done;
+    lib_bool opened = emulator_console_open(&child, argv[1], argv[2]);
+    if (!opened) goto done;
+    window.process = child.process.dwProcessId;
     begin = GetTickCount();
     do {
-        GetExitCodeProcess(process.hProcess, &code);
+        GetExitCodeProcess(child.process.hProcess, &code);
         if (code != STILL_ACTIVE) {
-            if (boot_read_console(output, text, sizeof(text)))
+            if (boot_read_console(child.output, text, sizeof(text)))
                 fprintf(log, "\n[process exit console]\n%s\n", text);
             break;
         }
@@ -276,12 +268,8 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (window.window && !IsWindowVisible(window.window))
             ShowWindow(window.window, SW_SHOWNOACTIVATE);
-        /* A raw presenter activates another screen buffer. Reopen CONOUT$
-         * instead of continuing to observe the inactive monitor buffer. */
-        CloseHandle(output);
-        output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
-            FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
-        if (boot_read_console(output, text, sizeof(text))) {
+        boot_refresh_output(&child.output);
+        if (boot_read_console(child.output, text, sizeof(text))) {
             if (lib_text_compare(text, previous)) {
                 fprintf(log, "\n[%lu ms console]\n%s\n",
                     (unsigned long)(GetTickCount() - begin), text);
@@ -289,9 +277,9 @@ lib_i32 main(lib_i32 argc, char **argv)
                 fflush(log);
             }
             if (!information_requested && strstr(text, "> ")) {
-                information_requested = boot_send_text(input, "info\r", 0u);
+                information_requested = boot_send_text(child.input, "info\r", 0u);
             } else if (!started && information_requested && strstr(text, "Machine:")) {
-                started = boot_send_text(input, "start\r", (DWORD)return_release_ms);
+                started = boot_send_text(child.input, "start\r", (DWORD)return_release_ms);
                 fprintf(log, "START_SENT=%d\n", started);
             }
         }
@@ -313,7 +301,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             key[1] = key[0];
             key[1].Event.KeyEvent.bKeyDown = FALSE;
             fprintf(log, "POST_KEY_SENT=%d\n",
-                WriteConsoleInputA(input, key, count, &written) && written == count);
+                WriteConsoleInputA(child.input, key, count, &written) && written == count);
             lifecycle_sent = LIB_TRUE;
             ++post_keys_sent;
         }
@@ -321,12 +309,12 @@ lib_i32 main(lib_i32 argc, char **argv)
             (!lib_text_compare(argv[7], "reset") || !lib_text_compare(argv[7], "restart")) &&
             started && !lifecycle_sent &&
             GetTickCount() - begin >= (DWORD)duration * 500u) {
-            if (!boot_request_pause(input, window.window) ||
-                !boot_wait_paused(input, &output, log)) goto done;
-            (void)boot_send_text(input,
+            if (!boot_request_pause(child.input, window.window) ||
+                !boot_wait_paused(child.input, &child.output, log)) goto done;
+            (void)boot_send_text(child.input,
                 !lib_text_compare(argv[7], "reset") ? "reset\r" : "stop\r", 0u);
             Sleep(1000);
-            (void)boot_send_text(input,
+            (void)boot_send_text(child.input,
                 !lib_text_compare(argv[7], "reset") ? "resume\r" : "start\r", 0u);
             fprintf(log, "LIFECYCLE_SENT=%s\n", argv[7]);
             lifecycle_sent = LIB_TRUE;
@@ -351,19 +339,19 @@ lib_i32 main(lib_i32 argc, char **argv)
                 boot_capture_window(window.window, printed, LIB_TRUE));
     }
     if (started && code == STILL_ACTIVE) {
-        if (!boot_request_pause(input, window.window) ||
-            !boot_wait_paused(input, &output, log)) goto done;
-        if (boot_read_console(output, text, sizeof(text)))
+        if (!boot_request_pause(child.input, window.window) ||
+            !boot_wait_paused(child.input, &child.output, log)) goto done;
+        if (boot_read_console(child.output, text, sizeof(text)))
             fprintf(log, "\n[after pause request]\n%s\n", text);
-        (void)boot_send_text(input, "debug\r", 0u);
+        (void)boot_send_text(child.input, "debug\r", 0u);
         Sleep(300);
-        (void)boot_send_text(input, "r\r", 0u);
+        (void)boot_send_text(child.input, "r\r", 0u);
         Sleep(300);
-        if (boot_read_console(output, text, sizeof(text)))
+        if (boot_read_console(child.output, text, sizeof(text)))
             fprintf(log, "\n[diagnostic registers]\n%s\n", text);
-        (void)boot_send_text(input, "d b800:a0\r", 0u);
+        (void)boot_send_text(child.input, "d b800:a0\r", 0u);
         Sleep(300);
-        if (boot_read_console(output, text, sizeof(text)))
+        if (boot_read_console(child.output, text, sizeof(text)))
             fprintf(log, "\n[diagnostic text memory]\n%s\n", text);
     }
     result = 0;
@@ -371,16 +359,6 @@ done:
     fprintf(log, "OBSERVATION_ONLY start=%d exit=%lu last_native_error=%lu\n", started,
         (unsigned long)code, (unsigned long)GetLastError());
     fclose(log);
-    if (process.hProcess) {
-        if (WaitForSingleObject(process.hProcess, 0) != WAIT_OBJECT_0) {
-            TerminateProcess(process.hProcess, 1);
-            WaitForSingleObject(process.hProcess, 5000);
-        }
-        CloseHandle(process.hProcess);
-        CloseHandle(process.hThread);
-    }
-    if (input != INVALID_HANDLE_VALUE) CloseHandle(input);
-    if (output != INVALID_HANDLE_VALUE) CloseHandle(output);
-    FreeConsole();
+    if (opened && !emulator_console_close(&child)) return 1;
     return result;
 }

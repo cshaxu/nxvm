@@ -259,8 +259,10 @@ if(WIN32)
     # Diagnostic observer only: a captured screen requires semantic review;
     # process survival must not become a passing CTest boot assertion.
     add_executable(nxvm-deployed-boot-probe
-        test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c)
-    target_include_directories(nxvm-deployed-boot-probe PRIVATE "${CMAKE_SOURCE_DIR}/src")
+        test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c
+        test/setup/console_process.c)
+    target_include_directories(nxvm-deployed-boot-probe PRIVATE
+        "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
     target_link_libraries(nxvm-deployed-boot-probe PRIVATE gdi32 user32)
 endif()
 add_executable(vm-ini-cmos-seed-smoke

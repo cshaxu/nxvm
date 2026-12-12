@@ -1,7 +1,25 @@
-# M5 T594 - Shared x86 execution architecture and latency
+# M5 T594 S56 - Native test tooling consolidation
 
-T594 remains open. S55 is coordinator-accepted and closed; there is no active
-S packet. Further implementation requires the next admitted subtask.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after accepted S55. T594 remains open. |
+| Admission And Approval | Owner approved the proposed native tool audit and consolidation in this conversation at bb0f0b619. No exceptions. |
+| Objective | Remove duplicate decoder builds and runs, consolidate common Windows Console lifetime, review fixed orchestration and classify native programs. |
+| Non-goals | No product, firmware, runtime ABI, protected input, publication or unrelated queue changes. |
+| Reference Baseline | bb0f0b619 and S55 qualification. Both existing output locations per CPU are contracts. |
+| Candidate Proposal | Owner-approved S56 plan under the open T594 proposal. One native scan per profile, deterministic CMake copy, common Console setup and release with distinct observation logic. |
+| Files And ABI Surface | Shared P1 owns test/x86-core registrations and test manifest, test/setup Console lifecycle for PC Apps and MyRaidenII. NXVM P2 owns deployed diagnostic and registration, audit evidence and status. MyNES and MyOB300 custom diagnostics are review-only. Test-only interfaces. |
+| Applicable Rules | Execution, documentation, coding, architecture, NXVM layout and source policy. Maintain package independence, native observations, ownership and LF. |
+| Verification | Freeze both outputs on both widths, compare bytes and independent JSON counts, test failure and selective execution, standalone Core registration, Console smoke/observer, full dual-width units, integration, specialized and documentation gates, release hashes and actual Git diff. |
+| Expected Markers | Three scans per width, six matching files, clean child exit and retained input handles where applicable, passing gates. |
+| Asset Needs | Existing caches and approved test inputs. S56 owns build/t594-s56, 1 GiB, two hours, ten minutes without progress. Preview and remove after exit. |
+| Reporting Requirements | Report audit decisions, counts, failures, limitations, commits and remote verification. |
+| Stop Conditions | Unexpected ownership, product change, drift, missing proof or required failure. |
+| Exit Criteria | Qualified target commits pushed, reviewed, scratch cleared, separate coordinator acceptance. |
+| Original Owner Request | Execute the preceding approved C tool audit and simplification in priority order, preserving native tests. |
+| Similar-Issue Sweep | Check sibling CPU profiles, Console consumers, timing, firmware, PGO, boot matrices and product diagnostics. |
+
+## Retained progress
 
 | Progress | Retained baseline |
 | --- | --- |
