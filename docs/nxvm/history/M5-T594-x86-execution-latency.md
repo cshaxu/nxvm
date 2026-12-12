@@ -1782,3 +1782,22 @@ matched across 3,538,944 cases each for both alternatives. Retain the
 minimum-first variant for S61. No production or release change. Previewed
 and removed 21 owned files (237,773 bytes) after the probes exited. Queue
 unchanged. S60 accepted and closed under standing owner authorization.
+
+## S61 Relative scheduler deadlines
+
+Accepted Shared 388007686, NXVM d8a7196c5, MyNES f5f894bee and MyRaidenII
+73b490ae8 after review against da4483bd0 and the owner performance goal.
+The one changed C file matches the [screened selector](../etc/evidence/t594-s60-scheduler.md)
+by SHA256. Git numstat excluding manifest, docs and artifacts gives +5/-24,
+net -19. No test, ABI or persistent state addition. Both consumers retain
+the same scheduler and the V30 retirement exclusion. No independent change
+to Board callbacks or the device event order.
+
+The [receipt](../etc/evidence/t594-s61-scheduler.json) records both cached
+builds, tests, publisher hashes and PE widths. Both strict matrices passed
+497/497. All 1,531 tests passed without skips. All sixteen files matched
+the publication hashes and contained their retained identity and version.
+No new PC110 pen timing or manual RDP run. This is a structural gain only.
+Owned scratch cleanup removed 12 files (383,724 bytes) after process exit,
+archival and preview. Queue order unchanged. Standing owner authorization
+applies. S61 closed, T594 open.
