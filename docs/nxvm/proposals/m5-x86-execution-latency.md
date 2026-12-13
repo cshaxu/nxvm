@@ -160,6 +160,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S114 | Wait service cost | Attribute per-tick work in the S112 firmware prefix. Preserve READY, refresh, DMA, prefetch, stop, budget and device boundaries. |
 | S115 | Idle arbitration | Simplify private scheduler checks, avoid inactive bus service and qualify reuse of idle observations under the S114 boundaries. |
 | S116 | Setup readiness | Separate stable output from keyboard readiness on 5170 and DeskPro, trace the first Enter through the real standard-speed path and attribute remaining guest delay. |
+| S117 | AT keyboard identification | Resolve My5170 interrupt reply timing and DeskPro stale special reads. Verify one Enter reaches defaults on both widths at standard speed. |
+| S118 | Inhibited input | Check release during keyboard inhibition and prevent unintended repeats without bypassing the controller. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

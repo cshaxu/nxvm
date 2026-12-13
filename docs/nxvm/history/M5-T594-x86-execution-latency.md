@@ -2246,3 +2246,12 @@ grant ordering, manifests, 16 deployments, 1,435 unit and 96 integration
 passes without skips. Preserved other assets. Previewed and removed
 138 scratch files (70,364,620 bytes) after workers exited. S115 closed
 under standing approval. T594 remains open for Setup readiness.
+
+## S116 - Setup input readiness
+
+[Attribution](../etc/evidence/t594-s116-setup.md) and [trace summaries](../etc/evidence/t594-s116-setup.json)
+record the standard-speed x64 comparison and diagnostic-only changes.
+Reviewed controller reply gating, output precedence and ring consumption.
+Verified media and worker exit, previewed and removed 80 scratch files
+(64,236,958 bytes). S116 closed under standing approval. T594 remains
+open for production corrections and performance work.
