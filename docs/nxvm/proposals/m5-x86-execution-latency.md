@@ -134,6 +134,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S93 | MyOB300 mechanical range | Check the reference travel against OEM calibration, endpoints and packet grouping before replacing S91. |
 | S94 | MyOB300 original mouse inputs | Determine what the supplied driver reads at mechanical limits and how this constrains calibration. |
 | S95 | MyOB300 virtual arm | Validate bounded projection into OEM counters and replace ad hoc gain on qualification. |
+| S96 | Idle board costs | Quantify profile callback frequency and common scheduler work in the current Windows workload before choosing further optimizations. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

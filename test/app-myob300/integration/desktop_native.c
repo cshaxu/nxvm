@@ -145,15 +145,16 @@ static BOOL capture(desktop_probe *probe)
     if (file == INVALID_HANDLE_VALUE ||
             !WriteFile(file, dimensions, sizeof(dimensions), &written, NULL) || written != sizeof(dimensions) ||
             !WriteFile(file, pixels, count, &written, NULL) || written != count) goto done;
-    printf("{\"frame\":true,\"width\":%lu,\"height\":%lu,\"window\":\"%llu\"}\n",
-        (unsigned long)dimensions[0], (unsigned long)dimensions[1], (unsigned long long)(lib_uptr)probe->window);
     success = TRUE;
 done:
-    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+    if (file != INVALID_HANDLE_VALUE && !CloseHandle(file)) success = FALSE;
     if (previous && previous != HGDI_ERROR) SelectObject(dc, previous);
     if (bitmap) DeleteObject(bitmap);
     if (dc) DeleteDC(dc);
     if (screen) ReleaseDC(probe->window, screen);
+    if (success)
+        printf("{\"frame\":true,\"width\":%lu,\"height\":%lu,\"window\":\"%llu\"}\n",
+            (unsigned long)dimensions[0], (unsigned long)dimensions[1], (unsigned long long)(lib_uptr)probe->window);
     return success;
 }
 
