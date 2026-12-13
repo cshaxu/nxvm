@@ -2080,3 +2080,11 @@ T594 open.
 matched 422 consecutive transitions. Edge clipping explained the
 observed reversal. No release change. Removed 140 temporary files
 (40,625,201 bytes). S94 research closed, T594 open.
+
+## S95 MyOB300 virtual arm
+
+[OEM projection and tests](../etc/evidence/t594-s95-arm.md) in dc905e6cb.
+Both widths passed board and data checks, private Windows movement
+and independent release boot checks. Published MyOB300 in 492a526a3.
+Removed 1,136 temporary files (288,227,727 bytes). S95 closed under
+standing approval. T594 remains open.
