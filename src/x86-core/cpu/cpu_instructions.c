@@ -3862,23 +3862,11 @@ static void _kdf_modrm_creg(x86_core_cpu_execution_context *context)
     _kdf_modrm_with_mod_quirk(context, 0, 4,
         context->cpu_80386_cr_mov_ignores_mod);
 }
-static void _d_skip(x86_core_cpu_execution_context *context, lib_u8 byte)
-{
-    CPU_TRACE_CALL_BEGIN("_d_skip");
-    CPU_TRACE_CHECK_RETURN(_kdf_skip(context, byte));
-    CPU_TRACE_CALL_END;
-}
-static void _d_code(x86_core_cpu_execution_context *context, lib_uptr rdata, lib_u8 byte)
-{
-    CPU_TRACE_CALL_BEGIN("_d_code");
-    CPU_TRACE_CHECK_RETURN(_kdf_code(context, rdata, byte));
-    CPU_TRACE_CALL_END;
-}
 static void _d_imm(x86_core_cpu_execution_context *context, lib_u8 byte)
 {
     CPU_TRACE_CALL_BEGIN("_d_imm");
     instruction_state.data.cimm = 0;
-    CPU_TRACE_CHECK_RETURN(_d_code(context, X86_CPU_REFERENCE_OF(instruction_state.data.cimm), byte));
+    CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(instruction_state.data.cimm), byte));
     instruction_state.data.timing_immediate = LIB_TRUE;
     CPU_TRACE_CALL_END;
 }
@@ -3892,12 +3880,12 @@ static void _d_moffs(x86_core_cpu_execution_context *context, lib_u8 byte)
     {
     case 2:
         CPU_TRACE_BLOCK_BEGIN("AddressSize(2)");
-        CPU_TRACE_CHECK_RETURN(_d_code(context, X86_CPU_REFERENCE_OF(instruction_state.data.mrm.offset), 2));
+        CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(instruction_state.data.mrm.offset), 2));
         CPU_TRACE_BLOCK_END;
         break;
     case 4:
         CPU_TRACE_BLOCK_BEGIN("AddressSize(4)");
-        CPU_TRACE_CHECK_RETURN(_d_code(context, X86_CPU_REFERENCE_OF(instruction_state.data.mrm.offset), 4));
+        CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(instruction_state.data.mrm.offset), 4));
         CPU_TRACE_BLOCK_END;
         break;
     default:
@@ -8635,7 +8623,7 @@ static void _a_scas(x86_core_cpu_execution_context *context, lib_u8 bit)
     CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, CMP_FLAG));
     CPU_TRACE_CALL_END;
 }
-#define _adv CPU_TRACE_CHECK_RETURN(_d_skip(context, 1))
+#define _adv CPU_TRACE_CHECK_RETURN(_kdf_skip(context, 1))
 
 static lib_bool _kdf_is_comparison_string(lib_u8 opcode)
 {
@@ -12193,140 +12181,37 @@ static void OUTSW(x86_core_cpu_execution_context *context)
         UndefinedOpcode(context);
     CPU_TRACE_CALL_END;
 }
-static void JO_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JO_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, _GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
+/* One flag expression per condition. Expand at the original dispatch
+ * sites so the operand width and the condition stay compile-time choices. */
+#define X86_CORE_CPU_CONDITIONS(emit, form) \
+    emit(O, form, _GetEFLAGS_OF) \
+    emit(NO, form, !_GetEFLAGS_OF) \
+    emit(C, form, _GetEFLAGS_CF) \
+    emit(NC, form, !_GetEFLAGS_CF) \
+    emit(Z, form, _GetEFLAGS_ZF) \
+    emit(NZ, form, !_GetEFLAGS_ZF) \
+    emit(NA, form, _GetEFLAGS_CF || _GetEFLAGS_ZF) \
+    emit(A, form, !(_GetEFLAGS_CF || _GetEFLAGS_ZF)) \
+    emit(S, form, _GetEFLAGS_SF) \
+    emit(NS, form, !_GetEFLAGS_SF) \
+    emit(P, form, _GetEFLAGS_PF) \
+    emit(NP, form, !_GetEFLAGS_PF) \
+    emit(L, form, _GetEFLAGS_SF != _GetEFLAGS_OF) \
+    emit(NL, form, _GetEFLAGS_SF == _GetEFLAGS_OF) \
+    emit(NG, form, _GetEFLAGS_ZF || (_GetEFLAGS_SF != _GetEFLAGS_OF)) \
+    emit(G, form, !_GetEFLAGS_ZF && (_GetEFLAGS_SF == _GetEFLAGS_OF))
+
+#define X86_CORE_CPU_DEFINE_JCC(name, form, condition) \
+static void J##name##_REL##form(x86_core_cpu_execution_context *context) \
+{ \
+    _adv; \
+    CPU_TRACE_CHECK_RETURN(_d_imm(context, form == 8 ? 1 : _GetOperandSize)); \
+    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), \
+        form == 8 ? 1 : _GetOperandSize, condition)); \
 }
-static void JNO_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNO_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, !_GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
-}
-static void JC_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JC_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, _GetEFLAGS_CF));
-    CPU_TRACE_CALL_END;
-}
-static void JNC_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNC_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, !_GetEFLAGS_CF));
-    CPU_TRACE_CALL_END;
-}
-static void JZ_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JZ_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, _GetEFLAGS_ZF));
-    CPU_TRACE_CALL_END;
-}
-static void JNZ_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNZ_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, !_GetEFLAGS_ZF));
-    CPU_TRACE_CALL_END;
-}
-static void JNA_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNA_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1,
-                                   (_GetEFLAGS_CF || _GetEFLAGS_ZF)));
-    CPU_TRACE_CALL_END;
-}
-static void JA_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JA_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1,
-                                   !(_GetEFLAGS_CF || _GetEFLAGS_ZF)));
-    CPU_TRACE_CALL_END;
-}
-static void JS_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JS_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, _GetEFLAGS_SF));
-    CPU_TRACE_CALL_END;
-}
-static void JNS_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNS_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, !_GetEFLAGS_SF));
-    CPU_TRACE_CALL_END;
-}
-static void JP_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JP_REL8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, _GetEFLAGS_PF));
-    CPU_TRACE_CALL_END;
-}
-static void JNP_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNP_REL8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, !_GetEFLAGS_PF));
-    CPU_TRACE_CALL_END;
-}
-static void JL_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JL_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, (_GetEFLAGS_SF != _GetEFLAGS_OF)));
-    CPU_TRACE_CALL_END;
-}
-static void JNL_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNL_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, (_GetEFLAGS_SF == _GetEFLAGS_OF)));
-    CPU_TRACE_CALL_END;
-}
-static void JNG_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNG_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1,
-                                   (_GetEFLAGS_ZF || (_GetEFLAGS_SF != _GetEFLAGS_OF))));
-    CPU_TRACE_CALL_END;
-}
-static void JG_REL8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JG_REL8");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1,
-                                   (!_GetEFLAGS_ZF && (_GetEFLAGS_SF == _GetEFLAGS_OF))));
-    CPU_TRACE_CALL_END;
-}
+
+X86_CORE_CPU_CONDITIONS(X86_CORE_CPU_DEFINE_JCC, 8)
+
 static void INS_80(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("INS_80");
@@ -17455,295 +17340,21 @@ _______todo RDMSR(x86_core_cpu_execution_context *context)
     instruction_state.data.flagIgnore = LIB_TRUE;
     CPU_TRACE_CALL_END;
 }
-static void JO_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JO_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, _GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
+X86_CORE_CPU_CONDITIONS(X86_CORE_CPU_DEFINE_JCC, 32)
+#undef X86_CORE_CPU_DEFINE_JCC
+
+#define X86_CORE_CPU_DEFINE_SETCC(name, form, condition) \
+static void SET##name##_RM##form(x86_core_cpu_execution_context *context) \
+{ \
+    _adv; \
+    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1)); \
+    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, condition)); \
 }
-static void JNO_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNO_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, !_GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
-}
-static void JC_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JC_REL32");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, _GetEFLAGS_CF));
-    CPU_TRACE_CALL_END;
-}
-static void JNC_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNC_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, !_GetEFLAGS_CF));
-    CPU_TRACE_CALL_END;
-}
-static void JZ_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JZ_REL32");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, _GetEFLAGS_ZF));
-    CPU_TRACE_CALL_END;
-}
-static void JNZ_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNZ_REL32");
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, !_GetEFLAGS_ZF));
-    CPU_TRACE_CALL_END;
-}
-static void JNA_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNA_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize,
-                                   (_GetEFLAGS_CF || _GetEFLAGS_ZF)));
-    CPU_TRACE_CALL_END;
-}
-static void JA_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JA_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize,
-                                   !(_GetEFLAGS_CF || _GetEFLAGS_ZF)));
-    CPU_TRACE_CALL_END;
-}
-static void JS_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JS_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, _GetEFLAGS_SF));
-    CPU_TRACE_CALL_END;
-}
-static void JNS_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNS_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, !_GetEFLAGS_SF));
-    CPU_TRACE_CALL_END;
-}
-static void JP_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JP_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, _GetEFLAGS_PF));
-    CPU_TRACE_CALL_END;
-}
-static void JNP_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNP_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, !_GetEFLAGS_PF));
-    CPU_TRACE_CALL_END;
-}
-static void JL_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JL_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, (_GetEFLAGS_SF != _GetEFLAGS_OF)));
-    CPU_TRACE_CALL_END;
-}
-static void JNL_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNL_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize, (_GetEFLAGS_SF == _GetEFLAGS_OF)));
-    CPU_TRACE_CALL_END;
-}
-static void JNG_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JNG_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize,
-                                   (_GetEFLAGS_ZF || (_GetEFLAGS_SF != _GetEFLAGS_OF))));
-    CPU_TRACE_CALL_END;
-}
-static void JG_REL32(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("JG_REL32");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_imm(context, _GetOperandSize));
-    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), _GetOperandSize,
-                                   (!_GetEFLAGS_ZF && (_GetEFLAGS_SF == _GetEFLAGS_OF))));
-    CPU_TRACE_CALL_END;
-}
-static void SETO_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETO_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNO_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETO_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, !_GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
-}
-static void SETC_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETC_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_CF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNC_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETNC_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, !_GetEFLAGS_CF));
-    CPU_TRACE_CALL_END;
-}
-static void SETZ_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETZ_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_ZF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNZ_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETNZ_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, !_GetEFLAGS_ZF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNA_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETNA_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_CF || _GetEFLAGS_ZF));
-    CPU_TRACE_CALL_END;
-}
-static void SETA_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETA_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, !(_GetEFLAGS_CF || _GetEFLAGS_ZF)));
-    CPU_TRACE_CALL_END;
-}
-static void SETS_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETS_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_SF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNS_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETNS_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, !_GetEFLAGS_SF));
-    CPU_TRACE_CALL_END;
-}
-static void SETP_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETP_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_PF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNP_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETNP_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, !_GetEFLAGS_PF));
-    CPU_TRACE_CALL_END;
-}
-static void SETL_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETL_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_SF != _GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNL_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETNL_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_SF == _GetEFLAGS_OF));
-    CPU_TRACE_CALL_END;
-}
-static void SETNG_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETNG_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, _GetEFLAGS_ZF || (_GetEFLAGS_SF != _GetEFLAGS_OF)));
-    CPU_TRACE_CALL_END;
-}
-static void SETG_RM8(x86_core_cpu_execution_context *context)
-{
-    CPU_TRACE_CALL_BEGIN("SETG_RM8");
-    _new_code_path_;
-    _adv;
-    CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 1));
-    CPU_TRACE_CHECK_RETURN(_m_setcc_rm(context, !_GetEFLAGS_ZF && (_GetEFLAGS_SF == _GetEFLAGS_OF)));
-    CPU_TRACE_CALL_END;
-}
+
+X86_CORE_CPU_CONDITIONS(X86_CORE_CPU_DEFINE_SETCC, 8)
+#undef X86_CORE_CPU_DEFINE_SETCC
+#undef X86_CORE_CPU_CONDITIONS
+
 static void PUSH_FS(x86_core_cpu_execution_context *context)
 {
     lib_u32 xs_sel;
