@@ -1,0 +1,427 @@
+{
+  "runs": {
+    "x64base": {
+      "input_sha256": {
+        "exe": "100d2876bb8cf0ea533b3af1cc4f80612514e020911a08fc20fba67b1007a0b4",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "32e5097aab697f6f6e7fe8707411eb9f7775ca8c0a1aef1e2006c1e01c80123d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 84803,
+        "cpu_ms": 83031.25,
+        "cycles": 165340645139,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 66,
+      "trace_sha256": "dd4cb054ae6aa066249ff9d7d325d5369cd2f88b34aaa676499ebf858635e600",
+      "blocks": 380
+    },
+    "x64split": {
+      "input_sha256": {
+        "exe": "000393adf34436074214f2422b6bd22ed62e32dc2f646845aee124a3d5ae7293",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "32e5097aab697f6f6e7fe8707411eb9f7775ca8c0a1aef1e2006c1e01c80123d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 78757,
+        "cpu_ms": 76359.375,
+        "cycles": 151836361147,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 60,
+      "trace_sha256": "87d23b90e610bb093421bb7f3b31864ed6bf1ac4dfae4cf8bb95e2b70c1ade30",
+      "blocks": 379
+    },
+    "x86split": {
+      "input_sha256": {
+        "exe": "6cdd7982c46572aef5b8bfa4e4c1b612c38f64f1a901e03c913491fc9dbdbb6f",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "19f8169628c1ebc033f6c1e80baac096e8066d3bb78d9f125e0692ff4eb8fa4d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 101527,
+        "cpu_ms": 98140.625,
+        "cycles": 196458809734,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 70,
+      "trace_sha256": "a6ca25409d5a8a38a835eed9e28a266ccf56f9290e9b99ea934b5a7fd903c130",
+      "blocks": 380
+    },
+    "x86base": {
+      "input_sha256": {
+        "exe": "6bb314f9afd54a8d7f5f5033d610fc0a1ba32e1edff3500d565311c824770364",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "19f8169628c1ebc033f6c1e80baac096e8066d3bb78d9f125e0692ff4eb8fa4d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 77863,
+        "cpu_ms": 77593.75,
+        "cycles": 155120542631,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 68,
+      "trace_sha256": "e4f61b4c7d6a74d7a7926a5958a45b1b62806d9ea0976435cf4bc4bec7efc88e",
+      "blocks": 379
+    },
+    "x86basepin": {
+      "input_sha256": {
+        "exe": "6bb314f9afd54a8d7f5f5033d610fc0a1ba32e1edff3500d565311c824770364",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "19f8169628c1ebc033f6c1e80baac096e8066d3bb78d9f125e0692ff4eb8fa4d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 82241,
+        "cpu_ms": 79000,
+        "cycles": 157798623808,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 65,
+      "trace_sha256": "12227e38cec55146c975fd7e0b8538612d338886e82ef43c060cad16b8d9fa84",
+      "blocks": 380
+    },
+    "x86splitpin": {
+      "input_sha256": {
+        "exe": "6cdd7982c46572aef5b8bfa4e4c1b612c38f64f1a901e03c913491fc9dbdbb6f",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "19f8169628c1ebc033f6c1e80baac096e8066d3bb78d9f125e0692ff4eb8fa4d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 82220,
+        "cpu_ms": 78953.125,
+        "cycles": 157774272467,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 65,
+      "trace_sha256": "117e525308acaef793110f65408d38ce8d04261933ea8b8bbefecc6f0ee2c1b6",
+      "blocks": 381
+    }
+  },
+  "common": {
+    "blocks": 379,
+    "last": [
+      99352576,
+      553733254,
+      1022811
+    ],
+    "key_sha256": "913372d2366f9854c02707b3e48d7e153b44765a258983f7de2feee5782a65c5",
+    "runs": {
+      "x64base": {
+        "cycles": 163278173885,
+        "median": 405758265,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x64split": {
+        "cycles": 150094592049,
+        "median": 390594052,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x86split": {
+        "cycles": 193814265790,
+        "median": 482389693,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x86base": {
+        "cycles": 153096832154,
+        "median": 381335797,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x86basepin": {
+        "cycles": 155898928234,
+        "median": 392407408,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x86splitpin": {
+        "cycles": 155498139056,
+        "median": 390038959,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      }
+    }
+  },
+  "x64": {
+    "blocks": 379,
+    "last": [
+      99352576,
+      553733254,
+      1022811
+    ],
+    "key_sha256": "913372d2366f9854c02707b3e48d7e153b44765a258983f7de2feee5782a65c5",
+    "runs": {
+      "x64base": {
+        "cycles": 163278173885,
+        "median": 405758265,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x64split": {
+        "cycles": 150094592049,
+        "median": 390594052,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      }
+    },
+    "cycles_delta_percent": -8.074,
+    "groups_percent": [
+      -6.341,
+      -1.823,
+      -5.335,
+      -16.024,
+      -9.796,
+      -13.217,
+      -4.305,
+      -5.499
+    ]
+  },
+  "x86": {
+    "blocks": 379,
+    "last": [
+      99352576,
+      553733254,
+      1022811
+    ],
+    "key_sha256": "913372d2366f9854c02707b3e48d7e153b44765a258983f7de2feee5782a65c5",
+    "runs": {
+      "x86split": {
+        "cycles": 193814265790,
+        "median": 482389693,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x86base": {
+        "cycles": 153096832154,
+        "median": 381335797,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      }
+    },
+    "cycles_delta_percent": 26.596,
+    "groups_percent": [
+      22.024,
+      25.549,
+      23.19,
+      26.655,
+      31.05,
+      31.81,
+      23.238,
+      25.858
+    ]
+  },
+  "pin": {
+    "blocks": 380,
+    "last": [
+      99614720,
+      555328830,
+      1022825
+    ],
+    "key_sha256": "1f602ca3a08b47492a6ae62a37d0b987dfc390d67ee0fde903e390f285322ed6",
+    "runs": {
+      "x86basepin": {
+        "cycles": 156221904592,
+        "median": 391878071.5,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      },
+      "x86splitpin": {
+        "cycles": 155826676663,
+        "median": 389738459.0,
+        "counts": [
+          0,
+          353,
+          584,
+          99
+        ]
+      }
+    },
+    "cycles_delta_percent": -0.253,
+    "groups_percent": [
+      0.591,
+      1.867,
+      -0.735,
+      -1.709,
+      -1.558,
+      0.308,
+      0.366,
+      -0.718
+    ]
+  },
+  "idle": {
+    "x64": {
+      "base": [
+        111501353,
+        110367622,
+        111708137,
+        111237077,
+        100959678,
+        110839079,
+        103667853,
+        112546455,
+        109087983,
+        106389796,
+        102461270,
+        105278222
+      ],
+      "split": [
+        63775994,
+        75399097,
+        65964207,
+        74091320,
+        71013888,
+        77593303,
+        68411501,
+        67844639,
+        59159044,
+        64159028,
+        70255605,
+        72470968
+      ],
+      "median_percent": -36.813
+    },
+    "x86": {
+      "base": [
+        118515491,
+        116106122,
+        123289928,
+        127417857,
+        125874545,
+        122161784,
+        120279956,
+        126759774,
+        123446614,
+        122202309,
+        111651645,
+        104262054
+      ],
+      "split": [
+        95604803,
+        97918167,
+        73071361,
+        97972859,
+        99653296,
+        97940925,
+        90355130,
+        102913758,
+        99187226,
+        106012548,
+        101837114,
+        70664391
+      ],
+      "median_percent": -19.827
+    }
+  }
+}
