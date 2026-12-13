@@ -146,6 +146,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S105 | Sequential advance delivery | Integrate E and qualify shared CPU consumption across all receivers. |
 | S106 | DOS installer startup | Measure three BIOS-to-setup paths and locate shared work before optimizing. |
 | S107 | PIT latch study | Measure preserving chip and Board deadlines on observational commands across both widths. |
+| S108 | PIT observation delivery | Preserve valid latch deadlines, test both personalities and publish all receivers. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
