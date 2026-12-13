@@ -2344,3 +2344,13 @@ and timing separated from board delivery. Select the EGA same-field
 reduction for S126. No production edits or release in this research S.
 Verified process exit, preview and removal of 94 files (55,392,641 bytes).
 S125 closed under standing approval. T594 remains open.
+
+## S126 - EGA field delivery
+
+[Review](../etc/evidence/t594-s126-ega.md) and
+[receipts](../etc/evidence/t594-s126-ega.json). Shared 7fcf188a1
+matches S125. All 16 artifacts verified, 1,435 unit and 96 integration
+cases passed. Reversed-order DeskPro Setup x64 mean down 14.0%,
+x86 up 1.57%. Retain x86 variance in S127. Verified process exit,
+preview and removal of 69 files (13,914,322 bytes).
+S126 closed under standing approval. T594 remains open.
