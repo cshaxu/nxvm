@@ -397,21 +397,25 @@ static void x86_pit_tick_mode4_or_5(x86_pit *pit,
 
 static lib_bool x86_pit_free_counting(const x86_pit *pit, lib_u8 id, lib_u8 mode)
 {
-    return !pit->data.flagActive[id] && pit->data.reload[id] != 0u &&
-        !pit->data.flagTrigger[id] && !pit->data.flagRestart[id] &&
-        (mode == 1u || mode == 5u ||
-            ((mode == 0u || mode == 4u) && !pit->data.flagLoadPending[id])) &&
-        (pit->connect.flagGate[id] || mode == 1u || mode == 5u);
+    if (pit->data.flagActive[id] || pit->data.reload[id] == 0u) return LIB_FALSE;
+    if (mode == 1u || mode == 5u) return !pit->data.flagTrigger[id];
+    return (mode == 0u || mode == 4u) && !pit->data.flagLoadPending[id] &&
+        pit->connect.flagGate[id];
+}
+
+static lib_bool x86_pit_clocked(const x86_pit *pit, lib_u8 id)
+{
+    /* A trigger requires a loaded or pending count. Reset alone makes
+     * status ready, but leaves the effective reload at zero. */
+    return pit->data.flagActive[id] || pit->data.flagLoadPending[id] ||
+        (pit->data.flagReady[id] && pit->data.reload[id] != 0u);
 }
 
 static void x86_pit_tick(x86_pit *pit, lib_u8 id)
 {
-    lib_u8 mode = x86_pit_mode(pit, id);
+    if (!x86_pit_clocked(pit, id)) return;
+    const lib_u8 mode = x86_pit_mode(pit, id);
 
-    /* A completed CR write is intentionally not ready until this CLK commits
-     * it into CE; it must nevertheless reach its mode-specific load edge. */
-    if (!pit->data.flagReady[id] && !pit->data.flagLoadPending[id] &&
-        !pit->data.flagTrigger[id]) return;
     /* Terminal count ends the OUT sequence, not the loaded counter. */
     if (x86_pit_free_counting(pit, id, mode)) {
         x86_pit_decrement_count(pit, id);
@@ -496,13 +500,11 @@ void x86_pit_set_gate(x86_pit *pit, lib_u8 id,
         }
         return;
     }
+    if (!x86_pit_clocked(pit, id)) return;
     if (mode == 1u || mode == 5u) {
-        if (!pit->data.flagReady[id] && !pit->data.flagLoadPending[id]) return;
         pit->data.flagTrigger[id] = LIB_TRUE;
     } else if (mode == 2u || mode == 3u) {
-        if (pit->data.flagReady[id] || pit->data.flagLoadPending[id]) {
-            pit->data.flagRestart[id] = LIB_TRUE;
-        }
+        pit->data.flagRestart[id] = LIB_TRUE;
     }
 }
 
@@ -632,10 +634,9 @@ static lib_u64 x86_pit_advance_quiet(x86_pit *pit, lib_u64 limit)
 {
     enum { IDLE, COUNT_DOWN, SQUARE_WAVE, FREE_COUNT } motion[3] = { IDLE };
     for (lib_u8 id = 0u; id < 3u; ++id) {
+        if (!x86_pit_clocked(pit, id)) continue;
         const lib_u8 mode = x86_pit_mode(pit, id);
         lib_u64 distance;
-        if (!pit->data.flagReady[id] && !pit->data.flagLoadPending[id] &&
-            !pit->data.flagTrigger[id]) continue;
         if (x86_pit_free_counting(pit, id, mode)) {
             motion[id] = FREE_COUNT;
         } else if (x86_pit_ticks_until_output(pit, id, &distance) == LIB_STATUS_OK) {

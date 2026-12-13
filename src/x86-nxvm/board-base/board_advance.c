@@ -129,7 +129,7 @@ void x86_nxvm_board_after_internal_advance(void *owner,
     (void)due_tick;
     if (board == LIB_NULL || source_ticks == 0u) return;
     rtc_ticks = x86_core_machine_clock_domain_advance(&board->rtc_clock, source_ticks);
-    if (board->rtc_cmos_configured) {
+    if (board->rtc_cmos_configured && rtc_ticks != 0u) {
         x86_rtc_advance(board->shared_rtc, rtc_ticks);
     }
     x86_core_machine_trace_record(board->core, X86_NXVM_BOARD_TRACE_RTC_ADVANCE,
