@@ -487,7 +487,9 @@ static lib_u32 x86_core_machine_external_access_wait_ticks(
 {
     lib_size index;
 
-    if (machine == LIB_NULL) return 0u;
+    if ((lib_u32)space > X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT ||
+        address < machine->wait_range[space].first ||
+        address > machine->wait_range[space].last) return 0u;
     for (index = 0u; index < X86_CORE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY;
             ++index) {
         const x86_core_machine_external_access_wait_window *window =
@@ -561,8 +563,9 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
             space, address, bytes, write, provenance);
         if (pending_matches && page_timing_enabled &&
             x86_core_machine_external_cycle_access_is_chargeable(write, provenance)) {
-            lib_u32 page_tag = address /
-                machine->transaction_contract.external_cycle_timing.page_bytes;
+            /* Validated power-of-two pages need only an equality tag. */
+            const lib_u32 page_tag = address &
+                ~(machine->transaction_contract.external_cycle_timing.page_bytes - 1u);
             lib_u32 wait_ticks = !cycle->page_valid ||
                 !cycle->overlap_valid ||
                 cycle->overlap_next_physical != address ||

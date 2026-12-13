@@ -505,9 +505,19 @@ lib_status x86_core_machine_neutral_create_with_test_allocation(
     {
         lib_bool needed = X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED ||
             machine->transaction_contract.external_cycle_timing.page_bytes != 0u;
-        for (lib_size i = 0u; !needed &&
-                i < X86_CORE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY; ++i)
-            needed = machine->transaction_contract.external_access_wait_windows[i].wait_ticks != 0u;
+        /* Empty ranges have first > last. The zeroed machine supplies last. */
+        machine->wait_range[X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY].first = LIB_UINT32_MAX;
+        machine->wait_range[X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT].first = LIB_UINT32_MAX;
+        for (lib_size i = 0u; i < X86_CORE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY; ++i) {
+            const x86_core_machine_external_access_wait_window *window =
+                &machine->transaction_contract.external_access_wait_windows[i];
+            if (window->wait_ticks == 0u) continue;
+            needed = LIB_TRUE;
+            if (window->first_address < machine->wait_range[window->space].first)
+                machine->wait_range[window->space].first = window->first_address;
+            if (window->last_address > machine->wait_range[window->space].last)
+                machine->wait_range[window->space].last = window->last_address;
+        }
         x86_core_cpu_execution_context_bind_external_cycle_provider(
             machine->executor_cpu_execution,
             needed ? x86_core_machine_cpu_external_cycle_trace : LIB_NULL,

@@ -198,9 +198,18 @@ static lib_i32 external_cycle_observer_contract(void)
     lib_i32 failed = 0;
 
     config.transaction_contract.external_cycle_timing = explicit_timing;
-    config.transaction_contract.external_access_wait_windows[0] =
-        (x86_core_machine_external_access_wait_window) {
-            X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x2000u, 0x2fffu, 3u};
+    x86_core_machine_external_access_wait_window *windows =
+        config.transaction_contract.external_access_wait_windows;
+    windows[0] = (x86_core_machine_external_access_wait_window) {
+        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x2000u, 0x2fffu, 3u};
+    windows[1] = (x86_core_machine_external_access_wait_window) {
+        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x3000u, 0x3000u, 7u};
+    windows[3] = (x86_core_machine_external_access_wait_window) {
+        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x3000u, 0x3fffu, 0u};
+    windows[4] = (x86_core_machine_external_access_wait_window) {
+        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x2fffu, 0x2fffu, 8u};
+    windows[6] = (x86_core_machine_external_access_wait_window) {
+        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x4000u, 0x4000u, 4u};
     failed |= x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
@@ -208,17 +217,23 @@ static lib_i32 external_cycle_observer_contract(void)
     context = machine;
     failed |= provider == LIB_NULL;
     if (!failed) {
-        failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0u, 1u,
-            LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 0u;
-        failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_OVERLAP_DECLARE,
-            X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 1u, 1u, LIB_FALSE,
-            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 0u;
-        failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0u, 1u,
-            LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
-        failed |= external_cycle_begin_and_commit(provider, context, 1u, 1u, LIB_FALSE,
-            X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 1u;
+        /* Explicit overlap gives a hit only within the same 2 KiB page. */
+        for (lib_u32 next = 0x7ffu; next <= 0x800u; ++next) {
+            failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+                X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, next - 1u, 1u,
+                LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 0u;
+            failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_OVERLAP_DECLARE,
+                X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, next, 1u, LIB_FALSE,
+                X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 0u;
+            failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
+                X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, next - 1u, 1u,
+                LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
+            failed |= external_cycle_begin_and_commit(provider, context, next, 1u,
+                LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) !=
+                (next == 0x800u ? 2u : 1u);
+        }
         failed |= !machine->transaction.external_cycle.page_valid ||
-            machine->external_cycle_round_ticks != 3u;
+            machine->external_cycle_round_ticks != 7u;
         machine->external_cycle_round_ticks = 0u;
         machine->transaction.external_cycle.page_valid = LIB_FALSE;
         provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
@@ -257,6 +272,19 @@ static lib_i32 external_cycle_observer_contract(void)
             machine->external_cycle_round_ticks != 0u;
         failed |= external_cycle_begin_and_commit(provider, context, 0x2000u, 1u, LIB_TRUE,
             X86_CORE_CPU_MEMORY_ACCESS_DATA) != 5u || machine->external_cycle_round_ticks != 5u;
+        /* First match wins. A disabled slot and a port cannot fill a memory gap. */
+        failed |= external_cycle_begin_and_commit(provider, context, 0x2fffu, 1u,
+            LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_DATA) != 5u;
+        failed |= external_cycle_begin_and_commit(provider, context, 0x3000u, 1u,
+            LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_DATA) != 2u;
+        failed |= external_cycle_begin_and_commit(provider, context, 0x4000u, 1u,
+            LIB_FALSE, X86_CORE_CPU_MEMORY_ACCESS_DATA) != 6u;
+        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+            X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x3000u, 1u, LIB_FALSE,
+            X86_CORE_CPU_MEMORY_ACCESS_DATA);
+        failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
+            X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x3000u, 1u, LIB_FALSE,
+            X86_CORE_CPU_MEMORY_ACCESS_DATA) != 7u;
         machine->external_cycle_round_ticks = LIB_UINT64_MAX;
         failed |= external_cycle_begin_and_commit(provider, context, 0x2000u, 1u, LIB_TRUE,
             X86_CORE_CPU_MEMORY_ACCESS_DATA) != 5u || !machine->external_cycle_round_overflow ||

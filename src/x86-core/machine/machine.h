@@ -115,6 +115,11 @@ struct x86_core_machine {
     lib_u8 dma_cycle_bus_ready;
     lib_u8 cpu_cycle_bus_ready;
     x86_core_machine_attachment attachment;
+    /* Inclusive bounds of enabled wait windows, indexed by external cycle space. */
+    struct {
+        lib_u32 first;
+        lib_u32 last;
+    } wait_range[X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT + 1];
 };
 
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED || defined(X86_CORE_MACHINE_TRACE_IMPLEMENTATION)
