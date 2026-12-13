@@ -2400,3 +2400,11 @@ release runs and two instrumented DeskPro boots. Confirmed x64 DeskPro
 slowdown and changed linked timing paths. Causality remains open.
 No production edits. Verified task exit, previewed and removed 93
 files (73,576,767 bytes). S131 closed under standing approval. T594 remains open.
+
+## S132 - Port timing and layout
+
+[Review](../etc/evidence/t594-s132-layout.md) and
+[receipts](../etc/evidence/t594-s132-layout.json). Selected the smaller
+port path after dual-width layout controls and evaluator comparisons.
+Checked task exit, previewed and removed 74 files (48,922,227 bytes).
+No production changes. S132 closed under standing approval. T594 remains open.

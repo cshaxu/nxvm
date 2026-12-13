@@ -1,0 +1,320 @@
+{
+ "base": "414badf9a",
+ "model": "f7c011f86f53c74e01dd5f2ca956e0de56acf2158facd248f712c2aa9f7737bb",
+ "candidate": "dbffcd3559c68e6f2f4be7d32102633b0208f1496623ad6ffa242f838d654aa9",
+ "speed": "standard",
+ "media": {
+  "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde",
+  "hdd_40m_deskpro_386_blank.img": "2bbc68e612a72290a5181e070494a7580cbece1f528f92f009a269dc05819e73"
+ },
+ "tools": {
+  "A.c": "44dbfb00fecbfdba72bf269e39b1f9a6cd2ccd192b8b5a14a4eeb4e252d4e308",
+  "B.c": "14d97659c0e6ab3d1df3cefbcd264ec5bc7b9126218acbfccd1b6b189f06d92c",
+  "C.c": "79b1336910eda9c87f798755d8eaadcff3c13b9f148ceb92d70ffe023f659bb1",
+  "candidate.c": "dbffcd3559c68e6f2f4be7d32102633b0208f1496623ad6ffa242f838d654aa9",
+  "cases.c": "bcf9ee5fbb41070a5e23a6054632dac018b46a4321c31372a52a6d3f1cd8414b",
+  "check.py": "cda32718b1e5740f9756bc249580d1443fb71d761b2db4d4ea631e786c71887a",
+  "D.c": "fa94867c0ef6ca6b1b04f055c927ec01f4aa64c34be8c97570c2a3adf1dcc06a",
+  "driver.py": "1a9cc6b8a3a02994775cc280af8b6f1fe422826d680f5db1debcaf50421a6de5",
+  "hook.c": "74560ec98f4392b18a03ea0a0cbff9dc04de418a615bdc880137ce218def8f55",
+  "matrix.h": "ae66e2da3fe5a9dc0c5580719d26b1ae57254a78dc81b20d9eebe7c0b57ffdd3",
+  "measure.py": "7a7b47605c14905de1bcac69481b1f21d9d555fc7dbc0f089cc9dae812afb769",
+  "pre.py": "3c84596c6fd4aa5a55da318073057b4db5ac2f8881b48bff7ba6bb4eff60e632",
+  "receipt.py": "40a0e2cdd1862d32c9595c920b92f683324b1cce6d8290c7e586d70ebe5a96e7",
+  "repeat.py": "8209debdf68152fdf79755c30de89ed1225a4b620ceaa3d2129855ec09ab24e7",
+  "round.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+  "trialmain.c": "b7716a6eee1d3c9b9cbbbbaa419370d4bc75a9cf6a91ac2167ea563577e03c19"
+ },
+ "x64": {
+  "exe": "091ff5efc568d8e3dacebc8bd744f07f748457951ba16e14bb84039f2edb3e43",
+  "runs": [
+   [
+    "314edb7382fb1aa5bfd5ade7a57e9e41744a2ba611bb26251eda124e6cf82deb",
+    105947482787,
+    56672
+   ],
+   [
+    "69bc5e34f6902c557ef6b1d6cf9c0e0b10678e1958c6db758735108c6bcb0202",
+    94080565199,
+    48578
+   ],
+   [
+    "72ebcbc6418f2b34171706eea1aa5d294a7f818810f770c961c24e3cccc99c28",
+    100523707157,
+    52312
+   ],
+   [
+    "9271ad887224311156e78efd7a0c47324c84b48e18625106bd19df80bf3a1d14",
+    98954471750,
+    51469
+   ]
+  ],
+  "totals": [
+   99293753132,
+   99561861204,
+   100225757006,
+   100424840184
+  ],
+  "cycles_by_quarter": [
+   [
+    25530194441,
+    25554191006,
+    25760938289,
+    26003465650
+   ],
+   [
+    24693935176,
+    24985079871,
+    24963938642,
+    24779978412
+   ],
+   [
+    22560562729,
+    22475439022,
+    22762169617,
+    22850294843
+   ],
+   [
+    26509060786,
+    26547151305,
+    26738710458,
+    26791101279
+   ]
+  ],
+  "cases": "befddfc648cb2542e6bd28285604c7a983cb057a373be8d693cd6b0669f1f6b3",
+  "port": {
+   "0": [
+    [
+     59807941,
+     82801263,
+     60196771,
+     57885595,
+     56010952,
+     57356061,
+     67263002,
+     100652891
+    ],
+    [
+     73724257,
+     74941819,
+     51795203,
+     48026948,
+     47733939,
+     49701799,
+     48168467,
+     62306934
+    ]
+   ],
+   "1": [
+    [
+     101277242,
+     96923964,
+     109249459,
+     84734196,
+     80440394,
+     99086030,
+     99906185,
+     91920386
+    ],
+    [
+     80137605,
+     80324232,
+     69538444,
+     79407869,
+     60331695,
+     73615272,
+     91886860,
+     72855194
+    ]
+   ],
+   "2": [
+    [
+     108811136,
+     75729439,
+     81609453,
+     79589302,
+     78223639,
+     70481553,
+     76517458,
+     60522313
+    ],
+    [
+     100343910,
+     95531355,
+     94699619,
+     60623313,
+     69362594,
+     58568227,
+     95577465,
+     75736024
+    ]
+   ]
+  },
+  "followup": {
+   "0": [
+    59768322.5,
+    48002801.0,
+    31
+   ],
+   "1": [
+    66021790.0,
+    54236607.0,
+    31
+   ],
+   "2": [
+    66273688.0,
+    55368341.0,
+    30
+   ]
+  },
+  "repeat_log": "0c3e4c0b810d829db98b2292ded0344a961db55878640011c358a3ba25178ac8",
+  "check_exe": "a6a86f1856d4625ededdc2fbfd7b5295bc3254ad815ebd6bb11f4011ffefe57d"
+ },
+ "trace": "e096838cc46de81a8404de282c0f1bf056472180849860da1baacba01802fb16",
+ "x86": {
+  "exe": "3ba732b6d55ed85a0c45651e6977b1a411b4ac0d9d0c8e3b20dd0b1efdcecdcd",
+  "runs": [
+   [
+    "c7be3e6f734fe38a9396ef32c41e7c505f83cc1d1ad490d4ac2aac6e3199104c",
+    143651673873,
+    75187
+   ],
+   [
+    "c9c20ab2441b066ea02a812f0fbb325f458877e5add1d48580027e6c870bfecb",
+    131865612283,
+    69469
+   ],
+   [
+    "08cdbf30a976114db7631f4b9d73849a5acc1c2f68e2dd0397eb677d9ca1f983",
+    130496145571,
+    68782
+   ],
+   [
+    "a6d0a2325b29bfcfd00b87eab2a9d96d91a72b3af3a0abdbc20c85143a06f414",
+    130958576430,
+    68719
+   ]
+  ],
+  "totals": [
+   134861397187,
+   134944238779,
+   132784316161,
+   134382031080
+  ],
+  "cycles_by_quarter": [
+   [
+    34459704140,
+    33852923396,
+    33623944886,
+    34238209889
+   ],
+   [
+    34793015251,
+    34631071075,
+    33742635879,
+    34806521696
+   ],
+   [
+    30592841877,
+    30908649583,
+    30312542653,
+    30278289816
+   ],
+   [
+    35015835919,
+    35551594725,
+    35105192743,
+    35059009679
+   ]
+  ],
+  "cases": "e2cc8ab1a8625651f86cf3a1e7571e5dba2d8d2b2d713218114357e7bbd6bfdd",
+  "port": {
+   "0": [
+    [
+     118448230,
+     113652836,
+     96529956,
+     99751298,
+     112080589,
+     103079828,
+     124179141,
+     113877388
+    ],
+    [
+     103229329,
+     102797789,
+     89877086,
+     92904422,
+     89454732,
+     95042535,
+     91475881,
+     89844748
+    ]
+   ],
+   "1": [
+    [
+     110762829,
+     133562539,
+     102711765,
+     100423548,
+     102188211,
+     108034501,
+     135896065,
+     116870590
+    ],
+    [
+     102916755,
+     120528863,
+     91935360,
+     87813620,
+     102968249,
+     117277376,
+     111797958,
+     118168993
+    ]
+   ],
+   "2": [
+    [
+     114454037,
+     137018415,
+     131938592,
+     130542595,
+     136626797,
+     136424804,
+     106444684,
+     121804306
+    ],
+    [
+     95949320,
+     113504337,
+     114396549,
+     121292526,
+     121957399,
+     115755226,
+     110555048,
+     104901973
+    ]
+   ]
+  },
+  "followup": {
+   "0": [
+    94549422.0,
+    83774813.5,
+    26
+   ],
+   "1": [
+    99288626.0,
+    89652631.0,
+    26
+   ],
+   "2": [
+    90018703.5,
+    87039971.5,
+    26
+   ]
+  },
+  "repeat_log": "8daeeea1992fc0c72d6462a31b622570237f11071f0450416371d52c4774c2ad",
+  "check_exe": "e9300e30ab9f74fca3517c7e5b8e7cf2beb5744a8594e9dc832bd564cf4405b0"
+ },
+ "patch": "--- a/src/x86-core/cpu/cpu_timing_model.c\n+++ b/src/x86-core/cpu/cpu_timing_model.c\n@@ -628,19 +628,6 @@\n         data->oldcpu.data.cs.dpl > iopl;\n }\n \n-static lib_u64 x86_core_cpu_80386_source_timing_port_cost(\n-    x86_core_cpu_execution_context *context, const t_cpuins_data *data, x86_core_cpu_source_timing_form real_form,\n-    x86_core_cpu_source_timing_form protected_form,\n-    x86_core_cpu_source_timing_form permission_form)\n-{\n-    if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u) {\n-        return x86_core_cpu_80386_source_timing_lookup(context, real_form);\n-    }\n-    return x86_core_cpu_80386_source_timing_lookup(context,\n-        x86_core_cpu_80386_timing_uses_permission_map(data) ?\n-        permission_form : protected_form);\n-}\n-\n static const x86_core_cpu_source_repeat_timing_entry\n     *x86_core_cpu_source_repeat_timing_ledger_for_profile(\n         x86_core_cpu_profile profile)\n@@ -745,30 +732,22 @@\n     if (form == X86_CORE_CPU_SOURCE_TIMING_FORM_COUNT ||\n         data->prefix_rep != PREFIX_REP_NONE) return 0;\n     if (cpu_profile_has_386_semantics(context->cpu_profile)) {\n-        switch (form) {\n-        case X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE:\n-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,\n-                X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PROTECTED,\n-                X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PERMISSION);\n-            break;\n-        case X86_CORE_CPU_SOURCE_TIMING_IN_DX:\n-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,\n-                X86_CORE_CPU_SOURCE_TIMING_IN_DX_PROTECTED,\n-                X86_CORE_CPU_SOURCE_TIMING_IN_DX_PERMISSION);\n-            break;\n-        case X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE:\n-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,\n-                X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PROTECTED,\n-                X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PERMISSION);\n-            break;\n-        case X86_CORE_CPU_SOURCE_TIMING_OUT_DX:\n-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,\n-                X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PROTECTED,\n-                X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PERMISSION);\n-            break;\n-        default:\n-            return 0;\n-        }\n+        if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u) {\n+            /* The classifier has already resolved the real-mode port form. */\n+            static const x86_core_cpu_source_timing_form protected_ports[][2] = {\n+                {X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PROTECTED,\n+                    X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PERMISSION},\n+                {X86_CORE_CPU_SOURCE_TIMING_IN_DX_PROTECTED,\n+                    X86_CORE_CPU_SOURCE_TIMING_IN_DX_PERMISSION},\n+                {X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PROTECTED,\n+                    X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PERMISSION},\n+                {X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PROTECTED,\n+                    X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PERMISSION},\n+            };\n+            form = protected_ports[form - X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE]\n+                [x86_core_cpu_80386_timing_uses_permission_map(data)];\n+        }\n+        *out_ticks = x86_core_cpu_80386_source_timing_lookup(context, form);\n         return 1;\n     }\n     if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {\n"
+}
