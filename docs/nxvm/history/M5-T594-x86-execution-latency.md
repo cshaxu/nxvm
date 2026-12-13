@@ -2102,3 +2102,10 @@ blocks. Retain S95 motion delivery. Removed 358 temporary files
 The idle path is material by frequency. Carry its private service split
 into paired qualification. Removed 236 temporary files (86,134,613 bytes).
 S97 closed under standing approval. T594 remains open.
+
+## S98 Disk dispatch comparison
+
+[Paired Windows and isolated costs](../etc/evidence/t594-s98-hdc.md)
+in 9729e0ad3. Select the service split. No repeatable x86 boot penalty
+in the controlled pair. Cleaned 501 files (229,667,065 bytes).
+S98 closed under standing approval. T594 remains open.
