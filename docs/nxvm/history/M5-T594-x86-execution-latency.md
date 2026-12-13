@@ -2208,3 +2208,11 @@ Research closed under standing approval. T594 remains open.
 Both x86 placements retained the local latch benefit. No direct boot
 attribution or production padding. Cleaned 18 files (489,370 bytes).
 Research closed under standing approval. T594 remains open.
+
+## S112 Matched firmware work
+
+[Study](../etc/evidence/t594-s112-firmware.md) matched all 25 checkpoints
+across 30 complete standard-speed traces. No confirmed PIT regression
+in this prefix. Selected the range and page reductions for S113.
+Cleaned 158 scratch files (62,362,676 bytes). Research closed under
+standing approval. T594 remains open.
