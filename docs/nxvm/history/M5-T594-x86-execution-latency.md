@@ -2117,3 +2117,10 @@ PC dd9897121, MyNES 90046c97a, MyRaidenII 4bf307595. All sixteen verified.
 Both widths passed 1,435 unit and 96 integration tests combined. Removed
 158 temporary files (72,744,322 bytes). S99 closed under standing approval.
 T594 remains open.
+
+## S100 First free-space query
+
+[Order reversal](../etc/evidence/t594-s100-dos.md) in 429cefd2c. The
+first free-space query reproduces the delay without listing files.
+Six boots, original inputs unchanged. Cleaned 61 files (11,089,391 bytes).
+S100 closed under standing approval. T594 remains open.
