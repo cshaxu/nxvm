@@ -2153,3 +2153,10 @@ S103 closed under standing approval. T594 remains open.
 for integrated qualification. Matched both widths on the boundary fixture
 and fixed loops. No release speed claim. Cleaned 88 files (37,209,671 bytes).
 S104 closed under standing approval. T594 remains open.
+
+## S105 Sequential advance delivery
+
+[Release checks](../etc/evidence/t594-s105-advance.md). Shared 06c0fc4ba,
+PC 9bb6f7579, MyNES 299228bb1, MyRaidenII bf669b809. Passed 1435 unit
+and 96 integration tests. Cleaned 65 files (8,655,542 bytes).
+S105 closed under standing approval. T594 remains open.
