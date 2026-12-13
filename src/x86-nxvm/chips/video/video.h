@@ -62,6 +62,9 @@ typedef struct x86_video_data {
     lib_u64 captured_generation;
     x86_video_text_timing text_timing;
     x86_video_text_glyph_config text_glyphs;
+    lib_u32 ega_line_dots;
+    lib_u32 ega_field_dots;
+    lib_u32 ega_blank_start;
     lib_u64 raster_phase;
     lib_u8 field_phase;
     lib_bool vertical_interrupt_pending;

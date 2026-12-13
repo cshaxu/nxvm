@@ -72,6 +72,17 @@ lib_i32 main(void)
         video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, 17u);
         video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, 7u);
         video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, 0x17u);
+        /* At phase zero the blank edge follows both register banks. */
+        lib_u64 ticks = 0u;
+        video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, 21u);
+        video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, 3u);
+        failed |= x86_video_ticks_until_event(vadp, &ticks) != LIB_STATUS_OK || ticks != 15u;
+        video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
+        video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 1u);
+        failed |= x86_video_ticks_until_event(vadp, &ticks) != LIB_STATUS_UNSUPPORTED;
+        video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, 4u);
+        video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 3u);
+        failed |= x86_video_ticks_until_event(vadp, &ticks) != LIB_STATUS_OK || ticks != 20u;
         for (lib_size index = 0u; index < sizeof(samples) / sizeof(samples[0]); ++index) {
             x86_video_bus_observation before = {0}, after = {0};
             lib_u64 before_ticks = 0u, after_ticks = 0u;

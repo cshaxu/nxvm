@@ -913,18 +913,19 @@ static lib_i32 x86_video_valid_text_timing(
     return period <= LIB_UINT32_MAX;
 }
 
-static lib_bool x86_video_ega_raster_geometry(const x86_video *adapter,
-    lib_u32 *out_horizontal, lib_u32 *out_period, lib_u32 *out_blank)
+static void x86_video_update_ega_geometry(x86_video *adapter)
 {
     lib_u32 horizontal;
     lib_u32 vertical;
     lib_u32 blank;
 
+    /* Zero field length disables EGA timing until the mode is valid. */
+    adapter->data.ega_field_dots = 0u;
     if (!adapter->data.ega_controller_configured || adapter->data.vga_configured ||
         adapter->data.sequencer[0] != 3u ||
         adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_TOTAL] == 0u ||
         adapter->data.crtc[X86_VIDEO_EGA_CRTC_VERTICAL_TOTAL] == 0u)
-        return LIB_FALSE;
+        return;
     horizontal = ((lib_u32)adapter->data.crtc[X86_VIDEO_CRTC_HORIZONTAL_TOTAL] + 2u) *
         x86_video_ega_character_dots(adapter);
     /* EGA horizontal n-2 is sourced; vertical terminal count +2 is L2. */
@@ -932,11 +933,10 @@ static lib_bool x86_video_ega_raster_geometry(const x86_video *adapter,
         ((lib_u32)(adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 1u) << 8u)) + 2u;
     blank = (lib_u32)adapter->data.crtc[X86_VIDEO_CRTC_START_VERTICAL_BLANK] |
         ((lib_u32)(adapter->data.crtc[X86_VIDEO_CRTC_OVERFLOW] & 8u) << 5u);
-    if (blank >= vertical) return LIB_FALSE;
-    *out_horizontal = horizontal;
-    *out_period = horizontal * vertical * x86_video_ega_vertical_scale(adapter);
-    *out_blank = horizontal * blank * x86_video_ega_vertical_scale(adapter);
-    return LIB_TRUE;
+    if (blank >= vertical) return;
+    adapter->data.ega_line_dots = horizontal;
+    adapter->data.ega_field_dots = horizontal * vertical * x86_video_ega_vertical_scale(adapter);
+    adapter->data.ega_blank_start = horizontal * blank * x86_video_ega_vertical_scale(adapter);
 }
 
 static lib_u32 x86_video_ega_phase(const x86_video *video, lib_u32 period)
@@ -980,17 +980,15 @@ static lib_u8 x86_video_ega_text_phase_mask(const x86_video *video)
 
 lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_ticks)
 {
-    lib_u32 horizontal;
-    lib_u32 period;
-    lib_u32 blank;
     lib_u32 dots;
     lib_u8 mask;
 
     if (video == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (!x86_video_ega_raster_geometry(video, &horizontal, &period, &blank))
+    const lib_u32 period = video->data.ega_field_dots;
+    if (period == 0u)
         return LIB_STATUS_UNSUPPORTED;
     const lib_u32 phase = x86_video_ega_phase(video, period);
-    dots = x86_video_ega_irq_dots(video, period, blank, phase);
+    dots = x86_video_ega_irq_dots(video, period, video->data.ega_blank_start, phase);
     mask = x86_video_ega_text_phase_mask(video);
     if (mask != 0u) {
         const lib_u8 half_cycle = (mask & 8u) != 0u ? 8u : 16u;
@@ -1019,12 +1017,12 @@ static lib_bool x86_video_blank_interval_contains(lib_u32 position, lib_u32 tota
 
 static lib_bool x86_video_ega_blank_at(const x86_video *adapter, lib_u32 x, lib_u32 y)
 {
-    lib_u32 horizontal;
-    lib_u32 period;
-    lib_u32 blank;
+    const lib_u32 horizontal = adapter->data.ega_line_dots;
+    const lib_u32 period = adapter->data.ega_field_dots;
+    const lib_u32 blank = adapter->data.ega_blank_start;
     const lib_u32 scale = x86_video_ega_vertical_scale(adapter);
 
-    if (!x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank))
+    if (period == 0u)
         return LIB_FALSE;
     return x86_video_blank_interval_contains(y / scale, period / horizontal / scale,
             blank / horizontal / scale, adapter->data.crtc[X86_VIDEO_CRTC_END_VERTICAL_BLANK]) ||
@@ -1045,11 +1043,10 @@ static lib_u8 x86_video_status(const x86_video *adapter)
         (adapter->data.compaq_control_mode & 0x80u) != 0u)
         status |= X86_VIDEO_STATUS_DISPLAY_ENABLE;
     {
-        lib_u32 horizontal;
-        lib_u32 period;
-        lib_u32 blank;
+        const lib_u32 period = adapter->data.ega_field_dots;
 
-        if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {
+        if (period != 0u) {
+            const lib_u32 horizontal = adapter->data.ega_line_dots;
             const lib_u32 phase = x86_video_ega_phase(adapter, period);
             const lib_u32 display_start = x86_video_ega_display_skew_pixels(adapter) *
                 x86_video_ega_horizontal_scale(adapter);
@@ -1188,6 +1185,7 @@ static void x86_video_write_crtc_data(lib_u8 *io_byte,
             (value & 0x10u) == 0u) adapter->data.vertical_interrupt_pending = LIB_FALSE;
         if (adapter->data.crtc[adapter->data.crtc_index] == value) return;
         adapter->data.crtc[adapter->data.crtc_index] = value;
+        x86_video_update_ega_geometry(adapter);
         x86_video_mark_dirty(adapter);
     }
 }
@@ -1604,6 +1602,7 @@ static void x86_video_write_sequencer_data(lib_u8 *io_byte,
         (value & 0x01u) == 0u && adapter->data.sequencer[3] != 0u;
     if (adapter->data.sequencer[index] != value || clear_character_map) {
         adapter->data.sequencer[index] = value;
+        x86_video_update_ega_geometry(adapter);
         if (clear_character_map) adapter->data.sequencer[3] = 0u;
         x86_video_mark_dirty(adapter);
     }
@@ -1943,6 +1942,7 @@ lib_status x86_video_configure_vga(x86_video *adapter)
     /* Capability selection precedes runtime; replay the retained construction
      * values with VGA masks rather than retaining EGA-filtered defaults. */
     x86_video_reset_sequencer(adapter);
+    x86_video_update_ega_geometry(adapter);
     return LIB_STATUS_OK;
 }
 
@@ -2055,6 +2055,7 @@ void x86_video_reset(x86_video *adapter)
             ega_personality == X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR &&
             cecg.vertical_retrace_irq_enabled ? 0x10u : 0x20u;
     x86_video_reset_ega_controllers(adapter);
+    x86_video_update_ega_geometry(adapter);
     adapter->data.ega_planar_enabled = ega_planar_enabled;
     adapter->data.cga_memory_configured = cga_memory_configured;
     if (vga_configured) adapter->data.vga_dac_mask = 0xffu;
@@ -2109,10 +2110,9 @@ void x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks)
 
     if (adapter == LIB_NULL) return;
     {
-        lib_u32 horizontal;
-        lib_u32 blank;
-
-        if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {
+        period = adapter->data.ega_field_dots;
+        if (period != 0u) {
+            const lib_u32 blank = adapter->data.ega_blank_start;
             const lib_u32 phase = x86_video_ega_phase(adapter, period);
             const lib_u32 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);
             const lib_u8 previous = adapter->data.field_phase;
@@ -2215,6 +2215,7 @@ lib_status x86_video_configure_ega_sequencer(x86_video *adapter,
     adapter->data.ega_sequencer_configured = LIB_TRUE;
     adapter->data.ega_planar_enabled = config->planar_ega;
     x86_video_reset_sequencer(adapter);
+    x86_video_update_ega_geometry(adapter);
     return LIB_STATUS_OK;
 }
 
@@ -2231,6 +2232,7 @@ lib_status x86_video_configure_ega_controllers(x86_video *adapter,
     adapter->data.ega_controller_configured = LIB_TRUE;
     adapter->data.raster_phase *= X86_VIDEO_EGA_REFERENCE_DOTS;
     x86_video_reset_ega_controllers(adapter);
+    x86_video_update_ega_geometry(adapter);
     return LIB_STATUS_OK;
 }
 
@@ -2792,14 +2794,16 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
     const lib_u8 personality = adapter->data.ega_personality ==
         X86_VIDEO_EGA_PERSONALITY_COMPAQ_ENHANCED_COLOR ? 1u : 0u;
     const lib_u8 select = (adapter->data.attribute[18] >> 4u) & 3u;
-    lib_u32 horizontal, period, blank, phase, x, y, offset;
+    const lib_u32 horizontal = adapter->data.ega_line_dots;
+    const lib_u32 period = adapter->data.ega_field_dots;
+    lib_u32 phase, x, y, offset;
     lib_u8 samples[X86_VIDEO_EGA_PLANES], color, bit;
     x86_video_kind kind;
 
     const lib_bool graphics = (adapter->data.graphics[6] & 1u) != 0u;
 
     if (!x86_video_ega_output_active(adapter) ||
-        !x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank) ||
+        period == 0u ||
         (x86_video_status(adapter) & X86_VIDEO_STATUS_DISPLAY_ENABLE) == 0u ||
         adapter->data.crtc[X86_VIDEO_CRT_INTERLACE_SKEW] >
             adapter->data.crtc[X86_VIDEO_CRTC_MAXIMUM_RASTER_ADDRESS] ||
