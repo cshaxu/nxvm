@@ -2324,3 +2324,14 @@ Carry the dispatch alternative and fixed-work check to S124.
 Verified private copies, process exit and cleanup of
 55 files (52,121,030 bytes). S123 closed under standing approval.
 T594 remains open.
+
+## S124 - Control timing ownership
+
+[Review](../etc/evidence/t594-s124-control.md) and
+[receipts](../etc/evidence/t594-s124-control.json). Shared 586b8caef
+reduces control timing by 25 lines with unchanged formula contracts.
+Full cached builds and 1,435 unit plus 96 integration cases passed.
+Verified 16 releases and 16 standard-speed starts. DeskPro order
+reversal limits performance claims. Verified process exit and removed
+166 scratch files (78,646,870 bytes) after reviewed preview.
+S124 closed under standing approval. T594 remains open.
