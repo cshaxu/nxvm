@@ -2303,3 +2303,14 @@ Selected the board-only PIT simplification for S122. No product edits.
 Verified private copies, process exit and clean preview, then removed
 101 files (67,413,899 bytes). S121 closed under standing approval.
 T594 remains open.
+
+## S122 - Deliver elapsed PIT clocks
+
+[Review](../etc/evidence/t594-s122-pit.md) and [receipts](../etc/evidence/t594-s122-pit.json).
+Approved structural simplification under the standing incremental policy.
+Serial DeskPro x86 timings worsened. Crossed concurrent runs and the
+layout control did not show the same effect. No stable speedup claimed.
+Verified 16 artifacts, 1,435 unit and 96 integration passes without skips,
+23 standard-speed launches and unchanged non-EXE assets. After worker
+exit previewed and removed 180 files (48,834,985 bytes). S122 closed.
+T594 remains open.

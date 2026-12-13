@@ -1,0 +1,1041 @@
+{
+  "base": "360d64493",
+  "source": "47ec022d5",
+  "sources": {
+    "src/x86-nxvm/MANIFEST.sha256": "2fd6eb8f1a55e36ddb578db5453d6cc0bdaba8b830141841efa1414c91fe6337",
+    "src/x86-nxvm/board-base/board_advance.c": "362f63b75547870a4dd4618d0bc645b666b692b14f1440ace83d7b0872e654fb"
+  },
+  "steps": [
+    {
+      "name": "x64-focused-build",
+      "status": 0,
+      "seconds": 1.86,
+      "log_sha256": "363d23dcfcce6a4e773df61a0affd62f4033b86d4ad56ceab7b6f9dff33c5ae8"
+    },
+    {
+      "name": "x64-focused",
+      "status": 0,
+      "seconds": 4.33,
+      "log_sha256": "df7b8b772353bfaf08a12dbb97614ad9ffc16cddcb59ae6ebe47c75f316c6e80",
+      "tests": 8,
+      "junit": "993034fc90c7845e9db22523550bd1f34520c6efb6e78ed8f1441a0f367a8da0",
+      "bad": []
+    },
+    {
+      "name": "x86-focused-build",
+      "status": 0,
+      "seconds": 1.76,
+      "log_sha256": "48a7898d6851810508909d252a668539221a6c14adc87fdf2cc21f8d4bd270eb"
+    },
+    {
+      "name": "x86-focused",
+      "status": 0,
+      "seconds": 0.77,
+      "log_sha256": "937b9959829b619cd779d8629ff7ef6c5ac77ac1e473f4ce88de673ed805353f",
+      "tests": 8,
+      "junit": "0c7a98c7b850509b364fbc2ffdfd03f569c1428201400258e48135f5c11dbdcc",
+      "bad": []
+    },
+    {
+      "name": "publish",
+      "status": 0,
+      "seconds": 502.59,
+      "log_sha256": "6b85c8f93b81df3db2eeab59322874d3a422d792163f7d01836ea1075fd94963"
+    },
+    {
+      "name": "x64-build",
+      "status": 0,
+      "seconds": 135.88,
+      "log_sha256": "b320ad8d9309d2c7447499a81f6919b130a8723da8ff133fd44806db3c96a0b6",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x64-unit",
+      "status": 0,
+      "seconds": 242.63,
+      "log_sha256": "ffc7daf0900f3acf9db54b17c0fd08e77836f49da277a05204139d6acaccb753",
+      "tests": 718,
+      "junit": "811d584659e9fb52ee454c2b000a753bf9d6cc0709161562527fd9ee39cb1bb6",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x64-integration",
+      "status": 0,
+      "seconds": 150.02,
+      "log_sha256": "36f2e3f7f51f246d257702fa84349a9f0984530f6ba9389fa2942eb708226244",
+      "tests": 48,
+      "junit": "714ace7961806cc4cd392637f34ea2101639af323b3adf52e9bcfccc2d4e1cb3",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x86-build",
+      "status": 0,
+      "seconds": 153.05,
+      "log_sha256": "7b2d75d16964f037825f8508885ac2fd578bf05ad7950ce0c66b8594b62e868c",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x86-unit",
+      "status": 0,
+      "seconds": 121.11,
+      "log_sha256": "f4bff90ab306ce636a6e63a056499e0dcf63e6e40ebc191ee94f52d81fb3cef1",
+      "tests": 717,
+      "junit": "31e7bc1e9fd7245d67d6f9d173624c37411d49024569f0659d489e1509ab5b22",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x86-integration",
+      "status": 0,
+      "seconds": 168.05,
+      "log_sha256": "2e3bd6de20f99d247e730f1b3cc081843763661f1e7adf4bb7afbdfc35f749e4",
+      "tests": 48,
+      "junit": "794a1970b2de5d32ec4ba21db6d22e8785c7969972d2cd48e19b7c8f3c7ae330",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ]
+    }
+  ],
+  "profiles": {
+    "x64": {
+      "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "8d9142f3f82bd2ed1475db691834e90995d2c6705268384dce2ce6cda8db6dc8",
+      "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "c95b1d738586c9494405da8f32b1cac96b60771b02a96b9bb04ebdc041a0f8bb"
+    },
+    "x86": {
+      "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "fa0db83f042ce78e030639c02325a0713379ae69363c6cdc74dd5eba559f600e",
+      "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "7bce1c505ff29d1bb653cc5b62658dc98d8e133d74111c88a829be8f47945a7a"
+    }
+  },
+  "matrix": {
+    "x64": 497,
+    "x86": 497
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "a47e48a725cc573565b6dff07b52922db6c05c8e950e5c340b79f1c578cc1f10",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "3f5514057dccb20cca4fe195fac355410ea23c05cf839b86c2d65837edaa099a",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "2a156620cec51a377e83c727bdc9faa1f468d6b7ced0994cd084d9f23adea0a9",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "de37c8d4ebda04f6d12b05f8bf6aeefcfe4a7f86f74a1274ea00c08abfea68a0",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "9385723bf4170a68a4b544ebeddb0e0ace624253b93cdf92873c42fb35b0647b",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "c1911b813a135d20eb2eefddd8c4c84bcd2ca1896cf10f3039bc8524facfddf0",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "3658f0e533026611a0dc28284315fd47668122e7a77af943e7a73006eae61126",
+      "machine": 34404,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "31576269c0bde634fe3ee0f5bcb5bc7819c77e603b596274334dfb0c516f6020",
+      "machine": 332,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "640a4ad2c9890e7ca81c340a9dc97dffb217584caf400531055050daea28daa8",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "f12c165f5c98f02dfe899e05df61f52a3e1517adff95582113792a892829e9b4",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "b5073288f39a6cfb69c6e281c180163bf985b88d7dcf52c9432d48dce38b5a86",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "388dffc4724bebece99430d9fee28607be5e728954065808b24a1586befc268e",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "5865e9025b92bddc61e5fbf202bd4f1a79d47301e55e92578068b0974d93f140",
+      "machine": 34404,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "a9cc94124dab4a51ce23847ec1877f8b3ae8d163c9cd9836e59b92b83480cf4a",
+      "machine": 332,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "2d654c56e87787df4b1014220e3bbf42aab01f4dcf4d7bbda655255e2950d9b9",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "aa7f8f6e600c478725cf81ba0312a4e2b67a9fdce8d1dc4b94a1b83523015a1a",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    }
+  ],
+  "preserved_non_exe": 40,
+  "review": {
+    "sources": {
+      "A": "25e986b19ee4b33d1664b41288531fd76a992d4d3e6d539eef61f858b621b8a7",
+      "B": "362f63b75547870a4dd4618d0bc645b666b692b14f1440ace83d7b0872e654fb",
+      "C": "6f89908f573e6be27a8256226b9c10c80c2e87c68987567662a6a6180d5ec36b",
+      "D": "d31b73f06789e2ccf00f8ed66d4929a4fe5cd417fb538a357aa97d53bf988868",
+      "E": "25e986b19ee4b33d1664b41288531fd76a992d4d3e6d539eef61f858b621b8a7"
+    },
+    "sections": {
+      "A": [
+        1142656,
+        "f8d75577df7ed251ece4daf7b8e303f79fcbaecab1490c597deed4b2db46ef53"
+      ],
+      "B": [
+        1142720,
+        "540e4ca753ad5c792de9cdfabfda453b2752009c899c439f868671566b255973"
+      ],
+      "C": [
+        1142656,
+        "ab72f7e89d1aac66aea828b826e62bb05a4587a3593fc05637824c26278015f7"
+      ],
+      "D": [
+        1142656,
+        "8d1cdfe1359a43c6839dbfb205e2d647d6c95b0d822cd7f753c3728ebb00fe1e"
+      ],
+      "E": [
+        1142720,
+        "8681134381e7e24437c7307c6c26d8ca5930a57ea7547d946078f3c89ef949f4"
+      ]
+    },
+    "runs": {
+      "reverse": {
+        "mydeskpro386-x64-A": {
+          "defaults_ms": 235,
+          "stable_ms": 65312,
+          "confirmed_ms": 66312,
+          "output": "9628173cf5168542a78da5fffe5664fc1fb9d918b6f4d8131b7a4d347685f454",
+          "exe": "83b177c0825ae0386a3c1805120ca5ac3dfa24777be8664a112509fcd3420ddc",
+          "marks": {
+            "KB": [
+              20937,
+              40334651319
+            ],
+            "Setup is determining": [
+              63391,
+              122010504003
+            ],
+            "Welcome to": [
+              65203,
+              125603839729
+            ],
+            "F1": [
+              65281,
+              125764455460
+            ],
+            "To continue Setup, press ENTER.": [
+              65312,
+              125827761799
+            ]
+          }
+        },
+        "mydeskpro386-x64-B": {
+          "defaults_ms": 265,
+          "stable_ms": 66219,
+          "confirmed_ms": 67219,
+          "output": "062bac58bed910161d5054416e40e47769e2bb52c1522e8b135f17f57f6a0f5a",
+          "exe": "9385723bf4170a68a4b544ebeddb0e0ace624253b93cdf92873c42fb35b0647b",
+          "marks": {
+            "KB": [
+              19485,
+              38150545999
+            ],
+            "Setup is determining": [
+              63610,
+              123036700356
+            ],
+            "Welcome to": [
+              66047,
+              127628216347
+            ],
+            "F1": [
+              66188,
+              127866383067
+            ],
+            "To continue Setup, press ENTER.": [
+              66219,
+              127928901781
+            ]
+          }
+        },
+        "mydeskpro386-x86-A": {
+          "defaults_ms": 328,
+          "stable_ms": 92172,
+          "confirmed_ms": 93172,
+          "output": "9723b1b0450bd59a1906277b92c3123124993eff2330837917b462c1a7f81ba1",
+          "exe": "92b8a3ed1dfb991a1839e00bbb4f983e410d8612a02f9baca1fab00557aa79e4",
+          "marks": {
+            "KB": [
+              26297,
+              51626176513
+            ],
+            "Setup is determining": [
+              89078,
+              173640356797
+            ],
+            "Welcome to": [
+              91984,
+              179259527132
+            ],
+            "F1": [
+              92140,
+              179568147056
+            ],
+            "To continue Setup, press ENTER.": [
+              92172,
+              179630794313
+            ]
+          }
+        },
+        "mydeskpro386-x86-B": {
+          "defaults_ms": 328,
+          "stable_ms": 99718,
+          "confirmed_ms": 100718,
+          "output": "997e3371b8118e6248a778f9bbc60dcd9d6b19dfddbcc06f3112243e171c9fb1",
+          "exe": "c1911b813a135d20eb2eefddd8c4c84bcd2ca1896cf10f3039bc8524facfddf0",
+          "marks": {
+            "KB": [
+              30172,
+              58181253281
+            ],
+            "Setup is determining": [
+              96468,
+              182012071471
+            ],
+            "Welcome to": [
+              99531,
+              187668159659
+            ],
+            "F1": [
+              99687,
+              187971469607
+            ],
+            "To continue Setup, press ENTER.": [
+              99718,
+              188036149788
+            ]
+          }
+        }
+      },
+      "isolate": {
+        "mydeskpro386-x86-A": {
+          "defaults_ms": 625,
+          "stable_ms": 91500,
+          "confirmed_ms": 92500,
+          "output": "565358e749a8b5179fe2cacaa3b05a922a14c3e23bb41b2931e46362f8e74868",
+          "exe": "015628db7944f750f514fadf72d0cc2eed1f05b40de8793b081ab4a7cb83ac2c",
+          "marks": {
+            "KB": [
+              27672,
+              53263562949
+            ],
+            "Setup is determining": [
+              88125,
+              171156329032
+            ],
+            "Welcome to": [
+              91313,
+              177418715734
+            ],
+            "F1": [
+              91469,
+              177735374149
+            ],
+            "To continue Setup, press ENTER.": [
+              91500,
+              177799084274
+            ]
+          }
+        },
+        "mydeskpro386-x86-B": {
+          "defaults_ms": 359,
+          "stable_ms": 100469,
+          "confirmed_ms": 101469,
+          "output": "8defa1d4b2728936076dab76a17bf2921371a90f3bf1f044ac71595176ded08d",
+          "exe": "d31f0c942336efef87527f69590b9be5574e7fe3109a27019f4ec7debc5f62ed",
+          "marks": {
+            "KB": [
+              33125,
+              64677615259
+            ],
+            "Setup is determining": [
+              97063,
+              187855067546
+            ],
+            "Welcome to": [
+              100281,
+              194155821371
+            ],
+            "F1": [
+              100438,
+              194413682223
+            ],
+            "To continue Setup, press ENTER.": [
+              100469,
+              194474152639
+            ]
+          }
+        },
+        "mydeskpro386-x86-C": {
+          "defaults_ms": 296,
+          "stable_ms": 103969,
+          "confirmed_ms": 104969,
+          "output": "4f9b60b5c5199508ee9294eefb679868d88074bb71b96b70a44309d32981016b",
+          "exe": "99a4a9619622cdd4ec0ffe06c109ffba7519c98b104ca5e77e0880a0e647a1b4",
+          "marks": {
+            "KB": [
+              32578,
+              62251975078
+            ],
+            "Setup is determining": [
+              101594,
+              187566421329
+            ],
+            "Welcome to": [
+              103828,
+              191888320225
+            ],
+            "F1": [
+              103938,
+              192112293176
+            ],
+            "To continue Setup, press ENTER.": [
+              103969,
+              192180658176
+            ]
+          }
+        },
+        "mydeskpro386-x86-D": {
+          "defaults_ms": 312,
+          "stable_ms": 101187,
+          "confirmed_ms": 102187,
+          "output": "3ebf258cb65a260d68808ac0e6a927cd8af3f7087545128b911d7e8086cd59f5",
+          "exe": "0aa8a240da995f2106eed67114c160a3e09e0cd6eb13c92b656ee3f2fdda0520",
+          "marks": {
+            "KB": [
+              32875,
+              62212135376
+            ],
+            "Setup is determining": [
+              97812,
+              184257623635
+            ],
+            "Welcome to": [
+              101000,
+              190423481987
+            ],
+            "F1": [
+              101156,
+              190725741471
+            ],
+            "To continue Setup, press ENTER.": [
+              101187,
+              190782900522
+            ]
+          }
+        }
+      },
+      "layout": {
+        "mydeskpro386-x86-0E": {
+          "defaults_ms": 344,
+          "stable_ms": 103828,
+          "confirmed_ms": 104843,
+          "output": "aeb0e123650bee7ab907326b7c4966fa06b600720778d2574b24d201659f55c1",
+          "exe": "3842889e11a8f13690c0a80cb38ccb88710ce8d5511eaf161f9ed4ec33b68766",
+          "marks": {
+            "KB": [
+              33234,
+              63456924028
+            ],
+            "Setup is determining": [
+              100218,
+              188162513890
+            ],
+            "Welcome to": [
+              103625,
+              194554732634
+            ],
+            "F1": [
+              103797,
+              194863013040
+            ],
+            "To continue Setup, press ENTER.": [
+              103828,
+              194923391840
+            ]
+          }
+        },
+        "mydeskpro386-x86-1B": {
+          "defaults_ms": 313,
+          "stable_ms": 102875,
+          "confirmed_ms": 103875,
+          "output": "d90fd767250edbd318bfaa61d4724d14ae15e23ed58b48a90284ad8ec5c4e69b",
+          "exe": "d31f0c942336efef87527f69590b9be5574e7fe3109a27019f4ec7debc5f62ed",
+          "marks": {
+            "KB": [
+              32547,
+              61496969278
+            ],
+            "Setup is determining": [
+              98969,
+              186111534030
+            ],
+            "Welcome to": [
+              102703,
+              192592033438
+            ],
+            "F1": [
+              102844,
+              192870840706
+            ],
+            "To continue Setup, press ENTER.": [
+              102875,
+              192933733072
+            ]
+          }
+        },
+        "mydeskpro386-x86-2A": {
+          "defaults_ms": 547,
+          "stable_ms": 103250,
+          "confirmed_ms": 104250,
+          "output": "adbeb47ca9c335a30522a9d445725b3a9086e8fc36a2365a8b5edd4380953c1d",
+          "exe": "015628db7944f750f514fadf72d0cc2eed1f05b40de8793b081ab4a7cb83ac2c",
+          "marks": {
+            "KB": [
+              32687,
+              61879030216
+            ],
+            "Setup is determining": [
+              100234,
+              188528356118
+            ],
+            "Welcome to": [
+              103047,
+              193896282347
+            ],
+            "F1": [
+              103187,
+              194092888549
+            ],
+            "To continue Setup, press ENTER.": [
+              103250,
+              194151182532
+            ]
+          }
+        }
+      },
+      "swap": {
+        "mydeskpro386-x86-LA": {
+          "defaults_ms": 625,
+          "stable_ms": 79922,
+          "confirmed_ms": 80922,
+          "output": "982054dd48b904754bb953fd75da799fd69d3c579296cfd7e5a123f9148de6f4",
+          "exe": "015628db7944f750f514fadf72d0cc2eed1f05b40de8793b081ab4a7cb83ac2c",
+          "marks": {
+            "KB": [
+              26750,
+              51801426600
+            ],
+            "Setup is determining": [
+              77344,
+              150806215102
+            ],
+            "Welcome to": [
+              79766,
+              155624341350
+            ],
+            "F1": [
+              79891,
+              155849984160
+            ],
+            "To continue Setup, press ENTER.": [
+              79922,
+              155914879909
+            ]
+          }
+        },
+        "mydeskpro386-x86-LB": {
+          "defaults_ms": 265,
+          "stable_ms": 89937,
+          "confirmed_ms": 90937,
+          "output": "1525fc39ec918d610b8ba9978a66591d2d5eb2088cab50692d0255f837b05108",
+          "exe": "d31f0c942336efef87527f69590b9be5574e7fe3109a27019f4ec7debc5f62ed",
+          "marks": {
+            "KB": [
+              30640,
+              56816459071
+            ],
+            "Setup is determining": [
+              87281,
+              165703249754
+            ],
+            "Welcome to": [
+              89797,
+              170485417863
+            ],
+            "F1": [
+              89906,
+              170705747123
+            ],
+            "To continue Setup, press ENTER.": [
+              89937,
+              170761948096
+            ]
+          }
+        },
+        "mydeskpro386-x86-RA": {
+          "defaults_ms": 344,
+          "stable_ms": 99250,
+          "confirmed_ms": 100250,
+          "output": "22cc005202215d26078d398852119ac312efe932e7467f6e2d9380c9dc88eb32",
+          "exe": "015628db7944f750f514fadf72d0cc2eed1f05b40de8793b081ab4a7cb83ac2c",
+          "marks": {
+            "KB": [
+              32890,
+              62496786126
+            ],
+            "Setup is determining": [
+              95812,
+              185257045727
+            ],
+            "Welcome to": [
+              99078,
+              191729683133
+            ],
+            "F1": [
+              99218,
+              192016891159
+            ],
+            "To continue Setup, press ENTER.": [
+              99250,
+              192080996087
+            ]
+          }
+        },
+        "mydeskpro386-x86-RB": {
+          "defaults_ms": 281,
+          "stable_ms": 83812,
+          "confirmed_ms": 84812,
+          "output": "aaab7d6dc79f1ecb36f82f94020f7bef92c56e13a6c6895123d44b814634d975",
+          "exe": "d31f0c942336efef87527f69590b9be5574e7fe3109a27019f4ec7debc5f62ed",
+          "marks": {
+            "KB": [
+              28671,
+              56004482225
+            ],
+            "Setup is determining": [
+              81281,
+              159106834095
+            ],
+            "Welcome to": [
+              83656,
+              163483316779
+            ],
+            "F1": [
+              83781,
+              163731016189
+            ],
+            "To continue Setup, press ENTER.": [
+              83812,
+              163795012142
+            ]
+          }
+        }
+      },
+      "cross": {
+        "mydeskpro386-x86-LA": {
+          "defaults_ms": 375,
+          "stable_ms": 93813,
+          "confirmed_ms": 94813,
+          "output": "cb369f5014f193826a5ec4c261007dd6c46c2ed4398d13e85d132baa7314029c",
+          "exe": "015628db7944f750f514fadf72d0cc2eed1f05b40de8793b081ab4a7cb83ac2c",
+          "marks": {
+            "KB": [
+              31672,
+              60503144430
+            ],
+            "Setup is determining": [
+              90672,
+              173038928166
+            ],
+            "Welcome to": [
+              93641,
+              178673126779
+            ],
+            "F1": [
+              93781,
+              178913501471
+            ],
+            "To continue Setup, press ENTER.": [
+              93813,
+              178975628766
+            ]
+          }
+        },
+        "mydeskpro386-x86-LB": {
+          "defaults_ms": 344,
+          "stable_ms": 84266,
+          "confirmed_ms": 85266,
+          "output": "21f02caa439a4d00306264586ffaafbfffd6dfc391a1821f26b3ebd782b25236",
+          "exe": "d31f0c942336efef87527f69590b9be5574e7fe3109a27019f4ec7debc5f62ed",
+          "marks": {
+            "KB": [
+              28750,
+              54770556314
+            ],
+            "Setup is determining": [
+              80750,
+              156201645754
+            ],
+            "Welcome to": [
+              84078,
+              162573820448
+            ],
+            "F1": [
+              84234,
+              162888099622
+            ],
+            "To continue Setup, press ENTER.": [
+              84266,
+              162942729344
+            ]
+          }
+        },
+        "mydeskpro386-x86-RA": {
+          "defaults_ms": 375,
+          "stable_ms": 90953,
+          "confirmed_ms": 91953,
+          "output": "fe22f615625e46a09a64ae4059d7f2c4ec4edd8097673e09fa579b17e060cf14",
+          "exe": "015628db7944f750f514fadf72d0cc2eed1f05b40de8793b081ab4a7cb83ac2c",
+          "marks": {
+            "KB": [
+              30656,
+              59669811743
+            ],
+            "Setup is determining": [
+              87484,
+              170470324552
+            ],
+            "Welcome to": [
+              90750,
+              176771962016
+            ],
+            "F1": [
+              90922,
+              177105616971
+            ],
+            "To continue Setup, press ENTER.": [
+              90953,
+              177168102149
+            ]
+          }
+        },
+        "mydeskpro386-x86-RB": {
+          "defaults_ms": 344,
+          "stable_ms": 98782,
+          "confirmed_ms": 99782,
+          "output": "f8f78a1e1a1e190a780a4b6df3d53cdbe739b4acd6732280947b3048e40b00df",
+          "exe": "d31f0c942336efef87527f69590b9be5574e7fe3109a27019f4ec7debc5f62ed",
+          "marks": {
+            "KB": [
+              32500,
+              63418360610
+            ],
+            "Setup is determining": [
+              95516,
+              185620727631
+            ],
+            "Welcome to": [
+              98610,
+              191614807816
+            ],
+            "F1": [
+              98750,
+              191889834465
+            ],
+            "To continue Setup, press ENTER.": [
+              98782,
+              191952439605
+            ]
+          }
+        }
+      }
+    },
+    "probe_files": {
+      "compare.py": "85de857ae592c2fccab69ede2f4cef517f88709a478e5d2d24c7b32935c0d16c",
+      "cross.py": "b323ff9c08263163d62155fcf0723187fdf9e67ae409c276015ba4020dfb705d",
+      "intro.py": "df7000cbe031c93f0c9543eb26801d703b6847a86547ae743ebcb4c1f06779d5",
+      "isolate.py": "e8a9b29d080ef7a8a4ce5cac7b844d3964b5dc438e5e19ee1ac59ccd5ebc3824",
+      "layout.py": "7eddbf3340bab9ff03e64186775cb3a0f82316b92cb7a25d2f363074eff8527d",
+      "pad.py": "c5f4b3ccfb717067300217aa66d915c0fc252252c5a619bc4140c36580c019f7",
+      "pair.py": "1dd427f8c63ead104d94f7534c0ac15851667297d6f2e7faf3cd38c0f35351dc",
+      "qual.py": "76e8f74fb87c616ce58efe4614db70f6500f2cd0d2f9604d1307b90546e25549",
+      "receipt.py": "f8e957cd5a56fdf96e3c9d865788e3361a317332951a1b744681d9b073ed9578",
+      "reverse.py": "c0057574edcf180f393f24e5250076f7f739bb16adfc04e338df631de317b4be",
+      "split.py": "64d69e17baa5b62026d4310897e5e2a240ea5f2289280d54b25fd3abbbd00e50",
+      "swap.py": "7a5728b65f01aba1b17ec1809b7ff4036578bc4a808d83476a811de214d7a25c",
+      "verify.py": "ee9c897fd925590a209c9a4379d17f73a8703160870c47416224fae3176a2f06",
+      "pair.c": "8d077fbf231f928e99527ec5046b971a79b8bcc132029082ee1e4c32d3cdfc5e",
+      "isolate/pair.c": "8d077fbf231f928e99527ec5046b971a79b8bcc132029082ee1e4c32d3cdfc5e",
+      "reverse/pair.c": "8d077fbf231f928e99527ec5046b971a79b8bcc132029082ee1e4c32d3cdfc5e",
+      "layout/pair.c": "8d077fbf231f928e99527ec5046b971a79b8bcc132029082ee1e4c32d3cdfc5e",
+      "swap/pair.c": "d0373ec46c5b1715815d09338eeab87276e56ac3b4751ae9e4af5cc1068fbc35",
+      "cross/pair.c": "d0373ec46c5b1715815d09338eeab87276e56ac3b4751ae9e4af5cc1068fbc35"
+    },
+    "control_diff": [
+      484,
+      "0x4d1a30",
+      "0x4d1c3f"
+    ]
+  },
+  "setup": {
+    "mydeskpro386-x64-A": {
+      "defaults_ms": 234,
+      "stable_ms": 61766,
+      "confirmed_ms": 62766,
+      "output": "7c7f4a22fef7be432b1a2ad3415b48a7449b37defdda08d376fbcf5e93cceec6",
+      "exe": "83b177c0825ae0386a3c1805120ca5ac3dfa24777be8664a112509fcd3420ddc",
+      "marks": {
+        "KB": [
+          19625,
+          38459874693
+        ],
+        "Setup is determining": [
+          59438,
+          115714074287
+        ],
+        "Welcome to": [
+          61610,
+          119936969573
+        ],
+        "F1": [
+          61735,
+          120186162197
+        ],
+        "To continue Setup, press ENTER.": [
+          61766,
+          120248288896
+        ]
+      }
+    },
+    "mydeskpro386-x64-B": {
+      "defaults_ms": 203,
+      "stable_ms": 63969,
+      "confirmed_ms": 64969,
+      "output": "6820549d8bbdbb32bfdbd3ecea64ab3f2c28c82f520986b37cf52bdc019f3fa3",
+      "exe": "9385723bf4170a68a4b544ebeddb0e0ace624253b93cdf92873c42fb35b0647b",
+      "marks": {
+        "KB": [
+          21578,
+          42100572444
+        ],
+        "Setup is determining": [
+          62016,
+          120849223215
+        ],
+        "Welcome to": [
+          63860,
+          124494759123
+        ],
+        "F1": [
+          63938,
+          124656065467
+        ],
+        "To continue Setup, press ENTER.": [
+          63969,
+          124719878590
+        ]
+      }
+    },
+    "mydeskpro386-x86-A": {
+      "defaults_ms": 359,
+      "stable_ms": 85797,
+      "confirmed_ms": 86797,
+      "output": "69e9359638b354a283cd36577fe4aec5c0de5a714abcc050216e5e3d8a5e0f3e",
+      "exe": "92b8a3ed1dfb991a1839e00bbb4f983e410d8612a02f9baca1fab00557aa79e4",
+      "marks": {
+        "KB": [
+          29156,
+          57156830913
+        ],
+        "Setup is determining": [
+          82250,
+          159363018105
+        ],
+        "Welcome to": [
+          85609,
+          165614431025
+        ],
+        "F1": [
+          85765,
+          165872124597
+        ],
+        "To continue Setup, press ENTER.": [
+          85797,
+          165933669860
+        ]
+      }
+    },
+    "mydeskpro386-x86-B": {
+      "defaults_ms": 360,
+      "stable_ms": 94813,
+      "confirmed_ms": 95813,
+      "output": "b6821808fd6ecc9bd63bf3563664f97a0949986702d9d98b617bdcf5247d0400",
+      "exe": "c1911b813a135d20eb2eefddd8c4c84bcd2ca1896cf10f3039bc8524facfddf0",
+      "marks": {
+        "KB": [
+          28094,
+          54739361921
+        ],
+        "Setup is determining": [
+          91656,
+          178387697995
+        ],
+        "Welcome to": [
+          94641,
+          184249767994
+        ],
+        "F1": [
+          94781,
+          184536973235
+        ],
+        "To continue Setup, press ENTER.": [
+          94813,
+          184600370986
+        ]
+      }
+    }
+  },
+  "speed": "standard",
+  "media": {
+    "fdd_360k_msdos_500.img": "de271368874209c07a2fc25c81c17529d4bdd7718b2731b86c49a2da923a256e",
+    "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde",
+    "hdd_40m_deskpro_386_blank.img": "2bbc68e612a72290a5181e070494a7580cbece1f528f92f009a269dc05819e73"
+  },
+  "probes": {
+    "pair.c": "8d077fbf231f928e99527ec5046b971a79b8bcc132029082ee1e4c32d3cdfc5e",
+    "pair.py": "1dd427f8c63ead104d94f7534c0ac15851667297d6f2e7faf3cd38c0f35351dc",
+    "qual.py": "76e8f74fb87c616ce58efe4614db70f6500f2cd0d2f9604d1307b90546e25549"
+  },
+  "commits": [
+    "ffef29722 MyRaidenII M5 T594 S122 P5: Publish both releases for the shared board update",
+    "9aa770c2a MyNES M5 T594 S122 P4: Refresh both release artifacts",
+    "13460dfb0 NXVM M5 T594 S122 P3: Publish six PC pairs with reduced PIT dispatch",
+    "47ec022d5 Shared M5 T594 S122 P2: Deliver only elapsed ticks to primary and auxiliary PITs",
+    "567b8e56a NXVM M5 T594 S122 P1: Admit board PIT delivery cleanup"
+  ]
+}
