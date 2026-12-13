@@ -2508,3 +2508,14 @@ contract and idle checks passed in the private comparisons on both
 widths. The compact experiment omitted LED reporting and is excluded.
 No shipping change or full release. Verified task exit, preview and
 removal of 55 files (1,367,710 bytes). S143 closed. T594 open.
+
+## S144 - Live keyboard signals
+
+[Review](../etc/evidence/t594-s144-keyboard.md) and
+[receipts](../etc/evidence/t594-s144-keyboard.json). Shared abf83247b
+removes the duplicate endpoint conversion. Same sampled guest work on
+both widths. Initial My5170 x64 slowdown did not persist across controls.
+Track that variation in S145. No universal startup gain. All 16 EXEs
+verified, 1,435 unit and 96 integration cases passed. Verified task exit,
+preview and removal of 351 files (147,772,216 bytes).
+S144 closed under standing approval. T594 open.
