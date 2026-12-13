@@ -2426,3 +2426,13 @@ S133 closed under standing approval. T594 remains open.
 fixed-work tests. Compared S130 and S133 standard-speed Setup.
 Checked task exit, previewed and removed 173 files (67,121,116 bytes).
 No production changes. S134 closed under standing approval. T594 remains open.
+
+## S135 - PIT and RTC service
+
+[Review](../etc/evidence/t594-s135-timers.md) and
+[receipts](../etc/evidence/t594-s135-timers.json). Shared
+9f06cade9 matches S134. All 16 artifacts verified, 1,435 unit
+and 96 integration cases passed. The x86 DeskPro startup
+regression repeated in reverse order. Preserve the phase breakdown for
+S136. Verified task exit, preview and removal of 91 files (26,367,885 bytes).
+S135 closed under standing approval. T594 remains open.
