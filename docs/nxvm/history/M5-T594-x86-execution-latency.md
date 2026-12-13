@@ -2391,3 +2391,12 @@ Serial Setup averages increased despite the neutral to slightly lower
 within-image preboot cycles. Carry attribution into S131. Verified
 process exit, preview and removal of 101 files (59,563,951 bytes).
 S130 closed under standing approval. T594 remains open.
+
+## S131 - Standard-speed release attribution
+
+[Attribution](../etc/evidence/t594-s131-release.md) and
+[receipts](../etc/evidence/t594-s131-release.json). Sixteen serial
+release runs and two instrumented DeskPro boots. Confirmed x64 DeskPro
+slowdown and changed linked timing paths. Causality remains open.
+No production edits. Verified task exit, previewed and removed 93
+files (73,576,767 bytes). S131 closed under standing approval. T594 remains open.
