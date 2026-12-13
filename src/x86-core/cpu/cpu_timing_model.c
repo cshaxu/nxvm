@@ -2929,12 +2929,6 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
     lib_u8 extension;
     lib_u64 ticks;
     lib_i32 memory;
-    lib_i32 protected_mode;
-    lib_i32 operand32;
-    lib_i32 protected_execution;
-    lib_i32 same_privilege;
-    lib_i32 task_switch;
-    lib_i32 direct_gate;
 
     if (context == LIB_NULL || out_ticks == LIB_NULL) return 0;
     data = &context->instructions->data;
@@ -2944,27 +2938,6 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         return 0;
     }
     opcode = data->opcodes[prefixes];
-    protected_mode = x86_core_cpu_control_stack_is_protected(data);
-    operand32 = data->oldcpu.data.cs.seg.exec.defsize;
-    if (data->prefix_oprsize) operand32 = !operand32;
-    protected_execution = (data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u;
-    same_privilege = !protected_execution ||
-        ((data->oldcpu.data.eflags & VCPU_EFLAGS_VM) == 0u &&
-        data->oldcpu.data.cs.dpl == context->cpu->data.cs.dpl);
-    /* A successful 80286 task transfer replaces TR.  Select this published
-     * outcome before the code-segment and privilege paths: task switches can
-     * otherwise look like ordinary same-level far transfers after refresh. */
-    task_switch = (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ||
-        cpu_profile_has_386_semantics(context->cpu_profile)) &&
-        protected_execution && data->oldcpu.data.tr.selector !=
-        context->cpu->data.tr.selector;
-    direct_gate = (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ||
-        cpu_profile_has_386_semantics(context->cpu_profile)) &&
-        protected_mode && x86_core_cpu_control_stack_direct_target_is_gate(data,
-            prefixes, context->cpu);
-    memory = x86_core_cpu_source_timing_modrm_is_memory(data, prefixes);
-    extension = prefixes + 1u < data->oplen ?
-        (data->opcodes[prefixes + 1u] >> 3u) & 7u : 8u;
 
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088 &&
         opcode >= 0x70u && opcode <= 0x7fu) {
@@ -3000,161 +2973,22 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         }
         /* Appendix B distinguishes the protected selector-validation path
          * from the real-mode stack transfer. */
-        *out_ticks = protected_mode ? 20u :
+        *out_ticks = x86_core_cpu_control_stack_is_protected(data) ? 20u :
             x86_core_cpu_control_stack_source_lookup(context,
                 X86_CORE_CPU_SOURCE_TIMING_POP_REGISTER);
         return 1;
     case 0xe8u:
         return x86_core_cpu_control_stack_source_result(context,
             X86_CORE_CPU_SOURCE_TIMING_CALL_NEAR_DIRECT, 0u, 1, out_ticks);
-    case 0x9au:
-        if (task_switch) {
-            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
-                (void)x86_core_cpu_control_stack_source_lookup(context,
-                    X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT);
-                *out_ticks = x86_core_cpu_80386_task_transfer_ticks(context, data,
-                    x86_core_cpu_control_stack_direct_target_is_task_gate(
-                        data, prefixes, context->cpu) != 0);
-                return 1;
-            }
-            *out_ticks = x86_core_cpu_control_stack_direct_target_is_task_gate(
-                data, prefixes, context->cpu) ? 182u : 177u;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (direct_gate) {
-            lib_u8 parameters = 0u;
-
-            if (!same_privilege &&
-                !x86_core_cpu_control_stack_direct_call_gate_parameters(context,
-                    data, prefixes, &parameters)) return 0;
-            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
-                (void)x86_core_cpu_control_stack_source_lookup(context,
-                    X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT);
-                *out_ticks = same_privilege ? 52u :
-                    (parameters == 0u ? 86u : 94u + 4u * parameters);
-                return x86_core_cpu_control_stack_add_next_term(context,
-                    *out_ticks, out_ticks);
-            }
-            *out_ticks = same_privilege ? 41u : 82u + 4u * parameters;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
-            protected_mode && same_privilege) {
-            *out_ticks = 26u;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-            protected_mode && same_privilege) {
-            (void)x86_core_cpu_control_stack_source_lookup(context,
-                X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT);
-            return x86_core_cpu_control_stack_add_next_term(context, 34u,
-                out_ticks);
-        }
-        if (!same_privilege || protected_mode) return 0;
-        return x86_core_cpu_control_stack_source_result(context,
-            X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT, 0u, 1, out_ticks);
     case 0xe9u: case 0xebu:
         return x86_core_cpu_control_stack_source_result(context,
             X86_CORE_CPU_SOURCE_TIMING_JMP_DIRECT, 0u, 1, out_ticks);
-    case 0xeau:
-        if (task_switch) {
-            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
-                (void)x86_core_cpu_control_stack_source_lookup(context,
-                    X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT);
-                *out_ticks = x86_core_cpu_80386_task_transfer_ticks(context, data,
-                    x86_core_cpu_control_stack_direct_target_is_task_gate(
-                        data, prefixes, context->cpu) != 0);
-                return 1;
-            }
-            *out_ticks = x86_core_cpu_control_stack_direct_target_is_task_gate(
-                data, prefixes, context->cpu) ? 180u : 175u;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (direct_gate && same_privilege) {
-            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
-                (void)x86_core_cpu_control_stack_source_lookup(context,
-                    X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT);
-                return x86_core_cpu_control_stack_add_next_term(context, 45u,
-                    out_ticks);
-            }
-            *out_ticks = 38u;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
-            protected_mode && same_privilege) {
-            *out_ticks = 23u;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-            protected_mode && same_privilege) {
-            (void)x86_core_cpu_control_stack_source_lookup(context,
-                X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT);
-            return x86_core_cpu_control_stack_add_next_term(context, 27u,
-                out_ticks);
-        }
-        if (!same_privilege || protected_mode) return 0;
-        return x86_core_cpu_control_stack_source_result(context,
-            X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT, 0u, 1, out_ticks);
     case 0xc2u:
         return x86_core_cpu_control_stack_source_result(context,
             X86_CORE_CPU_SOURCE_TIMING_RET_NEAR_IMMEDIATE, 0u, 1, out_ticks);
     case 0xc3u:
         return x86_core_cpu_control_stack_source_result(context,
             X86_CORE_CPU_SOURCE_TIMING_RET_NEAR, 0u, 1, out_ticks);
-    case 0xcau:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8088 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80286 &&
-            !cpu_profile_has_386_semantics(context->cpu_profile)) return 0;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
-            protected_mode) {
-            *out_ticks = same_privilege ? 25u : 55u;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-            protected_mode) {
-            (void)x86_core_cpu_control_stack_source_lookup(context,
-                X86_CORE_CPU_SOURCE_TIMING_RET_FAR_IMMEDIATE);
-            if (!same_privilege) {
-                *out_ticks = 69u;
-                return 1;
-            }
-            return x86_core_cpu_control_stack_add_next_term(context, 32u,
-                out_ticks);
-        }
-        return x86_core_cpu_control_stack_source_result(context,
-            X86_CORE_CPU_SOURCE_TIMING_RET_FAR_IMMEDIATE, 0u, 1, out_ticks);
-    case 0xcbu:
-        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8088 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80286 &&
-            !cpu_profile_has_386_semantics(context->cpu_profile)) return 0;
-        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
-            protected_mode) {
-            *out_ticks = same_privilege ? 25u : 55u;
-            return x86_core_cpu_control_stack_add_next_term(context,
-                *out_ticks, out_ticks);
-        }
-        if (cpu_profile_has_386_semantics(context->cpu_profile) &&
-            protected_mode) {
-            (void)x86_core_cpu_control_stack_source_lookup(context,
-                X86_CORE_CPU_SOURCE_TIMING_RET_FAR);
-            if (!same_privilege) {
-                *out_ticks = 69u;
-                return 1;
-            }
-            return x86_core_cpu_control_stack_add_next_term(context, 32u,
-                out_ticks);
-        }
-        return x86_core_cpu_control_stack_source_result(context,
-            X86_CORE_CPU_SOURCE_TIMING_RET_FAR, 0u, 1, out_ticks);
     case 0x50u: case 0x51u: case 0x52u: case 0x53u:
     case 0x54u: case 0x55u: case 0x56u: case 0x57u:
         return x86_core_cpu_control_stack_source_result(context,
@@ -3172,7 +3006,7 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             X86_CORE_CPU_SOURCE_TIMING_POPA);
         return cpu_profile_has_186_integer(context->cpu_profile);
     case 0x62u:
-        if (!memory) return 0;
+        if (!x86_core_cpu_source_timing_modrm_is_memory(data, prefixes)) return 0;
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286) {
             *out_ticks = 13u;
             return 1;
@@ -3186,7 +3020,9 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             X86_CORE_CPU_SOURCE_TIMING_PUSH_IMMEDIATE);
         return cpu_profile_has_186_integer(context->cpu_profile);
     case 0x8fu:
-        if (extension != 0u) return 0;
+        if (prefixes + 1u >= data->oplen ||
+            (data->opcodes[prefixes + 1u] & 0x38u) != 0u) return 0;
+        memory = x86_core_cpu_source_timing_modrm_is_memory(data, prefixes);
         return x86_core_cpu_control_stack_source_result(context, memory ?
             X86_CORE_CPU_SOURCE_TIMING_POP_MEMORY :
             X86_CORE_CPU_SOURCE_TIMING_POP_REGISTER, memory ?
@@ -3286,6 +3122,142 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
         *out_ticks = x86_core_cpu_control_stack_source_lookup(context,
             X86_CORE_CPU_SOURCE_TIMING_HLT);
         return 1;
+    default:
+        break;
+    }
+
+    /* Only the remaining transfers need privilege or task-switch details. */
+    const lib_i32 protected_mode = x86_core_cpu_control_stack_is_protected(data);
+    const lib_i32 protected_execution = (data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u;
+    const lib_i32 same_privilege = !protected_execution ||
+        (protected_mode && data->oldcpu.data.cs.dpl == context->cpu->data.cs.dpl);
+    const lib_bool supports_tasks = context->cpu_profile == X86_CORE_CPU_PROFILE_80286 ||
+        cpu_profile_has_386_semantics(context->cpu_profile);
+    const lib_bool task_switch = supports_tasks && protected_execution &&
+        data->oldcpu.data.tr.selector != context->cpu->data.tr.selector;
+
+    switch (opcode) {
+    case 0x9au:
+        if (task_switch) {
+            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
+                (void)x86_core_cpu_control_stack_source_lookup(context,
+                    X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT);
+                *out_ticks = x86_core_cpu_80386_task_transfer_ticks(context, data,
+                    x86_core_cpu_control_stack_direct_target_is_task_gate(
+                        data, prefixes, context->cpu) != 0);
+                return 1;
+            }
+            *out_ticks = x86_core_cpu_control_stack_direct_target_is_task_gate(
+                data, prefixes, context->cpu) ? 182u : 177u;
+            return x86_core_cpu_control_stack_add_next_term(context,
+                *out_ticks, out_ticks);
+        }
+        if (supports_tasks && protected_mode &&
+            x86_core_cpu_control_stack_direct_target_is_gate(data, prefixes, context->cpu)) {
+            lib_u8 parameters = 0u;
+
+            if (!same_privilege &&
+                !x86_core_cpu_control_stack_direct_call_gate_parameters(context,
+                    data, prefixes, &parameters)) return 0;
+            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
+                (void)x86_core_cpu_control_stack_source_lookup(context,
+                    X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT);
+                *out_ticks = same_privilege ? 52u :
+                    (parameters == 0u ? 86u : 94u + 4u * parameters);
+                return x86_core_cpu_control_stack_add_next_term(context,
+                    *out_ticks, out_ticks);
+            }
+            *out_ticks = same_privilege ? 41u : 82u + 4u * parameters;
+            return x86_core_cpu_control_stack_add_next_term(context,
+                *out_ticks, out_ticks);
+        }
+        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+            protected_mode && same_privilege) {
+            *out_ticks = 26u;
+            return x86_core_cpu_control_stack_add_next_term(context,
+                *out_ticks, out_ticks);
+        }
+        if (cpu_profile_has_386_semantics(context->cpu_profile) &&
+            protected_mode && same_privilege) {
+            (void)x86_core_cpu_control_stack_source_lookup(context,
+                X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT);
+            return x86_core_cpu_control_stack_add_next_term(context, 34u,
+                out_ticks);
+        }
+        if (!same_privilege || protected_mode) return 0;
+        return x86_core_cpu_control_stack_source_result(context,
+            X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_DIRECT, 0u, 1, out_ticks);
+    case 0xeau:
+        if (task_switch) {
+            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
+                (void)x86_core_cpu_control_stack_source_lookup(context,
+                    X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT);
+                *out_ticks = x86_core_cpu_80386_task_transfer_ticks(context, data,
+                    x86_core_cpu_control_stack_direct_target_is_task_gate(
+                        data, prefixes, context->cpu) != 0);
+                return 1;
+            }
+            *out_ticks = x86_core_cpu_control_stack_direct_target_is_task_gate(
+                data, prefixes, context->cpu) ? 180u : 175u;
+            return x86_core_cpu_control_stack_add_next_term(context,
+                *out_ticks, out_ticks);
+        }
+        if (supports_tasks && protected_mode && same_privilege &&
+            x86_core_cpu_control_stack_direct_target_is_gate(data, prefixes, context->cpu)) {
+            if (cpu_profile_has_386_semantics(context->cpu_profile)) {
+                (void)x86_core_cpu_control_stack_source_lookup(context,
+                    X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT);
+                return x86_core_cpu_control_stack_add_next_term(context, 45u,
+                    out_ticks);
+            }
+            *out_ticks = 38u;
+            return x86_core_cpu_control_stack_add_next_term(context,
+                *out_ticks, out_ticks);
+        }
+        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+            protected_mode && same_privilege) {
+            *out_ticks = 23u;
+            return x86_core_cpu_control_stack_add_next_term(context,
+                *out_ticks, out_ticks);
+        }
+        if (cpu_profile_has_386_semantics(context->cpu_profile) &&
+            protected_mode && same_privilege) {
+            (void)x86_core_cpu_control_stack_source_lookup(context,
+                X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT);
+            return x86_core_cpu_control_stack_add_next_term(context, 27u,
+                out_ticks);
+        }
+        if (!same_privilege || protected_mode) return 0;
+        return x86_core_cpu_control_stack_source_result(context,
+            X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_DIRECT, 0u, 1, out_ticks);
+    case 0xcau: case 0xcbu: {
+        const x86_core_cpu_source_timing_form form = opcode == 0xcau ?
+            X86_CORE_CPU_SOURCE_TIMING_RET_FAR_IMMEDIATE :
+            X86_CORE_CPU_SOURCE_TIMING_RET_FAR;
+
+        if (context->cpu_profile != X86_CORE_CPU_PROFILE_8088 &&
+            context->cpu_profile != X86_CORE_CPU_PROFILE_80186 &&
+            context->cpu_profile != X86_CORE_CPU_PROFILE_80286 &&
+            !cpu_profile_has_386_semantics(context->cpu_profile)) return 0;
+        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
+            protected_mode) {
+            *out_ticks = same_privilege ? 25u : 55u;
+            return x86_core_cpu_control_stack_add_next_term(context,
+                *out_ticks, out_ticks);
+        }
+        if (cpu_profile_has_386_semantics(context->cpu_profile) &&
+            protected_mode) {
+            (void)x86_core_cpu_control_stack_source_lookup(context, form);
+            if (!same_privilege) {
+                *out_ticks = 69u;
+                return 1;
+            }
+            return x86_core_cpu_control_stack_add_next_term(context, 32u,
+                out_ticks);
+        }
+        return x86_core_cpu_control_stack_source_result(context,
+            form, 0u, 1, out_ticks);
+    }
     case 0xccu: case 0xcdu:
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
             return x86_core_cpu_control_stack_source_result(context,
@@ -3418,6 +3390,9 @@ lib_i32 x86_core_cpu_control_stack_source_instruction_cost(
             x86_core_cpu_control_stack_add_next_term(context, *out_ticks,
                 out_ticks) : 1;
     case 0xffu:
+        if (prefixes + 1u >= data->oplen) return 0;
+        extension = (data->opcodes[prefixes + 1u] >> 3u) & 7u;
+        memory = x86_core_cpu_source_timing_modrm_is_memory(data, prefixes);
         if (extension == 2u || extension == 4u) {
             return x86_core_cpu_control_stack_source_result(context,
                 memory ? (extension == 2u ?
