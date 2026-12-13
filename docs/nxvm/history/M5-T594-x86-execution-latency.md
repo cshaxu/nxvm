@@ -2294,3 +2294,12 @@ skips. All twelve standard-speed Setup runs accepted one Enter. Reviewed
 actual changes and retained non-EXE assets. Previewed and removed 114
 scratch files (28,256,937 bytes) after worker exit. S120 closed under
 standing approval. T594 remains open.
+
+## S121 - DeskPro stage attribution
+
+[Review](../etc/evidence/t594-s121-phases.md) and [receipts](../etc/evidence/t594-s121-phases.json).
+Separated memory diagnostics and timer work before and after boot.
+Selected the board-only PIT simplification for S122. No product edits.
+Verified private copies, process exit and clean preview, then removed
+101 files (67,413,899 bytes). S121 closed under standing approval.
+T594 remains open.
