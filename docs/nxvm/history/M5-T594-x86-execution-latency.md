@@ -2265,3 +2265,13 @@ under study. Reviewed 16 deployments, 1,435 unit and 96 integration passes
 without skips and unchanged non-EXE assets. After worker exit, previewed
 and removed 98 temporary files (20,487,653 bytes). S117 closed under
 standing approval. T594 remains open for S118 and performance work.
+
+## S118 - Inhibited keyboard input
+
+[Review](../etc/evidence/t594-s118-inhibit.md) and [receipts](../etc/evidence/t594-s118-inhibit.json)
+cover the IBM AT keyboard contract, removal of duplicate observation,
+dual-width chip and board tests and four single-tap Setup checks.
+Reviewed 16 deliveries and preserved non-EXE assets. 1,435 unit and 96
+integration passes without skips. Previewed and cleared 107 scratch
+files (20,709,432 bytes) following worker exit. S118 closed under standing
+approval. T594 remains open for S119.
