@@ -2124,3 +2124,10 @@ T594 remains open.
 first free-space query reproduces the delay without listing files.
 Six boots, original inputs unchanged. Cleaned 61 files (11,089,391 bytes).
 S100 closed under standing approval. T594 remains open.
+
+## S101 Cold query attribution
+
+[CPU and disk demand](../etc/evidence/t594-s101-query.md) in 3213e9eb9.
+Both hosts measured 3,126,485 cold and 2,145 warm refreshes. Select
+sequential fetch analysis. Cleaned 58 files (25,102,145 bytes).
+S101 closed under standing approval. T594 remains open.
