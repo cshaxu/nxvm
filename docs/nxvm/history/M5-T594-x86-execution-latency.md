@@ -2463,3 +2463,10 @@ the S137 reader. All 1,435 unit and 96 integration cases passed. Both
 DeskPro observer paths agreed on 888 blocks. Retain S135 binaries.
 Verified task exit and preview, removed 65 files (45,268,118 bytes).
 No production changes. S138 closed under standing approval. T594 remains open.
+
+## S139 - Deadline selection costs
+
+[Review](../etc/evidence/t594-s139-deadlines.md) and
+[receipts](../etc/evidence/t594-s139-deadlines.json). Selected EGA geometry at mode updates after checking each read against the original formula. No global deadline cache.
+Checked task exit, previewed and removed 51 files (47,607,634 bytes).
+No production changes. S139 closed under standing approval. T594 remains open.
