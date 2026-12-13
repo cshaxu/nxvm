@@ -101,6 +101,11 @@ typedef struct t_ram {
     t_ram_connect connect;
 } t_ram;
 
+static inline void x86_core_machine_memory_clear_page_routes(t_ram *ram)
+{
+    lib_memory_set(ram->data.page_route_keys, 0u, sizeof(ram->data.page_route_keys));
+}
+
 /* Private test-only observation for one Core-owned allocation. */
 struct x86_core_machine_memory_test_allocation {
     lib_u8 fail;

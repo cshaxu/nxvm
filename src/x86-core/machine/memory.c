@@ -263,11 +263,12 @@ query_proved_span:
 }
 
 static lib_bool x86_core_machine_memory_has_alias_overlap(const t_ram *ram,
-    lib_u32 physical, lib_u64 end)
+    lib_u32 physical, lib_u64 end, lib_bool selected_only)
 {
     for (lib_uptr index = 0u; index < ram->connect.mapping_count; ++index) {
         const x86_core_machine_memory_mapping *mapping = &ram->connect.mappings[index];
 
+        if (selected_only && !mapping->selected) continue;
         if ((lib_u64)physical < (lib_u64)mapping->physical_start + mapping->bytes &&
             mapping->physical_start < end) return LIB_TRUE;
     }
@@ -286,7 +287,7 @@ static lib_bool x86_core_machine_memory_is_plain_span(const t_ram *ram,
     if (mask != 0u && end > (mask & (~mask + 1u)) &&
         (lib_u64)physical <= ram->connect.address_decode.last &&
         end > ram->connect.address_decode.first) return LIB_FALSE;
-    if (check_aliases && x86_core_machine_memory_has_alias_overlap(ram, physical, end))
+    if (check_aliases && x86_core_machine_memory_has_alias_overlap(ram, physical, end, LIB_FALSE))
         return LIB_FALSE;
     /* One overlapping raw window disproves ordinary backing. Acceptance
      * and precedence still belong to the live route resolver. */
@@ -461,7 +462,7 @@ static lib_status x86_core_machine_memory_allocate_for_with_test(t_ram *ram,
     if (backing == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     lib_release((void *)ram->connect.backing);
     ram->connect.backing = (lib_uptr)backing;
-    lib_memory_set(ram->data.page_route_keys, 0u, sizeof(ram->data.page_route_keys));
+    x86_core_machine_memory_clear_page_routes(ram);
     ram->connect.installed_bytes = bytes;
     ram->connect.backing_capacity = bytes;
     return LIB_STATUS_OK;
@@ -606,7 +607,7 @@ void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner)
     }
     ram->connect.device_provider_count = retained;
     x86_core_machine_memory_order_devices(ram);
-    lib_memory_set(ram->data.page_route_keys, 0u, sizeof(ram->data.page_route_keys));
+    x86_core_machine_memory_clear_page_routes(ram);
     retained = 0u;
     for (lib_size index = 0u; index < ram->connect.write_observer_count; ++index) {
         if (ram->connect.write_observers[index].owner != owner)
@@ -626,9 +627,12 @@ static lib_u8 x86_core_machine_memory_classify_page(t_ram *ram, lib_u32 start, l
         x86_core_machine_memory_is_plain_span(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES, LIB_TRUE)) {
         return X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM;
     }
-    if (read && ram->connect.mapping_count == 0u && end <= ram->connect.raw_provider_first &&
+    /* Only selected aliases precede decoded devices. Inactive aliases
+     * still participate in backing lookup if a live provider declines. */
+    if (read && end <= ram->connect.raw_provider_first &&
         x86_core_machine_memory_decode_address(ram, start) == start &&
-        !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES)) {
+        !x86_core_machine_memory_crosses_decode(ram, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES) &&
+        !x86_core_machine_memory_has_alias_overlap(ram, start, end, LIB_TRUE)) {
         const lib_u64 mask = x86_core_machine_memory_route_candidates(ram,
             &ram->data, start, X86_CORE_MACHINE_MEMORY_PAGE_BYTES);
 
@@ -968,7 +972,7 @@ lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
     *out_fill_enabled = LIB_FALSE;
     if (reset_fetch || !check_fill) return LIB_STATUS_OK;
     first = *out_address & ~15u;
-    if (x86_core_machine_memory_has_alias_overlap(ram, first, (lib_u64)first + 16u))
+    if (x86_core_machine_memory_has_alias_overlap(ram, first, (lib_u64)first + 16u, LIB_FALSE))
         return LIB_STATUS_OK;
     if (x86_core_machine_memory_is_plain_span(ram, first, 16u, LIB_FALSE)) {
         *out_fill_enabled = ram->connect.backing != 0u && first <= ram->connect.installed_bytes &&

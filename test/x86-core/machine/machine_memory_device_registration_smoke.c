@@ -1042,6 +1042,7 @@ static lib_status full_query(void *owner, lib_u32 physical, lib_uptr bytes,
 
 static lib_i32 partial_claim_contract(lib_bool sole_page)
 {
+    const x86_core_machine_memory_alias_config fallback = {0x8000u, 0x5000u, 2u};
     const x86_core_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80386};
     const x86_core_machine_memory_device_route upper = {
@@ -1057,6 +1058,8 @@ static lib_i32 partial_claim_contract(lib_bool sole_page)
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
     failed = x86_core_machine_install_memory_device_routes(machine, &upper, 1u,
             LIB_NULL, LIB_NULL, top) != LIB_STATUS_OK ||
+        (sole_page && x86_core_machine_install_memory_aliases(machine, &fallback, 1u,
+            LIB_FALSE) != LIB_STATUS_OK) ||
         (!sole_page && x86_core_machine_install_memory_device_routes(machine, &lower, 1u,
             LIB_NULL, LIB_NULL, bottom) != LIB_STATUS_OK) ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
@@ -1070,9 +1073,11 @@ static lib_i32 partial_claim_contract(lib_bool sole_page)
         x86_core_machine_memory_write(machine, 0x8000u, input, 2u) != LIB_STATUS_IO_ERROR ||
         top[2] != 4u;
     if (sole_page && !failed) {
+        if (x86_core_machine_memory_read(machine, 0x5001u, output, 1u) != LIB_STATUS_OK ||
+            output[0] != input[1]) failed = 1;
         top[1] = 0x68u;
         top[3] = 1u;
-        failed = x86_core_machine_memory_read(machine, 0x8000u, output, 2u) != LIB_STATUS_OK ||
+        failed |= x86_core_machine_memory_read(machine, 0x8000u, output, 2u) != LIB_STATUS_OK ||
             output[0] != input[0] || output[1] != top[1] || top[2] != 5u;
         top[3] = 0u;
         failed |= x86_core_machine_memory_read(machine, 0x8000u, output, 2u) != LIB_STATUS_OK ||
@@ -1321,6 +1326,7 @@ static lib_i32 enclosed_decode_window(void)
 
 static lib_i32 route_geometry_instances(void)
 {
+    const x86_core_machine_memory_alias_config alias = {0x2001u, 0x5000u, 1u};
     const x86_core_machine_executor_config config = {
         .memory_bytes = 131072u, .cpu_profile = X86_CORE_CPU_PROFILE_80386};
     const x86_core_machine_memory_device_route move = {
@@ -1337,6 +1343,8 @@ static lib_i32 route_geometry_instances(void)
                 1u, LIB_NULL, LIB_NULL, &data[i]) != LIB_STATUS_OK ||
             x86_core_machine_register_immutable_rom_mapping(machines[i], 0x2000u,
                 rom, sizeof(rom)) != LIB_STATUS_OK ||
+            (i == 0u && x86_core_machine_install_memory_aliases(machines[i],
+                &alias, 1u, LIB_FALSE) != LIB_STATUS_OK) ||
             x86_core_machine_freeze_execution_providers(machines[i]) != LIB_STATUS_OK ||
             x86_core_machine_reset(machines[i]) != LIB_STATUS_OK ||
             x86_core_machine_memory_read(machines[i], 0x2000u, &value, 1u) != LIB_STATUS_OK ||
@@ -1350,7 +1358,18 @@ static lib_i32 route_geometry_instances(void)
             x86_core_machine_memory_read_physical(&machines[i]->executor_memory, 0x2000u,
                 (lib_uptr)&value, 1u, 2u) != LIB_STATUS_INVALID_ARGUMENT;
     }
+    /* Select one byte inside a warm ROM page. Reading its neighbour must
+     * not restore a whole-page proof while the alias is selected. */
     if (!failed) failed =
+        x86_core_machine_memory_write(machines[0], 0x5000u, &data[0], 1u) != LIB_STATUS_OK ||
+        x86_core_machine_set_memory_alias_decode(machines[0], 0x2001u, 1u,
+            LIB_TRUE, LIB_FALSE) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != rom[0] ||
+        x86_core_machine_memory_write(machines[0], 0x2001u, &data[1], 1u) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machines[0], 0x2001u, &value, 1u) != LIB_STATUS_OK || value != data[0] ||
+        x86_core_machine_set_memory_alias_decode(machines[0], 0x2001u, 1u,
+            LIB_FALSE, LIB_FALSE) != LIB_STATUS_OK ||
+        x86_core_machine_memory_read(machines[0], 0x2001u, &value, 1u) != LIB_STATUS_OK || value != rom[1] ||
         x86_core_machine_reindex_memory_device_range(machines[1], &data[1], 0x2000u, 1u) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machines[1], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != data[1] ||
         x86_core_machine_memory_read(machines[0], 0x2000u, &value, 1u) != LIB_STATUS_OK || value != rom[0] ||
