@@ -21,6 +21,7 @@ typedef void (*x86_core_machine_attachment_deadline_provider)(void *owner, lib_u
     x86_core_machine_attachment_deadline_observation *out_observation);
 typedef void (*x86_core_machine_attachment_advance_provider)(void *owner,
     lib_u64 source_ticks, lib_u64 due_tick);
+/* Observe the pending row without advancing state. Only service consumes it. */
 typedef lib_bool (*x86_core_machine_attachment_refresh_request_provider)(void *owner,
     lib_u8 *out_address);
 typedef void (*x86_core_machine_attachment_refresh_complete_provider)(void *owner);

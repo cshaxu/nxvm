@@ -1118,6 +1118,7 @@ static lib_bool executor_dma_hold(void)
             .cpu_profile = profiles[profile],
             .fpu_profile = X86_FPU_PROFILE_NONE,
             .transaction_contract = {.dma_cycle_wait_quanta = wait,
+                .cpu_prefetch_reservation_enabled = LIB_TRUE,
                 .dma_cycle_bus_ready_gate_enabled = wait != 0u}
         };
         executor_dma_probe probe = {.requested = LIB_TRUE};
@@ -1210,8 +1211,10 @@ static lib_bool executor_dma_hold(void)
                 x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u || probe.granted_ticks != before + 1u ||
                 probe.requested || probe.bad_grant;
-            failed = failed || idle != 1u || blocked != 1u ||
-                probe.request_observations != 2u;
+            /* Only idle arbitration can supply the prefetch observation.
+             * A grant that withdraws the request also ends the service loop. */
+            failed = failed || idle != 1u || blocked != 2u ||
+                probe.request_observations != 3u;
         }
         x86_core_machine_destroy(machine);
         failed = failed || probe.bad_grant;

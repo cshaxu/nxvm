@@ -162,16 +162,26 @@ lib_bool x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u6
         X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH);
     return pending;
 }
+
+static lib_bool x86_core_machine_requests_idle(const x86_core_machine_attachment *attachment)
+{
+    lib_u8 address;
+
+    return (attachment->refresh_request == LIB_NULL ||
+            !attachment->refresh_request(attachment->context, &address)) &&
+        (attachment->dma_request == LIB_NULL ||
+            !attachment->dma_request(attachment->context));
+}
+
 static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
     lib_u64 source_ticks)
 {
     lib_u64 dma_ticks;
     lib_bool refresh_pending;
-    lib_u8 refresh_address;
+    lib_bool observed_idle = LIB_FALSE;
     lib_bool refresh_occupied;
     lib_bool bus_used;
 
-    if (machine == LIB_NULL || source_ticks == 0u) return;
     machine->bus_invalidation_cycles = 0u;
     dma_ticks = machine->attachment.dma_ticks != LIB_NULL ?
         machine->attachment.dma_ticks(machine->attachment.context, source_ticks) : 0u;
@@ -208,6 +218,8 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
             }
             machine->dma_cycle_wait_remaining = 0u;
         }
+        /* No refresh or DMA service intervened between the two idle observations. */
+        observed_idle = !bus_used;
     } else if (dma_ticks != 0u && x86_core_machine_dma_hold_supported(machine) &&
         machine->attachment.dma_request != LIB_NULL) {
         if (machine->attachment.dma_request(machine->attachment.context)) {
@@ -221,19 +233,17 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
         if (machine->attachment.dma_advance != LIB_NULL)
             machine->attachment.dma_advance(machine->attachment.context, dma_ticks);
     }
-    x86_core_cpu_execution_advance_bus(machine->executor_cpu_execution, source_ticks,
-        !bus_used && (!machine->transaction_contract.cpu_cycle_bus_ready_gate_enabled ||
-            machine->cpu_cycle_bus_ready) &&
-        machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
-        machine->transaction.hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE,
-        machine->cpu_retirement_source_ticks != 0u || machine->cpu_retirement_wait_pending ?
-            machine->bus_invalidation_cycles : 0u);
+    if (machine->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+        x86_core_cpu_execution_advance_bus(machine->executor_cpu_execution, source_ticks,
+            !bus_used && (!machine->transaction_contract.cpu_cycle_bus_ready_gate_enabled ||
+                machine->cpu_cycle_bus_ready) &&
+            machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
+            machine->transaction.hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE,
+            machine->cpu_retirement_source_ticks != 0u || machine->cpu_retirement_wait_pending ?
+                machine->bus_invalidation_cycles : 0u);
+    }
     if (machine->transaction_contract.cpu_prefetch_reservation_enabled && !refresh_pending &&
-        (machine->attachment.refresh_request == LIB_NULL ||
-         !machine->attachment.refresh_request(machine->attachment.context,
-             &refresh_address)) &&
-        (machine->attachment.dma_request == LIB_NULL ||
-         !machine->attachment.dma_request(machine->attachment.context)) &&
+        (observed_idle || x86_core_machine_requests_idle(&machine->attachment)) &&
         machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
         machine->transaction.hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE) {
         x86_core_cpu_execution_advance_prefetch_reservation(
@@ -248,7 +258,6 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
 static void x86_core_machine_internal_advance(x86_core_machine *machine,
     lib_u64 source_ticks)
 {
-    if (machine == LIB_NULL || source_ticks == 0u) return;
     x86_fpu_advance(machine->fpu, source_ticks);
     if (machine->cpu_profile != X86_CORE_CPU_PROFILE_V30 ||
         (machine->cpu_retirement_source_ticks == 0u &&
@@ -260,13 +269,7 @@ static void x86_core_machine_internal_advance(x86_core_machine *machine,
 static void x86_core_machine_advance_scheduler(x86_core_machine *machine,
     lib_u64 elapsed_ticks)
 {
-    lib_u64 target_tick;
-
-    if (machine == LIB_NULL || elapsed_ticks == 0u ||
-        LIB_UINT64_MAX - machine->elapsed_ticks < elapsed_ticks) {
-        return;
-    }
-    target_tick = machine->elapsed_ticks + elapsed_ticks;
+    const lib_u64 target_tick = machine->elapsed_ticks + elapsed_ticks;
     while (machine->elapsed_ticks < target_tick) {
         lib_u64 due_tick = target_tick;
         lib_u64 source_ticks;

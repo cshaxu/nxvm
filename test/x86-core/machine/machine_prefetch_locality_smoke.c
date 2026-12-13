@@ -664,6 +664,7 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
         X86_CORE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED, 0u, 0u};
     x86_core_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u };
     x86_core_machine *machine = LIB_NULL;
+    const lib_u64 bus_tick = profile == X86_CORE_CPU_PROFILE_80486SX ? 1u : 0u;
     lib_bool refresh_pending = LIB_FALSE;
     const x86_core_machine_attachment attachment = {
         .dma_ticks = prefetch_dma_ticks, .dma_advance = prefetch_dma_advance,
@@ -688,7 +689,7 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
         bus_granted_ticks = bus_blocked_ticks = 0u;
         failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK;
         failed |= prefetch_grants != 1u ||
-            bus_granted_ticks != 1u || bus_blocked_ticks != 0u ||
+            bus_granted_ticks != bus_tick || bus_blocked_ticks != 0u ||
             machine->transaction.external_cycle.overlap_valid ||
             machine->external_cycle_round_ticks != 0u;
         failed |= x86_core_machine_transaction_hold_request(&machine->transaction,
@@ -696,24 +697,24 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
         failed |= x86_core_machine_transaction_hold_acknowledge(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA) != LIB_STATUS_OK;
         failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 1u || bus_granted_ticks != 1u || bus_blocked_ticks != 1u;
+            prefetch_grants != 1u || bus_granted_ticks != bus_tick || bus_blocked_ticks != bus_tick;
         x86_core_machine_transaction_hold_release(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA);
         refresh_pending = LIB_TRUE;
         failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 1u || bus_granted_ticks != 1u || bus_blocked_ticks != 2u;
+            prefetch_grants != 1u || bus_granted_ticks != bus_tick || bus_blocked_ticks != 2u * bus_tick;
         failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 2u || bus_granted_ticks != 2u || bus_blocked_ticks != 2u;
+            prefetch_grants != 2u || bus_granted_ticks != 2u * bus_tick || bus_blocked_ticks != 2u * bus_tick;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
         prefetch_grants = 0u;
         failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 1u || bus_granted_ticks != 3u || bus_blocked_ticks != 2u;
+            prefetch_grants != 1u || bus_granted_ticks != 3u * bus_tick || bus_blocked_ticks != 2u * bus_tick;
         failed |= x86_core_machine_set_cpu_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
             x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            bus_granted_ticks != 3u || bus_blocked_ticks != 3u;
+            bus_granted_ticks != 3u * bus_tick || bus_blocked_ticks != 3u * bus_tick;
         failed |= x86_core_machine_set_cpu_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            bus_granted_ticks != 4u || bus_blocked_ticks != 3u;
+            bus_granted_ticks != 4u * bus_tick || bus_blocked_ticks != 3u * bus_tick;
     }
     if (!failed) {
         const lib_u64 before = prefetch_grants;
