@@ -2146,3 +2146,10 @@ PC 8a53d3a0a, MyNES 09ab66fc6, MyRaidenII 7028e3f57. All sixteen code
 sections matched prior releases. Passed 1435 unit and 96 integration
 including ten recovered Node launches. Cleaned 38 files (1,777,417 bytes).
 S103 closed under standing approval. T594 remains open.
+
+## S104 Sequential advance
+
+[CPU study](../etc/evidence/t594-s104-advance.md) in 8da5355d6. Select E
+for integrated qualification. Matched both widths on the boundary fixture
+and fixed loops. No release speed claim. Cleaned 88 files (37,209,671 bytes).
+S104 closed under standing approval. T594 remains open.
