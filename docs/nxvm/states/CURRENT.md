@@ -21,7 +21,7 @@ T594 remains open. S114 closed. S115 active.
 | Non-goals | No wait batching, public API, timing grade, guest input or speed changes. |
 | Reference Baseline | e61343578 and [S114](../etc/evidence/t594-s114-service.md). |
 | Candidate Proposal | T594 S115 idle arbitration. |
-| Files And ABI Surface | Shared X86 Core machine_scheduler.c, attachment observation comment, existing machine smoke and manifests. No layout changes. All 16 releases, scoped receipts. |
+| Files And ABI Surface | Shared X86 Core machine_scheduler.c, attachment observation comment, executor-run and prefetch-locality smoke and manifests. No layout changes. NXVM receipts and six PC pairs, MyNES and MyRaidenII artifacts only for mandatory Shared publication. |
 | Applicable Rules | NXVM guide, execution, contributing, shared and NXVM architecture and coding, source policy and documentation. |
 | Verification | Matched non-PGO DeskPro standard checkpoints, both widths focused tests, cached Release all products, specialized gates and full unit and integration suites. |
 | Expected Markers | Unchanged S112 path, no redundant idle query, post-service recheck, preserved HOLD. Zero skips, verified PE identities. |
