@@ -939,11 +939,16 @@ static lib_bool x86_video_ega_raster_geometry(const x86_video *adapter,
     return LIB_TRUE;
 }
 
-static lib_u64 x86_video_ega_irq_dots(const x86_video *video,
-    lib_u32 period, lib_u32 blank)
+static lib_u32 x86_video_ega_phase(const x86_video *video, lib_u32 period)
 {
-    const lib_u32 phase = video->data.raster_phase % period;
+    const lib_u64 phase = video->data.raster_phase;
 
+    return phase < period ? (lib_u32)phase : (lib_u32)(phase % period);
+}
+
+static lib_u64 x86_video_ega_irq_dots(const x86_video *video,
+    lib_u32 period, lib_u32 blank, lib_u32 phase)
+{
     if ((video->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x30u) != 0x10u ||
         video->data.vertical_interrupt_pending) return 0u;
     return blank > phase ? blank - phase : period - phase + blank;
@@ -983,13 +988,13 @@ lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_tick
     if (video == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (!x86_video_ega_raster_geometry(video, &horizontal, &period, &blank))
         return LIB_STATUS_UNSUPPORTED;
-    dots = x86_video_ega_irq_dots(video, period, blank);
+    const lib_u32 phase = x86_video_ega_phase(video, period);
+    dots = x86_video_ega_irq_dots(video, period, blank, phase);
     mask = x86_video_ega_text_phase_mask(video);
     if (mask != 0u) {
         const lib_u8 half_cycle = (mask & 8u) != 0u ? 8u : 16u;
         const lib_u64 blink = (lib_u64)(half_cycle -
-            (video->data.field_phase & (half_cycle - 1u))) * period -
-            video->data.raster_phase % period;
+            (video->data.field_phase & (half_cycle - 1u))) * period - phase;
 
         if (dots == 0u || blink < dots) dots = blink;
     }
@@ -1044,7 +1049,7 @@ static lib_u8 x86_video_status(const x86_video *adapter)
         lib_u32 blank;
 
         if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {
-            const lib_u32 phase = adapter->data.raster_phase % period;
+            const lib_u32 phase = x86_video_ega_phase(adapter, period);
             const lib_u32 display_start = x86_video_ega_display_skew_pixels(adapter) *
                 x86_video_ega_horizontal_scale(adapter);
             const lib_u32 scanline = phase / horizontal / x86_video_ega_vertical_scale(adapter);
@@ -2106,18 +2111,21 @@ void x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks)
         lib_u32 horizontal;
         lib_u32 blank;
 
-        if (adapter->data.ega_controller_configured && !adapter->data.vga_configured &&
-            adapter->data.sequencer[0] != 3u) return;
         if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {
-            lib_u32 phase = (lib_u32)adapter->data.raster_phase;
-            if (adapter->data.raster_phase >= period)
-                phase = (lib_u32)(adapter->data.raster_phase % period);
-            const lib_u64 irq_dots = x86_video_ega_irq_dots(adapter, period, blank);
+            const lib_u32 phase = x86_video_ega_phase(adapter, period);
+            const lib_u64 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);
             const lib_u8 previous = adapter->data.field_phase;
             lib_u64 fields;
 
+            if (irq_dots != 0u && elapsed_ticks >=
+                    (irq_dots + X86_VIDEO_EGA_REFERENCE_DOTS - 1u) / X86_VIDEO_EGA_REFERENCE_DOTS)
+                adapter->data.vertical_interrupt_pending = LIB_TRUE;
             if (elapsed_ticks <= (LIB_UINT32_MAX - phase) / X86_VIDEO_EGA_REFERENCE_DOTS) {
                 const lib_u32 dots = phase + (lib_u32)elapsed_ticks * X86_VIDEO_EGA_REFERENCE_DOTS;
+                if (dots < period) {
+                    adapter->data.raster_phase = dots;
+                    return;
+                }
                 fields = dots / period;
                 adapter->data.raster_phase = dots % period;
             } else {
@@ -2128,9 +2136,6 @@ void x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks)
                     X86_VIDEO_EGA_REFERENCE_DOTS + dots / period;
                 adapter->data.raster_phase = dots % period;
             }
-            if (irq_dots != 0u && elapsed_ticks >=
-                    (irq_dots + X86_VIDEO_EGA_REFERENCE_DOTS - 1u) / X86_VIDEO_EGA_REFERENCE_DOTS)
-                adapter->data.vertical_interrupt_pending = LIB_TRUE;
             adapter->data.field_phase = (lib_u8)((previous + fields) & 31u);
             if (((previous ^ adapter->data.field_phase) &
                     x86_video_ega_text_phase_mask(adapter)) != 0u)
@@ -2802,7 +2807,7 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
     if (graphics && ((adapter->data.sequencer[1] & 1u) == 0u ||
         !x86_video_ega_display_kind(adapter, &kind))) return 0u;
     if (!graphics && !x86_video_ega_text_storage_owned(adapter)) return 0u;
-    phase = adapter->data.raster_phase % period;
+    phase = x86_video_ega_phase(adapter, period);
     x = (phase % horizontal) / x86_video_ega_horizontal_scale(adapter);
     if (x < x86_video_ega_display_skew_pixels(adapter)) return 0u;
     x -= x86_video_ega_display_skew_pixels(adapter);
