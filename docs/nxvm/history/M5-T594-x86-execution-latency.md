@@ -2529,3 +2529,14 @@ Select refresh grant timing for S146. My5170 reached Setup with
 copies. Eight lean runs agreed through the boot sector. No shipping
 change or release claim. Verified task exit, preview and removal
 of 103 files (15,080,803 bytes). S145 closed. T594 open.
+
+## S146 - Refresh ownership and execution
+
+[Review](../etc/evidence/t594-s146-refresh.md) and
+[receipts](../etc/evidence/t594-s146-refresh.json). Shared 704e2a95f,
+DeskPro fda30b1ba. Both widths passed 1,435 unit and 96 integration
+cases combined. All twelve standard-speed Setup runs reached the
+welcome and defaults screens. Published and verified b732ce889,
+cac0a8b1c and f5081d9c7. Verified exit and previewed then removed
+138 files (27,573,429 bytes). Automatic acceptance under standing
+owner approval. S146 closed, T594 open.
