@@ -2436,3 +2436,13 @@ and 96 integration cases passed. The x86 DeskPro startup
 regression repeated in reverse order. Preserve the phase breakdown for
 S136. Verified task exit, preview and removal of 91 files (26,367,885 bytes).
 S135 closed under standing approval. T594 remains open.
+
+## S136 - DeskPro fixed-work attribution
+
+[Review](../etc/evidence/t594-s136-attribution.md) and
+[receipts](../etc/evidence/t594-s136-attribution.json). Matched non-PGO work and
+independent placement controls did not reproduce the release regression.
+Two extended probe failures explicitly transferred to S137 with the exact
+executable and reproduction inputs, excluding media. Verified task exit,
+previewed and removed 110 S136 files (55,500,504 bytes).
+No production changes. S136 closed under standing approval. T594 remains open.
