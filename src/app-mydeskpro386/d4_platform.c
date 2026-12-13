@@ -104,16 +104,6 @@ static void d4_board_refresh_nmi(void *owner)
     mydeskpro386_d4_platform_refresh_nmi(owner);
 }
 
-static lib_bool d4_board_next_deadline(void *owner, lib_u64 now, lib_u64 *out_tick)
-{
-    lib_u8 address;
-
-    if (!mydeskpro386_d4_platform_refresh_request(owner, &address)) return LIB_FALSE;
-    /* Existing L2 refresh service boundary, on the sole Core source axis. */
-    *out_tick = now + 1u;
-    return LIB_TRUE;
-}
-
 static void d4_board_finalize(void *owner)
 {
     mydeskpro386_d4_platform_destroy(owner);
@@ -128,7 +118,7 @@ x86_nxvm_board_profile_binding mydeskpro386_d4_platform_binding(
         .refresh_request = mydeskpro386_d4_platform_refresh_request,
         .refresh_complete = mydeskpro386_d4_platform_refresh_complete,
         .cpu_hold_asserted = mydeskpro386_d4_platform_cpu_hold_asserted,
-        .next_deadline = d4_board_next_deadline, .finalize = d4_board_finalize,
+        .finalize = d4_board_finalize,
         .owns_refresh_output = LIB_TRUE, .shutdown_resets = LIB_TRUE
     };
 }
