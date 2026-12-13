@@ -2488,3 +2488,13 @@ S140 closed under standing approval. T594 remains open.
 [receipts](../etc/evidence/t594-s141-interactions.json). Rechecked My5170 across interleaved placements. Verified the Board DMA idle reduction on both widths.
 Checked task exit, previewed and removed 75 files (58,596,257 bytes).
 No production changes. S141 closed under standing approval. T594 remains open.
+
+## S142 - Idle DMA cascade observations
+
+[Review](../etc/evidence/t594-s142-dma.md) and
+[receipts](../etc/evidence/t594-s142-dma.json). Shared c8af9a4ff
+matches S141. Matched worker cycles decreased on both widths.
+Mixed release timings including both DeskPro orders. No general
+wall-time claim. All 16 EXEs verified, 1,435 unit and 96 integration
+cases passed. Verified task exit, preview and removal of 142 files
+(74,956,199 bytes). S142 closed under standing approval. T594 open.
