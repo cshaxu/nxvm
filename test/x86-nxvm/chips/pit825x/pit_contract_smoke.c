@@ -55,6 +55,11 @@ lib_i32 main(void)
     x86_pit_advance(first, 1u);
     lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 2u);
     probe.projected_deadline = 765u;
+    lib_test_assert(x86_pit_write_register(first, 3u, 0x00u) == LIB_STATUS_OK);
+    lib_test_assert(probe.projected_deadline == 765u);
+    lib_test_assert(x86_pit_write_register(first, 3u, 0xc2u) == LIB_STATUS_OK);
+    lib_test_assert(probe.projected_deadline == 765u);
+    lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 2u);
     x86_pit_set_gate(first, 0u, LIB_FALSE);
     lib_test_assert(probe.projected_deadline == 0u);
     lib_test_assert(x86_pit_ticks_until_next_output(first, &deadline) == LIB_STATUS_OK && deadline == 8u);
@@ -85,6 +90,9 @@ lib_i32 main(void)
     x86_pit_set_output(second, 0u, output, &probe);
     lib_test_assert(x86_pit_write_register(second, 3u, 0x36u) == LIB_STATUS_OK);
     lib_test_assert(probe.level == LIB_TRUE && probe.edges == 5u);
+    lib_test_assert(probe.projected_deadline == 0u);
+    probe.projected_deadline = 765u;
+    lib_test_assert(x86_pit_write_register(second, 0u, 1u) == LIB_STATUS_OK);
     lib_test_assert(probe.projected_deadline == 0u);
     x86_pit_bind_deadline_marker(second, LIB_NULL);
     x86_pit_reset(second);
