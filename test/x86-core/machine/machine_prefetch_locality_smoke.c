@@ -722,6 +722,14 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
         prefetch_inject_refresh = LIB_TRUE;
         failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             !refresh_pending || prefetch_inject_refresh || prefetch_grants != before;
+        /* The DMA callback raised a point-service request. Only the first
+         * tick of the next interval is occupied by that refresh. */
+        const lib_u64 blocked = bus_blocked_ticks;
+        const lib_u64 granted = bus_granted_ticks;
+        failed |= x86_core_machine_advance_time(machine, 3u) != LIB_STATUS_OK ||
+            refresh_pending || prefetch_grants != before + 1u ||
+            bus_blocked_ticks != blocked + bus_tick ||
+            bus_granted_ticks != granted + 2u * bus_tick;
     }
     prefetch_observed_cpu = LIB_NULL;
     x86_core_machine_destroy(machine);

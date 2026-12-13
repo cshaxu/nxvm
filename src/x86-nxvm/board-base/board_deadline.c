@@ -57,8 +57,6 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
     if (out_observation == LIB_NULL) return;
     *out_observation = (x86_core_machine_attachment_deadline_observation){0};
     if (board == LIB_NULL) return;
-    if (board->refresh_hold_pending)
-        out_observation->source_ticks = 1u;
     if (board->profile_binding.cpu_hold_asserted != LIB_NULL &&
         board->profile_binding.cpu_hold_asserted(board->profile_binding.context))
         out_observation->source_ticks = 1u;

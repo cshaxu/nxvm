@@ -181,9 +181,28 @@ static lib_i32 x86_nxvm_test_at_refresh_leaves_dma0_available(void)
             (x86_core_machine_run_budget){0u, 1u}, &result)) != LIB_STATUS_OK ||
         result.executed != 0u || result.ticks != 1u ||
         board->refresh_row != 0u || !x86_nxvm_board_refresh_request(board, &address) ||
+        x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+        !time.next_deadline_valid || time.next_deadline_tick != time.elapsed_ticks + 7u ||
         x86_core_machine_run(machine, (x86_core_machine_run_budget){0u, 7u}, &result) != LIB_STATUS_OK ||
         result.executed != 0u || result.ticks != 7u ||
         board->refresh_row != 1u || x86_nxvm_board_refresh_request(board, &address);
+    /* A PIT edge inside the same eight-tick hold must still win. */
+    if (!failed) {
+        lib_u8 advanced = LIB_FALSE;
+        stage = 11;
+        board->timing_declarations_copied = LIB_TRUE;
+        failed = x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, 0x43u, 0x34u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, 0x40u, 5u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, 0x40u, 0u) != LIB_STATUS_OK ||
+            x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+            !advanced || !x86_pit_get_output(board->shared_pit, 0u) ||
+            x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+            time.elapsed_ticks != 1u || !time.next_deadline_valid || time.next_deadline_tick != 5u ||
+            x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+            !advanced || x86_pit_get_output(board->shared_pit, 0u) ||
+            !x86_nxvm_board_refresh_request(board, &address) || address != 0u;
+    }
     if (failed) lib_c_printf("AT-REFRESH:LATCH-DURATION:FAIL:%d ticks=%u executed=%u row=%u pending=%u deadline=%u/%u\n",
         stage, (lib_u32)result.ticks, (lib_u32)result.executed,
         board != LIB_NULL ? board->refresh_row : 0u,

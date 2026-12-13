@@ -28,6 +28,7 @@ static inline void x86_core_machine_select_deadline(const x86_core_machine *mach
     *deadline = (x86_core_machine_attachment_deadline_observation){0};
     lib_u64 source_ticks = 0u;
     lib_u64 device_ticks;
+    lib_u8 row;
     lib_u8 immediate_due = LIB_FALSE;
 
     if (x86_fpu_ticks_until_completion(machine->fpu, &device_ticks) ==
@@ -46,9 +47,15 @@ static inline void x86_core_machine_select_deadline(const x86_core_machine *mach
         else if (source_ticks == 0u || device_ticks < source_ticks) source_ticks = device_ticks;
     }
     if (source_ticks > LIB_UINT64_MAX - machine->elapsed_ticks) source_ticks = 0u;
-    if (machine->refresh_cycle_ticks_remaining != 0u &&
-        (source_ticks == 0u || machine->refresh_cycle_ticks_remaining < source_ticks))
-        source_ticks = machine->refresh_cycle_ticks_remaining;
+    /* The row stays asserted until completion. Only an ungranted request
+     * needs one-tick service; an occupied bus has its own deadline. */
+    if (machine->refresh_cycle_ticks_remaining != 0u) {
+        if (source_ticks == 0u || machine->refresh_cycle_ticks_remaining < source_ticks)
+            source_ticks = machine->refresh_cycle_ticks_remaining;
+    } else if (machine->attachment.refresh_request != LIB_NULL &&
+        machine->attachment.refresh_request(machine->attachment.context, &row)) {
+        source_ticks = 1u;
+    }
     if (machine->attachment.deadline != LIB_NULL)
         machine->attachment.deadline(machine->attachment.context,
             machine->elapsed_ticks, deadline);
