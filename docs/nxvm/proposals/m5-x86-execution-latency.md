@@ -144,6 +144,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S103 | Conditional decode delivery | Integrate S102 by digest and qualify both widths and every deployed product. |
 | S104 | Sequential advance | Measure direct immediate consumption and preserve EIP, bus and exception boundaries. |
 | S105 | Sequential advance delivery | Integrate E and qualify shared CPU consumption across all receivers. |
+| S106 | DOS installer startup | Measure three BIOS-to-setup paths and locate shared work before optimizing. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
