@@ -167,6 +167,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S121 | DeskPro stage attribution | Split first KB to Setup detection at boot entry. Identify repeated work in memory, timer and I/O paths with standard speed and unchanged guest behavior. |
 | S122 | PIT delivery | Skip zero device advances after clock conversion, preserve board ordering, check standard-speed release behavior and qualify all receivers. |
 | S123 | DeskPro stage attribution | Measure executed instruction groups and CPU versus surrounding work through boot entry. Select the next shared simplification. |
+| S124 | Control timing ownership | Avoid irrelevant operand and privilege work through existing dispatch. Compare S123 and baseline on matched standard-speed work before release. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

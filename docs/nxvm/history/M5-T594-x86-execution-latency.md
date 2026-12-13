@@ -2314,3 +2314,13 @@ Verified 16 artifacts, 1,435 unit and 96 integration passes without skips,
 23 standard-speed launches and unchanged non-EXE assets. After worker
 exit previewed and removed 180 files (48,834,985 bytes). S122 closed.
 T594 remains open.
+
+## S123 - DeskPro stage attribution
+
+[Review](../etc/evidence/t594-s123-phases.md) and [receipts](../etc/evidence/t594-s123-phases.json).
+Matched both widths at boot entry and measured direct control work.
+The early branch reduces unnecessary reads but shows no measured gain.
+Carry the dispatch alternative and fixed-work check to S124.
+Verified private copies, process exit and cleanup of
+55 files (52,121,030 bytes). S123 closed under standing approval.
+T594 remains open.
