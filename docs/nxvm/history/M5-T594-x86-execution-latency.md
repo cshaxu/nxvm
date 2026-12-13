@@ -2540,3 +2540,13 @@ welcome and defaults screens. Published and verified b732ce889,
 cac0a8b1c and f5081d9c7. Verified exit and previewed then removed
 138 files (27,573,429 bytes). Automatic acceptance under standing
 owner approval. S146 closed, T594 open.
+
+## S147 - DeskPro CPU and bus costs
+
+[Study](../etc/evidence/t594-s147-bus.md) and
+[measurements](../etc/evidence/t594-s147-bus.json) against 58f918488.
+Dual-width standard-speed boot checkpoints agreed. The private page
+trial avoided 16,291,005 general read resolutions. x86 thread cycles
+remained flat. Select page routing for S148 and retain live arbitration
+queries. No production or artifact change. Verified task exit and
+cleanup of 129 files (59,986,058 bytes). S147 closed. T594 open.

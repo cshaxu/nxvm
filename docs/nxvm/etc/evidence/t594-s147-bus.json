@@ -1,0 +1,518 @@
+{
+  "baseline": "58f918488",
+  "speed": "standard",
+  "pc": "7c00",
+  "ticks": 292192777,
+  "refreshes": 41855658,
+  "digest": "35c50eb4849b55ed",
+  "private_sources": {
+    "a_board.c": "11657ee4afadb200dfa4b604d6daefeb7347d0cde50a95f30422f83d5ced0ba8",
+    "a_sched.c": "1b8274f61d48b141dc46ec7ddf2436353820edeb0dff995f0bc49edb59b26146",
+    "b_board.c": "156d35033e7463a511196276ba727f73c2fdaabffaf7ce6b8d32c87ce84e4655",
+    "b_sched.c": "30808ad0f34082d0228ead635bc38ca57acdb722a2ff8cbc9e0eb811c4c13b40",
+    "blocks.c": "0a0c2717e409ef51ac632315c1f663e6d992d201a12b6e7c57f91682b282cb92",
+    "bus.c": "99b14fdb20da13b02f27b671e5bc99b958b33dd08a8e5d37522e5bfc4708c95b",
+    "dblocks.c": "fe239c99ab0f2b75da8dd5500ae9d4ba6a1f0743c8fc7f28048438b1fa28d5a9",
+    "dbus.c": "d5cf0ce1db43186cc6cd5c1448ade67f9e1a06c4c3031067ecefe8d52cf69877",
+    "ddeadline.c": "f3e8ab708e7718498041b8c154b1b6cbb1f01a85b7c06f1b84efe4928191e35e",
+    "deadline.c": "3124928985784c82d8a0e63d28420a6eb30cb29e9f45975c498343820795a779",
+    "dround.c": "59ca663e6d165e79770fb2eae0f4b8f9731f402dd7d7eb40e33d520d41dd2f5b",
+    "dsched.c": "51c4e99cade1907bef0c1fe23fefc60eb88b38ede9eb5761b6e56558090b2b09",
+    "dups.py": "01287aeb1379f97411fd5a2e3f3db61e86d720dcebe3f6acbdededcd105ff1b3",
+    "fast.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+    "fastmain.c": "5a5a788a22e0fd90ae63788697cf88b9d52bdf204f916ad4b5c3a750e4e36b48",
+    "iblocks.c": "ce836b898844d9c0d5e503a89c40c572e6a0670d38efe24bbeaf97935b4fbd72",
+    "ibus.c": "3cda4618b751ff26216270c07559fcf037532a22aa8509442f8f2469ac56c70a",
+    "ideadline.c": "2f2b63f50b54da53ba4625df5da3e0987397acb88f4aeebab01564721b1c8662",
+    "instr.c": "30b43909308f4b86016794bf85c4b860392b56730cf1426ca0bd64608ca340bd",
+    "iround.c": "cd9742863c9d731598f1fe70467d4dfb9403973373f96e047631a3c79ce7ca57",
+    "isched.c": "6313fc7f12a0537efa16bc4e85a751c3939ad048c8256be3d9e15bf937a86b13",
+    "isurvey.py": "48e087088285ca95f538690fbcbd46ac2ab56a5fff40c688b252e62b3e4e264f",
+    "mem.c": "08c8551ae98220a77dbc0f938c8bd86925e565f96e010da57d336f75dbf6b3ab",
+    "mem.py": "4c5e658b5b7fcd43da06eccfaa76efa04c11d4f65faea0dd8a8884ae8aa2af00",
+    "p_board.c": "156d35033e7463a511196276ba727f73c2fdaabffaf7ce6b8d32c87ce84e4655",
+    "p_sched.c": "3a3824a19d293e490cdce3f803cca2dfaa82b17497e1ea8c3cf9540d85d0d86e",
+    "report.py": "4a1e5fd78c22e40398140fb2805eb371e6ec1a876668b903bb9a0b46d70755ee",
+    "round.c": "c24af99451e8360505ad2cd21aa48965926dbbf78dc45caebe57347dea2d2cc6",
+    "sched.c": "b0da8a572bbf0f9ff5f49729dba2aab805c67de7c5833b25518aeac7b4375de4",
+    "survey.py": "bbd677ce0e58504de862001470bf6de1b1c868d23f35437940b8e68e8d1696b6"
+  },
+  "x64": {
+    "scheduler": [
+      66639740,
+      44184089,
+      83,
+      87,
+      44184085,
+      2851546
+    ],
+    "events": {
+      "refresh_deadline": 45987724,
+      "refresh_service": 66639740,
+      "refresh_prefetch": 24897239,
+      "dma_prefetch": 24897239,
+      "dma_service": 40844789,
+      "hold_board": 45987724,
+      "dma_board": 45987724,
+      "hold_core": 65591828,
+      "span_read": 0,
+      "read": 26597512,
+      "write": 6845646,
+      "external": 58775634,
+      "irq": 11038229,
+      "io": 3696596
+    },
+    "positive": {
+      "refresh_deadline": 953630,
+      "refresh_service": 1210551,
+      "refresh_prefetch": 0,
+      "dma_prefetch": 15212,
+      "dma_service": 10240,
+      "hold_board": 0,
+      "dma_board": 12639,
+      "hold_core": 0
+    },
+    "original_routes": [
+      21211602,
+      5385907,
+      0,
+      0,
+      1464028,
+      5382130,
+      0,
+      0,
+      1225622
+    ],
+    "sample_count_raw_trimmed": {
+      "round": [
+        1309648,
+        3585660200,
+        2712514614
+      ],
+      "cpu": [
+        1305096,
+        1223015780,
+        1114781100
+      ],
+      "select": [
+        1380000,
+        472771860,
+        411633680
+      ],
+      "arbitration": [
+        2082317,
+        269376440,
+        253038180
+      ],
+      "before": [
+        2079579,
+        386594920,
+        355325920
+      ],
+      "internal": [
+        2084768,
+        170828380,
+        157369540
+      ],
+      "after": [
+        2086245,
+        313500440,
+        280057520
+      ],
+      "slice": [
+        2081604,
+        1322376600,
+        1173121920
+      ],
+      "empty": [
+        1306911,
+        97420760,
+        91751700
+      ],
+      "refresh_deadline": [
+        1437305,
+        116089260,
+        105814140
+      ],
+      "refresh_service": [
+        2085429,
+        163784980,
+        153676780
+      ],
+      "refresh_prefetch": [
+        776867,
+        60183720,
+        57809900
+      ],
+      "dma_prefetch": [
+        778485,
+        64015680,
+        59026020
+      ],
+      "dma_service": [
+        1276997,
+        117720980,
+        95498440
+      ],
+      "hold_board": [
+        1435689,
+        108343580,
+        104324320
+      ],
+      "dma_board": [
+        1437494,
+        116938380,
+        105586060
+      ],
+      "hold_core": [
+        2050551,
+        166467100,
+        155105020
+      ],
+      "span_read": [
+        0,
+        0,
+        0
+      ],
+      "read": [
+        834206,
+        263934140,
+        203425660
+      ],
+      "write": [
+        214579,
+        50426180,
+        46355980
+      ],
+      "external": [
+        1838894,
+        154456940,
+        143199100
+      ],
+      "irq": [
+        344650,
+        29003300,
+        27622220
+      ],
+      "io": [
+        115004,
+        18194180,
+        17158220
+      ],
+      "execute": [
+        1306194,
+        838816440,
+        681659760
+      ],
+      "timing": [
+        1309559,
+        421068040,
+        375255560
+      ]
+    },
+    "estimated_tsc_per_round": {
+      "round": 2021.19,
+      "cpu": 789.14,
+      "select": 242.76,
+      "arbitration": 82.41,
+      "before": 161.45,
+      "internal": 8.49,
+      "after": 103.04,
+      "slice": 792.09,
+      "empty": 0.0,
+      "refresh_deadline": 3.79,
+      "refresh_service": 5.61,
+      "refresh_prefetch": 2.52,
+      "dma_prefetch": 3.37,
+      "dma_service": 4.51,
+      "hold_board": 2.72,
+      "dma_board": 3.6,
+      "hold_core": 8.6,
+      "span_read": -0.0,
+      "read": 111.73,
+      "write": 24.13,
+      "external": 10.87,
+      "irq": 2.64,
+      "io": 7.01,
+      "execute": 455.02,
+      "timing": 218.52
+    },
+    "paired": [
+      43237849,
+      0,
+      0,
+      946240,
+      24897239,
+      0,
+      0,
+      0,
+      8193284,
+      0,
+      0,
+      2681,
+      35263916,
+      0,
+      0,
+      9618
+    ],
+    "ab": {
+      "a": [
+        96341658452,
+        51156
+      ],
+      "b": [
+        93576322494,
+        49765
+      ]
+    },
+    "sampled_positions": [
+      639,
+      "935748526acba599c95b9e22f5aeaf8b4a221ad587a3ee8b78c33ee74cc2d12b"
+    ],
+    "candidate_reads": [
+      4920597,
+      5385907,
+      15635458,
+      655547
+    ]
+  },
+  "x86": {
+    "scheduler": [
+      66639740,
+      44184089,
+      83,
+      87,
+      44184085,
+      2851546
+    ],
+    "events": {
+      "refresh_deadline": 45987724,
+      "refresh_service": 66639740,
+      "refresh_prefetch": 24897239,
+      "dma_prefetch": 24897239,
+      "dma_service": 40844789,
+      "hold_board": 45987724,
+      "dma_board": 45987724,
+      "hold_core": 65591828,
+      "span_read": 0,
+      "read": 26597512,
+      "write": 6845646,
+      "external": 58775634,
+      "irq": 11038229,
+      "io": 3696596
+    },
+    "positive": {
+      "refresh_deadline": 953630,
+      "refresh_service": 1210551,
+      "refresh_prefetch": 0,
+      "dma_prefetch": 15212,
+      "dma_service": 10240,
+      "hold_board": 0,
+      "dma_board": 12639,
+      "hold_core": 0
+    },
+    "original_routes": [
+      21211602,
+      5385907,
+      0,
+      0,
+      1464028,
+      5382130,
+      0,
+      0,
+      1225622
+    ],
+    "sample_count_raw_trimmed": {
+      "round": [
+        1309648,
+        4865763940,
+        3863902394
+      ],
+      "cpu": [
+        1305096,
+        1742642220,
+        1604153240
+      ],
+      "select": [
+        1380000,
+        601155720,
+        571954620
+      ],
+      "arbitration": [
+        2082317,
+        359900480,
+        337634940
+      ],
+      "before": [
+        2079579,
+        510652820,
+        487875340
+      ],
+      "internal": [
+        2084768,
+        168595140,
+        163172860
+      ],
+      "after": [
+        2086245,
+        473032840,
+        439954680
+      ],
+      "slice": [
+        2081604,
+        1849116520,
+        1739123320
+      ],
+      "empty": [
+        1306911,
+        95888000,
+        92599140
+      ],
+      "refresh_deadline": [
+        1437305,
+        122486920,
+        108837600
+      ],
+      "refresh_service": [
+        2085429,
+        165526360,
+        155737920
+      ],
+      "refresh_prefetch": [
+        776867,
+        127617020,
+        58396920
+      ],
+      "dma_prefetch": [
+        778485,
+        70484700,
+        60026400
+      ],
+      "dma_service": [
+        1276997,
+        102261300,
+        97187700
+      ],
+      "hold_board": [
+        1435689,
+        117645060,
+        105305420
+      ],
+      "dma_board": [
+        1437494,
+        127790220,
+        106298580
+      ],
+      "hold_core": [
+        2050551,
+        164916360,
+        158519820
+      ],
+      "span_read": [
+        0,
+        0,
+        0
+      ],
+      "read": [
+        834206,
+        291817320,
+        267329920
+      ],
+      "write": [
+        214579,
+        63158760,
+        59784460
+      ],
+      "external": [
+        1838894,
+        160649260,
+        150897040
+      ],
+      "irq": [
+        344650,
+        30269180,
+        28905480
+      ],
+      "io": [
+        115004,
+        22046700,
+        19307640
+      ],
+      "execute": [
+        1306194,
+        1024857020,
+        941057360
+      ],
+      "timing": [
+        1309559,
+        590221840,
+        544361320
+      ]
+    },
+    "estimated_tsc_per_round": {
+      "round": 2908.57,
+      "cpu": 1165.93,
+      "select": 365.72,
+      "arbitration": 146.62,
+      "before": 262.64,
+      "internal": 11.92,
+      "after": 225.32,
+      "slice": 1227.59,
+      "empty": 0.0,
+      "refresh_deadline": 5.4,
+      "refresh_service": 6.15,
+      "refresh_prefetch": 2.59,
+      "dma_prefetch": 3.75,
+      "dma_service": 5.17,
+      "hold_board": 2.76,
+      "dma_board": 3.43,
+      "hold_core": 10.2,
+      "span_read": -0.0,
+      "read": 160.6,
+      "write": 34.38,
+      "external": 15.89,
+      "irq": 3.46,
+      "io": 8.61,
+      "execute": 654.44,
+      "timing": 348.29
+    },
+    "paired": [
+      43237849,
+      0,
+      0,
+      946240,
+      24897239,
+      0,
+      0,
+      0,
+      8193284,
+      0,
+      0,
+      2681,
+      35263916,
+      0,
+      0,
+      9618
+    ],
+    "ab": {
+      "b": [
+        133676700083,
+        68656
+      ],
+      "a": [
+        133539240427,
+        70453
+      ]
+    },
+    "sampled_positions": [
+      639,
+      "935748526acba599c95b9e22f5aeaf8b4a221ad587a3ee8b78c33ee74cc2d12b"
+    ],
+    "candidate_reads": [
+      4920597,
+      5385907,
+      15635458,
+      655547
+    ]
+  }
+}
