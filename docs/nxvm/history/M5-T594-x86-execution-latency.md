@@ -2498,3 +2498,13 @@ Mixed release timings including both DeskPro orders. No general
 wall-time claim. All 16 EXEs verified, 1,435 unit and 96 integration
 cases passed. Verified task exit, preview and removal of 142 files
 (74,956,199 bytes). S142 closed under standing approval. T594 open.
+
+## S143 - Keyboard interaction costs
+
+[Research](../etc/evidence/t594-s143-keyboard.md) and
+[measurements](../etc/evidence/t594-s143-keyboard.json) at fff206b2e.
+Select direct live keyboard signals for S144. The existing controller
+contract and idle checks passed in the private comparisons on both
+widths. The compact experiment omitted LED reporting and is excluded.
+No shipping change or full release. Verified task exit, preview and
+removal of 55 files (1,367,710 bytes). S143 closed. T594 open.

@@ -187,6 +187,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S141 | Scheduler interaction budget | Recheck My5170 x64 across interleaved placements before attributing changes. Quantify provider calls per guest event and inspect keyboard input, DMA and timing invalidation. Require a proof of observable ordering before coalescing service. |
 | S142 | DMA idle observation | Reuse the S141 negative result at the Board cascade owner. Verify callbacks and matched CPU work before feedback, then qualify both release widths and recheck standard-speed Setup. |
 | S143 | Keyboard interaction costs | Separate chip observation, board translation and controller policy costs. Investigate eliminating repeated signal reconstruction without stale external input. |
+| S144 | Keyboard observation delivery | Apply the S143 live signal path, verify both widths before feedback, then qualify all receivers and compare standard-speed Setup including DeskPro in both orders. |
+| S145 | Scheduler interaction architecture | Rank time spent in deadline selection and advancement against CPU execution. Map every invalidation and observable boundary before choosing a way to reduce calls across devices. Compare matched work against the integrated build and retain a live reference for research only. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
