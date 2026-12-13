@@ -2058,3 +2058,10 @@ complete observations and two incomplete attempts. Cleaned 1,536 files
 Published the verified pair in d86294c33. Both final Windows desktop
 checks passed after two incomplete x64 attempts. Cleaned 801 temporary
 files (366,889,535 bytes). S91 closed, T594 open.
+
+## S92 OmniBook mouse research
+
+The owner found S91 too sensitive. [Timing and HP parts review](../etc/evidence/t594-s92-input.md)
+separates mechanical travel from host gain. No executable changes.
+Cleaned 121 temporary files (39,680,650 bytes). S92 research closed,
+T594 open for corrected input mapping.
