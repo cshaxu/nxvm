@@ -2,6 +2,7 @@
 #ifndef X86_KBC8042_INTERFACE_H
 #define X86_KBC8042_INTERFACE_H
 #include "lib/types/types_interface.h"
+#include "x86-nxvm/chips/keyboard/keyboard_interface.h"
 
 typedef struct x86_kbc8042 x86_kbc8042;
 typedef enum x86_kbc8042_origin {
@@ -20,14 +21,6 @@ typedef enum x86_kbc8042_command_extension_result {
     X86_KBC8042_COMMAND_EXTENSION_SPECIAL_READ
 } x86_kbc8042_command_extension_result;
 
-typedef struct x86_kbc8042_keyboard_inputs {
-    lib_u32 repeat_ticks;
-    lib_u8 scan_set;
-    lib_bool scanning;
-    lib_bool bat_ready;
-    lib_u8 repeat_bytes; /* Zero when no repeat is pending. */
-} x86_kbc8042_keyboard_inputs;
-
 /* Qualified controller/transport model, not an 8042 MCU. One execution owner.
  * Connections are copied; their context is borrowed through destruction.
  * Endpoint state is sampled, never retained. No endpoint object is owned here.
@@ -35,7 +28,7 @@ typedef struct x86_kbc8042_keyboard_inputs {
  * advance may call its supplied sequence sink. Other recursive controller calls,
  * rebinding or destruction from a callback are forbidden. */
 typedef struct x86_kbc8042_link {
-    x86_kbc8042_keyboard_inputs (*keyboard_inputs)(void *context);
+    x86_keyboard_signals (*keyboard_inputs)(void *context);
     lib_bool (*keyboard_start)(void *context);
     lib_bool (*keyboard_take_bat)(void *context);
     void (*keyboard_clear_bat)(void *context);

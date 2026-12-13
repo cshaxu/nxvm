@@ -39,7 +39,7 @@ x86_nxvm_add_chip(x86-nxvm-chip-keyboard chips/keyboard/keyboard.c)
 x86_nxvm_add_chip(x86-nxvm-chip-ppi8255 chips/ppi8255/ppi.c)
 x86_nxvm_add_chip(x86-nxvm-chip-xtkeyboard chips/xtkeyboard/keyboard.c)
 x86_nxvm_add_chip(x86-nxvm-chip-kbc8042 chips/kbc8042/controller.c)
-target_link_libraries(x86-nxvm-chip-kbc8042 PRIVATE x86-nxvm-chip-keyboard)
+target_link_libraries(x86-nxvm-chip-kbc8042 PUBLIC x86-nxvm-chip-keyboard)
 
 
 if(NOT TARGET x86-core-machine)

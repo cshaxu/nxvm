@@ -31,18 +31,10 @@ lib_u8 x86_nxvm_board_kbc_get_native_scan_set(const t_kbc *controller)
         controller->connect.keyboard).scan_set;
 }
 
-static x86_kbc8042_keyboard_inputs kbc_keyboard_inputs(void *context)
+static x86_keyboard_signals kbc_keyboard_inputs(void *context)
 {
     t_kbc *attachment = context;
-    const x86_keyboard_signals signals =
-        x86_keyboard_get_signals(attachment->connect.keyboard);
-    return (x86_kbc8042_keyboard_inputs){
-        .repeat_ticks = signals.repeat_ticks,
-        .scan_set = signals.scan_set,
-        .scanning = signals.scanning,
-        .bat_ready = signals.bat_ready,
-        .repeat_bytes = signals.repeat_bytes
-    };
+    return x86_keyboard_get_signals(attachment->connect.keyboard);
 }
 
 static lib_bool kbc_keyboard_start(void *context)

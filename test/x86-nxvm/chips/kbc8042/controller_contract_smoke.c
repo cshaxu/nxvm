@@ -34,16 +34,11 @@ static x86_kbc8042_command_extension_result command_extension(void *context,
     return X86_KBC8042_COMMAND_EXTENSION_SPECIAL_READ;
 }
 
-static x86_kbc8042_keyboard_inputs keyboard_inputs(void *context)
+static x86_keyboard_signals keyboard_inputs(void *context)
 {
     controller_fixture *f = context;
-    const x86_keyboard_signals signals = x86_keyboard_get_signals(f->keyboard);
     ++f->observations;
-    return (x86_kbc8042_keyboard_inputs){
-        .repeat_ticks = signals.repeat_ticks, .scan_set = signals.scan_set,
-        .scanning = signals.scanning, .bat_ready = signals.bat_ready,
-        .repeat_bytes = signals.repeat_bytes
-    };
+    return x86_keyboard_get_signals(f->keyboard);
 }
 
 static lib_bool keyboard_start(void *context)

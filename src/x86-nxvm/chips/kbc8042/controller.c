@@ -278,7 +278,7 @@ static lib_status x86_kbc8042_translate_set2_byte(x86_kbc8042 *controller,
 
 static void x86_kbc8042_drain_keyboard_serial(x86_kbc8042 *controller)
 {
-    x86_kbc8042_keyboard_inputs keyboard;
+    x86_keyboard_signals keyboard;
     lib_u8 native_byte;
     lib_status status;
 
@@ -642,7 +642,7 @@ static lib_status x86_kbc8042_repeat(void *context, const lib_u8 *bytes,
 }
 
 static lib_bool x86_kbc8042_repeat_can_publish(const x86_kbc8042 *controller,
-    x86_kbc8042_keyboard_inputs keyboard)
+    x86_keyboard_signals keyboard)
 {
     return keyboard.repeat_bytes != 0u &&
         keyboard.scanning && x86_kbc8042_keyboard_scan_delivery_enabled(controller) &&
@@ -652,7 +652,7 @@ static lib_bool x86_kbc8042_repeat_can_publish(const x86_kbc8042 *controller,
 
 void x86_kbc8042_advance(x86_kbc8042 *controller, lib_u64 elapsed_ticks)
 {
-    x86_kbc8042_keyboard_inputs keyboard;
+    x86_keyboard_signals keyboard;
     lib_bool response_pending;
 
     if (controller == LIB_NULL) return;
@@ -713,7 +713,7 @@ lib_status x86_kbc8042_ticks_until_event(const x86_kbc8042 *controller,
     lib_u64 *out_ticks)
 {
     lib_u64 ticks = LIB_UINT64_MAX;
-    x86_kbc8042_keyboard_inputs keyboard;
+    x86_keyboard_signals keyboard;
     lib_bool serial_pending;
 
     if (controller == LIB_NULL || out_ticks == LIB_NULL) {
