@@ -2454,3 +2454,12 @@ No production changes. S136 closed under standing approval. T594 remains open.
 old 640 by 350 contract. Transfer the repair to S138. Checked task exit,
 previewed and removed 43 files (46,957,232 bytes).
 No production changes. S137 closed under standing approval. T594 remains open.
+
+## S138 - Test display capacity
+
+[Review](../etc/evidence/t594-s138-display.md) and
+[receipts](../etc/evidence/t594-s138-display.json). Shared af4e1868e fixes
+the S137 reader. All 1,435 unit and 96 integration cases passed. Both
+DeskPro observer paths agreed on 888 blocks. Retain S135 binaries.
+Verified task exit and preview, removed 65 files (45,268,118 bytes).
+No production changes. S138 closed under standing approval. T594 remains open.

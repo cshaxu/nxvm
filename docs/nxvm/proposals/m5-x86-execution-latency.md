@@ -182,6 +182,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S136 | DeskPro x86 fixed-work investigation | Isolate S135 PIT and RTC changes from layout and pacing on matched guest work. Verify CPU costs before any further release. |
 | S137 | DeskPro private observer failure | Isolate two S136 access violations. Compare the exact private harness with an unmodified timer path and require location evidence before assigning a production defect. |
 | S138 | Test display capacity | Align the indexed test observer with video capacity, cover final pixels and verify both widths plus the real DeskPro observer. |
+| S139 | Deadline selection costs | Separate per-device query and conversion costs in the existing scheduler. Rank avoidable work against earlier evidence without dropping callbacks. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
