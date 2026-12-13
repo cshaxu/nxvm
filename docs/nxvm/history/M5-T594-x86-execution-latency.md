@@ -2095,3 +2095,10 @@ standing approval. T594 remains open.
 desktop capture handoff. Four completed Windows runs shared 380 matching
 blocks. Retain S95 motion delivery. Removed 358 temporary files
 (188,359,752 bytes). S96 closed under standing approval. T594 remains open.
+
+## S97 Configured disk service demand
+
+[Probe and chip tests](../etc/evidence/t594-s97-hdc.md) in 36dd96884.
+The idle path is material by frequency. Carry its private service split
+into paired qualification. Removed 236 temporary files (86,134,613 bytes).
+S97 closed under standing approval. T594 remains open.
