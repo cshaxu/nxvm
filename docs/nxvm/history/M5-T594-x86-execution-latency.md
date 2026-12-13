@@ -2109,3 +2109,11 @@ S97 closed under standing approval. T594 remains open.
 in 9729e0ad3. Select the service split. No repeatable x86 boot penalty
 in the controlled pair. Cleaned 501 files (229,667,065 bytes).
 S98 closed under standing approval. T594 remains open.
+
+## S99 HDC service delivery
+
+[Release qualification](../etc/evidence/t594-s99-hdc.md). Shared b20fee1bb,
+PC dd9897121, MyNES 90046c97a, MyRaidenII 4bf307595. All sixteen verified.
+Both widths passed 1,435 unit and 96 integration tests combined. Removed
+158 temporary files (72,744,322 bytes). S99 closed under standing approval.
+T594 remains open.
