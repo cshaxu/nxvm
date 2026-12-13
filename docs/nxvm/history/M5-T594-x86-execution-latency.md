@@ -2216,3 +2216,14 @@ across 30 complete standard-speed traces. No confirmed PIT regression
 in this prefix. Selected the range and page reductions for S113.
 Cleaned 158 scratch files (62,362,676 bytes). Research closed under
 standing approval. T594 remains open.
+
+## S113 External wait lookup delivery
+
+[Delivery](../etc/evidence/t594-s113-wait.md) and [hashes](../etc/evidence/t594-s113-wait.json)
+cover d3ed402fd, 16 published executables, 1,435 unit and 96 integration
+passes with no skips. The coordinator checked the packet, sequence,
+source diff, references, matrix and release identities against the
+receipts. No change to the product queue, speed policy or public API.
+Preserved all non-EXE assets. After both workers exited, previewed and
+removed 36 scratch files (884,997 bytes). S113 closed under standing
+approval. T594 remains open for the S114 wait-service study.
