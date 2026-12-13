@@ -2201,3 +2201,10 @@ standing approval. T594 remains open.
 hashes and isolated an early DeskPro x86 cost in both orders. Linked
 placement changed, causality open. Cleaned three files (1,648,696 bytes).
 Research closed under standing approval. T594 remains open.
+
+## S111 PIT placement experiment
+
+[Study](../etc/evidence/t594-s111-placement.md) matched all chip outcomes.
+Both x86 placements retained the local latch benefit. No direct boot
+attribution or production padding. Cleaned 18 files (489,370 bytes).
+Research closed under standing approval. T594 remains open.
