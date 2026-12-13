@@ -2481,3 +2481,10 @@ both orders. My5170 x64 differed by placement and test window.
 Keep the slower results for S141. Verified task exit, preview and
 removal of 192 files (94,440,455 bytes).
 S140 closed under standing approval. T594 remains open.
+
+## S141 - Scheduler interaction budget
+
+[Review](../etc/evidence/t594-s141-interactions.md) and
+[receipts](../etc/evidence/t594-s141-interactions.json). Rechecked My5170 across interleaved placements. Verified the Board DMA idle reduction on both widths.
+Checked task exit, previewed and removed 75 files (58,596,257 bytes).
+No production changes. S141 closed under standing approval. T594 remains open.

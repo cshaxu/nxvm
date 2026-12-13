@@ -185,6 +185,8 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S139 | Deadline selection costs | Separate per-device query and conversion costs in the existing scheduler. Rank avoidable work against earlier evidence without dropping callbacks. |
 | S140 | EGA geometry delivery | Compare the S139 register-derived geometry with the original on matched work before feedback. Qualify all receivers and compare serial standard-speed Setup. |
 | S141 | Scheduler interaction budget | Recheck My5170 x64 across interleaved placements before attributing changes. Quantify provider calls per guest event and inspect keyboard input, DMA and timing invalidation. Require a proof of observable ordering before coalescing service. |
+| S142 | DMA idle observation | Reuse the S141 negative result at the Board cascade owner. Verify callbacks and matched CPU work before feedback, then qualify both release widths and recheck standard-speed Setup. |
+| S143 | Keyboard interaction costs | Separate chip observation, board translation and controller policy costs. Investigate eliminating repeated signal reconstruction without stale external input. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

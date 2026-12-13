@@ -1,0 +1,426 @@
+{
+  "base": "d58320701",
+  "pair": {
+    "2A0": {
+      "defaults_ms": 157,
+      "stable_ms": 19047,
+      "confirmed_ms": 20063,
+      "output": "2df7a228dbd3ed4f22b9de6aa64d64657e273a37f1b6cde507b41bd324f96306",
+      "exe": "3d570f9987b411dba81c1a37ee27d7860d293eb3f304967b320434375674aca7",
+      "marks": {
+        "KB": [
+          907,
+          1754494599,
+          859
+        ],
+        "Setup is determining": [
+          17844,
+          34457009620,
+          17297
+        ],
+        "F1": [
+          18953,
+          36541542207,
+          18375
+        ],
+        "ENTER=Continue": [
+          18953,
+          36542006876,
+          18375
+        ],
+        "Welcome to": [
+          18985,
+          36606346145,
+          18406
+        ],
+        "To continue Setup, press ENTER.": [
+          19047,
+          36703364911,
+          18453
+        ]
+      }
+    },
+    "6B1": {
+      "defaults_ms": 172,
+      "stable_ms": 23907,
+      "confirmed_ms": 24907,
+      "output": "f1a3536defafe2cf0b19a97541786d472d2f548b8208a9b4fa31defaf07ad43e",
+      "exe": "0c7cc9c66f8e46fa4ae933948f1eb94eaadea0d6e943abbac21c13efff03af3f",
+      "marks": {
+        "KB": [
+          1313,
+          2425647579,
+          1203
+        ],
+        "Setup is determining": [
+          22250,
+          42840414244,
+          21562
+        ],
+        "F1": [
+          23766,
+          45753645489,
+          23047
+        ],
+        "ENTER=Continue": [
+          23766,
+          45754055667,
+          23047
+        ],
+        "Welcome to": [
+          23797,
+          45821082543,
+          23094
+        ],
+        "To continue Setup, press ENTER.": [
+          23907,
+          46011117508,
+          23187
+        ]
+      }
+    },
+    "2B2": {
+      "defaults_ms": 234,
+      "stable_ms": 25672,
+      "confirmed_ms": 26703,
+      "output": "b24d30a332dcb816e1c1b1f25bb59889fde8bc3efa55f7bcb842ce187e71a789",
+      "exe": "0c7cc9c66f8e46fa4ae933948f1eb94eaadea0d6e943abbac21c13efff03af3f",
+      "marks": {
+        "KB": [
+          1156,
+          2124769925,
+          1000
+        ],
+        "Setup is determining": [
+          23859,
+          42822809289,
+          21531
+        ],
+        "F1": [
+          25515,
+          45775233421,
+          23078
+        ],
+        "ENTER=Continue": [
+          25515,
+          45775695495,
+          23078
+        ],
+        "Welcome to": [
+          25562,
+          45859396764,
+          23125
+        ],
+        "To continue Setup, press ENTER.": [
+          25672,
+          46021318074,
+          23188
+        ]
+      }
+    },
+    "6A3": {
+      "defaults_ms": 203,
+      "stable_ms": 27141,
+      "confirmed_ms": 28157,
+      "output": "f215b77a12ffd01eafbe32e895df26e4524592dcf1235059fdcbe1f25ad20275",
+      "exe": "3d570f9987b411dba81c1a37ee27d7860d293eb3f304967b320434375674aca7",
+      "marks": {
+        "KB": [
+          1485,
+          2637088429,
+          1313
+        ],
+        "Setup is determining": [
+          25360,
+          45265159201,
+          22922
+        ],
+        "F1": [
+          26985,
+          47959663420,
+          24281
+        ],
+        "ENTER=Continue": [
+          26985,
+          47960450842,
+          24281
+        ],
+        "Welcome to": [
+          27032,
+          48030183099,
+          24328
+        ],
+        "To continue Setup, press ENTER.": [
+          27141,
+          48214618685,
+          24422
+        ]
+      }
+    },
+    "6A4": {
+      "defaults_ms": 234,
+      "stable_ms": 25468,
+      "confirmed_ms": 26484,
+      "output": "2529210b8d16f2502a9c050b190a2f763e8e4d2fd52cf8347bc863225d0bbb92",
+      "exe": "3d570f9987b411dba81c1a37ee27d7860d293eb3f304967b320434375674aca7",
+      "marks": {
+        "KB": [
+          1343,
+          2496981040,
+          1297
+        ],
+        "Setup is determining": [
+          23937,
+          45208052967,
+          22797
+        ],
+        "F1": [
+          25375,
+          47988116872,
+          24141
+        ],
+        "ENTER=Continue": [
+          25375,
+          47988519665,
+          24141
+        ],
+        "Welcome to": [
+          25406,
+          48054972291,
+          24188
+        ],
+        "To continue Setup, press ENTER.": [
+          25468,
+          48185770769,
+          24250
+        ]
+      }
+    },
+    "2B5": {
+      "defaults_ms": 172,
+      "stable_ms": 20640,
+      "confirmed_ms": 21656,
+      "output": "fce64fca5609670e7e02a4bd161e2b185ca5414962a4fc25b7fff584f305dccc",
+      "exe": "0c7cc9c66f8e46fa4ae933948f1eb94eaadea0d6e943abbac21c13efff03af3f",
+      "marks": {
+        "KB": [
+          1000,
+          1883278097,
+          984
+        ],
+        "Setup is determining": [
+          19484,
+          35731322165,
+          18312
+        ],
+        "F1": [
+          20562,
+          37834052059,
+          19359
+        ],
+        "ENTER=Continue": [
+          20562,
+          37834469422,
+          19359
+        ],
+        "Welcome to": [
+          20594,
+          37899837224,
+          19406
+        ],
+        "To continue Setup, press ENTER.": [
+          20640,
+          37997874557,
+          19453
+        ]
+      }
+    },
+    "6B6": {
+      "defaults_ms": 188,
+      "stable_ms": 22360,
+      "confirmed_ms": 23375,
+      "output": "10934cb2901c4ad026fad0ec4aa388ae4fcf3b053d0cb5aaec4e27722bfe559e",
+      "exe": "0c7cc9c66f8e46fa4ae933948f1eb94eaadea0d6e943abbac21c13efff03af3f",
+      "marks": {
+        "KB": [
+          1235,
+          2415019678,
+          1219
+        ],
+        "Setup is determining": [
+          20938,
+          41140518936,
+          20641
+        ],
+        "F1": [
+          22266,
+          43756119052,
+          21969
+        ],
+        "ENTER=Continue": [
+          22266,
+          43756495897,
+          21969
+        ],
+        "Welcome to": [
+          22297,
+          43820884857,
+          22000
+        ],
+        "To continue Setup, press ENTER.": [
+          22360,
+          43952808678,
+          22063
+        ]
+      }
+    },
+    "2A7": {
+      "defaults_ms": 188,
+      "stable_ms": 19719,
+      "confirmed_ms": 20734,
+      "output": "b9adfceb4429c4b7b2eedd254190d643f360581039cbde1adfc517ac1729483f",
+      "exe": "3d570f9987b411dba81c1a37ee27d7860d293eb3f304967b320434375674aca7",
+      "marks": {
+        "KB": [
+          1000,
+          1840192818,
+          937
+        ],
+        "Setup is determining": [
+          18500,
+          34754268080,
+          17546
+        ],
+        "F1": [
+          19594,
+          36885866147,
+          18609
+        ],
+        "ENTER=Continue": [
+          19594,
+          36886315646,
+          18609
+        ],
+        "Welcome to": [
+          19641,
+          36963379006,
+          18640
+        ],
+        "To continue Setup, press ENTER.": [
+          19719,
+          37129113269,
+          18734
+        ]
+      }
+    }
+  },
+  "hashes": {
+    "census.py": "0b6dcb7c48946982a99933bd7ab2fb0d23fe4eebffcf589d3e025a9c898e0962",
+    "trialmain.c": "ccb947eac0f8341850950b7e0ca26ffc09f0d7e109770f13e556edeb4cd85858",
+    "round.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+    "kbd.c": "2d7fabeaba2d36fec03761887a18474c84a61efba49530df51a8c7d960792d61",
+    "dma.patch": "8af0f07a3b2dced1211cd086644bfa3cc9b36e0b110787b9ca450140f4301467",
+    "check.c": "f6e1a9459ecb25ca60880d9cb62a448d620bfc5c7a18ebd4bbf57dc3242c68ca",
+    "matrix.py": "c092bc658767901ca8f80489a70bcc17a3c006ac69333154cfd0d5095f45a02a",
+    "matrix.c": "3f84ecaa14ab15099cd2b29f374b539c8dcd62aaa0c8a9a05146abfb6c4d1088",
+    "matrix.out": "9451ef58d75224c5525a0514d1b5629667eaed501f2d1d0d6eaaef1e60546575",
+    "pair.c": "3d8fbf8b07f885872d404aad62ca8060de9c753877002b3d4885d899d3f9af0b",
+    "pair.py": "294a1055d2a06b000fe47f2ddc98e8df61d1a110c206aa1de8161c12f54341db",
+    "pair.exe": "4e3bc2afa27c6013c4aa665d9cab14b31d413c5e6a813ef85fa11341c23c2ef3",
+    "pair.out": "18b2e6b544b1a83291768f7cb1510461832a1a2d58e85f30448ded84b301267b",
+    "summary.py": "b8315f3f509391fafdf8c23a3e5823d30c595ab1154c86f691be01bd84efde40"
+  },
+  "census": {
+    "x64": {
+      "markers": [
+        "standard",
+        "finish 41855658 7c00 292192777 123344319498",
+        "ms 139812 hash 35c50eb4849b55ed",
+        "dma 111729752 38091 111691661 7740 5120 2162 458",
+        "keyboard 112627492 5 6268 0 112627139 0 45987724"
+      ],
+      "log": "0b1360fbc8905c60368814ac05641a37f0f77429078b70d7b7c791a2146f8d04",
+      "exe": "6cd103cd0665c48ad13485abf8a9f434cf549dc504358d40637029a48216417b"
+    },
+    "x86": {
+      "markers": [
+        "standard",
+        "finish 41855658 7c00 292192777 155683335829",
+        "ms 88406 hash 35c50eb4849b55ed",
+        "dma 111729752 38091 111691661 7740 5120 2162 458",
+        "keyboard 112627492 5 6268 0 112627139 0 45987724"
+      ],
+      "log": "a6ad68ac5d540aa97eb93df55153751c6ca9f7d3375b2f912c1d341a6f25d193",
+      "exe": "7f6e11510ef7882753a51a016ae94f11593d0b16637d23fe6740d89a0d2a5f98"
+    }
+  },
+  "delta": [
+    "--- a/src/x86-nxvm/board-base/dma_bus.c",
+    "+++ b/src/x86-nxvm/board-base/dma_bus.c",
+    "@@ -27,11 +27,17 @@",
+    " ",
+    " static void x86_nxvm_board_dma_update_cascade(t_dma *primary)",
+    " {",
+    "-    x86_dma_signals signals;",
+    "+    const x86_dma_signals first = x86_dma_get_signals(primary->device);",
+    "+    const lib_bool request = first.enabled &&",
+    "+        (first.requests || first.active_channel < VDMA_CHANNEL_COUNT);",
+    "+    primary->data.cascade_idle = !request;",
+    "     if (primary->connect.peer->device == LIB_NULL) return;",
+    "-    signals = x86_dma_get_signals(primary->device);",
+    "-    x86_dma_set_request(primary->connect.peer->device, 0u,",
+    "-        signals.enabled && (signals.requests || signals.active_channel < 4u));",
+    "+    x86_dma_set_request(primary->connect.peer->device, 0u, request);",
+    "+    if (!request) {",
+    "+        const x86_dma_signals second = x86_dma_get_signals(primary->connect.peer->device);",
+    "+        primary->data.cascade_idle = !second.requests &&",
+    "+            second.active_channel == VDMA_CHANNEL_COUNT;",
+    "+    }",
+    " }",
+    " ",
+    " static t_dma *dma_controller(t_dma *primary, lib_u16 port_id)",
+    "@@ -474,6 +480,9 @@",
+    " {",
+    "     lib_bool cascade_request = LIB_TRUE;",
+    "     if (bus == LIB_NULL || bus->primary.device == LIB_NULL) return LIB_FALSE;",
+    "+    /* A write, DRQ change or service step refreshes the idle proof.",
+    "+     * During active service a callback may observe live channel changes. */",
+    "+    if (bus->primary.data.cascade_idle) return LIB_FALSE;",
+    "     if (bus->secondary.device != LIB_NULL) {",
+    "         const x86_dma_signals second = x86_dma_get_signals(bus->secondary.device);",
+    "         if (!second.enabled) return LIB_FALSE;",
+    "--- a/src/x86-nxvm/board-base/dma_bus.h",
+    "+++ b/src/x86-nxvm/board-base/dma_bus.h",
+    "@@ -6,6 +6,7 @@",
+    " typedef struct t_dma {",
+    "     x86_dma *device;",
+    "     struct {",
+    "+        lib_bool cascade_idle;",
+    "         lib_u8 page[VDMA_CHANNEL_COUNT];",
+    "         lib_u8 page_spare[8];",
+    "         lib_u8 page_scratch[16];"
+  ],
+  "matrix": [
+    "x64 d3a8a9dd2f8ca5dff2342c1fa8e788fbb513322bc669efc193a03967e19cfaff DMA-GRANT:PORT:OK",
+    "DMA-MODES:OK",
+    "DMA-CHANNEL:OK",
+    "DMA-PORT-PAGE:OK",
+    "DMA-REQUEST-CASCADE:OK",
+    "DMA-TRANSACTION-LIFECYCLE:OK",
+    "checks 268231 callbacks 15159 terminal 6217",
+    "dma 268235 101259 152817 168021 50254 39413 78354",
+    "keyboard 0 0 0 0 0 0 0",
+    "",
+    "x86 1155444f9e2789e919e5ca7e7b2bbe8705657fcde181aff11e331e864ad833d9 DMA-GRANT:PORT:OK",
+    "DMA-MODES:OK",
+    "DMA-CHANNEL:OK",
+    "DMA-PORT-PAGE:OK",
+    "DMA-REQUEST-CASCADE:OK",
+    "DMA-TRANSACTION-LIFECYCLE:OK",
+    "checks 268231 callbacks 15159 terminal 6217",
+    "dma 268235 101259 152817 168021 50254 39413 78354",
+    "keyboard 0 0 0 0 0 0 0",
+    "",
+    "DONE"
+  ]
+}
