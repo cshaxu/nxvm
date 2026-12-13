@@ -2160,3 +2160,14 @@ S104 closed under standing approval. T594 remains open.
 PC 9bb6f7579, MyNES 299228bb1, MyRaidenII bf669b809. Passed 1435 unit
 and 96 integration tests. Cleaned 65 files (8,655,542 bytes).
 S105 closed under standing approval. T594 remains open.
+
+## S106 Three DOS setup paths
+
+[Startup study](../etc/evidence/t594-s106-setup.md) on 27bf71ffa.
+IBM installer footers seen on both widths. DeskPro reached the body
+prompt only. Neither a working Enter transition nor native Window
+behavior is certified. Keep the 24-row snapshot and keyboard findings
+open. Prioritize shared timer I/O and memory polling in separate
+fixed-work experiments. No production or asset changes. Cleaned
+118 files (106,888,333 bytes). S106 research closed under standing
+approval. T594 remains open.
