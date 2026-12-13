@@ -171,6 +171,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S125 | Retirement attribution | Separate execution, retirement timing and board service on matched standard-speed guest work. Identify repeated operations with a safe removal argument. |
 | S126 | EGA field delivery | Apply the S125 private phase simplification, verify IRQ and blink boundaries, qualify both widths and all releases. Compare standard-speed DeskPro Setup in both orders. |
 | S127 | Deadline provider costs | Investigate x86 DeskPro variance and split deadline work by provider on matched guest work. Look for unnecessary reads, conversions and traversal without changing event order. |
+| S128 | Bounded EGA deadlines | Narrow proven private dot distances. Verify generated arithmetic, timing equivalence and both release widths at standard speed. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

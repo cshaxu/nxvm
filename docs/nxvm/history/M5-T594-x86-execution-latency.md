@@ -2354,3 +2354,11 @@ cases passed. Reversed-order DeskPro Setup x64 mean down 14.0%,
 x86 up 1.57%. Retain x86 variance in S127. Verified process exit,
 preview and removal of 69 files (13,914,322 bytes).
 S126 closed under standing approval. T594 remains open.
+
+## S127 - Deadline attribution
+
+[Review](../etc/evidence/t594-s127-deadlines.md) and
+[receipts](../etc/evidence/t594-s127-deadlines.json). Identified
+EGA deadline arithmetic and isolated x86 variability. No production
+change. Checked subprocess exit, previewed and removed 61 files
+(47,006,215 bytes). S127 closed under standing approval. T594 remains open.

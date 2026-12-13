@@ -1,0 +1,378 @@
+{
+  "base": "283a24ef8",
+  "speed": "standard",
+  "candidate_sha256": "8e81045fe29617cd1f08b5907dbee47604c1619057d612da458b1478b904c4d9",
+  "baseline_sha256": "4d240d52e09bf2da5d96eee8fe59a3425f7b39a05ffb11e4453fe675966e6f43",
+  "patch": [
+    "--- ",
+    "+++ ",
+    "@@ -946,7 +946,8 @@",
+    "     return phase < period ? (lib_u32)phase : (lib_u32)(phase % period);",
+    " }",
+    " ",
+    "-static lib_u64 x86_video_ega_irq_dots(const x86_video *video,",
+    "+/* At most 257 * 18 * 513 * 2 dots per field and 16 fields per blink. */",
+    "+static lib_u32 x86_video_ega_irq_dots(const x86_video *video,",
+    "     lib_u32 period, lib_u32 blank, lib_u32 phase)",
+    " {",
+    "     if ((video->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x30u) != 0x10u ||",
+    "@@ -982,7 +983,7 @@",
+    "     lib_u32 horizontal;",
+    "     lib_u32 period;",
+    "     lib_u32 blank;",
+    "-    lib_u64 dots;",
+    "+    lib_u32 dots;",
+    "     lib_u8 mask;",
+    " ",
+    "     if (video == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;",
+    "@@ -993,7 +994,7 @@",
+    "     mask = x86_video_ega_text_phase_mask(video);",
+    "     if (mask != 0u) {",
+    "         const lib_u8 half_cycle = (mask & 8u) != 0u ? 8u : 16u;",
+    "-        const lib_u64 blink = (lib_u64)(half_cycle -",
+    "+        const lib_u32 blink = (half_cycle -",
+    "             (video->data.field_phase & (half_cycle - 1u))) * period - phase;",
+    " ",
+    "         if (dots == 0u || blink < dots) dots = blink;",
+    "@@ -2113,7 +2114,7 @@",
+    " ",
+    "         if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {",
+    "             const lib_u32 phase = x86_video_ega_phase(adapter, period);",
+    "-            const lib_u64 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);",
+    "+            const lib_u32 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);",
+    "             const lib_u8 previous = adapter->data.field_phase;",
+    "             lib_u64 fields;",
+    " "
+  ],
+  "samples": {
+    "x64": {
+      "hold": {
+        "n": 231607,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 79.65,
+        "median": 80,
+        "p99": 140,
+        "capped": 79.13,
+        "net": 7.3
+      },
+      "dma": {
+        "n": 231675,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 97.05,
+        "median": 80,
+        "p99": 200,
+        "capped": 96.44,
+        "net": 24.6
+      },
+      "video": {
+        "n": 233032,
+        "calls": 45987724,
+        "changed": 42151142,
+        "mean": 117.35,
+        "median": 100,
+        "p99": 420,
+        "capped": 116.5,
+        "net": 44.7
+      },
+      "pit": {
+        "n": 232485,
+        "calls": 45987724,
+        "changed": 45971099,
+        "mean": 90.77,
+        "median": 80,
+        "p99": 240,
+        "capped": 89.56,
+        "net": 17.7
+      },
+      "aux": {
+        "n": 232200,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 87.58,
+        "median": 80,
+        "p99": 220,
+        "capped": 86.97,
+        "net": 15.1
+      },
+      "rtc": {
+        "n": 232406,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 89.33,
+        "median": 80,
+        "p99": 220,
+        "capped": 88.63,
+        "net": 16.8
+      },
+      "dma2": {
+        "n": 231944,
+        "calls": 45987724,
+        "changed": 12321,
+        "mean": 71.95,
+        "median": 80,
+        "p99": 80,
+        "capped": 71.77,
+        "net": -0.1
+      },
+      "fdc": {
+        "n": 231889,
+        "calls": 45987724,
+        "changed": 21755,
+        "mean": 96.68,
+        "median": 80,
+        "p99": 260,
+        "capped": 95.85,
+        "net": 24.0
+      },
+      "hdc": {
+        "n": 232946,
+        "calls": 45987724,
+        "changed": 4,
+        "mean": 88.56,
+        "median": 80,
+        "p99": 180,
+        "capped": 87.86,
+        "net": 16.0
+      },
+      "profile": {
+        "n": 232232,
+        "calls": 45987724,
+        "changed": 953589,
+        "mean": 82.2,
+        "median": 80,
+        "p99": 180,
+        "capped": 81.62,
+        "net": 9.8
+      },
+      "kbc_pic_xt": {
+        "n": 232319,
+        "calls": 45987724,
+        "changed": 8,
+        "mean": 118.31,
+        "median": 120,
+        "p99": 220,
+        "capped": 117.25,
+        "net": 45.4
+      },
+      "calibration": {
+        "n": 231940,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 72.14,
+        "median": 80,
+        "p99": 80,
+        "capped": 71.85,
+        "net": 0.0
+      }
+    },
+    "x86": {
+      "hold": {
+        "n": 231607,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 78.86,
+        "median": 80,
+        "p99": 140,
+        "capped": 78.33,
+        "net": 6.4
+      },
+      "dma": {
+        "n": 231675,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 106.24,
+        "median": 100,
+        "p99": 240,
+        "capped": 105.56,
+        "net": 33.6
+      },
+      "video": {
+        "n": 233032,
+        "calls": 45987724,
+        "changed": 42149922,
+        "mean": 145.94,
+        "median": 120,
+        "p99": 400,
+        "capped": 144.87,
+        "net": 72.9
+      },
+      "pit": {
+        "n": 232485,
+        "calls": 45987724,
+        "changed": 45971139,
+        "mean": 94.72,
+        "median": 80,
+        "p99": 300,
+        "capped": 93.94,
+        "net": 22.0
+      },
+      "aux": {
+        "n": 232200,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 96.31,
+        "median": 80,
+        "p99": 240,
+        "capped": 95.78,
+        "net": 23.8
+      },
+      "rtc": {
+        "n": 232406,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 94.79,
+        "median": 80,
+        "p99": 260,
+        "capped": 94.29,
+        "net": 22.4
+      },
+      "dma2": {
+        "n": 231944,
+        "calls": 45987724,
+        "changed": 12321,
+        "mean": 72.26,
+        "median": 80,
+        "p99": 80,
+        "capped": 71.93,
+        "net": 0.0
+      },
+      "fdc": {
+        "n": 231889,
+        "calls": 45987724,
+        "changed": 21755,
+        "mean": 95.47,
+        "median": 80,
+        "p99": 260,
+        "capped": 94.63,
+        "net": 22.7
+      },
+      "hdc": {
+        "n": 232946,
+        "calls": 45987724,
+        "changed": 4,
+        "mean": 91.83,
+        "median": 80,
+        "p99": 180,
+        "capped": 91.1,
+        "net": 19.2
+      },
+      "profile": {
+        "n": 232232,
+        "calls": 45987724,
+        "changed": 953589,
+        "mean": 87.73,
+        "median": 80,
+        "p99": 180,
+        "capped": 87.17,
+        "net": 15.2
+      },
+      "kbc_pic_xt": {
+        "n": 232319,
+        "calls": 45987724,
+        "changed": 8,
+        "mean": 127.04,
+        "median": 120,
+        "p99": 180,
+        "capped": 125.82,
+        "net": 53.9
+      },
+      "calibration": {
+        "n": 231940,
+        "calls": 45987724,
+        "changed": 0,
+        "mean": 72.22,
+        "median": 80,
+        "p99": 80,
+        "capped": 71.93,
+        "net": 0.0
+      }
+    }
+  },
+  "checks": [
+    "x64 equal 1200000 valid 1193772 raised 332295 max 9492552",
+    "",
+    "x86 equal 1200000 valid 1193772 raised 332295 max 9492552",
+    ""
+  ],
+  "widths": {
+    "x64": {
+      "exe": "02cb42aeae12d4817bbe79909bf19ff6f52b533425cd42b7bbe82c05062e1e68",
+      "output": "24f242bca8ac47cdce3b98d389f183ce2cd0df4bd6e563aa83afb637ba26c0aa",
+      "cycles": 118054849387,
+      "equivalence": "8591060040b033f7e6a9ad5dcf051d812c7b3b4c82c5694e5004e0186de99631"
+    },
+    "x86": {
+      "exe": "e5837597faf85f3365a1c179d738b65d119f1f107961360e2c0cdbb40da44d33",
+      "output": "56a9f4001d0667b5e324010f6cfa1dbe9fd3f1cff85c19b51564b6632796b085",
+      "cycles": 156429006744,
+      "equivalence": "675140c1ae75c3e8ecda51a3cf2a272c4e473fbde1ebb864b152b934367cd806"
+    }
+  },
+  "dual": {
+    "exe": "40838bde2b5c6a9ccaacb70105f1d3bf9769ac10aa905a1a104baada56e4f8ae",
+    "pairs": [
+      [
+        4,
+        [
+          157624829682,
+          83828
+        ],
+        [
+          160236313529,
+          83422
+        ]
+      ],
+      [
+        64,
+        [
+          158629147181,
+          82141
+        ],
+        [
+          129542248896,
+          67734
+        ]
+      ],
+      [
+        64,
+        [
+          156252362985,
+          82516
+        ],
+        [
+          137059649671,
+          72313
+        ]
+      ],
+      [
+        4,
+        [
+          136130446643,
+          72547
+        ],
+        [
+          150277531962,
+          80578
+        ]
+      ]
+    ]
+  },
+  "files": {
+    "ana.py": "b19e916e3c8d0f8a660e63e1b66c844a086e6af005801532f021ae1d8faace42",
+    "compare.c": "de353458d1d394444dd1178340f0f35c2f6e943c6ef95faeab48136ff55a85c1",
+    "dead.c": "bb4caec373abcd80f53dc1c16b25ec22513c82947e05894d913ac1e4cb70e335",
+    "dual.c": "3e51446b914fbd1096fc0de19529fc1199581d9c4cb254af285930faad819866",
+    "dual.py": "7311ec92de065778ee4b5472ab465f48da6291c8fee1fedc757cd11f9b304208",
+    "dualmain.c": "538cc071010a9382b60642ac20a7a8de4898485e13d1a57a7012547a2e20661e",
+    "eq.py": "55392427c287a1af67bea2fd8358c21b22775409ff5da3a009e7bba10e048e44",
+    "fast.c": "8e81045fe29617cd1f08b5907dbee47604c1619057d612da458b1478b904c4d9",
+    "probe.py": "e18ab5b047ceb8177ae9970564251998241b855c770ab7cc07b697f59f7ce051",
+    "receipt.py": "fe18c2786e0c18a6692741eced78901eeb283d00a34ef9fe908a53032f2407be",
+    "round.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+    "sample.h": "1810769de1241c2b7c109733977880752527cfabf3fd8dbaffce057a0175bf91",
+    "trialmain.c": "a22959dc66d0a575a76e743161a47d2aa266551c0ca467ee002822e28a486edb",
+    "verify.inc": "cd14ebcb8362e47ecd2f9910384aaf84c21d3648e01642255161728a0c5a3a7b"
+  }
+}
