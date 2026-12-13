@@ -2131,3 +2131,10 @@ S100 closed under standing approval. T594 remains open.
 Both hosts measured 3,126,485 cold and 2,145 warm refreshes. Select
 sequential fetch analysis. Cleaned 58 files (25,102,145 bytes).
 S101 closed under standing approval. T594 remains open.
+
+## S102 Conditional decode
+
+[Private comparison](../etc/evidence/t594-s102-conditions.md) in 42b9ca120.
+Both host code sections matched within width. Select the 389-line reduction
+for qualification without a speed claim. Cleaned 84 files (70,922,235 bytes).
+S102 closed under standing approval. T594 remains open.
