@@ -45,7 +45,8 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         model_339->rtc_ticks_per_second != 32768u ||
         model_339->kbc_typematic_initial_ticks != 4000000u ||
         model_339->kbc_typematic_repeat_ticks != 800000u ||
-        model_339->kbc_command_response_ticks != 0u;
+        model_339->kbc_command_response_ticks != 800u ||
+        model_339->kbc_command_response_status_polls != 0u;
     failed = failed || plan.memory_bytes != 512u * 1024u ||
         plan.time_axis_kind !=
             X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
@@ -91,11 +92,23 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
     }
     failed = failed || board.kbc_typematic_initial_ticks != 4000000u ||
         board.kbc_typematic_repeat_ticks != 800000u ||
-        board.kbc_command_response_ticks != 0u;
+        board.kbc_command_response_ticks != 800u;
     failed = failed || test_board_keyboard_repeat_cadence(session->board, 4000000u, 800000u);
     {
         lib_u64 ticks = 0u;
         lib_u32 value = 0u;
+        /* Interrupt-driven identification must not require a status read. */
+        failed = failed || x86_core_machine_bus_write(session->x86_core_machine,
+            0x60u, 0xf2u) != LIB_STATUS_OK ||
+            test_board_kbc_ticks_until_event(session->board, &ticks) != LIB_STATUS_OK ||
+            ticks != 800u;
+        if (!failed) test_board_kbc_advance(session->board, ticks);
+        failed = failed || x86_core_machine_bus_read(session->x86_core_machine,
+            0x60u, &value) != LIB_STATUS_OK || value != 0xfau ||
+            x86_core_machine_bus_read(session->x86_core_machine,
+                0x60u, &value) != LIB_STATUS_OK || value != 0xabu ||
+            x86_core_machine_bus_read(session->x86_core_machine,
+                0x60u, &value) != LIB_STATUS_OK || value != 0x41u;
         /* Exercise the selected keyboard through its real serial/controller
          * path. Native set-2 A is translated to the guest set-1 byte 1Eh. */
         failed = failed || test_board_kbc_submit_native_byte(session->board, 0x1cu) != LIB_STATUS_OK;

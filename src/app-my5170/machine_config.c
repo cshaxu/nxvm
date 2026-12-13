@@ -35,8 +35,10 @@ static const x86_nxvm_board_pc_at_descriptor ibm_5170_model_339_descriptor = {
      * each with +/-20 percent tolerance. These are nominal Model-339 values. */
     4000000u,
     800000u,
+    /* Other-L2: 100 us at 8 MHz, following the 86Box controller service
+     * interval. IRQ-driven clients need replies without status polling. */
+    800u,
     0u,
-    1u,
     /* The 5170 8042 comes out of reset with reset deasserted and A20 enabled.
      * The Rev-3 ROM's early 60h/5Dh pair writes its command byte, not D1h's
      * output port; leaving the output port at the generic 01h aliases its
