@@ -2236,3 +2236,13 @@ the packet, timing methodology, guest trajectory, callback boundaries,
 assets and scope. No production or deployment changes. After workers
 exited, previewed and removed 78 files (52,302,087 bytes). Research
 closed under standing approval. S115 takes the scheduler reductions.
+
+## S115 Idle arbitration
+
+[Delivery](../etc/evidence/t594-s115-idle.md) and [receipts](../etc/evidence/t594-s115-idle.json)
+cover the packet, actual diff, 12 matched non-PGO trajectories and
+12 published launches at standard speed. Reviewed observation and
+grant ordering, manifests, 16 deployments, 1,435 unit and 96 integration
+passes without skips. Preserved other assets. Previewed and removed
+138 scratch files (70,364,620 bytes) after workers exited. S115 closed
+under standing approval. T594 remains open for Setup readiness.
