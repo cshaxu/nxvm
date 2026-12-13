@@ -6,6 +6,7 @@
 typedef struct t_dma {
     x86_dma *device;
     struct {
+        lib_bool cascade_idle;
         lib_u8 page[VDMA_CHANNEL_COUNT];
         lib_u8 page_spare[8];
         lib_u8 page_scratch[16];

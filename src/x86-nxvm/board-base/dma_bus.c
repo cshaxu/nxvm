@@ -27,11 +27,17 @@ static void x86_nxvm_board_dma_controller_reset(t_dma *dma)
 
 static void x86_nxvm_board_dma_update_cascade(t_dma *primary)
 {
-    x86_dma_signals signals;
+    const x86_dma_signals first = x86_dma_get_signals(primary->device);
+    const lib_bool request = first.enabled &&
+        (first.requests || first.active_channel < VDMA_CHANNEL_COUNT);
+    primary->data.cascade_idle = !request;
     if (primary->connect.peer->device == LIB_NULL) return;
-    signals = x86_dma_get_signals(primary->device);
-    x86_dma_set_request(primary->connect.peer->device, 0u,
-        signals.enabled && (signals.requests || signals.active_channel < 4u));
+    x86_dma_set_request(primary->connect.peer->device, 0u, request);
+    if (!request) {
+        const x86_dma_signals second = x86_dma_get_signals(primary->connect.peer->device);
+        primary->data.cascade_idle = !second.requests &&
+            second.active_channel == VDMA_CHANNEL_COUNT;
+    }
 }
 
 static t_dma *dma_controller(t_dma *primary, lib_u16 port_id)
@@ -474,6 +480,9 @@ lib_bool x86_nxvm_board_dma_has_pending_request(const x86_nxvm_board_dma_bus *bu
 {
     lib_bool cascade_request = LIB_TRUE;
     if (bus == LIB_NULL || bus->primary.device == LIB_NULL) return LIB_FALSE;
+    /* A write, DRQ change or service step refreshes the idle proof.
+     * During active service a callback may observe live channel changes. */
+    if (bus->primary.data.cascade_idle) return LIB_FALSE;
     if (bus->secondary.device != LIB_NULL) {
         const x86_dma_signals second = x86_dma_get_signals(bus->secondary.device);
         if (!second.enabled) return LIB_FALSE;

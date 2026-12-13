@@ -1031,6 +1031,11 @@ lib_i32 main(void)
     x86_nxvm_test_dma_write_channel2(machine, 0x1a00u, 0u, 0u, 0x86u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
+    lib_test_assert(!x86_nxvm_board_dma_has_pending_request(bus));
+    x86_nxvm_board_dma_request_assert(bus, &binding);
+    lib_test_assert(x86_nxvm_board_dma_has_pending_request(bus));
+    x86_nxvm_board_dma_request_deassert(bus, &binding);
+    lib_test_assert(!x86_nxvm_board_dma_has_pending_request(bus));
     x86_nxvm_board_dma_request_assert(bus, &binding);
     lib_test_assert(x86_nxvm_board_dma_has_pending_request(bus));
     x86_nxvm_board_dma_advance_transaction(bus, machine, 1u);
