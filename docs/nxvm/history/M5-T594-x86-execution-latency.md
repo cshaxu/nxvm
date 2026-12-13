@@ -2177,3 +2177,12 @@ approval. T594 remains open.
 [Study](../etc/evidence/t594-s107-pit.md) selected B on both widths.
 No release change. Cleaned 12 files (458,162 bytes). S107 closed
 under standing approval. T594 remains open.
+
+## S108 PIT deadline delivery
+
+[Release evidence](../etc/evidence/t594-s108-pit.md). Shared 2b84dbccd,
+PC 61caa94af, MyNES e3722b155, MyRaidenII fa1835204. Both widths
+passed all 1435 unit and 96 integration cases. DeskPro Turbo x64
+body prompt observed at 60172 ms versus 63484 ms in one pair.
+Cleaned 35 files (4,053,402 bytes). S108 closed under standing
+approval. T594 remains open.
