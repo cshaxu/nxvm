@@ -2284,3 +2284,13 @@ identical guest outcomes. Selected the short branch simplification for
 S120, rejected the parity variant. Previewed and cleared 91 files
 (33,366,270 bytes) after worker exit. No production or asset changes.
 S119 closed under standing approval. T594 remains open.
+
+## S120 - Checked short branches
+
+[Review](../etc/evidence/t594-s120-loop.md) and [receipts](../etc/evidence/t594-s120-loop.json).
+Integrated S119 B. Verified non-PGO fixed work, both regenerated profiles,
+all 16 released identities, 1,435 unit and 96 integration passes without
+skips. All twelve standard-speed Setup runs accepted one Enter. Reviewed
+actual changes and retained non-EXE assets. Previewed and removed 114
+scratch files (28,256,937 bytes) after worker exit. S120 closed under
+standing approval. T594 remains open.

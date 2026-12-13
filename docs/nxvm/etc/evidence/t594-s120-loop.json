@@ -1,0 +1,1259 @@
+{
+  "base": "fb13516e2",
+  "source": "7bc95bf54",
+  "sources": {
+    "src/x86-core/MANIFEST.sha256": "68e606e52482ab0de3a304794761762f55376547c59e710511bb65c442bf430b",
+    "src/x86-core/cpu/cpu_instructions.c": "c1e5084cd2cd62698a950ad2ff205bdd3774b8c0421b1b49e81f073f6f6bd75d"
+  },
+  "steps": [
+    {
+      "name": "x64-plain",
+      "status": 0,
+      "seconds": 6.67,
+      "log_sha256": "8076e3574793c37bbaa2690e76191c360f4b294d7614237fa0085856dec76083"
+    },
+    {
+      "name": "x64-focused-build",
+      "status": 0,
+      "seconds": 24.17,
+      "log_sha256": "cc52e4aa2ef26d9d94ecf1e9f84bbcc671f139016eb353165a693dd39ac1ac72"
+    },
+    {
+      "name": "x64-focused",
+      "status": 0,
+      "seconds": 6.84,
+      "log_sha256": "73db38d5374bb76908b78d65ed39cf510b88d9da53911d57eee17b1305aa6004",
+      "tests": 6,
+      "junit": "099836c4c0e741c5d21c84503429aa1301e95122d2930e2c61a4b8e1f56d609b",
+      "bad": []
+    },
+    {
+      "name": "x64-train",
+      "status": 0,
+      "seconds": 69.98,
+      "log_sha256": "69c1970dc28a8353c8512842d23cfb997df565f20ba27ba1dd493c66eb43b3ef"
+    },
+    {
+      "name": "x64-feedback",
+      "status": 0,
+      "seconds": 6.86,
+      "log_sha256": "9e19a7c1b9008eaec8396e13c2514d12e8fc4a568b91c01996af8e4168d46b5d"
+    },
+    {
+      "name": "x86-plain",
+      "status": 0,
+      "seconds": 7.3,
+      "log_sha256": "04a48e0de7ceac352171acb1b2878c90d17109f7bfac980d6a85defc9cacb0df"
+    },
+    {
+      "name": "x86-focused-build",
+      "status": 0,
+      "seconds": 26.78,
+      "log_sha256": "2e7b4d5ef9521b2a94d8539138af2be409cad32d29208bf73885685c512ebcd7"
+    },
+    {
+      "name": "x86-focused",
+      "status": 0,
+      "seconds": 7.32,
+      "log_sha256": "8bd3f5d8b2b371dc9d4884d787d1beef1e254142b34989ccffd89ed2a1590e97",
+      "tests": 6,
+      "junit": "6e83ed40f19ceda4a7813b6be2f268d94a586a0cab69121eef0e547346b7caa9",
+      "bad": []
+    },
+    {
+      "name": "x86-train",
+      "status": 0,
+      "seconds": 77.78,
+      "log_sha256": "f8017fca43e5354623b9e0b8b5ef144a519dfc2ef57171a78739a0776b0cac6b"
+    },
+    {
+      "name": "x86-feedback",
+      "status": 0,
+      "seconds": 6.76,
+      "log_sha256": "8d3bbe971e84d12dcc5968511de45ecb097c4e1616961d665a42363aa16989db"
+    },
+    {
+      "name": "publish",
+      "status": 0,
+      "seconds": 543.17,
+      "log_sha256": "86636174a1d3130ab9eb7f6c291663b1a0bae221d155d5606d787be886b44ff7"
+    },
+    {
+      "name": "x64-build",
+      "status": 0,
+      "seconds": 140.66,
+      "log_sha256": "f9fcd1c3d8c6ed1ff6c23dee2332453f535ed40b43f77a4274decae4ab5ff506",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x64-unit",
+      "status": 0,
+      "seconds": 291.74,
+      "log_sha256": "d5e8ad04ead26be78981439e29335c79f816cffb3b0085ede5ac747b9dbc2752",
+      "tests": 718,
+      "junit": "7f84bd41b95518fb6c91ba43af5e266195649632ab673d733c4ca977a77316a6",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x64-integration",
+      "status": 0,
+      "seconds": 124.94,
+      "log_sha256": "f0852988d4c8aa9590e51025c5858225e95a773738e7ea173c936226fb6cd80b",
+      "tests": 48,
+      "junit": "765b558861563071702f6616b55d45cb2ab8c78f6bb84f0ae0d3b005d87bb8d6",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x86-build",
+      "status": 0,
+      "seconds": 150.63,
+      "log_sha256": "1fa57b2abce770c04a7058dac8d9e754f2acc2199e8f1dd2fa32ce45bdfb4df3",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x86-unit",
+      "status": 0,
+      "seconds": 114.5,
+      "log_sha256": "49520b2a16083568104551a8a501356d4377d2a04326ff3093c0e4835543fb8c",
+      "tests": 717,
+      "junit": "f6a3ca639f529fef50a2352026e9357198fa4d8dee2abacb91b452296c18b3f5",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x86-integration",
+      "status": 0,
+      "seconds": 158.18,
+      "log_sha256": "28e0ff2f1093d2838fc0f7d5b29e2861cdaf0560d96c69cb3c6d0e5fc9ad9466",
+      "tests": 48,
+      "junit": "28a29bd08d681408f4191e1670631c3e0589379331ab1c25afc56ac301d62cd9",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ]
+    }
+  ],
+  "profiles": {
+    "x64": {
+      "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "8d9142f3f82bd2ed1475db691834e90995d2c6705268384dce2ce6cda8db6dc8",
+      "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "c95b1d738586c9494405da8f32b1cac96b60771b02a96b9bb04ebdc041a0f8bb"
+    },
+    "x86": {
+      "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "fa0db83f042ce78e030639c02325a0713379ae69363c6cdc74dd5eba559f600e",
+      "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "7bce1c505ff29d1bb653cc5b62658dc98d8e133d74111c88a829be8f47945a7a"
+    }
+  },
+  "matrix": {
+    "x64": 497,
+    "x86": 497
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "5e9e69717f1beaba5c916006e06aaa76b521be151cd5bdc201e48bb06a627323",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "0e8efa245a751a1c1c211c956c18b80a84a4236a168583b57f5b3ced4133fc43",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "3a24291399c1a32f5787f06756c8003c1323c0e095fa321ccdab6e7437dd70ab",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "dafb007c6fbc96828f1da5f754d83ba14abe5dcae397161dbeeba830e8537ed4",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "83b177c0825ae0386a3c1805120ca5ac3dfa24777be8664a112509fcd3420ddc",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "92b8a3ed1dfb991a1839e00bbb4f983e410d8612a02f9baca1fab00557aa79e4",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "2a9390fe5049abe972fe5ea95bf7d7af5c6107ce7fa5bf76bf5f5cbb9cf9322c",
+      "machine": 34404,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "481668e89db2237d207089bfde4bdad7486d38de3b9ee398d73e72cc822c36ea",
+      "machine": 332,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "8549b1e246982e510084c4583e51dfe18b1ed10055019e2ad5ad56acfcb616c7",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "58c96df66c786f899db0eafe2d14085551343fbf3d63881d3f91186febcddbde",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "3205ff844c14921e9e4c2101e52a9ffd902f578dfdc01bc762d382f3c146d192",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "ef1131ad6da52853aeb5776ed2ceef366c1c39068e254510e9b253e83086492c",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "386f1e27acd793808784c43818ba9e7e0318ca1a3b43cc8be5445da8e6e67270",
+      "machine": 34404,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "92612873d9c5bd2e9a747a2ba819dd28cc5f6517ea7d7d8ea2513fe198494c71",
+      "machine": 332,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "5ad82b1d92aafc00820833c103e07e5560fa811abb2d6c0e3c3e7d5edc7f860f",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "3b285709f3c58032ef41ae918c1a080b8b2f3febe6a5b4db7b413d46e8c37492",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    }
+  ],
+  "preserved_non_exe": 40,
+  "setup": {
+    "my5160-x64-A": {
+      "defaults_ms": 422,
+      "stable_ms": 35312,
+      "confirmed_ms": 36328,
+      "output": "90eaf676795c9ebf5a921ff248e1b5f9e1fbc179dd19725474b804619d7de0f4",
+      "exe": "bb3d1a2e9416bf764a75ce8f454f77b667abfa3673856f9421c372e355e8f6bb",
+      "marks": {
+        "KB": [
+          3672,
+          6810377939
+        ],
+        "Setup is determining": [
+          32734,
+          57774591175
+        ],
+        "F1": [
+          35062,
+          61778126847
+        ],
+        "ENTER=Continue": [
+          35062,
+          61778523452
+        ],
+        "Welcome to": [
+          35093,
+          61837214235
+        ],
+        "To continue Setup, press ENTER.": [
+          35312,
+          62241826186
+        ]
+      }
+    },
+    "my5160-x64-B": {
+      "defaults_ms": 454,
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "output": "efba8069c11a0aabea6f21e92fb07fccad22dfc24fa0e44741d61a3766d64955",
+      "exe": "5e9e69717f1beaba5c916006e06aaa76b521be151cd5bdc201e48bb06a627323",
+      "marks": {
+        "KB": [
+          3656,
+          6591202537
+        ],
+        "Setup is determining": [
+          32734,
+          60203162688
+        ],
+        "F1": [
+          35031,
+          64527425434
+        ],
+        "ENTER=Continue": [
+          35031,
+          64527842598
+        ],
+        "Welcome to": [
+          35062,
+          64587983876
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          65030420234
+        ]
+      }
+    },
+    "my5160-x86-A": {
+      "defaults_ms": 469,
+      "stable_ms": 35281,
+      "confirmed_ms": 36281,
+      "output": "0cc6737d024296e3fef738fbe8ffa2cabf41efc24631886745b58b75c071b73c",
+      "exe": "f1a6ecfdf1ca949bd7fa061b9f9016bcc14310a9b1a5b71e8c603ba182572839",
+      "marks": {
+        "KB": [
+          3656,
+          6743282361
+        ],
+        "Setup is determining": [
+          32719,
+          61281081006
+        ],
+        "F1": [
+          35031,
+          65709344897
+        ],
+        "ENTER=Continue": [
+          35031,
+          65709941302
+        ],
+        "Welcome to": [
+          35062,
+          65766626705
+        ],
+        "To continue Setup, press ENTER.": [
+          35281,
+          66168190587
+        ]
+      }
+    },
+    "my5160-x86-B": {
+      "defaults_ms": 454,
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "output": "c8ca88139416420192129de1799b22bca7dd8298be7c03279e4ddffe11b6c10a",
+      "exe": "0e8efa245a751a1c1c211c956c18b80a84a4236a168583b57f5b3ced4133fc43",
+      "marks": {
+        "KB": [
+          3656,
+          6024709588
+        ],
+        "Setup is determining": [
+          32719,
+          54096979105
+        ],
+        "F1": [
+          35047,
+          58370886579
+        ],
+        "ENTER=Continue": [
+          35047,
+          58371262625
+        ],
+        "Welcome to": [
+          35078,
+          58428650222
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          58835920259
+        ]
+      }
+    },
+    "my5170-x64-A": {
+      "defaults_ms": 218,
+      "stable_ms": 20375,
+      "confirmed_ms": 21375,
+      "output": "3c2e0458c9794423e187deb98b9513a14900c7c47aa4df57f60e0bfd3296ce0b",
+      "exe": "9656810c5e9ccdcf4b9021d93393cab2f8a15c8ce4e2110e096e47698e40726d",
+      "marks": {
+        "KB": [
+          1000,
+          1928837002
+        ],
+        "Setup is determining": [
+          19141,
+          36345373296
+        ],
+        "F1": [
+          20297,
+          38457341306
+        ],
+        "ENTER=Continue": [
+          20297,
+          38457740705
+        ],
+        "Welcome to": [
+          20328,
+          38517245661
+        ],
+        "To continue Setup, press ENTER.": [
+          20375,
+          38608779426
+        ]
+      }
+    },
+    "my5170-x64-B": {
+      "defaults_ms": 187,
+      "stable_ms": 19812,
+      "confirmed_ms": 20812,
+      "output": "aaa55ed9dc8018a78ab11639220e1aca94aee5b0a8b399205b4dc669ec0e2963",
+      "exe": "3a24291399c1a32f5787f06756c8003c1323c0e095fa321ccdab6e7437dd70ab",
+      "marks": {
+        "KB": [
+          1015,
+          1913006519
+        ],
+        "Setup is determining": [
+          18515,
+          35945855908
+        ],
+        "F1": [
+          19703,
+          38248730309
+        ],
+        "ENTER=Continue": [
+          19703,
+          38249098770
+        ],
+        "Welcome to": [
+          19734,
+          38308956008
+        ],
+        "To continue Setup, press ENTER.": [
+          19812,
+          38405406113
+        ]
+      }
+    },
+    "my5170-x86-A": {
+      "defaults_ms": 344,
+      "stable_ms": 31016,
+      "confirmed_ms": 32016,
+      "output": "544ec55201aac3848167911cbff4a8e62d23db3e8ab609c04576e07aff4cf687",
+      "exe": "513eba3b0821d1d2b29d4e0b1580ff7245127a7e26e2fbfa6c059bf50ac52e45",
+      "marks": {
+        "KB": [
+          1453,
+          2799682399
+        ],
+        "Setup is determining": [
+          29234,
+          56167983073
+        ],
+        "F1": [
+          30859,
+          59286457614
+        ],
+        "ENTER=Continue": [
+          30859,
+          59286817892
+        ],
+        "Welcome to": [
+          30891,
+          59343611477
+        ],
+        "To continue Setup, press ENTER.": [
+          31016,
+          59586230667
+        ]
+      }
+    },
+    "my5170-x86-B": {
+      "defaults_ms": 266,
+      "stable_ms": 28078,
+      "confirmed_ms": 29078,
+      "output": "1696a129ab1d6d326dedde66e956df7f425847da9dba8d29a6150ac41852933e",
+      "exe": "dafb007c6fbc96828f1da5f754d83ba14abe5dcae397161dbeeba830e8537ed4",
+      "marks": {
+        "KB": [
+          1391,
+          2671998674
+        ],
+        "Setup is determining": [
+          26422,
+          50967923876
+        ],
+        "F1": [
+          27953,
+          53937212828
+        ],
+        "ENTER=Continue": [
+          27953,
+          53937639972
+        ],
+        "Welcome to": [
+          27985,
+          53994851719
+        ],
+        "To continue Setup, press ENTER.": [
+          28078,
+          54177745989
+        ]
+      }
+    },
+    "mydeskpro386-x64-A": {
+      "defaults_ms": 219,
+      "stable_ms": 61421,
+      "confirmed_ms": 62421,
+      "output": "0939eccd0f0dfbe808f7e95b2ce2128ecaa8e92a29f277fd41b3993ce7a8e132",
+      "exe": "21fa947c445290ba2c387f741d8944e7aefccd3a2769e951ddcb7a4f013d4344",
+      "marks": {
+        "KB": [
+          20109,
+          37975036536
+        ],
+        "Setup is determining": [
+          59531,
+          113409355775
+        ],
+        "Welcome to": [
+          61328,
+          116968003821
+        ],
+        "F1": [
+          61421,
+          117150506487
+        ],
+        "To continue Setup, press ENTER.": [
+          61421,
+          117150948601
+        ]
+      }
+    },
+    "mydeskpro386-x64-B": {
+      "defaults_ms": 234,
+      "stable_ms": 61328,
+      "confirmed_ms": 62328,
+      "output": "2132571ea970167ba6f01b2523ad3e3b922b7d34851a6bb6de8af06a75aa6152",
+      "exe": "83b177c0825ae0386a3c1805120ca5ac3dfa24777be8664a112509fcd3420ddc",
+      "marks": {
+        "KB": [
+          19156,
+          37132577902
+        ],
+        "Setup is determining": [
+          59344,
+          114575657087
+        ],
+        "Welcome to": [
+          61219,
+          118246731786
+        ],
+        "F1": [
+          61297,
+          118399323984
+        ],
+        "To continue Setup, press ENTER.": [
+          61328,
+          118459246301
+        ]
+      }
+    },
+    "mydeskpro386-x86-A": {
+      "defaults_ms": 360,
+      "stable_ms": 88203,
+      "confirmed_ms": 89203,
+      "output": "95ad31c854aff337a7ca0220e027b623553aaec355ca39fbb7f92a2aec12f46a",
+      "exe": "2f41c8dca97a7761a50af3f9f8d75ee7d4405487af8c953764dff1f0134e6d2c",
+      "marks": {
+        "KB": [
+          28718,
+          55294789751
+        ],
+        "Setup is determining": [
+          84828,
+          160406842510
+        ],
+        "Welcome to": [
+          88015,
+          166463712877
+        ],
+        "F1": [
+          88156,
+          166761832841
+        ],
+        "To continue Setup, press ENTER.": [
+          88203,
+          166822407642
+        ]
+      }
+    },
+    "mydeskpro386-x86-B": {
+      "defaults_ms": 266,
+      "stable_ms": 85812,
+      "confirmed_ms": 86812,
+      "output": "4daa4b8893ca0f05c5bbfbcdc4784922ad12a5b39502306d95130282b90131a2",
+      "exe": "92b8a3ed1dfb991a1839e00bbb4f983e410d8612a02f9baca1fab00557aa79e4",
+      "marks": {
+        "KB": [
+          28234,
+          53916204333
+        ],
+        "Setup is determining": [
+          83062,
+          159910260612
+        ],
+        "Welcome to": [
+          85671,
+          164955415944
+        ],
+        "F1": [
+          85781,
+          165167090947
+        ],
+        "To continue Setup, press ENTER.": [
+          85812,
+          165225812077
+        ]
+      }
+    }
+  },
+  "mixed": {
+    "x64": {
+      "outcomes": {
+        "65535-1-0": [
+          2,
+          1,
+          4,
+          0,
+          0,
+          33,
+          149056100,
+          4117,
+          2882404351,
+          130,
+          128
+        ],
+        "65535-1-1": [
+          2,
+          1,
+          2,
+          0,
+          0,
+          13,
+          4196238891,
+          4117,
+          2882404351,
+          130,
+          128
+        ],
+        "65535-255-0": [
+          2542,
+          255,
+          2544,
+          0,
+          0,
+          15527,
+          1360828284,
+          4117,
+          2882404097,
+          130,
+          128
+        ],
+        "65535-255-1": [
+          2542,
+          255,
+          1018,
+          0,
+          0,
+          8649,
+          1043158523,
+          4117,
+          2882404097,
+          130,
+          128
+        ],
+        "65535-65535-0": [
+          655087,
+          65535,
+          655344,
+          0,
+          0,
+          4000157,
+          863932760,
+          4117,
+          2882338817,
+          130,
+          128
+        ],
+        "65535-65535-1": [
+          655087,
+          65535,
+          262393,
+          0,
+          0,
+          2228679,
+          3824984105,
+          4117,
+          2882338817,
+          130,
+          128
+        ],
+        "65535-0-0": [
+          655095,
+          65535,
+          655348,
+          0,
+          0,
+          4000173,
+          1928786234,
+          4117,
+          2882338816,
+          2,
+          0
+        ],
+        "65535-0-1": [
+          655095,
+          65535,
+          262394,
+          0,
+          0,
+          2228696,
+          573711975,
+          4117,
+          2882338816,
+          2,
+          0
+        ]
+      },
+      "samples": [
+        [
+          "A",
+          [
+            312190164,
+            391089063,
+            418738051,
+            292489046,
+            277325242,
+            276693101
+          ],
+          [
+            212209731,
+            211197359,
+            280812855,
+            330285906,
+            272807292,
+            269019485
+          ]
+        ],
+        [
+          "B",
+          [
+            417593153,
+            276276532,
+            283482706,
+            276491717,
+            281219031,
+            295982447
+          ],
+          [
+            220501905,
+            211616722,
+            216663209,
+            212411323,
+            212990767,
+            215411927
+          ]
+        ],
+        [
+          "B",
+          [
+            287583677,
+            280328019,
+            286483885,
+            280471725,
+            282873319,
+            287308028
+          ],
+          [
+            217386956,
+            216566001,
+            212301143,
+            214505133,
+            215756615,
+            211721709
+          ]
+        ],
+        [
+          "A",
+          [
+            293085247,
+            281704461,
+            281230807,
+            280076931,
+            279045984,
+            287006841
+          ],
+          [
+            215884362,
+            211269208,
+            212968216,
+            211574405,
+            217309509,
+            211876802
+          ]
+        ],
+        [
+          "B",
+          [
+            290389257,
+            283368727,
+            279501080,
+            283365937,
+            279375727,
+            295540934
+          ],
+          [
+            327259952,
+            275068760,
+            245117784,
+            219594129,
+            275622449,
+            251366055
+          ]
+        ],
+        [
+          "A",
+          [
+            332248169,
+            379891706,
+            318080956,
+            288596644,
+            305525925,
+            286964924
+          ],
+          [
+            223462572,
+            211615319,
+            211395763,
+            214483372,
+            208688384,
+            213102340
+          ]
+        ],
+        [
+          "A",
+          [
+            281982092,
+            281461147,
+            282560146,
+            277208869,
+            294690841,
+            303737707
+          ],
+          [
+            234106651,
+            213878980,
+            216936861,
+            208176410,
+            212359227,
+            219517681
+          ]
+        ],
+        [
+          "B",
+          [
+            310799551,
+            350289419,
+            357258851,
+            434495269,
+            426098685,
+            463918304
+          ],
+          [
+            240165108,
+            224212473,
+            210928100,
+            213204134,
+            212733879,
+            210163228
+          ]
+        ]
+      ],
+      "binaries": {
+        "A": "dd8c079b77f6145af1cb040c9ef89b6636ca7f3b57c1dcba82a50141901bb41b",
+        "B": "3d407ddb4837a1c9b139a4222c10cfe85d9f8242f4dc3f95822a84ca6c75cfe5"
+      },
+      "order": "ABBABAAB"
+    },
+    "x86": {
+      "outcomes": {
+        "65535-1-0": [
+          2,
+          1,
+          4,
+          0,
+          0,
+          33,
+          149056100,
+          4117,
+          2882404351,
+          130,
+          128
+        ],
+        "65535-1-1": [
+          2,
+          1,
+          2,
+          0,
+          0,
+          13,
+          4196238891,
+          4117,
+          2882404351,
+          130,
+          128
+        ],
+        "65535-255-0": [
+          2542,
+          255,
+          2544,
+          0,
+          0,
+          15527,
+          1360828284,
+          4117,
+          2882404097,
+          130,
+          128
+        ],
+        "65535-255-1": [
+          2542,
+          255,
+          1018,
+          0,
+          0,
+          8649,
+          1043158523,
+          4117,
+          2882404097,
+          130,
+          128
+        ],
+        "65535-65535-0": [
+          655087,
+          65535,
+          655344,
+          0,
+          0,
+          4000157,
+          863932760,
+          4117,
+          2882338817,
+          130,
+          128
+        ],
+        "65535-65535-1": [
+          655087,
+          65535,
+          262393,
+          0,
+          0,
+          2228679,
+          3824984105,
+          4117,
+          2882338817,
+          130,
+          128
+        ],
+        "65535-0-0": [
+          655095,
+          65535,
+          655348,
+          0,
+          0,
+          4000173,
+          1928786234,
+          4117,
+          2882338816,
+          2,
+          0
+        ],
+        "65535-0-1": [
+          655095,
+          65535,
+          262394,
+          0,
+          0,
+          2228696,
+          573711975,
+          4117,
+          2882338816,
+          2,
+          0
+        ]
+      },
+      "samples": [
+        [
+          "B",
+          [
+            348013783,
+            342837357,
+            381567135,
+            359013540,
+            377263557,
+            350360675
+          ],
+          [
+            277223643,
+            280652371,
+            280089303,
+            274214069,
+            277509472,
+            273067570
+          ]
+        ],
+        [
+          "A",
+          [
+            360082194,
+            356918129,
+            344893231,
+            347506192,
+            343171081,
+            347561880
+          ],
+          [
+            281925020,
+            279029624,
+            280825816,
+            277031623,
+            302778830,
+            340284468
+          ]
+        ],
+        [
+          "A",
+          [
+            421973563,
+            408546274,
+            389471099,
+            358434297,
+            402328131,
+            365107526
+          ],
+          [
+            281901070,
+            292655714,
+            278756376,
+            289204025,
+            278468933,
+            282918429
+          ]
+        ],
+        [
+          "B",
+          [
+            362629075,
+            351169251,
+            350895798,
+            349774849,
+            348490233,
+            354958461
+          ],
+          [
+            290660312,
+            273990517,
+            289854728,
+            276196694,
+            279247990,
+            310972615
+          ]
+        ],
+        [
+          "A",
+          [
+            405426722,
+            362936471,
+            478289102,
+            473397912,
+            404266643,
+            404970838
+          ],
+          [
+            282304856,
+            283181903,
+            278837407,
+            288765116,
+            280162555,
+            277353984
+          ]
+        ],
+        [
+          "B",
+          [
+            347491223,
+            342433348,
+            356585205,
+            346319379,
+            350294010,
+            351210572
+          ],
+          [
+            284994865,
+            275478339,
+            401349688,
+            281606456,
+            352542309,
+            296347711
+          ]
+        ],
+        [
+          "B",
+          [
+            396036733,
+            445028553,
+            412454236,
+            379306263,
+            350931935,
+            347159681
+          ],
+          [
+            272835236,
+            275970348,
+            275089715,
+            277028428,
+            273386729,
+            277827633
+          ]
+        ],
+        [
+          "A",
+          [
+            342636151,
+            344903015,
+            342291657,
+            348550905,
+            377013465,
+            390783466
+          ],
+          [
+            299930939,
+            279467539,
+            290080488,
+            277116258,
+            281615838,
+            279033812
+          ]
+        ]
+      ],
+      "binaries": {
+        "A": "63dd9727d40e4dd8670b4a7b67a67802c68f5f8972a167c427ef47b72b8ad1f8",
+        "B": "7be2358b1745f6667d716de8305696c8a96a59591f6658d3279dcbe5c1b05414"
+      },
+      "order": "BAABABBA"
+    }
+  },
+  "speed": "standard",
+  "media": {
+    "fdd_360k_msdos_500.img": "de271368874209c07a2fc25c81c17529d4bdd7718b2731b86c49a2da923a256e",
+    "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde",
+    "hdd_40m_deskpro_386_blank.img": "2bbc68e612a72290a5181e070494a7580cbece1f528f92f009a269dc05819e73"
+  },
+  "probes": {
+    "pair.c": "8d077fbf231f928e99527ec5046b971a79b8bcc132029082ee1e4c32d3cdfc5e",
+    "pair.py": "e2ac66d5ba3d150e9e754e27e47fae80a1093de624addec7b996a561d3baa55a",
+    "bench.c": "3a8797c57ec103755b3aab23eb3c1011b7e462921d32b2d33d8c7f13116aef7d",
+    "mixed.py": "6afe906f3cbde99b81e9e48a82518a9f5a427ffdd82dfb353f34c382d17419b5",
+    "qual.py": "58d1ce3b7ef937342c56ff8878bfa4d35e055033fc8a7d85185bc8133615ea94"
+  },
+  "commits": [
+    "0ffd46605 MyRaidenII M5 T594 S120 P5: Publish both releases with the updated X86 Core",
+    "607e09bf5 MyNES M5 T594 S120 P4: Refresh both release artifacts",
+    "fadc619e9 NXVM M5 T594 S120 P3: Publish six PC pairs with checked short branches",
+    "7bc95bf54 Shared M5 T594 S120 P2: reuse checked short jumps and resolve LOOP count width once",
+    "f0a02dcef NXVM M5 T594 S120 P1: Admit short branch integration and standard-speed validation"
+  ]
+}
