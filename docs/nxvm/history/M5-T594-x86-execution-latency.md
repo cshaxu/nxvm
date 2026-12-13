@@ -2380,3 +2380,14 @@ S128 closed under standing approval. T594 remains open.
 concurrent boot variability and selected indexed string and port dispatch. No production
 change. Checked subprocess exit, previewed and removed 77 files
 (95,152,044 bytes). S129 closed under standing approval. T594 remains open.
+
+## S130 - String and port timing
+
+[Review](../etc/evidence/t594-s130-classification.md) and
+[receipts](../etc/evidence/t594-s130-classification.json). Shared
+bc0288b9e matches S129. All 16 artifacts verified, 1,435 unit
+and 96 integration cases passed. Retained the smaller implementation.
+Serial Setup averages increased despite the neutral to slightly lower
+within-image preboot cycles. Carry attribution into S131. Verified
+process exit, preview and removal of 101 files (59,563,951 bytes).
+S130 closed under standing approval. T594 remains open.
