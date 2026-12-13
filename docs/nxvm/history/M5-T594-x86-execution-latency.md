@@ -2088,3 +2088,10 @@ Both widths passed board and data checks, private Windows movement
 and independent release boot checks. Published MyOB300 in 492a526a3.
 Removed 1,136 temporary files (288,227,727 bytes). S95 closed under
 standing approval. T594 remains open.
+
+## S96 Idle board dispatch and HP mouse evidence
+
+[Review](../etc/evidence/t594-s96-idle.md) in c6c9e713f. Fixed the
+desktop capture handoff. Four completed Windows runs shared 380 matching
+blocks. Retain S95 motion delivery. Removed 358 temporary files
+(188,359,752 bytes). S96 closed under standing approval. T594 remains open.
