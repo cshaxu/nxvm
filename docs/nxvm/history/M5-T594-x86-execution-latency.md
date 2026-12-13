@@ -2408,3 +2408,13 @@ files (73,576,767 bytes). S131 closed under standing approval. T594 remains open
 port path after dual-width layout controls and evaluator comparisons.
 Checked task exit, previewed and removed 74 files (48,922,227 bytes).
 No production changes. S132 closed under standing approval. T594 remains open.
+
+## S133 - Scalar port timing
+
+[Review](../etc/evidence/t594-s133-port.md) and
+[receipts](../etc/evidence/t594-s133-port.json). Shared
+90a5984e3 matches S132. All 16 artifacts verified, 1,435 unit
+and 96 integration cases passed. Retained the smaller implementation.
+Serial Setup differences reversed by order. Verified task exit,
+preview and removal of 66 files (15,847,631 bytes).
+S133 closed under standing approval. T594 remains open.

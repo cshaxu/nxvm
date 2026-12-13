@@ -177,6 +177,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S131 | Release boot attribution | Investigate S130 x64 elapsed and Enter differences. Separate identical-image variation, firmware work, DOS load and input latency on standard-speed serial controls. |
 | S132 | Scalar port timing and linked layout | Separate real-mode port form selection from protected permission checks. Test fixed work before feedback, isolate linked layout effects and require standard speed throughout. |
 | S133 | Scalar port timing delivery | Publish S132 with the existing cached graphs, verify all receivers and compare serial standard-speed DeskPro Setup. |
+| S134 | Shared execution costs | Rank repeated CPU and device service work using S125 and S131 traces and current fixed-work controls before more local tuning. Preserve every observable boundary. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
