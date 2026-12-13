@@ -1646,12 +1646,12 @@ void x86_hdc_reset(x86_hdc *hdc)
     }
 }
 
-void x86_hdc_advance_at(x86_hdc *hdc, lib_u64 now)
+/* Keep command processing off the idle advance stack. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((noinline))
+#endif
+static void x86_hdc_service(x86_hdc *hdc)
 {
-    if (hdc == LIB_NULL || now < hdc->data.elapsed_ticks) return;
-    hdc->data.elapsed_ticks = now;
-    if (hdc->data.next_service_tick != 0u &&
-        hdc->data.elapsed_ticks < hdc->data.next_service_tick) return;
     hdc->data.next_service_tick = 0u;
     if (x86_hdc_is_xebec_xt(hdc) &&
         hdc->xebec.phase == X86_XEBEC_PHASE_PENDING_COMMAND) {
@@ -1673,7 +1673,17 @@ void x86_hdc_advance_at(x86_hdc *hdc, lib_u64 now)
     }
 }
 
-
+void x86_hdc_advance_at(x86_hdc *hdc, lib_u64 now)
+{
+    if (hdc == LIB_NULL || now < hdc->data.elapsed_ticks) return;
+    hdc->data.elapsed_ticks = now;
+    if (now < hdc->data.next_service_tick) return;
+    /* A zero-delay command can be due at tick zero on either protocol. */
+    if (hdc->data.next_service_tick == 0u &&
+        hdc->data.phase == X86_HDC_PHASE_IDLE &&
+        hdc->xebec.phase != X86_XEBEC_PHASE_PENDING_COMMAND) return;
+    x86_hdc_service(hdc);
+}
 
 lib_status x86_hdc_next_due_tick(const x86_hdc *hdc,
     lib_u64 *out_due_tick)
