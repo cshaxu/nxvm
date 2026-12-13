@@ -2227,3 +2227,12 @@ receipts. No change to the product queue, speed policy or public API.
 Preserved all non-EXE assets. After both workers exited, previewed and
 removed 36 scratch files (884,997 bytes). S113 closed under standing
 approval. T594 remains open for the S114 wait-service study.
+
+## S114 External wait service attribution
+
+[Study](../etc/evidence/t594-s114-service.md) and [cycles](../etc/evidence/t594-s114-service.json)
+cover 18 standard-speed runs with matching S112 checkpoints. Reviewed
+the packet, timing methodology, guest trajectory, callback boundaries,
+assets and scope. No production or deployment changes. After workers
+exited, previewed and removed 78 files (52,302,087 bytes). Research
+closed under standing approval. S115 takes the scheduler reductions.
