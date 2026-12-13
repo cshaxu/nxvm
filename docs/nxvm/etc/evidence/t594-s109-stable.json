@@ -1,0 +1,718 @@
+{
+  "releases": {
+    "A": "b518a2c46",
+    "B": "a287ba9bc"
+  },
+  "clock": "standard",
+  "probe": "f73a8f88551f020417b793c534083b3ed6997f6bedef23a99ac376fe97b3737e",
+  "runs": {
+    "my5160-x64-A": {
+      "exe": "233c4dc87b612b8c71fa28c396e71ff9075ae3d903f5b70705902e0d40553896",
+      "ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "log": "f03c8455f6dd5ea652c641867a10428719e7e0d30ebeeacb9650cfdf04ab1ec8",
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "next_ms": 78,
+      "same_after_enter": false,
+      "footer": true,
+      "defaults": true,
+      "marks": {
+        "KB": [
+          3656,
+          6533047725
+        ],
+        "Setup is determining": [
+          32735,
+          57610896019
+        ],
+        "ENTER=Continue": [
+          35031,
+          61623834848
+        ],
+        "F1": [
+          35063,
+          61673979760
+        ],
+        "Welcome to": [
+          35094,
+          61719186368
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          62087228216
+        ]
+      }
+    },
+    "my5160-x64-B": {
+      "exe": "34664e73b44de15b552e8c12028fdf73eeae659aa8891e04cc6b854e460a4227",
+      "ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "log": "d0b9c3591c17d22db89b15a2f8a9a8e266d76641e6bad64b5254e9de02553ac2",
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "next_ms": 47,
+      "same_after_enter": false,
+      "footer": true,
+      "defaults": true,
+      "marks": {
+        "KB": [
+          3672,
+          6487951058
+        ],
+        "Setup is determining": [
+          32719,
+          59371409984
+        ],
+        "F1": [
+          35031,
+          63717353840
+        ],
+        "ENTER=Continue": [
+          35031,
+          63717353840
+        ],
+        "Welcome to": [
+          35078,
+          63781647194
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          64198297427
+        ]
+      }
+    },
+    "my5160-x86-A": {
+      "exe": "a646da690a149be27d0865e68ba81d7d9847043018fe1d85cbd1a12a5eb61981",
+      "ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "log": "07cef38879bbfda51e0f1469d51ee1fe1ce4ab12d5a9773c068a365590cf0b65",
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "next_ms": 78,
+      "same_after_enter": false,
+      "footer": true,
+      "defaults": true,
+      "marks": {
+        "KB": [
+          3672,
+          6345346929
+        ],
+        "Setup is determining": [
+          32719,
+          60142927387
+        ],
+        "F1": [
+          35032,
+          64500272412
+        ],
+        "ENTER=Continue": [
+          35032,
+          64500683188
+        ],
+        "Welcome to": [
+          35063,
+          64559195928
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          64996029304
+        ]
+      }
+    },
+    "my5160-x86-B": {
+      "exe": "ec5365b513e00bae1e037ebe6c939b68d23e8bc5a487589e0ccff980f61cb6a4",
+      "ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "log": "cafb90a1622ef4bd740e080eae97a29b7326677f84cab2db475f6891a0251c24",
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "next_ms": 62,
+      "same_after_enter": false,
+      "footer": true,
+      "defaults": true,
+      "marks": {
+        "KB": [
+          3672,
+          6762084086
+        ],
+        "Setup is determining": [
+          32735,
+          59478416186
+        ],
+        "F1": [
+          35047,
+          63750916050
+        ],
+        "ENTER=Continue": [
+          35047,
+          63751276528
+        ],
+        "Welcome to": [
+          35078,
+          63817648117
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          64222624938
+        ]
+      }
+    },
+    "my5170-x64-A": {
+      "exe": "e6b72f8bd5c6c3a5ca5e7caa868b3606041323bf71219d806e00a65ecfa54b26",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "826d69d1fe967441b4499f877a6bc7cd6bf10c650644e949664652b99add63ef",
+      "stable_ms": 25453,
+      "confirmed_ms": 26453,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          1390,
+          2164272168
+        ],
+        "Setup is determining": [
+          24078,
+          42480717597
+        ],
+        "F1": [
+          25359,
+          44759360964
+        ],
+        "ENTER=Continue": [
+          25359,
+          44759831820
+        ],
+        "Welcome to": [
+          25390,
+          44818239566
+        ],
+        "To continue Setup, press ENTER.": [
+          25453,
+          44943222694
+        ]
+      }
+    },
+    "my5170-x64-B": {
+      "exe": "0e85e10021b3de291878e8eec08fa9e62d326c4a1ffcc670d748ef892825b24c",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "4de9037fdcccb87e6a6fc2e75b8e507aed1a2723c54133576712b55c757e1cd7",
+      "stable_ms": 19657,
+      "confirmed_ms": 20657,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          1016,
+          1863777984
+        ],
+        "Setup is determining": [
+          18547,
+          34201731397
+        ],
+        "F1": [
+          19594,
+          36238261787
+        ],
+        "ENTER=Continue": [
+          19594,
+          36238877154
+        ],
+        "Welcome to": [
+          19625,
+          36304637967
+        ],
+        "To continue Setup, press ENTER.": [
+          19657,
+          36369110360
+        ]
+      }
+    },
+    "my5170-x64-r-A": {
+      "exe": "e6b72f8bd5c6c3a5ca5e7caa868b3606041323bf71219d806e00a65ecfa54b26",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "cbc337955b60fb81fa0762994ff4055e4be84c0e0cdc2b3edad752b6c19c36e4",
+      "stable_ms": 18187,
+      "confirmed_ms": 19187,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          906,
+          1782932600
+        ],
+        "Setup is determining": [
+          17093,
+          33775841574
+        ],
+        "F1": [
+          18109,
+          35782269873
+        ],
+        "Welcome to": [
+          18109,
+          35782754102
+        ],
+        "ENTER=Continue": [
+          18109,
+          35783197613
+        ],
+        "To continue Setup, press ENTER.": [
+          18187,
+          35914413856
+        ]
+      }
+    },
+    "my5170-x64-r-B": {
+      "exe": "0e85e10021b3de291878e8eec08fa9e62d326c4a1ffcc670d748ef892825b24c",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "34a470ff5ad8af7b54e18f7f0f9319b07f447113859e9d86275188d2714bac58",
+      "stable_ms": 18641,
+      "confirmed_ms": 19656,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          953,
+          1835660739
+        ],
+        "Setup is determining": [
+          17484,
+          34136019337
+        ],
+        "F1": [
+          18531,
+          36155410463
+        ],
+        "ENTER=Continue": [
+          18531,
+          36155848386
+        ],
+        "Welcome to": [
+          18562,
+          36218790248
+        ],
+        "To continue Setup, press ENTER.": [
+          18641,
+          36351858184
+        ]
+      }
+    },
+    "my5170-x86-A": {
+      "exe": "51062d9ed25e82bddc019ed40219af9c89084c3ceae874e3e30e6ac7437be1bf",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "bacf31c21336891e1e497e8e22f871119c47ac9102b4d960b2287e899ad43ca3",
+      "stable_ms": 29750,
+      "confirmed_ms": 30750,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          1500,
+          2788084834
+        ],
+        "Setup is determining": [
+          27968,
+          52085906056
+        ],
+        "F1": [
+          29625,
+          55166491153
+        ],
+        "Welcome to": [
+          29625,
+          55166810713
+        ],
+        "ENTER=Continue": [
+          29625,
+          55167100732
+        ],
+        "To continue Setup, press ENTER.": [
+          29750,
+          55400895000
+        ]
+      }
+    },
+    "my5170-x86-B": {
+      "exe": "a21ebab7da7edd95e6fab51af623d4a72bfc0c3e313daf693461ca77c009731a",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "b5f955594d0bcecd0ace27e25cb8f83dc728bab58608d1097430127d4dc13923",
+      "stable_ms": 32031,
+      "confirmed_ms": 33031,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          1765,
+          3228458730
+        ],
+        "Setup is determining": [
+          30234,
+          55795153939
+        ],
+        "F1": [
+          31890,
+          58907409548
+        ],
+        "ENTER=Continue": [
+          31890,
+          58907814935
+        ],
+        "Welcome to": [
+          31921,
+          58969993127
+        ],
+        "To continue Setup, press ENTER.": [
+          32031,
+          59184960132
+        ]
+      }
+    },
+    "my5170-x86-r-A": {
+      "exe": "51062d9ed25e82bddc019ed40219af9c89084c3ceae874e3e30e6ac7437be1bf",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "b24a6776b65cc4945c47e1e145088f5bd26f37cb10b0d0c52157f97968ceabdc",
+      "stable_ms": 26828,
+      "confirmed_ms": 27828,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          1391,
+          2701093182
+        ],
+        "Setup is determining": [
+          25078,
+          48584192455
+        ],
+        "F1": [
+          26688,
+          51457201919
+        ],
+        "ENTER=Continue": [
+          26688,
+          51457201919
+        ],
+        "Welcome to": [
+          26719,
+          51511793718
+        ],
+        "To continue Setup, press ENTER.": [
+          26828,
+          51702678780
+        ]
+      }
+    },
+    "my5170-x86-r-B": {
+      "exe": "a21ebab7da7edd95e6fab51af623d4a72bfc0c3e313daf693461ca77c009731a",
+      "ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "log": "a7cacb8b40d73db4e3d48c07c9532a0de48f1d1d8ad0243b253857e1fdeba2e3",
+      "stable_ms": 28547,
+      "confirmed_ms": 29547,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": true,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          1297,
+          2437674862
+        ],
+        "Setup is determining": [
+          26688,
+          48215638077
+        ],
+        "F1": [
+          28391,
+          51308243101
+        ],
+        "ENTER=Continue": [
+          28391,
+          51308700384
+        ],
+        "Welcome to": [
+          28422,
+          51373674375
+        ],
+        "To continue Setup, press ENTER.": [
+          28547,
+          51580442409
+        ]
+      }
+    },
+    "mydeskpro386-x64-A": {
+      "exe": "bbdbbdf9021207fd37879d5a2b537bdc4b62f9a6050691bda9f9ef2e8bfc4ee8",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "dfb7f6cc2b010f6e52712237b9b419296dceebf9b8ff48cecfb1f82ba221dfac",
+      "stable_ms": 72484,
+      "confirmed_ms": 73484,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          23781,
+          43528000971
+        ],
+        "Setup is determining": [
+          70046,
+          128770315790
+        ],
+        "Welcome to": [
+          72343,
+          132903128173
+        ],
+        "F1": [
+          72453,
+          133095265727
+        ],
+        "To continue Setup, press ENTER.": [
+          72484,
+          133158198010
+        ]
+      }
+    },
+    "mydeskpro386-x64-B": {
+      "exe": "36a9cef2322d486c78d03de5e2c473c992be458215f4250f4793e8f4260349d6",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "f67e23fd684d5c69d55b07dcfede4491420fba6c1b6bd091d8f6c90f2b4ff979",
+      "stable_ms": 65640,
+      "confirmed_ms": 66640,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          22281,
+          42056955952
+        ],
+        "Setup is determining": [
+          63594,
+          121786314970
+        ],
+        "Welcome to": [
+          65547,
+          125564367322
+        ],
+        "F1": [
+          65609,
+          125693125093
+        ],
+        "To continue Setup, press ENTER.": [
+          65640,
+          125761330206
+        ]
+      }
+    },
+    "mydeskpro386-x64-r-A": {
+      "exe": "bbdbbdf9021207fd37879d5a2b537bdc4b62f9a6050691bda9f9ef2e8bfc4ee8",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "52c80745408b9c2b8f4a46cc4d0bcd9330602f2ca9994ee1ca310b11c9bdf160",
+      "stable_ms": 79937,
+      "confirmed_ms": 80937,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          25625,
+          39322746617
+        ],
+        "Setup is determining": [
+          77203,
+          130189304597
+        ],
+        "Welcome to": [
+          79828,
+          134514164537
+        ],
+        "F1": [
+          79937,
+          134702774557
+        ],
+        "To continue Setup, press ENTER.": [
+          79937,
+          134703299106
+        ]
+      }
+    },
+    "mydeskpro386-x64-r-B": {
+      "exe": "36a9cef2322d486c78d03de5e2c473c992be458215f4250f4793e8f4260349d6",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "7722982529a2af61c3a9694d208730f6ad78e4c5559a47bc02ce1eb0ead2b292",
+      "stable_ms": 63640,
+      "confirmed_ms": 64640,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          19875,
+          35293028459
+        ],
+        "Setup is determining": [
+          61484,
+          114411208819
+        ],
+        "Welcome to": [
+          63515,
+          118149005451
+        ],
+        "F1": [
+          63609,
+          118329145453
+        ],
+        "To continue Setup, press ENTER.": [
+          63640,
+          118390256384
+        ]
+      }
+    },
+    "mydeskpro386-x86-A": {
+      "exe": "2afb2846f52706882bc09c09c607a03e9f844f1db374dd969c57ad6d5c798399",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "bba27abcc8adc08aa17933628dce7ef158e3fdd560199c1e813f6efdebfa0039",
+      "stable_ms": 90797,
+      "confirmed_ms": 91813,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          27172,
+          51274320786
+        ],
+        "Setup is determining": [
+          87672,
+          161191605194
+        ],
+        "Welcome to": [
+          90594,
+          166475994418
+        ],
+        "F1": [
+          90750,
+          166770267089
+        ],
+        "To continue Setup, press ENTER.": [
+          90797,
+          166839211322
+        ]
+      }
+    },
+    "mydeskpro386-x86-B": {
+      "exe": "46d702c41e3f3b01833e2f8351a36970689a114754ea7109d3e674d0675c49f1",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "9f307c4062821844526c6e9bf8a77c9a86192db59e52a9b9362fc23e4b345ac5",
+      "stable_ms": 99454,
+      "confirmed_ms": 100454,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          32141,
+          59344637391
+        ],
+        "Setup is determining": [
+          96454,
+          177433267454
+        ],
+        "Welcome to": [
+          99313,
+          182768550312
+        ],
+        "F1": [
+          99422,
+          182984593162
+        ],
+        "To continue Setup, press ENTER.": [
+          99454,
+          183044873358
+        ]
+      }
+    },
+    "mydeskpro386-x86-r-A": {
+      "exe": "2afb2846f52706882bc09c09c607a03e9f844f1db374dd969c57ad6d5c798399",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "dfbd44728b9f9da7159ba6236d83b607a50c6fa068d3df468a9317dc51e4791f",
+      "stable_ms": 97656,
+      "confirmed_ms": 98656,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          29219,
+          53826289482
+        ],
+        "Setup is determining": [
+          94250,
+          167290580341
+        ],
+        "Welcome to": [
+          97484,
+          173625804476
+        ],
+        "F1": [
+          97656,
+          173955818121
+        ],
+        "To continue Setup, press ENTER.": [
+          97656,
+          173956178798
+        ]
+      }
+    },
+    "mydeskpro386-x86-r-B": {
+      "exe": "46d702c41e3f3b01833e2f8351a36970689a114754ea7109d3e674d0675c49f1",
+      "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+      "log": "def744b1bb3e091e7be92778c9bd0ece43379ccd7eb001d6a754d5972359585d",
+      "stable_ms": 108406,
+      "confirmed_ms": 109406,
+      "next_ms": null,
+      "same_after_enter": true,
+      "footer": false,
+      "defaults": false,
+      "marks": {
+        "KB": [
+          39515,
+          61878923434
+        ],
+        "Setup is determining": [
+          105015,
+          178387582597
+        ],
+        "Welcome to": [
+          108203,
+          184453697442
+        ],
+        "F1": [
+          108359,
+          184751610619
+        ],
+        "To continue Setup, press ENTER.": [
+          108406,
+          184808749509
+        ]
+      }
+    }
+  }
+}

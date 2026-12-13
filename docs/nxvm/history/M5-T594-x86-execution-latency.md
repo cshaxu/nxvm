@@ -2186,3 +2186,11 @@ passed all 1435 unit and 96 integration cases. DeskPro Turbo x64
 body prompt observed at 60172 ms versus 63484 ms in one pair.
 Cleaned 35 files (4,053,402 bytes). S108 closed under standing
 approval. T594 remains open.
+
+## S109 Standard setup timing
+
+[Study](../etc/evidence/t594-s109-stable.md) records 20 standard-speed
+launches. DeskPro improved on x64 and slowed on x86. My5170 x86 also
+slowed. Only My5160 confirmed the next page after Enter. Cleaned 78
+scratch files (32,678,324 bytes). S109 closed as research under
+standing approval. T594 remains open.
