@@ -2362,3 +2362,13 @@ S126 closed under standing approval. T594 remains open.
 EGA deadline arithmetic and isolated x86 variability. No production
 change. Checked subprocess exit, previewed and removed 61 files
 (47,006,215 bytes). S127 closed under standing approval. T594 remains open.
+
+## S128 - Bounded EGA deadlines
+
+[Review](../etc/evidence/t594-s128-dots.md) and
+[receipts](../etc/evidence/t594-s128-dots.json). Shared 1288531bc
+matches normalized S127 arithmetic. All 16 artifacts verified, 1,435
+unit and 96 integration cases passed. Setup results reversed with
+order on both widths. No stable boot gain claimed. Verified process
+exit, preview and removal of 81 files (15,354,311 bytes).
+S128 closed under standing approval. T594 remains open.
