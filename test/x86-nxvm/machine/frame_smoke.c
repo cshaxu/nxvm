@@ -1,11 +1,13 @@
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/machine/frame_interface.h"
+#include "support/nxvm_presentation_capture.h"
 
 lib_i32 main(void)
 {
     x86_video_snapshot source = {0};
     static kvm_window_frame_storage destination;
     static kvm_console_text_frame console;
+    static x86_nxvm_test_guest_display_frame captured;
     static lib_u8 before[sizeof(kvm_window_frame_storage)];
     const lib_size normalized_last = 255u * X86_VIDEO_TEXT_GLYPH_ROWS + 15u;
 
@@ -131,11 +133,16 @@ lib_i32 main(void)
     source.pixel_width = 640u;
     source.pixel_height = 480u;
     source.pixels[0] = 15u;
+    source.pixels[640u * 480u - 1u] = 3u;
     source.palette_rgb[15u] = 0x00ffffffu;
     if (x86_nxvm_machine_frame_from_display(&source, 9u, &destination, &console) != LIB_STATUS_OK ||
         !destination.frame.graphics || destination.data.graphics->width != 640u ||
         destination.data.graphics->height != 480u ||
         destination.data.graphics->pixels[0] != 0x00ffffffu) return 1;
+
+    if (test_nxvm_machine_capture_graphics(destination.data.graphics, LIB_NULL, &captured) !=
+            LIB_STATUS_OK ||
+        captured.palette_rgb[captured.pixels[640u * 480u - 1u]] != 0x00ff0000u) return 1;
 
     source.kind = X86_VIDEO_KIND_TEXT_PIXELS;
     source.columns = 0u;
@@ -154,6 +161,14 @@ lib_i32 main(void)
         destination.data.graphics->pixels[0] != 0u ||
         destination.data.graphics->pixels[1] != 0xffffffu ||
         destination.data.graphics->pixels[720u * 512u - 1u] != 0x00ff0000u) return 1;
+    if (test_nxvm_machine_capture_graphics(destination.data.graphics, LIB_NULL, &captured) !=
+            LIB_STATUS_OK ||
+        captured.palette_rgb[captured.pixels[X86_VIDEO_PIXEL_CAPACITY - 1u]] != 0x00ff0000u ||
+        captured.pixel_height != 512u) return 1;
+    captured.pixels[X86_VIDEO_PIXEL_CAPACITY - 1u] = 0u;
+    if (test_nxvm_machine_capture_graphics(destination.data.graphics, &source, &captured) !=
+            LIB_STATUS_OK ||
+        captured.pixels[X86_VIDEO_PIXEL_CAPACITY - 1u] != 3u) return 1;
     lib_memory_copy(before, &destination, sizeof(destination));
     source.pixel_height = 513u;
     if (x86_nxvm_machine_frame_from_display(&source, 10u, &destination, &console) != LIB_STATUS_UNSUPPORTED ||
