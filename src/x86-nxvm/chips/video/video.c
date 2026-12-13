@@ -946,7 +946,8 @@ static lib_u32 x86_video_ega_phase(const x86_video *video, lib_u32 period)
     return phase < period ? (lib_u32)phase : (lib_u32)(phase % period);
 }
 
-static lib_u64 x86_video_ega_irq_dots(const x86_video *video,
+/* At most 257 * 18 * 513 * 2 dots per field and 16 fields per blink. */
+static lib_u32 x86_video_ega_irq_dots(const x86_video *video,
     lib_u32 period, lib_u32 blank, lib_u32 phase)
 {
     if ((video->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x30u) != 0x10u ||
@@ -982,7 +983,7 @@ lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_tick
     lib_u32 horizontal;
     lib_u32 period;
     lib_u32 blank;
-    lib_u64 dots;
+    lib_u32 dots;
     lib_u8 mask;
 
     if (video == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -993,7 +994,7 @@ lib_status x86_video_ticks_until_event(const x86_video *video, lib_u64 *out_tick
     mask = x86_video_ega_text_phase_mask(video);
     if (mask != 0u) {
         const lib_u8 half_cycle = (mask & 8u) != 0u ? 8u : 16u;
-        const lib_u64 blink = (lib_u64)(half_cycle -
+        const lib_u32 blink = (half_cycle -
             (video->data.field_phase & (half_cycle - 1u))) * period - phase;
 
         if (dots == 0u || blink < dots) dots = blink;
@@ -2113,7 +2114,7 @@ void x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks)
 
         if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {
             const lib_u32 phase = x86_video_ega_phase(adapter, period);
-            const lib_u64 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);
+            const lib_u32 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);
             const lib_u8 previous = adapter->data.field_phase;
             lib_u64 fields;
 
