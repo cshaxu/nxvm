@@ -2519,3 +2519,13 @@ Track that variation in S145. No universal startup gain. All 16 EXEs
 verified, 1,435 unit and 96 integration cases passed. Verified task exit,
 preview and removal of 351 files (147,772,216 bytes).
 S144 closed under standing approval. T594 open.
+
+## S145 - Scheduler interaction study
+
+[Research](../etc/evidence/t594-s145-scheduler.md) and
+[measurements](../etc/evidence/t594-s145-scheduler.json) at 5a43d41b4.
+Select refresh grant timing for S146. My5170 reached Setup with
+17.8% fewer scheduler slices through the fixed checkpoint in private
+copies. Eight lean runs agreed through the boot sector. No shipping
+change or release claim. Verified task exit, preview and removal
+of 103 files (15,080,803 bytes). S145 closed. T594 open.
