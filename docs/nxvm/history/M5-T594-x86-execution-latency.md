@@ -2138,3 +2138,11 @@ S101 closed under standing approval. T594 remains open.
 Both host code sections matched within width. Select the 389-line reduction
 for qualification without a speed claim. Cleaned 84 files (70,922,235 bytes).
 S102 closed under standing approval. T594 remains open.
+
+## S103 Conditional decoder delivery
+
+[Qualification](../etc/evidence/t594-s103-conditions.md). Shared eac46575f,
+PC 8a53d3a0a, MyNES 09ab66fc6, MyRaidenII 7028e3f57. All sixteen code
+sections matched prior releases. Passed 1435 unit and 96 integration
+including ten recovered Node launches. Cleaned 38 files (1,777,417 bytes).
+S103 closed under standing approval. T594 remains open.
