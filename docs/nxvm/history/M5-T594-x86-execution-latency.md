@@ -2275,3 +2275,12 @@ Reviewed 16 deliveries and preserved non-EXE assets. 1,435 unit and 96
 integration passes without skips. Previewed and cleared 107 scratch
 files (20,709,432 bytes) following worker exit. S118 closed under standing
 approval. T594 remains open for S119.
+
+## S119 - IBM polling paths
+
+[Study](../etc/evidence/t594-s119-poll.md) and [receipts](../etc/evidence/t594-s119-poll.json).
+Reviewed six non-PGO variants on both widths, 72 focused passes and
+identical guest outcomes. Selected the short branch simplification for
+S120, rejected the parity variant. Previewed and cleared 91 files
+(33,366,270 bytes) after worker exit. No production or asset changes.
+S119 closed under standing approval. T594 remains open.
