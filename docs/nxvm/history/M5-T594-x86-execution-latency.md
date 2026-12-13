@@ -2065,3 +2065,11 @@ The owner found S91 too sensitive. [Timing and HP parts review](../etc/evidence/
 separates mechanical travel from host gain. No executable changes.
 Cleaned 121 temporary files (39,680,650 bytes). S92 research closed,
 T594 open for corrected input mapping.
+
+## S93 MyOB300 finite travel
+
+[Seven private x64 desktop runs](../etc/evidence/t594-s93-travel.md)
+separated count delivery from OEM calibration. Rejected the prototype
+after the reversal check. S91 remains empirical. No release change.
+Removed 1,025 temporary files (314,032,586 bytes). Research closed,
+T594 open.
