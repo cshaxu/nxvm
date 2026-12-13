@@ -1,0 +1,609 @@
+{
+  "base": "426ef6bd7",
+  "speed": "standard",
+  "candidate_sha256": "4d240d52e09bf2da5d96eee8fe59a3425f7b39a05ffb11e4453fe675966e6f43",
+  "baseline_sha256": "3f8bf676e99006429fd3dfd1deb066a1fa5e1b74f8ca72d4918ce9a08e6dfbe9",
+  "patch": [
+    "--- ",
+    "+++ ",
+    "@@ -939,11 +939,16 @@",
+    "     return LIB_TRUE;",
+    " }",
+    " ",
+    "+static lib_u32 x86_video_ega_phase(const x86_video *video, lib_u32 period)",
+    "+{",
+    "+    const lib_u64 phase = video->data.raster_phase;",
+    "+",
+    "+    return phase < period ? (lib_u32)phase : (lib_u32)(phase % period);",
+    "+}",
+    "+",
+    " static lib_u64 x86_video_ega_irq_dots(const x86_video *video,",
+    "-    lib_u32 period, lib_u32 blank)",
+    "-{",
+    "-    const lib_u32 phase = video->data.raster_phase % period;",
+    "-",
+    "+    lib_u32 period, lib_u32 blank, lib_u32 phase)",
+    "+{",
+    "     if ((video->data.crtc[X86_VIDEO_CRTC_VERTICAL_RETRACE_END] & 0x30u) != 0x10u ||",
+    "         video->data.vertical_interrupt_pending) return 0u;",
+    "     return blank > phase ? blank - phase : period - phase + blank;",
+    "@@ -983,13 +988,13 @@",
+    "     if (video == LIB_NULL || out_ticks == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;",
+    "     if (!x86_video_ega_raster_geometry(video, &horizontal, &period, &blank))",
+    "         return LIB_STATUS_UNSUPPORTED;",
+    "-    dots = x86_video_ega_irq_dots(video, period, blank);",
+    "+    const lib_u32 phase = x86_video_ega_phase(video, period);",
+    "+    dots = x86_video_ega_irq_dots(video, period, blank, phase);",
+    "     mask = x86_video_ega_text_phase_mask(video);",
+    "     if (mask != 0u) {",
+    "         const lib_u8 half_cycle = (mask & 8u) != 0u ? 8u : 16u;",
+    "         const lib_u64 blink = (lib_u64)(half_cycle -",
+    "-            (video->data.field_phase & (half_cycle - 1u))) * period -",
+    "-            video->data.raster_phase % period;",
+    "+            (video->data.field_phase & (half_cycle - 1u))) * period - phase;",
+    " ",
+    "         if (dots == 0u || blink < dots) dots = blink;",
+    "     }",
+    "@@ -1044,7 +1049,7 @@",
+    "         lib_u32 blank;",
+    " ",
+    "         if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {",
+    "-            const lib_u32 phase = adapter->data.raster_phase % period;",
+    "+            const lib_u32 phase = x86_video_ega_phase(adapter, period);",
+    "             const lib_u32 display_start = x86_video_ega_display_skew_pixels(adapter) *",
+    "                 x86_video_ega_horizontal_scale(adapter);",
+    "             const lib_u32 scanline = phase / horizontal / x86_video_ega_vertical_scale(adapter);",
+    "@@ -2106,18 +2111,21 @@",
+    "         lib_u32 horizontal;",
+    "         lib_u32 blank;",
+    " ",
+    "-        if (adapter->data.ega_controller_configured && !adapter->data.vga_configured &&",
+    "-            adapter->data.sequencer[0] != 3u) return;",
+    "         if (x86_video_ega_raster_geometry(adapter, &horizontal, &period, &blank)) {",
+    "-            lib_u32 phase = (lib_u32)adapter->data.raster_phase;",
+    "-            if (adapter->data.raster_phase >= period)",
+    "-                phase = (lib_u32)(adapter->data.raster_phase % period);",
+    "-            const lib_u64 irq_dots = x86_video_ega_irq_dots(adapter, period, blank);",
+    "+            const lib_u32 phase = x86_video_ega_phase(adapter, period);",
+    "+            const lib_u64 irq_dots = x86_video_ega_irq_dots(adapter, period, blank, phase);",
+    "             const lib_u8 previous = adapter->data.field_phase;",
+    "             lib_u64 fields;",
+    " ",
+    "+            if (irq_dots != 0u && elapsed_ticks >=",
+    "+                    (irq_dots + X86_VIDEO_EGA_REFERENCE_DOTS - 1u) / X86_VIDEO_EGA_REFERENCE_DOTS)",
+    "+                adapter->data.vertical_interrupt_pending = LIB_TRUE;",
+    "             if (elapsed_ticks <= (LIB_UINT32_MAX - phase) / X86_VIDEO_EGA_REFERENCE_DOTS) {",
+    "                 const lib_u32 dots = phase + (lib_u32)elapsed_ticks * X86_VIDEO_EGA_REFERENCE_DOTS;",
+    "+                if (dots < period) {",
+    "+                    adapter->data.raster_phase = dots;",
+    "+                    return;",
+    "+                }",
+    "                 fields = dots / period;",
+    "                 adapter->data.raster_phase = dots % period;",
+    "             } else {",
+    "@@ -2128,9 +2136,6 @@",
+    "                     X86_VIDEO_EGA_REFERENCE_DOTS + dots / period;",
+    "                 adapter->data.raster_phase = dots % period;",
+    "             }",
+    "-            if (irq_dots != 0u && elapsed_ticks >=",
+    "-                    (irq_dots + X86_VIDEO_EGA_REFERENCE_DOTS - 1u) / X86_VIDEO_EGA_REFERENCE_DOTS)",
+    "-                adapter->data.vertical_interrupt_pending = LIB_TRUE;",
+    "             adapter->data.field_phase = (lib_u8)((previous + fields) & 31u);",
+    "             if (((previous ^ adapter->data.field_phase) &",
+    "                     x86_video_ega_text_phase_mask(adapter)) != 0u)",
+    "@@ -2802,7 +2807,7 @@",
+    "     if (graphics && ((adapter->data.sequencer[1] & 1u) == 0u ||",
+    "         !x86_video_ega_display_kind(adapter, &kind))) return 0u;",
+    "     if (!graphics && !x86_video_ega_text_storage_owned(adapter)) return 0u;",
+    "-    phase = adapter->data.raster_phase % period;",
+    "+    phase = x86_video_ega_phase(adapter, period);",
+    "     x = (phase % horizontal) / x86_video_ega_horizontal_scale(adapter);",
+    "     if (x < x86_video_ega_display_skew_pixels(adapter)) return 0u;",
+    "     x -= x86_video_ega_display_skew_pixels(adapter);"
+  ],
+  "samples": {
+    "x64": {
+      "total": {
+        "n": 75592,
+        "calls": 75592,
+        "no_calls": 0,
+        "mean": 2804.82,
+        "median": 2000,
+        "p99": 19840,
+        "capped": 2762.69,
+        "net": 2695.6
+      },
+      "refresh": {
+        "n": 75280,
+        "calls": 75280,
+        "no_calls": 0,
+        "mean": 1025.38,
+        "median": 856,
+        "p99": 2960,
+        "capped": 993.51,
+        "net": 926.4
+      },
+      "exec": {
+        "n": 75795,
+        "calls": 75795,
+        "no_calls": 0,
+        "mean": 631.47,
+        "median": 520,
+        "p99": 2216,
+        "capped": 614.05,
+        "net": 547.0
+      },
+      "timing": {
+        "n": 75406,
+        "calls": 75406,
+        "no_calls": 0,
+        "mean": 399.3,
+        "median": 296,
+        "p99": 1560,
+        "capped": 388.14,
+        "net": 321.0
+      },
+      "scheduler": {
+        "n": 75698,
+        "calls": 115360,
+        "no_calls": 0,
+        "mean": 1233.3,
+        "median": 1080,
+        "p99": 4360,
+        "capped": 1215.42,
+        "net": 1113.2
+      },
+      "arbitration": {
+        "n": 75760,
+        "calls": 120260,
+        "no_calls": 0,
+        "mean": 305.37,
+        "median": 216,
+        "p99": 1336,
+        "capped": 297.89,
+        "net": 191.4
+      },
+      "deadline": {
+        "n": 75724,
+        "calls": 80029,
+        "no_calls": 0,
+        "mean": 432.29,
+        "median": 416,
+        "p99": 1360,
+        "capped": 417.93,
+        "net": 347.0
+      },
+      "before": {
+        "n": 74955,
+        "calls": 119815,
+        "no_calls": 0,
+        "mean": 413.79,
+        "median": 336,
+        "p99": 1576,
+        "capped": 406.25,
+        "net": 299.0
+      },
+      "after": {
+        "n": 75923,
+        "calls": 120271,
+        "no_calls": 0,
+        "mean": 376.9,
+        "median": 280,
+        "p99": 1600,
+        "capped": 367.82,
+        "net": 261.5
+      },
+      "pit": {
+        "n": 76378,
+        "calls": 121978,
+        "no_calls": 0,
+        "mean": 319.35,
+        "median": 256,
+        "p99": 1256,
+        "capped": 310.31,
+        "net": 203.2
+      },
+      "profile": {
+        "n": 76227,
+        "calls": 121311,
+        "no_calls": 0,
+        "mean": 136.35,
+        "median": 80,
+        "p99": 576,
+        "capped": 132.14,
+        "net": 25.4
+      },
+      "low": {
+        "n": 75644,
+        "calls": 120698,
+        "no_calls": 0,
+        "mean": 270.64,
+        "median": 176,
+        "p99": 1120,
+        "capped": 264.51,
+        "net": 157.5
+      },
+      "video": {
+        "n": 75790,
+        "calls": 121067,
+        "no_calls": 0,
+        "mean": 212.81,
+        "median": 136,
+        "p99": 920,
+        "capped": 206.8,
+        "net": 99.6
+      },
+      "calibration": {
+        "n": 75747,
+        "calls": 75747,
+        "no_calls": 0,
+        "mean": 70.23,
+        "median": 80,
+        "p99": 80,
+        "capped": 67.09,
+        "net": 0.0
+      }
+    },
+    "x86": {
+      "total": {
+        "n": 75592,
+        "calls": 75592,
+        "no_calls": 0,
+        "mean": 3650.44,
+        "median": 2680,
+        "p99": 23080,
+        "capped": 3615.34,
+        "net": 3546.2
+      },
+      "refresh": {
+        "n": 75280,
+        "calls": 75280,
+        "no_calls": 0,
+        "mean": 1326.08,
+        "median": 1160,
+        "p99": 3496,
+        "capped": 1295.84,
+        "net": 1226.8
+      },
+      "exec": {
+        "n": 75795,
+        "calls": 75795,
+        "no_calls": 0,
+        "mean": 811.88,
+        "median": 656,
+        "p99": 2600,
+        "capped": 795.97,
+        "net": 726.9
+      },
+      "timing": {
+        "n": 75406,
+        "calls": 75406,
+        "no_calls": 0,
+        "mean": 504.71,
+        "median": 336,
+        "p99": 1856,
+        "capped": 495.88,
+        "net": 426.8
+      },
+      "scheduler": {
+        "n": 75698,
+        "calls": 115360,
+        "no_calls": 0,
+        "mean": 1680.74,
+        "median": 1400,
+        "p99": 5640,
+        "capped": 1655.12,
+        "net": 1549.8
+      },
+      "arbitration": {
+        "n": 75760,
+        "calls": 120260,
+        "no_calls": 0,
+        "mean": 391.99,
+        "median": 280,
+        "p99": 1680,
+        "capped": 386.12,
+        "net": 276.4
+      },
+      "deadline": {
+        "n": 75724,
+        "calls": 80029,
+        "no_calls": 0,
+        "mean": 566.66,
+        "median": 536,
+        "p99": 1736,
+        "capped": 556.72,
+        "net": 483.7
+      },
+      "before": {
+        "n": 74955,
+        "calls": 119815,
+        "no_calls": 0,
+        "mean": 517.7,
+        "median": 440,
+        "p99": 1960,
+        "capped": 510.13,
+        "net": 399.7
+      },
+      "after": {
+        "n": 75923,
+        "calls": 120271,
+        "no_calls": 0,
+        "mean": 510.47,
+        "median": 360,
+        "p99": 2200,
+        "capped": 504.35,
+        "net": 394.9
+      },
+      "pit": {
+        "n": 76378,
+        "calls": 121978,
+        "no_calls": 0,
+        "mean": 394.76,
+        "median": 336,
+        "p99": 1496,
+        "capped": 388.24,
+        "net": 277.9
+      },
+      "profile": {
+        "n": 76227,
+        "calls": 121311,
+        "no_calls": 0,
+        "mean": 137.1,
+        "median": 80,
+        "p99": 576,
+        "capped": 135.85,
+        "net": 25.9
+      },
+      "low": {
+        "n": 75644,
+        "calls": 120698,
+        "no_calls": 0,
+        "mean": 326.09,
+        "median": 216,
+        "p99": 1360,
+        "capped": 321.59,
+        "net": 211.3
+      },
+      "video": {
+        "n": 75790,
+        "calls": 121067,
+        "no_calls": 0,
+        "mean": 285.85,
+        "median": 176,
+        "p99": 1216,
+        "capped": 282.29,
+        "net": 171.9
+      },
+      "calibration": {
+        "n": 75747,
+        "calls": 75747,
+        "no_calls": 0,
+        "mean": 70.66,
+        "median": 80,
+        "p99": 96,
+        "capped": 69.09,
+        "net": 0.0
+      }
+    }
+  },
+  "checks": [
+    "x64 equal 3244032 dirty 288600 raised 347008",
+    "",
+    "x86 equal 3244032 dirty 288600 raised 347008",
+    ""
+  ],
+  "widths": {
+    "x64": {
+      "probe": {
+        "exe": "80a2422165e049c546d65d2dfb093db1190204eac35258edd05cd7c066c12f22",
+        "output": "1132f165070fc9d6b565892835b2b48a9de058011f7ee00c3dc891ae63ae1f8b",
+        "cycles": 114624690026
+      },
+      "count": {
+        "exe": "b093cd5463beb25378abbbd12b26d4e3e999d3fada9ea35d3e790605df85550e",
+        "output": "30b586980e12251983bba83575e24e1b24e9fe18ad9e720b81fab1efa084efbe",
+        "cycles": 115228401919
+      },
+      "video": {
+        "normalized": 106048203,
+        "queries": 106048204,
+        "in_field": 62970461,
+        "advances": 62978644
+      },
+      "A": {
+        "exe": "d959b25c793ebf94da6c554f8ea7b46d471f2249368d2955a5793acb927b6b59",
+        "output": "1639b668633666bc46ca07f375c2b629ac20dc1a8d4b0dbd2fa0a718bc01baf8",
+        "cycles": 113165946620
+      },
+      "B": {
+        "exe": "4b417116c772fa3cc6ff42b3d38352698d71fbd2b527a013e62b216f8516935e",
+        "output": "3be9ef9c5d4e7ef8121f90cbd394e1714dcb981269c73c347a667fa573d4c344",
+        "cycles": 102022746152
+      },
+      "isolated": [
+        [
+          0,
+          395254711,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          336947745,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          276083131,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          0,
+          394911597,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          0,
+          359975608,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          243773083,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          291038359,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          0,
+          353983423,
+          111994240186,
+          204800,
+          29,
+          45
+        ]
+      ]
+    },
+    "x86": {
+      "probe": {
+        "exe": "b89b10579204f0f95e1e1e98fd6a256beb0b9d3ba8a7a150f57b3a6c34b9b6fb",
+        "output": "7103d0b6c4da0e7fe9e758fce9ec514243b6dd7ed3e56b07f76c8e8b989c3cb2",
+        "cycles": 151236362427
+      },
+      "count": {
+        "exe": "bcd55603f99f70f75278da3d3bd8c83c77b501763e420e39f9691c9dd4968f2f",
+        "output": "dae250a5b4c94a1be408c5a31b14fc761c80578019a10e10dc675bc7d2edaa24",
+        "cycles": 154402540238
+      },
+      "video": {
+        "normalized": 106048203,
+        "queries": 106048204,
+        "in_field": 62970461,
+        "advances": 62978644
+      },
+      "A": {
+        "exe": "4b87de4b60897b2e621b14a33252af22a82550eda6c2a5ec41c6e9bcc210921d",
+        "output": "6cb0cb527aad7911edc97655ab9f8b4336d42f900c275ba01778e36f55743037",
+        "cycles": 133448913051
+      },
+      "B": {
+        "exe": "c1a149ebec1bba15069b2579dab12d211ca68e9bd421b6a81c796cf84001a009",
+        "output": "99be3aafae04305cea28ca55a3b34b54c29f7cdbe286561da72b3cbd38ae4260",
+        "cycles": 146388788623
+      },
+      "isolated": [
+        [
+          0,
+          646012989,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          422889325,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          427206071,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          0,
+          493741541,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          0,
+          512427697,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          378715050,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          1,
+          387854944,
+          111994240186,
+          204800,
+          29,
+          45
+        ],
+        [
+          0,
+          509008149,
+          111994240186,
+          204800,
+          29,
+          45
+        ]
+      ]
+    }
+  },
+  "files": {
+    "analyze.py": "0a33b290177857d52758b9994e787d2c7353154137743d7a2c1523713741ff59",
+    "bench.c": "5df474e48bc236f875962f38727b354cafdf0d99b3fc157e49c065b32952fc60",
+    "bench.inc": "901e36f305d50b308ef6f81d0f57716a6858cdd97e3f3d1deaab5bc9de23739a",
+    "bench.py": "c34f262efd67ec2eec3906c95a24e49692f7fad9879f75afea790801bdd03d17",
+    "board_advance.c": "7c89cb8bfae6c2a7c337e53820cc64d68182d74042bffde0a33fa1a70a4fa374",
+    "compare.c": "049bffaf412a7388c8173f2a2f1fa9285d27194438d509a4ace5c83a62440c56",
+    "count.c": "e2f58776876ba793c914caf07b8c8581cad37fa8886ae871432e7a6995c9f627",
+    "cpu_instructions.c": "2085af9049b9669633d6b779e9cfc5cdf3ce7d212eac2fe5faf9d8c2bf68afd7",
+    "eq.py": "18b3565004ff3596f1e3fb4bbf94e96bd3f067abe65f314ff08bd13938635726",
+    "fast.c": "4d240d52e09bf2da5d96eee8fe59a3425f7b39a05ffb11e4453fe675966e6f43",
+    "machine.c": "2546628ddd37fd9a97b7fabe15799549d9f3ad20f5d93083accf9b87ff458de6",
+    "machine_scheduler.c": "469f431754b3c7d806844e2fab30a9f28535860f0acc28131914876d41607219",
+    "main.c": "cbaa8e51022ffd336c3585a402c2832ad012afd5da46dc3699010e6ed0fe1e7e",
+    "probe.py": "f40381e8d276d90b1bbc1335a2386d27e6a115f47c51ea77bb48ebcd489006e5",
+    "receipt.py": "124d36d157c4329f60283710c8e053ce5f63c32cd26b89650340e6ae5e032cee",
+    "round.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+    "sample.h": "d43d82848fd21388acee88d3ee303ff91e400d42f365f892c2fea534fa7e7035",
+    "stub.c": "1a2364fa8bb2ae3d6576fcec87d0a0998bd66fc4c6aa7b2f021da26b72e3897f",
+    "trial.py": "51dd7136f020deec51021fce1266a97c0d5fbb4f93d17ab156148f7e558dec26",
+    "trialmain.c": "c4c35fd1777fa8721538d6311fb5c2eccaabf40c3e12e5d16ccdae3823efc350",
+    "verify.inc": "6feb5e0213ca566b2a9f0980a84d20428ffd78af95a26c6ecb47b64c0d7aae4d"
+  }
+}

@@ -2335,3 +2335,12 @@ Verified 16 releases and 16 standard-speed starts. DeskPro order
 reversal limits performance claims. Verified process exit and removed
 166 scratch files (78,646,870 bytes) after reviewed preview.
 S124 closed under standing approval. T594 remains open.
+
+## S125 - Retirement attribution
+
+[Review](../etc/evidence/t594-s125-attribution.md) and
+[receipts](../etc/evidence/t594-s125-attribution.json). CPU execution
+and timing separated from board delivery. Select the EGA same-field
+reduction for S126. No production edits or release in this research S.
+Verified process exit, preview and removal of 94 files (55,392,641 bytes).
+S125 closed under standing approval. T594 remains open.

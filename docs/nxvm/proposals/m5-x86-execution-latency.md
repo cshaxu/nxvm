@@ -169,6 +169,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S123 | DeskPro stage attribution | Measure executed instruction groups and CPU versus surrounding work through boot entry. Select the next shared simplification. |
 | S124 | Control timing ownership | Avoid irrelevant operand and privilege work through existing dispatch. Compare S123 and baseline on matched standard-speed work before release. |
 | S125 | Retirement attribution | Separate execution, retirement timing and board service on matched standard-speed guest work. Identify repeated operations with a safe removal argument. |
+| S126 | EGA field delivery | Apply the S125 private phase simplification, verify IRQ and blink boundaries, qualify both widths and all releases. Compare standard-speed DeskPro Setup in both orders. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
