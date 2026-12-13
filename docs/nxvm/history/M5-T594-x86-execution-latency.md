@@ -2418,3 +2418,11 @@ and 96 integration cases passed. Retained the smaller implementation.
 Serial Setup differences reversed by order. Verified task exit,
 preview and removal of 66 files (15,847,631 bytes).
 S133 closed under standing approval. T594 remains open.
+
+## S134 - Shared execution costs
+
+[Review](../etc/evidence/t594-s134-service.md) and
+[receipts](../etc/evidence/t594-s134-service.json). Selected PIT channel eligibility and zero RTC call elimination after
+fixed-work tests. Compared S130 and S133 standard-speed Setup.
+Checked task exit, previewed and removed 173 files (67,121,116 bytes).
+No production changes. S134 closed under standing approval. T594 remains open.
