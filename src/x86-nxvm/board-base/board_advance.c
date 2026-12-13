@@ -68,14 +68,11 @@ void x86_nxvm_board_before_internal_advance(void *owner,
     board->pit_advanced_through_tick = LIB_UINT64_MAX;
     primary_ticks = x86_core_machine_clock_domain_advance(&board->pit_clock,
         source_ticks);
-    const lib_bool auxiliary_pit_configured = board->auxiliary_pit_configured;
-    auxiliary_ticks = auxiliary_pit_configured ?
+    auxiliary_ticks = board->auxiliary_pit_configured ?
         x86_core_machine_clock_domain_advance(&board->auxiliary_pit_clock,
             source_ticks) : 0u;
-    x86_pit_advance(board->shared_pit, primary_ticks);
-    if (auxiliary_pit_configured) {
-        x86_pit_advance(board->auxiliary_pit, auxiliary_ticks);
-    }
+    if (primary_ticks != 0u) x86_pit_advance(board->shared_pit, primary_ticks);
+    if (auxiliary_ticks != 0u) x86_pit_advance(board->auxiliary_pit, auxiliary_ticks);
     board->pit_advanced_through_tick = due_tick;
     if (primary_ticks != 0u) {
         x86_core_machine_trace_record(board->core, X86_NXVM_BOARD_TRACE_PIT_ADVANCE,
