@@ -2255,3 +2255,13 @@ Reviewed controller reply gating, output precedence and ring consumption.
 Verified media and worker exit, previewed and removed 80 scratch files
 (64,236,958 bytes). S116 closed under standing approval. T594 remains
 open for production corrections and performance work.
+
+## S117 - AT keyboard identification
+
+[Review](../etc/evidence/t594-s117-replies.md) and [receipts](../etc/evidence/t594-s117-replies.json)
+cover 8042 output priority, My5170 timed replies and both test corrections.
+Both widths reached defaults with one Enter on each published AT product
+under study. Reviewed 16 deployments, 1,435 unit and 96 integration passes
+without skips and unchanged non-EXE assets. After worker exit, previewed
+and removed 98 temporary files (20,487,653 bytes). S117 closed under
+standing approval. T594 remains open for S118 and performance work.
