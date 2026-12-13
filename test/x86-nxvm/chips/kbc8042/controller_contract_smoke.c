@@ -263,8 +263,15 @@ static lib_bool selected_command_extension(controller_fixture *f)
         return LIB_FALSE;
     }
     x86_kbc8042_write_command(c, 0xa5u);
+    x86_kbc8042_write_data(c, 0xf2u);
+    if (!f->irq[0] || x86_kbc8042_read_data(c) != 0xfau) return LIB_FALSE;
+    x86_kbc8042_write_command(c, 0xa5u);
+    if (x86_kbc8042_read_data(c) != 0xabu ||
+        x86_kbc8042_read_data(c) != 0x41u || f->irq[0] ||
+        x86_kbc8042_read_data(c) == 0xb4u) return LIB_FALSE;
+    x86_kbc8042_write_command(c, 0xa5u);
     x86_kbc8042_write_command(c, 0xaau);
-    return x86_kbc8042_read_data(c) == 0xaau &&
+    return x86_kbc8042_read_data(c) == 0x55u &&
         (x86_kbc8042_read_status(c) & 0x01u) == 0u;
 }
 
@@ -896,7 +903,7 @@ int main(void)
     x86_kbc8042_reset(fixture.controller);
     failed |= transport(&fixture);
     failed |= reset_command_byte();
-    failed |= selected_command_extension(&fixture);
+    failed |= !selected_command_extension(&fixture);
     failed |= !generic_commands_remain_unhandled();
     failed |= parameter_interleaving(&fixture);
     failed |= packet_saturation(&fixture);

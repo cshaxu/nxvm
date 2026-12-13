@@ -171,6 +171,7 @@ static lib_status x86_kbc8042_enqueue(x86_kbc8042 *controller, lib_u8 value,
     controller->data.fifo_origin[tail] = origin;
     ++controller->data.fifo_count;
     if (controller->data.fifo_count == 1u) {
+        controller->data.special_read_pending = LIB_FALSE;
         controller->data.output_inhibit_released =
             (controller->data.input_port & 0x80u) != 0u;
     }
@@ -538,11 +539,12 @@ void x86_kbc8042_write_command(x86_kbc8042 *controller, lib_u8 command)
                     controller->data.command_byte, &extension_data);
 
             if (extension == X86_KBC8042_COMMAND_EXTENSION_SPECIAL_READ) {
-                /* The selected command places a byte at the data read point
-                 * without asserting OBF or an IRQ.  It remains KBC-owned;
-                 * this is not a second board response queue. */
-                controller->data.special_read_data = extension_data;
-                controller->data.special_read_pending = LIB_TRUE;
+                /* A special read owns only an empty output port. Published
+                 * bytes retain their data and interrupt acknowledgement. */
+                if (controller->data.fifo_count == 0u) {
+                    controller->data.special_read_data = extension_data;
+                    controller->data.special_read_pending = LIB_TRUE;
+                }
                 break;
             }
             if (extension == X86_KBC8042_COMMAND_EXTENSION_HANDLED) break;
