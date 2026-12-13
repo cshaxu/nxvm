@@ -1,0 +1,48 @@
+{
+  "base": "8bdc0314f",
+  "speed": "standard",
+  "sha256": {
+    "capture.h": "6125c66cd19e7e6ff22bc99700abd3f881bd9125145d2fc915fca0577053fa07",
+    "check.py": "cb96f547b51d6b7527a0b76e35dc7517e0c08b9c122864eb09c1d9f6ccd79049",
+    "guard.py": "849f01dfeec79a121a751c3e49347b68345df8ec9869fced38534c1ef4abdf6a",
+    "guarded.c": "89ddefc9c84ece59f4f152cb4d39e1633c3e6bb2490e4aa3a2eb76fb6c3afe22",
+    "guarded.log": "5d9e5e676f6372b4741b0a2185c53dd436310055ed156b7769f4444e501a5bd2",
+    "guest_display.h": "843d9320afbcea18c407304dde50ee2aaf29a6d1cc93906cd74f21c1d6a840ca",
+    "observed.log": "d6058a8a77bbd903426dd75cb7937d195fbc016c330c4a4b15468de67546f7ce",
+    "owner.c": "791c88d37c30554507bc4d8ae22c91af991c95f7c3515f3a6af8574c9b12a8c1",
+    "owner.py": "24d964df6526d045564e61cca4ec7b5d83dd4c733e1a7e6987969d6f384c3a29",
+    "pgo.exe": "0ed78f65e6ee09eadc369c3161d4c3338a901983349d6d8cda70feb22e013b45",
+    "pgo.log": "5a506e963bde6826b7105828c332f0c09b9865d79930f4d634df0865b594e3ee",
+    "pgo.py": "dfee52bf5cd64893d1e31e8296261de4d564741dc5b255a3d3a42cc03227451b",
+    "pgodispatch.c": "fe2291bbe5c6d76a0277076fb244395e3081f7796660e72c75c6c8eb638a4e0f",
+    "pgomain.c": "de6bbcfaab5a30aeccabf87a0dfb04656f1e92a21c2b2cac8192d560781acf22",
+    "plain.py": "921c1798f40b5655c7114b466a77a60785c1f315023702a2ff519923313c6e46",
+    "receipt.py": "81602ac7c257e0d40461c8dc3e80c5e373e44a0601aa987e8dbcdae35139ddef",
+    "round.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+    "single.log": "91ea0deef55869fa33d00d587ee82e24084ad791ead3e540d5addf8eeb63d1c2",
+    "stack.py": "8f3e5ac7a1a27eb4bd641bf6784d9af07dc5c212896e66b791b4eccce3250d0d",
+    "trace.py": "f334f56598902b62ba33de4b9fdd8cdac433732fe6fda6b90a58859a29765395",
+    "x86/guarded.exe": "aae004ec727b121d04fd9f4d8dfd87dca01c9e0178f6a1b14ff73288c3294fa7",
+    "x86/observed.exe": "d40c72c0bced9bb828fa93da5d8055fd80e4d466e6b71a066ac8c61e26baba93",
+    "x86/single.exe": "3d463521efd991c9a5376a4cb952a836c72c5166435ae2710012214773480ec3",
+    "x86/runtime/mydeskpro386/mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+    "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde",
+    "hdd_40m_deskpro_386_blank.img": "2bbc68e612a72290a5181e070494a7580cbece1f528f92f009a269dc05819e73"
+  },
+  "single": [
+    "finish 58195968 fdf51 399267571 207323536372",
+    "ms 108969 hash 18675d34bde680e1"
+  ],
+  "guarded": [
+    "geometry 640 200 128000 generation 143",
+    "finish 58195968 fdf51 399267571 200608578399",
+    "ms 107250 hash 18675d34bde680e1"
+  ],
+  "observed": [
+    "owner 640 200 128000 kind 4",
+    "geometry 640 200 128000 generation 143",
+    "owner 640 456 291840 kind 7",
+    "finish 58195968 fdf51 399267571 207190083001",
+    "ms 125719 hash 18675d34bde680e1"
+  ]
+}

@@ -2446,3 +2446,11 @@ Two extended probe failures explicitly transferred to S137 with the exact
 executable and reproduction inputs, excluding media. Verified task exit,
 previewed and removed 110 S136 files (55,500,504 bytes).
 No production changes. S136 closed under standing approval. T594 remains open.
+
+## S137 - DeskPro observation failure
+
+[Review](../etc/evidence/t594-s137-observer.md) and
+[receipts](../etc/evidence/t594-s137-observer.json). Located a test reader store beyond the
+old 640 by 350 contract. Transfer the repair to S138. Checked task exit,
+previewed and removed 43 files (46,957,232 bytes).
+No production changes. S137 closed under standing approval. T594 remains open.
