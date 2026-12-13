@@ -7001,43 +7001,17 @@ static void _e_pop_sreg(x86_core_cpu_execution_context *context,
         context->interrupt_shadow = CPU_INTERRUPT_SHADOW_SEGMENT;
     CPU_TRACE_CALL_END;
 }
-static void _e_loopcc(x86_core_cpu_execution_context *context, lib_i8 csrc, lib_u8 condition)
+static void _e_loopcc(x86_core_cpu_execution_context *context, lib_u8 condition)
 {
-    lib_u32 cecx;
-    lib_u32 neweip = cpu_state.data.eip;
-    CPU_TRACE_CALL_BEGIN("_e_loopcc");
-    switch (_GetAddressSize)
-    {
-    case 2:
-        cecx = X86_CPU_MASK_U16(cpu_state.data.cx - 1u);
-        break;
-    case 4:
-        cecx = X86_CPU_MASK_U32(cpu_state.data.ecx - 1u);
-        break;
-    default:
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-        break;
-    }
-    if (cecx && condition)
-    {
-        CPU_TRACE_BLOCK_BEGIN("cecx(!0),condition(1)");
-        neweip += csrc;
-        CPU_TRACE_CHECK_RETURN(_kec_jmp_near(context, neweip, _GetOperandSize));
-        CPU_TRACE_BLOCK_END;
-    }
-    switch (_GetAddressSize)
-    {
-    case 2:
-        _WriteGPR16(cx) = X86_CPU_MASK_U16(cecx);
-        break;
-    case 4:
-        _WriteGPR32(ecx) = cecx;
-        break;
-    default:
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-        break;
-    }
-    CPU_TRACE_CALL_END;
+    const lib_bool wide = _GetAddressSize == 4;
+    const lib_u32 count = wide ? cpu_state.data.ecx - 1u :
+        X86_CPU_MASK_U16(cpu_state.data.cx - 1u);
+
+    /* Commit the count only after a taken target passes the near-jump checks. */
+    CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm),
+        1, count != 0u && condition));
+    if (wide) _WriteGPR32(ecx) = count;
+    else _WriteGPR16(cx) = X86_CPU_MASK_U16(count);
 }
 static void _e_ret_near(x86_core_cpu_execution_context *context, lib_u16 parambyte, lib_u8 byte)
 {
@@ -15063,50 +15037,29 @@ static void LOOPNZ_REL8(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("LOOPNZ_REL8");
     CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_loopcc(context, (lib_i8)instruction_state.data.cimm, !_GetEFLAGS_ZF));
+    CPU_TRACE_CHECK_RETURN(_e_loopcc(context, !_GetEFLAGS_ZF));
     CPU_TRACE_CALL_END;
 }
 static void LOOPZ_REL8(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("LOOPZ_REL8");
     CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_loopcc(context, (lib_i8)instruction_state.data.cimm, _GetEFLAGS_ZF));
+    CPU_TRACE_CHECK_RETURN(_e_loopcc(context, _GetEFLAGS_ZF));
     CPU_TRACE_CALL_END;
 }
 static void LOOP_REL8(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("LOOP_REL8");
     CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_e_loopcc(context, (lib_i8)instruction_state.data.cimm, 1));
+    CPU_TRACE_CHECK_RETURN(_e_loopcc(context, 1));
     CPU_TRACE_CALL_END;
 }
 static void JCXZ_REL8(x86_core_cpu_execution_context *context)
 {
-    lib_u32 cecx = 0x00000000;
-    CPU_TRACE_CALL_BEGIN("JCXZ_REL8");
-    if (cpu_profile_has_32bit_architecture(context->cpu_profile))
-    {
-        CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-        switch (_GetAddressSize)
-        {
-        case 2:
-            cecx = cpu_state.data.cx;
-            break;
-        case 4:
-            cecx = cpu_state.data.ecx;
-            break;
-        default:
-            CPU_TRACE_IMPOSSIBLE_RETURN;
-            break;
-        }
-        CPU_TRACE_CHECK_RETURN(_e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, !cecx));
-    }
-    else
-    {
-        CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-        _e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, !cpu_state.data.cx);
-    }
-    CPU_TRACE_CALL_END;
+    CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
+    const lib_u32 count = cpu_profile_has_32bit_architecture(context->cpu_profile) &&
+        _GetAddressSize == 4 ? cpu_state.data.ecx : cpu_state.data.cx;
+    _e_jcc(context, X86_CPU_MASK_U32(instruction_state.data.cimm), 1, count == 0u);
 }
 static void IN_AL_I8(x86_core_cpu_execution_context *context)
 {
