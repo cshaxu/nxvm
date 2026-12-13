@@ -2171,3 +2171,9 @@ open. Prioritize shared timer I/O and memory polling in separate
 fixed-work experiments. No production or asset changes. Cleaned
 118 files (106,888,333 bytes). S106 research closed under standing
 approval. T594 remains open.
+
+## S107 PIT observation cost
+
+[Study](../etc/evidence/t594-s107-pit.md) selected B on both widths.
+No release change. Cleaned 12 files (458,162 bytes). S107 closed
+under standing approval. T594 remains open.
