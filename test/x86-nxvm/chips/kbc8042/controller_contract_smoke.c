@@ -213,13 +213,31 @@ static lib_bool transport(controller_fixture *f)
     failed |= x86_kbc8042_read_data(c) != 1u;
     x86_kbc8042_write_command(c, 0xaau);
     failed |= x86_kbc8042_read_data(c) != 0x55u;
-    failed |= x86_kbc8042_receive_keyboard_byte(c, 0x1cu) != LIB_STATUS_INVALID_STATE;
-    x86_kbc8042_write_command(c, 0xaeu);
+    x86_keyboard_set_typematic_timing(f->keyboard, 100u, 24u);
+    /* The inhibited wire holds a make without publishing it. */
     failed |= x86_kbc8042_receive_keyboard_byte(c, 0x1cu) != LIB_STATUS_OK;
-    failed |= x86_kbc8042_read_data(c) != 0x1eu;
+    failed |= f->irq[0] || (x86_kbc8042_read_status(c) & KBC_STATUS_OBF) != 0u;
+    x86_kbc8042_write_command(c, 0xaeu);
+    x86_kbc8042_advance(c, 0u);
+    failed |= !f->irq[0] || x86_kbc8042_read_data(c) != 0x1eu;
+
+    failed |= x86_keyboard_get_signals(f->keyboard).repeat_bytes != 1u;
+    /* A release during ADh cancels repeat before the link reopens. */
+    x86_kbc8042_write_command(c, 0xadu);
     failed |= x86_kbc8042_receive_keyboard_byte(c, 0xf0u) != LIB_STATUS_OK;
     failed |= x86_kbc8042_receive_keyboard_byte(c, 0x1cu) != LIB_STATUS_OK;
-    failed |= x86_kbc8042_read_data(c) != 0x9eu;
+    failed |= x86_keyboard_get_signals(f->keyboard).repeat_bytes != 0u ||
+        x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_INVALID_STATE;
+    x86_kbc8042_advance(c, 10000u);
+    failed |= f->irq[0] || (x86_kbc8042_read_status(c) & KBC_STATUS_OBF) != 0u;
+    x86_kbc8042_write_command(c, 0xaeu);
+    for (lib_u8 i = 0u; i < 2u; ++i) {
+        failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK || ticks != 0u;
+        x86_kbc8042_advance(c, 0u);
+    }
+    failed |= !f->irq[0] || x86_kbc8042_read_data(c) != 0x9eu || f->irq[0] ||
+        x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_INVALID_STATE;
+    x86_keyboard_set_typematic_timing(f->keyboard, 0u, 0u);
     return failed;
 }
 
@@ -501,7 +519,7 @@ static lib_bool response_deadline_matches_publishability(controller_fixture *f)
     x86_kbc8042_reset(c);
     f->observations = 0u;
     failed |= x86_kbc8042_receive_keyboard_byte(c, 0x1cu) != LIB_STATUS_OK;
-    failed |= f->observations != 2u;
+    failed |= f->observations != 1u;
     x86_kbc8042_write_command(c, 0x20u);
     failed |= x86_kbc8042_ticks_until_event(c, &ticks) != LIB_STATUS_OK ||
         ticks != 2u;

@@ -532,10 +532,10 @@ lib_i32 main(void)
     failed |= x86_nxvm_test_kbc_read_byte(port, 0x0060u) != 0x01u;
 
     test_kbc_port_write(port, 0x0064u, 0xadu);
-    failed |= x86_nxvm_board_kbc_submit_native_byte(kbc, 0x1eu) !=
-        LIB_STATUS_INVALID_STATE;
+    failed |= x86_nxvm_board_kbc_submit_native_byte(kbc, 0x1eu) != LIB_STATUS_OK ||
+        (test_pic_read(pic_master, 0x0au) & VPIC_IRR_IRQ(1u)) != 0u;
     test_kbc_port_write(port, 0x0064u, 0xaeu);
-    failed |= x86_nxvm_board_kbc_submit_native_byte(kbc, 0x1eu) != LIB_STATUS_OK;
+    x86_nxvm_board_kbc_advance(kbc, 0u);
     failed |= (test_pic_read(pic_master, 0x0au) & VPIC_IRR_IRQ(1u)) == 0u;
     failed |= x86_nxvm_board_pic_get_interrupt(pic_master, pic_slave) != 0x09u;
     failed |= x86_nxvm_test_kbc_read_byte(port, 0x0060u) != 0x1eu;
@@ -570,8 +570,7 @@ lib_i32 main(void)
     test_kbc_port_write(port, 0x0064u, 0xaau);
     failed |= (x86_nxvm_test_kbc_read_byte(port, 0x0064u) & TEST_KBC_STATUS_SYS) == 0u ||
         x86_nxvm_test_kbc_read_byte(port, 0x0060u) != 0x55u ||
-        x86_nxvm_board_kbc_submit_native_byte(kbc, 0x1eu) !=
-            LIB_STATUS_INVALID_STATE ||
+        x86_nxvm_board_kbc_submit_native_byte(kbc, 0x1eu) != LIB_STATUS_OK ||
         (test_pic_read(pic_master, 0x0au) & VPIC_IRR_IRQ(1u)) != 0u;
     x86_nxvm_board_kbc_set_command_response_status_polls(kbc, 1u);
     test_kbc_port_write(port, 0x0064u, 0xaau);

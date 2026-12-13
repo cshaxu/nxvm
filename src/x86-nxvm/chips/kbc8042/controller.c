@@ -48,21 +48,23 @@ static void x86_kbc8042_deassert_irq12(x86_kbc8042 *controller)
     controller->data.irq12_asserted = LIB_FALSE;
 }
 
-static lib_bool x86_kbc8042_keyboard_scan_delivery_enabled(const x86_kbc8042 *controller,
-    lib_u8 command_byte)
+static lib_bool x86_kbc8042_keyboard_unlocked(const x86_kbc8042 *controller)
 {
-    return controller != LIB_NULL &&
-        (command_byte & KBC_COMMAND_DISABLE_KEYBOARD) == 0u &&
-        ((command_byte & KBC_COMMAND_INHIBIT_OVERRIDE) != 0u ||
-        (controller->data.input_port & 0x80u) != 0u);
+    return (controller->data.command_byte & KBC_COMMAND_INHIBIT_OVERRIDE) != 0u ||
+        (controller->data.input_port & 0x80u) != 0u;
+}
+
+static lib_bool x86_kbc8042_keyboard_scan_delivery_enabled(const x86_kbc8042 *controller)
+{
+    return (controller->data.command_byte & KBC_COMMAND_DISABLE_KEYBOARD) == 0u &&
+        x86_kbc8042_keyboard_unlocked(controller);
 }
 
 static lib_bool x86_kbc8042_keyboard_serial_queued(
     const x86_kbc8042 *controller)
 {
     return controller->data.keyboard_serial_count != 0u &&
-        x86_kbc8042_keyboard_scan_delivery_enabled(controller,
-            controller->data.command_byte);
+        x86_kbc8042_keyboard_scan_delivery_enabled(controller);
 }
 
 static lib_bool x86_kbc8042_response_can_publish(const x86_kbc8042 *controller,
@@ -643,8 +645,7 @@ static lib_bool x86_kbc8042_repeat_can_publish(const x86_kbc8042 *controller,
     x86_kbc8042_keyboard_inputs keyboard)
 {
     return keyboard.repeat_bytes != 0u &&
-        keyboard.scanning && x86_kbc8042_keyboard_scan_delivery_enabled(
-            controller, controller->data.command_byte) &&
+        keyboard.scanning && x86_kbc8042_keyboard_scan_delivery_enabled(controller) &&
         keyboard.repeat_bytes <= KBC_KEYBOARD_SERIAL_CAPACITY -
             controller->data.keyboard_serial_count;
 }
@@ -788,11 +789,9 @@ lib_status x86_kbc8042_receive_keyboard_bytes(x86_kbc8042 *controller,
     if (controller == LIB_NULL || (native_bytes == LIB_NULL && count != 0u)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (!controller->link.keyboard_inputs(controller->link.context).scanning ||
-        !x86_kbc8042_keyboard_scan_delivery_enabled(controller,
-            controller->data.command_byte)) {
-        return LIB_STATUS_INVALID_STATE;
-    }
+    /* Clock inhibition holds the serial buffer, not keyboard scanning.
+     * Admit releases now so the keyboard can cancel typematic. */
+    if (!x86_kbc8042_keyboard_unlocked(controller)) return LIB_STATUS_INVALID_STATE;
     status = controller->link.keyboard_admit(controller->link.context,
         native_bytes, count, output, KBC_KEYBOARD_SERIAL_CAPACITY -
         controller->data.keyboard_serial_count, &output_count);
