@@ -2194,3 +2194,10 @@ launches. DeskPro improved on x64 and slowed on x86. My5170 x86 also
 slowed. Only My5160 confirmed the next page after Enter. Cleaned 78
 scratch files (32,678,324 bytes). S109 closed as research under
 standing approval. T594 remains open.
+
+## S110 Standard startup attribution
+
+[Audit](../etc/evidence/t594-s110-phases.md) verified twelve release
+hashes and isolated an early DeskPro x86 cost in both orders. Linked
+placement changed, causality open. Cleaned three files (1,648,696 bytes).
+Research closed under standing approval. T594 remains open.
