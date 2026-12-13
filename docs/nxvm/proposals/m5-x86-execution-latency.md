@@ -132,6 +132,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S91 | MyOB300 OEM motion | Closed with [calibration and dual-width measurements](../etc/evidence/t594-s91-motion.md). Original trails retained. |
 | S92 | MyOB300 input to presentation | Closed with [timings and same-part travel evidence](../etc/evidence/t594-s92-input.md). Host calibration remains open. |
 | S93 | MyOB300 mechanical range | Check the reference travel against OEM calibration, endpoints and packet grouping before replacing S91. |
+| S94 | MyOB300 original mouse inputs | Determine what the supplied driver reads at mechanical limits and how this constrains calibration. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

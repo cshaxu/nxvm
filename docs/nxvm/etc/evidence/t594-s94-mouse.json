@@ -1,0 +1,320 @@
+{
+  "inputs": {
+    "exe": "76ee09407a9594ca8352657a32d1a41cb080006d56f9f03920ee045418210837",
+    "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+    "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+    "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+    "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+  },
+  "sample_count": 423,
+  "transitions": 422,
+  "traces": {
+    "motion94.txt": "6632dc96b923580baf2648fbfba711dd5c479144c1f1aaa2a34560510ded26eb",
+    "oem.txt": "0caa111badc8de25cb0129fa4c8626a7b6b9e484c8e0623832efd716d1ee1ec4"
+  },
+  "stroke_rows": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      [],
+      1,
+      [
+        [
+          320,
+          240,
+          13
+        ]
+      ],
+      []
+    ],
+    [
+      1,
+      1,
+      8,
+      0,
+      1,
+      [
+        4088,
+        0
+      ],
+      2,
+      [
+        [
+          321,
+          246,
+          13
+        ]
+      ],
+      []
+    ],
+    [
+      2,
+      1,
+      -8,
+      0,
+      1,
+      [
+        0,
+        0
+      ],
+      1,
+      [
+        [
+          320,
+          246,
+          13
+        ]
+      ],
+      []
+    ],
+    [
+      3,
+      80,
+      -2560,
+      -1200,
+      80,
+      [
+        2560,
+        2896
+      ],
+      16,
+      [
+        [
+          0,
+          1,
+          13
+        ]
+      ],
+      [
+        [
+          0,
+          14
+        ],
+        [
+          3,
+          27
+        ]
+      ]
+    ],
+    [
+      4,
+      100,
+      800,
+      500,
+      100,
+      [
+        1760,
+        3396
+      ],
+      9,
+      [
+        [
+          43,
+          1,
+          13
+        ]
+      ],
+      [
+        [
+          23,
+          58
+        ],
+        [
+          1,
+          28
+        ]
+      ]
+    ],
+    [
+      5,
+      140,
+      4480,
+      2100,
+      140,
+      [
+        1376,
+        1400
+      ],
+      20,
+      [],
+      [
+        [
+          639,
+          639
+        ],
+        [
+          473,
+          476
+        ]
+      ]
+    ],
+    [
+      6,
+      100,
+      -800,
+      -500,
+      100,
+      [
+        2176,
+        900
+      ],
+      3,
+      [],
+      []
+    ],
+    [
+      7,
+      1,
+      8,
+      0,
+      1,
+      [
+        2168,
+        900
+      ],
+      0,
+      [],
+      []
+    ]
+  ],
+  "checkpoints": [
+    {
+      "after": 1,
+      "raw": [
+        4088,
+        0
+      ],
+      "calibration_range_position": [
+        1620,
+        900
+      ],
+      "predicted_pre_clip": [
+        1268,
+        960
+      ]
+    },
+    {
+      "after": 2,
+      "raw": [
+        0,
+        0
+      ],
+      "calibration_range_position": [
+        1628,
+        900
+      ],
+      "predicted_pre_clip": [
+        1264,
+        960
+      ]
+    },
+    {
+      "after": 82,
+      "raw": [
+        2560,
+        2896
+      ],
+      "calibration_range_position": [
+        3000,
+        0
+      ],
+      "predicted_pre_clip": [
+        -297,
+        -379
+      ]
+    },
+    {
+      "after": 83,
+      "raw": [
+        2552,
+        2901
+      ],
+      "calibration_range_position": [
+        2992,
+        5
+      ],
+      "predicted_pre_clip": [
+        -293,
+        -376
+      ]
+    },
+    {
+      "after": 148,
+      "raw": [
+        2032,
+        3226
+      ],
+      "calibration_range_position": [
+        2472,
+        330
+      ],
+      "predicted_pre_clip": [
+        -2,
+        -177
+      ]
+    },
+    {
+      "after": 149,
+      "raw": [
+        2024,
+        3231
+      ],
+      "calibration_range_position": [
+        2464,
+        335
+      ],
+      "predicted_pre_clip": [
+        3,
+        -173
+      ]
+    },
+    {
+      "after": 182,
+      "raw": [
+        1760,
+        3396
+      ],
+      "calibration_range_position": [
+        2200,
+        500
+      ],
+      "predicted_pre_clip": [
+        171,
+        -59
+      ]
+    },
+    {
+      "after": 322,
+      "raw": [
+        1376,
+        1400
+      ],
+      "calibration_range_position": [
+        0,
+        1800
+      ],
+      "predicted_pre_clip": [
+        2814,
+        2793
+      ]
+    },
+    {
+      "after": 422,
+      "raw": [
+        2176,
+        900
+      ],
+      "calibration_range_position": [
+        800,
+        1300
+      ],
+      "predicted_pre_clip": [
+        2478,
+        2115
+      ]
+    }
+  ]
+}

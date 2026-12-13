@@ -2073,3 +2073,10 @@ separated count delivery from OEM calibration. Rejected the prototype
 after the reversal check. S91 remains empirical. No release change.
 Removed 1,025 temporary files (314,032,586 bytes). Research closed,
 T594 open.
+
+## S94 MyOB300 OEM calibration
+
+[Driver and live calibration check](../etc/evidence/t594-s94-mouse.md)
+matched 422 consecutive transitions. Edge clipping explained the
+observed reversal. No release change. Removed 140 temporary files
+(40,625,201 bytes). S94 research closed, T594 open.
