@@ -628,19 +628,6 @@ static lib_i32 x86_core_cpu_80386_timing_uses_permission_map(
         data->oldcpu.data.cs.dpl > iopl;
 }
 
-static lib_u64 x86_core_cpu_80386_source_timing_port_cost(
-    x86_core_cpu_execution_context *context, const t_cpuins_data *data, x86_core_cpu_source_timing_form real_form,
-    x86_core_cpu_source_timing_form protected_form,
-    x86_core_cpu_source_timing_form permission_form)
-{
-    if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) == 0u) {
-        return x86_core_cpu_80386_source_timing_lookup(context, real_form);
-    }
-    return x86_core_cpu_80386_source_timing_lookup(context,
-        x86_core_cpu_80386_timing_uses_permission_map(data) ?
-        permission_form : protected_form);
-}
-
 static const x86_core_cpu_source_repeat_timing_entry
     *x86_core_cpu_source_repeat_timing_ledger_for_profile(
         x86_core_cpu_profile profile)
@@ -745,30 +732,22 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(
     if (form == X86_CORE_CPU_SOURCE_TIMING_FORM_COUNT ||
         data->prefix_rep != PREFIX_REP_NONE) return 0;
     if (cpu_profile_has_386_semantics(context->cpu_profile)) {
-        switch (form) {
-        case X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE:
-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,
-                X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PROTECTED,
-                X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PERMISSION);
-            break;
-        case X86_CORE_CPU_SOURCE_TIMING_IN_DX:
-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,
-                X86_CORE_CPU_SOURCE_TIMING_IN_DX_PROTECTED,
-                X86_CORE_CPU_SOURCE_TIMING_IN_DX_PERMISSION);
-            break;
-        case X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE:
-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,
-                X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PROTECTED,
-                X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PERMISSION);
-            break;
-        case X86_CORE_CPU_SOURCE_TIMING_OUT_DX:
-            *out_ticks = x86_core_cpu_80386_source_timing_port_cost(context, data, form,
-                X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PROTECTED,
-                X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PERMISSION);
-            break;
-        default:
-            return 0;
+        if ((data->oldcpu.data.cr0 & VCPU_CR0_PE) != 0u) {
+            /* The classifier has already resolved the real-mode port form. */
+            static const x86_core_cpu_source_timing_form protected_ports[][2] = {
+                {X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PROTECTED,
+                    X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE_PERMISSION},
+                {X86_CORE_CPU_SOURCE_TIMING_IN_DX_PROTECTED,
+                    X86_CORE_CPU_SOURCE_TIMING_IN_DX_PERMISSION},
+                {X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PROTECTED,
+                    X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE_PERMISSION},
+                {X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PROTECTED,
+                    X86_CORE_CPU_SOURCE_TIMING_OUT_DX_PERMISSION},
+            };
+            form = protected_ports[form - X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE]
+                [x86_core_cpu_80386_timing_uses_permission_map(data)];
         }
+        *out_ticks = x86_core_cpu_80386_source_timing_lookup(context, form);
         return 1;
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
