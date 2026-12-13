@@ -141,6 +141,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S100 | Published DOS latency | Remeasure both S99 executables and identify the delay by visible guest progress before choosing the next execution change. |
 | S101 | DOS scan attribution | Bound the two guest free-space calls, compare CPU work, storage and scheduler demand, and locate the next common hot path. |
 | S102 | Conditional execution | Check all short and near conditions and SETcc, reduce duplicate decode plumbing and verify equivalent execution against S101. |
+| S103 | Conditional decode delivery | Integrate S102 by digest and qualify both widths and every deployed product. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
