@@ -391,11 +391,27 @@ static void test_input(x86_core_machine *core, x86_nxvm_board_state *board,
     write_port(core, 0x238u, 0x08u);
     write_port(core, 0x23bu, 0x30u);
     myob300_board_receive_mouse(profile, 5, 3, BASE_MOUSE_BUTTON_LEFT);
-    expect_input(core, 0x502u, 0xfbu);
+    expect_input(core, 0x502u, 0xecu);
     expect_port(core, 0x239u, 0x0fu);
-    expect_port(core, 0x23au, 0x03u);
+    expect_port(core, 0x23au, 0x07u);
     expect_port(core, 0x23bu, 0x40u);
     myob300_board_receive_mouse(profile, 0, 0, 0u);
+    expect_port(core, 0x23bu, 0xc0u);
+
+    /* Vertical travel also changes arm extension. */
+    myob300_board_receive_mouse(profile, -5, 57, 0u);
+    expect_port(core, 0x238u, 0xfdu);
+    expect_port(core, 0x23au, 144u);
+    myob300_board_receive_mouse(profile, 0, -60, 0u);
+    expect_port(core, 0x238u, 0u);
+    expect_port(core, 0x23au, 0u);
+
+    /* A merged 400-count stroke must finish without another host event. */
+    myob300_board_receive_mouse(profile, 100, 0, 0u);
+    expect_input(core, 0x502u, 0x38u);
+    expect_port(core, 0x23bu, 0xc0u);
+    expect_input(core, 0x502u, 0x70u);
+    expect_port(core, 0x239u, 0x0eu);
     expect_port(core, 0x23bu, 0xc0u);
 }
 
@@ -767,18 +783,21 @@ static void test_machine(const lib_u8 *card)
         .data.mouse = {.delta_x = -4, .delta_y = -2, .relative = LIB_TRUE}});
     const x86_debug_request mouse_x = {.operation = X86_DEBUG_READ_PORT, .port = 0x238u, .bytes = 1u};
     const x86_debug_request mouse_y = {.operation = X86_DEBUG_READ_PORT, .port = 0x23au, .bytes = 1u};
-    lib_test_assert(machine_debug(&driver, mouse_x).value == 32u);
-    lib_test_assert(machine_debug(&driver, mouse_y).value == 0xf6u);
+    lib_test_assert(machine_debug(&driver, mouse_x).value == 16u);
+    lib_test_assert(machine_debug(&driver, mouse_y).value == 0xfbu);
     driver.deliver_input(driver.context, &(kvm_input_event){.type = KVM_EVENT_MOUSE,
         .data.mouse = {.delta_x = LIB_INT32_MIN, .delta_y = LIB_INT32_MAX, .relative = LIB_TRUE}});
-    lib_test_assert(machine_debug(&driver, mouse_x).value == 0x60u);
+    lib_test_assert(machine_debug(&driver, mouse_x).value == 0x31u);
     lib_test_assert(machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
         .port = 0x239u, .bytes = 1u}).value == 1u);
-    lib_test_assert(machine_debug(&driver, mouse_y).value == 230u);
+    lib_test_assert(machine_debug(&driver, mouse_y).value == 178u);
     driver.deliver_input(driver.context, &(kvm_input_event){.type = KVM_EVENT_MOUSE,
         .data.mouse = {.delta_x = LIB_INT32_MAX, .delta_y = LIB_INT32_MIN, .relative = LIB_TRUE}});
-    lib_test_assert(machine_debug(&driver, mouse_x).value == 32u);
-    lib_test_assert(machine_debug(&driver, mouse_y).value == 0xf6u);
+    lib_test_assert(machine_debug(&driver, mouse_x).value == 28u);
+    lib_test_assert(machine_debug(&driver, mouse_y).value == 66u);
+    lib_test_assert(driver.reset(driver.context));
+    lib_test_assert(machine_debug(&driver, mouse_x).value == 0u);
+    lib_test_assert(machine_debug(&driver, mouse_y).value == 0u);
     response = machine_debug(&driver, request);
     lib_test_assert(response.bytes == 2u && response.data[0] == 0x55u && response.data[1] == 0xaau);
     (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,

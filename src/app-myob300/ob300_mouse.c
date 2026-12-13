@@ -1,5 +1,13 @@
 #include "app-myob300/ob300_mouse.h"
 #include "lib/base/input_interface.h"
+#include "lib/types/math.h"
+
+/* OEM arm geometry. The host plane uses four working units per panel
+ * pixel. These bounds include the travel needed by all sensitivity profiles.
+ * They are input policy, not physical stops measured on an OB300. */
+#define MYOB300_MOUSE_REST_RADIUS 8612
+#define MYOB300_MOUSE_ANGLE_SCALE 5157
+#define MYOB300_MOUSE_UNITS_PER_PIXEL 4
 
 #define MYOB300_MOUSE_PORT 0x238u
 #define MYOB300_MOUSE_IRQ 12u
@@ -23,10 +31,10 @@ static lib_status myob300_mouse_read(void *owner, lib_u16 port,
     (void)tick;
     switch (port - MYOB300_MOUSE_PORT) {
     case 0u: *value = mouse->x & 0xffu; break;
-    case 1u: *value = mouse->x >> 8u; break;
+    case 1u: *value = (mouse->x & MYOB300_MOUSE_COUNTER_MASK) >> 8u; break;
     case 2u: *value = mouse->y & 0xffu; break;
     case 3u:
-        *value = (mouse->y >> 8u) |
+        *value = ((mouse->y & MYOB300_MOUSE_COUNTER_MASK) >> 8u) |
             ((mouse->buttons & BASE_MOUSE_BUTTON_LEFT) == 0u ? MYOB300_MOUSE_LEFT_RELEASED : 0u) |
             ((mouse->buttons & BASE_MOUSE_BUTTON_RIGHT) == 0u ? MYOB300_MOUSE_RIGHT_RELEASED : 0u);
         x86_nxvm_board_pic_irq_source_deassert(mouse->irq);
@@ -69,16 +77,52 @@ lib_status myob300_mouse_install(myob300_mouse *mouse,
         sizeof(routes) / sizeof(routes[0]));
 }
 
-void myob300_mouse_receive(myob300_mouse *mouse, lib_i32 dx, lib_i32 dy, lib_u32 buttons)
+static lib_i16 myob300_mouse_move(lib_i16 position, lib_i32 delta,
+    lib_i16 low, lib_i16 high)
+{
+    const lib_i64 next = (lib_i64)position + delta;
+
+    if (next < low) return low;
+    if (next > high) return high;
+    return (lib_i16)next;
+}
+
+static lib_i32 myob300_mouse_samples(lib_i32 delta, lib_i32 limit)
+{
+    const lib_i32 distance = delta < 0 ? -delta : delta;
+
+    return (distance + limit - 1) / limit;
+}
+
+lib_bool myob300_mouse_receive(myob300_mouse *mouse, lib_i32 dx, lib_i32 dy, lib_u32 buttons)
 {
     const lib_u8 next_buttons = (lib_u8)(buttons & (BASE_MOUSE_BUTTON_LEFT | BASE_MOUSE_BUTTON_RIGHT));
-    const lib_u8 causes = (dx != 0 || dy != 0 ? MYOB300_MOUSE_MOTION_IRQ : 0u) |
-        (next_buttons != mouse->buttons ? MYOB300_MOUSE_BUTTON_IRQ : 0u);
+    lib_u8 causes = next_buttons != mouse->buttons ? MYOB300_MOUSE_BUTTON_IRQ : 0u;
 
-    /* L2: relative host movement drives the OEM controller's wrapping counters. */
-    mouse->x = (lib_u16)((mouse->x - (lib_u32)dx) & MYOB300_MOUSE_COUNTER_MASK);
-    mouse->y = (lib_u16)((mouse->y + (lib_u32)dy) & MYOB300_MOUSE_COUNTER_MASK);
+    mouse->arm_x = myob300_mouse_move(mouse->arm_x, dx, -312, 328);
+    mouse->arm_y = myob300_mouse_move(mouse->arm_y, dy, -240, 263);
+
+    /* Invert the small-angle projection. Extension counts run backwards. */
+    const lib_i32 x = MYOB300_MOUSE_REST_RADIUS + mouse->arm_x * MYOB300_MOUSE_UNITS_PER_PIXEL;
+    const lib_i32 y = mouse->arm_y * MYOB300_MOUSE_UNITS_PER_PIXEL;
+    const lib_i32 radius = (lib_i32)(lib_c_sqrt(x * x + y * y) + 0.5);
+    const lib_i32 angle = (MYOB300_MOUSE_ANGLE_SCALE * y +
+        (y < 0 ? -radius / 2 : radius / 2)) / radius;
+    const lib_i32 radial = MYOB300_MOUSE_REST_RADIUS - radius - mouse->x;
+    const lib_i32 angular = angle - mouse->y;
+
+    /* Split coalesced strokes without throwing away the rest of the travel. */
+    const lib_i32 radial_parts = myob300_mouse_samples(radial, 320);
+    const lib_i32 angular_parts = myob300_mouse_samples(angular, 240);
+    const lib_i32 parts = radial_parts > angular_parts ? radial_parts : angular_parts;
+
+    if (parts != 0) {
+        mouse->x += (lib_i16)(radial / parts);
+        mouse->y += (lib_i16)(angular / parts);
+        causes |= MYOB300_MOUSE_MOTION_IRQ;
+    }
     mouse->buttons = next_buttons;
     if (mouse->sensing && (mouse->control & causes) != 0u)
         x86_nxvm_board_pic_irq_source_assert(mouse->irq);
+    return parts > 1 ? LIB_TRUE : LIB_FALSE;
 }

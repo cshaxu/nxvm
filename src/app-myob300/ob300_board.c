@@ -36,6 +36,7 @@ struct myob300_board {
     myob300_chipset chipset;
     lib_u8 power_cmos[MYOB300_POWER_CMOS_END - MYOB300_POWER_CMOS_BASE];
     myob300_mouse mouse;
+    lib_u64 mouse_ticks;
     x86_ct_vga *display;
     lib_u8 parallel_data;
     lib_u8 management_memory[MYOB300_MANAGEMENT_MEMORY_BYTES];
@@ -76,6 +77,7 @@ static void myob300_board_reset(void *owner, x86_nxvm_board_reset_phase phase)
         myob300_chipset_reset(&board->chipset);
         board->power_binding = MYOB300_POWER_BINDING_UP;
         myob300_mouse_reset(&board->mouse);
+        board->mouse_ticks = 0u;
         x86_ct_vga_reset(board->display);
         board->parallel_data = 0u;
         lib_memory_set(board->management_memory, 0, sizeof(board->management_memory));
@@ -286,7 +288,32 @@ lib_bool myob300_board_handle_power_input(myob300_board *board, const kvm_input_
 
 void myob300_board_receive_mouse(myob300_board *board, lib_i32 dx, lib_i32 dy, lib_u32 buttons)
 {
-    myob300_mouse_receive(&board->mouse, dx, dy, buttons);
+    /* Pace only residual motion on the guest clock. The panel period is a
+     * delivery budget for merged reports, not an HP mouse frequency. */
+    board->mouse_ticks = myob300_mouse_receive(&board->mouse, dx, dy, buttons) ?
+        MYOB300_CPU_CLOCK_HZ / MYOB300_PANEL_DEFAULT_VSYNC_HZ : 0u;
+}
+
+static lib_bool myob300_board_next_deadline(void *owner, lib_u64 now, lib_u64 *out_tick)
+{
+    const myob300_board *board = owner;
+
+    if (board->mouse_ticks == 0u) return LIB_FALSE;
+    *out_tick = now + board->mouse_ticks;
+    return LIB_TRUE;
+}
+
+static void myob300_board_advance(void *owner, lib_u64 ticks, lib_u64 due_tick)
+{
+    myob300_board *board = owner;
+
+    (void)due_tick;
+    if (board->mouse_ticks == 0u) return;
+    if (ticks < board->mouse_ticks) {
+        board->mouse_ticks -= ticks;
+        return;
+    }
+    myob300_board_receive_mouse(board, 0, 0, board->mouse.buttons);
 }
 
 lib_status myob300_board_capture_display(void *context, x86_video_snapshot *out_snapshot)
@@ -365,6 +392,8 @@ static lib_status myob300_board_bind(
     *out_binding = (x86_nxvm_board_profile_binding){
         .context = board,
         .reset = myob300_board_reset,
+        .advance = myob300_board_advance,
+        .next_deadline = myob300_board_next_deadline,
         .refresh_nmi = myob300_board_no_action,
         .refresh_request = myob300_board_no_refresh,
         .refresh_complete = myob300_board_no_action,
