@@ -2372,3 +2372,11 @@ unit and 96 integration cases passed. Setup results reversed with
 order on both widths. No stable boot gain claimed. Verified process
 exit, preview and removal of 81 files (15,354,311 bytes).
 S128 closed under standing approval. T594 remains open.
+
+## S129 - Boot variance and CPU timing dispatch
+
+[Review](../etc/evidence/t594-s129-variance.md) and
+[receipts](../etc/evidence/t594-s129-variance.json). Identified
+concurrent boot variability and selected indexed string and port dispatch. No production
+change. Checked subprocess exit, previewed and removed 77 files
+(95,152,044 bytes). S129 closed under standing approval. T594 remains open.

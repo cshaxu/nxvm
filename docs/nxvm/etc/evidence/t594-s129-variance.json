@@ -1,0 +1,358 @@
+{
+  "base": "e1283de2c",
+  "speed": "standard",
+  "ticks": 292192777,
+  "refreshes": 41855658,
+  "pc": "7c00",
+  "runs": [
+    {
+      "w": "x64",
+      "mode": "serial1",
+      "at": 40628.6583267,
+      "cycles": 109063394259,
+      "ms": 57125,
+      "hash": "35c50eb4849b55ed",
+      "exe": "56c794a1bf44b40b0d8272c90f992513ce0ec815e0442aef2d77cc9cda1e97f5"
+    },
+    {
+      "w": "x86",
+      "mode": "serial1",
+      "at": 40685.953161,
+      "cycles": 148173174640,
+      "ms": 78172,
+      "hash": "35c50eb4849b55ed",
+      "exe": "4ee60aad8d53a76e657471be54504d194e04b1b5e3824ff92b56faa15518157b"
+    },
+    {
+      "w": "x64",
+      "mode": "parallel1",
+      "at": 40764.2548355,
+      "cycles": 109511516926,
+      "ms": 58141,
+      "hash": "35c50eb4849b55ed",
+      "exe": "56c794a1bf44b40b0d8272c90f992513ce0ec815e0442aef2d77cc9cda1e97f5"
+    },
+    {
+      "w": "x86",
+      "mode": "parallel1",
+      "at": 40764.2553121,
+      "cycles": 152324010667,
+      "ms": 84563,
+      "hash": "35c50eb4849b55ed",
+      "exe": "4ee60aad8d53a76e657471be54504d194e04b1b5e3824ff92b56faa15518157b"
+    },
+    {
+      "w": "x86",
+      "mode": "parallel2",
+      "at": 40848.8846173,
+      "cycles": 143386133185,
+      "ms": 86953,
+      "hash": "35c50eb4849b55ed",
+      "exe": "4ee60aad8d53a76e657471be54504d194e04b1b5e3824ff92b56faa15518157b"
+    },
+    {
+      "w": "x64",
+      "mode": "parallel2",
+      "at": 40848.8854001,
+      "cycles": 106823446971,
+      "ms": 68531,
+      "hash": "35c50eb4849b55ed",
+      "exe": "56c794a1bf44b40b0d8272c90f992513ce0ec815e0442aef2d77cc9cda1e97f5"
+    },
+    {
+      "w": "x86",
+      "mode": "serial2",
+      "at": 40935.9065234,
+      "cycles": 137107317326,
+      "ms": 76828,
+      "hash": "35c50eb4849b55ed",
+      "exe": "4ee60aad8d53a76e657471be54504d194e04b1b5e3824ff92b56faa15518157b"
+    },
+    {
+      "w": "x64",
+      "mode": "serial2",
+      "at": 41012.8024639,
+      "cycles": 94498547759,
+      "ms": 48797,
+      "hash": "35c50eb4849b55ed",
+      "exe": "56c794a1bf44b40b0d8272c90f992513ce0ec815e0442aef2d77cc9cda1e97f5"
+    }
+  ],
+  "trace_sha256": "c3724f8893de9a43183e0b1d1e8350c21df6c1956d909cb169a776afaf120de6",
+  "trace_exe": "00a73ccd41f5505075ae038dd8ed0836d21c4a4d7dec884d04578443ec4cc787",
+  "candidate": "f7c011f86f53c74e01dd5f2ca956e0de56acf2158facd248f712c2aa9f7737bb",
+  "original": "ccf77f6b49cfddc938218a0cb57f3a8ce3d427c0fb91598d91cb616dacbece2d",
+  "patch": [
+    "--- ",
+    "+++ ",
+    "@@ -550,8 +550,34 @@",
+    " ",
+    " static lib_u64 x86_core_cpu_80286_source_timing_lookup(",
+    "     x86_core_cpu_execution_context *context, x86_core_cpu_source_timing_form form);",
+    "-static lib_i32 x86_core_cpu_source_timing_string_form(lib_u8 opcode,",
+    "-    x86_core_cpu_source_timing_form *out_form);",
+    "+static x86_core_cpu_source_timing_form x86_core_cpu_string_io_form(lib_u8 opcode)",
+    "+{",
+    "+    /* Bit zero selects operand width. Zero marks an unrelated opcode. */",
+    "+    static const lib_u8 forms[128] = {",
+    "+        [0x6cu >> 1u] = X86_CORE_CPU_SOURCE_TIMING_STRING_INS,",
+    "+        [0x6eu >> 1u] = X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS,",
+    "+        [0xa4u >> 1u] = X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS,",
+    "+        [0xa6u >> 1u] = X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS,",
+    "+        [0xaau >> 1u] = X86_CORE_CPU_SOURCE_TIMING_STRING_STOS,",
+    "+        [0xacu >> 1u] = X86_CORE_CPU_SOURCE_TIMING_STRING_LODS,",
+    "+        [0xaeu >> 1u] = X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS,",
+    "+        [0xe4u >> 1u] = X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE,",
+    "+        [0xe6u >> 1u] = X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE,",
+    "+        [0xecu >> 1u] = X86_CORE_CPU_SOURCE_TIMING_IN_DX,",
+    "+        [0xeeu >> 1u] = X86_CORE_CPU_SOURCE_TIMING_OUT_DX,",
+    "+    };",
+    "+    const lib_u8 form = forms[opcode >> 1u];",
+    "+",
+    "+    return form != 0u ? form : X86_CORE_CPU_SOURCE_TIMING_FORM_COUNT;",
+    "+}",
+    "+",
+    "+static lib_bool x86_core_cpu_source_timing_string_form(lib_u8 opcode,",
+    "+    x86_core_cpu_source_timing_form *out_form)",
+    "+{",
+    "+    *out_form = x86_core_cpu_string_io_form(opcode);",
+    "+    return X86_CORE_CPU_REPEAT_INDEX(*out_form) < X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT;",
+    "+}",
+    "+",
+    " static lib_i32 x86_core_cpu_source_timing_string_repeat_is_defined(",
+    "     x86_core_cpu_source_timing_form form, t_cpuins_data_prefix_rep prefix);",
+    " static x86_core_cpu_source_transfer_plan",
+    "@@ -671,7 +697,6 @@",
+    "     const x86_core_cpu_source_repeat_timing_entry *ledger;",
+    "     const x86_core_cpu_source_repeat_timing_entry *entry;",
+    "     x86_core_cpu_source_repeat_timing_entry port_entry;",
+    "-    x86_core_cpu_source_transfer_plan transfer_plan = {0};",
+    "     x86_core_cpu_source_timing_form form;",
+    "     lib_u8 opcode = 0u;",
+    " ",
+    "@@ -679,7 +704,8 @@",
+    "     data = &context->instructions->data;",
+    "     if (prefixes >= data->oplen) return 0;",
+    "     opcode = data->opcodes[prefixes];",
+    "-    if (x86_core_cpu_source_timing_string_form(opcode, &form)) {",
+    "+    form = x86_core_cpu_string_io_form(opcode);",
+    "+    if (X86_CORE_CPU_REPEAT_INDEX(form) < X86_CORE_CPU_SOURCE_REPEAT_FORM_COUNT) {",
+    "         if (!x86_core_cpu_source_timing_string_repeat_is_defined(form,",
+    "                 data->prefix_rep)) {",
+    "             context->source_repeat_active = LIB_FALSE;",
+    "@@ -702,6 +728,7 @@",
+    "             context->source_repeat_active = LIB_FALSE;",
+    "             return 0;",
+    "         }",
+    "+        x86_core_cpu_source_transfer_plan transfer_plan = {0};",
+    "         if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {",
+    "             transfer_plan = x86_core_cpu_source_timing_string_transfer_plan(data,",
+    "                 form, prefixes);",
+    "@@ -714,27 +741,9 @@",
+    "             entry, form, &transfer_plan, prefixes);",
+    "         return 1;",
+    "     }",
+    "-    if (data->prefix_rep != PREFIX_REP_NONE) {",
+    "-        context->source_repeat_active = LIB_FALSE;",
+    "-        return 0;",
+    "-    }",
+    "     context->source_repeat_active = LIB_FALSE;",
+    "-    switch (opcode) {",
+    "-    case 0xe4u: case 0xe5u:",
+    "-        form = X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE;",
+    "-        break;",
+    "-    case 0xecu: case 0xedu:",
+    "-        form = X86_CORE_CPU_SOURCE_TIMING_IN_DX;",
+    "-        break;",
+    "-    case 0xe6u: case 0xe7u:",
+    "-        form = X86_CORE_CPU_SOURCE_TIMING_OUT_IMMEDIATE;",
+    "-        break;",
+    "-    case 0xeeu: case 0xefu:",
+    "-        form = X86_CORE_CPU_SOURCE_TIMING_OUT_DX;",
+    "-        break;",
+    "-    default:",
+    "-        return 0;",
+    "-    }",
+    "+    if (form == X86_CORE_CPU_SOURCE_TIMING_FORM_COUNT ||",
+    "+        data->prefix_rep != PREFIX_REP_NONE) return 0;",
+    "     if (cpu_profile_has_386_semantics(context->cpu_profile)) {",
+    "         switch (form) {",
+    "         case X86_CORE_CPU_SOURCE_TIMING_IN_IMMEDIATE:",
+    "@@ -768,13 +777,10 @@",
+    "         return 1;",
+    "     }",
+    "     if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {",
+    "-        transfer_plan.form = form;",
+    "-        transfer_plan.word_transfers = opcode & 1u;",
+    "-        transfer_plan.complete = LIB_TRUE;",
+    "         *out_ticks = x86_core_cpu_source_timing_lookup(context,",
+    "             x86_core_cpu_8086_source_timing_ledger, form);",
+    "         return x86_core_cpu_timing_add_ticks(out_ticks,",
+    "-            (lib_u64)transfer_plan.word_transfers *",
+    "+            (lib_u64)(opcode & 1u) *",
+    "                 X86_CORE_CPU_8086_ODD_WORD_TICKS);",
+    "     }",
+    "     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {",
+    "@@ -794,37 +800,6 @@",
+    " {",
+    "     return opcode_index + 1u < data->oplen &&",
+    "         (data->opcodes[opcode_index + 1u] >> 6u) != 3u;",
+    "-}",
+    "-",
+    "-static lib_i32 x86_core_cpu_source_timing_string_form(lib_u8 opcode,",
+    "-    x86_core_cpu_source_timing_form *out_form)",
+    "-{",
+    "-    if (out_form == LIB_NULL) return 0;",
+    "-    switch (opcode & 0xfeu) {",
+    "-    case 0xa4u:",
+    "-        *out_form = X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS;",
+    "-        return 1;",
+    "-    case 0xa6u:",
+    "-        *out_form = X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS;",
+    "-        return 1;",
+    "-    case 0xaau:",
+    "-        *out_form = X86_CORE_CPU_SOURCE_TIMING_STRING_STOS;",
+    "-        return 1;",
+    "-    case 0xacu:",
+    "-        *out_form = X86_CORE_CPU_SOURCE_TIMING_STRING_LODS;",
+    "-        return 1;",
+    "-    case 0xaeu:",
+    "-        *out_form = X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS;",
+    "-        return 1;",
+    "-    case 0x6cu:",
+    "-        *out_form = X86_CORE_CPU_SOURCE_TIMING_STRING_INS;",
+    "-        return 1;",
+    "-    case 0x6eu:",
+    "-        *out_form = X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS;",
+    "-        return 1;",
+    "-    default:",
+    "-        return 0;",
+    "-    }",
+    " }",
+    " ",
+    " static lib_i32 x86_core_cpu_source_timing_string_repeat_is_defined("
+  ],
+  "matrix": {
+    "eq": {
+      "x64": {
+        "exe": "62609f24596e6e876e51bbb69ab8138df2fe1561a42ff7a04677e03ae2e9d71d",
+        "base": [
+          359562232,
+          349040324,
+          364462019,
+          352920742
+        ],
+        "draft": [
+          376627827,
+          362662630,
+          366855218,
+          374187126
+        ]
+      },
+      "x86": {
+        "exe": "eeefe150b40813f32701247f4e0b6de1f576f8cc82e08aabbf0d56dc9e650984",
+        "base": [
+          440515610,
+          448942517,
+          430035816,
+          453269046
+        ],
+        "draft": [
+          465966595,
+          391340155,
+          404686994,
+          397689632
+        ]
+      }
+    },
+    "table": {
+      "x64": {
+        "exe": "9bf2244f03105aa5676991c4b7c5867bc51054e3082d9108e171def74e9dc15d",
+        "base": [
+          445670879,
+          420345224,
+          420537041,
+          378519050
+        ],
+        "draft": [
+          406381806,
+          366581367,
+          378253777,
+          360790377
+        ]
+      },
+      "x86": {
+        "exe": "16773ef7920da8873f358d1219a621fd2fa74e677b2114f3b3774d9cf226a042",
+        "base": [
+          443135158,
+          463965007,
+          440366903,
+          453849090
+        ],
+        "draft": [
+          374962175,
+          358661835,
+          360364027,
+          366777378
+        ]
+      }
+    }
+  },
+  "assembly": {
+    "x64": {
+      "old": {
+        "insns": 440,
+        "branches": 113,
+        "size_text": 71708
+      },
+      "fast": {
+        "insns": 424,
+        "branches": 106,
+        "size_text": 71364
+      },
+      "table": {
+        "insns": 275,
+        "branches": 68,
+        "size_text": 70672
+      }
+    },
+    "x86": {
+      "old": {
+        "insns": 430,
+        "branches": 111,
+        "size_text": 87600
+      },
+      "fast": {
+        "insns": 439,
+        "branches": 100,
+        "size_text": 87632
+      },
+      "table": {
+        "insns": 318,
+        "branches": 70,
+        "size_text": 86976
+      }
+    }
+  },
+  "files": {
+    "asm.py": "b94ffd26e43cc346f66193b0dd4364344660dc403a52e91aec9087f9a149a667",
+    "compare.c": "435ffc0a02b17243e23566831516b21905b65e4476781e030e493e1a4a2855bf",
+    "draft.py": "0f51e7c2ffa5cf29186de21eae8cc0161c086fb21aeeab3a7a99cdd547e49502",
+    "eq.py": "2f799ba1047c4b4b37423e039edb6e1c327a53d33145f0dd1424115f46c198d9",
+    "fast.c": "c604e6993168f31ffc8cd20fda154b7c77bdc25fecd1b2e61a2868d85c501c63",
+    "go.py": "87eedef9d014f8df3a5eafa0a9e63968035ebc13bd5ef6189be43d780879488d",
+    "load.py": "08ce23ed8d24743dec13e839405984238833fd091fcd2b3d28bdfdf15018f011",
+    "metrics.py": "38f0bc0895a57e73c4e8fcf136492411e5163984f6cfcf719316e84ace36875d",
+    "old.c": "ccf77f6b49cfddc938218a0cb57f3a8ce3d427c0fb91598d91cb616dacbece2d",
+    "receipt.py": "3d623b8586037c5b06386d2dd8827075badb8d0e733a9bb7c883feb6f6fb80c2",
+    "round.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+    "table.c": "f7c011f86f53c74e01dd5f2ca956e0de56acf2158facd248f712c2aa9f7737bb",
+    "table.py": "eb51676017826271ed492dda576db0d0ca0a93b968fc0e66e1c63bdbb94ca18d",
+    "tabletest.c": "33d903d8b7a766296aea640236db14afa3bc7a62aeea54166d4d022502bfc1bc",
+    "timtrace.c": "67f49089d41d83207c68709d28a99c93df6ef15e776aa6e8174ddb06176a469c",
+    "trace.py": "4e52a8496e4c80115173a8cf300a372266011665120601b0484a9456ddc0998e",
+    "tracemain.c": "e79f65ce6586a1927d806ba464ace2354c6b695325a259e23ee05ee552351e3f",
+    "trialmain.c": "9c83de543a91ab0ed2ed8b0fc315a63dd8e32b43d0b9327716e360fc8db3db86",
+    "verify.inc": "892c4b77226ef8e0d2e88c7eb767d5404ae5e57a546767fe9ed9d3c4a94eef20"
+  }
+}
