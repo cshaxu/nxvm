@@ -1,0 +1,101 @@
+{
+  "runs": {
+    "x64audit": {
+      "input_sha256": {
+        "exe": "478a68c2e9069443f2d21a72bd3429fca819676ca17582998cef5824e12bcb26",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "32e5097aab697f6f6e7fe8707411eb9f7775ca8c0a1aef1e2006c1e01c80123d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 75982,
+        "cpu_ms": 73218.75,
+        "cycles": 146753274517,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 64,
+      "trace_sha256": "6c7a458524afae34e25ed27c87fa889fc3c1bd8dfa18a0166ebb7e5b9d9eab03",
+      "blocks": 380
+    },
+    "x86audit": {
+      "input_sha256": {
+        "exe": "afa6528cd9a9647c87d8a4b92755d07e077ab257c2f220b2cb3e4747937ffefb",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "probe_sha256": "94f5f6b4cf72a5ee988b8fb2460a3c2db5a97edccb54d569644227c802db56e1",
+      "native_probe_sha256": "19f8169628c1ebc033f6c1e80baac096e8066d3bb78d9f125e0692ff4eb8fa4d",
+      "inputs_unchanged": true,
+      "pause_resume_exit": true,
+      "endpoint": "requested_pixel_checkpoint",
+      "last": {
+        "wall_ms": 104748,
+        "cpu_ms": 101796.875,
+        "cycles": 203361328203,
+        "width": 640,
+        "height": 480,
+        "crc": "302f07c5",
+        "title": "MyOB300 (Running)",
+        "nonuniform": true
+      },
+      "samples": 72,
+      "trace_sha256": "4d7570d78ed3728dd2c4b746d74c92b2ee7d8e2eb8bd272b6dfe51d0f3ad06df",
+      "blocks": 379
+    }
+  },
+  "common": {
+    "blocks": 379,
+    "last": [
+      99352576,
+      553733254,
+      1022811
+    ],
+    "key_sha256": "6974072f9ded6d9be19a763b317e52fb5cb2bfca5104c39370a2effad2789368",
+    "runs": {
+      "x64audit": {
+        "cycles": 144740515697,
+        "median": 368178572,
+        "counts": [
+          105375555,
+          1036,
+          1036,
+          0,
+          0,
+          0,
+          105008655,
+          0,
+          105375555,
+          105374519
+        ]
+      },
+      "x86audit": {
+        "cycles": 200921442145,
+        "median": 504972622,
+        "counts": [
+          105375555,
+          1036,
+          1036,
+          0,
+          0,
+          0,
+          105008655,
+          0,
+          105375555,
+          105374519
+        ]
+      }
+    }
+  }
+}
