@@ -2470,3 +2470,14 @@ No production changes. S138 closed under standing approval. T594 remains open.
 [receipts](../etc/evidence/t594-s139-deadlines.json). Selected EGA geometry at mode updates after checking each read against the original formula. No global deadline cache.
 Checked task exit, previewed and removed 51 files (47,607,634 bytes).
 No production changes. S139 closed under standing approval. T594 remains open.
+
+## S140 - EGA geometry delivery
+
+[Review](../etc/evidence/t594-s140-geometry.md) and
+[receipts](../etc/evidence/t594-s140-geometry.json). Shared
+7135dea3d matches S139. All 16 artifacts verified, 1,435 unit
+and 96 integration cases passed. DeskPro x64 stable Setup time decreased in
+both orders. My5170 x64 differed by placement and test window.
+Keep the slower results for S141. Verified task exit, preview and
+removal of 192 files (94,440,455 bytes).
+S140 closed under standing approval. T594 remains open.
