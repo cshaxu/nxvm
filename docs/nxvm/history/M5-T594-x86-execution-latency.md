@@ -2658,3 +2658,13 @@ observation failure. Passed 1,435 units and 48 x64 integrations.
 Published 6219bfba4, 3f84da362 and 56fda6009. Removed 138 temporary
 files (44,261,674 bytes) after job exit. Standing automatic acceptance
 of structural change. S158 closed, T594 open.
+
+## S159 - Guest pacing and host variability
+
+[Decision](../etc/evidence/t594-s159-pacing.md) and
+[receipts](../etc/evidence/t594-s159-pacing.json). Pinned scheduling
+increased wall time in the observed release pairs. No pacing sleeps
+measured. Select B for immediate release qualification after the
+controlled display checks and the private OB300 runs. Retain the
+incomplete helper run as a limitation. Removed 83 temporary files (29,274,664 bytes) after job exit.
+No release change. S159 closed under standing approval, T594 open.

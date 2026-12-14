@@ -1,0 +1,430 @@
+{
+  "base": "aff3c3343",
+  "probes": {
+    "native.c": "289fce1a1354d5c0fc83eff89961926dc0a910f78bab434e82c9122da34e0f26",
+    "boot.py": "9d7a75e1b89c8eb21fca5f1e3b5aff22f28a04622b11d66f695c7234dc301829",
+    "check.c": "35a60e24503502d47bfb4b9f79e94d28c97f61205ca5da503606986b11f896bb",
+    "runner.c": "ced1c89625716d2a01f68f0d1f07ccc69f0ae67cb399c61bebc8b9a9519cf2af",
+    "A.c": "6c97854ef90739aeaed6b31ccbc9ae26bf05465c55ba7f50fa649e04188c758a",
+    "B.c": "835839361c8b40275777c9a4a04e9c9cb2728e252db6df4a041399c79f0f149b",
+    "meter.py": "edd26519d409c8c37d909bf3a96e64f06adf94515183047c11a67b71feafb0d8",
+    "new.py": "1e9bdddfcb0d0992e346216277c86e23d1bf072b8f3e1ea52b53fa1b6ef7adc3",
+    "display.py": "180f58c3a4f1d31a20d64a96620b83bb196892a76875655872d3e9133108d95d",
+    "header.h": "b5140c8f0ede982a4c1aac702d5c6223a5e9652c0834317525a365132077a6ba",
+    "next.out": "3819c21cfced3338f9e8982fa4c30bb50fe8e9781958a4df51bd7f80f508e7c3",
+    "finish.out": "8dd833dd0a761b7aba0ae2cd23e733b5b77eebcefae4a4f3a742ffcdfcc18650",
+    "meterbatch.out": "feba876f5e20421001084696447774e7cc34360e20ab72340490a9e74397c355"
+  },
+  "selected": [
+    "#include \"lib/types/types_interface.h\"",
+    "#include \"x86-nxvm/board-base/machine_board_interface.h\"",
+    "",
+    "#include \"x86-nxvm/board-base/display_interface.h\"",
+    "",
+    "#include \"x86-nxvm/machine/display.h\"",
+    "#include \"x86-nxvm/machine/frame.h\"",
+    "",
+    "#include \"lib/base/clock_interface.h\"",
+    "",
+    "#include \"x86-nxvm/machine/machine_private.h\"",
+    "",
+    "#define X86_NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS 16u",
+    "",
+    "static lib_status x86_nxvm_machine_capture_display_snapshot(void *context,",
+    "    x86_video_snapshot *out_snapshot)",
+    "{",
+    "    x86_nxvm_machine *session = (x86_nxvm_machine *)context;",
+    "",
+    "    if (session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;",
+    "    return x86_nxvm_board_capture_display_snapshot(session->board, out_snapshot);",
+    "}",
+    "",
+    "/* Reserve the full snapshot only when the display needs a capture. */",
+    "static lib_status x86_nxvm_machine_publish_snapshot(x86_nxvm_machine *machine,",
+    "    lib_bool force)",
+    "{",
+    "    x86_video_snapshot_observation observation = {0};",
+    "    x86_video_snapshot snapshot;",
+    "    lib_status status;",
+    "",
+    "    status = x86_nxvm_board_display_capture_snapshot_from(machine->display_provider, &snapshot);",
+    "    if (status == LIB_STATUS_UNSUPPORTED) return LIB_STATUS_OK;",
+    "    if (status != LIB_STATUS_OK) return status;",
+    "    if (!force && !snapshot.buffer_changed && !snapshot.cursor_changed)",
+    "        return LIB_STATUS_OK;",
+    "    status = x86_nxvm_machine_frame_validate_source(&snapshot);",
+    "    if (status != LIB_STATUS_OK) return status;",
+    "    machine->latest_snapshot = snapshot;",
+    "    machine->display_frame_pending = LIB_TRUE;",
+    "    machine->display_kind = snapshot.kind;",
+    "    ++machine->display_generation;",
+    "    if (x86_nxvm_board_observe_display_snapshot(machine->board,",
+    "            LIB_FALSE, 0u, &observation) == LIB_STATUS_OK &&",
+    "        observation.generation_reliable) {",
+    "        machine->display_snapshot_generation = observation.generation;",
+    "        machine->display_snapshot_generation_valid = LIB_TRUE;",
+    "    } else {",
+    "        machine->display_snapshot_generation_valid = LIB_FALSE;",
+    "    }",
+    "    return LIB_STATUS_OK;",
+    "}",
+    "",
+    "lib_status x86_nxvm_machine_publish_display(x86_nxvm_machine *machine,",
+    "    lib_bool force)",
+    "{",
+    "    x86_video_snapshot_observation observation;",
+    "    lib_u64 now;",
+    "",
+    "    if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;",
+    "    if (base_clock_milliseconds(&now) == LIB_STATUS_OK) {",
+    "        if (!force && now >= machine->last_display_publish_milliseconds &&",
+    "            now - machine->last_display_publish_milliseconds <",
+    "                X86_NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS)",
+    "            return LIB_STATUS_OK;",
+    "        machine->last_display_publish_milliseconds = now;",
+    "    }",
+    "    if (!force && x86_nxvm_board_observe_display_snapshot(machine->board,",
+    "            machine->display_snapshot_generation_valid,",
+    "            machine->display_snapshot_generation, &observation) == LIB_STATUS_OK &&",
+    "        !observation.capture_required) {",
+    "        return LIB_STATUS_OK;",
+    "    }",
+    "    return x86_nxvm_machine_publish_snapshot(machine, force);",
+    "}",
+    "",
+    "void x86_nxvm_machine_bind_display(x86_nxvm_machine *machine)",
+    "{",
+    "    if (machine == LIB_NULL) return;",
+    "    x86_nxvm_board_display_provider_slot_bind(machine->display_provider,",
+    "        machine, x86_nxvm_machine_capture_display_snapshot);",
+    "}"
+  ],
+  "runs": {
+    "pin1": {
+      "stable_ms": 103772,
+      "confirmed_ms": 104840,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 73953.125,
+        "cycles": 146757537022
+      },
+      "exe": "89413cf00bbdf2e7b5e35c312a1db91f2f5ed78cc04a087a093a360117eb41cc",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    },
+    "free1": {
+      "stable_ms": 85467,
+      "confirmed_ms": 86534,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "c67671e0",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 83828.125,
+        "cycles": 166739799089
+      },
+      "exe": "89413cf00bbdf2e7b5e35c312a1db91f2f5ed78cc04a087a093a360117eb41cc",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    },
+    "free2": {
+      "stable_ms": 82904,
+      "confirmed_ms": 83974,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "c67671e0",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 82015.625,
+        "cycles": 163229176195
+      },
+      "exe": "89413cf00bbdf2e7b5e35c312a1db91f2f5ed78cc04a087a093a360117eb41cc",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    },
+    "pin2": {
+      "stable_ms": 87297,
+      "confirmed_ms": 88379,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "c67671e0",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 68265.625,
+        "cycles": 135143319496
+      },
+      "exe": "89413cf00bbdf2e7b5e35c312a1db91f2f5ed78cc04a087a093a360117eb41cc",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    },
+    "pinmeter": {
+      "stable_ms": 129086,
+      "confirmed_ms": 130174,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 75890.625,
+        "cycles": 153358618800
+      },
+      "exe": "f323dd2de96f372c9a288222304555d215b64973de13c157a22519c7cd4986e1",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard",
+      "sample": {
+        "qpc_elapsed": 1281519474,
+        "freq": 10000000,
+        "thread100ns": 745468750,
+        "quanta": 3547279,
+        "instructions": 98732923,
+        "core": 898637167,
+        "callback": 225748932,
+        "pacing": 17320625,
+        "present": 98859173,
+        "haltwait": 0,
+        "halts": 0,
+        "sleeps": 0,
+        "yields": 0,
+        "other_yields": 0,
+        "paced_checks": 3547278,
+        "guest_ticks": 550118618,
+        "guest_hz": 20000000,
+        "pace_enabled": 1
+      },
+      "meter_sha256": "0bc096c6050b358abd302a22120a34222e70ff9e69fe737d256eda677b33922d"
+    },
+    "freemeter2": {
+      "stable_ms": 75803,
+      "confirmed_ms": 76869,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 73343.75,
+        "cycles": 146765633893
+      },
+      "exe": "f323dd2de96f372c9a288222304555d215b64973de13c157a22519c7cd4986e1",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard",
+      "sample": {
+        "qpc_elapsed": 750066071,
+        "freq": 10000000,
+        "thread100ns": 717968750,
+        "quanta": 3530379,
+        "instructions": 98300317,
+        "core": 525478713,
+        "callback": 127150510,
+        "pacing": 11957585,
+        "present": 57697709,
+        "haltwait": 0,
+        "halts": 0,
+        "sleeps": 0,
+        "yields": 0,
+        "other_yields": 0,
+        "paced_checks": 3530378,
+        "guest_ticks": 547468551,
+        "guest_hz": 20000000,
+        "pace_enabled": 1
+      },
+      "meter_sha256": "69bfe1a8402384f38a74b309c965841d15c2c0aeef7bf96318f4f2164f28127e"
+    },
+    "freemeterB2": {
+      "stable_ms": 62037,
+      "confirmed_ms": 63133,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 61046.875,
+        "cycles": 121808830216
+      },
+      "exe": "9370c8f006ada346ce20622ac8947ff9f95034d340bd41f5ef32af5df524393c",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard",
+      "sample": {
+        "qpc_elapsed": 620009165,
+        "freq": 10000000,
+        "thread100ns": 601875000,
+        "quanta": 3564023,
+        "instructions": 99172507,
+        "core": 575905103,
+        "callback": 17289285,
+        "pacing": 6807390,
+        "present": 4114142,
+        "haltwait": 0,
+        "halts": 0,
+        "sleeps": 0,
+        "yields": 96500,
+        "other_yields": 0,
+        "paced_checks": 3564022,
+        "guest_ticks": 552743693,
+        "guest_hz": 20000000,
+        "pace_enabled": 1
+      },
+      "meter_sha256": "a17f7ef05dbe6d7de3c23c9d1a10d208309e01f42abb62284cf07aa7e66b7b06"
+    },
+    "pinmeterB": {
+      "stable_ms": 54286,
+      "confirmed_ms": 55357,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "c67671e0",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 47843.75,
+        "cycles": 94891221542
+      },
+      "exe": "9370c8f006ada346ce20622ac8947ff9f95034d340bd41f5ef32af5df524393c",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard",
+      "sample": {
+        "qpc_elapsed": 540114721,
+        "freq": 10000000,
+        "thread100ns": 470625000,
+        "quanta": 3559491,
+        "instructions": 99047498,
+        "core": 496905885,
+        "callback": 18611298,
+        "pacing": 5772305,
+        "present": 4213629,
+        "haltwait": 0,
+        "halts": 0,
+        "sleeps": 0,
+        "yields": 0,
+        "other_yields": 0,
+        "paced_checks": 3559490,
+        "guest_ticks": 552034653,
+        "guest_hz": 20000000,
+        "pace_enabled": 1
+      },
+      "meter_sha256": "454da347205fed5fcbd5a3de66896cb6ae24507c79abebcc8aaa9a3e8d28c7c0"
+    }
+  },
+  "million_cycle_trials": {
+    "0-0": [
+      4786286249,
+      5187241540,
+      4977625376,
+      4784316990,
+      4782160311,
+      4787514788,
+      4854498162,
+      4937670848,
+      4928808658,
+      4936487054,
+      4911153853,
+      5094354071
+    ],
+    "0-1": [
+      14415711,
+      14175191,
+      11594366,
+      13636472,
+      13711922,
+      14194752,
+      10894966,
+      10179200,
+      11037282,
+      10648061,
+      13775794,
+      12232087
+    ],
+    "1-0": [
+      4961021509,
+      4770884701,
+      4931890864,
+      4792778466,
+      4831382460,
+      4766481976,
+      4985155092,
+      5177869897,
+      4907665037,
+      4904590364,
+      4954207111,
+      4925200037
+    ],
+    "1-1": [
+      24465770,
+      14518505,
+      26042212,
+      23782341,
+      16052629,
+      18813496,
+      24566369,
+      22230648,
+      24284133,
+      24736230,
+      23925255,
+      23778347
+    ]
+  }
+}
