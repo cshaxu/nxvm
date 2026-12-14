@@ -2628,3 +2628,13 @@ standing approval. S154 closed, T594 open.
 [receipts](../etc/evidence/t594-s155-modrm.json). Select C for a
 production trial after eight profile digests and eight existing tests.
 No production or artifact change. S155 closed, T594 open.
+
+## S156 - Decoder release decision
+
+[Report](../etc/evidence/t594-s156-decoder.md) and
+[receipts](../etc/evidence/t594-s156-decoder.json). Reject c9bc3afd7
+after three DeskPro pairs. Trial passed 1,435 units and 48 x64 integrations.
+Restored source in 01f3111af and all prior asset bytes. Both restored
+widths passed nine focused cases each. Removed 183 temporary files
+(56,721,099 bytes) after process exit. Standing automatic acceptance
+of the investigation only. S156 closed, T594 open.
