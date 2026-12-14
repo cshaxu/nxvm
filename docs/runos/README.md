@@ -13,6 +13,10 @@ For product work read [Goal](design/GOAL.md), [Architecture](design/ARCHITECTURE
 and [coding rules](../rules/CODING.md). Read the [source policy](etc/operations/policy/source-policy.md)
 before research, media or imports.
 
+Read the [performance plan](design/PERFORMANCE.md) for timing work. Review
+[hardware research](etc/hardware.md), [shared dependencies](etc/components.md)
+and the [reuse proposal](proposals/shared-reuse.md) before selecting a Board.
+
 ## Product records
 
 [App checks](../../app-runos/README.md) · [Supporting records](etc/README.md) ·

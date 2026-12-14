@@ -1,13 +1,15 @@
 # Candidate packages
 
-In priority order, pending owner admission.
+Ordered for review. No numeric task is allocated.
 
-1. **WHP entry probe** — Run a real-mode guest fixture, verify an interrupt,
-  a transition to protected mode and a guest marker. Test cancellation and halt.
-2. **Shared Machine integration** — Check NXVM chip dependencies,
-  bind the WHP driver and test Console and Window with guest-produced frames.
-3. **Direct Loader contract** — Establish Windows 2000 Setup entry state,
-  initial BIOS requests and matching source media. Reject unsupported layouts.
-4. **Installation devices** — Validate storage, interrupts, keyboard and display
-  through the original Setup welcome screen.
-5. **Installed boot** — Resolve NTLDR after guest reset and resume GUI Setup.
+1. **Machine integration**. Reconcile the [shared review](../etc/components.md)
+   with the current upstream binding. Prove one hardware executor, bounded
+   stop and wake, one clock owner and a link free of software CPU and FPU.
+2. **Firmware and board**. Qualify the SeaBIOS build, ROM layout, CMOS,
+   PS/2, PIC, timer and VGA path through POST without optional drives.
+3. **Fixed VHD**. Prove a bounded disk view, exclusive access and PIO
+   persistence on disposable images. Container tests can proceed independently.
+4. **Guest boot**. Verify the DOS and Windows 2000 checkpoints in order.
+   Measure cold boot, busy computation, idle wake, I/O and presentation.
+5. **Host devices**. After isolated boot, evaluate host-backed removable
+   devices, Setup and filesystem projection separately.

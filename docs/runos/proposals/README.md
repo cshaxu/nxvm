@@ -1,3 +1,4 @@
 # Proposals
 
-No open proposals. Link each pending decision here and record its disposition.
+- [Shared PC reuse](shared-reuse.md) is open for shared-owner review.
+  No common implementation changes have been admitted.

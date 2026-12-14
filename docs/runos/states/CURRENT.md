@@ -2,28 +2,36 @@
 
 ## Current work
 
-No active implementation packet. M0 Td S1 was published at dfc70a63f.
-M0 Td S2 registers the runos product name without resetting its MTSP sequence.
-No numeric T, executable, guest results or asset baseline exists.
-See [candidate packages](QUEUE.md) and [unplanned debt](TODO.md).
+No active packet. No numeric task, executable or guest compatibility result.
+See [Queue](QUEUE.md), [TODO](TODO.md) and [the shared proposal](../proposals/shared-reuse.md).
 
-## Rename scope
+## M0 Td S3 review
+
+Shared P1 updates repository discovery. runos P2 records the boot, hardware
+and speed policy and reviews dependencies. All four governance checks passed.
+The targeted Release run passed 52 checks including native WHP, runos
+governance and repository line endings. The review compared the actual
+link declarations, archive references, product guides and ordered queue.
+No source, firmware, public ABI or assets changed. The proposed Shared work
+remains unadmitted. No complete machine was booted.
+
+## Reviewed scope
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M0 Td S2, Shared P1 and runos P2 |
-| Admission And Approval | Owner requested the runos name at dfc70a63f. |
-| Objective | Rename product paths, discovery, build option and checks together. |
-| Non-goals | No branch rename, runtime, boot policy change or peer product edits. |
-| Reference Baseline | Published M0 Td S1 at dfc70a63f. |
-| Candidate Proposal | Owner-selected product name. |
-| Files And ABI Surface | Shared registration and checker, docs/runos and app-runos. No ABI. |
-| Applicable Rules | Shared execution and documentation, one target per commit. |
-| Verification | Run all four governance checks, inspect links and configure with the option on and off. |
-| Expected Markers | Only the enabled build registers runos.governance. |
+| Identifier Mode | M0 Td S3, Shared P1 and runos P2 |
+| Admission And Approval | Owner requested design consolidation and a common component review on 2026-12-14. |
+| Objective | Align the repository entry and product design with single-VHD boot. Review reuse for the six PC Apps and runos. |
+| Non-goals | No runtime, shared ABI, release, imports, peer edits or rebase. |
+| Reference Baseline | runos 850bbd3ea on 34de67692. Compare NXVM 94b95ed95 read-only. |
+| Candidate Proposal | Owner-approved full-speed firmware boot and a separate shared review. |
+| Files And ABI Surface | Shared README only, then docs/runos and app-runos documentation. No ABI change. |
+| Applicable Rules | Shared execution, documentation, architecture and coding. One owner per mechanism and one target per commit. |
+| Verification | Inspect link dependencies and consumers, run product governance, relative links, targeted CTest and whitespace checks. |
+| Expected Markers | Four guides pass, shared and App entry agree, recommendations separate from observed capabilities. |
 | Asset Needs | None. |
-| Reporting Requirements | Report revisions, checks and unchanged branch. |
-| Stop Conditions | Conflicting names or unrelated edits. |
-| Exit Criteria | Consistent product identity and passing checks. |
-| Original Owner Request | Rename the product to runos. |
-| Similar-Issue Sweep | Inspect tracked paths, content, CMake names and test labels. |
+| Reporting Requirements | Report evidence, limitations, findings and publication state. |
+| Stop Conditions | Conflicting ownership or need for implementation changes. |
+| Exit Criteria | Document decisions, consumer impacts and validation gates. No numeric admission. |
+| Original Owner Request | Record hardware and speed research and audit reusable components for historical models, NXVM and runos. |
+| Similar-Issue Sweep | Inspect release and observable targets, adjacent media and display paths, other consumers and stale loader references. |

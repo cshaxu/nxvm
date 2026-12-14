@@ -1,7 +1,7 @@
 # Interaction
 
-The first argument selects the guest loader. Host options bind source media
-and instance storage. Keep diagnostics separate from guest output.
+The first argument selects a fixed VHD. Report host errors separately from
+guest output. No CPU speed control or host drive discovery in the first machine.
 
 Use the same machine and input path across Console and Window. In VGA text
 mode publish both character cells with attributes and a rendered window frame.
