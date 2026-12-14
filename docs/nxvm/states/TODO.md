@@ -5,6 +5,12 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
+- [ ] **MyRaidenII Machine teardown (`TODO(High)`).** Before T594 S173
+  enables hardware execution, the MyRaidenII owner must propagate failed
+  Machine destruction from `src/app-myraidenii/core/board.c` and keep the
+  board and its backing live for retry. Test retained VP ownership and
+  exactly one finalization. The current software path acquires no VP.
+  See the [caller audit](../etc/evidence/t594-s169-contract.md).
 - [ ] **MyPC110 peripheral extensions and fidelity (`TODO(Medium)`).** The
   current bounded device qualification retains external PC Card I/O-card
   transport, UART host serial/IR/modem connection, dynamic AC/battery/lid

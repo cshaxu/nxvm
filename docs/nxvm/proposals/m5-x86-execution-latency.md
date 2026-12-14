@@ -75,6 +75,67 @@ including regressions. Compare without PGO first, then retest the
 published binaries. Mark unavailable counters explicitly. Never equate
 native VP execution with verified historical CPU or FPU accuracy.
 
+## S169 backend interchangeability
+
+The owner approved this revision on 2026-12-14 after P74 (f2073e7b1).
+The production Board still constructs the Soft Machine. WHP implements the
+executor entry points separately. The preview does not establish interchangeability.
+
+Base declares one public Machine API and one contract for link-selected
+implementations. Each backend must satisfy the entire same contract. Keep
+common operations and private route storage under one owner. No parallel
+registries, forwarding aliases, backend-specific consumer headers, conditional
+consumer code or dependencies between Soft and WHP. A build selects exactly
+one implementation. Machine owns guest time. Keep host service budgets
+separate from guest ticks and preserve software retirement and timing.
+
+Use the same signatures, calling conventions, public types, status meanings,
+lifetime and concurrency rules on each shared host ABI. Specify cancellation,
+join, reset, partial construction and retryable destruction before moving
+ownership. Keep borrowed backing live until the last user releases it.
+Audit all callers of the current void Machine destroy operation against
+fallible executor teardown, including consumers outside the PC family.
+
+Track CPU and FPU profiles, timing requirements and observation capabilities
+independently of backend choice. Inventory every declared profile including
+default resolution, V30 and absent FPU. Record supported combinations, explicit
+limits and pending evidence separately for each backend. Validate requests
+through the common contract. Reject unsupported requirements explicitly with
+LIB_STATUS_UNSUPPORTED before execution. Never silently substitute a profile,
+simulate success, downgrade timing or create a shadow software processor.
+Preserve existing mandatory product checkpoints even when a capability is missing.
+
+### Candidate delivery order after P74
+
+These labels describe review order. Allocate actual P numbers only for complete
+deliveries under the [execution rules](../../rules/EXECUTION.md). Consolidate
+dependent work by change target before delivery. Each implementation includes
+its tests, manifests, applicable gates and evidence. Keep governance separate
+and conditional on independent acceptance.
+
+| Candidate | Target | Result and proof |
+| --- | --- | --- |
+| P75 | Shared | Define the common API and capability contract. Inventory callers, profile requirements and symbols. Prove the checker rejects a missing operation and signature drift. |
+| P76 | Shared | Extract common Machine mechanisms with private route state. Prove one dispatch per access, conflict rejection and unchanged alias, ROM, parity and observer behavior. |
+| P77 | Shared | Bind Soft through the common contract. Preserve CPU/FPU models, debugging, faults and retirement order on both host widths. |
+| P78 | Shared | Bind WHP through the same contract. Exercise real VP exits, cancellation, partial failure and retryable cleanup without Soft linkage. |
+| P79 | NXVM | Verify PC composition using unchanged consumer objects. Audit media and conversion dependencies separately from Board type declarations. Keep App selection unchanged. |
+| P80 | Shared | Verify integrated bus and time behavior for both implementations. Include native high real-mode MMIO, REP port completion, DMA, A20, masked HLT, IRQ/NMI, reset and restart. |
+| P81 | NXVM | Review actual changes, evidence, remaining qualifications and publication identities. Record acceptance only if the active brief is satisfied. |
+
+On Windows x64 compile a consumer fixture once against Base, taking typed
+references to every public operation. Link those same objects separately
+with Soft and WHP. Check the contract symbol set and actual link dependencies
+for each binary. Reject missing or backend-only public operations, cross-links,
+private includes and fallback. Run the same lifecycle and failure cases with
+both implementations and compare observable behavior for shared capabilities.
+Retain x86 software coverage. A link pass alone cannot qualify guest execution.
+
+Keep the eight P57 trees frozen. Cover all six PC receivers listed above and
+MyRaidenII as a Core consumer. Include MyNES in full release regression.
+Retain S170 through S173 for product qualification, comparisons and publication
+audit. No new App, CPU model or speed setting is introduced by this revision.
+
 ## Design objective
 
 Reduce work required to execute the same guest program, without removing guest

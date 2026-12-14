@@ -102,13 +102,24 @@ verification and acceptance; the task history retains the cutover sequence.
   FPU consumes Base processor data and Lib Types.
   Existing instruction tables, supported profiles and qualification limits
   remain unchanged. `x86-core-base/machine` defines public Machine contracts
-  and rational clock arithmetic. It owns the opaque port map, registration
+  and rational clock arithmetic. Base validates structural CPU, FPU, timing,
+  qualification and bus requirements before allocation. The selected
+  implementation declares execution capabilities separately. Only the owning
+  Machine can release a firmware binding. Base limits the borrowed callback
+  context to configuration or runtime access and rolls back ROM publication
+  after a failed bind. A failed Machine destruction retains the resource
+  owners for retry. Keep the device contexts live until release succeeds.
+  Base owns the opaque port map, registration
   rollback and device dispatch. The caller owns the port latch and the
   lifetime of registered device contexts. Boards consume the opaque Machine API.
-  `x86-core-soft/machine` owns software scheduling on the single guest
-  timeline, instruction retirement, CPU/FPU debug observation and private
-  transaction storage.
-  The selected implementation supplies the `x86-core-machine` link target.
+  Base supplies one private Machine layout, transaction state, scheduler,
+  device deadlines and route operations. Each selected runtime compiles
+  those sources with its trace policy. Soft owns instruction retirement,
+  CPU/FPU observation, WAIT and prefetch timing. WHP owns the native VP and
+  its service timer. Both publish elapsed ticks on the Machine timeline.
+  Only explicit host service requests admit native execution. Reject
+  unsupported model, timing and observation requirements before execution.
+  Link each consumer to exactly one runtime. Production PC Apps select Soft.
 - `x86-nxvm/chips` owns the extracted PIC, PIT, DMA, RTC, KBC, PPI,
   keyboard, mouse, FDC, HDC and video chip mechanisms. T539 closed their
   independent-chip source ownership. The VL82C420 chipset also lives here.
@@ -128,9 +139,9 @@ verification and acceptance; the task history retains the cutover sequence.
   Its timing contract owns the complete 30-item PC qualification table,
   copied once at construction and retained over reset; the neutral executor
   neither stores it nor supplies a qualification flag to board deadlines.
-  Board preparation alone resolves default CPU/zero RAM to the existing
-  80386/16 MiB choices. Neutral construction consumes an explicit admitted CPU
-  and nonzero RAM. The existing 2--64 MiB stopped-PC resize bounds are board
+  Board preparation resolves zero RAM to 16 MiB and the default modeled CPU
+  to 80386. Host service leaves both unused model fields zero. Neutral
+  construction requires nonzero RAM and a valid execution contract. The existing 2--64 MiB stopped-PC resize bounds are board
   policy, not an allocator minimum or a new PC construction restriction.
   Board also owns the global/second-MiB A20 policy and pin interpretation.
   Neutral memory consumes an explicit inclusive address window and reset
