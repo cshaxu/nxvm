@@ -86,10 +86,12 @@ verification and acceptance; the task history retains the cutover sequence.
   timing data, and copied fault and debug observations. Public Machine
   headers expose no software CPU or FPU execution interface.
   Its port bus pairs each accepted operand with one completion.
-  Machine owns device state, physical memory transfers, interrupt pending
-  and acknowledgement. WHP replaces page mappings between runs, accepts
-  IRQs at injectable boundaries and completes port and memory exits
-  through the native instruction emulator. A binary selects
+  Its opaque physical map owns RAM, ROM, device routing and the revision
+  of the frozen decode. Machine owns device state, interrupt pending
+  and acknowledgement. WHP refreshes changed mappings between runs,
+  injects pending interrupts at valid boundaries and completes port and
+  memory exits through the native instruction emulator. Its cancellation
+  timer limits host work without advancing guest time. A binary selects
   one implementation at link time.
   `x86-core-whp` owns the optional Windows x64 hardware executor. Only its
   integration test selects it today. Neither package includes the software
@@ -105,7 +107,7 @@ verification and acceptance; the task history retains the cutover sequence.
   lifetime of registered device contexts. Boards consume the opaque Machine API.
   `x86-core-soft/machine` owns software scheduling on the single guest
   timeline, instruction retirement, CPU/FPU debug observation and private
-  memory, immutable ROM and transaction storage.
+  transaction storage.
   The selected implementation supplies the `x86-core-machine` link target.
 - `x86-nxvm/chips` owns the extracted PIC, PIT, DMA, RTC, KBC, PPI,
   keyboard, mouse, FDC, HDC and video chip mechanisms. T539 closed their
