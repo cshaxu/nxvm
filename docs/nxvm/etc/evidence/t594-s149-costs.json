@@ -1,0 +1,1224 @@
+{
+  "baseline": "8715b8237",
+  "speed": "standard",
+  "my5160": {
+    "work": [
+      [
+        "9869854",
+        "7c00",
+        "90161555"
+      ],
+      "b9c5e9c9691ff8e5",
+      "2c0d9036c9d057dd",
+      "f90d50792bf1a2aaed8d30f86b80a803f484b47cb13111daf63436f417abb302"
+    ],
+    "top_opcodes": [
+      "op e2 2199628 8798512 7:2199628",
+      "op 75 1519533 6078132 7:1519533",
+      "op 8a 1404856 4214568 6:1404856",
+      "op 32 1398421 4195263 6:1398421",
+      "op aa 1392784 1392784 1:1392784",
+      "op ac 1392641 1392641 1:1392641",
+      "op ab 305308 305308 1:305308",
+      "op f6 112441 337018 3:305 6:112136",
+      "op 43 41060 123180 6:41060",
+      "op 02 40960 122880 6:40960"
+    ],
+    "evaluations": 27156721,
+    "x64": {
+      "sample": {
+        "1": [
+          3097232,
+          96284,
+          10262500
+        ],
+        "3": [
+          353,
+          4,
+          700
+        ],
+        "6": [
+          3030293,
+          93746,
+          10904480
+        ],
+        "7": [
+          3741976,
+          115578,
+          11437000
+        ],
+        "17": [
+          6772622,
+          208860,
+          16461760
+        ],
+        "19": [
+          6772269,
+          208709,
+          19058960
+        ],
+        "22": [
+          3741976,
+          116103,
+          11260040
+        ],
+        "34": [
+          9869854,
+          304749,
+          22928280
+        ],
+        "35": [
+          306038,
+          0,
+          0
+        ],
+        "37": [
+          307761,
+          304683,
+          21999060
+        ],
+        "38": [
+          9869854,
+          305143,
+          61596240
+        ]
+      },
+      "logs": {
+        "a": [
+          "2c59bd317046d2751f4dcbabaa98883f637227798697772efbe88e7216ff5de9",
+          "035af06fe2eb34fd76c58a34fc3386822c2b9602d53f3f4d167d7f9839ed4e8b"
+        ],
+        "b": [
+          "bf931c3b7b4e96a19d168b075481ba7413876e2b34d4b6baed67aaedf971fc78",
+          "ffee2c2adffd08d4c62016831e933a5f3963e8e49e65ed1ae746d50e3a8451fd"
+        ]
+      },
+      "weighted": {
+        "1": 10.79,
+        "6": 13.54,
+        "7": 10.14,
+        "17": 4.54,
+        "19": 13.12,
+        "22": 9.39,
+        "34": 3.03,
+        "37": 0.0,
+        "38": 129.66
+      },
+      "a": [
+        30996604984,
+        18875
+      ],
+      "b": [
+        33523708617,
+        18890
+      ]
+    },
+    "x86": {
+      "sample": {
+        "1": [
+          3097232,
+          96284,
+          10602520
+        ],
+        "3": [
+          353,
+          4,
+          1320
+        ],
+        "6": [
+          3030293,
+          93746,
+          14339340
+        ],
+        "7": [
+          3741976,
+          115578,
+          11439080
+        ],
+        "17": [
+          6772622,
+          208860,
+          16590300
+        ],
+        "19": [
+          6772269,
+          208709,
+          21190680
+        ],
+        "22": [
+          3741976,
+          116103,
+          12689400
+        ],
+        "34": [
+          9869854,
+          304749,
+          23982540
+        ],
+        "35": [
+          306038,
+          0,
+          0
+        ],
+        "37": [
+          307761,
+          304683,
+          22288040
+        ],
+        "38": [
+          9869854,
+          305143,
+          79138480
+        ]
+      },
+      "logs": {
+        "a": [
+          "2673224d94918420e5c68331cf621ce435bd30b6132bb6e719c4342914af3db8",
+          "6e633e3e5192954e0e90a606b4b317cb4d654ecaaab0584b8e3f4f9bd2d52c76"
+        ],
+        "b": [
+          "3ef35d1f8eeb0a58d510ccbe0f3f9aa65fb89c8790d474bb66e2447f1e3f3c8a",
+          "8d74bee417e694bab320824bb5e7d76de7f35a4ed63c24504a297e666bec2c48"
+        ]
+      },
+      "weighted": {
+        "1": 11.6,
+        "6": 24.5,
+        "7": 9.79,
+        "17": 4.31,
+        "19": 19.47,
+        "22": 13.7,
+        "34": 5.54,
+        "37": 0.0,
+        "38": 186.2
+      },
+      "a": [
+        33808289701,
+        18891
+      ],
+      "b": [
+        33954976521,
+        18891
+      ]
+    }
+  },
+  "my5170": {
+    "work": [
+      [
+        "17180772",
+        "7c00",
+        "80696354"
+      ],
+      "f057168b9400f80d",
+      "ef4d01b5c077b1da",
+      "3ba4ffdf2e59fc51aba53e4dcf834c2458495ecde0c06b271bbcbedc44feb2dc"
+    ],
+    "top_opcodes": [
+      "op ab 1613391 1613391 1:1613391",
+      "op ad 1593344 1593344 1:1593344",
+      "op e4 1387179 1387179 1:1387179",
+      "op e2 1347355 5389420 7:1347355",
+      "op e1 1298772 5195088 7:1298772",
+      "op 3a 1249537 3748611 6:1249537",
+      "op 74 1249036 3747108 6:1249036",
+      "op 24 1246353 3739059 6:1246353",
+      "op 33 1065817 3197451 6:1065817",
+      "op 75 803682 2411046 6:803682"
+    ],
+    "evaluations": 45539476,
+    "x64": {
+      "sample": {
+        "1": [
+          4887786,
+          151296,
+          14769280
+        ],
+        "6": [
+          8520238,
+          264599,
+          30096100
+        ],
+        "7": [
+          3772744,
+          117127,
+          17460680
+        ],
+        "17": [
+          12292982,
+          380007,
+          29666220
+        ],
+        "19": [
+          12292982,
+          379090,
+          29877200
+        ],
+        "22": [
+          3772744,
+          116854,
+          12198860
+        ],
+        "34": [
+          17180768,
+          530610,
+          39727940
+        ],
+        "35": [
+          1576560,
+          0,
+          0
+        ],
+        "37": [
+          535932,
+          530572,
+          38342680
+        ],
+        "38": [
+          17180768,
+          532039,
+          92540100
+        ]
+      },
+      "logs": {
+        "a": [
+          "0a9493b08d6464f31880bc8d323b4f8a0d0fe9c2b4ad4ff938125e52bab71bf5",
+          "45b3554e7529658ca09d10371400b05c992d27dc3224e15b0abd6d9129f98d74"
+        ],
+        "b": [
+          "1de8d32f98967c5841438a5a9d7ee94c2fcb553a23d2c3cb9148ea52c7c42f8f",
+          "3cbbcbf5f40c6143e6695fc79d743c2ed70894840d883c98f5ac57f061480ecd"
+        ],
+        "p": [
+          "038e496d84a9b53604ec447a377bd18965750637e7983bc0576c80f0079f27fd",
+          "b9f6c80a1aa9a0ffe39145a622ca608f1f695084ca5528eb9324d00a64cee547"
+        ]
+      },
+      "weighted": {
+        "1": 7.21,
+        "6": 20.57,
+        "7": 16.87,
+        "17": 4.15,
+        "19": 4.68,
+        "22": 7.05,
+        "34": 2.61,
+        "37": 0.0,
+        "38": 101.67
+      },
+      "a": [
+        26988886219,
+        16172
+      ],
+      "b": [
+        28074749406,
+        16594
+      ],
+      "preview": [
+        560622,
+        139152,
+        560295,
+        559844,
+        560622,
+        704252,
+        17631,
+        17558,
+        0,
+        419394,
+        140030,
+        564,
+        130,
+        438,
+        66,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17454,
+        1246820,
+        17382,
+        6430200
+      ],
+      "preview_cost": 9.74
+    },
+    "x86": {
+      "sample": {
+        "1": [
+          4887786,
+          151296,
+          17170660
+        ],
+        "6": [
+          8520238,
+          264599,
+          37246460
+        ],
+        "7": [
+          3772744,
+          117127,
+          23312640
+        ],
+        "17": [
+          12292982,
+          380007,
+          30231340
+        ],
+        "19": [
+          12292982,
+          379090,
+          29847760
+        ],
+        "22": [
+          3772744,
+          116854,
+          15466400
+        ],
+        "34": [
+          17180768,
+          530610,
+          41990140
+        ],
+        "35": [
+          1576560,
+          0,
+          0
+        ],
+        "37": [
+          535932,
+          530572,
+          38918760
+        ],
+        "38": [
+          17180768,
+          532039,
+          126465560
+        ]
+      },
+      "logs": {
+        "a": [
+          "d94b3ec420320f3be2f6db1d8de85d86ca510ce1efc7df511b0dd35053375ea4",
+          "9374c9dd0aee5175e2efc785366237e49be168d619d2a3050234754828c3b67a"
+        ],
+        "b": [
+          "af77b4efe634f4bf9fd5131db2b549d9c9f5f0e7faee0719f3478e47a29d7614",
+          "6401ba562b9ae6a134fd98224ebdf57407fc15dd719eb9177d3da7b21ee97faa"
+        ],
+        "p": [
+          "6a51e30bc2c592d35d0433f4862f2421642b976311b88ea746364e1e7aa8fa17",
+          "d8e707363728ff480a6e9b3f9d2ed2ab3b3b73f49b941bcc47d2dcd3f618c074"
+        ]
+      },
+      "weighted": {
+        "1": 11.42,
+        "6": 33.43,
+        "7": 27.6,
+        "17": 4.44,
+        "19": 3.85,
+        "22": 12.96,
+        "34": 5.78,
+        "37": 0.0,
+        "38": 164.35
+      },
+      "a": [
+        40485601331,
+        23157
+      ],
+      "b": [
+        39150703052,
+        22016
+      ],
+      "preview": [
+        560622,
+        139152,
+        560295,
+        559844,
+        560622,
+        704252,
+        17631,
+        17558,
+        0,
+        419394,
+        140030,
+        564,
+        130,
+        438,
+        66,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17454,
+        1246200,
+        17382,
+        10863760
+      ],
+      "preview_cost": 18.06
+    }
+  },
+  "mydeskpro386": {
+    "work": [
+      [
+        "41855658",
+        "7c00",
+        "292192777"
+      ],
+      "35c50eb4849b55ed",
+      "eb3fd28f64c9ce6c",
+      "935748526acba599c95b9e22f5aeaf8b4a221ad587a3ee8b78c33ee74cc2d12b"
+    ],
+    "top_opcodes": [
+      "op eb 5868404 17605212 7:5868404",
+      "op 8a 3215782 6431564 6:3215782",
+      "op d1 2294315 9177260 10:2294315",
+      "op e4 2068138 2068138 1:2068138",
+      "op e8 1937354 5812062 7:1937354",
+      "op ab 1753554 1753554 1:1753554",
+      "op e2 1345257 4035771 7:1345257",
+      "op e1 1255185 3765555 7:1255185",
+      "op 9e 1245271 4981084 10:1245271",
+      "op 9f 1245204 4980816 10:1245204"
+    ],
+    "evaluations": 107791768,
+    "x64": {
+      "sample": {
+        "1": [
+          7210371,
+          223726,
+          20622800
+        ],
+        "2": [
+          41,
+          2,
+          1300
+        ],
+        "5": [
+          61,
+          0,
+          0
+        ],
+        "6": [
+          10856966,
+          335877,
+          37608160
+        ],
+        "7": [
+          16285676,
+          503860,
+          169210860
+        ],
+        "10": [
+          7502543,
+          232155,
+          42149800
+        ],
+        "17": [
+          34645287,
+          1068318,
+          83684280
+        ],
+        "20": [
+          61,
+          1,
+          140
+        ],
+        "22": [
+          23788219,
+          736796,
+          68840220
+        ],
+        "23": [
+          7502543,
+          230961,
+          21178540
+        ],
+        "34": [
+          41855658,
+          1293180,
+          97300460
+        ],
+        "35": [
+          6167673,
+          0,
+          0
+        ],
+        "37": [
+          1306194,
+          1293132,
+          93562700
+        ],
+        "38": [
+          41855658,
+          1296463,
+          370645180
+        ]
+      },
+      "logs": {
+        "a": [
+          "4a30e3bf4a0f6eb6262ded26e2e38756168ee474948030305ad67488aa9f1330",
+          "7644a65ac24c7b38b8c7754056f2a355a3aee1f401787e888c57e80fc6919688"
+        ],
+        "b": [
+          "9595785467f33e05dc88cc2ed98348a5f3f001447a0e596e52d02456feda0004",
+          "e917aa137134526d7192a4c78cd2ada76f4772afdf591b33841184dd08b88b30"
+        ],
+        "p": [
+          "dae32f6c2114b9e998bf87d76b372427c439ac40093e1fbd0d7b01ac25dccf7f",
+          "2510007053f40ac529873bc3bc25ed6981c1990db700a2bf82aedd80d3f16d3d"
+        ]
+      },
+      "weighted": {
+        "1": 3.42,
+        "6": 10.28,
+        "7": 102.52,
+        "10": 19.57,
+        "17": 4.95,
+        "22": 11.98,
+        "23": 3.47,
+        "34": 2.89,
+        "37": 0.0,
+        "38": 213.54
+      },
+      "a": [
+        107178796325,
+        59750
+      ],
+      "b": [
+        105333931725,
+        59594
+      ],
+      "preview": [
+        12582023,
+        9739281,
+        7642334,
+        12578998,
+        12582023,
+        23702120,
+        392979,
+        392800,
+        0,
+        3159241,
+        7764817,
+        1638182,
+        261,
+        19478,
+        43,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        389049,
+        27683640,
+        388872,
+        147503280
+      ],
+      "preview_cost": 92.63
+    },
+    "x86": {
+      "sample": {
+        "1": [
+          7210371,
+          223726,
+          23196400
+        ],
+        "2": [
+          41,
+          2,
+          1320
+        ],
+        "5": [
+          61,
+          0,
+          0
+        ],
+        "6": [
+          10856966,
+          335877,
+          47584040
+        ],
+        "7": [
+          16285676,
+          503860,
+          248761680
+        ],
+        "10": [
+          7502543,
+          232155,
+          49694540
+        ],
+        "17": [
+          34645287,
+          1068318,
+          84793880
+        ],
+        "20": [
+          61,
+          1,
+          100
+        ],
+        "22": [
+          23788219,
+          736796,
+          75963040
+        ],
+        "23": [
+          7502543,
+          230961,
+          23736600
+        ],
+        "34": [
+          41855658,
+          1293180,
+          102279620
+        ],
+        "35": [
+          6167673,
+          0,
+          0
+        ],
+        "37": [
+          1306194,
+          1293132,
+          94512000
+        ],
+        "38": [
+          41855658,
+          1296463,
+          515213080
+        ]
+      },
+      "logs": {
+        "a": [
+          "fbda85db639712846feb914d2d04e5bde5028abeabbd1038ac06e1e44b3cbf78",
+          "55287563e63219e8bd2019c65d16ce00242f73b7fc3c2670e2e535ae0e229fa9"
+        ],
+        "b": [
+          "cd15e35dd7a1322e9fb5e2c8df059f586f9344e0f28eee66bdc447cbe40070d8",
+          "c7b18bfa0e907d0a230c96380c8b887b73493181215480b18d8fb39b55c7111b"
+        ],
+        "p": [
+          "7046342c92b604d55b5627f51b198cec0048bf44866b7132f6393296a9bebc50",
+          "0b289004b6013e9b0b77385e6bec2816512d470f61fe94b88c4be17632d0889d"
+        ]
+      },
+      "weighted": {
+        "1": 5.27,
+        "6": 17.79,
+        "7": 163.66,
+        "10": 25.27,
+        "17": 5.2,
+        "22": 17.06,
+        "23": 5.32,
+        "34": 6.0,
+        "37": 0.0,
+        "38": 324.31
+      },
+      "a": [
+        130193565920,
+        73813
+      ],
+      "b": [
+        128055514340,
+        70593
+      ],
+      "preview": [
+        12582023,
+        9739281,
+        7642334,
+        12578998,
+        12582023,
+        23702120,
+        392979,
+        392800,
+        0,
+        3159241,
+        7764817,
+        1638182,
+        261,
+        19478,
+        43,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        389049,
+        27760440,
+        388872,
+        247751500
+      ],
+      "preview_cost": 170.07
+    }
+  },
+  "matrix": {
+    "x64a": [
+      44236800,
+      "1b84d6e19bb62fe1d876e5164c15120bfe0ddb79f3301664f85941c6ce9c50b5",
+      [
+        "0 110592 110592 18432",
+        "1 110592 110592 18432",
+        "2 110592 110592 55296",
+        "3 110592 110592 0",
+        "4 110592 110592 0"
+      ]
+    ],
+    "x64b": [
+      44236800,
+      "1b84d6e19bb62fe1d876e5164c15120bfe0ddb79f3301664f85941c6ce9c50b5",
+      [
+        "0 110592 110592 18432",
+        "1 110592 110592 18432",
+        "2 110592 110592 55296",
+        "3 110592 110592 0",
+        "4 110592 110592 0"
+      ]
+    ],
+    "x86a": [
+      44236800,
+      "1b84d6e19bb62fe1d876e5164c15120bfe0ddb79f3301664f85941c6ce9c50b5",
+      [
+        "0 110592 110592 18432",
+        "1 110592 110592 18432",
+        "2 110592 110592 55296",
+        "3 110592 110592 0",
+        "4 110592 110592 0"
+      ]
+    ],
+    "x86b": [
+      44236800,
+      "1b84d6e19bb62fe1d876e5164c15120bfe0ddb79f3301664f85941c6ce9c50b5",
+      [
+        "0 110592 110592 18432",
+        "1 110592 110592 18432",
+        "2 110592 110592 55296",
+        "3 110592 110592 0",
+        "4 110592 110592 0"
+      ]
+    ]
+  },
+  "micro": {
+    "x64": [
+      [
+        "a",
+        [
+          [
+            0,
+            959102360,
+            514000000
+          ],
+          [
+            1,
+            730694889,
+            482000000
+          ],
+          [
+            2,
+            507758844,
+            479000000
+          ]
+        ]
+      ],
+      [
+        "b",
+        [
+          [
+            0,
+            648948114,
+            514000000
+          ],
+          [
+            1,
+            637958527,
+            482000000
+          ],
+          [
+            2,
+            506726115,
+            479000000
+          ]
+        ]
+      ],
+      [
+        "b",
+        [
+          [
+            0,
+            620117670,
+            514000000
+          ],
+          [
+            1,
+            626907664,
+            482000000
+          ],
+          [
+            2,
+            475598099,
+            479000000
+          ]
+        ]
+      ],
+      [
+        "a",
+        [
+          [
+            0,
+            865618903,
+            514000000
+          ],
+          [
+            1,
+            727034819,
+            482000000
+          ],
+          [
+            2,
+            633148757,
+            479000000
+          ]
+        ]
+      ]
+    ],
+    "x86": [
+      [
+        "a",
+        [
+          [
+            0,
+            1012039267,
+            514000000
+          ],
+          [
+            1,
+            869075984,
+            482000000
+          ],
+          [
+            2,
+            662954824,
+            479000000
+          ]
+        ]
+      ],
+      [
+        "b",
+        [
+          [
+            0,
+            691292034,
+            514000000
+          ],
+          [
+            1,
+            663669402,
+            482000000
+          ],
+          [
+            2,
+            616317892,
+            479000000
+          ]
+        ]
+      ],
+      [
+        "b",
+        [
+          [
+            0,
+            703345897,
+            514000000
+          ],
+          [
+            1,
+            639411814,
+            482000000
+          ],
+          [
+            2,
+            614787762,
+            479000000
+          ]
+        ]
+      ],
+      [
+        "a",
+        [
+          [
+            0,
+            1118349813,
+            514000000
+          ],
+          [
+            1,
+            898538324,
+            482000000
+          ],
+          [
+            2,
+            785635382,
+            479000000
+          ]
+        ]
+      ]
+    ]
+  },
+  "probes": {
+    "amodel.c": "3e649df62670defd588d5f330aee63f3d0da5cb470f34756158b0ee59008e52a",
+    "aselect.c": "50c8cdc62c44831a4b129263389e9a1ff5afc2bed89e0c7c0a596306b7e9e12f",
+    "bmodel.c": "0c022bc77c3cce535044b5543defbac4945add60e7ffa2c0f9e712b8e78d74e2",
+    "bselect.c": "a9f8cce4e91f80303d850f678a1365257485c5371932a11dda5aa6e58e5244e6",
+    "compare.py": "91c4d7dcf123af8a8ced7bc7911426252b6743d841c886dbbde224b824eadddb",
+    "cpu_timing.c": "9d1befe20b79ab741a23392ad4b49c79595323c3bc61ab3f4f17ce49e102f310",
+    "cpu_timing.h": "ad2804063c7fe9a12cc16a9e17013e46a9412d717f975427b989cd37bad70744",
+    "cpu_timing_model.c": "4d93e5e978de6abce92cc7ec9f08127302f2e417e282939f7da9aaa396bd5cb5",
+    "driver.py": "50d26e0ea2df343983c20f458597a603fbc4b1b403f345cfda11b47b04334353",
+    "extra.py": "6a4ce5e09debc93142583619e5fbb22d1d526c47f7ee762b578332603d730e05",
+    "fast.c": "f6a52dd1ab09990f921ca115dfdbaa016cbf2836ac98700e93fef404ac85ba2c",
+    "fuse.py": "14603c42cb8b82b84724cb9c7606157dd38296d1f0909f2b41291a6ef5f4e064",
+    "main.c": "6faf59d340cdb157bd6dd5ee9fee1bdc8d0b3ae93b4eb086a8d13ce0079b4c9c",
+    "matrix.c": "4d39076bbe7246fa0ede78f06e6cfabe325b7f6018125f1e603e8e3c3445dcf8",
+    "matrix.py": "982859796d63e8a876c06e5b9bea528738457543e8934211960c001ec55581df",
+    "micro.c": "b909b65c3cf862858da8632a33a3b4e76385dd9313fa60752e134d9eb4169e32",
+    "micro.py": "3a1a3a12794ac9371f4cc4d03635c990212c5075363694b3fec20435eabd864c",
+    "pmodel.c": "c6ec2999cb6e670248ae85fa61de10bd4c69aef3edcd0fef02881a6bbb911f3b",
+    "preview.py": "505776b9273c3ff8a788880daad54ac47d509d1260c3b78b3b0e6799f408fcbd",
+    "pselect.c": "d65ac147fdb5f56c8dbfa17d1c52122d861bcf1b203509d9e649830a8418416c",
+    "report.py": "9147ea5e9b933f98998767d9a02283a846dcf888fbc22a3864b214e5671be660",
+    "sum.h": "b2f70743d268496ce64c1aa7e289a645ca4c2064a3659ff13a2d3b3862da1008",
+    "survey.c": "e93ff0f2a24134bbe50a6261c50c9a3c468c13513e549da8a11e1b6bce552792",
+    "survey.h": "15794e00ba16efd0bcacdb1ec955c5efff7c11f7f7a4b4675331ba905b53484d"
+  },
+  "diff": {
+    "cpu_timing.c": [
+      "@@ -105,12 +105,8 @@ static lib_i32 x86_core_cpu_timing_try(x86_core_cpu_execution_context *context,",
+      "         X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;",
+      "     if (evaluate == LIB_NULL || !evaluate(context, ticks, prefixes)) return 0;",
+      "     if (context->timing_result.retirement_origin ==",
+      "-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL ||",
+      "-        context->timing_result.retirement_origin ==",
+      "-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) {",
+      "-        origin = context->timing_result.retirement_origin;",
+      "-    }",
+      "-    context->timing_result.retirement_origin = origin;",
+      "+            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)",
+      "+        context->timing_result.retirement_origin = origin;",
+      "     return 1;",
+      " }",
+      " ",
+      "@@ -640,11 +636,7 @@ static lib_i32 x86_core_cpu_timing_select_integer(",
+      "             x86_core_cpu_string_io_source_instruction_cost, prefixes)) return 1;",
+      "     if (uses_386_ledger) {",
+      "         if (x86_core_cpu_timing_select_386_specialized(context, ticks, prefixes)) return 1;",
+      "-    } else if ((profile == X86_CORE_CPU_PROFILE_8086 || profile == X86_CORE_CPU_PROFILE_8088 ||",
+      "-                profile == X86_CORE_CPU_PROFILE_80186 || profile == X86_CORE_CPU_PROFILE_80286) &&",
+      "-        x86_core_cpu_timing_try(context, ticks,",
+      "-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC,",
+      "-            x86_core_cpu_l2_dynamic_arithmetic_model_cost, prefixes)) return 1;",
+      "+    }",
+      " ",
+      "     if (x86_core_cpu_timing_try(context, ticks,",
+      "             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,"
+    ],
+    "cpu_timing_model.c": [
+      "@@ -1255,19 +1255,28 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(",
+      " /* Table 2-9 gives the immediate-IMUL rows as ranges.  S1 chose their fixed",
+      "  * midpoints, so neither the ModR/M form nor an external model may select an",
+      "  * endpoint or constrained value. */",
+      "-static lib_i32 x86_core_cpu_80186_immediate_imul_midpoint_cost(",
+      "-    lib_u8 opcode, lib_u64 *out_ticks)",
+      "+static lib_i32 x86_core_cpu_80186_dynamic_cost(lib_u8 opcode,",
+      "+    const x86_core_cpu_primary_timing_shape *shape, lib_u64 *out_ticks)",
+      " {",
+      "-    if (out_ticks == LIB_NULL) return 0;",
+      "-    if (opcode == 0x6bu) {",
+      "-        *out_ticks = 24u;",
+      "-        return 1;",
+      "-    }",
+      "-    if (opcode == 0x69u) {",
+      "-        *out_ticks = 31u;",
+      "+    switch (shape->form) {",
+      "+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_MUL:",
+      "+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:",
+      "+        *out_ticks = shape->word ? 36u : 27u;",
+      "+        break;",
+      "+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:",
+      "+        *out_ticks = shape->word ? 38u : 29u;",
+      "+        break;",
+      "+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:",
+      "+        *out_ticks = shape->word ? 57u : 48u;",
+      "+        break;",
+      "+    case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:",
+      "+        *out_ticks = opcode == 0x6bu ? 24u : 31u;",
+      "         return 1;",
+      "+    default:",
+      "+        return 0;",
+      "     }",
+      "-    return 0;",
+      "+    if (shape->memory) *out_ticks += 6u;",
+      "+    return 1;",
+      " }",
+      " ",
+      " /* L2-86BOX-8086-G3 is an independently written, operand-sensitive model.",
+      "@@ -1383,85 +1392,6 @@ static lib_u64 x86_core_cpu_8086_group3_model_cost(",
+      "     return x86_core_cpu_8086_group3_bound(minimum, maximum, minimum + work);",
+      " }",
+      " ",
+      "-/* The 8086 entries retain their source-manual memory additions.  The selected",
+      "- * 80186 reference model already includes effective-address time; Table 1-16",
+      "- * still supplies its independent odd-word and segment-prefix terms. */",
+      "-lib_i32 x86_core_cpu_l2_dynamic_arithmetic_model_cost(",
+      "-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)",
+      "-{",
+      "-    const t_cpuins_data *data;",
+      "-    x86_core_cpu_primary_timing_shape shape;",
+      "-    lib_u8 opcode;",
+      "-    lib_u64 ticks;",
+      "-    lib_i32 segment_override;",
+      "-    lib_i32 lock_prefix;",
+      "-",
+      "-    if (context == LIB_NULL || out_ticks == LIB_NULL ||",
+      "-        (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&",
+      "-            context->cpu_profile != X86_CORE_CPU_PROFILE_8088 &&",
+      "-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186)) {",
+      "-        return 0;",
+      "-    }",
+      "-    data = &context->instructions->data;",
+      "-    if (prefixes >= data->oplen ||",
+      "-        !x86_core_cpu_source_timing_primary_shape(data, prefixes, &shape)) {",
+      "-        return 0;",
+      "-    }",
+      "-    segment_override = x86_core_cpu_8086_timing_has_segment_override(data,",
+      "-        prefixes);",
+      "-    lock_prefix = x86_core_cpu_instruction_has_lock_prefix(data, prefixes);",
+      "-    if (prefixes != 0u && !segment_override && !lock_prefix) return 0;",
+      "-    opcode = data->opcodes[prefixes];",
+      "-",
+      "-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 ||",
+      "-        context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {",
+      "-        ticks = x86_core_cpu_8086_group3_model_cost(shape.form, shape.word,",
+      "-            shape.memory, data->opr1, data->opr2);",
+      "-        if (ticks == 0u) return 0;",
+      "-        if (shape.memory) {",
+      "-            ticks += x86_core_cpu_8086_timing_effective_address(data, prefixes);",
+      "-            if (shape.word) ticks += context->cpu_profile ==",
+      "-                X86_CORE_CPU_PROFILE_8088 ? X86_CORE_CPU_8086_ODD_WORD_TICKS :",
+      "-                x86_core_cpu_8086_timing_odd_word(data);",
+      "-            if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;",
+      "-        }",
+      "-        context->timing_result.form_id = (lib_u32)shape.form;",
+      "-        *out_ticks = ticks;",
+      "-        return 1;",
+      "-    }",
+      "-",
+      "-    switch (shape.form) {",
+      "-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_MUL:",
+      "-        if (!shape.memory) ticks = shape.word ? 36u : 27u;",
+      "-        else ticks = shape.word ? 42u : 33u;",
+      "-        break;",
+      "-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:",
+      "-        if (!shape.memory) ticks = shape.word ? 36u : 27u;",
+      "-        else ticks = shape.word ? 42u : 33u;",
+      "-        break;",
+      "-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:",
+      "-        if (!shape.memory) ticks = shape.word ? 38u : 29u;",
+      "-        else ticks = shape.word ? 44u : 35u;",
+      "-        break;",
+      "-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:",
+      "-        if (!shape.memory) ticks = shape.word ? 57u : 48u;",
+      "-        else ticks = shape.word ? 63u : 54u;",
+      "-        break;",
+      "-    case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:",
+      "-        if (!x86_core_cpu_80186_immediate_imul_midpoint_cost(opcode,",
+      "-            &ticks)) return 0;",
+      "-        break;",
+      "-    default:",
+      "-        return 0;",
+      "-    }",
+      "-    if (shape.memory) {",
+      "-        if (shape.word) ticks += x86_core_cpu_8086_timing_odd_word(data);",
+      "-        if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;",
+      "-    }",
+      "-    *out_ticks = ticks;",
+      "-    return 1;",
+      "-}",
+      "-",
+      " static lib_i32 x86_core_cpu_control_stack_short_branch_taken(",
+      "     const t_cpuins_data *data, const x86_core_cpu_execution_context *context,",
+      "     lib_u32 prefixes, lib_i32 *out_taken);",
+      "@@ -2156,8 +2086,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(",
+      "         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:",
+      "         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:",
+      "         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:",
+      "-        case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:",
+      "-            return 0;",
+      "+            ticks = x86_core_cpu_8086_group3_model_cost(shape.form, shape.word,",
+      "+                shape.memory, data->opr1, data->opr2);",
+      "+            if (ticks == 0u) return 0;",
+      "+            context->timing_result.retirement_origin =",
+      "+                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;",
+      "+            break;",
+      "         default:",
+      "             return 0;",
+      "         }",
+      "@@ -2246,14 +2180,11 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(",
+      "         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_NEG:",
+      "             ticks = 3u;",
+      "             break;",
+      "-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_MUL:",
+      "-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:",
+      "-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:",
+      "-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:",
+      "-        case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:",
+      "-            return 0;",
+      "         default:",
+      "-            return 0;",
+      "+            if (!x86_core_cpu_80186_dynamic_cost(opcode, &shape, &ticks)) return 0;",
+      "+            context->timing_result.retirement_origin =",
+      "+                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;",
+      "+            break;",
+      "         }",
+      "         /* Table 2-9 excludes EA work but assumes even word transfers.",
+      "          * Table 1-16 supplies the independent odd-word and segment terms. */",
+      "@@ -2262,6 +2193,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(",
+      "                 x86_core_cpu_8086_timing_odd_word(data);",
+      "             if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;",
+      "         }",
+      "+        /* Dynamic 80186 timing carries no primary ledger form. */",
+      "+        if (context->timing_result.retirement_origin ==",
+      "+                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) {",
+      "+            *out_ticks = ticks;",
+      "+            return 1;",
+      "+        }",
+      "         break;",
+      "     case X86_CORE_CPU_PROFILE_80286:",
+      "         switch (shape.form) {"
+    ],
+    "cpu_timing.h": [
+      "@@ -19,8 +19,6 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(x86_core_cpu_execution_co",
+      "     lib_u64 *out_ticks, lib_u32 prefixes);",
+      " lib_i32 x86_core_cpu_80386_dynamic_multiply_cost(x86_core_cpu_execution_context *context,",
+      "     lib_u64 *out_ticks, lib_u32 prefixes);",
+      "-lib_i32 x86_core_cpu_l2_dynamic_arithmetic_model_cost(x86_core_cpu_execution_context *context,",
+      "-    lib_u64 *out_ticks, lib_u32 prefixes);",
+      " lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(x86_core_cpu_execution_context *context,",
+      "     lib_u64 *out_ticks, lib_u32 prefixes);",
+      " lib_i32 x86_core_cpu_80386_privileged_source_instruction_cost(x86_core_cpu_execution_context *context,"
+    ]
+  }
+}

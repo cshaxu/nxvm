@@ -2562,3 +2562,13 @@ standard-speed Setup observations reached welcome and defaults.
 Published 5cd6057a5, ee812ed7b and 47cde4e9b. Verified exit and
 previewed then removed 200 files (83,477,592 bytes). Automatic
 acceptance under standing owner approval. S148 closed, T594 open.
+
+## S149 - Intel execution timing data flow
+
+[Study](../etc/evidence/t594-s149-costs.md) and
+[measurements](../etc/evidence/t594-s149-costs.json) against 8715b8237.
+Dual-width standard-speed firmware runs matched. Select the primary
+fusion after 552,960 differential records per width. The DeskPro
+preview cost deserves separate analysis. No production or artifact
+change. Verified job exit and cleanup of 159 files (118,778,347 bytes).
+S149 closed. T594 open.
