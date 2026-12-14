@@ -68,13 +68,13 @@ lib_i32 main(void)
         x86_nxvm_machine_request_pause(machine) != LIB_STATUS_OK) goto done;
     if (!vm_test_emulator_machine_wait_state(machine, &waiter,
             EMULATOR_MACHINE_PAUSED, 2000u)) goto done;
-    /* Inject the non-fault result at the actual adapter dependency boundary. */
+    /* Rejection leaves stale fault data in the output and must not publish it. */
     if (vm_test_runner_reject_run(machine) != LIB_STATUS_OK ||
         x86_nxvm_machine_resume(machine) != LIB_STATUS_OK ||
         !vm_runner_error_wait(machine, &waiter))
         goto done;
     succeeded = machine->runner_failed == LIB_TRUE && !vm_test_runner_failure_pending() &&
-        vm_runner_reset_failure_reports_error();
+        !machine->fault_outcome.valid && vm_runner_reset_failure_reports_error();
 
 done:
     if (machine != LIB_NULL) {
