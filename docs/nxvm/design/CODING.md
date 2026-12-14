@@ -22,9 +22,10 @@ src/
   x86-ibmpc/product/     shared PC interaction and process entry
   x86-nxvm/{chips,board-base,board-xt,board-at,machine,product}/
                         NXVM peripherals, PC boards, adapter and family product
-  x86-core/{cpu,fpu,machine}/
+  x86-core-soft/{cpu,fpu,machine}/
                         software CPU/FPU and current Machine implementation
-  x86-core-base/        portable executor contract and plan validation
+  x86-core-base/        portable processor and executor contracts and plan validation
+  x86-core-base/machine/ Machine contracts and clock arithmetic
   x86-core-whp/         optional Windows x64 execution backend
   app-my5160/           fixed IBM 5160 App: main, product binding,
                          machine plan/configuration/construction and firmware map
@@ -70,7 +71,7 @@ former singular `core/profile` root is retired; do not restore a compatibility
 directory. Preserve existing machine identities and
 variants rather than renaming them into a replacement Standard profile.
 Do not add a framework or empty future directories. CPU-family implementations
-and selection tables stay in `x86-core/cpu`, not copied into board directories.
+and selection tables stay in `x86-core-soft/cpu`, not copied into board directories.
 
 PC-wide timing declarations and device trace identities are public Board-Base
 contracts in `x86-nxvm/board-base/{timing,trace}_interface.h`, not neutral execution
@@ -78,8 +79,8 @@ types. Their implementation remains with the cohesive plan/deadline owners.
 Matching qualification/trace tests live under `test/x86-nxvm/board-base`.
 Neutral executor fixtures supply explicit CPU and
 RAM inputs; ordinary test allocation sizes do not import PC resize policy.
-The neutral executor and its matching fixtures/tests live in
-`src/x86-core/machine` and `test/x86-core/machine`; package-level metadata stays
+The software executor and its matching fixtures/tests live in
+`src/x86-core-soft/machine` and `test/x86-core-soft/machine`; package-level metadata stays
 at the package root. Board qualification programs that join NXVM manual
 ledgers remain under the outer Board qualification owner, with registration
 in `cmake/nxvm/NxvmTimingTests.cmake`, not a dependency of the standalone
@@ -135,7 +136,7 @@ preparation; it has no second runtime-media projection or factory body.
 
 ## Source Organization
 
-Repository-only shared tests follow `test/{lib,emulator,x86-debug,x86-ibmpc,x86-nxvm,x86-core}`. The
+Repository-only shared tests follow `test/{lib,emulator,x86-debug,x86-ibmpc,x86-nxvm,x86-core-base,x86-core-soft,x86-core-whp}`. The
 four-App NXVM-family Product component owns `test/x86-nxvm/product`; individual
 App-only tests live below their matching `test/app-*/` root.
 Shared board and family tests live in `test/x86-nxvm/board-base`,
@@ -152,7 +153,7 @@ NXVM composition/configuration tests live directly in `test/app-nxvm/unit/`;
 firmware tests remain in `test/app-nxvm/unit/firmware/`. All other NXVM unit tests are direct children of `test/app-nxvm/unit/`. DeskPro unit tests
 are flat under `test/app-mydeskpro386/unit`. CPU, chip, execution-Core and board-timing tests
 live under their owners: peripheral chip tests in `test/x86-nxvm/chips`, CPU/FPU
-and neutral execution tests in `test/x86-core`, and remaining board tests in
+and neutral execution tests in `test/x86-core-soft`, and remaining board tests in
 `test/x86-nxvm`, preserving all CPU models. `test/x86-debug` covers
 portable Debug/Xasm32; `test/x86-ibmpc` owns PC interaction tests and
 `test/x86-nxvm` owns peripheral, board, Machine adapter and family Product

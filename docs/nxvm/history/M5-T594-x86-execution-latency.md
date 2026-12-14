@@ -2753,3 +2753,15 @@ integrations and 718 x86 units with no skips. Software releases ba755d854,
 0499309f9 and 31fad8c44. Removed 5,086,732 scratch bytes after exit.
 S168 takes the coordinated package move and PGO paths before hardware
 integration. Standing automatic acceptance. S167 closed, T594 open.
+
+## S168 - Machine contracts and software package
+
+[Review](../etc/evidence/t594-s168-packages.md) and
+[receipts](../etc/evidence/t594-s168-packages.json). Shared d84e24ecc,
+NXVM 8f415f69a and MyRaidenII 051b25634. Split Base and Soft, moved
+VL82C420 to X86-NXVM. Both standalone pairs passed. Full qualification
+passed 724 x64 units, 49 x64 integrations after rebuilding the default
+test executable, and 723 x86 units. Software releases b16e34202,
+6e8cb8d71 and 09bfda910. Removed 2,647,788 scratch bytes after exit.
+S169 owns shared route storage and hardware execution boundaries.
+Standing automatic acceptance. S168 closed, T594 open.

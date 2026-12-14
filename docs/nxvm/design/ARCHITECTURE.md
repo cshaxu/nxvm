@@ -91,19 +91,21 @@ verification and acceptance; the task history retains the cutover sequence.
   `x86-core-whp` owns the optional Windows x64 hardware executor. Only its
   integration test selects it today. Neither package includes the software
   core. Keep host handles, partition state and native exits private to WHP.
-- `x86-core/cpu` and `x86-core/fpu` own the software CPU/FPU mechanisms and
+- `x86-core-soft/cpu` and `x86-core-soft/fpu` own the software CPU/FPU mechanisms and
   corresponding tests, with no PC/App or execution-Machine dependency. CPU
   consumes the Base port contract, FPU's public interface and Lib Types.
   FPU consumes Base processor data and Lib Types.
   Existing instruction tables, supported profiles and qualification limits
-  remain unchanged. `x86-core/machine` composes those public chip contracts,
-  owning the sole guest timeline, memory/port routes, transactions, bounded
-  execution and debug observation. Its matching tests use public CPU/FPU
-  contracts; private layouts remain at the chip test owner.
+  remain unchanged. `x86-core-base/machine` defines public Machine contracts
+  and rational clock arithmetic. Boards consume the opaque Machine API.
+  `x86-core-soft/machine` owns software scheduling on the single guest
+  timeline, instruction retirement, CPU/FPU debug observation and private
+  memory, port, immutable ROM and transaction storage.
+  The selected implementation supplies the `x86-core-machine` link target.
 - `x86-nxvm/chips` owns the extracted PIC, PIT, DMA, RTC, KBC, PPI,
   keyboard, mouse, FDC, HDC and video chip mechanisms. T539 closed their
-  independent-chip source ownership. The neutral executor,
-  guest timeline, memory/port routes and plan transaction live in `x86-core/machine`.
+  independent-chip source ownership. The VL82C420 chipset also lives here.
+  It remains independent of the chosen executor.
   Its production target depends only on Types and X86 Core CPU/FPU; NXVM links that
   sole implementation. Accepted S89 puts the complete media registry
   and display-provider slot in `x86-nxvm/board-base`, consumed through public
@@ -229,7 +231,7 @@ the normal product artifact directory; see the source policy.
 ### CPU And Machine Preservation
 
 CPU identity, feature/timing tables and instruction dispatch remain chip-owned
-at `x86-core/cpu` and selectable by Core callers and repository-only CPU tests. Preserve all
+at `x86-core-soft/cpu` and selectable by Core callers and repository-only CPU tests. Preserve all
 existing models and tests even when no shipped machine uses them. New 188/486
 coverage needs sources and implementation; an enum alias cannot turn 386 into
 486. Fixed products choose their documented CPU once. Do not scatter build
