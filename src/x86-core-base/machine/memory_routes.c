@@ -229,5 +229,7 @@ lib_status x86_core_memory_map_bind(x86_core_memory_map *memory,
         if (prefetch != LIB_NULL) provider->read_prefetch = prefetch;
         status = LIB_STATUS_OK;
     }
+    if (status == LIB_STATUS_OK && instruction != LIB_NULL)
+        x86_core_machine_memory_clear_page_routes(memory);
     return status;
 }

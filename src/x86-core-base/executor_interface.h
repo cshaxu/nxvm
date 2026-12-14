@@ -25,10 +25,11 @@ typedef struct x86_core_devices {
 } x86_core_devices;
 
 typedef struct x86_core_plan {
-    const x86_core_region *regions;
-    lib_size count;
+    struct x86_core_memory_map *memory;
     lib_u16 cs;
     lib_u16 ip;
+    /* Reset CS can have a hidden base different from selector << 4. */
+    lib_u32 cs_base;
     void *owner;
     x86_core_port_bus ports;
     x86_core_devices devices;
@@ -43,32 +44,29 @@ typedef enum x86_core_exit {
     X86_CORE_EXIT_HALT_MASKED
 } x86_core_exit;
 
-/* Updates accept a device hole (zero backing, not writable). Initial
- * plans contain only backed ranges, with holes omitted. */
 lib_bool x86_core_region_valid(const x86_core_region *region);
 lib_bool x86_core_plan_valid(const x86_core_plan *plan);
 
 /* One link-selected implementation. Creation includes initial reset.
- * The plan array is only borrowed during creation. The device owner lives
- * as long as its backing. Reset does not clear memory or reset devices.
+ * The frozen map and device owner are borrowed until destruction.
+ * Change routes only between VP entries, never free loaned backing.
+ * Reset does not clear memory or reset devices.
  * A non-null output after failed creation retains ownership solely for
  * retrying destroy. The backing must stay live until that succeeds. */
 lib_status x86_core_executor_create(const x86_core_plan *plan,
     x86_core_executor **out);
 lib_status x86_core_executor_reset(x86_core_executor *executor);
-/* Replace pages while outside run. The same backing lifetime applies
- * as at creation. A device hole withdraws an existing mapping and sends
- * subsequent accesses through the device path. A failed native update
- * requires reset and remapping. */
-lib_status x86_core_executor_map(x86_core_executor *executor,
-    const x86_core_region *region);
+/* Latch one edge between runs. The VP owns NMI masking and IRET. */
+lib_status x86_core_executor_signal_nmi(x86_core_executor *executor);
 /* Return after each serviced instruction so the owner can advance devices.
  * An interrupt window permits a fresh pending check at the next entry.
  * Do not resume HLT until a wake source exists. Errors require reset.
- * Only cancel may overlap run. A kick does not
+ * budget_us is a positive host service interval, not a guest time source.
+ * Expiration requests the same exit as cancel. Dispatch and host scheduling
+ * can delay it. Only cancel may overlap run. A kick does not
  * prove that the worker has stopped. Join the caller before destruction. */
 lib_status x86_core_executor_run(x86_core_executor *executor,
-    x86_core_exit *out);
+    lib_u32 budget_us, x86_core_exit *out);
 lib_status x86_core_executor_cancel(x86_core_executor *executor);
 /* Failure retains ownership. No operation except destroy may follow it. */
 lib_status x86_core_executor_destroy(x86_core_executor *executor);

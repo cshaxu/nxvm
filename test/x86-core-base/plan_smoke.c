@@ -1,27 +1,37 @@
 #include "lib/types/test.h"
-#include "x86-core-base/executor_interface.h"
+#include "x86-core-base/machine/memory_map_interface.h"
 
 int main(void)
 {
-    x86_core_region pages[] = {
-        {0u, 4096u, 4096u, LIB_TRUE, LIB_NULL},
-        {4096u, 4096u, 8192u, LIB_FALSE, LIB_NULL}
-    };
-    x86_core_plan plan = {.regions = pages, .count = 2u};
+    x86_core_region page = {0xfffff000u, 4096u, 8192u, LIB_FALSE, LIB_NULL};
+    x86_core_plan plan = {0};
+    lib_test_assert(!x86_core_plan_valid(&plan));
+    plan.memory = x86_core_memory_map_create(8192u,
+        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    lib_test_assert(plan.memory != LIB_NULL);
 
     lib_test_assert(x86_core_plan_valid(&plan));
-    pages[1].address = 0u;
-    lib_test_assert(!x86_core_plan_valid(&plan));
-    pages[1].address = 0xfffff000u;
+    plan.cs_base = 0xffff0000u;
+    plan.ip = 0xfff0u;
     lib_test_assert(x86_core_plan_valid(&plan));
-    pages[1].bytes = 8192u;
+    plan.cs_base = 0xffff0010u;
     lib_test_assert(!x86_core_plan_valid(&plan));
-    pages[1].bytes = 4096u;
-    ++pages[1].backing;
-    lib_test_assert(!x86_core_plan_valid(&plan));
-    pages[1].backing = 0u;
-    lib_test_assert(x86_core_region_valid(&pages[1]) && !x86_core_plan_valid(&plan));
-    pages[1].writable = LIB_TRUE;
-    lib_test_assert(!x86_core_region_valid(&pages[1]));
+    lib_test_assert(x86_core_memory_map_revision(plan.memory) == 0u);
+    x86_core_machine_memory_freeze_mappings(plan.memory);
+    lib_test_assert(x86_core_memory_map_revision(plan.memory) != 0u);
+    const x86_core_region range = x86_core_memory_map_next(plan.memory, 0u);
+    lib_test_assert(range.bytes == 8192u && range.writable &&
+        x86_core_memory_map_next(plan.memory, range.bytes).bytes == 0u);
+    x86_core_memory_map_destroy(plan.memory);
+    lib_test_assert(x86_core_region_valid(&page));
+    page.bytes = 8192u;
+    lib_test_assert(!x86_core_region_valid(&page));
+    page.bytes = 4096u;
+    ++page.backing;
+    lib_test_assert(!x86_core_region_valid(&page));
+    page.backing = 0u;
+    lib_test_assert(x86_core_region_valid(&page));
+    page.writable = LIB_TRUE;
+    lib_test_assert(!x86_core_region_valid(&page));
     return 0;
 }

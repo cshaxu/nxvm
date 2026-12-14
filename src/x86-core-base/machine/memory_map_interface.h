@@ -22,6 +22,11 @@ x86_core_region x86_core_memory_map_storage(const x86_core_memory_map *ram);
 /* Borrow one aligned guest page from a frozen map. Zero backing requires
  * device dispatch. Re-evaluate after any decode or routing change. */
 x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start);
+/* Enumerate disjoint direct ranges in ascending GPA order, starting at
+ * an aligned cursor. Advance to address + bytes. Zero bytes means end.
+ * Revision zero means the board has not frozen its registrations yet. */
+lib_u64 x86_core_memory_map_revision(const x86_core_memory_map *map);
+x86_core_region x86_core_memory_map_next(x86_core_memory_map *map, lib_u64 cursor);
 /* Commit VP stores before exposing memory to a device or the controller. */
 void x86_core_memory_map_sync_parity(x86_core_memory_map *map, lib_u32 offset,
     lib_size bytes);

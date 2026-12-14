@@ -48,7 +48,7 @@ static lib_status x86_core_machine_rom_mapping_query(void *owner,
 lib_bool x86_core_machine_rom_mapping_proves_read_span(
     const x86_core_machine_memory_device_provider *provider, lib_u32 physical, lib_size bytes)
 {
-    return !provider->raw_decode && !provider->cpu_only &&
+    return !provider->cpu_only &&
         provider->read_instruction == LIB_NULL &&
         provider->read == x86_core_machine_rom_mapping_read &&
         provider->query == x86_core_machine_rom_mapping_query &&

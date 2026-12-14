@@ -94,6 +94,7 @@ typedef struct x86_core_machine_immutable_rom_mapping {
 } x86_core_machine_immutable_rom_mapping;
 
 struct x86_core_memory_map {
+    lib_u64 route_revision;
     t_ram_data data;
     t_ram_connect connect;
     x86_core_machine_immutable_rom_mapping
@@ -103,6 +104,7 @@ struct x86_core_memory_map {
 
 static inline void x86_core_machine_memory_clear_page_routes(x86_core_memory_map *ram)
 {
+    ++ram->route_revision;
     lib_memory_set(ram->data.page_route_keys, 0u, sizeof(ram->data.page_route_keys));
 }
 

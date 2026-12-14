@@ -536,7 +536,10 @@ lib_status x86_core_machine_memory_register_write_observer(x86_core_memory_map *
 
 void x86_core_machine_memory_freeze_mappings(x86_core_memory_map *ram)
 {
-    if (ram != LIB_NULL) ram->connect.mappings_frozen = LIB_TRUE;
+    if (ram != LIB_NULL && !ram->connect.mappings_frozen) {
+        ram->connect.mappings_frozen = LIB_TRUE;
+        ++ram->route_revision;
+    }
 }
 void x86_core_machine_memory_unregister_owner(x86_core_memory_map *ram, const void *owner)
 {
@@ -639,6 +642,16 @@ void x86_core_memory_map_sync_parity(x86_core_memory_map *map, lib_u32 offset,
         parity[i] = x86_core_machine_memory_odd_parity(data[i]);
 }
 
+static x86_core_region x86_core_machine_rom_page(
+    const x86_core_machine_memory_device_provider *provider, lib_u32 start)
+{
+    const x86_core_machine_immutable_rom_mapping *rom = provider->owner;
+    const lib_uptr backing = lib_pointer_to_uptr(rom->image) + (start - rom->physical_start);
+    const lib_size bytes = X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
+    return (x86_core_region){start, bytes, backing % bytes == 0u ? backing : 0u,
+        LIB_FALSE, LIB_NULL};
+}
+
 x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start)
 {
     const lib_size bytes = X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
@@ -647,9 +660,24 @@ x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start
 
     /* Raw windows and RAM aliases inspect the original address before
      * normal device selection. Only translate a contiguous whole page. */
-    if (!map->connect.mappings_frozen || start % bytes != 0u ||
-        (map->connect.raw_provider_mask != 0u && end > map->connect.raw_provider_first) ||
-        x86_core_machine_memory_crosses_decode(map, start, bytes) ||
+    if (!map->connect.mappings_frozen || start % bytes != 0u) return hole;
+    if (map->connect.raw_provider_mask != 0u && end > map->connect.raw_provider_first) {
+        /* Raw reset windows win before A20. A dynamic or partial claim
+         * must still go through device dispatch. */
+        lib_u64 candidates = map->connect.raw_provider_mask;
+        while (candidates != 0u) {
+            const lib_u8 index = x86_core_machine_memory_first_candidate(candidates);
+            const x86_core_machine_memory_device_provider *provider =
+                &map->connect.device_providers[index];
+            candidates &= candidates - 1u;
+            if (end <= provider->physical_start ||
+                start >= (lib_u64)provider->physical_start + provider->bytes) continue;
+            if (!x86_core_machine_rom_mapping_proves_read_span(provider, start, bytes))
+                return hole;
+            return x86_core_machine_rom_page(provider, start);
+        }
+    }
+    if (x86_core_machine_memory_crosses_decode(map, start, bytes) ||
         x86_core_machine_memory_has_alias_overlap(map, start, end, LIB_FALSE))
         return hole;
 
@@ -673,13 +701,52 @@ x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start
         return region;
     }
     if (x86_core_machine_memory_page_is_rom(route)) {
-        const x86_core_machine_immutable_rom_mapping *rom = map->connect.device_providers[
-            route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM].owner;
-        const lib_uptr backing = lib_pointer_to_uptr(rom->image) + (decoded - rom->physical_start);
-        if (backing % bytes == 0u)
-            return (x86_core_region){start, bytes, backing, LIB_FALSE, LIB_NULL};
+        x86_core_region region = x86_core_machine_rom_page(&map->connect.device_providers[
+            route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM], decoded);
+        region.address = start;
+        return region;
     }
     return hole;
+}
+
+lib_u64 x86_core_memory_map_revision(const x86_core_memory_map *map)
+{
+    return map->connect.mappings_frozen ? map->route_revision : 0u;
+}
+
+static lib_u64 x86_core_memory_next_candidate(const x86_core_memory_map *map, lib_u64 cursor)
+{
+    lib_u64 next = (lib_u64)LIB_UINT32_MAX + 1u;
+    if (cursor < map->connect.installed_bytes) return cursor;
+    /* Skip the gap between installed memory and high firmware windows. */
+    for (lib_size i = 0u; i < map->immutable_rom_mapping_count; ++i) {
+        const x86_core_machine_immutable_rom_mapping *rom = &map->immutable_rom_mappings[i];
+        if (cursor >= (lib_u64)rom->physical_start + rom->bytes) continue;
+        const lib_u64 start = rom->physical_start &
+            ~(lib_u32)(X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u);
+        if (start <= cursor) return cursor;
+        if (start < next) next = start;
+    }
+    return next;
+}
+
+x86_core_region x86_core_memory_map_next(x86_core_memory_map *map, lib_u64 cursor)
+{
+    x86_core_region run = {0};
+    if (!map->connect.mappings_frozen || cursor % X86_CORE_MACHINE_MEMORY_PAGE_BYTES != 0u)
+        return run;
+    while ((cursor = x86_core_memory_next_candidate(map, cursor)) <= LIB_UINT32_MAX) {
+        const x86_core_region page = x86_core_memory_map_page(map, (lib_u32)cursor);
+        if (run.bytes == 0u) {
+            if (page.backing != 0u) run = page;
+        } else {
+            if (run.address + run.bytes != cursor || run.backing + run.bytes != page.backing ||
+                run.writable != page.writable || run.parity_map != page.parity_map) break;
+            run.bytes += page.bytes;
+        }
+        cursor += page.bytes;
+    }
+    return run;
 }
 
 static lib_status x86_core_machine_memory_read_rom_page(x86_core_memory_map *ram, lib_u8 route,
@@ -1023,6 +1090,7 @@ lib_status x86_core_machine_memory_query_cpu_cache(const x86_core_memory_map *ra
 void x86_core_machine_memory_reset(x86_core_memory_map *ram)
 {
     if (ram == LIB_NULL || ram->connect.backing == 0u) return;
+    ++ram->route_revision;
     lib_memory_set((void *)&ram->data, 0u, sizeof(ram->data));
     ram->data.address_clear_mask = ram->connect.address_decode.reset_clear_mask;
     lib_memory_set((void *)ram->connect.backing, 0u,
