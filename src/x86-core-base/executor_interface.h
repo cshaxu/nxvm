@@ -2,6 +2,7 @@
 #define X86_CORE_BASE_EXECUTOR_INTERFACE_H
 
 #include "x86-core-base/port_interface.h"
+#include "x86-core-base/processor_interface.h"
 
 typedef struct x86_core_executor x86_core_executor;
 
@@ -44,6 +45,14 @@ typedef enum x86_core_exit {
     X86_CORE_EXIT_HALT_MASKED
 } x86_core_exit;
 
+/* Measure one successful service interval including exit completion.
+ * Excludes time between calls. Neither guest cycles nor the requested
+ * cancellation deadline. Only Machine may advance the device timeline. */
+typedef struct x86_core_run_result {
+    x86_core_exit reason;
+    lib_u64 elapsed_100ns;
+} x86_core_run_result;
+
 lib_bool x86_core_region_valid(const x86_core_region *region);
 lib_bool x86_core_plan_valid(const x86_core_plan *plan);
 
@@ -56,17 +65,21 @@ lib_bool x86_core_plan_valid(const x86_core_plan *plan);
 lib_status x86_core_executor_create(const x86_core_plan *plan,
     x86_core_executor **out);
 lib_status x86_core_executor_reset(x86_core_executor *executor);
+/* Copy the architectural position between successful entries or after reset. */
+lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
+    x86_core_cpu_state *out);
 /* Latch one edge between runs. The VP owns NMI masking and IRET. */
 lib_status x86_core_executor_signal_nmi(x86_core_executor *executor);
 /* Return after each serviced instruction so the owner can advance devices.
  * An interrupt window permits a fresh pending check at the next entry.
- * Do not resume HLT until a wake source exists. Errors require reset.
+ * Without a deliverable wake a halted VP reports the same halt and
+ * zero elapsed time. Execution errors require reset.
  * budget_us is a positive host service interval, not a guest time source.
  * Expiration requests the same exit as cancel. Dispatch and host scheduling
  * can delay it. Only cancel may overlap run. A kick does not
  * prove that the worker has stopped. Join the caller before destruction. */
 lib_status x86_core_executor_run(x86_core_executor *executor,
-    lib_u32 budget_us, x86_core_exit *out);
+    lib_u32 budget_us, x86_core_run_result *out);
 lib_status x86_core_executor_cancel(x86_core_executor *executor);
 /* Failure retains ownership. No operation except destroy may follow it. */
 lib_status x86_core_executor_destroy(x86_core_executor *executor);

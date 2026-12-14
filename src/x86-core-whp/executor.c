@@ -1,7 +1,15 @@
 #include "x86-core-base/machine/memory_map_interface.h"
+#include "x86-core-base/machine/clock_interface.h"
+#include "lib/types/win32/clock.h"
 #include "lib/types/win32/scalar.h"
 #include <winhvplatform.h>
 #include <winhvemulation.h>
+
+/* A HLT exit leaves RIP after the instruction. WHP does not retain
+ * that wait for the next entry. Only an injected wake may release it. */
+typedef enum whp_readiness {
+    WHP_UNAVAILABLE, WHP_READY, WHP_HALTED, WHP_HALTED_MASKED
+} whp_readiness;
 
 struct x86_core_executor {
     WHV_PARTITION_HANDLE partition;
@@ -9,6 +17,7 @@ struct x86_core_executor {
     lib_u16 ip;
     lib_u32 cs_base;
     PTP_TIMER timer;
+    x86_core_machine_clock_domain service_clock;
     lib_status timer_status;
     lib_bool nmi;
     void *owner;
@@ -21,7 +30,7 @@ struct x86_core_executor {
     lib_size count;
     lib_size capacity;
     lib_bool created;
-    lib_bool runnable;
+    whp_readiness readiness;
 };
 
 static lib_status whp_map(WHV_PARTITION_HANDLE partition,
@@ -101,7 +110,7 @@ static lib_status whp_refresh(x86_core_executor *executor)
 
 static lib_status whp_remove_processor(x86_core_executor *executor)
 {
-    executor->runnable = LIB_FALSE;
+    executor->readiness = WHP_UNAVAILABLE;
     if (!executor->created) return LIB_STATUS_OK;
     if (FAILED(WHvDeleteVirtualProcessor(executor->partition, 0u)))
         return LIB_STATUS_IO_ERROR;
@@ -122,6 +131,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
     executor->created = LIB_TRUE;
+    x86_core_machine_clock_domain_reset(&executor->service_clock);
     executor->nmi = LIB_FALSE;
     values[0].Segment.Selector = executor->cs;
     values[0].Segment.Base = executor->cs_base;
@@ -130,7 +140,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
     values[1].Reg64 = executor->ip;
     if (FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, names, 2u, values)))
         return LIB_STATUS_IO_ERROR;
-    executor->runnable = LIB_TRUE;
+    executor->readiness = WHP_READY;
     return LIB_STATUS_OK;
 }
 
@@ -325,12 +335,19 @@ static void CALLBACK whp_deadline(PTP_CALLBACK_INSTANCE instance, void *owner,
 static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *plan)
 {
     const lib_u32 count = 1u;
+    lib_win32_counter frequency;
+
+    lib_win32_query_performance_frequency(&frequency);
+    if (frequency.QuadPart > LIB_UINT32_MAX) return LIB_STATUS_UNSUPPORTED;
+    const x86_core_machine_clock_ratio ratio = {10000000u, (lib_u32)frequency.QuadPart, 0u};
+    lib_status status = x86_core_machine_clock_domain_initialize(&executor->service_clock, &ratio);
+    if (status != LIB_STATUS_OK) return status;
 
     if (FAILED(WHvSetPartitionProperty(executor->partition,
             WHvPartitionPropertyCodeProcessorCount, &count, sizeof(count))) ||
         FAILED(WHvSetupPartition(executor->partition))) return LIB_STATUS_IO_ERROR;
     executor->memory = plan->memory;
-    lib_status status = whp_refresh(executor);
+    status = whp_refresh(executor);
     if (status != LIB_STATUS_OK) return status;
     executor->devices = plan->devices;
     if (plan->devices.memory != LIB_NULL || plan->ports.transfer != LIB_NULL) {
@@ -374,10 +391,26 @@ lib_status x86_core_executor_create(const x86_core_plan *plan, x86_core_executor
     return status;
 }
 
+lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
+    x86_core_cpu_state *out)
+{
+    const WHV_REGISTER_NAME names[] = {WHvX64RegisterCs, WHvX64RegisterRip,
+        WHvX64RegisterRflags};
+    WHV_REGISTER_VALUE values[3];
+
+    if (executor == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
+    if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)))
+        return LIB_STATUS_IO_ERROR;
+    *out = (x86_core_cpu_state){values[0].Segment.Selector, (lib_u32)values[0].Segment.Base,
+        values[1].Reg32, values[2].Reg32, executor->readiness != WHP_READY};
+    return LIB_STATUS_OK;
+}
+
 lib_status x86_core_executor_signal_nmi(x86_core_executor *executor)
 {
     if (executor == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (!executor->runnable) return LIB_STATUS_INVALID_STATE;
+    if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
     executor->nmi = LIB_TRUE;
     return LIB_STATUS_OK;
 }
@@ -389,8 +422,10 @@ static lib_status whp_inject(x86_core_executor *executor, lib_u8 vector, lib_boo
     pending.PendingInterruption.InterruptionPending = 1u;
     pending.PendingInterruption.InterruptionVector = vector;
     if (nmi) pending.PendingInterruption.InterruptionType = WHvX64PendingNmi;
-    return FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u,
-        &name, 1u, &pending)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    if (FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u, &name, 1u, &pending)))
+        return LIB_STATUS_IO_ERROR;
+    executor->readiness = WHP_READY;
+    return LIB_STATUS_OK;
 }
 
 static lib_status whp_interrupt(x86_core_executor *executor)
@@ -399,7 +434,8 @@ static lib_status whp_interrupt(x86_core_executor *executor)
         WHvRegisterPendingInterruption, WHvRegisterInterruptState};
     WHV_REGISTER_VALUE values[3] = {0};
     lib_u8 vector;
-    const lib_bool irq = executor->devices.interrupt_pending != LIB_NULL &&
+    const lib_bool irq = executor->readiness != WHP_HALTED_MASKED &&
+        executor->devices.interrupt_pending != LIB_NULL &&
         executor->devices.interrupt_pending(executor->owner);
 
     if (!executor->nmi && !irq) return LIB_STATUS_OK;
@@ -427,10 +463,6 @@ static lib_status whp_enter(x86_core_executor *executor, lib_u32 budget_us,
 {
     const lib_u64 relative = 0u - (lib_u64)budget_us * 10u;
     FILETIME due = {(lib_u32)relative, (lib_u32)(relative >> 32u)};
-    lib_status status = whp_refresh(executor);
-    if (status != LIB_STATUS_OK) return status;
-    status = whp_interrupt(executor);
-    if (status != LIB_STATUS_OK) return status;
 
     executor->timer_status = LIB_STATUS_OK;
     SetThreadpoolTimer(executor->timer, &due, 0u, 0u);
@@ -443,23 +475,34 @@ static lib_status whp_enter(x86_core_executor *executor, lib_u32 budget_us,
     for (lib_size i = 0u; i < executor->count; ++i) {
         const x86_core_region *region = &executor->regions[i];
         if (region->parity_map == LIB_NULL) continue;
-        status = whp_sync_parity(executor, region);
+        lib_status status = whp_sync_parity(executor, region);
         if (status != LIB_STATUS_OK) return status;
     }
     return LIB_STATUS_OK;
 }
 
 lib_status x86_core_executor_run(x86_core_executor *executor,
-    lib_u32 budget_us, x86_core_exit *out)
+    lib_u32 budget_us, x86_core_run_result *out)
 {
+    lib_win32_counter start, end;
     WHV_RUN_VP_EXIT_CONTEXT event;
     x86_core_exit reason;
+    whp_readiness next = WHP_READY;
 
     if (executor == LIB_NULL || out == LIB_NULL || budget_us == 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (!executor->runnable) return LIB_STATUS_INVALID_STATE;
-    executor->runnable = LIB_FALSE;
-    lib_status status = whp_enter(executor, budget_us, &event);
+    if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
+    lib_win32_query_performance_counter(&start);
+    lib_status status = whp_refresh(executor);
+    if (status == LIB_STATUS_OK) status = whp_interrupt(executor);
+    if (status == LIB_STATUS_OK && executor->readiness != WHP_READY) {
+        out->reason = executor->readiness == WHP_HALTED ?
+            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
+        out->elapsed_100ns = 0u;
+        return LIB_STATUS_OK;
+    }
+    executor->readiness = WHP_UNAVAILABLE;
+    if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
     if (status != LIB_STATUS_OK) return status;
     switch (event.ExitReason) {
     case WHvRunVpExitReasonX64IoPortAccess:
@@ -473,6 +516,7 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
     case WHvRunVpExitReasonX64Halt:
         reason = (event.VpContext.Rflags & 0x200u) != 0u ?
             X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
+        next = reason == X86_CORE_EXIT_HALT ? WHP_HALTED : WHP_HALTED_MASKED;
         break;
     case WHvRunVpExitReasonCanceled:
         reason = X86_CORE_EXIT_CANCELLED;
@@ -481,8 +525,11 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
         return LIB_STATUS_UNSUPPORTED;
     }
     if (status != LIB_STATUS_OK) return status;
-    *out = reason;
-    executor->runnable = LIB_TRUE;
+    lib_win32_query_performance_counter(&end);
+    out->reason = reason;
+    out->elapsed_100ns = x86_core_machine_clock_domain_advance(&executor->service_clock,
+        (lib_u64)(end.QuadPart - start.QuadPart));
+    executor->readiness = next;
     return LIB_STATUS_OK;
 }
 
