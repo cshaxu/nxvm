@@ -52,29 +52,27 @@ lib_u64 x86_core_machine_clock_domain_advance(x86_core_machine_clock_domain *dom
     if (domain->numerator == domain->denominator) {
         return elapsed_ticks;
     }
-    /* The complete sum fits in 64 bits when elapsed_ticks is a lib_u32.
-     * A narrow quotient and remainder are exact if the sum also fits. */
     if (elapsed_ticks <= LIB_UINT32_MAX) {
         const lib_u64 scaled = elapsed_ticks * domain->numerator + domain->phase;
-        if (scaled < domain->denominator) {
-            domain->phase = (lib_u32)scaled;
-            return 0u;
+
+        if (scaled < (lib_u64)domain->denominator * 2u) {
+            const lib_bool carry = scaled >= domain->denominator;
+
+            domain->phase = (lib_u32)(carry ? scaled - domain->denominator : scaled);
+            return carry;
         }
         if (scaled <= LIB_UINT32_MAX) {
-            const lib_u32 narrow = (lib_u32)scaled;
-            const lib_u32 after_first = narrow - domain->denominator;
-            if (after_first < domain->denominator) {
-                domain->phase = after_first;
-                return 1u;
-            }
-            converted = narrow / domain->denominator;
-            domain->phase = narrow % domain->denominator;
+            converted = (lib_u32)scaled / domain->denominator;
+            domain->phase = (lib_u32)scaled % domain->denominator;
             return converted;
         }
+        ticks = 0u;
+        remainder = scaled;
+    } else {
+        ticks = (elapsed_ticks / domain->denominator) * domain->numerator;
+        remainder = (elapsed_ticks % domain->denominator) * domain->numerator +
+            domain->phase;
     }
-    ticks = (elapsed_ticks / domain->denominator) * domain->numerator;
-    remainder = (elapsed_ticks % domain->denominator) * domain->numerator +
-        domain->phase;
     converted = ticks + remainder / domain->denominator;
     domain->phase = (lib_u32)(remainder % domain->denominator);
     return converted;
