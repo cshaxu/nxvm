@@ -1,7 +1,7 @@
 # Agent Instructions
 
 Before changing a product, read its guide (`docs/nxvm/README.md`,
-`docs/mynes/README.md` or `docs/myraidenii/README.md`), its active packet,
+`docs/mynes/README.md` `docs/myraidenii/README.md` or `docs/runnt/README.md`), its active packet,
 and every authority named by its S brief. Read the shared rules under
 `docs/rules/` that the product guide names.
 

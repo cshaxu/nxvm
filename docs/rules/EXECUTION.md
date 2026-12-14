@@ -273,13 +273,14 @@ before the receiving session resumes.
 **Declared change targets.** An admitted T or Td has one numeric task identity
 and one product-local packet location, but neither is a restriction on the
 target of every later S or P. Each active S declares its allowed change targets
-from exactly `NXVM`, `MyNES`, `MyRaidenII`, and `Shared`; each P and its one
+from exactly `NXVM`, `MyNES`, `MyRaidenII`, `runnt`, and `Shared`; each P and its one
 Git commit have exactly one declared target.
 
 - `NXVM` owns only NXVM code, configuration, documentation, tests, tools,
   artifacts and media declarations. `MyNES` owns the corresponding MyNES
   surface. `MyRaidenII` owns src/app-myraidenii, test/app-myraidenii,
   assets/myraidenii, docs/myraidenii and its own future tools/configuration.
+- `runnt` owns `app-runnt/` and `docs/runnt/` with an independent MTSP sequence.
 - `Shared` owns shared component source and tests, including `x86-core-*`,
   shared configuration and shared governance documents.
 
@@ -294,7 +295,7 @@ or permit NXVM changes to MyNES or Shared-owned mechanisms.
   verification for every target. It delivers one P per target; no P or commit
   may modify more than one target. A required cross-target result is therefore
   split into ordered, independently reviewable P commits.
-- A product-led T may therefore deliver NXVM, MyNES, MyRaidenII, or Shared P
+- A product-led T may therefore deliver NXVM, MyNES, MyRaidenII, runnt, or Shared P
   commits when those targets were explicitly admitted. The T identifier remains unchanged
   across those P commits; it is the active task number, not an ownership label.
 
@@ -361,7 +362,7 @@ admission it remains an unnumbered Queue candidate; do not allocate a numeric
 
 Every commit subject starts with its actual change target so the multi-App
 history is readable without opening the diff. Use exactly one of `NXVM`,
-`MyNES`, `MyRaidenII`, or `Shared`. `Shared` names only a shared-component or
+`MyNES`, `MyRaidenII`, `runnt`, or `Shared`. `Shared` names only a shared-component or
 root-governance P; a product prefix names only its respective product surface.
 One P changes exactly one target.
 Do not use a product prefix for a shared-source change merely because that

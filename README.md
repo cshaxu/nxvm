@@ -9,6 +9,12 @@ CPU-family implementations remain reusable. This is the target, not a claim
 that the INI/fixed-build cutover is implemented. All implemented machines remain
 supported; the former NXVDM plan is withdrawn.
 
+## runnt
+
+[runnt](docs/runnt/README.md) is an independent Windows x64 App under
+[app-runnt](app-runnt/README.md). Its current scaffold covers Direct Loader
+design and governance only.
+
 ## Introduction
 
 NXVM emulates an Intel 80386 PC with the machine services needed for the

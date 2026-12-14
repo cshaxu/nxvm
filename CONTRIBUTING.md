@@ -5,6 +5,7 @@ Read the selected product's guide and active status, and the shared
 NXVM work uses [NXVM status](docs/nxvm/states/CURRENT.md); MyNES work uses
 [MyNES status](docs/mynes/states/CURRENT.md); MyRaidenII uses its
 [guide](docs/myraidenii/README.md) and [status](docs/myraidenii/states/CURRENT.md).
+For runnt, read its [guide](docs/runnt/README.md) and [status](docs/runnt/states/CURRENT.md).
 Follow the guide's **Task Reading Set** for your role and change surface.
 
 ## Change Submission
