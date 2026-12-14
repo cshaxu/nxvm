@@ -208,6 +208,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S155 | Unified ModR/M selection | Revisit the deferred combined register and effective-address decoder against the current x64 source. Prove register aliases, fetch order, failure and timing observations, and measure fixed work before selecting a release candidate. |
 | S156 | Deploy combined ModR/M decoder | Qualify S155 C on both widths and check all six standard x64 releases. |
 | S157 | Decoder attribution on DeskPro | Split S156 register and address selection, compare fixed work and measure each on the same DeskPro boot. |
+| S158 | Deploy ModR/M register selection | Qualify S157 R on both widths and check all six standard x64 releases. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
