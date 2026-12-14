@@ -2679,3 +2679,12 @@ with a MyNES runtime event timeout, unchanged repeat 48/48.
 Published 92007e38e, ba1006629 and cd071af81. Removed 99 temporary
 files (27,548,096 bytes) after job exit. Standing automatic acceptance.
 S160 closed, T594 open.
+
+## S161 - Shared profiles
+
+[Review](../etc/evidence/t594-s161-samples.md) and
+[counts](../etc/evidence/t594-s161-samples.json). Observed 56,876
+worker samples across six standard x64 releases. Isolate retained
+preview and clock advance next. Removed 41 temporary files
+(13,294,093 bytes) after job exit. No release changes. S161 closed
+under standing approval, T594 open.
