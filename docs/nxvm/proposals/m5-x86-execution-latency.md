@@ -17,6 +17,13 @@ standard speed only. Confirm the active speed before start and exclude
 unconfirmed runs. Keep the same setting on both sides. Instruction-only
 probes without a Machine clock must be reported separately.
 
+From the S152 owner revision, default performance comparisons cover
+NXVM, My5160, My5170, MyDeskPro386, MyOB300 and MyPC110 together on x64.
+Run serially on the same host, pairing each product with its own prior
+build and stable guest endpoint. Separate unprofiled mechanism evidence
+from release experience. Keep cached build, publication and unit tests
+on both widths. Run integration on x64 only for this performance work.
+
 ## Design objective
 
 Reduce work required to execute the same guest program, without removing guest
@@ -195,7 +202,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S149 | CPU timing cost and data flow | Trace the high-frequency Intel timing selection paths from actual execution. Rank avoidable decoding, formula and metadata work with unprofiled fixed guest progress on both widths. Keep timing, restart, observation and preview contracts intact. |
 | S150 | Legacy primary arithmetic | Fold dynamic timing into primary selection and remove impossible 286 attempts. Verify arithmetic, timing origins, matched progress and actual release behavior across both widths. |
 | S151 | Control transfer preview | Separate decode and fetch costs for 286 and 386 targets. Investigate reuse within the existing fetch contract while preserving page, CS, write, fault and interrupt boundaries. |
-| S152 | Borrow complete target bytes | Use a single prefetch eligibility decision and the existing scanner for verified complete suffixes. Check mismatches, live refill and partial continuation, qualify cached release, full suites and actual Setup on both widths. |
+| S152 | Borrow complete target bytes | Use a single prefetch eligibility decision and the existing scanner for verified complete suffixes. Check mismatches, live refill and partial continuation, qualify cached releases and unit suites on both widths, x64 integration and the six standard-speed x64 endpoints. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

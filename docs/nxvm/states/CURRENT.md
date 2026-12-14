@@ -22,8 +22,8 @@ T594 remains open. S151 closed. S152 active.
 | Reference Baseline | e2660fb76 and [S151](../etc/evidence/t594-s151-preview.md). |
 | Candidate Proposal | T594 S152 borrow complete target bytes. |
 | Files And ABI Surface | Shared X86 Core CPU instructions, execution bus smoke and manifests, records and sixteen receivers. |
-| Applicable Rules | Guide, execution, contributing, architecture, coding, documentation, source policy and roadmap. No exceptions. |
-| Verification | Private dual-width Release comparisons before feedback, matched guest progress, S151 synthetic differential identity and profile sweep, retrain both feedback sets, both release widths, full unit and integration, standard-speed Setup, documentation and LF gates. |
+| Applicable Rules | Guide, execution, contributing, architecture, coding, documentation, source policy and roadmap. Owner revision during release: x64 only for performance and integration. |
+| Verification | Retain completed pre-feedback checks and both training sets. Build and publish both widths, run both unit suites, x64 integration and six standard-speed x64 release comparisons per proposal. Check documentation and LF. |
 | Expected Markers | Same checkpoints, unchanged read digests, retained and partial semantics, passing suites, verified PE pairs. |
 | Asset Needs | DOS Setup overlays, original build inputs, hidden integration fixtures. |
 | Reporting Requirements | Executor owns build/t594-s152, 6 GiB, 240 min, inspect at 240 s idle, hidden processes. |
