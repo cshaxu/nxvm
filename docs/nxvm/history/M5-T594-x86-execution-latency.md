@@ -2572,3 +2572,15 @@ fusion after 552,960 differential records per width. The DeskPro
 preview cost deserves separate analysis. No production or artifact
 change. Verified job exit and cleanup of 159 files (118,778,347 bytes).
 S149 closed. T594 open.
+
+## S150 - Legacy arithmetic timing fusion
+
+[Analysis](../etc/evidence/t594-s150-primary.md) and
+[receipts](../etc/evidence/t594-s150-primary.json). Shared 323775141.
+Eliminated the redundant legacy evaluator. The final 552,960 timing
+records per width match S149's baseline digest. Both widths
+passed 1,435 unit and 96 integration cases combined. All twelve
+standard-speed Setup observations reached welcome and defaults.
+Published 28c47282d, 58a12936b and 18be3e2a4. Verified exit and
+previewed then removed 99 files (21,785,549 bytes). Automatic
+acceptance under standing owner approval. S150 closed, T594 open.
