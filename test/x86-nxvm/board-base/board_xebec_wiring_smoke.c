@@ -4,7 +4,7 @@
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "dma_fixture.h"
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "x86-nxvm/board-base/media_interface.h"
 

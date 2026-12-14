@@ -45,8 +45,8 @@ file(REAL_PATH "${cached_CMAKE_C_COMPILER}" compiler)
 get_filename_component(compiler_name "${compiler}" NAME)
 string(TOLOWER "${compiler_name}" compiler_name)
 set(objects
-    "src/x86-core/CMakeFiles/x86-core-cpu.dir/cpu/cpu_instructions.c.obj"
-    "src/x86-core/CMakeFiles/x86-core-machine.dir/machine/memory.c.obj")
+    "src/x86-core-soft/CMakeFiles/x86-core-soft-cpu.dir/cpu/cpu_instructions.c.obj"
+    "src/x86-core-soft/CMakeFiles/x86-core-machine.dir/machine/memory.c.obj")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --target x86-core-machine --parallel 8
     WORKING_DIRECTORY "${repository}" TIMEOUT 1200 COMMAND_ERROR_IS_FATAL ANY)
@@ -116,8 +116,8 @@ set(executable "${work}/core-pgo.exe")
 run(unused "${repository}" 180 "${compiler}" -O3 -std=c11 -flto=auto -Wall -Wextra -Wpedantic
     -Werror -DNDEBUG "-I${repository}/src" -c "${CMAKE_CURRENT_LIST_DIR}/core_pgo_workload.c" -o "${harness}")
 run(unused "${repository}" 180 "${compiler}" -O3 -flto=auto "${generate}" "${harness}" ${instrumented}
-    "${tree}/src/x86-core/libx86-core-machine.a" "${tree}/src/x86-core/libx86-core-cpu.a"
-    "${tree}/src/x86-core/libx86-core-fpu.a" -o "${executable}")
+    "${tree}/src/x86-core-soft/libx86-core-machine.a" "${tree}/src/x86-core-soft/libx86-core-soft-cpu.a"
+    "${tree}/src/x86-core-soft/libx86-core-soft-fpu.a" "${tree}/src/x86-core-base/libx86-core-base.a" -o "${executable}")
 run(unused "${work}" 90 "${executable}")
 
 file(GLOB actual RELATIVE "${counters}" "${counters}/*.gcda")

@@ -1,7 +1,7 @@
 #ifndef TEST_AT_KBC_COMMAND_FIXTURE_H
 #define TEST_AT_KBC_COMMAND_FIXTURE_H
 #include "x86-nxvm/board-at/kbc_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 /* Fixture command replies use the production ports and configured deadline.
  * The bounded loop accommodates the profile's status-poll delivery contract. */

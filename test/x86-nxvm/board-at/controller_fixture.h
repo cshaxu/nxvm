@@ -1,7 +1,7 @@
 #ifndef TEST_KBC_CONTROLLER_FIXTURE_H
 #define TEST_KBC_CONTROLLER_FIXTURE_H
 #include "x86-nxvm/board-at/kbc_interface.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/chips/keyboard/keyboard_interface.h"
 
 /* Separately compiled assertions remain with Core, AT and Board owners. */

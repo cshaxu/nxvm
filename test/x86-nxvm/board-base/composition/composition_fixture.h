@@ -1,8 +1,8 @@
 #ifndef TEST_X86_NXVM_COMPOSITION_FIXTURE_H
 #define TEST_X86_NXVM_COMPOSITION_FIXTURE_H
-#include "x86-core/machine/machine_interface.h"
-#include "x86-core/machine/firmware_interface.h"
-#include "x86-core/cpu/cpu_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/firmware_interface.h"
+#include "x86-core-soft/cpu/cpu_interface.h"
 
 /* Public opaque registration lifetime for CPU/PIC wiring assays. */
 x86_core_machine *test_x86_nxvm_port_owner_create(void);

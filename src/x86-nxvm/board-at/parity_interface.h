@@ -1,6 +1,6 @@
 #ifndef X86_NXVM_BOARD_AT_PARITY_INTERFACE_H
 #define X86_NXVM_BOARD_AT_PARITY_INTERFACE_H
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/chips/pit825x/pit825x_interface.h"
 
 typedef struct x86_nxvm_board_at_parity x86_nxvm_board_at_parity;

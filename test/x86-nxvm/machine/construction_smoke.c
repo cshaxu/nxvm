@@ -4,7 +4,7 @@
 #include "x86-nxvm/machine/media/media_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/media/hdd_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/file.h"
 

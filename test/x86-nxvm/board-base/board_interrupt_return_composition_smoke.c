@@ -4,7 +4,7 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "lib/types/types_interface.h"
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 
 /* The retained CLI/STI fixture supplies the real-mode machine lifecycle. */

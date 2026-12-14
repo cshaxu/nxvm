@@ -55,14 +55,14 @@ if(REPOSITORY_BUILD_WHP)
     endif()
     add_subdirectory(src/x86-core-whp)
 endif()
-add_subdirectory(src/x86-core)
+add_subdirectory(src/x86-core-soft)
 # The neutral Core benefits from cross-unit optimization in GCC Release.
 # Keep the policy here so independently built packages retain their defaults.
 if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     include(CheckIPOSupported)
     check_ipo_supported(RESULT repository_core_ipo LANGUAGES C)
     if(repository_core_ipo)
-        foreach(core_target IN ITEMS x86-core-cpu x86-core-fpu x86-core-machine)
+        foreach(core_target IN ITEMS x86-core-base x86-core-soft-cpu x86-core-soft-fpu x86-core-machine)
             set_property(TARGET ${core_target} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
             target_compile_options(${core_target} PRIVATE
                 "$<$<CONFIG:Release>:-ffat-lto-objects;-ffunction-sections;-fdata-sections>")
@@ -80,7 +80,7 @@ add_subdirectory(test/x86-core-base)
 if(REPOSITORY_BUILD_WHP)
     add_subdirectory(test/x86-core-whp)
 endif()
-add_subdirectory(test/x86-core)
+add_subdirectory(test/x86-core-soft)
 
 # The native capture fixture needs its existing larger stack.
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
@@ -92,7 +92,7 @@ endif()
 
 if(REPOSITORY_BUILD_NXVM)
     include(cmake/nxvm/NxvmProduct.cmake)
-    add_dependencies(build-unit-tests x86-core-base-test-plan)
+    add_dependencies(build-unit-tests x86-core-base-test-plan x86-core-base-test-machine-clock)
     if(REPOSITORY_BUILD_WHP)
         add_dependencies(build-integration-tests x86-core-whp-test-integration-executor)
     endif()
@@ -115,7 +115,7 @@ endif()
 # The unit graph can link the native code already present in the Core
 # archive. Product targets still let GCC link the same archive's LTO IR.
 if(repository_core_ipo)
-    get_property(core_tests DIRECTORY test/x86-core PROPERTY BUILDSYSTEM_TARGETS)
+    get_property(core_tests DIRECTORY test/x86-core-soft PROPERTY BUILDSYSTEM_TARGETS)
     get_property(nxvm_tests DIRECTORY test/x86-nxvm PROPERTY BUILDSYSTEM_TARGETS)
     if(TARGET build-unit-tests)
         get_property(native_test_targets TARGET build-unit-tests

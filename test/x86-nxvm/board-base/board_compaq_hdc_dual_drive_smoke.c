@@ -4,7 +4,7 @@
 #include "x86-nxvm/board-base/hdc.h"
 #include "x86-nxvm/board-base/media_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 static lib_u32 native_create_attempts, native_fail_at, native_live;
 

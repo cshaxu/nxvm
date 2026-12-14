@@ -6,7 +6,7 @@
 #include "lib/kvm-base/event_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/floppy_interface.h"
-#include "x86-core/machine/firmware_interface.h"
+#include "x86-core-base/machine/firmware_interface.h"
 
 #define X86_NXVM_MACHINE_FLOPPY_SLOT_COUNT 2u
 #define X86_NXVM_MACHINE_FIXED_DISK_SLOT_COUNT 2u

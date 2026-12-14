@@ -2,7 +2,7 @@
 #ifndef TEST_SHARED_DMA_FIXTURE_H
 #define TEST_SHARED_DMA_FIXTURE_H
 #include "x86-nxvm/board-base/dma_bus_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 static inline lib_status test_dma_core_create(x86_core_machine **out_machine)
 {

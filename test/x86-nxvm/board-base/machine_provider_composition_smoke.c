@@ -1,6 +1,6 @@
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/entry_plan_interface.h"
+#include "x86-core-base/machine/entry_plan_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"

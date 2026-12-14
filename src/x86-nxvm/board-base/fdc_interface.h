@@ -5,7 +5,7 @@
 #include "x86-nxvm/board-base/controller_interface.h"
 #include "x86-nxvm/board-base/fdc_observation_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 typedef struct x86_nxvm_board_fdc x86_nxvm_board_fdc;
 typedef void (*x86_nxvm_board_fdc_dma_request_operation)(void *owner,

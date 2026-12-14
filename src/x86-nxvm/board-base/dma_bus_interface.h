@@ -2,7 +2,7 @@
 #ifndef X86_NXVM_BOARD_DMA_BUS_INTERFACE_H
 #define X86_NXVM_BOARD_DMA_BUS_INTERFACE_H
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 #include "x86-nxvm/chips/dma8237/dma8237_interface.h"
 typedef struct x86_nxvm_board_dma_bus x86_nxvm_board_dma_bus;
 /* A copied bus-issued nonce, not a controller or guest-memory pointer. */

@@ -1,6 +1,6 @@
 #include "lib/types/file.h"
 #include "cpu_board_limit_fixture.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 static lib_i32 rotate_access_failure(lib_bool shift)
 {
     const lib_u32 flags = shift ?

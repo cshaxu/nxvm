@@ -1,4 +1,4 @@
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/pit_bus_interface.h"
 
 static lib_i32 check_ports(x86_pit_personality personality, lib_u16 base)

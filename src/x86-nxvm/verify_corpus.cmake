@@ -5,19 +5,19 @@ endif()
 set(components board-base board-at board-xt machine product)
 
 
-set(edges_board-at lib/types x86-core/machine x86-nxvm/chips/kbc8042
+set(edges_board-at lib/types x86-core-base/machine x86-nxvm/chips/kbc8042
     x86-nxvm/chips/keyboard x86-nxvm/chips/pit825x x86-nxvm/chips/ps2mouse)
-set(edges_board-xt lib/types x86-core/machine x86-nxvm/chips/ppi8255)
-set(edges_board-base lib/types x86-core/machine x86-nxvm/board-at x86-nxvm/board-xt
+set(edges_board-xt lib/types x86-core-base/machine x86-nxvm/chips/ppi8255)
+set(edges_board-base lib/types x86-core-base/machine x86-nxvm/board-at x86-nxvm/board-xt
     x86-nxvm/chips/dma8237 x86-nxvm/chips/fdc8272 x86-nxvm/chips/hdc
     x86-nxvm/chips/pic8259 x86-nxvm/chips/pit825x x86-nxvm/chips/rtc146818
     x86-nxvm/chips/video x86-nxvm/chips/xtkeyboard)
 set(edges_machine lib/types lib/base lib/storage lib/kvm-base lib/kvm-window
     lib/kvm-console emulator/machine
-    x86-core/machine x86-debug/product x86-nxvm/board-base x86-nxvm/chips/video)
+    x86-core-base/machine x86-debug/product x86-nxvm/board-base x86-nxvm/chips/video)
 set(edges_product emulator/product lib/types lib/base lib/storage
     x86-ibmpc/product x86-nxvm/machine)
-foreach(chip IN ITEMS pit825x rtc146818 pic8259 dma8237 fdc8272 hdc video ct-vga
+foreach(chip IN ITEMS vl82c420 pit825x rtc146818 pic8259 dma8237 fdc8272 hdc video ct-vga
         rb5c396 uart16550 ps2mouse keyboard ppi8255 xtkeyboard kbc8042)
     list(APPEND components "chips/${chip}")
     set(edges_chips/${chip} lib/types)
@@ -46,7 +46,7 @@ function(component_for_target target out_component)
     elseif(target MATCHES "^x86-nxvm-machine(-media|-conversion)?$")
         set(${out_component} "x86-nxvm/machine" PARENT_SCOPE)
     elseif(target MATCHES "^x86-core-machine(-observable)?$")
-        set(${out_component} "x86-core/machine" PARENT_SCOPE)
+        set(${out_component} "x86-core-base/machine" PARENT_SCOPE)
     elseif(target MATCHES "^x86-(ibmpc|debug)-product$")
         set(${out_component} "x86-${CMAKE_MATCH_1}/product" PARENT_SCOPE)
     elseif(target MATCHES "^x86-nxvm-chip-(.+)$")
@@ -94,7 +94,7 @@ foreach(path IN LISTS paths)
     string(REGEX MATCHALL "#[ \t]*include[ \t]*[<\"][^>\"]+[>\"]" includes "${source}")
     foreach(include IN LISTS includes)
         string(REGEX REPLACE ".*[<\"]([^>\"]+)[>\"]" "\\1" header "${include}")
-        if(NOT header MATCHES "^(x86-nxvm/(chips/[^/]+|board-base|board-at|board-xt|machine|product)|x86-(core|debug|ibmpc)/[^/]+|emulator/[^/]+|lib/[^/]+)/([^/]+\\.h|media/[^/]+\\.h)$")
+        if(NOT header MATCHES "^(x86-nxvm/(chips/[^/]+|board-base|board-at|board-xt|machine|product)|x86-(core-base|debug|ibmpc)/[^/]+|emulator/[^/]+|lib/[^/]+)/([^/]+\\.h|media/[^/]+\\.h)$")
             message(FATAL_ERROR "Noncanonical x86-nxvm include: ${header}")
         endif()
         get_filename_component(dependency "${header}" DIRECTORY)

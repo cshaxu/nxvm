@@ -58,6 +58,17 @@ typedef enum x86_core_cpu_protected_data_reload_policy {
     X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS
 } x86_core_cpu_protected_data_reload_policy;
 
+/* CPU provenance is independent of the board's physical address decoder. */
+typedef enum x86_core_cpu_memory_access_provenance {
+    X86_CORE_CPU_MEMORY_ACCESS_DATA = 0,
+    X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH,
+    X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH,
+    X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ,
+    X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE,
+    /* OR with the access kind for a cycle in the separate SMIADS space. */
+    X86_CORE_CPU_MEMORY_ACCESS_SMM = 0x80
+} x86_core_cpu_memory_access_provenance;
+
 typedef enum x86_core_cpu_cache_operation {
     X86_CORE_CPU_CACHE_WRITEBACK = 0,
     X86_CORE_CPU_CACHE_FLUSH

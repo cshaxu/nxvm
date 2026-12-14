@@ -1,8 +1,8 @@
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-core/machine/trace_interface.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/trace_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 
 typedef struct input_display_trace_probe {
     x86_core_machine_trace_event events[40];

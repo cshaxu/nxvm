@@ -1,4 +1,4 @@
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 
 static lib_bool reject_routes;

@@ -1,8 +1,8 @@
 #include "lib/types/test.h"
 #ifndef TEST_X86_NXVM_MACHINE_BUS_FIXTURE_H
 #define TEST_X86_NXVM_MACHINE_BUS_FIXTURE_H
-#include "x86-core/machine/port_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/port_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 static inline lib_status test_x86_nxvm_machine_fixture_probe_read(void *owner,
     lib_u16 port, lib_u64 tick, lib_u32 *value)

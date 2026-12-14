@@ -25,6 +25,7 @@ endfunction()
 
 x86_nxvm_add_chip(x86-nxvm-chip-pit825x chips/pit825x/pit.c)
 x86_nxvm_add_chip(x86-nxvm-chip-rtc146818 chips/rtc146818/rtc.c)
+x86_nxvm_add_chip(x86-nxvm-chip-vl82c420 chips/vl82c420/vl82c420.c)
 x86_nxvm_add_chip(x86-nxvm-chip-pic8259 chips/pic8259/pic.c)
 x86_nxvm_add_chip(x86-nxvm-chip-dma8237 chips/dma8237/dma.c)
 x86_nxvm_add_chip(x86-nxvm-chip-fdc8272 chips/fdc8272/fdc.c)
@@ -43,7 +44,7 @@ target_link_libraries(x86-nxvm-chip-kbc8042 PUBLIC x86-nxvm-chip-keyboard)
 
 
 if(NOT TARGET x86-core-machine)
-    add_subdirectory("${X86_NXVM_SOURCE_ROOT}/x86-core" "${CMAKE_CURRENT_BINARY_DIR}/x86-core")
+    add_subdirectory("${X86_NXVM_SOURCE_ROOT}/x86-core-soft" "${CMAKE_CURRENT_BINARY_DIR}/x86-core-soft")
 endif()
 if(NOT TARGET x86-ibmpc-product)
     add_subdirectory("${X86_NXVM_SOURCE_ROOT}/x86-ibmpc" "${CMAKE_CURRENT_BINARY_DIR}/x86-ibmpc")

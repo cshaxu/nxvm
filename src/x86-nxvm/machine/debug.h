@@ -8,7 +8,7 @@ extern "C" {
 #endif
 #include "lib/types/types_interface.h"
 
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include "x86-debug/product/protocol_interface.h"
 
 #define X86_NXVM_MACHINE_DEVICE_DEBUG "Unknown Hardware Debugger"

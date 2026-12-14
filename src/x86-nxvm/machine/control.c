@@ -12,7 +12,7 @@
 
 #include "x86-nxvm/machine/fault.h"
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #include "x86-nxvm/machine/control.h"
 

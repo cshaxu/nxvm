@@ -1,6 +1,6 @@
 #ifndef TEST_X86_NXVM_EMULATOR_BOARD_BINDING_FIXTURE_H
 #define TEST_X86_NXVM_EMULATOR_BOARD_BINDING_FIXTURE_H
-#include "x86-core/machine/attachment_interface.h"
+#include "x86-core-base/machine/attachment_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
 /* Observe actual Board-produced public bind values, not Machine storage.

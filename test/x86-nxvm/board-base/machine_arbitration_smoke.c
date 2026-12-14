@@ -1,7 +1,7 @@
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "board_board_fixture.h"
 
 _Static_assert(X86_CORE_MACHINE_TRACE_DMA_ADVANCE == 8 &&

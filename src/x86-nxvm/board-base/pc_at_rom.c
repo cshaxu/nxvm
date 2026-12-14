@@ -2,7 +2,7 @@
 #include "lib/types/types_interface.h"
 
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/pc_at_rom_interface.h"
 #include "x86-nxvm/board-base/rom_validation_interface.h"
 #include "x86-nxvm/board-base/rom_mapping_interface.h"

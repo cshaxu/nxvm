@@ -3,7 +3,7 @@
 #define X86_NXVM_BOARD_KBC_INTERFACE_H
 
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 #include "x86-nxvm/chips/kbc8042/kbc8042_interface.h"
 
 typedef struct t_kbc t_kbc;

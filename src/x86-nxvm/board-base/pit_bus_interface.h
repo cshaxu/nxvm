@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_PIT_BUS_INTERFACE_H
 #define X86_NXVM_BOARD_PIT_BUS_INTERFACE_H
 #include "x86-nxvm/chips/pit825x/pit825x_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 /* Construction only. The board owns the opaque timer; Core copies all four
  * routes atomically. The timer must outlive route dispatch. Serialize access

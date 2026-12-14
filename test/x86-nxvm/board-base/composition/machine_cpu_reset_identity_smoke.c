@@ -1,6 +1,6 @@
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "../cpu_pic_lifecycle_fixture.h"
 
 lib_i32 main(void)

@@ -1,7 +1,7 @@
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #define main vm86_lgdt_lidt_vm86_delivery_main
 #include "machine_vm86_delivery_smoke.c"

@@ -1,11 +1,11 @@
 #include "lib/types/file.h"
 #include "../pic_fixture.h"
-#include "x86-core/machine/machine_interface.h"
-#include "x86-core/machine/attachment_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/attachment_interface.h"
 #include "lib/types/types_interface.h"
 
-#include "x86-core/machine/debug_interface.h"
-#include "x86-core/machine/trace_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
+#include "x86-core-base/machine/trace_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 
 typedef struct pic_phase_state {

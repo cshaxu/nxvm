@@ -2,8 +2,8 @@
 #define TEST_CPU_BOARD_FAULT_FIXTURE_H
 
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/debug_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "cpu_board_limit_fixture.h"
 
 typedef struct test_cpu_board_fault_case {

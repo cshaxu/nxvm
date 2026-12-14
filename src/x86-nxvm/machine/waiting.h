@@ -3,7 +3,7 @@
 #include "lib/types/types_interface.h"
 
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 
 lib_status x86_nxvm_machine_waiting_advance(x86_nxvm_machine *session,

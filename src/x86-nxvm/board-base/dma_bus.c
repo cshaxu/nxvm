@@ -1,6 +1,6 @@
 /* Copyright 2012-2026 Neko. */
 #include "x86-nxvm/board-base/dma_bus.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 /* This only issues opaque binding nonces. It never selects a DMA instance. */
 static lib_atomic_uptr x86_nxvm_board_dma_next_request_token = 1u;

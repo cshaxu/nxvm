@@ -2,7 +2,7 @@
 #ifndef TEST_X86_NXVM_AT_KBC_FIXTURE_H
 #define TEST_X86_NXVM_AT_KBC_FIXTURE_H
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-at/kbc_interface.h"
 
 /* Guest-visible controller status bits. */

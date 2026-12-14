@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_STATE_H
 #define X86_NXVM_BOARD_STATE_H
 
-#include "x86-core/machine/clock_interface.h"
+#include "x86-core-base/machine/clock_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "x86-nxvm/board-base/pit_bus_interface.h"

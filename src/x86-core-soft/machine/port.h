@@ -1,0 +1,86 @@
+/* Copyright 2012-2014 Neko. */
+
+#ifndef X86_CORE_MACHINE_PORT_H
+#define X86_CORE_MACHINE_PORT_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "lib/types/types_interface.h"
+
+#include "x86-core-base/machine/port_interface.h"
+
+#define X86_CORE_MACHINE_DEVICE_PORT "Unknown I/O Port"
+
+#define VPORT_MAX_PORT_COUNT 0x10000
+#define X86_CORE_MACHINE_PORT_BUCKET_COUNT 256u
+
+typedef struct t_port t_port;
+
+typedef struct x86_core_machine_port_provider_entry
+    x86_core_machine_port_provider_entry;
+
+typedef struct x86_core_machine_port_checkpoint {
+    x86_core_machine_port_provider_entry *buckets[X86_CORE_MACHINE_PORT_BUCKET_COUNT];
+} x86_core_machine_port_checkpoint;
+
+typedef struct x86_core_machine_port_test_allocation {
+    lib_size fail_at;
+    lib_size attempts;
+} x86_core_machine_port_test_allocation;
+
+typedef struct {
+    x86_core_machine_port_provider_entry *buckets[X86_CORE_MACHINE_PORT_BUCKET_COUNT];
+    x86_core_machine_port_test_allocation *test_allocation;
+    lib_status registration_status;
+} t_port_connect;
+
+typedef struct {
+    union {
+        lib_u8  ioByte;
+        lib_u16 ioWord;
+        lib_u32 ioDWord;
+    };
+    /* Width of the CPU transfer currently delivered to the registered
+     * endpoint.  Ordinary debugger/bus access is one byte. */
+    lib_u8 access_bytes;
+} t_port_data;
+
+struct t_port {
+    t_port_data data;
+    t_port_connect connect;
+};
+
+/* One bus transaction per transfer. Only a registered byte-lane range
+ * splits a wide device access into successive byte callbacks. */
+lib_status x86_core_machine_port_execute_read_width(t_port *port,
+    lib_u16 port_id, lib_u8 bytes, lib_u64 tick);
+lib_status x86_core_machine_port_execute_write_width(t_port *port,
+    lib_u16 port_id, lib_u8 bytes);
+lib_status x86_core_machine_port_add_route(t_port *port,
+    const x86_core_machine_port_route *route);
+lib_i32 x86_core_machine_port_has_read(const t_port *port, lib_u16 port_id);
+lib_i32 x86_core_machine_port_has_write(const t_port *port, lib_u16 port_id);
+/* Legacy fixture convenience: a synthetic zero-time read, never a live Core
+ * clock observation. Production entries use explicit-time execution above. */
+lib_u32 x86_core_machine_port_read(t_port *port, lib_u16 port_id);
+void x86_core_machine_port_write(t_port *port, lib_u16 port_id, lib_u32 value);
+void x86_core_machine_port_initialize(t_port *port);
+void x86_core_machine_port_reset(t_port *port);
+void x86_core_machine_port_finalize(t_port *port);
+/* Exclusive construction/teardown; preserves routes belonging to other owners. */
+void x86_core_machine_port_unregister_owner(t_port *port, const void *owner);
+void x86_core_machine_port_registration_begin(t_port *port,
+    x86_core_machine_port_checkpoint *checkpoint);
+lib_status x86_core_machine_port_registration_status(const t_port *port);
+void x86_core_machine_port_rollback_registration(t_port *port,
+    const x86_core_machine_port_checkpoint *checkpoint);
+void x86_core_machine_port_set_test_allocation(t_port *port,
+    x86_core_machine_port_test_allocation *test_allocation);
+
+
+#ifdef __cplusplus
+}/*_EOCD_*/
+#endif
+
+#endif

@@ -1,6 +1,6 @@
 #include "lib/types/file.h"
 #include "cpu_board_limit_fixture.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 static lib_i32 bit_test_access_failure(void)
 {
     static const lib_u8 read_code[] = {0x0fu, 0xa3u, 0x0eu, 0x10u, 0u};

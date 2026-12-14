@@ -1,9 +1,9 @@
 #ifndef TEST_BOARD_QUALIFICATION_PROTECTED_TASK_RECIPE_H
 #define TEST_BOARD_QUALIFICATION_PROTECTED_TASK_RECIPE_H
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/machine_interface.h"
-#include "x86-core/machine/debug_interface.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 /* Finite guest descriptor/program setup for the manual-ledger recipes.
  * These public-only inputs do not include another package's unit program. */

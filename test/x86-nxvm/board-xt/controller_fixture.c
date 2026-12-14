@@ -1,6 +1,6 @@
 #include "controller_fixture.h"
 #include "x86-nxvm/board-xt/xt_ppi_keyboard.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 static lib_bool reject_xt_routes;
 

@@ -18,7 +18,7 @@
 
 #include "x86-nxvm/machine/debug.h"
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 
 #include "x86-nxvm/machine/display.h"

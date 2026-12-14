@@ -3,7 +3,7 @@
 #include "lib/types/file.h"
 
 #include "x86-nxvm/board-base/dma_bus.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 static lib_bool dma_fail_allocation;
 static void *dma_test_allocate_zero(lib_size count, lib_size bytes)

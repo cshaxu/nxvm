@@ -1,6 +1,6 @@
 #ifndef TEST_BOARD_EXCEPTION_FIXTURE_H
 #define TEST_BOARD_EXCEPTION_FIXTURE_H
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 /* Board negative cases deliberately deny the real IVT fetch; they do not
  * borrow the shared execution package's test implementation. */

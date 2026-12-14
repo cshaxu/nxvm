@@ -19,15 +19,15 @@ cmake_path(NATIVE_PATH CMAKE_BINARY_DIR NORMALIZE profile_prefix)
 
 function(repository_core_profile target source)
     string(REPLACE "/" "#" counter_source "${source}")
-    set(counter "${profile_directory}/src#x86-core#CMakeFiles#${target}.dir#${counter_source}.gcda")
+    set(counter "${profile_directory}/src#x86-core-soft#CMakeFiles#${target}.dir#${counter_source}.gcda")
     if(NOT EXISTS "${counter}")
         message(FATAL_ERROR "Missing Core PGO counter: ${counter}")
     endif()
-    set(path "${CMAKE_SOURCE_DIR}/src/x86-core/${source}")
+    set(path "${CMAKE_SOURCE_DIR}/src/x86-core-soft/${source}")
     set_property(SOURCE "${path}" TARGET_DIRECTORY ${target} APPEND PROPERTY OBJECT_DEPENDS "${counter}")
     set_property(SOURCE "${path}" TARGET_DIRECTORY ${target} APPEND PROPERTY COMPILE_OPTIONS
         "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,${target}>:-fprofile-use=${profile_directory};-fprofile-prefix-path=${profile_prefix};-fprofile-partial-training;-Werror=missing-profile;-Werror=coverage-mismatch>")
 endfunction()
 
-repository_core_profile(x86-core-cpu cpu/cpu_instructions.c)
+repository_core_profile(x86-core-soft-cpu cpu/cpu_instructions.c)
 repository_core_profile(x86-core-machine machine/memory.c)

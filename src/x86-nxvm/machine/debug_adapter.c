@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/machine/debug_adapter.h"
 
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/machine/debug.h"
 #include "x86-nxvm/machine/machine_private.h"
 

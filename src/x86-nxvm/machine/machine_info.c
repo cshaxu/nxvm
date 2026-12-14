@@ -2,7 +2,7 @@
 #include "lib/types/types_interface.h"
 
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/media/fdd_interface.h"
 #include "x86-nxvm/machine/media/hdd_interface.h"

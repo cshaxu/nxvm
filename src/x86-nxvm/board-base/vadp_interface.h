@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_VADP_INTERFACE_H
 #define X86_NXVM_BOARD_VADP_INTERFACE_H
 #include "x86-nxvm/chips/video/video_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 typedef struct t_vadp t_vadp;
 /* Standard EGA planar aperture used by frozen board declarations. */

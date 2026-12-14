@@ -11,7 +11,7 @@ extern "C" {
 #include "x86-nxvm/chips/keyboard/keyboard_interface.h"
 #include "x86-nxvm/chips/kbc8042/kbc8042_interface.h"
 
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 #define X86_NXVM_BOARD_DEVICE_KBC "Intel 8042"
 

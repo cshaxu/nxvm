@@ -3,7 +3,7 @@
 #define TEST_X86_CORE_DEBUG_FIXTURE_H
 
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 
 static inline lib_u32 test_x86_nxvm_machine_fixture_read_register(
     const x86_core_machine *machine, x86_core_cpu_debug_register register_id)

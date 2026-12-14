@@ -1,7 +1,7 @@
 #include "lib/types/file.h"
 #include "support/protected_16_bootstrap_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-core/cpu/cpu_interface.h"
+#include "x86-core-soft/cpu/cpu_interface.h"
 #define S47_VECTOR 0x30u
 #define S47_HANDLER 0x0300u
 

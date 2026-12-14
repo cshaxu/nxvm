@@ -1,8 +1,8 @@
 #include "lib/types/file.h"
-#include "x86-core/machine/debug_interface.h"
-#include "x86-core/machine/machine_interface.h"
-#include "x86-core/machine/memory_interface.h"
-#include "x86-core/machine/rom_mapping_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
+#include "x86-core-base/machine/rom_mapping_interface.h"
 
 /* Guest loop that sums packed FAT12 entries in RAM, with code in RAM or ROM. */
 static const lib_u8 guest[] = {

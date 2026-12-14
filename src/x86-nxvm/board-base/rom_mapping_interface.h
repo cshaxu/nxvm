@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_ROM_MAPPING_INTERFACE_H
 #define X86_NXVM_BOARD_ROM_MAPPING_INTERFACE_H
 
-#include "x86-core/machine/firmware_interface.h"
+#include "x86-core-base/machine/firmware_interface.h"
 
 typedef struct x86_nxvm_board_rom_region {
     lib_u32 physical_start;

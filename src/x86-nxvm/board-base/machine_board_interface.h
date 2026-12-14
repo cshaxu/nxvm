@@ -1,7 +1,7 @@
 #ifndef X86_NXVM_BOARD_INTERFACE_H
 #define X86_NXVM_BOARD_INTERFACE_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/timing_interface.h"
 #include "x86-nxvm/board-base/trace_interface.h"
 #include "x86-nxvm/board-base/controller_interface.h"

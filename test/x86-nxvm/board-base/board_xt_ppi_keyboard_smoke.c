@@ -4,7 +4,7 @@
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "board_board_fixture.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 
 static lib_i32 x86_nxvm_test_xt_ppi_keyboard_path(void)
 {

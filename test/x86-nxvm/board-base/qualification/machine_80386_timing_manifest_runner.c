@@ -2,8 +2,8 @@
 #include "lib/types/file.h"
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-core/machine/retirement_observation_interface.h"
-#include "x86-core/machine/trace_interface.h"
+#include "x86-core-base/machine/retirement_observation_interface.h"
+#include "x86-core-base/machine/trace_interface.h"
 #include "../board_board_fixture.h"
 #include "../composition/support/protected_16_bootstrap_fixture.h"
 

@@ -6,7 +6,7 @@
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 typedef struct x86_nxvm_board_hdc_connection {
     const x86_nxvm_board_media_registry *media_registry;

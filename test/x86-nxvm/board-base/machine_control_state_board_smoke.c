@@ -4,7 +4,7 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
 #include "composition/exception_fixture.h"
-#include "x86-core/cpu/cpu_interface.h"
+#include "x86-core-soft/cpu/cpu_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 /* REAL_UD_TERMINAL_IVT_REJECT: vector 6 is deliberately unreadable. */
 

@@ -4,7 +4,7 @@
 #include "lib/types/file.h"
 
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 typedef struct pic_command_priority_fixture {
     x86_nxvm_board_pic_bus *master;

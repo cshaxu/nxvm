@@ -5,7 +5,7 @@
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "x86-nxvm/board-base/fdc_observation_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 #include "x86-nxvm/chips/fdc8272/fdc8272_interface.h"
 
 #define X86_NXVM_BOARD_DEVICE_FDC "Intel 8272A"

@@ -1,5 +1,5 @@
 #include "parity_registration_fixture.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 static lib_bool reject_ports;
 static lib_bool rejection_reached;

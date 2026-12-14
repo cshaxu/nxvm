@@ -1,6 +1,6 @@
 #include "x86-nxvm/board-at/parity_interface.h"
-#include "x86-core/machine/memory_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
 struct x86_nxvm_board_at_parity {
     x86_core_machine *core;

@@ -4,7 +4,7 @@
 #define X86_NXVM_MACHINE_MACHINE_DEVICES_H
 #include "lib/types/types_interface.h"
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 typedef struct x86_nxvm_machine x86_nxvm_machine;
 

@@ -1,6 +1,6 @@
 #include "x86-nxvm/board-at/parity_interface.h"
-#include "x86-core/machine/port_interface.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/port_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 static x86_core_machine_memory_parity_fault_observer registered_fault;
 static void *registered_owner;

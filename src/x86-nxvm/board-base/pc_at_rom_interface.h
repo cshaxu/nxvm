@@ -4,7 +4,7 @@
 #ifndef X86_NXVM_BOARD_PC_AT_ROM_INTERFACE_H
 #define X86_NXVM_BOARD_PC_AT_ROM_INTERFACE_H
 
-#include "x86-core/machine/firmware_interface.h"
+#include "x86-core-base/machine/firmware_interface.h"
 #include "x86-nxvm/board-base/rom_validation_interface.h"
 
 #define X86_NXVM_BOARD_EXTERNAL_PC_AT_ROM_BYTES (64u * 1024u)

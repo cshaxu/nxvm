@@ -4,7 +4,7 @@
 
 
 #include "x86-nxvm/board-xt/xt_ppi_keyboard_interface.h"
-#include "x86-core/machine/port_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 #include "x86-nxvm/chips/ppi8255/ppi8255_interface.h"
 
 

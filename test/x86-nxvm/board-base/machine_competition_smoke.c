@@ -6,7 +6,7 @@
 #include "support/composition_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
-#include "x86-core/machine/trace_interface.h"
+#include "x86-core-base/machine/trace_interface.h"
 #include "board_board_fixture.h"
 
 typedef struct competition_probe {

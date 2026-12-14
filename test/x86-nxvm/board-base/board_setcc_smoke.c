@@ -1,6 +1,6 @@
 #include "lib/types/file.h"
 #include "cpu_board_limit_fixture.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 static lib_i32 setcc_test_limit_nonpublication(void)
 {
     static const lib_u8 limit_code[] = {0x67u, 0x0fu, 0x94u, 0x05u,

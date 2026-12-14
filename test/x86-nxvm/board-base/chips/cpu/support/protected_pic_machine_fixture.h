@@ -2,7 +2,7 @@
 #define TEST_PROTECTED_PIC_MACHINE_FIXTURE_H
 
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "../../../pic_fixture.h"

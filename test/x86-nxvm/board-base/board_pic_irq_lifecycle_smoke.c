@@ -3,7 +3,7 @@
 #include "lib/types/file.h"
 
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 static lib_bool initialize_pic(x86_core_machine *port, lib_u8 icw1)
 {
