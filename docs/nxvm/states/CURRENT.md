@@ -7,8 +7,8 @@ T594 remains open. S168 closed. S169 active.
 | --- | --- |
 | Latest accepted S | S168 [Package split](../etc/evidence/t594-s168-packages.md). |
 | WHP delivery | [Six mandatory releases and comparisons](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Default hardware probe reached DOS without software CPU/FPU. Port routes shared. Memory routing, deadlines and all six hardware products remain open. |
-| Qualification | S169 P13 through P17 [mapping withdrawal](../etc/evidence/t594-s169-mappings.md), 1,449 unit and 49 x64 integration passed without skips. [Receipts](../etc/evidence/t594-s169-mappings.json). |
-| Artifacts | Software PC ae9940c80, MyNES 48d715646, MyRaidenII 47213a6bf. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
+| Qualification | S169 P18 through P23 [ROM routes](../etc/evidence/t594-s169-rom.md), 1,449 unit and 49 x64 integration passed without skips. [Receipts](../etc/evidence/t594-s169-rom.json). |
+| Artifacts | Software PC 6b4bf0d89, MyNES d5ec67166, MyRaidenII 3426f7dc5. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
 | Performance | S105 release first DIR 1500 ms x64 and 3000 ms x86. The first free-space query reproduces the delay. One-second target remains open. |
 | Delivery | Owner grants standing approval for scoped commits and one atomic push of a complete cross-target batch. Verify remote and clean worktree. |
 
