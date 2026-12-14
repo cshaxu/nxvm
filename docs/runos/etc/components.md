@@ -11,6 +11,6 @@ on HDC. Test interrupt delivery, wake after halt and display mode changes.
 
 board-base links x86-core-machine and therefore software CPU and FPU.
 The NXVM Machine, frame conversion and Product paths also reach that board.
-Avoid those aggregate targets and x86-debug in the initial runnt link graph.
+Avoid those aggregate targets and x86-debug in the initial runos link graph.
 Root configuration still declares shared libraries. This is a source review,
 not a verified runtime or binary dependency report.

@@ -1,4 +1,4 @@
-# runnt documentation guide
+# runos documentation guide
 
 ## Task Reading Set
 
@@ -15,5 +15,5 @@ before research, media or imports.
 
 ## Product records
 
-[App checks](../../app-runnt/README.md) · [Supporting records](etc/README.md) ·
+[App checks](../../app-runos/README.md) · [Supporting records](etc/README.md) ·
 [Proposals](proposals/README.md) · [History](history/README.md)
