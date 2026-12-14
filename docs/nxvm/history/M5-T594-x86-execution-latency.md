@@ -2638,3 +2638,12 @@ Restored source in 01f3111af and all prior asset bytes. Both restored
 widths passed nine focused cases each. Removed 183 temporary files
 (56,721,099 bytes) after process exit. Standing automatic acceptance
 of the investigation only. S156 closed, T594 open.
+
+## S157 - Separate register and addressing cost
+
+[Report](../etc/evidence/t594-s157-decoder.md) and
+[receipts](../etc/evidence/t594-s157-decoder.json). Eight profile
+digests match. Two instrumented and four uninstrumented DeskPro boots
+reached Setup and defaults. Select register-only R for qualification.
+Restored Ninja selection, removed 75 files (30,671,343 bytes).
+Automatic acceptance. S157 closed, T594 open.

@@ -1,0 +1,737 @@
+{
+ "base": "738d38ea0",
+ "probeFiles": {
+  "pair.c": "213b04a49b2b9bc4c22fdaa883204a71154372b2b6080a4f60f78d1c933fc8ab",
+  "run.py": "abffd135db939714ef705e027bda77feb0b8007bb4edd2b83b1542d602a89319",
+  "derive.py": "3e4e4fb2bd2de635958d31ea1f21c655e9187e9cf01b043facc39a935e1e754c",
+  "reverse.py": "c0427a20115977f40657d2e7f45559ccd6d260455e1e3cd10093fdc96c8765df",
+  "solo.py": "da93a2aafcd3f0e831f39343191edfa1c11bc957a197f6f9086fe124bcabddb7",
+  "inst.h": "216e1af9d605f4ff62c873cc7c5df0453db4b7aa64b4dd76c2a1d71b69e4fc37",
+  "report.py": "b39407ea34e2085f2b1f66c9585568aaa8c7d4fe829589c6c7ef1e02162451eb",
+  "config.py": "bba2d8a0e10f7c2e6b56652b0e47c55ff44644598cc07ecd29870a0453af17d8",
+  "normal.c": "239ffc5fbc5020d362d599d81ea80b34245022b4386907dd4eec678ff1a24a67",
+  "probe.c": "4ee6b1f81221c504a6f110fbbef66b673e95f881b21a46c99789bd1c35cb33af",
+  "A.c": "c5631f10028fdd23490691d69705113e85f7a547f10cecbfc87c74b437daf10d",
+  "R.c": "87ab4737daac44f8e16f4d656bea9ffc756f857b82defaa53118b29a944d5cf8"
+ },
+ "variants": {
+  "A": [
+   605,
+   "3735f97700313050bf1c68566b7366e79a8a448b93732efe1071619ea91f2b9f"
+  ],
+  "R": [
+   428,
+   "a466416d32afc16d50c46ba6bb92bd41a097ee83aaf270483bfc103721093aa8"
+  ],
+  "M": [
+   332,
+   "1e6f4def7e7f379bf71a5e9bf7769a5fe6369e347020503f07e4d5a20ad909a8"
+  ],
+  "C": [
+   134,
+   "fbf305d22a6e622826682d3f4ce49b787758e57e60faa03d0dac1cc65e20e193"
+  ],
+  "ARMC": [
+   "0000000140104920 t dec_A",
+   "0000000140105a90 t dec_C",
+   "0000000140106310 t dec_M",
+   "0000000140106bf0 t dec_R"
+  ],
+  "CMRA": [
+   "0000000140104920 t dec_W",
+   "00000001401051a0 t dec_X",
+   "0000000140105a80 t dec_Y",
+   "0000000140106540 t dec_Z"
+  ]
+ },
+ "registerBody": [
+  "    if (ignore_mod || _GetModRM_MOD(modrm) == 3u) {",
+  "        instruction_state.data.flagMem = LIB_FALSE;",
+  "        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, _GetModRM_RM(modrm), rmbyte,",
+  "            &instruction_state.data.rrm, &instruction_state.data.crm));",
+  "    }",
+  "    if (regbyte == 0u) {",
+  "        instruction_state.data.cr = _GetModRM_REG(modrm);",
+  "    } else {",
+  "        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, _GetModRM_REG(modrm), regbyte,",
+  "            &instruction_state.data.rr, &instruction_state.data.cr));",
+  "    }",
+  "}"
+ ],
+ "sample": [
+  "#include <stdio.h>",
+  "#include <stdlib.h>",
+  "extern __attribute__((dllimport)) unsigned long __stdcall GetTickCount(void);",
+  "int fixed_arm = -1;",
+  "static unsigned generator=1234567;",
+  "static unsigned long long calls;",
+  "static unsigned long long costs[4][3][4];",
+  "static void checkpoint(void) {",
+  "    if(calls>268435456)abort();",
+  "    FILE *log=fopen(\"trial.csv\",\"a\");",
+  "    if(!log)abort();",
+  "    fprintf(log,\"%lu,%llu\",GetTickCount(),calls);",
+  "    for(int a=0;a<4;a++)for(int b=0;b<3;b++)for(int c=0;c<4;c++)fprintf(log,\",%llu\",costs[a][b][c]);",
+  "    fprintf(log,\"\\n\");fclose(log);",
+  "}",
+  "static inline unsigned long long stamp(void) {",
+  "    __builtin_ia32_lfence();",
+  "    unsigned long long t=__builtin_ia32_rdtsc();",
+  "    __builtin_ia32_lfence();",
+  "    return t;",
+  "}",
+  "static void _kdf_modrm_with_mod_quirk(x86_core_cpu_execution_context *context, lib_u8 regbyte, lib_u8 rmbyte, lib_u8 ignore_mod) {",
+  "    if(fixed_arm<0){",
+  "        if(!calls)atexit(checkpoint);",
+  "        if((calls++&131071)==0)checkpoint();",
+  "        if((calls&4095)==1){",
+  "            generator^=generator<<13;generator^=generator>>17;generator^=generator<<5;",
+  "        }",
+  "    }",
+  "    unsigned arm=fixed_arm<0?generator&3u:(unsigned)fixed_arm;",
+  "    int sample=fixed_arm<0 && ((calls*2654435761u+generator)&31u)==0u;",
+  "    unsigned addr=_GetAddressSize;",
+  "    unsigned long long t=sample?stamp():0;",
+  "    switch(arm) {",
+  "    case 0: dec_A(context,regbyte,rmbyte,ignore_mod); break;",
+  "    case 1: dec_R(context,regbyte,rmbyte,ignore_mod); break;",
+  "    case 2: dec_M(context,regbyte,rmbyte,ignore_mod); break;",
+  "    case 3: dec_C(context,regbyte,rmbyte,ignore_mod); break;",
+  "    }",
+  "    if(sample){",
+  "        unsigned long long delta=stamp()-t;",
+  "        unsigned group=!instruction_state.data.flagMem?0:addr==2?1:2;",
+  "        unsigned long long *r=costs[arm][group];",
+  "        r[0]++;r[1]+=delta;",
+  "        if(delta<=2048){r[2]++;r[3]+=delta;}",
+  "    }",
+  "}"
+ ],
+ "boots": {
+  "ARMC": {
+   "ms": 60828,
+   "confirm": 61828,
+   "cycles": 116284048262,
+   "cpu_ms": 58328.125,
+   "kb_ms": 19469,
+   "kb_cycles": 36709037225,
+   "post_kb_cycles": 79575011037,
+   "log": "9f53d67539df9fd7efeddc40ba8e5509a5e48f80b79bf5e4a06b49bfcdaac143",
+   "exe": "e4aa5586b696642074a737be17c374e3c9e5df6ff80c9da42d25654d11bfab43",
+   "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+   "sample": {
+    "hashes": {
+     "trial.csv": "08f4fc80a9d9b59d444d326edf1c46ec4cdbd31ee096eb1ad3933e039a1fa81a",
+     "times.log": "9f53d67539df9fd7efeddc40ba8e5509a5e48f80b79bf5e4a06b49bfcdaac143",
+     "ARMC.exe": "e4aa5586b696642074a737be17c374e3c9e5df6ff80c9da42d25654d11bfab43"
+    },
+    "markers": [
+     0,
+     19469,
+     60828
+    ],
+    "boundaries": [
+     [
+      0,
+      1
+     ],
+     [
+      19469,
+      3407873
+     ],
+     [
+      60828,
+      14811137
+     ]
+    ],
+    "stages": {
+     "early": {
+      "A": [
+       [
+        28159,
+        4848800,
+        28150,
+        4744400
+       ],
+       [
+        1,
+        260,
+        1,
+        260
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "R": [
+       [
+        27381,
+        4395560,
+        27374,
+        4322120
+       ],
+       [
+        11,
+        4360,
+        11,
+        4360
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "M": [
+       [
+        26878,
+        4476000,
+        26873,
+        4458980
+       ],
+       [
+        2,
+        1640,
+        2,
+        1640
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "C": [
+       [
+        24061,
+        3808220,
+        24047,
+        3719760
+       ],
+       [
+        3,
+        1360,
+        3,
+        1360
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "late": {
+      "A": [
+       [
+        93042,
+        13770360,
+        93028,
+        13626140
+       ],
+       [
+        3470,
+        731500,
+        3470,
+        731500
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "R": [
+       [
+        83952,
+        11819140,
+        83938,
+        11517620
+       ],
+       [
+        3600,
+        660000,
+        3600,
+        660000
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "M": [
+       [
+        83001,
+        12819340,
+        82987,
+        12274160
+       ],
+       [
+        3783,
+        814340,
+        3781,
+        764220
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "C": [
+       [
+        81955,
+        11391260,
+        81937,
+        11260560
+       ],
+       [
+        3549,
+        652200,
+        3548,
+        639900
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "all": {
+      "A": [
+       [
+        121201,
+        18619160,
+        121178,
+        18370540
+       ],
+       [
+        3471,
+        731760,
+        3471,
+        731760
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "R": [
+       [
+        111333,
+        16214700,
+        111312,
+        15839740
+       ],
+       [
+        3611,
+        664360,
+        3611,
+        664360
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "M": [
+       [
+        109879,
+        17295340,
+        109860,
+        16733140
+       ],
+       [
+        3785,
+        815980,
+        3783,
+        765860
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "C": [
+       [
+        106016,
+        15199480,
+        105984,
+        14980320
+       ],
+       [
+        3552,
+        653560,
+        3551,
+        641260
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  "CMRA": {
+   "ms": 64860,
+   "confirm": 65860,
+   "cycles": 121925909764,
+   "cpu_ms": 61390.625,
+   "kb_ms": 20906,
+   "kb_cycles": 38882348123,
+   "post_kb_cycles": 83043561641,
+   "log": "3770c7dd6530f5793b4d7b83fe8c5b84b973a20428ee14c2efb692c23eeedfd0",
+   "exe": "081b8be00fdd74bf027d84d59220b74a65a110e23a3507a0df3b4a14f0b80e0c",
+   "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623",
+   "sample": {
+    "hashes": {
+     "trial.csv": "fbb1db43ade2fe559bf98d42a356ef86477f13f30fefddca63ec56ab1bee52f9",
+     "times.log": "3770c7dd6530f5793b4d7b83fe8c5b84b973a20428ee14c2efb692c23eeedfd0",
+     "CMRA.exe": "081b8be00fdd74bf027d84d59220b74a65a110e23a3507a0df3b4a14f0b80e0c"
+    },
+    "markers": [
+     0,
+     20906,
+     64860
+    ],
+    "boundaries": [
+     [
+      16,
+      1
+     ],
+     [
+      20891,
+      3407873
+     ],
+     [
+      64860,
+      14811137
+     ]
+    ],
+    "stages": {
+     "early": {
+      "A": [
+       [
+        28159,
+        5042640,
+        28148,
+        4952420
+       ],
+       [
+        1,
+        340,
+        1,
+        340
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "R": [
+       [
+        27381,
+        5125840,
+        27363,
+        4562260
+       ],
+       [
+        11,
+        4180,
+        11,
+        4180
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "M": [
+       [
+        26878,
+        4893900,
+        26859,
+        4813600
+       ],
+       [
+        2,
+        1660,
+        2,
+        1660
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "C": [
+       [
+        24061,
+        3956700,
+        24045,
+        3873360
+       ],
+       [
+        3,
+        1280,
+        3,
+        1280
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "late": {
+      "A": [
+       [
+        93042,
+        16941100,
+        93012,
+        14178620
+       ],
+       [
+        3470,
+        716220,
+        3469,
+        714060
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "R": [
+       [
+        83952,
+        12353880,
+        83931,
+        11879100
+       ],
+       [
+        3600,
+        659980,
+        3600,
+        659980
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "M": [
+       [
+        83001,
+        13597180,
+        82979,
+        13100860
+       ],
+       [
+        3783,
+        756100,
+        3782,
+        750780
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "C": [
+       [
+        81955,
+        12035680,
+        81937,
+        11763660
+       ],
+       [
+        3549,
+        630620,
+        3549,
+        630620
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "all": {
+      "A": [
+       [
+        121201,
+        21983740,
+        121160,
+        19131040
+       ],
+       [
+        3471,
+        716560,
+        3470,
+        714400
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "R": [
+       [
+        111333,
+        17479720,
+        111294,
+        16441360
+       ],
+       [
+        3611,
+        664160,
+        3611,
+        664160
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "M": [
+       [
+        109879,
+        18491080,
+        109838,
+        17914460
+       ],
+       [
+        3785,
+        757760,
+        3784,
+        752440
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ],
+      "C": [
+       [
+        106016,
+        15992380,
+        105982,
+        15637020
+       ],
+       [
+        3552,
+        631900,
+        3552,
+        631900
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
+    }
+   }
+  },
+  "solo0A": {
+   "ms": 57875,
+   "confirm": 58875,
+   "cycles": 112573238450,
+   "cpu_ms": 56234.375,
+   "kb_ms": 18016,
+   "kb_cycles": 34961694583,
+   "post_kb_cycles": 77611543867,
+   "log": "6c6225f61c2f39da8c9b18570fff3e7990eb181158e59a8a44b557620fbce384",
+   "exe": "f987f4bc6ce456159e8f763dcf2a1670b969bf93f1a023d8eefb1d90aaf13fd0",
+   "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623"
+  },
+  "solo1R": {
+   "ms": 58469,
+   "confirm": 59469,
+   "cycles": 113161931085,
+   "cpu_ms": 56609.375,
+   "kb_ms": 18172,
+   "kb_cycles": 35366964934,
+   "post_kb_cycles": 77794966151,
+   "log": "ee357eabb5f7c1b057d84d256350cd21b6828e0810d195643f026aeafe574c53",
+   "exe": "cd3030b907f4762a5081b5e935b27ac2d22b3cf2781324c0caf86c98b12a0114",
+   "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623"
+  },
+  "solo2R": {
+   "ms": 58594,
+   "confirm": 59594,
+   "cycles": 113261319022,
+   "cpu_ms": 56359.375,
+   "kb_ms": 18375,
+   "kb_cycles": 35683091625,
+   "post_kb_cycles": 77578227397,
+   "log": "eb6e2a30161e19783caef57c4470cdc5493628505cf3ceccdfe86a332e7f808b",
+   "exe": "cd3030b907f4762a5081b5e935b27ac2d22b3cf2781324c0caf86c98b12a0114",
+   "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623"
+  },
+  "solo3A": {
+   "ms": 60204,
+   "confirm": 61204,
+   "cycles": 115449630823,
+   "cpu_ms": 58031.25,
+   "kb_ms": 18891,
+   "kb_cycles": 36199997839,
+   "post_kb_cycles": 79249632984,
+   "log": "780bdbc62ab607943c581d31f7c554220bd043f51c8f229b92dfa3b02c2018e5",
+   "exe": "f987f4bc6ce456159e8f763dcf2a1670b969bf93f1a023d8eefb1d90aaf13fd0",
+   "ini": "bd302d83b914b12bec884da3786d038428633d74811aa4ead67e130a69ef3623"
+  }
+ },
+ "media": {
+  "fdd_360k_msdos_500.img": "de271368874209c07a2fc25c81c17529d4bdd7718b2731b86c49a2da923a256e",
+  "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde",
+  "hdd_40m_deskpro_386_blank.img": "2bbc68e612a72290a5181e070494a7580cbece1f528f92f009a269dc05819e73"
+ }
+}
