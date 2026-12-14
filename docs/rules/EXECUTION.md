@@ -280,15 +280,14 @@ Git commit have exactly one declared target.
   artifacts and media declarations. `MyNES` owns the corresponding MyNES
   surface. `MyRaidenII` owns src/app-myraidenii, test/app-myraidenii,
   assets/myraidenii, docs/myraidenii and its own future tools/configuration.
-  Its owner-selected source/test roots deliberately omit the app- prefix;
-  they do not create a shared-component boundary or permission to edit peers.
-- `Shared` owns the six shared source/test components (`lib`, `common`, and
-  `x86`), shared configuration, and shared governance documents.
+- `Shared` owns shared component source and tests, including `x86-core-*`,
+  shared configuration and shared governance documents.
 
-The four PC-family Apps `app-my5160`, `app-my5170`, `app-mydeskpro386` and
-`app-nxvm` remain one `NXVM` change target and MTSP sequence. Their source,
-test and artifact roots are independent; they share `docs/nxvm`, `tools/nxvm`
-and the PC Product version declaration. This does not add commit-target names
+The six PC-family Apps `app-my5160`, `app-my5170`, `app-mydeskpro386`,
+`app-mypc110`, `app-myob300` and `app-nxvm` share one `NXVM` change target
+and MTSP sequence. They have independent source, test and artifact roots
+and share `docs/nxvm`, `tools/nxvm` and the PC Product version declaration.
+This does not add commit-target names
 or permit NXVM changes to MyNES or Shared-owned mechanisms.
 - An S may name more than one target only when its packet identifies the
   cross-target mechanism, every affected consumer, each boundary, and the
@@ -508,54 +507,67 @@ A claimed runtime gate invokes its registered CTest cases and fails on nonzero
 results; compiling a smoke executable is build coverage only. Source-shape and
 inventory checks remain named static gates.
 
-Each completed implementation task that changes a runnable product path compiles,
-verifies, and copies two usable versioned artifacts to its
-`assets/<product>/` location: one `x64` and one `x86` Windows executable.
-Its four-digit revision is the numeric task identifier
-(`T258` is `0.5.0258`): it is an identity, not sequencing, rule. All its
-subtasks that change its executable inputs rebuild that revision; source commit
-plus SHA-256 identify the build. Test/documentation-only changes need no new EXE
-when the deployed artifact is already current; record that determination instead
-of manufacturing a binary diff.
+## Required release variants
+
+Every implementation task that changes a runnable product path builds,
+verifies and publishes the complete variant set for each affected product
+under `assets/<product>/`. Determine that set from the product's production
+dependency graph, including indirect links. Test-only links do not qualify.
+Re-evaluate the graph when products, profiles or dependencies change.
+
+| Production dependency | Required executable suffixes | Host PE |
+| --- | --- | --- |
+| Any `x86-core-*` component, directly or transitively | `_x86.exe`, `_x64.exe`, `_whp.exe` | x86 software, x64 software, x64 WHP |
+| No `x86-core-*` component | `_x86.exe`, `_x64.exe` | x86 software, x64 software |
+
+WHP is a distinct backend on x64. For a selected product and for a full
+publication, verify every required suffix independently. A second x64
+software executable, renamed copy, stub, silent fallback or build-tree
+probe cannot satisfy WHP. Verify actual guest execution on a virtual
+processor, the product's functional checkpoint and its lifecycle. Report
+missing platform capabilities or incompatible guest semantics explicitly.
+An engineering preview must be identified as such and does not satisfy
+release acceptance.
+
+Every Shared component source/build import or change requires a cached
+full Release build, verification and publication of every runnable
+product's complete set, including otherwise unaffected receivers. Today
+NXVM, My5160, My5170, MyDeskPro386, MyPC110, MyOB300 and MyRaidenII
+require all three variants. MyNES requires the software pair. That gives
+23 EXEs today. The dependency rule governs future additions and removals.
+A successful software-only build cannot certify complete publication.
+
+All variants share the product's current revision, banner identity and
+adjacent INI. Preserve product-specific version ownership. The four-digit
+revision corresponds to the numeric task identifier (`T258` is `0.5.0258`).
+Rebuild it for every subtask changing executable inputs. Receiving Apps
+keep their current version unless a version change is explicitly admitted.
 Identifiers are never reused or allocated out of queue order.
+Test/documentation-only changes need no new EXE when deployed inputs
+are current. Record that determination.
 
-Product deployment directories retain only the latest verified x64/x86 pair
-for each admitted runnable profile. After verifying the replacement pair,
-delete superseded EXEs in that product's artifact commit; retain old binaries
-only in Git history, not elsewhere under `assets/`. Current identifies the
-retained revision. Preserve adjacent configuration, snapshots and non-EXE assets.
+Before S closure verify the expected file set, PE architecture, source
+commit, backend, identity/banner, product kind and SHA-256 per variant.
+Run the applicable cached tests. Unit targets cannot replace product
+builds. Deploy, commit and push changed EXEs in product-scoped P commits.
+An unchanged verified hash needs no binary commit. Missing, stale or
+unverified variants and missing or failing toolchains block S closure.
+After verifying replacements
+remove superseded EXEs in the same product commit. Preserve configurations,
+media, snapshots and all other unrelated files. Retain historical binaries
+only in Git history.
 
-Every Shared component source/build import or change requires a full Release
-rebuild, verification and publication of all eight products on both x64 and
-x86: NXVM, My5160, My5170, MyDeskPro386, MyPC110, MyOB300, MyRaidenII and MyNES
-(16 EXEs). Before S closure deploy the verified artifacts, commit/push changed
-EXEs in product-scoped P commits, and record source revision, identity,
-architecture and hashes for all 16. This applies even when a receiver is
-otherwise unaffected.
-Unit-test builds do not substitute for product-target builds. An unchanged hash
-needs no binary commit. Receiving Apps retain their current artifact version
-unless a version change is explicitly admitted; unrelated user INI/configuration
-must remain unchanged. Missing or stale required artifacts block closure.
-
-The six PC Apps publish product-prefixed lowercase EXEs
-`<app>_0_5_NNNN_<arch>.exe` and an owner-maintained `<app>.ini` under
-`assets/<app>/`, with App keys `my5160`, `my5170`, `mydeskpro386`, `mypc110`,
-`myob300`, `nxvm` and architectures `x64`, `x86`. MyPC110 retains its
-established `mypc110_<arch>.exe` names. Build only implemented profiles admitted as
-runnable. Any absent implementation must be reported, not replaced by a stub
-artifact. Product targets share one build recipe and revision
-declaration; each links exactly one profile, and the toolchain selects host
-architecture. Each is an optimized,
-stripped Release artifact and has its own recorded SHA-256 and PE architecture
-verification. A missing or failing required architecture toolchain blocks task
-closure rather than silently omitting that artifact. Task records map identifier
-to revision; historical artifacts remain in Git history with their original
-names and banners, never active CMake targets. Current alone names admitted product
-artifact targets and their baseline. Record source commit, identity/banner, and
-baseline/developer/product kind for both artifacts. Smoke executables stay in the build tree;
-design-only work creates none. Local artifacts are not release evidence, carry
-no protected media or Microsoft binaries, and are replaced only by a newly
-verified build of the same named task.
+Each PC App uses its lowercase key and owner-maintained `<app>.ini`.
+`my5160`, `my5170`, `mydeskpro386`, `myob300` and `nxvm` publish
+`<app>_0_5_NNNN_<variant>.exe`. MyPC110 retains
+`mypc110_<variant>.exe`. For other products replace the final architecture
+token of their established filename only. Each executable links exactly
+one profile and backend. Share the release recipe and revision declaration.
+Build only implemented profiles admitted as runnable. The toolchain selects
+the host architecture. Task records map identifier to revision. Current alone
+identifies the admitted targets and baseline. Local builds are not release
+evidence. Smoke executables stay in the build tree. Design-only
+work creates none. Do not bundle protected media or Microsoft binaries.
 
 A current product artifact is a stripped Release build with no compiler debug information; this never removes an admitted runtime debugger, and Debug builds are for development and gates only.
 

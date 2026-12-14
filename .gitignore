@@ -15,8 +15,10 @@
 !/assets/myraidenii/*.exe
 !/assets/myob300/myob300_0_5_*_x86.exe
 !/assets/myob300/myob300_0_5_*_x64.exe
+!/assets/myob300/myob300_0_5_*_whp.exe
 !/assets/mypc110/mypc110_x86.exe
 !/assets/mypc110/mypc110_x64.exe
+!/assets/mypc110/mypc110_whp.exe
 !/assets/mypc110/mypc110_tft_x86.exe
 !/assets/mypc110/mypc110_tft_x64.exe
 
