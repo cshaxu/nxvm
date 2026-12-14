@@ -123,6 +123,14 @@ on 2026-12-04: shared execution architecture and computational-cost research,
 followed by bounded optimization and receiving qualification. The four candidates
 above retain their relative order. [Current](CURRENT.md) owns active status.
 
+The [post-P80 architecture review](../proposals/m5-x86-execution-latency.md#post-p80-architecture-review)
+keeps the following dependencies inside T594. S169 owns shared Machine
+gates. S170 establishes the default AT production path. S171 reuses it
+for MyOB300 first and the other four PCs. S172 requires all six matched
+pairs. S173 retains V30 feasibility, cleanup and the 23-file audit.
+Publication checks apply throughout. This sequence does not allocate
+another T, admit S170, or schedule RunOS.
+
 The former PC App test adapter candidate was transferred into T564 S13 by
 owner direction; its [proposal](../proposals/m5-pc-app-test-encapsulation.md)
 retains the detailed inventory and boundary, not another queued task.

@@ -78,8 +78,9 @@ native VP execution with verified historical CPU or FPU accuracy.
 ## S169 backend interchangeability
 
 The owner approved this revision on 2026-12-14 after P74 (f2073e7b1).
-The production Board still constructs the Soft Machine. WHP implements the
-executor entry points separately. The preview does not establish interchangeability.
+At P74 the production Board constructed the Soft Machine. P80 establishes
+the common Machine links. Production Apps still select Soft. The preview
+does not establish interchangeability.
 
 Base declares one public Machine API and one contract for link-selected
 implementations. Each backend must satisfy the entire same contract. Keep
@@ -105,23 +106,13 @@ LIB_STATUS_UNSUPPORTED before execution. Never silently substitute a profile,
 simulate success, downgrade timing or create a shadow software processor.
 Preserve existing mandatory product checkpoints even when a capability is missing.
 
-### Candidate delivery order after P74
+### Delivered order after P74
 
-These labels describe review order. Allocate actual P numbers only for complete
-deliveries under the [execution rules](../../rules/EXECUTION.md). Consolidate
-dependent work by change target before delivery. Each implementation includes
-its tests, manifests, applicable gates and evidence. Keep governance separate
-and conditional on independent acceptance.
-
-| Candidate | Target | Result and proof |
-| --- | --- | --- |
-| P75 | Shared | Define the common API and capability contract. Inventory callers, profile requirements and symbols. Prove the checker rejects a missing operation and signature drift. |
-| P76 | Shared | Extract common Machine mechanisms with private route state. Prove one dispatch per access, conflict rejection and unchanged alias, ROM, parity and observer behavior. |
-| P77 | Shared | Bind Soft through the common contract. Preserve CPU/FPU models, debugging, faults and retirement order on both host widths. |
-| P78 | Shared | Bind WHP through the same contract. Exercise real VP exits, cancellation, partial failure and retryable cleanup without Soft linkage. |
-| P79 | NXVM | Verify PC composition using unchanged consumer objects. Audit media and conversion dependencies separately from Board type declarations. Keep App selection unchanged. |
-| P80 | Shared | Verify integrated bus and time behavior for both implementations. Include native high real-mode MMIO, REP port completion, DMA, A20, masked HLT, IRQ/NMI, reset and restart. |
-| P81 | NXVM | Review actual changes, evidence, remaining qualifications and publication identities. Record acceptance only if the active brief is satisfied. |
+The original candidates were consolidated by actual ownership. P75 Shared
+delivered the Base contract, shared private runtime, Soft and WHP bindings
+and their tests. P76 NXVM integrated the Board proof and PC lifetime fixes.
+P77 NXVM, P78 MyNES and P79 MyRaidenII refreshed software releases. P80
+NXVM recorded results and open qualifications. Keep the following gates.
 
 On Windows x64 compile a consumer fixture once against Base, taking typed
 references to every public operation. Link those same objects separately
@@ -135,6 +126,288 @@ Keep the eight P57 trees frozen. Cover all six PC receivers listed above and
 MyRaidenII as a Core consumer. Include MyNES in full release regression.
 Retain S170 through S173 for product qualification, comparisons and publication
 audit. No new App, CPU model or speed setting is introduced by this revision.
+
+## Post-P80 architecture review
+
+Owner revision on 2026-12-14, audited at 24be0a7de. The [Machine
+receipts](../etc/evidence/t594-s169-contract.md) cover the interface and
+selected native operations. The [architecture](../design/ARCHITECTURE.md#machine-execution-contract)
+governs all receivers. S169 retains the common prerequisites below. Do not
+start production integration until the owner has the review and the next
+brief is admitted. Keep S170 through S173 as numbered. Split work within
+them by the candidate sequences below. Letters denote review order only.
+
+### What actually links and runs
+
+- Root CMakeLists.txt builds optional Windows x64 tests with
+  REPOSITORY_BUILD_WHP. It removes x86-core-machine from the Board test link
+  and passes the same archive and object to the native link. The fixture
+  in test/x86-nxvm/board-base/backend_contract_smoke.c supplies a synthetic
+  25 MHz axis, far jump, CLI and HLT. It changes the request between cases.
+  This proves a shared consumer and explicit rejection. It never exercises
+  a production AT descriptor, PC session or release firmware.
+- src/x86-nxvm/CMakeLists.txt still pulls the Soft target into Board and
+  session. src/x86-core-soft/CMakeLists.txt owns x86-core-machine and the
+  observable variant. The native target is x86-core-whp. BuildProducts and
+  PublishProducts have no corresponding production WHP path. Keep test-only
+  observability separate from production links.
+- In src/x86-nxvm/board-base/machine_board.c, prepare_executor derives
+  required_capabilities from retirement mode alone, defaults modeled CPU
+  to 80386 and forwards instruction costs and waits. Board creation chooses
+  the high alias for host service. The model helper selects 00FF0000h for
+  286, FFFF0000h for 386 and 486SX and zero for XT. The native reset CS
+  base in src/x86-core-whp/machine.c is FFFF0000h. Prove the actual reset
+  fetch and alias lifetime for each machine. Keep its visible decode intact.
+- src/x86-core-base/machine/configuration.c requires HOST_SERVICE to use
+  the host capability, zero unused profiles, no retirement qualification
+  and a positive macro rate. WHP supports_service additionally requires
+  the exact host bit, a 32-bit rate, strict reload and zero instruction
+  costs, CPU gate, prefetch reservation, external page cost configuration
+  and waits. Soft offers instruction budgets and observations. Today no
+  production historical request is also a native request. Zero FPU in
+  host mode still exposes the host FPU.
+- Under src/x86-nxvm/machine, runner.c always sends an instruction quantum
+  (256 Standard or 4,096 Turbo) before debug limiting. Turbo can also
+  have zero ticks. Native run rejects
+  nonzero instructions and needs positive ticks. machine_info.c propagates
+  get_cpu_profile failure, which Base runtime.c requires for host service.
+  control.c skips refresh when instruction observation fails. debug_adapter.c
+  requests snapshots, register updates and watchpoints. A successful boot
+  alone would miss these failures. Preserve explicit debug requirements.
+- In src/x86-core-whp/executor.c, the counter spans mapping refresh, IRQ
+  preparation, VP entry, timer drain, parity synchronization and exit work.
+  A sleeping VP can return zero. machine.c requests at most 1 ms per kick,
+  with possible overrun, then publishes service ticks. These are neither
+  retired cycles nor exclusive VP time. Check device advancement before
+  pacing. Never count one interval twice or manufacture ticks on idle HLT.
+
+### S169 common prerequisites
+
+Scope stays with Shared Core and tests, plus NXVM consumer proofs. No App
+selection or product acceptance. Retain P75 through P80 evidence and the
+eight frozen P57 trees. Review the following before production admission.
+
+1. Shared candidate A. Extend the common admission tests beyond the three
+   broad capability bits in machine_interface.h. Describe model, FPU
+   visibility, reset, time, bus, power, state access and debug requirements
+   independently. Test all modeled pairs in the [inventory](../etc/evidence/t594-s169-contract.md),
+   unresolved defaults, unknown flags, absent host support and conflicting
+   inputs. Compare identical invalid requests, output validity and lifecycle
+   transitions including nested run/reset, callback stop and failed teardown.
+   For example, x86_core_cpu_set_nmi in src/x86-core-soft/cpu/cpu.c only
+   accepts the modeled 80486SX level input and checks stop, clock and mask.
+   WHP machine.c latches a native edge and checks the mask. Test the level
+   input separately from signal_nmi. Specify applicability per admitted
+   profile. Do not generalize a native edge into clock or SMM support.
+   Keep one validation path for shared rules and one private implementation
+   check per runtime. Do not make the host bit a product selector.
+2. Shared candidate B. Exercise REP INS as well as OUTS on a real VP.
+   whp_port leaves a successful operand open. whp_memory completes a prior
+   operand before reads only. A destination write through memory_transfer
+   starts another transaction while transaction_available in Base
+   machine/transaction.h requires no owner. This is a static risk, not a
+   reproduced guest failure. Test byte and word input, RAM, routed and split
+   destinations, failed writeback, partial REP, pending DMA and cancellation.
+   Count data consumption, completion, destination writes, index/count,
+   restart and first fault. Check the unconditional final whp_complete after
+   emulation failure. Preserve exactly one accepted effect without replay
+   or premature DMA. Repair at the shared transaction or private exit owner
+   if reproduced. Do not bypass the map or relax the ownership guard.
+3. Shared candidate C. Test native timer overrun across PIT, DMA and IRQ
+   deadlines, simultaneous host cancel and NMI, masked halt, reset during
+   I/O, failed state capture and failed quiescence. Verify fault detail,
+   valid output fields, no stale snapshots, no callbacks after join and
+   exactly one release. Require matching status for equivalent failures.
+   Distinguish a native service failure from a guest fault. Leave unrelated
+   unsupported operations explicit. Repeat both link probes and the frozen
+   tree comparison. Add negative controls for missing symbols, drifted
+   types, leaked dependencies and wrong imports.
+4. NXVM candidate D. Link one unchanged Board and session test consumer
+   both ways. Exercise supported Board requests through reset, halt, stop
+   and retry. Require deterministic pre-execution rejection of unsupported
+   production inputs. Capture the session information and budget mismatches
+   as negative cases. Positive production session execution belongs to S170.
+   A failed common gate blocks S170. No extra adapter or App switch.
+
+These are engineering prerequisites. The release rule applies throughout.
+The dependency order is common proof, AT, five receivers, matched pairs,
+then the final audit. Track missing variants from the first affected change.
+The release rule blocks closure while downstream binaries are missing.
+If the next S requires a closed predecessor, keep dependency work in an
+explicitly admitted continuation or obtain an owner decision on sequencing.
+Do not infer either permission from this plan or certify a partial release.
+
+### S170 default NXVM AT
+
+**Entry and target.** Require the S169 common gates, reviewed default
+descriptor, actual Windows x64 VP, release firmware and matching software
+baseline. Build the first deployable hardware AT through one reusable
+selection and publication mechanism. No other model port or speed change.
+
+**Blocking mismatch.** src/app-nxvm/product_binding.c and machine_config.c
+request an 80386 without FPU, one base tick and an unqualified zero-rate
+axis. The descriptor validates that axis. The PIT ratio 596591/4000000
+does not certify processor frequency. Changing the enum alone is invalid.
+Do not copy the probe's 25 MHz. Preserve the exact descriptor. Require
+separate reviewed compatibility data for host ISA and FPU exposure,
+reset, nominal service rate, PIT/RTC/controller ratios and timing limits.
+Validate the rate against device traces and a measured standard-speed
+reference. No approval for a weaker CPU or FPU requirement is implied.
+If absent-FPU probes or instruction semantics cannot be preserved and
+remain required, reject the variant and retain the blocker.
+
+**Candidate P order.**
+
+- A, Shared. Move the production Machine dependency to a common interface
+  target with exactly one selected provider in each final link graph.
+  Build provider-free consumer objects once per identical host ABI and
+  compile policy. Bind the provider at final link through the build graph.
+  Keep separate output directories and inspect transitive link inputs. Keep host libraries
+  private. Extend selected and all-product build, clean deployment and
+  suffix verification. Prevent Soft PGO, CPU, FPU and observable helpers
+  entering the WHP link. Preserve standalone packages and software PGO.
+- B, NXVM. Resolve one immutable machine description plus explicit
+  execution requirements at composition. Keep the same descriptor and
+  option parser. Select reviewed policy data explicitly, independent of
+  which provider happens to be available. Never use the filename, a host
+  capability bit or a failed construction to relax requirements. Test the
+  same request against both links, including incompatible combinations.
+  Feed the admitted budget policy
+  to one runner. Keep instruction stepping precise when requested. Use a
+  positive tick quantum and existing output deadlines for service. Preserve
+  HLT advancement, pause rendezvous before pacing and input/display service.
+  Report configured identity separately from actual execution. Reject
+  unavailable mandatory observations at admission and optional operations
+  at request. No fake instruction count, debug success or backend test.
+- C, NXVM. Exercise default AT with production ROM and media through DOS
+  A prompt, keyboard echo, display, pause/resume, warm and cold reset,
+  stop/restart, normal exit and injected resource failures. Test bad host,
+  wrong link, missing requirement and configuration persistence. Compare
+  port order, A20, PIC, DMA, PIT, FPU discovery and guest-visible faults.
+- D, by release owner, then NXVM evidence. Verify selected and full build,
+  real VP progress, identity, hash, adjacent INI and lifecycle on the
+  deployed executable. Require the software pair and qualified WHP row.
+  Block on any silent substitution, stale artefact, changed software
+  behavior or unmet common gate. A probe or preview cannot exit this step.
+
+### S171 five PC receivers
+
+**Entry and boundary.** Require S170's reusable build, admission, runner,
+release verification and default AT checkpoints. Retain each original
+machine definition. All five request no modeled FPU. Test for visible
+differences before any compatibility decision. No per-App WHP adaptation,
+private CPU access, new platform or shared device fork. Each candidate
+is an NXVM integration and evidence unit. Split any reusable Core change
+into a preceding Shared P with all receivers rechecked.
+
+| Candidate and source under src | Configuration and required tests | Functional exit |
+| --- | --- | --- |
+| A MyOB300, app-myob300/ob300_board.c and ob300_card.c | Am386SXLV, 20 MHz macro, instruction cost, PIT/RTC, panel vsync, card remaps and SMI pulse. Base debug.c rejects absent SMI operations. Prove assertion, handling and return with actual firmware. | Windows Program Manager and separately all eleven Main icons. Repeat input and lifecycle on the release. |
+| B My5170, app-my5170/machine_config.c | Resolve binding DEFAULT to 80286, 8 MHz macro. Check 24-bit reset alias, protected transition and reset, exception order, A20, keyboard and cascaded interrupts. | DOS Setup responds to Enter. |
+| C My5160, app-my5160/machine_config.c | 8088, 4,772,727 Hz macro, XT reset wrap, single PIC, 8253, one DMA controller, XT PPI keyboard. Check address wrap, opcodes, bus widths and interrupt order. | DOS Setup responds to Enter. |
+| D MyDeskPro386, app-mydeskpro386/machine_config.c and d4_memory.c | 80386, 16 MHz macro, CR MOV decode quirk, limited A20 wrap, page and port waits, prefetch, bus gates, alias, parity and NMI. Preserve effects and flag unsatisfied timing. | DOS Setup responds to Enter. |
+| E MyPC110, app-mypc110/pc110_plan.c and pc110_config.c | 80486SX, 33 MHz macro, visible-cache or real-address reload policy, VL82C420 SMI, stop clock, wake/reset, remap, FDC, display and audio deadlines. Test cold boot and resume. | Digitizer prompt and separately Starting PC DOS. |
+
+Candidate F records the five deployment receipts after product-scoped
+binary commits. Each row needs original firmware and media, software
+reference, positive and rejected requirement cases, real VP evidence and
+the S170 lifecycle matrix. Reuse the same consumer objects within an ABI
+and compare machine-specific traces. An early screen, preview CRC,
+ignored SMI, missing alias, unproved required behavior or skipped row
+blocks that receiver and aggregate exit. Record independent evidence
+for other rows without declaring the blocked one qualified.
+
+### S172 six paired comparisons
+
+**Entry and boundary.** Require all six qualified S170/S171 rows. NXVM
+owns the paired runs and report. Shared owns any separately admitted
+neutral instrumentation. No product tuning, x86 performance run or change
+to device fidelity in this comparison. Keep the [original checkpoints](#six-pc-whp-delivery)
+and prior-build comparisons. Include the inherited DIR budget separately.
+
+- A, NXVM. Freeze serial x64 pairs on the same host with confirmed
+  speed=standard. Record revisions, hashes, firmware, media, overlay
+  reset, power conditions, display path, settings and initial state.
+  Predeclare repetitions, warm-up and outlier handling. Alternate order
+  between repeats. Measure without PGO first and repeat on published
+  binaries. Keep Console, Window and remote observations distinct.
+- B, Shared if needed, then NXVM. Correlate host wall and thread CPU,
+  endpoint and input latency with disjoint timed spans. Separate software
+  instruction execution or time inside VP calls, exit counts by reason,
+  emulation and writeback, device work, address mapping and parity,
+  scheduling, timer drain, idle and pacing, frame conversion/presentation,
+  input and host I/O. Distinguish nested work and residual time. Measure
+  counter overhead against uninstrumented runs. A VP call can include
+  host scheduling. Record unavailable counters and resolution. Never
+  derive instruction counts or pure CPU cost from service ticks.
+- C, NXVM. For every pair record raw samples, median, spread, absolute
+  and relative differences, regressions and confidence limits on causal
+  claims. Compare guest checkpoints, display and input, IRQ and DMA order,
+  faults, timing grade and full lifecycle before interpreting speed.
+  Rank bottlenecks with matched workload controls, including compute-only,
+  I/O-heavy and display work. Keep fixed instruction probes separate when
+  the native count is unavailable. No aggregate speedup can replace a row.
+
+**Exit.** Require six complete reports in both configurations, unchanged
+software checkpoints and a disposition for each divergence. Block on
+mismatched work, missing pairs, unconfirmed speed or unexplained behavior.
+Carry regressions and the one-second DIR decision to T closure.
+
+### S173 V30 and publication
+
+**Entry and boundary.** Consume S172 reports and all open publication
+receipts. S173 owns final qualification. The S169 audit already identifies
+the feasibility risk. Escalate a proven hard limit immediately, even if
+encountered before S173. Inventory production links again. MyRaidenII owns the game
+board, driver and product tests. Shared owns common mechanism changes.
+NXVM owns the final T ledger. No substitute modern CPU, software shadow,
+game-specific executor or waiver through an unrelated PC comparison.
+
+- A, MyRaidenII. Audit src/app-myraidenii/core/board.c and machine/driver.c
+  against src/x86-core-soft/cpu/cpu_instructions.c. The board requests V30
+  and the driver sends only an instruction quantum. Inventory actual NEC
+  opcodes, mode transitions, flags, wrapping, bus cycles, interrupt entry,
+  restart, time, audio and frame dependencies. Compare focused vectors
+  and guest traces. Determine whether all required behavior can be
+  observed and provided before any incompatible instruction retires.
+  Missing interception or a divergent native interpretation blocks WHP.
+  Record the first difference. Infeasibility is a finding, never a pass.
+- B, MyRaidenII. Propagate destroy status through the Board and all owners,
+  cancel and join before release, keep mappings, audio and devices live
+  across failure, retry safely and finalize once. Force partial acquisition,
+  wake during audio wait, reset, failed release and restart. Preserve the
+  software startup digest db1f73fa40511ae0 at 2,000,000 instructions and
+  isolated Console checks on both widths. Require equivalent verified
+  guest progress, sound, input, frames and lifecycle for WHP. A new
+  comparable endpoint cannot silently replace a required instruction count.
+- C, Shared only if feasible and admitted. Validate common requirements
+  and any native mechanism with the same negative and real VP matrix.
+  D, MyRaidenII. Use the common build and admission path and verify the
+  actual deployed WHP binary. Keep unsupported execution blocked.
+- E, each product owner separately, then NXVM audit. Reconcile selected
+  and full build outputs with the production dependency graph, excluding
+  test links. For the current graph require seven Core triples and the
+  MyNES pair, 23 files. Record source commit, path, SHA-256, PE width,
+  product kind, banner, revision, adjacent INI, backend imports, real VP
+  progress where required, checkpoints and lifecycle for each. Preserve
+  media and settings. Recheck any new consumer and all six paired reports.
+
+**Exit.** No missing, stale, renamed, duplicate, skipped, unqualified or
+preview variant. No unresolved V30 or lifetime failure. Require the complete
+[release obligations](../../rules/EXECUTION.md#required-release-variants)
+and inherited T closure criteria. If feasibility fails, retain the row,
+owner and reproducer for decision. Do not close S173 or T594.
+
+### Verification common to the sequence
+
+Apply the execution rules on every change. Retain package manifests,
+standalone builds, strict and negative gates, the identical-object and
+PE checks, cached all-product Windows releases, x86 and x64 units and x64
+integration including native tests, without skips. Compare the eight
+P57 trees to 0a3df3fc1. Keep causal measurements separate from release
+qualification. Follow each Shared change through every receiver including
+MyNES. Split changes, binary receipts and governance by actual owner.
+No candidate numbering reserves a P or approves implementation.
 
 ## Design objective
 
@@ -331,11 +604,11 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S166 | Execution and bus ownership | Extract common contracts and the shared device transaction boundary. Remove seven redundant guards. Keep operand writeback, completion order and one failure owner. |
 | S167 | Software isolation | Isolate processor contracts in Base, unify software retirement and wait publication, and separate processor deadlines and prefetch from bus arbitration. Verify both widths and compare x64 execution records. |
 | S168 | Package ownership | Move software mechanisms and tests to x86-core-soft. Place Machine contracts and clock arithmetic in Base. Prove route linkage independently. Keep mutable route state private. Verify standalone packages, PGO paths, consumer dependencies and private header boundaries before integrating hardware. |
-| S169 | Hardware bus and time | Extract route operations together with their private storage. Prove bounded exits, reset, IRQ, DMA, A20, MMIO and port completion on shared backing without a shadow software CPU. Preserve device order and report unsupported behavior. |
-| S170 | Default AT hardware App | Boot release firmware, validate DOS input, display, pause, reset and exit in an independently linked x64 executable. |
-| S171 | Other PC profiles | Qualify DeskPro386, OB300, PC110, My5170 and My5160 individually. Record hardware compatibility limits and keep one backend per executable. |
-| S172 | Comparison | Compare six x64 standard-speed pairs at matched checkpoints without PGO first, then verify release behavior. Report performance separately from structure. |
-| S173 | Remaining Core consumers and publication audit | Verify MyRaidenII V30 compatibility and WHP operation. Check product selection and full publication against the production graph, including new consumers. A missing variant remains open. |
+| S169 | Machine contract | Retain the [common gates](#s169-common-prerequisites) after P80. Prove shared semantics separately from profile support. |
+| S170 | [Default NXVM AT](#s170-default-nxvm-at) | Resolve historical requirements, common product build and session admission. Verify real DOS and deployment. |
+| S171 | [Five PC receivers](#s171-five-pc-receivers) | Qualify MyOB300 first. Reuse the AT mechanism across the remaining models. |
+| S172 | [Paired comparisons](#s172-six-paired-comparisons) | Measure all six matched x64 pairs and explain behavior and cost differences. |
+| S173 | [V30 and publication](#s173-v30-and-publication) | Resolve MyRaidenII feasibility, teardown and hardware qualification. Audit the complete release set. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

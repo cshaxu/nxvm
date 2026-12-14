@@ -5,6 +5,17 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
+- [ ] **Native input writeback (`TODO(High)`).** Shared owns the
+  [S169 REP input check](../proposals/m5-x86-execution-latency.md#s169-common-prerequisites).
+  Test whether an accepted port read conflicts with destination memory
+  ownership. Include failed writeback and DMA. Resolve before S170. The
+  static risk has no confirmed native reproducer yet.
+- [ ] **Historical profile admission (`TODO(High)`).** Shared owns
+  capability and error parity. NXVM owns composition and the session
+  proof before S170. An unqualified AT axis, absent-FPU requirement,
+  instruction-only assumptions and profile reporting currently block
+  direct substitution. Preserve these [admission gates](../proposals/m5-x86-execution-latency.md#s170-default-nxvm-at)
+  and retain unresolved differences per receiver.
 - [ ] **MyRaidenII Machine teardown (`TODO(High)`).** Before T594 S173
   enables hardware execution, the MyRaidenII owner must propagate failed
   Machine destruction from `src/app-myraidenii/core/board.c` and keep the

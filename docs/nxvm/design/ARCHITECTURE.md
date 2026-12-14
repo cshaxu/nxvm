@@ -93,9 +93,9 @@ verification and acceptance; the task history retains the cutover sequence.
   memory exits through the native instruction emulator. Its cancellation
   timer limits host work without advancing guest time. A binary selects
   one implementation at link time.
-  `x86-core-whp` owns the optional Windows x64 hardware executor. Only its
-  integration test selects it today. Neither package includes the software
-  core. Keep host handles, partition state and native exits private to WHP.
+  `x86-core-whp` owns the optional Windows x64 hardware executor. Machine and Board
+  probes select it today. Production Apps still select Soft. Neither Base
+  nor WHP includes the software core. Keep host handles, partition state and native exits private to WHP.
 - `x86-core-soft/cpu` and `x86-core-soft/fpu` own the software CPU/FPU mechanisms and
   corresponding tests, with no PC/App or execution-Machine dependency. CPU
   consumes the Base port contract, FPU's public interface and Lib Types.
@@ -266,6 +266,86 @@ Board-local mutable registers have one owner, lifetime and event registration
 within the same Core instance. Their implementation may live with the profile,
 but it uses bounded Core contracts, not private CPU/RAM pointers or a board
 scheduler. Immutable configuration is distinct from guest-programmed state.
+
+## Machine execution contract
+
+The P80 baseline and the [post-P80 review](../proposals/m5-x86-execution-latency.md#post-p80-architecture-review)
+distinguish three independent claims.
+
+| Claim | Evidence required |
+| --- | --- |
+| Public API parity | One Base declaration set, types, ABI and calling convention per host width. Link the identical consumer object to each provider and test the same lifecycle, status, output validity and ordering. |
+| Execution capability | A specific request passes structural, provider and live host checks. A symbol or feature bit alone cannot qualify a request. |
+| Historical compatibility | A specific machine, CPU, FPU, timing grade, firmware and guest pass their required behavioral comparisons. A matching screen alone is insufficient. |
+
+### Ownership and admission
+
+The following is the production design. Current gaps and tests belong to
+the proposal. Keep the six dimensions explicit.
+
+| Dimension | Owner and rule |
+| --- | --- |
+| Hardware identity | App data and Board composition retain model, RAM, ROM aliases, decode, clocks, chips, IRQ/DMA routes and peripherals. The same machine description feeds both links. |
+| CPU and FPU | Retain the requested model, absent or present coprocessor, exceptions, power inputs and quirks as explicit requirements. Distinguish configured identity from any verified execution guarantee. |
+| Provider | Build composition selects exactly one implementation. Its identity never appears in App, Board, devices or shared runner control flow. Only WHP owns VP handles, native exits, host probing and cancellation. |
+| Time | Machine owns one elapsed axis and ordered publication. Distinguish retirement accounting, nominal device rates, verified physical qualification and measured service. Board owns clock ratios. Host pacing never credits guest progress. |
+| Required capabilities | Composition collects hard requirements from the machine, session and enabled options. Base validates structure. The selected implementation checks support and live availability. Optional requests fail explicitly when unavailable. |
+| Host scheduling | A service quantum bounds responsiveness independently of guest speed. Product policy selects pacing. The common runner consumes the admitted limits without probing backend identity. |
+
+Resolve defaults once. Validate hardware and execution requirements before
+publishing a session. Keep one immutable description and derive a temporary
+Core request. Return a common, inspectable admission result for budget units,
+effective timing, supported observations and the reason for rejection.
+This is a proposed contract extension. The present three capability bits
+do not encode every guarantee. Do not derive a compatible request simply
+by clearing selected fields. No retry with a weaker requirement. If a
+host resource can only be acquired on first run, check it before guest
+execution and unwind on failure. Do not report a running guest prematurely.
+
+Exact requirements include every promised CPU/FPU behavior and timing grade,
+reset and visible address decode, ROM and memory side effects, interrupt and
+DMA order, accepted operands, fault and restart behavior, device deadlines
+and lifetime. Preserve software timing and qualification records. A separately
+authorized compatibility policy may specify a host ISA, nominal rate,
+service overrun limits and optional diagnostics only when the product permits
+the differences. Record each difference and its tests. A host FPU can change
+guest discovery. No generic approval to ignore absent hardware, quirk flags
+or existing mandatory checkpoints follows from enabling this policy.
+
+Core can supply common validation, admission information, budget checks,
+clock conversion, route completion and native state access where available.
+A native instruction that runs without an intercept cannot be corrected
+by an ordinary exit handler before its effects. Current whp_complete_exit
+handles port, memory, interrupt window, halt and cancel. It provides no
+general model-specific instruction or retirement interception. Prove any
+additional mechanism against the target host. Treat unsupported SMM,
+instruction semantics, historical bus cycles or exact retirement as
+unavailable until demonstrated. Do not infer a universal hardware limit
+from an unimplemented hook. Never maintain a shadow interpreter.
+
+### Operating rules
+
+Use identical errors on equivalent requests. Distinguish malformed values
+(INVALID_ARGUMENT), wrong phase (INVALID_STATE), valid unsatisfied
+requirements (UNSUPPORTED), acquisition or host failures and guest faults.
+Define output validity for each. Clear failed construction outputs unless
+the contract explicitly returns retained ownership for teardown. After
+binding and freeze, reset before execution. Only the owner runs and
+quiesces the processor. Signal cancellation, join, then release mappings
+before backing or devices. Preserve failed destruction for retry without
+replaying completed callbacks. Model-specific debug requests cannot
+succeed using stale or fabricated data.
+
+Keep ordinary RAM directly mapped when safe. Respect watched pages,
+remaps and device ordering. Do not instantiate Soft CPU/FPU, prefetch,
+per-instruction charging or retirement tracing for native execution.
+Measure map refresh, dirty synchronization and timer drain before changing
+them. Keep deadline, I/O, interrupt, input and cancellation boundaries.
+A future performance-first machine such as RunOS can request host service
+with explicit device rates and no retro pacing, consuming full available
+CPU between boundaries and sleeping when idle. It needs no legacy speed
+selector or extra guest clock. This is a reuse constraint only. No new
+App, storage model or RunOS implementation is admitted.
 
 ## Product And Host Boundary
 
