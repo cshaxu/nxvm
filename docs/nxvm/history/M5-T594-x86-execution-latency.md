@@ -2594,3 +2594,13 @@ retained-byte trial after 688,128 differential cases per width.
 Keep true refills and independently check release cost. No production or artifact
 change. Verified job exit and cleanup of 242 files (144,146,544 bytes).
 S151 closed. T594 open.
+
+## S152 - Retained instruction preview
+
+[Analysis](../etc/evidence/t594-s152-preview.md) and
+[receipts](../etc/evidence/t594-s152-preview.json). Shared fa7f8e3db.
+Both widths passed 1,435 units combined. Owner revised scope in
+4d64b0dbb. All 48 x64 integrations passed. Six standard-speed x64
+pairs reached matching endpoints. Published 9d0706014, ed4727121 and
+e79b58f84. Verified job exit and removed 127 files (31,787,549 bytes).
+Automatic acceptance under standing approval. S152 closed, T594 open.
