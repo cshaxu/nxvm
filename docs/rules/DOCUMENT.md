@@ -12,7 +12,7 @@ shared rules instead of duplicating an authority.
 | `docs/rules/` | Repository | Shared architecture, coding, documentation, and execution rules. |
 | `docs/nxvm/` | NXVM | NXVM design, task state, proposals, history, evidence, and source policy. |
 | `docs/mynes/` | MyNES | MyNES design, task state, proposals, history, evidence, and source policy. |
-| `docs/runnt/` and `app-runnt/` | runnt | Independent product governance and colocated src, test, cmake and tools. |
+| `docs/runos/` and `app-runos/` | runos | Independent product governance and colocated src, test, cmake and tools. |
 | `docs/myraidenii/` | MyRaidenII | Independent design, task state, queue, history, evidence and source policy; shared rules are linked, not copied. |
 | `src/{lib,emulator,x86-debug,x86-core-base,x86-core-soft,x86-core-whp,x86-ibmpc,x86-nxvm}` and matching `test/` roots | Repository | Shared implementation and tests, subject to each package's documented scope. |
 | `src/app-<product>` and matching `test/`, `tools/`, `assets/<product>` roots | Product | Product implementation, tests, tools, and versioned artifacts. |
@@ -20,7 +20,7 @@ shared rules instead of duplicating an authority.
 
 There is one active packet per product, in
 `docs/<product>/states/CURRENT.md`. A packet may declare NXVM, MyNES,
-MyRaidenII, runnt and/or Shared change targets; for a cross-target S it lists every
+MyRaidenII, runos and/or Shared change targets; for a cross-target S it lists every
 affected consumer, boundary and verification. Its product-local location is task coordination,
 not implicit authorization to edit another target. It does not create a root
 task queue or authorize an undeclared target.
@@ -50,6 +50,6 @@ Run the lightweight structural check for each affected product:
 cmake "-DREPOSITORY_ROOT=." "-DPRODUCT=nxvm" -P tools/shared/verify_documentation_governance.cmake
 ```
 
-Replace `nxvm` with `mynes`, `myraidenii` or `runnt` for the selected product. This gate
+Replace `nxvm` with `mynes`, `myraidenii` or `runos` for the selected product. This gate
 verifies topology and essential reading-set links; task closure still requires the packet's actual
 change review and product-specific verification.

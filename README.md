@@ -9,10 +9,10 @@ CPU-family implementations remain reusable. This is the target, not a claim
 that the INI/fixed-build cutover is implemented. All implemented machines remain
 supported; the former NXVDM plan is withdrawn.
 
-## runnt
+## runos
 
-[runnt](docs/runnt/README.md) is an independent Windows x64 App under
-[app-runnt](app-runnt/README.md). Its current scaffold covers Direct Loader
+[runos](docs/runos/README.md) is an independent Windows x64 App under
+[app-runos](app-runos/README.md). Its current scaffold covers Direct Loader
 design and governance only.
 
 ## Introduction
