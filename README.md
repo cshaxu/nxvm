@@ -12,8 +12,8 @@ supported; the former NXVDM plan is withdrawn.
 ## runos
 
 [runos](docs/runos/README.md) is an independent Windows x64 App under
-[app-runos](app-runos/README.md). Its current scaffold covers Direct Loader
-design and governance only.
+[app-runos](app-runos/README.md). It targets full-speed firmware boot from a
+single fixed VHD. The current scaffold provides design and governance only.
 
 ## Introduction
 
