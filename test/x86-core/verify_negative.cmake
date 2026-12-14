@@ -5,11 +5,13 @@ get_filename_component(CORPUS_ROOT "${CORPUS_ROOT}" ABSOLUTE)
 get_filename_component(PROBE_ROOT "${PROBE_ROOT}" ABSOLUTE)
 file(MAKE_DIRECTORY "${PROBE_ROOT}/cpu")
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "")
+set(probe "${PROBE_ROOT}/cpu/probe.c")
 function(expect_rejected source marker)
-    file(WRITE "${PROBE_ROOT}/cpu/probe.c" "${source}")
+    file(WRITE "${probe}" "${source}")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${PROBE_ROOT}"
         -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
         OUTPUT_VARIABLE output ERROR_VARIABLE error)
+    file(REMOVE "${probe}")
     if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "${marker}")
         message(FATAL_ERROR "Expected ${marker}: ${output}${error}")
     endif()
@@ -24,17 +26,14 @@ expect_rejected("void probe(void) { if (profile >= X86_CORE_CPU_PROFILE_80386) r
 expect_rejected("#include \"x86-core/machine/machine_interface.h\"\n"
     "CPU/FPU cannot depend on Machine")
 expect_rejected("#include \"x86-core/fpu/fpu.h\"\n" "Private chip header")
-file(REMOVE "${PROBE_ROOT}/cpu/probe.c")
 file(MAKE_DIRECTORY "${PROBE_ROOT}/machine")
-file(WRITE "${PROBE_ROOT}/machine/probe.c"
-    "#include \"x86-core/cpu/cpu.h\"\n")
-execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${PROBE_ROOT}"
-    -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
-    OUTPUT_VARIABLE output ERROR_VARIABLE error)
-if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "Private chip header")
-    message(FATAL_ERROR "Private CPU header not rejected: ${output}${error}")
-endif()
-file(REMOVE "${PROBE_ROOT}/machine/probe.c")
+set(probe "${PROBE_ROOT}/machine/probe.c")
+expect_rejected("#include \"x86-core/cpu/cpu.h\"\n" "Private chip header")
+set(probe "${PROBE_ROOT}/machine/probe_interface.h")
+foreach(chip IN ITEMS cpu fpu)
+    expect_rejected("#include \"x86-core/${chip}/${chip}_interface.h\"\n"
+        "Software processor in Machine contract")
+endforeach()
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "target_link_libraries(x86-core-cpu PRIVATE app-probe)\n")
 expect_rejected("" "Forbidden x86-core build dependency")
 foreach(link IN ITEMS

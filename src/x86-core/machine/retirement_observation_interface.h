@@ -1,7 +1,7 @@
 #ifndef X86_CORE_MACHINE_RETIREMENT_OBSERVATION_INTERFACE_H
 #define X86_CORE_MACHINE_RETIREMENT_OBSERVATION_INTERFACE_H
 
-#include "x86-core/cpu/cpu_interface.h"
+#include "x86-core-base/processor_interface.h"
 #include "lib/types/types_interface.h"
 
 #ifdef __cplusplus

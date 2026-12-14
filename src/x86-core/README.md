@@ -5,7 +5,9 @@ Standalone CMake projects are `shared-x86-core` (source) and `shared-test-x86-co
 CPU, FPU and neutral execution mechanisms, with no PC motherboard, firmware
 selection, media or host-product policy. `cpu` owns architectural state, decoding, execution, exceptions, bus
 requests and timing selection; `fpu` owns its existing partial x87 implementation.
-CPU consumes the FPU and the portable port contract from `x86-core-base`.
+Base owns processor configuration, profile names and copied observations.
+Machine consumers use these without software CPU or FPU execution headers.
+The software CPU also consumes the FPU and the portable Base port contract.
 Port transfer preserves the requested width. Successful reads write back
 the operand before completion. Failed transfers are never replayed.
 Selecting `X86_FPU_PROFILE_NONE` does not install a guest

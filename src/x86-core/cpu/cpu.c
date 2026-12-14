@@ -697,22 +697,6 @@ void x86_core_cpu_execution_context_bind_external_cycle_provider(
     context->external_cycle_context = provider_context;
 }
 
-const char *x86_core_cpu_profile_name(x86_core_cpu_profile profile)
-{
-    switch (profile) {
-    case X86_CORE_CPU_PROFILE_8086: return "8086";
-    case X86_CORE_CPU_PROFILE_8088: return "8088";
-    case X86_CORE_CPU_PROFILE_80186: return "80186";
-    case X86_CORE_CPU_PROFILE_80286: return "80286";
-    case X86_CORE_CPU_PROFILE_80386: return "80386";
-    case X86_CORE_CPU_PROFILE_80486SX: return "80486SX";
-    case X86_CORE_CPU_PROFILE_V30: return "V30";
-    case X86_CORE_CPU_PROFILE_AM386SXLV: return "Am386SXLV";
-    case X86_CORE_CPU_PROFILE_DEFAULT: return "default";
-    }
-    return "invalid";
-}
-
 void x86_core_cpu_execution_context_bind_diagnostic_provider(
     x86_core_cpu_execution_context *context,
     const x86_core_cpu_execution_diagnostic_provider *provider,

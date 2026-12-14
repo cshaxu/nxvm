@@ -17,7 +17,7 @@ endif()
 
 add_library(x86-core-fpu STATIC fpu/fpu.c)
 target_include_directories(x86-core-fpu PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-fpu PUBLIC types)
+target_link_libraries(x86-core-fpu PUBLIC types x86-core-base)
 
 add_library(x86-core-vl82c420 STATIC chips/vl82c420/vl82c420.c)
 target_include_directories(x86-core-vl82c420 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -40,13 +40,13 @@ set(x86_core_machine_sources
     machine/port.c machine/memory.c machine/transaction.c)
 add_library(x86-core-machine STATIC ${x86_core_machine_sources})
 target_include_directories(x86-core-machine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-machine PUBLIC types x86-core-cpu x86-core-fpu)
+target_link_libraries(x86-core-machine PUBLIC types x86-core-base x86-core-cpu x86-core-fpu)
 target_compile_definitions(x86-core-machine PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
 add_library(x86-core-machine-observable STATIC EXCLUDE_FROM_ALL ${x86_core_machine_sources})
 target_include_directories(x86-core-machine-observable PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-machine-observable PUBLIC types x86-core-cpu x86-core-fpu)
+target_link_libraries(x86-core-machine-observable PUBLIC types x86-core-base x86-core-cpu x86-core-fpu)
 target_compile_definitions(x86-core-machine-observable PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=1)
 

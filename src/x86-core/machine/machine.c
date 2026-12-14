@@ -13,20 +13,6 @@ lib_u32 x86_core_machine_linear_pc(const x86_core_machine *machine)
 static lib_i32 x86_core_machine_retirement_qualification_contains(
     const x86_core_machine *machine);
 
-
-/* Both immediate and externally delayed successful retirements meet here.
- * CPU timing selection is complete before this seam; board-cycle time has
- * already been added by the caller and never enters cpu_timing.c. */
-static lib_i32 x86_core_machine_publish_successful_retirement(x86_core_machine *machine)
-{
-    if (machine == LIB_NULL) return 0;
-    if (machine->retirement_observation.provider.callback != LIB_NULL) {
-        x86_core_machine_retirement_observation_publish(machine,
-            machine->cpu_retirement_source_ticks);
-    }
-    return x86_core_machine_retirement_time_is_qualified(machine);
-}
-
 lib_bool x86_core_machine_retirement_time_is_qualified(const x86_core_machine *machine)
 {
     return machine != LIB_NULL &&
@@ -721,6 +707,29 @@ static lib_status x86_core_machine_run_fault(x86_core_machine *machine, lib_u32 
     return status == LIB_STATUS_OK ? LIB_STATUS_INTERNAL_ERROR : status;
 }
 
+/* Source ticks describe the whole instruction. Only the unfinished ticks
+ * advance the clock here. Any following event is a separate publication. */
+static lib_status x86_core_machine_retire(x86_core_machine *machine,
+    x86_core_machine_run_result *result, lib_u64 ticks)
+{
+    if (machine->retirement_observation.provider.callback != LIB_NULL)
+        x86_core_machine_retirement_observation_publish(machine,
+            machine->cpu_retirement_source_ticks);
+    if (!x86_core_machine_retirement_time_is_qualified(machine))
+        return x86_core_machine_run_fault(machine, 0x54494d55u);
+
+    ++result->executed;
+    result->ticks += ticks;
+    if (x86_core_machine_publish_elapsed_ticks(machine, ticks,
+            X86_CORE_MACHINE_TIME_PUBLICATION_CPU_RETIREMENT) != LIB_STATUS_OK) {
+        if (machine->cpu_retirement_wait_pending) return LIB_STATUS_INTERNAL_ERROR;
+        return x86_core_machine_run_fault(machine, 0x54494d45u);
+    }
+    machine->cpu_retirement_source_ticks = 0u;
+    result->elapsed_ticks = machine->elapsed_ticks;
+    return LIB_STATUS_OK;
+}
+
 static lib_status x86_core_machine_stop_run(x86_core_machine *machine,
     x86_core_machine_run_result *result)
 {
@@ -835,20 +844,30 @@ static lib_status x86_core_machine_execute_budget(
                 result->elapsed_ticks = machine->elapsed_ticks;
                 continue;
             }
-            if ((machine->attachment.cpu_hold_asserted != LIB_NULL &&
+            const lib_bool held =
+                (machine->attachment.cpu_hold_asserted != LIB_NULL &&
                  machine->attachment.cpu_hold_asserted(machine->attachment.context)) ||
                 (machine->cpu_retirement_wait_pending &&
                  machine->transaction_contract.cpu_cycle_bus_ready_gate_enabled &&
-                 !machine->cpu_cycle_bus_ready)) {
-                if (result->ticks == LIB_UINT64_MAX || machine->elapsed_ticks == LIB_UINT64_MAX) {
+                 !machine->cpu_cycle_bus_ready);
+            if (held || (machine->cpu_retirement_wait_pending &&
+                         machine->cpu_retirement_wait_ticks != 0u)) {
+                if (result->ticks == LIB_UINT64_MAX || machine->elapsed_ticks == LIB_UINT64_MAX)
                     return x86_core_machine_run_fault(machine, 0x54494d45u);
-                }
                 ++result->ticks;
+                /* HOLD and an unready bus stall the retirement countdown. */
+                if (!held) --machine->cpu_retirement_wait_ticks;
                 if (x86_core_machine_publish_elapsed_ticks(machine, 1u,
-                        X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT) !=
-                    LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
+                        X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT) != LIB_STATUS_OK)
+                    return LIB_STATUS_INTERNAL_ERROR;
                 result->elapsed_ticks = machine->elapsed_ticks;
-                continue;
+                if (held) continue;
+                if (machine->cpu_profile != X86_CORE_CPU_PROFILE_V30 &&
+                    machine->cpu_retirement_wait_retires &&
+                    x86_core_cpu_is_halted(machine->executor_cpu_execution))
+                    return x86_core_machine_complete_run_boundary(machine, result,
+                        X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+                if (machine->cpu_retirement_wait_ticks != 0u) continue;
             }
             if (machine->cpu_retirement_wait_pending) {
                 const lib_u64 event_ticks = machine->cpu_retirement_wait_retires ?
@@ -856,25 +875,6 @@ static lib_status x86_core_machine_execute_budget(
                 const lib_u64 retiring_ticks = machine->cpu_retirement_completion_ticks >= event_ticks ?
                     machine->cpu_retirement_completion_ticks - event_ticks : 0u;
 
-                if (machine->cpu_retirement_wait_ticks != 0u) {
-                    if (result->ticks == LIB_UINT64_MAX ||
-                        machine->elapsed_ticks == LIB_UINT64_MAX) {
-                        return x86_core_machine_run_fault(machine, 0x54494d45u);
-                    }
-                    ++result->ticks;
-                    --machine->cpu_retirement_wait_ticks;
-                    if (x86_core_machine_publish_elapsed_ticks(machine, 1u,
-                            X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT) !=
-                        LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
-                    result->elapsed_ticks = machine->elapsed_ticks;
-                    if (machine->cpu_profile != X86_CORE_CPU_PROFILE_V30 &&
-                        machine->cpu_retirement_wait_retires &&
-                        x86_core_cpu_is_halted(machine->executor_cpu_execution)) {
-                        return x86_core_machine_complete_run_boundary(machine, result,
-                            X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
-                    }
-                    if (machine->cpu_retirement_wait_ticks != 0u) continue;
-                }
                 if (event_ticks > machine->cpu_retirement_completion_ticks ||
                     LIB_UINT64_MAX - result->ticks < machine->cpu_retirement_completion_ticks ||
                     LIB_UINT64_MAX - machine->elapsed_ticks <
@@ -933,19 +933,11 @@ static lib_status x86_core_machine_execute_budget(
                     result->elapsed_ticks = machine->elapsed_ticks;
                     return LIB_STATUS_OK;
                 }
-                if (!x86_core_machine_publish_successful_retirement(machine)) {
-                    return x86_core_machine_run_fault(machine, 0x54494d55u);
-                }
-                ++result->executed;
-                result->ticks += retiring_ticks;
-                if (x86_core_machine_publish_elapsed_ticks(machine,
-                        retiring_ticks,
-                        X86_CORE_MACHINE_TIME_PUBLICATION_CPU_RETIREMENT) !=
-                    LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
+                const lib_status status = x86_core_machine_retire(machine, result,
+                    retiring_ticks);
+                if (status != LIB_STATUS_OK) return status;
                 machine->cpu_retirement_completion_ticks = event_ticks;
-                machine->cpu_retirement_source_ticks = 0u;
                 machine->cpu_retirement_wait_retires = LIB_FALSE;
-                result->elapsed_ticks = machine->elapsed_ticks;
                 if (event_ticks != 0u) continue;
                 machine->cpu_retirement_wait_pending = LIB_FALSE;
                 if (cpu_fault_pending)
@@ -1050,19 +1042,9 @@ static lib_status x86_core_machine_execute_budget(
                     continue;
                 }
                 machine->cpu_retirement_source_ticks = instruction_ticks;
-                if (!x86_core_machine_publish_successful_retirement(machine)) {
-                    return x86_core_machine_run_fault(machine, 0x54494d55u);
-                }
-                ++result->executed;
-                result->ticks += instruction_ticks;
-                if (x86_core_machine_publish_elapsed_ticks(machine,
-                        instruction_ticks,
-                        X86_CORE_MACHINE_TIME_PUBLICATION_CPU_RETIREMENT) !=
-                    LIB_STATUS_OK) {
-                    return x86_core_machine_run_fault(machine, 0x54494d45u);
-                }
-                machine->cpu_retirement_source_ticks = 0u;
-                result->elapsed_ticks = machine->elapsed_ticks;
+                const lib_status status = x86_core_machine_retire(machine, result,
+                    instruction_ticks);
+                if (status != LIB_STATUS_OK) return status;
                 if (machine->fault_detail != 0u)
                     return x86_core_machine_run_fault(machine, machine->fault_detail);
             }

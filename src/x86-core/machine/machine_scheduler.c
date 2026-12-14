@@ -22,30 +22,48 @@ lib_status x86_core_machine_set_cpu_bus_ready(x86_core_machine *machine, lib_i32
     return LIB_STATUS_OK;
 }
 
+static inline lib_bool x86_core_machine_retiring(const x86_core_machine *machine)
+{
+    return machine->cpu_retirement_source_ticks != 0u ||
+        machine->cpu_retirement_wait_pending;
+}
+
+/* NEC's initial POLL sample belongs to the completing instruction. Its
+ * idle deadline and clock both start after retirement. */
+static inline lib_bool x86_core_machine_wait_active(const x86_core_machine *machine)
+{
+    return machine->cpu_profile != X86_CORE_CPU_PROFILE_V30 ||
+        !x86_core_machine_retiring(machine);
+}
+
+static inline lib_u64 x86_core_machine_processor_deadline(
+    const x86_core_machine *machine, lib_bool *immediate_due)
+{
+    lib_u64 ticks = 0u;
+    lib_u64 next;
+
+    *immediate_due = LIB_FALSE;
+    if (x86_fpu_ticks_until_completion(machine->fpu, &next) == LIB_STATUS_OK) {
+        ticks = next;
+        *immediate_due = next == 0u;
+    }
+    if (x86_core_machine_wait_active(machine) &&
+        x86_core_cpu_execution_wait_poll_ticks(
+            machine->executor_cpu_execution, &next) == LIB_STATUS_OK) {
+        if (next == 0u) *immediate_due = LIB_TRUE;
+        else if (ticks == 0u || next < ticks) ticks = next;
+    }
+    return ticks;
+}
+
 static inline void x86_core_machine_select_deadline(const x86_core_machine *machine,
     x86_core_machine_attachment_deadline_observation *deadline)
 {
-    *deadline = (x86_core_machine_attachment_deadline_observation){0};
-    lib_u64 source_ticks = 0u;
-    lib_u64 device_ticks;
     lib_u8 row;
-    lib_u8 immediate_due = LIB_FALSE;
+    lib_bool immediate_due;
+    lib_u64 source_ticks = x86_core_machine_processor_deadline(machine, &immediate_due);
 
-    if (x86_fpu_ticks_until_completion(machine->fpu, &device_ticks) ==
-        LIB_STATUS_OK) {
-        source_ticks = device_ticks;
-        immediate_due = device_ticks == 0u;
-    }
-    /* NEC's initial POLL sample belongs to the completing instruction; its
-     * next idle deadline starts only after that retirement is published. */
-    if (!(machine->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
-          (machine->cpu_retirement_source_ticks != 0u ||
-           machine->cpu_retirement_wait_pending)) &&
-        x86_core_cpu_execution_wait_poll_ticks(
-            machine->executor_cpu_execution, &device_ticks) == LIB_STATUS_OK) {
-        if (device_ticks == 0u) immediate_due = LIB_TRUE;
-        else if (source_ticks == 0u || device_ticks < source_ticks) source_ticks = device_ticks;
-    }
+    *deadline = (x86_core_machine_attachment_deadline_observation){0};
     if (source_ticks > LIB_UINT64_MAX - machine->elapsed_ticks) source_ticks = 0u;
     /* The row stays asserted until completion. Only an ungranted request
      * needs one-tick service; an occupied bus has its own deadline. */
@@ -180,6 +198,27 @@ static lib_bool x86_core_machine_requests_idle(const x86_core_machine_attachment
             !attachment->dma_request(attachment->context));
 }
 
+static inline void x86_core_machine_processor_bus_advance(x86_core_machine *machine,
+    lib_u64 source_ticks, lib_bool bus_used, lib_bool refresh_pending, lib_bool observed_idle)
+{
+    if (machine->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+        x86_core_cpu_execution_advance_bus(machine->executor_cpu_execution, source_ticks,
+            !bus_used && (!machine->transaction_contract.cpu_cycle_bus_ready_gate_enabled ||
+                machine->cpu_cycle_bus_ready) &&
+            machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
+            machine->transaction.hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE,
+            x86_core_machine_retiring(machine) ?
+                machine->bus_invalidation_cycles : 0u);
+    }
+    if (machine->transaction_contract.cpu_prefetch_reservation_enabled && !refresh_pending &&
+        (observed_idle || x86_core_machine_requests_idle(&machine->attachment)) &&
+        machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
+        machine->transaction.hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE) {
+        x86_core_cpu_execution_advance_prefetch_reservation(
+            machine->executor_cpu_execution);
+    }
+}
+
 static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
     lib_u64 source_ticks)
 {
@@ -240,22 +279,8 @@ static void x86_core_machine_arbitration_advance(x86_core_machine *machine,
         if (machine->attachment.dma_advance != LIB_NULL)
             machine->attachment.dma_advance(machine->attachment.context, dma_ticks);
     }
-    if (machine->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
-        x86_core_cpu_execution_advance_bus(machine->executor_cpu_execution, source_ticks,
-            !bus_used && (!machine->transaction_contract.cpu_cycle_bus_ready_gate_enabled ||
-                machine->cpu_cycle_bus_ready) &&
-            machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
-            machine->transaction.hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE,
-            machine->cpu_retirement_source_ticks != 0u || machine->cpu_retirement_wait_pending ?
-                machine->bus_invalidation_cycles : 0u);
-    }
-    if (machine->transaction_contract.cpu_prefetch_reservation_enabled && !refresh_pending &&
-        (observed_idle || x86_core_machine_requests_idle(&machine->attachment)) &&
-        machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
-        machine->transaction.hold_owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE) {
-        x86_core_cpu_execution_advance_prefetch_reservation(
-            machine->executor_cpu_execution);
-    }
+    x86_core_machine_processor_bus_advance(machine, source_ticks, bus_used,
+        refresh_pending, observed_idle);
     if (dma_ticks != 0u) {
         x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
             0u, (lib_u32)dma_ticks, 0u);
@@ -266,9 +291,7 @@ static void x86_core_machine_internal_advance(x86_core_machine *machine,
     lib_u64 source_ticks)
 {
     x86_fpu_advance(machine->fpu, source_ticks);
-    if (machine->cpu_profile != X86_CORE_CPU_PROFILE_V30 ||
-        (machine->cpu_retirement_source_ticks == 0u &&
-         !machine->cpu_retirement_wait_pending))
+    if (x86_core_machine_wait_active(machine))
         x86_core_cpu_execution_advance_wait(machine->executor_cpu_execution,
             source_ticks);
 }

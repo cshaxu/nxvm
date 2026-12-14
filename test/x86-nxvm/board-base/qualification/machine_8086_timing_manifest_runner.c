@@ -1,6 +1,7 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
+#include "x86-core/cpu/cpu_interface.h"
 #include "x86-core/machine/machine_interface.h"
 #include "x86-core/machine/retirement_observation_interface.h"
 #include "x86-core/machine/debug_interface.h"

@@ -1,8 +1,7 @@
 #ifndef X86_CORE_MACHINE_INTERFACE_H
 #define X86_CORE_MACHINE_INTERFACE_H
 
-#include "x86-core/cpu/cpu_interface.h"
-#include "x86-core/fpu/fpu_interface.h"
+#include "x86-core-base/processor_interface.h"
 #include "x86-core/machine/execution_provider_interface.h"
 #include "x86-core/machine/firmware_interface.h"
 #include "x86-core/machine/lifecycle_interface.h"

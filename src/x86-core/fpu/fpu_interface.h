@@ -1,23 +1,10 @@
 #ifndef X86_FPU_INTERFACE_H
 #define X86_FPU_INTERFACE_H
-#include "lib/types/types_interface.h"
-
+#include "x86-core-base/processor_interface.h"
 
 /* Partial 8087 arithmetic and 8087/287/387 extension timing; not full x87. */
 
 typedef struct x86_fpu x86_fpu;
-
-typedef enum x86_fpu_tag {
-    X86_FPU_TAG_EMPTY = 3,
-    X86_FPU_TAG_VALID = 0
-} x86_fpu_tag;
-
-typedef enum x86_fpu_profile {
-    X86_FPU_PROFILE_NONE = 0,
-    X86_FPU_PROFILE_8087,
-    X86_FPU_PROFILE_80287,
-    X86_FPU_PROFILE_80387
-} x86_fpu_profile;
 
 typedef enum x86_fpu_operation {
     X86_FPU_OPERATION_CONSUME_NONE = 0,
@@ -37,14 +24,6 @@ typedef struct x86_fpu_operation_metadata {
     x86_fpu_operation operation;
     lib_i32 valid;
 } x86_fpu_operation_metadata;
-
-typedef struct x86_fpu_state {
-    lib_u16 control_word;
-    lib_u16 status_word;
-    lib_u8 top;
-    lib_u8 tags[8];
-    lib_i32 pending_unmasked_exception;
-} x86_fpu_state;
 
 x86_fpu_operation_metadata x86_fpu_operation_metadata_get(
     lib_u8 escape_opcode, lib_u8 modrm);
