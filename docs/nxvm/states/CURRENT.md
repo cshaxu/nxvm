@@ -16,12 +16,12 @@ T594 remains open. S164 closed. S165 active.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M5 T594 S165. Shared implementation and qualification. |
-| Admission And Approval | Owner request for a hardware core and six PC comparisons, Base and WHP separation at 061cf3e64. |
-| Objective | Deliver a link-selected portable executor boundary and independent WHP operation. |
-| Non-goals | No changes to the existing software engine, product execution, firmware, media or x86 performance. |
+| Admission And Approval | Owner request for a hardware core and six PC comparisons, Base and WHP separation at 061cf3e64. Owner added complexity, coupling, duplicate entry and exit cleanup during S165. |
+| Objective | Deliver a link-selected portable executor boundary and independent WHP operation. Consolidate software fault and wait exits before extraction. |
+| Non-goals | No change to software instruction semantics, time, product selection, firmware, media or x86 performance testing. |
 | Reference Baseline | 061cf3e64 and the [release decision](../etc/evidence/t594-s164-whp.md). |
 | Candidate Proposal | T594 S165 Base and WHP executor. |
-| Files And ABI Surface | NXVM records, Shared Base and WHP sources and tests, build registration and release artifacts. |
+| Files And ABI Surface | NXVM records, Shared Base and WHP sources and tests, existing X86 Core Machine control flow, build registration and release artifacts. |
 | Applicable Rules | Guide, execution, contributing, architecture, coding, documentation, source policy and roadmap. |
 | Verification | Strict component builds and real WHP x64 execution. Cached 16 software releases, unit both widths and x64 integration. Documentation and LF gates. |
 | Expected Markers | Real and protected mode, x87, scalar I/O, halt, reset, cancellation and failure semantics. |
@@ -30,4 +30,4 @@ T594 remains open. S164 closed. S165 active.
 | Stop Conditions | Invalid lifetime, data mismatch, qualification failure or unapproved product behavior. |
 | Exit Criteria | Verify independent operation, record limits, review and push. |
 | Original Owner Request | Implement hardware CPU and FPU, qualify the PC applications and compare performance in stages. |
-| Similar-Issue Sweep | Check port and memory exits, interrupts, pacing, historical ISA and x87 behavior. |
+| Similar-Issue Sweep | Review software result ownership and control priority. Check port and memory exits, interrupts, pacing, historical ISA and x87 behavior. |

@@ -30,7 +30,12 @@ The owner requests independently linked hardware versions and six-PC
 comparisons. [WHP boundary](../etc/evidence/t594-s164-whp.md) defines
 the receivers. This supersedes the exclusion of a parallel backend
 below for this explicitly selected variant only. Keep a single executor
-per product build. Preserve the software reference and all earlier
+per product build. Review complexity at each extraction. Collapse duplicate
+fault, wait and stop paths at their owner, remove redundant internal checks
+and retain validation at actual trust and lifetime boundaries. Measure
+decision sites, returns and duplicated work before and after. Do not trade
+a smaller function for more aggregate branches or change event priority.
+Preserve the software reference and all earlier
 timing qualifications. Do not silently substitute a different CPU.
 
 ## Design objective
@@ -224,7 +229,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S162 | Retained preview and clock arithmetic | Isolate the preview fallback stack and simplify exact clock conversion with fixed-work checks. |
 | S163 | Simplify rational clock advance | Qualify S162 D on both widths and check all six standard x64 releases. |
 | S164 | Windows Hypervisor Platform feasibility | Study a parallel x86-whp CPU and FPU backend, host capability and compatibility boundaries. |
-| S165 | Base and WHP executor | Implement the first independent x64 executor, service real exits and validate lifecycle. |
+| S165 | Base and WHP executor | Implement the first independent x64 executor, service real exits, validate lifecycle and consolidate software run boundaries. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
