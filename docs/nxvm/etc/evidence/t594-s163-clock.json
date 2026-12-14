@@ -1,0 +1,885 @@
+{
+  "base": "7f475cac0",
+  "source": "362777e6471ac699815ee2cf8a01228abe62490b",
+  "sources": {
+    "src/x86-core/MANIFEST.sha256": "3adeb27d6b2dfde4e91f7e1c87b0e793728a63b1ebb0b78ec8436017c9bde3b2",
+    "src/x86-core/machine/clock.c": "bf93487096a4d5f9aca2228f41ae23d2f0c791bf75473e9ac87774fa52477ff6"
+  },
+  "steps": [
+    {
+      "name": "x64-edges-build",
+      "status": 0,
+      "seconds": 2.95,
+      "log_sha256": "fb9fdd9ec6f9ac0737dbf56366b29620ef4cb73a1f17c37d285153eb76afa24f",
+      "cmd": "cmake",
+      "cases": [
+        "x86-core-machine-rational-clock-smoke",
+        "x86-core-machine-scheduler-smoke",
+        "x86-nxvm-test-chips-pit825x-pit_contract"
+      ]
+    },
+    {
+      "name": "x64-edges",
+      "status": 0,
+      "seconds": 2.5,
+      "log_sha256": "95f4bd1ce96d050e0c5c1d5eb7890a7669ce34b38ac763af03e81fa5a84a97db",
+      "tests": 3,
+      "junit": "d962215b1372434398d229fd3f056415f53d7b2845b507254f1c27cda139a712",
+      "bad": [],
+      "cmd": "ctest",
+      "cases": [
+        "x86-nxvm.chips/pit825x/pit_contract",
+        "x86-core.machine/scheduler-smoke",
+        "x86-core.machine/rational-clock-smoke"
+      ]
+    },
+    {
+      "name": "x86-edges-build",
+      "status": 0,
+      "seconds": 2.5,
+      "log_sha256": "fb9fdd9ec6f9ac0737dbf56366b29620ef4cb73a1f17c37d285153eb76afa24f",
+      "cmd": "cmake",
+      "cases": [
+        "x86-core-machine-rational-clock-smoke",
+        "x86-core-machine-scheduler-smoke",
+        "x86-nxvm-test-chips-pit825x-pit_contract"
+      ]
+    },
+    {
+      "name": "x86-edges",
+      "status": 0,
+      "seconds": 0.92,
+      "log_sha256": "b27635820bf0cdd417c45e2a272426bb95a0159ccd06afa60d89e5604d623b0b",
+      "tests": 3,
+      "junit": "8d6383fa67afbb4169cffc2633ed6e2076674ffa3dec7ee09327e9800aeb117b",
+      "bad": [],
+      "cmd": "ctest",
+      "cases": [
+        "x86-nxvm.chips/pit825x/pit_contract",
+        "x86-core.machine/scheduler-smoke",
+        "x86-core.machine/rational-clock-smoke"
+      ]
+    },
+    {
+      "name": "publish",
+      "status": 0,
+      "seconds": 569.4,
+      "log_sha256": "25f01ff0d45e9d53ae77b5f144858fec73e7cd9e4de03a8bf3c60d96868f3e5e",
+      "cmd": "cmake",
+      "args": [
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ]
+    },
+    {
+      "name": "x64-build",
+      "status": 0,
+      "seconds": 150.37,
+      "log_sha256": "4a67dc866f2ff7aa3bb0dcc9d8ae27089f806884b469b249d4aecdb49520a282",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x64-unit",
+      "status": 0,
+      "seconds": 332.2,
+      "log_sha256": "718a3c7394c8a886571c4ad1d1a5f68857057a045b07f9de2ae5f0362824da23",
+      "tests": 718,
+      "junit": "951bfb7f896a943f6ddcf331958a96cb56148d4f3afd6d80470880307eb8ce4b",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x64-integration",
+      "status": 0,
+      "seconds": 135.19,
+      "log_sha256": "3ef5b27be8f8abd52864c76d7af356c06a97b350e578f30e68cf27e0dffd7118",
+      "tests": 48,
+      "junit": "4ee3b10fcca831a3b5067e13cff49fd5befd276ddfaede10dcde3bdc68ee11ae",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ]
+    },
+    {
+      "name": "x86-build",
+      "status": 0,
+      "seconds": 148.39,
+      "log_sha256": "def544f162f62f8e626a5c8f7048e7d048c9796eb9b9bbe91f8ec9590a487bb8",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x86-unit",
+      "status": 0,
+      "seconds": 156.05,
+      "log_sha256": "86360cab4140091b48e2e2cbc3f2e789d707a68eaa208f34d429708fed0295f6",
+      "tests": 717,
+      "junit": "d3adef59f7653da2ebc2a12091c7153331af1452a57733749d168867b1132dda",
+      "bad": [],
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ]
+    }
+  ],
+  "profiles": {
+    "x64": {
+      "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "dfa9355e1eba2ab417a16c6ec9b8ab812445488e8d7efc47fdcbd8ab9732a4ac",
+      "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "d892f2660894b19e0d0e422140373550d05a809529ee5ed145774619653a34e1"
+    },
+    "x86": {
+      "src#x86-core#CMakeFiles#x86-core-cpu.dir#cpu#cpu_instructions.c.gcda": "0c954ccfe67af7c480f15bdad2ee389775eb716a3f90b96c5bec5a266d8f338f",
+      "src#x86-core#CMakeFiles#x86-core-machine.dir#machine#memory.c.gcda": "f2dad825eb9618ee172e56f11a7cc2f610df96d5bfe9a17558c2bb13e447fb1f"
+    }
+  },
+  "matrix": {
+    "x64": 497,
+    "x86": 497
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "702155e26fa2ab3cb83f10cab4f65ba6edc126e4837dab21d563cb70d36fb59f",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "9de8f1370899d4b9da3f8fdfb902de210ebcafb7a0e2dae2ed0a73a7e5f0b124",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "3c02160a331fa8e80286428d1408ea44c13becc3621941ce44f31512d4edc69c",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "f4a9bf54061c79dedbb785f03a3d6811f466bd344a36f0f77ee4f94c346de947",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "29e058177bc2958206e1ebeb8ea74b7a2df726ccac102b598a2a63716547679c",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "5c63b8d0ae50a65e1b7fabf04940663eb036cf57831408b638cf6fcdadc2e840",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "79cd7b847be0b92d5904ad7d79bfd8c88129078bd6b71fb1e841bac22ddb9e05",
+      "machine": 34404,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "867db52df40e5e9143c05c3147c06a26ea97a66c34ae1a41994dbc5f545a8d50",
+      "machine": 332,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "d38d255aced9fd664ae9784b39b22fe957ae3dea1770cc01069f0a0c9e969224",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "482b81879e3167bfd0c28fc74bcaf3323d3db29a67d6213372e1964f66eac95b",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "1af3994173e2c26884225f2a4eb5c8f37e340f739c5e171c330458da35ed0cb0",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "651315167a5fb586debe36db3a78e90b191cf5099c4edbc63ca78d785fafac4b",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "7b1b1a578490b4081bf83d74a6e4a5c54a0184046f286a27b40e8bf1eb410560",
+      "machine": 34404,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "a6523178aac1bf09c93a178635286011d3473ec8f5405b3c26c8b82269394869",
+      "machine": 332,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "00d1a74d83107a1f08dbc9b07eec7130031c6dd0c234bac44ef1712687eaa000",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "261918a646e68ef8c00e085f918bfb3b632b6e61372b5fb627f0c335ac210c01",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    }
+  ],
+  "preserved_non_exe": 41,
+  "order": "serial",
+  "setup": {
+    "my5160-x64-0A": {
+      "visible_cost": [
+        35297,
+        68609548621,
+        342187500
+      ],
+      "key_cycles": 70571945381,
+      "defaults_ms": 422,
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "output": "71a397cd4bd54db77d64a36dc34cbe53f6c025b2d7e1e1aa54c87b0c1fd628e2",
+      "exe": "0012bee7ae6164dd0e8cd8c9cdea6c24484000a8e56dc1d2181eeac45a13fb71",
+      "marks": {
+        "KB": [
+          3672,
+          7156676365
+        ],
+        "Setup is determining": [
+          32719,
+          63531635605
+        ],
+        "F1": [
+          35032,
+          68086702813
+        ],
+        "ENTER=Continue": [
+          35032,
+          68087056703
+        ],
+        "Welcome to": [
+          35079,
+          68154861621
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          68588445111
+        ]
+      }
+    },
+    "my5160-x64-1B": {
+      "visible_cost": [
+        35297,
+        68707734838,
+        342656250
+      ],
+      "key_cycles": 70662846766,
+      "defaults_ms": 453,
+      "stable_ms": 35297,
+      "confirmed_ms": 36297,
+      "output": "872e4d39bb6635141fc0c8c671fdf42b2cea3a652cd5915d901a87d000505537",
+      "exe": "702155e26fa2ab3cb83f10cab4f65ba6edc126e4837dab21d563cb70d36fb59f",
+      "marks": {
+        "KB": [
+          3640,
+          7102118160
+        ],
+        "Setup is determining": [
+          32719,
+          63572987902
+        ],
+        "F1": [
+          35031,
+          68148660826
+        ],
+        "ENTER=Continue": [
+          35031,
+          68149053439
+        ],
+        "Welcome to": [
+          35062,
+          68215759557
+        ],
+        "To continue Setup, press ENTER.": [
+          35297,
+          68679111798
+        ]
+      }
+    },
+    "my5170-x64-0A": {
+      "visible_cost": [
+        17203,
+        34068920321,
+        170156250
+      ],
+      "key_cycles": 36053555089,
+      "defaults_ms": 140,
+      "stable_ms": 17203,
+      "confirmed_ms": 18203,
+      "output": "94c7bd41c9f16ca0711c9272f71ee4a937254b7c071cd0ad89fc6808ef47f1a0",
+      "exe": "79faafa2792c2a6a6d8d5d22c1a9e2fb77045eff2dbce2010a634524df1288a2",
+      "marks": {
+        "KB": [
+          875,
+          1723938189
+        ],
+        "Setup is determining": [
+          16265,
+          32190379350
+        ],
+        "F1": [
+          17125,
+          33879344434
+        ],
+        "ENTER=Continue": [
+          17125,
+          33880606304
+        ],
+        "Welcome to": [
+          17156,
+          33940841793
+        ],
+        "To continue Setup, press ENTER.": [
+          17203,
+          34040183710
+        ]
+      }
+    },
+    "my5170-x64-1B": {
+      "visible_cost": [
+        17297,
+        34369085317,
+        172812500
+      ],
+      "key_cycles": 36357972360,
+      "defaults_ms": 125,
+      "stable_ms": 17297,
+      "confirmed_ms": 18297,
+      "output": "d5ea6dcbcd9a2f10f442a2d1637e7bca2ec50f31521d4e779309c43eb6fc0b6e",
+      "exe": "3c02160a331fa8e80286428d1408ea44c13becc3621941ce44f31512d4edc69c",
+      "marks": {
+        "KB": [
+          859,
+          1685169909
+        ],
+        "Setup is determining": [
+          16343,
+          32448444689
+        ],
+        "F1": [
+          17218,
+          34189100204
+        ],
+        "ENTER=Continue": [
+          17218,
+          34189518565
+        ],
+        "Welcome to": [
+          17265,
+          34274840982
+        ],
+        "To continue Setup, press ENTER.": [
+          17297,
+          34341293412
+        ]
+      }
+    },
+    "mydeskpro386-x64-0A": {
+      "visible_cost": [
+        49984,
+        98528912072,
+        493750000
+      ],
+      "key_cycles": 100495665883,
+      "defaults_ms": 172,
+      "stable_ms": 49984,
+      "confirmed_ms": 51000,
+      "output": "1aa24bb1c002429424a80fc5540e5aeb6fafbfae8eec42e07db943ba3ac64825",
+      "exe": "3963a98a0126b0832728a978117b449b6ff54baf1e5fbbd280ff7d0874976451",
+      "marks": {
+        "KB": [
+          14265,
+          28403646562
+        ],
+        "Setup is determining": [
+          48234,
+          95057783262
+        ],
+        "Welcome to": [
+          49875,
+          98270487168
+        ],
+        "F1": [
+          49953,
+          98436273327
+        ],
+        "To continue Setup, press ENTER.": [
+          49984,
+          98504040914
+        ]
+      }
+    },
+    "mydeskpro386-x64-1B": {
+      "visible_cost": [
+        54953,
+        106944368423,
+        536875000
+      ],
+      "key_cycles": 108937421151,
+      "defaults_ms": 203,
+      "stable_ms": 54953,
+      "confirmed_ms": 55969,
+      "output": "82b3c27abcf64c55359a2593bc2f4a4ae304e973d51439626d76648eb4f18f9b",
+      "exe": "29e058177bc2958206e1ebeb8ea74b7a2df726ccac102b598a2a63716547679c",
+      "marks": {
+        "KB": [
+          16750,
+          32396636515
+        ],
+        "Setup is determining": [
+          53063,
+          103206775380
+        ],
+        "Welcome to": [
+          54828,
+          106673108235
+        ],
+        "F1": [
+          54907,
+          106843500369
+        ],
+        "To continue Setup, press ENTER.": [
+          54953,
+          106921807236
+        ]
+      }
+    }
+  },
+  "speed": "standard",
+  "media": {
+    "fdd_360k_msdos_500.img": "de271368874209c07a2fc25c81c17529d4bdd7718b2731b86c49a2da923a256e",
+    "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde",
+    "hdd_40m_deskpro_386_blank.img": "2bbc68e612a72290a5181e070494a7580cbece1f528f92f009a269dc05819e73"
+  },
+  "probes": {
+    "pair.c": "dd63e6a8d9d0685c433a288e3a6a98acb7d9078dcbd51e7331b2002f1cc8ae96",
+    "pair.py": "5181aef4ad231f04cd72e31754c10256cd49c473b9416e2d5b6c04a7f9e6d78e",
+    "full.py": "7536ade5760d9381cc4b04f382cfb2a1f6d0550558f045d599f3499f145d53e9",
+    "batch.py": "81c2d668af8906016e2b72ec04599379447988bedd3a2bdf5b30dde4d97fef81",
+    "verify.py": "2bb29062e81e9679cf8f4426b503e7cbfe7e7e6bc95ce36e07f29cf7793fc0cb",
+    "native.c": "503bfb28ee883e89614cdc018895eb2b11738f27eb963fb5713caa405a61ac32",
+    "dos.c": "70b68743361a62f38ebd81dc7709bd6c5f7870c28181889b5b7b6d5280642d43",
+    "prep.py": "3f8dc3f54a91b9f51f611e9d57e1a84acfbfb486894e92ace1bcb9338e5a4f80",
+    "other.py": "4f58ca51fefe804875109d98a7b3d3f10603c6315c349ac43a4e9b0811721f96",
+    "reverse.py": "273b3cbbe347bb74912a3ae90d6ca07b6fc85523606f8fb1504209a871e4ea66",
+    "obback.py": "5491463a6d448b314bcdc499070314f466274485be4e56f857b473213bf6028e",
+    "paired.py": "a60845663e27c721abb759549f09b6b1f0bd0ab01548762d7728b61c8dd7036f",
+    "private.c": "b66938ca455a6b6dead208369d93b8dc8731e58fa5d7a8c23287591d0110a1ff",
+    "replay.c": "8c61718066874edd726b2dca93445f181e445d9eeaaa0625bd4d288198f76c53",
+    "replay.py": "291ba08f1acc4f57eec7e1fc6a1c02e4f9b8c638fd842f6b46c4eaf44e7ea7bd",
+    "rotate.py": "79247bfa6b29fc8a3030b666aab0ed0503e2be953d180ee23f674c3b99109376",
+    "real.py": "5ee65d519dc6c6eb2d67f6a3b2c1d0e2ad55c773de576fe2baaf0109bdb252d9"
+  },
+  "additional": {
+    "nxvm-x64-A": {
+      "stable_ms": 1422,
+      "confirmed_ms": 2422,
+      "signature": "A:\\>",
+      "cost": {
+        "cycles": 2848723183,
+        "cpu_ms": 1421.875
+      },
+      "exe": "2a25511e61c3a515c64c15aa3e3ae613b1957be94371562e456e610996317313",
+      "ini": "710f8617d736226e5384e7ad1ea5454649596175c21cedf32ff09c79a8b703f9",
+      "inputs": {
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "speed": "standard"
+    },
+    "nxvm-x64-B": {
+      "stable_ms": 1437,
+      "confirmed_ms": 2437,
+      "signature": "A:\\>",
+      "cost": {
+        "cycles": 2873434015,
+        "cpu_ms": 1437.5
+      },
+      "exe": "00d1a74d83107a1f08dbc9b07eec7130031c6dd0c234bac44ef1712687eaa000",
+      "ini": "710f8617d736226e5384e7ad1ea5454649596175c21cedf32ff09c79a8b703f9",
+      "inputs": {
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "speed": "standard"
+    },
+    "mypc110-x64-A": {
+      "stable_ms": 43197,
+      "confirmed_ms": 44266,
+      "dos_ms": 23865,
+      "signature": [
+        640,
+        475,
+        "68a22286",
+        "d80c9f74"
+      ],
+      "cost": {
+        "cpu_ms": 43468.75,
+        "cycles": 86543026160
+      },
+      "exe": "8f542722a43c271512b510dc6d5f5c79f7ac165807aa4f4c9199bd267508230b",
+      "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "inputs": {
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "speed": "standard"
+    },
+    "mypc110-x64-B": {
+      "stable_ms": 41681,
+      "confirmed_ms": 42768,
+      "dos_ms": 22744,
+      "signature": [
+        640,
+        475,
+        "68a22286",
+        "d80c9f74"
+      ],
+      "cost": {
+        "cpu_ms": 41984.375,
+        "cycles": 83690194725
+      },
+      "exe": "1af3994173e2c26884225f2a4eb5c8f37e340f739c5e171c330458da35ed0cb0",
+      "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "inputs": {
+        "pc110-personaware-master-derived.img": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "pc110-personaware-slave.img": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "mypc110-dstn.cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f",
+        "mypc110-tft.cmos": "608df3abc3cdd9bb3e35015d2d7aa9d8756567e080643b01e593ff99d1616034"
+      },
+      "speed": "standard"
+    },
+    "myob300-x64-A": {
+      "stable_ms": 57345,
+      "confirmed_ms": 58410,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 57750.0,
+        "cycles": 115004475422
+      },
+      "exe": "4ce592315416ddc2de06619675de0f8aa60e8c2d36223a737ded5ae631928f1e",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    },
+    "myob300-x64-B": {
+      "stable_ms": 62820,
+      "confirmed_ms": 63894,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 62718.75,
+        "cycles": 124892339456
+      },
+      "exe": "d38d255aced9fd664ae9784b39b22fe957ae3dea1770cc01069f0a0c9e969224",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    }
+  },
+  "window_check": {
+    "full_crc": [
+      "35e6ac67",
+      "35e6ac67"
+    ],
+    "different_top_pixels": [],
+    "identical_lower_rows_sha256": "0faabfe0795bf9b893693f5debad28a48e8902fad20b89b1e95e0c88296cd86a"
+  },
+  "commits": [
+    "4182ba3b4 MyRaidenII M5 T594 S163 P5: Publish both releases after rational clock simplification",
+    "a5b9c44b7 MyNES M5 T594 S163 P4: Refresh both release artifacts",
+    "96ddc6dd7 NXVM M5 T594 S163 P3: Publish six PC pairs after rational clock simplification",
+    "362777e64 Shared M5 T594 S163 P2: Simplify clock carry and reuse the scaled interval",
+    "d975e9b19 NXVM M5 T594 S163 P1: Admit clock simplification for full release qualification",
+    "b9f0871f3 NXVM M5 T594 S162 P2: Select exact clock carry simplification after mixed workload trials",
+    "127f3f7f8 NXVM M5 T594 S162 P1: Admit preview stack and rational clock experiments",
+    "8dfdb6379 NXVM M5 T594 S161 P2: Rank shared execution work across six standard-speed releases",
+    "1e7ca36e8 NXVM M5 T594 S161 P1: Admit cross-machine hotspot and stack probe survey"
+  ],
+  "reverse": {
+    "mydeskpro386-x64-2B": {
+      "visible_cost": [
+        60734,
+        120481104106,
+        605156250
+      ],
+      "key_cycles": 122447685872,
+      "defaults_ms": 218,
+      "stable_ms": 60734,
+      "confirmed_ms": 61734,
+      "output": "4df9da93bc1f85fb94fee40e542aa04b5a0a22f3aed90e8efe86767d763cdc5e",
+      "exe": "29e058177bc2958206e1ebeb8ea74b7a2df726ccac102b598a2a63716547679c",
+      "marks": {
+        "KB": [
+          18593,
+          36888489853
+        ],
+        "Setup is determining": [
+          58500,
+          116060056732
+        ],
+        "Welcome to": [
+          60609,
+          120208892213
+        ],
+        "F1": [
+          60703,
+          120387356378
+        ],
+        "To continue Setup, press ENTER.": [
+          60734,
+          120452245342
+        ]
+      }
+    },
+    "mydeskpro386-x64-3A": {
+      "visible_cost": [
+        60844,
+        120053870228,
+        602500000
+      ],
+      "key_cycles": 122042974649,
+      "defaults_ms": 250,
+      "stable_ms": 60844,
+      "confirmed_ms": 61844,
+      "output": "321af9cf2c7439f3d62be0b67faaf0f9b4621db2de9fa9b8fd2b4903215d8877",
+      "exe": "3963a98a0126b0832728a978117b449b6ff54baf1e5fbbd280ff7d0874976451",
+      "marks": {
+        "KB": [
+          18235,
+          36140148237
+        ],
+        "Setup is determining": [
+          58578,
+          115593403649
+        ],
+        "Welcome to": [
+          60735,
+          119808704138
+        ],
+        "F1": [
+          60844,
+          120026445388
+        ],
+        "To continue Setup, press ENTER.": [
+          60844,
+          120026874927
+        ]
+      }
+    }
+  },
+  "obback": {
+    "myob300-x64-rB": {
+      "stable_ms": 61646,
+      "confirmed_ms": 62711,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 61750.0,
+        "cycles": 123281868868
+      },
+      "exe": "d38d255aced9fd664ae9784b39b22fe957ae3dea1770cc01069f0a0c9e969224",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    },
+    "myob300-x64-rA": {
+      "stable_ms": 60665,
+      "confirmed_ms": 61736,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 60828.125,
+        "cycles": 121594895946
+      },
+      "exe": "4ce592315416ddc2de06619675de0f8aa60e8c2d36223a737ded5ae631928f1e",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    }
+  },
+  "paired": {
+    "myob300-x64-cA": {
+      "stable_ms": 56205,
+      "confirmed_ms": 57271,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 56546.875,
+        "cycles": 112710576700
+      },
+      "exe": "4ce592315416ddc2de06619675de0f8aa60e8c2d36223a737ded5ae631928f1e",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    },
+    "myob300-x64-cB": {
+      "stable_ms": 55274,
+      "confirmed_ms": 56348,
+      "dos_ms": null,
+      "signature": [
+        640,
+        480,
+        "35e6ac67",
+        "302f07c5"
+      ],
+      "cost": {
+        "cpu_ms": 55468.75,
+        "cycles": 110772403919
+      },
+      "exe": "d38d255aced9fd664ae9784b39b22fe957ae3dea1770cc01069f0a0c9e969224",
+      "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "inputs": {
+        "ob300-c.img": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "system10-aba-common.bin": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "myob300.cmos": "5eb3ba3c13eff9f1a576ddd932750caea51caa306c73a8c84fc84ed63c68cffa"
+      },
+      "speed": "standard"
+    }
+  },
+  "intervals": "44c7442d305d395e627e55c425d5307e60522973f89e159fbecd4fa8c39cbfcf",
+  "actual": [
+    "ADB rows 851968 identity 425984 zero 359450 one 65222 other 1312",
+    "0 12.05288446866549 [82149375, 79788708, 77781724, 83873515, 82296276, 84533197, 86660937, 81129814, 76871748]",
+    "1 10.158223372239332 [69946223, 62141667, 69046231, 70257397, 71695121, 67626675, 69235850, 70020081, 68871189]",
+    "2 11.185340881347656 [71964976, 70956602, 76236420, 80122634, 79728624, 77908272, 76194307, 76605877, 73060579]",
+    "BDA rows 851968 identity 425984 zero 359450 one 65222 other 1312",
+    "0 12.004153178288387 [84199062, 81817235, 82960347, 83942583, 82036398, 78984715, 72145215, 81505060, 80900275]",
+    "1 10.162704467773438 [69966387, 58892177, 68568988, 69266392, 70153413, 71633852, 70179558, 66768196, 66713103]",
+    "2 11.317153490506685 [61347061, 76129235, 69221076, 74185531, 79441401, 77440209, 78605675, 77134821, 81303671]"
+  ],
+  "rotate": [
+    "DAB rows 851968 identity 425984 zero 359450 one 65222 other 1312",
+    "0 12.066530961256762 [77022042, 80861751, 82737393, 84115031, 81053569, 70888339, 83010439, 82532998, 82242386]",
+    "1 9.439273394071138 [58646272, 61663228, 72094525, 70038244, 62158434, 64335671, 73049608, 65602734, 61857835]",
+    "2 11.090223459097055 [74235429, 64295551, 78100290, 75588124, 74794114, 76222448, 69061001, 77296899, 79148783]",
+    "ABD rows 851968 identity 425984 zero 359450 one 65222 other 1312",
+    "0 12.013817567091722 [77880132, 82815042, 73463574, 77070348, 82440795, 81883105, 75040222, 83872921, 82145380]",
+    "1 10.34365698007437 [70609096, 65039661, 59467427, 72737435, 70499718, 66784362, 68717090, 72147623, 74219667]",
+    "2 11.462934934175932 [66462011, 72924660, 66500734, 78956963, 81728415, 77297099, 78455781, 78128430, 80487902]"
+  ]
+}

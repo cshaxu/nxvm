@@ -2697,3 +2697,13 @@ preview. Select clock D after two million arithmetic checks and six
 paired mixed-domain trials. Removed 66 temporary files (16,724,694
 bytes) after job exit. No production change. S162 automatically
 accepted and closed, T594 open.
+
+## S163 - Simplify rational clock carry
+
+[Decision](../etc/evidence/t594-s163-clock.md) and
+[receipts](../etc/evidence/t594-s163-clock.json). Retain 362777e64.
+All six standard x64 pairs reached matching endpoints. Fewer cycles
+in four fixed replay layouts, mixed startup times. Passed 1,435 units
+and 48 x64 integrations. Published 96ddc6dd7, a5b9c44b7 and 4182ba3b4.
+Removed 161 temporary files (102,548,614 bytes) after job exit.
+Standing automatic acceptance. S163 closed, T594 open.
