@@ -12,22 +12,6 @@
 
 #define X86_NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS 16u
 
-static lib_bool x86_nxvm_machine_display_publish_is_due(x86_nxvm_machine *machine, lib_bool force)
-{
-    lib_u64 now;
-
-    if (machine == LIB_NULL || base_clock_milliseconds(&now) != LIB_STATUS_OK) {
-        return LIB_TRUE;
-    }
-    if (!force && now >= machine->last_display_publish_milliseconds &&
-        now - machine->last_display_publish_milliseconds <
-            X86_NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS) {
-        return LIB_FALSE;
-    }
-    machine->last_display_publish_milliseconds = now;
-    return LIB_TRUE;
-}
-
 static lib_status x86_nxvm_machine_capture_display_snapshot(void *context,
     x86_video_snapshot *out_snapshot)
 {
@@ -37,30 +21,19 @@ static lib_status x86_nxvm_machine_capture_display_snapshot(void *context,
     return x86_nxvm_board_capture_display_snapshot(session->board, out_snapshot);
 }
 
-lib_status x86_nxvm_machine_publish_display(x86_nxvm_machine *machine,
+/* Reserve the full snapshot only when the display needs a capture. */
+static lib_status x86_nxvm_machine_publish_snapshot(x86_nxvm_machine *machine,
     lib_bool force)
 {
-    x86_video_snapshot_observation observation;
-    lib_bool buffer_changed;
-    lib_bool cursor_changed;
+    x86_video_snapshot_observation observation = {0};
     x86_video_snapshot snapshot;
     lib_status status;
 
-    if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (!x86_nxvm_machine_display_publish_is_due(machine, force)) return LIB_STATUS_OK;
-    if (!force && x86_nxvm_board_observe_display_snapshot(machine->board,
-            machine->display_snapshot_generation_valid,
-            machine->display_snapshot_generation, &observation) == LIB_STATUS_OK &&
-        !observation.capture_required) {
-        return LIB_STATUS_OK;
-    }
-    lib_memory_set(&observation, 0, sizeof(observation));
     status = x86_nxvm_board_display_capture_snapshot_from(machine->display_provider, &snapshot);
     if (status == LIB_STATUS_UNSUPPORTED) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) return status;
-    buffer_changed = snapshot.buffer_changed;
-    cursor_changed = snapshot.cursor_changed;
-    if (!force && !buffer_changed && !cursor_changed) return LIB_STATUS_OK;
+    if (!force && !snapshot.buffer_changed && !snapshot.cursor_changed)
+        return LIB_STATUS_OK;
     status = x86_nxvm_machine_frame_validate_source(&snapshot);
     if (status != LIB_STATUS_OK) return status;
     machine->latest_snapshot = snapshot;
@@ -76,6 +49,29 @@ lib_status x86_nxvm_machine_publish_display(x86_nxvm_machine *machine,
         machine->display_snapshot_generation_valid = LIB_FALSE;
     }
     return LIB_STATUS_OK;
+}
+
+lib_status x86_nxvm_machine_publish_display(x86_nxvm_machine *machine,
+    lib_bool force)
+{
+    x86_video_snapshot_observation observation;
+    lib_u64 now;
+
+    if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (base_clock_milliseconds(&now) == LIB_STATUS_OK) {
+        if (!force && now >= machine->last_display_publish_milliseconds &&
+            now - machine->last_display_publish_milliseconds <
+                X86_NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS)
+            return LIB_STATUS_OK;
+        machine->last_display_publish_milliseconds = now;
+    }
+    if (!force && x86_nxvm_board_observe_display_snapshot(machine->board,
+            machine->display_snapshot_generation_valid,
+            machine->display_snapshot_generation, &observation) == LIB_STATUS_OK &&
+        !observation.capture_required) {
+        return LIB_STATUS_OK;
+    }
+    return x86_nxvm_machine_publish_snapshot(machine, force);
 }
 
 void x86_nxvm_machine_bind_display(x86_nxvm_machine *machine)
