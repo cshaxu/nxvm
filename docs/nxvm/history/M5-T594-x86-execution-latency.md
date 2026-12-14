@@ -2611,3 +2611,13 @@ Automatic acceptance under standing approval. S152 closed, T594 open.
 [receipts](../etc/evidence/t594-s153-level.json). Select current level
 delivery, reject edge-only reporting. No production change. Private
 jobs exited and cleanup removed 8 files, 1,028,464 bytes. S153 closed.
+
+## S154 - Direct vertical interrupt delivery
+
+[Analysis](../etc/evidence/t594-s154-level.md) and
+[receipts](../etc/evidence/t594-s154-level.json). Shared 1d0006df0.
+Six standard-speed x64 pairs reached their endpoints. OB300 first-row
+capture difference preserved. Passed 1,435 units and 48 x64 integrations.
+Published ea580eee7, d8c385a75 and 1fa674b89. Verified job exit and
+removed 101 files (28,741,118 bytes). Automatic acceptance under
+standing approval. S154 closed, T594 open.
