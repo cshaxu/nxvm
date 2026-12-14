@@ -811,8 +811,7 @@ static lib_status x86_core_machine_memory_read_routed(x86_core_memory_map *ram, 
         offset = physical;
         goto copy_backing;
     }
-    if (x86_core_machine_memory_page_is_rom(page_route) &&
-        (cpu_access == LIB_FALSE || cpu_access == LIB_TRUE)) {
+    if (x86_core_machine_memory_page_is_rom(page_route)) {
         return x86_core_machine_memory_read_rom_page(ram, page_route, physical,
             destination, byte, observe_only);
     }
@@ -875,6 +874,7 @@ copy_backing:
 lib_status x86_core_machine_memory_read_physical(x86_core_memory_map *ram, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool cpu_access)
 {
+    if (cpu_access != LIB_FALSE && cpu_access != LIB_TRUE) return LIB_STATUS_INVALID_ARGUMENT;
     return x86_core_machine_memory_read_routed(ram, physical, destination, bytes,
         LIB_FALSE, LIB_FALSE, cpu_access);
 }

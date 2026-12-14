@@ -71,6 +71,11 @@ lib_i32 main(void)
         (lib_uptr)&observed, 1u, LIB_TRUE) != LIB_STATUS_OK;
     result |= observed != 0u;
 
+    observed = 0x5au;
+    result |= x86_core_machine_memory_read_physical(&first_memory, 0u,
+        (lib_uptr)&observed, 1u, 2u) != LIB_STATUS_INVALID_ARGUMENT;
+    result |= observed != 0x5au;
+
     x86_core_machine_memory_finalize(&second_memory);
     x86_core_machine_memory_finalize(&first_memory);
     result |= x86_core_machine_memory_read_physical(&first_memory, 0u,
