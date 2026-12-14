@@ -2668,3 +2668,14 @@ measured. Select B for immediate release qualification after the
 controlled display checks and the private OB300 runs. Retain the
 incomplete helper run as a limitation. Removed 83 temporary files (29,274,664 bytes) after job exit.
 No release change. S159 closed under standing approval, T594 open.
+
+## S160 - Defer video stack work until capture
+
+[Decision](../etc/evidence/t594-s160-display.md) and
+[receipts](../etc/evidence/t594-s160-display.json). Retain 64d928b5a.
+All six standard x64 pairs reached matching endpoints. Five shorter
+times and one tie. Passed 1,435 units. First x64 integration 47/48
+with a MyNES runtime event timeout, unchanged repeat 48/48.
+Published 92007e38e, ba1006629 and cd071af81. Removed 99 temporary
+files (27,548,096 bytes) after job exit. Standing automatic acceptance.
+S160 closed, T594 open.
