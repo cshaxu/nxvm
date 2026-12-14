@@ -465,6 +465,10 @@ static lib_i32 neutral_rom_windows(void)
             image, sizeof(image)) != LIB_STATUS_OK ||
         x86_core_machine_register_immutable_rom_mapping(machine, 0x108u,
             image, sizeof(image)) != LIB_STATUS_OK ||
+        x86_core_machine_register_immutable_rom_mapping(machine, 0x200u,
+            image, LIB_SIZE_MAX) != LIB_STATUS_INVALID_ARGUMENT ||
+        x86_core_machine_register_immutable_rom_mapping_alias(machine, 0x101u,
+            0x200u, LIB_SIZE_MAX) != LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_machine_immutable_rom_mapping_contains(LIB_NULL, 0x100u, 1u) ||
         x86_core_machine_immutable_rom_mapping_contains(machine, 0x100u, 0u) ||
         x86_core_machine_immutable_rom_mapping_contains(machine, LIB_UINT32_MAX, 2u) ||
@@ -479,7 +483,7 @@ static lib_i32 neutral_rom_windows(void)
         !x86_core_machine_immutable_rom_mapping_contains(machine, 0x20006u, 2u) ||
         x86_core_machine_immutable_rom_mapping_contains(machine, 0x20008u, 1u) ||
         x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
-            0x20000u, (lib_uptr)observed, 2u) != LIB_STATUS_OK ||
+            0x20000u, (lib_uptr)observed, 2u, LIB_FALSE) != LIB_STATUS_OK ||
         observed[0] != 0x33u || observed[1] != 0x44u) goto done;
     while (machine->immutable_rom_mapping_count <
             X86_CORE_MACHINE_IMMUTABLE_ROM_MAPPING_CAPACITY - 1u) {

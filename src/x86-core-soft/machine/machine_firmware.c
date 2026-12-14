@@ -86,8 +86,8 @@ lib_status x86_core_machine_firmware_register_immutable_rom(
             LIB_STATUS_INVALID_STATE);
     }
     return x86_core_machine_firmware_operation_result(firmware,
-        x86_core_machine_register_immutable_rom_mapping_from_firmware(firmware->machine,
-            physical_start, image, bytes));
+        x86_core_machine_install_rom(firmware->machine, physical_start, bytes,
+            X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, image, 0u, LIB_TRUE));
 }
 
 lib_status x86_core_machine_firmware_register_immutable_rom_alias(
@@ -99,8 +99,8 @@ lib_status x86_core_machine_firmware_register_immutable_rom_alias(
             LIB_STATUS_INVALID_STATE);
     }
     return x86_core_machine_firmware_operation_result(firmware,
-        x86_core_machine_register_immutable_rom_mapping_alias_from_firmware(
-            firmware->machine, source_start, physical_start, bytes));
+        x86_core_machine_install_rom(firmware->machine, physical_start, bytes,
+            X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL, source_start, LIB_TRUE));
 }
 
 lib_status x86_core_machine_firmware_memory_read(

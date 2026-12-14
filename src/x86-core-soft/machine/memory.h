@@ -128,9 +128,8 @@ lib_status x86_core_machine_memory_inspect_physical(t_ram *ram, lib_u32 physical
  * configured address-line decoding.  This route accepts only an already-registered
  * immutable/device provider at the raw physical address; it never falls back
  * to RAM or changes ordinary memory-access semantics. */
-lib_status x86_core_machine_memory_read_reset_physical(t_ram *ram,
-    lib_u32 physical, lib_uptr destination,
-    lib_uptr size);
+lib_status x86_core_machine_memory_read_reset_physical(const t_ram *ram,
+    lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only);
 lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
     lib_uptr source, lib_uptr size, lib_bool cpu_access);
 lib_status x86_core_machine_memory_query_physical(const t_ram *ram,

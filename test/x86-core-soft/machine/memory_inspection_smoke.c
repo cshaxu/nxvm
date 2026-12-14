@@ -623,9 +623,14 @@ lib_i32 main(void)
         machine->executor_cpu_execution, &lexeme) || !lexeme.available ||
         lexeme.byte_count != 1u || probe.reads != 0u || probe.parity != 0u;
     failed |= x86_core_machine_memory_read_reset_physical(memory, 0xfffffff0u,
-        (lib_uptr)bytes, 1u) != LIB_STATUS_OK || bytes[0] != 0x90u || probe.reads != 1u;
+        (lib_uptr)bytes, 1u, LIB_FALSE) != LIB_STATUS_OK || bytes[0] != 0x90u || probe.reads != 1u;
     probe.reads = 0u;
     probe.status = LIB_STATUS_IO_ERROR;
+    failed |= x86_core_machine_cpu_bus.read_memory(machine, 0xfffffff0u, bytes, 1u,
+        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH, LIB_FALSE, LIB_TRUE, 0u) !=
+        LIB_STATUS_IO_ERROR || probe.reads != 1u ||
+        machine->transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
+    probe.reads = 0u;
     failed |= x86_core_machine_memory_inspect_physical(memory, 0x1001u,
         (lib_uptr)bytes, 1u, LIB_FALSE) != LIB_STATUS_IO_ERROR || probe.reads != 0u;
     failed |= x86_core_cpu_execution_preview_lexeme(

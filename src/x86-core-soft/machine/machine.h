@@ -141,12 +141,9 @@ void x86_core_machine_retirement_observation_capture_eligibility_key(
     x86_core_machine *machine);
 void x86_core_machine_retirement_observation_publish(x86_core_machine *machine,
     lib_u64 source_ticks);
-lib_status x86_core_machine_register_immutable_rom_mapping_from_firmware(
-    x86_core_machine *machine, lib_u32 physical_start, const lib_u8 *image,
-    lib_size bytes);
-lib_status x86_core_machine_register_immutable_rom_mapping_alias_from_firmware(
-    x86_core_machine *machine, lib_u32 source_start,
-    lib_u32 physical_start, lib_size bytes);
+lib_status x86_core_machine_install_rom(x86_core_machine *machine,
+    lib_u32 physical_start, lib_size bytes, x86_core_machine_memory_provider_mode mode,
+    const lib_u8 *image, lib_u32 source_start, lib_bool firmware_call);
 void x86_core_machine_rollback_immutable_rom_mappings(x86_core_machine *machine,
     lib_size mapping_count);
 lib_status x86_core_machine_port_read_byte(x86_core_machine *machine,

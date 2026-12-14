@@ -105,7 +105,7 @@ static lib_i32 reset_window_segments(lib_u32 target, lib_u32 mode)
                 target + 0xfff0u, 1u)) goto done;
     } else {
         if (x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
-                target + 0xfff0u, (lib_uptr)&byte, 1u) != LIB_STATUS_OK ||
+                target + 0xfff0u, (lib_uptr)&byte, 1u, LIB_FALSE) != LIB_STATUS_OK ||
             byte != (mode == 2u ? 0xccu : 0xeau)) goto done;
         if (mode == 1u &&
             (!x86_core_machine_immutable_rom_mapping_contains(machine,

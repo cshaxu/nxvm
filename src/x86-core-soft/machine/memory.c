@@ -388,65 +388,6 @@ static lib_status x86_core_machine_memory_resolve_span(t_ram *ram,
     return LIB_STATUS_OK;
 }
 
-/* Reset-cache fetches use the CPU's architected high reset address before the
- * board has an opportunity to apply address-line decoding.  A present provider is the
- * sole ROM owner; no provider disposition leaves the caller free to use its
- * ordinary explicit backing-memory reset route. */
-static lib_status x86_core_machine_memory_reset_provider_resolve(const t_ram *ram,
-    lib_u32 physical, lib_uptr bytes,
-    const x86_core_machine_memory_device_provider **out_provider)
-{
-    lib_uptr index;
-    lib_status status;
-
-    if (ram == LIB_NULL || out_provider == LIB_NULL || bytes == 0u) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    /* An alias is deliberately an ordinary-route overlay.  At reset it is the
-     * architected ROM source, so examine such providers first rather than
-     * letting an unpopulated-memory fallback hide the CPU reset vector. */
-    for (index = 0u; index < ram->connect.device_provider_count; ++index) {
-        const x86_core_machine_memory_device_provider *provider =
-            &ram->connect.device_providers[index];
-
-        if (provider->fallback || !provider->overlay ||
-            physical < provider->physical_start ||
-            (lib_u64)physical - provider->physical_start + bytes >
-                provider->bytes) continue;
-        status = provider->query(provider->owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ);
-        if (status == LIB_STATUS_OK) {
-            *out_provider = provider;
-            return LIB_STATUS_OK;
-        }
-        if (status != LIB_STATUS_UNSUPPORTED) {
-            x86_core_machine_memory_note_provider_failure(provider, physical, bytes,
-                X86_CORE_MACHINE_MEMORY_ACCESS_READ, status);
-            return status;
-        }
-    }
-    for (index = 0u; index < ram->connect.device_provider_count; ++index) {
-        const x86_core_machine_memory_device_provider *provider =
-            &ram->connect.device_providers[index];
-
-        if (provider->fallback || provider->overlay ||
-            physical < provider->physical_start ||
-            (lib_u64)physical - provider->physical_start + bytes >
-                provider->bytes) continue;
-        status = provider->query(provider->owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ);
-        if (status == LIB_STATUS_OK) {
-            *out_provider = provider;
-            return LIB_STATUS_OK;
-        }
-        if (status != LIB_STATUS_UNSUPPORTED) {
-            x86_core_machine_memory_note_provider_failure(provider, physical, bytes,
-                X86_CORE_MACHINE_MEMORY_ACCESS_READ, status);
-            return status;
-        }
-    }
-    return LIB_STATUS_UNSUPPORTED;
-}
 /* Allocates one core-owned RAM backing. Callers retain the t_ram, never backing. */
 static lib_status x86_core_machine_memory_allocate_for_with_test(t_ram *ram,
     lib_size bytes, x86_core_machine_memory_test_allocation *test_allocation)
@@ -806,50 +747,53 @@ lib_status x86_core_machine_memory_read_instruction_physical(t_ram *ram,
         LIB_FALSE, LIB_TRUE, LIB_TRUE);
 }
 
+/* Reset bypasses ordinary address decoding. Test overlays before ordinary
+ * devices, preserving registration order in both groups. Only a declined
+ * query can move to another provider. */
+lib_status x86_core_machine_memory_read_reset_physical(const t_ram *ram,
+    lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
+{
+    if (ram == LIB_NULL || destination == 0u || bytes == 0u)
+        return LIB_STATUS_INVALID_ARGUMENT;
+
+    for (lib_u8 pass = 0u; pass < 2u; ++pass) {
+        const lib_bool overlay = pass == 0u;
+
+        for (lib_size index = 0u; index < ram->connect.device_provider_count; ++index) {
+            const x86_core_machine_memory_device_provider *provider =
+                &ram->connect.device_providers[index];
+
+            if (provider->fallback || provider->overlay != overlay ||
+                physical < provider->physical_start) continue;
+            const lib_size offset = physical - provider->physical_start;
+            if (offset > provider->bytes || bytes > provider->bytes - offset) continue;
+
+            lib_status status = provider->query(provider->owner, physical, bytes,
+                X86_CORE_MACHINE_MEMORY_ACCESS_READ);
+            if (status == LIB_STATUS_UNSUPPORTED) continue;
+            if (status == LIB_STATUS_OK)
+                status = provider->read(provider->owner, physical, destination, bytes,
+                    observe_only);
+            x86_core_machine_memory_note_provider_failure(provider, physical, bytes,
+                X86_CORE_MACHINE_MEMORY_ACCESS_READ, status);
+            return status;
+        }
+    }
+    return LIB_STATUS_UNSUPPORTED;
+}
+
 lib_status x86_core_machine_memory_inspect_physical(t_ram *ram, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool reset_fetch)
 {
-    const x86_core_machine_memory_device_provider *provider;
-    lib_status status;
-
-    if (ram == LIB_NULL || destination == 0u || bytes == 0u)
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (reset_fetch) {
-        status = x86_core_machine_memory_reset_provider_resolve(ram, physical,
-            bytes, &provider);
-        if (status == LIB_STATUS_OK) {
-            status = provider->read(provider->owner, physical, destination,
-                bytes, LIB_TRUE);
-            if (status != LIB_STATUS_UNSUPPORTED)
-                x86_core_machine_memory_note_provider_failure(provider, physical, bytes,
-                    X86_CORE_MACHINE_MEMORY_ACCESS_READ, status);
-        }
+        lib_status status = x86_core_machine_memory_read_reset_physical(ram,
+            physical, destination, bytes, LIB_TRUE);
         if (status != LIB_STATUS_UNSUPPORTED) return status;
     }
     return x86_core_machine_memory_read_routed(ram, physical, destination, bytes,
         LIB_TRUE, LIB_FALSE, LIB_TRUE);
 }
 
-lib_status x86_core_machine_memory_read_reset_physical(t_ram *ram,
-    lib_u32 physical, lib_uptr destination,
-    lib_uptr bytes)
-{
-    const x86_core_machine_memory_device_provider *provider;
-    lib_status status;
-
-    if (ram == LIB_NULL || destination == 0u || bytes == 0u) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    status = x86_core_machine_memory_reset_provider_resolve(ram, physical, bytes,
-        &provider);
-    if (status != LIB_STATUS_OK) return status;
-    status = provider->read(provider->owner, physical, destination, bytes,
-        LIB_FALSE);
-    if (status != LIB_STATUS_UNSUPPORTED)
-        x86_core_machine_memory_note_provider_failure(provider, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, status);
-    return status;
-}
 static void x86_core_machine_memory_snoop_written(t_ram *ram, lib_u32 physical,
     lib_u32 decoded, lib_size bytes)
 {

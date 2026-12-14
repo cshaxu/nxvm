@@ -143,7 +143,7 @@ static lib_i32 run_case(lib_u32 mode)
         machine->executor_memory.connect.device_provider_count != 3u;
     observed = 0u;
     failed |= x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
-        0xfffffff0u, (lib_uptr)&observed, 1u) != LIB_STATUS_OK ||
+        0xfffffff0u, (lib_uptr)&observed, 1u, LIB_FALSE) != LIB_STATUS_OK ||
         observed != 0xeau;
     x86_core_machine_destroy(machine);
     return failed || probe.finalized != 1u;

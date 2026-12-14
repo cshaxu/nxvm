@@ -69,16 +69,17 @@ static lib_status x86_core_machine_cpu_bus_read_memory(void *opaque,
         if (observe_only)
             return x86_core_machine_memory_inspect_physical(&machine->executor_memory,
                 address, (lib_uptr)destination, bytes, reset_fetch);
-        status = reset_fetch ?
-            x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
-                address, (lib_uptr)destination, bytes) :
-            (access == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-             access == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) ?
-            x86_core_machine_memory_read_instruction_physical(&machine->executor_memory,
-                address, (lib_uptr)destination, bytes) :
-            x86_core_machine_memory_read_physical(&machine->executor_memory,
-                address, (lib_uptr)destination, bytes, LIB_TRUE);
-        if (status == LIB_STATUS_UNSUPPORTED) {
+        if (reset_fetch) {
+            status = x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
+                address, (lib_uptr)destination, bytes, LIB_FALSE);
+            if (status == LIB_STATUS_UNSUPPORTED)
+                status = x86_core_machine_memory_read_physical(&machine->executor_memory,
+                    address, (lib_uptr)destination, bytes, LIB_TRUE);
+        } else if (access == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
+                access == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) {
+            status = x86_core_machine_memory_read_instruction_physical(&machine->executor_memory,
+                address, (lib_uptr)destination, bytes);
+        } else {
             status = x86_core_machine_memory_read_physical(&machine->executor_memory,
                 address, (lib_uptr)destination, bytes, LIB_TRUE);
         }
