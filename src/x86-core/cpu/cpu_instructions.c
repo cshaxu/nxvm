@@ -3246,6 +3246,43 @@ static void _kdf_code(x86_core_cpu_execution_context *context, lib_uptr rdata, l
     CPU_TRACE_CHECK_RETURN(_kdf_skip(context, byte));
     CPU_TRACE_CALL_END;
 }
+/* ModR/M register numbers follow encoding order, not CPU image order.
+ * Word and dword registers share an address. Byte codes 4..7 name AH..BH. */
+static lib_uptr _kdf_gpr(t_cpu_data *cpu, lib_u8 code, lib_u8 width)
+{
+    static const lib_u8 wide[] = {
+        lib_offsetof(t_cpu_data, eax), lib_offsetof(t_cpu_data, ecx),
+        lib_offsetof(t_cpu_data, edx), lib_offsetof(t_cpu_data, ebx),
+        lib_offsetof(t_cpu_data, esp), lib_offsetof(t_cpu_data, ebp),
+        lib_offsetof(t_cpu_data, esi), lib_offsetof(t_cpu_data, edi)
+    };
+    static const lib_u8 bytes[] = {
+        lib_offsetof(t_cpu_data, al), lib_offsetof(t_cpu_data, cl),
+        lib_offsetof(t_cpu_data, dl), lib_offsetof(t_cpu_data, bl),
+        lib_offsetof(t_cpu_data, ah), lib_offsetof(t_cpu_data, ch),
+        lib_offsetof(t_cpu_data, dh), lib_offsetof(t_cpu_data, bh)
+    };
+
+    return (lib_uptr)cpu + (width == 1u ? bytes[code] : wide[code]);
+}
+
+static void _kdf_modrm_register(x86_core_cpu_execution_context *context,
+    lib_u8 code, lib_u8 width, lib_uptr *reference, lib_u64 *value)
+{
+    const lib_uptr address = _kdf_gpr(&cpu_state.data, code, width);
+
+    /* These destinations are decoded operands, never architectural writes. */
+    switch (width) {
+    case 1u: lib_memory_copy(value, (const void *)address, 1u); break;
+    case 2u: lib_memory_copy(value, (const void *)address, 2u); break;
+    case 4u: lib_memory_copy(value, (const void *)address, 4u); break;
+    default:
+        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(width));
+        return;
+    }
+    *reference = address;
+}
+
 static void _kdf_modrm_with_mod_quirk(x86_core_cpu_execution_context *context, lib_u8 regbyte, lib_u8 rmbyte, lib_u8 ignore_mod)
 {
     lib_i8 disp8;
@@ -3625,231 +3662,17 @@ static void _kdf_modrm_with_mod_quirk(x86_core_cpu_execution_context *context, l
         instruction_state.data.timing_ea_base_mask = has_base ?
             (lib_u8)(1u << base) : 0u;
     }
-    if (_GetModRM_MOD(modrm) == 3 || ignore_mod)
-    {
-        CPU_TRACE_BLOCK_BEGIN("ModRM_MOD(3)");
+    if (ignore_mod || _GetModRM_MOD(modrm) == 3u) {
         instruction_state.data.flagMem = LIB_FALSE;
-        switch (rmbyte)
-        {
-        case 1:
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.al);
-                break;
-            case 1:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.cl);
-                break;
-            case 2:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.dl);
-                break;
-            case 3:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.bl);
-                break;
-            case 4:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.ah);
-                break;
-            case 5:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.ch);
-                break;
-            case 6:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.dh);
-                break;
-            case 7:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.bh);
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 2:
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.ax);
-                break;
-            case 1:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.cx);
-                break;
-            case 2:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.dx);
-                break;
-            case 3:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.bx);
-                break;
-            case 4:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.sp);
-                break;
-            case 5:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.bp);
-                break;
-            case 6:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.si);
-                break;
-            case 7:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.di);
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 4:
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.eax);
-                break;
-            case 1:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.ecx);
-                break;
-            case 2:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.edx);
-                break;
-            case 3:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.ebx);
-                break;
-            case 4:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.esp);
-                break;
-            case 5:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.ebp);
-                break;
-            case 6:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.esi);
-                break;
-            case 7:
-                instruction_state.data.rrm = (lib_uptr)(&cpu_state.data.edi);
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        default:
-            CPU_TRACE_BLOCK_BEGIN("rmbyte");
-            CPU_TRACE_CHECK_RETURN(_SetExcept_CE(rmbyte));
-            CPU_TRACE_BLOCK_END;
-            break;
-        }
-        CPU_TRACE_CHECK_RETURN(_kma_read_ref(context, instruction_state.data.rrm, X86_CPU_REFERENCE_OF(instruction_state.data.crm), rmbyte));
-        CPU_TRACE_BLOCK_END;
+        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, _GetModRM_RM(modrm), rmbyte,
+            &instruction_state.data.rrm, &instruction_state.data.crm));
     }
-    if (!regbyte)
-    {
-        /* reg is operation or segment */
+    if (regbyte == 0u) {
         instruction_state.data.cr = _GetModRM_REG(modrm);
+    } else {
+        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, _GetModRM_REG(modrm), regbyte,
+            &instruction_state.data.rr, &instruction_state.data.cr));
     }
-    else
-    {
-        switch (regbyte)
-        {
-        case 1:
-            switch (_GetModRM_REG(modrm))
-            {
-            case 0:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.al);
-                break;
-            case 1:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.cl);
-                break;
-            case 2:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.dl);
-                break;
-            case 3:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.bl);
-                break;
-            case 4:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.ah);
-                break;
-            case 5:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.ch);
-                break;
-            case 6:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.dh);
-                break;
-            case 7:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.bh);
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 2:
-            switch (_GetModRM_REG(modrm))
-            {
-            case 0:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.ax);
-                break;
-            case 1:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.cx);
-                break;
-            case 2:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.dx);
-                break;
-            case 3:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.bx);
-                break;
-            case 4:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.sp);
-                break;
-            case 5:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.bp);
-                break;
-            case 6:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.si);
-                break;
-            case 7:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.di);
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 4:
-            switch (_GetModRM_REG(modrm))
-            {
-            case 0:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.eax);
-                break;
-            case 1:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.ecx);
-                break;
-            case 2:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.edx);
-                break;
-            case 3:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.ebx);
-                break;
-            case 4:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.esp);
-                break;
-            case 5:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.ebp);
-                break;
-            case 6:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.esi);
-                break;
-            case 7:
-                instruction_state.data.rr = (lib_uptr)(&cpu_state.data.edi);
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        default:
-            CPU_TRACE_BLOCK_BEGIN("regbyte");
-            CPU_TRACE_CHECK_RETURN(_SetExcept_CE(regbyte));
-            CPU_TRACE_BLOCK_END;
-            break;
-        }
-        CPU_TRACE_CHECK_RETURN(_kma_read_ref(context, instruction_state.data.rr, X86_CPU_REFERENCE_OF(instruction_state.data.cr), regbyte));
-    }
-    CPU_TRACE_CALL_END;
 }
 static void _kdf_modrm(x86_core_cpu_execution_context *context,
     lib_u8 regbyte, lib_u8 rmbyte)
