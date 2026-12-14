@@ -46,7 +46,7 @@ get_filename_component(compiler_name "${compiler}" NAME)
 string(TOLOWER "${compiler_name}" compiler_name)
 set(objects
     "src/x86-core-soft/CMakeFiles/x86-core-soft-cpu.dir/cpu/cpu_instructions.c.obj"
-    "src/x86-core-soft/CMakeFiles/x86-core-machine.dir/machine/memory.c.obj")
+    "src/x86-core-base/CMakeFiles/x86-core-base.dir/machine/memory.c.obj")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --target x86-core-machine --parallel 8
     WORKING_DIRECTORY "${repository}" TIMEOUT 1200 COMMAND_ERROR_IS_FATAL ANY)

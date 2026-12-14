@@ -31,10 +31,10 @@ Preview borrows the live cache read-only. TR6/TR7 access that same owner, with
 AMD family applicability and unsourced replacement choices are L2, not a
 new silicon-exact cycle or replacement claim.
 
-Only Lib Types and this package are allowed dependencies. CPU may consume FPU's
+This package depends on Lib Types and X86 Core Base. CPU may consume FPU's
 public interface; FPU does not depend on CPU. Machine consumes their public
-contracts and owns the single guest timeline, bus transactions, memory/port
-routes, bounded execution, lifecycle and copied observation. CPU/FPU never
+contracts and owns the single guest timeline, bus transactions,
+map admission, cache invalidation, bounded execution, lifecycle and copied observation. CPU/FPU never
 depend on Machine. All existing CPU families, timing
 tables, grade restrictions and narrow instruction-file warning exceptions are
 preserved. Extraction does not qualify a new CPU or open production admission.

@@ -1,20 +1,11 @@
-/* Copyright 2012-2014 Neko. */
+#ifndef X86_CORE_MEMORY_H
+#define X86_CORE_MEMORY_H
 
-#ifndef X86_CORE_MACHINE_MEMORY_H
-#define X86_CORE_MACHINE_MEMORY_H
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-#include "lib/types/types_interface.h"
-
-
-#include "x86-core-base/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_map_interface.h"
 
 typedef struct x86_core_machine_memory_test_allocation
     x86_core_machine_memory_test_allocation;
 
-#define X86_CORE_MACHINE_DEVICE_RAM "Unknown Random-access Memory"
 #define X86_CORE_MACHINE_MEMORY_PAGE_PROOF_CAPACITY 16u
 
 typedef struct {
@@ -44,7 +35,6 @@ typedef struct {
 #define X86_CORE_MACHINE_MEMORY_MAPPING_CAPACITY 4u
 #define X86_CORE_MACHINE_MEMORY_WRITE_OBSERVER_CAPACITY 4u
 #define X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY 12u
-#define X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT 64u
 
 typedef struct {
     lib_u32 physical_start;
@@ -71,10 +61,10 @@ typedef struct {
 } x86_core_machine_memory_device_provider;
 
 typedef struct {
+    void *allocation;
     lib_uptr backing;
     lib_uptr parity;
     lib_uptr installed_bytes;
-    lib_uptr backing_capacity;
     lib_uptr parity_bytes;
     x86_core_machine_memory_parity_fault_observer parity_fault;
     void *parity_owner;
@@ -96,12 +86,22 @@ typedef struct {
     lib_u64 raw_provider_mask;
 } t_ram_connect;
 
-typedef struct t_ram {
+typedef struct x86_core_machine_immutable_rom_mapping {
+    lib_u32 physical_start;
+    lib_size bytes;
+    lib_u8 *image;
+    void *allocation;
+} x86_core_machine_immutable_rom_mapping;
+
+struct x86_core_memory_map {
     t_ram_data data;
     t_ram_connect connect;
-} t_ram;
+    x86_core_machine_immutable_rom_mapping
+        immutable_rom_mappings[X86_CORE_MACHINE_IMMUTABLE_ROM_MAPPING_CAPACITY];
+    lib_size immutable_rom_mapping_count;
+};
 
-static inline void x86_core_machine_memory_clear_page_routes(t_ram *ram)
+static inline void x86_core_machine_memory_clear_page_routes(x86_core_memory_map *ram)
 {
     lib_memory_set(ram->data.page_route_keys, 0u, sizeof(ram->data.page_route_keys));
 }
@@ -112,71 +112,31 @@ struct x86_core_machine_memory_test_allocation {
     lib_size attempts;
 };
 
+lib_u8 *x86_core_memory_allocate_pages(lib_size bytes, void **allocation);
+void x86_core_machine_memory_finalize(x86_core_memory_map *ram);
 
-
-lib_status x86_core_machine_memory_read_physical(t_ram *ram, lib_u32 physical,
-    lib_uptr destination, lib_uptr size, lib_bool cpu_access);
-/* CPU instruction fetches select a provider's optional immutable executable
- * source.  Providers without one retain ordinary read behavior. */
-lib_status x86_core_machine_memory_read_instruction_physical(t_ram *ram,
-    lib_u32 physical, lib_uptr destination, lib_uptr size);
-/* Same physical route and bytes, without device or parity side effects.
- * reset_fetch first selects the architected reset alias, as CPU fetch does. */
-lib_status x86_core_machine_memory_inspect_physical(t_ram *ram, lib_u32 physical,
-    lib_uptr destination, lib_uptr size, lib_bool reset_fetch);
-/* CPU reset-cache fetches are the one architectural access which precedes
- * configured address-line decoding.  This route accepts only an already-registered
- * immutable/device provider at the raw physical address; it never falls back
- * to RAM or changes ordinary memory-access semantics. */
-lib_status x86_core_machine_memory_read_reset_physical(const t_ram *ram,
-    lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only);
-lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
-    lib_uptr source, lib_uptr size, lib_bool cpu_access);
-lib_status x86_core_machine_memory_query_physical(const t_ram *ram,
-    lib_u32 physical, lib_uptr size,
-    x86_core_machine_memory_access access, x86_core_machine_memory_route *out_route,
-    lib_bool cpu_access);
-lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
-    lib_u32 physical, lib_bool reset_fetch, lib_bool check_fill,
-    lib_u32 *out_address, lib_bool *out_fill_enabled);
-lib_status x86_core_machine_memory_initialize_for(t_ram *ram, lib_size bytes,
-    x86_core_machine_memory_test_allocation *test_allocation);
-void x86_core_machine_memory_reset(t_ram *ram);
-void x86_core_machine_memory_finalize(t_ram *ram);
-
-
-lib_status x86_core_machine_memory_allocate_for(t_ram *ram, lib_size bytes);
-lib_status x86_core_machine_memory_enable_parity(t_ram *ram, lib_size bytes,
+lib_status x86_core_machine_memory_enable_parity(x86_core_memory_map *ram, lib_size bytes,
     x86_core_machine_memory_parity_fault_observer fault, void *owner);
-void x86_core_machine_memory_release_parity(t_ram *ram);
-lib_status x86_core_machine_memory_register_mapping(t_ram *ram,
+
+void x86_core_machine_memory_release_parity(x86_core_memory_map *ram);
+
+lib_status x86_core_machine_memory_register_mapping(x86_core_memory_map *ram,
     lib_u32 physical_start,
     lib_u32 backing_start, lib_size bytes, lib_u8 selected);
-lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
+
+lib_status x86_core_machine_memory_register_write_observer(x86_core_memory_map *ram,
     x86_core_machine_memory_write_observer callback, void *owner);
-lib_status x86_core_machine_memory_register_device_route(t_ram *ram,
+
+lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ram,
     const x86_core_machine_memory_device_route *route, void *owner);
-/* Complete a proven instruction span without omitted side effects, or leave its bytes untouched. */
-lib_bool x86_core_machine_memory_read_prefetch_span(t_ram *ram, lib_u32 physical,
-    lib_uptr destination, lib_u8 bytes, lib_bool observe_only);
 
 /* For a span already admitted by immutable ROM geometry. */
 lib_status x86_core_machine_rom_mapping_read(void *owner,
     lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only);
+
 lib_bool x86_core_machine_rom_mapping_proves_read_span(
     const x86_core_machine_memory_device_provider *provider, lib_u32 physical, lib_size bytes);
-void x86_core_machine_memory_order_devices(t_ram *ram);
-void x86_core_machine_memory_freeze_mappings(t_ram *ram);
-/* Exclusive construction/teardown only; remove this owner's device routes and
- * write observers before destroying the callback context. */
-void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner);
-lib_status x86_core_machine_memory_read_real_from(t_ram *ram, lib_u16 segment,
-    lib_u16 offset, void *out_data, lib_size size);
-lib_status x86_core_machine_memory_write_real_to(t_ram *ram, lib_u16 segment,
-    lib_u16 offset, const void *in_data, lib_size size);
 
-#ifdef __cplusplus
-}/*_EOCD_*/
-#endif
+void x86_core_machine_memory_order_devices(x86_core_memory_map *ram);
 
 #endif

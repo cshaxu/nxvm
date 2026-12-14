@@ -1,10 +1,4 @@
-/* Copyright 2012-2014 Neko. */
-
-#include "lib/types/types_interface.h"
-
-
-
-#include "x86-core-soft/machine/memory.h"
+#include "x86-core-base/machine/memory.h"
 
 #define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_BITS 8u
@@ -22,7 +16,7 @@ x86_core_machine_memory_cached_route_page(const t_ram_data *cache, lib_u32 key)
 }
 
 /* Index only registration geometry. Live acceptance stays with the provider. */
-static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,
+static lib_u64 x86_core_machine_memory_index_page(const x86_core_memory_map *ram,
     t_ram_data *cache, lib_u32 key)
 {
     const lib_u64 first = (lib_u64)(key - 1u) << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
@@ -42,7 +36,7 @@ static lib_u64 x86_core_machine_memory_index_page(const t_ram *ram,
 
 /* Only registration geometry is indexed. Cross-page spans and unfrozen
  * registrations still admit the complete ordered set. */
-static lib_u64 x86_core_machine_memory_route_candidates(const t_ram *ram,
+static lib_u64 x86_core_machine_memory_route_candidates(const x86_core_memory_map *ram,
     t_ram_data *cache, lib_u32 physical, lib_uptr bytes)
 {
     if (ram->connect.mappings_frozen &&
@@ -72,7 +66,7 @@ static lib_uptr x86_core_machine_memory_first_candidate(lib_u64 candidates)
 #endif
 }
 
-static lib_u32 x86_core_machine_memory_decode_address(const t_ram *ram,
+static lib_u32 x86_core_machine_memory_decode_address(const x86_core_memory_map *ram,
     lib_u32 offset)
 {
     if (ram->data.address_clear_mask == 0u ||
@@ -83,7 +77,7 @@ static lib_u32 x86_core_machine_memory_decode_address(const t_ram *ram,
 
 /* A contiguous host copy is valid only while every guest address decodes to
  * the next backing byte. In particular, A20 can wrap inside one access. */
-static lib_bool x86_core_machine_memory_crosses_decode(const t_ram *ram,
+static lib_bool x86_core_machine_memory_crosses_decode(const x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr bytes)
 {
     const lib_u32 mask = ram->data.address_clear_mask;
@@ -101,7 +95,7 @@ static lib_bool x86_core_machine_memory_crosses_decode(const t_ram *ram,
             last > ram->connect.address_decode.last));
 }
 
-static lib_status x86_core_machine_memory_offset(const t_ram *ram,
+static lib_status x86_core_machine_memory_offset(const x86_core_memory_map *ram,
     lib_u32 physical, lib_u32 decoded, lib_size size, lib_size *out_offset)
 {
     lib_size offset;
@@ -147,7 +141,7 @@ static void x86_core_machine_memory_note_provider_failure(
 /* Resolve one frozen physical route.  A provider may decline a range with
  * LIB_STATUS_UNSUPPORTED so a lower registered provider or ordinary RAM owns
  * it; any other query result is terminal. */
-static lib_status x86_core_machine_memory_route_resolve(const t_ram *ram,
+static lib_status x86_core_machine_memory_route_resolve(const x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr bytes,
     x86_core_machine_memory_access access, lib_bool notify_failure,
     const x86_core_machine_memory_device_provider **out_provider,
@@ -262,7 +256,7 @@ query_proved_span:
     return LIB_STATUS_OK;
 }
 
-static lib_bool x86_core_machine_memory_has_alias_overlap(const t_ram *ram,
+static lib_bool x86_core_machine_memory_has_alias_overlap(const x86_core_memory_map *ram,
     lib_u32 physical, lib_u64 end, lib_bool selected_only)
 {
     for (lib_uptr index = 0u; index < ram->connect.mapping_count; ++index) {
@@ -277,7 +271,7 @@ static lib_bool x86_core_machine_memory_has_alias_overlap(const t_ram *ram,
 
 /* A contiguous ordinary backing range must exclude aliases and device
  * windows, and must preserve the physical addresses of all bytes. */
-static lib_bool x86_core_machine_memory_is_plain_span(const t_ram *ram,
+static lib_bool x86_core_machine_memory_is_plain_span(const x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr bytes, lib_bool check_aliases)
 {
     const lib_u64 end = (lib_u64)physical + bytes;
@@ -334,7 +328,7 @@ static lib_bool x86_core_machine_memory_higher_provider(
 
 /* Compare byte routes only when registered geometry could split a span.
  * Keep the selected span's provider until a higher partial claim is proven. */
-static lib_status x86_core_machine_memory_resolve_span(t_ram *ram,
+static lib_status x86_core_machine_memory_resolve_span(x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access,
     const x86_core_machine_memory_device_provider **provider_route, lib_u32 *out_provider_physical,
     lib_size *out_offset, lib_bool cpu_access, lib_bool *out_split)
@@ -388,25 +382,16 @@ static lib_status x86_core_machine_memory_resolve_span(t_ram *ram,
     return LIB_STATUS_OK;
 }
 
-/* Allocates one core-owned RAM backing. Callers retain the t_ram, never backing. */
-static lib_status x86_core_machine_memory_allocate_for_with_test(t_ram *ram,
-    lib_size bytes, x86_core_machine_memory_test_allocation *test_allocation)
+/* Page placement is shared by RAM and original ROM images. Aliases
+ * borrow a slice and never acquire the owning allocation. */
+lib_u8 *x86_core_memory_allocate_pages(lib_size bytes, void **allocation)
 {
-    void *backing;
+    const lib_uptr mask = X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u;
 
-    if (ram == LIB_NULL || bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    if (test_allocation != LIB_NULL) {
-        ++test_allocation->attempts;
-        if (test_allocation->fail) return LIB_STATUS_NO_MEMORY;
-    }
-    backing = lib_allocate_zero(1u, bytes);
-    if (backing == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    lib_release((void *)ram->connect.backing);
-    ram->connect.backing = (lib_uptr)backing;
-    x86_core_machine_memory_clear_page_routes(ram);
-    ram->connect.installed_bytes = bytes;
-    ram->connect.backing_capacity = bytes;
-    return LIB_STATUS_OK;
+    if (bytes > LIB_SIZE_MAX - mask) return LIB_NULL;
+    *allocation = lib_allocate_zero(1u, bytes + mask);
+    if (*allocation == LIB_NULL) return LIB_NULL;
+    return (lib_u8 *)((lib_pointer_to_uptr(*allocation) + mask) & ~mask);
 }
 
 static lib_u8 x86_core_machine_memory_odd_parity(lib_u8 value)
@@ -417,12 +402,28 @@ static lib_u8 x86_core_machine_memory_odd_parity(lib_u8 value)
     return value & 1u;
 }
 
-lib_status x86_core_machine_memory_allocate_for(t_ram *ram, lib_size bytes)
+lib_status x86_core_machine_memory_allocate_for(x86_core_memory_map *ram, lib_size bytes)
 {
-    return x86_core_machine_memory_allocate_for_with_test(ram, bytes, LIB_NULL);
+    void *allocation;
+    lib_u8 *backing;
+
+    if (ram == LIB_NULL || bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
+    for (lib_size index = 0u; index < ram->connect.mapping_count; ++index) {
+        const x86_core_machine_memory_mapping *mapping = &ram->connect.mappings[index];
+        if (mapping->backing_start > bytes || mapping->bytes > bytes - mapping->backing_start)
+            return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    backing = x86_core_memory_allocate_pages(bytes, &allocation);
+    if (backing == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    lib_release(ram->connect.allocation);
+    ram->connect.allocation = allocation;
+    ram->connect.backing = lib_pointer_to_uptr(backing);
+    ram->connect.installed_bytes = bytes;
+    x86_core_machine_memory_clear_page_routes(ram);
+    return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_memory_enable_parity(t_ram *ram, lib_size bytes,
+lib_status x86_core_machine_memory_enable_parity(x86_core_memory_map *ram, lib_size bytes,
     x86_core_machine_memory_parity_fault_observer fault, void *owner)
 {
     lib_u8 *parity;
@@ -439,7 +440,7 @@ lib_status x86_core_machine_memory_enable_parity(t_ram *ram, lib_size bytes,
     return LIB_STATUS_OK;
 }
 
-void x86_core_machine_memory_release_parity(t_ram *ram)
+void x86_core_machine_memory_release_parity(x86_core_memory_map *ram)
 {
     if (ram == LIB_NULL) return;
     if (ram->connect.parity != 0u) lib_release((void *)ram->connect.parity);
@@ -449,7 +450,7 @@ void x86_core_machine_memory_release_parity(t_ram *ram)
     ram->connect.parity_owner = LIB_NULL;
 }
 
-lib_status x86_core_machine_memory_register_mapping(t_ram *ram,
+lib_status x86_core_machine_memory_register_mapping(x86_core_memory_map *ram,
     lib_u32 physical_start,
     lib_u32 backing_start, lib_size bytes, lib_u8 selected)
 {
@@ -475,7 +476,7 @@ lib_status x86_core_machine_memory_register_mapping(t_ram *ram,
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_core_machine_memory_validate_write_observer(const t_ram *ram,
+static lib_status x86_core_machine_memory_validate_write_observer(const x86_core_memory_map *ram,
     x86_core_machine_memory_write_observer callback, void *owner)
 {
     if (ram == LIB_NULL || callback == LIB_NULL || owner == LIB_NULL ||
@@ -489,7 +490,7 @@ static lib_status x86_core_machine_memory_validate_write_observer(const t_ram *r
     return LIB_STATUS_OK;
 }
 
-static void x86_core_machine_memory_append_write_observer(t_ram *ram,
+static void x86_core_machine_memory_append_write_observer(x86_core_memory_map *ram,
     x86_core_machine_memory_write_observer callback, void *owner)
 {
     x86_core_machine_memory_write_observer_slot *slot =
@@ -499,7 +500,7 @@ static void x86_core_machine_memory_append_write_observer(t_ram *ram,
     slot->owner = owner;
 }
 
-void x86_core_machine_memory_order_devices(t_ram *ram)
+void x86_core_machine_memory_order_devices(x86_core_memory_map *ram)
 {
     lib_uptr position = 0u;
     ram->data.route_pages[0].key = ram->data.route_pages[1].key = 0u;
@@ -522,7 +523,7 @@ void x86_core_machine_memory_order_devices(t_ram *ram)
     }
 }
 
-lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
+lib_status x86_core_machine_memory_register_write_observer(x86_core_memory_map *ram,
     x86_core_machine_memory_write_observer callback, void *owner)
 {
     lib_status status = x86_core_machine_memory_validate_write_observer(ram,
@@ -533,11 +534,11 @@ lib_status x86_core_machine_memory_register_write_observer(t_ram *ram,
     return LIB_STATUS_OK;
 }
 
-void x86_core_machine_memory_freeze_mappings(t_ram *ram)
+void x86_core_machine_memory_freeze_mappings(x86_core_memory_map *ram)
 {
     if (ram != LIB_NULL) ram->connect.mappings_frozen = LIB_TRUE;
 }
-void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner)
+void x86_core_machine_memory_unregister_owner(x86_core_memory_map *ram, const void *owner)
 {
     lib_size retained = 0u;
 
@@ -555,12 +556,14 @@ void x86_core_machine_memory_unregister_owner(t_ram *ram, const void *owner)
             ram->connect.write_observers[retained++] = ram->connect.write_observers[index];
     }
     ram->connect.write_observer_count = retained;
+    if (ram->connect.parity_owner == owner)
+        x86_core_machine_memory_release_parity(ram);
 }
 /* Keep page-miss classification outside the routed-read stack frame. */
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((noinline))
 #endif
-static lib_u8 x86_core_machine_memory_classify_page(t_ram *ram, lib_u32 start, lib_bool read)
+static lib_u8 x86_core_machine_memory_classify_page(x86_core_memory_map *ram, lib_u32 start, lib_bool read)
 {
     const lib_u64 end = (lib_u64)start + X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
 
@@ -596,7 +599,7 @@ static lib_u8 x86_core_machine_memory_classify_page(t_ram *ram, lib_u32 start, l
 
 /* A physical page entry proves a plain RAM span or one device route.
  * It stores neither data nor a dynamic provider's acceptance. */
-static lib_u8 x86_core_machine_memory_page_route(t_ram *ram,
+static lib_u8 x86_core_machine_memory_page_route(x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr bytes, lib_bool read, lib_bool classify)
 {
     const lib_u32 page = physical >> X86_CORE_MACHINE_MEMORY_PAGE_SHIFT;
@@ -624,7 +627,7 @@ static lib_bool x86_core_machine_memory_page_is_rom(lib_u8 route)
         route < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE;
 }
 
-static lib_status x86_core_machine_memory_read_rom_page(t_ram *ram, lib_u8 route,
+static lib_status x86_core_machine_memory_read_rom_page(x86_core_memory_map *ram, lib_u8 route,
     lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     return x86_core_machine_rom_mapping_read(ram->connect.device_providers[
@@ -632,7 +635,7 @@ static lib_status x86_core_machine_memory_read_rom_page(t_ram *ram, lib_u8 route
         physical, destination, bytes, observe_only);
 }
 
-lib_bool x86_core_machine_memory_read_prefetch_span(t_ram *ram, lib_u32 physical,
+lib_bool x86_core_machine_memory_read_prefetch_span(x86_core_memory_map *ram, lib_u32 physical,
     lib_uptr destination, lib_u8 bytes, lib_bool observe_only)
 {
     const lib_u8 route = x86_core_machine_memory_page_route(ram, physical, bytes, LIB_TRUE, LIB_FALSE);
@@ -654,7 +657,7 @@ lib_bool x86_core_machine_memory_read_prefetch_span(t_ram *ram, lib_u32 physical
         provider->read_prefetch(provider->owner, physical, destination, bytes);
 }
 
-static lib_status x86_core_machine_memory_read_routed(t_ram *ram, lib_u32 physical,
+static lib_status x86_core_machine_memory_read_routed(x86_core_memory_map *ram, lib_u32 physical,
     lib_uptr destination, lib_uptr byte, lib_bool observe_only,
     lib_bool instruction_fetch, lib_bool cpu_access)
 {
@@ -733,14 +736,14 @@ copy_backing:
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_memory_read_physical(t_ram *ram, lib_u32 physical,
+lib_status x86_core_machine_memory_read_physical(x86_core_memory_map *ram, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool cpu_access)
 {
     return x86_core_machine_memory_read_routed(ram, physical, destination, bytes,
         LIB_FALSE, LIB_FALSE, cpu_access);
 }
 
-lib_status x86_core_machine_memory_read_instruction_physical(t_ram *ram,
+lib_status x86_core_machine_memory_read_instruction_physical(x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr destination, lib_uptr bytes)
 {
     return x86_core_machine_memory_read_routed(ram, physical, destination, bytes,
@@ -750,7 +753,7 @@ lib_status x86_core_machine_memory_read_instruction_physical(t_ram *ram,
 /* Reset bypasses ordinary address decoding. Test overlays before ordinary
  * devices, preserving registration order in both groups. Only a declined
  * query can move to another provider. */
-lib_status x86_core_machine_memory_read_reset_physical(const t_ram *ram,
+lib_status x86_core_machine_memory_read_reset_physical(const x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     if (ram == LIB_NULL || destination == 0u || bytes == 0u)
@@ -782,7 +785,7 @@ lib_status x86_core_machine_memory_read_reset_physical(const t_ram *ram,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-lib_status x86_core_machine_memory_inspect_physical(t_ram *ram, lib_u32 physical,
+lib_status x86_core_machine_memory_inspect_physical(x86_core_memory_map *ram, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool reset_fetch)
 {
     if (reset_fetch) {
@@ -794,7 +797,7 @@ lib_status x86_core_machine_memory_inspect_physical(t_ram *ram, lib_u32 physical
         LIB_TRUE, LIB_FALSE, LIB_TRUE);
 }
 
-static void x86_core_machine_memory_snoop_written(t_ram *ram, lib_u32 physical,
+static void x86_core_machine_memory_snoop_written(x86_core_memory_map *ram, lib_u32 physical,
     lib_u32 decoded, lib_size bytes)
 {
     if (ram->connect.cpu_snoop == LIB_NULL) return;
@@ -803,7 +806,7 @@ static void x86_core_machine_memory_snoop_written(t_ram *ram, lib_u32 physical,
         ram->connect.cpu_snoop(ram->connect.cpu_snoop_context, decoded, bytes);
 }
 
-lib_status x86_core_machine_memory_write_physical(t_ram *ram, lib_u32 physical,
+lib_status x86_core_machine_memory_write_physical(x86_core_memory_map *ram, lib_u32 physical,
     lib_uptr source, lib_uptr byte, lib_bool cpu_access)
 {
     lib_size offset;
@@ -880,7 +883,7 @@ copy_backing:
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_memory_query_physical(const t_ram *ram,
+lib_status x86_core_machine_memory_query_physical(const x86_core_memory_map *ram,
     lib_u32 physical, lib_uptr bytes,
     x86_core_machine_memory_access access, x86_core_machine_memory_route *out_route,
     lib_bool cpu_access)
@@ -901,7 +904,7 @@ lib_status x86_core_machine_memory_query_physical(const t_ram *ram,
 
 /* Core cache-enable policy: direct RAM only. Prove the whole span is plain
  * or resolve each byte so a narrow provider cannot disappear into RAM. */
-lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
+lib_status x86_core_machine_memory_query_cpu_cache(const x86_core_memory_map *ram,
     lib_u32 physical, lib_bool reset_fetch, lib_bool check_fill,
     lib_u32 *out_address, lib_bool *out_fill_enabled)
 {
@@ -968,44 +971,27 @@ lib_status x86_core_machine_memory_query_cpu_cache(const t_ram *ram,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_memory_initialize_for(t_ram *ram, lib_size bytes,
-    x86_core_machine_memory_test_allocation *test_allocation)
-{
-    if (ram == LIB_NULL || bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    lib_memory_set((void *)ram, 0u, sizeof(*ram));
-    return x86_core_machine_memory_allocate_for_with_test(ram, bytes,
-        test_allocation);
-}
-
-void x86_core_machine_memory_reset(t_ram *ram)
+void x86_core_machine_memory_reset(x86_core_memory_map *ram)
 {
     if (ram == LIB_NULL || ram->connect.backing == 0u) return;
     lib_memory_set((void *)&ram->data, 0u, sizeof(ram->data));
     ram->data.address_clear_mask = ram->connect.address_decode.reset_clear_mask;
     lib_memory_set((void *)ram->connect.backing, 0u,
-        ram->connect.backing_capacity);
+        ram->connect.installed_bytes);
     if (ram->connect.parity != 0u) lib_memory_set((void *)ram->connect.parity,
         0u, ram->connect.parity_bytes);
 }
 
-void x86_core_machine_memory_finalize(t_ram *ram)
+void x86_core_machine_memory_finalize(x86_core_memory_map *ram)
 {
     if (ram == LIB_NULL) return;
-    if (ram->connect.backing != 0u) {
-        lib_release((void *)ram->connect.backing);
-    }
+    lib_release(ram->connect.allocation);
     x86_core_machine_memory_release_parity(ram);
     lib_release(ram->connect.device_providers);
-    ram->connect.device_providers = LIB_NULL;
-    ram->connect.device_provider_count = 0u;
-    ram->connect.device_provider_capacity = 0u;
-    ram->connect.backing = 0u;
-    ram->connect.installed_bytes = 0u;
-    ram->connect.backing_capacity = 0u;
-    lib_memory_set(&ram->data, 0u, sizeof(ram->data));
+    lib_memory_set(ram, 0u, sizeof(*ram));
 }
 
-lib_status x86_core_machine_memory_read_real_from(t_ram *ram, lib_u16 segment,
+lib_status x86_core_machine_memory_read_real_from(x86_core_memory_map *ram, lib_u16 segment,
     lib_u16 offset, void *out_data, lib_size size)
 {
     lib_u32 physical;
@@ -1017,7 +1003,7 @@ lib_status x86_core_machine_memory_read_real_from(t_ram *ram, lib_u16 segment,
         (lib_uptr)out_data, size, LIB_TRUE);
 }
 
-lib_status x86_core_machine_memory_write_real_to(t_ram *ram, lib_u16 segment,
+lib_status x86_core_machine_memory_write_real_to(x86_core_memory_map *ram, lib_u16 segment,
     lib_u16 offset, const void *in_data, lib_size size)
 {
     lib_u32 physical;
@@ -1027,4 +1013,58 @@ lib_status x86_core_machine_memory_write_real_to(t_ram *ram, lib_u16 segment,
         (((lib_u16)(segment)) << 4) + ((lib_u16)(offset)));
     return x86_core_machine_memory_write_physical(ram, physical,
         (lib_uptr)in_data, size, LIB_TRUE);
+}
+
+x86_core_memory_map *x86_core_memory_map_create(lib_size bytes,
+    x86_core_machine_address_decode decode, x86_core_machine_memory_write_observer snoop,
+    void *owner)
+{
+    x86_core_memory_map *ram = lib_allocate_zero(1u, sizeof(*ram));
+
+    if (ram == LIB_NULL) return LIB_NULL;
+    if (x86_core_machine_memory_allocate_for(ram, bytes) != LIB_STATUS_OK) {
+        lib_release(ram);
+        return LIB_NULL;
+    }
+    ram->connect.address_decode = decode;
+    ram->data.address_clear_mask = decode.reset_clear_mask;
+    ram->connect.cpu_snoop = snoop;
+    ram->connect.cpu_snoop_context = owner;
+    return ram;
+}
+
+void x86_core_memory_map_destroy(x86_core_memory_map *ram)
+{
+    if (ram == LIB_NULL) return;
+    x86_core_memory_map_rollback_rom(ram, 0u);
+    x86_core_machine_memory_finalize(ram);
+    lib_release(ram);
+}
+
+x86_core_region x86_core_memory_map_storage(const x86_core_memory_map *ram)
+{
+    return (x86_core_region){0u, ram->connect.installed_bytes,
+        ram->connect.backing, LIB_TRUE};
+}
+
+lib_size x86_core_memory_map_rom_count(const x86_core_memory_map *ram)
+{
+    return ram->immutable_rom_mapping_count;
+}
+
+void x86_core_memory_map_invalidate(x86_core_memory_map *ram)
+{
+    x86_core_machine_memory_clear_page_routes(ram);
+}
+
+void x86_core_memory_map_set_mask(x86_core_memory_map *ram, lib_u32 mask)
+{
+    if (ram->data.address_clear_mask == mask) return;
+    ram->data.address_clear_mask = mask;
+    x86_core_machine_memory_clear_page_routes(ram);
+}
+
+lib_u32 x86_core_memory_map_mask(const x86_core_memory_map *ram)
+{
+    return ram->data.address_clear_mask;
 }

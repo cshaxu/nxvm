@@ -288,12 +288,10 @@ static lib_i32 neutral_memory_aliases(void)
             LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_machine_install_memory_aliases(machine, aliases, 2u, LIB_TRUE) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        machine->executor_memory.connect.mapping_count != 0u ||
         x86_core_machine_install_memory_aliases(machine, aliases, 1u, LIB_TRUE) !=
             LIB_STATUS_OK ||
         x86_core_machine_install_memory_aliases(machine, aliases, 2u, LIB_FALSE) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        machine->executor_memory.connect.mapping_count != 1u ||
         x86_core_machine_install_memory_aliases(machine, LIB_NULL, 0u, LIB_FALSE) !=
             LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
@@ -377,7 +375,6 @@ done:
     return failed;
 }
 
-
 static lib_status neutral_firmware_configure(void *owner,
     x86_core_machine_firmware_context *firmware)
 {
@@ -429,13 +426,13 @@ static lib_i32 neutral_firmware_alias_contract(void)
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_machine_install_port_provider(machine, 0x1234u, 0x1234u, &ports, &probe) != LIB_STATUS_OK ||
         x86_core_machine_bind_firmware_provider(machine, &firmware, &probe) != LIB_STATUS_IO_ERROR ||
-        machine->immutable_rom_mapping_count != 0u || machine->firmware_provider != LIB_NULL ||
-        x86_core_machine_memory_query_physical(&machine->executor_memory, 0x1000u, 1u,
+        x86_core_memory_map_rom_count(machine->executor_memory) != 0u || machine->firmware_provider != LIB_NULL ||
+        x86_core_machine_memory_query_physical(machine->executor_memory, 0x1000u, 1u,
             X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route, LIB_TRUE) != LIB_STATUS_OK ||
         route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM) goto done;
     probe.firmware_fail = LIB_FALSE;
     if (x86_core_machine_bind_firmware_provider(machine, &firmware, &probe) != LIB_STATUS_OK ||
-        machine->immutable_rom_mapping_count != 2u ||
+        x86_core_memory_map_rom_count(machine->executor_memory) != 2u ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machine, 0x1000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xb8u ||
@@ -482,21 +479,19 @@ static lib_i32 neutral_rom_windows(void)
         x86_core_machine_immutable_rom_mapping_contains(machine, 0x20002u, 1u) ||
         !x86_core_machine_immutable_rom_mapping_contains(machine, 0x20006u, 2u) ||
         x86_core_machine_immutable_rom_mapping_contains(machine, 0x20008u, 1u) ||
-        x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
+        x86_core_machine_memory_read_reset_physical(machine->executor_memory,
             0x20000u, (lib_uptr)observed, 2u, LIB_FALSE) != LIB_STATUS_OK ||
         observed[0] != 0x33u || observed[1] != 0x44u) goto done;
-    while (machine->immutable_rom_mapping_count <
+    while (x86_core_memory_map_rom_count(machine->executor_memory) <
             X86_CORE_MACHINE_IMMUTABLE_ROM_MAPPING_CAPACITY - 1u) {
         if (x86_core_machine_register_immutable_rom_mapping(machine,
-                0x1000u + (lib_u32)machine->immutable_rom_mapping_count,
+                0x1000u + (lib_u32)x86_core_memory_map_rom_count(machine->executor_memory),
                 image, 1u) != LIB_STATUS_OK) goto done;
     }
-    const lib_size routes = machine->executor_memory.connect.device_provider_count;
     if (x86_core_machine_register_immutable_rom_mapping_reset_window(machine,
             0x102u, 0x30000u, 8u) != LIB_STATUS_NO_MEMORY ||
-        machine->immutable_rom_mapping_count !=
+        x86_core_memory_map_rom_count(machine->executor_memory) !=
             X86_CORE_MACHINE_IMMUTABLE_ROM_MAPPING_CAPACITY - 1u ||
-        machine->executor_memory.connect.device_provider_count != routes ||
         x86_core_machine_immutable_rom_mapping_contains(machine, 0x30000u, 1u) ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_register_immutable_rom_mapping_reset_window(machine,
@@ -605,7 +600,7 @@ lib_i32 main(void)
             &port, &probe) != LIB_STATUS_OK ||
         x86_core_machine_bind_firmware_provider(machine, &firmware, LIB_NULL) !=
             LIB_STATUS_OK ||
-        machine->immutable_rom_mapping_count != 1u ||
+        x86_core_memory_map_rom_count(machine->executor_memory) != 1u ||
         x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) goto done;

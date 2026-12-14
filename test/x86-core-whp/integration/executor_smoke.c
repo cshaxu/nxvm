@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/memory_map_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/types/test.h"
 #include "lib/types/win32/memory.h"
@@ -157,9 +158,13 @@ int main(void)
     /* REP OUTSB must consume one byte per transfer and observe intervening writes. */
     static const lib_u8 string_io[] = {0xba,0x83,0,0xbe,0,7,0xb9,3,0,0xf3,0x6e,0xf4};
     static const lib_u8 handoff[] = {0xe6,0x82,0xeb,0xfe};
-    lib_u8 *ram = lib_win32_virtual_alloc(LIB_NULL, 8192u,
-        LIB_WIN32_MEM_RESERVE | LIB_WIN32_MEM_COMMIT, LIB_WIN32_PAGE_READWRITE);
-    x86_core_region region = {0u, 4096u, lib_pointer_to_uptr(ram), LIB_TRUE};
+    x86_core_memory_map *map = x86_core_memory_map_create(8192u,
+        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    lib_test_assert(map != LIB_NULL);
+    x86_core_region region = x86_core_memory_map_storage(map);
+    lib_u8 *ram = (lib_u8 *)region.backing;
+    lib_test_assert(region.bytes == 8192u && x86_core_region_valid(&region));
+    region.bytes = 4096u;
     fixture test = {.ram = ram};
     x86_core_plan plan = {&region, 1u, 0u, 0u, &test, {transfer, complete},
         {memory, pending, acknowledge}};
@@ -174,7 +179,6 @@ int main(void)
         {.address = 0x83u, .write = write_port, .owner = &test}
     };
 
-    lib_test_assert(ram != LIB_NULL);
     test.ports = x86_core_port_map_create();
     lib_test_assert(test.ports != LIB_NULL);
     lib_test_assert(x86_core_port_map_install(test.ports, routes,
@@ -197,6 +201,10 @@ int main(void)
     }
     reason = run_once(test.executor);
     lib_test_assert(reason == X86_CORE_EXIT_HALT && test.writes == 1u);
+    lib_u32 fpu_value;
+    lib_test_assert(x86_core_machine_memory_read_physical(map, 0x200u,
+        lib_pointer_to_uptr(&fpu_value), sizeof(fpu_value), LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(fpu_value == 2u);
     lib_memory_copy(result, ram + 0x200, sizeof(result));
     lib_test_assert(result[0] == 2u && result[1] == 0x12345634u);
 
@@ -302,6 +310,6 @@ int main(void)
 
     lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
     x86_core_port_map_destroy(test.ports);
-    lib_test_assert(lib_win32_virtual_free(ram, 0u, LIB_WIN32_MEM_RELEASE));
+    x86_core_memory_map_destroy(map);
     return 0;
 }

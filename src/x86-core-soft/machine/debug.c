@@ -1,6 +1,5 @@
 #include "lib/types/types_interface.h"
 
-
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
@@ -165,7 +164,7 @@ lib_status x86_core_machine_debug_read_real(x86_core_machine *machine, lib_u16 s
 {
     lib_status status = x86_core_machine_debug_require_boundary(machine, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_memory_read_real_from(&machine->executor_memory, segment,
+    return x86_core_machine_memory_read_real_from(machine->executor_memory, segment,
         offset, out_data, size);
 }
 
@@ -174,7 +173,7 @@ lib_status x86_core_machine_debug_write_real(x86_core_machine *machine, lib_u16 
 {
     lib_status status = x86_core_machine_debug_require_boundary(machine, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_memory_write_real_to(&machine->executor_memory, segment,
+    return x86_core_machine_memory_write_real_to(machine->executor_memory, segment,
         offset, data, size);
 }
 

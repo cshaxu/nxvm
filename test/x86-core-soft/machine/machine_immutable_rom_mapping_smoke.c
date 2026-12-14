@@ -43,7 +43,6 @@ static lib_i32 firmware_rollback_contract(void)
     const lib_u8 prior = 0xebu;
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_memory_route route;
-    lib_size providers_before;
     lib_size mappings_before;
     lib_u8 observed = 0u;
     lib_i32 failed;
@@ -52,20 +51,18 @@ static lib_i32 firmware_rollback_contract(void)
         return 1;
     failed = x86_core_machine_register_immutable_rom_mapping(machine,
         0xd0000u, &prior, sizeof(prior)) != LIB_STATUS_OK;
-    providers_before = machine->executor_memory.connect.device_provider_count;
-    mappings_before = machine->immutable_rom_mapping_count;
+    mappings_before = x86_core_memory_map_rom_count(machine->executor_memory);
     failed |= x86_core_machine_bind_firmware_provider(machine, &provider,
         LIB_NULL) != LIB_STATUS_IO_ERROR ||
-        machine->executor_memory.connect.device_provider_count != providers_before ||
-        machine->immutable_rom_mapping_count != mappings_before ||
+        x86_core_memory_map_rom_count(machine->executor_memory) != mappings_before ||
         machine->firmware_provider != LIB_NULL;
-    failed |= x86_core_machine_memory_query_physical(&machine->executor_memory,
+    failed |= x86_core_machine_memory_query_physical(machine->executor_memory,
         0xd0000u, 1u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route, LIB_TRUE) != LIB_STATUS_OK ||
         route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER;
-    failed |= x86_core_machine_memory_read_physical(&machine->executor_memory,
+    failed |= x86_core_machine_memory_read_physical(machine->executor_memory,
         0xd0000u, (lib_uptr)&observed, 1u, LIB_TRUE) != LIB_STATUS_OK || observed != prior;
     for (lib_u32 address = 0xe0000u; address <= 0xf0000u; address += 0x10000u)
-        failed |= x86_core_machine_memory_query_physical(&machine->executor_memory,
+        failed |= x86_core_machine_memory_query_physical(machine->executor_memory,
             address, 1u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route, LIB_TRUE) != LIB_STATUS_OK ||
             route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM;
     x86_core_machine_destroy(machine);
@@ -99,12 +96,12 @@ static lib_i32 reset_window_segments(lib_u32 target, lib_u32 mode)
     if ((mode == 1u || mode == 3u) &&
         x86_core_machine_register_immutable_rom_mapping_reset_window(machine,
             0xf0000u, target, 0x10000u) != LIB_STATUS_OK) goto done;
-    if (machine->immutable_rom_mapping_count != counts[mode]) goto done;
+    if (x86_core_memory_map_rom_count(machine->executor_memory) != counts[mode]) goto done;
     if (mode == 0u) {
         if (x86_core_machine_immutable_rom_mapping_contains(machine,
                 target + 0xfff0u, 1u)) goto done;
     } else {
-        if (x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
+        if (x86_core_machine_memory_read_reset_physical(machine->executor_memory,
                 target + 0xfff0u, (lib_uptr)&byte, 1u, LIB_FALSE) != LIB_STATUS_OK ||
             byte != (mode == 2u ? 0xccu : 0xeau)) goto done;
         if (mode == 1u &&

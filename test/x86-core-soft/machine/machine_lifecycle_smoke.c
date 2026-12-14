@@ -1,8 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
-
-
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-soft/machine/machine.h"
 #include "executor_fixture.h"
@@ -37,9 +35,9 @@ static lib_i32 instance_owners_are_distinct(void)
 
     if (!failed) failed = first == second ||
         first->executor_cpu_execution == second->executor_cpu_execution ||
-        &first->executor_memory == &second->executor_memory ||
+        first->executor_memory == second->executor_memory ||
         first->executor_port == second->executor_port ||
-        first->executor_memory.connect.backing == second->executor_memory.connect.backing;
+        x86_core_memory_map_storage(first->executor_memory).backing == x86_core_memory_map_storage(second->executor_memory).backing;
     x86_core_machine_destroy(second);
     x86_core_machine_destroy(first);
     return failed;

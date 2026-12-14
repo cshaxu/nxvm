@@ -1,7 +1,7 @@
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
-#include "x86-core-soft/machine/memory.h"
+#include "x86-core-base/machine/memory_map_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 #include "x86-core-soft/machine/transaction.h"
 #include "support/memory_alias_fixture.h"
@@ -324,9 +324,9 @@ lib_i32 main(void)
         state_probe.kind != X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
 
     dma_machine.lifecycle = X86_CORE_MACHINE_INITIALIZED;
-    failed |= x86_core_machine_memory_initialize_for(&dma_machine.executor_memory,
-        2u * 1024u * 1024u,
-        LIB_NULL) != LIB_STATUS_OK;
+    dma_machine.executor_memory = x86_core_memory_map_create(2u * 1024u * 1024u,
+        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    if (dma_machine.executor_memory == LIB_NULL) return 1;
     x86_core_machine_transaction_initialize(&dma_machine.transaction);
     lib_memory_set(&state_probe, 0, sizeof(state_probe));
     state_probe.state = &dma_machine.transaction;
@@ -347,7 +347,7 @@ lib_i32 main(void)
         state_probe.cancel_count != 0u ||
         state_probe.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_DMA ||
         state_probe.kind != X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
-    failed |= x86_core_machine_memory_read_physical(&dma_machine.executor_memory, 0x11234u,
+    failed |= x86_core_machine_memory_read_physical(dma_machine.executor_memory, 0x11234u,
         (lib_uptr)&data, 1u, LIB_TRUE) != LIB_STATUS_OK || data != 0xa5u;
 
     dma_probe.machine = &dma_machine;
@@ -364,10 +364,10 @@ lib_i32 main(void)
         !dma_probe.begin_seen_before_device ||
         !dma_probe.memory_seen_before_device ||
         dma_machine.transaction.committed_count != 2u;
-    failed |= x86_core_machine_memory_register_device_route(&dma_machine.executor_memory,
+    failed |= x86_core_machine_install_memory_device_routes(&dma_machine,
             &(const x86_core_machine_memory_device_route){0x11240u, 1u,
                 {dma_cycle_failing_read, dma_cycle_failing_write, dma_cycle_failing_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &dma_probe) != LIB_STATUS_OK;
+                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, 1u, LIB_NULL, LIB_NULL, &dma_probe) != LIB_STATUS_OK;
     failed |= x86_core_machine_dma_memory_cycle(&dma_machine, 0x11240u, 1u, 2u,
         X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
         dma_cycle_before, dma_cycle_after, &dma_probe) != LIB_STATUS_IO_ERROR;
@@ -377,7 +377,7 @@ lib_i32 main(void)
         dma_machine.transaction.committed_count != 2u ||
         dma_machine.transaction.cancelled_count != 1u;
 
-    x86_core_machine_memory_finalize(&dma_machine.executor_memory);
+    x86_core_memory_map_destroy(dma_machine.executor_memory);
     x86_core_machine_destroy(machine);
     if (failed != 0) return 1;
     lib_c_printf("TRANSACTION:OK\n");

@@ -98,7 +98,6 @@ static lib_i32 run_case(lib_u32 mode)
         .finalize_devices = finalize_rom_probe,
         .context = &probe
     };
-    lib_size provider_count;
     lib_size mapping_count;
     lib_u8 observed = 0u;
     lib_i32 filler = 0;
@@ -114,35 +113,33 @@ static lib_i32 run_case(lib_u32 mode)
     if (mode != 1u) {
         const lib_size target = X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT -
             (mode == 3u ? 0u : 1u);
-        const lib_size remaining = target -
-            machine->executor_memory.connect.device_provider_count;
+        const lib_size remaining = target - 1u;
+        x86_core_machine_memory_device_route routes[X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT];
 
         for (lib_size index = 0u; index < remaining; ++index)
-            failed |= x86_core_machine_memory_register_device_route(&machine->executor_memory,
-            &(const x86_core_machine_memory_device_route){0x1000u + (lib_u32)(index * 16u), 1u,
+            routes[index] = (x86_core_machine_memory_device_route){
+                0x1000u + (lib_u32)(index * 16u), 1u,
                 {filler_read, filler_write, filler_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) !=
-                LIB_STATUS_OK;
+                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
+        failed |= x86_core_machine_install_memory_device_routes(machine, routes,
+            remaining, LIB_NULL, LIB_NULL, &filler) != LIB_STATUS_OK;
     }
-    provider_count = machine->executor_memory.connect.device_provider_count;
-    mapping_count = machine->immutable_rom_mapping_count;
+    mapping_count = x86_core_memory_map_rom_count(machine->executor_memory);
     failed |= x86_core_machine_bind_firmware_provider(machine, &rom_provider,
         &probe) != expected ||
-        machine->immutable_rom_mapping_count != mapping_count ||
-        machine->executor_memory.connect.device_provider_count != provider_count ||
+        x86_core_memory_map_rom_count(machine->executor_memory) != mapping_count ||
         machine->firmware_provider != LIB_NULL;
-    failed |= x86_core_machine_memory_read_physical(&machine->executor_memory,
+    failed |= x86_core_machine_memory_read_physical(machine->executor_memory,
         0x000d0000u, (lib_uptr)&observed, 1u, LIB_TRUE) != LIB_STATUS_OK ||
         observed != prior_image;
 
-    x86_core_machine_memory_unregister_owner(&machine->executor_memory, &filler);
+    x86_core_machine_memory_unregister_owner(machine->executor_memory, &filler);
     probe.mode = 4u;
     failed |= x86_core_machine_bind_firmware_provider(machine, &rom_provider,
         &probe) != LIB_STATUS_OK ||
-        machine->immutable_rom_mapping_count != mapping_count + 2u ||
-        machine->executor_memory.connect.device_provider_count != 3u;
+        x86_core_memory_map_rom_count(machine->executor_memory) != mapping_count + 2u;
     observed = 0u;
-    failed |= x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
+    failed |= x86_core_machine_memory_read_reset_physical(machine->executor_memory,
         0xfffffff0u, (lib_uptr)&observed, 1u, LIB_FALSE) != LIB_STATUS_OK ||
         observed != 0xeau;
     x86_core_machine_destroy(machine);

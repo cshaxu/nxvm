@@ -1,19 +1,17 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
-#include "x86-core-soft/machine/memory.h"
+#include "x86-core-base/machine/memory.h"
 
 lib_i32 main(void)
 {
-    t_ram first_memory = {0};
-    t_ram second_memory = {0};
+    x86_core_memory_map first_memory = {0};
+    x86_core_memory_map second_memory = {0};
     lib_u8 value = 0x5au;
     lib_u8 observed = 0xffu;
     lib_i32 result = 0;
 
-    result |= x86_core_machine_memory_initialize_for(&first_memory,
-        16u * 1024u * 1024u, LIB_NULL) != LIB_STATUS_OK;
-    result |= x86_core_machine_memory_initialize_for(&second_memory,
-        16u * 1024u * 1024u, LIB_NULL) != LIB_STATUS_OK;
+    result |= x86_core_machine_memory_allocate_for(&first_memory, 16u * 1024u * 1024u) != LIB_STATUS_OK;
+    result |= x86_core_machine_memory_allocate_for(&second_memory, 16u * 1024u * 1024u) != LIB_STATUS_OK;
     result |= first_memory.connect.installed_bytes != 16u * 1024u * 1024u;
     first_memory.connect.address_decode = (x86_core_machine_address_decode){
         0u, LIB_UINT32_MAX, 0x00100000u};

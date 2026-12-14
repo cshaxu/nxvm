@@ -13,7 +13,7 @@ lib_status x86_core_machine_bind_firmware_provider(x86_core_machine *machine,
         provider->configure == LIB_NULL || provider->reset == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    boundary = machine->immutable_rom_mapping_count;
+    boundary = x86_core_memory_map_rom_count(machine->executor_memory);
     machine->firmware_provider = provider;
     machine->firmware_provider_context = provider_context;
     status = x86_core_machine_firmware_invoke(machine, 1, 0, provider->configure);
@@ -21,7 +21,7 @@ lib_status x86_core_machine_bind_firmware_provider(x86_core_machine *machine,
         status = machine->attachment.firmware(machine->attachment.context);
     }
     if (status != LIB_STATUS_OK) {
-        x86_core_machine_rollback_immutable_rom_mappings(machine, boundary);
+        x86_core_memory_map_rollback_rom(machine->executor_memory, boundary);
         machine->firmware_provider = LIB_NULL;
         machine->firmware_provider_context = LIB_NULL;
         lib_memory_set(&machine->firmware_context, 0, sizeof(machine->firmware_context));
@@ -113,7 +113,7 @@ lib_status x86_core_machine_firmware_memory_read(
             LIB_STATUS_INVALID_STATE);
     }
     return x86_core_machine_firmware_operation_result(firmware,
-        x86_core_machine_memory_read_physical(&firmware->machine->executor_memory,
+        x86_core_machine_memory_read_physical(firmware->machine->executor_memory,
             physical, (lib_uptr)out_data, size, LIB_TRUE));
 }
 
@@ -127,7 +127,7 @@ lib_status x86_core_machine_firmware_memory_write(
             LIB_STATUS_INVALID_STATE);
     }
     return x86_core_machine_firmware_operation_result(firmware,
-        x86_core_machine_memory_write_physical(&firmware->machine->executor_memory,
+        x86_core_machine_memory_write_physical(firmware->machine->executor_memory,
             physical, (lib_uptr)data, size, LIB_TRUE));
 }
 

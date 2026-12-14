@@ -10,6 +10,8 @@ include(../register.cmake)
 shared_register_test(x86-core-base plan x86-core-base)
 shared_register_test(x86-core-base machine/clock x86-core-base)
 shared_register_test(x86-core-base machine/port_map x86-core-base)
+shared_register_test(x86-core-base machine/ram_context x86-core-base)
+shared_register_test(x86-core-base machine/memory_routes x86-core-base)
 shared_verify_test_registration(x86-core-base)
 
 foreach(root IN ITEMS src test)

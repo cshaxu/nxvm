@@ -161,7 +161,7 @@ static void inspection_cpu_reset(x86_core_cpu_execution_context *cpu,
 static void inspection_unsnooped_write(x86_core_machine *machine, lib_u32 address,
     const void *data, lib_size bytes)
 {
-    lib_memory_copy((lib_u8 *)machine->executor_memory.connect.backing + address,
+    lib_memory_copy((lib_u8 *)x86_core_memory_map_storage(machine->executor_memory).backing + address,
         data, bytes);
 }
 
@@ -195,9 +195,7 @@ static lib_bool inspection_cache_execution(void)
         x86_core_machine_install_memory_aliases(machine, &alias, 1u, LIB_TRUE) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reconfigure_memory(machine, 2u * 1024u * 1024u) != LIB_STATUS_OK ||
-        machine->executor_memory.connect.cpu_snoop != x86_core_machine_cpu_bus_snoop_write ||
-        machine->executor_memory.connect.cpu_snoop_context != machine) {
+        x86_core_machine_reconfigure_memory(machine, 2u * 1024u * 1024u) != LIB_STATUS_OK) {
         x86_core_machine_destroy(machine);
         return LIB_FALSE;
     }
@@ -394,7 +392,7 @@ static lib_bool inspection_cache_execution(void)
             x86_core_cpu_execution_consume_stop_request(cpu) || operation.lock_prefix ||
             machine->transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
             device.denied_dma_cycles != 2u || device.dma_lock_error;
-        failed |= x86_core_machine_memory_read_physical(&machine->executor_memory,
+        failed |= x86_core_machine_memory_read_physical(machine->executor_memory,
             0x3000u, (lib_uptr)&value, sizeof(value), LIB_TRUE) != LIB_STATUS_OK ||
             value != 0x3333u;
         inspection_unsnooped_write(machine, 0x3000u, &poison, sizeof(poison));
@@ -422,12 +420,12 @@ lib_i32 main(void)
     x86_core_cpu_instruction_lexeme lexeme;
     inspection_probe probe = {0};
     lib_u8 bytes[4] = {0};
-    lib_u8 expected[4] = {0x11u, 0x90u, 0x90u, 0x22u};
-    t_ram *memory;
+    lib_u8 expected[4] = {0x10u, 0x90u, 0x90u, 0x22u};
+    x86_core_memory_map *memory;
     lib_bool failed = LIB_FALSE;
 
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
-    memory = &machine->executor_memory;
+    memory = machine->executor_memory;
     /* With no external cache, Core still completes the special transaction. */
     failed |= x86_core_machine_cpu_bus.cache_operation(machine,
         X86_CORE_CPU_CACHE_FLUSH) != LIB_STATUS_OK ||
@@ -438,16 +436,15 @@ lib_i32 main(void)
             .memory_cache_control = probe_memory_control};
         failed |= x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK;
     }
-    failed |= x86_core_machine_memory_register_device_route(memory,
-            &(const x86_core_machine_memory_device_route){0x1001u, 2u,
-                {probe_read, probe_write, probe_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &probe) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_register_device_route(memory,
-            &(const x86_core_machine_memory_device_route){0xfffffff0u, 16u,
-                {probe_read, probe_write, probe_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL}, &probe) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_enable_parity(memory, 0x2000u,
-        probe_parity, &probe) != LIB_STATUS_OK;
+    const x86_core_machine_memory_device_route probes[] = {
+        {0x1001u, 2u, {probe_read, probe_write, probe_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL},
+        {0xfffffff0u, 16u, {probe_read, probe_write, probe_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL}
+    };
+    const x86_core_machine_memory_parity_config parity = {0x2000u, probe_parity};
+    failed |= x86_core_machine_install_memory_device_routes(machine, probes,
+        2u, LIB_NULL, &parity, &probe) != LIB_STATUS_OK;
     {
         const x86_core_machine_memory_alias_config alias = {
             .physical_start = 0x8000u, .backing_start = 0x3000u, .bytes = 16u};
@@ -605,9 +602,9 @@ lib_i32 main(void)
     }
 
     /* Corrupt backing without updating parity, as a same-owner hardware fixture. */
-    ((lib_u8 *)memory->connect.backing)[0x1000u] = expected[0];
-    ((lib_u8 *)memory->connect.backing)[0x1003u] = expected[3];
-    ((lib_u8 *)memory->connect.parity)[0x1000u] ^= 1u;
+    ((lib_u8 *)x86_core_memory_map_storage(memory).backing)[0x1000u] = expected[0];
+    ((lib_u8 *)x86_core_memory_map_storage(memory).backing)[0x1003u] = expected[3];
+
     failed |= x86_core_machine_memory_inspect_physical(memory, 0x1000u,
         (lib_uptr)bytes, sizeof(bytes), LIB_FALSE) != LIB_STATUS_OK;
     failed |= lib_memory_compare(bytes, expected, sizeof(bytes)) != 0 ||

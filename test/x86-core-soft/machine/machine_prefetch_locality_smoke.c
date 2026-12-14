@@ -50,7 +50,6 @@ static void prefetch_finalize(void *owner)
     (void)owner;
 }
 
-
 /* The test-built scheduler calls this spy; all CPU behavior remains real. */
 void test_cpu_prefetch_grant(x86_core_cpu_execution_context *cpu)
 {
@@ -595,7 +594,7 @@ static void invalidation_dma_advance(void *owner, lib_u64 ticks)
     if (fixture->status != LIB_STATUS_OK) return;
     /* Inject cancellation after an accepted prefix, or before any write. */
     if (fixture->mode == 2u)
-        fixture->status = x86_core_machine_memory_write_physical(&machine->executor_memory,
+        fixture->status = x86_core_machine_memory_write_physical(machine->executor_memory,
             0x8000u, (lib_uptr)&value, 1u, LIB_TRUE);
     x86_core_machine_transaction_cancel(&machine->transaction);
 }

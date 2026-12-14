@@ -2,11 +2,6 @@
 #define X86_CORE_MACHINE_H
 #include "lib/types/types_interface.h"
 
-
-
-
-
-
 #include "x86-core-soft/cpu/cpu_interface.h"
 #include "x86-core-soft/fpu/fpu_interface.h"
 
@@ -16,15 +11,13 @@
 
 #include "x86-core-base/machine/clock_interface.h"
 
-
 #include "x86-core-soft/machine/transaction.h"
 
-#include "x86-core-soft/machine/memory.h"
+#include "x86-core-base/machine/memory_map_interface.h"
 
 #include "x86-core-base/machine/port_map_interface.h"
 
 #define X86_CORE_MACHINE_TRACE_CAPACITY 32u
-#define X86_CORE_MACHINE_IMMUTABLE_ROM_MAPPING_CAPACITY 8u
 #define X86_CORE_MACHINE_RETIREMENT_QUALIFICATION_CAPACITY 128u
 
 typedef struct x86_core_machine_trace_state {
@@ -46,13 +39,6 @@ typedef struct x86_core_machine_retirement_observation_state {
     lib_u64 next_sequence;
     lib_u8 pending;
 } x86_core_machine_retirement_observation_state;
-typedef struct x86_core_machine_immutable_rom_mapping {
-    lib_u32 physical_start;
-    lib_size bytes;
-    lib_u8 *image;
-    lib_u8 owns_image;
-} x86_core_machine_immutable_rom_mapping;
-
 struct x86_core_machine_firmware_context {
     x86_core_machine *machine;
     lib_status operation_status;
@@ -89,9 +75,6 @@ struct x86_core_machine {
     x86_core_machine_trace_state trace;
     x86_core_machine_cpu_diagnostic_state cpu_diagnostic;
     x86_core_machine_retirement_observation_state retirement_observation;
-    x86_core_machine_immutable_rom_mapping
-        immutable_rom_mappings[X86_CORE_MACHINE_IMMUTABLE_ROM_MAPPING_CAPACITY];
-    lib_size immutable_rom_mapping_count;
     lib_u8 entry_plan_applied;
     x86_core_cpu_profile cpu_profile;
     lib_u8 cpu_80386_cr_mov_ignores_mod;
@@ -100,7 +83,7 @@ struct x86_core_machine {
     /* The CPU owns its architectural/decoder layout.  The board owns exactly
      * one opaque execution lifetime and never mirrors those fields. */
     x86_core_cpu_execution_context *executor_cpu_execution;
-    t_ram executor_memory;
+    x86_core_memory_map *executor_memory;
     x86_core_port_map *executor_port;
     lib_u32 port_value;
     const x86_core_machine_firmware_provider *firmware_provider;
@@ -144,12 +127,15 @@ void x86_core_machine_retirement_observation_publish(x86_core_machine *machine,
 lib_status x86_core_machine_install_rom(x86_core_machine *machine,
     lib_u32 physical_start, lib_size bytes, x86_core_machine_memory_provider_mode mode,
     const lib_u8 *image, lib_u32 source_start, lib_bool firmware_call);
-void x86_core_machine_rollback_immutable_rom_mappings(x86_core_machine *machine,
-    lib_size mapping_count);
 lib_status x86_core_machine_port_read_byte(x86_core_machine *machine,
     lib_u16 port, lib_u32 *value);
 lib_status x86_core_machine_port_write_byte(x86_core_machine *machine,
     lib_u16 port, lib_u32 value);
+
+typedef struct x86_core_machine_memory_test_allocation {
+    lib_u8 fail;
+    lib_size attempts;
+} x86_core_machine_memory_test_allocation;
 
 /* Private fault injection; production composition uses neutral_create. */
 lib_status x86_core_machine_neutral_create_with_test_allocation(

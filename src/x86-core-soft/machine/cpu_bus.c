@@ -14,7 +14,7 @@ static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,
         (!x86_core_machine_transaction_available(state, X86_CORE_MACHINE_TRANSACTION_OWNER_CPU) ||
             state->trace != LIB_NULL || machine->attachment.memory_cache_control != LIB_NULL))
         return LIB_FALSE;
-    if (!x86_core_machine_memory_read_prefetch_span(&machine->executor_memory,
+    if (!x86_core_machine_memory_read_prefetch_span(machine->executor_memory,
             address, (lib_uptr)destination, bytes, observe_only))
         return LIB_FALSE;
     if (observe_only) return LIB_TRUE;
@@ -67,20 +67,20 @@ static lib_status x86_core_machine_cpu_bus_read_memory(void *opaque,
         const x86_core_cpu_memory_access_provenance access =
             provenance & ~X86_CORE_CPU_MEMORY_ACCESS_SMM;
         if (observe_only)
-            return x86_core_machine_memory_inspect_physical(&machine->executor_memory,
+            return x86_core_machine_memory_inspect_physical(machine->executor_memory,
                 address, (lib_uptr)destination, bytes, reset_fetch);
         if (reset_fetch) {
-            status = x86_core_machine_memory_read_reset_physical(&machine->executor_memory,
+            status = x86_core_machine_memory_read_reset_physical(machine->executor_memory,
                 address, (lib_uptr)destination, bytes, LIB_FALSE);
             if (status == LIB_STATUS_UNSUPPORTED)
-                status = x86_core_machine_memory_read_physical(&machine->executor_memory,
+                status = x86_core_machine_memory_read_physical(machine->executor_memory,
                     address, (lib_uptr)destination, bytes, LIB_TRUE);
         } else if (access == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
                 access == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) {
-            status = x86_core_machine_memory_read_instruction_physical(&machine->executor_memory,
+            status = x86_core_machine_memory_read_instruction_physical(machine->executor_memory,
                 address, (lib_uptr)destination, bytes);
         } else {
-            status = x86_core_machine_memory_read_physical(&machine->executor_memory,
+            status = x86_core_machine_memory_read_physical(machine->executor_memory,
                 address, (lib_uptr)destination, bytes, LIB_TRUE);
         }
     }
@@ -133,7 +133,7 @@ static lib_status x86_core_machine_cpu_bus_write_memory(void *opaque,
                 address, source, bytes);
     }
     if (!smm || status == X86_CORE_MACHINE_SMM_ROUTE_ORDINARY)
-        status = x86_core_machine_memory_write_physical(&machine->executor_memory,
+        status = x86_core_machine_memory_write_physical(machine->executor_memory,
             address, (lib_uptr)source, bytes, LIB_TRUE);
     if (locked) {
         machine->transaction.address = lock_address;
@@ -294,7 +294,7 @@ static lib_status x86_core_machine_cpu_bus_query_cache_memory(void *opaque,
          query != X86_CORE_CPU_CACHE_RESET_LOOKUP &&
          query != X86_CORE_CPU_CACHE_FILL_PROBE))
         return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_core_machine_memory_query_cpu_cache(&machine->executor_memory,
+    return x86_core_machine_memory_query_cpu_cache(machine->executor_memory,
         address, query == X86_CORE_CPU_CACHE_RESET_LOOKUP,
         query == X86_CORE_CPU_CACHE_FILL_PROBE,
         &out_memory->address, &out_memory->fill_enabled);

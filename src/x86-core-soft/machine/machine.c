@@ -174,7 +174,7 @@ lib_status x86_core_machine_freeze_execution_providers(x86_core_machine *machine
         return LIB_STATUS_INVALID_STATE;
     }
     machine->execution_provider_frozen = 1;
-    x86_core_machine_memory_freeze_mappings(&machine->executor_memory);
+    x86_core_machine_memory_freeze_mappings(machine->executor_memory);
     return LIB_STATUS_OK;
 }
 
@@ -228,7 +228,7 @@ lib_status x86_core_machine_get_memory_bytes(
     if (machine == LIB_NULL || out_memory_bytes == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    *out_memory_bytes = machine->executor_memory.connect.installed_bytes;
+    *out_memory_bytes = (lib_size)x86_core_memory_map_storage(machine->executor_memory).bytes;
     return LIB_STATUS_OK;
 }
 
@@ -393,7 +393,6 @@ lib_i32 x86_core_machine_neutral_config_is_valid(
          config->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL);
 }
 
-
 lib_status x86_core_machine_neutral_create_with_test_allocation(
     const x86_core_machine_executor_config *config,
     x86_core_machine_memory_test_allocation *test_allocation,
@@ -516,20 +515,17 @@ lib_status x86_core_machine_neutral_create_with_test_allocation(
         x86_core_machine_destroy(machine);
         return LIB_STATUS_NO_MEMORY;
     }
-    if (x86_core_machine_memory_initialize_for(&machine->executor_memory,
-            memory_bytes, test_allocation) != LIB_STATUS_OK) {
+    if (test_allocation != LIB_NULL) ++test_allocation->attempts;
+    if (test_allocation == LIB_NULL || !test_allocation->fail)
+        machine->executor_memory = x86_core_memory_map_create(memory_bytes,
+            config->address_decode, x86_core_machine_cpu_bus_snoop_write, machine);
+    if (machine->executor_memory == LIB_NULL) {
         x86_core_machine_destroy(machine);
         return LIB_STATUS_NO_MEMORY;
     }
-    machine->executor_memory.connect.address_decode = config->address_decode;
-    machine->executor_memory.data.address_clear_mask =
-        config->address_decode.reset_clear_mask;
-    machine->executor_memory.connect.cpu_snoop = x86_core_machine_cpu_bus_snoop_write;
-    machine->executor_memory.connect.cpu_snoop_context = machine;
     *out_machine = machine;
     return LIB_STATUS_OK;
 }
-
 
 lib_status x86_core_machine_neutral_create(
     const x86_core_machine_executor_config *config, x86_core_machine **out_machine)
@@ -544,7 +540,7 @@ static lib_status x86_core_machine_cold_reset(x86_core_machine *machine)
     x86_core_cpu_state_reset(machine->executor_cpu_execution);
     x86_fpu_reset(machine->fpu);
     machine->port_value = 0u;
-    x86_core_machine_memory_reset(&machine->executor_memory);
+    x86_core_machine_memory_reset(machine->executor_memory);
     if (machine->attachment.reset_devices != LIB_NULL) {
         machine->attachment.reset_devices(machine->attachment.context);
     }
@@ -621,7 +617,6 @@ static lib_status x86_core_machine_processor_reset(x86_core_machine *machine,
 lib_status x86_core_machine_reconfigure_memory(x86_core_machine *machine,
     lib_size memory_bytes)
 {
-    lib_uptr index;
     lib_status status;
 
     if (!x86_core_machine_mutable_operation_is_allowed(machine) ||
@@ -635,20 +630,8 @@ lib_status x86_core_machine_reconfigure_memory(x86_core_machine *machine,
             memory_bytes);
         if (status != LIB_STATUS_OK) return status;
     }
-    for (index = 0u; index < machine->executor_memory.connect.mapping_count;
-            ++index) {
-        const x86_core_machine_memory_mapping *mapping =
-            &machine->executor_memory.connect.mappings[index];
-        if (mapping->backing_start > memory_bytes ||
-            mapping->bytes > memory_bytes - mapping->backing_start) {
-            return LIB_STATUS_INVALID_ARGUMENT;
-        }
-    }
-    if (x86_core_machine_memory_allocate_for(&machine->executor_memory,
-            memory_bytes) != LIB_STATUS_OK) {
-        return LIB_STATUS_NO_MEMORY;
-    }
-    return x86_core_machine_cold_reset(machine);
+    status = x86_core_machine_memory_allocate_for(machine->executor_memory, memory_bytes);
+    return status == LIB_STATUS_OK ? x86_core_machine_cold_reset(machine) : status;
 }
 
 lib_status x86_core_machine_reset(x86_core_machine *machine)
@@ -1279,13 +1262,10 @@ void x86_core_machine_destroy(x86_core_machine *machine)
         if (machine->attachment.finalize_devices != LIB_NULL) {
             machine->attachment.finalize_devices(machine->attachment.context);
         }
-        machine->executor_memory.connect.cpu_snoop = LIB_NULL;
-        machine->executor_memory.connect.cpu_snoop_context = LIB_NULL;
         x86_core_cpu_destroy(machine->executor_cpu_execution);
         x86_fpu_destroy(machine->fpu);
         x86_core_port_map_destroy(machine->executor_port);
-        x86_core_machine_rollback_immutable_rom_mappings(machine, 0u);
-        x86_core_machine_memory_finalize(&machine->executor_memory);
+        x86_core_memory_map_destroy(machine->executor_memory);
     }
     x86_core_machine_trace_finalize(machine);
     lib_release(machine);
