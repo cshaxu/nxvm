@@ -2707,3 +2707,12 @@ in four fixed replay layouts, mixed startup times. Passed 1,435 units
 and 48 x64 integrations. Published 96ddc6dd7, a5b9c44b7 and 4182ba3b4.
 Removed 161 temporary files (102,548,614 bytes) after job exit.
 Standing automatic acceptance. S163 closed, T594 open.
+
+## S164 - Windows Hypervisor Platform
+
+[Evidence and proposed execution contract](../etc/evidence/t594-s164-whp.md).
+The owner expanded the goal to hardware variants and comparisons with
+Base, Soft and WHP ownership. Local x64 guest code passed real and
+protected mode, x87, word OUT, halt, unmapped access and cancellation.
+Frequent exits dominate the fixed arithmetic probe. No production changes
+or App claims. All private processes exited. S164 closed, T594 open.

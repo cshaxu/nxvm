@@ -24,6 +24,15 @@ build and stable guest endpoint. Separate unprofiled mechanism evidence
 from release experience. Keep cached build, publication and unit tests
 on both widths. Run integration on x64 only for this performance work.
 
+## Owner extension from S164
+
+The owner requests independently linked hardware versions and six-PC
+comparisons. [WHP boundary](../etc/evidence/t594-s164-whp.md) defines
+the receivers. This supersedes the exclusion of a parallel backend
+below for this explicitly selected variant only. Keep a single executor
+per product build. Preserve the software reference and all earlier
+timing qualifications. Do not silently substitute a different CPU.
+
 ## Design objective
 
 Reduce work required to execute the same guest program, without removing guest
