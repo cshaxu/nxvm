@@ -10987,23 +10987,11 @@ static void INS_8F(x86_core_cpu_execution_context *context)
             CPU_TRACE_CHECK_RETURN(_m_write_rm(context, _GetOperandSize));
             break;
         case 1:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 2:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 3:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 4:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 5:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 6:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 7:
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
             break;
@@ -11029,23 +11017,11 @@ static void INS_8F(x86_core_cpu_execution_context *context)
             CPU_TRACE_CHECK_RETURN(_m_write_rm(context, 2));
             break;
         case 1:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 2:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 3:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 4:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 5:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 6:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 7:
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
             break;
@@ -12172,23 +12148,11 @@ static void INS_C6(x86_core_cpu_execution_context *context)
         CPU_TRACE_CHECK_RETURN(_m_write_rm(context, 1));
         break;
     case 1:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 2:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 3:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 4:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 5:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 6:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 7:
         CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         break;
@@ -12211,23 +12175,11 @@ static void INS_C7(x86_core_cpu_execution_context *context)
             CPU_TRACE_CHECK_RETURN(_m_write_rm(context, _GetOperandSize));
             break;
         case 1:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 2:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 3:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 4:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 5:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 6:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 7:
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
             break;
@@ -12248,23 +12200,11 @@ static void INS_C7(x86_core_cpu_execution_context *context)
             CPU_TRACE_CHECK_RETURN(_m_write_rm(context, 2));
             break;
         case 1:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 2:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 3:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 4:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 5:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 6:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 7:
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
             break;
@@ -13451,20 +13391,10 @@ static void INS_FE(x86_core_cpu_execution_context *context)
         CPU_TRACE_CHECK_RETURN(_m_write_rm(context, 1));
         break;
     case 2:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 3:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 4:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 5:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 6:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 7:
         CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         break;
@@ -14200,8 +14130,6 @@ static void INS_0F_00(x86_core_cpu_execution_context *context)
             }
             break;
         case 6:
-            CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-            break;
         case 7:
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
             break;
@@ -15499,14 +15427,8 @@ static void INS_0F_BA(x86_core_cpu_execution_context *context)
     switch (instruction_state.data.cr)
     {
     case 0:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 1:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 2:
-        CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        break;
     case 3:
         CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         break;

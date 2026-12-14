@@ -958,26 +958,34 @@ static lib_u64 x86_core_cpu_source_timing_repeat_string(
         form, transfer_plan);
 }
 
-static lib_i32 x86_core_cpu_8086_timing_has_segment_override(
+/* LOCK remains significant even when another prefix invalidates the segment term. */
+typedef struct {
+    lib_bool segment_override;
+    lib_bool lock;
+} x86_core_cpu_8086_prefixes;
+
+static x86_core_cpu_8086_prefixes x86_core_cpu_8086_timing_prefixes(
     const t_cpuins_data *data, lib_u32 prefixes)
 {
-    lib_u32 index;
-    lib_i32 found = 0;
+    x86_core_cpu_8086_prefixes result = {0};
+    lib_bool valid = LIB_TRUE;
 
-    if (data == LIB_NULL) return 0;
-    for (index = 0u; index < prefixes; ++index) {
+    for (lib_u32 index = 0u; index < prefixes; ++index) {
         switch (data->opcodes[index]) {
         case 0x26u: case 0x2eu: case 0x36u: case 0x3eu:
-            if (found) return 0;
-            found = 1;
+            if (result.segment_override) valid = LIB_FALSE;
+            result.segment_override = LIB_TRUE;
             break;
         case 0xf0u:
+            result.lock = LIB_TRUE;
             break;
         default:
-            return 0;
+            valid = LIB_FALSE;
+            break;
         }
     }
-    return found;
+    if (!valid) result.segment_override = LIB_FALSE;
+    return result;
 }
 
 static lib_u64 x86_core_cpu_8086_timing_effective_address(
@@ -1401,8 +1409,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
 {
     const t_cpuins_data *data = &context->instructions->data;
     lib_u8 opcode;
-    lib_i32 segment_override;
-    lib_i32 lock_prefix;
+    x86_core_cpu_8086_prefixes legacy = {0};
 
     if (out_ticks == LIB_NULL || contract == LIB_NULL) return 0;
     if (prefixes >= data->oplen) {
@@ -1412,14 +1419,12 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
     }
     opcode = data->opcodes[prefixes];
     context->source_repeat_active = LIB_FALSE;
-    segment_override = x86_core_cpu_8086_timing_has_segment_override(data,
-        prefixes);
-    lock_prefix = x86_core_cpu_instruction_has_lock_prefix(data, prefixes);
+    legacy = x86_core_cpu_8086_timing_prefixes(data, prefixes);
     /* The 8086 LOCK byte is a two-clock prefix for any following valid
      * instruction.  The common selector appends that term after this source
      * row succeeds, so accept it here together with an optional segment
      * override instead of sending otherwise-valid forms to UNALLOCATED. */
-    if (prefixes != 0u && !segment_override && !lock_prefix) {
+    if (prefixes != 0u && !legacy.segment_override && !legacy.lock) {
         x86_core_cpu_source_timing_mark_unallocated(context, out_ticks);
         return 1;
     }
@@ -1435,12 +1440,12 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
     }
     switch (opcode) {
     case 0x90u:
-        if (prefixes != 0u && !lock_prefix) break;
+        if (prefixes != 0u && !legacy.lock) break;
         *out_ticks = x86_core_cpu_source_timing_lookup(context, contract->ledger,
             X86_CORE_CPU_SOURCE_TIMING_NOP);
         return 1;
     case 0xf8u:
-        if (prefixes != 0u && !lock_prefix) break;
+        if (prefixes != 0u && !legacy.lock) break;
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_FLAG;
             *out_ticks = 2u;
@@ -1451,7 +1456,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
         return 1;
     case 0x88u: case 0x89u: case 0x8au: case 0x8bu:
         if (!data->flagMem) {
-            if (prefixes != 0u && !lock_prefix) break;
+            if (prefixes != 0u && !legacy.lock) break;
             *out_ticks = x86_core_cpu_source_timing_lookup(context, contract->ledger,
                 X86_CORE_CPU_SOURCE_TIMING_MOV_REGISTER_REGISTER);
             return 1;
@@ -1460,7 +1465,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             opcode == 0x88u || opcode == 0x89u ?
             X86_CORE_CPU_SOURCE_TIMING_MOV_RM_REGISTER :
             X86_CORE_CPU_SOURCE_TIMING_MOV_REGISTER_RM) +
-            (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) +
+            (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) +
             ((opcode == 0x89u || opcode == 0x8bu) ?
                 x86_core_cpu_8086_timing_odd_word(data) : 0u);
         if (context->cpu_profile != X86_CORE_CPU_PROFILE_80186) {
@@ -1473,7 +1478,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             opcode == 0xa0u || opcode == 0xa1u ?
             X86_CORE_CPU_SOURCE_TIMING_MOV_MOFFS_READ :
             X86_CORE_CPU_SOURCE_TIMING_MOV_MOFFS_WRITE) +
-            (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) +
+            (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) +
             ((opcode == 0xa1u || opcode == 0xa3u) ?
                 x86_core_cpu_8086_timing_odd_word(data) : 0u);
         return 1;
@@ -1487,7 +1492,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
                 X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_STORE_MEMORY;
             *out_ticks = data->flagMem ? 9u +
                 x86_core_cpu_8086_timing_odd_word(data) +
-                (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) :
+                (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) :
                 2u;
             return 1;
         }
@@ -1500,7 +1505,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_STORE_MEMORY;
         *out_ticks = 9u + x86_core_cpu_8086_timing_effective_address(data,
             prefixes) + x86_core_cpu_8086_timing_odd_word(data) +
-            (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
+            (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     case 0x8eu:
         if ((context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
@@ -1513,7 +1518,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
                 X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_LOAD_MEMORY;
             *out_ticks = data->flagMem ? 11u +
                 x86_core_cpu_8086_timing_odd_word(data) +
-                (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) :
+                (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u) :
                 2u;
             return 1;
         }
@@ -1526,7 +1531,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_LOAD_MEMORY;
         *out_ticks = 8u + x86_core_cpu_8086_timing_effective_address(data,
             prefixes) + x86_core_cpu_8086_timing_odd_word(data) +
-            (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
+            (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     case 0xc4u: case 0xc5u:
         if ((context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
@@ -1537,14 +1542,14 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
                 X86_CORE_CPU_SOURCE_TIMING_8086_LOAD_POINTER;
             *out_ticks = 18u + (lib_u64)2u *
                 x86_core_cpu_8086_timing_odd_word(data) +
-                (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
+                (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
             return 1;
         }
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_LOAD_POINTER;
         *out_ticks = 16u + x86_core_cpu_8086_timing_effective_address(data,
             prefixes) + (lib_u64)2u *
             x86_core_cpu_8086_timing_odd_word(data) +
-            (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
+            (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     case 0xcau: case 0xcbu:
         if (context->cpu_profile != X86_CORE_CPU_PROFILE_8086) break;
@@ -1573,7 +1578,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
                  * 1-16 charges the odd-address term to both 16-bit transfers. */
                 *out_ticks += (opcode & 1u ? (lib_u64)2u *
                     x86_core_cpu_8086_timing_odd_word(data) : 0u) +
-                    (segment_override ?
+                    (legacy.segment_override ?
                     X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
             }
             return 1;
@@ -1588,7 +1593,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             *out_ticks += x86_core_cpu_8086_timing_effective_address(data,
                 prefixes) + (opcode & 1u ? (lib_u64)2u *
                 x86_core_cpu_8086_timing_odd_word(data) : 0u) +
-                (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
+                (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         }
         return 1;
     }
@@ -1638,7 +1643,7 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
             context->cpu_profile != X86_CORE_CPU_PROFILE_80186) break;
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_XLAT;
         *out_ticks = 11u + (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 &&
-            segment_override ?
+            legacy.segment_override ?
             X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
         return 1;
     default:
@@ -1650,14 +1655,14 @@ static lib_i32 x86_core_cpu_legacy_source_instruction_cost(x86_core_cpu_executio
                 (data->flagMem ? 6u : 2u) : data->flagMem ? 8u +
                 x86_core_cpu_8086_timing_effective_address(data, prefixes) +
                 x86_core_cpu_8086_timing_odd_word(data) : 2u;
-            if (data->flagMem && segment_override &&
+            if (data->flagMem && legacy.segment_override &&
                 context->cpu_profile == X86_CORE_CPU_PROFILE_8086) {
                 *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
             }
             return 1;
         }
         if (opcode >= 0xb0u && opcode <= 0xbfu &&
-            (prefixes == 0u || lock_prefix)) {
+            (prefixes == 0u || legacy.lock)) {
             *out_ticks = x86_core_cpu_source_timing_lookup(context, contract->ledger,
                 X86_CORE_CPU_SOURCE_TIMING_MOV_IMMEDIATE);
             return 1;
@@ -1737,31 +1742,25 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
     lib_u8 opcode;
     lib_u64 ticks;
     lib_u8 transfers;
-    lib_i32 segment_override;
-    lib_i32 lock_prefix;
+    x86_core_cpu_8086_prefixes legacy = {0};
     lib_i32 memory;
 
     if (context == LIB_NULL || out_ticks == LIB_NULL) return 0;
     data = &context->instructions->data;
     const lib_bool uses_386_ledger = cpu_profile_has_386_semantics(context->cpu_profile);
-    segment_override = !uses_386_ledger &&
-        x86_core_cpu_8086_timing_has_segment_override(data, prefixes);
-    lock_prefix = !uses_386_ledger &&
-        x86_core_cpu_instruction_has_lock_prefix(data, prefixes);
-    if (prefixes >= data->oplen ||
-        (prefixes != 0u &&
-            ((uses_386_ledger &&
-                !x86_core_cpu_80386_timing_has_source_prefixes(data,
-                    prefixes)) ||
-             (!uses_386_ledger &&
-                !segment_override && !lock_prefix)))) {
-        return 0;
+    if (prefixes >= data->oplen) return 0;
+    if (prefixes != 0u) {
+        if (uses_386_ledger) {
+            if (!x86_core_cpu_80386_timing_has_source_prefixes(data, prefixes)) return 0;
+        } else {
+            legacy = x86_core_cpu_8086_timing_prefixes(data, prefixes);
+            if (!legacy.segment_override && !legacy.lock) return 0;
+        }
     }
     opcode = data->opcodes[prefixes];
     /* The 8088 fixed-cost rows remain owned here when LOCK prefixes a valid
      * instruction.  The selector owns LOCK's separate two-clock term. */
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088 &&
-        (prefixes == 0u || segment_override || lock_prefix)) {
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
         switch (opcode) {
         case 0x90u:
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_NOP;
@@ -1813,14 +1812,14 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
                 X86_CORE_CPU_SOURCE_TIMING_MOV_MOFFS_WRITE;
             *out_ticks = 10u + ((opcode & 1u) != 0u ?
                 X86_CORE_CPU_8086_ODD_WORD_TICKS : 0u) +
-                (segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
+                (legacy.segment_override ? X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS : 0u);
             return 1;
         default:
             break;
         }
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
-        opcode == 0x0fu && !lock_prefix) {
+        opcode == 0x0fu && !legacy.lock) {
         return x86_core_cpu_80286_system_source_instruction_cost(context,
             out_ticks, prefixes);
     }
@@ -1879,7 +1878,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         }
     }
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286 &&
-        (prefixes == 0u || segment_override) && !lock_prefix) {
+        (prefixes == 0u || legacy.segment_override) && !legacy.lock) {
         switch (opcode) {
         case 0x90u: *out_ticks = 3u; return 1;
         case 0xf8u: case 0xf5u: case 0xf9u: case 0xfcu: case 0xfdu:
@@ -1942,38 +1941,38 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
                 X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_LOAD_MEMORY) :
                 X86_CORE_CPU_SOURCE_TIMING_MOV_SREG_REGISTER;
             if (!data->flagMem) {
-                if (segment_override) return 0;
+                if (legacy.segment_override) return 0;
                 *out_ticks = 2u;
                 return 1;
             }
             *out_ticks = (opcode == 0x8cu ? 9u : 8u) +
                 x86_core_cpu_8086_timing_effective_address(data, prefixes) + 4u;
-            if (segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+            if (legacy.segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
             return 1;
         }
         if ((opcode == 0xc4u || opcode == 0xc5u) && data->flagMem) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_LOAD_POINTER;
             *out_ticks = 16u + x86_core_cpu_8086_timing_effective_address(data,
                 prefixes) + 8u;
-            if (segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+            if (legacy.segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
             return 1;
         }
         if (opcode == 0xd7u) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_XLAT;
             *out_ticks = 15u;
-            if (segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+            if (legacy.segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
             return 1;
         }
         if (opcode >= 0xd8u && opcode <= 0xdfu) {
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_ESC;
             if (!data->flagMem) {
-                if (segment_override) return 0;
+                if (legacy.segment_override) return 0;
                 *out_ticks = 2u;
                 return 1;
             }
             *out_ticks = 12u + x86_core_cpu_8086_timing_effective_address(data,
                 prefixes);
-            if (segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+            if (legacy.segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
             return 1;
         }
         if ((opcode == 0xd0u || opcode == 0xd1u || opcode == 0xd2u ||
@@ -1981,13 +1980,13 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
             lib_u64 count = (opcode == 0xd0u || opcode == 0xd1u) ?
                 1u : X86_CPU_MASK_U8(data->oldcpu.data.cx);
 
-            if (segment_override && !data->flagMem) return 0;
+            if (legacy.segment_override && !data->flagMem) return 0;
             context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_8086_GROUP2;
             *out_ticks = data->flagMem ?
                 ((opcode == 0xd0u || opcode == 0xd1u) ? 15u : 20u + 4u * count) +
                     x86_core_cpu_8086_timing_effective_address(data, prefixes) + 8u :
                 ((opcode == 0xd0u || opcode == 0xd1u) ? 2u : 8u + 4u * count);
-            if (segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+            if (legacy.segment_override) *out_ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
             return 1;
         }
     }
@@ -2100,7 +2099,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
                 (context->cpu_profile == X86_CORE_CPU_PROFILE_8088 ?
                 X86_CORE_CPU_8086_ODD_WORD_TICKS :
                 x86_core_cpu_8086_timing_odd_word(data));
-            if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+            if (legacy.segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
         }
         break;
     case X86_CORE_CPU_PROFILE_80186:
@@ -2190,7 +2189,7 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         if (shape.memory) {
             ticks += (lib_u64)transfers *
                 x86_core_cpu_8086_timing_odd_word(data);
-            if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+            if (legacy.segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
         }
         /* Dynamic 80186 timing carries no primary ledger form. */
         if (context->timing_result.retirement_origin ==
@@ -2482,17 +2481,14 @@ static lib_i32 x86_core_cpu_control_stack_prefixes_are_source_backed(
     const x86_core_cpu_execution_context *context, const t_cpuins_data *data,
     lib_u32 prefixes)
 {
-    lib_i32 segment_override;
-
     if (context == LIB_NULL || data == LIB_NULL) return 0;
     if (cpu_profile_has_386_semantics(context->cpu_profile)) {
         return x86_core_cpu_80386_timing_has_source_prefixes(data, prefixes) &&
             !data->flagLock;
     }
-    segment_override = x86_core_cpu_8086_timing_has_segment_override(data,
-        prefixes);
-    return prefixes == 0u || segment_override ||
-        x86_core_cpu_instruction_has_lock_prefix(data, prefixes);
+    if (prefixes == 0u) return 1;
+    const x86_core_cpu_8086_prefixes legacy = x86_core_cpu_8086_timing_prefixes(data, prefixes);
+    return legacy.segment_override || legacy.lock;
 }
 
 static lib_i32 x86_core_cpu_control_stack_add_next_term(x86_core_cpu_execution_context *context,
@@ -2522,13 +2518,13 @@ static lib_u64 x86_core_cpu_control_stack_memory_additions(
             (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 ?
                 (lib_u64)word_transfers *
                     x86_core_cpu_8086_timing_odd_word(data) : 0u);
-        if (x86_core_cpu_8086_timing_has_segment_override(data, prefixes)) {
+        if (x86_core_cpu_8086_timing_prefixes(data, prefixes).segment_override) {
             ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
         }
     } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80186) {
         ticks = (lib_u64)word_transfers *
             x86_core_cpu_8086_timing_odd_word(data);
-        if (x86_core_cpu_8086_timing_has_segment_override(data, prefixes)) {
+        if (x86_core_cpu_8086_timing_prefixes(data, prefixes).segment_override) {
             ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
         }
     } else if (context->cpu_profile == X86_CORE_CPU_PROFILE_80286) {
