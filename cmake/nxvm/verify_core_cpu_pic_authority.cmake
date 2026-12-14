@@ -59,7 +59,7 @@ foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions
     string(REGEX MATCHALL "#[ \t]*include[ \t]*[<\"][^>\"]+[>\"]" cpu_includes "${contents}")
     foreach(cpu_include IN LISTS cpu_includes)
         if(cpu_file STREQUAL "cpu_interface.h" AND
-           cpu_include MATCHES "[<\"]x86-core-base/port_interface[.]h[>\"]$")
+           cpu_include MATCHES "[<\"]x86-core-base/(port|processor)_interface[.]h[>\"]$")
             continue()
         endif()
         if(NOT cpu_include MATCHES "[<\"](lib/types/[^>\"]+|x86-core/fpu/fpu_interface\\.h|x86-core/cpu/cpu(_interface|_instructions|_timing|_trace)?\\.h)[>\"]$")
