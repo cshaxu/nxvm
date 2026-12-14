@@ -100,10 +100,12 @@ verification and acceptance; the task history retains the cutover sequence.
   FPU consumes Base processor data and Lib Types.
   Existing instruction tables, supported profiles and qualification limits
   remain unchanged. `x86-core-base/machine` defines public Machine contracts
-  and rational clock arithmetic. Boards consume the opaque Machine API.
+  and rational clock arithmetic. It owns the opaque port map, registration
+  rollback and device dispatch. The caller owns the port latch and the
+  lifetime of registered device contexts. Boards consume the opaque Machine API.
   `x86-core-soft/machine` owns software scheduling on the single guest
   timeline, instruction retirement, CPU/FPU debug observation and private
-  memory, port, immutable ROM and transaction storage.
+  memory, immutable ROM and transaction storage.
   The selected implementation supplies the `x86-core-machine` link target.
 - `x86-nxvm/chips` owns the extracted PIC, PIT, DMA, RTC, KBC, PPI,
   keyboard, mouse, FDC, HDC and video chip mechanisms. T539 closed their
