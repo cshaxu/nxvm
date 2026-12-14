@@ -2621,3 +2621,10 @@ capture difference preserved. Passed 1,435 units and 48 x64 integrations.
 Published ea580eee7, d8c385a75 and 1fa674b89. Verified job exit and
 removed 101 files (28,741,118 bytes). Automatic acceptance under
 standing approval. S154 closed, T594 open.
+
+## S155 - Combined ModR/M selection
+
+[Analysis](../etc/evidence/t594-s155-modrm.md) and
+[receipts](../etc/evidence/t594-s155-modrm.json). Select C for a
+production trial after eight profile digests and eight existing tests.
+No production or artifact change. S155 closed, T594 open.
