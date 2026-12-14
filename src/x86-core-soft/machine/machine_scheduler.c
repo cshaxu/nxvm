@@ -87,37 +87,10 @@ void x86_core_machine_capture_time_observation_private(const x86_core_machine *m
     x86_core_machine_time_observation *out_observation)
 {
     if (machine == LIB_NULL || out_observation == LIB_NULL) return;
-    *out_observation = (x86_core_machine_time_observation){
-        .elapsed_ticks = machine->elapsed_ticks,
-        .progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IDLE};
-    if (machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
-        machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
-        out_observation->pacing_ticks_per_second = machine->time_axis.ticks_per_second;
-        out_observation->pacing_time_available = LIB_TRUE;
-    }
-    if (machine->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
-        out_observation->physical_ticks_per_second = machine->time_axis.ticks_per_second;
-        out_observation->physical_time_available = LIB_TRUE;
-    }
     x86_core_machine_attachment_deadline_observation deadline;
     x86_core_machine_select_deadline(machine, &deadline);
-    if (deadline.immediate_due) {
-        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE;
-        return;
-    }
-    if (deadline.l1_compatibility) {
-        /* An unsourced owner may change before an unrelated deadline. */
-        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY;
-        return;
-    }
-    if (deadline.source_ticks != 0u) {
-        out_observation->progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_DEADLINE;
-        if (!deadline.fast_advance_blocked &&
-            deadline.source_ticks <= LIB_UINT64_MAX - machine->elapsed_ticks) {
-            out_observation->next_deadline_tick = machine->elapsed_ticks + deadline.source_ticks;
-            out_observation->next_deadline_valid = LIB_TRUE;
-        }
-    }
+    *out_observation = x86_core_machine_clock_observe(machine->time_axis,
+        machine->elapsed_ticks, deadline);
 }
 
 static inline lib_bool x86_core_machine_dma_hold_supported(const x86_core_machine *machine)

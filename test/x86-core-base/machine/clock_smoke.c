@@ -78,7 +78,26 @@ static lib_i32 rational_clock_selected_horizon(void)
     return 0;
 }
 
+static lib_i32 clock_observation(void)
+{
+    const x86_core_machine_time_axis axis = {
+        X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 20000000u};
+    x86_core_machine_attachment_deadline_observation deadline = {.source_ticks = 3u};
+    x86_core_machine_time_observation time =
+        x86_core_machine_clock_observe(axis, LIB_UINT64_MAX - 3u, deadline);
+    if (!time.next_deadline_valid || time.next_deadline_tick != LIB_UINT64_MAX ||
+        !time.pacing_time_available || time.pacing_ticks_per_second != axis.ticks_per_second ||
+        time.physical_time_available) return 1;
+    time = x86_core_machine_clock_observe(axis, LIB_UINT64_MAX - 2u, deadline);
+    if (time.next_deadline_valid) return 1;
+    deadline.l1_compatibility = LIB_TRUE;
+    deadline.immediate_due = LIB_TRUE;
+    time = x86_core_machine_clock_observe(axis, 0u, deadline);
+    return time.progress_disposition != X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE ||
+        time.next_deadline_valid;
+}
+
 lib_i32 main(void)
 {
-    return rational_clock_deadline_contract() || rational_clock_selected_horizon();
+    return clock_observation() || rational_clock_deadline_contract() || rational_clock_selected_horizon();
 }

@@ -339,7 +339,7 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
 
     lib_win32_query_performance_frequency(&frequency);
     if (frequency.QuadPart > LIB_UINT32_MAX) return LIB_STATUS_UNSUPPORTED;
-    const x86_core_machine_clock_ratio ratio = {10000000u, (lib_u32)frequency.QuadPart, 0u};
+    const x86_core_machine_clock_ratio ratio = {plan->ticks_per_second, (lib_u32)frequency.QuadPart, 0u};
     lib_status status = x86_core_machine_clock_domain_initialize(&executor->service_clock, &ratio);
     if (status != LIB_STATUS_OK) return status;
 
@@ -481,13 +481,36 @@ static lib_status whp_enter(x86_core_executor *executor, lib_u32 budget_us,
     return LIB_STATUS_OK;
 }
 
+static lib_status whp_complete_exit(x86_core_executor *executor,
+    const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_exit *reason)
+{
+    switch (event->ExitReason) {
+    case WHvRunVpExitReasonX64IoPortAccess:
+    case WHvRunVpExitReasonMemoryAccess:
+        *reason = X86_CORE_EXIT_TRANSFER;
+        return whp_transfer(executor, event);
+    case WHvRunVpExitReasonX64InterruptWindow:
+        *reason = X86_CORE_EXIT_INTERRUPT_WINDOW;
+        break;
+    case WHvRunVpExitReasonX64Halt:
+        *reason = (event->VpContext.Rflags & 0x200u) != 0u ?
+            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
+        break;
+    case WHvRunVpExitReasonCanceled:
+        *reason = X86_CORE_EXIT_CANCELLED;
+        break;
+    default:
+        return LIB_STATUS_UNSUPPORTED;
+    }
+    return LIB_STATUS_OK;
+}
+
 lib_status x86_core_executor_run(x86_core_executor *executor,
     lib_u32 budget_us, x86_core_run_result *out)
 {
     lib_win32_counter start, end;
     WHV_RUN_VP_EXIT_CONTEXT event;
     x86_core_exit reason;
-    whp_readiness next = WHP_READY;
 
     if (executor == LIB_NULL || out == LIB_NULL || budget_us == 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -496,40 +519,21 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
     lib_status status = whp_refresh(executor);
     if (status == LIB_STATUS_OK) status = whp_interrupt(executor);
     if (status == LIB_STATUS_OK && executor->readiness != WHP_READY) {
-        out->reason = executor->readiness == WHP_HALTED ?
-            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
-        out->elapsed_100ns = 0u;
+        *out = (x86_core_run_result){executor->readiness == WHP_HALTED ?
+            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED, 0u};
         return LIB_STATUS_OK;
     }
     executor->readiness = WHP_UNAVAILABLE;
     if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
+    if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
     if (status != LIB_STATUS_OK) return status;
-    switch (event.ExitReason) {
-    case WHvRunVpExitReasonX64IoPortAccess:
-    case WHvRunVpExitReasonMemoryAccess:
-        status = whp_transfer(executor, &event);
-        reason = X86_CORE_EXIT_TRANSFER;
-        break;
-    case WHvRunVpExitReasonX64InterruptWindow:
-        reason = X86_CORE_EXIT_INTERRUPT_WINDOW;
-        break;
-    case WHvRunVpExitReasonX64Halt:
-        reason = (event.VpContext.Rflags & 0x200u) != 0u ?
-            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
-        next = reason == X86_CORE_EXIT_HALT ? WHP_HALTED : WHP_HALTED_MASKED;
-        break;
-    case WHvRunVpExitReasonCanceled:
-        reason = X86_CORE_EXIT_CANCELLED;
-        break;
-    default:
-        return LIB_STATUS_UNSUPPORTED;
-    }
-    if (status != LIB_STATUS_OK) return status;
+
     lib_win32_query_performance_counter(&end);
     out->reason = reason;
-    out->elapsed_100ns = x86_core_machine_clock_domain_advance(&executor->service_clock,
+    out->service_ticks = x86_core_machine_clock_domain_advance(&executor->service_clock,
         (lib_u64)(end.QuadPart - start.QuadPart));
-    executor->readiness = next;
+    executor->readiness = reason == X86_CORE_EXIT_HALT ? WHP_HALTED :
+        reason == X86_CORE_EXIT_HALT_MASKED ? WHP_HALTED_MASKED : WHP_READY;
     return LIB_STATUS_OK;
 }
 

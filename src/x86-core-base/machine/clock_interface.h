@@ -21,4 +21,10 @@ lib_status x86_core_machine_clock_domain_source_ticks_until(
     const x86_core_machine_clock_domain *domain, lib_u64 delivered_ticks,
     lib_u64 *out_source_ticks);
 
+/* Qualify a settled deadline without reading devices again. Nominal pacing
+ * never grants physical timing, and an unrepresentable deadline cannot skip. */
+x86_core_machine_time_observation x86_core_machine_clock_observe(
+    x86_core_machine_time_axis axis, lib_u64 elapsed,
+    x86_core_machine_attachment_deadline_observation deadline);
+
 #endif

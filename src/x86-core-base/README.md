@@ -16,7 +16,9 @@ The executor must refresh mappings on a changed route revision before entry
 and synchronize dirty parity banks before device dispatch and return.
 Do not resize or release borrowed storage until the executor is destroyed.
 
-The host service interval requests a VP exit. Only the Machine advances
-guest time. An IF-clear halt needs an unmasked non-maskable interrupt or
+The host service interval requests a VP exit. Convert measured service
+directly to the Machine's nominal tick rate with one fractional carry.
+A blocked halt or fractional result may return zero ticks. Machine alone
+advances devices for positive intervals. An IF-clear halt needs an unmasked non-maskable interrupt or
 reset. Standalone Base needs neither profile counters nor a virtualization
 runtime.

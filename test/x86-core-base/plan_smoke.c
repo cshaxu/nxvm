@@ -9,6 +9,8 @@ int main(void)
     plan.memory = x86_core_memory_map_create(8192u,
         (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
     lib_test_assert(plan.memory != LIB_NULL);
+    lib_test_assert(!x86_core_plan_valid(&plan));
+    plan.ticks_per_second = 25000000u;
 
     lib_test_assert(x86_core_plan_valid(&plan));
     plan.cs_base = 0xffff0000u;

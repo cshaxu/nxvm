@@ -12,7 +12,7 @@ lib_bool x86_core_region_valid(const x86_core_region *region)
 
 lib_bool x86_core_plan_valid(const x86_core_plan *plan)
 {
-    if (plan == LIB_NULL || plan->memory == LIB_NULL ||
+    if (plan == LIB_NULL || plan->memory == LIB_NULL || plan->ticks_per_second == 0u ||
         plan->cs_base > LIB_UINT32_MAX - plan->ip)
         return LIB_FALSE;
     if ((plan->ports.transfer == LIB_NULL) != (plan->ports.complete == LIB_NULL))

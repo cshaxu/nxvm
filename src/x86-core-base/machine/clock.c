@@ -108,3 +108,39 @@ lib_status x86_core_machine_clock_domain_source_ticks_until(
         *out_source_ticks = (required - 1u) / domain->numerator + 1u;
     return LIB_STATUS_OK;
 }
+
+x86_core_machine_time_observation x86_core_machine_clock_observe(
+    x86_core_machine_time_axis axis, lib_u64 elapsed,
+    x86_core_machine_attachment_deadline_observation deadline)
+{
+    x86_core_machine_time_observation observation = {
+        .elapsed_ticks = elapsed,
+        .progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IDLE};
+    if (axis.kind == X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
+        axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
+        observation.pacing_ticks_per_second = axis.ticks_per_second;
+        observation.pacing_time_available = LIB_TRUE;
+    }
+    if (axis.kind == X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL) {
+        observation.physical_ticks_per_second = axis.ticks_per_second;
+        observation.physical_time_available = LIB_TRUE;
+    }
+    if (deadline.immediate_due) {
+        observation.progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_IMMEDIATE;
+        return observation;
+    }
+    if (deadline.l1_compatibility) {
+        /* An unsourced owner may change before an unrelated deadline. */
+        observation.progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_L1_COMPATIBILITY;
+        return observation;
+    }
+    if (deadline.source_ticks != 0u) {
+        observation.progress_disposition = X86_CORE_MACHINE_TIME_PROGRESS_DEADLINE;
+        if (!deadline.fast_advance_blocked &&
+            deadline.source_ticks <= LIB_UINT64_MAX - elapsed) {
+            observation.next_deadline_tick = elapsed + deadline.source_ticks;
+            observation.next_deadline_valid = LIB_TRUE;
+        }
+    }
+    return observation;
+}

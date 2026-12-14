@@ -159,7 +159,7 @@ static void expect_rejection(x86_core_executor *executor)
     x86_core_run_result result = {X86_CORE_EXIT_HALT, 17u};
     lib_test_assert(x86_core_executor_run(executor, 1000000u, &result) == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(x86_core_executor_run(executor, 1000000u, &result) == LIB_STATUS_INVALID_STATE);
-    lib_test_assert(result.reason == X86_CORE_EXIT_HALT && result.elapsed_100ns == 17u);
+    lib_test_assert(result.reason == X86_CORE_EXIT_HALT && result.service_ticks == 17u);
 }
 
 static void parity_fault(void *owner, lib_u32 physical)
@@ -185,7 +185,7 @@ static void check_parity(void)
         lib_pointer_to_uptr(stores), sizeof(stores), LIB_FALSE) == LIB_STATUS_OK);
     const x86_core_region data = x86_core_memory_map_page(map, 4096u);
     lib_test_assert(data.parity_map == map);
-    const x86_core_plan plan = {.memory = map};
+    const x86_core_plan plan = {.memory = map, .ticks_per_second = 10000000u};
     lib_test_assert(x86_core_executor_create(&plan, &executor) == LIB_STATUS_OK);
     lib_test_assert(run_once(executor) == X86_CORE_EXIT_HALT_MASKED);
     lib_test_assert(x86_core_machine_memory_read_physical(map, 4096u,
@@ -214,7 +214,7 @@ static void check_reset_and_wake(void)
         (x86_core_machine_address_decode){0u, LIB_UINT32_MAX, 0x100000u}, LIB_NULL, LIB_NULL);
     lib_test_assert(map != LIB_NULL);
     const x86_core_plan plan = {.memory = map, .cs = 0xf000u,
-        .ip = 0xfff0u, .cs_base = 0xffff0000u};
+        .ip = 0xfff0u, .cs_base = 0xffff0000u, .ticks_per_second = 25000000u};
 
     lib_u8 image[4096] = {0};
     lib_u8 *ram = (lib_u8 *)x86_core_memory_map_storage(map).backing;
@@ -240,7 +240,7 @@ static void check_reset_and_wake(void)
     lib_test_assert(state.cs == 0u && state.cs_base == 0u && state.eip == 0x105u &&
         (state.eflags & 0x200u) == 0u && state.halted);
     lib_test_assert(x86_core_executor_run(executor, 1000u, &result) == LIB_STATUS_OK);
-    lib_test_assert(result.reason == X86_CORE_EXIT_HALT_MASKED && result.elapsed_100ns == 0u);
+    lib_test_assert(result.reason == X86_CORE_EXIT_HALT_MASKED && result.service_ticks == 0u);
     lib_test_assert(x86_core_executor_capture_state(executor, &state) == LIB_STATUS_OK);
     lib_test_assert(state.eip == 0x105u && state.halted);
     lib_test_assert(x86_core_executor_signal_nmi(executor) == LIB_STATUS_OK);
@@ -255,7 +255,7 @@ static void check_reset_and_wake(void)
     lib_test_assert(x86_core_executor_signal_nmi(executor) == LIB_STATUS_OK);
     lib_test_assert(x86_core_executor_run(executor, 20000u, &result) == LIB_STATUS_OK);
     lib_test_assert(result.reason == X86_CORE_EXIT_CANCELLED && ram[0x600] == 3u);
-    lib_test_assert(result.elapsed_100ns > 0u);
+    lib_test_assert(result.service_ticks > 0u);
     lib_test_assert(x86_core_executor_reset(executor) == LIB_STATUS_OK);
     lib_test_assert(run_once(executor) == X86_CORE_EXIT_HALT_MASKED);
     lib_test_assert(x86_core_executor_destroy(executor) == LIB_STATUS_OK);
@@ -301,7 +301,8 @@ static void check_high_memory(void)
     lib_test_assert(test.map != LIB_NULL);
     lib_u8 *ram = (lib_u8 *)x86_core_memory_map_storage(test.map).backing;
     const x86_core_plan plan = {.memory = test.map, .cs = 0x4000u, .cs_base = 0x40000u,
-        .ip = 0x100u, .owner = &test, .devices = {.memory = high_memory}};
+        .ip = 0x100u, .owner = &test, .devices = {.memory = high_memory},
+        .ticks_per_second = 10000000u};
     lib_memory_copy(ram + 0x40100u, code, sizeof(code));
     ram[0x71010] = 1u;
     ram[0x71011] = 2u;
@@ -340,8 +341,10 @@ int main(void)
     static const lib_u8 mmio[] = {0xa1,0,0x20,0x40,0xa3,0,0x20,0xf4};
     /* STI shadow ends after NOP. Vector 20h stores a marker, then IRET. */
     static const lib_u8 enable[] = {0xbc,0,0x08,0xfb,0x90,0xf4};
-    /* No interrupt pending on entry. An IRQ after HLT must resume at INC. */
-    static const lib_u8 sleep[] = {0xbc,0,8,0xfb,0x90,0xf4,0xfe,6,0,4,0xf4};
+    /* IRET resumes at INC. Copy the device byte from the shared page. */
+    static const lib_u8 sleep[] = {
+        0xbc,0,8,0xfb,0x90,0xf4,0xfe,6,0,4,0xa0,1,4,0xa2,2,4,0xf4
+    };
     static const lib_u8 handler[] = {0xc6,0x06,0,0x04,0x55,0xcf};
     /* REP OUTSB must consume one byte per transfer and observe intervening writes. */
     static const lib_u8 string_io[] = {0xba,0x83,0,0xbe,0,7,0xb9,3,0,0xf3,0x6e,0xf4};
@@ -371,7 +374,7 @@ int main(void)
         region.bytes == 4096u && region.writable);
     test.ram = ram;
     x86_core_plan plan = {map, 0u, 0u, 0u, &test, {transfer, complete},
-        {memory, pending, acknowledge}};
+        {memory, pending, acknowledge}, 10000000u};
     lib_u32 result[2];
     base_sync_task *worker;
     x86_core_exit reason;
@@ -487,12 +490,16 @@ int main(void)
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
     reason = run_once(test.executor);
     lib_test_assert(reason == X86_CORE_EXIT_HALT && ram[0x400] == 0u);
-    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT);
-    lib_test_assert(test.acknowledgements == 1u && ram[0x400] == 0u);
+    const lib_u8 device_byte = 0xabu;
+    lib_test_assert(x86_core_machine_memory_write_physical(map, 0x401u,
+        lib_pointer_to_uptr(&device_byte), 1u, LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_executor_run(test.executor, 1000u, &test.result) == LIB_STATUS_OK);
+    lib_test_assert(test.result.reason == X86_CORE_EXIT_HALT && test.result.service_ticks == 0u);
+    lib_test_assert(test.acknowledgements == 1u && ram[0x400] == 0u && ram[0x402] == 0u);
     test.pending = LIB_TRUE;
     reason = run_once(test.executor);
     lib_test_assert(reason == X86_CORE_EXIT_HALT && test.acknowledgements == 2u);
-    lib_test_assert(ram[0x400] == 0x56u);
+    lib_test_assert(ram[0x400] == 0x56u && ram[0x402] == device_byte);
 
     lib_memory_copy(ram, alias, sizeof(alias));
     ram[0x500] = 0x5au;

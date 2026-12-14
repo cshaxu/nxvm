@@ -34,6 +34,8 @@ typedef struct x86_core_plan {
     void *owner;
     x86_core_port_bus ports;
     x86_core_devices devices;
+    /* Machine supplies the nominal service rate. No instruction timing claim. */
+    lib_u32 ticks_per_second;
 } x86_core_plan;
 
 typedef enum x86_core_exit {
@@ -45,12 +47,12 @@ typedef enum x86_core_exit {
     X86_CORE_EXIT_HALT_MASKED
 } x86_core_exit;
 
-/* Measure one successful service interval including exit completion.
- * Excludes time between calls. Neither guest cycles nor the requested
- * cancellation deadline. Only Machine may advance the device timeline. */
+/* Service in Machine ticks, including exit completion and excluding gaps
+ * between calls. Only Machine advances devices, and only for nonzero ticks.
+ * A fractional interval carries into the next entry. */
 typedef struct x86_core_run_result {
     x86_core_exit reason;
-    lib_u64 elapsed_100ns;
+    lib_u64 service_ticks;
 } x86_core_run_result;
 
 lib_bool x86_core_region_valid(const x86_core_region *region);
