@@ -22,7 +22,7 @@ lib_status x86_core_machine_set_memory_alias_decode(x86_core_machine *machine,
 
 lib_status x86_core_machine_install_memory_device_routes(x86_core_machine *machine,
     const x86_core_machine_memory_device_route *routes, lib_size count,
-    x86_core_machine_memory_write_observer observer,
+    const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner)
 {
     if (!x86_core_machine_configuration_is_open(machine) &&

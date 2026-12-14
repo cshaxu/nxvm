@@ -380,10 +380,15 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
     if (status == LIB_STATUS_OK && config->vga_present)
         route_count = append_ports(routes, route_count, vga_ports,
             sizeof(vga_ports) / sizeof(vga_ports[0]), adapter);
+    /* Graphics register 6 selects a window within the full CPU decode. */
+    static const x86_core_machine_memory_watch video_writes = {
+        X86_NXVM_BOARD_VADP_EGA_APERTURE_BASE,
+        X86_NXVM_BOARD_VADP_EGA_APERTURE_BASE + X86_NXVM_BOARD_VADP_EGA_CPU_DECODE_BYTES - 1u,
+        notify_write};
     if (status == LIB_STATUS_OK && (memory_route_count != 0u || config->ega_present))
         status = x86_core_machine_install_memory_device_routes(adapter->machine,
             memory_routes, memory_route_count,
-            config->ega_present ? notify_write : LIB_NULL, LIB_NULL, candidate);
+            config->ega_present ? &video_writes : LIB_NULL, LIB_NULL, candidate);
     if (status == LIB_STATUS_OK && route_count != 0u)
         status = x86_core_machine_install_port_routes(adapter->machine, routes, route_count);
     if (status != LIB_STATUS_OK) {

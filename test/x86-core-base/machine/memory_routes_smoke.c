@@ -46,6 +46,9 @@ static void registration_observer(void *owner, lib_u32 physical, lib_uptr bytes)
     (void)bytes;
 }
 
+static const x86_core_machine_memory_watch all_writes = {
+    0u, LIB_UINT32_MAX, registration_observer};
+
 static void registration_fault(void *owner, lib_u32 physical)
 {
     (void)owner;
@@ -167,17 +170,17 @@ static lib_i32 registration_standard_transaction(void)
                 X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_OK;
     }
     failed |= x86_core_memory_map_install(memory, routes, 2u,
-        registration_observer, LIB_NULL, &candidate_owner) != LIB_STATUS_NO_MEMORY;
+        &all_writes, LIB_NULL, &candidate_owner) != LIB_STATUS_NO_MEMORY;
     failed |= memory->connect.write_observer_count != 0u ||
         memory->connect.device_provider_count !=
             X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT - 1u;
     x86_core_machine_memory_unregister_owner(memory, &filler);
     failed |= x86_core_memory_map_install(memory, routes, 2u,
-        registration_observer, LIB_NULL, &candidate_owner) != LIB_STATUS_OK;
+        &all_writes, LIB_NULL, &candidate_owner) != LIB_STATUS_OK;
     failed |= memory->connect.device_provider_count != 2u ||
         memory->connect.write_observer_count != 1u;
     failed |= x86_core_memory_map_install(memory, routes, 2u,
-        registration_observer, LIB_NULL, &candidate_owner) != LIB_STATUS_INVALID_STATE ||
+        &all_writes, LIB_NULL, &candidate_owner) != LIB_STATUS_INVALID_STATE ||
         memory->connect.device_provider_count != 2u ||
         memory->connect.write_observer_count != 1u;
     x86_core_machine_memory_unregister_owner(memory, &candidate_owner);
@@ -316,7 +319,7 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
         for (lib_size index = 0u; index <
                 X86_CORE_MACHINE_MEMORY_WRITE_OBSERVER_CAPACITY; ++index)
             failed |= x86_core_machine_memory_register_write_observer(memory,
-                registration_observer, &filler) != LIB_STATUS_OK;
+                &all_writes, &filler) != LIB_STATUS_OK;
     } else {
         routes[1].mode = (x86_core_machine_memory_provider_mode)LIB_UINT32_MAX;
     }
@@ -324,7 +327,7 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
     observers_before = memory->connect.write_observer_count;
     parity_before = memory->connect.parity;
     failed |= x86_core_memory_map_install(memory, routes, 2u,
-        registration_observer, &parity, &owner) != expected ||
+        &all_writes, &parity, &owner) != expected ||
         memory->connect.device_provider_count != providers_before ||
         memory->connect.raw_provider_mask != 0u ||
         memory->connect.write_observer_count != observers_before ||
@@ -335,7 +338,7 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
     if (mode == 2u) x86_core_machine_memory_release_parity(memory);
     routes[1].mode = route_mode;
     failed |= x86_core_memory_map_install(memory, routes, 2u,
-        registration_observer, &parity, &owner) != LIB_STATUS_OK ||
+        &all_writes, &parity, &owner) != LIB_STATUS_OK ||
         memory->connect.device_provider_count != 2u ||
         memory->connect.write_observer_count != 1u ||
         memory->connect.parity_owner != &owner ||
@@ -430,7 +433,7 @@ static lib_i32 registration_boundaries(void)
     failed |= x86_core_memory_map_page(map, 0u).backing != 0u ||
         x86_core_machine_memory_enable_parity(map, 4096u,
             registration_fault, map) != LIB_STATUS_OK ||
-        x86_core_machine_memory_register_write_observer(map, registration_observer,
+        x86_core_machine_memory_register_write_observer(map, &all_writes,
             map) != LIB_STATUS_OK;
     x86_core_machine_memory_freeze_mappings(map);
     const x86_core_region rom = x86_core_memory_map_page(map, 0x1000u);
@@ -447,12 +450,50 @@ static lib_i32 registration_boundaries(void)
     return failed;
 }
 
+static void count_write(void *owner, lib_u32 physical, lib_uptr bytes)
+{
+    (void)physical;
+    (void)bytes;
+    ++*(lib_u32 *)owner;
+}
+
+static lib_i32 registration_watch(void)
+{
+    x86_core_memory_map *map = x86_core_memory_map_create(0x4000u,
+        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    x86_core_machine_memory_watch watch = {0x2000u, 0x1fffu, count_write};
+    lib_u32 calls = 0u;
+    lib_u16 value = 1u;
+
+    if (map == LIB_NULL) return 1;
+    lib_i32 failed = x86_core_memory_map_install(map, LIB_NULL, 0u, &watch,
+        LIB_NULL, &calls) != LIB_STATUS_INVALID_ARGUMENT;
+    watch.first = 0x1fffu;
+    watch.last = 0x2000u;
+    failed |= x86_core_memory_map_install(map, LIB_NULL, 0u, &watch,
+        LIB_NULL, &calls) != LIB_STATUS_OK;
+    watch.first = 0u;
+    x86_core_machine_memory_freeze_mappings(map);
+    for (lib_u32 page = 0u; page < 4u; ++page) {
+        const x86_core_region region = x86_core_memory_map_page(map, page * 4096u);
+        failed |= !region.backing || region.writable != (page == 0u || page == 3u);
+    }
+    failed |= x86_core_machine_memory_write_physical(map, 0x1ffdu,
+        lib_pointer_to_uptr(&value), sizeof(value), LIB_TRUE) != LIB_STATUS_OK || calls != 0u;
+    failed |= x86_core_machine_memory_write_physical(map, 0x1ffeu,
+        lib_pointer_to_uptr(&value), sizeof(value), LIB_TRUE) != LIB_STATUS_OK || calls != 1u;
+    failed |= x86_core_machine_memory_write_physical(map, 0x2000u,
+        lib_pointer_to_uptr(&value), sizeof(value), LIB_TRUE) != LIB_STATUS_OK || calls != 2u;
+    x86_core_memory_map_destroy(map);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     lib_i32 failed = registration_growth_and_priority() ||
         registration_mixed_tiers() || registration_matching_capacity() ||
         registration_standard_transaction() || registration_allocation_failure() ||
-        registration_boundaries();
+        registration_boundaries() || registration_watch();
 
     for (lib_u32 mode = 0u; mode < 5u; ++mode)
         failed |= registration_atomicity(mode, LIB_FALSE) || registration_atomicity(mode, LIB_TRUE);

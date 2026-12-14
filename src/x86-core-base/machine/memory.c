@@ -476,30 +476,6 @@ lib_status x86_core_machine_memory_register_mapping(x86_core_memory_map *ram,
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_core_machine_memory_validate_write_observer(const x86_core_memory_map *ram,
-    x86_core_machine_memory_write_observer callback, void *owner)
-{
-    if (ram == LIB_NULL || callback == LIB_NULL || owner == LIB_NULL ||
-        ram->connect.mappings_frozen) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    if (ram->connect.write_observer_count >=
-        X86_CORE_MACHINE_MEMORY_WRITE_OBSERVER_CAPACITY) {
-        return LIB_STATUS_NO_MEMORY;
-    }
-    return LIB_STATUS_OK;
-}
-
-static void x86_core_machine_memory_append_write_observer(x86_core_memory_map *ram,
-    x86_core_machine_memory_write_observer callback, void *owner)
-{
-    x86_core_machine_memory_write_observer_slot *slot =
-        &ram->connect.write_observers[ram->connect.write_observer_count++];
-
-    slot->callback = callback;
-    slot->owner = owner;
-}
-
 void x86_core_machine_memory_order_devices(x86_core_memory_map *ram)
 {
     lib_uptr position = 0u;
@@ -524,13 +500,15 @@ void x86_core_machine_memory_order_devices(x86_core_memory_map *ram)
 }
 
 lib_status x86_core_machine_memory_register_write_observer(x86_core_memory_map *ram,
-    x86_core_machine_memory_write_observer callback, void *owner)
+    const x86_core_machine_memory_watch *watch, void *owner)
 {
-    lib_status status = x86_core_machine_memory_validate_write_observer(ram,
-        callback, owner);
-
-    if (status != LIB_STATUS_OK) return status;
-    x86_core_machine_memory_append_write_observer(ram, callback, owner);
+    if (ram == LIB_NULL || watch == LIB_NULL || watch->callback == LIB_NULL ||
+        watch->first > watch->last || owner == LIB_NULL || ram->connect.mappings_frozen)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    if (ram->connect.write_observer_count >= X86_CORE_MACHINE_MEMORY_WRITE_OBSERVER_CAPACITY)
+        return LIB_STATUS_NO_MEMORY;
+    ram->connect.write_observers[ram->connect.write_observer_count++] =
+        (x86_core_machine_memory_write_observer_slot){*watch, owner};
     return LIB_STATUS_OK;
 }
 
@@ -663,6 +641,22 @@ static x86_core_region x86_core_machine_rom_page(
         LIB_FALSE, LIB_NULL};
 }
 
+static lib_bool x86_core_memory_watch_overlaps(const x86_core_machine_memory_watch *watch,
+    lib_u32 start, lib_size bytes)
+{
+    return start <= watch->last && (lib_u64)start + bytes > watch->first;
+}
+
+static lib_bool x86_core_memory_direct_write(const x86_core_memory_map *map,
+    lib_u32 start, lib_size bytes)
+{
+    if (map->connect.cpu_snoop != LIB_NULL) return LIB_FALSE;
+    for (lib_size i = 0u; i < map->connect.write_observer_count; ++i)
+        if (x86_core_memory_watch_overlaps(&map->connect.write_observers[i].watch,
+                start, bytes)) return LIB_FALSE;
+    return LIB_TRUE;
+}
+
 x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start)
 {
     const lib_size bytes = X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
@@ -695,8 +689,7 @@ x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start
     const lib_u32 decoded = x86_core_machine_memory_decode_address(map, start);
     const lib_u8 route = x86_core_machine_memory_classify_page(map, decoded, LIB_TRUE);
     if (route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
-        const lib_bool writable = map->connect.write_observer_count == 0u &&
-            map->connect.cpu_snoop == LIB_NULL;
+        const lib_bool writable = x86_core_memory_direct_write(map, start, bytes);
         x86_core_region region = {start, bytes, map->connect.backing + decoded,
             writable, LIB_NULL};
         if (decoded >= map->connect.parity_bytes) return region;
@@ -1008,7 +1001,8 @@ copy_backing:
     for (index = 0u; index < ram->connect.write_observer_count; ++index) {
         x86_core_machine_memory_write_observer_slot *slot =
             &ram->connect.write_observers[index];
-        slot->callback(slot->owner, physical, byte);
+        if (x86_core_memory_watch_overlaps(&slot->watch, physical, byte))
+            slot->watch.callback(slot->owner, physical, byte);
     }
     return LIB_STATUS_OK;
 }

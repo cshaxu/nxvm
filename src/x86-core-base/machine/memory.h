@@ -28,7 +28,7 @@ typedef struct {
 } x86_core_machine_memory_mapping;
 
 typedef struct {
-    x86_core_machine_memory_write_observer callback;
+    x86_core_machine_memory_watch watch;
     void *owner;
 } x86_core_machine_memory_write_observer_slot;
 
@@ -126,7 +126,7 @@ lib_status x86_core_machine_memory_register_mapping(x86_core_memory_map *ram,
     lib_u32 backing_start, lib_size bytes, lib_u8 selected);
 
 lib_status x86_core_machine_memory_register_write_observer(x86_core_memory_map *ram,
-    x86_core_machine_memory_write_observer callback, void *owner);
+    const x86_core_machine_memory_watch *watch, void *owner);
 
 lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ram,
     const x86_core_machine_memory_device_route *route, void *owner);

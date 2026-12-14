@@ -22,7 +22,7 @@ static lib_status video_test_ports(x86_core_machine *machine,
 
 static lib_status video_test_memory(x86_core_machine *machine,
     const x86_core_machine_memory_device_route *routes, lib_size count,
-    x86_core_machine_memory_write_observer observer,
+    const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner)
 {
     if (rejected_dependency == 1u) {

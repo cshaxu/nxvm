@@ -308,6 +308,9 @@ static void parity_delivery_write(void *owner, lib_u32 physical, lib_uptr bytes)
     if (physical == 0x12346u && bytes == 1u) ++delivery->writes;
 }
 
+static const x86_core_machine_memory_watch all_writes = {
+    0u, LIB_UINT32_MAX, parity_delivery_write};
+
 static lib_i32 parity_delivery_contract(void)
 {
     const x86_core_machine_executor_config config = {
@@ -323,7 +326,7 @@ static lib_i32 parity_delivery_contract(void)
     lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) failed |= x86_core_machine_install_memory_device_routes(machine,
-        LIB_NULL, 0u, parity_delivery_write, &parity, &delivery) != LIB_STATUS_OK ||
+        LIB_NULL, 0u, &all_writes, &parity, &delivery) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(machine, 0x12345u, &(lib_u8){0x5bu}, 1u) !=

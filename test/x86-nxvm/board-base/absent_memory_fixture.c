@@ -5,7 +5,7 @@ static lib_size *registration_attempts;
 
 static lib_status absent_test_install_routes(x86_core_machine *machine,
     const x86_core_machine_memory_device_route *routes, lib_size count,
-    x86_core_machine_memory_write_observer observer,
+    const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner)
 {
     if (registration_attempts != LIB_NULL) {

@@ -35,6 +35,14 @@ typedef void (*x86_core_machine_memory_parity_fault_observer)(void *owner,
 typedef void (*x86_core_machine_memory_write_observer)(void *owner,
     lib_u32 physical, lib_uptr bytes);
 
+/* Copied at registration. Watch original physical addresses, inclusive.
+ * Notify once per overlapping backing write with its full address and size. */
+typedef struct x86_core_machine_memory_watch {
+    lib_u32 first;
+    lib_u32 last;
+    x86_core_machine_memory_write_observer callback;
+} x86_core_machine_memory_watch;
+
 /* Inclusive physical window and its reset-selected suppressed address lines.
  * Zero clear bits give identity decoding. Board composition supplies any
  * hardware-specific window; raw reset overlays are resolved before this. */
@@ -141,7 +149,7 @@ typedef void (*x86_core_machine_dma_device_effect)(void *owner,
  * observer-only registration has zero routes. */
 lib_status x86_core_machine_install_memory_device_routes(x86_core_machine *machine,
     const x86_core_machine_memory_device_route *routes, lib_size count,
-    x86_core_machine_memory_write_observer observer,
+    const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner);
 /* Owning execution thread: move or disable an owner's single non-raw overlay
  * route. Zero bytes disables it; old and new CPU memory views are invalidated. */

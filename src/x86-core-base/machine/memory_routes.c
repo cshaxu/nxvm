@@ -141,7 +141,7 @@ lib_status x86_core_memory_map_set_alias(x86_core_memory_map *memory,
 
 lib_status x86_core_memory_map_install(x86_core_memory_map *memory,
     const x86_core_machine_memory_device_route *routes, lib_size count,
-    x86_core_machine_memory_write_observer observer,
+    const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner)
 {
     lib_size provider_count;

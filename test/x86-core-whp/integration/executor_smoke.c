@@ -16,6 +16,7 @@ typedef struct fixture {
     lib_u32 string_bytes;
     lib_u32 reject_at;
     lib_u32 accesses;
+    lib_u32 observed_writes;
     lib_u32 acknowledgements;
     lib_bool pending;
     lib_u32 writes;
@@ -98,6 +99,14 @@ static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
     (void)access;
     lib_test_assert(address == 0x2000u && bytes == 2u);
     return LIB_STATUS_OK;
+}
+
+static void observe_write(void *owner, lib_u32 address, lib_uptr bytes)
+{
+    fixture *test = owner;
+
+    lib_test_assert(address == 0x8600u && bytes == 1u);
+    ++test->observed_writes;
 }
 
 static lib_status read_device(void *owner, lib_u32 address, lib_uptr destination,
@@ -348,10 +357,10 @@ int main(void)
     static const lib_u8 handler[] = {0xc6,0x06,0,0x04,0x55,0xcf};
     /* REP OUTSB must consume one byte per transfer and observe intervening writes. */
     static const lib_u8 string_io[] = {0xba,0x83,0,0xbe,0,7,0xb9,3,0,0xf3,0x6e,0xf4};
-    /* Write to ROM, then fetch the original byte and save it in RAM. */
+    /* Store the original ROM byte in direct RAM and then in watched RAM. */
     static const lib_u8 rom[4096] = {0x3cu};
     static const lib_u8 rom_access[] = {
-        0xc6,0x06,0,0x40,0x99,0xa0,0,0x40,0xa2,0,0x06,0xf4
+        0xc6,0x06,0,0x40,0x99,0xa0,0,0x40,0xa2,0,0x06,0xa2,0,0x86,0xf4
     };
     static const lib_u8 handoff[] = {0xe6,0x82,0xeb,0xfe};
     x86_core_memory_map *map = x86_core_memory_map_create(0x101000u,
@@ -361,8 +370,9 @@ int main(void)
     const x86_core_machine_memory_device_route device = {
         0x3000u, 4096u, {read_device, write_device, query},
         X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
+    const x86_core_machine_memory_watch watch = {0x8600u, 0x8600u, observe_write};
     lib_test_assert(x86_core_memory_map_install(map, &device, 1u,
-        LIB_NULL, LIB_NULL, &test) == LIB_STATUS_OK);
+        &watch, LIB_NULL, &test) == LIB_STATUS_OK);
     lib_test_assert(x86_core_memory_map_bind(map, &test, LIB_NULL, LIB_NULL,
         read_bank) == LIB_STATUS_OK);
     lib_test_assert(x86_core_memory_map_install_rom(map, 0x4000u, sizeof(rom),
@@ -471,8 +481,10 @@ int main(void)
     lib_memory_copy(ram, rom_access, sizeof(rom_access));
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
     lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
-    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
     lib_test_assert(ram[0x600] == rom[0] && ram[0x4000] == 0u);
+    lib_test_assert(ram[0x8600] == rom[0] && test.observed_writes == 1u);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
 
     lib_memory_copy(ram, enable, sizeof(enable));
     lib_memory_copy(ram + 0x100, handler, sizeof(handler));

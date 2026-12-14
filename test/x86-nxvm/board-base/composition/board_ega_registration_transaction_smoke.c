@@ -50,6 +50,9 @@ static void sentinel_observer(void *owner, lib_u32 physical, lib_uptr bytes)
     ++*(lib_u32 *)owner;
 }
 
+static const x86_core_machine_memory_watch all_writes = {
+    0u, LIB_UINT32_MAX, sentinel_observer};
+
 static lib_i32 create_machine(x86_core_machine **out_machine, lib_u32 *writes)
 {
     const x86_core_machine_executor_config config = {
@@ -67,7 +70,7 @@ static lib_i32 create_machine(x86_core_machine **out_machine, lib_u32 *writes)
     return x86_core_machine_neutral_create(&config, out_machine) != LIB_STATUS_OK ||
         x86_core_machine_install_port_routes(*out_machine, &port, 1u) != LIB_STATUS_OK ||
         x86_core_machine_install_memory_device_routes(*out_machine, &memory, 1u,
-            sentinel_observer, LIB_NULL, writes) != LIB_STATUS_OK;
+            &all_writes, LIB_NULL, writes) != LIB_STATUS_OK;
 }
 
 static lib_i32 expect_routes(x86_core_machine *machine, lib_bool cga,
