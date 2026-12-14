@@ -1,0 +1,731 @@
+{
+  "base": "7731db91b",
+  "source": "be1af23fe1d34138aa24ebb680f11d031180cdde",
+  "gcc_cfg": {
+    "7731db91b": {
+      "_p_input": 14,
+      "_p_input_cycle": 12,
+      "_p_output": 11,
+      "_p_output_cycle": 14,
+      "_p_ins": 21,
+      "_p_outs": 18
+    },
+    "be1af23fe1d34138aa24ebb680f11d031180cdde": {
+      "_p_transfer": 14,
+      "_p_transfer_cycle": 12,
+      "_p_ins": 21,
+      "_p_outs": 18
+    }
+  },
+  "port_comparison": {
+    "fields": "profile lanes odd executed ticks callbacks digest eax reason",
+    "rows": [
+      [
+        1,
+        0,
+        0,
+        61442,
+        700410,
+        49152,
+        3082814246,
+        1060,
+        6
+      ],
+      [
+        1,
+        0,
+        1,
+        61442,
+        700410,
+        49152,
+        2952987430,
+        3767,
+        6
+      ],
+      [
+        1,
+        1,
+        0,
+        61442,
+        700410,
+        73728,
+        66414362,
+        3620,
+        6
+      ],
+      [
+        1,
+        1,
+        1,
+        61442,
+        700410,
+        73728,
+        200880165,
+        24247,
+        6
+      ],
+      [
+        2,
+        0,
+        0,
+        61442,
+        798714,
+        49152,
+        3349087014,
+        27788,
+        6
+      ],
+      [
+        2,
+        0,
+        1,
+        61442,
+        798714,
+        49152,
+        1882850086,
+        46879,
+        6
+      ],
+      [
+        2,
+        1,
+        0,
+        61442,
+        798714,
+        73728,
+        3147062402,
+        11916,
+        6
+      ],
+      [
+        2,
+        1,
+        1,
+        61442,
+        798714,
+        73728,
+        3559966093,
+        32287,
+        6
+      ],
+      [
+        3,
+        0,
+        0,
+        61442,
+        663547,
+        49152,
+        742851366,
+        42998,
+        6
+      ],
+      [
+        3,
+        0,
+        1,
+        61442,
+        663547,
+        49152,
+        2081424166,
+        38793,
+        6
+      ],
+      [
+        3,
+        1,
+        0,
+        61442,
+        663547,
+        73728,
+        978553860,
+        8950,
+        6
+      ],
+      [
+        3,
+        1,
+        1,
+        61442,
+        663547,
+        73728,
+        2325878919,
+        24201,
+        6
+      ],
+      [
+        4,
+        0,
+        0,
+        61442,
+        294912,
+        49152,
+        618922790,
+        39219,
+        6
+      ],
+      [
+        4,
+        0,
+        1,
+        61442,
+        294912,
+        49152,
+        2865431334,
+        50592,
+        6
+      ],
+      [
+        4,
+        1,
+        0,
+        61442,
+        294912,
+        73728,
+        293635733,
+        49203,
+        6
+      ],
+      [
+        4,
+        1,
+        1,
+        61442,
+        294912,
+        73728,
+        66559094,
+        28832,
+        6
+      ],
+      [
+        5,
+        0,
+        0,
+        86018,
+        970758,
+        73728,
+        3447719500,
+        3810845307,
+        6
+      ],
+      [
+        5,
+        0,
+        1,
+        86018,
+        970758,
+        73728,
+        3474130508,
+        3249791208,
+        6
+      ],
+      [
+        5,
+        1,
+        0,
+        86018,
+        970758,
+        172032,
+        1169915642,
+        2085143833,
+        6
+      ],
+      [
+        5,
+        1,
+        1,
+        86018,
+        970758,
+        172032,
+        315733113,
+        2609048307,
+        6
+      ],
+      [
+        6,
+        0,
+        0,
+        86018,
+        1216523,
+        73728,
+        3447719500,
+        1137647848,
+        6
+      ],
+      [
+        6,
+        0,
+        1,
+        86018,
+        1216523,
+        73728,
+        3474130508,
+        1872765563,
+        6
+      ],
+      [
+        6,
+        1,
+        0,
+        86018,
+        1216523,
+        172032,
+        194620117,
+        1004818479,
+        6
+      ],
+      [
+        6,
+        1,
+        1,
+        86018,
+        1216523,
+        172032,
+        790893874,
+        481167201,
+        6
+      ],
+      [
+        7,
+        0,
+        0,
+        61442,
+        921602,
+        49152,
+        1570439974,
+        34923,
+        6
+      ],
+      [
+        7,
+        0,
+        1,
+        61442,
+        1019906,
+        73728,
+        1591658902,
+        12352,
+        6
+      ],
+      [
+        7,
+        1,
+        0,
+        61442,
+        921602,
+        73728,
+        3832824013,
+        36971,
+        6
+      ],
+      [
+        7,
+        1,
+        1,
+        61442,
+        1019906,
+        73728,
+        1591658902,
+        12352,
+        6
+      ],
+      [
+        8,
+        0,
+        0,
+        86018,
+        970758,
+        98304,
+        1463959347,
+        315810427,
+        6
+      ],
+      [
+        8,
+        0,
+        1,
+        86018,
+        970758,
+        147456,
+        728089129,
+        2746477299,
+        6
+      ],
+      [
+        8,
+        1,
+        0,
+        86018,
+        970758,
+        172032,
+        1169915642,
+        2085143833,
+        6
+      ],
+      [
+        8,
+        1,
+        1,
+        86018,
+        970758,
+        172032,
+        315733113,
+        2609048307,
+        6
+      ]
+    ]
+  },
+  "steps": [
+    {
+      "name": "x64-plain",
+      "status": 0,
+      "seconds": 7.65,
+      "log_sha256": "de3110d62599f2251cb0fd8d5f59dc89ecf61b86dab7bff78097abc673587371",
+      "cmd": "cmake",
+      "args": [
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ]
+    },
+    {
+      "name": "x64-training",
+      "status": 0,
+      "seconds": 95.31,
+      "log_sha256": "ba1a1df3faeebf4889a4f00d107e3da70c4a40998a6c908ffc8e31bfeb66d5f6",
+      "cmd": "cmake",
+      "args": [
+        "-DTREE=build/.ninja/gcc-x64-release",
+        "-DDESTINATION=build/.ninja/gcc-x64-release/core-pgo-ports-7d7ed1efa8",
+        "-P",
+        "tools/shared/train_core_pgo.cmake"
+      ]
+    },
+    {
+      "name": "x64-select",
+      "status": 0,
+      "seconds": 7.49,
+      "log_sha256": "c3fdd21cea030019bfb8afd2c4cf4909bc28bc5f6371fb64a4f4f02329e792e1",
+      "cmd": "cmake",
+      "args": [
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x64-release/core-pgo-ports-7d7ed1efa8"
+      ]
+    },
+    {
+      "name": "x86-plain",
+      "status": 0,
+      "seconds": 11.87,
+      "log_sha256": "208e953be689aae5dc46ca1ea84f8450842bdda91c8aadaf28c752ccded52bc7",
+      "cmd": "cmake",
+      "args": [
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ]
+    },
+    {
+      "name": "x86-training",
+      "status": 0,
+      "seconds": 102.09,
+      "log_sha256": "d9a4c19d4c62e765729322ee2c7570211def05c79ad47088c9918bdb79c0f637",
+      "cmd": "cmake",
+      "args": [
+        "-DTREE=build/.ninja/gcc-x86-release",
+        "-DDESTINATION=build/.ninja/gcc-x86-release/core-pgo-ports-7d7ed1efa8",
+        "-P",
+        "tools/shared/train_core_pgo.cmake"
+      ]
+    },
+    {
+      "name": "x86-select",
+      "status": 0,
+      "seconds": 8.16,
+      "log_sha256": "6eb6299283e67078b8b7e241674bd94ee10cb51352a704958b8030eb5a2de87d",
+      "cmd": "cmake",
+      "args": [
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x86-release/core-pgo-ports-7d7ed1efa8"
+      ]
+    },
+    {
+      "name": "focused",
+      "status": 0,
+      "seconds": 23.59,
+      "log_sha256": "cfc17de713222ac3068d0b2b5a6dc9185cfcfcc36e5546e671e34ddc03bf1ee9",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--parallel",
+        "8",
+        "--target",
+        "x86-core-machine-executor-run-smoke",
+        "x86-core-test-cpu-cpu_v30_port_transfer",
+        "x86-core-whp-test-integration-executor",
+        "x86-core-base-test-plan"
+      ]
+    },
+    {
+      "name": "edges",
+      "status": 0,
+      "seconds": 1.72,
+      "log_sha256": "94b2170a6befd22c2cb063d0c7e2fc979901c778f0032223be2775fd9b401e40",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-R",
+        "^x86-core(-base[.]plan|-whp[.]integration/executor|[.]cpu/cpu_v30_port_transfer|[.]machine/executor-run-smoke)$"
+      ],
+      "tests": 4,
+      "bad": [],
+      "junit": "3fd77a989dac3672137e7413a501cb847358d4eda908d945d5026dfc5f7ca685"
+    },
+    {
+      "name": "publish",
+      "status": 0,
+      "seconds": 627.54,
+      "log_sha256": "ea28dec943016075e4e1796a7d65921cd08e00ce13c627c84a5079d88c7a7d70",
+      "cmd": "cmake",
+      "args": [
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ]
+    },
+    {
+      "name": "x64-build",
+      "status": 0,
+      "seconds": 138.09,
+      "log_sha256": "1beb74cae26a08b703e3a9f1ac1ec9517b7334273e1bd19d66d68ed2c49ce6d8",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x64-unit",
+      "status": 0,
+      "seconds": 328.59,
+      "log_sha256": "24534e6789051e0c6493ecc6648f36dab0708327a9a093bcbfa3fd62fc9eb915",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ],
+      "tests": 719,
+      "bad": [],
+      "junit": "4ebb0d6be7544ec36520621c52a5013d525b4d71174dc622ed3a5d05ae1be677"
+    },
+    {
+      "name": "x64-integration",
+      "status": 0,
+      "seconds": 136.81,
+      "log_sha256": "65175f0e4ec9ffea35751e3d79df53bc255954a90f9f4ab9844f655334630934",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ],
+      "tests": 49,
+      "bad": [],
+      "junit": "bde8816b13c7eac02c5551bbc56515ca56f4f7b807f120727f93ae8516fd68e5"
+    },
+    {
+      "name": "x86-build",
+      "status": 0,
+      "seconds": 248.77,
+      "log_sha256": "6f7268256c08efcd1f090b26ee823be5bfe599da15ca1f5a0f18fba12252fbb2",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x86-unit",
+      "status": 0,
+      "seconds": 149.46,
+      "log_sha256": "0406b25b5cee83ff291a4cab469137c54575ac86be384cd93cce65df6ef7bdee",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ],
+      "tests": 718,
+      "bad": [],
+      "junit": "29d98cdf0fa17b0922b49a53c7a60e0fc343edd3747a6c8f543f0a518c3a0ed9"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "b69ce2a05e03929e0989e2c11bc475f15cd02b4b8f70b32646c88a4043ed6f28",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "89e725e95e648eb2a38f7e94f2a96f3ae5ea015103bf265997bae347d4ac6dda",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "e145d97685d4394759d0cdf0e05739bdfe92c4e4a6201e3133d42c21beac19ba",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "09f6dc2ffea7762aabb509bdf3d0303d30d20efbfbdf0606e365451e168713e7",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "734c026b31a4a99636b1d94cbf75b1903cea414595e94976b9aaeda46f86d2d3",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "238fff7834611abb24de7cec6e70d3b07bcfa4e6bd9d0186f3dcb19a93e65d19",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "3284776ee3f1e53193464d5774e19328015c14d8e78a2b3e0bcd2f18ef9a7ee4",
+      "machine": 34404,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "e0ae07890a4015c97a5a5b914470e5f81ff94f087817d8414309be57c0ec7821",
+      "machine": 332,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "084a96e48dec95471fe8eb2b5e46119e97bf05f4609c41efb07b2a66da46e8bf",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "706e5915f61c14b674c2801d409c338edd080b00981b04b1f41163b53f7b8302",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "53077699c12fcdf1af4384f45720048f9998beaff9b9255bfe2a210ad653a9c1",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "05d88412ace46e1218e876f9643ba614e76ea4ee38c8204c0906f3098f86948f",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "941c516eb4e0534a6f42ad5ac56801e00394bbb3953f9b820c6a8e340be8ee5d",
+      "machine": 34404,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "40c4a20c017ddb408cd23ff13892960a188ec4cc8dcda1013886a03041dd40c0",
+      "machine": 332,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "d6014b7bab5fa1b3020e77df548219984b4e864a9040985c557847db83729466",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "61ff8abbc5003f2fa7d3cdcd4edd46754cace35d3e0af01ddedb1db3ee014636",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    }
+  ],
+  "experiments": {
+    "neg.out": "a11af874fee879b81ae7453f2d3586401afcc2e42dffe179b85832f435662c36",
+    "prior-gate.log": "b4c5d2e1646d831dbe01f26e059f8a7da601a6f6275dc156c76438213438561e",
+    "lanes.py": "87d929903b52703ca0ecdf65e70887bed765a8c50cdb621ea54f6ed3c8b76d64",
+    "7731db91b.txt": "a95a19da1f6105bd3c8ebd3b7ae48d2faece1bcd4992bf7ce61e7ab11c259c0b",
+    "be1af23fe.txt": "a95a19da1f6105bd3c8ebd3b7ae48d2faece1bcd4992bf7ce61e7ab11c259c0b",
+    "boot.out": "41d03de71bec43172bbb02eb630af166183837b0712a55ac18c19b610823f515",
+    "boot.c": "0fa50a532f9fc63b5ba0d451a61095fa1da03bb9ac766fd9a3dfaf2e21a3d4d5",
+    "boot.py": "18e709939c8701489942f5ad648ff00d5c5bdae0b96dc4de1856aa62bcfe66e1",
+    "experiment.inc": "83011333dd48481cf2bce9a8258a7a331b80566b99b7992ec781bc36d0d6010c",
+    "aligned.c": "e75b23ffa798ac6f8cf7ea7e0c373f964818bcb4236ef50f83b6db8bb98e8085",
+    "inject2.out": "b5a34cc67777e95e52c1978307970a068207784a418d38b9c96e9cd69433accf",
+    "inject2.py": "42ad64e6b27c1d32513ba6d0bc39d25ac2d9a0db1e3567629815d9b983d8e272",
+    "cfg.py": "c4c99d8b6ece0755e5fbe8a087db97a842fa676f6aa22665d145e99592ee5e6c",
+    "survey.py": "ce4f1d68d280bb178ef07fef201cabef60084affa2c4e2801ec1de29353aac79",
+    "headers3.py": "a0cbc730806f88a0387e5da169a93f00c7ce4da68dd6905c39a881a0c7cb0c1b",
+    "headers3.out": "89a3ac0e7a8dcf7c36d86dd586696bf3430471f160913d09812eab2402768c81",
+    "dependencies.json": "1cd37ddea0f9806c014dddff2b4337c7e6296884260bf1cd077f44863933407d",
+    "stale.log": "4ad0adc042c9abea515e30a00b876f083440da11ff17286afa05f14305e40162"
+  }
+}

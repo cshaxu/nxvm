@@ -2728,3 +2728,16 @@ remain open. Cached software releases a97ae77e2, a91089884 and bb644440f.
 Passed 719 x64 units, 49 x64 integrations and 718 x86 units without skips.
 Both strict matrices passed. Removed 79 private files (3,979,833 bytes) after process exit.
 Standing automatic acceptance. S165 closed, T594 open.
+
+## S166 - Port ownership
+
+[Decision](../etc/evidence/t594-s166-ports.md) and
+[receipts](../etc/evidence/t594-s166-ports.json). Retain be1af23fe.
+Port helper complexity fell from 51 to 26 in aggregate. Matched all
+32 x64 differential cases. The private WHP probe reached DOS using
+the actual port callbacks. The first build exposed a stale outer
+include check. Corrected the exact edge and confirmed both negative cases.
+Both strict matrices passed. Passed 719 x64 units, 49 x64 integrations
+and 718 x86 units without skips. Software releases c5f71b794, 1afa90a56 and
+d7c4bb742. Removed 151 private files (15,464,263 bytes) after process exit.
+Standing automatic acceptance. S166 closed, T594 open.

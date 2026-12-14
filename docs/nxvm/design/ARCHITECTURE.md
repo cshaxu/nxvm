@@ -82,13 +82,16 @@ verification and acceptance; the task history retains the cutover sequence.
   It constructs and destroys the selected machine through neutral device
   contracts; it does not depend on Common or Machine-adapter internals.
 - `x86-core-base` owns the portable executor plan, validation and opaque
-  execution contract. A binary selects one implementation at link time.
+  execution contract. Its port bus groups transfer and completion for
+  both executors. Device ownership stays with Machine. A binary selects
+  one implementation at link time.
   `x86-core-whp` owns the optional Windows x64 hardware executor. Only its
   integration test selects it today. Neither package includes the software
   core. Keep host handles, partition state and native exits private to WHP.
 - `x86-core/cpu` and `x86-core/fpu` own the software CPU/FPU mechanisms and
   corresponding tests, with no PC/App or execution-Machine dependency. CPU
-  consumes FPU's public interface and Lib Types; FPU consumes Lib Types only.
+  consumes the Base port contract, FPU's public interface and Lib Types.
+  FPU consumes Lib Types only.
   Existing instruction tables, supported profiles and qualification limits
   remain unchanged. `x86-core/machine` composes those public chip contracts,
   owning the sole guest timeline, memory/port routes, transactions, bounded
