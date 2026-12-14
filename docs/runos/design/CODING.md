@@ -1,7 +1,7 @@
 # App layout
 
-All product paths below are relative to app-runnt/. The C11 host will build
-as runnt.exe on x64 Windows. Create modules with their first implementation.
+All product paths below are relative to app-runos/. The C11 host will build
+as runos.exe on x64 Windows. Create modules with their first implementation.
 
 | Path | Responsibility |
 | --- | --- |

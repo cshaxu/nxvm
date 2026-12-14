@@ -2,8 +2,8 @@
 
 ## One process per machine
 
-runnt.exe owns one machine, its console and window, media and shutdown.
-Compose in-process components. The shared Machine executor runs the runnt
+runos.exe owns one machine, its console and window, media and shutdown.
+Compose in-process components. The shared Machine executor runs the runos
 driver. Do not create a second CPU loop on a separate worker, a server,
 a worker pool or a frontend handoff protocol. A second instance uses a
 second process and separate writable storage.
@@ -34,7 +34,7 @@ provide a host-directory filesystem.
 ## NXVM integration
 
 The App owns its CLI, Direct Loader and board. Exclude the NXVM PC product
-configuration and software CPU from the runnt runtime. Use public chip
+configuration and software CPU from the runos runtime. Use public chip
 interfaces and typed operations across module boundaries.
 
 Target the public emulator_machine_driver interface. Machine owns execution
