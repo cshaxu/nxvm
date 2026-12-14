@@ -8,8 +8,8 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" c
 string(REGEX MATCHALL "x86_core_machine_install_memory_device_routes\\(machine, &route, 1u"
     registrations "${rom}")
 list(LENGTH registrations registration_count)
-if(NOT registration_count EQUAL 2)
-    message(FATAL_ERROR "ROM image and alias must both use the Core route")
+if(NOT registration_count EQUAL 1)
+    message(FATAL_ERROR "ROM image and alias must share one Core route registration")
 endif()
 
 foreach(required "X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD"

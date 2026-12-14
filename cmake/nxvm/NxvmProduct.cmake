@@ -2634,6 +2634,7 @@ set(PROJECT_CURRENT_SPECIALIZED_VERIFIER_CANDIDATES
     verify-vadp-port-routes
     verify-vadp-memory-routes
     verify-d4-memory-routes
+    verify-firmware-capability
     verify-rom-memory-routes
     verify-a20-fallback-routes
     verify-dma-core-cycle-boundary
