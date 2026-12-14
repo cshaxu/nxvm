@@ -2741,3 +2741,15 @@ Both strict matrices passed. Passed 719 x64 units, 49 x64 integrations
 and 718 x86 units without skips. Software releases c5f71b794, 1afa90a56 and
 d7c4bb742. Removed 151 private files (15,464,263 bytes) after process exit.
 Standing automatic acceptance. S166 closed, T594 open.
+
+## S167 - Processor contracts and retirement
+
+[Review](../etc/evidence/t594-s167-isolation.md) and
+[receipts](../etc/evidence/t594-s167-isolation.json). Shared ae326c333,
+NXVM 7d7f03c44. Isolated processor data, merged retirement publication
+and external wait accounting. Matched 1,218 non-PGO x64 run records.
+Both 124-unit isolation probes passed. Passed 719 x64 units, 49 x64
+integrations and 718 x86 units with no skips. Software releases ba755d854,
+0499309f9 and 31fad8c44. Removed 5,086,732 scratch bytes after exit.
+S168 takes the coordinated package move and PGO paths before hardware
+integration. Standing automatic acceptance. S167 closed, T594 open.

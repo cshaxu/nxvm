@@ -49,12 +49,12 @@ guest behavior as open. Never substitute software results or drop a row.
 
 | App | Stable guest endpoint | Delivery and test owner |
 | --- | --- | --- |
-| NXVM | DOS A prompt | S169 and S171 |
-| My5160 | DOS Setup responds to Enter | S170 and S171 |
-| My5170 | DOS Setup responds to Enter | S170 and S171 |
-| MyDeskPro386 | DOS Setup responds to Enter | S170 and S171 |
-| MyOB300 | Windows Program Manager, separately time complete Main group icons | S170 and S171 |
-| MyPC110 | Digitizer prompt, separately time Starting PC DOS | S170 and S171 |
+| NXVM | DOS A prompt | S170 and S172 |
+| My5160 | DOS Setup responds to Enter | S171 and S172 |
+| My5170 | DOS Setup responds to Enter | S171 and S172 |
+| MyDeskPro386 | DOS Setup responds to Enter | S171 and S172 |
+| MyOB300 | Windows Program Manager, separately time complete Main group icons | S171 and S172 |
+| MyPC110 | Digitizer prompt, separately time Starting PC DOS | S171 and S172 |
 
 Use the [six-machine checkpoints](../etc/evidence/t594-s160-display.md)
 with fresh software baselines. Run each pair serially on the same host
@@ -259,11 +259,12 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S164 | Windows Hypervisor Platform feasibility | Study a parallel x86-whp CPU and FPU backend, host capability and compatibility boundaries. |
 | S165 | Base and WHP executor | Implement the first independent x64 executor, service real exits, validate lifecycle and consolidate software run boundaries. |
 | S166 | Execution and bus ownership | Extract common contracts and the shared device transaction boundary. Remove seven redundant guards. Keep operand writeback, completion order and one failure owner. |
-| S167 | Software isolation | Separate instruction, retirement, WAIT and prefetch duties from shared clock and routes. Move matching sources and tests to x86-core-soft. Compare control flow, timing and dependencies on both widths. |
-| S168 | Hardware bus and time | Prove bounded exits, reset, IRQ, DMA, A20, MMIO and port completion on shared backing without a shadow software CPU. Preserve device order and report unsupported behavior. |
-| S169 | Default AT hardware App | Boot release firmware, validate DOS input, display, pause, reset and exit in an independently linked x64 executable. |
-| S170 | Other PC profiles | Qualify DeskPro386, OB300, PC110, My5170 and My5160 individually. Record hardware compatibility limits and keep one backend per executable. |
-| S171 | Comparison | Compare six x64 standard-speed pairs at matched checkpoints without PGO first, then verify release behavior. Report performance separately from structure. |
+| S167 | Software isolation | Isolate processor contracts in Base, unify software retirement and wait publication, and separate processor deadlines and prefetch from bus arbitration. Verify both widths and compare x64 execution records. |
+| S168 | Package ownership | Move software mechanisms and tests to x86-core-soft. Place common Machine declarations and routes in Base. Verify standalone packages, PGO paths, consumer dependencies and private header boundaries before integrating hardware. |
+| S169 | Hardware bus and time | Prove bounded exits, reset, IRQ, DMA, A20, MMIO and port completion on shared backing without a shadow software CPU. Preserve device order and report unsupported behavior. |
+| S170 | Default AT hardware App | Boot release firmware, validate DOS input, display, pause, reset and exit in an independently linked x64 executable. |
+| S171 | Other PC profiles | Qualify DeskPro386, OB300, PC110, My5170 and My5160 individually. Record hardware compatibility limits and keep one backend per executable. |
+| S172 | Comparison | Compare six x64 standard-speed pairs at matched checkpoints without PGO first, then verify release behavior. Report performance separately from structure. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
