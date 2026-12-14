@@ -38,6 +38,34 @@ a smaller function for more aggregate branches or change event priority.
 Preserve the software reference and all earlier
 timing qualifications. Do not silently substitute a different CPU.
 
+## Six PC WHP delivery
+
+The owner requires all six rows for T594 closure. Each row needs a
+separate published Windows x64 WHP executable alongside the software
+releases, its path, commit and SHA-256, evidence of actual VP execution,
+functional acceptance and paired measurements. S165's private DOS probe
+does not qualify any row. Record any missing prerequisite or incompatible
+guest behavior as open. Never substitute software results or drop a row.
+
+| App | Stable guest endpoint | Delivery and test owner |
+| --- | --- | --- |
+| NXVM | DOS A prompt | S169 and S171 |
+| My5160 | DOS Setup responds to Enter | S170 and S171 |
+| My5170 | DOS Setup responds to Enter | S170 and S171 |
+| MyDeskPro386 | DOS Setup responds to Enter | S170 and S171 |
+| MyOB300 | Windows Program Manager, separately time complete Main group icons | S170 and S171 |
+| MyPC110 | Digitizer prompt, separately time Starting PC DOS | S170 and S171 |
+
+Use the [six-machine checkpoints](../etc/evidence/t594-s160-display.md)
+with fresh software baselines. Run each pair serially on the same host
+at confirmed `speed=standard` with matching firmware, media, initial
+state and display settings. Verify input, pause, resume, reset and exit.
+Capture start-to-endpoint wall time, host CPU cost, input response,
+WHP exits and change relative to software. Report each pair separately,
+including regressions. Compare without PGO first, then retest the
+published binaries. Mark unavailable counters explicitly. Never equate
+native VP execution with verified historical CPU or FPU accuracy.
+
 ## Design objective
 
 Reduce work required to execute the same guest program, without removing guest
@@ -268,7 +296,8 @@ require sixteen receivers and full dual-width unit and integration
 qualification. The withdrawn standalone ROM Windows candidate
 requires a separate owner decision to resume.
 
-T closure requires every ledger area to have a justified disposition, accepted
+T closure requires [all six WHP deliveries and comparisons](#six-pc-whp-delivery),
+every ledger area to have a justified disposition, accepted
 changes to retain a single production path, all required receiving verification,
 and an honest decision on the inherited guest budgets. Completing the S list or
 reducing code size alone does not establish usability or satisfy the one-second
