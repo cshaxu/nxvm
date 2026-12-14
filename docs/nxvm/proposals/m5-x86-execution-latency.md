@@ -192,6 +192,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S146 | Refresh ownership and execution | Keep pending-row service distinct from the granted bus interval. Validate cross-device order, actual deadlines and split budgets before integrating. Compare matched work without feedback and standard-speed Setup in both widths. |
 | S147 | DeskPro CPU and bus interaction costs | Locate the dominant pre-boot CPU cost using the integrated S146 path and fixed standard-speed work. Count redundant HOLD, refresh and DMA queries across actual service boundaries. Compare the cost ceiling against instruction and memory work before selecting the next change. |
 | S148 | Page-local device read routing | Preserve selected alias priority and live device checks. Reuse the frozen page route proof for unrelated or inactive aliases and invalidate it when selection changes. Verify reconfiguration and fixed work before release. |
+| S149 | CPU timing cost and data flow | Trace the high-frequency Intel timing selection paths from actual execution. Rank avoidable decoding, formula and metadata work with unprofiled fixed guest progress on both widths. Keep timing, restart, observation and preview contracts intact. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.

@@ -2550,3 +2550,15 @@ trial avoided 16,291,005 general read resolutions. x86 thread cycles
 remained flat. Select page routing for S148 and retain live arbitration
 queries. No production or artifact change. Verified task exit and
 cleanup of 129 files (59,986,058 bytes). S147 closed. T594 open.
+
+## S148 - Page-local device read routing
+
+[Analysis](../etc/evidence/t594-s148-pages.md) and
+[receipts](../etc/evidence/t594-s148-pages.json). Shared 6b51c670e.
+Removed 16,291,005 full resolutions in the DeskPro boot probe at
+matched progress. See evidence for x86 variability. Both widths
+passed 1,435 unit and 96 integration cases combined. All eighteen
+standard-speed Setup observations reached welcome and defaults.
+Published 5cd6057a5, ee812ed7b and 47cde4e9b. Verified exit and
+previewed then removed 200 files (83,477,592 bytes). Automatic
+acceptance under standing owner approval. S148 closed, T594 open.
