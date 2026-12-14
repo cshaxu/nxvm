@@ -85,8 +85,11 @@ verification and acceptance; the task history retains the cutover sequence.
   execution contract. It defines processor profiles and names, entry and
   timing data, and copied fault and debug observations. Public Machine
   headers expose no software CPU or FPU execution interface.
-  Its port bus groups transfer and completion for
-  both executors. Device ownership stays with Machine. A binary selects
+  Its port bus pairs each accepted operand with one completion.
+  Machine owns device state, physical memory transfers, interrupt pending
+  and acknowledgement. WHP replaces page mappings between runs, accepts
+  IRQs at injectable boundaries and completes port and memory exits
+  through the native instruction emulator. A binary selects
   one implementation at link time.
   `x86-core-whp` owns the optional Windows x64 hardware executor. Only its
   integration test selects it today. Neither package includes the software
