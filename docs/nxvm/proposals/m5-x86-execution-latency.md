@@ -211,6 +211,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S158 | Deploy ModR/M register selection | Qualify S157 R on both widths and check all six standard x64 releases. |
 | S159 | OB300 host and guest time attribution | Separate probe affinity, guest pacing and execution cost under standard speed through Program Manager. |
 | S160 | Defer display snapshot storage | Qualify S159 B on both widths and check all six standard x64 releases. |
+| S161 | Shared hot path reassessment | Check remaining stack probes and identify the dominant active code in all six x64 PC releases. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
