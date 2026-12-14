@@ -43,6 +43,7 @@ endif()
 
 option(REPOSITORY_BUILD_NXVM "Configure NXVM product targets" ON)
 option(REPOSITORY_BUILD_MYNES "Configure MyNES product targets" ON)
+option(REPOSITORY_BUILD_RUNNT "Configure runnt product checks" OFF)
 option(REPOSITORY_BUILD_MYRAIDENII "Configure MyRaidenII product targets" ON)
 
 add_subdirectory(src/lib)
@@ -128,6 +129,10 @@ endif()
 
 if(REPOSITORY_BUILD_MYNES)
     include(cmake/mynes/MyNesProduct.cmake)
+endif()
+
+if(REPOSITORY_BUILD_RUNNT)
+    add_subdirectory(app-runnt)
 endif()
 
 if(REPOSITORY_BUILD_MYRAIDENII)
