@@ -1277,7 +1277,7 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-firmware-capability-smoke
     x86-nxvm-board-reset-rom-alias-smoke
     x86-core-soft-machine-memory-device-registration-smoke
-    x86-core-soft-machine-ram-port-context-smoke
+    x86-core-soft-machine-ram-context-smoke
     x86-nxvm-board-pit-divider-smoke
     x86-nxvm-board-pit-irq0-smoke
     x86-nxvm-board-auxiliary-pit-smoke

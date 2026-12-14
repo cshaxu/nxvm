@@ -33,7 +33,7 @@ foreach(forbidden "executor_port" "x86_core_machine_port_registration_begin"
         message(FATAL_ERROR "HDC retains raw port registration: ${forbidden}")
     endif()
 endforeach()
-string(FIND "${port_source}" "x86_core_machine_port_unregister_owner(&machine->executor_port, owner);" position)
+string(FIND "${port_source}" "x86_core_port_map_remove(machine->executor_port, owner);" position)
 if(position LESS 0)
     message(FATAL_ERROR "Core owner-scoped route removal is missing")
 endif()
