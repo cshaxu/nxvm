@@ -1,6 +1,7 @@
 #include "app-myob300/ob300_machine_interface.h"
 #include "app-myob300/ob300_card.h"
-#include "lib/storage/file_interface.h"
+#include "lib/storage/medium_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 #include "x86-nxvm/machine/media/media_interface.h"
 #include "x86-nxvm/machine/preparation_interface.h"
 
@@ -50,11 +51,16 @@ static lib_bool myob300_machine_handle_input(void *owner, const kvm_input_event 
     return LIB_TRUE;
 }
 
+typedef struct myob300_machine_setup {
+    myob300_board_setup board;
+    void *allocation;
+} myob300_machine_setup;
+
 static void myob300_machine_release(void *owner)
 {
     myob300_board_setup *setup = owner;
 
-    lib_release((void *)setup->common.data);
+    lib_release(((myob300_machine_setup *)setup)->allocation);
     lib_release(setup);
 }
 
@@ -64,23 +70,32 @@ lib_status myob300_machine_prepare(const x86_nxvm_machine_config *config,
     const x86_nxvm_machine_assets assets = {0};
     x86_nxvm_machine_construction candidate;
     myob300_board_setup *setup;
-    void *bytes = LIB_NULL;
-    lib_size byte_count = 0u;
+    lib_storage_medium *card = LIB_NULL;
     lib_status status = x86_nxvm_machine_construction_begin(config, &assets, out);
 
     if (status != LIB_STATUS_OK) return status;
     if (system_card_path == LIB_NULL || system_card_path[0] == '\0' ||
         (config->memory_bytes != 0u && config->memory_bytes != myob300_board_configuration.memory_bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
-    setup = lib_allocate_zero(1u, sizeof(*setup));
-    if (setup == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    myob300_machine_setup *storage = lib_allocate_zero(1u, sizeof(*storage));
+    if (storage == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    setup = &storage->board;
     setup->fixed_disk_card_installed = config->fixed_disk_image[0] != LIB_NULL ||
         config->create_hdd_cylinders != 0u;
-    status = lib_storage_file_read_owned(system_card_path, MYOB300_SYSTEM_CARD_BYTES,
-        &bytes, &byte_count);
-    setup->common = (myob300_card_image){bytes, byte_count};
-    if (status == LIB_STATUS_OK && byte_count != MYOB300_SYSTEM_CARD_BYTES)
-        status = LIB_STATUS_INVALID_ARGUMENT;
+    status = lib_storage_medium_open(system_card_path, LIB_STORAGE_MEDIUM_READONLY, &card);
+    if (status == LIB_STATUS_OK) {
+        if (lib_storage_medium_byte_count(card) != MYOB300_SYSTEM_CARD_BYTES) {
+            status = LIB_STATUS_INVALID_ARGUMENT;
+        } else {
+            lib_u8 *data = x86_core_memory_allocate_pages(MYOB300_SYSTEM_CARD_BYTES,
+                &storage->allocation);
+            status = data == LIB_NULL ? LIB_STATUS_NO_MEMORY :
+                lib_storage_medium_read_at(card, 0u, data, MYOB300_SYSTEM_CARD_BYTES);
+            setup->common = (myob300_card_image){data, MYOB300_SYSTEM_CARD_BYTES};
+        }
+        lib_status close_status = lib_storage_medium_destroy(&card);
+        if (status == LIB_STATUS_OK) status = close_status;
+    }
     candidate = (x86_nxvm_machine_construction){
         .core_config = myob300_board_configuration,
         .topology = myob300_board_topology,
