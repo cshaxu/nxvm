@@ -1,0 +1,203 @@
+{
+  "base": "0a3df3fc1",
+  "code": "c976d13b0",
+  "manifests": {
+    "src/lib/": 127,
+    "src/emulator/": 27,
+    "src/x86-debug/": 14,
+    "src/x86-ibmpc/": 12,
+    "src/x86-core-base/": 29,
+    "src/x86-core-soft/": 31,
+    "src/x86-core-whp/": 2,
+    "src/x86-nxvm/": 165,
+    "test/lib/": 78,
+    "test/emulator/": 22,
+    "test/x86-debug/": 8,
+    "test/x86-ibmpc/": 6,
+    "test/x86-core-base/": 6,
+    "test/x86-core-soft/": 206,
+    "test/x86-core-whp/": 2,
+    "test/x86-nxvm/": 307
+  },
+  "reports": {
+    "integration.log": {
+      "sha256": "aaf48d67a306d9a1feb4493c8261b9e183380ab33c3a82e4b147e77cfaf52b33"
+    },
+    "integration.xml": {
+      "sha256": "37f1dcc97b420ae45fb7c6be4b7ca970364989be41d185f31119bae1da3745af",
+      "tests": 49,
+      "failures": 0,
+      "skipped": 0
+    },
+    "pc.log": {
+      "sha256": "ecb8e2f4bfe87668aac239173f4bd1bdecaaec0a445a9ad50c891b1fd0624676"
+    },
+    "preview.log": {
+      "sha256": "65dd88ac02585d489f999e838570ceab64f5e2b7a5a6287157e1fb331f89864d"
+    },
+    "release.log": {
+      "sha256": "c1e617f31539f60015e968e86a7cb28f2798ff02ac6e2650ce01aa0e9e07d499"
+    },
+    "runner.log": {
+      "sha256": "2bc8550d0eb17f3ca5abf83c04164137b3293c29b668c68eba48257e276ccad6"
+    },
+    "soft.log": {
+      "sha256": "119fa7e53b6183c7fd65b4dfbf242f16c50bff38bfb579dc025e1964f5bdfa88"
+    },
+    "whp.log": {
+      "sha256": "b304604a6a59ec0fde60ab786250c7ae1d8b55dbd880930ace01812075c2322c"
+    },
+    "x64-build.log": {
+      "sha256": "36513a7908ab634bb6c8b6a9cbb7880d1dd3ff4e44f18ff902718eed48060d2c"
+    },
+    "x64-console.log": {
+      "sha256": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5"
+    },
+    "x64-pgo.log": {
+      "sha256": "eab6f6950a59c6fa86b39690ec7ed040ae8467822fd23bf815e0ced6291117c7"
+    },
+    "x64-retry.xml": {
+      "sha256": "df0de443eda871f405f6cfc34416e74f63119ddc2bbf376ac27eae9426de8882",
+      "tests": 1,
+      "failures": 0,
+      "skipped": 0
+    },
+    "x64-startup.log": {
+      "sha256": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+    },
+    "x64-unit.log": {
+      "sha256": "085f6e23f9686f309d903b2e94165cf1c37cf94d2d9970ac7380bfebdf46b294"
+    },
+    "x64-unit.xml": {
+      "sha256": "73a4cd066b464372d73836b7902d2a4b850b7d7892eda935f826e4c331196bb4",
+      "tests": 727,
+      "failures": 1,
+      "skipped": 0
+    },
+    "x86-build.log": {
+      "sha256": "5125ed975cfdfc152a7d0501b024a2b16a2e49280e9d763c2e7deda4847b898f"
+    },
+    "x86-console.log": {
+      "sha256": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5"
+    },
+    "x86-pgo.log": {
+      "sha256": "a1c2f1b15c9400b29b414f95271d363ca046c14717ea9cea4f64998292256f55"
+    },
+    "x86-startup.log": {
+      "sha256": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+    },
+    "x86-unit.log": {
+      "sha256": "bd29daf0bcb849dc5906dbfd4cbeb1be4734e7d39d7a495a749081ba52c0e53a"
+    },
+    "x86-unit.xml": {
+      "sha256": "b471a19b13f0af977f0a93c61c8302bea4dcff536e63cf387147743156a73e67",
+      "tests": 726,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "116123a4ea3963ecc279efb55f3e9ee6e2dff6d456987e32a50a845d062e957c"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "fc753eb57d65c718cf8b441ccefb8f49c6d4a4ca4b0928d98f876982b7e2114f"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "173457bdb4bc64235fa3aff2e04bb7b0f825c727658fdd74989e4bcff54cedd4"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "a2767355689e73010e6038982472508d9eb903364f83b70f495bf59273460dbb"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "7374873ccedda74134b1eafb7e9451b6255b9cc439ffad8b9bc98c8e68de7664"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "0ff408e9afb9dced7cbfcccf74f125d90487fd000cc41650ddbdc0a539e968ff"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "43bfeaa7bd10bb255362b4ae638413cc2629eca4417282d1964aa2461bb6a081"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "73a9655918f36f64487e840f4697876b5ae1c295495e54adc9d1251ef92ff6dc"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_whp.exe",
+      "machine": 34404,
+      "backend": "WHP preview",
+      "sha256": "271a67afb856304bbf434c2528f94590bc2f1a938b09d83233fb81bad6c0944c"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "d9055d54df940a8b870a3230d91e7eca08a09fd732a32faa1c9c859536c24f2b"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "2a2e1901f9724df0fc5dcc3cef4d1d9443c51e7ca9a389abb52511cccf5c04f4"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "573e5516a6e97e3d32d604c1d41f7304b489a975789185b3b31676c54ac24760"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "3b618bb638a6106c59724f4cdf6aa37f4ff4c1b80ba19fc8ff8ac994489c6392"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "23e1917b7d7719f746d78f4ab1b605694b1f9950f7b9edae4c5a4783c0010b4a"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "c014adb9c4f9e2458816ad1dfa11f47b0de7af586093f387dfec06d3139a917b"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "e16316419eef829eb6ce616cb2bef5b06c9cf383972eee82fa4b4513c51a69ae"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "c190970a4fd921db50c273690639be047095e174f0f1cc8862114b40674eb44c"
+    }
+  ]
+}
