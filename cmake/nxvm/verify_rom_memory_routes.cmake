@@ -2,10 +2,14 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/rom_mapping_interface.c" rom)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/rom_mapping_interface.c" entry)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_rom.c" rom)
+string(APPEND rom "\n${entry}")
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" routes)
+string(APPEND core "\n${routes}")
 
-string(REGEX MATCHALL "x86_core_machine_install_memory_device_routes\\(machine, &route, 1u"
+string(REGEX MATCHALL "x86_core_memory_map_install\\(map, &route, 1u"
     registrations "${rom}")
 list(LENGTH registrations registration_count)
 if(NOT registration_count EQUAL 1)
@@ -15,7 +19,7 @@ endif()
 foreach(required "X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD"
     "X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY"
     "X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY"
-    "x86_core_machine_remove_memory_device_routes(machine, mapping)")
+    "x86_core_machine_memory_unregister_owner(map, mapping)")
     string(FIND "${rom}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "ROM Core memory route is missing ${required}")

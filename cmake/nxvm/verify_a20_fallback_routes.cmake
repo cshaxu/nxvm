@@ -7,6 +7,8 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/kbc.h" kbc_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" machine)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" routes)
+string(APPEND core "\n${routes}")
 
 foreach(forbidden "flagA20" "t_ram" "connect.memory")
     string(FIND "${kbc}${kbc_header}" "${forbidden}" position)
@@ -52,15 +54,16 @@ foreach(required "attachment->connect.set_a20"
     endif()
 endforeach()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory.c" memory)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory.c" memory)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_interface.h" memory_contract)
 if("${memory}${memory_contract}${machine}${core}" MATCHES
    "flagA20|a20_wrap_policy|CORE_MACHINE_(BOARD_)?A20_WRAP_|VRAM_BIT_A20")
     message(FATAL_ERROR "Neutral address decoder retains PC A20 policy")
 endif()
 foreach(required "config->address_decode.first <= config->address_decode.last"
-    "config->address_decode.reset_clear_mask")
-    string(FIND "${machine}" "${required}" position)
+    "config->address_decode, x86_core_machine_cpu_bus_snoop_write"
+    "ram->data.address_clear_mask = decode.reset_clear_mask")
+    string(FIND "${machine}${memory}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Neutral address decoder lacks validation/publication: ${required}")
     endif()

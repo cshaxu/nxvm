@@ -4,6 +4,8 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/d4_memory.c" d4)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" routes)
+string(APPEND core "\n${routes}")
 
 file(GLOB_RECURSE generic_machine_sources
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/*.c"
@@ -36,13 +38,12 @@ foreach(forbidden "core_machine_register_memory_replacement_device("
     "core_machine_enable_memory_parity("
     "machine->d4_memory" "->board" "devices/machine.h"
     "machine_board_state.h" "x86_nxvm_board_state"
-    "&machine->executor_memory")
+    "machine->executor_memory")
     string(FIND "${d4}" "${forbidden}" position)
     if(NOT position LESS 0)
         message(FATAL_ERROR "D4 retains stepwise memory publication: ${forbidden}")
     endif()
 endforeach()
-
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/parity.c" parity)

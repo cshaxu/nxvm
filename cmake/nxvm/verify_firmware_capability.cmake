@@ -32,8 +32,8 @@ foreach(forbidden "t_cpu" "t_ram" "execution_context" "set_cr" "set_mode")
 endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_firmware.c" firmware_machine)
-foreach(required "boundary = machine->immutable_rom_mapping_count"
-        "x86_core_machine_rollback_immutable_rom_mappings(machine, boundary)"
+foreach(required "boundary = x86_core_memory_map_rom_count(machine->executor_memory)"
+        "x86_core_memory_map_rollback_rom(machine->executor_memory, boundary)"
         "lib_memory_set(&machine->firmware_context")
     string(FIND "${firmware_machine}" "${required}" found)
     if(found EQUAL -1)
@@ -45,9 +45,9 @@ if(NOT found EQUAL -1)
     message(FATAL_ERROR "Firmware bind retains write-only frozen state")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/rom_mapping_interface.c" rom_mapping)
-foreach(required "x86_core_machine_rollback_immutable_rom_mappings"
-        "lib_release(mapping->image)" "x86_core_machine_remove_memory_device_routes(machine, mapping)")
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_rom.c" rom_mapping)
+foreach(required "x86_core_memory_map_rollback_rom"
+        "lib_release(mapping->allocation)" "x86_core_machine_memory_unregister_owner(map, mapping)")
     string(FIND "${rom_mapping}" "${required}" found)
     if(found EQUAL -1)
         message(FATAL_ERROR "Firmware ROM rollback is missing ${required}")

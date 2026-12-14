@@ -3,8 +3,8 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory.c" memory_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" memory_boundary)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory.c" memory_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" memory_boundary)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/parity.c" parity_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/d4_platform.c" d4_source)
 foreach(personality IN ITEMS planar_parity d4_platform)
@@ -56,15 +56,16 @@ if(NOT board_source MATCHES "x86_nxvm_board_at_parity_create\\(board->core," OR
     message(FATAL_ERROR "Common Board must compose AT parity without owning Model40 Port-B state")
 endif()
 foreach(required IN ITEMS "x86_core_machine_memory_enable_parity(memory, parity->bytes,"
-    "machine->executor_memory.connect.parity_owner == owner"
-    "x86_core_machine_memory_release_parity(&machine->executor_memory);")
-    string(FIND "${memory_boundary}" "${required}" position)
+    "ram->connect.parity_owner == owner"
+    "x86_core_machine_memory_release_parity(ram);")
+    string(FIND "${memory_boundary}${memory_source}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core parity preparation/owner cleanup is missing: ${required}")
     endif()
 endforeach()
-string(FIND "${memory_source}" "x86_core_machine_memory_release_parity(ram);" finalize_position)
-if(finalize_position LESS 0)
+string(REGEX MATCHALL "x86_core_machine_memory_release_parity[(]ram[)]" releases "${memory_source}")
+list(LENGTH releases release_count)
+if(NOT release_count EQUAL 2)
     message(FATAL_ERROR "Port-B parity rollback and finalization must share one release")
 endif()
 

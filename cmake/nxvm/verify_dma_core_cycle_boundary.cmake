@@ -39,7 +39,7 @@ endforeach()
 
 foreach(required "x86_core_machine_dma_memory_cycle(context->machine"
     "x86_core_machine_dma_memory_cycle(x86_core_machine *machine"
-    "x86_core_machine_memory_query_physical(&machine->executor_memory"
+    "x86_core_machine_memory_query_physical(machine->executor_memory"
     "x86_core_machine_transaction_begin(&machine->transaction"
     "before_memory(device_owner, channel, value)"
     "after_memory(device_owner, channel, value)"
