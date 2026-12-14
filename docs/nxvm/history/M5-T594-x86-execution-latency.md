@@ -2716,3 +2716,15 @@ Base, Soft and WHP ownership. Local x64 guest code passed real and
 protected mode, x87, word OUT, halt, unmapped access and cancellation.
 Frequent exits dominate the fixed arithmetic probe. No production changes
 or App claims. All private processes exited. S164 closed, T594 open.
+
+## S165 - Independent executor and run flow
+
+[Evidence](../etc/evidence/t594-s165-executor.md) and
+[receipts](../etc/evidence/t594-s165-executor.json). Retain 2d3df72df.
+Software run complexity 116 to 112. Hardware executor passed real x64
+integration. A private release ROM probe reached DOS with provisional
+timing and internal board dependencies. Hardware products and comparison
+remain open. Cached software releases a97ae77e2, a91089884 and bb644440f.
+Passed 719 x64 units, 49 x64 integrations and 718 x86 units without skips.
+Both strict matrices passed. Removed 79 private files (3,979,833 bytes) after process exit.
+Standing automatic acceptance. S165 closed, T594 open.

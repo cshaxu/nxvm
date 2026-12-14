@@ -23,7 +23,9 @@ src/
   x86-nxvm/{chips,board-base,board-xt,board-at,machine,product}/
                         NXVM peripherals, PC boards, adapter and family product
   x86-core/{cpu,fpu,machine}/
-                        shared CPU/FPU and neutral execution mechanisms
+                        software CPU/FPU and current Machine implementation
+  x86-core-base/        portable executor contract and plan validation
+  x86-core-whp/         optional Windows x64 execution backend
   app-my5160/           fixed IBM 5160 App: main, product binding,
                          machine plan/configuration/construction and firmware map
   app-my5170/           fixed IBM 5170 App: main, product binding,
