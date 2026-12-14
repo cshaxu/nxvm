@@ -1,0 +1,90 @@
+# T594 S169 P46 through P51 - measuring hardware service
+
+[Previous baseline](t594-s169-machine.md), [proposal](../../proposals/m5-x86-execution-latency.md)
+and [receipts](t594-s169-service.json). Software releases plus the MyOB300 x64 WHP engineering preview. The
+engineering programs still use a temporary Machine adapter.
+
+## What dominated the initial run
+
+The scratch driver previously charged 360 ticks per ordinary exit and
+one half millisecond per cancellation. The host deadline requests a
+kick. It does not promise delivery after 500 microseconds. In probe 81
+the last periodic sample counted 5,053 canceled entries consuming
+47.419 seconds inside the VP call, averaging 9.38 ms each, credited
+as just 2.5265 seconds. Region refresh accumulated 3.78 seconds and
+device advancement 2.12 seconds. The sample ends before shutdown.
+Counts are diagnostic, not exact whole-run totals.
+
+These x64 standard-speed observations used the same disk, card and INI.
+Probes 75 through 88 shared the software reference CMOS. Probe 89
+used the newer staged CMOS matching the local runtime file and ran
+during qualification. It verifies functionality only. The input hashes
+in the receipts distinguish the two sets. The only non-EXE asset change
+during qualification was this ignored runtime CMOS. It was preserved. Time is from Start to first complete Main
+group image, sampled every 300 ms. Each row is one run. Native fixture
+artifacts identify the individual images and binaries.
+
+| Probe | Change | Seconds | Outcome |
+| --- | --- | ---: | --- |
+| 75 | Original accounting, instrumented | 77.621 | Pass |
+| 76 | Charge observed VP elapsed only for cancellation, keep ordinary estimate | 35.325 | Pass |
+| 77 | High-resolution timer, old charging | 44.525 | Region matches, 121 pixels differ below it |
+| 78 | VP call duration only for all exits | 41.298 | Image reached, pause failed or timed out |
+| 79 | VP runtime counter deltas | n/a | Lost original Window, cause unresolved |
+| 80 | Measure full executor service around each call | 36.374 | Pass |
+| 81 | Return to original charging with cancellation breakdown | 80.217 | Pass |
+| 83 | Actual result API without diagnostic counters | 37.066 | Pass |
+| 88 | Link actual WHP library with native observation and halt handling | 39.742 | Pass |
+| 89 | Stripped WHP preview deployed under assets/myob300 | 40.843 | Pass |
+
+Pass includes the same full PNG SHA-256 as the earlier software
+reference, original Window pause and resume, exit and unchanged inputs.
+The alternative timer kept the CRC for rows 80 through 439. Its PNG
+difference is confined to x 584 through 592, y 446 through 475. The two
+failed experiments do not qualify those timing strategies. These are
+engineering comparisons only. The common software libraries were taken
+from the existing build tree after software publication. Re-run both
+unprofiled and release comparisons from matched graphs at delivery.
+
+## Ownership and regression
+
+Only the executor measures time inside a call, including map refresh
+and exit handling. It uses the Lib counter aliases and existing Base
+rational conversion with retained remainder. Neither debugger pauses
+between calls nor the requested timer duration count as elapsed work.
+The result reports service in 100 ns units. Machine alone advances
+devices. This is a host service model with possible preemption, not
+physical processor timing. The full Machine must still qualify deadline
+overrun, DMA and wake ordering.
+
+A native masked HLT at 0000:0104 advanced RIP to 0105 with IF clear
+but HaltSuspend read zero on this host. A second blind entry would run
+the next instruction. Readiness now replaces the previous runnable
+boolean. It owns waiting after HLT until an interrupt is injected or
+reset occurs. A poll with no wake reports zero service. Register capture
+reads CS, its hidden base, IP and flags from the VP on demand. No CPU
+mirror, per-machine HLT copy or competing device scheduler is needed.
+The native test checks reset, both kinds of blocked re-entry, IRQ, NMI,
+a positive timed return and unchanged result storage on rejection.
+
+GCC 16.1 CFG over the same five units as P40 counted 101 to 102
+functions, aggregate complexity 690 to 701, executor run 11 to 17
+and 293 to 299 source returns. This adds behavior and removes the need
+for a second halt policy at Machine level. Further consolidation of
+run completion remains open. No aggregate complexity win claimed.
+
+## Release status
+
+The [release rule](../../../rules/EXECUTION.md#required-release-variants)
+counts every production Core consumer. Ninja links MyRaidenII through
+myraidenii-core to x86-core-machine. MyNES links no Core backend.
+The PC profiles use the Core Machine through the x86-nxvm board.
+The current publication has eight software pairs and one preview.
+The other six WHP executables are absent. No WHP row has full product
+qualification yet. The preview uses temporary Machine assembly, lacks
+Debug and the power hotkey, and is not regenerated by tools/build.cmd.
+Do not close the release against this incomplete set.
+
+## Source delta
+- Shared production, 4 paths, +83 / -23, net +60.
+- Shared tests, 2 paths, +31 / -16, net +15.

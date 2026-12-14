@@ -1,6 +1,15 @@
 # MyOB300 external inputs
 
-Build and publish both Release architectures with `tools/build.cmd myob300`.
+Build and publish the software pair with `tools/build.cmd myob300`.
+The x64 WHP engineering preview `myob300_0_5_0594_whp.exe` uses the
+same adjacent configuration, external System Card and disk. It requires
+Windows Hypervisor Platform. Start, pause, resume and exit were exercised
+through Windows 3.1 Program Manager. Debug and Ctrl+Alt+O are unavailable.
+This preview still uses temporary Machine assembly. The standard build
+command does not regenerate it yet. See the
+[qualification record](../../docs/nxvm/etc/evidence/t594-s169-service.md).
+
+Software releases follow this naming scheme.
 The executables are named `myob300_0_5_<revision>_x64.exe` and
 `myob300_0_5_<revision>_x86.exe`. Keep
 `myob300.ini` beside the executable. The launcher resolves the INI,

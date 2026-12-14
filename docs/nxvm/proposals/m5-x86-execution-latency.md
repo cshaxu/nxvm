@@ -40,7 +40,11 @@ timing qualifications. Do not silently substitute a different CPU.
 
 ## Six PC WHP delivery
 
-The owner requires all six rows for T594 closure. Each row needs a
+The owner requires all six PC rows for T594 closure. The
+[release variant rule](../../rules/EXECUTION.md#required-release-variants)
+also covers every other production consumer, including MyRaidenII through
+its Core Machine link. Qualify its NEC V30 behavior independently.
+The six-PC performance comparison does not limit publication scope. Each row needs a
 separate published Windows x64 WHP executable alongside the software
 releases. Keep each current software stem and replace only its terminal
 architecture token with `whp` for the additional x64 hardware executable.
@@ -270,6 +274,7 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S170 | Default AT hardware App | Boot release firmware, validate DOS input, display, pause, reset and exit in an independently linked x64 executable. |
 | S171 | Other PC profiles | Qualify DeskPro386, OB300, PC110, My5170 and My5160 individually. Record hardware compatibility limits and keep one backend per executable. |
 | S172 | Comparison | Compare six x64 standard-speed pairs at matched checkpoints without PGO first, then verify release behavior. Report performance separately from structure. |
+| S173 | Remaining Core consumers and publication audit | Verify MyRaidenII V30 compatibility and WHP operation. Check product selection and full publication against the production graph, including new consumers. A missing variant remains open. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -298,11 +303,12 @@ Apply the original [guest budgets](../etc/evidence/t591-s4-ob300-dos-baseline.md
 including a one-second DIR-to-prompt result on each host width, with
 real-guest boot and native interaction evidence. Record RDP and
 Windows observations separately from DOS. Shared production changes
-require sixteen receivers and full dual-width unit and integration
-qualification. The withdrawn standalone ROM Windows candidate
+require every [release variant](../../rules/EXECUTION.md#required-release-variants),
+dual-width unit tests and x64 integration under the S152 owner revision. The withdrawn standalone ROM Windows candidate
 requires a separate owner decision to resume.
 
-T closure requires [all six WHP deliveries and comparisons](#six-pc-whp-delivery),
+T closure requires the [full release set](../../rules/EXECUTION.md#required-release-variants),
+[all six PC WHP deliveries and comparisons](#six-pc-whp-delivery),
 every ledger area to have a justified disposition, accepted
 changes to retain a single production path, all required receiving verification,
 and an honest decision on the inherited guest budgets. Completing the S list or
