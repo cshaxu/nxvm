@@ -20,6 +20,9 @@ static lib_status whp_map(WHV_PARTITION_HANDLE partition,
 {
     WHV_MAP_GPA_RANGE_FLAGS flags = WHvMapGpaRangeFlagRead | WHvMapGpaRangeFlagExecute;
 
+    if (region->backing == 0u)
+        return FAILED(WHvUnmapGpaRange(partition, region->address, region->bytes)) ?
+            LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
     if (region->writable) flags |= WHvMapGpaRangeFlagWrite;
     return FAILED(WHvMapGpaRange(partition, lib_uptr_to_pointer(region->backing),
         region->address, region->bytes, flags)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -28,9 +31,8 @@ static lib_status whp_map(WHV_PARTITION_HANDLE partition,
 lib_status x86_core_executor_map(x86_core_executor *executor,
     const x86_core_region *region)
 {
-    const x86_core_plan update = {.regions = region, .count = 1u};
-
-    if (executor == LIB_NULL || !x86_core_plan_valid(&update)) return LIB_STATUS_INVALID_ARGUMENT;
+    if (executor == LIB_NULL || !x86_core_region_valid(region))
+        return LIB_STATUS_INVALID_ARGUMENT;
     if (!executor->runnable) return LIB_STATUS_INVALID_STATE;
     lib_status status = whp_map(executor->partition, region);
     executor->runnable = status == LIB_STATUS_OK;

@@ -19,5 +19,9 @@ int main(void)
     pages[1].bytes = 4096u;
     ++pages[1].backing;
     lib_test_assert(!x86_core_plan_valid(&plan));
+    pages[1].backing = 0u;
+    lib_test_assert(x86_core_region_valid(&pages[1]) && !x86_core_plan_valid(&plan));
+    pages[1].writable = LIB_TRUE;
+    lib_test_assert(!x86_core_region_valid(&pages[1]));
     return 0;
 }

@@ -38,6 +38,9 @@ typedef enum x86_core_exit {
     X86_CORE_EXIT_INTERRUPT_WINDOW
 } x86_core_exit;
 
+/* Updates accept a device hole (zero backing, not writable). Initial
+ * plans contain only backed ranges, with holes omitted. */
+lib_bool x86_core_region_valid(const x86_core_region *region);
 lib_bool x86_core_plan_valid(const x86_core_plan *plan);
 
 /* One link-selected implementation. Creation includes initial reset.
@@ -49,7 +52,9 @@ lib_status x86_core_executor_create(const x86_core_plan *plan,
     x86_core_executor **out);
 lib_status x86_core_executor_reset(x86_core_executor *executor);
 /* Replace pages while outside run. The same backing lifetime applies
- * as at creation. A failed native update requires reset and remapping. */
+ * as at creation. A device hole withdraws an existing mapping and sends
+ * subsequent accesses through the device path. A failed native update
+ * requires reset and remapping. */
 lib_status x86_core_executor_map(x86_core_executor *executor,
     const x86_core_region *region);
 /* Return after each serviced instruction so the owner can advance devices.

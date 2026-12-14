@@ -204,8 +204,20 @@ int main(void)
     expect_rejection(test.executor);
     lib_test_assert(test.writes == 2u && test.completions == 2u);
 
+    /* Withdraw a live mapping between runs. The same instruction stream
+     * must now reach the device without touching the old backing. */
+    x86_core_region window = {0x2000u, 4096u, lib_pointer_to_uptr(ram + 4096u), LIB_TRUE};
     lib_memory_copy(ram, mmio, sizeof(mmio));
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_executor_map(test.executor, &window) == LIB_STATUS_OK);
+    ram[4096u] = 17u;
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT);
+    lib_test_assert(test.accesses == 0u && ram[4096u] == 18u);
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    window.backing = 0u;
+    lib_test_assert(x86_core_executor_map(test.executor, &window) == LIB_STATUS_INVALID_ARGUMENT);
+    window.writable = LIB_FALSE;
+    lib_test_assert(x86_core_executor_map(test.executor, &window) == LIB_STATUS_OK);
     for (lib_u32 i = 0u; i < 2u; ++i) {
         reason = run_once(test.executor);
         lib_test_assert(reason == X86_CORE_EXIT_TRANSFER && test.accesses == i + 1u);
@@ -214,7 +226,7 @@ int main(void)
     lib_test_assert(reason == X86_CORE_EXIT_HALT);
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
     expect_rejection(test.executor);
-    lib_test_assert(test.accesses == 3u);
+    lib_test_assert(test.accesses == 3u && ram[4096u] == 18u);
 
     lib_memory_copy(ram, enable, sizeof(enable));
     lib_memory_copy(ram + 0x100, handler, sizeof(handler));
