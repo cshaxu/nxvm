@@ -1,0 +1,423 @@
+{
+  "base": "517e9995e",
+  "source": "7e1882c3776b4bf836f10c4d46530ea331268e97",
+  "steps": [
+    {
+      "name": "target",
+      "status": 0,
+      "seconds": 5.63,
+      "log_sha256": "4f6a7b6b5f4f8bc4f6541b62e52c47e46ba0c17c88296ec9590c7f62213bebc3",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "x86-core-base-test-plan",
+        "x86-core-whp-test-integration-executor",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "native",
+      "status": 0,
+      "seconds": 1.03,
+      "log_sha256": "5b81a80a0a11e6ae19079832edd22604f8d9e93d0ac7ea7cfa51bf16f94bd53f",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-R",
+        "^x86-core-(base|whp)[.]",
+        "--output-on-failure"
+      ],
+      "tests": 8,
+      "bad": [],
+      "junit": "83a957d04fc493d37e65822a1c245f9e92aa53248e6dae00ae3db26ead55b8aa"
+    },
+    {
+      "name": "publish",
+      "status": 0,
+      "seconds": 608.73,
+      "log_sha256": "38eebe539c95f032c129aa17b5d71c08957eac62a297d64d2e9387c157fef535",
+      "cmd": "cmake",
+      "args": [
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ]
+    },
+    {
+      "name": "x64-build",
+      "status": 0,
+      "seconds": 158.85,
+      "log_sha256": "99e6066d42556f5c2c956b4d200d730c4696ebe0ff5224a9f06842d58f7721f1",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x64-unit",
+      "status": 0,
+      "seconds": 333.06,
+      "log_sha256": "a37feb5d5cf4aec731ef0da358e6050e17e156ebe6740335d9cc2a9778e3222c",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ],
+      "tests": 725,
+      "bad": [],
+      "junit": "271ecb09b6371790eadc77b88d3e1e1bffee8563570fbc40ba3f07b26b9424c1"
+    },
+    {
+      "name": "x64-integration",
+      "status": 0,
+      "seconds": 145.47,
+      "log_sha256": "02a3671f391a25aea27a359b637f51af0016b1a86dbc17b0d0c693be0c3f91a0",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure"
+      ],
+      "tests": 49,
+      "bad": [],
+      "junit": "4550bb8fc5a103714493bcae0590745e4576e94ceef1b5d06d11082d8a4c7244"
+    },
+    {
+      "name": "x86-build",
+      "status": 0,
+      "seconds": 143.44,
+      "log_sha256": "74226572fba42f180aa533e91d0cde4c26738e8b70b615fc5e4003a559c81b97",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    {
+      "name": "x86-unit",
+      "status": 0,
+      "seconds": 145.38,
+      "log_sha256": "aa37979533c1ce58a2d9f13e4d91d84322decfa1f1bf144b8736fccc928e07c3",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure"
+      ],
+      "tests": 724,
+      "bad": [],
+      "junit": "88610af22f0bad47a8a47eb6f24b0f83c3aad696dd645a10f11ec21c5ceb7693"
+    },
+    {
+      "name": "x64-x86-core-base-build",
+      "status": 0,
+      "seconds": 1.93,
+      "log_sha256": "99eb553f09f784582d0179c70948bd8f68194f761fdade9118d3bbdd87468ae7",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/standalone-x64-test-x86-core-base",
+        "--parallel",
+        "2",
+        "--target",
+        "x86-core-base-test-plan",
+        "x86-core-base-test-machine-clock",
+        "x86-core-base-test-machine-port_map"
+      ]
+    },
+    {
+      "name": "x64-x86-core-base-cases",
+      "status": 0,
+      "seconds": 1.17,
+      "log_sha256": "0ca1a16aff4f03a70412762acde4e81b7d3e1f69fad85d831e7a6edbf5e8dc89",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/standalone-x64-test-x86-core-base",
+        "-R",
+        "^x86-core-base[.]",
+        "--output-on-failure"
+      ],
+      "tests": 7,
+      "bad": [],
+      "junit": "1b3ded53efe7cfc56cb59bc2f600679e567ff71e8fa2c373cb3d7b67c5fd6516"
+    },
+    {
+      "name": "x64-x86-core-soft-build",
+      "status": 0,
+      "seconds": 1.92,
+      "log_sha256": "86fdc1a9d4f0640c2f95d632d6306b4c1f99107c8dced4796563092a85104671",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/standalone-x64-test-x86-core-soft",
+        "--parallel",
+        "2",
+        "--target",
+        "x86-core-soft-machine-executor-run-smoke",
+        "x86-core-soft-machine-rational-clock-smoke",
+        "x86-core-soft-test-cpu-cpu_contract",
+        "x86-core-soft-machine-port-registration-smoke"
+      ]
+    },
+    {
+      "name": "x64-x86-core-soft-cases",
+      "status": 0,
+      "seconds": 6.61,
+      "log_sha256": "bf34e46089bc95a22991d88df655bad6b8be1c21d789dffb250702fd77841315",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/standalone-x64-test-x86-core-soft",
+        "-R",
+        "^x86-core-soft[.](machine/(executor-run-smoke|rational-clock-smoke|port-registration-smoke)|cpu/cpu_contract|corpus|verifier-negative|test-ownership)$",
+        "--output-on-failure"
+      ],
+      "tests": 7,
+      "bad": [],
+      "junit": "a8c0b9699062824167d4f1cfb88a0d8903a392ac75d6dbb413b0e0bf7328356e"
+    },
+    {
+      "name": "x86-x86-core-base-build",
+      "status": 0,
+      "seconds": 2.17,
+      "log_sha256": "436086eccc8670dd3beb230e4c53ebb726dcfafb7d067eaf96ac82f217698d16",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/standalone-x86-test-x86-core-base",
+        "--parallel",
+        "2",
+        "--target",
+        "x86-core-base-test-plan",
+        "x86-core-base-test-machine-clock",
+        "x86-core-base-test-machine-port_map"
+      ]
+    },
+    {
+      "name": "x86-x86-core-base-cases",
+      "status": 0,
+      "seconds": 0.93,
+      "log_sha256": "7614aa254d23e1c5c437a3242ceb239e6d22b7dd9ea0366e794d4faa6bbef4b9",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/standalone-x86-test-x86-core-base",
+        "-R",
+        "^x86-core-base[.]",
+        "--output-on-failure"
+      ],
+      "tests": 7,
+      "bad": [],
+      "junit": "7d8de49f0f3191332b7d09745b9f7d05eb3898bee1a585faf5bb3266005b24ff"
+    },
+    {
+      "name": "x86-x86-core-soft-build",
+      "status": 0,
+      "seconds": 2.25,
+      "log_sha256": "7fd685b5a9852e732997fd1fdf9ad2f462d19f6a44fc0b5466544aa98cec8bfe",
+      "cmd": "cmake",
+      "args": [
+        "--build",
+        "build/.ninja/standalone-x86-test-x86-core-soft",
+        "--parallel",
+        "2",
+        "--target",
+        "x86-core-soft-machine-executor-run-smoke",
+        "x86-core-soft-machine-rational-clock-smoke",
+        "x86-core-soft-test-cpu-cpu_contract",
+        "x86-core-soft-machine-port-registration-smoke"
+      ]
+    },
+    {
+      "name": "x86-x86-core-soft-cases",
+      "status": 0,
+      "seconds": 3.68,
+      "log_sha256": "85178458d4aab66d49cf0e88549587972ed4833f13afcd22bc7536064726711c",
+      "cmd": "ctest",
+      "args": [
+        "--test-dir",
+        "build/.ninja/standalone-x86-test-x86-core-soft",
+        "-R",
+        "^x86-core-soft[.](machine/(executor-run-smoke|rational-clock-smoke|port-registration-smoke)|cpu/cpu_contract|corpus|verifier-negative|test-ownership)$",
+        "--output-on-failure"
+      ],
+      "tests": 7,
+      "bad": [],
+      "junit": "df1d02f93dba2b7e7dbbbd6a8858c80faab87d153fda18017c4a8ded7bccb2e3"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "sha256": "90c58343c6dcaf309587fcc539090944b715defcda5099ca5126236bc286b213",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "sha256": "c1c68a972893ebc5e459faeaddfb2d11756372e2af87740c3d092c2a8bb9cc8d",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5160"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "sha256": "ccf8c5668a9bd4f64c912d1e9ced7728c490afb96f6cce99748976f1ebfd682d",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "sha256": "2d3a7bcc001472e8b1ff4229ea1a9782d7838047d10ab35cfe8a7f5f12156ae6",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "My5170"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "sha256": "7d7ee27adfeeaebbf38769e5be561e49545cf8a5f37d49232f16c1edb0e5c887",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "sha256": "631533ee2b4ff1346426294bdfca67b79c910dd86a32a0d1d1cbb3a420ef2cd3",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyDeskPro386"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "b05a59620a943db70f0b19a108619bc37226b16b6bdf31336b6972d731b1f0f6",
+      "machine": 34404,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "10ecf88bf929b729b36f3584fd5900c00160b4512fd77306507f66b03f190f12",
+      "machine": 332,
+      "version": "0.0.0044",
+      "product": "MyNES"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "sha256": "227d1a03c06274c1fb12bd5d71e0efe6f81aa27d588020aa32b2197236cc2b05",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "sha256": "86f84435f934c0f6f9a20b87dc26072a3e04df82afe0d2016c05b4132f564781",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyOB300"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "e45acb03970f13a2c60f5b7227d7ded3d667454afa1fc181867bf5b47691d987",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "6e299323c4b409bc933df501dbb65dd3f318b3e591b84583054e31750b85e266",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "MyPC110"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "fcd3b1dc678862a5a17fbb97c65102e2162cb42c08ed77e22558b0b16fb2ca0b",
+      "machine": 34404,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "45c78c1a65f0e9362f4476140501f5417298030b18b3fe2117473f22f25ff138",
+      "machine": 332,
+      "version": "0.0.0007",
+      "product": "MyRaidenII"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "sha256": "83614b4c989858e170e2b4595923d4fb4eed9847337de1f0c2c5dd30d324fd6e",
+      "machine": 34404,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "sha256": "548fa9276a4e424053c28250fc91b8b7b9801053e9c29c35ae53ada8ec5da964",
+      "machine": 332,
+      "version": "0.5.0594",
+      "product": "Neko's x86 Virtual Machine"
+    }
+  ],
+  "experiments": {
+    "obq3.py": "af32aae154cfe7c2010397831a82eb96fa7d4d16d46fddf333145bbfd9641939",
+    "myob30026.log": "901bd794dd69f1b81554518640381b118109cea027fe73af4e885cea36b6e83c",
+    "smm1.py": "695f8db216f51f893ad99ee126db580bfffc4c1abe211c0942212fd0ba7d8fb4",
+    "smm2.py": "d81c91f115dbf0c3d52e7bb164d90051cd9e27c32c67f0e2fe7ec3d55f8f1d3e",
+    "smm3.py": "766b795ba95abb9ab2dd1a1f9f065fa4da193a083ad937ccc9fa1dd3c8bae2bc",
+    "smm4.py": "1d516cf2321dd87141ed00fe190797d0867ffdbb40f66779df5b8e6068bac3c7",
+    "smm5.py": "9a68248969d7ca301423c73e3fa2f956b5c9a35873e09f80eea4921dd09eab01",
+    "mypc11027.log": "479d7844030794a625c60ec26fa4817cf99ccb36073dacdd46f18253dcf316cc",
+    "mypc11028.log": "f87427776a0d4d29ca2694d580722342eacafffb5ff936e4e5cb7f35a96d1fb3",
+    "mypc11029.log": "0886d6fb7b4160863f8e554e8298a03af0293794bf855d8109cb59b68e731092",
+    "mypc11030.log": "3a84bf01716d0b2b5d523b63bee8e7816274f0b137d7a0c76b36f6b54fbc6534",
+    "mypc11031.log": "b38d218c8d38cf327181ba47b3543111cdb33be03f9b8458a1be80bad314c602",
+    "cap0.py": "db846c9beaad6b40e2e59472b7a111f5a185c487ec5a8f881ff29daa89d8532b",
+    "cap1.py": "697f7ffe041582c5d54286265b1cacf6ce87ff1001ba946dc0959dd406c00f00",
+    "cap2.py": "fc730e331fd0741a09dbbcab75acb4dabd37776cb469d01d65f38dba6a256874",
+    "mypc11032.log": "43eb5db706dc639554afba1dbf5bfa23509e359f2982f231455f65a53ef6cf28",
+    "mypc11033.log": "d3388808c22975a5885bf16e030b19a4475627ca547274e412b722f03da8e01a",
+    "mypc11034.log": "c13a401af0ecb0ce97133ad640cb7f2277c39d2af3b58baf844b903eb3374a0a",
+    "legacy1.py": "ee42a09d0d077da53a0f616d62c92b596f34cb42ff103c51995ae1cd499737a4",
+    "legacy2.py": "fa44674a68586c73897a77e542ecfa9dbf51812a27c5bd09a37bb20ffde39382",
+    "legacy3.py": "b3cc66d373a57d6a2dd63bbf0d4798fe8e64854f012820058b82b407ea47500a",
+    "my516035.log": "0f1957d7815d085e084801a9e2d459078e8354fd3d14c11d7bdfa7f7abcae08c",
+    "my516036.log": "265f22c2d84c13258e33de3d269e26b2047200c9627328afd4036fb39b315110",
+    "my516037.log": "d219ce51bd39eaab3eccd0cdd74c460036ac12471489129333c2cf81e5028524",
+    "my517035.log": "3b6d1086275ca0eb0dee9892f4d07cd8d6c116fbd14519f5732e89646abd3a89",
+    "my517036.log": "849aa90220064836f7f5fdd19074f3d345a03713d676c03bc2f1d48b7723c956",
+    "my517037.log": "5b64f1ad12a88b8a579a193e9914e4f903bf7983bfeb621937c464b255a6d9d3",
+    "mydeskpro38635.log": "7867fad695cd7d95beeb9e04f5b0bceeba85731d5ff8c2c4fb5de87769a8b060"
+  }
+}
