@@ -12,7 +12,10 @@ set(edges_board-base lib/types x86-core-base/machine x86-nxvm/board-at x86-nxvm/
     x86-nxvm/chips/dma8237 x86-nxvm/chips/fdc8272 x86-nxvm/chips/hdc
     x86-nxvm/chips/pic8259 x86-nxvm/chips/pit825x x86-nxvm/chips/rtc146818
     x86-nxvm/chips/video x86-nxvm/chips/xtkeyboard)
-set(edges_machine lib/types lib/base lib/storage lib/kvm-base lib/kvm-window
+# The leaf libraries use Board value declarations but no Board implementation.
+set(edges_machine-media lib/types lib/storage)
+set(edges_machine-conversion lib/types lib/kvm-base lib/kvm-window lib/kvm-console)
+set(edges_machine x86-nxvm/machine-media x86-nxvm/machine-conversion lib/types lib/base lib/storage lib/kvm-base lib/kvm-window
     lib/kvm-console emulator/machine
     x86-core-base/machine x86-debug/product x86-nxvm/board-base x86-nxvm/chips/video)
 set(edges_product emulator/product lib/types lib/base lib/storage
@@ -43,7 +46,9 @@ function(component_for_target target out_component)
         set(${out_component} "x86-nxvm/product" PARENT_SCOPE)
     elseif(target MATCHES "^x86-nxvm-(board-base|board-at|board-xt)(-observable)?$")
         set(${out_component} "x86-nxvm/${CMAKE_MATCH_1}" PARENT_SCOPE)
-    elseif(target MATCHES "^x86-nxvm-machine(-media|-conversion)?$")
+    elseif(target MATCHES "^x86-nxvm-(machine-media|machine-conversion)$")
+        set(${out_component} "x86-nxvm/${CMAKE_MATCH_1}" PARENT_SCOPE)
+    elseif(target STREQUAL "x86-nxvm-machine")
         set(${out_component} "x86-nxvm/machine" PARENT_SCOPE)
     elseif(target MATCHES "^x86-core-machine(-observable)?$")
         set(${out_component} "x86-core-base/machine" PARENT_SCOPE)

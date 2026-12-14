@@ -26,6 +26,7 @@ static lib_status x86_nxvm_product_destroy_composed(void *opaque)
     if (machine->configuration_save_ready && binding->save_configuration != LIB_NULL)
         status = binding->save_configuration(binding->context, machine->composition.machine);
     if (status != LIB_STATUS_OK) return status;
+    machine->configuration_save_ready = LIB_FALSE;
     return machine->composition.destroy(machine->composition.machine);
 }
 

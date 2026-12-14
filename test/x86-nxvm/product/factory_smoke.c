@@ -49,8 +49,14 @@ lib_status x86_nxvm_machine_create(const x86_nxvm_machine_config *config,
     return LIB_STATUS_OK;
 }
 
-void x86_nxvm_machine_destroy(x86_nxvm_machine *machine)
-{ if (machine != LIB_NULL) ++releases; }
+static lib_bool reject_release;
+
+lib_status x86_nxvm_machine_destroy(x86_nxvm_machine *machine)
+{
+    if (reject_release) return LIB_STATUS_IO_ERROR;
+    if (machine != LIB_NULL) ++releases;
+    return LIB_STATUS_OK;
+}
 
 lib_status x86_nxvm_machine_describe_emulator_driver(x86_nxvm_machine *machine,
     emulator_machine_driver *driver)
@@ -176,6 +182,12 @@ lib_i32 main(void)
         if (extensions.submit(extensions.context, LIB_NULL,
                 EMULATOR_SESSION_MACHINE_STOPPED, "info", &arguments, &result)) return 11;
     }
-    machine.composition.destroy(machine.composition.machine);
+    const lib_u32 before = releases;
+    reject_release = LIB_TRUE;
+    if (machine.composition.destroy(machine.composition.machine) != LIB_STATUS_IO_ERROR ||
+        releases != before) return 12;
+    reject_release = LIB_FALSE;
+    if (machine.composition.destroy(machine.composition.machine) != LIB_STATUS_OK ||
+        releases != before + 1u) return 13;
     return 0;
 }

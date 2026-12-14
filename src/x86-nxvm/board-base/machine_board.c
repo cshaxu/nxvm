@@ -194,10 +194,13 @@ lib_status x86_nxvm_board_prepare_executor(
 {
     if (config == LIB_NULL || out_executor == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_bool host_service = config->retirement_time_contract ==
+        X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
     const x86_core_machine_executor_config executor = {
+        .required_capabilities = host_service ? X86_CORE_MACHINE_CAP_HOST_SERVICE : 0u,
         .memory_bytes = config->memory_bytes == 0u ?
             X86_NXVM_BOARD_DEFAULT_MEMORY_BYTES : config->memory_bytes,
-        .cpu_profile = config->cpu_profile == X86_CORE_CPU_PROFILE_DEFAULT ?
+        .cpu_profile = !host_service && config->cpu_profile == X86_CORE_CPU_PROFILE_DEFAULT ?
             X86_CORE_CPU_PROFILE_80386 : config->cpu_profile,
         .fpu_profile = config->fpu_profile,
         .cpu_80386_cr_mov_ignores_mod = config->cpu_80386_cr_mov_ignores_mod,
@@ -256,7 +259,7 @@ lib_status x86_nxvm_board_attach_machine(x86_core_machine *machine,
     lib_status status;
     lib_u8 dma_controller_count;
     lib_size installed_bytes;
-    x86_core_cpu_profile cpu_profile;
+    x86_core_cpu_profile cpu_profile = X86_CORE_CPU_PROFILE_DEFAULT;
     lib_u32 reset_alias;
 
     *out_board = LIB_NULL;
@@ -335,12 +338,16 @@ lib_status x86_nxvm_board_attach_machine(x86_core_machine *machine,
     /* Firmware-less fixtures may supply reset bytes from ordinary board RAM.
      * Firmware-backed machines install the reset-only ROM overlay later. */
     if (x86_core_machine_get_memory_bytes(machine, &installed_bytes) != LIB_STATUS_OK ||
-        x86_core_machine_get_cpu_profile(machine, &cpu_profile) != LIB_STATUS_OK) {
+        (config->retirement_time_contract != X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
+         x86_core_machine_get_cpu_profile(machine, &cpu_profile) != LIB_STATUS_OK)) {
         x86_core_machine_destroy(machine);
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    reset_alias = board->system_facade == X86_NXVM_BOARD_SYSTEM_FACADE_PC_AT ?
-        x86_nxvm_board_reset_rom_alias(cpu_profile) : 0u;
+    reset_alias = 0u;
+    if (board->system_facade == X86_NXVM_BOARD_SYSTEM_FACADE_PC_AT)
+        reset_alias = config->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE ?
+            0xffff0000u : x86_nxvm_board_reset_rom_alias(cpu_profile);
+    board->reset_rom_alias = reset_alias;
     if (installed_bytes >= 0x00100000u && reset_alias != 0u) {
         const x86_core_machine_memory_alias_config alias = {
             reset_alias,
@@ -630,16 +637,12 @@ static lib_status x86_nxvm_board_register_reset_rom_alias(void *owner)
 {
     x86_nxvm_board_state *board = owner;
     x86_core_machine *machine;
-    x86_core_cpu_profile profile;
     lib_u32 reset_alias;
-    lib_status status;
 
     if (board == LIB_NULL || board->system_facade !=
             X86_NXVM_BOARD_SYSTEM_FACADE_PC_AT) return LIB_STATUS_OK;
     machine = board->core;
-    status = x86_core_machine_get_cpu_profile(machine, &profile);
-    if (status != LIB_STATUS_OK) return status;
-    reset_alias = x86_nxvm_board_reset_rom_alias(profile);
+    reset_alias = board->reset_rom_alias;
     /* Keep the established source/target presence widths and explicit high
      * ROM precedence. PC address selection belongs only to this board. */
     if (reset_alias == 0u ||

@@ -271,12 +271,16 @@ lib_status x86_nxvm_machine_initialize(x86_nxvm_machine *machine) {
     return LIB_STATUS_OK;
 }
 
-void x86_nxvm_machine_finalize(x86_nxvm_machine *machine) {
-    if (machine == LIB_NULL) return;
-    x86_nxvm_machine_stop(machine);
-    machine->executor = LIB_NULL;
-    machine->active = LIB_FALSE;
-    /* Revoke Core routes before freeing their borrowed provider contexts. */
-    x86_nxvm_machine_storage_finalize(machine);
+lib_status x86_nxvm_machine_finalize(x86_nxvm_machine *machine) {
+    if (machine == LIB_NULL) return LIB_STATUS_OK;
+    /* A retry may only release the retained Core, never signal it again. */
+    if (machine->active) {
+        x86_nxvm_machine_stop(machine);
+        machine->executor = LIB_NULL;
+        machine->active = LIB_FALSE;
+    }
+    lib_status status = x86_nxvm_machine_storage_finalize(machine);
+    if (status != LIB_STATUS_OK) return status;
     x86_nxvm_machine_control_finalize(&machine->control, machine);
+    return LIB_STATUS_OK;
 }

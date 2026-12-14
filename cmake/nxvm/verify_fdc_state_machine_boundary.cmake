@@ -10,6 +10,8 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/chips/fdc8272/fdc8272_interface.h"
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_deadline.c" board_deadline_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
+string(APPEND scheduler_source "\n${shared_scheduler}")
 file(READ "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-base/board_fdc_smoke.c"
     core_fixture)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/media/fdd_interface.h" fdd_header)

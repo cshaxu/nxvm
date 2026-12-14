@@ -333,10 +333,11 @@ lib_status x86_nxvm_machine_storage_initialize(x86_nxvm_machine *machine)
     return LIB_STATUS_OK;
 }
 
-void x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine)
+lib_status x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine)
 {
-    if (machine == LIB_NULL) return;
-    x86_core_machine_destroy(machine->x86_core_machine);
+    if (machine == LIB_NULL) return LIB_STATUS_OK;
+    lib_status status = x86_core_machine_destroy(machine->x86_core_machine);
+    if (status != LIB_STATUS_OK) return status;
     machine->x86_core_machine = LIB_NULL;
     if (machine->x86_nxvm_board_plan != LIB_NULL &&
         machine->construction.profile.notify != LIB_NULL)
@@ -349,6 +350,7 @@ void x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine)
     machine->media_registry = LIB_NULL;
     x86_nxvm_board_plan_destroy(machine->x86_nxvm_board_plan);
     machine->x86_nxvm_board_plan = LIB_NULL;
+    return LIB_STATUS_OK;
 }
 
 lib_status x86_nxvm_machine_create(const x86_nxvm_machine_config *config,
@@ -428,13 +430,15 @@ lib_status x86_nxvm_machine_reconfigure_memory(x86_nxvm_machine *session,
     return x86_nxvm_machine_publish_display(session, LIB_TRUE);
 }
 
-void x86_nxvm_machine_destroy(x86_nxvm_machine *session)
+lib_status x86_nxvm_machine_destroy(x86_nxvm_machine *session)
 {
-    if (session == LIB_NULL) return;
-    x86_nxvm_machine_finalize(session);
+    if (session == LIB_NULL) return LIB_STATUS_OK;
+    lib_status status = x86_nxvm_machine_finalize(session);
+    if (status != LIB_STATUS_OK) return status;
     if (session->construction.profile.release != LIB_NULL)
         session->construction.profile.release(session->construction.profile.context);
     lib_release(session);
+    return LIB_STATUS_OK;
 }
 
 lib_status x86_nxvm_machine_capture_cmos(x86_nxvm_machine *session,

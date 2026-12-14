@@ -1,5 +1,17 @@
 # Included by the package's single CMake entry; no second project or graph.
 set(X86_NXVM_BOARD_TEST_TARGETS)
+add_library(x86-nxvm-board-contract-object OBJECT board-base/backend_contract_smoke.c)
+target_link_libraries(x86-nxvm-board-contract-object PRIVATE types)
+if(MSVC)
+    target_compile_options(x86-nxvm-board-contract-object PRIVATE /UNDEBUG)
+else()
+    target_compile_options(x86-nxvm-board-contract-object PRIVATE -UNDEBUG)
+endif()
+add_executable(x86-nxvm-board-contract $<TARGET_OBJECTS:x86-nxvm-board-contract-object>)
+target_link_libraries(x86-nxvm-board-contract PRIVATE x86-nxvm-board-base)
+add_test(NAME unit.x86-nxvm-board-contract COMMAND x86-nxvm-board-contract)
+set_tests_properties(unit.x86-nxvm-board-contract PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
+list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-contract)
 set(X86_NXVM_TEST_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 
 add_executable(vm-profile-contract-smoke ${X86_NXVM_TEST_ROOT}/board-base/profile_contract_smoke.c)
@@ -31,6 +43,10 @@ foreach(media_case IN ITEMS provider direct_readonly)
     endif()
     add_executable(${media_target} ${X86_NXVM_TEST_ROOT}/machine/media/${media_case}_smoke.c)
     target_link_libraries(${media_target} PRIVATE x86-nxvm-machine-media)
+    if(media_case STREQUAL "provider")
+        # This fixture also exercises the Board registry and dispatch.
+        target_link_libraries(${media_target} PRIVATE x86-nxvm-board-base)
+    endif()
     add_test(NAME unit.${media_target} COMMAND ${media_target})
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test/${media_target}")
     set_tests_properties(unit.${media_target} PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30

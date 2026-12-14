@@ -3,9 +3,9 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/d4_memory.c" d4)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" routes)
-string(APPEND core "\n${routes}")
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_routes.c" machine_routes)
+set(core "${machine_routes}\n${routes}")
 
 file(GLOB_RECURSE generic_machine_sources
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/*.c"
@@ -120,12 +120,14 @@ foreach(caller IN LISTS callers)
     endif()
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" executor_header)
-if("${executor}${executor_header}${board}" MATCHES "core_machine_reconfigure_memory_core")
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.c" runtime)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.h" runtime_header)
+if("${executor}${executor_header}${runtime}${runtime_header}${board}" MATCHES "core_machine_reconfigure_memory_core")
     message(FATAL_ERROR "Duplicate RAM reconfiguration path remains")
 endif()
 foreach(required IN ITEMS "x86_core_machine_reconfigure_memory(x86_core_machine *machine"
     "machine->attachment.memory_admission(machine->attachment.context")
-    string(FIND "${executor}" "${required}" position)
+    string(FIND "${runtime}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core RAM admission operation is missing ${required}")
     endif()

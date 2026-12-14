@@ -2,12 +2,11 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/rom_mapping_interface.c" entry)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_routes.c" entry)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_rom.c" rom)
 string(APPEND rom "\n${entry}")
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" routes)
-string(APPEND core "\n${routes}")
+set(core "${entry}\n${routes}")
 
 string(REGEX MATCHALL "x86_core_memory_map_install\\(map, &route, 1u"
     registrations "${rom}")

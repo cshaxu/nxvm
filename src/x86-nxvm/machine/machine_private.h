@@ -59,7 +59,7 @@ struct x86_nxvm_machine {
 lib_status x86_nxvm_machine_storage_initialize(x86_nxvm_machine *machine);
 lib_status x86_nxvm_machine_apply_cmos_seed(const x86_nxvm_machine *session,
     x86_nxvm_board_plan_topology *topology);
-void x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine);
+lib_status x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine);
 lib_status x86_nxvm_machine_deliver_emulator_input(x86_nxvm_machine *machine,
     const kvm_input_event *event);
 lib_status x86_nxvm_machine_copy_emulator_frame(x86_nxvm_machine *machine,

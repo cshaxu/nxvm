@@ -102,6 +102,7 @@ struct x86_nxvm_board_state {
     x86_nxvm_board_keyboard_topology keyboard_topology;
     x86_nxvm_board_display_topology display_topology;
     x86_nxvm_board_system_facade system_facade;
+    lib_u32 reset_rom_alias;
     lib_u8 system_control;
     lib_bool keyboard_a20_enabled;
     x86_nxvm_board_display_port_topology display_ports;

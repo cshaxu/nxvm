@@ -44,7 +44,8 @@ typedef struct x86_nxvm_machine_information {
  * The output stays LIB_NULL until the full creation/reset transaction succeeds. */
 lib_status x86_nxvm_machine_create(const x86_nxvm_machine_config *config,
     const x86_nxvm_machine_construction *construction, x86_nxvm_machine **out_session);
-void x86_nxvm_machine_destroy(x86_nxvm_machine *session);
+/* A failed release retains the whole session for a destroy retry. */
+lib_status x86_nxvm_machine_destroy(x86_nxvm_machine *session);
 /* x86-nxvm/machine supplies this value-only driver; App composition owns the Common
  * machine it constructs from it. */
 lib_status x86_nxvm_machine_describe_emulator_driver(x86_nxvm_machine *session,

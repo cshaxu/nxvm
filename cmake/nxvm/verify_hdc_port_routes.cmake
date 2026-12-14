@@ -3,10 +3,12 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/port_interface.c" port_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/port_interface.c" port_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" machine_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_state.h" board_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
+string(APPEND scheduler_source "\n${shared_scheduler}")
 if(machine_header MATCHES "x86_nxvm_board_hdc[ \t]+\\*?[ \t]*hdc;" OR
     NOT board_header MATCHES "x86_nxvm_board_hdc[ \t]+\\*hdc;" OR
     scheduler_source MATCHES "board->hdc|core_machine_hdc_")

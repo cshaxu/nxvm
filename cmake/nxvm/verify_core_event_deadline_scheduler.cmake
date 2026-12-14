@@ -5,6 +5,8 @@ endif()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" machine_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c"
     scheduler_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
+string(APPEND scheduler_source "\n${shared_scheduler}")
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_deadline.c"
     board_deadline_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c"

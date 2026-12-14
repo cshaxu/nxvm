@@ -92,8 +92,7 @@ static lib_status x86_nxvm_product_bind(void *machine, emulator_machine *emulato
 
 static lib_status x86_nxvm_product_release_machine(void *machine)
 {
-    x86_nxvm_machine_destroy(machine);
-    return LIB_STATUS_OK;
+    return x86_nxvm_machine_destroy(machine);
 }
 
 static lib_status x86_nxvm_product_read_information(const void *context, const void *machine,

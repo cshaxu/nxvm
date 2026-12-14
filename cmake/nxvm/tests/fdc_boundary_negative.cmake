@@ -10,10 +10,11 @@ set(paths
     src/x86-nxvm/board-base/fdc.c
     src/x86-nxvm/board-base/fdc.h
     src/x86-core-soft/machine/machine_scheduler.c
+    src/x86-core-base/machine/scheduler.c
     src/x86-nxvm/board-base/board_deadline.c
     src/x86-nxvm/board-base/machine_board.c
     src/x86-nxvm/board-base/dma_bus.c
-    src/x86-core-soft/machine/memory_interface.c
+    src/x86-core-base/machine/machine_routes.c
     src/x86-nxvm/machine/machine_devices.c
     src/x86-nxvm/machine/media/fdd.c
     src/x86-nxvm/machine/media/fdd_interface.h

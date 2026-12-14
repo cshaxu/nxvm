@@ -9,6 +9,7 @@ include(cmake/PublishProducts.cmake)
 project(nxvm LANGUAGES C)
 
 enable_testing()
+include(test/register.cmake)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -96,7 +97,27 @@ if(REPOSITORY_BUILD_NXVM)
     get_property(base_tests DIRECTORY test/x86-core-base PROPERTY BUILDSYSTEM_TARGETS)
     add_dependencies(build-unit-tests ${base_tests})
     if(REPOSITORY_BUILD_WHP)
-        add_dependencies(build-integration-tests x86-core-whp-test-integration-executor)
+        add_dependencies(build-unit-tests x86-core-whp-machine-contract)
+        add_dependencies(build-integration-tests x86-core-whp-test-integration-executor
+            x86-core-whp-test-integration-machine)
+        if(TARGET x86-core-whp-test-integration-cleanup)
+            add_dependencies(build-integration-tests x86-core-whp-test-integration-cleanup)
+        endif()
+        # Reuse the exact Board archive and consumer object. Only replace
+        # the link-selected Machine. App targets retain their existing links.
+        get_target_property(board_links x86-nxvm-board-base INTERFACE_LINK_LIBRARIES)
+        list(REMOVE_ITEM board_links x86-core-machine)
+        add_executable(x86-nxvm-board-contract-whp $<TARGET_OBJECTS:x86-nxvm-board-contract-object>)
+        target_link_libraries(x86-nxvm-board-contract-whp PRIVATE
+            $<TARGET_FILE:x86-nxvm-board-base> ${board_links} x86-core-whp)
+        add_dependencies(x86-nxvm-board-contract-whp x86-nxvm-board-base)
+        add_test(NAME integration.x86-nxvm-board-contract-whp COMMAND x86-nxvm-board-contract-whp)
+        set_tests_properties(integration.x86-nxvm-board-contract-whp PROPERTIES
+            LABELS "integration;x86-nxvm" TIMEOUT 30)
+        add_dependencies(build-integration-tests x86-nxvm-board-contract-whp)
+        add_dependencies(build-unit-tests x86-nxvm-board-contract x86-nxvm-board-contract-whp)
+        shared_register_machine_link_check(x86-core-soft x86-nxvm-board-contract)
+        shared_register_machine_link_check(x86-core-whp x86-nxvm-board-contract-whp)
     endif()
     add_subdirectory(src/app-mypc110)
     add_subdirectory(test/app-mypc110)

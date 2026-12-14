@@ -4,9 +4,9 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/vadp.c" source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/vadp.h" header)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" routes)
-string(APPEND core "\n${routes}")
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_routes.c" machine_routes)
+set(core "${machine_routes}\n${routes}")
 
 foreach(required "x86_core_machine_install_memory_device_routes(adapter->machine"
     "x86_core_machine_remove_memory_device_routes(adapter->machine"

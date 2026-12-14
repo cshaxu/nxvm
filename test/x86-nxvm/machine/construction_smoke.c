@@ -9,6 +9,7 @@
 #include "lib/types/file.h"
 
 typedef struct construction_probe {
+    x86_nxvm_machine *release_during_reset;
     lib_status configure_status;
     lib_status after_firmware_status;
     lib_status reset_status;
@@ -76,6 +77,13 @@ static lib_status reset_firmware(void *context,
     construction_probe *probe = context;
 
     lib_test_assert(firmware != LIB_NULL && !probe->released);
+    if (probe->release_during_reset != LIB_NULL) {
+        x86_nxvm_machine *machine = probe->release_during_reset;
+        probe->release_during_reset = LIB_NULL;
+        lib_test_assert(x86_nxvm_machine_storage_finalize(machine) == LIB_STATUS_INVALID_STATE);
+        lib_test_assert(machine->board != LIB_NULL && machine->media_registry != LIB_NULL &&
+            !probe->released && probe->detach_count == 0u);
+    }
     ++probe->reset_count;
     return probe->reset_status;
 }
@@ -409,8 +417,10 @@ static void check_transaction(lib_status configure_status,
         .data.mouse = {.delta_x = 2, .relative = LIB_TRUE}};
     driver.deliver_input(driver.context, &mouse);
     lib_test_assert(probe.mouse_count == 1u && probe.key_count == 3u);
+    probe.release_during_reset = machine;
     check_memory_replacement(machine);
-    x86_nxvm_machine_destroy(machine);
+    lib_test_assert(probe.release_during_reset == LIB_NULL);
+    lib_test_assert(x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(probe.released && probe.release_count == 1u);
     lib_test_assert(probe.detach_count == 1u);
 }

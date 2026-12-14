@@ -20,7 +20,7 @@ lib_status x86_nxvm_machine_resume(x86_nxvm_machine *machine);
 lib_status x86_nxvm_machine_request_pause(x86_nxvm_machine *machine);
 
 lib_status x86_nxvm_machine_initialize(x86_nxvm_machine *machine);
-void x86_nxvm_machine_finalize(x86_nxvm_machine *machine);
+lib_status x86_nxvm_machine_finalize(x86_nxvm_machine *machine);
 
 lib_status x86_nxvm_machine_bind_execution_provider(x86_nxvm_machine *machine);
 

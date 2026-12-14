@@ -1331,6 +1331,7 @@ set(PROJECT_UNIT_TEST_TARGETS
     emulator-adapter-conformance
     vm-machine-frame-smoke
     vm-profile-contract-smoke
+    x86-nxvm-board-contract
     host-smoke
     vm-machine-executor-state-smoke
     storage-smoke
@@ -1991,6 +1992,9 @@ endif()
 set(PROJECT_UNIT_TEST_AUXILIARY_TESTS
     nxvm-firmware-embedding nxvm-firmware-build fdc-boundary-negative
     core-machine-8086-timing-results core-machine-8088-timing-results core-machine-8086-decoder-ledger)
+if(REPOSITORY_BUILD_WHP)
+    list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS x86-nxvm-board-contract-whp)
+endif()
 file(GENERATE
     OUTPUT "${CMAKE_BINARY_DIR}/unit-test-targets.txt"
     CONTENT "$<JOIN:${project_unit_test_single_targets},\n>\n")

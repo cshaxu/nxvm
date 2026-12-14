@@ -3,7 +3,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 get_filename_component(PROJECT_SOURCE_DIR "${PROJECT_SOURCE_DIR}" ABSOLUTE)
 
-set(machine_source "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c")
+set(machine_source "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.c")
 set(memory_source "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory.c")
 set(machine_runtime_source "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/machine.c")
 

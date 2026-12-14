@@ -31,10 +31,10 @@ foreach(forbidden "t_cpu" "t_ram" "execution_context" "set_cr" "set_mode")
     endif()
 endforeach()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_firmware.c" firmware_machine)
-foreach(required "boundary = x86_core_memory_map_rom_count(machine->executor_memory)"
-        "x86_core_memory_map_rollback_rom(machine->executor_memory, boundary)"
-        "lib_memory_set(&machine->firmware_context")
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/firmware_bus.c" firmware_machine)
+foreach(required "boundary = x86_core_memory_map_rom_count(bus->memory)"
+        "x86_core_memory_map_rollback_rom(bus->memory, boundary)"
+        "lib_memory_set(firmware, 0, sizeof(*firmware))")
     string(FIND "${firmware_machine}" "${required}" found)
     if(found EQUAL -1)
         message(FATAL_ERROR "Firmware bind failure rollback is missing ${required}")
