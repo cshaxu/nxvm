@@ -2688,3 +2688,12 @@ worker samples across six standard x64 releases. Isolate retained
 preview and clock advance next. Removed 41 temporary files
 (13,294,093 bytes) after job exit. No release changes. S161 closed
 under standing approval, T594 open.
+
+## S162 - Preview and clocks
+
+[Decision](../etc/evidence/t594-s162-preview-clock.md) and
+[trials](../etc/evidence/t594-s162-preview-clock.json). Retain current
+preview. Select clock D after two million arithmetic checks and six
+paired mixed-domain trials. Removed 66 temporary files (16,724,694
+bytes) after job exit. No production change. S162 automatically
+accepted and closed, T594 open.
