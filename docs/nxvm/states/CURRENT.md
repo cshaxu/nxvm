@@ -22,7 +22,7 @@ T594 remains open. S165 closed. S166 active.
 | Non-goals | No software fallback, App selection change, guest timing downgrade, x86 performance runs or early WHP product claim. |
 | Reference Baseline | 7731db91b and [S165 ownership inventory](../etc/evidence/t594-s165-executor.md). |
 | Candidate Proposal | T594 S166 execution and bus ownership. S167 through S171 receive backend separation and all six deliveries. |
-| Files And ABI Surface | NXVM records, Shared x86-core and x86-core-base sources, tests, manifests and build wiring. Preserve public Machine behavior. Refresh all sixteen software artifacts for the six PCs, MyNES and MyRaidenII on Shared production changes. |
+| Files And ABI Surface | NXVM records, Shared x86-core, x86-core-base and x86-core-whp sources, tests, manifests and build wiring. Group the port callbacks in Base for both backends. Preserve public Machine behavior. Refresh all sixteen software artifacts for the six PCs, MyNES and MyRaidenII on Shared production changes. |
 | Applicable Rules | Guide, contributing, execution, documentation, architecture, coding, roadmap and source policy. |
 | Verification | Documentation and LF gates. For implementation, exercise transaction admission, transfer, cancellation and completion including failures, compare control flow and dependencies, cached release, both unit suites and x64 integration including WHP. |
 | Expected Markers | Correct operand and device order, exactly one completion or rejection, unchanged software results, no skipped qualification cases. |
