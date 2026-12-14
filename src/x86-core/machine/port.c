@@ -81,13 +81,16 @@ static lib_status x86_core_machine_port_add_provider(t_port *port,
 }
 
 
-static lib_status x86_core_machine_port_execute_read_current(t_port *port,
-    lib_u16 port_id, lib_u64 tick)
+lib_status x86_core_machine_port_execute_read_width(t_port *port,
+    lib_u16 port_id, lib_u8 bytes, lib_u64 tick)
 {
     x86_core_machine_port_provider_entry *provider;
     lib_u32 value = 0u;
 
-    if (port == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (port == LIB_NULL || (bytes != 1u && bytes != 2u && bytes != 4u) ||
+        (lib_u32)port_id + bytes > VPORT_MAX_PORT_COUNT)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    port->data.access_bytes = bytes;
     provider = x86_core_machine_port_find_provider(port, port_id, LIB_FALSE);
     if (provider != LIB_NULL) {
         value = port->data.ioDWord;
@@ -129,71 +132,30 @@ static lib_status x86_core_machine_port_execute_read_current(t_port *port,
     port->data.ioDWord = value;
     return LIB_STATUS_OK;
 }
-static lib_status x86_core_machine_port_execute_write_current(t_port *port,
-    lib_u16 port_id)
-{
-    x86_core_machine_port_provider_entry *provider;
 
-    if (port == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    provider = x86_core_machine_port_find_provider(port, port_id, LIB_TRUE);
-    if (provider != LIB_NULL) {
-        if (provider->write_provider != LIB_NULL) {
-            if (port->data.access_bytes > 1u && provider->byte_lane_end != 0u &&
-                (lib_u32)port_id + port->data.access_bytes <=
-                    provider->byte_lane_end) {
-                lib_u8 lane;
-                lib_u32 value = port->data.ioDWord;
-                for (lane = 0u; lane < port->data.access_bytes; ++lane) {
-                    lib_status status = provider->write_provider(provider->owner,
-                        (lib_u16)(port_id + lane),
-                        1u,
-                        (value >> (lane * 8u)) & 0xffu);
-                    if (status != LIB_STATUS_OK) return status;
-                }
-            } else {
-                lib_status status = provider->write_provider(provider->owner,
-                    port_id, port->data.access_bytes, port->data.ioDWord);
-                if (status != LIB_STATUS_OK) return status;
-            }
-        }
-        return LIB_STATUS_OK;
-    }
-    return LIB_STATUS_OK;
-}
-lib_status x86_core_machine_port_execute_read_width(t_port *port,
-    lib_u16 port_id, lib_u8 bytes, lib_u64 tick)
-{
-    if (port == LIB_NULL || (bytes != 1u && bytes != 2u && bytes != 4u) ||
-        (lib_u32)port_id + bytes > VPORT_MAX_PORT_COUNT) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    port->data.access_bytes = bytes;
-    return x86_core_machine_port_execute_read_current(port, port_id, tick);
-}
 lib_status x86_core_machine_port_execute_write_width(t_port *port,
     lib_u16 port_id, lib_u8 bytes)
 {
+    x86_core_machine_port_provider_entry *provider;
+
     if (port == LIB_NULL || (bytes != 1u && bytes != 2u && bytes != 4u) ||
-        (lib_u32)port_id + bytes > VPORT_MAX_PORT_COUNT) {
+        (lib_u32)port_id + bytes > VPORT_MAX_PORT_COUNT)
         return LIB_STATUS_INVALID_ARGUMENT;
-    }
     port->data.access_bytes = bytes;
-    return x86_core_machine_port_execute_write_current(port, port_id);
-}
+    provider = x86_core_machine_port_find_provider(port, port_id, LIB_TRUE);
+    if (provider == LIB_NULL || provider->write_provider == LIB_NULL)
+        return LIB_STATUS_OK;
+    const lib_u32 value = port->data.ioDWord;
+    if (bytes == 1u || provider->byte_lane_end == 0u ||
+        (lib_u32)port_id + bytes > provider->byte_lane_end)
+        return provider->write_provider(provider->owner, port_id, bytes, value);
 
-lib_status x86_core_machine_port_execute_read(t_port *port, lib_u16 port_id,
-    lib_u64 tick)
-{
-    if (port == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    port->data.access_bytes = 1u;
-    return x86_core_machine_port_execute_read_current(port, port_id, tick);
-}
-
-lib_status x86_core_machine_port_execute_write(t_port *port, lib_u16 port_id)
-{
-    if (port == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    port->data.access_bytes = 1u;
-    return x86_core_machine_port_execute_write_current(port, port_id);
+    for (lib_u8 lane = 0u; lane < bytes; ++lane) {
+        lib_status status = provider->write_provider(provider->owner,
+            (lib_u16)(port_id + lane), 1u, (value >> (lane * 8u)) & 0xffu);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    return LIB_STATUS_OK;
 }
 
 lib_status x86_core_machine_port_add_route(t_port *port,
@@ -230,7 +192,7 @@ lib_i32 x86_core_machine_port_has_write(const t_port *port, lib_u16 port_id)
 lib_u32 x86_core_machine_port_read(t_port *port, lib_u16 port_id)
 {
     if (port == LIB_NULL) return 0u;
-    (void)x86_core_machine_port_execute_read(port, port_id, 0u);
+    (void)x86_core_machine_port_execute_read_width(port, port_id, 1u, 0u);
     return port->data.ioDWord;
 }
 
@@ -238,7 +200,7 @@ void x86_core_machine_port_write(t_port *port, lib_u16 port_id, lib_u32 value)
 {
     if (port == LIB_NULL) return;
     port->data.ioDWord = value;
-    (void)x86_core_machine_port_execute_write(port, port_id);
+    (void)x86_core_machine_port_execute_write_width(port, port_id, 1u);
 }
 
 

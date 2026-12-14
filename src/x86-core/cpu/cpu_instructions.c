@@ -3041,174 +3041,78 @@ static void _smm_record_io(x86_core_cpu_execution_context *context)
     context->io_restart_edi = instruction_state.data.oldcpu.data.edi;
 }
 
-/* regular portid accessing */
-static void _p_input_cycle(x86_core_cpu_execution_context *context, lib_u16 portid, lib_uptr rdata, lib_u8 byte)
-{
-    lib_u32 value;
-    lib_u16 word;
-    lib_u8 octet;
-    CPU_TRACE_CALL_BEGIN("_p_input_cycle");
-    if (byte != 1u && byte != 2u && byte != 4u) {
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(byte));
-    }
-    x86_core_cpu_bus_prepare_read(context, LIB_TRUE);
-    _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
-        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, LIB_FALSE,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA);
-    if (context->bus->transfer_port(context->bus_context, portid, byte,
-            LIB_FALSE, &value) != LIB_STATUS_OK) {
-        _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL,
-            X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, LIB_FALSE,
-            X86_CORE_CPU_MEMORY_ACCESS_DATA);
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(portid));
-    }
-    switch (byte)
-    {
-    case 1:
-        CPU_TRACE_BLOCK_BEGIN("byte(1)");
-        octet = (lib_u8)value;
-        CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, rdata,
-                                             X86_CPU_REFERENCE_OF(octet), 1));
-        CPU_TRACE_BLOCK_END;
-        break;
-    case 2:
-        CPU_TRACE_BLOCK_BEGIN("byte(2)");
-        word = (lib_u16)value;
-        CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, rdata,
-                                             X86_CPU_REFERENCE_OF(word), 2));
-        CPU_TRACE_BLOCK_END;
-        break;
-    case 4:
-        CPU_TRACE_BLOCK_BEGIN("byte(4)");
-        CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, rdata,
-                                             X86_CPU_REFERENCE_OF(value), 4));
-        CPU_TRACE_BLOCK_END;
-        break;
-    default:
-        CPU_TRACE_BLOCK_BEGIN("byte");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(byte));
-        CPU_TRACE_BLOCK_END;
-        break;
-    }
-    instruction_state.data.flagIgnore = LIB_TRUE;
-    _smm_record_io(context);
-    context->bus->complete_port(context->bus_context, portid, byte, LIB_FALSE);
-    const lib_u64 wait_ticks = _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
-        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, LIB_FALSE,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA);
-    x86_core_cpu_bus_read_complete(context, 0u, byte, wait_ticks);
-    CPU_TRACE_CALL_END;
-}
-static void _p_output_cycle(x86_core_cpu_execution_context *context, lib_u16 portid, lib_uptr rdata, lib_u8 byte)
+/* Port operands use the same low-byte-first register layout as split cycles. */
+static void _p_transfer_cycle(x86_core_cpu_execution_context *context, lib_bool write,
+    lib_u16 portid, lib_uptr rdata, lib_u8 byte)
 {
     lib_u32 value = 0u;
-    lib_u16 word;
-    lib_u8 octet;
-    CPU_TRACE_CALL_BEGIN("_p_output_cycle");
-    switch (byte)
-    {
-    case 1:
-        CPU_TRACE_BLOCK_BEGIN("byte(1)");
-        CPU_TRACE_CHECK_RETURN(_kma_read_ref(context, rdata,
-                                            X86_CPU_REFERENCE_OF(octet), 1));
-        value = octet;
-        CPU_TRACE_BLOCK_END;
-        break;
-    case 2:
-        CPU_TRACE_BLOCK_BEGIN("byte(2)");
-        CPU_TRACE_CHECK_RETURN(_kma_read_ref(context, rdata,
-                                            X86_CPU_REFERENCE_OF(word), 2));
-        value = word;
-        CPU_TRACE_BLOCK_END;
-        break;
-    case 4:
-        CPU_TRACE_BLOCK_BEGIN("byte(4)");
-        CPU_TRACE_CHECK_RETURN(_kma_read_ref(context, rdata,
-                                            X86_CPU_REFERENCE_OF(value), 4));
-        CPU_TRACE_BLOCK_END;
-        break;
-    default:
-        CPU_TRACE_BLOCK_BEGIN("byte");
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(byte));
-        CPU_TRACE_BLOCK_END;
-        break;
-    }
     lib_bool buffered = LIB_FALSE;
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
-        (cpu_state.data.cr0 & VCPU_CR0_CD) == 0u &&
-        instruction_state.data.prefix_rep != PREFIX_REP_NONE) {
-        const lib_u8 opcode = instruction_state.data.opcodes[
-            x86_core_cpu_instruction_prefix_count(context, &instruction_state.data)];
 
-        buffered = opcode == 0x6eu || opcode == 0x6fu;
+    CPU_TRACE_CALL_BEGIN("_p_transfer_cycle");
+    if (write) {
+        CPU_TRACE_CHECK_RETURN(_kma_read_ref(context, rdata, X86_CPU_REFERENCE_OF(value), byte));
+        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+            (cpu_state.data.cr0 & VCPU_CR0_CD) == 0u &&
+            instruction_state.data.prefix_rep != PREFIX_REP_NONE) {
+            const lib_u8 opcode = instruction_state.data.opcodes[
+                x86_core_cpu_instruction_prefix_count(context, &instruction_state.data)];
+
+            buffered = opcode == 0x6eu || opcode == 0x6fu;
+        }
+        if (buffered) x86_core_cpu_bus_prepare_write(context);
+        else x86_core_cpu_bus_drain(context, LIB_TRUE);
+    } else {
+        x86_core_cpu_bus_prepare_read(context, LIB_TRUE);
     }
-    if (buffered) x86_core_cpu_bus_prepare_write(context);
-    else x86_core_cpu_bus_drain(context, LIB_TRUE);
     _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
-        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, LIB_TRUE,
+        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, write,
         X86_CORE_CPU_MEMORY_ACCESS_DATA);
-    if (context->bus->transfer_port(context->bus_context, portid, byte,
-            LIB_TRUE, &value) != LIB_STATUS_OK) {
+    if (context->bus->ports.transfer(context->bus_context, portid, byte,
+            write, &value) != LIB_STATUS_OK) {
         _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL,
-            X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, LIB_TRUE,
+            X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, write,
             X86_CORE_CPU_MEMORY_ACCESS_DATA);
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(portid));
     }
+    if (!write)
+        CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, rdata, X86_CPU_REFERENCE_OF(value), byte));
     instruction_state.data.flagIgnore = LIB_TRUE;
     _smm_record_io(context);
-    context->bus->complete_port(context->bus_context, portid, byte, LIB_TRUE);
-    const lib_u64 wait_ticks = _kma_publish_external_cycle(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
-        X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT, portid, byte, LIB_TRUE,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA);
-    x86_core_cpu_bus_write_complete(context, 0u, byte, wait_ticks, LIB_FALSE, buffered);
+    context->bus->ports.complete(context->bus_context, portid, byte, write);
+    const lib_u64 wait_ticks = _kma_publish_external_cycle(context,
+        X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT, X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT,
+        portid, byte, write, X86_CORE_CPU_MEMORY_ACCESS_DATA);
+    if (write)
+        x86_core_cpu_bus_write_complete(context, 0u, byte, wait_ticks, LIB_FALSE, buffered);
+    else
+        x86_core_cpu_bus_read_complete(context, 0u, byte, wait_ticks);
     CPU_TRACE_CALL_END;
 }
 
-/* Validate the architectural operand before issuing any partial I/O cycle. */
-static void _p_input(x86_core_cpu_execution_context *context, lib_u16 portid,
-    lib_uptr rdata, lib_u8 byte)
+static void _p_transfer(x86_core_cpu_execution_context *context, lib_bool write,
+    lib_u16 portid, lib_uptr rdata, lib_u8 byte)
 {
-    lib_u32 value = 0u;
     const lib_bool sxlv = context->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV;
-    CPU_TRACE_CALL_BEGIN("_p_input");
+    CPU_TRACE_CALL_BEGIN("_p_transfer");
     CPU_TRACE_CHECK_RETURN(_kpa_test_mode(context, portid, byte));
     if (byte != 1u && byte != 2u && byte != 4u)
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(byte));
     if (sxlv || (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
             byte == 2u && (portid & 1u))) {
-        const lib_uptr destination = sxlv ? X86_CPU_REFERENCE_OF(value) : rdata;
+        /* SXLV stages reads until all lanes succeed. V30 exposes each accepted byte. */
+        lib_u32 value = 0u;
+        const lib_bool staged = sxlv && !write;
+        const lib_uptr operand = staged ? X86_CPU_REFERENCE_OF(value) : rdata;
         for (lib_u8 done = 0u; done < byte;) {
             const lib_u16 port = (lib_u16)(portid + done);
             const lib_u8 part = _kma_word_bus_part(port, byte - done);
-            CPU_TRACE_CHECK_RETURN(_p_input_cycle(context, port, destination + done, part));
+            CPU_TRACE_CHECK_RETURN(_p_transfer_cycle(context, write, port, operand + done, part));
             done += part;
         }
-        if (sxlv)
+        if (staged)
             CPU_TRACE_CHECK_RETURN(_kma_write_ref(context, rdata, X86_CPU_REFERENCE_OF(value), byte));
     } else {
-        CPU_TRACE_CHECK_RETURN(_p_input_cycle(context, portid, rdata, byte));
-    }
-    CPU_TRACE_CALL_END;
-}
-
-static void _p_output(x86_core_cpu_execution_context *context, lib_u16 portid,
-    lib_uptr rdata, lib_u8 byte)
-{
-    CPU_TRACE_CALL_BEGIN("_p_output");
-    CPU_TRACE_CHECK_RETURN(_kpa_test_mode(context, portid, byte));
-    if (byte != 1u && byte != 2u && byte != 4u)
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(byte));
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV ||
-        (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
-         byte == 2u && (portid & 1u))) {
-        for (lib_u8 done = 0u; done < byte;) {
-            const lib_u16 port = (lib_u16)(portid + done);
-            const lib_u8 part = _kma_word_bus_part(port, byte - done);
-            CPU_TRACE_CHECK_RETURN(_p_output_cycle(context, port, rdata + done, part));
-            done += part;
-        }
-    } else {
-        CPU_TRACE_CHECK_RETURN(_p_output_cycle(context, portid, rdata, byte));
+        CPU_TRACE_CHECK_RETURN(_p_transfer_cycle(context, write, portid, rdata, byte));
     }
     CPU_TRACE_CALL_END;
 }
@@ -8072,7 +7976,7 @@ static void _p_ins(x86_core_cpu_execution_context *context, lib_u8 byte)
     case 1:
         CPU_TRACE_BLOCK_BEGIN("byte(1)");
         CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.es, cedi, 1, 1));
-        CPU_TRACE_CHECK_RETURN(_p_input(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 1));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 1));
         CPU_TRACE_CHECK_RETURN(_s_write_es(context, cedi, X86_CPU_REFERENCE_OF(data), 1));
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 1, 0, 1));
         CPU_TRACE_BLOCK_END;
@@ -8080,7 +7984,7 @@ static void _p_ins(x86_core_cpu_execution_context *context, lib_u8 byte)
     case 2:
         CPU_TRACE_BLOCK_BEGIN("byte(2)");
         CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.es, cedi, 2, 1));
-        CPU_TRACE_CHECK_RETURN(_p_input(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 2));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 2));
         CPU_TRACE_CHECK_RETURN(_s_write_es(context, cedi, X86_CPU_REFERENCE_OF(data), 2));
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 2, 0, 1));
         CPU_TRACE_BLOCK_END;
@@ -8088,7 +7992,7 @@ static void _p_ins(x86_core_cpu_execution_context *context, lib_u8 byte)
     case 4:
         CPU_TRACE_BLOCK_BEGIN("byte(4)");
         CPU_TRACE_CHECK_RETURN(_m_test_access(context, &cpu_state.data.es, cedi, 4, 1));
-        CPU_TRACE_CHECK_RETURN(_p_input(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 4));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 4));
         CPU_TRACE_CHECK_RETURN(_s_write_es(context, cedi, X86_CPU_REFERENCE_OF(data), 4));
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 4, 0, 1));
         CPU_TRACE_BLOCK_END;
@@ -8122,21 +8026,21 @@ static void _p_outs(x86_core_cpu_execution_context *context, lib_u8 byte)
     case 1:
         CPU_TRACE_BLOCK_BEGIN("byte(1)");
         CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, cesi, X86_CPU_REFERENCE_OF(data), 1));
-        CPU_TRACE_CHECK_RETURN(_p_output(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 1));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 1));
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 1, 1, 0));
         CPU_TRACE_BLOCK_END;
         break;
     case 2:
         CPU_TRACE_BLOCK_BEGIN("byte(2)");
         CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, cesi, X86_CPU_REFERENCE_OF(data), 2));
-        CPU_TRACE_CHECK_RETURN(_p_output(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 2));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 2));
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 2, 1, 0));
         CPU_TRACE_BLOCK_END;
         break;
     case 4:
         CPU_TRACE_BLOCK_BEGIN("byte(4)");
         CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, cesi, X86_CPU_REFERENCE_OF(data), 4));
-        CPU_TRACE_CHECK_RETURN(_p_output(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 4));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(data), 4));
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 4, 1, 0));
         CPU_TRACE_BLOCK_END;
         break;
@@ -14888,7 +14792,7 @@ static void IN_AL_I8(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("IN_AL_I8");
     CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_p_input(context, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
+    CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
     CPU_TRACE_CALL_END;
 }
 static void IN_EAX_I8(x86_core_cpu_execution_context *context)
@@ -14902,12 +14806,12 @@ static void IN_EAX_I8(x86_core_cpu_execution_context *context)
         {
         case 2:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(2)");
-            CPU_TRACE_CHECK_RETURN(_p_input(context, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
             CPU_TRACE_BLOCK_END;
             break;
         case 4:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(4)");
-            CPU_TRACE_CHECK_RETURN(_p_input(context, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
             CPU_TRACE_BLOCK_END;
             break;
         default:
@@ -14918,7 +14822,7 @@ static void IN_EAX_I8(x86_core_cpu_execution_context *context)
     else
     {
         CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-        CPU_TRACE_CHECK_RETURN(_p_input(context, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
     }
     CPU_TRACE_CALL_END;
 }
@@ -14926,7 +14830,7 @@ static void OUT_I8_AL(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("OUT_I8_AL");
     CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-    CPU_TRACE_CHECK_RETURN(_p_output(context, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
+    CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
     CPU_TRACE_CALL_END;
 }
 static void OUT_I8_EAX(x86_core_cpu_execution_context *context)
@@ -14940,12 +14844,12 @@ static void OUT_I8_EAX(x86_core_cpu_execution_context *context)
         {
         case 2:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(2)");
-            CPU_TRACE_CHECK_RETURN(_p_output(context, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
             CPU_TRACE_BLOCK_END;
             break;
         case 4:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(4)");
-            CPU_TRACE_CHECK_RETURN(_p_output(context, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, X86_CPU_MASK_U8(instruction_state.data.cimm), X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
             CPU_TRACE_BLOCK_END;
             break;
         default:
@@ -14956,7 +14860,7 @@ static void OUT_I8_EAX(x86_core_cpu_execution_context *context)
     else
     {
         CPU_TRACE_CHECK_RETURN(_d_opcode_imm(context, 1));
-        CPU_TRACE_CHECK_RETURN(_p_output(context,
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE,
             X86_CPU_MASK_U8(instruction_state.data.cimm),
             X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
     }
@@ -15070,7 +14974,7 @@ static void IN_AL_DX(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("IN_AL_DX");
     _adv;
-    CPU_TRACE_CHECK_RETURN(_p_input(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
+    CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
     CPU_TRACE_CALL_END;
 }
 static void IN_EAX_DX(x86_core_cpu_execution_context *context)
@@ -15083,12 +14987,12 @@ static void IN_EAX_DX(x86_core_cpu_execution_context *context)
         {
         case 2:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(2)");
-            CPU_TRACE_CHECK_RETURN(_p_input(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
             CPU_TRACE_BLOCK_END;
             break;
         case 4:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(4)");
-            CPU_TRACE_CHECK_RETURN(_p_input(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
             CPU_TRACE_BLOCK_END;
             break;
         default:
@@ -15099,7 +15003,7 @@ static void IN_EAX_DX(x86_core_cpu_execution_context *context)
     else
     {
         _adv;
-        CPU_TRACE_CHECK_RETURN(_p_input(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_FALSE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
     }
     CPU_TRACE_CALL_END;
 }
@@ -15107,7 +15011,7 @@ static void OUT_DX_AL(x86_core_cpu_execution_context *context)
 {
     CPU_TRACE_CALL_BEGIN("OUT_DX_AL");
     _adv;
-    CPU_TRACE_CHECK_RETURN(_p_output(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
+    CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.al), 1));
     CPU_TRACE_CALL_END;
 }
 static void OUT_DX_EAX(x86_core_cpu_execution_context *context)
@@ -15121,12 +15025,12 @@ static void OUT_DX_EAX(x86_core_cpu_execution_context *context)
         {
         case 2:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(2)");
-            CPU_TRACE_CHECK_RETURN(_p_output(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
             CPU_TRACE_BLOCK_END;
             break;
         case 4:
             CPU_TRACE_BLOCK_BEGIN("OperandSize(4)");
-            CPU_TRACE_CHECK_RETURN(_p_output(context, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
+            CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, cpu_state.data.dx, X86_CPU_REFERENCE_OF(cpu_state.data.eax), 4));
             CPU_TRACE_BLOCK_END;
             break;
         default:
@@ -15137,7 +15041,7 @@ static void OUT_DX_EAX(x86_core_cpu_execution_context *context)
     else
     {
         _adv;
-        CPU_TRACE_CHECK_RETURN(_p_output(context, cpu_state.data.dx,
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, LIB_TRUE, cpu_state.data.dx,
             X86_CPU_REFERENCE_OF(cpu_state.data.ax), 2));
     }
     CPU_TRACE_CALL_END;
@@ -18977,9 +18881,8 @@ static void NEC_EMULATION(x86_core_cpu_execution_context *context)
             (lib_uptr)&address, 2u));
         break;
     case NEC_EMULATION_PORT:
-        if (code[0] == 0xdbu)
-            CPU_TRACE_CHECK_RETURN(_p_input(context, code[1], X86_CPU_REFERENCE_OF(cpu_state.data.al), 1u));
-        else CPU_TRACE_CHECK_RETURN(_p_output(context, code[1], X86_CPU_REFERENCE_OF(cpu_state.data.al), 1u));
+        CPU_TRACE_CHECK_RETURN(_p_transfer(context, code[0] != 0xdbu, code[1],
+            X86_CPU_REFERENCE_OF(cpu_state.data.al), 1u));
         break;
     case NEC_EMULATION_ESCAPE:
         if (length == 3u) {

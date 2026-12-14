@@ -110,7 +110,7 @@ static void v30_port_prepare(v30_port_fixture *fixture)
 {
     static const x86_core_cpu_bus_provider provider = {
         .read_memory = v30_port_read, .write_memory = v30_port_write,
-        .transfer_port = v30_port_transfer, .complete_port = v30_port_complete,
+        .ports = {v30_port_transfer, v30_port_complete},
         .interrupt_pending = cpu_bus_pending, .acknowledge_interrupt = cpu_bus_acknowledge
     };
     lib_memory_set(fixture, 0, sizeof(*fixture));

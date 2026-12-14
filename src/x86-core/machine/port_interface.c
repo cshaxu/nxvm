@@ -107,8 +107,8 @@ lib_status x86_core_machine_bus_read(
         return LIB_STATUS_UNSUPPORTED;
     }
     {
-        lib_status status = x86_core_machine_port_execute_read(&machine->executor_port,
-            port, machine->elapsed_ticks);
+        lib_status status = x86_core_machine_port_execute_read_width(&machine->executor_port,
+            port, 1u, machine->elapsed_ticks);
 
         if (status != LIB_STATUS_OK) {
             x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_PORT_READ, port,
@@ -143,7 +143,7 @@ lib_status x86_core_machine_bus_write(
         lib_status status;
 
         machine->executor_port.data.ioDWord = value;
-        status = x86_core_machine_port_execute_write(&machine->executor_port, port);
+        status = x86_core_machine_port_execute_write_width(&machine->executor_port, port, 1u);
         if (status != LIB_STATUS_OK) {
             machine->executor_port.data.ioDWord = prior_value;
             x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_PORT_WRITE, port,

@@ -11,6 +11,9 @@ endif()
 if(NOT TARGET types)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../lib" "${CMAKE_CURRENT_BINARY_DIR}/lib")
 endif()
+if(NOT TARGET x86-core-base)
+    add_subdirectory(../x86-core-base x86-core-base)
+endif()
 
 add_library(x86-core-fpu STATIC fpu/fpu.c)
 target_include_directories(x86-core-fpu PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -23,7 +26,7 @@ target_link_libraries(x86-core-vl82c420 PUBLIC types)
 add_library(x86-core-cpu STATIC cpu/cpu.c cpu/cpu_bus.c cpu/cpu_instructions.c
     cpu/cpu_timing.c cpu/cpu_timing_model.c)
 target_include_directories(x86-core-cpu PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-cpu PUBLIC types PRIVATE x86-core-fpu)
+target_link_libraries(x86-core-cpu PUBLIC types x86-core-base PRIVATE x86-core-fpu)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     # Retain the existing instruction unit's narrow historical exceptions.
     set_source_files_properties(cpu/cpu_instructions.c PROPERTIES

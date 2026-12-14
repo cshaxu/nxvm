@@ -83,7 +83,7 @@ static lib_u64 bus_wait(void *opaque, x86_core_cpu_external_cycle_phase phase,
 
 static const x86_core_cpu_bus_provider bus_provider = {
     .read_memory = bus_read, .write_memory = bus_write,
-    .transfer_port = bus_port, .complete_port = bus_port_complete,
+    .ports = {bus_port, bus_port_complete},
     .query_cache_memory = bus_cache,
     .interrupt_pending = cpu_instruction_interrupt_pending,
     .special_cycle = cpu_instruction_special_cycle,

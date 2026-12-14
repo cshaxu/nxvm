@@ -42,7 +42,8 @@ static void v30_form_prepare(v30_form_fixture *fixture)
 {
     static const x86_core_cpu_bus_provider provider = {
         .read_memory = v30_form_read, .write_memory = v30_form_write,
-        .transfer_port = v30_form_port, .interrupt_pending = cpu_instruction_interrupt_pending
+        .ports = {v30_form_port, LIB_NULL},
+        .interrupt_pending = cpu_instruction_interrupt_pending
     };
     lib_memory_set(fixture, 0, sizeof(*fixture));
     cpu_instruction_prepare_with_bus(&fixture->instruction, X86_CORE_CPU_PROFILE_V30, &provider, fixture);

@@ -140,8 +140,8 @@ lib_status x86_core_machine_firmware_port_read(
             LIB_STATUS_INVALID_STATE);
     }
     {
-        lib_status status = x86_core_machine_port_execute_read(
-            &firmware->machine->executor_port, port, firmware->machine->elapsed_ticks);
+        lib_status status = x86_core_machine_port_execute_read_width(
+            &firmware->machine->executor_port, port, 1u, firmware->machine->elapsed_ticks);
 
         if (status != LIB_STATUS_OK) {
             return x86_core_machine_firmware_operation_result(firmware, status);
@@ -163,8 +163,8 @@ lib_status x86_core_machine_firmware_port_write(
         lib_status status;
 
         firmware->machine->executor_port.data.ioDWord = value;
-        status = x86_core_machine_port_execute_write(&firmware->machine->executor_port,
-            port);
+        status = x86_core_machine_port_execute_write_width(&firmware->machine->executor_port,
+            port, 1u);
         if (status != LIB_STATUS_OK) {
             firmware->machine->executor_port.data.ioDWord = prior_value;
         }

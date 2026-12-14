@@ -207,7 +207,7 @@ static void smm_cancel_special_cycle(void *opaque, x86_core_cpu_special_cycle cy
 static const x86_core_cpu_bus_provider smm_bus = {
     .read_memory = smm_read, .write_memory = smm_write,
     .interrupt_pending = smm_interrupt, .acknowledge_interrupt = smm_acknowledge,
-    .transfer_port = smm_port, .complete_port = smm_complete_port,
+    .ports = {smm_port, smm_complete_port},
     .system_management_active = smm_active,
     .begin_memory_lock = smm_begin_lock, .complete_memory_lock = smm_complete_lock,
     .special_cycle = smm_special_cycle,

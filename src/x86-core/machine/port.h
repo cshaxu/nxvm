@@ -51,12 +51,8 @@ struct t_port {
     t_port_connect connect;
 };
 
-lib_status x86_core_machine_port_execute_read(t_port *port, lib_u16 port_id,
-    lib_u64 tick);
-lib_status x86_core_machine_port_execute_write(t_port *port, lib_u16 port_id);
-/* CPU IN/OUT widths are one bus transaction at the addressed port.  The
- * provider remains the sole owner of the register value and receives one
- * read/write callback regardless of the CPU transfer width. */
+/* One bus transaction per transfer. Only a registered byte-lane range
+ * splits a wide device access into successive byte callbacks. */
 lib_status x86_core_machine_port_execute_read_width(t_port *port,
     lib_u16 port_id, lib_u8 bytes, lib_u64 tick);
 lib_status x86_core_machine_port_execute_write_width(t_port *port,

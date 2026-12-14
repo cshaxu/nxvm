@@ -1275,11 +1275,11 @@ static lib_bool executor_locked_ports(void)
         const x86_core_machine_transaction_state before=machine->transaction;
         lib_u32 value=0x44332211u;
         if (!failed) {
-            const lib_status status=x86_core_machine_cpu_bus.transfer_port(machine,0x1234u,
+            const lib_status status=x86_core_machine_cpu_bus.ports.transfer(machine,0x1234u,
                 bytes,write != 0u,&value);
             failed=status!=(fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK);
             if (status==LIB_STATUS_OK)
-                x86_core_machine_cpu_bus.complete_port(machine,0x1234u,bytes,write != 0u);
+                x86_core_machine_cpu_bus.ports.complete(machine,0x1234u,bytes,write != 0u);
             const lib_u8 accepted=fail ? fail-1u : bytes;
             const lib_u32 mask=accepted==4u ? LIB_UINT32_MAX :
                 ((1u << (8u*accepted))-1u);
@@ -1290,17 +1290,17 @@ static lib_bool executor_locked_ports(void)
                 probe.calls = 0u;
                 probe.value = 0u;
                 value = 0x44332211u;
-                failed = x86_core_machine_cpu_bus.transfer_port(machine, 0x1234u,
+                failed = x86_core_machine_cpu_bus.ports.transfer(machine, 0x1234u,
                     2u, LIB_TRUE, &value) != LIB_STATUS_OK;
                 if (!failed)
-                    x86_core_machine_cpu_bus.complete_port(machine, 0x1234u,
+                    x86_core_machine_cpu_bus.ports.complete(machine, 0x1234u,
                         2u, LIB_TRUE);
                 value = 0xaau;
                 if (!failed)
-                    failed = x86_core_machine_cpu_bus.transfer_port(machine, 0x1234u,
+                    failed = x86_core_machine_cpu_bus.ports.transfer(machine, 0x1234u,
                         1u, LIB_TRUE, &value) != LIB_STATUS_OK;
                 if (!failed)
-                    x86_core_machine_cpu_bus.complete_port(machine, 0x1234u,
+                    x86_core_machine_cpu_bus.ports.complete(machine, 0x1234u,
                         1u, LIB_TRUE);
                 failed = failed || probe.value != 0x000022aau;
             }

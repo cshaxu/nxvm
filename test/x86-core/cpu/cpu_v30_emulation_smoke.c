@@ -107,7 +107,7 @@ static void emulation_prepare(emulation_fixture *fixture, lib_u8 opcode,
 {
     static const x86_core_cpu_bus_provider provider = {
         .read_memory=v30_memory_read,.write_memory=v30_memory_write,
-        .transfer_port=emulation_port,.complete_port=emulation_complete,
+        .ports = {emulation_port, emulation_complete},
         .interrupt_pending=cpu_bus_pending,.acknowledge_interrupt=cpu_bus_acknowledge
     };
     v30_memory_restart(&fixture->ram);

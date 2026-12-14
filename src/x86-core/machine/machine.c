@@ -637,7 +637,7 @@ lib_status x86_core_machine_reconfigure_memory(x86_core_machine *machine,
     lib_uptr index;
     lib_status status;
 
-    if (machine == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine) ||
+    if (!x86_core_machine_mutable_operation_is_allowed(machine) ||
         !machine->execution_provider_frozen ||
         machine->lifecycle != X86_CORE_MACHINE_STOPPED ||
         memory_bytes == 0u) {
@@ -1244,7 +1244,7 @@ lib_status x86_core_machine_set_nmi(x86_core_machine *machine, lib_bool asserted
 
 lib_status x86_core_machine_set_nmi_mask(x86_core_machine *machine, lib_i32 masked)
 {
-    if (machine == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine)) {
+    if (!x86_core_machine_mutable_operation_is_allowed(machine)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     x86_core_cpu_set_nmi_mask(machine->executor_cpu_execution,
@@ -1269,7 +1269,7 @@ lib_status x86_core_machine_report_fault(
     x86_core_machine *machine,
     lib_u32 detail)
 {
-    if (machine == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine)) {
+    if (!x86_core_machine_mutable_operation_is_allowed(machine)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
 

@@ -85,8 +85,7 @@ static void cpu_port_complete(void *opaque, lib_u16 port, lib_u8 bytes,
 static const x86_core_cpu_bus_provider cpu_port_bus = {
     .read_memory = cpu_instruction_read,
     .write_memory = cpu_instruction_write,
-    .transfer_port = cpu_port_transfer,
-    .complete_port = cpu_port_complete,
+    .ports = {cpu_port_transfer, cpu_port_complete},
     .interrupt_pending = cpu_instruction_interrupt_pending,
     .special_cycle = cpu_instruction_special_cycle,
     .cancel_special_cycle = cpu_instruction_cancel_special_cycle

@@ -360,7 +360,7 @@ lib_status x86_core_machine_memory_write(
     const void *data,
     lib_size size)
 {
-    if (machine == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine) ||
+    if (!x86_core_machine_mutable_operation_is_allowed(machine) ||
         data == LIB_NULL || size == 0u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
@@ -414,7 +414,7 @@ lib_status x86_core_machine_set_address_clear_mask(
     x86_core_machine *machine,
     lib_u32 clear_mask)
 {
-    if (machine == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine)) {
+    if (!x86_core_machine_mutable_operation_is_allowed(machine)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
 

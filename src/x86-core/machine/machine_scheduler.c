@@ -4,7 +4,7 @@
 
 lib_status x86_core_machine_set_dma_bus_ready(x86_core_machine *machine, lib_i32 ready)
 {
-    if (machine == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine) ||
+    if (!x86_core_machine_mutable_operation_is_allowed(machine) ||
         !machine->transaction_contract.dma_cycle_bus_ready_gate_enabled) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
@@ -14,7 +14,7 @@ lib_status x86_core_machine_set_dma_bus_ready(x86_core_machine *machine, lib_i32
 
 lib_status x86_core_machine_set_cpu_bus_ready(x86_core_machine *machine, lib_i32 ready)
 {
-    if (machine == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine) ||
+    if (!x86_core_machine_mutable_operation_is_allowed(machine) ||
         !machine->transaction_contract.cpu_cycle_bus_ready_gate_enabled) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }

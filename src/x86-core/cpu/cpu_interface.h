@@ -1,6 +1,7 @@
 #ifndef X86_CORE_CPU_INTERFACE_H
 #define X86_CORE_CPU_INTERFACE_H
 #include "lib/types/types_interface.h"
+#include "x86-core-base/port_interface.h"
 #include "x86-core/fpu/fpu_interface.h"
 
 #ifdef __cplusplus
@@ -124,10 +125,7 @@ typedef struct x86_core_cpu_bus_provider {
     lib_status (*write_memory)(void *context, lib_u32 address, const void *source,
         lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
         lib_u8 cache_control);
-    lib_status (*transfer_port)(void *context, lib_u16 port, lib_u8 bytes,
-        lib_bool write, lib_u32 *value);
-    void (*complete_port)(void *context, lib_u16 port, lib_u8 bytes,
-        lib_bool write);
+    x86_core_port_bus ports;
     /* True when the board-level TEST condition keeps WAIT suspended. */
     lib_bool (*wait_test_asserted)(void *context);
     /* Optional 80186 integrated-peripheral escape trap selection. */

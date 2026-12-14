@@ -7,8 +7,7 @@ struct x86_core_executor {
     lib_u16 cs;
     lib_u16 ip;
     void *owner;
-    x86_core_io_read read;
-    x86_core_io_write write;
+    x86_core_port_bus ports;
     lib_bool created;
     lib_bool runnable;
 };
@@ -85,8 +84,7 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
     executor->cs = plan->cs;
     executor->ip = plan->ip;
     executor->owner = plan->owner;
-    executor->read = plan->read;
-    executor->write = plan->write;
+    executor->ports = plan->ports;
     return x86_core_executor_reset(executor);
 }
 
@@ -121,28 +119,23 @@ static lib_status whp_port(x86_core_executor *executor,
     const lib_u8 width = io->AccessInfo.AccessSize;
     const WHV_REGISTER_NAME names[] = {WHvX64RegisterRip, WHvX64RegisterRax};
     WHV_REGISTER_VALUE values[2] = {0};
-    lib_u32 count = 1u;
-    lib_status status;
+    const lib_bool write = io->AccessInfo.IsWrite ? LIB_TRUE : LIB_FALSE;
 
-    if (io->AccessInfo.StringOp) return LIB_STATUS_UNSUPPORTED;
+    if (io->AccessInfo.StringOp || executor->ports.transfer == LIB_NULL)
+        return LIB_STATUS_UNSUPPORTED;
     const lib_u32 mask = LIB_UINT32_MAX >> ((4u - width) * 8u);
-    if (io->AccessInfo.IsWrite) {
-        if (executor->write == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
-        status = executor->write(executor->owner, io->PortNumber, width,
-            (lib_u32)io->Rax & mask);
-    } else {
-        lib_u32 value;
-        if (executor->read == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
-        status = executor->read(executor->owner, io->PortNumber, width, &value);
-        if (status == LIB_STATUS_OK) {
-            values[1].Reg64 = (width == 4u ? 0u : io->Rax & ~(lib_u64)mask) | (value & mask);
-            count = 2u;
-        }
-    }
+    lib_u32 value = (lib_u32)io->Rax & mask;
+    lib_status status = executor->ports.transfer(executor->owner, io->PortNumber,
+        width, write, &value);
     if (status != LIB_STATUS_OK) return status;
+
     values[0].Reg64 = event->VpContext.Rip + event->VpContext.InstructionLength;
-    return FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u,
-        names, count, values)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    if (!write)
+        values[1].Reg64 = (width == 4u ? 0u : io->Rax & ~(lib_u64)mask) | (value & mask);
+    const HRESULT result = WHvSetVirtualProcessorRegisters(executor->partition, 0u,
+        names, write ? 1u : 2u, values);
+    executor->ports.complete(executor->owner, io->PortNumber, width, write);
+    return FAILED(result) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
 lib_status x86_core_executor_run(x86_core_executor *executor, x86_core_exit *out)

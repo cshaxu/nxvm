@@ -96,7 +96,7 @@ static void v30_lock_prepare(v30_lock_fixture *fixture, const lib_u8 *code,
 {
     static const x86_core_cpu_bus_provider provider = {
         .read_memory=v30_lock_read, .write_memory=v30_lock_write,
-        .transfer_port=v30_lock_port, .complete_port=v30_lock_port_complete,
+        .ports = {v30_lock_port, v30_lock_port_complete},
         .interrupt_pending=v30_lock_pending, .acknowledge_interrupt=v30_lock_acknowledge,
         .begin_memory_lock=v30_lock_begin, .complete_memory_lock=v30_lock_complete
     };

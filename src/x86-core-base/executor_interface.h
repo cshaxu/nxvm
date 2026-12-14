@@ -1,7 +1,7 @@
 #ifndef X86_CORE_BASE_EXECUTOR_INTERFACE_H
 #define X86_CORE_BASE_EXECUTOR_INTERFACE_H
 
-#include "lib/types/types_interface.h"
+#include "x86-core-base/port_interface.h"
 
 typedef struct x86_core_executor x86_core_executor;
 
@@ -14,21 +14,13 @@ typedef struct x86_core_region {
     lib_bool writable;
 } x86_core_region;
 
-/* Width is in bytes. A failed operation terminates execution until reset.
- * The backend must not replay an accepted device operation. */
-typedef lib_status (*x86_core_io_read)(void *owner, lib_u16 port,
-    lib_u8 width, lib_u32 *out_value);
-typedef lib_status (*x86_core_io_write)(void *owner, lib_u16 port,
-    lib_u8 width, lib_u32 value);
-
 typedef struct x86_core_plan {
     const x86_core_region *regions;
     lib_size count;
     lib_u16 cs;
     lib_u16 ip;
     void *owner;
-    x86_core_io_read read;
-    x86_core_io_write write;
+    x86_core_port_bus ports;
 } x86_core_plan;
 
 typedef enum x86_core_exit {
