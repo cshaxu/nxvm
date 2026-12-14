@@ -2604,3 +2604,10 @@ Both widths passed 1,435 units combined. Owner revised scope in
 pairs reached matching endpoints. Published 9d0706014, ed4727121 and
 e79b58f84. Verified job exit and removed 127 files (31,787,549 bytes).
 Automatic acceptance under standing approval. S152 closed, T594 open.
+
+## S153 - Video interrupt level study
+
+[Fixed work](../etc/evidence/t594-s153-level.md) and
+[receipts](../etc/evidence/t594-s153-level.json). Select current level
+delivery, reject edge-only reporting. No production change. Private
+jobs exited and cleanup removed 8 files, 1,028,464 bytes. S153 closed.
