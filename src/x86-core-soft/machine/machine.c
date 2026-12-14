@@ -397,7 +397,6 @@ lib_i32 x86_core_machine_neutral_config_is_valid(
 lib_status x86_core_machine_neutral_create_with_test_allocation(
     const x86_core_machine_executor_config *config,
     x86_core_machine_memory_test_allocation *test_allocation,
-    x86_core_machine_port_test_allocation *port_test_allocation,
     x86_core_machine **out_machine)
 {
     x86_core_machine *machine;
@@ -512,9 +511,11 @@ lib_status x86_core_machine_neutral_create_with_test_allocation(
             &x86_core_machine_cpu_fault_diagnostic_provider,
         machine);
     x86_core_cpu_state_initialize(machine->executor_cpu_execution);
-    x86_core_machine_port_initialize(&machine->executor_port);
-    x86_core_machine_port_set_test_allocation(&machine->executor_port,
-        port_test_allocation);
+    machine->executor_port = x86_core_port_map_create();
+    if (machine->executor_port == LIB_NULL) {
+        x86_core_machine_destroy(machine);
+        return LIB_STATUS_NO_MEMORY;
+    }
     if (x86_core_machine_memory_initialize_for(&machine->executor_memory,
             memory_bytes, test_allocation) != LIB_STATUS_OK) {
         x86_core_machine_destroy(machine);
@@ -534,7 +535,7 @@ lib_status x86_core_machine_neutral_create(
     const x86_core_machine_executor_config *config, x86_core_machine **out_machine)
 {
     return x86_core_machine_neutral_create_with_test_allocation(config,
-        LIB_NULL, LIB_NULL, out_machine);
+        LIB_NULL, out_machine);
 }
 
 static lib_status x86_core_machine_cold_reset(x86_core_machine *machine)
@@ -542,7 +543,7 @@ static lib_status x86_core_machine_cold_reset(x86_core_machine *machine)
     lib_status status;
     x86_core_cpu_state_reset(machine->executor_cpu_execution);
     x86_fpu_reset(machine->fpu);
-    x86_core_machine_port_reset(&machine->executor_port);
+    machine->port_value = 0u;
     x86_core_machine_memory_reset(&machine->executor_memory);
     if (machine->attachment.reset_devices != LIB_NULL) {
         machine->attachment.reset_devices(machine->attachment.context);
@@ -1282,7 +1283,7 @@ void x86_core_machine_destroy(x86_core_machine *machine)
         machine->executor_memory.connect.cpu_snoop_context = LIB_NULL;
         x86_core_cpu_destroy(machine->executor_cpu_execution);
         x86_fpu_destroy(machine->fpu);
-        x86_core_machine_port_finalize(&machine->executor_port);
+        x86_core_port_map_destroy(machine->executor_port);
         x86_core_machine_rollback_immutable_rom_mappings(machine, 0u);
         x86_core_machine_memory_finalize(&machine->executor_memory);
     }

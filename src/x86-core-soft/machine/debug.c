@@ -182,13 +182,9 @@ lib_status x86_core_machine_debug_read_port(x86_core_machine *machine, lib_u16 p
     lib_u32 *out_value)
 {
     lib_status status = x86_core_machine_debug_require_boundary(machine, LIB_TRUE);
-    if (status != LIB_STATUS_OK || out_value == LIB_NULL) return
-        status == LIB_STATUS_OK ? LIB_STATUS_INVALID_ARGUMENT : status;
-    status = x86_core_machine_port_execute_read_width(&machine->executor_port, port, 1u,
-        machine->elapsed_ticks);
     if (status != LIB_STATUS_OK) return status;
-    *out_value = machine->executor_port.data.ioDWord;
-    return LIB_STATUS_OK;
+    if (out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    return x86_core_machine_port_read_byte(machine, port, out_value);
 }
 
 lib_status x86_core_machine_debug_write_port(x86_core_machine *machine, lib_u16 port,
@@ -196,15 +192,7 @@ lib_status x86_core_machine_debug_write_port(x86_core_machine *machine, lib_u16 
 {
     lib_status status = x86_core_machine_debug_require_boundary(machine, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
-    {
-        lib_u32 prior_value = machine->executor_port.data.ioDWord;
-
-        machine->executor_port.data.ioDWord = value;
-        status = x86_core_machine_port_execute_write_width(&machine->executor_port, port, 1u);
-        if (status != LIB_STATUS_OK) machine->executor_port.data.ioDWord =
-            prior_value;
-    }
-    return status;
+    return x86_core_machine_port_write_byte(machine, port, value);
 }
 
 lib_status x86_core_machine_debug_set_watchpoint(x86_core_machine *machine,

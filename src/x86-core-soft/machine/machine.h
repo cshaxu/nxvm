@@ -21,7 +21,7 @@
 
 #include "x86-core-soft/machine/memory.h"
 
-#include "x86-core-soft/machine/port.h"
+#include "x86-core-base/machine/port_map_interface.h"
 
 #define X86_CORE_MACHINE_TRACE_CAPACITY 32u
 #define X86_CORE_MACHINE_IMMUTABLE_ROM_MAPPING_CAPACITY 8u
@@ -101,7 +101,8 @@ struct x86_core_machine {
      * one opaque execution lifetime and never mirrors those fields. */
     x86_core_cpu_execution_context *executor_cpu_execution;
     t_ram executor_memory;
-    t_port executor_port;
+    x86_core_port_map *executor_port;
+    lib_u32 port_value;
     const x86_core_machine_firmware_provider *firmware_provider;
     void *firmware_provider_context;
     x86_core_machine_firmware_context firmware_context;
@@ -148,11 +149,15 @@ lib_status x86_core_machine_register_immutable_rom_mapping_alias_from_firmware(
     lib_u32 physical_start, lib_size bytes);
 void x86_core_machine_rollback_immutable_rom_mappings(x86_core_machine *machine,
     lib_size mapping_count);
+lib_status x86_core_machine_port_read_byte(x86_core_machine *machine,
+    lib_u16 port, lib_u32 *value);
+lib_status x86_core_machine_port_write_byte(x86_core_machine *machine,
+    lib_u16 port, lib_u32 value);
+
 /* Private fault injection; production composition uses neutral_create. */
 lib_status x86_core_machine_neutral_create_with_test_allocation(
     const x86_core_machine_executor_config *config,
     x86_core_machine_memory_test_allocation *test_allocation,
-    x86_core_machine_port_test_allocation *port_test_allocation,
     x86_core_machine **out_machine);
 
 lib_u32 x86_core_machine_linear_pc(const x86_core_machine *machine);

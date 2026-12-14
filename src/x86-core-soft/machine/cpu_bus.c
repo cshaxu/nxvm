@@ -171,15 +171,14 @@ static lib_status x86_core_machine_cpu_bus_transfer_port(void *opaque,
     lib_u16 port, lib_u8 bytes, lib_bool write, lib_u32 *value)
 {
     x86_core_machine *machine = (x86_core_machine *)opaque;
-    t_port *ports = &machine->executor_port;
     lib_status status;
 
     /* Prepare the write latch before transaction admission and device access. */
     if (write) {
         switch (bytes) {
-        case 1u: ports->data.ioDWord = (lib_u8)*value; break;
-        case 2u: ports->data.ioDWord = (lib_u16)*value; break;
-        case 4u: ports->data.ioDWord = *value; break;
+        case 1u: machine->port_value = (lib_u8)*value; break;
+        case 2u: machine->port_value = (lib_u16)*value; break;
+        case 4u: machine->port_value = *value; break;
         default: return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
@@ -193,15 +192,17 @@ static lib_status x86_core_machine_cpu_bus_transfer_port(void *opaque,
             port, write ? *value : bytes, write ? bytes : 0u);
         if (status != LIB_STATUS_OK) return status;
     }
-    status = write ? x86_core_machine_port_execute_write_width(ports, port, bytes) :
-        x86_core_machine_port_execute_read_width(ports, port, bytes, machine->elapsed_ticks);
+    status = write ?
+        x86_core_port_map_write(machine->executor_port, port, bytes, machine->port_value) :
+        x86_core_port_map_read(machine->executor_port, port, bytes,
+            machine->elapsed_ticks, &machine->port_value);
     if (status != LIB_STATUS_OK) {
         if (!locked) x86_core_machine_transaction_cancel(&machine->transaction);
         return status;
     }
     if (!write) {
-        *value = bytes == 1u ? ports->data.ioByte :
-            (bytes == 2u ? ports->data.ioWord : ports->data.ioDWord);
+        *value = bytes == 1u ? (lib_u8)machine->port_value :
+            (bytes == 2u ? (lib_u16)machine->port_value : machine->port_value);
         if (!locked) x86_core_machine_transaction_set_value(&machine->transaction, *value);
     }
     return LIB_STATUS_OK;

@@ -4,35 +4,8 @@
 lib_status x86_core_machine_install_port_routes(x86_core_machine *machine,
     const x86_core_machine_port_route *routes, lib_size count)
 {
-    x86_core_machine_port_checkpoint checkpoint;
-    lib_size index;
-    lib_status status;
-
     if (!x86_core_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_STATE;
-    if (routes == LIB_NULL || count == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    for (index = 0u; index < count; ++index) {
-        if ((routes[index].read == LIB_NULL && routes[index].write == LIB_NULL) ||
-            (routes[index].wired_or_read && routes[index].read == LIB_NULL) ||
-            (routes[index].byte_lane_end != 0u &&
-                ((lib_u32)routes[index].address + 1u >
-                    routes[index].byte_lane_end || routes[index].wired_or_read))) {
-            return LIB_STATUS_INVALID_ARGUMENT;
-        }
-    }
-    status = x86_core_machine_port_registration_status(&machine->executor_port);
-    if (status != LIB_STATUS_OK) return status;
-    x86_core_machine_port_registration_begin(&machine->executor_port, &checkpoint);
-    for (index = 0u; index < count; ++index) {
-        status = x86_core_machine_port_add_route(&machine->executor_port,
-            &routes[index]);
-
-        if (status != LIB_STATUS_OK) {
-            x86_core_machine_port_rollback_registration(&machine->executor_port,
-                &checkpoint);
-            return status;
-        }
-    }
-    return LIB_STATUS_OK;
+    return x86_core_port_map_install(machine->executor_port, routes, count);
 }
 
 lib_status x86_core_machine_remove_port_routes(x86_core_machine *machine,
@@ -40,7 +13,7 @@ lib_status x86_core_machine_remove_port_routes(x86_core_machine *machine,
 {
     if (machine == LIB_NULL || owner == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (machine->lifecycle == X86_CORE_MACHINE_RUNNING) return LIB_STATUS_INVALID_STATE;
-    x86_core_machine_port_unregister_owner(&machine->executor_port, owner);
+    x86_core_port_map_remove(machine->executor_port, owner);
     return LIB_STATUS_OK;
 }
 
@@ -51,43 +24,30 @@ lib_status x86_core_machine_install_port_provider(
     const x86_core_machine_port_provider *provider,
     void *owner)
 {
-    lib_u32 port;
-    x86_core_machine_port_checkpoint checkpoint;
+    if (!x86_core_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_STATE;
+    return x86_core_port_map_register_range(machine->executor_port, first, last, provider, owner);
+}
 
-    if (!x86_core_machine_configuration_is_open(machine)) {
-        return LIB_STATUS_INVALID_STATE;
-    }
+lib_status x86_core_machine_port_read_byte(x86_core_machine *machine,
+    lib_u16 port, lib_u32 *value)
+{
+    lib_status status = x86_core_port_map_read(machine->executor_port, port, 1u,
+        machine->elapsed_ticks, &machine->port_value);
 
-    if (provider == LIB_NULL || first > last ||
-        (provider->read == LIB_NULL && provider->write == LIB_NULL)) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
+    if (status == LIB_STATUS_OK) *value = machine->port_value;
+    return status;
+}
 
-    x86_core_machine_port_registration_begin(&machine->executor_port, &checkpoint);
+lib_status x86_core_machine_port_write_byte(x86_core_machine *machine,
+    lib_u16 port, lib_u32 value)
+{
+    lib_u32 prior = machine->port_value;
+    lib_status status;
 
-    for (port = first; port <= last; ++port) {
-        if ((provider->read != LIB_NULL && x86_core_machine_port_has_read(
-                &machine->executor_port, (lib_u16)port)) ||
-            (provider->write != LIB_NULL && x86_core_machine_port_has_write(
-                &machine->executor_port, (lib_u16)port))) {
-            return LIB_STATUS_INVALID_STATE;
-        }
-    }
-
-    for (port = first; port <= last; ++port) {
-        x86_core_machine_port_route route = {(lib_u16)port, provider->read,
-            provider->write, owner, LIB_FALSE, 0u};
-        lib_status status = x86_core_machine_port_add_route(&machine->executor_port,
-            &route);
-
-        if (status != LIB_STATUS_OK) {
-            x86_core_machine_port_rollback_registration(&machine->executor_port,
-                &checkpoint);
-            return status;
-        }
-    }
-
-    return LIB_STATUS_OK;
+    machine->port_value = value;
+    status = x86_core_port_map_write(machine->executor_port, port, 1u, value);
+    if (status != LIB_STATUS_OK) machine->port_value = prior;
+    return status;
 }
 
 lib_status x86_core_machine_bus_read(
@@ -103,23 +63,13 @@ lib_status x86_core_machine_bus_read(
         return LIB_STATUS_INVALID_STATE;
     }
 
-    if (!x86_core_machine_port_has_read(&machine->executor_port, port)) {
+    if (!x86_core_port_map_has_read(machine->executor_port, port)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    {
-        lib_status status = x86_core_machine_port_execute_read_width(&machine->executor_port,
-            port, 1u, machine->elapsed_ticks);
-
-        if (status != LIB_STATUS_OK) {
-            x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_PORT_READ, port,
-                0u, (lib_u32)status);
-            return status;
-        }
-    }
-    *out_value = machine->executor_port.data.ioDWord;
+    lib_status status = x86_core_machine_port_read_byte(machine, port, out_value);
     x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_PORT_READ, port,
-        *out_value, (lib_u32)LIB_STATUS_OK);
-    return LIB_STATUS_OK;
+        status == LIB_STATUS_OK ? *out_value : 0u, (lib_u32)status);
+    return status;
 }
 
 lib_status x86_core_machine_bus_write(
@@ -135,23 +85,11 @@ lib_status x86_core_machine_bus_write(
         return LIB_STATUS_INVALID_STATE;
     }
 
-    if (!x86_core_machine_port_has_write(&machine->executor_port, port)) {
+    if (!x86_core_port_map_has_write(machine->executor_port, port)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    {
-        lib_u32 prior_value = machine->executor_port.data.ioDWord;
-        lib_status status;
-
-        machine->executor_port.data.ioDWord = value;
-        status = x86_core_machine_port_execute_write_width(&machine->executor_port, port, 1u);
-        if (status != LIB_STATUS_OK) {
-            machine->executor_port.data.ioDWord = prior_value;
-            x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_PORT_WRITE, port,
-                value, (lib_u32)status);
-            return status;
-        }
-    }
+    lib_status status = x86_core_machine_port_write_byte(machine, port, value);
     x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_PORT_WRITE, port,
-        value, (lib_u32)LIB_STATUS_OK);
-    return LIB_STATUS_OK;
+        value, (lib_u32)status);
+    return status;
 }

@@ -38,7 +38,7 @@ static lib_i32 machine_allocation_contract(void)
             };
             x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
             const lib_status status = x86_core_machine_neutral_create_with_test_allocation(
-                &config, &allocation, LIB_NULL, &machine);
+                &config, &allocation, &machine);
 
             failed |= allocation.attempts != 1u;
             if (reject != 0u) {
@@ -62,7 +62,7 @@ static lib_i32 machine_allocation_contract(void)
         x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
 
         failed |= x86_core_machine_neutral_create_with_test_allocation(&config,
-            &allocation, LIB_NULL, &machine) != LIB_STATUS_INVALID_ARGUMENT ||
+            &allocation, &machine) != LIB_STATUS_INVALID_ARGUMENT ||
             machine != LIB_NULL || allocation.attempts != 0u;
     }
     return failed;

@@ -29,7 +29,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
         COMPILE_OPTIONS "-Wno-unused-parameter;-Wno-unused-variable;-Wno-unused-but-set-variable;-Wno-unused-function;-Wno-empty-body")
 endif()
 set(x86_core_machine_sources
-    machine/port.c machine/memory.c machine/transaction.c
+    machine/memory.c machine/transaction.c
     machine/cpu_bus.c machine/debug.c machine/entry_plan_interface.c
     machine/machine_firmware.c machine/machine.c machine/machine_scheduler.c
     machine/memory_interface.c machine/port_interface.c machine/rom_mapping_interface.c

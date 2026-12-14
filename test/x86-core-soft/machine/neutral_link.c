@@ -184,7 +184,7 @@ static lib_i32 neutral_port_routes(void)
         x86_core_machine_install_port_routes(machine, &initial, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_machine_install_port_routes(machine, &initial, 1u) != LIB_STATUS_OK ||
         x86_core_machine_install_port_routes(machine, rejected, 2u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_port_has_read(&machine->executor_port, 0x1235u) ||
+        x86_core_port_map_has_read(machine->executor_port, 0x1235u) ||
         x86_core_machine_install_port_routes(machine, &joined, 1u) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) goto done;
@@ -195,14 +195,14 @@ static lib_i32 neutral_port_routes(void)
         first.port_value != 0x5au || first.writes != 1u || second.writes != 0u) goto done;
     second.port_status = LIB_STATUS_IO_ERROR;
     value = 0x12345678u;
-    const lib_u32 prior_latch = machine->executor_port.data.ioDWord;
+    const lib_u32 prior_latch = machine->port_value;
     if (x86_core_machine_bus_read(machine, 0x1234u, &value) != LIB_STATUS_IO_ERROR ||
-        value != 0x12345678u || machine->executor_port.data.ioDWord != prior_latch ||
+        value != 0x12345678u || machine->port_value != prior_latch ||
         x86_core_machine_remove_port_routes(machine, &second) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(machine, 0x1234u, &value) != LIB_STATUS_OK || value != 0x5au) goto done;
     first.port_status = LIB_STATUS_IO_ERROR;
     if (x86_core_machine_bus_write(machine, 0x1234u, 0xffu) != LIB_STATUS_IO_ERROR ||
-        first.port_value != 0x5au || machine->executor_port.data.ioDWord != 0x5au ||
+        first.port_value != 0x5au || machine->port_value != 0x5au ||
         x86_core_machine_install_port_routes(machine, &initial, 1u) != LIB_STATUS_INVALID_STATE ||
         x86_core_machine_remove_port_routes(machine, &first) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(machine, 0x1234u, &value) != LIB_STATUS_UNSUPPORTED ||
@@ -248,18 +248,18 @@ static lib_i32 neutral_port_bank(void)
     lib_i32 failed = 1;
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_machine_install_port_routes(machine, &route, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_port_execute_read_width(&machine->executor_port, 0x2000u, 2u, 7u) != LIB_STATUS_OK ||
-        machine->executor_port.data.ioDWord != 0x3412u || probe.reads != 2u) goto done;
+        x86_core_port_map_read(machine->executor_port, 0x2000u, 2u, 7u, &machine->port_value) != LIB_STATUS_OK ||
+        machine->port_value != 0x3412u || probe.reads != 2u) goto done;
     probe.fail_second = LIB_TRUE;
-    machine->executor_port.data.ioDWord = 0xdeadbeefu;
-    if (x86_core_machine_port_execute_read_width(&machine->executor_port, 0x2000u, 2u, 7u) != LIB_STATUS_IO_ERROR ||
-        machine->executor_port.data.ioDWord != 0xdeadbeefu || probe.reads != 3u) goto done;
+    machine->port_value = 0xdeadbeefu;
+    if (x86_core_port_map_read(machine->executor_port, 0x2000u, 2u, 7u, &machine->port_value) != LIB_STATUS_IO_ERROR ||
+        machine->port_value != 0xdeadbeefu || probe.reads != 3u) goto done;
     probe.fail_second = LIB_FALSE;
-    machine->executor_port.data.ioDWord = 0x7856u;
-    if (x86_core_machine_port_execute_write_width(&machine->executor_port, 0x2000u, 2u) != LIB_STATUS_OK ||
+    machine->port_value = 0x7856u;
+    if (x86_core_port_map_write(machine->executor_port, 0x2000u, 2u, machine->port_value) != LIB_STATUS_OK ||
         probe.writes != 2u || probe.values[0] != 0x56u || probe.values[1] != 0x78u ||
-        x86_core_machine_port_execute_read_width(&machine->executor_port, 0x2000u, 3u, 7u) != LIB_STATUS_INVALID_ARGUMENT ||
-        x86_core_machine_port_execute_read_width(&machine->executor_port, 0xffffu, 2u, 7u) != LIB_STATUS_INVALID_ARGUMENT) goto done;
+        x86_core_port_map_read(machine->executor_port, 0x2000u, 3u, 7u, &machine->port_value) != LIB_STATUS_INVALID_ARGUMENT ||
+        x86_core_port_map_read(machine->executor_port, 0xffffu, 2u, 7u, &machine->port_value) != LIB_STATUS_INVALID_ARGUMENT) goto done;
     failed = 0;
 done:
     x86_core_machine_destroy(machine);

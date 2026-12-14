@@ -6,7 +6,7 @@ if(NOT TARGET types)
     add_subdirectory(../lib lib)
 endif()
 add_library(x86-core-base STATIC plan.c profile.c
-    machine/clock.c)
+    machine/clock.c machine/port_map.c)
 target_include_directories(x86-core-base PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(x86-core-base PUBLIC types)
 target_compile_features(x86-core-base PRIVATE c_std_11)

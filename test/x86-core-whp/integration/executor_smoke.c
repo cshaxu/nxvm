@@ -2,9 +2,11 @@
 #include "lib/types/test.h"
 #include "lib/types/win32/memory.h"
 #include "x86-core-base/executor_interface.h"
+#include "x86-core-base/machine/port_map_interface.h"
 
 typedef struct fixture {
     x86_core_executor *executor;
+    x86_core_port_map *ports;
     base_sync_event *entered;
     base_sync_event *release;
     lib_u8 *ram;
@@ -23,13 +25,24 @@ static lib_status transfer(void *owner, lib_u16 port, lib_u8 width,
     lib_bool write, lib_u32 *value)
 {
     fixture *test = owner;
-    if (!write) {
-        lib_test_assert(test->completions == 1u && port == 0x81u && width == 1u);
-        *value = 0x1234u;
-        return LIB_STATUS_OK;
-    }
+    if (write) return x86_core_port_map_write(test->ports, port, width, *value);
+    lib_test_assert(width == 1u);
+    return x86_core_port_map_read(test->ports, port, width, 7u, value);
+}
+
+static lib_status read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+{
+    fixture *test = owner;
+    lib_test_assert(test->completions == 1u && port == 0x81u && tick == 7u);
+    *value = 0x1234u;
+    return LIB_STATUS_OK;
+}
+
+static lib_status write_port(void *owner, lib_u16 port, lib_u8 width, lib_u32 value)
+{
+    fixture *test = owner;
     if (port == 0x83u) {
-        lib_test_assert(width == 1u && *value == 42u + test->string_bytes);
+        lib_test_assert(width == 1u && value == 42u + test->string_bytes);
         if (test->string_bytes == test->reject_at) return LIB_STATUS_LIMIT_EXCEEDED;
         ++test->string_bytes;
         return LIB_STATUS_OK;
@@ -39,7 +52,7 @@ static lib_status transfer(void *owner, lib_u16 port, lib_u8 width,
         lib_test_assert(base_sync_event_wait(test->release, 5000u) == BASE_SYNC_WAIT_SIGNALED);
         return LIB_STATUS_OK;
     }
-    lib_test_assert(port == 0x80u && width == 2u && *value == 42u);
+    lib_test_assert(port == 0x80u && width == 2u && value == 42u);
     return ++test->writes == 1u ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
 }
 
@@ -154,7 +167,18 @@ int main(void)
     base_sync_task *worker;
     x86_core_exit reason;
 
+    const x86_core_machine_port_route routes[] = {
+        {.address = 0x80u, .write = write_port, .owner = &test},
+        {.address = 0x81u, .read = read_port, .owner = &test},
+        {.address = 0x82u, .write = write_port, .owner = &test},
+        {.address = 0x83u, .write = write_port, .owner = &test}
+    };
+
     lib_test_assert(ram != LIB_NULL);
+    test.ports = x86_core_port_map_create();
+    lib_test_assert(test.ports != LIB_NULL);
+    lib_test_assert(x86_core_port_map_install(test.ports, routes,
+        sizeof(routes) / sizeof(routes[0])) == LIB_STATUS_OK);
     lib_memory_copy(ram, real, sizeof(real));
     lib_memory_copy(ram + 0x300, gdtr, sizeof(gdtr));
     lib_memory_copy(ram + 0x318, code, sizeof(code));
@@ -265,6 +289,7 @@ int main(void)
     lib_test_assert(test.string_bytes == 1u && test.completions == 1u);
 
     lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
+    x86_core_port_map_destroy(test.ports);
     lib_test_assert(lib_win32_virtual_free(ram, 0u, LIB_WIN32_MEM_RELEASE));
     return 0;
 }

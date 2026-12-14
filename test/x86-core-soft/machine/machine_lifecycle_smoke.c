@@ -38,7 +38,7 @@ static lib_i32 instance_owners_are_distinct(void)
     if (!failed) failed = first == second ||
         first->executor_cpu_execution == second->executor_cpu_execution ||
         &first->executor_memory == &second->executor_memory ||
-        &first->executor_port == &second->executor_port ||
+        first->executor_port == second->executor_port ||
         first->executor_memory.connect.backing == second->executor_memory.connect.backing;
     x86_core_machine_destroy(second);
     x86_core_machine_destroy(first);
@@ -102,9 +102,9 @@ static lib_i32 port_latch_reset(void)
 
     if (!failed) failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     for (lib_size index = 0u; !failed && index < 2u; ++index) {
-        machine->executor_port.data.ioDWord = 0xa5a5a5a5u;
+        machine->port_value = 0xa5a5a5a5u;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            machine->executor_port.data.ioDWord != 0u;
+            machine->port_value != 0u;
     }
     x86_core_machine_destroy(machine);
     return failed;

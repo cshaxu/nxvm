@@ -43,7 +43,7 @@ set_tests_properties(x86-core-soft.machine/neutral-link-smoke PROPERTIES LABELS 
 list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS x86-core-soft-machine-neutral-link-smoke)
 
 foreach(core_case IN ITEMS
-    "x86-core-soft-machine-ram-port-context-smoke|ram_port_context_smoke.c|x86-core-machine"
+    "x86-core-soft-machine-ram-context-smoke|ram_context_smoke.c|x86-core-machine"
     "x86-core-soft-machine-port-registration-smoke|machine_port_registration_smoke.c|x86-core-machine"
     "x86-core-soft-machine-attachment-phases-smoke|machine_attachment_phases_smoke.c|x86-core-machine"
     "x86-core-soft-machine-real-mode-386-address-smoke|real_mode_386_address_smoke.c|x86-core-machine"
