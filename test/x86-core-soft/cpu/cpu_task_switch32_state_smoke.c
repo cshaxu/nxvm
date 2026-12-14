@@ -569,47 +569,25 @@ static lib_bool task32_expect(x86_core_cpu_profile profile, task32_case test_cas
         after.data.ds.selector == 0x23u && after.data.es.selector == 0x23u &&
         after.data.fs.selector == 0x23u && after.data.gs.selector == 0x23u &&
         after.data.eax == 0xa1a12222u) return LIB_TRUE;
-    if (test_case == TASK32_RING3_SOURCE_DIRECT && !fixture.fault.valid &&
-        !fixture.delivered_exception.valid && !after.data.flagHalt &&
-        after.data.tr.selector == 0x4bu && after.data.cs.selector == 0x1bu &&
-        after.data.cs.dpl == 3u && after.data.ss.selector == 0x23u &&
-        after.data.ds.selector == 0x23u && after.data.es.selector == 0x23u &&
-        after.data.fs.selector == 0x23u && after.data.gs.selector == 0x23u &&
-        after.data.eip == 0x1a0u &&
-        fixture.memory[TASK32_GDT_BASE + 0x35u] == 0x89u &&
-        fixture.memory[TASK32_GDT_BASE + 0x4du] == 0xebu) return LIB_TRUE;
-    if (test_case == TASK32_RING3_SOURCE_CALL && !fixture.fault.valid &&
-        !fixture.delivered_exception.valid && !after.data.flagHalt &&
-        after.data.tr.selector == 0x4bu && after.data.cs.selector == 0x1bu &&
-        after.data.cs.dpl == 3u && after.data.ss.selector == 0x23u &&
-        after.data.ds.selector == 0x23u && after.data.es.selector == 0x23u &&
-        after.data.fs.selector == 0x23u && after.data.gs.selector == 0x23u &&
-        after.data.eip == 0x1a0u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) != 0u &&
-        fixture.memory[TASK32_C_BASE] == 0x30u &&
-        fixture.memory[TASK32_GDT_BASE + 0x35u] == 0x8bu &&
-        fixture.memory[TASK32_GDT_BASE + 0x4du] == 0xebu) return LIB_TRUE;
-    if (test_case == TASK32_RING3_SOURCE_GATE_CALL && !fixture.fault.valid &&
-        !fixture.delivered_exception.valid && !after.data.flagHalt &&
-        after.data.tr.selector == 0x48u && after.data.cs.selector == 0x1bu &&
-        after.data.cs.dpl == 3u && after.data.ss.selector == 0x23u &&
-        after.data.ds.selector == 0x23u && after.data.es.selector == 0x23u &&
-        after.data.fs.selector == 0x23u && after.data.gs.selector == 0x23u &&
-        after.data.eip == 0x1a0u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) != 0u &&
-        fixture.memory[TASK32_C_BASE] == 0x30u &&
-        fixture.memory[TASK32_GDT_BASE + 0x35u] == 0x8bu &&
-        fixture.memory[TASK32_GDT_BASE + 0x4du] == 0xebu) return LIB_TRUE;
-    if (test_case == TASK32_RING3_SOURCE_GATE_JUMP && !fixture.fault.valid &&
-        !fixture.delivered_exception.valid && !after.data.flagHalt &&
-        after.data.tr.selector == 0x48u && after.data.cs.selector == 0x1bu &&
-        after.data.cs.dpl == 3u && after.data.ss.selector == 0x23u &&
-        after.data.ds.selector == 0x23u && after.data.es.selector == 0x23u &&
-        after.data.fs.selector == 0x23u && after.data.gs.selector == 0x23u &&
-        after.data.eip == 0x1a0u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) == 0u &&
-        fixture.memory[TASK32_GDT_BASE + 0x35u] == 0x89u &&
-        fixture.memory[TASK32_GDT_BASE + 0x4du] == 0xebu) return LIB_TRUE;
+    if (test_case == TASK32_RING3_SOURCE_DIRECT || test_case == TASK32_RING3_SOURCE_CALL ||
+        test_case == TASK32_RING3_SOURCE_GATE_CALL || test_case == TASK32_RING3_SOURCE_GATE_JUMP) {
+        const lib_bool call = test_case == TASK32_RING3_SOURCE_CALL ||
+            test_case == TASK32_RING3_SOURCE_GATE_CALL;
+        const lib_bool gate = test_case == TASK32_RING3_SOURCE_GATE_CALL ||
+            test_case == TASK32_RING3_SOURCE_GATE_JUMP;
+
+        return !fixture.fault.valid && !fixture.delivered_exception.valid && !after.data.flagHalt &&
+            after.data.tr.selector == (gate ? 0x48u : 0x4bu) && after.data.cs.selector == 0x1bu &&
+            after.data.cs.dpl == 3u && after.data.ss.selector == 0x23u &&
+            after.data.ds.selector == 0x23u && after.data.es.selector == 0x23u &&
+            after.data.fs.selector == 0x23u && after.data.gs.selector == 0x23u &&
+            after.data.eip == 0x1a0u &&
+            (test_case == TASK32_RING3_SOURCE_DIRECT ||
+                ((after.data.eflags & VCPU_EFLAGS_NT) != 0u) == call) &&
+            (!call || fixture.memory[TASK32_C_BASE] == 0x30u) &&
+            fixture.memory[TASK32_GDT_BASE + 0x35u] == (call ? 0x8bu : 0x89u) &&
+            fixture.memory[TASK32_GDT_BASE + 0x4du] == 0xebu;
+    }
     if (test_case == TASK32_READABLE_CODE_DATA && !fixture.fault.valid &&
         !fixture.delivered_exception.valid && after.data.flagHalt &&
         after.data.tr.selector == 0x30u && after.data.es.selector == 0x08u &&
