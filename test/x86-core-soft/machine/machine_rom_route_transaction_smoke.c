@@ -128,7 +128,7 @@ static lib_i32 run_case(lib_u32 mode)
     failed |= x86_core_machine_bind_firmware_provider(machine, &rom_provider,
         &probe) != expected ||
         x86_core_memory_map_rom_count(machine->executor_memory) != mapping_count ||
-        machine->firmware_provider != LIB_NULL;
+        x86_core_firmware_state(machine->firmware_binding) != X86_CORE_FIRMWARE_UNBOUND;
     failed |= x86_core_machine_memory_read_physical(machine->executor_memory,
         0x000d0000u, (lib_uptr)&observed, 1u, LIB_TRUE) != LIB_STATUS_OK ||
         observed != prior_image;

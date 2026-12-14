@@ -5,6 +5,11 @@
 #include <winhvplatform.h>
 #include <winhvemulation.h>
 
+lib_u32 x86_core_machine_execution_capabilities(void)
+{
+    return X86_CORE_MACHINE_CAP_HOST_SERVICE;
+}
+
 /* A HLT exit leaves RIP after the instruction. WHP does not retain
  * that wait for the next entry. Only an injected wake may release it. */
 typedef enum whp_readiness {

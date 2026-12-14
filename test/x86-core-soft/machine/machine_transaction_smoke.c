@@ -3,7 +3,6 @@
 #include "x86-core-soft/cpu/cpu_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
-#include "x86-core-soft/machine/transaction.h"
 #include "support/memory_alias_fixture.h"
 #include "x86-core-soft/machine/machine.h"
 

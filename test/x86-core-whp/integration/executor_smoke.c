@@ -1,3 +1,4 @@
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/types/test.h"
@@ -276,7 +277,7 @@ static lib_status high_memory(void *owner, lib_u32 address, lib_u8 bytes,
 {
     fixture *test = owner;
     if (address < 0x100000u) {
-        lib_test_assert(!write && ((address >= 0x40100u && address < 0x40130u) ||
+        lib_test_assert(!write && ((address >= 0x40100u && address < 0x40140u) ||
             address == 0x71010u || address == 0x71011u));
         return memory(owner, address, bytes, write, data);
     }
@@ -286,7 +287,7 @@ static lib_status high_memory(void *owner, lib_u32 address, lib_u8 bytes,
         ++test->writes;
     } else {
         lib_test_assert((address == 0x101000u || address == 0x101001u ||
-            address == 0x101fffu || address == 0x102000u) && bytes == 1u);
+            address == 0x101fffu || address == 0x102000u || address == 0x10ffefu) && bytes == 1u);
         data[0] = (lib_u8)(address + 1u);
         ++test->accesses;
     }
@@ -296,12 +297,14 @@ static lib_status high_memory(void *owner, lib_u32 address, lib_u8 bytes,
 static void check_high_memory(void)
 {
     /* DS and ES use the same offset. The ROM write requires a refetch
-     * from nonzero CS. The final word spans two unmapped pages. */
+     * from nonzero CS. A word spans two unmapped pages.
+     * FS:FFFF then reads the last byte of the seventeenth segment page. */
     static const lib_u8 code[] = {
         0xfa, 0xb8, 0xff, 0xff, 0x8e, 0xc0, 0xb8, 0x00, 0x70, 0x8e, 0xd8,
         0xbe, 0x10, 0x10, 0xbf, 0x10, 0x10, 0xb9, 0x02, 0x00, 0xf3, 0xa6,
         0x89, 0x0e, 0x20, 0x00, 0x26, 0xc7, 0x06, 0x10, 0x00, 0x34, 0x12,
-        0x26, 0xa1, 0x0f, 0x20, 0xa3, 0x22, 0x00, 0x8c, 0xc0, 0xa3, 0x24, 0x00, 0xf4
+        0x26, 0xa1, 0x0f, 0x20, 0xa3, 0x22, 0x00, 0x8c, 0xc0, 0xa3, 0x24, 0x00,
+        0x8e, 0xe0, 0x64, 0xa0, 0xff, 0xff, 0xa2, 0x26, 0x00, 0xf4
     };
     fixture test = {0};
     lib_u8 image[4096] = {0};
@@ -320,10 +323,10 @@ static void check_high_memory(void)
         X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, image, 0u) == LIB_STATUS_OK);
     x86_core_machine_memory_freeze_mappings(test.map);
     lib_test_assert(x86_core_executor_create(&plan, &test.executor) == LIB_STATUS_OK);
-    for (lib_u32 i = 0u; i < 3u; ++i)
+    for (lib_u32 i = 0u; i < 4u; ++i)
         lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
     lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
-    lib_test_assert(test.accesses == 4u && test.writes == 1u);
+    lib_test_assert(test.accesses == 5u && test.writes == 1u && ram[0x70026] == 0xf0u);
     lib_test_assert(ram[0x70020] == 0u && ram[0x70022] == 0u && ram[0x70023] == 1u);
     lib_test_assert(ram[0x70024] == 0xffu && ram[0x70025] == 0xffu);
     lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
@@ -332,6 +335,8 @@ static void check_high_memory(void)
 
 int main(void)
 {
+    lib_test_assert(x86_core_machine_execution_capabilities() ==
+        X86_CORE_MACHINE_CAP_HOST_SERVICE);
     /* Set AX=42, store x87 1+1, OUT AX, LGDT, enable PE and jump to 8:40. */
     static const lib_u8 real[] = {
         0xb8,0x29,0,0x40,0xdb,0xe3,0xd9,0xe8,0xd9,0xe8,0xde,0xc1,0xdb,0x1e,0,2,

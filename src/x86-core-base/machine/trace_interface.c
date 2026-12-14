@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
 
 #define X86_CORE_MACHINE_TRACE_IMPLEMENTATION 1
-#include "x86-core-soft/machine/machine.h"
+#include "x86-core-base/machine/runtime.h"
 
 
 
@@ -91,9 +91,49 @@ void x86_core_machine_trace_record(
     event->type = type;
     event->sequence = trace->next_sequence++;
     event->elapsed_ticks = machine->elapsed_ticks;
-    event->linear_pc = x86_core_cpu_linear_pc(machine->executor_cpu_execution);
+    event->linear_pc = x86_core_machine_linear_pc(machine);
     event->address = address;
     event->value = value;
     event->detail = detail;
     x86_core_machine_trace_flush(machine);
 }
+
+/* Transaction trace publishes already-applied bus state. */
+#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
+void x86_core_machine_transaction_trace(void *opaque,
+    x86_core_machine_transaction_owner owner, x86_core_machine_transaction_kind kind,
+    x86_core_machine_transaction_phase phase, lib_u32 address,
+    lib_u32 value, lib_u32 detail)
+{
+    x86_core_machine *machine = (x86_core_machine *)opaque;
+    x86_core_machine_trace_event_type type;
+
+    if (machine == LIB_NULL) return;
+    switch (phase) {
+    case X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN:
+        type = X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN;
+        break;
+    case X86_CORE_MACHINE_TRANSACTION_PHASE_COMMIT:
+        type = X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT;
+        break;
+    case X86_CORE_MACHINE_TRANSACTION_PHASE_CANCEL:
+        type = X86_CORE_MACHINE_TRACE_TRANSACTION_CANCEL;
+        break;
+    case X86_CORE_MACHINE_TRANSACTION_PHASE_HOLD_REQUEST:
+        type = X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_REQUEST;
+        break;
+    case X86_CORE_MACHINE_TRANSACTION_PHASE_HOLD_ACKNOWLEDGE:
+        type = X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_ACKNOWLEDGE;
+        break;
+    case X86_CORE_MACHINE_TRANSACTION_PHASE_HOLD_RELEASE:
+        type = X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_RELEASE;
+        break;
+    default:
+        return;
+    }
+    x86_core_machine_trace_record(machine, type, address, value,
+        (lib_u32)owner | ((lib_u32)kind << 8u) |
+        (detail << 16u));
+}
+
+#endif

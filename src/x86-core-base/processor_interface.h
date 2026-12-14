@@ -253,6 +253,12 @@ typedef struct x86_core_cpu_diagnostic {
 #define X86_CORE_CPU_DEBUG_EFLAGS_RF 0x00010000u
 #define X86_CORE_CPU_DEBUG_EFLAGS_VM 0x00020000u
 
+typedef enum x86_core_cpu_watchpoint {
+    X86_CORE_CPU_WATCH_READ,
+    X86_CORE_CPU_WATCH_WRITE,
+    X86_CORE_CPU_WATCH_EXECUTE
+} x86_core_cpu_watchpoint;
+
 typedef enum x86_core_cpu_debug_watch_kind {
     X86_CORE_CPU_DEBUG_WATCH_READ,
     X86_CORE_CPU_DEBUG_WATCH_WRITE,

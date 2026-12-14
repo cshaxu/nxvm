@@ -59,6 +59,8 @@ typedef struct x86_core_machine_retirement_eligibility_key {
     lib_u8 repeat_prefix;
 } x86_core_machine_retirement_eligibility_key;
 
+#define X86_CORE_MACHINE_RETIREMENT_QUALIFICATION_CAPACITY 128u
+
 typedef struct x86_core_machine_retirement_qualification_descriptor {
     const x86_core_machine_retirement_eligibility_key *entries;
     lib_size entry_count;

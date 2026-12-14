@@ -18,30 +18,6 @@ void x86_core_machine_retirement_observation_reset(x86_core_machine *machine)
     }
 }
 
-lib_status x86_core_machine_set_retirement_observation_provider(
-    x86_core_machine *machine,
-    const x86_core_machine_retirement_observation_provider *provider)
-{
-    if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) return LIB_STATUS_INVALID_STATE;
-    if (provider != LIB_NULL && provider->callback == LIB_NULL) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    lib_memory_set(&machine->retirement_observation.provider, 0,
-        sizeof(machine->retirement_observation.provider));
-    if (provider != LIB_NULL) machine->retirement_observation.provider = *provider;
-    machine->retirement_observation.pending = LIB_FALSE;
-    x86_core_cpu_execution_context_bind_diagnostic_provider(
-        machine->executor_cpu_execution,
-        (provider != LIB_NULL || machine->retirement_time_contract ==
-            X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL) ?
-            &x86_core_machine_cpu_diagnostic_provider :
-            &x86_core_machine_cpu_fault_diagnostic_provider,
-        machine);
-    return LIB_STATUS_OK;
-}
-
 static lib_u8 x86_core_machine_retirement_observation_prefix_count(
     const x86_core_cpu_instruction_observation *data, x86_core_cpu_profile profile)
 {

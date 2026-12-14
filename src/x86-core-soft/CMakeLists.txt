@@ -28,12 +28,12 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     set_source_files_properties(cpu/cpu_instructions.c PROPERTIES
         COMPILE_OPTIONS "-Wno-unused-parameter;-Wno-unused-variable;-Wno-unused-but-set-variable;-Wno-unused-function;-Wno-empty-body")
 endif()
+get_target_property(x86_core_runtime_sources x86-core-base X86_CORE_RUNTIME_SOURCES)
 set(x86_core_machine_sources
-    machine/transaction.c
-    machine/cpu_bus.c machine/debug.c machine/entry_plan_interface.c
-    machine/machine_firmware.c machine/machine.c machine/machine_scheduler.c
-    machine/memory_interface.c machine/port_interface.c machine/rom_mapping_interface.c
-    machine/trace_interface.c machine/retirement_observation_interface.c)
+    ${x86_core_runtime_sources}
+    machine/cpu_bus.c machine/debug.c
+    machine/machine.c machine/machine_scheduler.c
+    machine/retirement_observation_interface.c)
 add_library(x86-core-machine STATIC ${x86_core_machine_sources})
 target_include_directories(x86-core-machine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(x86-core-machine PUBLIC types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)

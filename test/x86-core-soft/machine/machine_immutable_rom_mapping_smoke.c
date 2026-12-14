@@ -55,7 +55,7 @@ static lib_i32 firmware_rollback_contract(void)
     failed |= x86_core_machine_bind_firmware_provider(machine, &provider,
         LIB_NULL) != LIB_STATUS_IO_ERROR ||
         x86_core_memory_map_rom_count(machine->executor_memory) != mappings_before ||
-        machine->firmware_provider != LIB_NULL;
+        x86_core_firmware_state(machine->firmware_binding) != X86_CORE_FIRMWARE_UNBOUND;
     failed |= x86_core_machine_memory_query_physical(machine->executor_memory,
         0xd0000u, 1u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route, LIB_TRUE) != LIB_STATUS_OK ||
         route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER;

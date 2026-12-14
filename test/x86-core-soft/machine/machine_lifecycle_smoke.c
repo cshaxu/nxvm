@@ -81,7 +81,7 @@ static lib_i32 firmware_reset_failure(void)
     failed = x86_core_machine_reset(machine) != LIB_STATUS_UNSUPPORTED ||
         expect_lifecycle(machine, X86_CORE_MACHINE_INITIALIZED) ||
         x86_core_machine_memory_inspect(machine, 0x100u, &observed, 1u) != LIB_STATUS_OK ||
-        observed != 0u || machine->firmware_provider != &firmware;
+        observed != 0u || x86_core_firmware_state(machine->firmware_binding) != X86_CORE_FIRMWARE_IDLE;
     reject = LIB_FALSE;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         expect_lifecycle(machine, X86_CORE_MACHINE_STOPPED);

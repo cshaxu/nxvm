@@ -14,6 +14,8 @@ static void board_phase_reset_devices(void *owner)
     board_phase_probe *probe = owner;
     x86_core_machine *machine = probe->machine;
     ++probe->calls[0];
+    probe->failed |= x86_core_machine_destroy(machine) != LIB_STATUS_INVALID_STATE ||
+        x86_core_machine_reset(machine) != LIB_STATUS_INVALID_STATE;
     probe->failed |= probe->reset_phase != 0u ||
         machine->elapsed_ticks != 17u;
     probe->reset_phase = 1u;
@@ -42,8 +44,10 @@ static void board_phase_finalize_devices(void *owner)
     board_phase_probe *probe = owner;
     x86_core_machine *machine = probe->machine;
     ++probe->calls[3];
+    probe->failed |= x86_core_machine_destroy(machine) != LIB_STATUS_INVALID_STATE ||
+        x86_core_machine_reset(machine) != LIB_STATUS_INVALID_STATE;
     probe->failed |= machine->executor_cpu_execution == LIB_NULL ||
-        machine->firmware_provider != LIB_NULL;
+        x86_core_firmware_state(machine->firmware_binding) != X86_CORE_FIRMWARE_UNBOUND;
 }
 
 static lib_i32 verify_board_phases(const x86_core_machine_executor_config *config)

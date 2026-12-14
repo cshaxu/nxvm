@@ -1,0 +1,106 @@
+@source@
+#include "lib/types/test.h"
+
+typedef struct probe {
+    x86_core_machine *machine;
+    lib_u32 writes;
+    lib_u32 finalized;
+} probe;
+
+static lib_status output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    probe *test = owner;
+    lib_test_assert(port == 0x80u && bytes == 1u && value == 0x42u);
+    ++test->writes;
+    return LIB_STATUS_OK;
+}
+
+static void finalize(void *owner)
+{
+    probe *test = owner;
+    lib_test_assert(x86_core_machine_destroy(test->machine) == LIB_STATUS_INVALID_STATE);
+    ++test->finalized;
+}
+
+static lib_status check_firmware(void *owner, x86_core_machine_firmware_context *context)
+{
+    probe *test = owner;
+    lib_test_assert(context != LIB_NULL);
+    lib_test_assert(x86_core_machine_request_stop(test->machine) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_destroy(test->machine) == LIB_STATUS_INVALID_STATE);
+    return LIB_STATUS_OK;
+}
+
+static void exercise(x86_core_machine_executor_config config, lib_u32 capability)
+{
+    probe test = {0};
+    x86_core_machine *machine = LIB_NULL;
+    const x86_core_machine_port_provider provider = {.write = output};
+    const x86_core_machine_firmware_provider firmware = {
+        .configure = check_firmware, .reset = check_firmware
+    };
+    const x86_core_machine_attachment attachment = {.finalize_devices = finalize, .context = &test};
+    const lib_u8 payload[] = {0x55u, 0xaau};
+    lib_u8 copy[2] = {0};
+    lib_u32 mask;
+    x86_core_machine_lifecycle lifecycle;
+
+    config.required_capabilities = capability | 0x80000000u;
+    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
+        LIB_STATUS_UNSUPPORTED && machine == LIB_NULL);
+    config.required_capabilities = capability;
+    lib_status status = x86_core_machine_neutral_create(&config, &machine);
+    if (!(x86_core_machine_execution_capabilities() & capability)) {
+        lib_test_assert(status == LIB_STATUS_UNSUPPORTED && machine == LIB_NULL);
+        return;
+    }
+    lib_test_assert(status == LIB_STATUS_OK && machine != LIB_NULL);
+    test.machine = machine;
+    lib_test_assert(x86_core_machine_get_lifecycle(machine, &lifecycle) == LIB_STATUS_OK &&
+        lifecycle == X86_CORE_MACHINE_INITIALIZED);
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
+        &provider, &test) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_install_port_provider(machine, 0x7fu, 0x80u,
+        &provider, &test) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_bind_firmware_provider(machine, &firmware, &test) ==
+        LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_get_lifecycle(machine, &lifecycle) == LIB_STATUS_OK &&
+        lifecycle == X86_CORE_MACHINE_STOPPED);
+    lib_test_assert(x86_core_machine_bus_write(machine, 0x7fu, 0x42u) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_core_machine_bus_write(machine, 0x80u, 0x42u) == LIB_STATUS_OK);
+    lib_test_assert(test.writes == 1u);
+    lib_test_assert(x86_core_machine_set_address_clear_mask(machine, 0x100000u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x120u, payload, 2u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x100120u, copy, 2u) == LIB_STATUS_OK);
+    lib_test_assert(copy[0] == payload[0] && copy[1] == payload[1]);
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_observe_address_clear_mask(machine, &mask) ==
+        LIB_STATUS_OK && mask == config.address_decode.reset_clear_mask);
+    lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && test.finalized == 1u);
+}
+
+int main(void)
+{
+@checks@
+    const x86_core_machine_executor_config modeled = {
+        .memory_bytes = 0x200000u, .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+        .address_decode = {0u, LIB_UINT32_MAX, 0u}
+    };
+    const x86_core_machine_executor_config native = {
+        .memory_bytes = 0x200000u, .address_decode = {0u, LIB_UINT32_MAX, 0u},
+        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
+        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
+    };
+    lib_test_assert(x86_core_machine_destroy(LIB_NULL) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_execution_capabilities() &
+        (X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET | X86_CORE_MACHINE_CAP_HOST_SERVICE));
+    exercise(modeled, X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET);
+    exercise(native, X86_CORE_MACHINE_CAP_HOST_SERVICE);
+    return 0;
+}

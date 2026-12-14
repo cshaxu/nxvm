@@ -52,7 +52,10 @@ typedef enum x86_core_machine_l1_compatibility_policy {
 
 typedef enum x86_core_machine_retirement_time_contract {
     X86_CORE_MACHINE_RETIREMENT_TIME_DETERMINISTIC = 0,
-    X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL = 1
+    X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL = 1,
+    /* Native service time. No model or instruction retirement guarantee.
+     * Requires CAP_HOST_SERVICE and a nominal (macro) time axis. */
+    X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE = 2
 } x86_core_machine_retirement_time_contract;
 
 
@@ -114,6 +117,8 @@ typedef enum x86_core_machine_stop_reason {
 } x86_core_machine_stop_reason;
 
 typedef struct x86_core_machine_run_budget {
+    /* HOST_SERVICE accepts zero instructions and a nonzero tick limit.
+     * It returns at service boundaries and can overshoot the tick limit. */
     lib_u64 instructions;
     lib_u64 ticks;
 } x86_core_machine_run_budget;
@@ -166,8 +171,21 @@ lib_status x86_core_machine_reconfigure_memory(x86_core_machine *machine,
  * eligibility check, not a lifecycle transition or a private-state lease. */
 lib_i32 x86_core_machine_mutable_operation_is_allowed(const x86_core_machine *machine);
 
+/* Execution mechanisms only. A set bit does not qualify any CPU profile,
+ * timing grade or host. The selected implementation supplies this mask. */
+enum {
+    X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET = 1u << 0,
+    X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION = 1u << 1,
+    X86_CORE_MACHINE_CAP_HOST_SERVICE = 1u << 2
+};
+
+lib_u32 x86_core_machine_execution_capabilities(void);
+
 /* Explicit construction values consumed only by the neutral executor. CPU
- * profile must name an admitted model and memory_bytes must be nonzero. The board
+ * profile must name an admitted model and memory_bytes must be nonzero.
+ * Only explicit HOST_SERVICE leaves both model fields unused (zero).
+ * It requests the host ISA including its FPU, never an absent FPU.
+ * Model queries then return UNSUPPORTED. The board
  * composition derives this temporary value from its one frozen configuration;
  * Core never retains a second configuration or any board selection. */
 typedef struct x86_core_machine_executor_config {
@@ -185,8 +203,12 @@ typedef struct x86_core_machine_executor_config {
     x86_core_machine_l1_compatibility_policy l1_compatibility_policy;
     x86_core_machine_retirement_time_contract retirement_time_contract;
     const x86_core_machine_retirement_qualification_descriptor *retirement_qualification;
+    /* All requested bits must be available before allocating a Machine.
+     * Zero adds no requirements. Unknown bits are unsupported. */
+    lib_u32 required_capabilities;
 } x86_core_machine_executor_config;
 
+/* Structural validation only. Creation also checks execution capabilities. */
 lib_i32 x86_core_machine_neutral_config_is_valid(
     const x86_core_machine_executor_config *config);
 /* Success publishes one initialized Core; outputs clear on failure. Attachments
@@ -240,6 +262,9 @@ lib_status x86_core_machine_run(
     x86_core_machine_run_budget budget,
     x86_core_machine_run_result *result);
 
+/* Only this operation may overlap run. Firmware callbacks reject stop.
+ * A successful request is not a join. Wait for the run owner to return
+ * before resetting or destroying the Machine. */
 lib_status x86_core_machine_request_stop(x86_core_machine *machine);
 
 /* Selected bus adapters drive this level at deterministic guest-time boundaries. */
@@ -279,7 +304,10 @@ lib_status x86_core_machine_bind_execution_provider(x86_core_machine *machine,
     const x86_core_machine_execution_provider *provider, void *context);
 lib_status x86_core_machine_freeze_execution_providers(x86_core_machine *machine);
 
-void x86_core_machine_destroy(x86_core_machine *machine);
+/* Quiesce the run owner first. Null succeeds. Construction and reset before
+ * first execution acquire no resources requiring fallible release. On teardown
+ * failure keep the Machine and its borrowed backing live for a destroy retry. */
+lib_status x86_core_machine_destroy(x86_core_machine *machine);
 
 #ifdef __cplusplus
 }

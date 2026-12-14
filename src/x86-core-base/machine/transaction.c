@@ -1,6 +1,6 @@
 #include "lib/types/types_interface.h"
 
-#include "x86-core-soft/machine/transaction.h"
+#include "x86-core-base/machine/runtime.h"
 
 void x86_core_machine_transaction_record(
     x86_core_machine_transaction_state *state,
@@ -118,4 +118,10 @@ void x86_core_machine_transaction_hold_release(
     state->hold_owner = X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
     state->hold_detail = 0u;
     state->hold_acknowledged = LIB_FALSE;
+}
+
+void x86_core_machine_cpu_bus_refresh_pulse(void *core_owner)
+{
+    x86_core_machine *machine = core_owner;
+    if (machine != LIB_NULL) x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
 }

@@ -204,12 +204,6 @@ typedef struct x86_core_cpu_instruction_lexeme {
     lib_u8 available;
 } x86_core_cpu_instruction_lexeme;
 
-typedef enum x86_core_cpu_watchpoint {
-    X86_CORE_CPU_WATCH_READ,
-    X86_CORE_CPU_WATCH_WRITE,
-    X86_CORE_CPU_WATCH_EXECUTE
-} x86_core_cpu_watchpoint;
-
 lib_status x86_core_cpu_create(const x86_core_cpu_bus_provider *bus,
     void *bus_context, x86_core_cpu_execution_context **out_context);
 void x86_core_cpu_destroy(x86_core_cpu_execution_context *context);

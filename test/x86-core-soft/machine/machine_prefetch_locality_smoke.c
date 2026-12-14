@@ -3,7 +3,6 @@
 
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-base/machine/debug_interface.h"
-#include "x86-core-soft/machine/transaction.h"
 #include "x86-core-base/machine/attachment_interface.h"
 
 static x86_core_cpu_execution_context *prefetch_observed_cpu;

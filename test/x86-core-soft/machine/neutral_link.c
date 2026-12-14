@@ -11,6 +11,7 @@ typedef struct neutral_probe {
     lib_u32 reads, writes;
     lib_bool firmware_alias;
     lib_bool firmware_fail;
+    x86_core_machine_firmware_context *expired;
 } neutral_probe;
 
 static lib_status neutral_port_read(void *owner, lib_u16 port, lib_u64 tick,
@@ -323,6 +324,29 @@ done:
     return failed;
 }
 
+static lib_status neutral_ready_configure(void *owner, x86_core_machine_firmware_context *firmware)
+{
+    x86_core_machine *machine = owner;
+    if (firmware == LIB_NULL ||
+        x86_core_machine_destroy(machine) != LIB_STATUS_INVALID_STATE ||
+        x86_core_firmware_reset(machine->firmware_binding) != LIB_STATUS_INVALID_STATE)
+        return LIB_STATUS_INTERNAL_ERROR;
+    if (x86_core_machine_mutable_operation_is_allowed(machine) ||
+        x86_core_machine_configuration_is_open(machine) ||
+        x86_core_machine_mutable_operation_is_allowed(LIB_NULL) ||
+        x86_core_machine_set_cpu_bus_ready(machine, 0) != LIB_STATUS_INVALID_ARGUMENT ||
+        x86_core_machine_set_dma_bus_ready(machine, 0) != LIB_STATUS_INVALID_ARGUMENT ||
+        !machine->cpu_cycle_bus_ready || !machine->dma_cycle_bus_ready) return LIB_STATUS_INTERNAL_ERROR;
+    return LIB_STATUS_OK;
+}
+
+static lib_status neutral_ready_reset(void *owner, x86_core_machine_firmware_context *firmware)
+{
+    (void)firmware;
+    return x86_core_machine_mutable_operation_is_allowed(owner) ?
+        LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
+}
+
 static lib_i32 neutral_ready_levels(void)
 {
     x86_core_machine_executor_config config = {
@@ -353,14 +377,11 @@ static lib_i32 neutral_ready_levels(void)
             machine->cpu_cycle_bus_ready != expected ||
             machine->dma_cycle_bus_ready != expected) goto done;
     }
-    machine->firmware_operation_active = LIB_TRUE;
-    if (x86_core_machine_mutable_operation_is_allowed(machine) ||
-        x86_core_machine_configuration_is_open(machine) ||
-        x86_core_machine_mutable_operation_is_allowed(LIB_NULL) ||
-        x86_core_machine_set_cpu_bus_ready(machine, 0) != LIB_STATUS_INVALID_ARGUMENT ||
-        x86_core_machine_set_dma_bus_ready(machine, 0) != LIB_STATUS_INVALID_ARGUMENT ||
-        !machine->cpu_cycle_bus_ready || !machine->dma_cycle_bus_ready) goto done;
-    machine->firmware_operation_active = LIB_FALSE;
+    const x86_core_machine_firmware_provider guard = {
+        neutral_ready_configure, neutral_ready_reset, LIB_NULL
+    };
+    if (x86_core_machine_bind_firmware_provider(machine, &guard, machine) != LIB_STATUS_OK)
+        goto done;
     if (!x86_core_machine_mutable_operation_is_allowed(machine) ||
         !x86_core_machine_configuration_is_open(machine) ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
@@ -381,6 +402,7 @@ static lib_status neutral_firmware_configure(void *owner,
     static const lib_u8 code[16] = {0xb8u, 0x34u, 0x12u, 0x90u, 0xf4u};
     neutral_probe *probe = owner;
     lib_u8 unchanged = 0xa5u;
+    if (probe != LIB_NULL) probe->expired = firmware;
     if (x86_core_machine_firmware_memory_read(firmware, 0u, &unchanged, 1u) !=
             LIB_STATUS_INVALID_STATE || unchanged != 0xa5u) return LIB_STATUS_INTERNAL_ERROR;
     lib_status status = x86_core_machine_firmware_register_immutable_rom(firmware,
@@ -426,18 +448,21 @@ static lib_i32 neutral_firmware_alias_contract(void)
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_machine_install_port_provider(machine, 0x1234u, 0x1234u, &ports, &probe) != LIB_STATUS_OK ||
         x86_core_machine_bind_firmware_provider(machine, &firmware, &probe) != LIB_STATUS_IO_ERROR ||
-        x86_core_memory_map_rom_count(machine->executor_memory) != 0u || machine->firmware_provider != LIB_NULL ||
+        x86_core_memory_map_rom_count(machine->executor_memory) != 0u || x86_core_firmware_state(machine->firmware_binding) != X86_CORE_FIRMWARE_UNBOUND ||
         x86_core_machine_memory_query_physical(machine->executor_memory, 0x1000u, 1u,
             X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route, LIB_TRUE) != LIB_STATUS_OK ||
         route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM) goto done;
+    if (probe.expired == LIB_NULL ||
+        x86_core_machine_firmware_port_read(probe.expired, 0x1234u, &port) != LIB_STATUS_INVALID_STATE ||
+        port != 0xfeedu) goto done;
     probe.firmware_fail = LIB_FALSE;
     if (x86_core_machine_bind_firmware_provider(machine, &firmware, &probe) != LIB_STATUS_OK ||
         x86_core_memory_map_rom_count(machine->executor_memory) != 2u ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machine, 0x1000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xb8u ||
-        x86_core_machine_firmware_memory_read(&machine->firmware_context, 0x1000u, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
-        byte != 0xb8u || x86_core_machine_firmware_port_read(&machine->firmware_context, 0x1234u, &port) != LIB_STATUS_INVALID_STATE ||
+        x86_core_machine_firmware_memory_read(probe.expired, 0x1000u, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
+        byte != 0xb8u || x86_core_machine_firmware_port_read(probe.expired, 0x1234u, &port) != LIB_STATUS_INVALID_STATE ||
         port != 0xfeedu) goto done;
     failed = 0;
 done:
@@ -506,6 +531,18 @@ static lib_i32 neutral_construction_rejects_invalid_input(void)
 {
     x86_core_machine sentinel = {0};
     x86_core_machine *machine = &sentinel;
+    x86_core_machine_executor_config unsupported = {
+        .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE |
+            X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET
+    };
+    if (!x86_core_machine_neutral_config_is_valid(&unsupported) ||
+        x86_core_machine_neutral_create(&unsupported, &machine) != LIB_STATUS_UNSUPPORTED ||
+        machine != LIB_NULL) return 1;
+    machine = &sentinel;
+    unsupported.required_capabilities = 1u << 31;
+    if (x86_core_machine_neutral_create(&unsupported, &machine) != LIB_STATUS_UNSUPPORTED ||
+        machine != LIB_NULL) return 1;
     const x86_core_machine_executor_config invalid[] = {
         {.memory_bytes = 65536u, .cpu_profile = (x86_core_cpu_profile)-1},
         {.memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_DEFAULT},
@@ -572,6 +609,8 @@ done:
 lib_i32 main(void)
 {
     const x86_core_machine_executor_config config = {
+        .required_capabilities = X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET |
+            X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION,
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .ticks_per_instruction = 1u
@@ -653,7 +692,8 @@ lib_i32 main(void)
         result.reason != X86_CORE_MACHINE_STOP_REQUESTED) goto done;
     failed = 0;
 done:
-    x86_core_machine_destroy(machine);
+    if (x86_core_machine_destroy(machine) != LIB_STATUS_OK ||
+        x86_core_machine_destroy(LIB_NULL) != LIB_STATUS_OK) return 1;
     if (failed == 0) lib_c_printf("NEUTRAL-LINK:OK\n");
     return failed;
 }
