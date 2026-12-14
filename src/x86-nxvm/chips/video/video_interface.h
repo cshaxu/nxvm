@@ -76,7 +76,8 @@ lib_status x86_video_configure_cecg(x86_video *adapter,
 void x86_video_reset(x86_video *adapter);
 lib_status x86_video_configure_text_glyphs(x86_video *adapter,
     const x86_video_text_glyph_config *config);
-void x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks);
+/* Return the current vertical IRQ level, including on a zero-tick advance. */
+lib_bool x86_video_advance(x86_video *adapter, lib_u64 elapsed_ticks);
 /* Same logical reference-clock units as advance. Enhanced non-VGA raster
  * models one reference tick as eight master dots; character width and divide
  * apply internally, with deadline rounded up and phase remainder retained.

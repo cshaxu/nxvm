@@ -263,6 +263,10 @@ int main(void)
             (pic.irr & 2u) == 0u ||
             x86_core_machine_bus_read(machine, X86_NXVM_BOARD_VADP_PORT_EGA_INPUT_STATUS_0, &status) !=
                 LIB_STATUS_OK || (status & 0x80u) != 0u;
+        /* A pending level must also restore a lowered line without a new edge. */
+        x86_nxvm_board_pic_irq_source_deassert(board->shared_vadp->irq_source);
+        x86_nxvm_board_vadp_advance(board->shared_vadp, 0u);
+        failed |= !x86_nxvm_board_pic_irq_source_is_asserted(board->shared_vadp->irq_source);
         failed |= !display_write_crtc(machine, 0x11u, 9u) ||
             x86_nxvm_board_pic_irq_source_is_asserted(board->shared_vadp->irq_source);
         failed |= !display_write_crtc(machine, 0x11u, 0x19u);

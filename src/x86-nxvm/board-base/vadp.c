@@ -3,14 +3,20 @@
 #include "x86-core/machine/port_interface.h"
 #include "x86-core/machine/memory_interface.h"
 
+static void video_drive_interrupt(t_vadp *adapter, lib_bool asserted)
+{
+    if (adapter->irq_source == LIB_NULL) return;
+    if (asserted) x86_nxvm_board_pic_irq_source_assert(adapter->irq_source);
+    else x86_nxvm_board_pic_irq_source_deassert(adapter->irq_source);
+}
+
 static void video_refresh_interrupt(t_vadp *adapter)
 {
     x86_video_bus_observation observation;
 
     if (adapter == LIB_NULL || !adapter->configured ||
         x86_video_observe_bus(adapter->chip, &observation) != LIB_STATUS_OK) return;
-    if (observation.vertical_interrupt) x86_nxvm_board_pic_irq_source_assert(adapter->irq_source);
-    else x86_nxvm_board_pic_irq_source_deassert(adapter->irq_source);
+    video_drive_interrupt(adapter, observation.vertical_interrupt);
 }
 
 lib_status x86_nxvm_board_vadp_create(x86_core_machine *machine, t_vadp **out_adapter)
@@ -47,10 +53,9 @@ void x86_nxvm_board_vadp_reset(t_vadp *adapter)
 
 void x86_nxvm_board_vadp_advance(t_vadp *adapter, lib_u64 ticks)
 {
-    if (adapter != LIB_NULL) {
-        x86_video_advance(adapter->chip, ticks);
-        video_refresh_interrupt(adapter);
-    }
+    if (adapter == LIB_NULL || adapter->chip == LIB_NULL) return;
+    const lib_bool asserted = x86_video_advance(adapter->chip, ticks);
+    if (adapter->configured) video_drive_interrupt(adapter, asserted);
 }
 
 void x86_nxvm_board_vadp_observe_snapshot(const t_vadp *adapter,
