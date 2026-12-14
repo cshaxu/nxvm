@@ -436,21 +436,20 @@ static lib_i32 composition_run_formats_app_opening(void)
 
 lib_i32 main(void)
 {
-    if (!composition_machine_failure_recovers(
-            COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE) ||
-        !composition_machine_failure_recovers(COMPOSITION_FAILURE_MACHINE_BIND) ||
-        !composition_destroy_before_compose() ||
-        !composition_destroy_unbinds_before_wrapper() ||
-        !composition_destroy_unbind_failure_recovers() ||
-        !composition_control_failure_recovers() ||
-        !composition_ui_failure_recovers(COMPOSITION_FAILURE_UI_CREATE) ||
-        !composition_ui_failure_recovers(COMPOSITION_FAILURE_UI_BIND) ||
-        !composition_destroy_failure_recovers() ||
-        !composition_initial_state_reports_enqueue_result() ||
-        !composition_machine_cleanup_failure_recovers() ||
-        !composition_ui_destroy_failure_consumes(LIB_FALSE) ||
-        !composition_ui_destroy_failure_consumes(LIB_TRUE) ||
-        !composition_run_formats_app_opening()) return 1;
+    lib_test_assert(composition_machine_failure_recovers(COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE));
+    lib_test_assert(composition_machine_failure_recovers(COMPOSITION_FAILURE_MACHINE_BIND));
+    lib_test_assert(composition_destroy_before_compose());
+    lib_test_assert(composition_destroy_unbinds_before_wrapper());
+    lib_test_assert(composition_destroy_unbind_failure_recovers());
+    lib_test_assert(composition_control_failure_recovers());
+    lib_test_assert(composition_ui_failure_recovers(COMPOSITION_FAILURE_UI_CREATE));
+    lib_test_assert(composition_ui_failure_recovers(COMPOSITION_FAILURE_UI_BIND));
+    lib_test_assert(composition_destroy_failure_recovers());
+    lib_test_assert(composition_initial_state_reports_enqueue_result());
+    lib_test_assert(composition_machine_cleanup_failure_recovers());
+    lib_test_assert(composition_ui_destroy_failure_consumes(LIB_FALSE));
+    lib_test_assert(composition_ui_destroy_failure_consumes(LIB_TRUE));
+    lib_test_assert(composition_run_formats_app_opening());
     lib_c_printf("APP-COMPOSITION-ATOMICITY:OK\n");
     return 0;
 }

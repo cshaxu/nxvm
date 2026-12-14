@@ -68,6 +68,8 @@ foreach(build IN ITEMS
     endif()
 endforeach()
 file(WRITE "${ownership_probe}/nested/tests.cmake" "")
+file(MAKE_DIRECTORY "${ownership_probe}/board-base")
+file(WRITE "${ownership_probe}/board-base/pic_fixture.h" "")
 foreach(header IN ITEMS x86-nxvm/board-base/pic_bus_interface.h ../board-base/pic_fixture.h)
     file(WRITE "${ownership_probe}/board-at/probe.c" "#include \"${header}\"\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOT=${ownership_probe}" -DTEST_LAYER=x86-nxvm

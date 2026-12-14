@@ -50,7 +50,7 @@ static lib_bool vme_control(void)
             .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CR4) |
                 X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS) |
                 X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX),
-            .values = {[X86_CORE_CPU_DEBUG_CR4] = UINT32_C(1) << bit,
+            .values = {[X86_CORE_CPU_DEBUG_CR4] = 1u << bit,
                 [X86_CORE_CPU_DEBUG_EFLAGS] = LIB_UINT32_MAX,
                 [X86_CORE_CPU_DEBUG_EAX] = 0x12345678u}
         };
@@ -62,7 +62,7 @@ static lib_bool vme_control(void)
                 LIB_STATUS_INVALID_ARGUMENT ||
             lib_memory_compare(&before, &fixture.cpu, sizeof(before)) != 0)
             return LIB_FALSE;
-        fixture.cpu.data.eax = UINT32_C(1) << bit;
+        fixture.cpu.data.eax = 1u << bit;
         if (!cpu_instruction_expect_real_fault(&fixture, code, sizeof(code), 13u) ||
             fixture.cpu.data.cr4 != 0u) return LIB_FALSE;
     }
@@ -99,7 +99,7 @@ static lib_bool vme_debug_flags(void)
     for (lib_u8 sample = 0u; sample < 34u; ++sample) {
         cpu_instruction_fixture fixture;
         lib_u32 observed;
-        const lib_u32 value = sample < 32u ? UINT32_C(1) << sample :
+        const lib_u32 value = sample < 32u ? 1u << sample :
             (sample == 32u ? 0u : LIB_UINT32_MAX);
         const x86_core_cpu_debug_register_patch patch = {
             .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
@@ -143,7 +143,7 @@ static lib_bool vme_expect_fault(cpu_instruction_fixture *fixture,
             fixture->memory + 0x468u, 8u);
     if (cpu_instruction_run(fixture, code, bytes, &after) != LIB_STATUS_OK ||
         fixture->fault.valid || !fixture->delivered_exception.valid ||
-        fixture->delivered_exception.exception_mask != (UINT32_C(1) << vector) ||
+        fixture->delivered_exception.exception_mask != (1u << vector) ||
         fixture->delivered_exception.exception_code != 0u ||
         fixture->delivered_exception.point.eip != 0u ||
         fixture->delivered_exception.eflags != before.data.eflags ||

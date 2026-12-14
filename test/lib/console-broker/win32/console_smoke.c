@@ -200,6 +200,79 @@ static void cooked_restore(void)
     lib_test_assert(console_broker_backend_deactivate(&b,&pending)==0 && !pending);
     lib_console_release(c);
 }
+static void check_display_restore(lib_win32_handle output)
+{
+    lib_win32_console_screen_buffer_infoex saved = { 0 };
+
+    saved.cbSize = sizeof(saved);
+    saved.dwSize = (lib_win32_coord){120,60};
+    saved.srWindow = (lib_win32_small_rect){0,0,119,29};
+    saved.dwCursorPosition = (lib_win32_coord){71,47};
+    const lib_win32_coord limits[] = {{120,30}, {80,25}};
+    limit_viewport = LIB_TRUE;
+    palette_set_ok = 1;
+    for (lib_size i = 0; i < sizeof(limits) / sizeof(limits[0]); ++i) {
+        buffer_size = (lib_win32_coord){20,10};
+        viewport = (lib_win32_small_rect){0,0,19,9};
+        viewport_limit = limits[i];
+        palette_metadata_received = LIB_FALSE;
+        native_cursor = (lib_win32_coord){0,0};
+        cursor_positions = 0u;
+        lib_test_assert(console_broker_apply_display(output, &saved, LIB_TRUE) == LIB_STATUS_OK);
+        lib_test_assert(palette_metadata_received);
+        lib_test_assert(cursor_positions == 1u && native_cursor.X == 71 && native_cursor.Y == 47);
+        lib_test_assert(palette_metadata_window.Left == 0 && palette_metadata_window.Top == 0 &&
+            palette_metadata_window.Right == 20 && palette_metadata_window.Bottom == 10);
+        lib_test_assert(buffer_size.X == 120 && buffer_size.Y == 60);
+        lib_test_assert(viewport.Left == 0 && viewport.Top == 0 &&
+            viewport.Right == limits[i].X - 1 && viewport.Bottom == limits[i].Y - 1);
+    }
+
+    /* Metadata success is not enough: hosts may silently retain a smaller
+     * backing buffer. Restore the saved buffer before cursor/viewport. */
+    buffer_size = (lib_win32_coord){20,10};
+    viewport = (lib_win32_small_rect){0,0,19,9};
+    viewport_limit = (lib_win32_coord){120,30};
+    palette_resize_after_set=LIB_TRUE;
+    palette_resize_size=(lib_win32_coord){120,29};
+    resize_attempts=0u;
+    native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
+    lib_test_assert(console_broker_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(resize_attempts==0u && cursor_positions==0u);
+    palette_resize_after_set=LIB_FALSE;
+
+    buffer_size = (lib_win32_coord){20,10};
+    viewport = (lib_win32_small_rect){0,0,19,9};
+    viewport_limit = (lib_win32_coord){120,30};
+    native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
+    cursor_ok=0;
+    lib_test_assert(console_broker_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(cursor_positions==1u && native_cursor.X==0 && native_cursor.Y==0);
+    lib_test_assert(viewport.Right==19 && viewport.Bottom==9);
+    cursor_ok=1;
+
+    buffer_size = (lib_win32_coord){20,10};
+    viewport = (lib_win32_small_rect){0,0,19,9};
+    viewport_limit = (lib_win32_coord){120,30};
+    fail_viewport_set = LIB_TRUE;
+    lib_test_assert(console_broker_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
+    lib_test_assert(viewport.Right==19 && viewport.Bottom==9);
+    fail_viewport_set = LIB_FALSE;
+    /* A successful viewport API may still resize the buffer. Reject a
+     * truncated handoff; do not resize again and claim content survived. */
+    viewport_resizes_buffer = LIB_TRUE;
+    resize_attempts = 0u;
+    lib_test_assert(console_broker_apply_display(output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
+    lib_test_assert(buffer_size.X==120 && buffer_size.Y==30 && resize_attempts==0u);
+    viewport_resizes_buffer = LIB_FALSE;
+    limit_viewport = LIB_FALSE;
+    buffer_size = (lib_win32_coord){80,30};
+    viewport = (lib_win32_small_rect){0,0,79,29};
+    palette_sets = 0u;
+    palette_set_ok = 0;
+}
+
 int main(void)
 {
     console_broker_backend b={0};
@@ -271,87 +344,7 @@ int main(void)
     console_broker_reader(&b);lib_test_assert(delivered==0);lib_win32_reset_event(stop);cancel_at=0;
     lib_test_assert(base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     lib_test_assert(base_sync_mutex_create(&b.transaction_lock)==LIB_STATUS_OK);b.output=(lib_win32_handle)1;
-    {
-        lib_win32_console_screen_buffer_infoex saved = { 0 };
-
-        saved.cbSize = sizeof(saved);
-        saved.dwSize = (lib_win32_coord){120,60};
-        saved.srWindow = (lib_win32_small_rect){0,0,119,29};
-        saved.dwCursorPosition = (lib_win32_coord){71,47};
-        buffer_size = (lib_win32_coord){20,10};
-        viewport = (lib_win32_small_rect){0,0,19,9};
-        limit_viewport = LIB_TRUE;
-        viewport_limit = (lib_win32_coord){120,30};
-        palette_set_ok = 1;
-        palette_metadata_received=LIB_FALSE;
-        native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
-        lib_test_assert(console_broker_apply_display(b.output,&saved,LIB_TRUE)==LIB_STATUS_OK);
-        lib_test_assert(palette_metadata_received);
-        lib_test_assert(cursor_positions==1u && native_cursor.X==71 && native_cursor.Y==47);
-        lib_test_assert(palette_metadata_window.Left==0 && palette_metadata_window.Top==0 &&
-            palette_metadata_window.Right==20 && palette_metadata_window.Bottom==10);
-        lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
-        lib_test_assert(viewport.Left==0 && viewport.Top==0 &&
-            viewport.Right==119 && viewport.Bottom==29);
-
-        buffer_size = (lib_win32_coord){20,10};
-        viewport = (lib_win32_small_rect){0,0,19,9};
-        viewport_limit = (lib_win32_coord){80,25};
-        palette_metadata_received=LIB_FALSE;
-        native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
-        lib_test_assert(console_broker_apply_display(b.output,&saved,LIB_TRUE)==LIB_STATUS_OK);
-        lib_test_assert(palette_metadata_received);
-        lib_test_assert(cursor_positions==1u && native_cursor.X==71 && native_cursor.Y==47);
-        lib_test_assert(palette_metadata_window.Left==0 && palette_metadata_window.Top==0 &&
-            palette_metadata_window.Right==20 && palette_metadata_window.Bottom==10);
-        lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
-        lib_test_assert(viewport.Left==0 && viewport.Top==0 &&
-            viewport.Right==79 && viewport.Bottom==24);
-
-        /* Metadata success is not enough: hosts may silently retain a smaller
-         * backing buffer. Restore the saved buffer before cursor/viewport. */
-        buffer_size = (lib_win32_coord){20,10};
-        viewport = (lib_win32_small_rect){0,0,19,9};
-        viewport_limit = (lib_win32_coord){120,30};
-        palette_resize_after_set=LIB_TRUE;
-        palette_resize_size=(lib_win32_coord){120,29};
-        resize_attempts=0u;
-        native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
-        lib_test_assert(console_broker_apply_display(b.output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
-        lib_test_assert(resize_attempts==0u && cursor_positions==0u);
-        palette_resize_after_set=LIB_FALSE;
-
-        buffer_size = (lib_win32_coord){20,10};
-        viewport = (lib_win32_small_rect){0,0,19,9};
-        viewport_limit = (lib_win32_coord){120,30};
-        native_cursor=(lib_win32_coord){0,0}; cursor_positions=0u;
-        cursor_ok=0;
-        lib_test_assert(console_broker_apply_display(b.output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
-        lib_test_assert(cursor_positions==1u && native_cursor.X==0 && native_cursor.Y==0);
-        lib_test_assert(viewport.Right==19 && viewport.Bottom==9);
-        cursor_ok=1;
-
-        buffer_size = (lib_win32_coord){20,10};
-        viewport = (lib_win32_small_rect){0,0,19,9};
-        viewport_limit = (lib_win32_coord){120,30};
-        fail_viewport_set = LIB_TRUE;
-        lib_test_assert(console_broker_apply_display(b.output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
-        lib_test_assert(buffer_size.X==120 && buffer_size.Y==60);
-        lib_test_assert(viewport.Right==19 && viewport.Bottom==9);
-        fail_viewport_set = LIB_FALSE;
-        /* A successful viewport API may still resize the buffer. Reject a
-         * truncated handoff; do not resize again and claim content survived. */
-        viewport_resizes_buffer = LIB_TRUE;
-        resize_attempts = 0u;
-        lib_test_assert(console_broker_apply_display(b.output,&saved,LIB_TRUE)==LIB_STATUS_IO_ERROR);
-        lib_test_assert(buffer_size.X==120 && buffer_size.Y==30 && resize_attempts==0u);
-        viewport_resizes_buffer = LIB_FALSE;
-        limit_viewport = LIB_FALSE;
-        buffer_size = (lib_win32_coord){80,30};
-        viewport = (lib_win32_small_rect){0,0,79,29};
-        palette_sets = 0u;
-        palette_set_ok = 0;
-    }
+    check_display_restore(b.output);
     f.columns=80;f.rows=25;f.text[0]=0x2588;f.palette[0]=1;
     f.cells_unchanged=LIB_TRUE; /* No prior native output still forces a write. */
     for(lib_i32 i=0;i<2;++i) lib_test_assert(console_broker_backend_write_text_frame_bound(&b,b.console,1,&f)==LIB_STATUS_OK);

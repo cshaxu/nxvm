@@ -176,7 +176,7 @@ static lib_bool fpu_sx_expect_exception(cpu_instruction_fixture *fixture,
     status = cpu_instruction_run(fixture, code, bytes, &after);
     if (status != LIB_STATUS_OK ||
         fixture->fault.valid || !fixture->delivered_exception.valid ||
-        fixture->delivered_exception.exception_mask != (UINT32_C(1) << vector) ||
+        fixture->delivered_exception.exception_mask != (1u << vector) ||
         fixture->delivered_exception.exception_code != 0u ||
         fixture->delivered_exception.point.eip != before.data.eip ||
         fixture->delivered_exception.eflags != before.data.eflags ||

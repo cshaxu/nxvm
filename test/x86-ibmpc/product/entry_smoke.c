@@ -109,8 +109,8 @@ lib_i32 main(void)
         created = destroyed = disposed = title_calls = status_calls = 0u;
         received_banner = LIB_NULL;
         if (x86_ibmpc_product_run(&definition) != (index == 0u ? 0 : 1)) return 2;
-        if (index == 1u && (created != 1u || destroyed != 1u)) return 3;
-        if (index != 1u && (created != 1u || destroyed != 0u)) return 4;
+        if (created != 1u) return 3;
+        if (destroyed != (index == 1u)) return 4;
         if (fixture.live) return 5;
         if (received_banner != definition.banner) return 6;
         if (disposed != 1u) return 7;

@@ -130,11 +130,9 @@ static lib_status emulator_machine_publish(emulator_machine *machine)
 static void emulator_machine_drain_input(emulator_machine *machine)
 {
     kvm_input_event event;
-    if (machine == LIB_NULL || machine->driver.deliver_input == LIB_NULL) return;
     if (emulator_machine_input_queue_pop(&machine->input_queue, &event)) {
         machine->driver.deliver_input(machine->driver.context, &event);
-        if (emulator_machine_input_queue_pending(&machine->input_queue) &&
-            machine->driver.request_wake != LIB_NULL) {
+        if (emulator_machine_input_queue_pending(&machine->input_queue)) {
             /* The driver uses this wake edge to schedule another safe host
              * callback; it is not a lifecycle stop request. */
             machine->driver.request_wake(machine->driver.context);

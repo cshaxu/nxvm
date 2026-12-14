@@ -20,17 +20,6 @@ static lib_win32_long_ptr LIB_WIN32_WINAPI context_pointer(lib_win32_hwnd window
 #include "lib/kvm-window/win32/component.c"
 
 #include "lib/kvm-base/input_interface.h"
-/* Isolate the leaf's message lifetime from the host keyboard layout. */
-static lib_bool fixture_scalar(lib_u32 scalar, base_key_input *out)
-{
-    if (scalar!='a' && scalar!='A') return LIB_FALSE;
-    *out=(base_key_input){.key='A',.scan_code=0x1e,
-        .modifiers=scalar=='A'?BASE_KEY_MODIFIER_SHIFT:0};
-    return LIB_TRUE;
-}
-#define base_keyboard_map_scalar fixture_scalar
-#include "lib/kvm-base/input.c"
-#undef base_keyboard_map_scalar
 
 typedef struct capture {
     kvm_input_event events[256];

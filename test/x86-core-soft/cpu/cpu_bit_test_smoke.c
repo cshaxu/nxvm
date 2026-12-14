@@ -267,7 +267,7 @@ static lib_bool bit_test_register_indices(x86_core_cpu_profile profile)
         t_cpu before, after;
         lib_u8 code[4] = {0u};
         lib_u8 bytes = 0u;
-        const lib_u32 bit = UINT32_C(1) << (indices[index] & (dword ? 31u : 15u));
+        const lib_u32 bit = 1u << (indices[index] & (dword ? 31u : 15u));
         lib_u32 original, expected;
 
         if (alias && value != 0u) continue;

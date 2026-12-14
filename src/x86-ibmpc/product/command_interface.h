@@ -62,6 +62,7 @@ typedef struct x86_ibmpc_product_command_context {
     x86_ibmpc_product_command_extensions extensions;
 } x86_ibmpc_product_command_context;
 
+lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_context *command);
 lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_context *, emulator_machine *,
     emulator_session_display,
     const x86_ibmpc_product_command_extensions *);

@@ -8,15 +8,18 @@ static kvm_frame_exchange *frames;
 #include "../../fixtures/lifetime.h"
 
 static lib_win32_handle asleep;
-static base_sync_event *rejected_wake;
 static base_sync_event *held_worker;
 static lib_bool reject_attach;
 static lib_u32 attempts, retired, failures, joins;
 static lib_status (*real_signal)(base_sync_event *) = base_sync_event_signal;
 static lib_status (*real_set_event_sink)(lib_console *, lib_console_event_sink, void *) =
     lib_console_set_event_sink;
-static lib_status reject_signal(base_sync_event *event)
-{ if(event==rejected_wake) { ++attempts; return LIB_STATUS_IO_ERROR; } return real_signal(event); }
+static lib_status reject_notify(void *context)
+{
+    lib_test_assert(context != LIB_NULL);
+    ++attempts;
+    return LIB_STATUS_IO_ERROR;
+}
 static lib_status reject_event_sink(lib_console *console,
     lib_console_event_sink sink, void *context)
 {
@@ -25,9 +28,6 @@ static lib_status reject_event_sink(lib_console *console,
 }
 static lib_win32_bool (LIB_WIN32_WINAPI *signal_asleep)(lib_win32_handle) = lib_win32_set_event;
 static lib_win32_dword (LIB_WIN32_WINAPI *wait_for_signal)(lib_win32_handle,lib_win32_dword) = lib_win32_wait_for_single_object;
-#define base_sync_event_signal reject_signal
-#include "lib/kvm-base/mailbox.c"
-#undef base_sync_event_signal
 static base_sync_wait_result observed_wait_any(base_sync_event *const *events,
     lib_u32 count, const base_sync_task *task, lib_u32 timeout, lib_u32 *index)
 {
@@ -60,6 +60,7 @@ static lib_win32_bool LIB_WIN32_WINAPI close_worker_handle(lib_win32_handle work
 #define base_sync_wait_any observed_wait_any
 #define lib_console_set_event_sink reject_event_sink
 #define base_sync_event_signal terminal_signal
+#include "lib/kvm-console/worker.c"
 #include "lib/kvm-console/win32/component.c"
 #undef base_sync_event_signal
 #undef base_sync_wait_any
@@ -91,8 +92,8 @@ int main(int argc, char **argv)
         attempts=retired=failures=joins=0;
         o.input_sink=input; o.failure_sink=failure;
         lib_test_assert(kvm_console_create(&c,&o)==LIB_STATUS_OK);
-        rejected_wake=c->base.mailboxes.wake;
         lib_test_assert(wait_for_signal(asleep,3000)==LIB_WIN32_WAIT_OBJECT_0);
+        c->base.mailboxes.notify = reject_notify;
         if(mode==0) lib_test_assert(kvm_component_request_stop(&c->base)==LIB_STATUS_OK);
         if(mode==1) {
             kvm_component_control title={.kind=42u};
@@ -114,7 +115,6 @@ int main(int argc, char **argv)
          * notification, so destroy waits for real retirement and frees once. */
         lib_test_assert(kvm_console_destroy(c)==LIB_STATUS_OK);
         lib_test_assert(joins==1 && retired==1 && failures==1);
-        rejected_wake=LIB_NULL;
         lib_win32_close_handle(asleep);
     }
     {
@@ -122,7 +122,6 @@ int main(int argc, char **argv)
         kvm_console *c = LIB_NULL;
         asleep = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
         lib_test_assert(asleep != LIB_NULL);
-        rejected_wake = LIB_NULL;
         reject_attach = LIB_TRUE;
         attempts = retired = failures = joins = 0u;
         lib_test_assert(kvm_console_create(&c, &o) == LIB_STATUS_IO_ERROR && c == LIB_NULL);

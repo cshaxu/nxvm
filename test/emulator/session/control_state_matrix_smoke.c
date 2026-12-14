@@ -133,6 +133,10 @@ static void test_stopped_restore_paused_does_not_create_window(void)
     emulator_session_state_note_runtime(&state, EMULATOR_SESSION_MACHINE_RUNNING);
     lib_test_assert(emulator_session_state_take_action(&state) ==
         EMULATOR_UI_ACTION_CREATE_WINDOW);
+    emulator_session_state_note_window(&state, LIB_FALSE);
+    lib_test_assert(state.in_flight == EMULATOR_UI_ACTION_CREATE_WINDOW);
+    emulator_session_state_note_window(&state, LIB_TRUE);
+    lib_test_assert(state.in_flight == EMULATOR_UI_ACTION_NONE);
 }
 
 static void test_nonrunning_missing_window_never_creates(void)

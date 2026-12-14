@@ -381,11 +381,11 @@ static lib_bool imul_test_dword_byte_extremes(x86_core_cpu_profile profile)
     for (alias = 0u; alias < (memory ? 1u : 2u); ++alias) {
         const lib_u32 source = sources[source_index];
         const lib_i64 signed_source = source & 0x80000000u ?
-            (lib_i64)source - INT64_C(4294967296) : (lib_i64)source;
+            (lib_i64)source - 4294967296ll : (lib_i64)source;
         const lib_i64 product = signed_source * multipliers[multiplier_index];
         const lib_u32 expected = (lib_u32)product;
-        const lib_bool overflow = product < -INT64_C(2147483648) ||
-            product > INT64_C(2147483647);
+        const lib_bool overflow = product < -2147483648ll ||
+            product > 2147483647ll;
         lib_u8 code[8] = {0x66u, 0x6bu};
         lib_u8 bytes = 2u;
         cpu_instruction_fixture state;

@@ -33,6 +33,7 @@ static base_sync_wait_result retirement_wait_any(base_sync_event *const *events,
 }
 /* Compile the production worker; only its wait result is controllable. */
 #define base_sync_wait_any retirement_wait_any
+#include "lib/kvm-console/worker.c"
 #include "lib/kvm-console/win32/component.c"
 #undef base_sync_wait_any
 
@@ -435,6 +436,14 @@ static lib_status capture_characters(void *opaque, const lib_console_text_frame 
     return LIB_STATUS_OK;
 }
 
+static void check_frame_change(kvm_console *console, kvm_console_text_frame *frame,
+    kvm_console_text_frame *previous, lib_console_text_frame *captured)
+{
+    lib_test_assert(kvm_console_publish_text_frame(console, frame, previous) == LIB_STATUS_OK);
+    lib_test_assert(!captured->cells_unchanged);
+    lib_test_assert(test_console_frame_copy(frame, previous) == LIB_STATUS_OK);
+}
+
 static void check_character_banks(void)
 {
     kvm_console console = { 0 };
@@ -493,19 +502,21 @@ static void check_character_banks(void)
     lib_test_assert(test_console_frame_copy(&previous, &frame) == LIB_STATUS_OK);
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &previous) == LIB_STATUS_OK);
     lib_test_assert(captured.cells_unchanged);
-    for (lib_u32 field = 0u; field < 7u; ++field) {
-        lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);
-        if (field == 0u) frame.base.cells[3999].foreground ^= 1u;
-        if (field == 1u) frame.base.cells[3999].background ^= 1u;
-        if (field == 2u) frame.characters->secondary[67] = 'X';
-        if (field == 3u) frame.base.cells[3999].glyph_bank = 0u;
-        if (field == 4u) frame.base.text_rows = 25u;
-        if (field == 5u) frame.base.text_columns = 40u;
-        if (field == 6u) frame.base.cells[3999].underline = 1u;
-        lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &previous) == LIB_STATUS_OK);
-        lib_test_assert(!captured.cells_unchanged);
-    }
     lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);
+    frame.base.cells[3999].foreground ^= 1u;
+    check_frame_change(&console, &frame, &previous, &captured);
+    frame.base.cells[3999].background ^= 1u;
+    check_frame_change(&console, &frame, &previous, &captured);
+    frame.characters->secondary[67] = 'X';
+    check_frame_change(&console, &frame, &previous, &captured);
+    frame.base.cells[3999].glyph_bank = 0u;
+    check_frame_change(&console, &frame, &previous, &captured);
+    frame.base.text_rows = 25u;
+    check_frame_change(&console, &frame, &previous, &captured);
+    frame.base.text_columns = 40u;
+    check_frame_change(&console, &frame, &previous, &captured);
+    frame.base.cells[3999].underline = 1u;
+    check_frame_change(&console, &frame, &previous, &captured);
     frame.base.cells[0].underline = 1u;
     frame.base.underline_row = 1u;
     lib_test_assert(kvm_console_publish_text_frame(&console, &frame, &previous) == LIB_STATUS_OK);
@@ -556,16 +567,21 @@ static void check_character_banks(void)
     }
     lib_test_assert(test_console_frame_copy(&frame, &previous) == LIB_STATUS_OK);
     /* KVM scanlines are normalized before the independent Console boundary. */
-    const struct { lib_u32 height, top, bottom; lib_bool visible; lib_u32 out_top, out_bottom; } cases[] = {
-        {0,14,15,LIB_TRUE,14,15}, {16,20,21,LIB_FALSE,0,0}, {16,14,31,LIB_TRUE,14,15},
-        {16,4,7,LIB_TRUE,4,7}, {8,7,255,LIB_TRUE,7,7}, {16,9,8,LIB_TRUE,1,0},
-        {512,9,8,LIB_TRUE,1,0}, {16,0,15,LIB_TRUE,1,0}
+    const struct {
+        lib_u32 height;
+        kvm_text_cursor_span span;
+        lib_bool visible;
+        lib_u32 out_top, out_bottom;
+    } cases[] = {
+        {0, {14, 2}, LIB_TRUE, 14, 15}, {16, {20, 2}, LIB_FALSE, 0, 0},
+        {16, {14, 18}, LIB_TRUE, 14, 15}, {16, {4, 4}, LIB_TRUE, 4, 7},
+        {8, {7, 249}, LIB_TRUE, 7, 7}, {16, {0, LIB_UINT32_MAX}, LIB_TRUE, 1, 0},
+        {512, {0, LIB_UINT32_MAX}, LIB_TRUE, 1, 0}, {16, {0, 16}, LIB_TRUE, 1, 0},
+        {16, {0, 0}, LIB_FALSE, 0, 0}
     };
     for (lib_u32 i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
         frame.base.font_height = cases[i].height;
-        frame.base.cursor[0] = cases[i].bottom < cases[i].top ?
-            (kvm_text_cursor_span){0u, LIB_UINT32_MAX} :
-            (kvm_text_cursor_span){cases[i].top, cases[i].bottom - cases[i].top + 1u};
+        frame.base.cursor[0] = cases[i].span;
         frame.base.cursor_mode = KVM_CURSOR_SOURCE;
         frame.base.cursor_phase = LIB_FALSE;
         lib_test_assert(kvm_console_publish_text_frame(&console, &frame, LIB_NULL) == LIB_STATUS_OK);

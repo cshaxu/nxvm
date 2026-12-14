@@ -241,7 +241,7 @@ static inline lib_bool cpu_instruction_expect_real_fault(cpu_instruction_fixture
     const lib_u16 vector[] = {0x0100u, 0u};
     lib_u16 frame[3] = {0};
     const x86_core_cpu_profile profile = state->execution.cpu_profile;
-    const lib_u32 exception = UINT32_C(1) << id;
+    const lib_u32 exception = 1u << id;
     const lib_u32 writes = state->writes;
 
     before = state->cpu;

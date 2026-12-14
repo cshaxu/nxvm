@@ -49,5 +49,10 @@ lib_status kvm_window_freeze(kvm_window *window);
  * does not request focus again. Activation remains subject to host policy. */
 lib_status kvm_window_unfreeze(kvm_window *window);
 lib_status kvm_window_release_mouse(kvm_window *window);
+/* Enqueue a FIFO acknowledgement. After prior controls and consumption of
+ * the latest pending frame, the input sink receives KVM_EVENT_WINDOW_ACK.
+ * This does not wait for paint. Frames may coalesce. Match requests in
+ * order and stop waiting on failure or retirement. */
+lib_status kvm_window_request_ack(kvm_window *window);
 
 #endif

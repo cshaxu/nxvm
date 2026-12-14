@@ -3,6 +3,7 @@
 `types` is the root component. It provides scalar aliases, generic status
 values, portable atomic helpers, and one-to-one C-runtime or SDK vocabulary
 wrappers.
+Only `scalar.h` declares raw fixed-width and pointer-width integer types.
 Project input-domain definitions belong to Base, even when multiple components
 use them; Types retains only their underlying scalar and native SDK vocabulary.
 Every other component may depend on it; it has no component dependency,

@@ -45,6 +45,10 @@ int main(void)
     CHECK(lib_memory_compare(overlap, "aabcd", 6u) == 0);
     CHECK(lib_memory_move(overlap, overlap + 1, 4u) == overlap);
     CHECK(lib_memory_compare(overlap, "abcdd", 6u) == 0);
+    CHECK(lib_memory_compare("a", "z", 1u) == -1);
+    CHECK(lib_memory_compare("z", "a", 1u) == 1);
+    CHECK(lib_text_compare("a", "z") == -1);
+    CHECK(lib_text_compare("z", "a") == 1);
     CHECK(lib_text_compare_n("abc", "abd", 2u) == 0);
     CHECK(lib_text_compare_n("abc", "abd", 3u) == -1);
     CHECK(lib_text_compare_n("abd", "abc", 3u) == 1);
@@ -61,10 +65,13 @@ int main(void)
     CHECK(lib_text_token(LIB_NULL, ",;") == LIB_NULL);
     CHECK(lib_pointer_to_uptr(bytes) != 0u);
     CHECK(lib_uptr_to_pointer(lib_pointer_to_uptr(bytes)) == bytes);
-    CHECK(LIB_STATUS_OK == 0 && LIB_STATUS_INVALID_ARGUMENT == 1 &&
-        LIB_STATUS_INVALID_STATE == 2 && LIB_STATUS_UNSUPPORTED == 3 &&
-        LIB_STATUS_NO_MEMORY == 4 && LIB_STATUS_IO_ERROR == 5 &&
-        LIB_STATUS_INTERNAL_ERROR == 6 && LIB_STATUS_LIMIT_EXCEEDED == 7);
+    const lib_status statuses[] = {
+        LIB_STATUS_OK, LIB_STATUS_INVALID_ARGUMENT, LIB_STATUS_INVALID_STATE,
+        LIB_STATUS_UNSUPPORTED, LIB_STATUS_NO_MEMORY, LIB_STATUS_IO_ERROR,
+        LIB_STATUS_INTERNAL_ERROR, LIB_STATUS_LIMIT_EXCEEDED
+    };
+    for (lib_size i = 0; i < sizeof(statuses) / sizeof(statuses[0]); ++i)
+        CHECK(statuses[i] == (lib_status)i);
 
     CHECK(!lib_atomic_flag_test_and_set_explicit(&lock, LIB_MEMORY_ORDER_ACQUIRE));
     CHECK(lib_atomic_flag_test_and_set_explicit(&lock, LIB_MEMORY_ORDER_ACQUIRE));

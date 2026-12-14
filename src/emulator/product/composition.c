@@ -171,7 +171,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     emulator_product *product = LIB_NULL;
     emulator_session_options session_options = {0};
     emulator_ui_options ui_options = {0};
-    lib_status status = LIB_STATUS_OK;
+    lib_status status;
     lib_status destroy_status;
 
     if (definition == LIB_NULL || definition->banner == LIB_NULL ||
@@ -202,5 +202,5 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         destroy_status = emulator_product_destroy(product);
     else
         destroy_status = definition->machine.destroy(definition->machine.machine);
-    return status == LIB_STATUS_OK && destroy_status == LIB_STATUS_OK ? 0 : 1;
+    return status != LIB_STATUS_OK || destroy_status != LIB_STATUS_OK;
 }

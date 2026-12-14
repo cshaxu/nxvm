@@ -9,17 +9,6 @@ static void *test_reallocate(void *memory, lib_size size)
 #undef lib_reallocate
 
 #include "lib/kvm-base/input_interface.h"
-/* Deterministic layout: synthesis tests must not depend on the host session. */
-static lib_bool map_test_scalar(lib_u32 scalar, base_key_input *out)
-{
-    if (scalar != 'a' && scalar != 'A') return LIB_FALSE;
-    *out = (base_key_input){.key = 'A', .scan_code = 0x1e,
-        .modifiers = scalar == 'A' ? BASE_KEY_MODIFIER_SHIFT : 0};
-    return LIB_TRUE;
-}
-#define base_keyboard_map_scalar map_test_scalar
-#include "lib/kvm-base/input.c"
-#undef base_keyboard_map_scalar
 
 typedef struct capture {
     kvm_input_event events[256];

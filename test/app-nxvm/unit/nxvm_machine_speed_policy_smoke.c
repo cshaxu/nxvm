@@ -13,10 +13,10 @@ static lib_i32 verify_ratio_compare(void)
     return x86_nxvm_machine_pacing_ratio_compare(1u, 2u, 2u, 3u) >= 0 ||
         x86_nxvm_machine_pacing_ratio_compare(2u, 3u, 1u, 2u) <= 0 ||
         x86_nxvm_machine_pacing_ratio_compare(7u, 11u, 14u, 22u) != 0 ||
-        x86_nxvm_machine_pacing_ratio_compare(UINT64_MAX - 1u, UINT64_MAX,
-            UINT64_MAX - 2u, UINT64_MAX - 1u) <= 0 ||
-        x86_nxvm_machine_pacing_ratio_compare(UINT64_MAX - 2u, UINT64_MAX - 1u,
-            UINT64_MAX - 1u, UINT64_MAX) >= 0;
+        x86_nxvm_machine_pacing_ratio_compare(LIB_UINT64_MAX - 1u, LIB_UINT64_MAX,
+            LIB_UINT64_MAX - 2u, LIB_UINT64_MAX - 1u) <= 0 ||
+        x86_nxvm_machine_pacing_ratio_compare(LIB_UINT64_MAX - 2u, LIB_UINT64_MAX - 1u,
+            LIB_UINT64_MAX - 1u, LIB_UINT64_MAX) >= 0;
 }
 
 static lib_i32 verify_wait_speed(x86_nxvm_machine *session, x86_nxvm_machine_speed speed)

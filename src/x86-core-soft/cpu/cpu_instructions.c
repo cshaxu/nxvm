@@ -6044,9 +6044,9 @@ _______todo _e_except_n(x86_core_cpu_execution_context *context, lib_u8 exid, li
     /* Fault images set RF; the rollback checkpoint and trap images do not.
      * Gate entry clears live RF, while task entry loads the incoming TSS. */
     if (cpu_profile_has_32bit_architecture(context->cpu_profile) &&
-        X86_CPU_BIT_IS_SET(instruction_state.data.except, UINT32_C(1) << exid) &&
+        X86_CPU_BIT_IS_SET(instruction_state.data.except, 1u << exid) &&
         exid != 0x08u && exid != 0x09u) _SetEFLAGS_RF;
-    instruction_state.data.except &= ~(UINT32_C(1) << exid);
+    instruction_state.data.except &= ~(1u << exid);
     if (!_GetCR0_PE)
     {
         CPU_TRACE_BLOCK_BEGIN("Real");
@@ -16230,7 +16230,7 @@ static void _a_shld(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_
             instruction_state.data.result = instruction_state.data.opr1;
             flagcf = !!X86_CPU_GET_MSB_16(instruction_state.data.result);
             X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(UINT64_C(1) << (bit - count))));
+                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (bit - count))));
             instruction_state.data.result = X86_CPU_MASK_U16(
                 (instruction_state.data.opr1 << count) | (instruction_state.data.opr2 >> (bit - count)));
             if (count == 1)
@@ -16248,7 +16248,7 @@ static void _a_shld(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_
             instruction_state.data.result = instruction_state.data.opr1;
             flagcf = !!X86_CPU_GET_MSB_32(instruction_state.data.result);
             X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(UINT64_C(1) << (bit - count))));
+                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (bit - count))));
             instruction_state.data.result = X86_CPU_MASK_U32(
                 (instruction_state.data.opr1 << count) | (instruction_state.data.opr2 >> (bit - count)));
             if (count == 1)
@@ -16306,7 +16306,7 @@ static void _a_shrd(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_
             instruction_state.data.result = instruction_state.data.opr1;
             flagcf = !!X86_CPU_GET_MSB_16(instruction_state.data.result);
             X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(UINT64_C(1) << (count - 1))));
+                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (count - 1))));
             instruction_state.data.result = X86_CPU_MASK_U16(
                 (instruction_state.data.opr1 >> count) | (instruction_state.data.opr2 << (bit - count)));
             if (count == 1)
@@ -16324,7 +16324,7 @@ static void _a_shrd(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_
             instruction_state.data.result = instruction_state.data.opr1;
             flagcf = !!X86_CPU_GET_MSB_32(instruction_state.data.result);
             X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(UINT64_C(1) << (count - 1))));
+                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (count - 1))));
             instruction_state.data.result = X86_CPU_MASK_U32(
                 (instruction_state.data.opr1 >> count) | (instruction_state.data.opr2 << (bit - count)));
             if (count == 1)
@@ -18424,7 +18424,7 @@ static lib_u8 _e_exception_vector(x86_core_cpu_execution_context *context,
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
         exception == VCPUINS_EXCEPT_UD) return 0xffu;
     for (vector = 0u; vector <= 17u; ++vector) {
-        if (exception != (UINT32_C(1) << vector)) continue;
+        if (exception != (1u << vector)) continue;
         /* Earlier chips have no protected-mode delivery or vectors 8-16,
          * except the 8087 WAIT-error interface, which reports #MF through
          * the real-mode vector-16 table.  A strict unsupported-op diagnostic

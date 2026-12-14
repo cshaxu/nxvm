@@ -20,7 +20,7 @@ static void hash_bytes(lib_u64 *hash, const void *data, lib_size count)
 {
     const lib_u8 *bytes = data;
     for (lib_size index = 0u; index < count; ++index)
-        *hash = (*hash ^ bytes[index]) * UINT64_C(1099511628211);
+        *hash = (*hash ^ bytes[index]) * 1099511628211ull;
 }
 
 static lib_status hash_state(void *context, const lib_u8 *bytes, lib_size count)
@@ -62,9 +62,9 @@ static lib_status measure_round(const lib_u8 *rom, lib_size rom_size,
     lib_i32 samples[CORE_APU_SAMPLE_CAPACITY];
 
     *result = (performance_result) {
-        .frame_hash = UINT64_C(14695981039346656037),
-        .audio_hash = UINT64_C(14695981039346656037),
-        .state_hash = UINT64_C(14695981039346656037)
+        .frame_hash = 14695981039346656037ull,
+        .audio_hash = 14695981039346656037ull,
+        .state_hash = 14695981039346656037ull
     };
     status = core_machine_create(&machine, rom, rom_size,
         &(core_machine_options){.initial_ram_byte = 0u});
@@ -159,7 +159,7 @@ static int measure_conversion(lib_bool text)
                     (lib_u16)(0x800du | ((index & 7u) << 6u));
         for (lib_u32 round = 0u; round < PERF_ROUNDS; ++round) {
             lib_u64 begin, end, frequency, rate;
-            lib_u64 hash = UINT64_C(14695981039346656037);
+            lib_u64 hash = 14695981039346656037ull;
             if (clock_read(&begin, &frequency) != LIB_STATUS_OK) goto failure;
             for (lib_u32 number = 0u; number < 240u; ++number) {
                 ++machine->ppu.frame_revision;

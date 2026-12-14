@@ -36,7 +36,8 @@ set(PROJECT_ARTIFACT_ARCHITECTURE "${project_artifact_architecture}")
 
 add_subdirectory(test/tools)
 if(NOT WIN32)
-    add_compile_definitions(_POSIX_C_SOURCE=200809L _DEFAULT_SOURCE=1)
+    # Match the empty feature macro in the xasm32 bounds fixture.
+    add_compile_definitions(_POSIX_C_SOURCE=200809L _DEFAULT_SOURCE=)
 endif()
 
 option(REPOSITORY_BUILD_NXVM "Configure NXVM product targets" ON)
@@ -83,7 +84,7 @@ endif()
 add_subdirectory(test/x86-core-soft)
 
 # The native capture fixture needs its existing larger stack.
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_link_options(lib-test-kvm-window-win32-kvm_window_capture_contract PRIVATE
         -Wl,--stack,8388608)
 elseif(MSVC)

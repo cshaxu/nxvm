@@ -887,564 +887,47 @@ static t_aasm_token gettoken(aasm32_context *aasmContext, char *str)
             XASM32_TRACE_BLOCK_END;
             break;
         case STATE_NUM1:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM1)");
-            switch (tokch)
-            {
-            case '0':
-                tokimm = (tokimm << 4) | 0x0;
-                state = STATE_NUM2;
-                break;
-            case '1':
-                tokimm = (tokimm << 4) | 0x1;
-                state = STATE_NUM2;
-                break;
-            case '2':
-                tokimm = (tokimm << 4) | 0x2;
-                state = STATE_NUM2;
-                break;
-            case '3':
-                tokimm = (tokimm << 4) | 0x3;
-                state = STATE_NUM2;
-                break;
-            case '4':
-                tokimm = (tokimm << 4) | 0x4;
-                state = STATE_NUM2;
-                break;
-            case '5':
-                tokimm = (tokimm << 4) | 0x5;
-                state = STATE_NUM2;
-                break;
-            case '6':
-                tokimm = (tokimm << 4) | 0x6;
-                state = STATE_NUM2;
-                break;
-            case '7':
-                tokimm = (tokimm << 4) | 0x7;
-                state = STATE_NUM2;
-                break;
-            case '8':
-                tokimm = (tokimm << 4) | 0x8;
-                state = STATE_NUM2;
-                break;
-            case '9':
-                tokimm = (tokimm << 4) | 0x9;
-                state = STATE_NUM2;
-                break;
-            case 'a':
-                tokimm = (tokimm << 4) | 0xa;
-                state = STATE_NUM2;
-                break;
-            case 'b':
-                tokimm = (tokimm << 4) | 0xb;
-                state = STATE_NUM2;
-                break;
-            case 'c':
-                tokimm = (tokimm << 4) | 0xc;
-                state = STATE_NUM2;
-                break;
-            case 'd':
-                tokimm = (tokimm << 4) | 0xd;
-                state = STATE_NUM2;
-                break;
-            case 'e':
-                tokimm = (tokimm << 4) | 0xe;
-                state = STATE_NUM2;
-                break;
-            case 'f':
-                tokimm = (tokimm << 4) | 0xf;
-                state = STATE_NUM2;
-                break;
-            default:
-                tokptr--;
-                _sert_;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
         case STATE_NUM2:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM2)");
-            switch (tokch)
-            {
-            case '0':
-                tokimm = (tokimm << 4) | 0x0;
-                state = STATE_NUM3;
-                break;
-            case '1':
-                tokimm = (tokimm << 4) | 0x1;
-                state = STATE_NUM3;
-                break;
-            case '2':
-                tokimm = (tokimm << 4) | 0x2;
-                state = STATE_NUM3;
-                break;
-            case '3':
-                tokimm = (tokimm << 4) | 0x3;
-                state = STATE_NUM3;
-                break;
-            case '4':
-                tokimm = (tokimm << 4) | 0x4;
-                state = STATE_NUM3;
-                break;
-            case '5':
-                tokimm = (tokimm << 4) | 0x5;
-                state = STATE_NUM3;
-                break;
-            case '6':
-                tokimm = (tokimm << 4) | 0x6;
-                state = STATE_NUM3;
-                break;
-            case '7':
-                tokimm = (tokimm << 4) | 0x7;
-                state = STATE_NUM3;
-                break;
-            case '8':
-                tokimm = (tokimm << 4) | 0x8;
-                state = STATE_NUM3;
-                break;
-            case '9':
-                tokimm = (tokimm << 4) | 0x9;
-                state = STATE_NUM3;
-                break;
-            case 'a':
-                tokimm = (tokimm << 4) | 0xa;
-                state = STATE_NUM3;
-                break;
-            case 'b':
-                tokimm = (tokimm << 4) | 0xb;
-                state = STATE_NUM3;
-                break;
-            case 'c':
-                tokimm = (tokimm << 4) | 0xc;
-                state = STATE_NUM3;
-                break;
-            case 'd':
-                tokimm = (tokimm << 4) | 0xd;
-                state = STATE_NUM3;
-                break;
-            case 'e':
-                tokimm = (tokimm << 4) | 0xe;
-                state = STATE_NUM3;
-                break;
-            case 'f':
-                tokimm = (tokimm << 4) | 0xf;
-                state = STATE_NUM3;
-                break;
-            default:
-                tokptr--;
-                tokimm8 = (lib_u8)tokimm;
-                take(TOKEN_IMM8);
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
         case STATE_NUM3:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM3)");
-            switch (tokch)
-            {
-            case '0':
-                tokimm = (tokimm << 4) | 0x0;
-                state = STATE_NUM4;
-                break;
-            case '1':
-                tokimm = (tokimm << 4) | 0x1;
-                state = STATE_NUM4;
-                break;
-            case '2':
-                tokimm = (tokimm << 4) | 0x2;
-                state = STATE_NUM4;
-                break;
-            case '3':
-                tokimm = (tokimm << 4) | 0x3;
-                state = STATE_NUM4;
-                break;
-            case '4':
-                tokimm = (tokimm << 4) | 0x4;
-                state = STATE_NUM4;
-                break;
-            case '5':
-                tokimm = (tokimm << 4) | 0x5;
-                state = STATE_NUM4;
-                break;
-            case '6':
-                tokimm = (tokimm << 4) | 0x6;
-                state = STATE_NUM4;
-                break;
-            case '7':
-                tokimm = (tokimm << 4) | 0x7;
-                state = STATE_NUM4;
-                break;
-            case '8':
-                tokimm = (tokimm << 4) | 0x8;
-                state = STATE_NUM4;
-                break;
-            case '9':
-                tokimm = (tokimm << 4) | 0x9;
-                state = STATE_NUM4;
-                break;
-            case 'a':
-                tokimm = (tokimm << 4) | 0xa;
-                state = STATE_NUM4;
-                break;
-            case 'b':
-                tokimm = (tokimm << 4) | 0xb;
-                state = STATE_NUM4;
-                break;
-            case 'c':
-                tokimm = (tokimm << 4) | 0xc;
-                state = STATE_NUM4;
-                break;
-            case 'd':
-                tokimm = (tokimm << 4) | 0xd;
-                state = STATE_NUM4;
-                break;
-            case 'e':
-                tokimm = (tokimm << 4) | 0xe;
-                state = STATE_NUM4;
-                break;
-            case 'f':
-                tokimm = (tokimm << 4) | 0xf;
-                state = STATE_NUM4;
-                break;
-            default:
-                tokptr--;
-                _sert_;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
         case STATE_NUM4:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM4)");
-            switch (tokch)
-            {
-            case '0':
-                tokimm = (tokimm << 4) | 0x0;
-                state = STATE_NUM5;
-                break;
-            case '1':
-                tokimm = (tokimm << 4) | 0x1;
-                state = STATE_NUM5;
-                break;
-            case '2':
-                tokimm = (tokimm << 4) | 0x2;
-                state = STATE_NUM5;
-                break;
-            case '3':
-                tokimm = (tokimm << 4) | 0x3;
-                state = STATE_NUM5;
-                break;
-            case '4':
-                tokimm = (tokimm << 4) | 0x4;
-                state = STATE_NUM5;
-                break;
-            case '5':
-                tokimm = (tokimm << 4) | 0x5;
-                state = STATE_NUM5;
-                break;
-            case '6':
-                tokimm = (tokimm << 4) | 0x6;
-                state = STATE_NUM5;
-                break;
-            case '7':
-                tokimm = (tokimm << 4) | 0x7;
-                state = STATE_NUM5;
-                break;
-            case '8':
-                tokimm = (tokimm << 4) | 0x8;
-                state = STATE_NUM5;
-                break;
-            case '9':
-                tokimm = (tokimm << 4) | 0x9;
-                state = STATE_NUM5;
-                break;
-            case 'a':
-                tokimm = (tokimm << 4) | 0xa;
-                state = STATE_NUM5;
-                break;
-            case 'b':
-                tokimm = (tokimm << 4) | 0xb;
-                state = STATE_NUM5;
-                break;
-            case 'c':
-                tokimm = (tokimm << 4) | 0xc;
-                state = STATE_NUM5;
-                break;
-            case 'd':
-                tokimm = (tokimm << 4) | 0xd;
-                state = STATE_NUM5;
-                break;
-            case 'e':
-                tokimm = (tokimm << 4) | 0xe;
-                state = STATE_NUM5;
-                break;
-            case 'f':
-                tokimm = (tokimm << 4) | 0xf;
-                state = STATE_NUM5;
-                break;
-            default:
-                tokptr--;
-                tokimm16 = (lib_u16)tokimm;
-                take(TOKEN_IMM16);
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
         case STATE_NUM5:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM5)");
-            switch (tokch)
-            {
-            case '0':
-                tokimm = (tokimm << 4) | 0x0;
-                state = STATE_NUM6;
-                break;
-            case '1':
-                tokimm = (tokimm << 4) | 0x1;
-                state = STATE_NUM6;
-                break;
-            case '2':
-                tokimm = (tokimm << 4) | 0x2;
-                state = STATE_NUM6;
-                break;
-            case '3':
-                tokimm = (tokimm << 4) | 0x3;
-                state = STATE_NUM6;
-                break;
-            case '4':
-                tokimm = (tokimm << 4) | 0x4;
-                state = STATE_NUM6;
-                break;
-            case '5':
-                tokimm = (tokimm << 4) | 0x5;
-                state = STATE_NUM6;
-                break;
-            case '6':
-                tokimm = (tokimm << 4) | 0x6;
-                state = STATE_NUM6;
-                break;
-            case '7':
-                tokimm = (tokimm << 4) | 0x7;
-                state = STATE_NUM6;
-                break;
-            case '8':
-                tokimm = (tokimm << 4) | 0x8;
-                state = STATE_NUM6;
-                break;
-            case '9':
-                tokimm = (tokimm << 4) | 0x9;
-                state = STATE_NUM6;
-                break;
-            case 'a':
-                tokimm = (tokimm << 4) | 0xa;
-                state = STATE_NUM6;
-                break;
-            case 'b':
-                tokimm = (tokimm << 4) | 0xb;
-                state = STATE_NUM6;
-                break;
-            case 'c':
-                tokimm = (tokimm << 4) | 0xc;
-                state = STATE_NUM6;
-                break;
-            case 'd':
-                tokimm = (tokimm << 4) | 0xd;
-                state = STATE_NUM6;
-                break;
-            case 'e':
-                tokimm = (tokimm << 4) | 0xe;
-                state = STATE_NUM6;
-                break;
-            case 'f':
-                tokimm = (tokimm << 4) | 0xf;
-                state = STATE_NUM6;
-                break;
-            default:
-                tokptr--;
-                _sert_;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
         case STATE_NUM6:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM6)");
-            switch (tokch)
-            {
-            case '0':
-                tokimm = (tokimm << 4) | 0x0;
-                state = STATE_NUM7;
-                break;
-            case '1':
-                tokimm = (tokimm << 4) | 0x1;
-                state = STATE_NUM7;
-                break;
-            case '2':
-                tokimm = (tokimm << 4) | 0x2;
-                state = STATE_NUM7;
-                break;
-            case '3':
-                tokimm = (tokimm << 4) | 0x3;
-                state = STATE_NUM7;
-                break;
-            case '4':
-                tokimm = (tokimm << 4) | 0x4;
-                state = STATE_NUM7;
-                break;
-            case '5':
-                tokimm = (tokimm << 4) | 0x5;
-                state = STATE_NUM7;
-                break;
-            case '6':
-                tokimm = (tokimm << 4) | 0x6;
-                state = STATE_NUM7;
-                break;
-            case '7':
-                tokimm = (tokimm << 4) | 0x7;
-                state = STATE_NUM7;
-                break;
-            case '8':
-                tokimm = (tokimm << 4) | 0x8;
-                state = STATE_NUM7;
-                break;
-            case '9':
-                tokimm = (tokimm << 4) | 0x9;
-                state = STATE_NUM7;
-                break;
-            case 'a':
-                tokimm = (tokimm << 4) | 0xa;
-                state = STATE_NUM7;
-                break;
-            case 'b':
-                tokimm = (tokimm << 4) | 0xb;
-                state = STATE_NUM7;
-                break;
-            case 'c':
-                tokimm = (tokimm << 4) | 0xc;
-                state = STATE_NUM7;
-                break;
-            case 'd':
-                tokimm = (tokimm << 4) | 0xd;
-                state = STATE_NUM7;
-                break;
-            case 'e':
-                tokimm = (tokimm << 4) | 0xe;
-                state = STATE_NUM7;
-                break;
-            case 'f':
-                tokimm = (tokimm << 4) | 0xf;
-                state = STATE_NUM7;
-                break;
-            default:
-                tokptr--;
-                _sert_;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
         case STATE_NUM7:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM7)");
-            switch (tokch)
-            {
-            case '0':
-                tokimm = (tokimm << 4) | 0x0;
-                state = STATE_NUM8;
-                break;
-            case '1':
-                tokimm = (tokimm << 4) | 0x1;
-                state = STATE_NUM8;
-                break;
-            case '2':
-                tokimm = (tokimm << 4) | 0x2;
-                state = STATE_NUM8;
-                break;
-            case '3':
-                tokimm = (tokimm << 4) | 0x3;
-                state = STATE_NUM8;
-                break;
-            case '4':
-                tokimm = (tokimm << 4) | 0x4;
-                state = STATE_NUM8;
-                break;
-            case '5':
-                tokimm = (tokimm << 4) | 0x5;
-                state = STATE_NUM8;
-                break;
-            case '6':
-                tokimm = (tokimm << 4) | 0x6;
-                state = STATE_NUM8;
-                break;
-            case '7':
-                tokimm = (tokimm << 4) | 0x7;
-                state = STATE_NUM8;
-                break;
-            case '8':
-                tokimm = (tokimm << 4) | 0x8;
-                state = STATE_NUM8;
-                break;
-            case '9':
-                tokimm = (tokimm << 4) | 0x9;
-                state = STATE_NUM8;
-                break;
-            case 'a':
-                tokimm = (tokimm << 4) | 0xa;
-                state = STATE_NUM8;
-                break;
-            case 'b':
-                tokimm = (tokimm << 4) | 0xb;
-                state = STATE_NUM8;
-                break;
-            case 'c':
-                tokimm = (tokimm << 4) | 0xc;
-                state = STATE_NUM8;
-                break;
-            case 'd':
-                tokimm = (tokimm << 4) | 0xd;
-                state = STATE_NUM8;
-                break;
-            case 'e':
-                tokimm = (tokimm << 4) | 0xe;
-                state = STATE_NUM8;
-                break;
-            case 'f':
-                tokimm = (tokimm << 4) | 0xf;
-                state = STATE_NUM8;
-                break;
-            default:
-                tokptr--;
-                _sert_;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
         case STATE_NUM8:
-            XASM32_TRACE_BLOCK_BEGIN("state(STATE_NUM8)");
-            switch (tokch)
-            {
-            case '0':
-            case '1':
-            case '2':
-            case '3':
-            case '4':
-            case '5':
-            case '6':
-            case '7':
-            case '8':
-            case '9':
-            case 'a':
-            case 'b':
-            case 'c':
-            case 'd':
-            case 'e':
-            case 'f':
+        {
+            /* The prefix states have already consumed one or more digits. */
+            lib_u32 digit;
+            if (tokch >= '0' && tokch <= '9')
+                digit = tokch - '0';
+            else if (tokch >= 'a' && tokch <= 'f')
+                digit = tokch - 'a' + 10u;
+            else {
                 tokptr--;
-                _sert_;
-                break;
-                break;
-            default:
-                tokptr--;
-                tokimm32 = (lib_u32)tokimm;
-                take(TOKEN_IMM32);
+                switch (state) {
+                case STATE_NUM2:
+                    tokimm8 = (lib_u8)tokimm;
+                    take(TOKEN_IMM8);
+                    break;
+                case STATE_NUM4:
+                    tokimm16 = (lib_u16)tokimm;
+                    take(TOKEN_IMM16);
+                    break;
+                case STATE_NUM8:
+                    tokimm32 = tokimm;
+                    take(TOKEN_IMM32);
+                    break;
+                default: _sert_;
+                }
                 break;
             }
-            XASM32_TRACE_BLOCK_END;
+            if (state == STATE_NUM8) {
+                tokptr--;
+                _sert_;
+            }
+            tokimm = (tokimm << 4) | digit;
+            ++state;
             break;
+        }
         case STATE_A:
             XASM32_TRACE_BLOCK_BEGIN("state(STATE_A)");
             switch (tokch)
@@ -9264,460 +8747,247 @@ static lib_bool is_space(aasm32_context *aasmContext, char c)
     (void)aasmContext;
     return (c == ' ' || c == '\t');
 }
-static lib_bool is_prefix(aasm32_context *aasmContext)
+typedef struct {
+    const char *name;
+    void (*emit)(aasm32_context *);
+    void (*emit_byte)(aasm32_context *, lib_u8);
+    lib_u8 parameter;
+    lib_bool prefix;
+} aasm32_rule;
+
+static const aasm32_rule *find_rule(const char *name)
 {
-    if (!lib_text_compare(rop, "es:") || !lib_text_compare(rop, "cs:") ||
-        !lib_text_compare(rop, "ss:") || !lib_text_compare(rop, "ds:") ||
-        !lib_text_compare(rop, "fs:") || !lib_text_compare(rop, "gs:") ||
-        !lib_text_compare(rop, "lock:") || !lib_text_compare(rop, "rep:") ||
-        !lib_text_compare(rop, "repne:") || !lib_text_compare(rop, "repnz:") ||
-        !lib_text_compare(rop, "repe:") || !lib_text_compare(rop, "repz:"))
-    {
-        return LIB_TRUE;
-    }
-    else
-    {
-        return LIB_FALSE;
-    }
+    static const aasm32_rule rules[] = {
+        { "add", .emit = ADD },
+        { "push", .emit = PUSH },
+        { "pop", .emit = POP },
+        { "or", .emit = OR },
+        { "adc", .emit = ADC },
+        { "sbb", .emit = SBB },
+        { "and", .emit = AND },
+        { "es:", .emit = PREFIX_ES, .prefix = LIB_TRUE },
+        { "daa", .emit = DAA },
+        { "sub", .emit = SUB },
+        { "cs:", .emit = PREFIX_CS, .prefix = LIB_TRUE },
+        { "das", .emit = DAS },
+        { "xor", .emit = XOR },
+        { "ss:", .emit = PREFIX_SS, .prefix = LIB_TRUE },
+        { "aaa", .emit = AAA },
+        { "cmp", .emit = CMP },
+        { "ds:", .emit = PREFIX_DS, .prefix = LIB_TRUE },
+        { "aas", .emit = AAS },
+        { "inc", .emit = INC },
+        { "dec", .emit = DEC },
+        { "pusha", .emit_byte = PUSHA, .parameter = 2 },
+        { "pushad", .emit_byte = PUSHA, .parameter = 4 },
+        { "popa", .emit_byte = POPA, .parameter = 2 },
+        { "popad", .emit_byte = POPA, .parameter = 4 },
+        { "bound", .emit = BOUND },
+        { "arpl", .emit = ARPL_RM16_R16 },
+        { "fs:", .emit = PREFIX_FS, .prefix = LIB_TRUE },
+        { "gs:", .emit = PREFIX_GS, .prefix = LIB_TRUE },
+        { "op+:", .emit = PREFIX_OprSize },
+        { "az+:", .emit = PREFIX_AddrSize },
+        { "imul", .emit = IMUL },
+        { "ins", .emit = INS },
+        { "insb", .emit = INSB },
+        { "insw", .emit_byte = INSW, .parameter = 2 },
+        { "insd", .emit_byte = INSW, .parameter = 4 },
+        { "outs", .emit = OUTS },
+        { "outsb", .emit = OUTSB },
+        { "outsw", .emit_byte = OUTSW, .parameter = 2 },
+        { "outsd", .emit_byte = OUTSW, .parameter = 4 },
+        { "jo", .emit_byte = JCC_REL, .parameter = 0x70 },
+        { "jno", .emit_byte = JCC_REL, .parameter = 0x71 },
+        { "jb", .emit_byte = JCC_REL, .parameter = 0x72 },
+        { "jc", .emit_byte = JCC_REL, .parameter = 0x72 },
+        { "jnae", .emit_byte = JCC_REL, .parameter = 0x72 },
+        { "jae", .emit_byte = JCC_REL, .parameter = 0x73 },
+        { "jnb", .emit_byte = JCC_REL, .parameter = 0x73 },
+        { "jnc", .emit_byte = JCC_REL, .parameter = 0x73 },
+        { "je", .emit_byte = JCC_REL, .parameter = 0x74 },
+        { "jz", .emit_byte = JCC_REL, .parameter = 0x74 },
+        { "jne", .emit_byte = JCC_REL, .parameter = 0x75 },
+        { "jnz", .emit_byte = JCC_REL, .parameter = 0x75 },
+        { "jbe", .emit_byte = JCC_REL, .parameter = 0x76 },
+        { "jna", .emit_byte = JCC_REL, .parameter = 0x76 },
+        { "ja", .emit_byte = JCC_REL, .parameter = 0x77 },
+        { "jnbe", .emit_byte = JCC_REL, .parameter = 0x77 },
+        { "js", .emit_byte = JCC_REL, .parameter = 0x78 },
+        { "jns", .emit_byte = JCC_REL, .parameter = 0x79 },
+        { "jp", .emit_byte = JCC_REL, .parameter = 0x7a },
+        { "jpe", .emit_byte = JCC_REL, .parameter = 0x7a },
+        { "jnp", .emit_byte = JCC_REL, .parameter = 0x7b },
+        { "jpo", .emit_byte = JCC_REL, .parameter = 0x7b },
+        { "jl", .emit_byte = JCC_REL, .parameter = 0x7c },
+        { "jnge", .emit_byte = JCC_REL, .parameter = 0x7c },
+        { "jge", .emit_byte = JCC_REL, .parameter = 0x7d },
+        { "jnl", .emit_byte = JCC_REL, .parameter = 0x7d },
+        { "jle", .emit_byte = JCC_REL, .parameter = 0x7e },
+        { "jng", .emit_byte = JCC_REL, .parameter = 0x7e },
+        { "jg", .emit_byte = JCC_REL, .parameter = 0x7f },
+        { "jnle", .emit_byte = JCC_REL, .parameter = 0x7f },
+        { "test", .emit = TEST },
+        { "xchg", .emit = XCHG },
+        { "mov", .emit = MOV },
+        { "lea", .emit = LEA },
+        { "nop", .emit = NOP },
+        { "cbw", .emit_byte = CBW, .parameter = 2 },
+        { "cwde", .emit_byte = CBW, .parameter = 4 },
+        { "cwd", .emit_byte = CWD, .parameter = 2 },
+        { "cdq", .emit_byte = CWD, .parameter = 4 },
+        { "call", .emit = CALL },
+        { "wait", .emit = WAIT },
+        { "pushf", .emit_byte = PUSHF, .parameter = 2 },
+        { "pushfd", .emit_byte = PUSHF, .parameter = 4 },
+        { "popf", .emit_byte = POPF, .parameter = 2 },
+        { "popfd", .emit_byte = POPF, .parameter = 4 },
+        { "sahf", .emit = SAHF },
+        { "lahf", .emit = LAHF },
+        { "movs", .emit = MOVS },
+        { "movsb", .emit = MOVSB },
+        { "movsw", .emit_byte = MOVSW, .parameter = 2 },
+        { "movsd", .emit_byte = MOVSW, .parameter = 4 },
+        { "cmps", .emit = CMPS },
+        { "cmpsb", .emit = CMPSB },
+        { "cmpsw", .emit_byte = CMPSW, .parameter = 2 },
+        { "cmpsd", .emit_byte = CMPSW, .parameter = 4 },
+        { "stos", .emit = STOS },
+        { "stosb", .emit = STOSB },
+        { "stosw", .emit_byte = STOSW, .parameter = 2 },
+        { "stosd", .emit_byte = STOSW, .parameter = 4 },
+        { "lods", .emit = LODS },
+        { "lodsb", .emit = LODSB },
+        { "lodsw", .emit_byte = LODSW, .parameter = 2 },
+        { "lodsd", .emit_byte = LODSW, .parameter = 4 },
+        { "scas", .emit = SCAS },
+        { "scasb", .emit = SCASB },
+        { "scasw", .emit_byte = SCASW, .parameter = 2 },
+        { "scasd", .emit_byte = SCASW, .parameter = 4 },
+        { "ret", .emit = RET },
+        { "les", .emit = LES },
+        { "lds", .emit = LDS },
+        { "enter", .emit = ENTER },
+        { "leave", .emit = LEAVE },
+        { "retf", .emit = RETF },
+        { "int", .emit = INT },
+        { "into", .emit = INTO },
+        { "iret", .emit_byte = IRET, .parameter = 2 },
+        { "iretd", .emit_byte = IRET, .parameter = 4 },
+        { "rol", .emit = ROL },
+        { "ror", .emit = ROR },
+        { "rcl", .emit = RCL },
+        { "rcr", .emit = RCR },
+        { "shl", .emit = SHL },
+        { "shr", .emit = SHR },
+        { "sal", .emit = SAL },
+        { "sar", .emit = SAR },
+        { "aam", .emit = AAM },
+        { "aad", .emit = AAD },
+        { "xlat", .emit = XLAT },
+        { "xlatb", .emit = XLATB },
+        { "loopne", .emit_byte = JCC_REL, .parameter = 0xe0 },
+        { "loopnz", .emit_byte = JCC_REL, .parameter = 0xe0 },
+        { "loope", .emit_byte = JCC_REL, .parameter = 0xe1 },
+        { "loopz", .emit_byte = JCC_REL, .parameter = 0xe1 },
+        { "loop", .emit_byte = JCC_REL, .parameter = 0xe2 },
+        { "jcxz", .emit_byte = JCC_REL, .parameter = 0xe3 },
+        { "in", .emit = IN },
+        { "out", .emit = OUT },
+        { "jmp", .emit = JMP },
+        { "lock", .emit = PREFIX_LOCK },
+        { "repne:", .emit = PREFIX_REPNZ, .prefix = LIB_TRUE },
+        { "repnz:", .emit = PREFIX_REPNZ, .prefix = LIB_TRUE },
+        { "rep:", .emit = PREFIX_REPZ, .prefix = LIB_TRUE },
+        { "repe:", .emit = PREFIX_REPZ, .prefix = LIB_TRUE },
+        { "repz:", .emit = PREFIX_REPZ, .prefix = LIB_TRUE },
+        { "hlt", .emit = HLT },
+        { "cmc", .emit = CMC },
+        { "not", .emit = NOT },
+        { "neg", .emit = NEG },
+        { "mul", .emit = MUL },
+        { "div", .emit = DIV },
+        { "idiv", .emit = IDIV },
+        { "clc", .emit = CLC },
+        { "stc", .emit = STC },
+        { "cli", .emit = CLI },
+        { "sti", .emit = STI },
+        { "cld", .emit = CLD },
+        { "std", .emit = STD },
+        { "sldt", .emit = SLDT },
+        { "str", .emit = STR },
+        { "lldt", .emit = LLDT },
+        { "ltr", .emit = LTR },
+        { "verr", .emit = VERR },
+        { "verw", .emit = VERW },
+        { "sgdt", .emit = SGDT },
+        { "sidt", .emit = SIDT },
+        { "lgdt", .emit = LGDT },
+        { "lidt", .emit = LIDT },
+        { "smsw", .emit = SMSW },
+        { "lmsw", .emit = LMSW },
+        { "lar", .emit = LAR },
+        { "lsl", .emit = LSL },
+        { "clts", .emit = CLTS },
+        { "seto", .emit_byte = SETCC_RM8, .parameter = 0x90 },
+        { "setno", .emit_byte = SETCC_RM8, .parameter = 0x91 },
+        { "setb", .emit_byte = SETCC_RM8, .parameter = 0x92 },
+        { "setc", .emit_byte = SETCC_RM8, .parameter = 0x92 },
+        { "setnae", .emit_byte = SETCC_RM8, .parameter = 0x92 },
+        { "setae", .emit_byte = SETCC_RM8, .parameter = 0x93 },
+        { "setnb", .emit_byte = SETCC_RM8, .parameter = 0x93 },
+        { "setnc", .emit_byte = SETCC_RM8, .parameter = 0x93 },
+        { "sete", .emit_byte = SETCC_RM8, .parameter = 0x94 },
+        { "setz", .emit_byte = SETCC_RM8, .parameter = 0x94 },
+        { "setne", .emit_byte = SETCC_RM8, .parameter = 0x95 },
+        { "setnz", .emit_byte = SETCC_RM8, .parameter = 0x95 },
+        { "setbe", .emit_byte = SETCC_RM8, .parameter = 0x96 },
+        { "setna", .emit_byte = SETCC_RM8, .parameter = 0x96 },
+        { "seta", .emit_byte = SETCC_RM8, .parameter = 0x97 },
+        { "setnbe", .emit_byte = SETCC_RM8, .parameter = 0x97 },
+        { "sets", .emit_byte = SETCC_RM8, .parameter = 0x98 },
+        { "setns", .emit_byte = SETCC_RM8, .parameter = 0x99 },
+        { "setp", .emit_byte = SETCC_RM8, .parameter = 0x9a },
+        { "setpe", .emit_byte = SETCC_RM8, .parameter = 0x9a },
+        { "setnp", .emit_byte = SETCC_RM8, .parameter = 0x9b },
+        { "setpo", .emit_byte = SETCC_RM8, .parameter = 0x9b },
+        { "setl", .emit_byte = SETCC_RM8, .parameter = 0x9c },
+        { "setnge", .emit_byte = SETCC_RM8, .parameter = 0x9c },
+        { "setge", .emit_byte = SETCC_RM8, .parameter = 0x9d },
+        { "setnl", .emit_byte = SETCC_RM8, .parameter = 0x9d },
+        { "setle", .emit_byte = SETCC_RM8, .parameter = 0x9e },
+        { "setng", .emit_byte = SETCC_RM8, .parameter = 0x9e },
+        { "setg", .emit_byte = SETCC_RM8, .parameter = 0x9f },
+        { "setnle", .emit_byte = SETCC_RM8, .parameter = 0x9f },
+        { "bt", .emit = BT },
+        { "shld", .emit = SHLD },
+        { "bts", .emit = BTS },
+        { "shrd", .emit = SHRD },
+        { "lss", .emit = LSS },
+        { "btr", .emit = BTR },
+        { "lfs", .emit = LFS },
+        { "lgs", .emit = LGS },
+        { "movzx", .emit = MOVZX },
+        { "btc", .emit = BTC },
+        { "bsf", .emit = BSF },
+        { "bsr", .emit = BSR },
+        { "movsx", .emit = MOVSX },
+    };
+    for (lib_size i = 0; i < sizeof(rules) / sizeof(rules[0]); ++i)
+        if (!lib_text_compare(name, rules[i].name)) return &rules[i];
+    return LIB_NULL;
 }
-static void exec(aasm32_context *aasmContext)
+
+static void exec(aasm32_context *aasmContext, const aasm32_rule *rule)
 {
-    /* assemble single statement */
-    XASM32_TRACE_CALL_BEGIN("exec");
-    if (!rop || is_end(aasmContext, rop[0]))
-        ;
-    else if (!lib_text_compare(rop, "add"))
-        ADD(aasmContext);
-    else if (!lib_text_compare(rop, "push"))
-        PUSH(aasmContext);
-    else if (!lib_text_compare(rop, "pop"))
-        POP(aasmContext);
-    else if (!lib_text_compare(rop, "or"))
-        OR(aasmContext);
-    else if (!lib_text_compare(rop, "adc"))
-        ADC(aasmContext);
-    else if (!lib_text_compare(rop, "sbb"))
-        SBB(aasmContext);
-    else if (!lib_text_compare(rop, "and"))
-        AND(aasmContext);
-    else if (!lib_text_compare(rop, "es:"))
-        PREFIX_ES(aasmContext);
-    else if (!lib_text_compare(rop, "daa"))
-        DAA(aasmContext);
-    else if (!lib_text_compare(rop, "sub"))
-        SUB(aasmContext);
-    else if (!lib_text_compare(rop, "cs:"))
-        PREFIX_CS(aasmContext);
-    else if (!lib_text_compare(rop, "das"))
-        DAS(aasmContext);
-    else if (!lib_text_compare(rop, "xor"))
-        XOR(aasmContext);
-    else if (!lib_text_compare(rop, "ss:"))
-        PREFIX_SS(aasmContext);
-    else if (!lib_text_compare(rop, "aaa"))
-        AAA(aasmContext);
-    else if (!lib_text_compare(rop, "cmp"))
-        CMP(aasmContext);
-    else if (!lib_text_compare(rop, "ds:"))
-        PREFIX_DS(aasmContext);
-    else if (!lib_text_compare(rop, "aas"))
-        AAS(aasmContext);
-    else if (!lib_text_compare(rop, "inc"))
-        INC(aasmContext);
-    else if (!lib_text_compare(rop, "dec"))
-        DEC(aasmContext);
-    else if (!lib_text_compare(rop, "pusha"))
-        PUSHA(aasmContext, 2);
-    else if (!lib_text_compare(rop, "pushad"))
-        PUSHA(aasmContext, 4);
-    else if (!lib_text_compare(rop, "popa"))
-        POPA(aasmContext, 2);
-    else if (!lib_text_compare(rop, "popad"))
-        POPA(aasmContext, 4);
-    else if (!lib_text_compare(rop, "bound"))
-        BOUND(aasmContext);
-    else if (!lib_text_compare(rop, "arpl"))
-        ARPL_RM16_R16(aasmContext);
-    else if (!lib_text_compare(rop, "fs:"))
-        PREFIX_FS(aasmContext);
-    else if (!lib_text_compare(rop, "gs:"))
-        PREFIX_GS(aasmContext);
-    else if (!lib_text_compare(rop, "op+:"))
-        PREFIX_OprSize(aasmContext);
-    else if (!lib_text_compare(rop, "az+:"))
-        PREFIX_AddrSize(aasmContext);
-    else if (!lib_text_compare(rop, "imul"))
-        IMUL(aasmContext);
-    else if (!lib_text_compare(rop, "ins"))
-        INS(aasmContext);
-    else if (!lib_text_compare(rop, "insb"))
-        INSB(aasmContext);
-    else if (!lib_text_compare(rop, "insw"))
-        INSW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "insd"))
-        INSW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "outs"))
-        OUTS(aasmContext);
-    else if (!lib_text_compare(rop, "outsb"))
-        OUTSB(aasmContext);
-    else if (!lib_text_compare(rop, "outsw"))
-        OUTSW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "outsd"))
-        OUTSW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "jo"))
-        JCC_REL(aasmContext, 0x70);
-    else if (!lib_text_compare(rop, "jno"))
-        JCC_REL(aasmContext, 0x71);
-    else if (!lib_text_compare(rop, "jb"))
-        JCC_REL(aasmContext, 0x72);
-    else if (!lib_text_compare(rop, "jc"))
-        JCC_REL(aasmContext, 0x72);
-    else if (!lib_text_compare(rop, "jnae"))
-        JCC_REL(aasmContext, 0x72);
-    else if (!lib_text_compare(rop, "jae"))
-        JCC_REL(aasmContext, 0x73);
-    else if (!lib_text_compare(rop, "jnb"))
-        JCC_REL(aasmContext, 0x73);
-    else if (!lib_text_compare(rop, "jnc"))
-        JCC_REL(aasmContext, 0x73);
-    else if (!lib_text_compare(rop, "je"))
-        JCC_REL(aasmContext, 0x74);
-    else if (!lib_text_compare(rop, "jz"))
-        JCC_REL(aasmContext, 0x74);
-    else if (!lib_text_compare(rop, "jne"))
-        JCC_REL(aasmContext, 0x75);
-    else if (!lib_text_compare(rop, "jnz"))
-        JCC_REL(aasmContext, 0x75);
-    else if (!lib_text_compare(rop, "jbe"))
-        JCC_REL(aasmContext, 0x76);
-    else if (!lib_text_compare(rop, "jna"))
-        JCC_REL(aasmContext, 0x76);
-    else if (!lib_text_compare(rop, "ja"))
-        JCC_REL(aasmContext, 0x77);
-    else if (!lib_text_compare(rop, "jnbe"))
-        JCC_REL(aasmContext, 0x77);
-    else if (!lib_text_compare(rop, "js"))
-        JCC_REL(aasmContext, 0x78);
-    else if (!lib_text_compare(rop, "jns"))
-        JCC_REL(aasmContext, 0x79);
-    else if (!lib_text_compare(rop, "jp"))
-        JCC_REL(aasmContext, 0x7a);
-    else if (!lib_text_compare(rop, "jpe"))
-        JCC_REL(aasmContext, 0x7a);
-    else if (!lib_text_compare(rop, "jnp"))
-        JCC_REL(aasmContext, 0x7b);
-    else if (!lib_text_compare(rop, "jpo"))
-        JCC_REL(aasmContext, 0x7b);
-    else if (!lib_text_compare(rop, "jl"))
-        JCC_REL(aasmContext, 0x7c);
-    else if (!lib_text_compare(rop, "jnge"))
-        JCC_REL(aasmContext, 0x7c);
-    else if (!lib_text_compare(rop, "jge"))
-        JCC_REL(aasmContext, 0x7d);
-    else if (!lib_text_compare(rop, "jnl"))
-        JCC_REL(aasmContext, 0x7d);
-    else if (!lib_text_compare(rop, "jle"))
-        JCC_REL(aasmContext, 0x7e);
-    else if (!lib_text_compare(rop, "jng"))
-        JCC_REL(aasmContext, 0x7e);
-    else if (!lib_text_compare(rop, "jg"))
-        JCC_REL(aasmContext, 0x7f);
-    else if (!lib_text_compare(rop, "jnle"))
-        JCC_REL(aasmContext, 0x7f);
-    else if (!lib_text_compare(rop, "test"))
-        TEST(aasmContext);
-    else if (!lib_text_compare(rop, "xchg"))
-        XCHG(aasmContext);
-    else if (!lib_text_compare(rop, "mov"))
-        MOV(aasmContext);
-    else if (!lib_text_compare(rop, "lea"))
-        LEA(aasmContext);
-    else if (!lib_text_compare(rop, "nop"))
-        NOP(aasmContext);
-    else if (!lib_text_compare(rop, "cbw"))
-        CBW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "cwde"))
-        CBW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "cwd"))
-        CWD(aasmContext, 2);
-    else if (!lib_text_compare(rop, "cdq"))
-        CWD(aasmContext, 4);
-    else if (!lib_text_compare(rop, "call"))
-        CALL(aasmContext);
-    else if (!lib_text_compare(rop, "wait"))
-        WAIT(aasmContext);
-    else if (!lib_text_compare(rop, "pushf"))
-        PUSHF(aasmContext, 2);
-    else if (!lib_text_compare(rop, "pushfd"))
-        PUSHF(aasmContext, 4);
-    else if (!lib_text_compare(rop, "popf"))
-        POPF(aasmContext, 2);
-    else if (!lib_text_compare(rop, "popfd"))
-        POPF(aasmContext, 4);
-    else if (!lib_text_compare(rop, "sahf"))
-        SAHF(aasmContext);
-    else if (!lib_text_compare(rop, "lahf"))
-        LAHF(aasmContext);
-    else if (!lib_text_compare(rop, "movs"))
-        MOVS(aasmContext);
-    else if (!lib_text_compare(rop, "movsb"))
-        MOVSB(aasmContext);
-    else if (!lib_text_compare(rop, "movsw"))
-        MOVSW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "movsd"))
-        MOVSW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "cmps"))
-        CMPS(aasmContext);
-    else if (!lib_text_compare(rop, "cmpsb"))
-        CMPSB(aasmContext);
-    else if (!lib_text_compare(rop, "cmpsw"))
-        CMPSW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "cmpsd"))
-        CMPSW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "stos"))
-        STOS(aasmContext);
-    else if (!lib_text_compare(rop, "stosb"))
-        STOSB(aasmContext);
-    else if (!lib_text_compare(rop, "stosw"))
-        STOSW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "stosd"))
-        STOSW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "lods"))
-        LODS(aasmContext);
-    else if (!lib_text_compare(rop, "lodsb"))
-        LODSB(aasmContext);
-    else if (!lib_text_compare(rop, "lodsw"))
-        LODSW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "lodsd"))
-        LODSW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "scas"))
-        SCAS(aasmContext);
-    else if (!lib_text_compare(rop, "scasb"))
-        SCASB(aasmContext);
-    else if (!lib_text_compare(rop, "scasw"))
-        SCASW(aasmContext, 2);
-    else if (!lib_text_compare(rop, "scasd"))
-        SCASW(aasmContext, 4);
-    else if (!lib_text_compare(rop, "ret"))
-        RET(aasmContext);
-    else if (!lib_text_compare(rop, "les"))
-        LES(aasmContext);
-    else if (!lib_text_compare(rop, "lds"))
-        LDS(aasmContext);
-    else if (!lib_text_compare(rop, "enter"))
-        ENTER(aasmContext);
-    else if (!lib_text_compare(rop, "leave"))
-        LEAVE(aasmContext);
-    else if (!lib_text_compare(rop, "retf"))
-        RETF(aasmContext);
-    else if (!lib_text_compare(rop, "int"))
-        INT(aasmContext);
-    else if (!lib_text_compare(rop, "into"))
-        INTO(aasmContext);
-    else if (!lib_text_compare(rop, "iret"))
-        IRET(aasmContext, 2);
-    else if (!lib_text_compare(rop, "iretd"))
-        IRET(aasmContext, 4);
-    else if (!lib_text_compare(rop, "rol"))
-        ROL(aasmContext);
-    else if (!lib_text_compare(rop, "ror"))
-        ROR(aasmContext);
-    else if (!lib_text_compare(rop, "rcl"))
-        RCL(aasmContext);
-    else if (!lib_text_compare(rop, "rcr"))
-        RCR(aasmContext);
-    else if (!lib_text_compare(rop, "shl"))
-        SHL(aasmContext);
-    else if (!lib_text_compare(rop, "shr"))
-        SHR(aasmContext);
-    else if (!lib_text_compare(rop, "sal"))
-        SAL(aasmContext);
-    else if (!lib_text_compare(rop, "sar"))
-        SAR(aasmContext);
-    else if (!lib_text_compare(rop, "aam"))
-        AAM(aasmContext);
-    else if (!lib_text_compare(rop, "aad"))
-        AAD(aasmContext);
-    else if (!lib_text_compare(rop, "xlat"))
-        XLAT(aasmContext);
-    else if (!lib_text_compare(rop, "xlatb"))
-        XLATB(aasmContext);
-    else if (!lib_text_compare(rop, "loopne"))
-        JCC_REL(aasmContext, 0xe0);
-    else if (!lib_text_compare(rop, "loopnz"))
-        JCC_REL(aasmContext, 0xe0);
-    else if (!lib_text_compare(rop, "loope"))
-        JCC_REL(aasmContext, 0xe1);
-    else if (!lib_text_compare(rop, "loopz"))
-        JCC_REL(aasmContext, 0xe1);
-    else if (!lib_text_compare(rop, "loop"))
-        JCC_REL(aasmContext, 0xe2);
-    else if (!lib_text_compare(rop, "jcxz"))
-        JCC_REL(aasmContext, 0xe3);
-    else if (!lib_text_compare(rop, "in"))
-        IN(aasmContext);
-    else if (!lib_text_compare(rop, "out"))
-        OUT(aasmContext);
-    else if (!lib_text_compare(rop, "jmp"))
-        JMP(aasmContext);
-    else if (!lib_text_compare(rop, "lock"))
-        PREFIX_LOCK(aasmContext);
-    else if (!lib_text_compare(rop, "repne:"))
-        PREFIX_REPNZ(aasmContext);
-    else if (!lib_text_compare(rop, "repnz:"))
-        PREFIX_REPNZ(aasmContext);
-    else if (!lib_text_compare(rop, "rep:"))
-        PREFIX_REPZ(aasmContext);
-    else if (!lib_text_compare(rop, "repe:"))
-        PREFIX_REPZ(aasmContext);
-    else if (!lib_text_compare(rop, "repz:"))
-        PREFIX_REPZ(aasmContext);
-    else if (!lib_text_compare(rop, "hlt"))
-        HLT(aasmContext);
-    else if (!lib_text_compare(rop, "cmc"))
-        CMC(aasmContext);
-    else if (!lib_text_compare(rop, "not"))
-        NOT(aasmContext);
-    else if (!lib_text_compare(rop, "neg"))
-        NEG(aasmContext);
-    else if (!lib_text_compare(rop, "mul"))
-        MUL(aasmContext);
-    else if (!lib_text_compare(rop, "div"))
-        DIV(aasmContext);
-    else if (!lib_text_compare(rop, "idiv"))
-        IDIV(aasmContext);
-    else if (!lib_text_compare(rop, "clc"))
-        CLC(aasmContext);
-    else if (!lib_text_compare(rop, "stc"))
-        STC(aasmContext);
-    else if (!lib_text_compare(rop, "cli"))
-        CLI(aasmContext);
-    else if (!lib_text_compare(rop, "sti"))
-        STI(aasmContext);
-    else if (!lib_text_compare(rop, "cld"))
-        CLD(aasmContext);
-    else if (!lib_text_compare(rop, "std"))
-        STD(aasmContext);
-    else if (!lib_text_compare(rop, "sldt"))
-        SLDT(aasmContext);
-    else if (!lib_text_compare(rop, "str"))
-        STR(aasmContext);
-    else if (!lib_text_compare(rop, "lldt"))
-        LLDT(aasmContext);
-    else if (!lib_text_compare(rop, "ltr"))
-        LTR(aasmContext);
-    else if (!lib_text_compare(rop, "verr"))
-        VERR(aasmContext);
-    else if (!lib_text_compare(rop, "verw"))
-        VERW(aasmContext);
-    else if (!lib_text_compare(rop, "sgdt"))
-        SGDT(aasmContext);
-    else if (!lib_text_compare(rop, "sidt"))
-        SIDT(aasmContext);
-    else if (!lib_text_compare(rop, "lgdt"))
-        LGDT(aasmContext);
-    else if (!lib_text_compare(rop, "lidt"))
-        LIDT(aasmContext);
-    else if (!lib_text_compare(rop, "smsw"))
-        SMSW(aasmContext);
-    else if (!lib_text_compare(rop, "lmsw"))
-        LMSW(aasmContext);
-    else if (!lib_text_compare(rop, "lar"))
-        LAR(aasmContext);
-    else if (!lib_text_compare(rop, "lsl"))
-        LSL(aasmContext);
-    else if (!lib_text_compare(rop, "clts"))
-        CLTS(aasmContext);
-    else if (!lib_text_compare(rop, "seto"))
-        SETCC_RM8(aasmContext, 0x90);
-    else if (!lib_text_compare(rop, "setno"))
-        SETCC_RM8(aasmContext, 0x91);
-    else if (!lib_text_compare(rop, "setb"))
-        SETCC_RM8(aasmContext, 0x92);
-    else if (!lib_text_compare(rop, "setc"))
-        SETCC_RM8(aasmContext, 0x92);
-    else if (!lib_text_compare(rop, "setnae"))
-        SETCC_RM8(aasmContext, 0x92);
-    else if (!lib_text_compare(rop, "setae"))
-        SETCC_RM8(aasmContext, 0x93);
-    else if (!lib_text_compare(rop, "setnb"))
-        SETCC_RM8(aasmContext, 0x93);
-    else if (!lib_text_compare(rop, "setnc"))
-        SETCC_RM8(aasmContext, 0x93);
-    else if (!lib_text_compare(rop, "sete"))
-        SETCC_RM8(aasmContext, 0x94);
-    else if (!lib_text_compare(rop, "setz"))
-        SETCC_RM8(aasmContext, 0x94);
-    else if (!lib_text_compare(rop, "setne"))
-        SETCC_RM8(aasmContext, 0x95);
-    else if (!lib_text_compare(rop, "setnz"))
-        SETCC_RM8(aasmContext, 0x95);
-    else if (!lib_text_compare(rop, "setbe"))
-        SETCC_RM8(aasmContext, 0x96);
-    else if (!lib_text_compare(rop, "setna"))
-        SETCC_RM8(aasmContext, 0x96);
-    else if (!lib_text_compare(rop, "seta"))
-        SETCC_RM8(aasmContext, 0x97);
-    else if (!lib_text_compare(rop, "setnbe"))
-        SETCC_RM8(aasmContext, 0x97);
-    else if (!lib_text_compare(rop, "sets"))
-        SETCC_RM8(aasmContext, 0x98);
-    else if (!lib_text_compare(rop, "setns"))
-        SETCC_RM8(aasmContext, 0x99);
-    else if (!lib_text_compare(rop, "setp"))
-        SETCC_RM8(aasmContext, 0x9a);
-    else if (!lib_text_compare(rop, "setpe"))
-        SETCC_RM8(aasmContext, 0x9a);
-    else if (!lib_text_compare(rop, "setnp"))
-        SETCC_RM8(aasmContext, 0x9b);
-    else if (!lib_text_compare(rop, "setpo"))
-        SETCC_RM8(aasmContext, 0x9b);
-    else if (!lib_text_compare(rop, "setl"))
-        SETCC_RM8(aasmContext, 0x9c);
-    else if (!lib_text_compare(rop, "setnge"))
-        SETCC_RM8(aasmContext, 0x9c);
-    else if (!lib_text_compare(rop, "setge"))
-        SETCC_RM8(aasmContext, 0x9d);
-    else if (!lib_text_compare(rop, "setnl"))
-        SETCC_RM8(aasmContext, 0x9d);
-    else if (!lib_text_compare(rop, "setle"))
-        SETCC_RM8(aasmContext, 0x9e);
-    else if (!lib_text_compare(rop, "setng"))
-        SETCC_RM8(aasmContext, 0x9e);
-    else if (!lib_text_compare(rop, "setg"))
-        SETCC_RM8(aasmContext, 0x9f);
-    else if (!lib_text_compare(rop, "setnle"))
-        SETCC_RM8(aasmContext, 0x9f);
-    else if (!lib_text_compare(rop, "bt"))
-        BT(aasmContext);
-    else if (!lib_text_compare(rop, "shld"))
-        SHLD(aasmContext);
-    else if (!lib_text_compare(rop, "bts"))
-        BTS(aasmContext);
-    else if (!lib_text_compare(rop, "shrd"))
-        SHRD(aasmContext);
-    else if (!lib_text_compare(rop, "lss"))
-        LSS(aasmContext);
-    else if (!lib_text_compare(rop, "btr"))
-        BTR(aasmContext);
-    else if (!lib_text_compare(rop, "lfs"))
-        LFS(aasmContext);
-    else if (!lib_text_compare(rop, "lgs"))
-        LGS(aasmContext);
-    else if (!lib_text_compare(rop, "movzx"))
-        MOVZX(aasmContext);
-    else if (!lib_text_compare(rop, "btc"))
-        BTC(aasmContext);
-    else if (!lib_text_compare(rop, "bsf"))
-        BSF(aasmContext);
-    else if (!lib_text_compare(rop, "bsr"))
-        BSR(aasmContext);
-    else if (!lib_text_compare(rop, "movsx"))
-        MOVSX(aasmContext);
+    if (is_end(aasmContext, rop[0])) return;
+    if (!rule) _ser_;
+    if (rule->emit)
+        rule->emit(aasmContext);
     else
-        _ser_;
-    XASM32_TRACE_CALL_END;
+        rule->emit_byte(aasmContext, rule->parameter);
 }
+
 static char *take_arg(aasm32_context *aasmContext, char *s)
 {
     char *rend, *rresult;
@@ -9763,7 +9033,7 @@ static lib_u8 aasm32_execute(aasm32_context *aasmContext, const char *stmt, lib_
     lib_u8 len;
     char astmt[0x100];
     char *rstmt;
-    lib_bool flagprefix;
+    const aasm32_rule *rule;
 
     if (!stmt || is_end(aasmContext, stmt[0]))
     {
@@ -9806,12 +9076,10 @@ static lib_u8 aasm32_execute(aasm32_context *aasmContext, const char *stmt, lib_
             *rstmt = 0;
             rstmt++;
         }
-        flagprefix = is_prefix(aasmContext);
-        if (flagprefix)
-        {
-            exec(aasmContext);
-        }
-    } while (flagprefix && !flagError);
+        rule = find_rule(rop);
+        if (!rule || !rule->prefix) break;
+        exec(aasmContext, rule);
+    } while (!flagError);
 
     /* process assembly statement */
     ropr1 = take_arg(aasmContext, rstmt);
@@ -9839,7 +9107,7 @@ static lib_u8 aasm32_execute(aasm32_context *aasmContext, const char *stmt, lib_
         rinfo = LIB_NULL;
     }
 
-    exec(aasmContext);
+    exec(aasmContext, rule);
     len = 0;
 
     if (!flagError)

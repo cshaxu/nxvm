@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
-#include <stdio.h>
+#include "lib/types/file.h"
 
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "../setup/session_ini.h"
 
 static lib_status session_ini_reject_transform(integration_ini_session *session,
     void *opaque)
@@ -24,6 +24,6 @@ int main(int argc, char **argv)
         session.emulator_machine != LIB_NULL)
         return 2;
     integration_ini_session_close(&session);
-    printf("CORE:SESSION-INI-STATUS:OK\n");
+    lib_c_printf("CORE:SESSION-INI-STATUS:OK\n");
     return 0;
 }

@@ -229,7 +229,7 @@ static lib_bool pft_fault_vectors(x86_core_cpu_profile profile)
                 if (!cpu_protected_step(&state, code, bytes, &after) ||
                     x86_core_cpu_is_shutdown(&state.execution) ||
                     !state.delivered_exception.valid ||
-                    state.delivered_exception.exception_mask != (UINT32_C(1) << cases[index].vector) ||
+                    state.delivered_exception.exception_mask != (1u << cases[index].vector) ||
                     state.delivered_exception.exception_code != cases[index].error ||
                     state.delivered_exception.point.eip != before.data.eip ||
                     state.delivered_exception.point.cs != before.data.cs.selector ||

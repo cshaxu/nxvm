@@ -732,7 +732,7 @@ static lib_bool rotate_test_carry_ring_boundaries(void)
         const lib_u32 initial = 0x8123a581u;
         const lib_u32 flags = preserved | VCPU_EFLAGS_OF |
             (carry ? VCPU_EFLAGS_CF : 0u);
-        const lib_u64 ring_mask = (UINT64_C(1) << (width + 1u)) - 1u;
+        const lib_u64 ring_mask = (1ull << (width + 1u)) - 1u;
         lib_u64 ring = ((lib_u64)carry << width) | (initial & mask);
         lib_u8 code[7] = {0};
         lib_u8 bytes = 0u;
@@ -819,11 +819,11 @@ static lib_bool rotate_test_sar_extremes(void)
         const lib_u8 count = x86_core_cpu_profile_has_8086_semantics(profiles[profile]) ? counts[count_index] :
             (lib_u8)(counts[count_index] & 0x1fu);
         const lib_u32 mask = rotate_mask(width);
-        const lib_u32 sign = UINT32_C(1) << (width - 1u);
+        const lib_u32 sign = 1u << (width - 1u);
         const lib_u32 initial = negative ? mask - 2u : sign - 3u;
         /* Division with explicit floor is independent of the shift loop. */
-        const lib_i64 value = negative ? (lib_i64)initial - (INT64_C(1) << width) : initial;
-        const lib_i64 divisor = INT64_C(1) << (count < width ? count : width);
+        const lib_i64 value = negative ? (lib_i64)initial - (1ll << width) : initial;
+        const lib_i64 divisor = 1ll << (count < width ? count : width);
         const lib_i64 quotient = value / divisor - (value < 0 && value % divisor != 0);
         const lib_u32 expected = (lib_u32)quotient & mask;
         const lib_u32 result_flags = shift_parity(expected) |

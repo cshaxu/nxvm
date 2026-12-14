@@ -318,11 +318,13 @@ int main(void)
     lib_test_assert(kvm_window_frame_prepare_graphics(&frame, 1u, 1u, 1u) == LIB_STATUS_OK);
     sequence = 1u;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 0, 1) == LIB_STATUS_OK);
-    lib_test_assert(console_frames == 0u && window_frames == 1u);
+    lib_test_assert(console_frames == 0u);
+    lib_test_assert(window_frames == 1u);
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_BIND_VM_CONSOLE,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
-    lib_test_assert(console_frames == 1u && window_frames == 1u);
+    lib_test_assert(console_frames == 1u);
+    lib_test_assert(window_frames == 1u);
     lib_test_assert(last_console.base.text_columns == 80u);
     lib_test_assert(last_console.base.text_rows == 25u);
     lib_test_assert(last_console.base.text_palette[7] == 0xc0c0c0u &&
@@ -336,11 +338,13 @@ int main(void)
         lib_test_assert(last_console.base.cells[i].background == 0u && last_console.base.cells[i].glyph_bank == 0u);
     }
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
-    lib_test_assert(console_frames == 1u && window_frames == 1u);
+    lib_test_assert(console_frames == 1u);
+    lib_test_assert(window_frames == 1u);
     sequence = 2u;
     /* Window advances, but its fixed Console explanation is unchanged. */
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
-    lib_test_assert(console_frames == 1u && window_frames == 2u);
+    lib_test_assert(console_frames == 1u);
+    lib_test_assert(window_frames == 2u);
     sequence = 3u;
     lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
     frame.data.text->base.text_columns = 80u; frame.data.text->base.text_rows = 50u;
@@ -358,7 +362,8 @@ int main(void)
         last_console.base.cells[3999].glyph_index == 'Z');
     lib_test_assert(last_console.characters->primary['T'] == 0x263au &&
         last_console.characters->secondary['T'] == 0x2665u);
-    lib_test_assert(console_frames == 3u && window_frames == 3u);
+    lib_test_assert(console_frames == 3u);
+    lib_test_assert(window_frames == 3u);
     sequence = 4u;
     frame.data.text->base.cells[0].glyph_index = 'U';
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_OK);
@@ -371,7 +376,8 @@ int main(void)
     lib_test_assert(!ui->console_status_delivered);
     publish_status = LIB_STATUS_OK;
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
-    lib_test_assert(console_frames == 6u && window_frames == 5u);
+    lib_test_assert(console_frames == 6u);
+    lib_test_assert(window_frames == 5u);
     /* Unsupported output must not advance Emulator's completed-content cache. */
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_UNSUPPORTED);
     lib_test_assert(console_frames == 6u && ui->console_status_delivered);
@@ -396,7 +402,8 @@ int main(void)
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_BIND_VM_CONSOLE,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 1) == LIB_STATUS_OK);
-    lib_test_assert(console_frames == 7u && window_frames == 5u);
+    lib_test_assert(console_frames == 7u);
+    lib_test_assert(window_frames == 5u);
     /* UI deduplication needs equality only, including wrap and recreation. */
     kvm_window_frame_release(&frame);
     lib_test_assert(kvm_window_frame_prepare_text(&frame, 80u, 50u, 80u) == LIB_STATUS_OK);
@@ -406,9 +413,11 @@ int main(void)
         sequence = i == 0u ? LIB_UINT32_MAX : 1u;
         lib_u32 wc = window_frames, cc = console_frames;
         lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_OK);
-        lib_test_assert(window_frames == wc + 1u && console_frames == cc + 1u);
+        lib_test_assert(window_frames == wc + 1u);
+        lib_test_assert(console_frames == cc + 1u);
         lib_test_assert(publish_ui(ui, &frame.frame, &characters, sequence, 1, 1, 0) == LIB_STATUS_OK);
-        lib_test_assert(window_frames == wc + 1u && console_frames == cc + 1u);
+        lib_test_assert(window_frames == wc + 1u);
+        lib_test_assert(console_frames == cc + 1u);
     }
     lib_test_assert(emulator_ui_apply_action(ui, EMULATOR_UI_ACTION_DESTROY_WINDOW,
         EMULATOR_UI_STATE_RUNNING) == LIB_STATUS_OK);

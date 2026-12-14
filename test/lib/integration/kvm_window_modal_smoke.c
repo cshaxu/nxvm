@@ -4,7 +4,7 @@
 #include "lib/kvm-window/window_interface.h"
 #include "../fixtures/window_frame.h"
 
-static lib_win32_handle entered, exited, retired, done;
+static lib_win32_handle entered, exited, retired, done, acknowledged;
 static lib_win32_wndproc original;
 static lib_win32_hwnd target;
 static lib_win32_long retire_count;
@@ -29,6 +29,7 @@ static lib_win32_bool LIB_WIN32_CALLBACK find_window(lib_win32_hwnd w, lib_win32
 static lib_bool input(void *p, const kvm_input_event *e)
 {
     (void)p;
+    if (e->type == KVM_EVENT_WINDOW_ACK) return lib_win32_set_event(acknowledged) != 0;
     if (e->type == KVM_EVENT_SOURCE_RETIRED) {
         lib_win32_interlocked_increment(&retire_count);
         lib_win32_set_event(retired);
@@ -132,6 +133,8 @@ int main(void)
     done = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);
     lib_win32_handle guard = lib_win32_create_thread(LIB_NULL, 0, watchdog, LIB_NULL, 0, LIB_NULL);
     lib_test_assert(entered && exited && retired && done && guard);
+    acknowledged = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_FALSE, LIB_WIN32_FALSE, LIB_NULL);
+    lib_test_assert(acknowledged);
     check_frame_scale();
     for (lib_u32 i = 0; i < sizeof(commands)/sizeof(commands[0]); ++i) {
         kvm_window *w = LIB_NULL;
@@ -159,7 +162,8 @@ int main(void)
          * either the native loop or the ordinary queue that follows it. */
         lib_test_assert(kvm_window_freeze(w) == LIB_STATUS_OK);
         lib_test_assert(kvm_window_set_title(w, "modal-after") == LIB_STATUS_OK);
-        lib_test_assert(lib_win32_send_message_timeout_w(target, LIB_WIN32_WM_NULL, 0, 0, LIB_WIN32_SMTO_ABORT_IF_HUNG, 3000, &result));
+        lib_test_assert(kvm_window_request_ack(w) == LIB_STATUS_OK);
+        lib_test_assert(lib_win32_wait_for_single_object(acknowledged, 3000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_win32_get_window_text_a(target, title, sizeof(title));
         lib_test_assert(lib_text_compare(title, "modal-after") == 0);
         /* STOP must unwind the nested loop without an external cancel/Enter. */
@@ -170,6 +174,7 @@ int main(void)
     }
     lib_win32_set_event(done); lib_test_assert(lib_win32_wait_for_single_object(guard, 3000) == LIB_WIN32_WAIT_OBJECT_0);
     lib_win32_close_handle(guard); lib_win32_close_handle(entered); lib_win32_close_handle(exited);
+    lib_win32_close_handle(acknowledged);
     lib_win32_close_handle(retired); lib_win32_close_handle(done);
     return 0;
 }

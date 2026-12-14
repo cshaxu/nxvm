@@ -27,15 +27,8 @@ emulator_session_presentation_plan emulator_session_derive_presentation(
      * not cancel a ReadConsole line merely because the VM announced RUNNING. */
     if (!frame_available)
         return plan;
-    if (!graphics) {
-        plan.vm_console_enabled = LIB_TRUE;
-        plan.monitor_console_enabled = LIB_FALSE;
-    } else if (!console_control) {
-        plan.window_enabled = LIB_TRUE;
-        plan.vm_console_enabled = LIB_TRUE;
-        plan.monitor_console_enabled = LIB_FALSE;
-    } else {
-        plan.window_enabled = LIB_TRUE;
-    }
+    plan.window_enabled = graphics != 0;
+    plan.monitor_console_enabled = graphics && console_control;
+    plan.vm_console_enabled = !plan.monitor_console_enabled;
     return plan;
 }

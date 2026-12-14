@@ -38,7 +38,7 @@ static lib_u32 xadd_flags(lib_u32 flags, lib_u32 destination,
     lib_u32 source, lib_u8 width)
 {
     const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
-    const lib_u32 sign = UINT32_C(1) << (width * 8u - 1u);
+    const lib_u32 sign = 1u << (width * 8u - 1u);
     const lib_u64 sum = (lib_u64)destination + source;
     const lib_u32 result = (lib_u32)sum & mask;
     lib_u8 parity = 0u;
@@ -360,7 +360,7 @@ static lib_bool xadd_protection_failures(void)
         if (cpu_instruction_run(&fixture, scenario == 2u ? stack_code : data_code,
                 scenario == 2u ? sizeof(stack_code) : sizeof(data_code), &after) != LIB_STATUS_OK ||
             fixture.fault.valid || !fixture.delivered_exception.valid ||
-            fixture.delivered_exception.exception_mask != (UINT32_C(1) << vector) ||
+            fixture.delivered_exception.exception_mask != (1u << vector) ||
             fixture.delivered_exception.exception_code != error ||
             fixture.delivered_exception.point.eip != 0u ||
             fixture.delivered_exception.eflags != 0x8d7u ||

@@ -75,7 +75,7 @@ lib_status lib_storage_medium_open(const char *path, lib_storage_medium_mode mod
         &medium->file);
     if (status == LIB_STATUS_OK)
         status = lib_storage_file_byte_count(&medium->file, &length);
-    if (status == LIB_STATUS_OK && (length < 0 || (lib_u64)length > (lib_u64)(lib_size)-1))
+    if (status == LIB_STATUS_OK && (lib_u64)length > LIB_SIZE_MAX)
         status = LIB_STATUS_LIMIT_EXCEEDED;
     if (status == LIB_STATUS_OK)
         status = lib_storage_medium_set_size(medium, (lib_size)length);
@@ -268,8 +268,8 @@ lib_status lib_storage_medium_fill_at(lib_storage_medium *medium,
     lib_size count;
     lib_status status = LIB_STATUS_OK;
 
-    if (medium == LIB_NULL || offset > medium->byte_count ||
-        byte_count > medium->byte_count - offset) return LIB_STATUS_INVALID_ARGUMENT;
+    if (lib_storage_medium_range(medium, offset, byte_count, &value) != LIB_STATUS_OK)
+        return LIB_STATUS_INVALID_ARGUMENT;
     if (byte_count == 0u) return LIB_STATUS_OK;
     lib_memory_set(buffer, value, sizeof(buffer));
     while (byte_count != 0u) {

@@ -7,8 +7,8 @@ T594 remains open. S168 closed. S169 active.
 | --- | --- |
 | Latest accepted S | S168 [Package split](../etc/evidence/t594-s168-packages.md). |
 | WHP delivery | [Six PC comparisons and all Core releases](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Isolated hardware probes reached default DOS and advanced My5160 and My5170 Setup via Enter. The MyOB300 WHP preview reached all eleven Main icons with matching software pixels. Its Machine adapter is experimental. Production timing and all seven hardware qualifications remain open. |
-| Qualification | S169 P52 through P56 [service ticks and halt](../etc/evidence/t594-s169-clock.md), 1,451 unit and 49 x64 integration passed without skips. [Receipts](../etc/evidence/t594-s169-clock.json). |
-| Artifacts | 17 of 23 files present, including one unqualified preview. PC software and MyOB300 WHP preview 316cb9ad3, MyNES 2890e30d0, MyRaidenII d4b0f5986. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
+| Qualification | P57 [SoftPC import](../etc/evidence/t594-s169-import.md) after [P56](../etc/evidence/t594-s169-clock.md). 1,453 units and 49 x64 integrations passed without skips. [Receipts](../etc/evidence/t594-s169-import.json). |
+| Artifacts | 17 of 23 files present, including one unqualified preview. P57 refreshed all 17 files. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
 | Performance | S105 release first DIR 1500 ms x64 and 3000 ms x86. The first free-space query reproduces the delay. One-second target remains open. |
 | Delivery | Owner grants standing approval for scoped commits and one atomic push of a complete cross-target batch. Verify remote and clean worktree. |
 
@@ -18,6 +18,7 @@ T594 remains open. S168 closed. S169 active.
 | --- | --- |
 | Identifier Mode | M5 T594 S169 Continuation. |
 | Admission And Approval | Owner requires six PC comparisons and expanded WHP publication to every production Core consumer on 2026-12-14. Standing approval for sequential execution and scoped atomic delivery. |
+| P57 import | Owner approved one Shared cross-product commit after P56 on 2026-12-14. Import SoftPC 68afe399227d6748114185318b360f0b5b576706 unchanged into eight trees. Adapt outer gates and consumers, verify manifests, cached release and full regression. Windows only. Retain receipts and clear P57 scratch before handback. |
 | Objective | Share private route operations, connect bounded hardware execution, port and MMIO completion, reset, IRQ, DMA and A20 to the existing device timeline without a shadow software CPU. |
 | Non-goals | No software fallback, App selection change, guest timing downgrade, x86 performance runs or early WHP product claim. |
 | Reference Baseline | eac6113fc and [S168 package evidence](../etc/evidence/t594-s168-packages.md). |

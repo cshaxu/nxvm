@@ -601,7 +601,7 @@ static lib_bool sreg_mov_test_precise_faults(x86_core_cpu_profile profile)
         if (state.execution.stop_requested || state.fault.valid ||
             x86_core_cpu_is_shutdown(&state.execution) ||
             !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != (UINT32_C(1) << vector) ||
+            state.delivered_exception.exception_mask != (1u << vector) ||
             state.delivered_exception.exception_code != cases[index].error ||
             state.delivered_exception.point.eip != 0u ||
             state.delivered_exception.point.cs != before.data.cs.selector ||

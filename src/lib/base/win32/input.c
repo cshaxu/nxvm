@@ -33,6 +33,57 @@ lib_bool base_keyboard_platform_map_scalar(lib_u32 scalar,
  * they become neutral KVM key identities. */
 static lib_u32 base_keyboard_key(lib_u16 virtual_key)
 {
+    static const lib_u32 keys[] = {
+        [LIB_WIN32_KEY_SPACE] = ' ',
+        [LIB_WIN32_KEY_OEM_1] = ';',
+        [LIB_WIN32_KEY_OEM_PLUS] = '=',
+        [LIB_WIN32_KEY_OEM_COMMA] = ',',
+        [LIB_WIN32_KEY_OEM_MINUS] = '-',
+        [LIB_WIN32_KEY_OEM_PERIOD] = '.',
+        [LIB_WIN32_KEY_OEM_2] = '/',
+        [LIB_WIN32_KEY_OEM_3] = '`',
+        [LIB_WIN32_KEY_OEM_4] = '[',
+        [LIB_WIN32_KEY_OEM_5] = '\\',
+        [LIB_WIN32_KEY_OEM_6] = ']',
+        [LIB_WIN32_KEY_OEM_7] = '\'',
+        [LIB_WIN32_KEY_BACK] = BASE_KEY_BACKSPACE,
+        [LIB_WIN32_KEY_TAB] = BASE_KEY_TAB,
+        [LIB_WIN32_KEY_RETURN] = BASE_KEY_ENTER,
+        [LIB_WIN32_KEY_ESCAPE] = BASE_KEY_ESCAPE,
+        [LIB_WIN32_KEY_SHIFT] = BASE_KEY_SHIFT,
+        [LIB_WIN32_KEY_LEFT_SHIFT] = BASE_KEY_SHIFT,
+        [LIB_WIN32_KEY_RIGHT_SHIFT] = BASE_KEY_SHIFT,
+        [LIB_WIN32_KEY_CONTROL] = BASE_KEY_CONTROL,
+        [LIB_WIN32_KEY_LEFT_CONTROL] = BASE_KEY_CONTROL,
+        [LIB_WIN32_KEY_RIGHT_CONTROL] = BASE_KEY_CONTROL,
+        [LIB_WIN32_KEY_ALT] = BASE_KEY_ALT,
+        [LIB_WIN32_KEY_LEFT_ALT] = BASE_KEY_ALT,
+        [LIB_WIN32_KEY_RIGHT_ALT] = BASE_KEY_ALT,
+        [LIB_WIN32_KEY_CAPS_LOCK] = BASE_KEY_CAPS_LOCK,
+        [LIB_WIN32_KEY_NUM_LOCK] = BASE_KEY_NUM_LOCK,
+        [LIB_WIN32_KEY_SCROLL_LOCK] = BASE_KEY_SCROLL_LOCK,
+        [LIB_WIN32_KEY_PAUSE] = BASE_KEY_PAUSE,
+        [LIB_WIN32_KEY_BREAK] = BASE_KEY_BREAK,
+        [LIB_WIN32_KEY_SNAPSHOT] = BASE_KEY_PRINT_SCREEN,
+        [LIB_WIN32_KEY_HOME] = BASE_KEY_HOME,
+        [LIB_WIN32_KEY_END] = BASE_KEY_END,
+        [LIB_WIN32_KEY_PAGE_UP] = BASE_KEY_PAGE_UP,
+        [LIB_WIN32_KEY_PAGE_DOWN] = BASE_KEY_PAGE_DOWN,
+        [LIB_WIN32_KEY_LEFT] = BASE_KEY_LEFT,
+        [LIB_WIN32_KEY_UP] = BASE_KEY_UP,
+        [LIB_WIN32_KEY_RIGHT] = BASE_KEY_RIGHT,
+        [LIB_WIN32_KEY_DOWN] = BASE_KEY_DOWN,
+        [LIB_WIN32_KEY_INSERT] = BASE_KEY_INSERT,
+        [LIB_WIN32_KEY_DELETE] = BASE_KEY_DELETE,
+        [LIB_WIN32_KEY_LEFT_WINDOWS] = BASE_KEY_LEFT_WINDOWS,
+        [LIB_WIN32_KEY_RIGHT_WINDOWS] = BASE_KEY_RIGHT_WINDOWS,
+        [LIB_WIN32_KEY_APPS] = BASE_KEY_MENU,
+        [LIB_WIN32_KEY_MULTIPLY] = BASE_KEY_KEYPAD_MULTIPLY,
+        [LIB_WIN32_KEY_ADD] = BASE_KEY_KEYPAD_ADD,
+        [LIB_WIN32_KEY_SUBTRACT] = BASE_KEY_KEYPAD_SUBTRACT,
+        [LIB_WIN32_KEY_DECIMAL] = BASE_KEY_KEYPAD_DECIMAL,
+        [LIB_WIN32_KEY_DIVIDE] = BASE_KEY_KEYPAD_DIVIDE,
+    };
     if ((virtual_key >= LIB_WIN32_KEY_0 && virtual_key <= LIB_WIN32_KEY_9) ||
         (virtual_key >= LIB_WIN32_KEY_A && virtual_key <= LIB_WIN32_KEY_Z))
         return virtual_key;
@@ -42,34 +93,7 @@ static lib_u32 base_keyboard_key(lib_u16 virtual_key)
         return BASE_KEY_F1 + virtual_key - LIB_WIN32_KEY_F1;
     if (virtual_key >= LIB_WIN32_KEY_F13 && virtual_key <= LIB_WIN32_KEY_F24)
         return BASE_KEY_F13 + virtual_key - LIB_WIN32_KEY_F13;
-    switch (virtual_key) {
-    case LIB_WIN32_KEY_SPACE: return ' ';
-    case LIB_WIN32_KEY_OEM_1: return ';'; case LIB_WIN32_KEY_OEM_PLUS: return '=';
-    case LIB_WIN32_KEY_OEM_COMMA: return ','; case LIB_WIN32_KEY_OEM_MINUS: return '-';
-    case LIB_WIN32_KEY_OEM_PERIOD: return '.'; case LIB_WIN32_KEY_OEM_2: return '/';
-    case LIB_WIN32_KEY_OEM_3: return '`'; case LIB_WIN32_KEY_OEM_4: return '[';
-    case LIB_WIN32_KEY_OEM_5: return '\\'; case LIB_WIN32_KEY_OEM_6: return ']';
-    case LIB_WIN32_KEY_OEM_7: return '\'';
-    case LIB_WIN32_KEY_BACK: return BASE_KEY_BACKSPACE; case LIB_WIN32_KEY_TAB: return BASE_KEY_TAB;
-    case LIB_WIN32_KEY_RETURN: return BASE_KEY_ENTER; case LIB_WIN32_KEY_ESCAPE: return BASE_KEY_ESCAPE;
-    case LIB_WIN32_KEY_SHIFT: case LIB_WIN32_KEY_LEFT_SHIFT: case LIB_WIN32_KEY_RIGHT_SHIFT: return BASE_KEY_SHIFT;
-    case LIB_WIN32_KEY_CONTROL: case LIB_WIN32_KEY_LEFT_CONTROL: case LIB_WIN32_KEY_RIGHT_CONTROL: return BASE_KEY_CONTROL;
-    case LIB_WIN32_KEY_ALT: case LIB_WIN32_KEY_LEFT_ALT: case LIB_WIN32_KEY_RIGHT_ALT: return BASE_KEY_ALT;
-    case LIB_WIN32_KEY_CAPS_LOCK: return BASE_KEY_CAPS_LOCK; case LIB_WIN32_KEY_NUM_LOCK: return BASE_KEY_NUM_LOCK;
-    case LIB_WIN32_KEY_SCROLL_LOCK: return BASE_KEY_SCROLL_LOCK; case LIB_WIN32_KEY_PAUSE: return BASE_KEY_PAUSE;
-    case LIB_WIN32_KEY_BREAK: return BASE_KEY_BREAK;
-    case LIB_WIN32_KEY_SNAPSHOT: return BASE_KEY_PRINT_SCREEN; case LIB_WIN32_KEY_HOME: return BASE_KEY_HOME;
-    case LIB_WIN32_KEY_END: return BASE_KEY_END; case LIB_WIN32_KEY_PAGE_UP: return BASE_KEY_PAGE_UP;
-    case LIB_WIN32_KEY_PAGE_DOWN: return BASE_KEY_PAGE_DOWN; case LIB_WIN32_KEY_LEFT: return BASE_KEY_LEFT;
-    case LIB_WIN32_KEY_UP: return BASE_KEY_UP; case LIB_WIN32_KEY_RIGHT: return BASE_KEY_RIGHT;
-    case LIB_WIN32_KEY_DOWN: return BASE_KEY_DOWN; case LIB_WIN32_KEY_INSERT: return BASE_KEY_INSERT;
-    case LIB_WIN32_KEY_DELETE: return BASE_KEY_DELETE; case LIB_WIN32_KEY_LEFT_WINDOWS: return BASE_KEY_LEFT_WINDOWS;
-    case LIB_WIN32_KEY_RIGHT_WINDOWS: return BASE_KEY_RIGHT_WINDOWS; case LIB_WIN32_KEY_APPS: return BASE_KEY_MENU;
-    case LIB_WIN32_KEY_MULTIPLY: return BASE_KEY_KEYPAD_MULTIPLY;
-    case LIB_WIN32_KEY_ADD: return BASE_KEY_KEYPAD_ADD; case LIB_WIN32_KEY_SUBTRACT: return BASE_KEY_KEYPAD_SUBTRACT;
-    case LIB_WIN32_KEY_DECIMAL: return BASE_KEY_KEYPAD_DECIMAL; case LIB_WIN32_KEY_DIVIDE: return BASE_KEY_KEYPAD_DIVIDE;
-    default: return 0u;
-    }
+    return virtual_key < sizeof(keys) / sizeof(keys[0]) ? keys[virtual_key] : 0u;
 }
 
 lib_bool base_keyboard_platform_transition(lib_u16 scan, lib_u16 raw_key,

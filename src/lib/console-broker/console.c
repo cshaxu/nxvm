@@ -164,7 +164,7 @@ lib_status console_broker_create(console_broker **out_broker,
     return console_broker_notify_activation(broker);
 }
 
-lib_status console_broker_replace(console_broker *broker,
+static lib_status console_broker_replace_locked(console_broker *broker,
     lib_console *expected_current, lib_console *next_console,
     console_broker_mode next_mode)
 {
@@ -175,34 +175,21 @@ lib_status console_broker_replace(console_broker *broker,
     console_broker_output_binding *old_output;
     lib_u32 next_generation;
     lib_bool old_cooked_request = LIB_FALSE;
-    if (broker == LIB_NULL || expected_current == LIB_NULL || next_console == LIB_NULL ||
-        expected_current == next_console ||
-        (next_mode != CONSOLE_BROKER_RAW_EVENTS &&
-         next_mode != CONSOLE_BROKER_COOKED_LINES)) return LIB_STATUS_INVALID_ARGUMENT;
-    console_broker_backend_lock_transaction(broker->backend);
-    if (broker->broken || broker->current != expected_current) {
-        console_broker_backend_unlock_transaction(broker->backend);
-        return LIB_STATUS_INVALID_STATE;
-    }
+    if (broker->broken || broker->current != expected_current) return LIB_STATUS_INVALID_STATE;
     old = broker->current;
     next_generation = broker->generation + 1u;
-    if (next_generation == 0u) {
-        console_broker_backend_unlock_transaction(broker->backend);
-        return LIB_STATUS_LIMIT_EXCEEDED;
-    }
+    if (next_generation == 0u) return LIB_STATUS_LIMIT_EXCEEDED;
     next = lib_console_retain(next_console);
     /* A failed next binding must leave the old native reader wholly active.
      * This is the non-disruptive phase of the replacement transaction. */
     status = console_broker_backend_prepare(broker->backend, next, next_mode);
     if (status != LIB_STATUS_OK) {
         lib_console_release(next);
-        console_broker_backend_unlock_transaction(broker->backend);
         return status;
     }
     next_output = console_broker_output_binding_create(broker, next, next_generation);
     if (next_output == LIB_NULL) {
         lib_console_release(next);
-        console_broker_backend_unlock_transaction(broker->backend);
         return LIB_STATUS_NO_MEMORY;
     }
     console_broker_install_output_binding(next, next_output);
@@ -223,7 +210,6 @@ lib_status console_broker_replace(console_broker *broker,
         console_broker_remove_output_binding(next, next_output);
         lib_console_release(next); /* Caller still owns next. */
         console_broker_remove_output_binding(old, old_output);
-        console_broker_backend_unlock_transaction(broker->backend);
         return status;
     }
     lib_console_invalidate_binding(old);
@@ -245,11 +231,9 @@ lib_status console_broker_replace(console_broker *broker,
             old_output = broker->current_output;
             broker->current_output = LIB_NULL;
             console_broker_remove_output_binding(old, old_output);
-            console_broker_backend_unlock_transaction(broker->backend);
             return restore_status;
         }
         restore_status = console_broker_notify_activation(broker);
-        console_broker_backend_unlock_transaction(broker->backend);
         return restore_status == LIB_STATUS_OK ? status : restore_status;
     }
     broker->current = next;
@@ -264,6 +248,21 @@ lib_status console_broker_replace(console_broker *broker,
     lib_console_release(old);
     status = console_broker_notify_activation(broker);
     if (status != LIB_STATUS_OK) broker->broken = LIB_TRUE;
+    return status;
+}
+
+lib_status console_broker_replace(console_broker *broker,
+    lib_console *expected_current, lib_console *next_console,
+    console_broker_mode next_mode)
+{
+    lib_status status;
+
+    if (broker == LIB_NULL || expected_current == LIB_NULL || next_console == LIB_NULL ||
+        expected_current == next_console ||
+        (next_mode != CONSOLE_BROKER_RAW_EVENTS &&
+         next_mode != CONSOLE_BROKER_COOKED_LINES)) return LIB_STATUS_INVALID_ARGUMENT;
+    console_broker_backend_lock_transaction(broker->backend);
+    status = console_broker_replace_locked(broker, expected_current, next_console, next_mode);
     console_broker_backend_unlock_transaction(broker->backend);
     return status;
 }

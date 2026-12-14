@@ -385,8 +385,8 @@ static lib_bool cpu_exception_pair_matrix(void)
             expected = table_386[rows[first].class_386][rows[second].class_386];
         ++count;
         if (cpu_exception_requires_double_fault(profiles[profile],
-                UINT32_C(1) << rows[first].vector,
-                UINT32_C(1) << rows[second].vector) != expected) {
+                1u << rows[first].vector,
+                1u << rows[second].vector) != expected) {
             lib_c_printf("Exception pair profile=%u first=%u second=%u expected=%u\n",
                 (unsigned)profiles[profile], rows[first].vector, rows[second].vector, expected);
             return LIB_FALSE;

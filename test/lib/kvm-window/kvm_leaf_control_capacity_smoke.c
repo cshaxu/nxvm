@@ -78,6 +78,7 @@ int main(void)
         lib_test_assert(kvm_window_set_title(&window, "x") == LIB_STATUS_OK);
     lib_test_assert(kvm_window_set_title(&window, "x") == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(window_probe.failures == 0u);
+    lib_test_assert(kvm_window_request_ack(&window) == LIB_STATUS_LIMIT_EXCEEDED);
     leaf_drain(&window.base, KVM_WINDOW_CONTROL_SET_TITLE);
 
     /* Freeze uses the final ordinary slot, not a two-record transaction. */
@@ -105,6 +106,16 @@ int main(void)
         lib_test_assert(!kvm_component_mailboxes_take_control(&window.base.mailboxes,
             &taken));
     }
+
+    lib_test_assert(kvm_window_request_ack(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_window_request_ack(&window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_component_request_stop(&window.base) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_request_ack(&window) == LIB_STATUS_INVALID_STATE);
+    kvm_component_control next;
+    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &next));
+    lib_test_assert(next.kind == KVM_WINDOW_CONTROL_REQUEST_ACK);
+    lib_test_assert(kvm_component_mailboxes_take_control(&window.base.mailboxes, &next));
+    lib_test_assert(next.kind == KVM_COMPONENT_CONTROL_STOP);
 
     /* These are synthetic leaf storage objects: no native worker was started,
        so capacity cleanup destroys only the manually initialized mailboxes.

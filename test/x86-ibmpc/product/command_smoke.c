@@ -131,6 +131,12 @@ lib_i32 main(void)
         'W', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle"};
     if (x86_ibmpc_product_command_initialize(&unsupported, (emulator_machine *)&unsupported,
             EMULATOR_SESSION_DISPLAY_CONSOLE, &conflicting) != LIB_STATUS_INVALID_STATE) return 22;
+    lib_memory_set(conflict.registration.identifier, 'X', sizeof(conflict.registration.identifier));
+    if (x86_ibmpc_product_command_initialize(&unsupported, (emulator_machine *)&unsupported,
+            EMULATOR_SESSION_DISPLAY_CONSOLE, &conflicting) != LIB_STATUS_INVALID_ARGUMENT) return 31;
+    conflict.registration.identifier[0] = 0;
+    if (x86_ibmpc_product_command_initialize(&unsupported, (emulator_machine *)&unsupported,
+            EMULATOR_SESSION_DISPLAY_CONSOLE, &conflicting) != LIB_STATUS_INVALID_ARGUMENT) return 32;
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);
     if (lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||

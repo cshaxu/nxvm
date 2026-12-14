@@ -1307,8 +1307,8 @@ static lib_u8 x86_core_cpu_8086_group3_popcount(
 static lib_u64 x86_core_cpu_8086_group3_magnitude(
     lib_u64 value, lib_u8 bits, lib_i32 *out_negative)
 {
-    lib_u64 mask = (UINT64_C(1) << bits) - 1u;
-    lib_u64 sign = UINT64_C(1) << (bits - 1u);
+    lib_u64 mask = (1ull << bits) - 1u;
+    lib_u64 sign = 1ull << (bits - 1u);
 
     value &= mask;
     *out_negative = (value & sign) != 0u;
@@ -1318,10 +1318,10 @@ static lib_u64 x86_core_cpu_8086_group3_magnitude(
 static lib_u8 x86_core_cpu_8086_group3_division_steps(
     lib_u64 dividend, lib_u64 divisor, lib_u8 bits)
 {
-    lib_u64 mask = (UINT64_C(1) << bits) - 1u;
+    lib_u64 mask = (1ull << bits) - 1u;
     lib_u64 high = (dividend >> bits) & mask;
     lib_u64 low = dividend & mask;
-    lib_u64 top = UINT64_C(1) << (bits - 1u);
+    lib_u64 top = 1ull << (bits - 1u);
     lib_u8 count = 0u;
     lib_u8 index;
     lib_i32 carry = 1;
@@ -3379,9 +3379,9 @@ static lib_u64 x86_core_cpu_source_timing_signed_magnitude(
 
     if (bytes == 0u || bytes > sizeof(value)) return 0u;
     mask = bytes == sizeof(value) ? LIB_UINT64_MAX :
-        (UINT64_C(1) << (bytes * 8u)) - 1u;
+        (1ull << (bytes * 8u)) - 1u;
     value &= mask;
-    sign = UINT64_C(1) << (bytes * 8u - 1u);
+    sign = 1ull << (bytes * 8u - 1u);
     return (value & sign) == 0u ? value : ((~value + 1u) & mask);
 }
 
@@ -4973,7 +4973,7 @@ lib_bool x86_core_cpu_80486_l2_instruction_cost(
         else return LIB_FALSE;
         magnitude = x86_core_cpu_source_timing_signed_magnitude(multiplier, bytes);
         scale = x86_core_cpu_source_timing_ceiling_log2(magnitude);
-        const lib_u8 minimum = (multiplier & (UINT64_C(1) << (bytes * 8u - 1u))) != 0u ? 5u : 3u;
+        const lib_u8 minimum = (multiplier & (1ull << (bytes * 8u - 1u))) != 0u ? 5u : 3u;
 
         /* Note 3 supplies 10/n; chapter 26 supplies ceiling rounding. The
          * final encoded source is this model's optimizing multiplier. */

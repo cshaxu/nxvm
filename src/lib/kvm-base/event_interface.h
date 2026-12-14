@@ -19,7 +19,8 @@ typedef enum kvm_event_type {
     /* A raw component is permanently retiring. This is its final asynchronous
      * lifetime fact; the application clears pressed state by source_identity
      * and must not dereference the borrowed source handle. */
-    KVM_EVENT_SOURCE_RETIRED
+    KVM_EVENT_SOURCE_RETIRED,
+    KVM_EVENT_WINDOW_ACK
 } kvm_event_type;
 
 #define KVM_HOTKEY_IDENTIFIER_CAPACITY 64u

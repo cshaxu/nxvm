@@ -681,96 +681,43 @@ static void seterr(command_context *debugContext, lib_size pos)
 {
     nErrPos = (lib_size)(arg[pos] - strCmdCopy + lib_text_length(arg[pos]) + 1);
 }
+static lib_u32 command_hex(command_context *debugContext, char *s, lib_size digits)
+{
+    lib_u32 value = 0;
+    command_text_lower(s);
+    for (lib_size i = 0; s[i] && s[i] != '\n'; ++i) {
+        if (i == digits) {
+            seterr(debugContext, narg - 1);
+            break;
+        }
+        value <<= 4;
+        if (s[i] >= '0' && s[i] <= '9')
+            value += s[i] - '0';
+        else if (s[i] >= 'a' && s[i] <= 'f')
+            value += s[i] - 'a' + 10;
+        else
+            seterr(debugContext, narg - 1);
+    }
+    return value;
+}
+
 static lib_u8 scannubit8(command_context *debugContext, char *s)
 {
-    lib_u8 ans = 0;
-    lib_size i = 0;
     if (lib_text_length(s) == 3u && s[0] == '\'' && s[2] == '\'')
     {
         return s[1];
     }
-    command_text_lower(s);
-    while (s[i] != '\0' && s[i] != '\n')
-    {
-        if (i > 1)
-        {
-            seterr(debugContext, narg - 1);
-            break;
-        }
-        ans <<= 4;
-        if (s[i] > 0x2f && s[i] < 0x3a)
-        {
-            ans += s[i] - 0x30;
-        }
-        else if (s[i] > 0x60 && s[i] < 0x67)
-        {
-            ans += s[i] - 0x57;
-        }
-        else
-        {
-            seterr(debugContext, narg - 1);
-        }
-        ++i;
-    }
-    return ans;
+    return (lib_u8)command_hex(debugContext, s, 2u);
 }
+
 static lib_u16 scannubit16(command_context *debugContext, char *s)
 {
-    lib_u16 ans = 0;
-    lib_size i = 0;
-    command_text_lower(s);
-    while (s[i] != '\0' && s[i] != '\n')
-    {
-        if (i > 3)
-        {
-            seterr(debugContext, narg - 1);
-            break;
-        }
-        ans <<= 4;
-        if (s[i] > 0x2f && s[i] < 0x3a)
-        {
-            ans += s[i] - 0x30;
-        }
-        else if (s[i] > 0x60 && s[i] < 0x67)
-        {
-            ans += s[i] - 0x57;
-        }
-        else
-        {
-            seterr(debugContext, narg - 1);
-        }
-        ++i;
-    }
-    return ans;
+    return (lib_u16)command_hex(debugContext, s, 4u);
 }
+
 static lib_u32 scannubit32(command_context *debugContext, char *s)
 {
-    lib_u32 ans = 0;
-    lib_size i = 0;
-    command_text_lower(s);
-    while (s[i] != '\0' && s[i] != '\n')
-    {
-        if (i > 7)
-        {
-            seterr(debugContext, narg - 1);
-            break;
-        }
-        ans <<= 4;
-        if (s[i] > 0x2f && s[i] < 0x3a)
-        {
-            ans += s[i] - 0x30;
-        }
-        else if (s[i] > 0x60 && s[i] < 0x67)
-        {
-            ans += s[i] - 0x57;
-        }
-        else
-        {
-            seterr(debugContext, narg - 1);
-        }
-        ++i;
-    }
-    return ans;
+    return command_hex(debugContext, s, 8u);
 }
 
 #define dumpSegRec (debugContext->dump_segment)
@@ -1365,16 +1312,26 @@ static lib_u8 uprintins(command_context *debugContext, lib_u16 segment, lib_u16 
     command_printf(debugContext, "%s\n", str);
     return len;
 }
+static const struct {
+    lib_u32 mask;
+    const char *set;
+    const char *clear;
+} command_flags[] = {
+    { 0x0800u, "OV", "NV" },
+    { 0x0400u, "DN", "UP" },
+    { 0x0200u, "EI", "DI" },
+    { 0x0080u, "NG", "PL" },
+    { 0x0040u, "ZR", "NZ" },
+    { 0x0010u, "AC", "NA" },
+    { 0x0004u, "PE", "PO" },
+    { 0x0001u, "CY", "NC" },
+};
+
 static void rprintflags(command_context *debugContext)
 {
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0800u) ? "OV" : "NV");
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0400u) ? "DN" : "UP");
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0200u) ? "EI" : "DI");
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0080u) ? "NG" : "PL");
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0040u) ? "ZR" : "NZ");
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0010u) ? "AC" : "NA");
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0004u) ? "PE" : "PO");
-    command_printf(debugContext, "%s ", debug_flag(debugContext, 0x0001u) ? "CY" : "NC");
+    for (lib_size i = 0; i < sizeof(command_flags) / sizeof(command_flags[0]); ++i)
+        command_printf(debugContext, "%s ", debug_flag(debugContext, command_flags[i].mask) ?
+            command_flags[i].set : command_flags[i].clear);
 }
 static void rprintregs(command_context *debugContext)
 {
@@ -1398,258 +1355,112 @@ static void rprintregs(command_context *debugContext)
     uasmSegRec = _cs;
     uasmPtrRec = _ip;
 }
-static void rscanregs(command_context *debugContext)
+static void command_edit_flag(command_context *debugContext)
 {
-    lib_u16 value;
-    char s[0x100];
-    if (!lib_text_compare(arg[1], "ax"))
-    {
-        command_printf(debugContext, "AX ");
-        command_printf(debugContext, "%04X", _ax);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_EAX, value);
+    char text[0x100];
+    rprintflags(debugContext);
+    command_printf(debugContext, " -");
+    if (!command_read_line(debugContext, text, sizeof(text))) return;
+    for (char *c = text; *c; ++c)
+        if (*c >= 'a' && *c <= 'z') *c -= 'a' - 'A';
+    for (lib_size i = 0; i < sizeof(command_flags) / sizeof(command_flags[0]); ++i) {
+        lib_bool set = !lib_text_compare(text, command_flags[i].set);
+        if (set || !lib_text_compare(text, command_flags[i].clear)) {
+            debug_set_flag(debugContext, command_flags[i].mask, set);
+            return;
         }
     }
-    else if (!lib_text_compare(arg[1], "bx"))
-    {
-        command_printf(debugContext, "BX ");
-        command_printf(debugContext, "%04X", _bx);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_EBX, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "cx"))
-    {
-        command_printf(debugContext, "CX ");
-        command_printf(debugContext, "%04X", _cx);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_ECX, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "dx"))
-    {
-        command_printf(debugContext, "DX ");
-        command_printf(debugContext, "%04X", _dx);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_EDX, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "bp"))
-    {
-        command_printf(debugContext, "BP ");
-        command_printf(debugContext, "%04X", _bp);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_EBP, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "sp"))
-    {
-        command_printf(debugContext, "SP ");
-        command_printf(debugContext, "%04X", _sp);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_ESP, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "si"))
-    {
-        command_printf(debugContext, "SI ");
-        command_printf(debugContext, "%04X", _si);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_ESI, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "di"))
-    {
-        command_printf(debugContext, "DI ");
-        command_printf(debugContext, "%04X", _di);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_EDI, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ss"))
-    {
-        command_printf(debugContext, "SS ");
-        command_printf(debugContext, "%04X", _ss);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_SS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load ss from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "cs"))
-    {
-        command_printf(debugContext, "CS ");
-        command_printf(debugContext, "%04X", _cs);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_CS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load cs from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ds"))
-    {
-        command_printf(debugContext, "DS ");
-        command_printf(debugContext, "%04X", _ds);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_DS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load ds from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "es"))
-    {
-        command_printf(debugContext, "ES ");
-        command_printf(debugContext, "%04X", _es);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_ES, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load es from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ip"))
-    {
-        command_printf(debugContext, "IP ");
-        command_printf(debugContext, "%04X", _ip);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_word(debugContext, COMMAND_REGISTER_EIP, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "f"))
-    {
-        rprintflags(debugContext);
-        command_printf(debugContext, " -");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        command_text_lower(s);
-        if (!lib_text_compare(s, "ov"))
-        {
-            debug_set_flag(debugContext, 0x0800u, 1);
-        }
-        else if (!lib_text_compare(s, "nv"))
-        {
-            debug_set_flag(debugContext, 0x0800u, 0);
-        }
-        else if (!lib_text_compare(s, "dn"))
-        {
-            debug_set_flag(debugContext, 0x0400u, 1);
-        }
-        else if (!lib_text_compare(s, "up"))
-        {
-            debug_set_flag(debugContext, 0x0400u, 0);
-        }
-        else if (!lib_text_compare(s, "ei"))
-        {
-            debug_set_flag(debugContext, 0x0200u, 1);
-        }
-        else if (!lib_text_compare(s, "di"))
-        {
-            debug_set_flag(debugContext, 0x0200u, 0);
-        }
-        else if (!lib_text_compare(s, "ng"))
-        {
-            debug_set_flag(debugContext, 0x0080u, 1);
-        }
-        else if (!lib_text_compare(s, "pl"))
-        {
-            debug_set_flag(debugContext, 0x0080u, 0);
-        }
-        else if (!lib_text_compare(s, "zr"))
-        {
-            debug_set_flag(debugContext, 0x0040u, 1);
-        }
-        else if (!lib_text_compare(s, "nz"))
-        {
-            debug_set_flag(debugContext, 0x0040u, 0);
-        }
-        else if (!lib_text_compare(s, "ac"))
-        {
-            debug_set_flag(debugContext, 0x0010u, 1);
-        }
-        else if (!lib_text_compare(s, "na"))
-        {
-            debug_set_flag(debugContext, 0x0010u, 0);
-        }
-        else if (!lib_text_compare(s, "pe"))
-        {
-            debug_set_flag(debugContext, 0x0004u, 1);
-        }
-        else if (!lib_text_compare(s, "po"))
-        {
-            debug_set_flag(debugContext, 0x0004u, 0);
-        }
-        else if (!lib_text_compare(s, "cy"))
-        {
-            debug_set_flag(debugContext, 0x0001u, 1);
-        }
-        else if (!lib_text_compare(s, "nc"))
-        {
-            debug_set_flag(debugContext, 0x0001u, 0);
-        }
-        else
-        {
-            command_printf(debugContext, "bf Error\n");
-        }
-    }
-    else
-    {
-        command_printf(debugContext, "br Error\n");
-    }
+    command_printf(debugContext, "bf Error\n");
 }
+
+typedef enum { REGISTER_WORD, REGISTER_FULL, REGISTER_SEGMENT } register_kind;
+typedef struct {
+    const char *name;
+    const char *label;
+    command_register id;
+    register_kind kind;
+} register_edit;
+
+static const register_edit word_registers[] = {
+    { "ax", "AX", COMMAND_REGISTER_EAX, REGISTER_WORD },
+    { "bx", "BX", COMMAND_REGISTER_EBX, REGISTER_WORD },
+    { "cx", "CX", COMMAND_REGISTER_ECX, REGISTER_WORD },
+    { "dx", "DX", COMMAND_REGISTER_EDX, REGISTER_WORD },
+    { "bp", "BP", COMMAND_REGISTER_EBP, REGISTER_WORD },
+    { "sp", "SP", COMMAND_REGISTER_ESP, REGISTER_WORD },
+    { "si", "SI", COMMAND_REGISTER_ESI, REGISTER_WORD },
+    { "di", "DI", COMMAND_REGISTER_EDI, REGISTER_WORD },
+    { "ss", "SS", COMMAND_REGISTER_SS, REGISTER_SEGMENT },
+    { "cs", "CS", COMMAND_REGISTER_CS, REGISTER_SEGMENT },
+    { "ds", "DS", COMMAND_REGISTER_DS, REGISTER_SEGMENT },
+    { "es", "ES", COMMAND_REGISTER_ES, REGISTER_SEGMENT },
+    { "ip", "IP", COMMAND_REGISTER_EIP, REGISTER_WORD },
+};
+
+static const register_edit extended_registers[] = {
+    { "eax", "EAX", COMMAND_REGISTER_EAX, REGISTER_FULL },
+    { "ecx", "ECX", COMMAND_REGISTER_ECX, REGISTER_FULL },
+    { "edx", "EDX", COMMAND_REGISTER_EDX, REGISTER_FULL },
+    { "ebx", "EBX", COMMAND_REGISTER_EBX, REGISTER_FULL },
+    { "esp", "ESP", COMMAND_REGISTER_ESP, REGISTER_FULL },
+    { "ebp", "EBP", COMMAND_REGISTER_EBP, REGISTER_FULL },
+    { "esi", "ESI", COMMAND_REGISTER_ESI, REGISTER_FULL },
+    { "edi", "EDI", COMMAND_REGISTER_EDI, REGISTER_FULL },
+    { "eip", "EIP", COMMAND_REGISTER_EIP, REGISTER_FULL },
+    { "eflags", "EFLAGS", COMMAND_REGISTER_EFLAGS, REGISTER_FULL },
+    { "es", "ES", COMMAND_REGISTER_ES, REGISTER_SEGMENT },
+    { "cs", "CS", COMMAND_REGISTER_CS, REGISTER_SEGMENT },
+    { "ss", "SS", COMMAND_REGISTER_SS, REGISTER_SEGMENT },
+    { "ds", "DS", COMMAND_REGISTER_DS, REGISTER_SEGMENT },
+    { "fs", "FS", COMMAND_REGISTER_FS, REGISTER_SEGMENT },
+    { "gs", "GS", COMMAND_REGISTER_GS, REGISTER_SEGMENT },
+    { "cr0", "CR0", COMMAND_REGISTER_CR0, REGISTER_FULL },
+    { "cr1", "CR1", COMMAND_REGISTER_CR1, REGISTER_FULL },
+    { "cr2", "CR2", COMMAND_REGISTER_CR2, REGISTER_FULL },
+    { "cr3", "CR3", COMMAND_REGISTER_CR3, REGISTER_FULL },
+};
+
+static void command_edit_register(command_context *debugContext, lib_bool extended)
+{
+    const register_edit *table = extended ? extended_registers : word_registers;
+    lib_size count = extended ? sizeof(extended_registers) / sizeof(extended_registers[0]) :
+        sizeof(word_registers) / sizeof(word_registers[0]);
+    const register_edit *reg;
+    lib_size i;
+    char text[0x100];
+    lib_u32 value;
+
+    if (!extended && !lib_text_compare(arg[1], "f")) {
+        command_edit_flag(debugContext);
+        return;
+    }
+    for (i = 0; i < count; ++i)
+        if (!lib_text_compare(arg[1], table[i].name)) break;
+    if (i == count) {
+        command_printf(debugContext, "br Error\n");
+        return;
+    }
+    reg = &table[i];
+    if (extended && reg->kind == REGISTER_SEGMENT) {
+        command_print_segments(debugContext);
+        command_printf(debugContext, ":");
+    } else {
+        value = debug_register(debugContext, reg->id);
+        if (reg->kind == REGISTER_FULL)
+            command_printf(debugContext, "%s %08X\n:", reg->label, value);
+        else
+            command_printf(debugContext, "%s %04X\n:", reg->label, (lib_u16)value);
+    }
+    if (!command_read_line(debugContext, text, sizeof(text))) return;
+    value = reg->kind == REGISTER_FULL ? scannubit32(debugContext, text) :
+        scannubit16(debugContext, text);
+    if (!text[0] || text[0] == '\n' || nErrPos) return;
+    if (reg->kind == REGISTER_WORD)
+        debug_set_word(debugContext, reg->id, (lib_u16)value);
+    else if (debug_set_register(debugContext, reg->id, value) && reg->kind == REGISTER_SEGMENT)
+        command_printf(debugContext, "debug: fail to load %s from %04X\n", reg->name, value);
+}
+
 static void r(command_context *debugContext)
 {
     if (narg == 1)
@@ -1658,7 +1469,7 @@ static void r(command_context *debugContext)
     }
     else if (narg == 2)
     {
-        rscanregs(debugContext);
+        command_edit_register(debugContext, LIB_FALSE);
     }
     else
         seterr(debugContext, 2);
@@ -2390,267 +2201,6 @@ static void xt(command_context *debugContext)
     command_resume(debugContext);
 }
 /* register */
-static void xrscanreg(command_context *debugContext)
-{
-    lib_u32 value;
-    char s[0x100];
-    if (!lib_text_compare(arg[1], "eax"))
-    {
-        command_printf(debugContext, "EAX ");
-        command_printf(debugContext, "%08X", _eax);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_EAX, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ecx"))
-    {
-        command_printf(debugContext, "ECX ");
-        command_printf(debugContext, "%08X", _ecx);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_ECX, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "edx"))
-    {
-        command_printf(debugContext, "EDX ");
-        command_printf(debugContext, "%08X", _edx);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_EDX, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ebx"))
-    {
-        command_printf(debugContext, "EBX ");
-        command_printf(debugContext, "%08X", _ebx);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_EBX, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "esp"))
-    {
-        command_printf(debugContext, "ESP ");
-        command_printf(debugContext, "%08X", _esp);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_ESP, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ebp"))
-    {
-        command_printf(debugContext, "EBP ");
-        command_printf(debugContext, "%08X", _ebp);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_EBP, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "esi"))
-    {
-        command_printf(debugContext, "ESI ");
-        command_printf(debugContext, "%08X", _esi);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_ESI, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "edi"))
-    {
-        command_printf(debugContext, "EDI ");
-        command_printf(debugContext, "%08X", _edi);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_EDI, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "eip"))
-    {
-        command_printf(debugContext, "EIP ");
-        command_printf(debugContext, "%08X", _eip);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_EIP, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "eflags"))
-    {
-        command_printf(debugContext, "EFLAGS ");
-        command_printf(debugContext, "%08X", _eflags);
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_EFLAGS, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "es"))
-    {
-        command_print_segments(debugContext);
-        command_printf(debugContext, ":");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_ES, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load es from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "cs"))
-    {
-        command_print_segments(debugContext);
-        command_printf(debugContext, ":");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_CS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load cs from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ss"))
-    {
-        command_print_segments(debugContext);
-        command_printf(debugContext, ":");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_SS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load ss from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "ds"))
-    {
-        command_print_segments(debugContext);
-        command_printf(debugContext, ":");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_DS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load ds from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "fs"))
-    {
-        command_print_segments(debugContext);
-        command_printf(debugContext, ":");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_FS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load fs from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "gs"))
-    {
-        command_print_segments(debugContext);
-        command_printf(debugContext, ":");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit16(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            if (debug_set_register(debugContext, COMMAND_REGISTER_GS, (lib_u16)value))
-            {
-                command_printf(debugContext, "debug: fail to load gs from %04X\n", (lib_u16)value);
-            }
-        }
-    }
-    else if (!lib_text_compare(arg[1], "cr0"))
-    {
-        command_printf(debugContext, "CR0 ");
-        command_printf(debugContext, "%08X", _cr(0));
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_CR0, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "cr1"))
-    {
-        command_printf(debugContext, "CR1 ");
-        command_printf(debugContext, "%08X", _cr(1));
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_CR1, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "cr2"))
-    {
-        command_printf(debugContext, "CR2 ");
-        command_printf(debugContext, "%08X", _cr(2));
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_CR2, value);
-        }
-    }
-    else if (!lib_text_compare(arg[1], "cr3"))
-    {
-        command_printf(debugContext, "CR3 ");
-        command_printf(debugContext, "%08X", _cr(3));
-        command_printf(debugContext, "\n:");
-        if (!command_read_line(debugContext, s, sizeof(s))) return;
-        value = scannubit32(debugContext, s);
-        if (s[0] != '\0' && s[0] != '\n' && !nErrPos)
-        {
-            debug_set_register(debugContext, COMMAND_REGISTER_CR3, value);
-        }
-    }
-    else
-    {
-        command_printf(debugContext, "br Error\n");
-    }
-}
 static void xr(command_context *debugContext)
 {
     if (narg == 1)
@@ -2659,7 +2209,7 @@ static void xr(command_context *debugContext)
     }
     else if (narg == 2)
     {
-        xrscanreg(debugContext);
+        command_edit_register(debugContext, LIB_TRUE);
     }
     else
     {
@@ -3196,14 +2746,14 @@ lib_status x86_debug_submit_line(x86_debug *command,
             if (line[0] == '\0') command->continuation = COMMAND_CONTINUATION_NONE;
             break;
         case COMMAND_CONTINUATION_ENTER: e(debugContext); command->continuation = COMMAND_CONTINUATION_NONE; break;
-        case COMMAND_CONTINUATION_REGISTER: rscanregs(debugContext); command->continuation = COMMAND_CONTINUATION_NONE; break;
+        case COMMAND_CONTINUATION_REGISTER: command_edit_register(debugContext, LIB_FALSE); command->continuation = COMMAND_CONTINUATION_NONE; break;
         case COMMAND_CONTINUATION_VERBAL: v(debugContext); command->continuation = COMMAND_CONTINUATION_NONE; break;
         case COMMAND_CONTINUATION_XASSEMBLE:
             xaconsole(debugContext);
             if (line[0] == '\0') command->continuation = COMMAND_CONTINUATION_NONE;
             break;
         case COMMAND_CONTINUATION_XENTER: xe(debugContext); command->continuation = COMMAND_CONTINUATION_NONE; break;
-        case COMMAND_CONTINUATION_XREGISTER: xrscanreg(debugContext); command->continuation = COMMAND_CONTINUATION_NONE; break;
+        case COMMAND_CONTINUATION_XREGISTER: command_edit_register(debugContext, LIB_TRUE); command->continuation = COMMAND_CONTINUATION_NONE; break;
         default: break;
         }
     }

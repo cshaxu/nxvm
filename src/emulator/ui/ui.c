@@ -222,18 +222,19 @@ void emulator_ui_set_run_generation(emulator_ui *ui, lib_u32 run_generation)
 lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action action,
     emulator_ui_state state)
 {
-    lib_status status = LIB_STATUS_OK;
+    lib_status status;
+    emulator_ui_component component;
     if (ui == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (action) {
     case EMULATOR_UI_ACTION_NONE: return LIB_STATUS_OK;
     case EMULATOR_UI_ACTION_CREATE_WINDOW:
         status = emulator_ui_create_window(ui, state);
-        return status == LIB_STATUS_OK ? emulator_ui_emit_component(ui,
-            EMULATOR_UI_COMPONENT_WINDOW, LIB_TRUE) : status;
+        component = EMULATOR_UI_COMPONENT_WINDOW;
+        break;
     case EMULATOR_UI_ACTION_CREATE_VM_CONSOLE:
         status = emulator_ui_create_console(ui);
-        return status == LIB_STATUS_OK ? emulator_ui_emit_component(ui,
-            EMULATOR_UI_COMPONENT_VM_CONSOLE, LIB_TRUE) : status;
+        component = EMULATOR_UI_COMPONENT_VM_CONSOLE;
+        break;
     case EMULATOR_UI_ACTION_BIND_VM_CONSOLE:
         if (ui->console == LIB_NULL) return LIB_STATUS_INVALID_STATE;
         status = console_broker_replace(ui->broker, ui->monitor,
@@ -249,8 +250,8 @@ lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action action,
         status = kvm_console_destroy(ui->console);
         ui->console = LIB_NULL;
         ui->console_delivered_frame_sequence = 0u;
-        if (status != LIB_STATUS_OK) return status;
-        return emulator_ui_emit_component(ui, EMULATOR_UI_COMPONENT_VM_CONSOLE, LIB_FALSE);
+        component = EMULATOR_UI_COMPONENT_VM_CONSOLE;
+        break;
     case EMULATOR_UI_ACTION_DESTROY_WINDOW:
         if (ui->window == LIB_NULL) return LIB_STATUS_INVALID_STATE;
         status = kvm_window_destroy(ui->window);
@@ -258,10 +259,13 @@ lib_status emulator_ui_apply_action(emulator_ui *ui, emulator_ui_action action,
             LIB_MEMORY_ORDER_SEQ_CST);
         ui->window = LIB_NULL;
         ui->window_delivered_frame_sequence = 0u;
-        if (status != LIB_STATUS_OK) return status;
-        return emulator_ui_emit_component(ui, EMULATOR_UI_COMPONENT_WINDOW, LIB_FALSE);
+        component = EMULATOR_UI_COMPONENT_WINDOW;
+        break;
+    default: return LIB_STATUS_INVALID_ARGUMENT;
     }
-    return LIB_STATUS_INVALID_ARGUMENT;
+    if (status != LIB_STATUS_OK) return status;
+    return emulator_ui_emit_component(ui, component,
+        action == EMULATOR_UI_ACTION_CREATE_WINDOW || action == EMULATOR_UI_ACTION_CREATE_VM_CONSOLE);
 }
 
 lib_status emulator_ui_set_state(emulator_ui *ui, emulator_ui_state state)

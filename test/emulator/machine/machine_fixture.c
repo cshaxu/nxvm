@@ -179,19 +179,25 @@ void machine_fake_note_frame(void *opaque, lib_u32 sequence, lib_bool graphics,
     base_sync_event_signal(fake->frame);
 }
 
+static void machine_fake_events(machine_fake *fake, lib_bool create)
+{
+    base_sync_event **slots[] = {
+        &fake->stopped, &fake->state_stopped, &fake->reset_completed, &fake->wake,
+        &fake->running, &fake->run_waiting, &fake->frame, &fake->input
+    };
+    for (lib_size i = 0; i < sizeof(slots) / sizeof(slots[0]); ++i) {
+        if (create) {
+            lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, slots[i]) == LIB_STATUS_OK);
+            lib_test_assert(*slots[i] != LIB_NULL);
+        } else {
+            base_sync_event_destroy(*slots[i]);
+        }
+    }
+}
+
 void machine_fake_initialize(machine_fake *fake, emulator_machine_driver *driver)
 {
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->stopped) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->state_stopped) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->reset_completed) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->wake) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->running) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->run_waiting) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->frame) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &fake->input) == LIB_STATUS_OK);
-    lib_test_assert(fake->stopped != LIB_NULL && fake->state_stopped != LIB_NULL &&
-        fake->reset_completed != LIB_NULL && fake->wake != LIB_NULL && fake->running != LIB_NULL &&
-        fake->frame != LIB_NULL && fake->input != LIB_NULL && fake->run_waiting != LIB_NULL);
+    machine_fake_events(fake, LIB_TRUE);
     driver->context = fake;
     driver->reset = fake_reset;
     driver->run = fake_run;
@@ -210,8 +216,5 @@ void machine_fake_initialize(machine_fake *fake, emulator_machine_driver *driver
 
 void machine_fake_dispose(machine_fake *fake)
 {
-    base_sync_event_destroy(fake->input); base_sync_event_destroy(fake->frame); base_sync_event_destroy(fake->running);
-    base_sync_event_destroy(fake->run_waiting);
-    base_sync_event_destroy(fake->wake); base_sync_event_destroy(fake->reset_completed);
-    base_sync_event_destroy(fake->state_stopped); base_sync_event_destroy(fake->stopped);
+    machine_fake_events(fake, LIB_FALSE);
 }

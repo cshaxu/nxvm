@@ -1,13 +1,13 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 #include "x86-nxvm/product/ini_interface.h"
-#include <windows.h>
+#include "lib/types/win32/scalar.h"
 
 #include "test/setup/console_process.h"
 
 static lib_bool write_ini(const char *path, const char *text)
 {
-    FILE *file = lib_c_fopen(path, "wb");
+    lib_c_file *file = lib_c_fopen(path, "wb");
     lib_size length = lib_text_length(text);
     lib_bool written;
 
@@ -20,7 +20,7 @@ static lib_bool rejects_missing_ini(const char *executable, const char *director
 {
     STARTUPINFOA startup = {.cb = sizeof(startup)};
     PROCESS_INFORMATION process = {0};
-    DWORD code = STILL_ACTIVE;
+    lib_win32_dword code = STILL_ACTIVE;
     lib_bool result;
 
     startup.dwFlags = STARTF_USESHOWWINDOW;

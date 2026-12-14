@@ -692,8 +692,7 @@ lib_status console_broker_backend_write_bound(console_broker_backend *backend,
     return status;
 }
 
-lib_status console_broker_backend_write_text_frame_bound(console_broker_backend *backend,
-    lib_console *expected_console, lib_u32 expected_generation,
+static lib_status console_broker_write_text_frame_locked(console_broker_backend *backend,
     const lib_console_text_frame *frame)
 {
     lib_win32_coord size = { 0, 0 };
@@ -701,18 +700,6 @@ lib_status console_broker_backend_write_text_frame_bound(console_broker_backend 
     lib_win32_small_rect region = { 0, 0, 0, 0 };
     lib_u32 row;
 
-    if (backend == LIB_NULL || frame == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    /* COORD/SMALL_RECT use signed 16-bit coordinates. This is a backend
-     * capability boundary, not a public text-frame storage limit. */
-    if (frame->columns > LIB_INT16_MAX || frame->rows > LIB_INT16_MAX)
-        return LIB_STATUS_UNSUPPORTED;
-    console_broker_backend_lock_output(backend);
-    if (backend->console != expected_console ||
-        backend->generation != expected_generation) {
-        console_broker_backend_unlock_output(backend);
-        return LIB_STATUS_OK;
-    }
     if (lib_memory_compare(frame->palette, backend->previous_palette,
             sizeof(frame->palette)) != 0) {
         lib_win32_console_screen_buffer_infoex info;
@@ -732,20 +719,15 @@ lib_status console_broker_backend_write_text_frame_bound(console_broker_backend 
             if (status == LIB_STATUS_OK)
                 lib_memory_copy(backend->previous_palette, frame->palette,
                     sizeof(frame->palette));
-            else if (status != LIB_STATUS_UNSUPPORTED) {
-                console_broker_backend_unlock_output(backend);
-                return status;
-            }
+            else if (status != LIB_STATUS_UNSUPPORTED) return status;
         }
         /* Some terminal hosts cannot apply a palette. Do not mark it applied:
          * another frame may retry while text output remains usable. */
     }
     /* Palette application can also change native buffer/viewport geometry.
      * Establish the write surface after that operation, never before it. */
-    if (!console_broker_ensure_text_surface(backend, frame->columns, frame->rows)) {
-        console_broker_backend_unlock_output(backend);
+    if (!console_broker_ensure_text_surface(backend, frame->columns, frame->rows))
         return LIB_STATUS_IO_ERROR;
-    }
     /* Clear only this frame plus a possible tail written by the prior frame.
      * Host viewport height is not frame content: a 30-row Terminal must not
      * turn every 25-row DOS frame into a 30-row terminal update. */
@@ -762,10 +744,8 @@ lib_status console_broker_backend_write_text_frame_bound(console_broker_backend 
         lib_size count = (lib_size)size.X * (lib_size)size.Y;
         if (count != backend->cell_count) {
             lib_win32_char_info *cells = lib_allocate(count * sizeof(*cells));
-            if (cells == LIB_NULL) {
-                console_broker_backend_unlock_output(backend);
+            if (cells == LIB_NULL)
                 return LIB_STATUS_NO_MEMORY;
-            }
             lib_release(backend->cells);
             backend->cells = cells;
             backend->cell_count = count;
@@ -775,12 +755,16 @@ lib_status console_broker_backend_write_text_frame_bound(console_broker_backend 
             for (column = 0u; column < (lib_u32)size.X; ++column) {
                 lib_size offset = (lib_size)row * (lib_size)size.X + column;
                 lib_size source = (lib_size)row * frame->stride + column;
-                backend->cells[offset].Char.UnicodeChar = row < frame->rows &&
-                    column < frame->columns ? frame->text[source] : ' ';
-                backend->cells[offset].Attributes = (lib_win32_word)(row < frame->rows &&
-                    column < frame->columns ? frame->foreground[source] |
+                lib_win32_char_info *cell = &backend->cells[offset];
+                if (row < frame->rows && column < frame->columns) {
+                    cell->Char.UnicodeChar = frame->text[source];
+                    cell->Attributes = (lib_win32_word)(frame->foreground[source] |
                         (frame->background[source] << 4u) |
-                        (frame->underline[source] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u) : 0);
+                        (frame->underline[source] ? LIB_WIN32_COMMON_LVB_UNDERSCORE : 0u));
+                } else {
+                    cell->Char.UnicodeChar = ' ';
+                    cell->Attributes = 0;
+                }
             }
         }
         /* A failed or clipped write may already have changed some cells. The
@@ -793,7 +777,6 @@ lib_status console_broker_backend_write_text_frame_bound(console_broker_backend 
                 &region) || region.Left != 0 || region.Top != 0 ||
                 region.Right != size.X - 1 ||
                 region.Bottom != size.Y - 1) {
-            console_broker_backend_unlock_output(backend);
             return LIB_STATUS_IO_ERROR;
         }
     }
@@ -810,23 +793,37 @@ lib_status console_broker_backend_write_text_frame_bound(console_broker_backend 
         if (cursor.bVisible) {
             position.X = (lib_win32_short)frame->cursor_column;
             position.Y = (lib_win32_short)frame->cursor_row;
-            if (!lib_win32_set_console_cursor_position(backend->output, position)) {
-                console_broker_backend_unlock_output(backend);
+            if (!lib_win32_set_console_cursor_position(backend->output, position))
                 return LIB_STATUS_IO_ERROR;
-            }
         }
-        if (!lib_win32_set_console_cursor_info(backend->output, &cursor)) {
-            console_broker_backend_unlock_output(backend);
+        if (!lib_win32_set_console_cursor_info(backend->output, &cursor))
             return LIB_STATUS_IO_ERROR;
-        }
     }
     /* Reuse refers to a fully successful output, including its cursor. */
     backend->previous_columns = frame->columns;
     backend->previous_rows = frame->rows;
     backend->coverage_rows = frame->rows;
     backend->coverage_columns = frame->columns;
-    console_broker_backend_unlock_output(backend);
     return LIB_STATUS_OK;
+}
+
+lib_status console_broker_backend_write_text_frame_bound(console_broker_backend *backend,
+    lib_console *expected_console, lib_u32 expected_generation,
+    const lib_console_text_frame *frame)
+{
+    lib_status status = LIB_STATUS_OK;
+
+    if (backend == LIB_NULL || frame == LIB_NULL)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    /* COORD/SMALL_RECT use signed 16-bit coordinates. This is a backend
+     * capability boundary, not a public text-frame storage limit. */
+    if (frame->columns > LIB_INT16_MAX || frame->rows > LIB_INT16_MAX)
+        return LIB_STATUS_UNSUPPORTED;
+    console_broker_backend_lock_output(backend);
+    if (backend->console == expected_console && backend->generation == expected_generation)
+        status = console_broker_write_text_frame_locked(backend, frame);
+    console_broker_backend_unlock_output(backend);
+    return status;
 }
 
 void console_broker_backend_lock_transaction(console_broker_backend *backend)

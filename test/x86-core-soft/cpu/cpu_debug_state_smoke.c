@@ -886,7 +886,7 @@ static lib_bool debug_state_test_general_detect_priority(void)
         code[bytes++] = (lib_u8)(0xc0u | reg);
         if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || !fixture.delivered_exception.valid ||
-            fixture.delivered_exception.exception_mask != (UINT32_C(1) << vector) ||
+            fixture.delivered_exception.exception_mask != (1u << vector) ||
             fixture.delivered_exception.exception_code != 0u ||
             fixture.delivered_exception.point.eip != 0u ||
             after.data.eax != before.data.eax || after.data.dr0 != before.data.dr0 ||

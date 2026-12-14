@@ -198,7 +198,8 @@ static void extended_registers(x86_debug *debug, debug_fake *fake)
 {
     x86_debug_result result;
     const char *names[] = { "eax", "ecx", "edx", "ebx", "esp", "ebp",
-        "esi", "edi", "eip", "eflags" };
+        "esi", "edi", "eip", "eflags", "es", "cs", "ss", "ds", "fs", "gs",
+        "cr0", "cr1", "cr2", "cr3" };
     const char *commands[] = { "xr", "xreg", "x r", "x reg", "xt", "xg 12345678" };
     const char *expected =
         "EAX=12340000 EBX=12340003 ECX=12340001 EDX=12340002\n"
@@ -231,16 +232,26 @@ static void extended_registers(x86_debug *debug, debug_fake *fake)
     lib_test_assert(lib_text_find_substring(result.text, "EAX=") == LIB_NULL && fake->linear_reads == 0u &&
         fake->real_reads == 1u);
     lib_test_assert(lib_text_find_substring(result.text, "0000:0008 90") != LIB_NULL);
-    /* Each original XR register continuation reads and writes the full value. */
-    for (index = 0; index < 10u; ++index) {
+    for (index = 0; index < sizeof(names) / sizeof(names[0]); ++index) {
         char line[32];
         char value[16];
+        lib_bool segment = index >= X86_DEBUG_ES && index <= X86_DEBUG_GS;
+        if (segment && index <= X86_DEBUG_DS) {
+            fake->registers[index] = 0xabcd0000u;
+            lib_c_snprintf(line, sizeof(line), "r %s", names[index]);
+            lib_test_assert(x86_debug_submit_line(debug, line, &result) == LIB_STATUS_OK);
+            lib_test_assert(x86_debug_submit_line(debug, "1234", &result) == LIB_STATUS_OK);
+            lib_test_assert(fake->registers[index] == 0x1234u);
+        }
         lib_c_snprintf(line, sizeof(line), "xr %s", names[index]);
-        lib_c_snprintf(value, sizeof(value), "%08X", fake->registers[index]);
         lib_test_assert(x86_debug_submit_line(debug, line, &result) == LIB_STATUS_OK);
-        lib_test_assert(lib_text_find_substring(result.text, value) != LIB_NULL);
-        lib_test_assert(x86_debug_submit_line(debug, "89abcdef", &result) == LIB_STATUS_OK);
-        lib_test_assert(fake->registers[index] == 0x89abcdefu);
+        if (!segment) {
+            lib_c_snprintf(value, sizeof(value), "%08X", fake->registers[index]);
+            lib_test_assert(lib_text_find_substring(result.text, value) != LIB_NULL);
+        }
+        lib_test_assert(x86_debug_submit_line(debug, segment ? "5678" : "89abcdef", &result) == LIB_STATUS_OK);
+        lib_test_assert(fake->registers[index] == (segment ? 0x5678u : 0x89abcdefu));
+        if (segment) fake->registers[index] = 0u;
     }
     lib_test_assert(x86_debug_submit_line(debug, "xsreg", &result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(result.text, "Data, e, rw, big") != LIB_NULL);

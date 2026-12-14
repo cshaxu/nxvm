@@ -1,0 +1,1174 @@
+{
+  "firstUnit": {
+    "args": [
+      "ctest",
+      "--test-dir",
+      "build/.ninja/gcc-x64-release",
+      "--output-on-failure",
+      "-L",
+      "^unit$",
+      "--parallel",
+      "8",
+      "--no-tests=error",
+      "--output-junit",
+      "scratch/x64-unit.xml"
+    ],
+    "seconds": 356.139,
+    "status": 8,
+    "sha256": "72708ecfe51ca44e4fbcf2458c1a09e4131fe06ea2b1198d0f007e71acf41557",
+    "tests": 727,
+    "bad": [
+      "<testcase name=\"x86-nxvm.verifier-negative\" classname=\"x86-nxvm.verifier-negative\" time=\"6.9631\" status=\"fail\">"
+    ],
+    "junit": "58287e27246ece0a80b86e55e13aa2dc1d0f8a3ce964dca605dc5058a7865243"
+  },
+  "base": "34de67692e51f714489a928d0310876573e36403",
+  "upstream": "68afe399227d6748114185318b360f0b5b576706",
+  "imported": 302,
+  "manifestCount": 16,
+  "metrics": {
+    "src/lib": {
+      "A": 5,
+      "M": 27,
+      "D": 0,
+      "same": 96,
+      "added": 618,
+      "removed": 547,
+      "retained": 11117
+    },
+    "src/emulator": {
+      "A": 0,
+      "M": 11,
+      "D": 0,
+      "same": 17,
+      "added": 130,
+      "removed": 165,
+      "retained": 4144
+    },
+    "src/x86-debug": {
+      "A": 0,
+      "M": 6,
+      "D": 0,
+      "same": 9,
+      "added": 502,
+      "removed": 2236,
+      "retained": 18945
+    },
+    "src/x86-ibmpc": {
+      "A": 0,
+      "M": 7,
+      "D": 0,
+      "same": 6,
+      "added": 118,
+      "removed": 128,
+      "retained": 691
+    },
+    "test/lib": {
+      "A": 5,
+      "M": 20,
+      "D": 4,
+      "same": 54,
+      "added": 495,
+      "removed": 324,
+      "retained": 11317
+    },
+    "test/emulator": {
+      "A": 0,
+      "M": 9,
+      "D": 0,
+      "same": 14,
+      "added": 108,
+      "removed": 135,
+      "retained": 4466
+    },
+    "test/x86-debug": {
+      "A": 0,
+      "M": 5,
+      "D": 0,
+      "same": 4,
+      "added": 73,
+      "removed": 37,
+      "retained": 1191
+    },
+    "test/x86-ibmpc": {
+      "A": 0,
+      "M": 5,
+      "D": 0,
+      "same": 2,
+      "added": 72,
+      "removed": 49,
+      "retained": 593
+    }
+  },
+  "outerFiles": [
+    {
+      "path": "CMakeLists.txt",
+      "added": 3,
+      "removed": 2,
+      "before": 148,
+      "after": 149,
+      "decisions": [
+        27,
+        28
+      ]
+    },
+    {
+      "path": "cmake/nxvm/NxvmProduct.cmake",
+      "added": 0,
+      "removed": 8,
+      "before": 3060,
+      "after": 3052,
+      "decisions": [
+        213,
+        213
+      ]
+    },
+    {
+      "path": "cmake/nxvm/fixtures/test-type-vocabulary-forbidden.txt",
+      "added": 1,
+      "removed": 1,
+      "before": 6,
+      "after": 6,
+      "decisions": [
+        0,
+        0
+      ]
+    },
+    {
+      "path": "cmake/nxvm/verify_test_type_vocabulary.cmake",
+      "added": 39,
+      "removed": 119,
+      "before": 132,
+      "after": 52,
+      "decisions": [
+        23,
+        12
+      ]
+    },
+    {
+      "path": "src/x86-core-soft/cpu/cpu_instructions.c",
+      "added": 7,
+      "removed": 7,
+      "before": 19845,
+      "after": 19845,
+      "cyclomatic": [
+        {
+          "functions": 623,
+          "total": 4520,
+          "peak": 260
+        },
+        {
+          "functions": 623,
+          "total": 4520,
+          "peak": 260
+        }
+      ]
+    },
+    {
+      "path": "src/x86-core-soft/cpu/cpu_timing_model.c",
+      "added": 7,
+      "removed": 7,
+      "before": 5365,
+      "after": 5365,
+      "cyclomatic": [
+        {
+          "functions": 85,
+          "total": 2640,
+          "peak": 383
+        },
+        {
+          "functions": 85,
+          "total": 2640,
+          "peak": 383
+        }
+      ]
+    },
+    {
+      "path": "test/app-mynes/diagnostic/performance_probe.c",
+      "added": 5,
+      "removed": 5,
+      "before": 229,
+      "after": 229,
+      "cyclomatic": [
+        {
+          "functions": 7,
+          "total": 75,
+          "peak": 32
+        },
+        {
+          "functions": 7,
+          "total": 75,
+          "peak": 32
+        }
+      ]
+    },
+    {
+      "path": "test/app-nxvm/unit/nxvm_machine_speed_policy_smoke.c",
+      "added": 4,
+      "removed": 4,
+      "before": 92,
+      "after": 92,
+      "cyclomatic": [
+        {
+          "functions": 3,
+          "total": 28,
+          "peak": 19
+        },
+        {
+          "functions": 3,
+          "total": 28,
+          "peak": 19
+        }
+      ]
+    },
+    {
+      "path": "test/register.cmake",
+      "added": 40,
+      "removed": 0,
+      "before": 53,
+      "after": 93,
+      "decisions": [
+        11,
+        22
+      ]
+    },
+    {
+      "path": "test/registration_selftest.cmake",
+      "added": 14,
+      "removed": 2,
+      "before": 30,
+      "after": 42,
+      "decisions": [
+        11,
+        15
+      ]
+    },
+    {
+      "path": "test/test_boundaries_selftest.cmake",
+      "added": 33,
+      "removed": 1,
+      "before": 95,
+      "after": 127,
+      "decisions": [
+        10,
+        10
+      ]
+    },
+    {
+      "path": "test/types_boundary_selftest.cmake",
+      "added": 21,
+      "removed": 4,
+      "before": 43,
+      "after": 60,
+      "decisions": [
+        10,
+        11
+      ]
+    },
+    {
+      "path": "test/verify_test_boundaries.cmake",
+      "added": 48,
+      "removed": 65,
+      "before": 184,
+      "after": 167,
+      "decisions": [
+        59,
+        60
+      ]
+    },
+    {
+      "path": "test/verify_types_boundary.cmake",
+      "added": 7,
+      "removed": 43,
+      "before": 70,
+      "after": 34,
+      "decisions": [
+        16,
+        9
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_bit_scan_smoke.c",
+      "added": 1,
+      "removed": 1,
+      "before": 171,
+      "after": 171,
+      "cyclomatic": [
+        {
+          "functions": 4,
+          "total": 74,
+          "peak": 33
+        },
+        {
+          "functions": 4,
+          "total": 74,
+          "peak": 33
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_bit_test_smoke.c",
+      "added": 1,
+      "removed": 1,
+      "before": 349,
+      "after": 349,
+      "cyclomatic": [
+        {
+          "functions": 7,
+          "total": 133,
+          "peak": 50
+        },
+        {
+          "functions": 7,
+          "total": 133,
+          "peak": 50
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_cmpxchg_smoke.c",
+      "added": 2,
+      "removed": 2,
+      "before": 425,
+      "after": 425,
+      "cyclomatic": [
+        {
+          "functions": 13,
+          "total": 175,
+          "peak": 38
+        },
+        {
+          "functions": 13,
+          "total": 175,
+          "peak": 38
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_debug_state_smoke.c",
+      "added": 1,
+      "removed": 1,
+      "before": 1182,
+      "after": 1182,
+      "cyclomatic": [
+        {
+          "functions": 23,
+          "total": 552,
+          "peak": 66
+        },
+        {
+          "functions": 23,
+          "total": 552,
+          "peak": 66
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_descriptor_system_smoke.c",
+      "added": 3,
+      "removed": 3,
+      "before": 822,
+      "after": 822,
+      "cyclomatic": [
+        {
+          "functions": 21,
+          "total": 226,
+          "peak": 53
+        },
+        {
+          "functions": 21,
+          "total": 226,
+          "peak": 53
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_execution_fault_event_smoke.c",
+      "added": 2,
+      "removed": 2,
+      "before": 2047,
+      "after": 2047,
+      "cyclomatic": [
+        {
+          "functions": 37,
+          "total": 867,
+          "peak": 131
+        },
+        {
+          "functions": 37,
+          "total": 867,
+          "peak": 131
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_fpu_interface_state_smoke.c",
+      "added": 1,
+      "removed": 1,
+      "before": 531,
+      "after": 531,
+      "cyclomatic": [
+        {
+          "functions": 14,
+          "total": 210,
+          "peak": 36
+        },
+        {
+          "functions": 14,
+          "total": 210,
+          "peak": 36
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_imul_immediate_smoke.c",
+      "added": 3,
+      "removed": 3,
+      "before": 441,
+      "after": 441,
+      "cyclomatic": [
+        {
+          "functions": 14,
+          "total": 149,
+          "peak": 26
+        },
+        {
+          "functions": 14,
+          "total": 149,
+          "peak": 26
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_protected_far_smoke.c",
+      "added": 1,
+      "removed": 1,
+      "before": 281,
+      "after": 281,
+      "cyclomatic": [
+        {
+          "functions": 7,
+          "total": 106,
+          "peak": 27
+        },
+        {
+          "functions": 7,
+          "total": 106,
+          "peak": 27
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_rotate_smoke.c",
+      "added": 4,
+      "removed": 4,
+      "before": 980,
+      "after": 980,
+      "cyclomatic": [
+        {
+          "functions": 21,
+          "total": 432,
+          "peak": 47
+        },
+        {
+          "functions": 21,
+          "total": 432,
+          "peak": 47
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_sreg_mov_smoke.c",
+      "added": 1,
+      "removed": 1,
+      "before": 667,
+      "after": 667,
+      "cyclomatic": [
+        {
+          "functions": 14,
+          "total": 262,
+          "peak": 52
+        },
+        {
+          "functions": 14,
+          "total": 262,
+          "peak": 52
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_vme_smoke.c",
+      "added": 4,
+      "removed": 4,
+      "before": 1131,
+      "after": 1131,
+      "cyclomatic": [
+        {
+          "functions": 26,
+          "total": 539,
+          "peak": 60
+        },
+        {
+          "functions": 26,
+          "total": 539,
+          "peak": 60
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/cpu_xadd_smoke.c",
+      "added": 2,
+      "removed": 2,
+      "before": 395,
+      "after": 395,
+      "cyclomatic": [
+        {
+          "functions": 13,
+          "total": 157,
+          "peak": 36
+        },
+        {
+          "functions": 13,
+          "total": 157,
+          "peak": 36
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h",
+      "added": 1,
+      "removed": 1,
+      "before": 285,
+      "after": 285,
+      "cyclomatic": [
+        {
+          "functions": 15,
+          "total": 56,
+          "peak": 19
+        },
+        {
+          "functions": 15,
+          "total": 56,
+          "peak": 19
+        }
+      ]
+    },
+    {
+      "path": "test/x86-core-soft/machine/machine_80386_privileged_timing_smoke.c",
+      "added": 1,
+      "removed": 1,
+      "before": 218,
+      "after": 218,
+      "cyclomatic": [
+        {
+          "functions": 8,
+          "total": 67,
+          "peak": 25
+        },
+        {
+          "functions": 8,
+          "total": 67,
+          "peak": 25
+        }
+      ]
+    },
+    {
+      "path": "test/x86-nxvm/CMakeLists.txt",
+      "added": 8,
+      "removed": 7,
+      "before": 107,
+      "after": 108,
+      "decisions": [
+        3,
+        3
+      ]
+    },
+    {
+      "path": "test/x86-nxvm/integration/dos/pc_profile_floppy_boot_matrix.c",
+      "added": 38,
+      "removed": 39,
+      "before": 553,
+      "after": 552,
+      "cyclomatic": [
+        {
+          "functions": 9,
+          "total": 151,
+          "peak": 43
+        },
+        {
+          "functions": 9,
+          "total": 151,
+          "peak": 43
+        }
+      ]
+    },
+    {
+      "path": "test/x86-nxvm/integration/product_ini_identity_smoke.c",
+      "added": 3,
+      "removed": 3,
+      "before": 111,
+      "after": 111,
+      "cyclomatic": [
+        {
+          "functions": 3,
+          "total": 44,
+          "peak": 36
+        },
+        {
+          "functions": 3,
+          "total": 44,
+          "peak": 36
+        }
+      ]
+    },
+    {
+      "path": "test/x86-nxvm/integration/session_ini_status_smoke.c",
+      "added": 3,
+      "removed": 3,
+      "before": 29,
+      "after": 29,
+      "cyclomatic": [
+        {
+          "functions": 2,
+          "total": 9,
+          "peak": 8
+        },
+        {
+          "functions": 2,
+          "total": 9,
+          "peak": 8
+        }
+      ]
+    },
+    {
+      "path": "test/x86-nxvm/setup/session_ini.c",
+      "added": 4,
+      "removed": 4,
+      "before": 271,
+      "after": 271,
+      "cyclomatic": [
+        {
+          "functions": 15,
+          "total": 95,
+          "peak": 14
+        },
+        {
+          "functions": 15,
+          "total": 95,
+          "peak": 14
+        }
+      ]
+    },
+    {
+      "path": "test/x86-nxvm/verify_negative.cmake",
+      "added": 2,
+      "removed": 0,
+      "before": 116,
+      "after": 118,
+      "decisions": [
+        19,
+        19
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "name": "x64-plain",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ],
+      "seconds": 7.491,
+      "status": 0,
+      "sha256": "10765b586d7f505887fa4ef1bac8996133dd4b20056ab32f181ad518a1f55be0"
+    },
+    {
+      "name": "x64-train",
+      "args": [
+        "cmake",
+        "-DTREE=build/.ninja/gcc-x64-release",
+        "-DDESTINATION=build/.ninja/gcc-x64-release/core-pgo-04e3b4d73f2f-df58602b2d20",
+        "-P",
+        "tools/shared/train_core_pgo.cmake"
+      ],
+      "seconds": 77.833,
+      "status": 0,
+      "sha256": "723e0478ed394a685206699218a8bd6efa6c398c70eb5903a9bfce864c9570f0"
+    },
+    {
+      "name": "x64-pgo",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x64-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x64-release/core-pgo-04e3b4d73f2f-df58602b2d20"
+      ],
+      "seconds": 5.961,
+      "status": 0,
+      "sha256": "a5adffacf4d421138c5d2984b5c28d5811959014a52cbd714cfd88757b2c2039"
+    },
+    {
+      "name": "x86-plain",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH="
+      ],
+      "seconds": 7.041,
+      "status": 0,
+      "sha256": "1a3198985e0db8215faed41642ebd4ab1a6f96537ccd4bf01721ce4c42aef2ee"
+    },
+    {
+      "name": "x86-train",
+      "args": [
+        "cmake",
+        "-DTREE=build/.ninja/gcc-x86-release",
+        "-DDESTINATION=build/.ninja/gcc-x86-release/core-pgo-04e3b4d73f2f-df58602b2d20",
+        "-P",
+        "tools/shared/train_core_pgo.cmake"
+      ],
+      "seconds": 86.556,
+      "status": 0,
+      "sha256": "5c9eb0593a506bd0403ae153dd027f320fa72e25738c029482588f44d05f5b52"
+    },
+    {
+      "name": "x86-pgo",
+      "args": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/.ninja/gcc-x86-release",
+        "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=build/.ninja/gcc-x86-release/core-pgo-04e3b4d73f2f-df58602b2d20"
+      ],
+      "seconds": 6.651,
+      "status": 0,
+      "sha256": "3605481601feee6dcba87a687efb9a6c39124a9e73db09128dbb3a3dea159a5f"
+    },
+    {
+      "name": "publish",
+      "args": [
+        "cmake",
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ],
+      "seconds": 740.808,
+      "status": 0,
+      "sha256": "ffc94b1d04ae490f2bc0d2184e6a6e844e572f4c329fd5735ff1353a54881e95"
+    },
+    {
+      "name": "probe",
+      "args": [
+        "gcc",
+        "-O2",
+        "-municode",
+        "-Isrc",
+        "scratch/native.c",
+        "-o",
+        "scratch/native.exe",
+        "-lgdi32",
+        "-luser32",
+        "-lpsapi"
+      ],
+      "seconds": 2,
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "preview",
+      "args": [
+        "python",
+        "-u",
+        "scratch/measure91.py"
+      ],
+      "seconds": 49.153,
+      "status": 0,
+      "sha256": "5fa7a683ce6978621603b75ab657ea5cf78b230f3daf74d439327aacf8033c40"
+    },
+    {
+      "name": "whp",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/standalone-x64-test-x86-core-whp",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 15.163,
+      "status": 0,
+      "sha256": "bfd4c57dee3a71285099e93eb6476c12b830fc307f38662adcc910a6dfacd909"
+    },
+    {
+      "name": "native",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/standalone-x64-test-x86-core-whp",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "scratch/native.xml"
+      ],
+      "seconds": 0.469,
+      "status": 0,
+      "sha256": "7bd582cc6c53bd755b97ae5d3c39e92033efa8d58f349554c3441e332fa41722",
+      "tests": 1,
+      "bad": [],
+      "junit": "1ffe759ed451ec9e0880bffc316853c98e098460377c01a1fe5aba1030b6bdb2"
+    },
+    {
+      "name": "x64-raiden",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--parallel",
+        "8",
+        "--target",
+        "myraidenii-selected-set-startup-probe",
+        "myraidenii-selected-set-product-console-smoke"
+      ],
+      "seconds": 0.391,
+      "status": 0,
+      "sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6"
+    },
+    {
+      "name": "x64-startup",
+      "args": [
+        "build/.ninja/gcc-x64-release/test/app-myraidenii/integration/myraidenii-selected-set-startup-probe.exe",
+        "<12 owner image paths in INI order>"
+      ],
+      "seconds": 1.697,
+      "status": 0,
+      "sha256": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+    },
+    {
+      "name": "x64-console",
+      "args": [
+        "build/.ninja/gcc-x64-release/test/app-myraidenii/integration/myraidenii-selected-set-product-console-smoke.exe",
+        "scratch/raiden/myraidenii_0_0_0007_x64.exe",
+        "scratch/raiden"
+      ],
+      "seconds": 1.858,
+      "status": 0,
+      "sha256": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5"
+    },
+    {
+      "name": "x64-base",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/standalone-x64-test-x86-core-base",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 6.278,
+      "status": 0,
+      "sha256": "91993bd671801d550e3666daa420807225a1a3e927890985e930ba1546692685"
+    },
+    {
+      "name": "x64-routes",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/standalone-x64-test-x86-core-base",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "scratch/x64-routes.xml"
+      ],
+      "seconds": 2.451,
+      "status": 0,
+      "sha256": "cdb327931b9d4c8cf290f40b4d53a92d123dcf3dd882265962afb9fe606484b4",
+      "tests": 9,
+      "bad": [],
+      "junit": "40dd71ddcaa00792e852113571ed15e2e91b422ec13a703073310c65175706e8"
+    },
+    {
+      "name": "x64-build",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--parallel",
+        "8",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates"
+      ],
+      "seconds": 125.931,
+      "status": 0,
+      "sha256": "df3f6a7baa7986d163a5ab7e2993d6257caacab3d811742ba430d5117dfc6770"
+    },
+    {
+      "name": "x64-unit",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "--output-on-failure",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--no-tests=error",
+        "--output-junit",
+        "scratch/x64-unit.xml"
+      ],
+      "seconds": 138.879,
+      "status": 0,
+      "sha256": "ddab5fcee27c9ce63989dc4a4bf19a061f8556e808bd98adbd837c5562d1cdfc",
+      "tests": 727,
+      "bad": [],
+      "junit": "a1c8520d0cbe4607f8e87cbd8d16a22020f794e19e53ddbef1ee6f02f8f7de4c"
+    },
+    {
+      "name": "x64-integration",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "--output-on-failure",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--no-tests=error",
+        "--output-junit",
+        "scratch/x64-integration.xml"
+      ],
+      "seconds": 151.287,
+      "status": 0,
+      "sha256": "e95ffc9ef90536c7beec0c45c77c7fa1327e5668b06e79e2258c15ee40ded047",
+      "tests": 49,
+      "bad": [],
+      "junit": "e838e834121dce948727badc264b21758b699864dafb56d7dcd6bb5767a10e4d"
+    },
+    {
+      "name": "x86-raiden",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--parallel",
+        "8",
+        "--target",
+        "myraidenii-selected-set-startup-probe",
+        "myraidenii-selected-set-product-console-smoke"
+      ],
+      "seconds": 42.998,
+      "status": 0,
+      "sha256": "ac53aad7f6d34d42a6e282d5169f09767e58a93782bb748a9ae28c45ff64d573"
+    },
+    {
+      "name": "x86-startup",
+      "args": [
+        "build/.ninja/gcc-x86-release/test/app-myraidenii/integration/myraidenii-selected-set-startup-probe.exe",
+        "<12 owner image paths in INI order>"
+      ],
+      "seconds": 2.209,
+      "status": 0,
+      "sha256": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+    },
+    {
+      "name": "x86-console",
+      "args": [
+        "build/.ninja/gcc-x86-release/test/app-myraidenii/integration/myraidenii-selected-set-product-console-smoke.exe",
+        "scratch/raiden/myraidenii_0_0_0007_x86.exe",
+        "scratch/raiden"
+      ],
+      "seconds": 1.701,
+      "status": 0,
+      "sha256": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5"
+    },
+    {
+      "name": "x86-base",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/standalone-x86-test-x86-core-base",
+        "--parallel",
+        "8"
+      ],
+      "seconds": 13.004,
+      "status": 0,
+      "sha256": "cd8e47f8b0e30765d1db39aa67aa21765c2a1b2f514995c21cbeef66c5478ea0"
+    },
+    {
+      "name": "x86-routes",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/standalone-x86-test-x86-core-base",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "scratch/x86-routes.xml"
+      ],
+      "seconds": 0.91,
+      "status": 0,
+      "sha256": "aa8bb61fb8121a4874010b71f0b3004281e713423c4e938d2509f9fd1fe37e9d",
+      "tests": 9,
+      "bad": [],
+      "junit": "f0f4735c025f29f9e8d8cc966659fd7ba30a909dd2a467f28c884cb3a7e47292"
+    },
+    {
+      "name": "x86-build",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--parallel",
+        "8",
+        "--target",
+        "build-unit-tests",
+        "verify-current-specialized-gates"
+      ],
+      "seconds": 329.999,
+      "status": 0,
+      "sha256": "ea91fcf0a0d3daf58d73d3d297f4fe677f3d1bb0f903e491e9c4d412098619ca"
+    },
+    {
+      "name": "x86-unit",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "--output-on-failure",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--no-tests=error",
+        "--output-junit",
+        "scratch/x86-unit.xml"
+      ],
+      "seconds": 222.8,
+      "status": 0,
+      "sha256": "c76028bbd719c9bbfe882b77dac4fe0041c3242b0e6103231ba7f3c60cac93fa",
+      "tests": 726,
+      "bad": [],
+      "junit": "ba2833eae807f819ae75e3652ebbd5f93f272b968315a6e009ba038996ebbda8"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "a21e86fd253e771ed7321a3b81c8fe43aedce38746900a4492afb3cffbd38fc5"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "dff126e5400ea0793ac02fe7e966f261c769a55963ab09d6c23540807a52d993"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "67c9f250a07ad26ea1cf75a1f995591275682c2a7b73765625d694a3de2ba06c"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "ca15facb9b71162e001b5b3afee647499e58bd97f7c76ee4f18048ac4d035997"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "ffe7fc24085b186cc412c610b9421f70f0ea44cdf0071517e76b4ae3e7001dfe"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "d7320f3d874640c5970418023a372d6447b384932c38787111d18dcfbec120c6"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "efecebd441df77805c5dd4a316c5be2e983b9fc3a76ac77e803313fb55edb751"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "58c8b91876e51c9d516e1648d6e9b8a11f189e3e7c5e5c83d445a14a4b357b66"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_whp.exe",
+      "machine": 34404,
+      "backend": "WHP preview",
+      "sha256": "89a5eb8e97bdb51ad391cff20b43c3fa9378f226d09934ee75143aa837abed11"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "7476c8fc23d735b5f7bdd038171c3357e1c4c0e8d0e4717d24a575c299ce4f76"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "d8562cd13bc5fb41012a1c3df9e1cbc752307d1db69f6076f37019d66fc0e507"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "4611fd53bbb43c37527926eae92a8bdeeb6f48af0df4560af4d84303e1922068"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "61157e00427aec677e946f70f8567ce8eda659fecd9eac2a33e36308e171fc31"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "5aed3e5694df5c529e47d10c3c8dcb9f689792e83639aae76c042408ffed1243"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "0aaf53327286332eb3ffbc435f674effcf47d0459dee8ee325156c44d07bbe07"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "c09aab9bba14ec7b3389f85733f4d0501a5b2f246dd749cba6359d080fce39cc"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "418e17a5546644aca828dae792b08093145afeb57594b1d72b177e489ba4a4b3"
+    }
+  ],
+  "desktop": {
+    "crc": "302f07c5",
+    "pauseResumeExit": true,
+    "inputsUnchanged": true
+  }
+}

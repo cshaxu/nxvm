@@ -109,15 +109,15 @@ lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *pl
     status = audio_pcm_stream_win32_status(lib_win32_co_create_instance(
         &audio_device_enumerator_class, LIB_NULL, LIB_WIN32_CLSCTX_ALL,
         &audio_device_enumerator_interface, (void **)&enumerator));
-    if (status != LIB_STATUS_OK) goto fail;
+    if (status != LIB_STATUS_OK) goto done;
     status = audio_pcm_stream_win32_status(
         lib_win32_audio_device_enumerator_get_default_endpoint(enumerator,
             LIB_WIN32_E_RENDER, LIB_WIN32_E_CONSOLE, &device));
-    if (status != LIB_STATUS_OK) goto fail;
+    if (status != LIB_STATUS_OK) goto done;
     status = audio_pcm_stream_win32_status(lib_win32_audio_device_activate(device,
         &audio_client_interface, LIB_WIN32_CLSCTX_ALL, LIB_NULL,
         (void **)&platform->client));
-    if (status != LIB_STATUS_OK) goto fail;
+    if (status != LIB_STATUS_OK) goto done;
     lib_memory_set(&format, 0, sizeof(format));
     format.wFormatTag = LIB_WIN32_WAVE_FORMAT_PCM;
     format.nChannels = (lib_win32_word)platform->channel_count;
@@ -131,46 +131,44 @@ lib_status audio_pcm_stream_platform_worker_attach(audio_pcm_stream_platform *pl
         LIB_WIN32_AUDIO_STREAM_FLAGS_AUTOCONVERTPCM |
         LIB_WIN32_AUDIO_STREAM_FLAGS_SRC_DEFAULT_QUALITY,
         0, 0, &format, LIB_NULL));
-    if (status != LIB_STATUS_OK) goto fail;
+    if (status != LIB_STATUS_OK) goto done;
     platform->render_ready = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_FALSE,
         LIB_WIN32_FALSE, LIB_NULL);
-    if (platform->render_ready == LIB_NULL) { status = LIB_STATUS_IO_ERROR; goto fail; }
+    if (platform->render_ready == LIB_NULL) { status = LIB_STATUS_IO_ERROR; goto done; }
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_set_event_handle(
         platform->client, platform->render_ready));
-    if (status != LIB_STATUS_OK) goto fail;
+    if (status != LIB_STATUS_OK) goto done;
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_get_buffer_size(
         platform->client, &platform->buffer_frames));
-    if (status != LIB_STATUS_OK || platform->buffer_frames == 0u) {
-        if (status == LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
-        goto fail;
-    }
+    if (status == LIB_STATUS_OK && platform->buffer_frames == 0u)
+        status = LIB_STATUS_IO_ERROR;
+    if (status != LIB_STATUS_OK) goto done;
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_get_service(platform->client,
         &audio_render_client_interface, (void **)&platform->renderer));
-    if (status != LIB_STATUS_OK) goto fail;
+    if (status != LIB_STATUS_OK) goto done;
     {
         lib_win32_byte *silence = LIB_NULL;
 
         status = audio_pcm_stream_win32_status(lib_win32_audio_render_client_get_buffer(
             platform->renderer, platform->buffer_frames, &silence));
-        if (status != LIB_STATUS_OK) goto fail;
+        if (status != LIB_STATUS_OK) goto done;
         status = audio_pcm_stream_win32_status(
             lib_win32_audio_render_client_release_buffer(platform->renderer,
                 platform->buffer_frames, LIB_WIN32_AUDIO_BUFFER_FLAGS_SILENT));
-        if (status != LIB_STATUS_OK) goto fail;
+        if (status != LIB_STATUS_OK) goto done;
     }
     status = audio_pcm_stream_win32_status(lib_win32_audio_client_start(platform->client));
-    if (status != LIB_STATUS_OK) goto fail;
-    (void)lib_win32_audio_device_release(device);
-    (void)lib_win32_audio_device_enumerator_release(enumerator);
-    platform->attached = LIB_TRUE;
-    return LIB_STATUS_OK;
 
-fail:
+done:
     if (device != LIB_NULL) (void)lib_win32_audio_device_release(device);
     if (enumerator != LIB_NULL) (void)lib_win32_audio_device_enumerator_release(enumerator);
-    audio_pcm_stream_release_endpoint(platform);
-    lib_win32_co_uninitialize();
-    platform->com_initialized = LIB_FALSE;
+    if (status == LIB_STATUS_OK)
+        platform->attached = LIB_TRUE;
+    else {
+        audio_pcm_stream_release_endpoint(platform);
+        lib_win32_co_uninitialize();
+        platform->com_initialized = LIB_FALSE;
+    }
     return status;
 }
 

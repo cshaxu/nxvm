@@ -84,7 +84,7 @@ lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
     *out_byte_count = 0u;
     status = storage_file_platform_open(path, LIB_FALSE, &file);
     if (status == LIB_STATUS_OK) status = lib_storage_file_byte_count(&file, &length);
-    if (status == LIB_STATUS_OK && (length < 0 || (lib_u64)length > maximum))
+    if (status == LIB_STATUS_OK && (lib_u64)length > maximum)
         status = LIB_STATUS_LIMIT_EXCEEDED;
     if (status == LIB_STATUS_OK) {
         bytes = lib_allocate((lib_size)length == 0u ? 1u : (lib_size)length);

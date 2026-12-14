@@ -203,636 +203,94 @@ static void _kdf_code(dasm32_context *dasmContext, lib_u8 *rdata, lib_u8 byte)
         *(rdata + i) = *(drcode + iop - byte + i);
     XASM32_TRACE_CALL_END;
 }
+static const char *const reg32_names[] = {
+    "EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI"
+};
+
+static const char *register_name(lib_u8 width, lib_u8 index)
+{
+    static const char *const byte_names[] = { "AL", "CL", "DL", "BL", "AH", "CH", "DH", "BH" };
+    static const char *const word_names[] = { "AX", "CX", "DX", "BX", "SP", "BP", "SI", "DI" };
+    switch (width) {
+    case 1: return byte_names[index];
+    case 2: return word_names[index];
+    case 4: return reg32_names[index];
+    default: return LIB_NULL;
+    }
+}
+
+static void _kdf_memory(dasm32_context *dasmContext, lib_u8 mod, lib_u8 rm)
+{
+    static const char *const address16[] = {
+        "BX+SI", "BX+DI", "BP+SI", "BP+DI", "SI", "DI", "BP", "BX"
+    };
+    char index[16] = "";
+    const char *base;
+    const char *segment;
+    lib_bool absolute;
+    if (_GetAddressSize == 2) {
+        base = address16[rm];
+        absolute = mod == 0 && rm == 6;
+        segment = rm == 2 || rm == 3 || (rm == 6 && !absolute) ? doverss : doverds;
+    } else {
+        if (rm == 4) {
+            lib_u8 sib;
+            XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, &sib, 1));
+            if (_GetSIB_Index(sib) != 4)
+                DASM_FORMAT_ARRAY(index, "+%s*%02X", reg32_names[_GetSIB_Index(sib)],
+                    1u << _GetSIB_SS(sib));
+            rm = _GetSIB_Base(sib);
+        }
+        base = reg32_names[rm];
+        absolute = mod == 0 && rm == 5;
+        segment = rm == 4 || (rm == 5 && !absolute) ? doverss : doverds;
+    }
+    if (absolute || mod == 2) {
+        lib_u32 displacement = 0;
+        XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)&displacement, _GetAddressSize));
+        if (absolute)
+            DASM_FORMAT_ARRAY(drm, "%s:[%0*X%s]", segment, _GetAddressSize * 2, displacement, index);
+        else
+            DASM_FORMAT_ARRAY(drm, "%s:[%s%s+%0*X]", segment, base, index, _GetAddressSize * 2, displacement);
+    } else if (mod == 1) {
+        lib_u8 displacement;
+        XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, &displacement, 1));
+        lib_bool negative = displacement >= 0x80;
+        DASM_FORMAT_ARRAY(drm, "%s:[%s%s%c%02X]", segment, base, index,
+            negative ? '-' : '+', negative ? 256u - displacement : displacement);
+    } else {
+        DASM_FORMAT_ARRAY(drm, "%s:[%s%s]", segment, base, index);
+    }
+}
+
 static void _kdf_modrm(dasm32_context *dasmContext, lib_u8 regbyte, lib_u8 rmbyte)
 {
-    char disp8;
-    lib_u16 disp16;
-    lib_u32 disp32;
-    char dsibindex[0x100], dptr[0x100];
-    /* Every SIB use is gated by mod != 3 && rm == 4, which reads it below. */
-    lib_u8 modrm, sib = 0;
-    char sign;
-    lib_u8 disp8u;
-    XASM32_TRACE_CALL_BEGIN("_kdf_modrm");
+    lib_u8 modrm;
+    const char *name;
     XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, &modrm, 1));
-    flagmem = LIB_TRUE;
-    drm[0] = dr[0] = dsibindex[0] = 0;
-    switch (rmbyte)
-    {
-    case 1:
-        DASM_FORMAT_ARRAY(dptr, "BYTE PTR ");
-        break;
-    case 2:
-        DASM_FORMAT_ARRAY(dptr, "WORD PTR ");
-        break;
-    case 4:
-        DASM_FORMAT_ARRAY(dptr, "DWORD PTR ");
-        break;
-    default:
-        dptr[0] = 0;
-        break;
+    flagmem = _GetModRM_MOD(modrm) != 3;
+    drm[0] = dr[0] = 0;
+    if (flagmem) {
+        XASM32_TRACE_CHECK_RETURN(_kdf_memory(dasmContext, _GetModRM_MOD(modrm), _GetModRM_RM(modrm)));
+    } else {
+        name = register_name(rmbyte, _GetModRM_RM(modrm));
+        if (!name) XASM32_TRACE_IMPOSSIBLE_RETURN;
+        DASM_COPY_ARRAY(drm, name);
     }
-    switch (_GetAddressSize)
-    {
-    case 2:
-        XASM32_TRACE_BLOCK_BEGIN("AddressSize(2)");
-        switch (_GetModRM_MOD(modrm))
-        {
-        case 0:
-            XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(0)");
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX+SI]", doverds);
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX+DI]", doverds);
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP+SI]", doverss);
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP+DI]", doverss);
-                break;
-            case 4:
-                DASM_FORMAT_ARRAY(drm, "%s:[SI]", doverds);
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "%s:[DI]", doverds);
-                break;
-            case 6:
-                XASM32_TRACE_BLOCK_BEGIN("ModRM_RM(6)");
-                XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&disp16), 2));
-                DASM_FORMAT_ARRAY(drm, "%s:[%04X]", doverds, disp16);
-                XASM32_TRACE_BLOCK_END;
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX]", doverds);
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-
-            XASM32_TRACE_BLOCK_END;
-            break;
-        case 1:
-            XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(1)");
-            XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&disp8), 1));
-            sign = (disp8 & 0x80) ? '-' : '+';
-            disp8u = (disp8 & 0x80) ? ((~disp8) + 0x01) : disp8;
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX+SI%c%02X]", doverds, sign, disp8u);
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX+DI%c%02X]", doverds, sign, disp8u);
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP+SI%c%02X]", doverss, sign, disp8u);
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP+DI%c%02X]", doverss, sign, disp8u);
-                break;
-            case 4:
-                DASM_FORMAT_ARRAY(drm, "%s:[SI%c%02X]", doverds, sign, disp8u);
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "%s:[DI%c%02X]", doverds, sign, disp8u);
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP%c%02X]", doverss, sign, disp8u);
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX%c%02X]", doverds, sign, disp8u);
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
-        case 2:
-            XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(2)");
-            XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&disp16), 2));
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX+SI+%04X]", doverds, disp16);
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX+DI+%04X]", doverds, disp16);
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP+SI+%04X]", doverss, disp16);
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP+DI+%04X]", doverss, disp16);
-                break;
-            case 4:
-                DASM_FORMAT_ARRAY(drm, "%s:[SI+%04X]", doverds, disp16);
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "%s:[DI+%04X]", doverds, disp16);
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "%s:[BP+%04X]", doverss, disp16);
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "%s:[BX+%04X]", doverds, disp16);
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
-        case 3:
-            break;
-        default:
-            XASM32_TRACE_IMPOSSIBLE_RETURN;
-            break;
+    if (regbyte == 0 || regbyte == 9) {
+        if (regbyte == 0 && flagmem) {
+            char operand[XASM32_TEXT_CAPACITY];
+            const char *size = rmbyte == 1 ? "BYTE PTR " : rmbyte == 2 ? "WORD PTR " :
+                rmbyte == 4 ? "DWORD PTR " : "";
+            DASM_FORMAT_ARRAY(operand, "%s%s", size, drm);
+            DASM_COPY_ARRAY(drm, operand);
         }
-        XASM32_TRACE_BLOCK_END;
-        break;
-    case 4:
-        XASM32_TRACE_BLOCK_BEGIN("AddressSize(4)");
-        if (_GetModRM_MOD(modrm) != 3 && _GetModRM_RM(modrm) == 4)
-        {
-            XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(!3),ModRM_RM(4)");
-            XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&sib), 1));
-            switch (_GetSIB_Index(sib))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(dsibindex, "+EAX*%02X", (1 << _GetSIB_SS(sib)));
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(dsibindex, "+ECX*%02X", (1 << _GetSIB_SS(sib)));
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(dsibindex, "+EDX*%02X", (1 << _GetSIB_SS(sib)));
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(dsibindex, "+EBX*%02X", (1 << _GetSIB_SS(sib)));
-                break;
-            case 4:
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(dsibindex, "+EBP*%02X", (1 << _GetSIB_SS(sib)));
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(dsibindex, "+ESI*%02X", (1 << _GetSIB_SS(sib)));
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(dsibindex, "+EDI*%02X", (1 << _GetSIB_SS(sib)));
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-        }
-        switch (_GetModRM_MOD(modrm))
-        {
-        case 0:
-            XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(0)");
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "%s:[EAX]", doverds);
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "%s:[ECX]", doverds);
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "%s:[EDX]", doverds);
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "%s:[EBX]", doverds);
-                break;
-            case 4:
-                XASM32_TRACE_BLOCK_BEGIN("ModRM_RM(4)");
-                switch (_GetSIB_Base(sib))
-                {
-                case 0:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EAX%s]", doverds, dsibindex);
-                    break;
-                case 1:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ECX%s]", doverds, dsibindex);
-                    break;
-                case 2:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EDX%s]", doverds, dsibindex);
-                    break;
-                case 3:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EBX%s]", doverds, dsibindex);
-                    break;
-                case 4:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ESP%s]", doverss, dsibindex);
-                    break;
-                case 5:
-                    XASM32_TRACE_BLOCK_BEGIN("SIB_Base(5)");
-                    XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&disp32), 4));
-                    DASM_FORMAT_ARRAY(drm, "%s:[%08X%s]", doverds, disp32, dsibindex);
-                    XASM32_TRACE_BLOCK_END;
-                    break;
-                case 6:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ESI%s]", doverds, dsibindex);
-                    break;
-                case 7:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EDI%s]", doverds, dsibindex);
-                    break;
-                default:
-                    XASM32_TRACE_IMPOSSIBLE_RETURN;
-                    break;
-                }
-                XASM32_TRACE_BLOCK_END;
-                break;
-            case 5:
-                XASM32_TRACE_BLOCK_BEGIN("ModRM_RM(5)");
-                XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&disp32), 4));
-                DASM_FORMAT_ARRAY(drm, "%s:[%08X]", doverds, disp32);
-                XASM32_TRACE_BLOCK_END;
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "%s:[ESI]", doverds);
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "%s:[EDI]", doverds);
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
-        case 1:
-            XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(1)");
-            XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&disp8), 1));
-            sign = (disp8 & 0x80) ? '-' : '+';
-            disp8u = (disp8 & 0x80) ? ((~disp8) + 0x01) : disp8;
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "%s:[EAX%c%02X]", doverds, sign, disp8u);
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "%s:[ECX%c%02X]", doverds, sign, disp8u);
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "%s:[EDX%c%02X]", doverds, sign, disp8u);
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "%s:[EBX%c%02X]", doverds, sign, disp8u);
-                break;
-            case 4:
-                XASM32_TRACE_BLOCK_BEGIN("ModRM_RM(4)");
-                switch (_GetSIB_Base(sib))
-                {
-                case 0:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EAX%s%c%02X]", doverds, dsibindex, sign, disp8u);
-                    break;
-                case 1:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ECX%s%c%02X]", doverds, dsibindex, sign, disp8u);
-                    break;
-                case 2:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EDX%s%c%02X]", doverds, dsibindex, sign, disp8u);
-                    break;
-                case 3:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EBX%s%c%02X]", doverds, dsibindex, sign, disp8u);
-                    break;
-                case 4:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ESP%s%c%02X]", doverss, dsibindex, sign, disp8u);
-                    break;
-                case 5:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EBP%s%c%02X]", doverss, dsibindex, sign, disp8u);
-                    break;
-                case 6:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ESI%s%c%02X]", doverds, dsibindex, sign, disp8u);
-                    break;
-                case 7:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EDI%s%c%02X]", doverds, dsibindex, sign, disp8u);
-                    break;
-                default:
-                    XASM32_TRACE_IMPOSSIBLE_RETURN;
-                    break;
-                }
-                XASM32_TRACE_BLOCK_END;
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "%s:[EBP%c%02X]", doverss, sign, disp8u);
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "%s:[ESI%c%02X]", doverds, sign, disp8u);
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "%s:[EDI%c%02X]", doverds, sign, disp8u);
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
-        case 2:
-            XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(2)");
-            XASM32_TRACE_CHECK_RETURN(_kdf_code(dasmContext, (lib_u8 *)(&disp32), 4));
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "%s:[EAX+%08X]", doverds, disp32);
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "%s:[ECX+%08X]", doverds, disp32);
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "%s:[EDX+%08X]", doverds, disp32);
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "%s:[EBX+%08X]", doverds, disp32);
-                break;
-            case 4:
-                XASM32_TRACE_BLOCK_BEGIN("ModRM_RM(4)");
-                switch (_GetSIB_Base(sib))
-                {
-                case 0:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EAX%s+%08X]", doverds, dsibindex, disp32);
-                    break;
-                case 1:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ECX%s+%08X]", doverds, dsibindex, disp32);
-                    break;
-                case 2:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EDX%s+%08X]", doverds, dsibindex, disp32);
-                    break;
-                case 3:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EBX%s+%08X]", doverds, dsibindex, disp32);
-                    break;
-                case 4:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ESP%s+%08X]", doverss, dsibindex, disp32);
-                    break;
-                case 5:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EBP%s+%08X]", doverss, dsibindex, disp32);
-                    break;
-                case 6:
-                    DASM_FORMAT_ARRAY(drm, "%s:[ESI%s+%08X]", doverds, dsibindex, disp32);
-                    break;
-                case 7:
-                    DASM_FORMAT_ARRAY(drm, "%s:[EDI%s+%08X]", doverds, dsibindex, disp32);
-                    break;
-                default:
-                    XASM32_TRACE_IMPOSSIBLE_RETURN;
-                    break;
-                }
-                XASM32_TRACE_BLOCK_END;
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "%s:[EBP+%08X]", doverss, disp32);
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "%s:[ESI+%08X]", doverds, disp32);
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "%s:[EDI+%08X]", doverds, disp32);
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            XASM32_TRACE_BLOCK_END;
-            break;
-        case 3:
-            break;
-        default:
-            XASM32_TRACE_IMPOSSIBLE_RETURN;
-            break;
-        }
-        XASM32_TRACE_BLOCK_END;
-        break;
-    default:
-        XASM32_TRACE_IMPOSSIBLE_RETURN;
-        break;
-    }
-    if (_GetModRM_MOD(modrm) == 3)
-    {
-        XASM32_TRACE_BLOCK_BEGIN("ModRM_MOD(3)");
-        flagmem = LIB_FALSE;
-        switch (rmbyte)
-        {
-        case 1:
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "AL");
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "CL");
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "DL");
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "BL");
-                break;
-            case 4:
-                DASM_FORMAT_ARRAY(drm, "AH");
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "CH");
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "DH");
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "BH");
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 2:
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "AX");
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "CX");
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "DX");
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "BX");
-                break;
-            case 4:
-                DASM_FORMAT_ARRAY(drm, "SP");
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "BP");
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "SI");
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "DI");
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 4:
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                DASM_FORMAT_ARRAY(drm, "EAX");
-                break;
-            case 1:
-                DASM_FORMAT_ARRAY(drm, "ECX");
-                break;
-            case 2:
-                DASM_FORMAT_ARRAY(drm, "EDX");
-                break;
-            case 3:
-                DASM_FORMAT_ARRAY(drm, "EBX");
-                break;
-            case 4:
-                DASM_FORMAT_ARRAY(drm, "ESP");
-                break;
-            case 5:
-                DASM_FORMAT_ARRAY(drm, "EBP");
-                break;
-            case 6:
-                DASM_FORMAT_ARRAY(drm, "ESI");
-                break;
-            case 7:
-                DASM_FORMAT_ARRAY(drm, "EDI");
-                break;
-            default:
-                XASM32_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        default:
-            XASM32_TRACE_IMPOSSIBLE_RETURN;
-            break;
-        }
-        XASM32_TRACE_BLOCK_END;
-    }
-    switch (regbyte)
-    {
-    case 0:
-        if (flagmem)
-        {
-            DASM_APPEND_ARRAY(dptr, drm);
-            DASM_COPY_ARRAY(drm, dptr);
-        }
-        /* fall through */
-    case 9:
-        /* reg is operation or segment */
         cr = _GetModRM_REG(modrm);
-        break;
-    case 1:
-        switch (_GetModRM_REG(modrm))
-        {
-        case 0:
-            DASM_FORMAT_ARRAY(dr, "AL");
-            break;
-        case 1:
-            DASM_FORMAT_ARRAY(dr, "CL");
-            break;
-        case 2:
-            DASM_FORMAT_ARRAY(dr, "DL");
-            break;
-        case 3:
-            DASM_FORMAT_ARRAY(dr, "BL");
-            break;
-        case 4:
-            DASM_FORMAT_ARRAY(dr, "AH");
-            break;
-        case 5:
-            DASM_FORMAT_ARRAY(dr, "CH");
-            break;
-        case 6:
-            DASM_FORMAT_ARRAY(dr, "DH");
-            break;
-        case 7:
-            DASM_FORMAT_ARRAY(dr, "BH");
-            break;
-        default:
-            XASM32_TRACE_IMPOSSIBLE_RETURN;
-            break;
-        }
-        break;
-    case 2:
-        switch (_GetModRM_REG(modrm))
-        {
-        case 0:
-            DASM_FORMAT_ARRAY(dr, "AX");
-            break;
-        case 1:
-            DASM_FORMAT_ARRAY(dr, "CX");
-            break;
-        case 2:
-            DASM_FORMAT_ARRAY(dr, "DX");
-            break;
-        case 3:
-            DASM_FORMAT_ARRAY(dr, "BX");
-            break;
-        case 4:
-            DASM_FORMAT_ARRAY(dr, "SP");
-            break;
-        case 5:
-            DASM_FORMAT_ARRAY(dr, "BP");
-            break;
-        case 6:
-            DASM_FORMAT_ARRAY(dr, "SI");
-            break;
-        case 7:
-            DASM_FORMAT_ARRAY(dr, "DI");
-            break;
-        default:
-            XASM32_TRACE_IMPOSSIBLE_RETURN;
-            break;
-        }
-        break;
-    case 4:
-        switch (_GetModRM_REG(modrm))
-        {
-        case 0:
-            DASM_FORMAT_ARRAY(dr, "EAX");
-            break;
-        case 1:
-            DASM_FORMAT_ARRAY(dr, "ECX");
-            break;
-        case 2:
-            DASM_FORMAT_ARRAY(dr, "EDX");
-            break;
-        case 3:
-            DASM_FORMAT_ARRAY(dr, "EBX");
-            break;
-        case 4:
-            DASM_FORMAT_ARRAY(dr, "ESP");
-            break;
-        case 5:
-            DASM_FORMAT_ARRAY(dr, "EBP");
-            break;
-        case 6:
-            DASM_FORMAT_ARRAY(dr, "ESI");
-            break;
-        case 7:
-            DASM_FORMAT_ARRAY(dr, "EDI");
-            break;
-        default:
-            XASM32_TRACE_IMPOSSIBLE_RETURN;
-            break;
-        }
-        break;
-    default:
-        XASM32_TRACE_IMPOSSIBLE_RETURN;
-        break;
+    } else {
+        name = register_name(regbyte, _GetModRM_REG(modrm));
+        if (!name) XASM32_TRACE_IMPOSSIBLE_RETURN;
+        DASM_COPY_ARRAY(dr, name);
     }
-    XASM32_TRACE_CALL_END;
 }
 static void _d_skip(dasm32_context *dasmContext, lib_u8 byte)
 {

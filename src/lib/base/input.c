@@ -17,6 +17,7 @@ lib_i32 base_keyboard_decode(base_keyboard_decoder *state,
     if (state == LIB_NULL || record == LIB_NULL || output == LIB_NULL)
         return BASE_KEYBOARD_REJECTED;
     lib_memory_set(output, 0, sizeof(*output));
+    count = record->repeat_count != 0u ? record->repeat_count : 1u;
     if (record->kind != BASE_KEYBOARD_CHARACTER) {
         if (record->kind != BASE_KEYBOARD_TRANSITION &&
             record->kind != BASE_KEYBOARD_COMBINED) return BASE_KEYBOARD_REJECTED;
@@ -26,8 +27,7 @@ lib_i32 base_keyboard_decode(base_keyboard_decoder *state,
             output->modifiers = record->modifiers;
             output->extended = (record->flags & BASE_KEY_FLAG_EXTENDED) != 0u;
             output->pressed = record->pressed;
-            output->repeat_count = record->pressed && record->repeat_count != 0u ?
-                record->repeat_count : 1u;
+            output->repeat_count = record->pressed ? count : 1u;
             return BASE_KEYBOARD_ACCEPTED;
         }
         output->key = 0u;
@@ -35,7 +35,6 @@ lib_i32 base_keyboard_decode(base_keyboard_decoder *state,
         if (record->kind == BASE_KEYBOARD_TRANSITION) return BASE_KEYBOARD_UNMAPPED;
         if (!record->pressed || record->utf16 == 0u) return BASE_KEYBOARD_ACCEPTED;
     }
-    count = record->repeat_count != 0u ? record->repeat_count : 1u;
     high = state->pending_high_surrogate;
     prior_count = state->pending_repeat_count;
     state->pending_high_surrogate = state->pending_repeat_count = 0u;

@@ -248,28 +248,24 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
 static lib_bool emulator_session_process_completed(emulator_session *session,
     const emulator_session_event *event)
 {
-    emulator_session_command_result result;
-    lib_bool broker_monitor_completed = LIB_FALSE;
-    lib_bool initial_stopped;
-    if (session == LIB_NULL || event == LIB_NULL) return LIB_FALSE;
     if (event->run_generation != 0u &&
         event->run_generation != emulator_machine_run_generation(session->machine))
         return LIB_TRUE;
-    emulator_session_clear_result(&result);
-    initial_stopped = event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED &&
-        session->state.monitor_actual == EMULATOR_SESSION_MACHINE_INIT &&
-        event->value.runtime_state == EMULATOR_SESSION_MACHINE_STOPPED;
+    if (event->kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED)
+        return emulator_session_drive(session);
     if (event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED) {
-        if (session->command.note_runtime == LIB_NULL) return LIB_FALSE;
+        emulator_session_command_result result;
+        lib_bool initial_stopped = session->state.monitor_actual == EMULATOR_SESSION_MACHINE_INIT &&
+            event->value.runtime_state == EMULATOR_SESSION_MACHINE_STOPPED;
+        emulator_session_clear_result(&result);
         if (!initial_stopped)
             session->command.note_runtime(session->command.context,
                 session->state.monitor_actual, event->value.runtime_state, &result);
         emulator_session_state_note_runtime(&session->state, event->value.runtime_state);
         if (event->value.runtime_state != EMULATOR_SESSION_MACHINE_INIT)
             session->pending_request = EMULATOR_SESSION_REQUEST_NONE;
-    } else if (event->kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED) {
-        /* The notice wakes routing; drive observes the latest complete
-         * publication, without retaining another full frame. */
+        if (!initial_stopped && !emulator_session_apply_result(session, &result))
+            return LIB_FALSE;
     } else if (event->kind == EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED) {
         if (event->value.component.component == EMULATOR_SESSION_EVENT_COMPONENT_WINDOW)
             emulator_session_state_note_window(&session->state,
@@ -281,10 +277,7 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
         session->pending_line = LIB_FALSE;
         emulator_session_state_note_current_console(&session->state,
             event->value.broker_vm_console_current);
-        broker_monitor_completed = !event->value.broker_vm_console_current;
     } else return LIB_TRUE;
-    if (event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED && !initial_stopped &&
-        !emulator_session_apply_result(session, &result)) return LIB_FALSE;
     if (!emulator_session_drive(session)) return LIB_FALSE;
     if ((event->kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED ||
          event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED) &&
@@ -293,18 +286,16 @@ static lib_bool emulator_session_process_completed(emulator_session *session,
         emulator_ui_set_state(session->ui,
             emulator_session_ui_state(session->state.runtime_actual)) != LIB_STATUS_OK)
         return LIB_FALSE;
-    if (broker_monitor_completed && emulator_session_state_monitor_is_current(&session->state) &&
-        session->state.monitor_actual == EMULATOR_SESSION_MACHINE_RUNNING &&
-        emulator_session_state_monitor_is_running_graphics_surface(&session->state))
-        session->prompt_due = LIB_TRUE;
     if (event->kind == EMULATOR_SESSION_EVENT_BROKER_COMPLETED &&
-        event->value.broker_vm_console_current &&
         session->state.monitor_actual == EMULATOR_SESSION_MACHINE_RUNNING) {
-        session->prompt_due = LIB_FALSE;
-        session->pending_monitor_text[0] = '\0';
+        if (event->value.broker_vm_console_current) {
+            session->prompt_due = LIB_FALSE;
+            session->pending_monitor_text[0] = '\0';
+        } else if (emulator_session_state_monitor_is_running_graphics_surface(&session->state)) {
+            session->prompt_due = LIB_TRUE;
+        }
     }
-    return event->kind == EMULATOR_SESSION_EVENT_FRAME_COMPLETED ? 1 :
-        emulator_session_arm_if_ready(session);
+    return emulator_session_arm_if_ready(session);
 }
 
 lib_status emulator_session_create(emulator_session **out_session,

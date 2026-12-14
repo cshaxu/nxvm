@@ -66,19 +66,19 @@ shared_register_test(x86-nxvm product/ini x86-nxvm-product)
 shared_register_test(x86-nxvm product/factory x86-nxvm-product)
 shared_register_test(x86-nxvm product/startup x86-nxvm-product)
 
-set(x86_nxvm_external_test_directories
-    "${CMAKE_CURRENT_LIST_DIR}/setup"
-    "${CMAKE_CURRENT_LIST_DIR}/integration")
-string(REPLACE ";" "\\;" x86_nxvm_external_test_directories_argument
-    "${x86_nxvm_external_test_directories}")
+# These three host harnesses launch real products or select their binding.
+# New integration tests and all fixture headers follow the unit rules by default.
+set(host_sources setup/session_ini.c
+    integration/product_ini_identity_smoke.c integration/dos/pc_profile_floppy_boot_matrix.c)
+string(REPLACE ";" "\\;" host_sources_argument "${host_sources}")
 
 add_test(NAME x86-nxvm.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_LIST_DIR}"
-    "-DTEST_EXCLUDE_DIRECTORIES=${x86_nxvm_external_test_directories_argument}"
+    "-DTEST_HOST_SOURCES=${host_sources_argument}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_types_boundary.cmake")
 add_test(NAME x86-nxvm.test-ownership COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" "-DTEST_LAYER=x86-nxvm"
-    "-DTEST_EXCLUDE_DIRECTORIES=${x86_nxvm_external_test_directories_argument}"
+    "-DTEST_HOST_SOURCES=${host_sources_argument}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
 add_test(NAME x86-nxvm.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${X86_NXVM_ROOT}" -P "${X86_NXVM_ROOT}/verify_manifest.cmake")
@@ -105,3 +105,4 @@ set(SHARED_X86_NXVM_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/board_tests.cmake")
 add_custom_target(shared-x86-nxvm-tests DEPENDS x86-nxvm-product-tests
     x86-nxvm-board-tests)
+shared_verify_test_links(x86-nxvm)

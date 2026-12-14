@@ -533,7 +533,11 @@ static void check_publication(void)
     driver.reset = reset; driver.run = run; driver.request_stop = stop;
     driver.set_heartbeat = set_heartbeat; driver.set_executor_callback = callback;
     driver.deliver_input = input; driver.copy_frame = copied_frame;
+    lib_test_assert(emulator_machine_create(&active, &driver) == LIB_STATUS_INVALID_ARGUMENT);
     driver.request_wake = stop;
+    driver.deliver_input = LIB_NULL;
+    lib_test_assert(emulator_machine_create(&active, &driver) == LIB_STATUS_INVALID_ARGUMENT);
+    driver.deliver_input = input;
     lib_test_assert(emulator_machine_create(&active, &driver) == LIB_STATUS_OK);
     emulator_machine_set_console_status_source(active, produce_status, active);
     emulator_machine_begin_cold_run(active, LIB_FALSE);

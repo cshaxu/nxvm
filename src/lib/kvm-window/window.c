@@ -97,3 +97,9 @@ lib_status kvm_window_release_mouse(kvm_window *window)
     };
     return kvm_window_enqueue(window, control);
 }
+
+lib_status kvm_window_request_ack(kvm_window *window)
+{
+    kvm_component_control control = { .kind = KVM_WINDOW_CONTROL_REQUEST_ACK };
+    return kvm_window_enqueue(window, control);
+}

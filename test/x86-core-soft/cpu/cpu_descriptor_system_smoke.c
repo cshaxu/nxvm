@@ -30,7 +30,7 @@ static lib_i32 descriptor_run_fault(cpu_instruction_fixture *state,
     if ((state->cpu.data.cr0 & VCPU_CR0_PE) == 0u) {
         lib_u8 vector = 0u;
 
-        while ((UINT32_C(1) << vector) != exception) ++vector;
+        while ((1u << vector) != exception) ++vector;
         if (!cpu_instruction_expect_real_fault(state, code, bytes, vector))
             return 0;
         *after = state->cpu;
@@ -654,7 +654,7 @@ static lib_bool descriptor_test_selector_fault_vectors(x86_core_cpu_profile prof
             if (state.execution.stop_requested || state.fault.valid ||
                 x86_core_cpu_is_shutdown(&state.execution) ||
                 !state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != (UINT32_C(1) << cases[index].vector) ||
+                state.delivered_exception.exception_mask != (1u << cases[index].vector) ||
                 state.delivered_exception.exception_code != cases[index].error ||
                 state.delivered_exception.point.eip != before.data.eip ||
                 state.delivered_exception.point.cs != before.data.cs.selector ||
@@ -754,7 +754,7 @@ static lib_bool descriptor_test_privileged_load_vectors(x86_core_cpu_profile pro
         if (state.execution.stop_requested || state.fault.valid ||
             x86_core_cpu_is_shutdown(&state.execution) ||
             !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != (UINT32_C(1) << vector) ||
+            state.delivered_exception.exception_mask != (1u << vector) ||
             state.delivered_exception.exception_code != 0u ||
             state.delivered_exception.point.eip != before.data.eip ||
             state.delivered_exception.point.cs != before.data.cs.selector ||

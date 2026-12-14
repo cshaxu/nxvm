@@ -14,55 +14,9 @@ typedef struct kvm_console_win32_state {
 static lib_win32_dword LIB_WIN32_WINAPI kvm_console_worker(void *opaque)
 {
     kvm_console *console = (kvm_console *)opaque;
+    kvm_console_win32_state *state = console->worker_state;
 
-    while (lib_atomic_i32_load_explicit(&console->base.stopping,
-        LIB_MEMORY_ORDER_ACQUIRE) == 0) {
-        base_sync_event *events[2];
-        kvm_component_control control;
-        const kvm_console_text_frame *frame;
-        const void *previous;
-        lib_u32 event_index;
-        kvm_console_win32_state *state = console->worker_state;
-        base_sync_wait_result wake;
-
-        if (state == LIB_NULL || state->stop == LIB_NULL) break;
-        events[0] = console->base.mailboxes.wake;
-        events[1] = state->stop;
-        wake = base_sync_wait_any(events, 2u, LIB_NULL, LIB_UINT32_MAX,
-            &event_index);
-        if (wake != BASE_SYNC_WAIT_SIGNALED) {
-            kvm_component_fail(&console->base, LIB_STATUS_IO_ERROR);
-            break;
-        }
-        if (event_index == 1u) goto retired;
-        if (lib_atomic_i32_load_explicit(&console->base.stopping,
-                LIB_MEMORY_ORDER_ACQUIRE) != 0) break;
-        while (kvm_component_mailboxes_take_control(&console->base.mailboxes, &control)) {
-            if (control.kind == KVM_COMPONENT_CONTROL_STOP) {
-                goto retired;
-            }
-            /* This consumer has no ordinary controls. The transport accepts
-             * opaque kinds, but only the consumer can validate their meaning. */
-            kvm_component_fail(&console->base, LIB_STATUS_INVALID_ARGUMENT);
-            goto retired;
-        }
-        frame = kvm_component_mailboxes_take_frame(&console->base.mailboxes, &previous);
-        if (frame != LIB_NULL) {
-            lib_status status = kvm_console_publish_text_frame(console, frame, previous);
-            kvm_component_mailboxes_finish_frame(&console->base.mailboxes,
-                status == LIB_STATUS_OK);
-            if (status != LIB_STATUS_OK) {
-                kvm_component_fail(&console->base, status);
-                break;
-            }
-        }
-    }
-retired:
-    /* Detach waits for any in-flight callback on every exit, including a
-     * failed wake. Retirement is the final input fact from this source. */
-    lib_atomic_i32_store_explicit(&console->base.stopping, 1, LIB_MEMORY_ORDER_RELEASE);
-    (void)lib_console_set_event_sink(console->logical_console, LIB_NULL, LIB_NULL);
-    kvm_component_retire(&console->base, LIB_STATUS_OK);
+    kvm_console_run(console, state->stop);
     return 0u;
 }
 

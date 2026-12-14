@@ -38,20 +38,15 @@ static lib_status emulator_session_queue_push(emulator_session_queue *queue,
 {
     emulator_session_event *expanded;
     lib_size index;
+    lib_status status = LIB_STATUS_NO_MEMORY;
     if (queue == LIB_NULL || event == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(queue->lock);
     if (queue->count == queue->capacity) {
         lib_size next_capacity = queue->capacity * 2u;
         if (next_capacity <= queue->capacity ||
-            next_capacity > LIB_SIZE_MAX / sizeof(*expanded)) {
-            base_sync_mutex_unlock(queue->lock);
-            return LIB_STATUS_NO_MEMORY;
-        }
+            next_capacity > LIB_SIZE_MAX / sizeof(*expanded)) goto done;
         expanded = lib_allocate_zero(next_capacity, sizeof(*expanded));
-        if (expanded == LIB_NULL) {
-            base_sync_mutex_unlock(queue->lock);
-            return LIB_STATUS_NO_MEMORY;
-        }
+        if (expanded == LIB_NULL) goto done;
         for (index = 0u; index < queue->count; ++index)
             expanded[index] = queue->events[(queue->first + index) % queue->capacity];
         lib_release(queue->events);
@@ -59,15 +54,15 @@ static lib_status emulator_session_queue_push(emulator_session_queue *queue,
         queue->first = 0u;
         queue->capacity = next_capacity;
     }
-    if (base_sync_event_signal(queue->available) != LIB_STATUS_OK) {
-        base_sync_mutex_unlock(queue->lock);
-        return LIB_STATUS_IO_ERROR;
+    status = LIB_STATUS_IO_ERROR;
+    if (base_sync_event_signal(queue->available) == LIB_STATUS_OK) {
+        queue->events[(queue->first + queue->count) % queue->capacity] = *event;
+        ++queue->count;
+        status = LIB_STATUS_OK;
     }
-    queue->events[(queue->first + queue->count) % queue->capacity] =
-        *event;
-    ++queue->count;
+done:
     base_sync_mutex_unlock(queue->lock);
-    return LIB_STATUS_OK;
+    return status;
 }
 
 lib_bool emulator_session_queue_initialize(emulator_session_queue *queue)

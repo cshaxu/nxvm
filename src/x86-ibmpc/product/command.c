@@ -2,13 +2,17 @@
 #include "lib/types/file.h"
 #include "emulator/product/monitor_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
-#include "x86-ibmpc/product/keyboard_interface.h"
 
-static void x86_ibmpc_product_command_set_prompt(
-    const x86_ibmpc_product_command_context *command,
-    emulator_session_command_result *out);
-static void x86_ibmpc_product_command_message(emulator_session_command_result *out,
-    const char *text);
+_Static_assert(EMULATOR_SESSION_PROMPT_CAPACITY >= X86_DEBUG_PROMPT_CAPACITY,
+               "Session prompt must hold debugger continuation prompts");
+
+static void x86_ibmpc_product_command_set_prompt(const x86_ibmpc_product_command_context *command,
+                                   emulator_session_command_result *out)
+{
+    (void)lib_c_snprintf(out->prompt, sizeof(out->prompt), "%s",
+        command->debug_active ? command->debug_prompt :
+            EMULATOR_SESSION_MONITOR_PROMPT);
+}
 
 static void x86_ibmpc_product_command_message(emulator_session_command_result *out,
     const char *text)
@@ -53,21 +57,7 @@ static lib_bool x86_ibmpc_product_command_submit_fixed(void *opaque,
         x86_ibmpc_product_command_set_prompt(command, out);
         return LIB_TRUE;
     }
-    (void)state;
     return LIB_FALSE;
-}
-
-_Static_assert(EMULATOR_SESSION_PROMPT_CAPACITY >= X86_DEBUG_PROMPT_CAPACITY,
-               "Session prompt must hold debugger continuation prompts");
-
-static void x86_ibmpc_product_command_set_prompt(const x86_ibmpc_product_command_context *command,
-                                   emulator_session_command_result *out)
-{
-    if (command == LIB_NULL || out == LIB_NULL)
-        return;
-    (void)lib_c_snprintf(out->prompt, sizeof(out->prompt), "%s",
-        command->debug_active ? command->debug_prompt :
-            EMULATOR_SESSION_MONITOR_PROMPT);
 }
 
 static void x86_ibmpc_product_command_copy_debug(x86_ibmpc_product_command_context *command,
@@ -128,12 +118,72 @@ void x86_ibmpc_product_command_provider_note_runtime(void *opaque,
     emulator_product_monitor_provider_note_runtime(monitor, prior, completed, out);
     if (command->debug_active)
     {
-        x86_debug_machine_state state = completed == EMULATOR_SESSION_MACHINE_PAUSED ? X86_DEBUG_MACHINE_PAUSED : completed == EMULATOR_SESSION_MACHINE_RUNNING ? X86_DEBUG_MACHINE_RUNNING
-                                                                                                                                                                  : X86_DEBUG_MACHINE_STOPPED;
+        x86_debug_machine_state state =
+            completed == EMULATOR_SESSION_MACHINE_PAUSED ? X86_DEBUG_MACHINE_PAUSED :
+            completed == EMULATOR_SESSION_MACHINE_RUNNING ? X86_DEBUG_MACHINE_RUNNING :
+            X86_DEBUG_MACHINE_STOPPED;
         x86_debug_result result = {0};
         lib_status status = x86_debug_observe_machine(command->debug, state, LIB_STATUS_OK, &result);
         x86_ibmpc_product_command_copy_debug(command, completed, &result, status, out);
     }
+}
+
+static const x86_ibmpc_product_hotkey x86_ibmpc_product_keyboard_builtin[] = {
+    {{"Ctrl+Alt+P", "pause or resume"},
+        {'P', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "pause-toggle"}},
+    {{"Ctrl+Alt+D", "send Ctrl+Alt+Del to the guest"},
+        {'D', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-ctrl-alt-del"}},
+    {{"Ctrl+Alt+F", "send Alt+Enter to the guest"},
+        {'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-alt-enter"}},
+    {{"Ctrl+Alt+T", "send Alt+Tab to the guest"},
+        {'T', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "send-alt-tab"}},
+    {{"Ctrl+Alt+M", "release captured mouse"},
+        {'M', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "release-window-mouse"}}
+};
+
+static lib_status x86_ibmpc_product_keyboard_register(kvm_hotkey_registry *registry,
+    const kvm_hotkey_registration *binding)
+{
+    const char *identifier = (const char *)binding->identifier;
+
+    if (identifier[0] == '\0') return LIB_STATUS_INVALID_ARGUMENT;
+    for (lib_u32 index = 0u; index < registry->count; ++index)
+        if (lib_text_compare_n(identifier, (const char *)registry->entries[index].identifier,
+                sizeof(binding->identifier)) == 0)
+            return LIB_STATUS_INVALID_STATE;
+    return kvm_hotkey_registry_register(registry, binding->key, binding->modifiers, identifier);
+}
+
+lib_status x86_ibmpc_product_keyboard_configure(x86_ibmpc_product_command_context *command)
+{
+    const lib_size builtins = sizeof(x86_ibmpc_product_keyboard_builtin) /
+        sizeof(x86_ibmpc_product_keyboard_builtin[0]);
+    const x86_ibmpc_product_command_extensions *extensions = &command->extensions;
+
+    if (extensions->hotkey_count > KVM_HOTKEY_CAPACITY - builtins)
+        return LIB_STATUS_LIMIT_EXCEEDED;
+    if (extensions->hotkey_count != 0u && extensions->hotkeys == LIB_NULL)
+        return LIB_STATUS_INVALID_ARGUMENT;
+
+    kvm_hotkey_registry_initialize(&command->hotkey_registry);
+    for (lib_size index = 0u; index < builtins + extensions->hotkey_count; ++index) {
+        const x86_ibmpc_product_hotkey *hotkey = index < builtins ?
+            &x86_ibmpc_product_keyboard_builtin[index] : &extensions->hotkeys[index - builtins];
+
+        if (hotkey->registration.key != 0u) {
+            lib_status status;
+
+            if (index >= builtins && extensions->submit_hotkey == LIB_NULL)
+                return LIB_STATUS_INVALID_ARGUMENT;
+            status = x86_ibmpc_product_keyboard_register(&command->hotkey_registry,
+                &hotkey->registration);
+            if (status != LIB_STATUS_OK) return status;
+        }
+        command->hotkey_help[index] = hotkey->help;
+    }
+    command->monitor.hotkeys = (emulator_product_help_map){
+        command->hotkey_help, builtins + extensions->hotkey_count};
+    return LIB_STATUS_OK;
 }
 
 lib_status x86_ibmpc_product_command_initialize(x86_ibmpc_product_command_context *command,

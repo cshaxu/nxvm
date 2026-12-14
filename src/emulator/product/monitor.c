@@ -92,48 +92,50 @@ lib_bool emulator_product_monitor_request_lifecycle(
 
     emulator_product_monitor_clear_result(out_result);
     if (provider == LIB_NULL || out_result == LIB_NULL) return LIB_FALSE;
-    if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_START) {
+    switch (command) {
+    case EMULATOR_PRODUCT_MONITOR_COMMAND_START:
         if (state == EMULATOR_SESSION_MACHINE_STOPPED)
             request = EMULATOR_SESSION_REQUEST_START;
-        else emulator_product_monitor_lifecycle_message(out_result,
-            state == EMULATOR_SESSION_MACHINE_PAUSED ?
-                "Machine is paused; use resume, reset, or stop." :
-                state == EMULATOR_SESSION_MACHINE_RUNNING ?
-                    "Machine is already running; use pause, reset, or stop." :
-                    "Machine has failed; exit and restart the program.");
-    } else if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE) {
+        break;
+    case EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE:
         if (state == EMULATOR_SESSION_MACHINE_RUNNING)
             request = EMULATOR_SESSION_REQUEST_PAUSE;
-        else emulator_product_monitor_lifecycle_message(out_result,
-            state == EMULATOR_SESSION_MACHINE_PAUSED ?
-                "Machine is paused; use resume, reset, or stop." :
-                state == EMULATOR_SESSION_MACHINE_STOPPED ?
-                    "Machine is stopped; use start or reset." :
-                    "Machine has failed; exit and restart the program.");
-    } else if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME) {
+        break;
+    case EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME:
         if (state == EMULATOR_SESSION_MACHINE_PAUSED)
             request = EMULATOR_SESSION_REQUEST_RESUME;
-        else emulator_product_monitor_lifecycle_message(out_result,
-            state == EMULATOR_SESSION_MACHINE_RUNNING ?
-                "Machine is already running; use pause, reset, or stop." :
-                state == EMULATOR_SESSION_MACHINE_STOPPED ?
-                    "Machine is stopped; use start or reset." :
-                    "Machine has failed; exit and restart the program.");
-    } else if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_STOP) {
-        if (state == EMULATOR_SESSION_MACHINE_RUNNING || state == EMULATOR_SESSION_MACHINE_PAUSED)
-            request = EMULATOR_SESSION_REQUEST_STOP;
-        else emulator_product_monitor_lifecycle_message(out_result,
-            state == EMULATOR_SESSION_MACHINE_STOPPED ?
-                "Machine is stopped; use start or reset." :
-                "Machine has failed; exit and restart the program.");
-    } else if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_RESET) {
-        if (state == EMULATOR_SESSION_MACHINE_STOPPED || state == EMULATOR_SESSION_MACHINE_RUNNING ||
+        break;
+    case EMULATOR_PRODUCT_MONITOR_COMMAND_STOP:
+        if (state == EMULATOR_SESSION_MACHINE_RUNNING ||
             state == EMULATOR_SESSION_MACHINE_PAUSED)
+            request = EMULATOR_SESSION_REQUEST_STOP;
+        break;
+    case EMULATOR_PRODUCT_MONITOR_COMMAND_RESET:
+        if (state == EMULATOR_SESSION_MACHINE_RUNNING ||
+            state == EMULATOR_SESSION_MACHINE_PAUSED ||
+            state == EMULATOR_SESSION_MACHINE_STOPPED)
             request = EMULATOR_SESSION_REQUEST_RESET;
-        else emulator_product_monitor_lifecycle_message(out_result,
-            "Machine has failed; exit and restart the program.");
-    } else return LIB_FALSE;
-    if (request == EMULATOR_SESSION_REQUEST_NONE) return LIB_TRUE;
+        break;
+    default: return LIB_FALSE;
+    }
+    if (request == EMULATOR_SESSION_REQUEST_NONE) {
+        const char *message;
+        switch (state) {
+        case EMULATOR_SESSION_MACHINE_STOPPED:
+            message = "Machine is stopped; use start or reset.";
+            break;
+        case EMULATOR_SESSION_MACHINE_RUNNING:
+            message = "Machine is already running; use pause, reset, or stop.";
+            break;
+        case EMULATOR_SESSION_MACHINE_PAUSED:
+            message = "Machine is paused; use resume, reset, or stop.";
+            break;
+        default:
+            message = "Machine has failed; exit and restart the program.";
+        }
+        emulator_product_monitor_lifecycle_message(out_result, message);
+        return LIB_TRUE;
+    }
     if (provider->lifecycle_preflight != LIB_NULL)
         status = provider->lifecycle_preflight(provider->context, command, out_result);
     if (status != LIB_STATUS_OK) {

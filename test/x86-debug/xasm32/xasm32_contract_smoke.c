@@ -49,6 +49,14 @@ int main(void)
     lib_size result_bytes = 37u;
     lib_size instruction_bytes = 19u;
 
+    const char *invalid[] = { "mov eax,123456789", "mov al,fg" };
+    for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        lib_memory_set(code, 0xa5, sizeof(code));
+        if (x86_debug_xasm32_assemble(invalid[i], lib_text_length(invalid[i]),
+                code, sizeof(code), &result_bytes, LIB_TRUE) != LIB_STATUS_UNSUPPORTED ||
+            !xasm_output_is_unchanged(code, sizeof(code), 0xa5u, result_bytes, 37u)) return 21;
+    }
+
     lib_memory_set(exact_statement, ' ', sizeof(exact_statement));
     exact_statement[0] = 'n';
     exact_statement[1] = 'o';

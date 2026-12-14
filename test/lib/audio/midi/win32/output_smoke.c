@@ -171,13 +171,15 @@ static lib_audio_midi_output *create(void)
     event_count = closed_events = prepared = unprepared = 0;
     signals[0] = signals[1] = LIB_FALSE;
     lib_audio_midi_output *output = LIB_NULL;
-    lib_test_assert(lib_audio_midi_output_create(&output) == LIB_STATUS_OK && output);
+    lib_test_assert(lib_audio_midi_output_create(&output) == LIB_STATUS_OK);
+    lib_test_assert(output);
     return output;
 }
 
 static void destroy(lib_audio_midi_output **output)
 {
-    lib_test_assert(lib_audio_midi_output_destroy(output) == LIB_STATUS_OK && !*output);
+    lib_test_assert(lib_audio_midi_output_destroy(output) == LIB_STATUS_OK);
+    lib_test_assert(!*output);
     lib_test_assert(closed_events == 2 && prepared == unprepared);
 }
 
@@ -209,16 +211,20 @@ int main(void)
     sysex[2] = 9;
     for (lib_u32 i = 0; i < pending_count; ++i) lib_test_assert(pending[i]->lpData[2] == 1);
     lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_LIMIT_EXCEEDED);
-    lib_test_assert(lib_audio_midi_output_query_capacity(output, &capacity) == LIB_STATUS_OK && !capacity);
-    lib_test_assert(lib_audio_midi_output_send_short(output, clock, 1) == LIB_STATUS_OK && pending_count == 4);
+    lib_test_assert(lib_audio_midi_output_query_capacity(output, &capacity) == LIB_STATUS_OK);
+    lib_test_assert(!capacity);
+    lib_test_assert(lib_audio_midi_output_send_short(output, clock, 1) == LIB_STATUS_OK);
+    lib_test_assert(pending_count == 4);
     lib_test_assert(last_short == 0xf8 && !waits);
     lib_test_assert(lib_audio_midi_output_cancel_wait(output) == LIB_STATUS_OK);
     lib_test_assert(lib_audio_midi_output_wait_writable(output) == LIB_STATUS_INVALID_STATE && pending_count == 4);
     lib_test_assert(lib_audio_midi_output_send_short(output, note, 3) == LIB_STATUS_OK);
     lib_test_assert(last_short == 0x7f3c90 && pending_count == 0 && waits == 2);
-    lib_test_assert(lib_audio_midi_output_query_capacity(output, &capacity) == LIB_STATUS_OK && capacity == 4);
+    lib_test_assert(lib_audio_midi_output_query_capacity(output, &capacity) == LIB_STATUS_OK);
+    lib_test_assert(capacity == 4);
     lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_OK);
-    lib_test_assert(lib_audio_midi_output_reset(output) == LIB_STATUS_OK && eox_count == 1);
+    lib_test_assert(lib_audio_midi_output_reset(output) == LIB_STATUS_OK);
+    lib_test_assert(eox_count == 1);
     lib_test_assert(!pending_count && prepared == unprepared);
     lib_test_assert(lib_audio_midi_output_set_volume(output, 123, 456) == LIB_STATUS_OK);
     lib_u16 left = 0, right = 0;
@@ -240,20 +246,21 @@ int main(void)
     for (lib_u32 i = 0; i < sizeof(failures) / sizeof(failures[0]); ++i) {
         output = create();
         lib_status status;
-        if (i == 4) {
+        lib_win32_mmresult *failure = failures[i];
+        if (failure == &unprepare_error) {
             lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_OK);
             complete();
         }
-        *failures[i] = 1;
-        if (i < 2) status = lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex));
-        else if (i == 2) status = lib_audio_midi_output_send_short(output, note, 3);
-        else if (i == 3) status = lib_audio_midi_output_reset(output);
-        else if (i == 4) status = lib_audio_midi_output_query_capacity(output, &capacity);
-        else if (i == 5) status = lib_audio_midi_output_destroy(&output);
-        else status = lib_audio_midi_output_set_volume(output, 0, 0);
+        *failure = 1;
+        if (failure == &short_error) status = lib_audio_midi_output_send_short(output, note, 3);
+        else if (failure == &reset_error) status = lib_audio_midi_output_reset(output);
+        else if (failure == &unprepare_error) status = lib_audio_midi_output_query_capacity(output, &capacity);
+        else if (failure == &close_error) status = lib_audio_midi_output_destroy(&output);
+        else if (failure == &volume_error) status = lib_audio_midi_output_set_volume(output, 0, 0);
+        else status = lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex));
         lib_test_assert(status == LIB_STATUS_IO_ERROR && output);
         lib_test_assert(lib_audio_midi_output_send_short(output, note, 3) == LIB_STATUS_IO_ERROR);
-        *failures[i] = 0;
+        *failure = 0;
         destroy(&output);
     }
     output = create();

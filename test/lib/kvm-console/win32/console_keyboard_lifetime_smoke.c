@@ -2,19 +2,7 @@
 #include "lib/types/win32/test.h"
 #include "lib/kvm-console/console.h"
 #include "lib/base/input_adapter_interface.h"
-#include "lib/kvm-console/win32/component.c"
 #include "lib/kvm-base/input_interface.h"
-/* Isolate the leaf's message lifetime from the host keyboard layout. */
-static lib_bool fixture_scalar(lib_u32 scalar, base_key_input *out)
-{
-    if (scalar!='a' && scalar!='A') return LIB_FALSE;
-    *out=(base_key_input){.key='A',.scan_code=0x1e,
-        .modifiers=scalar=='A'?BASE_KEY_MODIFIER_SHIFT:0};
-    return LIB_TRUE;
-}
-#define base_keyboard_map_scalar fixture_scalar
-#include "lib/kvm-base/input.c"
-#undef base_keyboard_map_scalar
 
 typedef struct capture {
     kvm_input_event events[256];
@@ -67,14 +55,13 @@ static void adapter_lifetime(lib_u32 scan)
 
     static kvm_console console;
     lib_memory_set(&console, 0, sizeof(console));
-    kvm_console_win32_state state = {0};
     capture c = {0};
     kvm_component_options options = { .input_sink = capture_event, .failure_sink = no_failure };
     options.input_context = &c;
     lib_test_assert(kvm_component_initialize(&console.base, &options, no_join, no_dispose) == LIB_STATUS_OK);
     lib_test_assert(kvm_component_mailboxes_select_notify(&console.base.mailboxes,
         LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
-    console.worker_state = &state;
+    console.worker_state = &console;
     /* New source: the previous cooked reader consumed the make. */
     console_record(&console, 'A', scan, 'a', LIB_FALSE, 0);
     lib_test_assert(c.attempts == 0);

@@ -1,14 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "lib/base/sync.h"
 
-static base_sync_wait_result base_sync_wait_result_from_platform(lib_status status,
-    lib_bool signaled)
-{
-    return status != LIB_STATUS_OK ? BASE_SYNC_WAIT_FAULT :
-        signaled != LIB_FALSE ? BASE_SYNC_WAIT_SIGNALED :
-        BASE_SYNC_WAIT_TIMED_OUT;
-}
-
 void base_sync_sleep_milliseconds(lib_u32 milliseconds)
 {
     base_sync_platform_sleep_milliseconds(milliseconds);
@@ -75,8 +67,8 @@ base_sync_wait_result base_sync_wait_any(base_sync_event *const *events,
     }
     status = base_sync_platform_event_wait_many(platform_events, event_count_with_cancel,
         timeout_milliseconds, &signaled, &signaled_index);
-    if (status != LIB_STATUS_OK || signaled == LIB_FALSE)
-        return base_sync_wait_result_from_platform(status, signaled);
+    if (status != LIB_STATUS_OK) return BASE_SYNC_WAIT_FAULT;
+    if (signaled == LIB_FALSE) return BASE_SYNC_WAIT_TIMED_OUT;
     if (cancel_task != LIB_NULL && signaled_index == 0u)
         return BASE_SYNC_WAIT_CANCELLED;
     if (out_event_index != LIB_NULL)

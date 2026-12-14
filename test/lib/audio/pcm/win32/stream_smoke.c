@@ -159,11 +159,15 @@ static void clear_probe(void)
     wait_result = LIB_WIN32_WAIT_OBJECT_0;
 }
 
-int main(void)
+static void check_endpoint_balance(void)
+{
+    lib_test_assert(acquired == released);
+    lib_test_assert(initialized == uninitialized);
+}
+
+static void check_playback(const lib_i16 *samples)
 {
     const lib_u32 rates[] = {3921, 8000, 11025, 12345, 22050, 44100, 48000};
-    lib_i16 samples[18];
-    for (lib_i32 i = 0; i < 18; ++i) samples[i] = (lib_i16)(i * 997 - 8000);
     for (lib_size rate = 0; rate < sizeof(rates) / sizeof(*rates); ++rate) for (channels = 1; channels <= 2; ++channels) {
         audio_pcm_stream_platform *platform = LIB_NULL;
         lib_u32 accepted;
@@ -242,11 +246,15 @@ int main(void)
         lib_test_assert(audio_pcm_stream_platform_cancel_wait(platform) == LIB_STATUS_OK);
         lib_test_assert(audio_pcm_stream_platform_clear(platform) == LIB_STATUS_OK && !interrupted);
         audio_pcm_stream_platform_worker_detach(platform);
-        lib_test_assert(acquired == released && initialized == uninitialized);
+        check_endpoint_balance();
         lib_test_assert(started == 4 && stopped == 4 && reset == 4);
         lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK && platform == LIB_NULL);
         lib_test_assert(closed == events_created && closed == 2);
     }
+}
+
+static void check_failures(const lib_i16 *samples)
+{
     /* Every initialization OS call may fail; all already acquired resources
      * must be released, and the platform remains safe to destroy. */
     channels = 1; expected_rate = 48000;
@@ -259,7 +267,7 @@ int main(void)
             lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_IO_ERROR);
             lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
         } else lib_test_assert(status == LIB_STATUS_IO_ERROR && platform == LIB_NULL);
-        lib_test_assert(acquired == released && initialized == uninitialized);
+        check_endpoint_balance();
         lib_test_assert(closed == events_created);
     }
     {
@@ -287,7 +295,7 @@ int main(void)
         format_status = LIB_WIN32_AUDIO_UNSUPPORTED_FORMAT;
         lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
         lib_test_assert(audio_pcm_stream_platform_worker_attach(platform) == LIB_STATUS_UNSUPPORTED);
-        lib_test_assert(acquired == released && initialized == uninitialized);
+        check_endpoint_balance();
         lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
         clear_probe();
         lib_test_assert(audio_pcm_stream_platform_create(&options, &platform) == LIB_STATUS_OK);
@@ -311,6 +319,10 @@ int main(void)
         audio_pcm_stream_platform_worker_detach(platform);
         lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
     }
+}
+
+static void check_gain_and_close(void)
+{
     /* Gain belongs to input channels, regardless of the native mix layout.
      * The adapter must not acquire a native channel-volume service. */
     for (channels = 1; channels <= 2; ++channels) {
@@ -339,7 +351,7 @@ int main(void)
         }
         audio_pcm_stream_platform_worker_detach(platform);
         lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_OK);
-        lib_test_assert(acquired == released && initialized == uninitialized);
+        check_endpoint_balance();
     }
     {
         audio_pcm_stream_platform *platform = LIB_NULL;
@@ -350,5 +362,14 @@ int main(void)
         lib_test_assert(audio_pcm_stream_platform_destroy(&platform) == LIB_STATUS_IO_ERROR && !platform);
         lib_test_assert(closed == 1u);
     }
+}
+
+int main(void)
+{
+    lib_i16 samples[18];
+    for (lib_i32 i = 0; i < 18; ++i) samples[i] = (lib_i16)(i * 997 - 8000);
+    check_playback(samples);
+    check_failures(samples);
+    check_gain_and_close();
     return 0;
 }

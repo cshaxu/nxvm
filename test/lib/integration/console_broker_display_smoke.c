@@ -449,11 +449,11 @@ int main(void)
     expect_display(&before);
     lib_test_assert(broker->current == cooked && !broker->broken);
     /* Both switch failure and reader failure restore the old display. */
-    for (lib_i32 failure = 0; failure < 3; ++failure) {
-        fail_select = failure == 0;
-        fail_reader = failure == 1;
-        fail_query = failure == 2;
+    lib_i32 *const faults[] = {&fail_select, &fail_reader, &fail_query};
+    for (lib_size i = 0; i < sizeof(faults) / sizeof(faults[0]); ++i) {
+        *faults[i] = 1;
         lib_test_assert(console_broker_replace(broker, cooked, raw, CONSOLE_BROKER_RAW_EVENTS) != 0);
+        lib_test_assert(*faults[i] == 0);
         expect_display(&before);
         lib_test_assert(broker->current == cooked && !broker->broken);
     }
@@ -462,8 +462,8 @@ int main(void)
     if (before.rows < 25) frame.rows = (lib_u32)before.rows;
     frame.cursor_row = frame.rows - 2u; frame.cursor_column = 7;
     frame.cursor_bottom = 15; /* intentionally hidden */
-    for (lib_u32 i=0; i<80u*25u; ++i) frame.text[i]='#';
     for (lib_u32 i = 0; i < 80 * 25; ++i) {
+        frame.text[i] = '#';
         frame.foreground[i] = 14;
         frame.background[i] = 1;
     }

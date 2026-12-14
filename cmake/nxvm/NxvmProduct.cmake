@@ -626,14 +626,6 @@ file(GENERATE
     OUTPUT "${CMAKE_BINARY_DIR}/strict-cpu-smoke-inventory.txt"
     CONTENT "${project_strict_cpu_inventory_contents}\n")
 
-# The type-vocabulary verifier has one controlled support header.
-set(PROJECT_TEST_TYPE_VOCABULARY_SUPPORT_HEADERS
-    "test/x86-core-soft/machine/debug_fixture.h")
-string(REPLACE ";" "\n" project_test_type_vocabulary_support_contents
-    "${PROJECT_TEST_TYPE_VOCABULARY_SUPPORT_HEADERS}")
-file(GENERATE
-    OUTPUT "${CMAKE_BINARY_DIR}/test-type-vocabulary-support-headers.txt"
-    CONTENT "${project_test_type_vocabulary_support_contents}\n")
 add_custom_target(verify-global-fixed-width-vocabulary
     COMMAND "${CMAKE_COMMAND}"
         -DPROJECT_TEST_TYPE_VOCABULARY_SOURCE_DIR=${CMAKE_SOURCE_DIR}

@@ -23,7 +23,7 @@ foreach(fixture IN ITEMS "dag/console-broker/forbidden_include.c"
         "relative/console-broker/forbidden_relative_include.c"
         "control/kvm-base/control.h" "naming/old_identifier.c")
     get_filename_component(name "${fixture}" NAME)
-    configure_file("fixtures/${name}" "fixtures/${fixture}" COPYONLY)
+    configure_file("fixtures/${name}.in" "fixtures/${fixture}" COPYONLY)
 endforeach()
 
 add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}"
@@ -114,6 +114,14 @@ if(WIN32)
     shared_register_test(lib base/win32/sync base)
     shared_register_test(lib kvm-base/kvm_keyboard_lifetime kvm-base)
     shared_register_test(lib kvm-console/win32/console_keyboard_lifetime kvm-console)
+    add_library(kvm-test-keyboard OBJECT kvm-base/keyboard_layout.c "${LIB_ROOT}/kvm-base/input.c")
+    target_link_libraries(kvm-test-keyboard PRIVATE kvm-base)
+    target_compile_definitions(kvm-test-keyboard PRIVATE base_keyboard_map_scalar=test_keyboard_map_scalar)
+    foreach(target IN ITEMS lib-test-kvm-base-kvm_keyboard_lifetime
+            lib-test-kvm-console-win32-console_keyboard_lifetime
+            lib-test-kvm-window-win32-window_keyboard_lifetime)
+        target_sources(${target} PRIVATE $<TARGET_OBJECTS:kvm-test-keyboard>)
+    endforeach()
     foreach(probe IN ITEMS kvm-console/win32/kvm_shutdown_failure kvm-window/win32/kvm_window_capture_contract
             audio/pcm/stream console-broker/win32/console_broker_cancel)
         string(REPLACE "/" "-" target "lib-test-${probe}")
@@ -161,27 +169,26 @@ add_test(NAME lib.manifest
     add_test(NAME lib.component-dag
         COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${LIB_ROOT}
             -P "${LIB_ROOT}/verify_component_dependencies.cmake")
-    add_test(NAME lib.component-dag-forbidden-include
+function(lib_reject_dependency name fixture expected)
+    add_test(NAME lib.${name}
         COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/dag
+            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/${fixture}
             -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
-            "-DLIBRARY_EXPECTED_ERROR:STRING=Forbidden component edge: console-broker -> kvm-window"
+            "-DLIBRARY_EXPECTED_ERROR:STRING=${expected}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
-    add_test(NAME lib.component-dag-relative-include
-        COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/relative
-            -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
-            "-DLIBRARY_EXPECTED_ERROR:STRING=canonical lib/"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
+endfunction()
+
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base/probe.c"
+    "#include \"lib/unknown/probe.h\"\n")
+lib_reject_dependency(component-dag-forbidden-include dag
+    "Forbidden component edge: console-broker -> kvm-window")
+lib_reject_dependency(component-dag-relative-include relative "canonical lib/")
+lib_reject_dependency(component-dag-unknown-include unknown "Unknown component edge: base -> unknown")
+lib_reject_dependency(component-control-ownership control "Window controls belong to kvm-window")
     add_test(NAME lib.kvm-naming
         COMMAND "${CMAKE_COMMAND}" -DKVM_NAMING_ROOT:PATH=${LIB_ROOT}
             -P "${LIB_ROOT}/verify_kvm_naming.cmake")
-    add_test(NAME lib.component-control-ownership
-        COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/control
-            -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
-            "-DLIBRARY_EXPECTED_ERROR:STRING=Window controls belong to kvm-window"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
     add_test(NAME lib.kvm-naming-forbidden
         COMMAND "${CMAKE_COMMAND}"
             -DKVM_NAMING_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/naming
@@ -206,6 +213,7 @@ set_tests_properties(
     lib.component-dag
     lib.component-dag-forbidden-include
     lib.component-dag-relative-include
+    lib.component-dag-unknown-include
     lib.kvm-naming
     lib.component-control-ownership
     lib.kvm-naming-forbidden

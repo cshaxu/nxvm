@@ -123,7 +123,7 @@ static lib_i32 secondary_privileged_timing_run(x86_core_machine *machine, second
 {
     const x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result;
-    lib_u64 data = UINT64_C(0x8877665544332211);
+    lib_u64 data = 0x8877665544332211ull;
     lib_status status;
     lib_u64 setup_ticks;
 

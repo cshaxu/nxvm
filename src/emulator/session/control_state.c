@@ -24,15 +24,11 @@ void emulator_session_state_note_runtime(emulator_session_state *state,
     lib_bool was_stopped;
     if (state == LIB_NULL) return;
     was_stopped = state->runtime_actual == EMULATOR_SESSION_MACHINE_STOPPED;
-    if (completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED ||
-        completed == EMULATOR_SESSION_MACHINE_PAUSED)
-        state->monitor_actual = EMULATOR_SESSION_MACHINE_PAUSED;
-    else if (completed == EMULATOR_SESSION_MACHINE_RUNNING)
-        state->monitor_actual = EMULATOR_SESSION_MACHINE_RUNNING;
-    else if (completed == EMULATOR_SESSION_MACHINE_STOPPED || completed == EMULATOR_SESSION_MACHINE_ERROR)
-        state->monitor_actual = completed;
-    if (presentation_state == EMULATOR_SESSION_MACHINE_RESET_COMPLETED)
+    if (completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED)
         presentation_state = EMULATOR_SESSION_MACHINE_PAUSED;
+    if (presentation_state >= EMULATOR_SESSION_MACHINE_STOPPED &&
+        presentation_state <= EMULATOR_SESSION_MACHINE_ERROR)
+        state->monitor_actual = presentation_state;
     /* A paused view retains a pre-existing Window; it never synthesizes one.
        This covers X close and a stopped-to-paused state restore alike. */
     if (completed == EMULATOR_SESSION_MACHINE_PAUSED && was_stopped &&
@@ -65,8 +61,8 @@ void emulator_session_state_note_window(emulator_session_state *state, lib_bool 
 {
     if (state == LIB_NULL) return;
     state->window_actual = exists != 0;
-    if ((exists && state->in_flight == EMULATOR_UI_ACTION_CREATE_WINDOW) ||
-        (!exists && state->in_flight == EMULATOR_UI_ACTION_DESTROY_WINDOW))
+    if (state->in_flight == (exists ? EMULATOR_UI_ACTION_CREATE_WINDOW :
+            EMULATOR_UI_ACTION_DESTROY_WINDOW))
         state->in_flight = EMULATOR_UI_ACTION_NONE;
 }
 
@@ -75,8 +71,8 @@ void emulator_session_state_note_vm_console(emulator_session_state *state,
 {
     if (state == LIB_NULL) return;
     state->vm_console_actual = exists != 0;
-    if ((exists && state->in_flight == EMULATOR_UI_ACTION_CREATE_VM_CONSOLE) ||
-        (!exists && state->in_flight == EMULATOR_UI_ACTION_DESTROY_VM_CONSOLE))
+    if (state->in_flight == (exists ? EMULATOR_UI_ACTION_CREATE_VM_CONSOLE :
+            EMULATOR_UI_ACTION_DESTROY_VM_CONSOLE))
         state->in_flight = EMULATOR_UI_ACTION_NONE;
 }
 
@@ -87,10 +83,8 @@ void emulator_session_state_note_current_console(emulator_session_state *state,
         EMULATOR_SESSION_CONSOLE_VM : EMULATOR_SESSION_CONSOLE_MONITOR;
     if (state == LIB_NULL) return;
     state->current_console_actual = current;
-    if ((current == EMULATOR_SESSION_CONSOLE_VM &&
-         state->in_flight == EMULATOR_UI_ACTION_BIND_VM_CONSOLE) ||
-        (current == EMULATOR_SESSION_CONSOLE_MONITOR &&
-         state->in_flight == EMULATOR_UI_ACTION_BIND_MONITOR))
+    if (state->in_flight == (vm_console_current ? EMULATOR_UI_ACTION_BIND_VM_CONSOLE :
+            EMULATOR_UI_ACTION_BIND_MONITOR))
         state->in_flight = EMULATOR_UI_ACTION_NONE;
 }
 
@@ -159,16 +153,15 @@ emulator_ui_action emulator_session_state_next_action(const emulator_session_sta
         return EMULATOR_UI_ACTION_NONE;
 
     desired = emulator_session_state_desired(state);
-    if (desired.vm_console_enabled && !state->vm_console_actual)
-        return EMULATOR_UI_ACTION_CREATE_VM_CONSOLE;
-    if (desired.vm_console_enabled &&
-        state->current_console_actual != EMULATOR_SESSION_CONSOLE_VM)
-        return EMULATOR_UI_ACTION_BIND_VM_CONSOLE;
-    if (!desired.vm_console_enabled &&
-        state->current_console_actual != EMULATOR_SESSION_CONSOLE_MONITOR)
-        return EMULATOR_UI_ACTION_BIND_MONITOR;
-    if (!desired.vm_console_enabled && state->vm_console_actual)
-        return EMULATOR_UI_ACTION_DESTROY_VM_CONSOLE;
+    if (desired.vm_console_enabled) {
+        if (!state->vm_console_actual) return EMULATOR_UI_ACTION_CREATE_VM_CONSOLE;
+        if (state->current_console_actual != EMULATOR_SESSION_CONSOLE_VM)
+            return EMULATOR_UI_ACTION_BIND_VM_CONSOLE;
+    } else {
+        if (state->current_console_actual != EMULATOR_SESSION_CONSOLE_MONITOR)
+            return EMULATOR_UI_ACTION_BIND_MONITOR;
+        if (state->vm_console_actual) return EMULATOR_UI_ACTION_DESTROY_VM_CONSOLE;
+    }
     /* Console activation may request foreground. Finish its ownership work
        before creating the Window that should receive the final activation. */
     /* Paused state can retain a Window, but only a running machine may

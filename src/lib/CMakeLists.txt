@@ -59,7 +59,7 @@ endif()
 library_root(kvm-window)
 target_link_libraries(kvm-window PUBLIC types base kvm-base)
 
-add_library(kvm-console STATIC kvm-console/console.c)
+add_library(kvm-console STATIC kvm-console/console.c kvm-console/worker.c)
 if(WIN32)
     target_sources(kvm-console PRIVATE kvm-console/win32/component.c)
 else()

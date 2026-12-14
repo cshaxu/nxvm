@@ -111,7 +111,7 @@ static lib_bool scan_test_single_bits(x86_core_cpu_profile profile)
     for (direction = 0u; direction < 2u; ++direction)
     for (memory = 0u; memory < 2u; ++memory)
     for (alias = 0u; alias < (memory ? 1u : 2u); ++alias) {
-        const lib_u32 source = UINT32_C(1) << bit;
+        const lib_u32 source = 1u << bit;
         const lib_u32 initial_eax = width ? source : 0xaabb0000u | source;
         const lib_u32 initial_ecx = 0xccdd4411u;
         const lib_u32 initial_destination = alias ? initial_eax : initial_ecx;

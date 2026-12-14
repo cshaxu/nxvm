@@ -349,6 +349,11 @@ static void lifecycle_contract(void)
     emulator_session_command_result result;
 
     emulator_product_monitor_provider_submit_line((void *)&provider,
+        EMULATOR_SESSION_MACHINE_RUNNING, "start", &result);
+    lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
+    lib_test_assert(lib_text_compare(result.text,
+        "Machine is already running; use pause, reset, or stop.\r\n") == 0);
+    emulator_product_monitor_provider_submit_line((void *)&provider,
                                                   EMULATOR_SESSION_MACHINE_PAUSED, "start", &result);
     lib_test_assert(lib_text_compare(result.text,
                                      "Machine is paused; use resume, reset, or stop.\r\n") == 0);

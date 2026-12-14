@@ -36,8 +36,7 @@ static lib_status x86_ibmpc_product_configure_control(void *opaque,
         &context->extensions, &out_options->command);
     if (status != LIB_STATUS_OK) return status;
     out_options->display = context->definition->ui.display;
-    out_options->console_control = context->definition->ui.console_control != 0 ?
-        LIB_TRUE : LIB_FALSE;
+    out_options->console_control = context->definition->ui.console_control != 0;
     return LIB_STATUS_OK;
 }
 

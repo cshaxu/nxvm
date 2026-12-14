@@ -13,7 +13,6 @@ static lib_status x86_debug_xasm32_validate_statement(const char *statement,
     for (index = 0u; index < statement_bytes; ++index) {
         if (statement[index] == '\0') return LIB_STATUS_INVALID_ARGUMENT;
         if (statement[index] == '\n' && paragraph) {
-            if (line_bytes > X86_DEBUG_XASM32_MAX_STATEMENT_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
             line_bytes = 0u;
         } else if (++line_bytes > X86_DEBUG_XASM32_MAX_STATEMENT_BYTES) {
             return LIB_STATUS_INVALID_ARGUMENT;
