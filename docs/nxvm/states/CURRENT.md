@@ -6,9 +6,9 @@ T594 remains open. S168 closed. S169 active.
 | Progress | Retained baseline |
 | --- | --- |
 | Latest accepted S | S168 [Package split](../etc/evidence/t594-s168-packages.md). |
-| WHP delivery | [Six mandatory releases and comparisons](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Default hardware probe reached DOS without software CPU/FPU. Port routes shared. Physical storage and routing shared. Hardware page selection, deadlines and all six hardware products remain open. |
-| Qualification | S169 P24 through P29 [physical memory](../etc/evidence/t594-s169-memory.md), 1,451 unit and 49 x64 integration passed without skips. [Receipts](../etc/evidence/t594-s169-memory.json). |
-| Artifacts | Software PC 935abe9ec, MyNES 38e99d2e9, MyRaidenII 6552c6fb0. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
+| WHP delivery | [Six mandatory releases and comparisons](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Isolated hardware probes reached default DOS and advanced My5160 and My5170 Setup via Enter. Timing remains experimental. Port routes shared. Verified page selection and parity synchronization integrated. Machine deadlines and all six hardware products remain open. |
+| Qualification | S169 P30 through P34 [hardware pages](../etc/evidence/t594-s169-pages.md), 1,451 unit and 49 x64 integration passed without skips. [Receipts](../etc/evidence/t594-s169-pages.json). |
+| Artifacts | Software PC 7c1700c09, MyNES e3037d120, MyRaidenII cf55322df. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
 | Performance | S105 release first DIR 1500 ms x64 and 3000 ms x86. The first free-space query reproduces the delay. One-second target remains open. |
 | Delivery | Owner grants standing approval for scoped commits and one atomic push of a complete cross-target batch. Verify remote and clean worktree. |
 
