@@ -19,6 +19,12 @@ void x86_core_memory_map_destroy(x86_core_memory_map *ram);
  * may lend pages to a VP only after checking decoding and side effects.
  * Withdraw all loans before resize or destruction. */
 x86_core_region x86_core_memory_map_storage(const x86_core_memory_map *ram);
+/* Borrow one aligned guest page from a frozen map. Zero backing requires
+ * device dispatch. Re-evaluate after any decode or routing change. */
+x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start);
+/* Commit VP stores before exposing memory to a device or the controller. */
+void x86_core_memory_map_sync_parity(x86_core_memory_map *map, lib_u32 offset,
+    lib_size bytes);
 lib_size x86_core_memory_map_rom_count(const x86_core_memory_map *ram);
 void x86_core_memory_map_invalidate(x86_core_memory_map *ram);
 void x86_core_memory_map_set_mask(x86_core_memory_map *ram, lib_u32 mask);

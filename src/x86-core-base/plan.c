@@ -4,6 +4,7 @@ lib_bool x86_core_region_valid(const x86_core_region *region)
 {
     return region != LIB_NULL && region->bytes != 0u &&
         (region->backing != 0u || !region->writable) &&
+        (region->parity_map == LIB_NULL || region->writable) &&
         ((region->address | region->bytes | region->backing) & 0xfffu) == 0u &&
         region->bytes - 1u <= LIB_UINT32_MAX - region->address &&
         region->bytes - 1u <= LIB_UPTR_MAX - region->backing;

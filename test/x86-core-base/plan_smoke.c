@@ -4,8 +4,8 @@
 int main(void)
 {
     x86_core_region pages[] = {
-        {0u, 4096u, 4096u, LIB_TRUE},
-        {4096u, 4096u, 8192u, LIB_FALSE}
+        {0u, 4096u, 4096u, LIB_TRUE, LIB_NULL},
+        {4096u, 4096u, 8192u, LIB_FALSE, LIB_NULL}
     };
     x86_core_plan plan = {.regions = pages, .count = 2u};
 

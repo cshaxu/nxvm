@@ -1,4 +1,4 @@
-#include "x86-core-base/executor_interface.h"
+#include "x86-core-base/machine/memory_map_interface.h"
 #include "lib/types/win32/scalar.h"
 #include <winhvplatform.h>
 #include <winhvemulation.h>
@@ -11,6 +11,7 @@ struct x86_core_executor {
     x86_core_port_bus ports;
     x86_core_devices devices;
     WHV_EMULATOR_HANDLE emulator;
+    x86_core_region tracked;
     lib_bool created;
     lib_bool runnable;
 };
@@ -23,6 +24,7 @@ static lib_status whp_map(WHV_PARTITION_HANDLE partition,
     if (region->backing == 0u)
         return FAILED(WHvUnmapGpaRange(partition, region->address, region->bytes)) ?
             LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    if (region->parity_map != LIB_NULL) flags |= WHvMapGpaRangeFlagTrackDirtyPages;
     if (region->writable) flags |= WHvMapGpaRangeFlagWrite;
     return FAILED(WHvMapGpaRange(partition, lib_uptr_to_pointer(region->backing),
         region->address, region->bytes, flags)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
@@ -34,6 +36,11 @@ lib_status x86_core_executor_map(x86_core_executor *executor,
     if (executor == LIB_NULL || !x86_core_region_valid(region))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (!executor->runnable) return LIB_STATUS_INVALID_STATE;
+    const x86_core_region *tracked = &executor->tracked;
+    if (region->parity_map != LIB_NULL || (tracked->bytes != 0u &&
+        region->address < tracked->address + tracked->bytes &&
+        tracked->address < region->address + region->bytes))
+        return LIB_STATUS_UNSUPPORTED;
     lib_status status = whp_map(executor->partition, region);
     executor->runnable = status == LIB_STATUS_OK;
     return status;
@@ -191,6 +198,45 @@ static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXI
     return result.EmulationSuccessful ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
+/* Dirty queries must never span a hole. Only lend one fixed contiguous
+ * parity bank, with identity decoding and no write observers. */
+static lib_status whp_track(x86_core_region *bank, const x86_core_region *region)
+{
+    x86_core_region page = x86_core_memory_map_page(region->parity_map, region->address);
+    if (page.parity_map == LIB_NULL || page.backing != region->backing ||
+        page.bytes != region->bytes) return LIB_STATUS_INVALID_ARGUMENT;
+    if (bank->bytes == 0u) *bank = page;
+    else if (bank->parity_map == page.parity_map &&
+        bank->address + bank->bytes == page.address) bank->bytes += page.bytes;
+    else return LIB_STATUS_UNSUPPORTED;
+    return LIB_STATUS_OK;
+}
+
+static lib_status whp_sync_parity(x86_core_executor *executor)
+{
+    const x86_core_region *bank = &executor->tracked;
+    lib_u64 bitmap[4];
+    const lib_u64 page = 4096u;
+    const lib_u64 capacity = sizeof(bitmap) * 8u * page;
+
+    for (lib_u64 offset = 0u; offset < bank->bytes; offset += capacity) {
+        const lib_u64 start = bank->address + offset;
+        const lib_u64 left = bank->bytes - offset;
+        const lib_u64 bytes = left < capacity ? left : capacity;
+        const lib_u32 words = (lib_u32)((bytes / page + 63u) / 64u);
+        if (FAILED(WHvQueryGpaRangeDirtyBitmap(executor->partition, start, bytes,
+                bitmap, words * sizeof(*bitmap)))) return LIB_STATUS_IO_ERROR;
+        for (lib_u32 i = 0u; i < words; ++i) {
+            lib_u64 address = start + i * 64u * page;
+            for (lib_u64 bits = bitmap[i]; bits != 0u; bits >>= 1u, address += page)
+                if ((bits & 1u) != 0u)
+                    x86_core_memory_map_sync_parity(bank->parity_map,
+                        (lib_u32)address, (lib_size)page);
+        }
+    }
+    return LIB_STATUS_OK;
+}
+
 static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *plan)
 {
     const lib_u32 count = 1u;
@@ -199,7 +245,12 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
             WHvPartitionPropertyCodeProcessorCount, &count, sizeof(count))) ||
         FAILED(WHvSetupPartition(executor->partition))) return LIB_STATUS_IO_ERROR;
     for (lib_size i = 0u; i < plan->count; ++i) {
-        lib_status status = whp_map(executor->partition, &plan->regions[i]);
+        const x86_core_region *region = &plan->regions[i];
+        if (region->parity_map != LIB_NULL) {
+            lib_status status = whp_track(&executor->tracked, region);
+            if (status != LIB_STATUS_OK) return status;
+        }
+        lib_status status = whp_map(executor->partition, region);
         if (status != LIB_STATUS_OK) return status;
     }
     executor->devices = plan->devices;
@@ -281,6 +332,10 @@ lib_status x86_core_executor_run(x86_core_executor *executor, x86_core_exit *out
     if (status != LIB_STATUS_OK) return status;
     if (FAILED(WHvRunVirtualProcessor(executor->partition, 0u, &event, sizeof(event))))
         return LIB_STATUS_IO_ERROR;
+    if (executor->tracked.bytes != 0u) {
+        status = whp_sync_parity(executor);
+        if (status != LIB_STATUS_OK) return status;
+    }
     switch (event.ExitReason) {
     case WHvRunVpExitReasonX64IoPortAccess:
     case WHvRunVpExitReasonMemoryAccess:
@@ -291,7 +346,8 @@ lib_status x86_core_executor_run(x86_core_executor *executor, x86_core_exit *out
         reason = X86_CORE_EXIT_INTERRUPT_WINDOW;
         break;
     case WHvRunVpExitReasonX64Halt:
-        reason = X86_CORE_EXIT_HALT;
+        reason = (event.VpContext.Rflags & 0x200u) != 0u ?
+            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
         break;
     case WHvRunVpExitReasonCanceled:
         reason = X86_CORE_EXIT_CANCELLED;

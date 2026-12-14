@@ -12,6 +12,9 @@ typedef struct x86_core_region {
     lib_u64 bytes;
     lib_uptr backing;
     lib_bool writable;
+    /* Only direct, checked parity pages may borrow this owner. Keep the
+     * backing and parity configuration fixed while the VP owns them. */
+    struct x86_core_memory_map *parity_map;
 } x86_core_region;
 
 typedef struct x86_core_devices {
@@ -35,7 +38,9 @@ typedef enum x86_core_exit {
     X86_CORE_EXIT_HALT,
     X86_CORE_EXIT_CANCELLED,
     X86_CORE_EXIT_TRANSFER,
-    X86_CORE_EXIT_INTERRUPT_WINDOW
+    X86_CORE_EXIT_INTERRUPT_WINDOW,
+    /* IF is clear. A pending maskable interrupt cannot wake this VP. */
+    X86_CORE_EXIT_HALT_MASKED
 } x86_core_exit;
 
 /* Updates accept a device hole (zero backing, not writable). Initial

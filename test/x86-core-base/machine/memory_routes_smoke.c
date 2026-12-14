@@ -406,7 +406,7 @@ static lib_i32 registration_boundaries(void)
         {0x20000u, 0x100u, 16u}, {0x30000u, 0u, 0u}};
     x86_core_memory_map *map = x86_core_memory_map_create(0x40000u,
         (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
-    const lib_u8 image = 0x90u;
+    static const lib_u8 image[4096] = {0x90u};
     lib_i32 failed;
 
     if (map == LIB_NULL) return 1;
@@ -418,8 +418,8 @@ static lib_i32 registration_boundaries(void)
         LIB_STATUS_INVALID_ARGUMENT || map->connect.mapping_count != 0u ||
         x86_core_memory_map_install_aliases(map, aliases, 1u, LIB_TRUE) != LIB_STATUS_OK ||
         map->connect.mapping_count != 1u;
-    failed |= x86_core_memory_map_install_rom(map, 0x1000u, 1u,
-        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, &image, 0u) != LIB_STATUS_OK ||
+    failed |= x86_core_memory_map_install_rom(map, 0x1000u, sizeof(image),
+        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, image, 0u) != LIB_STATUS_OK ||
         x86_core_memory_map_install_rom(map, 0x2000u, 1u,
             X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL, 0x1000u) != LIB_STATUS_OK ||
         map->connect.device_provider_count != 2u ||
@@ -427,6 +427,19 @@ static lib_i32 registration_boundaries(void)
         map->immutable_rom_mappings[1].allocation != LIB_NULL ||
         map->immutable_rom_mappings[1].image != map->immutable_rom_mappings[0].image ||
         (lib_pointer_to_uptr(map->immutable_rom_mappings[0].image) & 4095u) != 0u;
+    failed |= x86_core_memory_map_page(map, 0u).backing != 0u ||
+        x86_core_machine_memory_enable_parity(map, 4096u,
+            registration_fault, map) != LIB_STATUS_OK ||
+        x86_core_machine_memory_register_write_observer(map, registration_observer,
+            map) != LIB_STATUS_OK;
+    x86_core_machine_memory_freeze_mappings(map);
+    const x86_core_region rom = x86_core_memory_map_page(map, 0x1000u);
+    const x86_core_region observed = x86_core_memory_map_page(map, 0x3000u);
+    failed |= rom.writable || rom.backing != lib_pointer_to_uptr(map->immutable_rom_mappings[0].image) ||
+        x86_core_memory_map_page(map, 0u).backing != 0u ||
+        x86_core_memory_map_page(map, 0x2000u).backing != 0u ||
+        x86_core_memory_map_page(map, 0x20000u).backing != 0u ||
+        observed.writable || observed.backing != storage.backing + 0x3000u;
     x86_core_memory_map_rollback_rom(map, 1u);
     failed |= map->connect.device_provider_count != 1u ||
         map->connect.device_providers[0].owner != &map->immutable_rom_mappings[0];

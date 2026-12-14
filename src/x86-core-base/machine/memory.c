@@ -627,6 +627,61 @@ static lib_bool x86_core_machine_memory_page_is_rom(lib_u8 route)
         route < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE;
 }
 
+void x86_core_memory_map_sync_parity(x86_core_memory_map *map, lib_u32 offset,
+    lib_size bytes)
+{
+    if (offset >= map->connect.parity_bytes) return;
+    const lib_u8 *data = lib_uptr_to_pointer(map->connect.backing + offset);
+    lib_u8 *parity = lib_uptr_to_pointer(map->connect.parity + offset);
+    if (bytes > map->connect.parity_bytes - offset)
+        bytes = map->connect.parity_bytes - offset;
+    for (lib_size i = 0u; i < bytes; ++i)
+        parity[i] = x86_core_machine_memory_odd_parity(data[i]);
+}
+
+x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start)
+{
+    const lib_size bytes = X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
+    const lib_u64 end = (lib_u64)start + bytes;
+    const x86_core_region hole = {start, bytes, 0u, LIB_FALSE, LIB_NULL};
+
+    /* Raw windows and RAM aliases inspect the original address before
+     * normal device selection. Only translate a contiguous whole page. */
+    if (!map->connect.mappings_frozen || start % bytes != 0u ||
+        (map->connect.raw_provider_mask != 0u && end > map->connect.raw_provider_first) ||
+        x86_core_machine_memory_crosses_decode(map, start, bytes) ||
+        x86_core_machine_memory_has_alias_overlap(map, start, end, LIB_FALSE))
+        return hole;
+
+    const lib_u32 decoded = x86_core_machine_memory_decode_address(map, start);
+    const lib_u8 route = x86_core_machine_memory_classify_page(map, decoded, LIB_TRUE);
+    if (route == X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
+        const lib_bool writable = map->connect.write_observer_count == 0u &&
+            map->connect.cpu_snoop == LIB_NULL;
+        x86_core_region region = {start, bytes, map->connect.backing + decoded,
+            writable, LIB_NULL};
+        if (decoded >= map->connect.parity_bytes) return region;
+        if (!writable || decoded != start || end > map->connect.parity_bytes)
+            return hole;
+        /* Never hide a pre-existing fault by recomputing a whole dirty page. */
+        const lib_u8 *data = lib_uptr_to_pointer(region.backing);
+        const lib_u8 *parity = lib_uptr_to_pointer(map->connect.parity);
+        for (lib_size i = 0u; i < bytes; ++i)
+            if (parity[start + i] != x86_core_machine_memory_odd_parity(data[i]))
+                return hole;
+        region.parity_map = map;
+        return region;
+    }
+    if (x86_core_machine_memory_page_is_rom(route)) {
+        const x86_core_machine_immutable_rom_mapping *rom = map->connect.device_providers[
+            route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM].owner;
+        const lib_uptr backing = lib_pointer_to_uptr(rom->image) + (decoded - rom->physical_start);
+        if (backing % bytes == 0u)
+            return (x86_core_region){start, bytes, backing, LIB_FALSE, LIB_NULL};
+    }
+    return hole;
+}
+
 static lib_status x86_core_machine_memory_read_rom_page(x86_core_memory_map *ram, lib_u8 route,
     lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
@@ -867,14 +922,8 @@ copy_backing:
     lib_memory_copy((void *)(ram->connect.backing + offset),
         (void *)source, byte);
     x86_core_machine_memory_snoop_written(ram, physical, (lib_u32)offset, byte);
-    if (ram->connect.parity != 0u && offset < ram->connect.parity_bytes) {
-        lib_uptr index;
-        lib_uptr written = byte;
-        if (written > ram->connect.parity_bytes - offset) written =
-            ram->connect.parity_bytes - offset;
-        for (index = 0u; index < written; ++index) ((lib_u8 *)ram->connect.parity)[offset + index] =
-            x86_core_machine_memory_odd_parity(((const lib_u8 *)source)[index]);
-    }
+    if (offset < ram->connect.parity_bytes)
+        x86_core_memory_map_sync_parity(ram, (lib_u32)offset, byte);
     for (index = 0u; index < ram->connect.write_observer_count; ++index) {
         x86_core_machine_memory_write_observer_slot *slot =
             &ram->connect.write_observers[index];
@@ -1044,7 +1093,7 @@ void x86_core_memory_map_destroy(x86_core_memory_map *ram)
 x86_core_region x86_core_memory_map_storage(const x86_core_memory_map *ram)
 {
     return (x86_core_region){0u, ram->connect.installed_bytes,
-        ram->connect.backing, LIB_TRUE};
+        ram->connect.backing, LIB_TRUE, LIB_NULL};
 }
 
 lib_size x86_core_memory_map_rom_count(const x86_core_memory_map *ram)
