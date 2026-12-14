@@ -188,6 +188,8 @@ lib_status mydeskpro386_d4_memory_configure(x86_core_machine *core,
             .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT,
             .failure = LIB_NULL}
     };
+    static const x86_core_machine_memory_watch d4_writes = {
+        0u, LIB_UINT32_MAX, mydeskpro386_d4_memory_write_observer};
     static const x86_core_machine_memory_parity_config parity = {
         1024u * 1024u, mydeskpro386_d4_parity_fault
     };
@@ -197,7 +199,7 @@ lib_status mydeskpro386_d4_memory_configure(x86_core_machine *core,
         !mydeskpro386_d4_memory_config_is_valid(config) ||
         memory->configured) return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_core_machine_install_memory_device_routes(core, routes, 2u,
-        mydeskpro386_d4_memory_write_observer, &parity, memory);
+        &d4_writes, &parity, memory);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_machine_set_memory_alias_decode(core,
         MYDESKPRO386_D4_RELOCATED_START, MYDESKPRO386_D4_RELOCATED_BYTES,

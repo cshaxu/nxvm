@@ -14,7 +14,7 @@ static lib_size registration_count;
 
 static lib_status d4_parity_capture_registration(x86_core_machine *machine,
     const x86_core_machine_memory_device_route *routes, lib_size count,
-    x86_core_machine_memory_write_observer observer,
+    const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner)
 {
     const lib_status status = x86_core_machine_install_memory_device_routes(

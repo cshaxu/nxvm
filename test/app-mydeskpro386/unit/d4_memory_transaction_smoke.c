@@ -103,6 +103,9 @@ static void filler_observer(void *owner, lib_u32 address, lib_uptr bytes)
     (void)owner; (void)address; (void)bytes;
 }
 
+static const x86_core_machine_memory_watch filler_writes = {
+    0u, LIB_UINT32_MAX, filler_observer};
+
 static void filler_fault(void *owner, lib_u32 address)
 {
     (void)owner; (void)address;
@@ -138,7 +141,7 @@ static lib_i32 run_case(lib_u32 mode)
             };
             status = x86_core_machine_install_memory_device_routes(machine,
                 mode == 3u ? LIB_NULL : &route, mode == 3u ? 0u : 1u,
-                mode == 3u ? filler_observer : LIB_NULL, LIB_NULL, &owners[count]);
+                mode == 3u ? &filler_writes : LIB_NULL, LIB_NULL, &owners[count]);
             if (status != LIB_STATUS_OK) break;
         }
         /* The local array is containment, not a copy of a private capacity. */

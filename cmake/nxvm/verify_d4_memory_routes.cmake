@@ -20,7 +20,8 @@ foreach(source_file IN LISTS generic_machine_sources)
 endforeach()
 
 foreach(required "x86_core_machine_install_memory_device_routes(core, routes, 2u"
-    "mydeskpro386_d4_memory_write_observer, &parity, memory"
+    "0u, LIB_UINT32_MAX, mydeskpro386_d4_memory_write_observer"
+    "&d4_writes, &parity, memory"
     "memory->configured = LIB_TRUE"
     "x86_core_machine_memory_register_device_route(memory, &routes[index], owner)"
     ".replacement = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT ||"
