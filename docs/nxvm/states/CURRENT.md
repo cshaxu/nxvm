@@ -6,9 +6,9 @@ T594 remains open. S168 closed. S169 active.
 | Progress | Retained baseline |
 | --- | --- |
 | Latest accepted S | S168 [Package split](../etc/evidence/t594-s168-packages.md). |
-| WHP delivery | [Six mandatory releases and comparisons](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Isolated hardware probes reached default DOS and advanced My5160 and My5170 Setup via Enter. Timing remains experimental. Port routes shared. Frozen page refresh, reset vector, NMI and host cancellation integrated. Machine deadlines and all six hardware products remain open. |
-| Qualification | S169 P35 through P39 [hardware control](../etc/evidence/t594-s169-controller.md), 1,451 unit and 49 x64 integration passed without skips. [Receipts](../etc/evidence/t594-s169-controller.json). |
-| Artifacts | Software PC e0b92510a, MyNES c1280c4d4, MyRaidenII 3e41c6f16. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
+| WHP delivery | [Six mandatory releases and comparisons](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Isolated hardware probes reached default DOS and advanced My5160 and My5170 Setup via Enter. An experimental MyOB300 VP reached all eleven Main icons with matching software pixels. Timing remains experimental. Machine deadlines and all six hardware products remain open. |
+| Qualification | S169 P40 through P45 [card and operand handling](../etc/evidence/t594-s169-machine.md), 1,451 unit and 49 x64 integration passed without skips. [Receipts](../etc/evidence/t594-s169-machine.json). |
+| Artifacts | Software PC 49df7a0dc, MyNES 29a64a93e, MyRaidenII 8b8d6a810. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
 | Performance | S105 release first DIR 1500 ms x64 and 3000 ms x86. The first free-space query reproduces the delay. One-second target remains open. |
 | Delivery | Owner grants standing approval for scoped commits and one atomic push of a complete cross-target batch. Verify remote and clean worktree. |
 
@@ -27,7 +27,7 @@ T594 remains open. S168 closed. S169 active.
 | Verification | Documentation and LF gates. For implementation, check hardware routing without software CPU or FPU, standalone packages, PGO and negative gates, cached release, both unit suites and x64 integration including WHP. |
 | Expected Markers | Correct operand and device order, exactly one completion or rejection, unchanged software results, no skipped qualification cases. |
 | Asset Needs | Existing read-only fixtures and overlay media. No imported firmware or media. |
-| Reporting Requirements | Record actual diff, ownership, complexity and verification. P35 through P39 recorded the controller qualification and remaining hardware limits. |
+| Reporting Requirements | Record actual diff, ownership, complexity and verification. P40 onward owns hidden build/t594-s169-machine, 8 GiB until 10:40 local, inspect after 300 seconds idle. Preserve receipts then clear scratch. Review high real-mode MMIO with native tests and extract Machine operations at the link boundary. |
 | Stop Conditions | Replayed operations, changed ordering, wrong release identity or qualification failure. |
 | Exit Criteria | Review, verify and push the hardware boundary. Six published hardware Apps and measurements remain mandatory for T closure. |
 | Original Owner Request | Deliver and benchmark WHP versions of NXVM, My5160, My5170, MyDeskPro386, MyOB300 and MyPC110. Simplify the core during extraction. |

@@ -42,7 +42,12 @@ timing qualifications. Do not silently substitute a different CPU.
 
 The owner requires all six rows for T594 closure. Each row needs a
 separate published Windows x64 WHP executable alongside the software
-releases, its path, commit and SHA-256, evidence of actual VP execution,
+releases. Keep each current software stem and replace only its terminal
+architecture token with `whp` for the additional x64 hardware executable.
+For example, keep MyOB300's versioned `_x86.exe` and `_x64.exe` and add
+`myob300_0_5_0594_whp.exe` at version 0.5.0594. Derive the version from
+the same release owner. Qualify MyOB300 first after the default PC.
+Each row needs its path, commit and SHA-256, evidence of actual VP execution,
 functional acceptance and paired measurements. S165's private DOS probe
 does not qualify any row. Record any missing prerequisite or incompatible
 guest behavior as open. Never substitute software results or drop a row.
