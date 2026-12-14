@@ -2647,3 +2647,14 @@ digests match. Two instrumented and four uninstrumented DeskPro boots
 reached Setup and defaults. Select register-only R for qualification.
 Restored Ninja selection, removed 75 files (30,671,343 bytes).
 Automatic acceptance. S157 closed, T594 open.
+
+## S158 - ModR/M register selection
+
+[Decision](../etc/evidence/t594-s158-registers.md) and
+[receipts](../etc/evidence/t594-s158-registers.json). Retain Shared
+32ab4ca36. Six standard x64 pairs. DeskPro reverse pair did not
+repeat the S156 loss. Retain OB300 elapsed variation and the separate
+observation failure. Passed 1,435 units and 48 x64 integrations.
+Published 6219bfba4, 3f84da362 and 56fda6009. Removed 138 temporary
+files (44,261,674 bytes) after job exit. Standing automatic acceptance
+of structural change. S158 closed, T594 open.
