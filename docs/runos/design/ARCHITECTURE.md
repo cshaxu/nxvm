@@ -1,46 +1,100 @@
-# Execution model
+# runos PC architecture
 
-## One process per machine
+## Composition and ownership
 
-runos.exe owns one machine, its console and window, media and shutdown.
-Compose in-process components. The shared Machine executor runs the runos
-driver. Do not create a second CPU loop on a separate worker, a server,
-a worker pool or a frontend handoff protocol. A second instance uses a
-second process and separate writable storage.
+One process owns one machine from launch through guest resets to shutdown.
+The initial target is a single vCPU, 128 MiB RAM, SeaBIOS, VGA with a
+compatible video BIOS, dual PIC, PIT, RTC/CMOS, AT DMA wiring, PS/2 input
+and one fixed VHD on legacy ATA PIO. The first guest need not have a
+filesystem that Windows can mount. No optical drive, floppy, network,
+audio, USB or host drive projection is present in this configuration.
 
-## Direct Loader
+```text
+runos composition
+  Emulator UI and Session <-> Emulator Machine executor
+                                 |
+                         PC Machine driver
+                        /                 \
+             shared x86 Machine          PC Board
+             Base maps + WHP             chips and firmware wiring
+                        \                 /
+                         shared port and memory routes
+                                  |
+                         ATA -> bounded VHD -> Storage
+```
 
-Resolve the requested original loader against its boot medium. Prepare guest
-RAM, firmware services, boot device identity and real-mode vCPU state. Transfer
-control directly to the loader inside WHP, skipping POST and boot sector code.
-Treat the file as a boot image with an entry contract. A generic PE entry or
-a jump to byte zero cannot be assumed.
+| Owner | Responsibility |
+| --- | --- |
+| runos | Parse arguments, validate the instance, choose a stable equipment profile, compose public contracts and order shutdown. |
+| Emulator | Own input queue, executor thread, actions, frame exchange and presentation. Run the PC driver on that executor. |
+| Machine | Own guest time, run/wait arbitration, reset and the lifetime of borrowed physical memory. |
+| Core Base | Own the physical map, port routes, execution contracts and clock conversion mechanisms. |
+| Core WHP | Own host partition, vCPU, exit completion, cancellation and measured service. |
+| Board and chips | Board wires addresses, interrupts and clocks. Each chip owns its registers and protocol state. |
+| Media | One provider owns logical capacity and the backing lease. The controller consumes bounded sectors. |
 
-Start with Windows 2000 SP4 x86 I386/SETUPLDR.BIN on read-only installation
-media, then NTLDR on the installed system volume. BIOS BOOTMGR is a later,
-separate profile. For each profile verify placement, CS:IP, stack, segments,
-drive number, inherited low-memory data and any preceding loader fixups.
-Reject unknown layouts and mismatched media before entry. Record actual BIOS
-calls and device accesses. Verify disk identity and geometry across firmware
-and native drivers. The original guest loader owns mode changes, hardware
-detection and kernel handoff.
+This is the target composition. The [dependency review](../etc/components.md)
+identifies the missing production WHP Machine binding. Do not duplicate
+the WHP executor or link a shadow software processor to fill the gap.
 
-Guest Setup partitions and writes an instance-local disk. On reset keep the
-process, UI and disk, reset volatile state and resolve the next loader from
-the installed volume. Reading system files from a disk image requires a
-volume reader or a verified matching copy. Direct Loader alone does not
-provide a host-directory filesystem.
+## Boot and reset
 
-## NXVM integration
+1. Acquire an exclusive writable lease on the existing detached image. Fail
+   before guest execution on a sharing conflict or unsupported container.
+2. Install RAM, VGA aperture, option ROM and system ROM with its high reset
+   alias. Derive CMOS, firmware memory reporting, disk identification and
+   interrupt routing from the same equipment profile. Freeze the map.
+3. Enter the x86 reset vector. SeaBIOS performs POST and loads the disk boot
+   sector. Guest code handles MBR, volume boot and the operating system loader.
+   This supersedes Direct Loader. The App has no NT loader or registry parser.
+4. On reset keep the process, UI and disk lease. Stop execution, settle
+   pending device I/O, reset volatile board state and restart firmware.
+   Executor reset alone does not reset devices or clear RAM.
+5. On close stop admission, interrupt a busy VP or wake a waiting one,
+   join execution and retire UI frame borrowers before freeing Machine.
+   Release the VP and its borrowed mappings before backing memory. Surface
+   write and close failures. Keep resources alive if teardown requires retry.
 
-The App owns its CLI, Direct Loader and board. Exclude the NXVM PC product
-configuration and software CPU from the runos runtime. Use public chip
-interfaces and typed operations across module boundaries.
+## One evolving hardware profile
 
-Target the public emulator_machine_driver interface. Machine owns execution
-coordination, input queuing and frame exchanges. The in-process driver owns
-WHP, RAM, firmware, virtual time, interrupts and PC devices. Its run callback
-executes the vCPU and services exits. Stop and wake must interrupt a busy
-vCPU and wake an idle one. Service executor callbacks at safe boundaries.
-Join execution before releasing callback targets. Release UI frame borrowers
-before destroying Machine. See the [component assessment](../etc/components.md).
+Prefer interfaces recognized by original drivers across the NT generations.
+The following are compatibility targets, not promises of chip accuracy.
+Establish the initial disk boot before adding features. Preserve installed
+machine identity, including controller mode and interrupt topology, across
+launches. Changes affecting the installed HAL require explicit migration.
+
+| Interface | Baseline and planned evolution | Proof before exposure |
+| --- | --- | --- |
+| Processor | One WHP VP at host execution speed. Consider restricted CPUID exposure for early NT. | Verify Setup and later boots with consistent feature reporting. Do not promise historical silicon behavior. |
+| Platform | Legacy AT decode first. Aim for i440FX-style PCI and PIIX3-style ISA and IDE functions. | Verify PCI configuration, BARs, command bits, reset and routing against actual driver probes before advertising identities. |
+| Disk | Legacy task file, LBA28 and 512-byte sectors. Retain PIO with PCI IDE compatibility mode. Add bus-master DMA for throughput. | BIOS and driver see the same capacity and disk. Advertise DMA only after descriptor bounds, direction, completion, IRQ, reset and error tests pass. |
+| Interrupts and power | Dual 8259A for the first single-CPU target. Plan ACPI PM, local APIC and I/O APIC for later NT. | Match firmware tables to implemented devices, PIC handoff, IRQ routing, timer and shutdown. ACPI is required for Vista and Windows 7 coverage. |
+| Display | Standard VGA and text cells first. Evaluate VBE and PCI linear video memory later. | Preserve planar and latch semantics. Direct mapping needs proven linear mode, coherent frame capture and a matching guest driver. |
+| Input | Reuse i8042, keyboard and PS/2 mouse. | Validate A20, reset, keyboard input and mouse IRQs through guest code. |
+
+SeaBIOS is the preferred firmware for qualification. Verify its platform
+detection, CMOS memory fallback, ISA IDE probe without PCI, ROM decode,
+timer calibration, A20 and VGA option ROM together. Do not infer ACPI
+support from a successful POST. Record firmware provenance, build options,
+license and hashes before adopting or distributing any image.
+
+## Storage boundary
+
+For fixed VHD validate footer cookie, type, checksum, declared size,
+alignment, file extent and controller addressability. For a standard
+512-byte footer and N logical sectors require file size N * 512 + 512.
+Expose only sectors 0 through N-1. Reject malformed images, dynamic and
+differencing VHD, VHDX and capacity overflow. Never retry as raw media.
+Preserve the footer across writes, reset and reopen. Verify the last valid
+sector, one past it, and offline Windows mounting with disposable media.
+A stream flush alone does not establish power-loss durability.
+
+Later, discover host optical and floppy devices only when available. No
+fixed secondary-master assignment or bundled ISO mounter. A mounted optical
+drive still requires sector reads, ATAPI and firmware boot support. Keep a
+stable guest topology on media changes. For host directories and volume
+roots, start with read-only filesystem projection. Never expose raw host
+disks implicitly. Guest drive letters are assigned by the OS. Defer writable
+projection, NTFS synthesis and persistent differencing disks.
+
+[Execution and measurement](PERFORMANCE.md) · [Hardware research](../etc/hardware.md)

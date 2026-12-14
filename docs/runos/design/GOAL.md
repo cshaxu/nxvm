@@ -1,12 +1,21 @@
 # Product goal
 
-Launch a guest with `runos.exe <loader> [options]` on modern x64 Windows.
-Start with Windows 2000 Professional SP4 x86. A user supplies installation
-media and an instance directory, interacts with original Setup in Console or Window,
-then reopens the installed system. Preserve the installation across guest resets.
+Launch a bootable, detached fixed VHD on x64 Windows with one command.
 
-Planned loader selections include `runos.exe I386\SETUPLDR.BIN` for installation
-and `runos.exe NTLDR` for an installed volume. Bind each to matching media.
+```powershell
+runos.exe system.vhd
+```
 
-The long-term scope includes NT 3.x, NT 4.0, XP, Vista and Windows 7.
-Compatibility requires evidence for each system and installation stage.
+The first machine has one writable disk and no host drive discovery. The
+guest owns the disk layout, boot code and filesystem. The host can mount
+the image offline after shutdown. No guest additions are required for boot.
+
+Target the NT 3.1 through NT 6.1 family. First demonstrate a DOS boot, then
+a preinstalled Windows 2000 Professional SP4 x86 desktop, then installation
+from host optical media. DOS, Win9x and Linux provide useful additional
+compatibility targets. Record actual version, architecture and results for
+each stage. No compatibility claim follows from a shared boot interface.
+
+Favor the fastest correct execution. There is no historical CPU rate,
+Standard/Turbo selector or speed option. This decision applies only to runos.
+See [the machine design](ARCHITECTURE.md) and [acceptance stages](ROADMAP.md).

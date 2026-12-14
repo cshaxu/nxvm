@@ -2,6 +2,8 @@
 
 [Product guide](../docs/runos/README.md) · [Design](../docs/runos/design/ARCHITECTURE.md)
 
+The planned command is `runos.exe system.vhd`. See the [performance plan](../docs/runos/design/PERFORMANCE.md).
+
 This App currently supplies documentation and a repository check. No
 runos.exe is built yet. From the repository root on Windows, run
 

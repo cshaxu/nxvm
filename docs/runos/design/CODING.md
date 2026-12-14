@@ -1,19 +1,22 @@
 # App layout
 
-All product paths below are relative to app-runos/. The C11 host will build
-as runos.exe on x64 Windows. Create modules with their first implementation.
+Use C11 under app-runos/. The App selects hardware and connects public
+interfaces. The repository owns shared implementations and their tests.
 
-| Path | Responsibility |
+| Planned path | Product responsibility |
 | --- | --- |
-| src/product | CLI, instance storage selection, UI composition and lifetime |
-| src/machine | In-process emulator_machine_driver implementation |
-| src/whp | WHP partition, RAM, vCPU, exits, cancellation and interrupts |
-| src/board | PC device wiring, time, storage and display conversion |
-| src/firmware | Direct Loader profiles, BIOS services and any guest stubs |
-| test | Governance, unit tests and independent guest fixtures |
-| cmake | Product build and test registration |
-| tools | App-specific development and validation tools |
+| src/product | CLI, instance validation, errors, equipment selection and shutdown |
+| src/machine | Compose the shared PC driver with Emulator, including wake and frame handling |
+| src/board | Declare the runos equipment, memory and port layout, CMOS and IRQ choices |
+| src/firmware | Verify and map approved firmware and option ROM inputs |
+| src/storage | Select bounded VHD media and, later, host device policy |
+| test | Product checks, disposable media fixtures and performance measurements |
+| cmake and tools | App registration and product-specific verification |
 
-Consume shared public interfaces in the same checkout. Keep WHP local until
-another consumer justifies extraction. No sibling checkout or guest media
-is required to configure the App.
+Create modules only for actual responsibilities. Consume x86-core-base and
+x86-core-whp through the common Machine integration. Do not create a private
+WHP backend, second clock or device copies. Keep platform types private.
+The current root options REPOSITORY_BUILD_RUNOS and REPOSITORY_BUILD_WHP
+are independent. Enabling a check does not produce runos.exe.
+
+[Shared review](../etc/components.md) · [Proposed changes](../proposals/shared-reuse.md)
