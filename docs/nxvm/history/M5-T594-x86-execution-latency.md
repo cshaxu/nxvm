@@ -2584,3 +2584,13 @@ standard-speed Setup observations reached welcome and defaults.
 Published 28c47282d, 58a12936b and 18be3e2a4. Verified exit and
 previewed then removed 99 files (21,785,549 bytes). Automatic
 acceptance under standing owner approval. S150 closed, T594 open.
+
+## S151 - Control transfer preview
+
+[Study](../etc/evidence/t594-s151-preview.md) and
+[measurements](../etc/evidence/t594-s151-preview.json) against eef0d7b1e.
+Dual-width standard-speed firmware runs matched. Select the flat
+retained-byte trial after 688,128 differential cases per width.
+Keep true refills and independently check release cost. No production or artifact
+change. Verified job exit and cleanup of 242 files (144,146,544 bytes).
+S151 closed. T594 open.
