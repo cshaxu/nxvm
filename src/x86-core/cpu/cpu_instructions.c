@@ -18303,12 +18303,18 @@ static void MOVSX_R32_RM16(x86_core_cpu_execution_context *context)
 }
 
 
-static void ExecPrefetch(x86_core_cpu_execution_context *context)
+static lib_u8 ExecPrefetchAvailable(const x86_core_cpu_execution_context *context,
+    lib_u32 linear)
 {
-    if ((context->prefetch_expected_valid && instruction_state.data.linear !=
-            context->prefetch_expected_linear) || !context->prefetch_valid ||
-        instruction_state.data.linear < context->prefetch_linear ||
-        instruction_state.data.linear - context->prefetch_linear >= context->prefetch_count) {
+    if ((context->prefetch_expected_valid && linear != context->prefetch_expected_linear) ||
+        !context->prefetch_valid || linear < context->prefetch_linear ||
+        linear - context->prefetch_linear >= context->prefetch_count) return 0u;
+    return context->prefetch_count - (lib_u8)(linear - context->prefetch_linear);
+}
+
+static void ExecPrefetch(x86_core_cpu_execution_context *context, lib_u8 available)
+{
+    if (available == 0u) {
         lib_u8 prefetch_bytes = context->prefetch_capacity;
         lib_u32 page_bytes = _GetPageSize - _GetLinear_Offset(instruction_state.data.linear);
 
@@ -18331,12 +18337,10 @@ static void ExecPrefetch(x86_core_cpu_execution_context *context)
             context->prefetch_linear = instruction_state.data.linear;
             context->prefetch_count = prefetch_bytes;
             context->prefetch_valid = LIB_TRUE;
+            available = prefetch_bytes;
         }
     }
-    /* A retained range already contains the PC; a refill starts at it. */
-    if (context->prefetch_valid && context->prefetch_count != 0u) {
-        lib_u8 available = context->prefetch_count -
-            (lib_u8)(instruction_state.data.linear - context->prefetch_linear);
+    if (available != 0u) {
         lib_memory_copy(instruction_state.data.opcodes, context->prefetch_bytes +
             (instruction_state.data.linear - context->prefetch_linear), available);
         instruction_state.data.oplen = available;
@@ -18347,7 +18351,7 @@ static void ExecPrefetch(x86_core_cpu_execution_context *context)
 static void ExecInit(x86_core_cpu_execution_context *context)
 {
     ExecBoundary(context);
-    ExecPrefetch(context);
+    ExecPrefetch(context, ExecPrefetchAvailable(context, instruction_state.data.linear));
     /* Entry preparation may fetch through this helper, but it does not begin
      * another instruction or replace the pending retirement observation. */
     if (context->instruction_in_progress && context->diagnostic_provider != LIB_NULL &&
@@ -18438,6 +18442,23 @@ static lib_u8 _kdf_emulation_length(const lib_u8 *bytes, lib_u8 count)
     }
 }
 
+static lib_u8 ExecPreviewScan(const x86_core_cpu_execution_context *context,
+    const lib_u8 *bytes, lib_u8 count, x86_core_cpu_instruction_lexeme *out_lexeme)
+{
+    if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
+        !(cpu_state.data.eflags & X86_CPU_NEC_PSW_MD)) {
+        const lib_u8 length = _kdf_emulation_length(bytes, count);
+
+        if (length == 0u || count < length) return LIB_FALSE;
+        const lib_u8 components = length == 3u && bytes[0] != 0xedu ? 2u : length;
+        *out_lexeme = (x86_core_cpu_instruction_lexeme){length, components, LIB_TRUE};
+        return LIB_TRUE;
+    }
+    return x86_core_cpu_instruction_lexeme_scan_with_options(bytes, count,
+        context->cpu_profile, cpu_state.data.cs.seg.exec.defsize,
+        context->cpu_80386_cr_mov_ignores_mod, out_lexeme);
+}
+
 lib_u8 x86_core_cpu_execution_preview_lexeme(
     const x86_core_cpu_execution_context *context,
     x86_core_cpu_instruction_lexeme *out_lexeme)
@@ -18445,6 +18466,8 @@ lib_u8 x86_core_cpu_execution_preview_lexeme(
     x86_core_cpu_execution_context preview;
     t_cpu preview_cpu;
     t_cpuins preview_instructions;
+    lib_u32 linear;
+    lib_u8 available;
 
     if (out_lexeme == LIB_NULL) return LIB_FALSE;
     *out_lexeme = (x86_core_cpu_instruction_lexeme) { 0u, 0u, LIB_FALSE };
@@ -18453,6 +18476,12 @@ lib_u8 x86_core_cpu_execution_preview_lexeme(
         context->bus->read_memory == LIB_NULL) {
         return LIB_FALSE;
     }
+    linear = cpu_state.data.cs.base + cpu_state.data.eip;
+    available = ExecPrefetchAvailable(context, linear);
+    if (available != 0u && ExecPreviewScan(context,
+            context->prefetch_bytes + (linear - context->prefetch_linear),
+            available, out_lexeme)) return LIB_TRUE;
+
     preview_cpu = *context->cpu;
     /* Fetch initializes the opcode record. Preserve lock eligibility for
      * span reads and keep all memory accounting local to the preview. */
@@ -18476,26 +18505,15 @@ lib_u8 x86_core_cpu_execution_preview_lexeme(
     preview.preview_mode = LIB_TRUE;
     preview.preview_memory_source = context;
     ExecFetchBoundary(&preview);
-    ExecPrefetch(&preview);
+    ExecPrefetch(&preview, available);
     if (preview_instructions.data.except) return LIB_FALSE;
     for (;;) {
         lib_u8 byte;
         lib_u32 offset;
 
-        if (preview.cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
-            !(preview_cpu.data.eflags & X86_CPU_NEC_PSW_MD)) {
-            const lib_u8 length = _kdf_emulation_length(
-                preview_instructions.data.opcodes, preview_instructions.data.oplen);
-            if (length != 0u && preview_instructions.data.oplen >= length) {
-                const lib_u8 components = length == 3u &&
-                    preview_instructions.data.opcodes[0] != 0xedu ? 2u : length;
-                *out_lexeme = (x86_core_cpu_instruction_lexeme){length, components, LIB_TRUE};
-                return LIB_TRUE;
-            }
-        } else if (x86_core_cpu_instruction_lexeme_scan_with_options(
-                preview_instructions.data.opcodes, preview_instructions.data.oplen,
-                preview.cpu_profile, preview_cpu.data.cs.seg.exec.defsize,
-                preview.cpu_80386_cr_mov_ignores_mod, out_lexeme)) return LIB_TRUE;
+        if (preview_instructions.data.oplen != available &&
+            ExecPreviewScan(&preview, preview_instructions.data.opcodes,
+                preview_instructions.data.oplen, out_lexeme)) return LIB_TRUE;
         if (preview_instructions.data.oplen >= sizeof(preview_instructions.data.opcodes))
             return LIB_FALSE;
         offset = preview_instructions.data.receip + preview_instructions.data.oplen;

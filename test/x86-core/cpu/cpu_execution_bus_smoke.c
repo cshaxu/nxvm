@@ -26,6 +26,28 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
     if (!x86_core_cpu_execution_preview_lexeme(&fixture.execution, &lexeme) ||
         fixture.observations == 0u || fixture.cpu.data.eip != 0x100u ||
         fixture.completions != 0u || fixture.instruction_count != 0u) return 1;
+
+    /* The retained IN differs from the backing NOP. Only a sequential
+     * preview may use it, and a missing operand must be fetched at PC+1. */
+    fixture.observations = 0u;
+    fixture.execution.prefetch_valid = LIB_TRUE;
+    fixture.execution.prefetch_expected_valid = LIB_TRUE;
+    fixture.execution.prefetch_expected_linear = 0x100u;
+    fixture.execution.prefetch_linear = 0xffu;
+    fixture.execution.prefetch_count = 3u;
+    fixture.execution.prefetch_bytes[1] = 0xe4u;
+    fixture.execution.prefetch_bytes[2] = 0x61u;
+    if (!x86_core_cpu_execution_preview_lexeme(&fixture.execution, &lexeme) ||
+        lexeme.byte_count != 2u || fixture.observations != 0u) return 1;
+    fixture.execution.prefetch_count = 2u;
+    if (!x86_core_cpu_execution_preview_lexeme(&fixture.execution, &lexeme) ||
+        lexeme.byte_count != 2u || fixture.last_address != 0x101u ||
+        fixture.execution.prefetch_count != 2u) return 1;
+    fixture.execution.prefetch_expected_linear = 0x102u;
+    if (!x86_core_cpu_execution_preview_lexeme(&fixture.execution, &lexeme) ||
+        lexeme.byte_count != 1u || fixture.last_address != 0x100u ||
+        fixture.execution.prefetch_bytes[1] != 0xe4u) return 1;
+
     x86_core_cpu_state_reset(&fixture.execution);
     if (fixture.cpu.data.cs.base != reset->code_base ||
         fixture.cpu.data.cs.limit != 0xffffu) return 1;
