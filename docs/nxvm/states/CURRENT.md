@@ -18,7 +18,7 @@ T594 remains open. S155 closed. S156 active.
 | Identifier Mode | M5 T594 S156. Shared implementation and release. |
 | Admission And Approval | Standing owner approval for sequential generic optimizations and all-product release at 072d40029. |
 | Objective | Qualify the exact S155 C decoder in production and all affected products. |
-| Non-goals | No published ABI, firmware, guest timing, asset or x86 performance changes. |
+| Non-goals | No published ABI, firmware, guest timing, media or x86 performance changes. |
 | Reference Baseline | 072d40029 and the [selected source](../etc/evidence/t594-s155-modrm.md). |
 | Candidate Proposal | T594 S156 Deploy combined ModR/M decoder. |
 | Files And ABI Surface | NXVM records, X86 Core CPU instructions and manifest, all 16 release binaries. |
