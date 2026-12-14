@@ -51,7 +51,7 @@ lib_status x86_core_memory_map_move(x86_core_memory_map *memory,
 lib_status x86_core_memory_map_bind(x86_core_memory_map *memory,
     const void *owner, x86_core_machine_memory_device_instruction_read instruction,
     x86_core_machine_memory_device_cache_probe probe,
-    x86_core_machine_memory_device_prefetch_read prefetch);
+    x86_core_machine_memory_device_read_span span);
 lib_bool x86_core_memory_map_contains_rom(
     const x86_core_memory_map *map, lib_u32 physical_start, lib_size bytes);
 lib_status x86_core_memory_map_install_rom(x86_core_memory_map *map,

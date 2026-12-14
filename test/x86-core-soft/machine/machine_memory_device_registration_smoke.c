@@ -784,12 +784,10 @@ static lib_status prefetch_fixture_read(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static lib_bool prefetch_fixture_span(void *opaque, lib_u32 address,
-    lib_uptr destination, lib_u8 bytes)
+static const lib_u8 *prefetch_fixture_span(void *opaque, lib_u32 address, lib_size bytes)
 {
-    if (*(const lib_u8 *)opaque == 0u) return LIB_FALSE;
-    return prefetch_fixture_read(opaque, address, destination, bytes, LIB_FALSE) ==
-        LIB_STATUS_OK;
+    (void)address;
+    return bytes <= 6u && *(const lib_u8 *)opaque != 0u ? opaque : LIB_NULL;
 }
 
 static lib_i32 live_prefetch_contract(void)
@@ -807,16 +805,17 @@ static lib_i32 live_prefetch_contract(void)
     second.physical_start = 0x9000u;
     const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
     x86_core_machine *machine = LIB_NULL;
-    lib_u8 bank = 0x5au, unopted = 0xa5u, bytes[6] = {0};
+    lib_u8 bank[6], unopted = 0xa5u, bytes[6] = {0};
     lib_i32 failed = 1;
 
+    lib_memory_set(bank, 0x5au, sizeof(bank));
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
         return 1;
     if (x86_core_machine_install_memory_device_routes(machine, &first, 1u,
             LIB_NULL, LIB_NULL, &bank) != LIB_STATUS_OK ||
         x86_core_machine_install_memory_device_routes(machine, &second, 1u,
             LIB_NULL, LIB_NULL, &unopted) != LIB_STATUS_OK ||
-        x86_core_machine_set_memory_prefetch_read(machine, &bank,
+        x86_core_machine_set_memory_read_span(machine, &bank,
             prefetch_fixture_span) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK)
@@ -826,7 +825,7 @@ static lib_i32 live_prefetch_contract(void)
     if (bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_FALSE) ||
         bus->read_memory(machine, 0x8000u, &warm, 1u,
             X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
-        warm != bank)
+        warm != bank[0])
         goto done;
     x86_core_machine_transaction_state *state = &machine->transaction;
     const lib_u64 start = state->committed_count;
@@ -835,24 +834,24 @@ static lib_i32 live_prefetch_contract(void)
         state->value != 1u || state->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE)
         goto done;
     for (lib_size i = 0u; i < sizeof(bytes); ++i)
-        if (bytes[i] != bank) goto done;
+        if (bytes[i] != bank[0]) goto done;
 
-    bank = 0x3cu;
+    lib_memory_set(bank, 0x3cu, sizeof(bank));
     if (!bus->read_prefetch_span(machine, 0x8002u, bytes, sizeof(bytes), LIB_FALSE) ||
         state->committed_count != start + 7u || state->address != 0x8006u ||
         state->value != 2u)
         goto done;
     for (lib_size i = 0u; i < sizeof(bytes); ++i)
-        if (bytes[i] != bank) goto done;
+        if (bytes[i] != bank[0]) goto done;
 
     lib_memory_set(bytes, 0xffu, sizeof(bytes));
-    bank = 0u;
+    lib_memory_set(bank, 0u, sizeof(bank));
     if (bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_FALSE) ||
         bus->read_memory(machine, 0x9000u, &warm, 1u,
             X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
         warm != unopted)
         goto done;
-    bank = 0x5au;
+    lib_memory_set(bank, 0x5au, sizeof(bank));
     if (bus->read_prefetch_span(machine, 0x9001u, bytes, sizeof(bytes), LIB_FALSE) ||
         bus->read_prefetch_span(machine, 0x8ffdu, bytes, sizeof(bytes), LIB_FALSE) ||
         bus->read_prefetch_span(machine, 0x8001u, bytes, sizeof(bytes), LIB_TRUE) ||
@@ -876,9 +875,9 @@ static lib_i32 live_prefetch_contract(void)
         bytes[0] != 0xffu ||
         bus->read_memory(machine, 0xa000u, &warm, 1u,
             X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
-        warm != bank ||
+        warm != bank[0] ||
         !bus->read_prefetch_span(machine, 0xa001u, bytes, sizeof(bytes), LIB_FALSE) ||
-        bytes[0] != bank || bytes[5] != bank)
+        bytes[0] != bank[0] || bytes[5] != bank[0])
         goto done;
     failed = 0;
 done:

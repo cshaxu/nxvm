@@ -12,6 +12,7 @@ typedef struct fixture {
     base_sync_event *release;
     x86_core_memory_map *map;
     lib_u8 *ram;
+    const lib_u8 *bank;
     lib_u32 string_bytes;
     lib_u32 reject_at;
     lib_u32 accesses;
@@ -81,6 +82,13 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
         lib_pointer_to_uptr(data), bytes, LIB_TRUE) :
         x86_core_machine_memory_read_physical(test->map, address,
             lib_pointer_to_uptr(data), bytes, LIB_TRUE);
+}
+
+static const lib_u8 *read_bank(void *owner, lib_u32 address, lib_size bytes)
+{
+    const fixture *test = owner;
+    if (address != 0x2000u || bytes != 4096u) return LIB_NULL;
+    return test->bank;
 }
 
 static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
@@ -241,6 +249,64 @@ static void check_reset_and_wake(void)
     x86_core_memory_map_destroy(map);
 }
 
+static lib_status high_memory(void *owner, lib_u32 address, lib_u8 bytes,
+    lib_bool write, lib_u8 *data)
+{
+    fixture *test = owner;
+    if (address < 0x100000u) {
+        lib_test_assert(!write && ((address >= 0x40100u && address < 0x40130u) ||
+            address == 0x71010u || address == 0x71011u));
+        return memory(owner, address, bytes, write, data);
+    }
+    if (write) {
+        lib_test_assert(address == 0x100000u && bytes == 2u &&
+            data[0] == 0x34u && data[1] == 0x12u);
+        ++test->writes;
+    } else {
+        lib_test_assert((address == 0x101000u || address == 0x101001u ||
+            address == 0x101fffu || address == 0x102000u) && bytes == 1u);
+        data[0] = (lib_u8)(address + 1u);
+        ++test->accesses;
+    }
+    return LIB_STATUS_OK;
+}
+
+static void check_high_memory(void)
+{
+    /* DS and ES use the same offset. The ROM write requires a refetch
+     * from nonzero CS. The final word spans two unmapped pages. */
+    static const lib_u8 code[] = {
+        0xfa, 0xb8, 0xff, 0xff, 0x8e, 0xc0, 0xb8, 0x00, 0x70, 0x8e, 0xd8,
+        0xbe, 0x10, 0x10, 0xbf, 0x10, 0x10, 0xb9, 0x02, 0x00, 0xf3, 0xa6,
+        0x89, 0x0e, 0x20, 0x00, 0x26, 0xc7, 0x06, 0x10, 0x00, 0x34, 0x12,
+        0x26, 0xa1, 0x0f, 0x20, 0xa3, 0x22, 0x00, 0x8c, 0xc0, 0xa3, 0x24, 0x00, 0xf4
+    };
+    fixture test = {0};
+    lib_u8 image[4096] = {0};
+    test.map = x86_core_memory_map_create(0x100000u,
+        (x86_core_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
+    lib_test_assert(test.map != LIB_NULL);
+    lib_u8 *ram = (lib_u8 *)x86_core_memory_map_storage(test.map).backing;
+    const x86_core_plan plan = {.memory = test.map, .cs = 0x4000u, .cs_base = 0x40000u,
+        .ip = 0x100u, .owner = &test, .devices = {.memory = high_memory}};
+    lib_memory_copy(ram + 0x40100u, code, sizeof(code));
+    ram[0x71010] = 1u;
+    ram[0x71011] = 2u;
+    ram[0x70020] = 0xffu;
+    lib_test_assert(x86_core_memory_map_install_rom(test.map, 0x100000u, sizeof(image),
+        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, image, 0u) == LIB_STATUS_OK);
+    x86_core_machine_memory_freeze_mappings(test.map);
+    lib_test_assert(x86_core_executor_create(&plan, &test.executor) == LIB_STATUS_OK);
+    for (lib_u32 i = 0u; i < 3u; ++i)
+        lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_test_assert(test.accesses == 4u && test.writes == 1u);
+    lib_test_assert(ram[0x70020] == 0u && ram[0x70022] == 0u && ram[0x70023] == 1u);
+    lib_test_assert(ram[0x70024] == 0xffu && ram[0x70025] == 0xffu);
+    lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
+    x86_core_memory_map_destroy(test.map);
+}
+
 int main(void)
 {
     /* Set AX=42, store x87 1+1, OUT AX, LGDT, enable PE and jump to 8:40. */
@@ -281,6 +347,8 @@ int main(void)
         X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
     lib_test_assert(x86_core_memory_map_install(map, &device, 1u,
         LIB_NULL, LIB_NULL, &test) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_memory_map_bind(map, &test, LIB_NULL, LIB_NULL,
+        read_bank) == LIB_STATUS_OK);
     lib_test_assert(x86_core_memory_map_install_rom(map, 0x4000u, sizeof(rom),
         X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, rom, 0u) == LIB_STATUS_OK);
     x86_core_machine_memory_freeze_mappings(map);
@@ -361,6 +429,26 @@ int main(void)
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
     expect_rejection(test.executor);
     lib_test_assert(test.accesses == 3u && ram[0x2000u] == 18u);
+
+    /* Same GPA and length, different read-only bank between VP exits. */
+    static const lib_u8 bank_read[] = {
+        0xa0,0,0x20,0xa2,0,6,0xf4
+    };
+    lib_memory_copy(ram, bank_read, sizeof(bank_read));
+    ram[0x5000] = 0x31u;
+    ram[0x6000] = 0x42u;
+    test.bank = ram + 0x5000;
+    x86_core_memory_map_invalidate(map);
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_test_assert(ram[0x600] == 0x31u);
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    test.bank = ram + 0x6000;
+    x86_core_memory_map_invalidate(map);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_test_assert(ram[0x600] == 0x42u);
+    test.bank = LIB_NULL;
+    x86_core_memory_map_invalidate(map);
 
     window = x86_core_memory_map_page(map, 0x4000u);
     lib_test_assert(window.backing != 0u && !window.writable);
@@ -444,6 +532,7 @@ int main(void)
 
     lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
     check_reset_and_wake();
+    check_high_memory();
     x86_core_port_map_destroy(test.ports);
     x86_core_memory_map_destroy(map);
     check_parity();

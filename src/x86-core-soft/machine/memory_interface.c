@@ -83,8 +83,8 @@ lib_status x86_core_machine_set_memory_cache_probe(x86_core_machine *machine,
         LIB_NULL, probe, LIB_NULL);
 }
 
-lib_status x86_core_machine_set_memory_prefetch_read(x86_core_machine *machine,
-    const void *owner, x86_core_machine_memory_device_prefetch_read read)
+lib_status x86_core_machine_set_memory_read_span(x86_core_machine *machine,
+    const void *owner, x86_core_machine_memory_device_read_span read)
 {
     if (!x86_core_machine_configuration_is_open(machine)) return LIB_STATUS_INVALID_ARGUMENT;
     return x86_core_memory_map_bind(machine->executor_memory, owner,

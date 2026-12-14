@@ -90,11 +90,15 @@ typedef lib_status (*x86_core_machine_memory_device_query)(void *owner,
 typedef lib_bool (*x86_core_machine_memory_device_cache_probe)(void *owner,
     lib_u32 physical, lib_size bytes);
 
-/* True copies the bytes of side-effect-free ordinary fetch lanes under the
- * current mapping. False leaves the destination untouched. Neither result
- * changes device state. The provider checks the live mapping on every call. */
-typedef lib_bool (*x86_core_machine_memory_device_prefetch_read)(void *owner,
-    lib_u32 physical, lib_uptr destination, lib_u8 bytes);
+/* Borrow immutable bytes shared by ordinary reads and instruction fetch.
+ * A null result declines the complete span. Before the next CPU entry,
+ * signal a decode change on bank switches even if the extent is unchanged.
+ * Storage remains live through Machine destruction. */
+typedef const lib_u8 *(*x86_core_machine_memory_device_read_span)(void *owner,
+    lib_u32 physical, lib_size bytes);
+
+/* For direct guest mapping. Release the original allocation with lib_release. */
+lib_u8 *x86_core_memory_allocate_pages(lib_size bytes, void **allocation);
 
 typedef struct x86_core_machine_memory_device_callbacks {
     x86_core_machine_memory_device_read read;
@@ -161,8 +165,8 @@ lib_status x86_core_machine_set_memory_instruction_read(x86_core_machine *machin
 lib_status x86_core_machine_set_memory_cache_probe(x86_core_machine *machine,
     const void *owner, x86_core_machine_memory_device_cache_probe probe);
 /* Construction-only. Ordinary memory callbacks remain authoritative on decline. */
-lib_status x86_core_machine_set_memory_prefetch_read(x86_core_machine *machine,
-    const void *owner, x86_core_machine_memory_device_prefetch_read read);
+lib_status x86_core_machine_set_memory_read_span(x86_core_machine *machine,
+    const void *owner, x86_core_machine_memory_device_read_span read);
 /* Copy bytes through the observational route without changing guest state. */
 lib_status x86_core_machine_memory_inspect(const x86_core_machine *machine,
     lib_u32 physical, void *out_data, lib_size size);

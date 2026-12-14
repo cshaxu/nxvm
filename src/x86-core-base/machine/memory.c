@@ -642,6 +642,17 @@ void x86_core_memory_map_sync_parity(x86_core_memory_map *map, lib_u32 offset,
         parity[i] = x86_core_machine_memory_odd_parity(data[i]);
 }
 
+static const lib_u8 *x86_core_machine_live_span(const x86_core_memory_map *map,
+    lib_u8 route, lib_u32 physical, lib_size bytes)
+{
+    if (route < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE) return LIB_NULL;
+    const x86_core_machine_memory_device_provider *provider =
+        &map->connect.device_providers[route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE];
+    if (provider->read_instruction != LIB_NULL || provider->read_span == LIB_NULL)
+        return LIB_NULL;
+    return provider->read_span(provider->owner, physical, bytes);
+}
+
 static x86_core_region x86_core_machine_rom_page(
     const x86_core_machine_memory_device_provider *provider, lib_u32 start)
 {
@@ -706,7 +717,10 @@ x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start
         region.address = start;
         return region;
     }
-    return hole;
+    const lib_u8 *source = x86_core_machine_live_span(map, route, decoded, bytes);
+    const lib_uptr address = lib_pointer_to_uptr(source);
+    return (x86_core_region){start, bytes, address % bytes == 0u ? address : 0u,
+        LIB_FALSE, LIB_NULL};
 }
 
 lib_u64 x86_core_memory_map_revision(const x86_core_memory_map *map)
@@ -719,10 +733,12 @@ static lib_u64 x86_core_memory_next_candidate(const x86_core_memory_map *map, li
     lib_u64 next = (lib_u64)LIB_UINT32_MAX + 1u;
     if (cursor < map->connect.installed_bytes) return cursor;
     /* Skip the gap between installed memory and high firmware windows. */
-    for (lib_size i = 0u; i < map->immutable_rom_mapping_count; ++i) {
-        const x86_core_machine_immutable_rom_mapping *rom = &map->immutable_rom_mappings[i];
-        if (cursor >= (lib_u64)rom->physical_start + rom->bytes) continue;
-        const lib_u64 start = rom->physical_start &
+    for (lib_size i = 0u; i < map->connect.device_provider_count; ++i) {
+        const x86_core_machine_memory_device_provider *provider = &map->connect.device_providers[i];
+        if (provider->read != x86_core_machine_rom_mapping_read &&
+            provider->read_span == LIB_NULL) continue;
+        if (cursor >= (lib_u64)provider->physical_start + provider->bytes) continue;
+        const lib_u64 start = provider->physical_start &
             ~(lib_u32)(X86_CORE_MACHINE_MEMORY_PAGE_BYTES - 1u);
         if (start <= cursor) return cursor;
         if (start < next) next = start;
@@ -770,13 +786,11 @@ lib_bool x86_core_machine_memory_read_prefetch_span(x86_core_memory_map *ram, li
     if (x86_core_machine_memory_page_is_rom(route))
         return x86_core_machine_memory_read_rom_page(ram, route, physical,
             destination, bytes, observe_only) == LIB_STATUS_OK;
-    if (observe_only || route < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE)
-        return LIB_FALSE;
-
-    const x86_core_machine_memory_device_provider *provider =
-        &ram->connect.device_providers[route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE];
-    return provider->read_instruction == LIB_NULL && provider->read_prefetch != LIB_NULL &&
-        provider->read_prefetch(provider->owner, physical, destination, bytes);
+    if (observe_only) return LIB_FALSE;
+    const lib_u8 *source = x86_core_machine_live_span(ram, route, physical, bytes);
+    if (source == LIB_NULL) return LIB_FALSE;
+    lib_memory_copy((void *)destination, source, bytes);
+    return LIB_TRUE;
 }
 
 static lib_status x86_core_machine_memory_read_routed(x86_core_memory_map *ram, lib_u32 physical,

@@ -35,8 +35,51 @@ static lib_status whp_map(WHV_PARTITION_HANDLE partition,
         region->address, region->bytes, flags)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-/* A failed update leaves the VP stopped. Keep every successful native
- * mapping accounted for until the next reset or partition teardown. */
+static lib_status whp_unmap(x86_core_executor *executor, x86_core_region *region)
+{
+    if (region->backing != 0u &&
+        FAILED(WHvUnmapGpaRange(executor->partition, region->address, region->bytes)))
+        return LIB_STATUS_IO_ERROR;
+    region->backing = 0u;
+    return LIB_STATUS_OK;
+}
+
+/* A bank change with unchanged geometry only replaces its own mapping.
+ * If extents split or join, withdraw the affected tail before replacing it. */
+static lib_status whp_update(x86_core_executor *executor, lib_size index,
+    const x86_core_region *region)
+{
+    lib_status status;
+    if (index < executor->count) {
+        x86_core_region *old = &executor->regions[index];
+        if (old->address == region->address && old->bytes == region->bytes) {
+            if (old->backing == region->backing && old->writable == region->writable &&
+                old->parity_map == region->parity_map) return LIB_STATUS_OK;
+            status = whp_unmap(executor, old);
+            if (status != LIB_STATUS_OK) return status;
+        } else {
+            while (executor->count > index) {
+                status = whp_unmap(executor, &executor->regions[executor->count - 1u]);
+                if (status != LIB_STATUS_OK) return status;
+                --executor->count;
+            }
+        }
+    }
+    if (region->bytes == 0u) return LIB_STATUS_OK;
+    if (index == executor->capacity) {
+        const lib_size size = index == 0u ? 8u : index * 2u;
+        x86_core_region *ranges = lib_reallocate(executor->regions, size * sizeof(*region));
+        if (ranges == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+        executor->regions = ranges;
+        executor->capacity = size;
+    }
+    status = whp_map(executor->partition, region);
+    if (status != LIB_STATUS_OK) return status;
+    executor->regions[index] = *region;
+    if (index == executor->count) ++executor->count;
+    return LIB_STATUS_OK;
+}
+
 static lib_status whp_refresh(x86_core_executor *executor)
 {
     const lib_u64 revision = x86_core_memory_map_revision(executor->memory);
@@ -44,26 +87,12 @@ static lib_status whp_refresh(x86_core_executor *executor)
 
     if (revision == 0u) return LIB_STATUS_INVALID_STATE;
     if (executor->revision == revision) return LIB_STATUS_OK;
-    while (executor->count != 0u) {
-        const x86_core_region *region = &executor->regions[executor->count - 1u];
-        if (FAILED(WHvUnmapGpaRange(executor->partition, region->address, region->bytes)))
-            return LIB_STATUS_IO_ERROR;
-        --executor->count;
-    }
-    for (;;) {
+    for (lib_size index = 0u; ; ++index) {
         const x86_core_region region = x86_core_memory_map_next(executor->memory, cursor);
-        if (region.bytes == 0u) break;
-        if (!x86_core_region_valid(&region)) return LIB_STATUS_INVALID_STATE;
-        if (executor->count == executor->capacity) {
-            const lib_size size = executor->capacity == 0u ? 8u : executor->capacity * 2u;
-            x86_core_region *ranges = lib_reallocate(executor->regions, size * sizeof(region));
-            if (ranges == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-            executor->regions = ranges;
-            executor->capacity = size;
-        }
-        lib_status status = whp_map(executor->partition, &region);
+        if (region.bytes != 0u && !x86_core_region_valid(&region)) return LIB_STATUS_INVALID_STATE;
+        lib_status status = whp_update(executor, index, &region);
         if (status != LIB_STATUS_OK) return status;
-        executor->regions[executor->count++] = region;
+        if (region.bytes == 0u) break;
         cursor = region.address + region.bytes;
     }
     executor->revision = revision;
@@ -132,6 +161,7 @@ typedef struct whp_access {
     lib_status status;
     const WHV_X64_IO_PORT_ACCESS_CONTEXT *io;
     lib_bool accepted;
+    lib_u32 *segment_pages;
 } whp_access;
 
 /* REP may invoke several port callbacks in one native instruction.
@@ -180,13 +210,33 @@ static HRESULT CALLBACK whp_get(void *opaque, const WHV_REGISTER_NAME *names,
     UINT32 count, WHV_REGISTER_VALUE *values)
 {
     whp_access *call = opaque;
-    return WHvGetVirtualProcessorRegisters(call->executor->partition, 0u, names, count, values);
+    HRESULT hr = WHvGetVirtualProcessorRegisters(call->executor->partition,
+        0u, names, count, values);
+    if (FAILED(hr) || call->segment_pages == LIB_NULL) return hr;
+
+    /* The native instruction emulator rejects real-mode operands above
+     * one MiB. Give each copied segment a disjoint 128 KiB slot, preserving
+     * page offsets. A 64 KiB segment may span seventeen pages. */
+    for (UINT32 i = 0u; i < count; ++i) {
+        if (names[i] < WHvX64RegisterEs || names[i] > WHvX64RegisterGs) continue;
+        WHV_X64_SEGMENT_REGISTER *segment = &values[i].Segment;
+        const lib_u32 index = names[i] - WHvX64RegisterEs;
+        if (segment->Limit != 0xffffu || segment->Base > 0xffff0u) return E_FAIL;
+        call->segment_pages[index] = (lib_u32)segment->Base & ~0xfffu;
+        segment->Base = (index << 17u) | (segment->Base & 0xfffu);
+    }
+    return S_OK;
 }
 
 static HRESULT CALLBACK whp_set(void *opaque, const WHV_REGISTER_NAME *names,
     UINT32 count, const WHV_REGISTER_VALUE *values)
 {
     whp_access *call = opaque;
+    if (call->segment_pages != LIB_NULL) {
+        for (UINT32 i = 0u; i < count; ++i)
+            if (names[i] >= WHvX64RegisterEs && names[i] <= WHvX64RegisterGs)
+                return E_FAIL;
+    }
     return WHvSetVirtualProcessorRegisters(call->executor->partition, 0u, names, count, values);
 }
 
@@ -196,6 +246,14 @@ static HRESULT CALLBACK whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS ad
 {
     whp_access *call = opaque;
     WHV_TRANSLATE_GVA_RESULT result = {0};
+    if (call->segment_pages != LIB_NULL) {
+        /* Restore the original page for both data and instruction fetch. */
+        const lib_u64 index = address >> 17u;
+        const lib_u32 offset = (lib_u32)address & 0x1ffffu;
+        if (index > WHvX64RegisterGs - WHvX64RegisterEs || offset > 0x10000u ||
+            call->segment_pages[index] == LIB_UINT32_MAX) return E_FAIL;
+        address = call->segment_pages[index] + offset;
+    }
     HRESULT hr = WHvTranslateGva(call->executor->partition, 0u, address, flags,
         &result, physical);
 
@@ -217,6 +275,11 @@ static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXI
         whp_complete(&call);
     } else {
         if (executor->devices.memory == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
+        lib_u32 pages[WHvX64RegisterGs - WHvX64RegisterEs + 1];
+        if (!event->VpContext.ExecutionState.Cr0Pe && event->MemoryAccess.Gpa >= 0x100000u) {
+            lib_memory_set(pages, 0xff, sizeof(pages));
+            call.segment_pages = pages;
+        }
         hr = WHvEmulatorTryMmioEmulation(executor->emulator, &call,
             &event->VpContext, &event->MemoryAccess, &result);
     }

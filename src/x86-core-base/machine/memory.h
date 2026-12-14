@@ -41,7 +41,7 @@ typedef struct {
     lib_uptr bytes;
     x86_core_machine_memory_device_read read;
     x86_core_machine_memory_device_instruction_read read_instruction;
-    x86_core_machine_memory_device_prefetch_read read_prefetch;
+    x86_core_machine_memory_device_read_span read_span;
     x86_core_machine_memory_device_cache_probe cache_probe;
     x86_core_machine_memory_device_write write;
     x86_core_machine_memory_device_query query;
@@ -114,7 +114,6 @@ struct x86_core_machine_memory_test_allocation {
     lib_size attempts;
 };
 
-lib_u8 *x86_core_memory_allocate_pages(lib_size bytes, void **allocation);
 void x86_core_machine_memory_finalize(x86_core_memory_map *ram);
 
 lib_status x86_core_machine_memory_enable_parity(x86_core_memory_map *ram, lib_size bytes,

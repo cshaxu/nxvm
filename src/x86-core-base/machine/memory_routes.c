@@ -212,12 +212,12 @@ lib_status x86_core_memory_map_move(x86_core_memory_map *memory,
 lib_status x86_core_memory_map_bind(x86_core_memory_map *memory,
     const void *owner, x86_core_machine_memory_device_instruction_read instruction,
     x86_core_machine_memory_device_cache_probe probe,
-    x86_core_machine_memory_device_prefetch_read prefetch)
+    x86_core_machine_memory_device_read_span span)
 {
     lib_status status = LIB_STATUS_INVALID_ARGUMENT;
 
     if (memory == LIB_NULL || owner == LIB_NULL ||
-        (instruction == LIB_NULL && probe == LIB_NULL && prefetch == LIB_NULL))
+        (instruction == LIB_NULL && probe == LIB_NULL && span == LIB_NULL))
         return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_size index = 0u; index < memory->connect.device_provider_count; ++index) {
         x86_core_machine_memory_device_provider *provider =
@@ -226,10 +226,10 @@ lib_status x86_core_memory_map_bind(x86_core_memory_map *memory,
         if (provider->owner != owner) continue;
         if (instruction != LIB_NULL) provider->read_instruction = instruction;
         if (probe != LIB_NULL) provider->cache_probe = probe;
-        if (prefetch != LIB_NULL) provider->read_prefetch = prefetch;
+        if (span != LIB_NULL) provider->read_span = span;
         status = LIB_STATUS_OK;
     }
-    if (status == LIB_STATUS_OK && instruction != LIB_NULL)
+    if (status == LIB_STATUS_OK && (instruction != LIB_NULL || span != LIB_NULL))
         x86_core_machine_memory_clear_page_routes(memory);
     return status;
 }
