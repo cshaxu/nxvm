@@ -105,7 +105,7 @@ target_include_directories(x86-nxvm-machine PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-machine PUBLIC types base storage kvm-base emulator-machine
     x86-nxvm-machine-media x86-nxvm-machine-conversion x86-nxvm-board-base x86-core-machine)
 
-add_library(x86-nxvm-product STATIC product/factory.c product/ini.c product/startup.c)
+add_library(x86-nxvm-product STATIC product/extensions.c product/factory.c product/ini.c product/startup.c)
 target_include_directories(x86-nxvm-product PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-product PUBLIC x86-nxvm-machine x86-ibmpc-product emulator-product types storage base)
 

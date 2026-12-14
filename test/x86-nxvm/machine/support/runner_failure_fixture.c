@@ -17,7 +17,8 @@ static lib_status runner_test_run(x86_core_machine *machine,
     x86_core_machine_run_budget budget, x86_core_machine_run_result *result)
 {
     if (runner_take_rejection(&rejected_run, machine)) {
-        *result = (x86_core_machine_run_result){.reason = X86_CORE_MACHINE_STOP_NONE};
+        /* A rejected request must ignore stale output. */
+        *result = (x86_core_machine_run_result){.reason = X86_CORE_MACHINE_STOP_FAULT};
         return LIB_STATUS_INVALID_STATE;
     }
     return x86_core_machine_run(machine, budget, result);

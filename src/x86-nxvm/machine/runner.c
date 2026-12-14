@@ -20,7 +20,6 @@
 
 static void x86_nxvm_machine_runner_fail(x86_nxvm_machine *session)
 {
-    if (session == LIB_NULL) return;
     session->runner_failed = LIB_TRUE;
     x86_nxvm_machine_control_end_run(&session->control);
 }
@@ -82,13 +81,10 @@ void x86_nxvm_machine_runner_run(x86_nxvm_machine *session)
             lib_status run_status = x86_core_machine_run(session->x86_core_machine,
                 budget, &result);
 
-            if (run_status == LIB_STATUS_INTERNAL_ERROR ||
-                result.reason == X86_CORE_MACHINE_STOP_FAULT) {
-                x86_nxvm_machine_fault_capture(session, &result);
-                x86_nxvm_machine_runner_fail(session);
-                continue;
-            }
-            if (run_status != LIB_STATUS_OK) {
+            /* A rejected run need not publish a result. */
+            if (run_status != LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+                if (run_status == LIB_STATUS_INTERNAL_ERROR || run_status == LIB_STATUS_OK)
+                    x86_nxvm_machine_fault_capture(session, &result);
                 x86_nxvm_machine_runner_fail(session);
                 continue;
             }

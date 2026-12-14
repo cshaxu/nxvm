@@ -2319,11 +2319,9 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     lib_u16 start;
     lib_u16 cursor;
     lib_u16 relative_cursor;
-    lib_u16 start_byte;
     lib_u16 columns;
     lib_u16 rows;
     lib_size visible_bytes;
-    lib_size first_bytes;
     lib_u8 cells[X86_VIDEO_MAX_COLUMNS *
         X86_VIDEO_MAX_ROWS * 2u];
     lib_i32 buffer_changed = LIB_FALSE;
@@ -2332,7 +2330,6 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     lib_bool enhanced_text;
     lib_bool planar_text;
     lib_bool output_active;
-    lib_status status;
 
     enhanced_text = adapter->data.ega_controller_configured && !adapter->data.vga_configured;
     planar_text = x86_video_ega_text_storage_owned(adapter);
@@ -2352,10 +2349,7 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
     start = x86_video_crtc_word(adapter, X86_VIDEO_CRTC_START_HIGH);
     cursor = x86_video_crtc_word(adapter, X86_VIDEO_CRTC_CURSOR_HIGH);
     visible_bytes = (lib_size)columns * rows * 2u;
-    start_byte = (lib_u16)((start % (X86_VIDEO_TEXT_BYTES / 2u)) * 2u);
-    first_bytes = X86_VIDEO_TEXT_BYTES - start_byte;
-    if (first_bytes > visible_bytes) first_bytes = visible_bytes;
-    if (planar_text) {
+    if (planar_text && output_active) {
         for (row = 0u; row < rows; ++row) {
             for (column = 0u; column < columns; ++column) {
                 const lib_u16 address = (lib_u16)(start +
@@ -2367,7 +2361,12 @@ static lib_status x86_video_capture_text_snapshot_from(x86_video *adapter, const
                 cells[cell + 1u] = adapter->data.ega_planar_vram[X86_VIDEO_EGA_PLANE_BYTES + offset];
             }
         }
-    } else {
+    } else if (!planar_text) {
+        const lib_u16 start_byte = (lib_u16)((start % (X86_VIDEO_TEXT_BYTES / 2u)) * 2u);
+        lib_size first_bytes = X86_VIDEO_TEXT_BYTES - start_byte;
+        lib_status status;
+
+        if (first_bytes > visible_bytes) first_bytes = visible_bytes;
         status = memory->read(memory->context, X86_VIDEO_TEXT_BASE + start_byte,
             cells, first_bytes);
         if (status != LIB_STATUS_OK) return status;

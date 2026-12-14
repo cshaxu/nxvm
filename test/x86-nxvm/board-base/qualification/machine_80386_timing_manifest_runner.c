@@ -611,7 +611,7 @@ static lib_i32 timing_80386_manifest_key_is_s5_real_control(const char *key_id)
 
 static lib_status timing_80386_manifest_prepare_recipe_machine(
     x86_core_machine *machine, const char *key_id, const lib_u8 *program,
-    lib_size program_bytes)
+    lib_size program_bytes, lib_bool allow_repeat_continuation)
 {
     lib_status status;
 
@@ -697,7 +697,7 @@ static lib_status timing_80386_manifest_prepare_recipe_machine(
         if (timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_ECX, 0u);
-        } else if (timing_80386_manifest_key_has_suffix(key_id,
+        } else if (allow_repeat_continuation && timing_80386_manifest_key_has_suffix(key_id,
                 "-REP-PHASE-CONTINUE")) {
             if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
                 X86_CORE_CPU_DEBUG_ECX, 2u);
@@ -882,104 +882,8 @@ static lib_i32 timing_80386_manifest_run_recipe(const char *key_id,
         machine, 0x00e0u, 0x00e0u, &timing_80386_manifest_ports, &port_state);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
-        TIMING_80386_MANIFEST_RESET_PHYSICAL, program, program_bytes);
-    if (status == LIB_STATUS_OK && timing_80386_manifest_key_has_prefix(key_id,
-            "I386-XLAT")) {
-        static const lib_u8 xlat_value[] = { 0x5au };
-
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EBX, 0x1000u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EAX, 1u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1001u, xlat_value,
-            sizeof(xlat_value));
-    }
-    if (status == LIB_STATUS_OK && key_id[5] == 'M' &&
-        (key_id[6] == 'U' || key_id[6] == 'I')) {
-        lib_u32 multiplier = 2u;
-
-        if (timing_80386_manifest_key_has_suffix(key_id,
-                "-MULTIPLIER-ZERO")) {
-            multiplier = 0u;
-        } else if (timing_80386_manifest_key_has_suffix(key_id,
-                "-MULTIPLIER-HIGH")) {
-            multiplier = 0x8000u;
-        }
-
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, multiplier);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &multiplier,
-            sizeof(multiplier));
-    }
-    if (status == LIB_STATUS_OK &&
-        ((key_id[5] == 'D' && key_id[6] == 'I' && key_id[7] == 'V') ||
-         (key_id[5] == 'I' && key_id[6] == 'D' && key_id[7] == 'I' &&
-          key_id[8] == 'V'))) {
-        static const lib_u32 divisor = 2u;
-
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EAX, 4u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EDX, 0u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, divisor);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &divisor,
-            sizeof(divisor));
-    }
-    if (status == LIB_STATUS_OK && key_id[5] == 'B' && key_id[6] == 'S' &&
-        (key_id[7] == 'F' || key_id[7] == 'R')) {
-        static const lib_u32 scanned_value = 2u;
-
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, scanned_value);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &scanned_value,
-            sizeof(scanned_value));
-    }
-    if (status == LIB_STATUS_OK && key_id[5] == 'S' && key_id[6] == 'H' &&
-        key_id[7] == 'L' && (key_id[8] == 'D' || key_id[8] == 'R')) {
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, 1u);
-    }
-    if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id,
-            "I386-IN-") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-OUT-") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-STRING-INS") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-STRING-OUTS") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-REP-INS") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-REP-OUTS"))) {
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EDX, 0x00e0u);
-    }
-    if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id,
-            "I386-STRING-") || timing_80386_manifest_key_has_prefix(key_id,
-            "I386-REP-"))) {
-        static const lib_u32 string_input = 0x11223344u;
-
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ESI, 0x1000u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EDI, 0x1100u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, timing_80386_manifest_key_has_prefix(
-            key_id, "I386-REP-") ? 1u : 0u);
-        if (timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_ECX, 0u);
-        }
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &string_input,
-            sizeof(string_input));
-        if (status == LIB_STATUS_OK && (timing_80386_manifest_key_has_prefix(key_id,
-                "I386-REP-CMPS-REPE") || timing_80386_manifest_key_has_prefix(key_id,
-                "I386-REP-SCAS-"))) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1100u, &string_input,
-                sizeof(string_input));
-        }
-        if (timing_80386_manifest_key_has_prefix(key_id, "I386-REP-SCAS-REPE")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_EAX, string_input);
-        }
-    }
+    if (status == LIB_STATUS_OK) status = timing_80386_manifest_prepare_recipe_machine(
+        machine, key_id, program, program_bytes, LIB_FALSE);
     if (status == LIB_STATUS_OK && timing_80386_manifest_key_has_prefix(key_id,
             "I386-JCC-")) {
         lib_u32 flags = 0u;
@@ -1721,7 +1625,7 @@ static lib_i32 timing_80386_manifest_run_s4_repeat_continuation(
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
     if (status == LIB_STATUS_OK) status = timing_80386_manifest_prepare_recipe_machine(
-        machine, key_id, program, program_bytes);
+        machine, key_id, program, program_bytes, LIB_TRUE);
     if (status == LIB_STATUS_OK && timing_80386_manifest_key_is_s5_real_control(key_id)) {
         const lib_u16 return_frame[] = { 0xfff5u, 0xf000u, 0x0002u };
         const lib_u16 handler[] = { 0xfff5u, 0xf000u };
