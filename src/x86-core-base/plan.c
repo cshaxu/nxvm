@@ -7,6 +7,8 @@ lib_bool x86_core_plan_valid(const x86_core_plan *plan)
         return LIB_FALSE;
     if ((plan->ports.transfer == LIB_NULL) != (plan->ports.complete == LIB_NULL))
         return LIB_FALSE;
+    if ((plan->devices.interrupt_pending == LIB_NULL) !=
+        (plan->devices.acknowledge_interrupt == LIB_NULL)) return LIB_FALSE;
     for (lib_size index = 0u; index < plan->count; ++index) {
         const x86_core_region *region = &plan->regions[index];
         if (region->address < end || region->bytes == 0u || region->backing == 0u ||

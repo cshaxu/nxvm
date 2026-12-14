@@ -14,6 +14,13 @@ typedef struct x86_core_region {
     lib_bool writable;
 } x86_core_region;
 
+typedef struct x86_core_devices {
+    lib_status (*memory)(void *owner, lib_u32 address, lib_u8 bytes,
+        lib_bool write, lib_u8 *data);
+    lib_bool (*interrupt_pending)(void *owner);
+    lib_status (*acknowledge_interrupt)(void *owner, lib_u8 *vector);
+} x86_core_devices;
+
 typedef struct x86_core_plan {
     const x86_core_region *regions;
     lib_size count;
@@ -21,11 +28,14 @@ typedef struct x86_core_plan {
     lib_u16 ip;
     void *owner;
     x86_core_port_bus ports;
+    x86_core_devices devices;
 } x86_core_plan;
 
 typedef enum x86_core_exit {
     X86_CORE_EXIT_HALT,
-    X86_CORE_EXIT_CANCELLED
+    X86_CORE_EXIT_CANCELLED,
+    X86_CORE_EXIT_TRANSFER,
+    X86_CORE_EXIT_INTERRUPT_WINDOW
 } x86_core_exit;
 
 lib_bool x86_core_plan_valid(const x86_core_plan *plan);
@@ -38,7 +48,14 @@ lib_bool x86_core_plan_valid(const x86_core_plan *plan);
 lib_status x86_core_executor_create(const x86_core_plan *plan,
     x86_core_executor **out);
 lib_status x86_core_executor_reset(x86_core_executor *executor);
-/* Run until exit or failure. Only cancel may overlap run. A kick does not
+/* Replace pages while outside run. The same backing lifetime applies
+ * as at creation. A failed native update requires reset and remapping. */
+lib_status x86_core_executor_map(x86_core_executor *executor,
+    const x86_core_region *region);
+/* Return after each serviced instruction so the owner can advance devices.
+ * An interrupt window permits a fresh pending check at the next entry.
+ * Do not resume HLT until a wake source exists. Errors require reset.
+ * Only cancel may overlap run. A kick does not
  * prove that the worker has stopped. Join the caller before destruction. */
 lib_status x86_core_executor_run(x86_core_executor *executor,
     x86_core_exit *out);
