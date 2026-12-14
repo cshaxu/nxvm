@@ -1,7 +1,7 @@
 #include "app-myraidenii/core/cop.h"
 #include "app-myraidenii/core/video.h"
 #include "lib/types/math.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #define MYRAIDENII_CORE_COP_PI 3.14159265358979323846
 

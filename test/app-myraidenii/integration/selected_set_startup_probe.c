@@ -5,7 +5,7 @@
 #include "app-myraidenii/core/video.h"
 #include "app-myraidenii/machine/configuration_interface.h"
 #include "app-myraidenii/machine/driver_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #define MYRAIDENII_STARTUP_DEFAULT_INSTRUCTION_BUDGET 2000000u
 #define MYRAIDENII_STARTUP_MAXIMUM_INSTRUCTION_BUDGET 100000000u

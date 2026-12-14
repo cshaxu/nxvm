@@ -2,7 +2,7 @@
 #define MYRAIDENII_CORE_COP_H
 
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 typedef struct myraidenii_core_cop myraidenii_core_cop;
 typedef struct myraidenii_core_video myraidenii_core_video;

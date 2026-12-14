@@ -5,7 +5,7 @@
 #include "app-myraidenii/core/audio_interface.h"
 #include "app-myraidenii/core/cop.h"
 #include "app-myraidenii/core/graphics_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #ifdef __cplusplus
 extern "C" {
