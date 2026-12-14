@@ -1252,22 +1252,30 @@ static lib_i32 x86_core_cpu_source_timing_primary_shape(
     }
 }
 
-/* Table 2-9 gives the immediate-IMUL rows as ranges.  S1 chose their fixed
- * midpoints, so neither the ModR/M form nor an external model may select an
- * endpoint or constrained value. */
-static lib_i32 x86_core_cpu_80186_immediate_imul_midpoint_cost(
-    lib_u8 opcode, lib_u64 *out_ticks)
+/* Group 3 memory costs include EA. Immediate IMUL uses the fixed
+ * midpoints of Table 2-9 for both register and memory operands. */
+static lib_i32 x86_core_cpu_80186_dynamic_cost(lib_u8 opcode,
+    const x86_core_cpu_primary_timing_shape *shape, lib_u64 *out_ticks)
 {
-    if (out_ticks == LIB_NULL) return 0;
-    if (opcode == 0x6bu) {
-        *out_ticks = 24u;
+    switch (shape->form) {
+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_MUL:
+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:
+        *out_ticks = shape->word ? 36u : 27u;
+        break;
+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:
+        *out_ticks = shape->word ? 38u : 29u;
+        break;
+    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:
+        *out_ticks = shape->word ? 57u : 48u;
+        break;
+    case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:
+        *out_ticks = opcode == 0x6bu ? 24u : 31u;
         return 1;
+    default:
+        return 0;
     }
-    if (opcode == 0x69u) {
-        *out_ticks = 31u;
-        return 1;
-    }
-    return 0;
+    if (shape->memory) *out_ticks += 6u;
+    return 1;
 }
 
 /* L2-86BOX-8086-G3 is an independently written, operand-sensitive model.
@@ -1381,85 +1389,6 @@ static lib_u64 x86_core_cpu_8086_group3_model_cost(
         return 0u;
     }
     return x86_core_cpu_8086_group3_bound(minimum, maximum, minimum + work);
-}
-
-/* The 8086 entries retain their source-manual memory additions.  The selected
- * 80186 reference model already includes effective-address time; Table 1-16
- * still supplies its independent odd-word and segment-prefix terms. */
-lib_i32 x86_core_cpu_l2_dynamic_arithmetic_model_cost(
-    x86_core_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
-{
-    const t_cpuins_data *data;
-    x86_core_cpu_primary_timing_shape shape;
-    lib_u8 opcode;
-    lib_u64 ticks;
-    lib_i32 segment_override;
-    lib_i32 lock_prefix;
-
-    if (context == LIB_NULL || out_ticks == LIB_NULL ||
-        (context->cpu_profile != X86_CORE_CPU_PROFILE_8086 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_8088 &&
-            context->cpu_profile != X86_CORE_CPU_PROFILE_80186)) {
-        return 0;
-    }
-    data = &context->instructions->data;
-    if (prefixes >= data->oplen ||
-        !x86_core_cpu_source_timing_primary_shape(data, prefixes, &shape)) {
-        return 0;
-    }
-    segment_override = x86_core_cpu_8086_timing_has_segment_override(data,
-        prefixes);
-    lock_prefix = x86_core_cpu_instruction_has_lock_prefix(data, prefixes);
-    if (prefixes != 0u && !segment_override && !lock_prefix) return 0;
-    opcode = data->opcodes[prefixes];
-
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_8086 ||
-        context->cpu_profile == X86_CORE_CPU_PROFILE_8088) {
-        ticks = x86_core_cpu_8086_group3_model_cost(shape.form, shape.word,
-            shape.memory, data->opr1, data->opr2);
-        if (ticks == 0u) return 0;
-        if (shape.memory) {
-            ticks += x86_core_cpu_8086_timing_effective_address(data, prefixes);
-            if (shape.word) ticks += context->cpu_profile ==
-                X86_CORE_CPU_PROFILE_8088 ? X86_CORE_CPU_8086_ODD_WORD_TICKS :
-                x86_core_cpu_8086_timing_odd_word(data);
-            if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
-        }
-        context->timing_result.form_id = (lib_u32)shape.form;
-        *out_ticks = ticks;
-        return 1;
-    }
-
-    switch (shape.form) {
-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_MUL:
-        if (!shape.memory) ticks = shape.word ? 36u : 27u;
-        else ticks = shape.word ? 42u : 33u;
-        break;
-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:
-        if (!shape.memory) ticks = shape.word ? 36u : 27u;
-        else ticks = shape.word ? 42u : 33u;
-        break;
-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:
-        if (!shape.memory) ticks = shape.word ? 38u : 29u;
-        else ticks = shape.word ? 44u : 35u;
-        break;
-    case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:
-        if (!shape.memory) ticks = shape.word ? 57u : 48u;
-        else ticks = shape.word ? 63u : 54u;
-        break;
-    case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:
-        if (!x86_core_cpu_80186_immediate_imul_midpoint_cost(opcode,
-            &ticks)) return 0;
-        break;
-    default:
-        return 0;
-    }
-    if (shape.memory) {
-        if (shape.word) ticks += x86_core_cpu_8086_timing_odd_word(data);
-        if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
-    }
-    *out_ticks = ticks;
-    return 1;
 }
 
 static lib_i32 x86_core_cpu_control_stack_short_branch_taken(
@@ -2156,8 +2085,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:
         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:
         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:
-        case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:
-            return 0;
+            ticks = x86_core_cpu_8086_group3_model_cost(shape.form, shape.word,
+                shape.memory, data->opr1, data->opr2);
+            if (ticks == 0u) return 0;
+            context->timing_result.retirement_origin =
+                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
+            break;
         default:
             return 0;
         }
@@ -2246,14 +2179,11 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
         case X86_CORE_CPU_SOURCE_TIMING_GROUP3_NEG:
             ticks = 3u;
             break;
-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_MUL:
-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IMUL:
-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_DIV:
-        case X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV:
-        case X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:
-            return 0;
         default:
-            return 0;
+            if (!x86_core_cpu_80186_dynamic_cost(opcode, &shape, &ticks)) return 0;
+            context->timing_result.retirement_origin =
+                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
+            break;
         }
         /* Table 2-9 excludes EA work but assumes even word transfers.
          * Table 1-16 supplies the independent odd-word and segment terms. */
@@ -2261,6 +2191,12 @@ lib_i32 x86_core_cpu_primary_source_instruction_cost(
             ticks += (lib_u64)transfers *
                 x86_core_cpu_8086_timing_odd_word(data);
             if (segment_override) ticks += X86_CORE_CPU_8086_SEGMENT_OVERRIDE_TICKS;
+        }
+        /* Dynamic 80186 timing carries no primary ledger form. */
+        if (context->timing_result.retirement_origin ==
+                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) {
+            *out_ticks = ticks;
+            return 1;
         }
         break;
     case X86_CORE_CPU_PROFILE_80286:

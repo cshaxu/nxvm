@@ -105,12 +105,8 @@ static lib_i32 x86_core_cpu_timing_try(x86_core_cpu_execution_context *context,
         X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
     if (evaluate == LIB_NULL || !evaluate(context, ticks, prefixes)) return 0;
     if (context->timing_result.retirement_origin ==
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL ||
-        context->timing_result.retirement_origin ==
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) {
-        origin = context->timing_result.retirement_origin;
-    }
-    context->timing_result.retirement_origin = origin;
+            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)
+        context->timing_result.retirement_origin = origin;
     return 1;
 }
 
@@ -638,13 +634,8 @@ static lib_i32 x86_core_cpu_timing_select_integer(
     if (x86_core_cpu_timing_try(context, ticks,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO,
             x86_core_cpu_string_io_source_instruction_cost, prefixes)) return 1;
-    if (uses_386_ledger) {
-        if (x86_core_cpu_timing_select_386_specialized(context, ticks, prefixes)) return 1;
-    } else if ((profile == X86_CORE_CPU_PROFILE_8086 || profile == X86_CORE_CPU_PROFILE_8088 ||
-                profile == X86_CORE_CPU_PROFILE_80186 || profile == X86_CORE_CPU_PROFILE_80286) &&
-        x86_core_cpu_timing_try(context, ticks,
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC,
-            x86_core_cpu_l2_dynamic_arithmetic_model_cost, prefixes)) return 1;
+    if (uses_386_ledger &&
+        x86_core_cpu_timing_select_386_specialized(context, ticks, prefixes)) return 1;
 
     if (x86_core_cpu_timing_try(context, ticks,
             X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,

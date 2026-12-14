@@ -19,8 +19,6 @@ lib_i32 x86_core_cpu_string_io_source_instruction_cost(x86_core_cpu_execution_co
     lib_u64 *out_ticks, lib_u32 prefixes);
 lib_i32 x86_core_cpu_80386_dynamic_multiply_cost(x86_core_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes);
-lib_i32 x86_core_cpu_l2_dynamic_arithmetic_model_cost(x86_core_cpu_execution_context *context,
-    lib_u64 *out_ticks, lib_u32 prefixes);
 lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(x86_core_cpu_execution_context *context,
     lib_u64 *out_ticks, lib_u32 prefixes);
 lib_i32 x86_core_cpu_80386_privileged_source_instruction_cost(x86_core_cpu_execution_context *context,
