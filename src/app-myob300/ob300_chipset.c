@@ -1,6 +1,6 @@
 #include "app-myob300/ob300_chipset.h"
-#include "x86-core/machine/machine_interface.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 #define MYOB300_CHIPSET_SUPPLY_SAMPLE_PORT 0xb4u
 #define MYOB300_CHIPSET_REFERENCE_SAMPLE_PORT 0xb6u

@@ -22,7 +22,7 @@ foreach(source IN LISTS debugger_sources)
     endforeach()
 endforeach()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/debug_interface.h" contract)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/debug_interface.h" contract)
 foreach(required "x86_core_machine_debug_capture_instruction_observation"
         "x86_core_machine_debug_read_register" "x86_core_machine_debug_patch_registers"
         "x86_core_machine_debug_read_linear" "x86_core_machine_debug_write_linear"

@@ -1,7 +1,7 @@
 #ifndef MYPC110_ES488_H
 #define MYPC110_ES488_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 

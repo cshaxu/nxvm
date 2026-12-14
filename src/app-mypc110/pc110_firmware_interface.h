@@ -2,8 +2,8 @@
 #define MYPC110_FIRMWARE_INTERFACE_H
 
 #include "lib/types/types_interface.h"
-#include "x86-core/chips/vl82c420/vl82c420_interface.h"
-#include "x86-core/machine/firmware_interface.h"
+#include "x86-nxvm/chips/vl82c420/vl82c420_interface.h"
+#include "x86-core-base/machine/firmware_interface.h"
 #include "x86-nxvm/board-base/board_profile_interface.h"
 
 #define MYPC110_FIRMWARE_BYTES (256u * 1024u)

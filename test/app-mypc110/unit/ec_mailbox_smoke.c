@@ -1,5 +1,5 @@
 #include "app-mypc110/pc110_ec_mailbox_interface.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 
 static lib_bool advance_guest(x86_core_machine *machine)
 {

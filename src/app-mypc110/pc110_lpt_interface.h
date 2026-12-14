@@ -1,7 +1,7 @@
 #ifndef MYPC110_LPT_INTERFACE_H
 #define MYPC110_LPT_INTERFACE_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 typedef struct mypc110_lpt {
     lib_u8 control;

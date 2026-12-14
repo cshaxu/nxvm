@@ -2,10 +2,10 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-set(instruction_timing_source "${PROJECT_SOURCE_DIR}/src/x86-core/cpu/cpu_instructions.c")
-set(instruction_timing_machine "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.c")
-set(instruction_timing_timing_model "${PROJECT_SOURCE_DIR}/src/x86-core/cpu/cpu_timing_model.c")
-set(instruction_timing_timing "${PROJECT_SOURCE_DIR}/src/x86-core/cpu/cpu_timing.c")
+set(instruction_timing_source "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/cpu_instructions.c")
+set(instruction_timing_machine "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c")
+set(instruction_timing_timing_model "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/cpu_timing_model.c")
+set(instruction_timing_timing "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/cpu_timing.c")
 set(instruction_timing_inventory
     "${PROJECT_SOURCE_DIR}/docs/nxvm/etc/evidence/t359-s1-four-profile-instruction-timing-inventory.md")
 set(instruction_timing_s2_ledger

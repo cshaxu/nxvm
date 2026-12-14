@@ -2,12 +2,12 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.c" machine_lifecycle_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_scheduler.c" machine_scheduler_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" machine_lifecycle_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" machine_scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c" board_advance_source)
 set(machine_source "${machine_lifecycle_source}${machine_scheduler_source}${board_advance_source}")
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/clock.c" clock_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/execution_provider_interface.h"
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/clock.c" clock_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/execution_provider_interface.h"
     provider_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/lifecycle.c"
     lifecycle_source)

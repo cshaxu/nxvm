@@ -2,7 +2,7 @@
 #define MYDESKPRO386_D4_MEMORY_H
 #include "lib/types/types_interface.h"
 #include "app-mydeskpro386/d4_memory_interface.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 typedef void (*mydeskpro386_d4_iochk_output)(void *context, lib_bool asserted);
 

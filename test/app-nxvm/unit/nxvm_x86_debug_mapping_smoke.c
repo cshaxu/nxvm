@@ -2,7 +2,7 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include "x86-debug/product/protocol_interface.h"
 #include "x86-nxvm/machine/lifecycle.h"
 #include "x86-nxvm/machine/debug_adapter.h"

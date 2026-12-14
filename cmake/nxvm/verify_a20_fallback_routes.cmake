@@ -5,8 +5,8 @@ endif()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/kbc.c" kbc)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/kbc.h" kbc_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.c" machine)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/memory_interface.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" machine)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
 
 foreach(forbidden "flagA20" "t_ram" "connect.memory")
     string(FIND "${kbc}${kbc_header}" "${forbidden}" position)
@@ -52,8 +52,8 @@ foreach(required "attachment->connect.set_a20"
     endif()
 endforeach()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/memory.c" memory)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/memory_interface.h" memory_contract)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory.c" memory)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_interface.h" memory_contract)
 if("${memory}${memory_contract}${machine}${core}" MATCHES
    "flagA20|a20_wrap_policy|CORE_MACHINE_(BOARD_)?A20_WRAP_|VRAM_BIT_A20")
     message(FATAL_ERROR "Neutral address decoder retains PC A20 policy")

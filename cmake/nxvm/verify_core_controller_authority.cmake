@@ -13,7 +13,7 @@ if(product_build MATCHES "src/app-nxvm/devices/")
 endif()
 
 set(machine_source "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c")
-set(machine_lifecycle_source "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.c")
+set(machine_lifecycle_source "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c")
 set(machine_plan_source "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_plan.c")
 set(profile_plan_source "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/pc_at_preparation.c")
 set(composition_source "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/machine.c")
@@ -25,7 +25,7 @@ foreach(source IN ITEMS "${machine_source}" "${machine_lifecycle_source}" "${mac
 endforeach()
 
 file(READ "${machine_source}" machine_board_text)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_interface.h" neutral_contract)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_interface.h" neutral_contract)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_interface.h" board_contract)
 foreach(forbidden IN ITEMS "machine_board_interface.h" "controller_interface.h"
     "display_interface.h" "pic_bus_interface.h" "fdc_observation_interface.h"
@@ -83,7 +83,7 @@ list(LENGTH input_guards input_guard_count)
 if(input_guard EQUAL -1 OR NOT input_guard_count EQUAL 4)
     message(FATAL_ERROR "Board mutation eligibility must use the sole public Core guard")
 endif()
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_scheduler.c" scheduler_text)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_text)
 foreach(signal IN ITEMS cpu dma)
     set(definition "lib_status x86_core_machine_set_${signal}_bus_ready(")
     string(FIND "${machine_board_text}" "${definition}" board_ready)
@@ -92,7 +92,7 @@ foreach(signal IN ITEMS cpu dma)
         message(FATAL_ERROR "Bus READY operation must belong to the neutral scheduler: ${signal}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_firmware.c" firmware_text)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_firmware.c" firmware_text)
 string(FIND "${machine_board_text}" "lib_status x86_core_machine_bind_firmware_provider(" board_bind)
 string(FIND "${firmware_text}" "lib_status x86_core_machine_bind_firmware_provider(" core_bind)
 if(NOT board_bind EQUAL -1 OR core_bind EQUAL -1)
@@ -116,21 +116,22 @@ file(GLOB_RECURSE nxvm_signal_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
-    "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-xt/*.c")
 foreach(source IN LISTS nxvm_signal_sources)
     file(READ "${source}" source_text)
     if(source MATCHES "/src/(app-(nxvm|my5160|my5170|mydeskpro386)|x86-nxvm/board-(base|at|xt))/" AND
-       source_text MATCHES "#[ \t]*include[ \t]*[<\"]x86-core/machine/(machine|memory|port|transaction|timeline)\\.h[>\"]")
+       source_text MATCHES "#[ \t]*include[ \t]*[<\"]x86-core-soft/machine/(machine|memory|port|transaction|timeline)\\.h[>\"]")
         message(FATAL_ERROR "Board source imports private Core layout: ${source}")
     endif()
     if(source MATCHES "/board-base/(board[^/]*|machine_board[^/]*|machine_plan|machine_display)\\.c$" AND
        source_text MATCHES "->[ \t]*elapsed_ticks")
         message(FATAL_ERROR "Board must receive copied Core time: ${source}")
     endif()
-    if(NOT source MATCHES "/x86-core/machine/port\\.c$" AND
+    if(NOT source MATCHES "/x86-core-soft/machine/port\\.c$" AND
        source_text MATCHES "x86_core_machine_port_read[ \t\r\n]*\\(")
         message(FATAL_ERROR "Production port reads require explicit Core time: ${source}")
     endif()
@@ -145,7 +146,7 @@ foreach(source IN LISTS nxvm_signal_sources)
        source_text MATCHES "->[ \t]*(timing_declarations|timing_declarations_copied)")
         message(FATAL_ERROR "PC qualification state outside Board-Base ownership: ${source}")
     endif()
-    if(NOT source MATCHES "/x86-core/machine/(machine_firmware|memory_interface|rom_mapping_interface)\\.c$")
+    if(NOT source MATCHES "/x86-core-soft/machine/(machine_firmware|memory_interface|rom_mapping_interface)\\.c$")
         foreach(forbidden IN ITEMS "machine->immutable_rom" "machine->firmware_provider"
             "machine->firmware_context" "machine->firmware_operation_active"
             "x86_core_machine_rollback_immutable_rom_mappings(")
@@ -156,14 +157,14 @@ foreach(source IN LISTS nxvm_signal_sources)
         endforeach()
     endif()
     if(source_text MATCHES "core_machine_port_(registration_begin|registration_status|rollback_registration)[ \t\r\n]*\\(" AND
-       NOT source MATCHES "/x86-core/machine/port(_interface)?\\.c$")
+       NOT source MATCHES "/x86-core-soft/machine/port(_interface)?\\.c$")
         message(FATAL_ERROR "Port registry construction must stay in its Core owner: ${source}")
     endif()
     if(source_text MATCHES "core_machine_cpu_(request_nmi|execution_request_reset)[ \t\r\n]*\\(")
         message(FATAL_ERROR "CPU signals must use the opaque Core boundary: ${source}")
     endif()
     if(source_text MATCHES "core_machine_memory_(register_mapping|enable_parity|release_parity)[ \t\r\n]*\\(" AND
-       NOT source MATCHES "/x86-core/machine/memory(_interface)?\\.c$")
+       NOT source MATCHES "/x86-core-soft/machine/memory(_interface)?\\.c$")
         message(FATAL_ERROR "RAM construction must stay in its Core owner: ${source}")
     endif()
 endforeach()
@@ -177,9 +178,10 @@ foreach(forbidden IN ITEMS "const x86_nxvm_board_config *"
         message(FATAL_ERROR "Neutral constructor retains board input: ${forbidden}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.h" private_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/attachment_interface.h" attachment_contract)
-file(GLOB neutral_policy_sources "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.[ch]")
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" private_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/attachment_interface.h" attachment_contract)
+file(GLOB neutral_policy_sources "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.[ch]"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.[ch]")
 foreach(source IN LISTS neutral_policy_sources)
     file(READ "${source}" neutral_policy_text)
     if(neutral_policy_text MATCHES "timing_declarations|timing_qualified|x86_nxvm_board_timing_|X86_NXVM_BOARD_(TIMING_CAPABILITY|(DEFAULT|MINIMUM|MAXIMUM)_MEMORY_BYTES|TRACE_(PIT|PIC|RTC|KBC|VADP|FDC|HDC)_)|core_machine_board_timing_|CORE_MACHINE_(BOARD_)?TIMING_CAPABILITY|CORE_MACHINE_(BOARD_)?(DEFAULT|MINIMUM|MAXIMUM)_MEMORY_BYTES|CORE_MACHINE_(BOARD_)?TRACE_(PIT|PIC|RTC|KBC|VADP|FDC|HDC)_")
@@ -321,7 +323,7 @@ if(neutral_contract MATCHES "test_allocation|create_with_test_|machine_board_sta
     message(FATAL_ERROR "Neutral production contract exposes test or board layout")
 endif()
 foreach(board_source IN ITEMS "${machine_board_text}" "${board_state}")
-    if(board_source MATCHES "#include[ \t]+\"(app-nxvm/devices|x86-nxvm/x86|x86-core/machine)/(machine|memory|port)\\.h\"" OR
+    if(board_source MATCHES "#include[ \t]+\"(app-nxvm/devices|x86-nxvm/x86|x86-core-soft/machine)/(machine|memory|port)\\.h\"" OR
        board_source MATCHES "core_machine_(neutral_create_with_test_allocation|create_internal|create_with_test_[a-z_]+)\\(")
         message(FATAL_ERROR "Production board construction borrows private Core/test layout")
     endif()

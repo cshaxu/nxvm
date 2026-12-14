@@ -2,8 +2,8 @@
 #include "app-myob300/ob300_chipset.h"
 #include "app-myob300/ob300_display.h"
 #include "app-myob300/ob300_mouse.h"
-#include "x86-core/machine/attachment_interface.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/attachment_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 #define MYOB300_CPU_CLOCK_HZ 20000000u
 #define MYOB300_RAM_BYTES 0x200000u

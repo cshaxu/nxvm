@@ -1,7 +1,7 @@
 #include "app-mypc110/pc110_config_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"
 #include "app-mypc110/pc110_inking_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #define MYPC110_CPU_POWER_MODE_PORT 0x0022u
 #define MYPC110_CPU_CONFIG_PORT 0x0023u

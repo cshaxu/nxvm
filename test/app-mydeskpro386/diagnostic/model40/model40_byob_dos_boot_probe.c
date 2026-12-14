@@ -6,7 +6,7 @@
 #include <ctype.h>
 #include <stdio.h>
 
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include <windows.h>
 #ifdef exception_code
 #undef exception_code
@@ -17,12 +17,12 @@
 #include "x86-nxvm/board-base/vadp.h"
 #include "x86-nxvm/chips/video/video.h"
 #include "test/x86-nxvm/board-base/composition/composition_fixture.h"
-#include "x86-core/machine/retirement_observation_interface.h"
-#include "x86-core/machine/trace_interface.h"
+#include "x86-core-base/machine/retirement_observation_interface.h"
+#include "x86-core-base/machine/trace_interface.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 #include "x86-nxvm/machine/control.h"
 #include "x86-nxvm/machine/lifecycle.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/waiting.h"
 

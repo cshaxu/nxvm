@@ -69,7 +69,7 @@ set(PROJECT_SHARED_CORPUS_TEST_TARGETS
     shared-x86-nxvm-tests
     x86-nxvm-product-tests
     x86-nxvm-timing-tests
-    x86-core-tests
+    x86-core-soft-tests
     x86-nxvm-board-tests)
 
 set(MYDESKPRO386_D4_TEST_SOURCES
@@ -321,7 +321,7 @@ target_link_libraries(vm-xt-5160-268-profile-smoke PRIVATE my5160-machine)
 
 
 
-add_library(model40-d4-prefetch-scheduler-test OBJECT src/x86-core/machine/machine_scheduler.c)
+add_library(model40-d4-prefetch-scheduler-test OBJECT src/x86-core-soft/machine/machine_scheduler.c)
 target_link_libraries(model40-d4-prefetch-scheduler-test PRIVATE x86-core-machine-observable)
 target_compile_definitions(model40-d4-prefetch-scheduler-test PRIVATE
     x86_core_cpu_execution_advance_prefetch_reservation=test_cpu_prefetch_grant)
@@ -365,32 +365,32 @@ target_link_libraries(model40-d4-port-assembly-smoke PRIVATE mydeskpro386-d4)
 
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(x86-core-machine-string-io-timing-smoke PRIVATE
+    target_compile_options(x86-core-soft-machine-string-io-timing-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(x86-core-machine-80386-secondary-integer-timing-smoke PRIVATE
+    target_compile_options(x86-core-soft-machine-80386-secondary-integer-timing-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(x86-core-machine-80386-privileged-timing-smoke PRIVATE
+    target_compile_options(x86-core-soft-machine-80386-privileged-timing-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(x86-core-machine-8086-instruction-timing-ledger-smoke PRIVATE
+    target_compile_options(x86-core-soft-machine-8086-instruction-timing-ledger-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(x86-core-machine-80186-instruction-timing-ledger-smoke PRIVATE
+    target_compile_options(x86-core-soft-machine-80186-instruction-timing-ledger-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(x86-core-machine-80386-protected-io-timing-smoke PRIVATE
+    target_compile_options(x86-core-soft-machine-80386-protected-io-timing-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 
@@ -488,7 +488,7 @@ add_executable(machine-task-switch32-paging-smoke
     test/x86-nxvm/board-base/composition/machine_task_switch32_paging_smoke.c)
 target_link_libraries(machine-task-switch32-paging-smoke PRIVATE mydeskpro386-d4)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(x86-core-machine-task-switch-cross-width-smoke PRIVATE
+    target_compile_options(x86-core-soft-machine-task-switch-cross-width-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(machine-task-switch32-paging-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -498,11 +498,11 @@ endif()
 # owners against the fixture adapter so their retained assertions observe the
 # latter only after the zero-retirement delivery boundary.
 foreach(target IN ITEMS
-    x86-core-machine-string-io-timing-smoke
+    x86-core-soft-machine-string-io-timing-smoke
     machine-protected-privilege-board-smoke
     core-machine-call-gate-privilege-entry-smoke
-    x86-core-machine-tss-iomap-port-authorization-smoke
-    x86-core-machine-task-switch-cross-width-smoke)
+    x86-core-soft-machine-tss-iomap-port-authorization-smoke
+    x86-core-soft-machine-task-switch-cross-width-smoke)
     target_compile_definitions(${target} PRIVATE
         CORE_MACHINE_TEST_CONTINUE_DELIVERED_FAULT=1)
 endforeach()
@@ -522,32 +522,32 @@ function(project_configure_strict_cpu_smokes)
 set(PROJECT_STRICT_CPU_SMOKE_INVENTORY
     "x86-nxvm-board-cli-sti-smoke|test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c"
     "machine-cli-sti-interrupt-smoke|test/x86-nxvm/board-base/machine_cli_sti_interrupt_smoke.c"
-    "x86-core-test-cpu-cpu_control_state|test/x86-core/cpu/cpu_control_state_smoke.c"
-    "x86-core-test-cpu-cpu_control_transfer_branch|test/x86-core/cpu/cpu_control_transfer_branch_smoke.c"
-    "x86-core-test-cpu-cpu_control_transfer_near|test/x86-core/cpu/cpu_control_transfer_near_smoke.c"
-    "x86-core-test-cpu-cpu_control_transfer_far|test/x86-core/cpu/cpu_control_transfer_far_smoke.c"
-    "x86-core-test-cpu-cpu_idt_privilege_entry|test/x86-core/cpu/cpu_idt_privilege_entry_smoke.c"
-    "x86-core-test-cpu-cpu_protected_far|test/x86-core/cpu/cpu_protected_far_smoke.c"
-    "x86-core-test-cpu-cpu_protected_data_access|test/x86-core/cpu/cpu_protected_data_access_smoke.c"
-    "x86-core-test-cpu-cpu_debug_state|test/x86-core/cpu/cpu_debug_state_smoke.c"
-    "x86-core-test-cpu-cpu_descriptor_table_register|test/x86-core/cpu/cpu_descriptor_table_register_smoke.c"
-    "x86-core-test-cpu-cpu_descriptor_system|test/x86-core/cpu/cpu_descriptor_system_smoke.c"
-    "x86-core-test-cpu-cpu_lar_lsl|test/x86-core/cpu/cpu_lar_lsl_smoke.c"
-    "x86-core-test-cpu-cpu_verr_verw|test/x86-core/cpu/cpu_verr_verw_smoke.c"
-    "x86-core-test-cpu-cpu_eflags_local|test/x86-core/cpu/cpu_eflags_local_smoke.c"
+    "x86-core-soft-test-cpu-cpu_control_state|test/x86-core-soft/cpu/cpu_control_state_smoke.c"
+    "x86-core-soft-test-cpu-cpu_control_transfer_branch|test/x86-core-soft/cpu/cpu_control_transfer_branch_smoke.c"
+    "x86-core-soft-test-cpu-cpu_control_transfer_near|test/x86-core-soft/cpu/cpu_control_transfer_near_smoke.c"
+    "x86-core-soft-test-cpu-cpu_control_transfer_far|test/x86-core-soft/cpu/cpu_control_transfer_far_smoke.c"
+    "x86-core-soft-test-cpu-cpu_idt_privilege_entry|test/x86-core-soft/cpu/cpu_idt_privilege_entry_smoke.c"
+    "x86-core-soft-test-cpu-cpu_protected_far|test/x86-core-soft/cpu/cpu_protected_far_smoke.c"
+    "x86-core-soft-test-cpu-cpu_protected_data_access|test/x86-core-soft/cpu/cpu_protected_data_access_smoke.c"
+    "x86-core-soft-test-cpu-cpu_debug_state|test/x86-core-soft/cpu/cpu_debug_state_smoke.c"
+    "x86-core-soft-test-cpu-cpu_descriptor_table_register|test/x86-core-soft/cpu/cpu_descriptor_table_register_smoke.c"
+    "x86-core-soft-test-cpu-cpu_descriptor_system|test/x86-core-soft/cpu/cpu_descriptor_system_smoke.c"
+    "x86-core-soft-test-cpu-cpu_lar_lsl|test/x86-core-soft/cpu/cpu_lar_lsl_smoke.c"
+    "x86-core-soft-test-cpu-cpu_verr_verw|test/x86-core-soft/cpu/cpu_verr_verw_smoke.c"
+    "x86-core-soft-test-cpu-cpu_eflags_local|test/x86-core-soft/cpu/cpu_eflags_local_smoke.c"
     "x86-nxvm-board-enter-leave-smoke|test/x86-nxvm/board-base/board_enter_leave_smoke.c"
-    "x86-core-machine-fpu-interface-smoke|test/x86-core/machine/machine_fpu_interface_smoke.c"
+    "x86-core-soft-machine-fpu-interface-smoke|test/x86-core-soft/machine/machine_fpu_interface_smoke.c"
     "core-machine-fs-gs-stack-smoke|test/x86-nxvm/board-base/composition/board_fs_gs_stack_smoke.c"
     "x86-nxvm-board-gpr-mov-smoke|test/x86-nxvm/board-base/board_gpr_mov_smoke.c"
     "x86-nxvm-board-gpr-push-pop-smoke|test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c"
     "x86-nxvm-board-hlt-smoke|test/x86-nxvm/board-base/board_hlt_profiles_smoke.c"
     "x86-nxvm-board-imul-immediate-smoke|test/x86-nxvm/board-base/board_imul_immediate_profiles_smoke.c"
-    "x86-core-test-cpu-cpu_outer_return|test/x86-core/cpu/cpu_outer_return_smoke.c"
-    "x86-core-test-cpu-cpu_task_switch16|test/x86-core/cpu/cpu_task_switch16_smoke.c"
-    "x86-core-test-cpu-cpu_task_switch32_decode|test/x86-core/cpu/cpu_task_switch32_decode_smoke.c"
-    "x86-core-test-cpu-cpu_task_switch32_state|test/x86-core/cpu/cpu_task_switch32_state_smoke.c"
+    "x86-core-soft-test-cpu-cpu_outer_return|test/x86-core-soft/cpu/cpu_outer_return_smoke.c"
+    "x86-core-soft-test-cpu-cpu_task_switch16|test/x86-core-soft/cpu/cpu_task_switch16_smoke.c"
+    "x86-core-soft-test-cpu-cpu_task_switch32_decode|test/x86-core-soft/cpu/cpu_task_switch32_decode_smoke.c"
+    "x86-core-soft-test-cpu-cpu_task_switch32_state|test/x86-core-soft/cpu/cpu_task_switch32_state_smoke.c"
     "x86-nxvm-board-iret-smoke|test/x86-nxvm/board-base/board_iret_profiles_smoke.c"
-    "x86-core-test-cpu-cpu_lgdt_lidt|test/x86-core/cpu/cpu_lgdt_lidt_smoke.c"
+    "x86-core-soft-test-cpu-cpu_lgdt_lidt|test/x86-core-soft/cpu/cpu_lgdt_lidt_smoke.c"
     "x86-nxvm-board-lea-smoke|test/x86-nxvm/board-base/board_lea_smoke.c"
     "x86-nxvm-board-legacy-sreg-stack-smoke|test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c"
     "x86-nxvm-board-les-lds-board-smoke|test/x86-nxvm/board-base/board_les_lds_board_smoke.c"
@@ -561,7 +561,7 @@ set(PROJECT_STRICT_CPU_SMOKE_INVENTORY
     "x86-nxvm-board-sign-extend-smoke|test/x86-nxvm/board-base/board_sign_extend_smoke.c"
     "x86-nxvm-board-software-int-smoke|test/x86-nxvm/board-base/board_software_int_profiles_smoke.c"
     "x86-nxvm-board-sreg-mov-smoke|test/x86-nxvm/board-base/board_sreg_mov_smoke.c"
-    "x86-core-test-cpu-cpu_sgdt_sidt|test/x86-core/cpu/cpu_sgdt_sidt_smoke.c"
+    "x86-core-soft-test-cpu-cpu_sgdt_sidt|test/x86-core-soft/cpu/cpu_sgdt_sidt_smoke.c"
     "machine-debug-state-board-smoke|test/x86-nxvm/board-base/machine_debug_state_board_smoke.c"
     "x86-nxvm-board-xchg-smoke|test/x86-nxvm/board-base/board_xchg_smoke.c")
 
@@ -628,7 +628,7 @@ file(GENERATE
 
 # The type-vocabulary verifier has one controlled support header.
 set(PROJECT_TEST_TYPE_VOCABULARY_SUPPORT_HEADERS
-    "test/x86-core/machine/debug_fixture.h")
+    "test/x86-core-soft/machine/debug_fixture.h")
 string(REPLACE ";" "\n" project_test_type_vocabulary_support_contents
     "${PROJECT_TEST_TYPE_VOCABULARY_SUPPORT_HEADERS}")
 file(GENERATE
@@ -671,20 +671,20 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(my5170-console-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-app-session-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-machine-initialization-atomicity-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-contract-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-contract-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-nxvm-board-instance-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-configuration-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-configuration-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(machine-port-ownership-board-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-nxvm-board-firmware-capability-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-nxvm-board-reset-rom-alias-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-stopped-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-memory-reconfigure-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-stopped-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-memory-reconfigure-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-nxvm-board-checked-memory-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-immutable-rom-mapping-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-entry-plan-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-trace-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-debug-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-immutable-rom-mapping-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-entry-plan-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-trace-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-debug-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 find_program(PROJECT_NODE_EXECUTABLE NAMES node)
@@ -1111,68 +1111,68 @@ set(PROJECT_UNIT_TEST_TARGETS
     vm-default-pc-at-rom-materialization-smoke
     vm-two-session-isolation-smoke
     vm-core-executor-storage-smoke
-    x86-core-machine-executor-run-smoke
+    x86-core-soft-machine-executor-run-smoke
     x86-nxvm-board-ram-create-smoke
     x86-nxvm-board-port-rollback-smoke
     x86-nxvm-board-provider-composition-smoke
-    x86-core-machine-entry-plan-smoke
+    x86-core-soft-machine-entry-plan-smoke
     x86-nxvm-board-arbitration-smoke
-    x86-core-machine-scheduler-smoke
+    x86-core-soft-machine-scheduler-smoke
     x86-nxvm-board-board-timing-qualification-smoke
     x86-nxvm-board-timing-checkpoint-smoke
     x86-nxvm-board-transaction-smoke
-    x86-core-machine-prefetch-locality-smoke
+    x86-core-soft-machine-prefetch-locality-smoke
     model40-d4-prefetch-locality-smoke
     model40-d4-refresh-deadline-smoke
     model40-d4-port-assembly-smoke
     core-machine-d4-refresh-hold-smoke
     x86-nxvm-board-competition-80386-smoke
-    x86-core-machine-transaction-lifecycle-smoke
-    x86-core-machine-rational-clock-smoke
+    x86-core-soft-machine-transaction-lifecycle-smoke
+    x86-core-soft-machine-rational-clock-smoke
     x86-nxvm-board-timeline-smoke
-    x86-core-machine-retirement-observation-smoke
+    x86-core-soft-machine-retirement-observation-smoke
     x86-nxvm-board-rtc-storage-smoke
     x86-nxvm-board-planar-parity-nmi-smoke
     x86-nxvm-board-input-display-smoke
-    x86-core-machine-real-mode-tick-smoke
-    x86-core-machine-instruction-timing-smoke
-    x86-core-machine-cpu-timing-preview-smoke
-    x86-core-machine-instruction-timing-ledger-smoke
+    x86-core-soft-machine-real-mode-tick-smoke
+    x86-core-soft-machine-instruction-timing-smoke
+    x86-core-soft-machine-cpu-timing-preview-smoke
+    x86-core-soft-machine-instruction-timing-ledger-smoke
     machine-fpu-irq-smoke
     machine-arithmetic-data-timing-smoke
     machine-control-stack-timing-smoke
-    x86-core-machine-string-io-timing-smoke
-    x86-core-machine-80386-secondary-integer-timing-smoke
-    x86-core-machine-80386-privileged-timing-smoke
-    x86-core-machine-8086-instruction-timing-ledger-smoke
-    x86-core-machine-80186-instruction-timing-ledger-smoke
+    x86-core-soft-machine-string-io-timing-smoke
+    x86-core-soft-machine-80386-secondary-integer-timing-smoke
+    x86-core-soft-machine-80386-privileged-timing-smoke
+    x86-core-soft-machine-8086-instruction-timing-ledger-smoke
+    x86-core-soft-machine-80186-instruction-timing-ledger-smoke
     machine-legacy-timing-normalization-smoke
-    x86-core-machine-80286-instruction-timing-ledger-smoke
-    x86-core-machine-80386-protected-io-timing-smoke
-    x86-core-machine-real-mode-corpus-smoke
-    x86-core-machine-real-mode-386-address-smoke
+    x86-core-soft-machine-80286-instruction-timing-ledger-smoke
+    x86-core-soft-machine-80386-protected-io-timing-smoke
+    x86-core-soft-machine-real-mode-corpus-smoke
+    x86-core-soft-machine-real-mode-386-address-smoke
     core-machine-operand-address-smoke
     x86-nxvm-board-prefix-attributes-smoke
     core-machine-legacy-lock-smoke
-    x86-core-test-cpu-cpu_legacy_lock
+    x86-core-soft-test-cpu-cpu_legacy_lock
     x86-nxvm-board-setcc-smoke
-    x86-core-test-cpu-cpu_setcc
+    x86-core-soft-test-cpu-cpu_setcc
     core-machine-movx-smoke
-    x86-core-test-cpu-cpu_movx
-    x86-core-test-cpu-cpu_lea
-    x86-core-test-cpu-cpu_prefix_attributes
-    x86-core-test-cpu-cpu_operand_address
-    x86-core-test-cpu-cpu_bit_scan
-    x86-core-test-cpu-cpu_double_shift
-    x86-core-test-cpu-cpu_imul2
+    x86-core-soft-test-cpu-cpu_movx
+    x86-core-soft-test-cpu-cpu_lea
+    x86-core-soft-test-cpu-cpu_prefix_attributes
+    x86-core-soft-test-cpu-cpu_operand_address
+    x86-core-soft-test-cpu-cpu_bit_scan
+    x86-core-soft-test-cpu-cpu_double_shift
+    x86-core-soft-test-cpu-cpu_imul2
     x86-nxvm-board-bit-test-smoke
-    x86-core-test-cpu-cpu_bit_test
+    x86-core-soft-test-cpu-cpu_bit_test
     x86-nxvm-board-inc-dec-first-group-board-smoke
     x86-nxvm-board-inc-dec-second-group-board-smoke
     x86-nxvm-board-inc-dec-final-group-board-smoke
     core-machine-legacy-alu-smoke
     x86-nxvm-board-rotate-smoke
-    x86-core-test-cpu-cpu_eflags_local
+    x86-core-soft-test-cpu-cpu_eflags_local
     x86-nxvm-board-direct-flags-board-smoke
     x86-nxvm-board-lahf-sahf-board-smoke
     x86-nxvm-board-pushf-popf-board-smoke
@@ -1181,11 +1181,11 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-hlt-smoke
     x86-nxvm-board-software-int-smoke
     x86-nxvm-board-iret-smoke
-    x86-core-test-cpu-cpu_outer_return
+    x86-core-soft-test-cpu-cpu_outer_return
     machine-outer-iret-pic-board-smoke
-    x86-core-test-cpu-cpu_task_switch16
-    x86-core-test-cpu-cpu_task_switch32_decode
-    x86-core-test-cpu-cpu_task_switch32_state
+    x86-core-soft-test-cpu-cpu_task_switch16
+    x86-core-soft-test-cpu-cpu_task_switch32_decode
+    x86-core-soft-test-cpu-cpu_task_switch32_state
     machine-task-switch16-pic-board-smoke
     core-machine-fs-gs-stack-smoke
     x86-nxvm-board-lss-lfs-lgs-smoke
@@ -1199,7 +1199,7 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-lea-smoke
     x86-nxvm-board-xchg-smoke
     x86-nxvm-board-sign-extend-smoke
-    x86-core-test-cpu-cpu_sign_extend
+    x86-core-soft-test-cpu-cpu_sign_extend
     x86-nxvm-board-moffs-smoke
     x86-nxvm-board-gpr-mov-smoke
     x86-nxvm-board-sreg-mov-smoke
@@ -1208,26 +1208,26 @@ set(PROJECT_UNIT_TEST_TARGETS
     machine-lods-board-smoke
     machine-scas-board-smoke
     machine-cmps-board-smoke
-    x86-core-test-cpu-cpu_port_strings
+    x86-core-soft-test-cpu-cpu_port_strings
     machine-port-strings-board-smoke
-    x86-core-test-cpu-cpu_port_io
+    x86-core-soft-test-cpu-cpu_port_io
     machine-port-io-board-smoke
-    x86-core-test-cpu-cpu_debug_state
+    x86-core-soft-test-cpu-cpu_debug_state
     machine-debug-state-board-smoke
     x86-nxvm-board-double-shift-smoke
     x86-nxvm-board-bit-scan-smoke
     x86-nxvm-board-imul2-smoke
     x86-nxvm-board-imul-immediate-smoke
-    x86-core-test-cpu-cpu_imul_immediate
-    x86-core-test-cpu-cpu_control_state
-    x86-core-test-cpu-cpu_control_transfer_branch
-    x86-core-test-cpu-cpu_control_transfer_near
-    x86-core-test-cpu-cpu_control_transfer_far
-    x86-core-test-cpu-cpu_idt_privilege_entry
+    x86-core-soft-test-cpu-cpu_imul_immediate
+    x86-core-soft-test-cpu-cpu_control_state
+    x86-core-soft-test-cpu-cpu_control_transfer_branch
+    x86-core-soft-test-cpu-cpu_control_transfer_near
+    x86-core-soft-test-cpu-cpu_control_transfer_far
+    x86-core-soft-test-cpu-cpu_idt_privilege_entry
     machine-idt-privilege-pic-board-smoke
     machine-control-state-board-smoke
-    x86-core-test-cpu-cpu_protected_far
-    x86-core-test-cpu-cpu_protected_data_access
+    x86-core-soft-test-cpu-cpu_protected_far
+    x86-core-soft-test-cpu-cpu_protected_data_access
     machine-protected-far-pic-board-smoke
     machine-protected-data-pic-board-smoke
     core-machine-protected-16-gate-smoke
@@ -1235,36 +1235,36 @@ set(PROJECT_UNIT_TEST_TARGETS
     core-machine-protected-16-outer-smoke
     core-machine-protected-16-outer-iret-smoke
     core-machine-protected-16-call-gate-smoke
-    x86-core-machine-descriptor-system-smoke
+    x86-core-soft-machine-descriptor-system-smoke
     machine-vm86-delivery-smoke
-    x86-core-machine-vm86-iret-smoke
+    x86-core-soft-machine-vm86-iret-smoke
     machine-interrupt-entry-smoke
-    x86-core-machine-real-mode-386-rep-cmps-smoke
+    x86-core-soft-machine-real-mode-386-rep-cmps-smoke
     core-machine-80286-protected-mode-smoke
-    x86-core-test-cpu-cpu_arpl
+    x86-core-soft-test-cpu-cpu_arpl
     machine-arpl-board-smoke
-    x86-core-test-cpu-cpu_bound
-    x86-core-test-cpu-cpu_descriptor_table_register
-    x86-core-test-cpu-cpu_descriptor_system
-    x86-core-test-cpu-cpu_lar_lsl
-    x86-core-test-cpu-cpu_verr_verw
-    x86-core-test-cpu-cpu_lgdt_lidt
-    x86-core-test-cpu-cpu_sgdt_sidt
+    x86-core-soft-test-cpu-cpu_bound
+    x86-core-soft-test-cpu-cpu_descriptor_table_register
+    x86-core-soft-test-cpu-cpu_descriptor_system
+    x86-core-soft-test-cpu-cpu_lar_lsl
+    x86-core-soft-test-cpu-cpu_verr_verw
+    x86-core-soft-test-cpu-cpu_lgdt_lidt
+    x86-core-soft-test-cpu-cpu_sgdt_sidt
     machine-table-register-board-smoke
     machine-bound-board-smoke
     core-machine-segment-selector-smoke
-    x86-core-machine-cpu-profile-gate-smoke
+    x86-core-soft-machine-cpu-profile-gate-smoke
     machine-protected-privilege-board-smoke
-    x86-core-machine-protected-iret-smoke
-    x86-core-machine-call-gate-smoke
+    x86-core-soft-machine-protected-iret-smoke
+    x86-core-soft-machine-call-gate-smoke
     core-machine-call-gate-privilege-entry-smoke
-    x86-core-machine-tss-iomap-port-authorization-smoke
-    x86-core-machine-task-switch-cross-width-smoke
+    x86-core-soft-machine-tss-iomap-port-authorization-smoke
+    x86-core-soft-machine-task-switch-cross-width-smoke
     machine-task-switch32-paging-smoke
-    x86-core-machine-80386-paging-smoke
+    x86-core-soft-machine-80386-paging-smoke
     machine-fpu-escape-smoke
-    x86-core-machine-fpu-interface-smoke
-    x86-core-machine-fpu-8087-smoke
+    x86-core-soft-machine-fpu-interface-smoke
+    x86-core-soft-machine-fpu-8087-smoke
     core-machine-real-exception-final-smoke
     core-machine-protected-ud-delivery-smoke
     core-machine-real-ud-delivery-smoke
@@ -1272,18 +1272,18 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-interrupt-return-composition-smoke
     machine-vm86-lgdt-lidt-smoke
     core-machine-cpu-fault-diagnostic-smoke
-    x86-core-machine-configuration-smoke
+    x86-core-soft-machine-configuration-smoke
     machine-port-ownership-board-smoke
     x86-nxvm-board-firmware-capability-smoke
     x86-nxvm-board-reset-rom-alias-smoke
-    x86-core-machine-memory-device-registration-smoke
-    x86-core-machine-ram-port-context-smoke
+    x86-core-soft-machine-memory-device-registration-smoke
+    x86-core-soft-machine-ram-port-context-smoke
     x86-nxvm-board-pit-divider-smoke
     x86-nxvm-board-pit-irq0-smoke
     x86-nxvm-board-auxiliary-pit-smoke
     core-machine-d4-platform-smoke
     core-machine-d4-memory-transaction-smoke
-    x86-core-machine-rom-route-transaction-smoke
+    x86-core-soft-machine-rom-route-transaction-smoke
     x86-nxvm-board-rtc-cmos-smoke
     x86-nxvm-board-pic-irq-lifecycle-smoke
     x86-nxvm-board-pic-command-priority-smoke
@@ -1307,7 +1307,7 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-compaq-hdc-machine-smoke
     x86-nxvm-board-controller-authority-smoke
     x86-nxvm-board-board-binding-identity-smoke
-    x86-core-machine-attachment-phases-smoke
+    x86-core-soft-machine-attachment-phases-smoke
     vm-kbc-aux-guest-smoke
     vm-keyboard-set1-mapper-smoke
     x86-nxvm-board-ega-external-port-smoke
@@ -1317,7 +1317,7 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-cga-640-port-smoke
     x86-nxvm-board-ega-sequencer-port-smoke
     x86-nxvm-board-ega-registration-transaction-smoke
-    x86-core-machine-memory-inspection-smoke
+    x86-core-soft-machine-memory-inspection-smoke
     x86-nxvm-board-ega-controller-port-smoke
     x86-nxvm-board-ega-planar-port-smoke
     x86-nxvm-board-compaq-cecg-contract-smoke
@@ -1327,13 +1327,13 @@ set(PROJECT_UNIT_TEST_TARGETS
     vm-cga-graphics-system-smoke
     vm-ega-controller-system-smoke
     vm-display-composition-smoke
-    x86-core-machine-stopped-lifecycle-smoke
+    x86-core-soft-machine-stopped-lifecycle-smoke
     x86-nxvm-board-cpu-pic-lifecycle-smoke
     x86-nxvm-board-cpu-reset-identity-smoke
-    x86-core-machine-memory-reconfigure-smoke
+    x86-core-soft-machine-memory-reconfigure-smoke
     x86-nxvm-board-checked-memory-smoke
-    x86-core-machine-immutable-rom-mapping-smoke
-    x86-core-machine-int-ivt-smoke
+    x86-core-soft-machine-immutable-rom-mapping-smoke
+    x86-core-soft-machine-int-ivt-smoke
     emulator-machine-smoke
     emulator-session-smoke
     emulator-ui-smoke
@@ -1391,9 +1391,9 @@ list(APPEND PROJECT_UNIT_TEST_TARGETS
     machine-80186-timing-manifest-runner
     machine-80286-timing-manifest-runner
     machine-80386-timing-manifest-runner
-    x86-core-inventory-80186
-    x86-core-inventory-80286
-    x86-core-inventory-80386)
+    x86-core-soft-inventory-80186
+    x86-core-soft-inventory-80286
+    x86-core-soft-inventory-80386)
 
 # The undefined-opcode verifier inventories actual unit sources, rather than a second hand-maintained
 # target list.  Every source that names a #UD producer/assertion must still
@@ -1401,21 +1401,21 @@ list(APPEND PROJECT_UNIT_TEST_TARGETS
 set(PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARGETS)
 
 list(APPEND PROJECT_UNIT_TEST_TARGETS
-    x86-core-machine-contract-smoke
-    x86-core-machine-lifecycle-smoke
-    x86-core-machine-neutral-link-smoke
-    x86-core-machine-trace-smoke
-    x86-core-machine-external-time-trace-smoke
+    x86-core-soft-machine-contract-smoke
+    x86-core-soft-machine-lifecycle-smoke
+    x86-core-soft-machine-neutral-link-smoke
+    x86-core-soft-machine-trace-smoke
+    x86-core-soft-machine-external-time-trace-smoke
     my5170-clock-contract-smoke
     x86-nxvm-board-plan-smoke
     vm-model40-rom-layout-smoke
     x86-nxvm-board-instance-smoke
     x86-nxvm-board-explicit-time-smoke
-    x86-core-machine-debug-smoke
-    x86-core-test-cpu-cpu_execution_fault_event
+    x86-core-soft-machine-debug-smoke
+    x86-core-soft-test-cpu-cpu_execution_fault_event
     vm-fdc-authority-smoke
     core-machine-cpu-fpu-profile-smoke
-    x86-core-test-cpu-cpu_execution_context
+    x86-core-soft-test-cpu-cpu_execution_context
     core-machine-cpu-fpu-profile-closure-smoke)
 
 # A real-mode #UD owner must not rely on an all-zero IVT entry.  The terminal
@@ -1425,24 +1425,24 @@ list(APPEND PROJECT_UNIT_TEST_TARGETS
 # inventoried owner has no one disposition.
 set(PROJECT_UNDEFINED_OPCODE_REAL_DELIVERY_TARGETS
     machine-debug-state-board-smoke
-    x86-core-machine-real-mode-corpus-smoke
+    x86-core-soft-machine-real-mode-corpus-smoke
     core-machine-real-ud-delivery-smoke
     )
 set(PROJECT_UNDEFINED_OPCODE_NO_REAL_NEGATIVE_TARGETS
-    x86-core-test-cpu-cpu_execution_fault_event
-    x86-core-test-cpu-cpu_descriptor_system
-    x86-core-test-cpu-cpu_lar_lsl
-    x86-core-test-cpu-cpu_verr_verw
+    x86-core-soft-test-cpu-cpu_execution_fault_event
+    x86-core-soft-test-cpu-cpu_descriptor_system
+    x86-core-soft-test-cpu-cpu_lar_lsl
+    x86-core-soft-test-cpu-cpu_verr_verw
     machine-fpu-escape-smoke
-    x86-core-test-cpu-cpu_control_state
-    x86-core-test-cpu-cpu_control_transfer_branch
-    x86-core-test-cpu-cpu_control_transfer_far
-    x86-core-test-cpu-cpu_debug_state
+    x86-core-soft-test-cpu-cpu_control_state
+    x86-core-soft-test-cpu-cpu_control_transfer_branch
+    x86-core-soft-test-cpu-cpu_control_transfer_far
+    x86-core-soft-test-cpu-cpu_debug_state
     core-machine-protected-16-gate-smoke
-    x86-core-test-cpu-cpu_protected_data_access
-    x86-core-test-cpu-cpu_protected_far
+    x86-core-soft-test-cpu-cpu_protected_data_access
+    x86-core-soft-test-cpu-cpu_protected_far
     core-machine-protected-ud-delivery-smoke
-    x86-core-machine-task-switch-cross-width-smoke
+    x86-core-soft-machine-task-switch-cross-width-smoke
     machine-vm86-delivery-smoke
     vm-dos-mem-fault-smoke)
 
@@ -1811,11 +1811,11 @@ function(project_add_ini_integration_test target session_file)
 endfunction()
 
 get_property(shared_core_test_names DIRECTORY "${PROJECT_SOURCE_DIR}/test/x86-nxvm" PROPERTY TESTS)
-get_property(shared_cpu_test_names DIRECTORY "${PROJECT_SOURCE_DIR}/test/x86-core" PROPERTY TESTS)
+get_property(shared_cpu_test_names DIRECTORY "${PROJECT_SOURCE_DIR}/test/x86-core-soft" PROPERTY TESTS)
 list(APPEND shared_core_test_names ${shared_cpu_test_names})
 get_directory_property(shared_cpu_test_targets
-    DIRECTORY "${PROJECT_SOURCE_DIR}/test/x86-core"
-    DEFINITION SHARED_X86_CORE_TEST_TARGETS)
+    DIRECTORY "${PROJECT_SOURCE_DIR}/test/x86-core-soft"
+    DEFINITION SHARED_X86_CORE_SOFT_TEST_TARGETS)
 set(shared_core_x86_test_targets ${X86_NXVM_X86_TEST_TARGETS})
 get_directory_property(shared_core_board_test_targets
     DIRECTORY "${PROJECT_SOURCE_DIR}/test/x86-nxvm"
@@ -2703,7 +2703,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-media-direct-readonly-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-full-pc-session-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-core-executor-storage-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(x86-core-machine-executor-run-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_compile_options(x86-core-soft-machine-executor-run-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-nxvm-board-cpu-pic-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-control-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
@@ -2835,7 +2835,7 @@ set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
     x86-ibmpc-product
     x86-nxvm-board-base
     x86-core-machine
-    x86-core-cpu
+    x86-core-soft-cpu
     emulator-machine
     x86-debug-xasm32
     x86-debug-product

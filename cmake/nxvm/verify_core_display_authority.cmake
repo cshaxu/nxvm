@@ -4,9 +4,9 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_plan.c" core_plan_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_display.c" core_display_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.h" machine_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" machine_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_state.h" board_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_scheduler.c" scheduler_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
 if(machine_header MATCHES "t_vadp[ \t]+\\*?[ \t]*shared_vadp;" OR
     NOT board_header MATCHES "t_vadp[ \t]+\\*shared_vadp;" OR
     scheduler_source MATCHES "board->shared_vadp")
@@ -15,7 +15,7 @@ endif()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/vadp.c" board_display_source)
 set(core_source "${core_plan_source}${core_display_source}${board_display_source}")
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_interface.h" core_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_interface.h" neutral_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_interface.h" neutral_header)
 foreach(operation IN ITEMS capture_display_snapshot observe_display_snapshot configure_display)
     foreach(source IN ITEMS core_display_source core_header)
         if(NOT "${${source}}" MATCHES
@@ -43,7 +43,9 @@ file(GLOB_RECURSE display_callers
     "${PROJECT_SOURCE_DIR}/test/app-my5170/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-my5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c" "${PROJECT_SOURCE_DIR}/test/app-mydeskpro386/*.c"
-    "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.c" "${PROJECT_SOURCE_DIR}/test/x86-core/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c" "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/test/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.c" "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/*.c" "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-at/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-xt/*.c" "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-xt/*.c")

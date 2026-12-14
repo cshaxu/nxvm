@@ -1,6 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 /* Same-owner white-box parity input; do not expose a public fault injector
  * or borrow the neutral Machine's private RAM/registry representation. */

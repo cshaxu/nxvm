@@ -2,16 +2,16 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.c" machine_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_scheduler.c"
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" machine_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c"
     scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_deadline.c"
     board_deadline_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c"
     board_advance_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/execution_provider_interface.h"
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/execution_provider_interface.h"
     execution_provider_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_interface.h"
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_interface.h"
     machine_interface_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/kbc.c" kbc_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/lifecycle.c"

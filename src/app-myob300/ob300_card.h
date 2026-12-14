@@ -2,7 +2,7 @@
 #define MYOB300_CARD_H
 
 #include "app-myob300/ob300_board_interface.h"
-#include "x86-core/machine/firmware_interface.h"
+#include "x86-core-base/machine/firmware_interface.h"
 
 #define MYOB300_CARD_BOOT_OFFSET 0x7f0000u
 #define MYOB300_CARD_RESET_OFFSET 0x7f8000u

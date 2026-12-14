@@ -1,5 +1,5 @@
 #include "app-mypc110/pc110_lpt_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 int main(void)
 {

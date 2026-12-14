@@ -19,13 +19,13 @@ set(project_cpu_fixture_lifecycle_wrapper_sources
     "test/x86-nxvm/board-base/board_iret_profiles_smoke.c"
     "test/x86-nxvm/board-base/board_software_int_profiles_smoke.c")
 set(project_cpu_fixture_lifecycle_neutral_core_sources
-    "test/x86-core/machine/machine_fpu_interface_smoke.c")
+    "test/x86-core-soft/machine/machine_fpu_interface_smoke.c")
 set(project_cpu_fixture_lifecycle_inherited_sources
     "test/x86-nxvm/board-base/machine_interrupt_entry_smoke.c"
     "test/x86-nxvm/board-base/machine_cli_sti_interrupt_smoke.c"
-    "test/x86-core/machine/machine_protected_iret_smoke.c")
+    "test/x86-core-soft/machine/machine_protected_iret_smoke.c")
 set(project_cpu_fixture_lifecycle_public_board_sources
-    "test/x86-core/machine/machine_protected_iret_smoke.c"
+    "test/x86-core-soft/machine/machine_protected_iret_smoke.c"
     "test/x86-nxvm/board-base/machine_interrupt_entry_smoke.c"
     "test/x86-nxvm/board-base/machine_cli_sti_interrupt_smoke.c"
     "test/x86-nxvm/board-base/machine_debug_state_board_smoke.c"
@@ -107,7 +107,7 @@ endforeach()
 
 function(project_cpu_fixture_lifecycle_source_path source out)
     if(source MATCHES "^cpu/")
-        set(path "${PROJECT_CPU_FIXTURE_LIFECYCLE_SOURCE_DIR}/test/x86-core/${source}")
+        set(path "${PROJECT_CPU_FIXTURE_LIFECYCLE_SOURCE_DIR}/test/x86-core-soft/${source}")
     else()
         set(path "${PROJECT_CPU_FIXTURE_LIFECYCLE_SOURCE_DIR}/${source}")
     endif()
@@ -121,7 +121,7 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     endif()
     file(READ "${path}" content)
     set(project_cpu_fixture_lifecycle_cpu_source "${source}")
-    string(REGEX REPLACE "^test/x86-core/" ""
+    string(REGEX REPLACE "^test/x86-core-soft/" ""
         project_cpu_fixture_lifecycle_cpu_source
         "${project_cpu_fixture_lifecycle_cpu_source}")
     if(source IN_LIST project_cpu_fixture_lifecycle_neutral_core_sources)
@@ -147,7 +147,7 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
             endif()
         else()
             set(project_cpu_fixture_lifecycle_constructor x86_nxvm_board_create)
-            if(source STREQUAL "test/x86-core/machine/machine_protected_iret_smoke.c")
+            if(source STREQUAL "test/x86-core-soft/machine/machine_protected_iret_smoke.c")
                 set(project_cpu_fixture_lifecycle_constructor x86_core_machine_neutral_create)
             endif()
             foreach(operation ${project_cpu_fixture_lifecycle_constructor} x86_core_machine_freeze_execution_providers

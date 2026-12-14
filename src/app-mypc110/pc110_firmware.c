@@ -1,7 +1,7 @@
 #include "app-mypc110/pc110_firmware_interface.h"
 #include "app-mypc110/pc110_config_interface.h"
 
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 #define MYPC110_FLASH_PHYSICAL_START 0x000e0000u
 #define MYPC110_RESET_PHYSICAL_START 0xffff0000u

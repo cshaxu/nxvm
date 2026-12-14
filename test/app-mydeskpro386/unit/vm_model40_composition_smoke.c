@@ -15,7 +15,7 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/board-at/kbc_interface.h"
 #include "../support/model40_session_assets.h"
-#include "x86-core/machine/clock_interface.h"
+#include "x86-core-base/machine/clock_interface.h"
 
 static lib_bool model40_clock_inputs_match(void)
 {

@@ -7,8 +7,8 @@
 #include <windows.h>
 #undef exception_code
 
-#include "x86-core/machine/debug_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 #include "x86-nxvm/machine/control.h"

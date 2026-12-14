@@ -4,8 +4,8 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/dma_bus.c" dma)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/dma_bus_interface.h" dma_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/memory_interface.c" core)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/memory_interface.h" core_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_interface.h" core_header)
 
 if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/devices/dma_bus.c" OR
    EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/devices/dma_bus.h")

@@ -9,8 +9,8 @@ set(cpu_files cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
     cpu_timing.c cpu_timing.h cpu_timing_model.c cpu_trace.h)
 set(cpu_negative_files ${cpu_files})
 list(REMOVE_ITEM cpu_negative_files cpu_trace.h)
-set(paths src/x86-nxvm/machine/machine.c src/x86-core/machine/machine.c
-    src/x86-core/machine/cpu_bus.c src/x86-nxvm/board-base/board_advance.c
+set(paths src/x86-nxvm/machine/machine.c src/x86-core-soft/machine/machine.c
+    src/x86-core-soft/machine/cpu_bus.c src/x86-nxvm/board-base/board_advance.c
     test/x86-nxvm/board-base/board_lea_smoke.c
     test/x86-nxvm/board-base/board_gpr_mov_smoke.c
     test/x86-nxvm/board-base/board_moffs_smoke.c
@@ -36,7 +36,7 @@ set(paths src/x86-nxvm/machine/machine.c src/x86-core/machine/machine.c
     test/x86-nxvm/board-base/composition/board_operand_address_smoke.c
     test/x86-nxvm/board-base/board_prefix_attributes_smoke.c)
 foreach(name IN LISTS cpu_files)
-    list(APPEND paths "src/x86-core/cpu/${name}")
+    list(APPEND paths "src/x86-core-soft/cpu/${name}")
 endforeach()
 foreach(path IN LISTS paths)
     get_filename_component(directory "${WORK}/${path}" DIRECTORY)
@@ -62,7 +62,7 @@ endif()
 # a reduction in the dependencies the gate must reject.
 set(cpu_negative_tokens t_ram t_port core_machine_transaction
     firmware_interrupt software_interrupt x86_nxvm_board_pic_scan_interrupt
-    "#include \"x86-core/machine/machine.h\""
+    "#include \"x86-core-soft/machine/machine.h\""
     "#include \"outer/cpu_bus.h\"")
 list(LENGTH cpu_negative_files cpu_negative_file_count)
 list(LENGTH cpu_negative_tokens cpu_negative_token_count)
@@ -73,7 +73,7 @@ math(EXPR cpu_negative_last "${cpu_negative_file_count} - 1")
 foreach(index RANGE 0 ${cpu_negative_last})
     list(GET cpu_negative_files ${index} name)
     list(GET cpu_negative_tokens ${index} token)
-    set(path "${WORK}/src/x86-core/cpu/${name}")
+    set(path "${WORK}/src/x86-core-soft/cpu/${name}")
     file(READ "${path}" original)
     if(token MATCHES "^#include")
         set(expected "CPU imports outside its neutral boundary")
@@ -93,13 +93,13 @@ foreach(index RANGE 0 ${cpu_negative_last})
 endforeach()
 message(STATUS "CPU bus boundary: baseline and eight orthogonal controls pass")
 
-set(path "${WORK}/src/x86-core/machine/cpu_bus.c")
+set(path "${WORK}/src/x86-core-soft/machine/cpu_bus.c")
 file(READ "${path}" original)
 foreach(injection IN ITEMS "machine->executor_cpu.data.eax = 0\;"
         "machine->executor_cpu_instructions.data.except = 0\;"
         "machine->executor_cpu_execution.cpu = 0\;"
-        "#include \"x86-core/cpu/cpu.h\""
-        "#include \"x86-core/cpu/cpu_instructions.h\"")
+        "#include \"x86-core-soft/cpu/cpu.h\""
+        "#include \"x86-core-soft/cpu/cpu_instructions.h\"")
     if(injection MATCHES "^#include")
         set(expected "Board imports private CPU layout")
     else()
@@ -121,8 +121,8 @@ set(board_test_negative_files board_lea_smoke.c
     board_bit_test_smoke.c)
 set(board_test_negative_tokens "machine->executor_cpu.data.eax = 0\;"
     "#include \"support/machine_cpu_fixture.h\""
-    "#include \"x86-core/cpu/cpu.h\""
-    "#include \"x86-core/cpu/cpu_instructions.h\"")
+    "#include \"x86-core-soft/cpu/cpu.h\""
+    "#include \"x86-core-soft/cpu/cpu_instructions.h\"")
 set(board_test_negative_index 0)
 foreach(name IN LISTS board_test_negative_files)
     list(GET board_test_negative_tokens ${board_test_negative_index} injection)

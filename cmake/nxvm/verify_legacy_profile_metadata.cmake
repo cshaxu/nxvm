@@ -2,7 +2,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-set(legacy_profile_source "${PROJECT_SOURCE_DIR}/src/x86-core/cpu/cpu_instructions.c")
+set(legacy_profile_source "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/cpu_instructions.c")
 if(NOT EXISTS "${legacy_profile_source}")
     message(FATAL_ERROR "source is missing: ${legacy_profile_source}")
 endif()

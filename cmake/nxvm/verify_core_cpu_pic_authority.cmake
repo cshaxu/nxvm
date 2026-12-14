@@ -14,8 +14,8 @@ if(vm_cpu_pic_wiring)
         "VM machine retains CPU/PIC initialization wiring: ${vm_cpu_pic_wiring}")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.c" core_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/cpu_bus.c" bus_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" core_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c" bus_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c"
     board_source)
 string(FIND "${core_source}"
@@ -45,7 +45,7 @@ foreach(token IN ITEMS
 endforeach()
 foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
         cpu_timing.c cpu_timing.h cpu_timing_model.c cpu_trace.h)
-    file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/cpu/${cpu_file}" contents)
+    file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/${cpu_file}" contents)
     if(contents MATCHES "core_machine_pic_|x86_nxvm_board_pic_|shared_pic_|bind_pic|pic8259/")
         message(FATAL_ERROR "CPU retains a concrete PIC dependency: ${cpu_file}")
     endif()
@@ -62,7 +62,7 @@ foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions
            cpu_include MATCHES "[<\"]x86-core-base/(port|processor)_interface[.]h[>\"]$")
             continue()
         endif()
-        if(NOT cpu_include MATCHES "[<\"](lib/types/[^>\"]+|x86-core/fpu/fpu_interface\\.h|x86-core/cpu/cpu(_interface|_instructions|_timing|_trace)?\\.h)[>\"]$")
+        if(NOT cpu_include MATCHES "[<\"](lib/types/[^>\"]+|x86-core-soft/fpu/fpu_interface\\.h|x86-core-soft/cpu/cpu(_interface|_instructions|_timing|_trace)?\\.h)[>\"]$")
             message(FATAL_ERROR "CPU imports outside its neutral boundary: ${cpu_file}: ${cpu_include}")
         endif()
     endforeach()
@@ -93,15 +93,15 @@ file(GLOB_RECURSE board_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-xt/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-xt/*.h")
-list(APPEND board_sources "${PROJECT_SOURCE_DIR}/src/x86-core/machine/cpu_bus.c")
+list(APPEND board_sources "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c")
 foreach(board_source IN LISTS board_sources)
     file(READ "${board_source}" contents)
     if(contents MATCHES "executor_cpu(_instructions|_execution)?[ \t\r\n]*(\\.|->)[ \t\r\n]*[a-zA-Z_]")
         message(FATAL_ERROR "Board bypasses copied CPU operations: ${board_source}")
     endif()
     # CPU storage is private to cpu.c; no board header imports its layout.
-    if(NOT board_source STREQUAL "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.h" AND
-       contents MATCHES "#[ \t]*include[ \t]*[<\"]x86-core/cpu/cpu(_instructions)?\\.h[>\"]")
+    if(NOT board_source STREQUAL "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" AND
+       contents MATCHES "#[ \t]*include[ \t]*[<\"]x86-core-soft/cpu/cpu(_instructions)?\\.h[>\"]")
         message(FATAL_ERROR "Board imports private CPU layout: ${board_source}")
     endif()
 endforeach()
@@ -124,7 +124,7 @@ foreach(board_test board_lea_smoke.c board_movx_smoke.c
         set(board_test_path "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-base/composition/${board_test}")
     endif()
     file(READ "${board_test_path}" contents)
-    if(contents MATCHES "executor_cpu|machine_cpu_fixture|x86-core/cpu/cpu(_instructions)?\\.h")
+    if(contents MATCHES "executor_cpu|machine_cpu_fixture|x86-core-soft/cpu/cpu(_instructions)?\\.h")
         message(FATAL_ERROR "Migrated board test bypasses CPU boundary: ${board_test}")
     endif()
 endforeach()

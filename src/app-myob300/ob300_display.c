@@ -1,5 +1,5 @@
 #include "app-myob300/ob300_display.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 static lib_u16 myob300_display_vga_port(lib_u16 port)
 {

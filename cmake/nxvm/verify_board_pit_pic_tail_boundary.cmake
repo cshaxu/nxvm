@@ -2,7 +2,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_scheduler.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" core)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c" board)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" creation)
 foreach(forbidden "machine->pit_clock" "machine->auxiliary_pit_clock"
@@ -42,7 +42,7 @@ foreach(required ".before_internal_advance = x86_nxvm_board_before_internal_adva
         message(FATAL_ERROR "Board PIT/PIC provider not bound: ${required}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/attachment_interface.h" contract)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/attachment_interface.h" contract)
 if(contract MATCHES "pit_ticks|pit_pic|pic_pending|pic_acknowledge|media_provider|provider (media|rtc|peripheral);")
     message(FATAL_ERROR "Neutral advancement contract retains PC device slots")
 endif()

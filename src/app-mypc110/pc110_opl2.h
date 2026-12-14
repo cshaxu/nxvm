@@ -1,7 +1,7 @@
 #ifndef MYPC110_OPL2_H
 #define MYPC110_OPL2_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 enum {
     MYPC110_OPL2_OFF,

@@ -2,8 +2,8 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "x86-core/machine/debug_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/waiting.h"
 #include "test/x86-nxvm/setup/session_ini.h"

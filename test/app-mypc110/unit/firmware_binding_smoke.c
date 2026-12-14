@@ -1,7 +1,7 @@
 #include "app-mypc110/pc110_config_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"
-#include "x86-core/machine/machine_interface.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 
 static lib_bool firmware_register(x86_core_machine *machine,
     lib_u8 index, lib_u8 value)

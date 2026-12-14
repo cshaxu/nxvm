@@ -13,7 +13,7 @@
 #include "lib/kvm-window/frame_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/chips/ct-vga/ct_vga_interface.h"
-#include "x86-core/machine/clock_interface.h"
+#include "x86-core-base/machine/clock_interface.h"
 #include "x86-debug/product/protocol_interface.h"
 
 static const lib_u8 mypc110_rtc_calendar[][2] = {

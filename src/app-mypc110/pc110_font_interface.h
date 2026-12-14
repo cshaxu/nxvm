@@ -2,7 +2,7 @@
 #define MYPC110_FONT_INTERFACE_H
 
 #include "lib/types/types_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #define MYPC110_FONT_ROM_BYTES (1024u * 1024u)
 #define MYPC110_FONT_BANK_BYTES (8u * 1024u)

@@ -4,8 +4,8 @@
 #include "lib/base/sync_interface.h"
 #include "lib/types/file.h"
 #include "lib/types/test.h"
-#include "x86-core/machine/debug_interface.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 #include "x86-debug/product/protocol_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 

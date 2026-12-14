@@ -4,7 +4,7 @@
 #include "x86-nxvm/machine/machine_private.h"
 
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 
 #include "../support/rom/session_assets.h"
 

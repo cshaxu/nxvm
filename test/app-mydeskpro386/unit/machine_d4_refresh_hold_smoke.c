@@ -8,7 +8,7 @@
 #include "../../x86-nxvm/board-base/composition/composition_fixture.h"
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-core/machine/trace_interface.h"
+#include "x86-core-base/machine/trace_interface.h"
 #include "../../x86-nxvm/board-base/board_board_fixture.h"
 
 #define REFRESH_PROBE_EVENT_CAPACITY 1024u

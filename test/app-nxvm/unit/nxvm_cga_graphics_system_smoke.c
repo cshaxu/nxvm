@@ -2,7 +2,7 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "x86-core/machine/entry_plan_interface.h"
+#include "x86-core-base/machine/entry_plan_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/machine/machine_private.h"

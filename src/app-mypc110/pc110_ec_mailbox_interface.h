@@ -1,7 +1,7 @@
 #ifndef MYPC110_EC_MAILBOX_INTERFACE_H
 #define MYPC110_EC_MAILBOX_INTERFACE_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #define MYPC110_EC_RAM_BYTES 512u
 

@@ -7,8 +7,8 @@
 #include <windows.h>
 #undef exception_code
 
-#include "x86-core/cpu/cpu_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-soft/cpu/cpu_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/machine/control.h"
 #include "x86-nxvm/machine/lifecycle.h"
 #include "x86-nxvm/machine/machine_private.h"

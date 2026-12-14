@@ -3,8 +3,10 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(GLOB_RECURSE core_sources
-    "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.c"
-    "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.h"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.h"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/*.c"

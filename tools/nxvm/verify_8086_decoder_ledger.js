@@ -21,7 +21,7 @@ try {
     for (const key of ['i86-xlat', 'i86-xlat-segment', 'i86-pop-seg-cs']) {
         check(expected.has(key), `Corrective decoder key missing: ${key}`);
     }
-    const sources = path.join(root, 'src/x86-core/cpu');
+    const sources = path.join(root, 'src/x86-core-soft/cpu');
     const decoder = read(sources, 'cpu_instructions.c');
     const model = read(sources, 'cpu_timing_model.c');
     const ledger = read(timing, 't435-s1-8086-ledger.md');

@@ -1,5 +1,5 @@
 #include "app-myob300/ob300_card.h"
-#include "x86-core/machine/memory_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 
 #define MYOB300_CARD_INDEX_BASE 0x26u
 #define MYOB300_CARD_PAGE_SHIFT 14u

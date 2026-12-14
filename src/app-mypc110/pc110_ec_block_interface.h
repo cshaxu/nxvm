@@ -1,7 +1,7 @@
 #ifndef MYPC110_EC_BLOCK_INTERFACE_H
 #define MYPC110_EC_BLOCK_INTERFACE_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 /* L2: documented PC110 software selects one of the captured EC block-B
  * registers at 35EAh, then reads its value at 35EBh.  The capture establishes

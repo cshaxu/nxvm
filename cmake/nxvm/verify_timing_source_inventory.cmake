@@ -2,8 +2,8 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-set(timing_source_machine "${PROJECT_SOURCE_DIR}/src/x86-core/cpu/cpu_timing_model.c")
-set(timing_source_timing "${PROJECT_SOURCE_DIR}/src/x86-core/cpu/cpu_timing.c")
+set(timing_source_machine "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/cpu_timing_model.c")
+set(timing_source_timing "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/cpu_timing.c")
 set(timing_source_inventory
     "${PROJECT_SOURCE_DIR}/docs/nxvm/etc/evidence/t360-s1-four-profile-source-authority-consumer-inventory.md")
 foreach(timing_source_file IN ITEMS "${timing_source_machine}" "${timing_source_timing}" "${timing_source_inventory}")

@@ -1,7 +1,7 @@
 #ifndef MYPC110_UART_H
 #define MYPC110_UART_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "x86-nxvm/chips/uart16550/uart16550_interface.h"
 

@@ -4,7 +4,7 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_plan.c" core_plan_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" core_board_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_scheduler.c" core_scheduler_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" core_scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c" board_advance_source)
 set(core_source "${core_plan_source}${core_board_source}${core_scheduler_source}${board_advance_source}")
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_interface.h" core_header)
@@ -132,7 +132,9 @@ file(GLOB_RECURSE controller_callers "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-my5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-mydeskpro386/*.c"
-    "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.c" "${PROJECT_SOURCE_DIR}/test/x86-core/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c" "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/test/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.c" "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/*.c" "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-at/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-xt/*.c" "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-xt/*.c")

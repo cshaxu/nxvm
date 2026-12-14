@@ -1,7 +1,8 @@
-if(NOT DEFINED PROJECT_SOURCE_DIR OR NOT IS_DIRECTORY "${PROJECT_SOURCE_DIR}/src/x86-core/machine")
-    message(FATAL_ERROR "PROJECT_SOURCE_DIR must contain src/x86-core/machine")
+if(NOT DEFINED PROJECT_SOURCE_DIR OR NOT IS_DIRECTORY "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine")
+    message(FATAL_ERROR "PROJECT_SOURCE_DIR must contain src/x86-core-soft/machine")
 endif()
-file(GLOB core_files LIST_DIRECTORIES FALSE "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*")
+file(GLOB core_files LIST_DIRECTORIES FALSE "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*")
 foreach(core_file IN LISTS core_files)
     get_filename_component(old_name "${core_file}" NAME)
     if(old_name STREQUAL "clock_interface.h")
@@ -21,8 +22,8 @@ foreach(source IN LISTS source_files)
     string(TOLOWER "${contents}" contents)
     file(RELATIVE_PATH relative "${PROJECT_SOURCE_DIR}" "${source}")
     if(contents MATCHES "x86_core_cpu_execution_refresh[ \t\r\n]*\\("
-       AND NOT relative STREQUAL "src/x86-core/machine/machine.c"
-       AND NOT relative STREQUAL "src/x86-core/cpu/cpu_instructions.c")
+       AND NOT relative STREQUAL "src/x86-core-soft/machine/machine.c"
+       AND NOT relative STREQUAL "src/x86-core-soft/cpu/cpu_instructions.c")
         message(FATAL_ERROR "${relative}: unexpected execution refresh")
     endif()
     if(contents MATCHES "(^|[^a-z0-9_])vmachine(refresh|reset)[ \t\r\n]*\\("

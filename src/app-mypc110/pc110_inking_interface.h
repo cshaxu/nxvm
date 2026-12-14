@@ -1,9 +1,9 @@
 #ifndef MYPC110_INKING_INTERFACE_H
 #define MYPC110_INKING_INTERFACE_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "x86-core/chips/vl82c420/vl82c420_interface.h"
+#include "x86-nxvm/chips/vl82c420/vl82c420_interface.h"
 
 typedef struct mypc110_inking_point {
     lib_u8 x, y;

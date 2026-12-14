@@ -3,8 +3,8 @@
 #include "lib/types/file.h"
 
 #include "../../x86-nxvm/board-base/composition/composition_fixture.h"
-#include "x86-core/machine/memory_interface.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "../support/model40_session_assets.h"
 

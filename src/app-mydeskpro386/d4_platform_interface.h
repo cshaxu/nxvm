@@ -1,7 +1,7 @@
 #ifndef MYDESKPRO386_D4_PLATFORM_INTERFACE_H
 #define MYDESKPRO386_D4_PLATFORM_INTERFACE_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/chips/pit825x/pit825x_interface.h"
 #include "x86-nxvm/board-at/kbc_interface.h"
 #include "x86-nxvm/board-base/board_profile_interface.h"

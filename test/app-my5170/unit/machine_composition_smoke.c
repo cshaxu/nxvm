@@ -9,7 +9,7 @@
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
 #include "../../x86-nxvm/board-base/support/kbc_state_fixture.h"
 
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include "../../x86-nxvm/board-base/composition/bus_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/machine/machine_private.h"

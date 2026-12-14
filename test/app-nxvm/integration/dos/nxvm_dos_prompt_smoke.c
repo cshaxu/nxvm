@@ -11,9 +11,9 @@
 
 
 
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 
 #include "x86-nxvm/machine/lifecycle.h"
 

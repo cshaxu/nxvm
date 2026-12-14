@@ -2,7 +2,7 @@
 #ifndef MYPC110_PCIC_INTERFACE_H
 #define MYPC110_PCIC_INTERFACE_H
 
-#include "x86-core/machine/machine_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "x86-nxvm/chips/rb5c396/rb5c396_interface.h"
 #include "lib/storage/medium_interface.h"

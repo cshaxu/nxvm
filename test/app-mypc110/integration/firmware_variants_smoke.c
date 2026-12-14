@@ -2,8 +2,8 @@
 #include "app-mypc110/pc110_firmware_interface.h"
 #include "app-mypc110/pc110_font_interface.h"
 #include "app-mypc110/pc110_config_interface.h"
-#include "x86-core/machine/machine_interface.h"
-#include "x86-core/machine/debug_interface.h"
+#include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/debug_interface.h"
 
 static lib_bool check_variant_read_routes(void)
 {

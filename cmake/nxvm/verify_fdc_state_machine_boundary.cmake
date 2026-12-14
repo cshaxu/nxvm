@@ -9,7 +9,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/chips/fdc8272/fdc.h" chip_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/chips/fdc8272/fdc8272_interface.h" chip_interface)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_deadline.c" board_deadline_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine_scheduler.c" scheduler_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/test/x86-nxvm/board-base/board_fdc_smoke.c"
     core_fixture)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/media/fdd_interface.h" fdd_header)
@@ -81,7 +81,7 @@ foreach(required IN ITEMS "x86_fdc_PHASE_COMMAND" "x86_fdc_PHASE_RESULT"
         message(FATAL_ERROR "Shared FDC mechanism missing: ${required}")
     endif()
 endforeach()
-foreach(forbidden IN ITEMS "app-nxvm" "x86-core/machine/" "core_machine_" "t_port" "media_registry"
+foreach(forbidden IN ITEMS "app-nxvm" "x86-core-soft/machine/" "x86-core-base/machine/" "core_machine_" "t_port" "media_registry"
     "VFDC_DOR" "VFDC_CCR" "drive_cylinder")
     string(FIND "${chip_source}${chip_header}${chip_interface}" "${forbidden}" position)
     if(NOT position EQUAL -1)
@@ -99,8 +99,10 @@ file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/*.h"
-    "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.c"
-    "${PROJECT_SOURCE_DIR}/src/x86-core/machine/*.h"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.h"
+    "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/*.c"

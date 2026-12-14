@@ -3,7 +3,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/d4_memory.c" d4)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/memory_interface.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/memory_interface.c" core)
 
 file(GLOB_RECURSE generic_machine_sources
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/*.c"
@@ -98,7 +98,7 @@ foreach(operation IN ITEMS
         message(FATAL_ERROR "Board electrical operation retains Core receiver: ${operation}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.c" executor)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" executor)
 file(GLOB_RECURSE callers "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
@@ -117,7 +117,7 @@ foreach(caller IN LISTS callers)
         message(FATAL_ERROR "Electrical caller retains Core receiver: ${caller}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core/machine/machine.h" executor_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" executor_header)
 if("${executor}${executor_header}${board}" MATCHES "core_machine_reconfigure_memory_core")
     message(FATAL_ERROR "Duplicate RAM reconfiguration path remains")
 endif()
