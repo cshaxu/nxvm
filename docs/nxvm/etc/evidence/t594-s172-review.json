@@ -1,0 +1,1649 @@
+{
+  "clock": [
+    {
+      "name": "base-nxvm-1-x64",
+      "trace": "c7a3dcec651f6f42cd9df4617dbf1f6d7682c39368ef86a131e352afd8a90424",
+      "rom": "e374f78aadee3901ef55af1cd713e593ddacfd9eac0e9c4381da852a81609a57",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "dbac2dac13d8c75e4f893f99dea14cab4a3a1ec82b36fb1b753d3502b1e3d6a0"
+    },
+    {
+      "name": "base-nxvm-1-whp",
+      "trace": "73b8a9087885b30d473a734fc0f958ce56da164d7cb5f855f849165472fe20bb",
+      "rom": "e374f78aadee3901ef55af1cd713e593ddacfd9eac0e9c4381da852a81609a57",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "73537e6f0ec5250384df9c68e6701a9ccb133994ff839b31bf9996d9132f915b"
+    },
+    {
+      "name": "hold-nxvm-1-x64",
+      "trace": "40ada4d28a8cf46eddf05717eb5881184650d94d2ba5370e89c020192d066156",
+      "rom": "63b4ef4777fa535d4bab0da30e2a0049c4fdde221758393215cd2386d18bfdc0",
+      "irq6": 886,
+      "sectors": 294,
+      "order": "28ff07c710cfbebe4c1f3b2d8c7140833b9a33b414fb4a66acff993258d1e498",
+      "console": "3022274e37848706bf637fd2fd6b8abcb4dc32d530842190baa0a8e3f87fe987"
+    },
+    {
+      "name": "hold-nxvm-1-whp",
+      "trace": "6935693789969031b31981af77c61ee8bc160ddbaf62a7774fef280309acc3cc",
+      "rom": "63b4ef4777fa535d4bab0da30e2a0049c4fdde221758393215cd2386d18bfdc0",
+      "irq6": 886,
+      "sectors": 294,
+      "order": "28ff07c710cfbebe4c1f3b2d8c7140833b9a33b414fb4a66acff993258d1e498",
+      "console": "8792cfa4277426e329f6f22809b21353b94b0ce1c82dc19552d73b7dd88f677f"
+    },
+    {
+      "name": "jump-nxvm-1-x64",
+      "trace": "d61a9a62087e470dada4dcf4764f523c5c6c7ff1f58cdf862f35ce5623d4996e",
+      "rom": "780a6b81a8fb5fe706f3ba5b36f27929e8bb2e0414e4cf997cda2799daec3f02",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "9f4954f502fb5cbf4d9dec4c68868bb199906ad5c07a08931b89d44969b0b941"
+    },
+    {
+      "name": "jump-nxvm-1-whp",
+      "trace": "b840acfe64839d724dd956502f60d127646c85d111ebbe83419cae6cde7f0b52",
+      "rom": "780a6b81a8fb5fe706f3ba5b36f27929e8bb2e0414e4cf997cda2799daec3f02",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "91886ad3b11b274ea5fc88ffb1a594cb381f63ba903e0bb2e55c73f6404046bf"
+    },
+    {
+      "name": "skip-nxvm-1-x64",
+      "trace": "86e8eb035da90ac53b0a9be9a44da34d36c68303213a2a840e659ff8f9cd3102",
+      "rom": "d9c3103f0ff22ad3bcdf346c5756bf926ad5b4eebc527c1fe82baabaebc3097b",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "7ef28d3f9286122ce8a7a66e21465b19aa0cc1fc432002a5e6e2f043effbdcd2"
+    },
+    {
+      "name": "skip-nxvm-1-whp",
+      "trace": "31f0cb122b1dacdf15f49ea7e8e45c16e2d215d4c0b1dae14e9b1151b9419e02",
+      "rom": "d9c3103f0ff22ad3bcdf346c5756bf926ad5b4eebc527c1fe82baabaebc3097b",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "138992ecd46102f896ba218504cf5f68a55b13be04db775e6f900632caf86c19"
+    },
+    {
+      "name": "tzero-nxvm-1-x64",
+      "trace": "409d422dfb236f41bf1c7f93d7882ce19020f47a11ec8f70e232445c867ee972",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "6a2248f2677454a628eaa6db7d9ca1e94b6cd3688c26644a09523cf8c9e343d6"
+    },
+    {
+      "name": "tzero-nxvm-1-whp",
+      "trace": "40618ea1d6c827323e2e1fee5033e7691b0f3c95a003ea5943f4a3fe38e21c09",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "255a06948aa3ac0094020f629aaff3c93972c6eb9292004a1ab326a6a9eb3b6a"
+    },
+    {
+      "name": "tzero-nxvm-2-whp",
+      "trace": "a03f939af8787f8a38d8bd4008f6e4e5e4b33b791e28c7f2a2e3ac11d8e90eb6",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "13bde7495e85c60b4f759f10aee4a571488c331032f1fd5da4f09694ce33a2a0"
+    },
+    {
+      "name": "tzero-nxvm-3-whp",
+      "trace": "cff28f01a48120fa77d421f3c28a8fd0c9e3abca8715f93c8cf5752beeda8833",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "bfb983a8c30271d640991ea27636f37f0e97c4db648af7d958c8582201f8574d"
+    },
+    {
+      "name": "tzero-nxvm-4-whp",
+      "trace": "89a7c487b9fd122b0146ac246fa0a8ee81b3115df18710648b5bfa100393ce5a",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "66719985f8c713664ebb81610d9bc8b28fac1993695c58e4b8b1159e3e924367"
+    },
+    {
+      "name": "tzero-nxvm-5-whp",
+      "trace": "15ba1a313ca292685339addf8f96ba151d43ffc6dbc612c53ce1a64485829e6a",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "be8267c9e8d59f459bbaf30bc98a16c678bae6ef4e2ab35ec37d3f3c3d09673d"
+    },
+    {
+      "name": "tzero-nxvm-6-whp",
+      "trace": "f1e3436ec9dae965c1071ca38f724b3b0f78231fd36e0c00ce4a71a607430988",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "d941fc39d08c338caa76fb8c9990819ee547d82ceb8fd527cb0be6fbaf1716e5"
+    },
+    {
+      "name": "tzero-nxvm-7-whp",
+      "trace": "adb2c5ca2525edcd03ec2ca83909e54bb2409444286b67d3788f61a714d4fb6f",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "acdd5e76e4cf01acf4902aa0add54ae75c84306ed08979a13b9dc9cc66e48033"
+    },
+    {
+      "name": "tzero-nxvm-8-whp",
+      "trace": "11c196d51437e9879b895440baac60a253bd568ac0feb73e68e93eff2dde7d39",
+      "rom": "f0747eb44c1c7cef2911ed3e7a6d09e8b8cc34097f60f69e91e32956d88a16bb",
+      "irq6": 838,
+      "sectors": 278,
+      "order": "ad74f5de994dec72c49f984999e2302c3cfc43d6ee6d4f4706aa25389b1c134e",
+      "console": "6a75c721a5e282e0d6403d545723cb966ffbd3ce20c09f61622ae7db568b8b1a"
+    },
+    {
+      "name": "tplus-nxvm-1-x64",
+      "trace": "2253eb92f0158f6acee85a4261cdcb37314fa933196f680648b65162985ca146",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "cc6ac88e0f2b01cf5b55ffe31b4eb6adfd5903bb1e90a14d3b6b40419f2a3994"
+    },
+    {
+      "name": "tplus-nxvm-1-whp",
+      "trace": "dd55e6d1c4f68a4cb6c51db566507fdd04467b2cf9b2a24fd573ea35d7a780db",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "5d548c6edf68185a5d64fe8e7dff80fb0d667c08f67d1f408e7082c9f3d7f6e4"
+    },
+    {
+      "name": "tplus-nxvm-2-whp",
+      "trace": "09eebee19b108c4ea3c9f9be640b37ae5ec9399844b4483c84e3b0bf202f30e2",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "49811fb7ea5834d38974bc719b500909f198727e3364a4691a361f2efac58d5b"
+    },
+    {
+      "name": "tplus-nxvm-3-whp",
+      "trace": "b617939f89e263b2cd0d84856c020cc147999e8856522d2364dbe3be7965ab7f",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "b636faa5439a4e09efb9cbdb4f79a8e28294c88181edb022d7a1998596d72a47"
+    },
+    {
+      "name": "tplus-nxvm-4-whp",
+      "trace": "f02cbbb8be15e2dfc4fc97a1320363b154802f86bcd2a07cd31d7124bc367687",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "6bb38fd291c7201b18ed39ad709701cd649853cfb5f8d1e31a08720d1c3c3da0"
+    },
+    {
+      "name": "tplus-nxvm-5-whp",
+      "trace": "8c63d071f499ca44400736bfa34a5f5f2a616584e75ac3685aff16bb82e63283",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "ab3c05bd3f716db29713d01289595e3be6959b89de7cb95536589856ecd78fc6"
+    },
+    {
+      "name": "tplus-nxvm-6-whp",
+      "trace": "060fcda64f064bd7415251cc273f0a16b59c90edf08bb561ec149a5bcb05f67e",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "42c6b05177f79952bad339435ef6c4f13bf5b4aa8b8699de12b1d360e1ef93d0"
+    },
+    {
+      "name": "tplus-nxvm-7-whp",
+      "trace": "e0878759d09d4c28f7c62019bf82e20806fa5b5a50955832c610ac92efa29605",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "2756bbcc3ecd4cef840eaa44f878e7260b17cba922f4230d1a33eecb9b9a7465"
+    },
+    {
+      "name": "tplus-nxvm-8-whp",
+      "trace": "186342797e620571f5e7e5ddd36dae0be20df16ff0d9bdb1c44f0e2e4ec1b76c",
+      "rom": "516e7eac3054df5452c505192733472f78b0f49db3bea13ebff6e30f4023dc70",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "1d44620de84d0a3c5049ae1a7f6a27eb5630e4b9eb8fba558cfc53da18f76a81"
+    },
+    {
+      "name": "tminus-nxvm-1-x64",
+      "trace": "a8e5765ab30ba8ab88147cc21117b08a332ceb127e807c8eef69e599b03c5bcb",
+      "rom": "dd5ef11ea0dcfdff3ae07f13110c113172f58c350955ef111d6a88ac4198b3b4",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "bd41765c67469a0e699a53faddff18259f1748fa2722c69fe8cc7023a0ad4ab3"
+    },
+    {
+      "name": "tminus-nxvm-1-whp",
+      "trace": "f2b38c81a364d3514097b322d6114f00664bd1e566e9f782dfd29a57d547b422",
+      "rom": "dd5ef11ea0dcfdff3ae07f13110c113172f58c350955ef111d6a88ac4198b3b4",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "3b674d1672b6e42d6330fc48baf3e78247c5cd05913e75cb3c6358f200bccc77"
+    },
+    {
+      "name": "tminus2-nxvm-1-x64",
+      "trace": "6713ba0c6dd372f414ef3926142aaa478f7c004d03a5fd5618b80f032102e09a",
+      "rom": "ec0d1d103c1295c863d15f93ef0d3d336cf8a5476d64891d45a0ee74d07e4ead",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "bc22f5b26e1574215e960f7c6e09b6ce27fed4e50b51f8e6252f2d86dad1188c"
+    },
+    {
+      "name": "tminus2-nxvm-1-whp",
+      "trace": "da4baccab359ed26c50eef129bb9abc9d04e0d32170f693c4d73df381a19cdad",
+      "rom": "ec0d1d103c1295c863d15f93ef0d3d336cf8a5476d64891d45a0ee74d07e4ead",
+      "irq6": 823,
+      "sectors": 273,
+      "order": "90f5fe6f3d1508f737f5cc47cf2bc5ae590368e3585d0c1cf3e5ae1619e5d7ce",
+      "console": "403c026627ff3443f548a71086f08c42482d120d2fbb2f49b86e643df74dd462"
+    }
+  ],
+  "repeat": {
+    "refresh-x64": [
+      {
+        "start": [
+          1797326584.083944,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "cf37599e827d3a0da2ed06049fa766cfb5c62a431c06bc673a9bb7eadd64318d",
+        "name": "refresh-nxvm-1-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm-refresh-x64.exe": "cf37599e827d3a0da2ed06049fa766cfb5c62a431c06bc673a9bb7eadd64318d",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1360.0,
+        "cpu": 1343.75,
+        "cycles": 2662889161.0,
+        "echo": 31.0,
+        "sha": "b81cb1955b56ba5d4bdfa52afbfa1f5a58546c141973ab3a364f6f9b37c147f4",
+        "finish": [
+          1797326587.8885682,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "worker": [
+          "total 26011053 10000000 24687500 2816621 0 0",
+          "span 0 0 1071115",
+          "span 1 97205 24458986",
+          "span 2 97204 106191",
+          "span 3 291613 346292",
+          "span 5 21117 17476",
+          "span 6 9161 10993"
+        ]
+      }
+    ],
+    "refresh-whp": [
+      {
+        "start": [
+          1797326587.9152343,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "c270cb66b96386dcbb76f7d381b33141a2772dea7de7f56d81484aa1351dc21b",
+        "name": "refresh-nxvm-1-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm-refresh-whp.exe": "c270cb66b96386dcbb76f7d381b33141a2772dea7de7f56d81484aa1351dc21b",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1125.0,
+        "cpu": 1125.0,
+        "cycles": 2204876217.0,
+        "echo": 46.0,
+        "sha": "c18e4bc7375aa5dd2c69fe8c1d72d6df85d9234fb1f8574f5490920514aa3791",
+        "finish": [
+          1797326591.1651256,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "worker": [
+          "total 24180663 10000000 23437500 0 0 0",
+          "span 0 0 337726",
+          "span 1 434 8445356",
+          "span 2 433 3290",
+          "span 3 1300 12872",
+          "span 5 18841 19875",
+          "span 6 9300 13614",
+          "span 7 28704 15020833",
+          "span 8 28141 123728",
+          "span 9 463 53089",
+          "span 10 14 8713",
+          "span 11 11 3906",
+          "span 13 1786 7824",
+          "span 14 29494 129837",
+          "exit 1 463",
+          "exit 2 28141",
+          "exit 7 14",
+          "exit 2001 86"
+        ]
+      }
+    ],
+    "freshfine-x64": [
+      {
+        "start": [
+          1797326596.7478795,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshfine-nxvm-0-x64",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1265.0,
+        "cpu": 1218.75,
+        "cycles": 2477151568.0,
+        "echo": 14.0,
+        "sha": "54035cbf56fb4f543e614d2ed12049a7799ed50f1633fab9601f30c3db9ecda1",
+        "finish": [
+          1797326601.8687236,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.187,
+            12.701,
+            14.139
+          ],
+          [
+            0.333,
+            15.792,
+            17.33
+          ],
+          [
+            0.252,
+            3.854,
+            5.499
+          ],
+          [
+            0.242,
+            6.702,
+            8.135
+          ],
+          [
+            0.256,
+            11.072,
+            12.469
+          ],
+          [
+            0.897,
+            15.836,
+            17.56
+          ],
+          [
+            0.455,
+            3.757,
+            5.518
+          ],
+          [
+            2.118,
+            6.656,
+            8.091
+          ],
+          [
+            0.216,
+            16.741,
+            18.429
+          ],
+          [
+            0.717,
+            6.264,
+            8.093
+          ],
+          [
+            0.764,
+            11.222,
+            13.16
+          ],
+          [
+            0.66,
+            1.963,
+            3.891
+          ]
+        ]
+      },
+      {
+        "start": [
+          1797326601.8946486,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshfine-nxvm-1-x64",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1297.0,
+        "cpu": 1281.25,
+        "cycles": 2549800755.0,
+        "echo": 19.0,
+        "sha": "5f6cac5b725abbcb6e3608dee49074655d5e096642aa93055bcbed3d540910e7",
+        "finish": [
+          1797326607.075441,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.355,
+            17.574,
+            19.067
+          ],
+          [
+            0.242,
+            3.855,
+            5.239
+          ],
+          [
+            0.433,
+            7.724,
+            9.692
+          ],
+          [
+            0.226,
+            9.164,
+            10.615
+          ],
+          [
+            0.221,
+            11.414,
+            12.829
+          ],
+          [
+            3.152,
+            14.386,
+            17.18
+          ],
+          [
+            0.214,
+            5.679,
+            7.545
+          ],
+          [
+            0.277,
+            12.857,
+            14.307
+          ],
+          [
+            0.254,
+            2.338,
+            3.8
+          ],
+          [
+            0.421,
+            7.504,
+            9.074
+          ],
+          [
+            0.299,
+            14.013,
+            15.446
+          ],
+          [
+            0.246,
+            16.308,
+            17.706
+          ]
+        ]
+      },
+      {
+        "start": [
+          1797326617.9660716,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshfine-nxvm-2-x64",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1328.0,
+        "cpu": 1328.125,
+        "cycles": 2604162232.0,
+        "echo": 19.0,
+        "sha": "f82e2e2550e69e5ee6c22832cc9bb6d41d55bb8075c60dede13547f91a32ae0a",
+        "finish": [
+          1797326623.177941,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.218,
+            17.284,
+            19.125
+          ],
+          [
+            0.461,
+            4.137,
+            5.601
+          ],
+          [
+            1.165,
+            8.479,
+            9.873
+          ],
+          [
+            0.478,
+            12.782,
+            14.275
+          ],
+          [
+            0.3,
+            4.993,
+            6.506
+          ],
+          [
+            0.676,
+            10.103,
+            11.588
+          ],
+          [
+            0.368,
+            15.909,
+            17.368
+          ],
+          [
+            10.237,
+            0.0,
+            10.762
+          ],
+          [
+            0.243,
+            9.241,
+            10.891
+          ],
+          [
+            0.412,
+            15.864,
+            17.687
+          ],
+          [
+            0.61,
+            8.879,
+            10.813
+          ],
+          [
+            0.342,
+            14.162,
+            16.234
+          ]
+        ]
+      },
+      {
+        "start": [
+          1797326623.205136,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshfine-nxvm-3-x64",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1265.0,
+        "cpu": 1218.75,
+        "cycles": 2486898826.0,
+        "echo": 17.0,
+        "sha": "146d7fec9fe42184fe5b408f6e56607234dcd0d1c5e47f9df34ee234d4bdbc17",
+        "finish": [
+          1797326628.324931,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.231,
+            15.642,
+            17.109
+          ],
+          [
+            0.184,
+            2.162,
+            3.72
+          ],
+          [
+            0.418,
+            14.196,
+            15.669
+          ],
+          [
+            5.818,
+            16.023,
+            18.253
+          ],
+          [
+            0.618,
+            14.557,
+            16.511
+          ],
+          [
+            0.226,
+            2.317,
+            3.749
+          ],
+          [
+            1.09,
+            5.819,
+            7.945
+          ],
+          [
+            0.594,
+            10.597,
+            12.619
+          ],
+          [
+            0.398,
+            15.933,
+            17.364
+          ],
+          [
+            0.162,
+            6.172,
+            7.642
+          ],
+          [
+            0.241,
+            2.318,
+            4.139
+          ],
+          [
+            10.303,
+            0.0,
+            12.182
+          ]
+        ]
+      }
+    ],
+    "freshfine-whp": [
+      {
+        "start": [
+          1797326591.3956044,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshfine-nxvm-0-whp",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1125.0,
+        "cpu": 1062.5,
+        "cycles": 2219479526.0,
+        "echo": 30.0,
+        "sha": "8295b1b1a690a0d0b2bd16cbf6d2762a0ab41e01e047d250ea30652e04e53c3a",
+        "finish": [
+          1797326596.726366,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.396,
+            29.461,
+            30.879
+          ],
+          [
+            0.177,
+            31.847,
+            33.23
+          ],
+          [
+            0.474,
+            31.039,
+            33.215
+          ],
+          [
+            0.318,
+            31.484,
+            33.386
+          ],
+          [
+            0.553,
+            16.171,
+            17.612
+          ],
+          [
+            0.159,
+            15.192,
+            16.98
+          ],
+          [
+            0.506,
+            14.904,
+            16.376
+          ],
+          [
+            0.632,
+            16.104,
+            17.513
+          ],
+          [
+            0.325,
+            15.345,
+            16.948
+          ],
+          [
+            0.222,
+            14.939,
+            16.357
+          ],
+          [
+            0.324,
+            30.248,
+            31.982
+          ],
+          [
+            0.256,
+            16.242,
+            17.748
+          ]
+        ]
+      },
+      {
+        "start": [
+          1797326607.1068356,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshfine-nxvm-1-whp",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1125.0,
+        "cpu": 1109.375,
+        "cycles": 2212133069.0,
+        "echo": 17.0,
+        "sha": "523ae851e7a32826a14397c161556a32d85cd72278a440d0ee93b30255fcbf04",
+        "finish": [
+          1797326612.6876695,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.199,
+            15.539,
+            17.205
+          ],
+          [
+            0.304,
+            32.312,
+            33.618
+          ],
+          [
+            0.598,
+            31.815,
+            33.752
+          ],
+          [
+            0.401,
+            31.108,
+            32.399
+          ],
+          [
+            0.219,
+            24.55,
+            26.521
+          ],
+          [
+            0.184,
+            15.046,
+            18.139
+          ],
+          [
+            0.259,
+            32.442,
+            33.715
+          ],
+          [
+            0.289,
+            31.383,
+            33.207
+          ],
+          [
+            0.391,
+            30.7,
+            32.043
+          ],
+          [
+            0.342,
+            16.952,
+            18.558
+          ],
+          [
+            0.217,
+            32.617,
+            33.906
+          ],
+          [
+            0.309,
+            15.824,
+            17.576
+          ]
+        ]
+      },
+      {
+        "start": [
+          1797326612.710542,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshfine-nxvm-2-whp",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1140.0,
+        "cpu": 1093.75,
+        "cycles": 2241132722.0,
+        "echo": 47.0,
+        "sha": "b0079028310905c32c3f4d444ac82b3954c436b76c8b0bb66a91b88421c5c7de",
+        "finish": [
+          1797326617.9431596,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.171,
+            46.501,
+            47.995
+          ],
+          [
+            0.249,
+            31.422,
+            33.073
+          ],
+          [
+            0.752,
+            31.144,
+            32.586
+          ],
+          [
+            0.24,
+            15.506,
+            17.873
+          ],
+          [
+            0.244,
+            30.744,
+            32.412
+          ],
+          [
+            0.197,
+            31.492,
+            33.157
+          ],
+          [
+            0.232,
+            16.22,
+            17.66
+          ],
+          [
+            0.234,
+            32.861,
+            34.715
+          ],
+          [
+            0.64,
+            30.829,
+            32.392
+          ],
+          [
+            0.394,
+            32.582,
+            34.474
+          ],
+          [
+            0.249,
+            15.153,
+            16.836
+          ],
+          [
+            0.418,
+            31.231,
+            32.884
+          ]
+        ]
+      },
+      {
+        "start": [
+          1797326628.3497248,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshfine-nxvm-3-whp",
+        "inputs": {
+          "fine.exe": "f4966d0630f2b15ccd916fef6d11f637c267d7cf58b3a69c80e2558fdf379a71",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1141.0,
+        "cpu": 1062.5,
+        "cycles": 2240510374.0,
+        "echo": 47.0,
+        "sha": "1a425cdf8fae2484e41592f10e27a3a0d3cdb2afa38e1ff6174ab71f66ac8560",
+        "finish": [
+          1797326633.6178558,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "keys": [
+          [
+            0.207,
+            46.178,
+            47.789
+          ],
+          [
+            0.569,
+            32.718,
+            34.653
+          ],
+          [
+            1.012,
+            31.224,
+            32.821
+          ],
+          [
+            0.515,
+            31.171,
+            32.673
+          ],
+          [
+            0.28,
+            30.707,
+            32.103
+          ],
+          [
+            0.428,
+            31.775,
+            33.411
+          ],
+          [
+            0.835,
+            30.84,
+            32.313
+          ],
+          [
+            0.381,
+            30.958,
+            32.405
+          ],
+          [
+            0.457,
+            30.777,
+            32.569
+          ],
+          [
+            0.388,
+            29.896,
+            31.486
+          ],
+          [
+            0.481,
+            16.048,
+            18.012
+          ],
+          [
+            0.347,
+            16.479,
+            17.899
+          ]
+        ]
+      }
+    ],
+    "freshprior-x64": [
+      {
+        "start": [
+          1797326637.6384916,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+        "name": "freshprior-nxvm-0-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1297.0,
+        "cpu": 1250.0,
+        "cycles": 2548717579.0,
+        "echo": 31.0,
+        "sha": "47251a1348273e0291bfa7e0d895bc84123859eb5067dbf8eab73f7213d5c76f",
+        "finish": [
+          1797326641.0577495,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326641.161923,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+        "name": "freshprior-nxvm-1-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1313.0,
+        "cpu": 1296.875,
+        "cycles": 2553556668.0,
+        "echo": 31.0,
+        "sha": "894cdd7b5564bbb43c70e3e41e66f7b768ec9cd60e477ad81d830469ba010599",
+        "finish": [
+          1797326644.5988202,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326651.663272,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+        "name": "freshprior-nxvm-2-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1359.0,
+        "cpu": 1343.75,
+        "cycles": 2634011800.0,
+        "echo": 31.0,
+        "sha": "14dd7c206c189d831f384a007e9a6b4622bfc9760b1189d3865f68e20d7120c8",
+        "finish": [
+          1797326655.1224117,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326655.2291121,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+        "name": "freshprior-nxvm-3-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "902c2f3db157e9214629c634b2d285488d0f0d2de7ffef608d73cd85b63ccd99",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1296.0,
+        "cpu": 1281.25,
+        "cycles": 2539668861.0,
+        "echo": 31.0,
+        "sha": "56363f576000f6fe0c8cfb2581575529b043787bedfbb0bc3052d621ccbb86d2",
+        "finish": [
+          1797326658.6542704,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      }
+    ],
+    "freshprior-whp": [
+      {
+        "start": [
+          1797326665.552281,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+        "name": "freshprior-nxvm-0-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1157.0,
+        "cpu": 1125.0,
+        "cycles": 2234067313.0,
+        "echo": 32.0,
+        "sha": "4e7bfda453e648295902cc60d04b571b9fc81561db724a80b39975d576276238",
+        "finish": [
+          1797326668.8264747,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326668.9196534,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+        "name": "freshprior-nxvm-1-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1140.0,
+        "cpu": 1156.25,
+        "cycles": 2248859461.0,
+        "echo": 62.0,
+        "sha": "2aea72e20c83f34aa82d120a927a630691ac110bb0d146ba7b15355b56553970",
+        "finish": [
+          1797326672.1495428,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326678.8871436,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+        "name": "freshprior-nxvm-2-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1125.0,
+        "cpu": 1093.75,
+        "cycles": 2220959179.0,
+        "echo": 62.0,
+        "sha": "a666a5e40bf2ee7f2b42a5503441a31f6d926d319279be9b9a549187e4243be9",
+        "finish": [
+          1797326682.1721845,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326682.2641826,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+        "name": "freshprior-nxvm-3-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "345dad69cc626ceab402d1e2146e69a5b601ad75043d745335b9ac8a2b05d7e6",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1188.0,
+        "cpu": 1125.0,
+        "cycles": 2216455209.0,
+        "echo": 32.0,
+        "sha": "e3c5dbce8b84395ec01315368b630f2899568435fd03f476fe6323a7ba2e7d4f",
+        "finish": [
+          1797326685.6309984,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      }
+    ],
+    "freshcurrent-x64": [
+      {
+        "start": [
+          1797326633.863353,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshcurrent-nxvm-0-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1281.0,
+        "cpu": 1281.25,
+        "cycles": 2451445902.0,
+        "echo": 32.0,
+        "sha": "05db2b2872b6b9730ba5d0abb318fdf08a91ce92ca8867f5964425417c3abf68",
+        "finish": [
+          1797326637.4314954,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326644.6237967,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshcurrent-nxvm-1-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1344.0,
+        "cpu": 1312.5,
+        "cycles": 2616130233.0,
+        "echo": 31.0,
+        "sha": "9ada2141242d36bf970d4e0e821fea7b9ff12e6313f16e92d5874f8e38125e04",
+        "finish": [
+          1797326648.057529,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326648.0801837,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshcurrent-nxvm-2-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1297.0,
+        "cpu": 1312.5,
+        "cycles": 2562058643.0,
+        "echo": 31.0,
+        "sha": "a944c762a04083d62275e4e4a82b82daf41c12221686188ea17857e020d25c52",
+        "finish": [
+          1797326651.5166612,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326658.6779485,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+        "name": "freshcurrent-nxvm-3-x64",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_x64.exe": "6d1eecf181e4c55b519fe88b9cc6846a4b4bca1767a7a6d2a0214331b3ea7e30",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1250.0,
+        "cpu": 1296.875,
+        "cycles": 2472051790.0,
+        "echo": 32.0,
+        "sha": "c1aa3e1cda0638bbeb159223641bcc5a9519e0ddcc776120717dba4e9069530d",
+        "finish": [
+          1797326662.0660913,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      }
+    ],
+    "freshcurrent-whp": [
+      {
+        "start": [
+          1797326662.0916731,
+          1,
+          98,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshcurrent-nxvm-0-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1172.0,
+        "cpu": 1125.0,
+        "cycles": 2222537222.0,
+        "echo": 15.0,
+        "sha": "8c688f7748ea039be462f8306d33515b0b2e631ac889384f7cb447eaa0be8b0c",
+        "finish": [
+          1797326665.366187,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326672.172078,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshcurrent-nxvm-1-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1109.0,
+        "cpu": 1109.375,
+        "cycles": 2189981636.0,
+        "echo": 62.0,
+        "sha": "7c48910f6aa96cc34d7b08c6024bcec4afdf6f9d30eb112ae716788532820804",
+        "finish": [
+          1797326675.4502668,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326675.4734747,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshcurrent-nxvm-2-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1157.0,
+        "cpu": 1093.75,
+        "cycles": 2171012665.0,
+        "echo": 63.0,
+        "sha": "f146ab4ceae535aeb7c8f6ab5e8087db7f28cca70271c4206ceb18a5775d7c0f",
+        "finish": [
+          1797326678.7843173,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      },
+      {
+        "start": [
+          1797326685.6563895,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ],
+        "exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+        "name": "freshcurrent-nxvm-3-whp",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "nxvm_0_5_0594_whp.exe": "f345fb41acf79023c5a2355170083124c3bdc000d791c19e75d4e088d38d76b9",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1141.0,
+        "cpu": 1156.25,
+        "cycles": 2233143375.0,
+        "echo": 62.0,
+        "sha": "54cc1d989da6081d26cea0d3ea355640dc87c39409556ab26cd33fbb9ca0e66f",
+        "finish": [
+          1797326688.9327288,
+          1,
+          97,
+          "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+          "Windows-11-10.0.26300-SP0",
+          "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+        ]
+      }
+    ]
+  }
+}

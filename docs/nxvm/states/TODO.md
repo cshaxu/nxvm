@@ -5,10 +5,6 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
-- [ ] **AT floppy traffic (`TODO(Medium)`).** [S170](../etc/evidence/t594-s170-at.md)
-  observed five additional BIOS reads on the host profile. NXVM owns
-  the guest decision trace. Separate payload and request counts for
-  S172. Do not assume equal work from matching screens.
 - [ ] **MyRaidenII Machine teardown (`TODO(High)`).** The MyRaidenII owner
   must propagate failed Machine destruction from
   `src/app-myraidenii/core/board.c` and keep the board and its backing
