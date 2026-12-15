@@ -447,8 +447,11 @@ int main(void)
         0xb8,0xff,0xff,0x8e,0xc0,0x26,0xa0,0x10,0x05,0xa2,0,6,0xf4
     };
     static const lib_u8 mmio[] = {0xa1,0,0x20,0x40,0xa3,0,0x20,0xf4};
-    /* STI shadow ends after NOP. Vector 20h stores a marker, then IRET. */
-    static const lib_u8 enable[] = {0xbc,0,0x08,0xfb,0x90,0xf4};
+    /* Keep IRQ pending across 64 watched writes. STI shadow ends after
+     * NOP. Vector 20h stores a marker, then IRET. */
+    static const lib_u8 enable[] = {
+        0xbc,0,8,0xb9,64,0,0xc6,6,0,0x86,0x17,0xe2,0xf9,0xfb,0x90,0xf4
+    };
     /* IRET resumes at INC. Copy the device byte from the shared page. */
     static const lib_u8 sleep[] = {
         0xbc,0,8,0xfb,0x90,0xf4,0xfe,6,0,4,0xa0,1,4,0xa2,2,4,0xf4
@@ -591,6 +594,15 @@ int main(void)
     ram[0x81] = 1u;
     test.pending = LIB_TRUE;
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
+    lib_test_assert(test.observed_writes == 2u && test.acknowledgements == 0u);
+    /* Recreate the VP while the old window request is outstanding. */
+    lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+    for (lib_u32 k = 0u; k < 64u; ++k) {
+        lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
+        lib_test_assert(test.acknowledgements == 0u && test.observed_writes == k + 3u);
+    }
+    lib_test_assert(ram[0x8600] == 0x17u);
     reason = run_once(test.executor);
     lib_test_assert(reason == X86_CORE_EXIT_INTERRUPT_WINDOW && test.acknowledgements == 0u);
     reason = run_once(test.executor);

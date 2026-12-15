@@ -35,6 +35,7 @@ struct x86_core_executor {
     lib_u16 input_port;
     lib_u8 input_width;
     lib_status timer_status;
+    lib_bool window_requested;
     lib_bool nmi;
     void *owner;
     x86_core_port_bus ports;
@@ -185,6 +186,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
     executor->created = LIB_TRUE;
+    executor->window_requested = LIB_FALSE;
     executor->previous_input = LIB_FALSE;
     x86_core_machine_clock_domain_reset(&executor->service_clock);
     executor->nmi = LIB_FALSE;
@@ -225,6 +227,7 @@ typedef struct whp_access {
     x86_core_executor *executor;
     lib_status status;
     const WHV_X64_IO_PORT_ACCESS_CONTEXT *io;
+    const WHV_RUN_VP_EXIT_CONTEXT *event;
     lib_bool accepted;
     lib_u32 *segment_pages;
 } whp_access;
@@ -319,6 +322,19 @@ static HRESULT CALLBACK whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS ad
             call->segment_pages[index] == LIB_UINT32_MAX) return E_FAIL;
         address = call->segment_pages[index] + offset;
     }
+    /* Real mode has no page walk. The exit identifies the write page,
+     * but the SDK can also ask for code, other pages or remapped data.
+     * Keep those translations native and dispatch every device access. */
+    const WHV_RUN_VP_EXIT_CONTEXT *event = call->event;
+    if (call->io == LIB_NULL && !event->VpContext.ExecutionState.Cr0Pe &&
+        call->segment_pages == LIB_NULL && address == (event->MemoryAccess.Gpa & ~(lib_u64)0xfffu) &&
+        event->MemoryAccess.AccessInfo.AccessType == WHvMemoryAccessWrite &&
+        flags == (WHvTranslateGvaFlagValidateRead | WHvTranslateGvaFlagValidateWrite |
+            WHvTranslateGvaFlagSetPageTableBits)) {
+        *physical = address;
+        *code = WHvTranslateGvaResultSuccess;
+        return S_OK;
+    }
     HRESULT hr = WHvTranslateGva(call->executor->partition, 0u, address, flags,
         &result, physical);
 
@@ -328,7 +344,7 @@ static HRESULT CALLBACK whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS ad
 
 static lib_status whp_transfer(x86_core_executor *executor, const WHV_RUN_VP_EXIT_CONTEXT *event)
 {
-    whp_access call = {.executor = executor, .status = LIB_STATUS_OK};
+    whp_access call = {.event = event, .executor = executor, .status = LIB_STATUS_OK};
     WHV_EMULATOR_STATUS result = {0};
     HRESULT hr;
 
@@ -490,6 +506,7 @@ static lib_status whp_inject(x86_core_executor *executor, lib_u8 vector, lib_boo
     const WHV_REGISTER_NAME name = WHvRegisterPendingInterruption;
     WHV_REGISTER_VALUE pending = {0};
     executor->previous_input = LIB_FALSE;
+    executor->window_requested = LIB_FALSE;
     pending.PendingInterruption.InterruptionPending = 1u;
     pending.PendingInterruption.InterruptionVector = vector;
     if (nmi) pending.PendingInterruption.InterruptionType = WHvX64PendingNmi;
@@ -519,11 +536,16 @@ static lib_status whp_interrupt(x86_core_executor *executor)
     }
     if (!irq) return LIB_STATUS_OK;
     if (!(values[0].Reg64 & 0x200u) || values[2].InterruptState.InterruptShadow) {
+        /* A requested window survives intervening transfer exits.
+         * Only deduplicate the request after checking live delivery state. */
+        if (executor->window_requested) return LIB_STATUS_OK;
         const WHV_REGISTER_NAME window = WHvX64RegisterDeliverabilityNotifications;
         WHV_REGISTER_VALUE request = {0};
         request.DeliverabilityNotifications.InterruptNotification = 1u;
-        return FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u,
-            &window, 1u, &request)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+        if (FAILED(WHvSetVirtualProcessorRegisters(executor->partition, 0u,
+            &window, 1u, &request))) return LIB_STATUS_IO_ERROR;
+        executor->window_requested = LIB_TRUE;
+        return LIB_STATUS_OK;
     }
     lib_status status = executor->devices.acknowledge_interrupt(executor->owner, &vector);
     return status == LIB_STATUS_OK ? whp_inject(executor, vector, LIB_FALSE) : status;
@@ -565,6 +587,9 @@ static lib_status whp_complete_exit(x86_core_executor *executor,
             state->io_ecx = (lib_u32)event->IoPortAccess.Rcx;
         }
     }
+    if (event->ExitReason != WHvRunVpExitReasonX64IoPortAccess &&
+        event->ExitReason != WHvRunVpExitReasonMemoryAccess)
+        executor->window_requested = LIB_FALSE;
     switch (event->ExitReason) {
     case WHvRunVpExitReasonX64IoPortAccess:
     case WHvRunVpExitReasonMemoryAccess:
@@ -626,6 +651,7 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
     whp_management *management = &executor->management;
     if (management->input != LIB_NULL && management->input->pending && !management->active) {
         executor->previous_input = LIB_FALSE;
+        executor->window_requested = LIB_FALSE;
         status = whp_management_enter(management, executor->partition,
             executor->readiness != WHP_READY);
         if (status == LIB_STATUS_OK && management->active) executor->readiness = WHP_READY;
