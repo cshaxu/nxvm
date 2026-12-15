@@ -1,6 +1,7 @@
 #ifndef X86_CORE_BASE_PROCESSOR_INTERFACE_H
 #define X86_CORE_BASE_PROCESSOR_INTERFACE_H
 #include "lib/types/types_interface.h"
+#include "x86-core-base/sx_image_interface.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,6 +25,35 @@ typedef struct x86_core_cpu_entry_plan_state {
     lib_u32 ebp;
     lib_u32 eflags;
 } x86_core_cpu_entry_plan_state;
+
+/* Am386SXLV L2 save image. The two transfer ranges exclude the hole
+ * between ES.limit and CR2. Transfer words in ascending physical order. */
+enum {
+    X86_CORE_SXLV_SAVE_BASE = 0x60000u,
+    X86_CORE_SXLV_BYTES = 0x128u,
+    X86_CORE_SXLV_DWORDS = X86_CORE_SXLV_BYTES / 4u,
+    X86_CORE_SXLV_SELECTORS = 0x34u / 4u,
+    X86_CORE_SXLV_IDTR = 0x64u / 4u,
+    X86_CORE_SXLV_GDTR = 0x70u / 4u,
+    X86_CORE_SXLV_EXTENDED = 0x100u / 4u,
+    X86_CORE_SXLV_PENDING = 0x118u / 4u,
+    X86_CORE_SXLV_DEBUG = 0x11cu / 4u,
+    X86_CORE_SXLV_RESTART = 0x124u / 4u
+};
+
+static inline lib_u16 x86_core_sxlv_next_word(lib_u16 offset)
+{
+    return offset == 0xcau ? 0x100u : offset + 2u;
+}
+
+/* TR, LDTR, GS, FS, DS, SS, CS, ES. Each record holds shifted
+ * attributes, base and expanded limit, in that order. */
+static inline lib_u32 *x86_core_sxlv_descriptor(lib_u32 *image, lib_u8 index)
+{
+    static const lib_u8 offsets[] = {0x54u, 0x78u, 0x84u, 0x90u,
+        0x9cu, 0xa8u, 0xb4u, 0xc0u};
+    return image + offsets[index] / 4u;
+}
 
 /* An external-cycle address is only comparable within its named CPU space.
  * This is shared by profile configuration and the Core CPU lifecycle. */
@@ -80,6 +110,13 @@ typedef enum x86_core_cpu_special_cycle {
     X86_CORE_CPU_SPECIAL_SHUTDOWN,
     X86_CORE_CPU_SPECIAL_STOP_GRANT
 } x86_core_cpu_special_cycle;
+
+/* L2 SX nonburst service and the upper end of 10--20 CLK on release.
+ * 273021-001 sections 10.3.1, 10.3.11 and 9.6.4.2. */
+enum {
+    X86_CORE_CPU_SPECIAL_SERVICE_TICKS = 2u,
+    X86_CORE_CPU_STOP_RELEASE_TICKS = 20u
+};
 
 /* Level 2 costs are relative to one completed executor refresh. Zero keeps the
  * legacy ticks_per_instruction base and disables the corresponding surcharge. */

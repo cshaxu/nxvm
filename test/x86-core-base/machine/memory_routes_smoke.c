@@ -488,12 +488,155 @@ static lib_i32 registration_watch(void)
     return failed;
 }
 
+static lib_status borrowed_query(void *owner, lib_u32 physical,
+    lib_uptr bytes, x86_core_machine_memory_access access)
+{
+    (void)owner;
+    return access == X86_CORE_MACHINE_MEMORY_ACCESS_READ &&
+        bytes <= 4096u - (physical & 4095u) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_status borrowed_read(void *owner, lib_u32 physical, lib_uptr destination,
+    lib_uptr bytes, lib_bool observe_only)
+{
+    (void)observe_only;
+    if (bytes > 4096u - (physical & 4095u)) return LIB_STATUS_UNSUPPORTED;
+    lib_memory_copy(lib_uptr_to_pointer(destination), (lib_u8 *)owner + (physical & 4095u), bytes);
+    return LIB_STATUS_OK;
+}
+
+static const lib_u8 *borrow_page(void *owner, lib_u32 physical, lib_size bytes)
+{
+    if (bytes != 4096u || physical == 0xfffe0000u) return LIB_NULL;
+    return (lib_u8 *)owner + (physical == 0xfffe1000u ? 1u : 0u);
+}
+
+static lib_i32 registration_borrowed_pages(void)
+{
+    x86_core_memory_map *map = x86_core_memory_map_create(0x40000u,
+        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    if (map == LIB_NULL) return 1;
+    const x86_core_region storage = x86_core_memory_map_storage(map);
+    void *owner = lib_uptr_to_pointer(storage.backing);
+    const x86_core_machine_memory_device_callbacks callbacks = {
+        borrowed_read, overlay_write, borrowed_query};
+    const x86_core_machine_memory_device_route routes[] = {
+        {0x10000u, 4096u, callbacks, X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY, LIB_NULL},
+        {0xfffe0000u, 0x20000u, callbacks, X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL},
+        {0xe0000u, 4096u, callbacks, X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL}
+    };
+    const x86_core_machine_memory_device_route partial = {
+        0xffff1001u, 1u, {overlay_read, overlay_write, overlay_query},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL};
+    lib_u8 other = 1u;
+    lib_i32 failed = x86_core_memory_map_install(map, &partial, 1u, LIB_NULL,
+        LIB_NULL, &other) != LIB_STATUS_OK ||
+        x86_core_memory_map_install(map, routes, 3u, LIB_NULL, LIB_NULL, owner) != LIB_STATUS_OK ||
+        x86_core_memory_map_bind(map, owner, LIB_NULL, LIB_NULL, borrow_page) != LIB_STATUS_OK;
+    x86_core_machine_memory_freeze_mappings(map);
+    const x86_core_region reset = x86_core_memory_map_page(map, 0xfffff000u);
+    const x86_core_region low = x86_core_memory_map_page(map, 0xe0000u);
+    failed |= reset.backing != storage.backing || reset.writable ||
+        low.backing != storage.backing || low.writable ||
+        x86_core_memory_map_page(map, 0x10000u).backing != 0u ||
+        x86_core_memory_map_page(map, 0xfffe0000u).backing != 0u ||
+        x86_core_memory_map_page(map, 0xfffe1000u).backing != 0u ||
+        x86_core_memory_map_page(map, 0xffff1000u).backing != 0u;
+    x86_core_memory_map_destroy(map);
+    return failed;
+}
+
+static lib_status page_query(void *owner, lib_u32 physical,
+    lib_uptr bytes, x86_core_machine_memory_access access)
+{
+    (void)bytes;
+    if (physical == 0x5000u) return LIB_STATUS_IO_ERROR;
+    if (physical == 0x8000u && access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE)
+        return LIB_STATUS_UNSUPPORTED;
+    if (physical == 0x4000u && access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE)
+        return LIB_STATUS_OK;
+    return *(lib_u8 *)owner ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_i32 registration_cpu_pages(lib_bool ram)
+{
+    x86_core_memory_map *map = x86_core_memory_map_create(0x10000u,
+        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    if (map == LIB_NULL) return 1;
+    const x86_core_region storage = x86_core_memory_map_storage(map);
+    lib_u8 *data = lib_uptr_to_pointer(storage.backing);
+    lib_u32 calls = 0u;
+    lib_u8 value = 0u;
+    const x86_core_machine_memory_watch watch = {0x3001u, 0x3001u, count_write};
+    const x86_core_machine_memory_device_route window = {0x2000u, 0x7000u,
+        {borrowed_read, overlay_write, page_query},
+        ram ? X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY :
+            X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_PAGE_OVERLAY, LIB_NULL};
+    const x86_core_machine_memory_alias_config alias = {0x6000u, 0x1000u, 4096u};
+    const x86_core_machine_memory_device_route other = {0x7001u, 1u,
+        {overlay_read, overlay_write, overlay_query},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
+    lib_i32 failed = x86_core_memory_map_install(map, &window, 1u, LIB_NULL,
+        LIB_NULL, data) != LIB_STATUS_OK ||
+        x86_core_memory_map_install(map, &other, 1u, &watch, LIB_NULL, &calls) != LIB_STATUS_OK ||
+        x86_core_memory_map_install_aliases(map, &alias, 1u, LIB_TRUE) != LIB_STATUS_OK ||
+        x86_core_memory_map_bind(map, data, LIB_NULL, LIB_NULL, borrow_page) != LIB_STATUS_OK;
+    x86_core_machine_memory_freeze_mappings(map);
+    const x86_core_region plain = x86_core_memory_map_page(map, 0x2000u);
+    failed |= plain.backing != storage.backing + 0x2000u || !plain.writable ||
+        x86_core_memory_map_page(map, 0x3000u).writable ||
+        x86_core_memory_map_page(map, 0x4000u).writable ||
+        x86_core_memory_map_page(map, 0x5000u).backing != 0u ||
+        x86_core_memory_map_page(map, 0x6000u).backing != 0u ||
+        x86_core_memory_map_page(map, 0x7000u).backing != 0u;
+    data[0x2000u] = 23u;
+    data[0] = 42u;
+    x86_core_machine_memory_clear_page_routes(map);
+    const x86_core_region active = x86_core_memory_map_page(map, 0x2000u);
+    failed |= active.backing != storage.backing || active.writable != ram ||
+        x86_core_memory_map_page(map, 0x3000u).writable ||
+        x86_core_memory_map_page(map, 0x8000u).writable ||
+        x86_core_machine_memory_read_instruction_physical(map, 0x2000u,
+            lib_pointer_to_uptr(&value), 1u) != LIB_STATUS_OK || value != 42u ||
+        x86_core_machine_memory_read_physical(map, 0x2000u,
+            lib_pointer_to_uptr(&value), 1u, LIB_FALSE) != LIB_STATUS_OK || value != 23u;
+    if (active.writable) {
+        *(lib_u8 *)lib_uptr_to_pointer(active.backing + 1u) = 77u;
+        failed |= data[1] != 77u || data[0x2001u] != 0u;
+    }
+    data[0] = 0u;
+    x86_core_machine_memory_clear_page_routes(map);
+    failed |= x86_core_memory_map_page(map, 0x2000u).backing != plain.backing;
+    x86_core_memory_map_destroy(map);
+
+    /* A snoop still needs every store. Parity and a masked address
+     * disallow this shortcut even when the whole provider declines. */
+    map = x86_core_memory_map_create(0x10000u,
+        (x86_core_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, count_write, &calls);
+    if (map == LIB_NULL) return 1;
+    const x86_core_machine_memory_parity_config parity = {0x3000u, registration_fault};
+    data = lib_uptr_to_pointer(x86_core_memory_map_storage(map).backing);
+    failed |= x86_core_memory_map_install(map, &window, 1u, LIB_NULL,
+        &parity, data) != LIB_STATUS_OK;
+    x86_core_machine_memory_freeze_mappings(map);
+    const x86_core_region snooped = x86_core_memory_map_page(map, 0x3000u);
+    failed |= x86_core_memory_map_page(map, 0x2000u).backing != 0u ||
+        snooped.backing != lib_pointer_to_uptr(data + 0x3000u) || snooped.writable ||
+        x86_core_machine_memory_write_physical(map, 0x3000u,
+            lib_pointer_to_uptr(&value), 1u, LIB_TRUE) != LIB_STATUS_OK || calls != 1u;
+    x86_core_memory_map_set_mask(map, 0x2000u);
+    failed |= x86_core_memory_map_page(map, 0x3000u).backing != 0u;
+    x86_core_memory_map_destroy(map);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     lib_i32 failed = registration_growth_and_priority() ||
         registration_mixed_tiers() || registration_matching_capacity() ||
         registration_standard_transaction() || registration_allocation_failure() ||
-        registration_boundaries() || registration_watch();
+        registration_boundaries() || registration_watch() || registration_borrowed_pages() ||
+        registration_cpu_pages(LIB_FALSE) || registration_cpu_pages(LIB_TRUE);
 
     for (lib_u32 mode = 0u; mode < 5u; ++mode)
         failed |= registration_atomicity(mode, LIB_FALSE) || registration_atomicity(mode, LIB_TRUE);

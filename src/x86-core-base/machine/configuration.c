@@ -87,6 +87,14 @@ lib_i32 x86_core_machine_neutral_config_is_valid(
     const x86_core_machine_executor_config *config)
 {
     return config != LIB_NULL && config->memory_bytes != 0u &&
+        ((config->service_poll_ticks != 0u) ==
+            ((config->required_capabilities & X86_CORE_MACHINE_CAP_POLL_INTERVAL) != 0u)) &&
+        (!config->service_poll_ticks ||
+            (config->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
+             config->service_poll_ticks <= config->time_axis.ticks_per_second / 1000u)) &&
+        (config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_32 ||
+         (config->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
+          config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_24)) &&
         (config->retirement_qualification == LIB_NULL ||
          (config->retirement_qualification->entries != LIB_NULL &&
           config->retirement_qualification->entry_count != 0u &&

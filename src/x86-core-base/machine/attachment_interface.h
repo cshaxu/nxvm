@@ -113,6 +113,10 @@ typedef struct x86_core_machine_attachment {
         lib_u8 bytes, lib_bool observe_only);
     lib_status (*write_smm_memory)(void *owner, lib_u32 address, const void *source,
         lib_u8 bytes);
+    /* Optional live SMIADS window at the processor save base. The board
+     * lends page-aligned storage until finalization. Re-query after every
+     * management exit. Only plain read/write/fetch memory may opt in. */
+    lib_status (*smm_window)(void *owner, lib_u32 base, lib_u8 **data, lib_size *bytes);
 } x86_core_machine_attachment;
 
 lib_status x86_core_machine_bind_attachment(x86_core_machine *machine,

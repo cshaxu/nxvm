@@ -1,4 +1,5 @@
-#include "x86-core-base/executor_interface.h"
+#include "x86-core-whp/management.h"
+#include "x86-core-whp/observation.h"
 #include "x86-core-base/machine/runtime.h"
 
 /* The VP owns its instruction clock. Only service intervals advance devices. */
@@ -6,11 +7,20 @@ const x86_core_processor_clock x86_core_machine_processor_clock = {0};
 
 struct x86_core_cpu_execution_context {
     x86_core_executor *vp;
+    x86_core_machine_service_reset service_reset;
     x86_core_cpu_state state;
     lib_bool nmi_masked;
     lib_bool nmi_pending;
     lib_bool nmi_level;
     lib_bool reset_pending;
+    lib_bool stop_enabled;
+    lib_u32 service_poll_ticks;
+    lib_u32 deferred_ticks;
+    lib_bool stop_asserted;
+    lib_bool stop_polling;
+    lib_bool stop_granted;
+    lib_bool clock_stopped;
+    x86_core_smi_input smi;
 };
 
 static lib_status read_register(const x86_core_cpu_execution_context *cpu,
@@ -18,6 +28,11 @@ static lib_status read_register(const x86_core_cpu_execution_context *cpu,
 {
     switch (id) {
     case X86_CORE_CPU_DEBUG_CS: *out = cpu->state.cs; break;
+    case X86_CORE_CPU_DEBUG_DS:
+        /* Before lazy VP creation the processor is still at reset. */
+        if (cpu->vp != LIB_NULL) return whp_read_ds(cpu->vp, out);
+        *out = 0u;
+        break;
     case X86_CORE_CPU_DEBUG_EIP: *out = cpu->state.eip; break;
     case X86_CORE_CPU_DEBUG_EFLAGS: *out = cpu->state.eflags; break;
     default: return LIB_STATUS_UNSUPPORTED;
@@ -30,10 +45,41 @@ static lib_u32 code_base(const x86_core_cpu_execution_context *cpu)
     return cpu->state.cs_base;
 }
 
+static lib_status set_smi(x86_core_cpu_execution_context *cpu, lib_bool asserted)
+{
+    if (cpu == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (cpu->smi.attachment == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
+    if (asserted && !cpu->smi.asserted) cpu->smi.pending = LIB_TRUE;
+    cpu->smi.asserted = asserted;
+    return LIB_STATUS_OK;
+}
+
+static lib_status set_stop_clock(x86_core_cpu_execution_context *cpu, lib_bool asserted)
+{
+    if (!cpu->stop_enabled) return LIB_STATUS_UNSUPPORTED;
+    if (!asserted && cpu->clock_stopped) return LIB_STATUS_INVALID_STATE;
+    cpu->stop_asserted = asserted;
+    return LIB_STATUS_OK;
+}
+
+static lib_status set_clock_running(x86_core_cpu_execution_context *cpu, lib_bool running)
+{
+    if (!cpu->stop_enabled) return LIB_STATUS_UNSUPPORTED;
+    if (!running && !cpu->stop_granted) return LIB_STATUS_INVALID_STATE;
+    cpu->clock_stopped = !running;
+    return LIB_STATUS_OK;
+}
+
 const x86_core_processor_operations x86_core_machine_processor = {
+    .set_stop_clock = set_stop_clock,
+    .set_clock_running = set_clock_running,
+    .set_smi = set_smi,
     .read_register = read_register,
     .get_code_base = code_base
 };
+
+static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
+    lib_bool write, lib_u8 *data);
 
 static lib_bool supports_service(const x86_core_machine_executor_config *config)
 {
@@ -41,7 +87,13 @@ static lib_bool supports_service(const x86_core_machine_executor_config *config)
     const x86_core_machine_transaction_contract *bus = &config->transaction_contract;
     for (lib_size i = 0; i < X86_CORE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY; ++i)
         if (bus->external_access_wait_windows[i].wait_ticks != 0u) return LIB_FALSE;
-    return config->required_capabilities == X86_CORE_MACHINE_CAP_HOST_SERVICE &&
+    return (config->required_capabilities & ~x86_core_machine_execution_capabilities()) == 0u &&
+        (config->required_capabilities & X86_CORE_MACHINE_CAP_HOST_SERVICE) != 0u &&
+        (!(config->required_capabilities & X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI) ||
+            config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_32) &&
+        (!(config->required_capabilities & X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI) ||
+            (config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_24 &&
+                !(config->required_capabilities & X86_CORE_MACHINE_CAP_STOP_CLOCK))) &&
         config->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
         config->time_axis.ticks_per_second <= LIB_UINT32_MAX &&
         config->protected_data_reload_policy == X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT &&
@@ -91,6 +143,16 @@ lib_status x86_core_machine_neutral_create(const x86_core_machine_executor_confi
         x86_core_machine_destroy(machine);
         return LIB_STATUS_NO_MEMORY;
     }
+    machine->executor_cpu_execution->service_reset = config->service_reset;
+    machine->executor_cpu_execution->service_poll_ticks = config->service_poll_ticks;
+    machine->executor_cpu_execution->stop_enabled =
+        (config->required_capabilities & X86_CORE_MACHINE_CAP_STOP_CLOCK) != 0u;
+    const lib_bool sx = (config->required_capabilities & X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI) != 0u;
+    if (sx || (config->required_capabilities & X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI))
+        machine->executor_cpu_execution->smi = (x86_core_smi_input){
+            .attachment = &machine->attachment, .transaction = &machine->transaction,
+            .owner = machine, .physical = sx ? memory_transfer : LIB_NULL
+        };
     *out_machine = machine;
     return LIB_STATUS_OK;
 }
@@ -99,6 +161,10 @@ lib_status x86_core_machine_quiesce_processor(x86_core_machine *machine)
 {
     x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
     if (cpu == LIB_NULL) return LIB_STATUS_OK;
+    if (cpu->stop_polling) {
+        x86_core_machine_cpu_bus_cancel_special_cycle(machine, X86_CORE_CPU_SPECIAL_STOP_GRANT);
+        cpu->stop_polling = LIB_FALSE;
+    }
     lib_status status = x86_core_executor_destroy(cpu->vp);
     if (status == LIB_STATUS_OK) cpu->vp = LIB_NULL;
     return status;
@@ -116,8 +182,15 @@ lib_status x86_core_machine_reset_processor(x86_core_machine *machine)
         lib_atomic_i32_store_explicit(&machine->destroy_pending, 1, LIB_MEMORY_ORDER_RELEASE);
         return status;
     }
-    *machine->executor_cpu_execution = (x86_core_cpu_execution_context){
-        .state = {0xf000u, 0xffff0000u, 0xfff0u, 2u, LIB_FALSE}
+    x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
+    const x86_core_machine_service_reset reset = cpu->service_reset;
+    const lib_u32 base = reset == X86_CORE_MACHINE_SERVICE_RESET_24 ? 0xff0000u : 0xffff0000u;
+    *cpu = (x86_core_cpu_execution_context){
+        .service_reset = reset, .stop_enabled = cpu->stop_enabled,
+        .service_poll_ticks = cpu->service_poll_ticks,
+        .smi = {.attachment = cpu->smi.attachment, .transaction = cpu->smi.transaction,
+            .owner = cpu->smi.owner, .physical = cpu->smi.physical},
+        .state = {0xf000u, base, 0xfff0u, 2u, LIB_FALSE}
     };
     return LIB_STATUS_OK;
 }
@@ -230,6 +303,8 @@ static lib_status start_processor(x86_core_machine *machine)
     x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
     const x86_core_plan plan = {
         .memory = machine->executor_memory, .owner = machine,
+        .observe_input_repeats = cpu->service_poll_ticks != 0u,
+        .smi = cpu->smi.attachment != LIB_NULL ? &cpu->smi : LIB_NULL,
         .cs = cpu->state.cs, .ip = (lib_u16)cpu->state.eip, .cs_base = cpu->state.cs_base,
         .ticks_per_second = (lib_u32)machine->time_axis.ticks_per_second,
         .ports = {port_transfer, port_complete},
@@ -243,7 +318,8 @@ static lib_status start_processor(x86_core_machine *machine)
 
 lib_bool x86_core_machine_signal_nmi(x86_core_machine *machine)
 {
-    if (machine == LIB_NULL || machine->executor_cpu_execution->nmi_masked) return LIB_FALSE;
+    if (machine == LIB_NULL || machine->executor_cpu_execution->nmi_masked ||
+        machine->executor_cpu_execution->stop_granted) return LIB_FALSE;
     machine->executor_cpu_execution->nmi_pending = LIB_TRUE;
     return LIB_TRUE;
 }
@@ -297,6 +373,18 @@ static lib_u32 service_interval(const x86_core_machine *machine, lib_u64 remaini
     return (lib_u32)((remaining * 1000000u + rate - 1u) / rate);
 }
 
+/* A caller budget is not a new input site. Carry the balance across
+ * ordinary slices. Drain before pause, processor reset or clock stop.
+ * Cold reset starts a new time axis with an empty processor context. */
+static lib_status settle_poll(x86_core_machine *machine)
+{
+    x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
+    const lib_u32 ticks = cpu->deferred_ticks;
+    cpu->deferred_ticks = 0u;
+    return x86_core_machine_publish_elapsed_ticks(machine, ticks,
+        X86_CORE_MACHINE_TIME_PUBLICATION_CPU_EXECUTION);
+}
+
 static lib_status service_once(x86_core_machine *machine, lib_u64 remaining,
     x86_core_run_result *result)
 {
@@ -313,10 +401,50 @@ static lib_status service_once(x86_core_machine *machine, lib_u64 remaining,
     }
     status = x86_core_executor_run(cpu->vp, service_interval(machine, remaining), result);
     if (status != LIB_STATUS_OK) return status;
-    if (result->service_ticks != 0u)
-        status = x86_core_machine_publish_elapsed_ticks(machine, result->service_ticks,
+    lib_u64 ticks = result->service_ticks + cpu->deferred_ticks;
+    cpu->deferred_ticks = 0u;
+    if (result->repeated_input && ticks > cpu->service_poll_ticks) {
+        const lib_u64 excess = ticks - cpu->service_poll_ticks;
+        const lib_u64 limit = machine->time_axis.ticks_per_second *
+            X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS / 1000u;
+        if (excess <= limit) {
+            cpu->deferred_ticks = (lib_u32)excess;
+            ticks = cpu->service_poll_ticks;
+        }
+    }
+    if (ticks != 0u)
+        status = x86_core_machine_publish_elapsed_ticks(machine, ticks,
             X86_CORE_MACHINE_TIME_PUBLICATION_CPU_EXECUTION);
     return status;
+}
+
+/* STOP GRANT is a Board-visible transaction. Do not run a VP to
+ * measure a wait. The scheduler owns time between polls. */
+static lib_status service_stop_clock(x86_core_machine *machine, lib_bool *waiting)
+{
+    x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
+    *waiting = LIB_TRUE;
+    if (cpu->stop_granted) {
+        if (cpu->stop_asserted || cpu->clock_stopped) return LIB_STATUS_OK;
+        cpu->stop_granted = LIB_FALSE;
+        if (cpu->nmi_level && !cpu->nmi_masked) cpu->nmi_pending = LIB_TRUE;
+        *waiting = LIB_FALSE;
+        return x86_core_machine_publish_elapsed_ticks(machine, X86_CORE_CPU_STOP_RELEASE_TICKS,
+            X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
+    }
+    lib_bool ready = LIB_FALSE;
+    lib_status status = x86_core_machine_cpu_bus_special_cycle(machine,
+        X86_CORE_CPU_SPECIAL_STOP_GRANT, &ready);
+    if (status != LIB_STATUS_OK) {
+        x86_core_machine_cpu_bus_cancel_special_cycle(machine, X86_CORE_CPU_SPECIAL_STOP_GRANT);
+        cpu->stop_polling = LIB_FALSE;
+        return status;
+    }
+    cpu->stop_polling = !ready;
+    if (!ready) return LIB_STATUS_OK;
+    cpu->stop_granted = LIB_TRUE;
+    return x86_core_machine_publish_elapsed_ticks(machine, X86_CORE_CPU_SPECIAL_SERVICE_TICKS,
+        X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
 }
 
 lib_status x86_core_machine_run(x86_core_machine *machine, x86_core_machine_run_budget budget,
@@ -337,15 +465,22 @@ lib_status x86_core_machine_run(x86_core_machine *machine, x86_core_machine_run_
         machine->lifecycle != X86_CORE_MACHINE_PAUSED)) return LIB_STATUS_INVALID_STATE;
     if (budget.instructions != 0u) return LIB_STATUS_UNSUPPORTED;
     if (budget.ticks == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    if (stopped(machine)) return x86_core_machine_stop_run(machine, result);
-
     x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
+    if (stopped(machine) && !cpu->deferred_ticks) return x86_core_machine_stop_run(machine, result);
+
     const lib_u64 start = machine->elapsed_ticks;
     x86_core_machine_stop_reason reason = X86_CORE_MACHINE_STOP_BUDGET;
     lib_status status = LIB_STATUS_OK;
     machine->lifecycle = X86_CORE_MACHINE_RUNNING;
     while (result->ticks < budget.ticks && !stopped(machine)) {
         x86_core_run_result service;
+        if (cpu->deferred_ticks && (cpu->reset_pending || cpu->stop_asserted ||
+                cpu->stop_polling || cpu->stop_granted)) {
+            status = settle_poll(machine);
+            result->ticks = machine->elapsed_ticks - start;
+            if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) break;
+            continue;
+        }
         if (cpu->reset_pending) {
             status = x86_core_machine_reset_processor(machine);
             if (status != LIB_STATUS_OK) break;
@@ -363,6 +498,15 @@ lib_status x86_core_machine_run(x86_core_machine *machine, x86_core_machine_run_
             if (status != LIB_STATUS_OK) break;
             continue;
         }
+        if (cpu->stop_asserted || cpu->stop_polling || cpu->stop_granted) {
+            lib_bool waiting;
+            status = service_stop_clock(machine, &waiting);
+            result->ticks = machine->elapsed_ticks - start;
+            if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) break;
+            if (cpu->reset_pending || !waiting) continue;
+            reason = X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+            break;
+        }
         status = service_once(machine, budget.ticks - result->ticks, &service);
         result->ticks = machine->elapsed_ticks - start;
         if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) break;
@@ -374,9 +518,15 @@ lib_status x86_core_machine_run(x86_core_machine *machine, x86_core_machine_run_
     }
     if (status == LIB_STATUS_OK && machine->lifecycle != X86_CORE_MACHINE_FAULTED &&
         stopped(machine)) {
-        machine->lifecycle = X86_CORE_MACHINE_PAUSED;
-        result->elapsed_ticks = machine->elapsed_ticks;
-        return x86_core_machine_stop_run(machine, result);
+        if (cpu->deferred_ticks) {
+            status = settle_poll(machine);
+            result->ticks = machine->elapsed_ticks - start;
+        }
+        if (status == LIB_STATUS_OK && machine->lifecycle != X86_CORE_MACHINE_FAULTED) {
+            machine->lifecycle = X86_CORE_MACHINE_PAUSED;
+            result->elapsed_ticks = machine->elapsed_ticks;
+            return x86_core_machine_stop_run(machine, result);
+        }
     }
     if (status == LIB_STATUS_OK && cpu->vp != LIB_NULL)
         status = x86_core_executor_capture_state(cpu->vp, &cpu->state);

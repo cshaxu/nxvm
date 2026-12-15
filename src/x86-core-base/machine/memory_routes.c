@@ -46,7 +46,12 @@ lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ra
     if (ram == LIB_NULL || route == LIB_NULL || route->bytes == 0u ||
         route->callbacks.read == LIB_NULL || route->callbacks.write == LIB_NULL ||
         route->callbacks.query == LIB_NULL || owner == LIB_NULL || ram->connect.mappings_frozen ||
-        (lib_u32)route->mode > X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL)
+        (lib_u32)route->mode > X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_bool ram_overlay = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY;
+    const lib_bool paged = ram_overlay || route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_PAGE_OVERLAY;
+    if (paged && (route->physical_start % X86_CORE_MACHINE_MEMORY_PAGE_BYTES != 0u ||
+            route->bytes % X86_CORE_MACHINE_MEMORY_PAGE_BYTES != 0u))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (route->bytes > (lib_u64)LIB_UINT32_MAX + 1u - route->physical_start)
         return LIB_STATUS_NO_MEMORY;
@@ -80,9 +85,11 @@ lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ra
         .failure = route->failure,
         .owner = owner,
         .overlay = overlay,
-        .raw_decode = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY ||
+        .page_overlay = paged,
+        .ram_overlay = ram_overlay,
+        .raw_decode = paged || route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY ||
             route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,
-        .cpu_only = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,
+        .cpu_only = paged || route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,
         .replacement = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT ||
             route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
         .partial_claim = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,

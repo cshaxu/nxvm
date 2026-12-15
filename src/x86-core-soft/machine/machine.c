@@ -114,7 +114,7 @@ lib_status x86_core_machine_get_cpu_state(
 lib_u32 x86_core_machine_execution_capabilities(void)
 {
     return X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET |
-        X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION;
+        X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION | X86_CORE_MACHINE_CAP_STOP_CLOCK;
 }
 
 lib_status x86_core_machine_neutral_create_with_test_allocation(
@@ -130,7 +130,9 @@ lib_status x86_core_machine_neutral_create_with_test_allocation(
     *out_machine = LIB_NULL;
     if (!x86_core_machine_neutral_config_is_valid(config))
         return LIB_STATUS_INVALID_ARGUMENT;
-    if ((config->required_capabilities & ~x86_core_machine_execution_capabilities()) != 0u)
+    if ((config->required_capabilities & ~x86_core_machine_execution_capabilities()) != 0u ||
+        ((config->required_capabilities & X86_CORE_MACHINE_CAP_STOP_CLOCK) &&
+            config->cpu_profile != X86_CORE_CPU_PROFILE_80486SX))
         return LIB_STATUS_UNSUPPORTED;
     memory_bytes = config->memory_bytes;
 

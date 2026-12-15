@@ -100,9 +100,10 @@ if(REPOSITORY_BUILD_NXVM)
     if(REPOSITORY_BUILD_WHP)
         add_dependencies(build-unit-tests x86-core-whp-machine-contract)
         add_dependencies(build-integration-tests x86-core-whp-test-integration-executor
-            x86-core-whp-test-integration-machine)
+            x86-core-whp-test-integration-machine x86-core-whp-test-integration-management)
         if(TARGET x86-core-whp-test-integration-cleanup)
-            add_dependencies(build-integration-tests x86-core-whp-test-integration-cleanup)
+            add_dependencies(build-integration-tests x86-core-whp-test-integration-cleanup
+                x86-core-whp-test-integration-poll)
         endif()
         add_executable(x86-nxvm-board-contract-whp $<TARGET_OBJECTS:x86-nxvm-board-contract-object>)
         x86_core_select_machine(x86-nxvm-board-contract-whp x86-core-whp)

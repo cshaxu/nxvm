@@ -14750,8 +14750,6 @@ static void POP_GS(x86_core_cpu_execution_context *context)
     CPU_TRACE_CHECK_RETURN(_e_pop_sreg(context, &cpu_state.data.gs,
         _GetOperandSize));
 }
-#define X86_CPU_SMM_IMAGE_BYTES 512u
-#define X86_CPU_SMM_IMAGE_OFFSET 0x7e00u
 
 static void ExecFetchBoundary(x86_core_cpu_execution_context *context)
 {
@@ -14833,21 +14831,6 @@ static void ExecBoundary(x86_core_cpu_execution_context *context)
 
 /* Public 486 slots and explicitly modeled reserved slots share one physical
  * image. Hidden attributes use the S7 L2 encoding, never native C layout. */
-static void _smm_put(lib_u8 *image, lib_u16 offset, lib_u32 value)
-{
-    for (lib_u8 byte = 0u; byte < 4u; ++byte)
-        image[offset - X86_CPU_SMM_IMAGE_OFFSET + byte] = (lib_u8)(value >> (byte * 8u));
-}
-
-static lib_u32 _smm_get(const lib_u8 *image, lib_u16 offset)
-{
-    lib_u32 value = 0u;
-
-    for (lib_u8 byte = 0u; byte < 4u; ++byte)
-        value |= (lib_u32)image[offset - X86_CPU_SMM_IMAGE_OFFSET + byte] << (byte * 8u);
-    return value;
-}
-
 static void _smm_save_segment(lib_u8 *image, lib_u16 offset,
     const t_cpu_data_sreg *segment)
 {
@@ -14867,20 +14850,20 @@ static void _smm_save_segment(lib_u8 *image, lib_u16 offset,
                 (segment->seg.data.big ? 0x4000u : 0u);
         }
     } else attributes |= segment->sys.type & 15u;
-    _smm_put(image, offset, attributes);
-    _smm_put(image, offset - 4u, segment->base);
-    _smm_put(image, offset - 8u, segment->limit);
+    x86_core_sx_put(image, offset, attributes);
+    x86_core_sx_put(image, offset - 4u, segment->base);
+    x86_core_sx_put(image, offset - 8u, segment->limit);
 }
 
 static void _smm_restore_segment(const lib_u8 *image, lib_u16 offset,
     t_cpu_data_sreg *segment)
 {
-    const lib_u32 attributes = _smm_get(image, offset);
+    const lib_u32 attributes = x86_core_sx_get(image, offset);
 
     segment->flagValid = (attributes & 0x80u) != 0u;
     segment->dpl = (attributes >> 5u) & 3u;
-    segment->base = _smm_get(image, offset - 4u);
-    segment->limit = _smm_get(image, offset - 8u);
+    segment->base = x86_core_sx_get(image, offset - 4u);
+    segment->limit = x86_core_sx_get(image, offset - 8u);
     if (segment->sregtype <= SREG_CODE) {
         segment->accessed = (attributes & 1u) != 0u;
         segment->seg.executable = (attributes & 8u) != 0u;
@@ -14909,33 +14892,33 @@ static void _smm_build_image(x86_core_cpu_execution_context *context,
         &cpu_state.data.gdtr, &cpu_state.data.ldtr, &cpu_state.data.gs, &cpu_state.data.fs,
         &cpu_state.data.ds, &cpu_state.data.ss, &cpu_state.data.cs, &cpu_state.data.es};
 
-    lib_memory_set(image, 0u, X86_CPU_SMM_IMAGE_BYTES);
+    lib_memory_set(image, 0u, X86_CORE_SX_IMAGE_BYTES);
     for (lib_u8 index = 0u; index < 8u; ++index) {
-        _smm_put(image, 0x7fd0u + index * 4u, registers[index]);
-        _smm_put(image, 0x7fa8u + index * 4u, selectors[index]->selector);
+        x86_core_sx_put(image, X86_CORE_SX_GPR + index * 4u, registers[index]);
+        x86_core_sx_put(image, X86_CORE_SX_SELECTOR + index * 4u, selectors[index]->selector);
     }
     for (lib_u8 index = 0u; index < 10u; ++index)
-        _smm_save_segment(image, 0x7fa4u - index * 12u, descriptors[index]);
-    _smm_put(image, 0x7ffcu, cpu_state.data.cr0);
-    _smm_put(image, 0x7ff8u, cpu_state.data.cr3);
-    _smm_put(image, 0x7ff4u, cpu_state.data.eflags);
-    _smm_put(image, 0x7ff0u, cpu_state.data.eip);
-    _smm_put(image, 0x7fccu, cpu_state.data.dr6);
-    _smm_put(image, 0x7fc8u, cpu_state.data.dr7);
-    _smm_put(image, 0x7f28u, cpu_state.data.cr4);
-    _smm_put(image, 0x7f00u, cpu_state.data.flagHalt ? 0x00010000u : 0u);
-    _smm_put(image, 0x7efcu, 0x00030000u);
-    _smm_put(image, 0x7ef8u, context->smbase);
-    _smm_put(image, 0x7ef4u, cpu_state.data.cr2);
-    _smm_put(image, 0x7ef0u, cpu_state.data.cr1);
-    _smm_put(image, 0x7eecu, (lib_u32)context->interrupt_shadow |
+        _smm_save_segment(image, X86_CORE_SX_DESCRIPTOR - index * 12u, descriptors[index]);
+    x86_core_sx_put(image, X86_CORE_SX_CR0, cpu_state.data.cr0);
+    x86_core_sx_put(image, X86_CORE_SX_CR3, cpu_state.data.cr3);
+    x86_core_sx_put(image, X86_CORE_SX_EFLAGS, cpu_state.data.eflags);
+    x86_core_sx_put(image, X86_CORE_SX_EIP, cpu_state.data.eip);
+    x86_core_sx_put(image, X86_CORE_SX_DR6, cpu_state.data.dr6);
+    x86_core_sx_put(image, X86_CORE_SX_DR7, cpu_state.data.dr7);
+    x86_core_sx_put(image, X86_CORE_SX_CR4, cpu_state.data.cr4);
+    x86_core_sx_put(image, X86_CORE_SX_RESTART, cpu_state.data.flagHalt ? 0x00010000u : 0u);
+    x86_core_sx_put(image, X86_CORE_SX_REVISION, X86_CORE_SX_REVISION_ID);
+    x86_core_sx_put(image, X86_CORE_SX_SMBASE, context->smbase);
+    x86_core_sx_put(image, X86_CORE_SX_CR2, cpu_state.data.cr2);
+    x86_core_sx_put(image, X86_CORE_SX_CR1, cpu_state.data.cr1);
+    x86_core_sx_put(image, X86_CORE_SX_PENDING, (lib_u32)context->interrupt_shadow |
         (context->debug_trap_pending ? 0x100u : 0u));
-    _smm_put(image, 0x7ee8u, context->debug_trap_cause);
+    x86_core_sx_put(image, X86_CORE_SX_DEBUG_CAUSE, context->debug_trap_cause);
     if (context->io_restart_valid) {
-        _smm_put(image, 0x7f10u, context->io_restart_eip);
-        _smm_put(image, 0x7f0cu, context->io_restart_esi);
-        _smm_put(image, 0x7f08u, context->io_restart_ecx);
-        _smm_put(image, 0x7f04u, context->io_restart_edi);
+        x86_core_sx_put(image, X86_CORE_SX_IO_EIP, context->io_restart_eip);
+        x86_core_sx_put(image, X86_CORE_SX_IO_ESI, context->io_restart_esi);
+        x86_core_sx_put(image, X86_CORE_SX_IO_ECX, context->io_restart_ecx);
+        x86_core_sx_put(image, X86_CORE_SX_IO_EDI, context->io_restart_edi);
     }
 }
 
@@ -14960,11 +14943,6 @@ static void _smm_initialize_segment(t_cpu_data_sreg *segment,
     }
 }
 
-enum {
-    AMD_SMM_SAVE_BASE = 0x60000u,
-    AMD_SMM_IMAGE_DWORDS = 0x128u / 4u
-};
-
 /* The transfer spans are documented. The individual register slots below
  * are an L2 image, including the firmware-observed DR6/DR7 edits. */
 static void _amd_smm_image_state(lib_u32 *image, t_cpu_data *state, lib_bool restore)
@@ -14974,7 +14952,6 @@ static void _amd_smm_image_state(lib_u32 *image, t_cpu_data *state, lib_bool res
         &state->edx, &state->ecx, &state->eax, &state->dr6, &state->dr7};
     t_cpu_data_sreg *segments[] = {&state->tr, &state->ldtr, &state->gs,
         &state->fs, &state->ds, &state->ss, &state->cs, &state->es};
-    const lib_u8 slots[] = {0x54u, 0x78u, 0x84u, 0x90u, 0x9cu, 0xa8u, 0xb4u, 0xc0u};
     lib_u32 *extended[] = {&state->cr2, &state->cr3, &state->dr0, &state->dr1,
         &state->dr2, &state->dr3};
 
@@ -14983,39 +14960,39 @@ static void _amd_smm_image_state(lib_u32 *image, t_cpu_data *state, lib_bool res
         else image[i] = *registers[i];
     }
     for (lib_u8 i = 0u; i < sizeof(extended) / sizeof(extended[0]); ++i) {
-        if (restore) *extended[i] = image[0x100u / 4u + i];
-        else image[0x100u / 4u + i] = *extended[i];
+        if (restore) *extended[i] = image[X86_CORE_SXLV_EXTENDED + i];
+        else image[X86_CORE_SXLV_EXTENDED + i] = *extended[i];
     }
     for (lib_u8 i = 0u; i < sizeof(segments) / sizeof(segments[0]); ++i) {
         t_cpu_data_sreg *segment = segments[i];
-        lib_u32 *selector = &image[0x34u / 4u + i];
-        lib_u32 *descriptor = &image[slots[i] / 4u];
+        lib_u32 *selector = &image[X86_CORE_SXLV_SELECTORS + i];
+        lib_u32 *descriptor = x86_core_sxlv_descriptor(image, i);
         lib_u8 packed[12];
 
         if (restore) {
             segment->selector = (lib_u16)*selector;
-            _smm_put(packed, X86_CPU_SMM_IMAGE_OFFSET + 8u, descriptor[0] >> 8u);
-            _smm_put(packed, X86_CPU_SMM_IMAGE_OFFSET + 4u, descriptor[1]);
-            _smm_put(packed, X86_CPU_SMM_IMAGE_OFFSET, descriptor[2]);
-            _smm_restore_segment(packed, X86_CPU_SMM_IMAGE_OFFSET + 8u, segment);
+            x86_core_sx_put(packed, X86_CORE_SX_IMAGE_OFFSET + 8u, descriptor[0] >> 8u);
+            x86_core_sx_put(packed, X86_CORE_SX_IMAGE_OFFSET + 4u, descriptor[1]);
+            x86_core_sx_put(packed, X86_CORE_SX_IMAGE_OFFSET, descriptor[2]);
+            _smm_restore_segment(packed, X86_CORE_SX_IMAGE_OFFSET + 8u, segment);
         } else {
-            _smm_save_segment(packed, X86_CPU_SMM_IMAGE_OFFSET + 8u, segment);
+            _smm_save_segment(packed, X86_CORE_SX_IMAGE_OFFSET + 8u, segment);
             *selector = segment->selector;
-            descriptor[0] = _smm_get(packed, X86_CPU_SMM_IMAGE_OFFSET + 8u) << 8u;
+            descriptor[0] = x86_core_sx_get(packed, X86_CORE_SX_IMAGE_OFFSET + 8u) << 8u;
             descriptor[1] = segment->base;
             descriptor[2] = segment->limit;
         }
     }
     if (restore) {
-        state->idtr.base = image[0x64u / 4u];
-        state->idtr.limit = image[0x68u / 4u];
-        state->gdtr.base = image[0x70u / 4u];
-        state->gdtr.limit = image[0x74u / 4u];
+        state->idtr.base = image[X86_CORE_SXLV_IDTR];
+        state->idtr.limit = image[X86_CORE_SXLV_IDTR + 1u];
+        state->gdtr.base = image[X86_CORE_SXLV_GDTR];
+        state->gdtr.limit = image[X86_CORE_SXLV_GDTR + 1u];
     } else {
-        image[0x64u / 4u] = state->idtr.base;
-        image[0x68u / 4u] = state->idtr.limit;
-        image[0x70u / 4u] = state->gdtr.base;
-        image[0x74u / 4u] = state->gdtr.limit;
+        image[X86_CORE_SXLV_IDTR] = state->idtr.base;
+        image[X86_CORE_SXLV_IDTR + 1u] = state->idtr.limit;
+        image[X86_CORE_SXLV_GDTR] = state->gdtr.base;
+        image[X86_CORE_SXLV_GDTR + 1u] = state->gdtr.limit;
     }
 }
 
@@ -15023,8 +15000,7 @@ static void _amd_smm_transfer(x86_core_cpu_execution_context *context,
     lib_u32 base, lib_u32 *image, lib_bool restore)
 {
     lib_u32 completed_words = 0u;
-    for (lib_u16 offset = 0u; offset < 0x128u; offset += 2u) {
-        if (offset == 0xccu) offset = 0x100u;
+    for (lib_u16 offset = 0u; offset < X86_CORE_SXLV_BYTES; offset = x86_core_sxlv_next_word(offset)) {
         const lib_u8 shift = (lib_u8)((offset & 2u) * 8u);
         lib_u16 word = (lib_u16)(image[offset / 4u] >> shift);
         if (restore)
@@ -15072,18 +15048,18 @@ static void _smm_enter_execution(x86_core_cpu_execution_context *context,
 
 static void _amd_smm_enter(x86_core_cpu_execution_context *context)
 {
-    lib_u32 image[AMD_SMM_IMAGE_DWORDS] = {0};
+    lib_u32 image[X86_CORE_SXLV_DWORDS] = {0};
 
     _amd_smm_image_state(image, &cpu_state.data, LIB_FALSE);
-    image[0x118u / 4u] = (lib_u32)context->interrupt_shadow |
+    image[X86_CORE_SXLV_PENDING] = (lib_u32)context->interrupt_shadow |
         (context->nmi_in_service ? 0x100u : 0u) |
         (context->debug_trap_pending ? 0x200u : 0u) |
         (cpu_state.data.flagHalt ? 0x400u : 0u);
-    image[0x11cu / 4u] = context->debug_trap_cause;
-    if (context->io_restart_valid) image[0x124u / 4u] = context->io_restart_eip;
+    image[X86_CORE_SXLV_DEBUG] = context->debug_trap_cause;
+    if (context->io_restart_valid) image[X86_CORE_SXLV_RESTART] = context->io_restart_eip;
     context->smm_active = LIB_TRUE;
     context->bus->system_management_active(context->bus_context, LIB_TRUE);
-    _amd_smm_transfer(context, AMD_SMM_SAVE_BASE, image, LIB_FALSE);
+    _amd_smm_transfer(context, X86_CORE_SXLV_SAVE_BASE, image, LIB_FALSE);
     if (instruction_state.data.except) return;
     _smm_enter_execution(context, 0xf000u, 0xff0000u, 0xfff0u);
     cpu_state.data.cs.limit = 0xffffu;
@@ -15092,8 +15068,8 @@ static void _amd_smm_enter(x86_core_cpu_execution_context *context)
 
 static lib_bool _smm_enter_pending(x86_core_cpu_execution_context *context)
 {
-    lib_u8 image[X86_CPU_SMM_IMAGE_BYTES];
-    const lib_u32 physical = context->smbase + 0xfe00u;
+    lib_u8 image[X86_CORE_SX_IMAGE_BYTES];
+    const lib_u32 physical = context->smbase + X86_CORE_SX_ENTRY + X86_CORE_SX_IMAGE_OFFSET;
     lib_u64 prefix_service, ticks;
     const lib_bool amd = context->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV;
 
@@ -15122,7 +15098,7 @@ static lib_bool _smm_enter_pending(x86_core_cpu_execution_context *context)
     prefix_service = instruction_state.data.access_timing.bus_service_ticks;
     context->smm_active = LIB_TRUE;
     context->bus->system_management_active(context->bus_context, LIB_TRUE);
-    for (lib_u16 remaining = X86_CPU_SMM_IMAGE_BYTES; remaining != 0u; remaining -= 4u) {
+    for (lib_u16 remaining = X86_CORE_SX_IMAGE_BYTES; remaining != 0u; remaining -= 4u) {
         _kma_write_physical(context, physical + remaining - 4u,
             (lib_uptr)(image + remaining - 4u), 4u,
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
@@ -15142,19 +15118,19 @@ static lib_bool _smm_enter_pending(x86_core_cpu_execution_context *context)
     instruction_state.data.timing_entry_transfer_ticks = instruction_state.data.timing_transfer_ticks;
     x86_core_cpu_bus_clear_observation(context);
     if (instruction_state.data.except) return LIB_TRUE;
-    _smm_enter_execution(context, 0x3000u, context->smbase, 0x8000u);
+    _smm_enter_execution(context, 0x3000u, context->smbase, X86_CORE_SX_ENTRY);
     return LIB_TRUE;
 }
 
 static void RES3(x86_core_cpu_execution_context *context)
 {
-    lib_u32 image[AMD_SMM_IMAGE_DWORDS] = {0};
+    lib_u32 image[X86_CORE_SXLV_DWORDS] = {0};
     t_cpu candidate = cpu_state;
     const lib_u32 base = cpu_state.data.es.base + cpu_state.data.edi;
 
     if (context->cpu_profile != X86_CORE_CPU_PROFILE_AM386SXLV || !context->smm_active)
         CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-    if ((base & 1u) || (base & 0xffffu) > 0x10000u - 0x128u)
+    if ((base & 1u) || (base & 0xffffu) > 0x10000u - X86_CORE_SXLV_BYTES)
         CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0u));
     _adv;
     CPU_TRACE_CHECK_RETURN(_amd_smm_transfer(context, base, image, LIB_TRUE));
@@ -15162,14 +15138,14 @@ static void RES3(x86_core_cpu_execution_context *context)
     if ((candidate.data.cr0 & (VCPU_CR0_PG | VCPU_CR0_PE)) == VCPU_CR0_PG)
         CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0u));
     candidate.data.eflags = _e_eflags_load(context, candidate.data.eflags);
-    const lib_u32 pending = image[0x118u / 4u];
+    const lib_u32 pending = image[X86_CORE_SXLV_PENDING];
     candidate.data.flagHalt = (pending & 0x400u) != 0u;
     cpu_state = candidate;
     instruction_state.data.timing_gpr_writes = 0xffu;
     context->interrupt_shadow = (cpu_interrupt_shadow)(pending & 3u);
     context->nmi_in_service = (pending & 0x100u) != 0u;
     context->debug_trap_pending = (pending & 0x200u) != 0u;
-    context->debug_trap_cause = image[0x11cu / 4u];
+    context->debug_trap_cause = image[X86_CORE_SXLV_DEBUG];
     context->source_repeat_active = LIB_FALSE;
     context->smm_active = LIB_FALSE;
     context->bus->system_management_active(context->bus_context, LIB_FALSE);
@@ -15203,7 +15179,7 @@ static void _smm_failed_restore(x86_core_cpu_execution_context *context, lib_boo
 
 static void RSM(x86_core_cpu_execution_context *context)
 {
-    lib_u8 image[X86_CPU_SMM_IMAGE_BYTES];
+    lib_u8 image[X86_CORE_SX_IMAGE_BYTES];
     t_cpu candidate = cpu_state;
     lib_u32 *registers[] = {&candidate.data.eax, &candidate.data.ecx,
         &candidate.data.edx, &candidate.data.ebx, &candidate.data.esp,
@@ -15214,12 +15190,12 @@ static void RSM(x86_core_cpu_execution_context *context)
     t_cpu_data_sreg *descriptors[] = {&candidate.data.tr, &candidate.data.idtr,
         &candidate.data.gdtr, &candidate.data.ldtr, &candidate.data.gs, &candidate.data.fs,
         &candidate.data.ds, &candidate.data.ss, &candidate.data.cs, &candidate.data.es};
-    const lib_u32 physical = context->smbase + 0xfe00u;
+    const lib_u32 physical = context->smbase + X86_CORE_SX_ENTRY + X86_CORE_SX_IMAGE_OFFSET;
     lib_u32 smbase, restart, pending;
 
     if (!context->smm_active) CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
     _adv;
-    for (lib_u16 remaining = X86_CPU_SMM_IMAGE_BYTES; remaining != 0u; remaining -= 4u) {
+    for (lib_u16 remaining = X86_CORE_SX_IMAGE_BYTES; remaining != 0u; remaining -= 4u) {
         _kma_read_physical(context, physical + remaining - 4u,
             (lib_uptr)(image + remaining - 4u), 4u,
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
@@ -15228,15 +15204,13 @@ static void RSM(x86_core_cpu_execution_context *context)
             return;
         }
     }
-    smbase = _smm_get(image, 0x7ef8u);
-    candidate.data.cr0 = _smm_get(image, 0x7ffcu);
-    candidate.data.cr4 = _smm_get(image, 0x7f28u);
+    smbase = x86_core_sx_get(image, X86_CORE_SX_SMBASE);
+    candidate.data.cr0 = x86_core_sx_get(image, X86_CORE_SX_CR0);
+    candidate.data.cr4 = x86_core_sx_get(image, X86_CORE_SX_CR4);
     context->smm_active = LIB_FALSE;
     context->bus->system_management_active(context->bus_context, LIB_FALSE);
     context->nmi_in_service = LIB_FALSE;
-    if ((smbase & 0x7fffu) || (candidate.data.cr4 & ~VCPU_CR4_VME) ||
-        ((candidate.data.cr0 & (VCPU_CR0_PG | VCPU_CR0_PE)) == VCPU_CR0_PG) ||
-        ((candidate.data.cr0 & (VCPU_CR0_NW | VCPU_CR0_CD)) == VCPU_CR0_NW)) {
+    if (!x86_core_sx_valid_control(smbase, candidate.data.cr0, candidate.data.cr4)) {
         _smm_failed_restore(context, LIB_TRUE);
         if (instruction_state.data.except) {
             return;
@@ -15246,34 +15220,34 @@ static void RSM(x86_core_cpu_execution_context *context)
             VCPUINS_EXCEPT_SHUTDOWN, 0u));
     }
     for (lib_u8 index = 0u; index < 8u; ++index) {
-        *registers[index] = _smm_get(image, 0x7fd0u + index * 4u);
-        selectors[index]->selector = (lib_u16)_smm_get(image, 0x7fa8u + index * 4u);
+        *registers[index] = x86_core_sx_get(image, X86_CORE_SX_GPR + index * 4u);
+        selectors[index]->selector = (lib_u16)x86_core_sx_get(image, X86_CORE_SX_SELECTOR + index * 4u);
     }
     for (lib_u8 index = 0u; index < 10u; ++index)
-        _smm_restore_segment(image, 0x7fa4u - index * 12u, descriptors[index]);
-    candidate.data.cr1 = _smm_get(image, 0x7ef0u);
-    candidate.data.cr2 = _smm_get(image, 0x7ef4u);
-    candidate.data.cr3 = _smm_get(image, 0x7ff8u);
-    candidate.data.dr6 = _smm_get(image, 0x7fccu);
-    candidate.data.dr7 = _smm_get(image, 0x7fc8u);
-    candidate.data.eip = _smm_get(image, 0x7ff0u);
-    candidate.data.eflags = _e_eflags_load(context, _smm_get(image, 0x7ff4u));
+        _smm_restore_segment(image, X86_CORE_SX_DESCRIPTOR - index * 12u, descriptors[index]);
+    candidate.data.cr1 = x86_core_sx_get(image, X86_CORE_SX_CR1);
+    candidate.data.cr2 = x86_core_sx_get(image, X86_CORE_SX_CR2);
+    candidate.data.cr3 = x86_core_sx_get(image, X86_CORE_SX_CR3);
+    candidate.data.dr6 = x86_core_sx_get(image, X86_CORE_SX_DR6);
+    candidate.data.dr7 = x86_core_sx_get(image, X86_CORE_SX_DR7);
+    candidate.data.eip = x86_core_sx_get(image, X86_CORE_SX_EIP);
+    candidate.data.eflags = _e_eflags_load(context, x86_core_sx_get(image, X86_CORE_SX_EFLAGS));
     candidate.data.flagHalt = LIB_FALSE;
-    restart = _smm_get(image, 0x7f00u);
+    restart = x86_core_sx_get(image, X86_CORE_SX_RESTART);
     if ((restart & 0xffffu) == 0x00ffu) {
-        candidate.data.eip = _smm_get(image, 0x7f10u);
-        candidate.data.esi = _smm_get(image, 0x7f0cu);
-        candidate.data.ecx = _smm_get(image, 0x7f08u);
-        candidate.data.edi = _smm_get(image, 0x7f04u);
+        candidate.data.eip = x86_core_sx_get(image, X86_CORE_SX_IO_EIP);
+        candidate.data.esi = x86_core_sx_get(image, X86_CORE_SX_IO_ESI);
+        candidate.data.ecx = x86_core_sx_get(image, X86_CORE_SX_IO_ECX);
+        candidate.data.edi = x86_core_sx_get(image, X86_CORE_SX_IO_EDI);
     }
     if (restart & 0x00010000u) --candidate.data.eip;
     cpu_state = candidate;
     instruction_state.data.timing_gpr_writes = 0xffu;
     context->smbase = smbase;
-    pending = _smm_get(image, 0x7eecu);
+    pending = x86_core_sx_get(image, X86_CORE_SX_PENDING);
     context->interrupt_shadow = (cpu_interrupt_shadow)(pending & 3u);
     context->debug_trap_pending = (pending & 0x100u) != 0u;
-    context->debug_trap_cause = _smm_get(image, 0x7ee8u);
+    context->debug_trap_cause = x86_core_sx_get(image, X86_CORE_SX_DEBUG_CAUSE);
     context->source_repeat_active = LIB_FALSE;
     x86_core_cpu_execution_invalidate_prefetch(context);
     x86_core_cpu_execution_invalidate_tlb(context);
@@ -17072,7 +17046,8 @@ static void _system_poll_cycle(x86_core_cpu_execution_context *context)
         /* L2 minimum nonburst service (273021-001 10.3.1/10.3.11).
          * HLT already owns its indication in its nominal/wake envelope. */
         if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
-            cycle != X86_CORE_CPU_SPECIAL_HALT && !_e_timing_charge(context, 2u)) ExecFinal(context);
+            cycle != X86_CORE_CPU_SPECIAL_HALT &&
+            !_e_timing_charge(context, X86_CORE_CPU_SPECIAL_SERVICE_TICKS)) ExecFinal(context);
     }
 }
 
@@ -17089,7 +17064,7 @@ static lib_bool _system_boundary(x86_core_cpu_execution_context *context)
         if (!context->clock_running || context->stop_clock_asserted) return LIB_TRUE;
         /* 273021-001 9.6.4.2 gives approximately 10--20 CLK. Use the
          * upper endpoint as L2, not the figure's ten-clock example as L3. */
-        if (!_e_timing_charge(context, 20u)) {
+        if (!_e_timing_charge(context, X86_CORE_CPU_STOP_RELEASE_TICKS)) {
             ExecFinal(context);
             return LIB_TRUE;
         }

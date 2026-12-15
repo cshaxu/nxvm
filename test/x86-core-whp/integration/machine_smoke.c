@@ -197,7 +197,7 @@ static void run_loop(void *owner, const base_sync_task *task)
         (x86_core_machine_run_budget){.ticks = 250000000u}, &test->result);
 }
 
-int main(void)
+static void check_reset(x86_core_machine_service_reset reset_kind, lib_u32 page)
 {
     receiver test = {0};
     x86_core_machine_executor_config config = {
@@ -211,10 +211,8 @@ int main(void)
     config.cpu_profile = X86_CORE_CPU_PROFILE_DEFAULT;
     config.retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
     config.required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE;
-    config.ticks_per_instruction = 1u;
-    lib_test_assert(x86_core_machine_neutral_create(&config, &test.machine) ==
-        LIB_STATUS_UNSUPPORTED && test.machine == LIB_NULL);
-    config.ticks_per_instruction = 0u;
+    config.service_reset = reset_kind;
+    config.protected_data_reload_policy = X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT;
     lib_test_assert(x86_core_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
     x86_core_machine *machine = test.machine;
     const x86_core_machine_attachment attachment = {
@@ -242,7 +240,7 @@ int main(void)
     lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
         0xf0000u, image, sizeof(image)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(
-        machine, 0xf0000u, 0xfffff000u, 4096u) == LIB_STATUS_OK);
+        machine, 0xf0000u, page, 4096u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
     x86_core_machine_run_result result;
     const x86_core_machine_run_budget budget = {.ticks = 25000000u};
@@ -425,5 +423,132 @@ int main(void)
     lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.writes == 10u);
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && test.released == 1u);
+}
+
+typedef struct power_probe {
+    x86_core_machine *machine;
+    lib_u32 writes, polls, commits, cancels;
+    lib_bool ready, fail;
+} power_probe;
+
+static lib_status power_output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    power_probe *test = owner;
+    lib_test_assert(port == 0x80u && bytes == 1u && (lib_u8)value == test->writes + 1u);
+    if (++test->writes == 1u) return x86_core_machine_set_stop_clock(test->machine, LIB_TRUE);
+    return LIB_STATUS_OK;
+}
+
+static lib_status power_poll(void *owner, x86_core_cpu_special_cycle cycle, lib_bool *ready)
+{
+    power_probe *test = owner;
+    lib_test_assert(cycle == X86_CORE_CPU_SPECIAL_STOP_GRANT);
+    ++test->polls;
+    *ready = test->ready;
+    return test->fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
+static void power_complete(void *owner, x86_core_cpu_special_cycle cycle, lib_bool commit)
+{
+    power_probe *test = owner;
+    lib_test_assert(cycle == X86_CORE_CPU_SPECIAL_STOP_GRANT);
+    if (commit) ++test->commits;
+    else ++test->cancels;
+}
+
+static void power_finalize(void *owner)
+{
+    const power_probe *test = owner;
+    lib_test_assert(test->commits == 3u && test->cancels == 3u);
+}
+
+static void check_stop_clock(void)
+{
+    power_probe test = {0};
+    x86_core_machine_executor_config config = {
+        .memory_bytes = 8192u,
+        .address_decode = {0u, LIB_UINT32_MAX, 0u},
+        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 33000000u},
+        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
+        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE |
+            X86_CORE_MACHINE_CAP_STOP_CLOCK | X86_CORE_MACHINE_CAP_POLL_INTERVAL,
+        .service_poll_ticks = 498u
+    };
+    const x86_core_machine_attachment attachment = {
+        .context = &test, .finalize_devices = power_finalize,
+        .special_cycle = power_poll, .complete_special_cycle = power_complete
+    };
+    const x86_core_machine_port_provider provider = {.write = power_output};
+    config.service_reset = X86_CORE_MACHINE_SERVICE_RESET_32;
+    lib_test_assert(x86_core_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
+    x86_core_machine *machine = test.machine;
+    lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
+        &provider, &test) == LIB_STATUS_OK);
+    lib_u8 image[4096] = {0};
+    const lib_u8 code[] = {0xb0, 1, 0xe6, 0x80, 0xb0, 2, 0xe6, 0x80, 0xf4};
+    lib_memory_copy(image + 0xff0u, code, sizeof(code));
+    lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
+        0xf0000u, image, sizeof(image)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(
+        machine, 0xf0000u, 0xfffff000u, 4096u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    const x86_core_machine_run_budget budget = {.ticks = 33000000u};
+    x86_core_machine_run_result result;
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        test.writes == 1u && test.polls == 1u && !test.commits);
+    lib_test_assert(x86_core_machine_set_clock_running(machine, LIB_FALSE) == LIB_STATUS_INVALID_STATE);
+    test.ready = LIB_TRUE;
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.ticks == 2u && test.polls == 2u && test.commits == 1u && test.writes == 1u);
+    lib_test_assert(x86_core_machine_set_clock_running(machine, LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_set_clock_running(machine, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_set_stop_clock(machine, LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, (x86_core_machine_run_budget){.ticks = 20u},
+        &result) == LIB_STATUS_OK && result.ticks == 20u && test.writes == 1u);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.writes == 2u);
+    /* The physical wake path releases STPCLK and requests a processor
+     * reset. Re-enter at the vector with RAM intact, not at the old HLT. */
+    const lib_u8 marker = 0x5au;
+    lib_u8 observed = 0u;
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x500u, &marker, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_set_stop_clock(machine, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.ticks == 2u && test.commits == 2u);
+    lib_test_assert(x86_core_machine_set_stop_clock(machine, LIB_FALSE) == LIB_STATUS_OK);
+    test.writes = 0u;
+    x86_core_machine_signal_processor_reset(machine);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        test.writes == 1u && test.commits == 3u);
+    lib_test_assert(x86_core_machine_memory_read(machine, 0x500u, &observed, 1u) == LIB_STATUS_OK &&
+        observed == marker);
+    /* A held cycle must cancel once on reset, failed poll or destruction. */
+    test.ready = LIB_FALSE;
+    for (lib_u32 pass = 0u; pass < 3u; ++pass) {
+        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+        lib_test_assert(test.cancels == pass);
+        test.writes = 0u;
+        test.fail = pass == 1u;
+        lib_status status = x86_core_machine_run(machine, budget, &result);
+        lib_test_assert(test.writes == 1u && test.polls == 5u + pass);
+        if (test.fail)
+            lib_test_assert(status == LIB_STATUS_IO_ERROR && result.reason == X86_CORE_MACHINE_STOP_FAULT &&
+                test.cancels == 2u);
+        else
+            lib_test_assert(status == LIB_STATUS_OK && result.reason ==
+                X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.cancels == pass);
+    }
+    lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
+}
+
+int main(void)
+{
+    check_stop_clock();
+    check_reset(X86_CORE_MACHINE_SERVICE_RESET_32, 0xfffff000u);
+    check_reset(X86_CORE_MACHINE_SERVICE_RESET_24, 0x00fff000u);
     return 0;
 }

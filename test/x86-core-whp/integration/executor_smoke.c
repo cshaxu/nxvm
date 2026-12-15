@@ -182,7 +182,7 @@ static x86_core_exit run_once(x86_core_executor *executor)
 
 static void expect_rejection(x86_core_executor *executor)
 {
-    x86_core_run_result result = {X86_CORE_EXIT_HALT, 17u};
+    x86_core_run_result result = {X86_CORE_EXIT_HALT, 17u, LIB_FALSE};
     lib_test_assert(x86_core_executor_run(executor, 1000000u, &result) == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(x86_core_executor_run(executor, 1000000u, &result) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(result.reason == X86_CORE_EXIT_HALT && result.service_ticks == 17u);
@@ -310,6 +310,82 @@ static lib_status high_memory(void *owner, lib_u32 address, lib_u8 bytes,
     return LIB_STATUS_OK;
 }
 
+static lib_status window_query(void *owner, lib_u32 address, lib_uptr bytes,
+    x86_core_machine_memory_access access)
+{
+    (void)address;
+    (void)bytes;
+    (void)access;
+    return ((fixture *)owner)->bank != LIB_NULL ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_status window_read(void *owner, lib_u32 address, lib_uptr destination,
+    lib_uptr bytes, lib_bool observe_only)
+{
+    fixture *test = owner;
+    (void)observe_only;
+    if (test->bank == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
+    lib_memory_copy((void *)destination, test->bank + (address - 0x2000u), bytes);
+    return LIB_STATUS_OK;
+}
+
+static lib_status window_write(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
+{
+    fixture *test = owner;
+    if (test->bank == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
+    lib_test_assert(address == 0x2020u && bytes == 1u);
+    test->ram[0x5020] = *(const lib_u8 *)source;
+    ++test->writes;
+    return LIB_STATUS_OK;
+}
+
+static void check_cpu_window(lib_bool ram)
+{
+    /* First store exits on a watch. Switch instruction fetch to the
+     * overlay, store there and restore RAM without a processor reset. */
+    static const lib_u8 code[] = {
+        0xc6,0x06,0,0x86,1, 0xf4,0xf4,0xf4,0xf4,0xf4,
+        0xf4,0xf4,0xf4,0xf4,0xf4, 0xc6,0x06,0x20,0x20,3,0xf4
+    };
+    static const lib_u8 shadow[] = {0xc6,0x06,0x20,0x20,2, 0xc6,0x06,0,0x86,4,0xf4};
+    fixture test = {0};
+    const x86_core_machine_memory_device_route window = {
+        0x2000u, 4096u, {window_read, window_write, window_query},
+        ram ? X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY :
+            X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_PAGE_OVERLAY, LIB_NULL};
+    const x86_core_machine_memory_watch watch = {0x8600u, 0x8600u, observe_write};
+    test.map = x86_core_memory_map_create(0x10000u,
+        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    lib_test_assert(test.map != LIB_NULL);
+    test.ram = (lib_u8 *)x86_core_memory_map_storage(test.map).backing;
+    lib_memory_copy(test.ram + 0x2000u, code, sizeof(code));
+    lib_memory_copy(test.ram + 0x5005u, shadow, sizeof(shadow));
+    const x86_core_plan plan = {.memory = test.map, .ip = 0x2000u,
+        .owner = &test, .devices = {.memory = memory}, .ticks_per_second = 10000000u};
+    lib_test_assert(x86_core_memory_map_install(test.map, &window, 1u, &watch,
+        LIB_NULL, &test) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_memory_map_bind(test.map, &test, LIB_NULL, LIB_NULL,
+        read_bank) == LIB_STATUS_OK);
+    x86_core_machine_memory_freeze_mappings(test.map);
+    lib_test_assert(x86_core_executor_create(&plan, &test.executor) == LIB_STATUS_OK);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
+    lib_test_assert(test.observed_writes == 1u && test.ram[0x8600] == 1u);
+    test.bank = test.ram + 0x5000u;
+    x86_core_memory_map_invalidate(test.map);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
+    if (!ram) lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
+    lib_test_assert(test.observed_writes == 2u && test.ram[0x8600] == 4u);
+    lib_test_assert(test.writes == (ram ? 0u : 1u) &&
+        test.ram[0x5020] == 2u && test.ram[0x2020] == 0u);
+    test.bank = LIB_NULL;
+    x86_core_memory_map_invalidate(test.map);
+    lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+    lib_test_assert(test.writes == (ram ? 0u : 1u) &&
+        test.ram[0x5020] == 2u && test.ram[0x2020] == 3u);
+    lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
+    x86_core_memory_map_destroy(test.map);
+}
+
 static void check_high_memory(void)
 {
     /* DS and ES use the same offset. The ROM write requires a refetch
@@ -352,7 +428,9 @@ static void check_high_memory(void)
 int main(void)
 {
     lib_test_assert(x86_core_machine_execution_capabilities() ==
-        X86_CORE_MACHINE_CAP_HOST_SERVICE);
+        (X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI |
+            X86_CORE_MACHINE_CAP_STOP_CLOCK | X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI |
+            X86_CORE_MACHINE_CAP_POLL_INTERVAL));
     /* Set AX=42, store x87 1+1, OUT AX, LGDT, enable PE and jump to 8:40. */
     static const lib_u8 real[] = {
         0xb8,0x29,0,0x40,0xdb,0xe3,0xd9,0xe8,0xd9,0xe8,0xde,0xc1,0xdb,0x1e,0,2,
@@ -405,7 +483,7 @@ int main(void)
         region.bytes == 4096u && region.writable);
     test.ram = ram;
     x86_core_plan plan = {map, 0u, 0u, 0u, &test, {transfer, complete},
-        {memory, pending, acknowledge}, 10000000u};
+        {memory, pending, acknowledge}, 10000000u, LIB_NULL, LIB_FALSE};
     lib_u32 result[2];
     base_sync_task *worker;
     x86_core_exit reason;
@@ -607,6 +685,8 @@ int main(void)
     lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
     check_reset_and_wake();
     check_high_memory();
+    check_cpu_window(LIB_FALSE);
+    check_cpu_window(LIB_TRUE);
     x86_core_port_map_destroy(test.ports);
     x86_core_memory_map_destroy(map);
     check_parity();

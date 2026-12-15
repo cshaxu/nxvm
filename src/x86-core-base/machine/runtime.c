@@ -1,5 +1,53 @@
 #include "x86-core-base/machine/runtime.h"
 
+lib_status x86_core_machine_cpu_bus_special_cycle(void *opaque,
+    x86_core_cpu_special_cycle cycle, lib_bool *acknowledged)
+{
+    x86_core_machine *machine = opaque;
+    lib_bool ready = LIB_TRUE;
+    lib_status status;
+
+    if (machine == LIB_NULL || acknowledged == LIB_NULL ||
+        cycle < X86_CORE_CPU_SPECIAL_HALT || cycle > X86_CORE_CPU_SPECIAL_STOP_GRANT)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    *acknowledged = LIB_FALSE;
+    if (machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE) {
+        if (machine->transaction.hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE)
+            return LIB_STATUS_OK;
+        status = x86_core_machine_transaction_begin(&machine->transaction,
+            X86_CORE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_MACHINE_TRANSACTION_CPU_SPECIAL_CYCLE,
+            cycle == X86_CORE_CPU_SPECIAL_STOP_GRANT ? 0x10u : 0u,
+            (lib_u32)cycle, cycle == X86_CORE_CPU_SPECIAL_SHUTDOWN ? 0x0eu : 0x0bu);
+        if (status != LIB_STATUS_OK) return status;
+    } else if (machine->transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_CPU ||
+        machine->transaction.kind != X86_CORE_MACHINE_TRANSACTION_CPU_SPECIAL_CYCLE ||
+        machine->transaction.value != (lib_u32)cycle) return LIB_STATUS_INVALID_STATE;
+    if (machine->attachment.special_cycle != LIB_NULL) {
+        status = machine->attachment.special_cycle(machine->attachment.context, cycle, &ready);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    if (!ready || (machine->transaction_contract.cpu_cycle_bus_ready_gate_enabled &&
+        !machine->cpu_cycle_bus_ready)) return LIB_STATUS_OK;
+    if (machine->attachment.complete_special_cycle != LIB_NULL)
+        machine->attachment.complete_special_cycle(machine->attachment.context, cycle, LIB_TRUE);
+    x86_core_machine_transaction_commit(&machine->transaction);
+    *acknowledged = LIB_TRUE;
+    return LIB_STATUS_OK;
+}
+
+void x86_core_machine_cpu_bus_cancel_special_cycle(void *opaque,
+    x86_core_cpu_special_cycle cycle)
+{
+    x86_core_machine *machine = opaque;
+
+    if (machine == LIB_NULL || machine->transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_CPU ||
+        machine->transaction.kind != X86_CORE_MACHINE_TRANSACTION_CPU_SPECIAL_CYCLE ||
+        machine->transaction.value != (lib_u32)cycle) return;
+    if (machine->attachment.complete_special_cycle != LIB_NULL)
+        machine->attachment.complete_special_cycle(machine->attachment.context, cycle, LIB_FALSE);
+    x86_core_machine_transaction_cancel(&machine->transaction);
+}
+
 lib_i32 x86_core_machine_configuration_is_open(const x86_core_machine *machine)
 {
     return x86_core_machine_mutable_operation_is_allowed(machine) &&
@@ -23,6 +71,9 @@ lib_status x86_core_machine_bind_attachment(x86_core_machine *machine,
             attachment->finalize_devices == LIB_NULL ||
             ((attachment->special_cycle == LIB_NULL) !=
              (attachment->complete_special_cycle == LIB_NULL)) ||
+            (attachment->smm_window != LIB_NULL &&
+             (attachment->system_management_active == LIB_NULL ||
+              attachment->read_smm_memory == LIB_NULL)) ||
             ((attachment->read_smm_memory == LIB_NULL) !=
              (attachment->write_smm_memory == LIB_NULL))) {
         return LIB_STATUS_INVALID_ARGUMENT;

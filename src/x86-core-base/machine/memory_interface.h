@@ -98,7 +98,7 @@ typedef lib_status (*x86_core_machine_memory_device_query)(void *owner,
 typedef lib_bool (*x86_core_machine_memory_device_cache_probe)(void *owner,
     lib_u32 physical, lib_size bytes);
 
-/* Borrow immutable bytes shared by ordinary reads and instruction fetch.
+/* Borrow a stable read-only view shared by ordinary reads and instruction fetch.
  * A null result declines the complete span. Before the next CPU entry,
  * signal a decode change on bank switches even if the extent is unchanged.
  * Storage remains live through Machine destruction. */
@@ -124,7 +124,17 @@ typedef enum x86_core_machine_memory_provider_mode {
      * DMA never sees this provider; its ordinary RAM/device route is retained. */
     X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,
     /* A replacement whose partial windows may split a lower wide route. */
-    X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL
+    X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
+    /* CPU overlay with uniform, page-aligned decode. A full-page query
+     * returning UNSUPPORTED certifies that every subaccess in that
+     * direction passes through. Publish decode changes before re-entry.
+     * An active read span may lend a live read-only CPU view. */
+    X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_PAGE_OVERLAY,
+    /* CPU page overlay backed by mutable private RAM. When both page
+     * queries succeed, the owner guarantees the lent span is also the
+     * entire write view. Stores cannot fail or have other effects.
+     * Revoke before changing that guarantee. DMA keeps its own route. */
+    X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
 } x86_core_machine_memory_provider_mode;
 
 typedef struct x86_core_machine_memory_device_route {

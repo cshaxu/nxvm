@@ -6,6 +6,8 @@
 typedef struct x86_core_machine_memory_test_allocation
     x86_core_machine_memory_test_allocation;
 
+#define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u
+#define X86_CORE_MACHINE_MEMORY_PAGE_BYTES (1u << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT)
 #define X86_CORE_MACHINE_MEMORY_PAGE_PROOF_CAPACITY 16u
 
 typedef struct {
@@ -52,6 +54,8 @@ typedef struct {
      * ordinary address-line decoding. */
     lib_u8 raw_decode;
     lib_bool cpu_only;
+    lib_bool page_overlay;
+    lib_bool ram_overlay;
     /* A selected board decode that replaces an otherwise valid lower route. */
     lib_u8 replacement;
     lib_bool partial_claim;

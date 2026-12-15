@@ -1,12 +1,10 @@
 #include "x86-core-base/machine/memory.h"
 
-#define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_BITS 8u
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_MASK 0xffu
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_RAM 1u
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_ROM 2u
 #define X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE 128u
-#define X86_CORE_MACHINE_MEMORY_PAGE_BYTES (1u << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT)
 
 static const x86_core_machine_memory_route_page *
 x86_core_machine_memory_cached_route_page(const t_ram_data *cache, lib_u32 key)
@@ -657,6 +655,60 @@ static lib_bool x86_core_memory_direct_write(const x86_core_memory_map *map,
     return LIB_TRUE;
 }
 
+static x86_core_region x86_core_memory_borrow_page(
+    const x86_core_machine_memory_device_provider *provider, lib_u32 start)
+{
+    const lib_size bytes = X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
+    x86_core_region page = {start, bytes, 0u, LIB_FALSE, LIB_NULL};
+    if (provider->read_span == LIB_NULL ||
+        provider->read_instruction != LIB_NULL || start < provider->physical_start ||
+        (lib_u64)start + bytes - provider->physical_start > provider->bytes) return page;
+    const lib_u8 *source = provider->read_span(provider->owner, start, bytes);
+    const lib_uptr address = lib_pointer_to_uptr(source);
+    if (address % bytes == 0u) page.backing = address;
+    return page;
+}
+
+/* The CPU view is separate from DMA. Only the explicit page contract
+ * proves pass-through. A declined read span alone never exposes RAM. */
+static x86_core_region x86_core_memory_overlay_page(const x86_core_memory_map *map,
+    const x86_core_machine_memory_device_provider *provider, lib_u32 start)
+{
+    const lib_size bytes = X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
+    const lib_u64 end = (lib_u64)start + bytes;
+    const x86_core_region hole = {start, bytes, 0u, LIB_FALSE, LIB_NULL};
+    if (!provider->page_overlay || provider->read_instruction != LIB_NULL ||
+        start < provider->physical_start || end - provider->physical_start > provider->bytes)
+        return hole;
+    const lib_status read = provider->query(provider->owner, start, bytes,
+        X86_CORE_MACHINE_MEMORY_ACCESS_READ);
+    if (read == LIB_STATUS_OK) {
+        x86_core_region page = x86_core_memory_borrow_page(provider, start);
+        /* Only a RAM owner can authorize stores to its active span.
+         * This raw CPU view never lends the underlying DMA page. */
+        page.writable = provider->ram_overlay && page.backing != 0u &&
+            x86_core_memory_direct_write(map, start, bytes) &&
+            provider->query(provider->owner, start, bytes,
+                X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_OK;
+        return page;
+    }
+    if (read != LIB_STATUS_UNSUPPORTED || start < map->connect.parity_bytes ||
+        end > map->connect.installed_bytes ||
+        x86_core_machine_memory_decode_address(map, start) != start ||
+        x86_core_machine_memory_crosses_decode(map, start, bytes) ||
+        x86_core_machine_memory_has_alias_overlap(map, start, end, LIB_FALSE))
+        return hole;
+    for (lib_size i = 0u; i < map->connect.device_provider_count; ++i) {
+        const x86_core_machine_memory_device_provider *other = &map->connect.device_providers[i];
+        if (other != provider && other->physical_start < end &&
+            start < (lib_u64)other->physical_start + other->bytes) return hole;
+    }
+    const lib_bool writable = x86_core_memory_direct_write(map, start, bytes) &&
+        provider->query(provider->owner, start, bytes,
+            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_UNSUPPORTED;
+    return (x86_core_region){start, bytes, map->connect.backing + start, writable, LIB_NULL};
+}
+
 x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start)
 {
     const lib_size bytes = X86_CORE_MACHINE_MEMORY_PAGE_BYTES;
@@ -677,8 +729,9 @@ x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start
             candidates &= candidates - 1u;
             if (end <= provider->physical_start ||
                 start >= (lib_u64)provider->physical_start + provider->bytes) continue;
+            if (provider->cpu_only) return x86_core_memory_overlay_page(map, provider, start);
             if (!x86_core_machine_rom_mapping_proves_read_span(provider, start, bytes))
-                return hole;
+                return x86_core_memory_borrow_page(provider, start);
             return x86_core_machine_rom_page(provider, start);
         }
     }
@@ -710,10 +763,25 @@ x86_core_region x86_core_memory_map_page(x86_core_memory_map *map, lib_u32 start
         region.address = start;
         return region;
     }
-    const lib_u8 *source = x86_core_machine_live_span(map, route, decoded, bytes);
-    const lib_uptr address = lib_pointer_to_uptr(source);
-    return (x86_core_region){start, bytes, address % bytes == 0u ? address : 0u,
-        LIB_FALSE, LIB_NULL};
+    /* A lower raw window can prevent the generic page hint. Raw overlap
+     * and aliases were excluded above. Only the first decoded replacement
+     * can now prove a whole page, even if lower devices overlap. */
+    if (route == 0u && decoded == start) {
+        const lib_u64 mask = x86_core_machine_memory_route_candidates(map, &map->data,
+            start, bytes);
+        if (mask == 0u) return hole;
+        const lib_u8 index = map->connect.decoded_provider_order[
+            x86_core_machine_memory_first_candidate(mask)];
+        const x86_core_machine_memory_device_provider *provider =
+            &map->connect.device_providers[index];
+        if (!provider->replacement || provider->partial_claim) return hole;
+        return x86_core_memory_borrow_page(provider, start);
+    }
+    if (route < X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE) return hole;
+    x86_core_region region = x86_core_memory_borrow_page(&map->connect.device_providers[
+        route - X86_CORE_MACHINE_MEMORY_PAGE_ROUTE_LIVE], decoded);
+    region.address = start;
+    return region;
 }
 
 lib_u64 x86_core_memory_map_revision(const x86_core_memory_map *map)

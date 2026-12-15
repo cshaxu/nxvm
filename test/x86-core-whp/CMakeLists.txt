@@ -9,7 +9,11 @@ endif()
 include(../register.cmake)
 shared_register_test(x86-core-whp integration/executor x86-core-whp base)
 shared_register_test(x86-core-whp integration/machine x86-core-whp base)
+shared_register_test(x86-core-whp integration/management x86-core-whp base)
 if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    shared_register_test(x86-core-whp integration/poll x86-core-whp base)
+    target_link_options(x86-core-whp-test-integration-poll PRIVATE
+        LINKER:--wrap=x86_core_executor_run)
     shared_register_test(x86-core-whp integration/cleanup x86-core-whp base)
     target_link_options(x86-core-whp-test-integration-cleanup PRIVATE
         LINKER:--wrap=x86_core_executor_create LINKER:--wrap=x86_core_executor_destroy

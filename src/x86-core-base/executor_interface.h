@@ -25,6 +25,10 @@ typedef struct x86_core_devices {
     lib_status (*acknowledge_interrupt)(void *owner, lib_u8 *vector);
 } x86_core_devices;
 
+/* Owned by the serialized Machine caller, valid until executor release.
+ * Keep a short pulse pending independently of the electrical level. */
+typedef struct x86_core_smi_input x86_core_smi_input;
+
 typedef struct x86_core_plan {
     struct x86_core_memory_map *memory;
     lib_u16 cs;
@@ -36,6 +40,8 @@ typedef struct x86_core_plan {
     x86_core_devices devices;
     /* Machine supplies the nominal service rate. No instruction timing claim. */
     lib_u32 ticks_per_second;
+    x86_core_smi_input *smi;
+    lib_bool observe_input_repeats;
 } x86_core_plan;
 
 typedef enum x86_core_exit {
@@ -53,6 +59,8 @@ typedef enum x86_core_exit {
 typedef struct x86_core_run_result {
     x86_core_exit reason;
     lib_u64 service_ticks;
+    /* Same scalar IN site, port and width on adjacent VP exits. */
+    lib_bool repeated_input;
 } x86_core_run_result;
 
 lib_bool x86_core_region_valid(const x86_core_region *region);

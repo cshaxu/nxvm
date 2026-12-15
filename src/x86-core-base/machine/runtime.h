@@ -203,6 +203,11 @@ void x86_core_machine_transaction_trace(void *opaque,
     x86_core_machine_transaction_phase phase, lib_u32 address,
     lib_u32 value, lib_u32 detail);
 #endif
+/* A pending special cycle retains CPU ownership across polls. */
+lib_status x86_core_machine_cpu_bus_special_cycle(void *opaque,
+    x86_core_cpu_special_cycle cycle, lib_bool *acknowledged);
+void x86_core_machine_cpu_bus_cancel_special_cycle(void *opaque,
+    x86_core_cpu_special_cycle cycle);
 lib_status x86_core_machine_stop_run(x86_core_machine *machine,
     x86_core_machine_run_result *result);
 lib_status x86_core_machine_complete_run_boundary(x86_core_machine *machine,

@@ -1,4 +1,7 @@
 # Repository composition owns publishing; shared packages remain independent.
+# An indirect Core dependency alone does not qualify a hardware product.
+set(repository_whp_products nxvm myob300 mypc110)
+
 function(repository_publish_product app target filename)
     if(NOT WIN32 OR NOT CMAKE_BUILD_TYPE STREQUAL "Release")
         return()
@@ -10,6 +13,9 @@ function(repository_publish_product app target filename)
             -P "${CMAKE_SOURCE_DIR}/cmake/PublishProduct.cmake"
         DEPENDS ${target} VERBATIM)
     if(TARGET ${target}-whp)
+        if(NOT app IN_LIST repository_whp_products)
+            message(FATAL_ERROR "No WHP release is authorized for ${app}")
+        endif()
         if(NOT PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64" OR NOT filename MATCHES "_x64[.]exe$")
             message(FATAL_ERROR "Hardware publication requires a versioned x64 product")
         endif()

@@ -176,10 +176,30 @@ lib_i32 x86_core_machine_mutable_operation_is_allowed(const x86_core_machine *ma
 enum {
     X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET = 1u << 0,
     X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION = 1u << 1,
-    X86_CORE_MACHINE_CAP_HOST_SERVICE = 1u << 2
+    X86_CORE_MACHINE_CAP_HOST_SERVICE = 1u << 2,
+    /* External SMI with a directly mapped SXLV save window and RES3.
+     * Does not imply an exact CPU model or software-triggered SMI. */
+    X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI = 1u << 3,
+    /* STPCLK input, stop grant handshake and board-controlled CLK.
+     * No implicit SMI, segment policy or processor model. */
+    X86_CORE_MACHINE_CAP_STOP_CLOCK = 1u << 4,
+    /* External SX SMI, processor-owned save image and RSM. Independent
+     * of STOP_CLOCK and of the AMD management window contract. */
+    X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI = 1u << 5,
+    /* Permit bounded service publication during repeated scalar input. */
+    X86_CORE_MACHINE_CAP_POLL_INTERVAL = 1u << 6
 };
 
+#define X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS 3u
+
 lib_u32 x86_core_machine_execution_capabilities(void);
+
+/* Service reset fetch only. This does not select an ISA, constrain
+ * subsequent physical addressing or change the A20 policy. */
+typedef enum x86_core_machine_service_reset {
+    X86_CORE_MACHINE_SERVICE_RESET_32 = 0,
+    X86_CORE_MACHINE_SERVICE_RESET_24
+} x86_core_machine_service_reset;
 
 /* Explicit construction values consumed only by the neutral executor. CPU
  * profile must name an admitted model and memory_bytes must be nonzero.
@@ -206,6 +226,10 @@ typedef struct x86_core_machine_executor_config {
     /* All requested bits must be available before allocating a Machine.
      * Zero adds no requirements. Unknown bits are unsupported. */
     lib_u32 required_capabilities;
+    x86_core_machine_service_reset service_reset;
+    /* Nonzero only with CAP_POLL_INTERVAL. Publish excess measured time
+     * on subsequent exits, bounded by POLL_MAX_DEFERRED_MS. */
+    lib_u32 service_poll_ticks;
 } x86_core_machine_executor_config;
 
 /* Structural validation only. Creation also checks execution capabilities. */

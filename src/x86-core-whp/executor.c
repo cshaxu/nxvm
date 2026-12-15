@@ -1,3 +1,5 @@
+#include "x86-core-whp/management.h"
+#include "x86-core-whp/observation.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include "x86-core-base/machine/clock_interface.h"
 #include "lib/types/win32/clock.h"
@@ -7,7 +9,9 @@
 
 lib_u32 x86_core_machine_execution_capabilities(void)
 {
-    return X86_CORE_MACHINE_CAP_HOST_SERVICE;
+    return X86_CORE_MACHINE_CAP_HOST_SERVICE | X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI |
+        X86_CORE_MACHINE_CAP_STOP_CLOCK | X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI |
+        X86_CORE_MACHINE_CAP_POLL_INTERVAL;
 }
 
 /* A HLT exit leaves RIP after the instruction. WHP does not retain
@@ -23,6 +27,13 @@ struct x86_core_executor {
     lib_u32 cs_base;
     PTP_TIMER timer;
     x86_core_machine_clock_domain service_clock;
+    lib_bool observe_input_repeats;
+    lib_bool previous_input;
+    lib_u64 input_ip;
+    lib_u64 input_base;
+    lib_u16 input_selector;
+    lib_u16 input_port;
+    lib_u8 input_width;
     lib_status timer_status;
     lib_bool nmi;
     void *owner;
@@ -36,6 +47,7 @@ struct x86_core_executor {
     lib_size capacity;
     lib_bool created;
     whp_readiness readiness;
+    whp_management management;
 };
 
 static lib_status whp_map(WHV_PARTITION_HANDLE partition,
@@ -100,9 +112,32 @@ static lib_status whp_refresh(x86_core_executor *executor)
     lib_u64 cursor = 0u;
 
     if (revision == 0u) return LIB_STATUS_INVALID_STATE;
+    whp_management *management = &executor->management;
+    const lib_bool private_window = management->active && management->input->physical == LIB_NULL;
+    if (private_window) {
+        lib_bool changed;
+        lib_status status = whp_management_window(management, &changed);
+        if (status != LIB_STATUS_OK) return status;
+        if (changed) executor->revision = 0u;
+    }
     if (executor->revision == revision) return LIB_STATUS_OK;
     for (lib_size index = 0u; ; ++index) {
-        const x86_core_region region = x86_core_memory_map_next(executor->memory, cursor);
+        x86_core_region region = x86_core_memory_map_next(executor->memory, cursor);
+        /* The management window replaces a contiguous, plain RAM span.
+         * Split the ordinary run at each boundary. The normal diff then
+         * removes all stale pages before installing a changed bank. */
+        if (private_window && cursor <= management->window.address) {
+            const x86_core_region *window = &management->window;
+            if (region.bytes == 0u || region.address > window->address)
+                return LIB_STATUS_UNSUPPORTED;
+            if (region.address == window->address) {
+                if (!region.writable || region.parity_map != LIB_NULL || region.bytes < window->bytes)
+                    return LIB_STATUS_UNSUPPORTED;
+                region = *window;
+            } else if (region.address + region.bytes > window->address) {
+                region.bytes = window->address - region.address;
+            }
+        }
         if (region.bytes != 0u && !x86_core_region_valid(&region)) return LIB_STATUS_INVALID_STATE;
         lib_status status = whp_update(executor, index, &region);
         if (status != LIB_STATUS_OK) return status;
@@ -119,6 +154,10 @@ static lib_status whp_remove_processor(x86_core_executor *executor)
     if (!executor->created) return LIB_STATUS_OK;
     if (FAILED(WHvDeleteVirtualProcessor(executor->partition, 0u)))
         return LIB_STATUS_IO_ERROR;
+    if (executor->management.active) {
+        whp_management_release(&executor->management);
+        executor->revision = 0u;
+    }
     executor->created = LIB_FALSE;
     return LIB_STATUS_OK;
 }
@@ -133,9 +172,20 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
     /* Recreate all architectural and hidden state, including the x87 stack. */
     status = whp_remove_processor(executor);
     if (status != LIB_STATUS_OK) return status;
+    if (executor->management.input != LIB_NULL) {
+        executor->management.smbase = X86_CORE_SX_RESET_BASE;
+        executor->management.tr6 = 0u;
+        executor->management.tr7 = 0u;
+        executor->management.io_valid = LIB_FALSE;
+        const lib_u64 disabled = 0u;
+        if (FAILED(WHvSetPartitionProperty(executor->partition,
+                WHvPartitionPropertyCodeExceptionExitBitmap, &disabled, sizeof(disabled))))
+            return LIB_STATUS_UNSUPPORTED;
+    }
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
     executor->created = LIB_TRUE;
+    executor->previous_input = LIB_FALSE;
     x86_core_machine_clock_domain_reset(&executor->service_clock);
     executor->nmi = LIB_FALSE;
     values[0].Segment.Selector = executor->cs;
@@ -343,11 +393,15 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
     lib_win32_counter frequency;
 
     lib_win32_query_performance_frequency(&frequency);
-    if (frequency.QuadPart > LIB_UINT32_MAX) return LIB_STATUS_UNSUPPORTED;
+    if (frequency.QuadPart <= 0 || frequency.QuadPart > LIB_UINT32_MAX)
+        return LIB_STATUS_UNSUPPORTED;
+    executor->observe_input_repeats = plan->observe_input_repeats;
     const x86_core_machine_clock_ratio ratio = {plan->ticks_per_second, (lib_u32)frequency.QuadPart, 0u};
     lib_status status = x86_core_machine_clock_domain_initialize(&executor->service_clock, &ratio);
     if (status != LIB_STATUS_OK) return status;
 
+    status = whp_management_setup(&executor->management, executor->partition, plan->smi);
+    if (status != LIB_STATUS_OK) return status;
     if (FAILED(WHvSetPartitionProperty(executor->partition,
             WHvPartitionPropertyCodeProcessorCount, &count, sizeof(count))) ||
         FAILED(WHvSetupPartition(executor->partition))) return LIB_STATUS_IO_ERROR;
@@ -396,6 +450,17 @@ lib_status x86_core_executor_create(const x86_core_plan *plan, x86_core_executor
     return status;
 }
 
+lib_status whp_read_ds(const x86_core_executor *executor, lib_u32 *out)
+{
+    const WHV_REGISTER_NAME name = WHvX64RegisterDs;
+    WHV_REGISTER_VALUE value = {0};
+    if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
+    if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, &name, 1u, &value)))
+        return LIB_STATUS_IO_ERROR;
+    *out = value.Segment.Selector;
+    return LIB_STATUS_OK;
+}
+
 lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
     x86_core_cpu_state *out)
 {
@@ -424,6 +489,7 @@ static lib_status whp_inject(x86_core_executor *executor, lib_u8 vector, lib_boo
 {
     const WHV_REGISTER_NAME name = WHvRegisterPendingInterruption;
     WHV_REGISTER_VALUE pending = {0};
+    executor->previous_input = LIB_FALSE;
     pending.PendingInterruption.InterruptionPending = 1u;
     pending.PendingInterruption.InterruptionVector = vector;
     if (nmi) pending.PendingInterruption.InterruptionType = WHvX64PendingNmi;
@@ -489,11 +555,24 @@ static lib_status whp_enter(x86_core_executor *executor, lib_u32 budget_us,
 static lib_status whp_complete_exit(x86_core_executor *executor,
     const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_exit *reason)
 {
+    whp_management *state = &executor->management;
+    if (state->input != LIB_NULL && state->input->physical != LIB_NULL && !state->active) {
+        state->io_valid = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
+        if (state->io_valid) {
+            state->io_eip = (lib_u32)event->VpContext.Rip;
+            state->io_esi = (lib_u32)event->IoPortAccess.Rsi;
+            state->io_edi = (lib_u32)event->IoPortAccess.Rdi;
+            state->io_ecx = (lib_u32)event->IoPortAccess.Rcx;
+        }
+    }
     switch (event->ExitReason) {
     case WHvRunVpExitReasonX64IoPortAccess:
     case WHvRunVpExitReasonMemoryAccess:
         *reason = X86_CORE_EXIT_TRANSFER;
         return whp_transfer(executor, event);
+    case WHvRunVpExitReasonException:
+        executor->revision = 0u;
+        return whp_management_return(&executor->management, executor->partition, event, reason);
     case WHvRunVpExitReasonX64InterruptWindow:
         *reason = X86_CORE_EXIT_INTERRUPT_WINDOW;
         break;
@@ -510,6 +589,28 @@ static lib_status whp_complete_exit(x86_core_executor *executor,
     return LIB_STATUS_OK;
 }
 
+static lib_bool whp_repeated_input(x86_core_executor *executor,
+    const WHV_RUN_VP_EXIT_CONTEXT *event)
+{
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
+    if (event->ExitReason != WHvRunVpExitReasonX64IoPortAccess ||
+        io->AccessInfo.IsWrite || io->AccessInfo.StringOp) {
+        executor->previous_input = LIB_FALSE;
+        return LIB_FALSE;
+    }
+    const WHV_VP_EXIT_CONTEXT *site = &event->VpContext;
+    const lib_bool repeated = executor->previous_input && executor->input_ip == site->Rip &&
+        executor->input_base == site->Cs.Base && executor->input_selector == site->Cs.Selector &&
+        executor->input_port == io->PortNumber && executor->input_width == io->AccessInfo.AccessSize;
+    executor->previous_input = LIB_TRUE;
+    executor->input_ip = site->Rip;
+    executor->input_base = site->Cs.Base;
+    executor->input_selector = site->Cs.Selector;
+    executor->input_port = io->PortNumber;
+    executor->input_width = io->AccessInfo.AccessSize;
+    return repeated;
+}
+
 lib_status x86_core_executor_run(x86_core_executor *executor,
     lib_u32 budget_us, x86_core_run_result *out)
 {
@@ -521,15 +622,24 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
         return LIB_STATUS_INVALID_ARGUMENT;
     if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
     lib_win32_query_performance_counter(&start);
-    lib_status status = whp_refresh(executor);
+    lib_status status = LIB_STATUS_OK;
+    whp_management *management = &executor->management;
+    if (management->input != LIB_NULL && management->input->pending && !management->active) {
+        executor->previous_input = LIB_FALSE;
+        status = whp_management_enter(management, executor->partition,
+            executor->readiness != WHP_READY);
+        if (status == LIB_STATUS_OK && management->active) executor->readiness = WHP_READY;
+    }
+    if (status == LIB_STATUS_OK) status = whp_refresh(executor);
     if (status == LIB_STATUS_OK) status = whp_interrupt(executor);
     if (status == LIB_STATUS_OK && executor->readiness != WHP_READY) {
         *out = (x86_core_run_result){executor->readiness == WHP_HALTED ?
-            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED, 0u};
+            X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED, 0u, LIB_FALSE};
         return LIB_STATUS_OK;
     }
     executor->readiness = WHP_UNAVAILABLE;
-    if (status == LIB_STATUS_OK) status = whp_enter(executor, budget_us, &event);
+    if (status != LIB_STATUS_OK) return status;
+    status = whp_enter(executor, budget_us, &event);
     if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
     if (status != LIB_STATUS_OK) return status;
 
@@ -537,6 +647,7 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
     out->reason = reason;
     out->service_ticks = x86_core_machine_clock_domain_advance(&executor->service_clock,
         (lib_u64)(end.QuadPart - start.QuadPart));
+    out->repeated_input = executor->observe_input_repeats && whp_repeated_input(executor, &event);
     executor->readiness = reason == X86_CORE_EXIT_HALT ? WHP_HALTED :
         reason == X86_CORE_EXIT_HALT_MASKED ? WHP_HALTED_MASKED : WHP_READY;
     return LIB_STATUS_OK;

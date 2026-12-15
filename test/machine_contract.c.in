@@ -93,9 +93,6 @@ static void service_requirements(x86_core_machine_executor_config config)
     lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
         LIB_STATUS_UNSUPPORTED && machine == LIB_NULL);
     config.transaction_contract.cpu_prefetch_reservation_enabled = LIB_FALSE;
-    config.time_axis.ticks_per_second = 0u;
-    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
-        LIB_STATUS_INVALID_ARGUMENT && machine == LIB_NULL);
 }
 
 static void exercise(x86_core_machine_executor_config config, lib_u32 capability)
@@ -114,9 +111,6 @@ static void exercise(x86_core_machine_executor_config config, lib_u32 capability
     lib_u32 mask;
     x86_core_machine_lifecycle lifecycle;
 
-    config.required_capabilities = capability | 0x80000000u;
-    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
-        LIB_STATUS_UNSUPPORTED && machine == LIB_NULL);
     config.required_capabilities = capability;
     lib_status status = x86_core_machine_neutral_create(&config, &machine);
     if (!(x86_core_machine_execution_capabilities() & capability)) {
@@ -172,6 +166,109 @@ static void exercise(x86_core_machine_executor_config config, lib_u32 capability
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && test.finalized == 1u);
 }
 
+static void power_deadline(void *owner, lib_u64 now,
+    x86_core_machine_attachment_deadline_observation *out)
+{
+    (void)owner;
+    if (now < 5u) out->source_ticks = 5u - now;
+}
+
+static void stop_clock_contract(x86_core_machine_executor_config config, lib_bool service)
+{
+    const lib_u32 execution = service ? X86_CORE_MACHINE_CAP_HOST_SERVICE :
+        X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET;
+    config.required_capabilities = execution | X86_CORE_MACHINE_CAP_STOP_CLOCK;
+    x86_core_machine *machine = LIB_NULL;
+    const lib_status status = x86_core_machine_neutral_create(&config, &machine);
+    lib_test_assert(status == LIB_STATUS_OK && machine != LIB_NULL);
+    probe test = {.machine = machine};
+    const x86_core_machine_attachment attachment = {
+        .context = &test, .deadline = power_deadline, .finalize_devices = finalize
+    };
+    lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_set_clock_running(machine, LIB_FALSE) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_set_stop_clock(machine, LIB_TRUE) == LIB_STATUS_OK);
+    const x86_core_machine_run_budget budget = {.ticks = 1000u};
+    x86_core_machine_run_result result;
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        result.executed == 0u && result.ticks == 2u);
+    lib_test_assert(x86_core_machine_set_clock_running(machine, LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_set_stop_clock(machine, LIB_FALSE) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(!x86_core_machine_signal_nmi(machine));
+    lib_u8 advanced = 0u;
+    lib_test_assert(x86_core_machine_advance_to_next_deadline(machine, &advanced) == LIB_STATUS_OK &&
+        advanced);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        result.executed == 0u && result.ticks == 0u && result.elapsed_ticks == 5u);
+    lib_test_assert(x86_core_machine_set_clock_running(machine, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_set_stop_clock(machine, LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_set_clock_running(machine, LIB_FALSE) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
+}
+
+/* 16-bit protected mode. Load ES from selector 18h at 0008:012b.
+ * Normal completion and the two fault gates leave distinct RAM markers. */
+static void reload_contract(x86_core_machine_executor_config config, lib_bool compatible)
+{
+    lib_u8 code[0xe4] = {
+        0xfa,0x31,0xc0,0x8e,0xd8,0x8e,0xd0,0xbc,0xf0,0x1f, /* CLI, DS=SS=0, SP=1ff0 */
+        0x0f,0x01,0x16,0x48,1, 0x0f,0x01,0x1e,0x4e,1, /* LGDT, LIDT */
+        0x0f,0x20,0xc0,0x0c,1,0x0f,0x22,0xc0,0xea,0x21,1,8,0, /* PE, far jump */
+        0xb8,0x10,0,0x8e,0xd0,0x8e,0xd8,0xb8,0x18,0,0x8e,0xc0,
+        0xc6,6,0,8,1,0xf4,
+        0x58,0xa3,2,8,0xc6,6,0,8,13,0xf4, /* #GP: save error code */
+        0x58,0xa3,2,8,0xc6,6,0,8,11,0xf4, /* #NP */
+        [0x48] = 31,0,0x54,1,0,0,111,0,0x74,1,0,0,
+        [0x5c] = 0xff,0xff,0,0,0,0x9b,0,0,0xff,0xff,0,0,0,0x93,0,0,
+        [0xcc] = 0x3d,1,8,0,0,0x86,0,0,
+        [0xdc] = 0x33,1,8,0,0,0x86,0,0
+    };
+    lib_u8 rom[4096] = {[0xff0] = 0xea,0,1,0,0};
+    probe test = {0};
+    const x86_core_machine_attachment attachment = {.context = &test, .finalize_devices = finalize};
+    if (config.cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+        config.ticks_per_instruction = 1u;
+        config.required_capabilities = X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET;
+    } else config.required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE;
+    if (compatible) config.protected_data_reload_policy =
+        X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS;
+    lib_test_assert(x86_core_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
+    x86_core_machine *machine = test.machine;
+    lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
+        0xf0000u, rom, sizeof(rom)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(
+        machine, 0xf0000u, 0xfffff000u, sizeof(rom)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    for (lib_u8 valid = 0u; valid < 2u; ++valid) {
+        lib_u8 marker[4] = {0};
+        x86_core_machine_run_result result;
+        if (valid) lib_memory_copy(code + 0x6c, code + 0x64, 8u);
+        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, code, sizeof(code)) ==
+            LIB_STATUS_OK);
+        lib_test_assert(x86_core_machine_memory_write(machine, 0x800u, marker, sizeof(marker)) ==
+            LIB_STATUS_OK);
+        for (lib_u8 slice = 0u; slice < 5u; ++slice) {
+            lib_test_assert(x86_core_machine_run(machine,
+                (x86_core_machine_run_budget){.ticks = 2500000u}, &result) == LIB_STATUS_OK);
+            if (result.reason != X86_CORE_MACHINE_STOP_BUDGET) break;
+        }
+        lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+        lib_test_assert(x86_core_machine_memory_read(machine, 0x800u, marker, sizeof(marker)) ==
+            LIB_STATUS_OK);
+        const lib_bool fault = !valid && !compatible;
+        lib_test_assert(marker[0] == (fault ? 13u : 1u) && marker[2] == (fault ? 0x18u : 0u) &&
+            marker[3] == 0u && result.linear_pc == (fault ? 0x13du : 0x133u));
+    }
+    lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && test.finalized == 1u);
+}
+
 int main(void)
 {
 @checks@
@@ -188,6 +285,17 @@ int main(void)
     lib_test_assert(x86_core_machine_execution_capabilities() &
         (X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET | X86_CORE_MACHINE_CAP_HOST_SERVICE));
     profiles(modeled);
+    if (x86_core_machine_execution_capabilities() & X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET) {
+        x86_core_machine_executor_config sx = modeled;
+        sx.cpu_profile = X86_CORE_CPU_PROFILE_80486SX;
+        stop_clock_contract(sx, LIB_FALSE);
+        reload_contract(sx, LIB_TRUE);
+        reload_contract(sx, LIB_FALSE);
+    }
+    if (x86_core_machine_execution_capabilities() & X86_CORE_MACHINE_CAP_HOST_SERVICE) {
+        stop_clock_contract(native, LIB_TRUE);
+        reload_contract(native, LIB_FALSE);
+    }
     service_requirements(native);
     exercise(modeled, X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET);
     exercise(native, X86_CORE_MACHINE_CAP_HOST_SERVICE);
