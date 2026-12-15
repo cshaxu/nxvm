@@ -288,6 +288,8 @@ static lib_status x86_core_machine_processor_reset(x86_core_machine *machine,
 
 static lib_status x86_core_machine_run_fault(x86_core_machine *machine, lib_u32 detail)
 {
+    /* A publishing callback can already own the fault and its detail. */
+    if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) return LIB_STATUS_INTERNAL_ERROR;
     const lib_status status = x86_core_machine_report_fault(machine, detail);
     return status == LIB_STATUS_OK ? LIB_STATUS_INTERNAL_ERROR : status;
 }
@@ -315,31 +317,11 @@ static lib_status x86_core_machine_retire(x86_core_machine *machine,
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_core_machine_execute_budget(
+lib_status x86_core_machine_execute_budget(
     x86_core_machine *machine,
     x86_core_machine_run_budget budget,
     x86_core_machine_run_result *result)
 {
-    result->reason = X86_CORE_MACHINE_STOP_NONE;
-    result->executed = 0u;
-    result->ticks = 0u;
-    result->elapsed_ticks = machine->elapsed_ticks;
-    result->linear_pc = x86_core_machine_linear_pc(machine);
-    result->detail = 0u;
-
-    if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
-        return LIB_STATUS_INTERNAL_ERROR;
-    }
-
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) {
-        return LIB_STATUS_INVALID_STATE;
-    }
-
-    if (budget.instructions == 0u && budget.ticks == 0u) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-
     if (lib_atomic_i32_load_explicit(&machine->stop_requested, LIB_MEMORY_ORDER_ACQUIRE)) {
         return x86_core_machine_stop_run(machine, result);
     }
@@ -633,32 +615,6 @@ retirement_complete:
         return x86_core_machine_complete_run_boundary(machine, result,
             X86_CORE_MACHINE_STOP_BUDGET);
     }
-}
-
-lib_status x86_core_machine_run(
-    x86_core_machine *machine,
-    x86_core_machine_run_budget budget,
-    x86_core_machine_run_result *result)
-{
-    lib_status status;
-    lib_u64 start_tick;
-
-    if (result == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine)) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    if (machine->resetting) return LIB_STATUS_INVALID_STATE;
-    start_tick = machine->elapsed_ticks;
-    status = x86_core_machine_execute_budget(machine, budget, result);
-    /* Include partial progress even when a device faults within a slice. */
-    if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
-        result->reason = X86_CORE_MACHINE_STOP_FAULT;
-        result->detail = machine->fault_detail;
-        result->ticks = machine->elapsed_ticks - start_tick;
-        result->elapsed_ticks = machine->elapsed_ticks;
-        result->linear_pc = x86_core_machine_linear_pc(machine);
-        return LIB_STATUS_INTERNAL_ERROR;
-    }
-    return status;
 }
 
 lib_status x86_core_machine_advance_time(x86_core_machine *machine,

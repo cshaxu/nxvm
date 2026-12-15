@@ -281,6 +281,12 @@ lib_status x86_core_machine_get_cpu_diagnostic(
     const x86_core_machine *machine,
     x86_core_cpu_diagnostic *out_diagnostic);
 
+/* Run with a stopped or paused Machine. Invalid pointers, a reset in
+ * progress or a closed mutation boundary leave the result untouched.
+ * Otherwise a rejected budget reports zero progress. On a Machine fault
+ * ticks include published partial progress and linear_pc is the last
+ * available processor observation, not necessarily the faulting opcode.
+ * A faulted Machine retains its detail until reset. */
 lib_status x86_core_machine_run(
     x86_core_machine *machine,
     x86_core_machine_run_budget budget,

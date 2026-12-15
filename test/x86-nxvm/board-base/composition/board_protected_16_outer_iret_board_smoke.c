@@ -1,6 +1,5 @@
 #include "lib/types/file.h"
 #include "support/protected_16_bootstrap_fixture.h"
-#include "x86-core-soft/cpu/cpu_interface.h"
 #define S47_STACK_POINTER 0x12348000u
 #define S47_USER_STACK 0x4000u
 

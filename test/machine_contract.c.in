@@ -34,10 +34,11 @@ static lib_status check_firmware(void *owner, x86_core_machine_firmware_context 
 static void reset_devices(void *owner)
 {
     probe *test = owner;
-    x86_core_machine_run_result result;
+    x86_core_machine_run_result result = {.ticks = 73u, .detail = 42u};
     lib_test_assert(x86_core_machine_reset(test->machine) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(x86_core_machine_run(test->machine,
         (x86_core_machine_run_budget){.ticks = 1u}, &result) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(result.ticks == 73u && result.detail == 42u);
     lib_test_assert(x86_core_machine_destroy(test->machine) == LIB_STATUS_INVALID_STATE);
 }
 
@@ -160,6 +161,11 @@ static void exercise(x86_core_machine_executor_config config, lib_u32 capability
     lib_test_assert(x86_core_machine_memory_write(machine, 0x120u, payload, 2u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_memory_read(machine, 0x100120u, copy, 2u) == LIB_STATUS_OK);
     lib_test_assert(copy[0] == payload[0] && copy[1] == payload[1]);
+    lib_test_assert(x86_core_machine_report_fault(machine, 0x1234u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, (x86_core_machine_run_budget){.ticks = 1u},
+        &result) == LIB_STATUS_INTERNAL_ERROR);
+    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_FAULT && result.detail == 0x1234u &&
+        result.ticks == 0u && result.executed == 0u && result.linear_pc == 0xfffffff0u);
     lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_observe_address_clear_mask(machine, &mask) ==
         LIB_STATUS_OK && mask == config.address_decode.reset_clear_mask);

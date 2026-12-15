@@ -1,6 +1,5 @@
 #include "lib/types/file.h"
 #include "support/protected_16_bootstrap_fixture.h"
-#include "x86-core-soft/cpu/cpu_interface.h"
 #define S47_GATE_SELECTOR 0x0033u
 #define S47_TARGET 0x0320u
 #define S47_GP_HANDLER 0x0340u

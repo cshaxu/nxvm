@@ -316,6 +316,40 @@ lib_status x86_core_machine_destroy(x86_core_machine *machine)
     return LIB_STATUS_OK;
 }
 
+lib_status x86_core_machine_run(x86_core_machine *machine,
+    x86_core_machine_run_budget budget, x86_core_machine_run_result *result)
+{
+    if (result == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine))
+        return LIB_STATUS_INVALID_ARGUMENT;
+    if (machine->resetting) return LIB_STATUS_INVALID_STATE;
+
+    const lib_u64 start = machine->elapsed_ticks;
+    *result = (x86_core_machine_run_result){
+        .elapsed_ticks = start,
+        .linear_pc = x86_core_machine_linear_pc(machine)
+    };
+    lib_status status = LIB_STATUS_INTERNAL_ERROR;
+    if (machine->lifecycle != X86_CORE_MACHINE_FAULTED) {
+        if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
+            machine->lifecycle != X86_CORE_MACHINE_PAUSED) return LIB_STATUS_INVALID_STATE;
+        if (budget.instructions == 0u && budget.ticks == 0u) return LIB_STATUS_INVALID_ARGUMENT;
+        if (budget.instructions != 0u &&
+            machine->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
+            return LIB_STATUS_UNSUPPORTED;
+        status = x86_core_machine_execute_budget(machine, budget, result);
+        if (machine->lifecycle != X86_CORE_MACHINE_FAULTED) return status;
+    }
+
+    /* Preserve a specific service failure. A device can also latch a fault
+     * without failing its callback. Never report success for that slice. */
+    result->reason = X86_CORE_MACHINE_STOP_FAULT;
+    result->detail = machine->fault_detail;
+    result->ticks = machine->elapsed_ticks - start;
+    result->elapsed_ticks = machine->elapsed_ticks;
+    result->linear_pc = x86_core_machine_linear_pc(machine);
+    return status == LIB_STATUS_OK ? LIB_STATUS_INTERNAL_ERROR : status;
+}
+
 lib_status x86_core_machine_complete_run_boundary(x86_core_machine *machine,
     x86_core_machine_run_result *result, x86_core_machine_stop_reason reason)
 {

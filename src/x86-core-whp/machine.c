@@ -447,24 +447,9 @@ static lib_status service_stop_clock(x86_core_machine *machine, lib_bool *waitin
         X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
 }
 
-lib_status x86_core_machine_run(x86_core_machine *machine, x86_core_machine_run_budget budget,
-    x86_core_machine_run_result *result)
+lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
+    x86_core_machine_run_budget budget, x86_core_machine_run_result *result)
 {
-    if (result == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    *result = (x86_core_machine_run_result){
-        .elapsed_ticks = machine->elapsed_ticks,
-        .linear_pc = x86_core_machine_linear_pc(machine)
-    };
-    if (machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
-        result->reason = X86_CORE_MACHINE_STOP_FAULT;
-        result->detail = machine->fault_detail;
-        return LIB_STATUS_INTERNAL_ERROR;
-    }
-    if (machine->resetting || (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED)) return LIB_STATUS_INVALID_STATE;
-    if (budget.instructions != 0u) return LIB_STATUS_UNSUPPORTED;
-    if (budget.ticks == 0u) return LIB_STATUS_INVALID_ARGUMENT;
     x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
     if (stopped(machine) && !cpu->deferred_ticks) return x86_core_machine_stop_run(machine, result);
 
@@ -532,10 +517,7 @@ lib_status x86_core_machine_run(x86_core_machine *machine, x86_core_machine_run_
         status = x86_core_executor_capture_state(cpu->vp, &cpu->state);
     if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) {
         machine->lifecycle = X86_CORE_MACHINE_FAULTED;
-        result->reason = X86_CORE_MACHINE_STOP_FAULT;
-        result->detail = machine->fault_detail;
-        result->elapsed_ticks = machine->elapsed_ticks;
-        return status == LIB_STATUS_OK ? LIB_STATUS_INTERNAL_ERROR : status;
+        return status;
     }
     return x86_core_machine_complete_run_boundary(machine, result, reason);
 }

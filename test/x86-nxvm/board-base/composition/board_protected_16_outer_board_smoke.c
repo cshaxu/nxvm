@@ -1,7 +1,6 @@
 #include "lib/types/file.h"
 #include "support/protected_16_bootstrap_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-core-soft/cpu/cpu_interface.h"
 #define S47_HANDLER 0x0320u
 
 static lib_i32 s47_patch_eflags(test_protected_16_machine *state,
