@@ -80,14 +80,15 @@ function readStep(dir, name, prefix) {
         command = null;
     }
     check(Number.isFinite(elapsed) && elapsed >= 0, 'invalid elapsed seconds');
-    return { name, elapsed, hashes, covered, command, cases };
+    return { name, elapsed, hashes, covered, command, cases,
+        tree: output.match(/^Test project (.+)$/m)?.[1] };
 }
 
 function audit(dir, names, prefix = '') {
     const results = [];
     for (const name of names) {
         try {
-            const { cases, ...step } = readStep(dir, name, prefix);
+            const { cases, tree, ...step } = readStep(dir, name, prefix);
             const sorted = [...cases.keys()].sort();
             results.push({ ...step, count: cases.size, names: sorted,
                 slowest: [...cases].sort((a, b) => b[1] - a[1]).slice(0, 3) });
@@ -99,11 +100,121 @@ function audit(dir, names, prefix = '') {
         results };
 }
 
+// Read the direct, single-line registrations emitted for the four packages.
+// CTest discovery can write into the build tree, so never invoke it here.
+function registrations(directory) {
+    const file = path.join(directory, 'CTestTestfile.cmake');
+    const result = new Map();
+    for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+        if (!/^(add_test|set_tests_properties)\(/.test(line)) continue;
+        const match = line.match(/^(\w+)\((?:\[=\[([^\]]+)\]=\]|"([^"]+)") (.*)\)$/);
+        check(match, 'unsupported registration in ' + file);
+        const name = match[2] || match[3];
+        if (match[1] === 'add_test') {
+            const cmd = match[4].match(/^"([^"]+)"(.*)$/);
+            check(cmd && path.isAbsolute(cmd[1]) && !result.has(name), 'invalid command ' + name);
+            result.set(name, { exe: cmd[1], args: cmd[2] });
+        } else {
+            const row = result.get(name);
+            check(row && !row.properties, 'invalid properties ' + name);
+            const props = match[4].split(' _BACKTRACE_TRIPLES ')[0];
+            const cwd = props.match(/ WORKING_DIRECTORY "([^"]+)"/);
+            row.cwd = path.resolve(directory, cwd ? cwd[1] : '.');
+            row.properties = cwd ? props.replace(cwd[0], '') : props;
+        }
+    }
+    for (const [name, row] of result) check(row.properties, 'missing properties ' + name);
+    return result;
+}
+
+function underBuild(directory) {
+    const resolved = fs.realpathSync(directory);
+    const relative = path.relative(path.resolve(__dirname, '../../build'), resolved);
+    check(relative && !relative.startsWith('..') && !path.isAbsolute(relative),
+        'expected current repository build input');
+    return resolved;
+}
+
+function overlap(dir) {
+    const groups = {};
+    const rows = [];
+    const scripts = new Map();
+    const aggregates = new Map();
+    const executables = new Map();
+    function recordScript(row, id, suite, seconds) {
+        const key = sha(JSON.stringify([id, row.exe, row.args, row.properties]));
+        if (!scripts.has(key)) scripts.set(key, { id, commandAndProperties: key, observations: [] });
+        scripts.get(key).observations.push({ suite, seconds });
+    }
+    function fingerprint(exe) {
+        if (!executables.has(exe)) executables.set(exe, sha(fs.readFileSync(underBuild(exe))));
+        return executables.get(exe);
+    }
+    for (const name of [...units, 'x64-integration', ...standalone]) {
+        const step = readStep(dir, name, '');
+        const width = name.slice(0, 3);
+        check(step.tree && path.isAbsolute(step.tree), 'missing CTest project ' + name);
+        const tree = underBuild(step.tree);
+        if (!standalone.includes(name)) {
+            if (!aggregates.has(width)) aggregates.set(width, { tree, cases: new Map() });
+            const combined = aggregates.get(width);
+            check(combined.tree === tree, 'mixed aggregate trees ' + width);
+            for (const [id, time] of step.cases) {
+                check(!combined.cases.has(id), 'ambiguous aggregate case ' + id);
+                combined.cases.set(id, { time, suite: name });
+            }
+            continue;
+        }
+        const pkg = name.slice(4);
+        const aggregate = aggregates.get(width);
+        check(tree !== aggregate.tree, 'standalone tree equals aggregate tree ' + name);
+        const independent = registrations(tree);
+        const received = registrations(underBuild(path.join(aggregate.tree, 'test', pkg)));
+        check(independent.size === step.cases.size, 'standalone inventory changed ' + name);
+        for (const [id, seconds] of step.cases) {
+            const a = independent.get(id), b = received.get(id);
+            const other = aggregate.cases.get(id);
+            check(a && b && other, 'missing paired case ' + name + '/' + id);
+            const sameDirectory = a.cwd === b.cwd;
+            const sameProperties = a.properties === b.properties;
+            const sameArguments = a.args === b.args;
+            const sameCommand = sameArguments && a.exe === b.exe;
+            const cmake = exe => /^cmake(?:\.exe)?$/i.test(path.basename(exe));
+            check(cmake(a.exe) === cmake(b.exe), 'launcher mismatch ' + id);
+            if (cmake(a.exe)) {
+                recordScript(a, id, name, seconds);
+                recordScript(b, id, other.suite, other.time);
+            }
+            let group;
+            if (!sameProperties) group = 'properties-differ';
+            else if (!cmake(a.exe)) {
+                group = fingerprint(a.exe) === fingerprint(b.exe) ? 'native-same' : 'native-different';
+            } else if (!sameArguments) group = 'script-arguments-differ';
+            else if (!sameCommand) group = 'script-launcher-differs';
+            else group = sameDirectory ? 'same-script-and-cwd' : 'same-script-other-cwd';
+            const totals = groups[group] ??= { pairs: 0, standaloneSeconds: 0, aggregateSeconds: 0 };
+            totals.pairs++;
+            totals.standaloneSeconds += seconds;
+            totals.aggregateSeconds += other.time;
+            rows.push({ width, id, suite: other.suite, group, sameCommand, sameArguments,
+                sameProperties, sameDirectory, standaloneSeconds: seconds, aggregateSeconds: other.time });
+        }
+    }
+    for (const totals of Object.values(groups)) {
+        totals.standaloneSeconds = Number(totals.standaloneSeconds.toFixed(3));
+        totals.aggregateSeconds = Number(totals.aggregateSeconds.toFixed(3));
+    }
+    const repeatedScripts = [...scripts.values()].filter(s => s.observations.length > 1);
+    console.log(JSON.stringify({ diagnosticOnly: true, pairs: rows.length, groups,
+        repeatedScripts, rows }, null, 2));
+}
+
 function main(args) {
     const [mode, before, after, packages] = args;
+    if (mode === 'overlap' && args.length === 2) return overlap(before);
     check(['full', 'units'].includes(mode) && after && args.length <= 4 &&
         (!packages || mode === 'full'),
-        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE]');
+        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE] or overlap DIR');
     const runs = [before, after].map(dir => {
         const prefix = path.basename(path.resolve(dir)) + '-';
         const steps = mode === 'units' ? units : full;

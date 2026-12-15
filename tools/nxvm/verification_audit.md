@@ -181,3 +181,74 @@ Reader controls used an unchanged literal check and in-memory variants
 with a write, include, child command, glob, relative read, existence
 check and build-directory reference. Each variant left the literal
 group. A repository-parent path was rejected.
+
+## Standalone and aggregate overlap
+
+From CMD run the following after all ten test reports have settled.
+
+```cmd
+node tools/nxvm/verification_audit.js overlap build/t595-whp/s13
+```
+
+This mode uses the two unit, one x64 integration and seven package
+receipts in a single directory with bare step names. It applies the
+same log and XML checks as the other modes. It reads the current
+CTestTestfile.cmake registrations under the reported local build trees
+without invoking CTest. Leave the graphs and binaries idle during the
+scan. Historical receipts do not establish that the present executable,
+registration or environment matches the one at run time.
+
+The join key is width and case name. The reader expects direct CMake
+registrations with a quoted or bracketed case name and an absolute
+executable. A missing peer, duplicate name, unsupported registration
+or mismatched standalone inventory prevents a complete report.
+It compares raw command text and properties after separating the working
+directory and omitting generator backtrace metadata. An omitted directory
+defaults to the local registration directory. Native executable digests
+come from the actual command paths. A command group includes the case ID,
+launcher, arguments and remaining properties. The working directory is
+deliberately outside the group key to expose work worth investigating.
+No result establishes full environment equivalence or grants reuse.
+
+### Third review on 2026-12-15
+
+The owner prioritized removing work before considering concurrency.
+The review used the S13 logs and current registrations at the P2 baseline.
+All 859 independent cases were found in the corresponding aggregate
+suite, including seven WHP integrations. No pair shared an effective
+working directory. Remaining registered properties matched in every pair.
+
+| Observed difference | Pairs | Standalone case seconds | Aggregate case seconds |
+| --- | ---: | ---: | ---: |
+| Native executable bytes | 804 | 277.115 | 399.254 |
+| Script arguments | 17 | 56.274 | 80.660 |
+| Script launcher only, given equal arguments | 14 | 11.378 | 13.122 |
+| Same script command, distinct working directories | 24 | 26.832 | 29.679 |
+
+The earlier 810 same-basename pairs counted directory entries, including
+files outside direct native test commands. Use the 804 registration-based
+pairs for this comparison. Retain them. A byte difference alone says
+nothing about the underlying semantic difference. Keep the 17 inventory,
+negative-fixture and link checks with differing arguments. The 14 x86
+Base and Soft launchers used a different CMake distribution from the
+aggregate. A separate local hash comparison confirmed different binaries.
+
+Across widths and contexts the same command and property signatures
+appear three times for 14 Base and Soft checks and four times for five
+X86-NXVM checks. These 62 invocations sum to 69.633 case seconds,
+including the first invocation of each signature. This view overlaps
+the pair table. Do not add the two views or infer wall or CPU savings.
+
+Prioritize the two test-types-boundary checks (14.062 and 11.578 case
+seconds for X86-NXVM and Soft). They scan source trees with the shared
+vocabulary verifier. Keep host-source exclusions and include checks
+distinct per package. Test ownership also loads the registration helper.
+Manifests depend on directory membership as well as file contents.
+The reviewed same-command scripts showed reads, scans and validation,
+with no direct fixture writes identified. Prove expanded paths, indirect
+includes, environment and failure parity before sharing any result.
+
+The long Lib layout and boundary selftests do not appear in the seven
+independent suites. Their work directories and recursive fixtures need
+separate analysis. No removal, schedule change, frozen edit or change
+to the required verification matrix occurred in this review.
