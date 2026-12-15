@@ -131,3 +131,14 @@ WHP standalone eight, seven native integration cases, Board link,
 full units 736/730, 16 manifests, 19 unchanged files, P57, governance,
 LF and remote passed. Keep the bounds for S10 and measure parity
 scan cost in S11. No release or owner decision.
+
+## S10 live VP deadlines
+
+Reviewed c99b1e8ad, 1502681ff, 4b3f2b303, 01864050d and a3314a120.
+[Qualification](../etc/evidence/t595-s10.md) retains short returns,
+pixel mismatches, fixed-work and input tails. Promote timer reuse with
+unchanged service bounds. Dual full units 736/730, integration 62,
+859 standalone, strict 544/519, 16 manifests and 19 committed releases
+verified. P57, LF, governance and remote passed. S11 owns remaining
+exit cost. S12 retains idle and response tails. Pause between increments
+for the owner's separate Shared tool governance request.
