@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T595 S11 active. [Queue](QUEUE.md) retains the other candidates.
+M5 T595 S12 active. [Queue](QUEUE.md) retains the other candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -8,25 +8,25 @@ M5 T595 S11 active. [Queue](QUEUE.md) retains the other candidates.
 | T594 | Stage closed by owner on 2026-12-15 through [S173](../history/M5-T594-x86-execution-latency.md#s173---release-and-stage-closure). [Three WHP pairs](../etc/evidence/t594-s172-review.md) and [19 releases](../etc/evidence/t594-s173-audit.md) accepted. The [MyOB300 Soft budget](QUEUE.md#myob300-soft-first-dir) remains unmet on both widths. |
 | Delivery | Owner grants permanent authorization for scoped NXVM commits and fast-forward pushes to origin/master, including atomic cross-target batches. Verify remote and clean worktree. |
 | M5 Td S188 | Governance complete. Reviewed Shared 647d9cd3c, [tool order](../../rules/EXECUTION.md#command-and-automation-tools) and matching examples after S187. Zero tracked Python or PowerShell scripts, 66 local matches under T595 at inventory. Kept prior evidence and in-flight verification. Migrated remaining checks and receipts to CMD and Node. Checked both Release graphs, three governance gates, LF and P57. No numeric T, artifact or validation change. [Throughput study](QUEUE.md#verification-throughput-study) separate. |
-| T595 S11 | [S10](../history/M5-T595-whp-performance.md#s10-live-vp-deadlines) accepted. Measure exit and mapping costs. |
+| T595 S12 | [S11](../history/M5-T595-whp-performance.md#s11-exit-and-mapping-review) accepted. Qualify device and presentation constraints. |
 
 ## S brief
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation M5 T595 S11 after S10 and Td S188. |
-| Admission And Approval | Owner approves exit and mapping experiments. NXVM evidence only. No exceptions. |
-| Objective | Attribute residual scalar and MMIO cost and test mapping scale, parity and continuous service boundaries. |
-| Non-goals | No speculative production change, API addition, new product, skipped device effect, frozen edit, replacement CPU or replay. |
-| Reference Baseline | [S10](../etc/evidence/t595-s10.md) and P57 0a3df3fc1. |
-| Candidate Proposal | [S11](../proposals/m5-whp-performance.md#s11-exit-and-mapping-cost). NXVM measurements and design decision, coordinator acceptance. Revise packet before Shared promotion with full receiver gates. |
-| Files And ABI Surface | NXVM docs/nxvm evidence, design, history and states. Ignored diagnostic builds from current Base and WHP sources and tests. No ABI effect. |
-| Applicable Rules | Guide, contributing, execution including tool order, documentation, coding, architecture, UX, source policy and roadmap. |
-| Verification | Compare S7 and S10 calls. Exercise scalar and REP, transfer errors, IRQ and DMA, boundary, stable and remapped memory, management, parity, aliases, MMIO, ROM and watch. Independent WHP, full dual units, 16 manifests, 19 hashes, P57, LF, governance and remote. |
-| Expected Markers | Identical work and correct progress on accepted effects. Report ratios and adverse tails separately. No promotion from micro evidence alone. |
-| Asset Needs | build/t595-whp/s11 scratch. Existing local assets, 8 GiB, two hours per command and inspect after 300 s without progress. |
-| Reporting Requirements | Measure disabled scan and real map changes. Explain batching limits and residual call costs. Report any unproved cases. |
-| Original Owner Request | Reduce WHP execution overhead without weakening historical hardware and control behavior. |
-| Similar-Issue Sweep | Check service loop, scalar and string exits, accepted operands, memory revisions and all historical options at their owners. |
-| Stop Conditions | Lost effects, order violations, uncontrolled in-flight access, incomplete gates or no repeatable gain prohibit promotion. |
-| Exit Criteria | Review evidence and hand presentation and wake constraints to S12 after verified delivery. |
+| Identifier Mode | Continuation M5 T595 S12 after S11. |
+| Admission And Approval | Owner approved diagnostic and architecture work. NXVM evidence and design only. |
+| Objective | Separate presentation and input tails from guest servicing, idle, remap and asynchronous ownership. |
+| Non-goals | No device addition, protocol, RunOS, frozen changes, API, ABI, production or test input edits. |
+| Reference Baseline | [S5](../etc/evidence/t595-s5.md), S10 products, [S11](../etc/evidence/t595-s11.md) and P57. |
+| Candidate Proposal | [S12](../proposals/m5-whp-performance.md#s12-device-and-presentation-constraints). NXVM measurement and design, acceptance. Require revised scope and all receivers before a production change. |
+| Files And ABI Surface | NXVM docs/nxvm evidence, design, history and states. Read Base, WHP, X86-NXVM and frozen interfaces. Use scratch instrumentation only. |
+| Applicable Rules | Guide, contributing, execution and tool order, documentation, coding, architecture, UX, source policy and roadmap. |
+| Verification | Trace control and guest halt, NMI and IRQ, ownership at reset, input and display modes. Check frame, palette, cursor, damage and delivery observations. Full dual units, P57, manifests, 19 unchanged releases, LF, governance and remote. |
+| Expected Markers | Attribute actual tails with explicit limits. Identify eligible linear mappings and handoff prerequisites. |
+| Asset Needs | Existing owner assets, build/t595-whp/s12, 8 GiB, two hours per command. Inspect after 300 s without progress. |
+| Reporting Requirements | Keep wall and CPU separate. Preserve failed samples. State frozen constraints and evidence for deferrals. |
+| Original Owner Request | Reuse frozen window, input and frame interfaces and keep guest state serialized. |
+| Similar-Issue Sweep | Review wait and deadline sources, outstanding completions, existing adapters and pixel differences across three receivers. |
+| Stop Conditions | Uncontrolled writer, lost wake, stale frame, missing evidence or frozen dependency block promotion. |
+| Exit Criteria | Review and transfer remaining timing, control and publication issues to S13 after verified delivery. |

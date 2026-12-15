@@ -142,3 +142,12 @@ unchanged service bounds. Dual full units 736/730, integration 62,
 verified. P57, LF, governance and remote passed. S11 owns remaining
 exit cost. S12 retains idle and response tails. Pause between increments
 for the owner's separate Shared tool governance request.
+
+## S11 exit and mapping review
+
+Reviewed b22a51931 against the [diagnostic blocks](../etc/evidence/t595-s11.md).
+Retain continuous Machine service and existing range scan. No promotion.
+Keep costly large geometry changes and the top ordinary ROM limitation
+visible for future consumers. WHP 9, full units 736/730, 16 manifests,
+19 releases, P57, governance, LF and remote passed. S12 owns display
+and control tails. No decision required.
