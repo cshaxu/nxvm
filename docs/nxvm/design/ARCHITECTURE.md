@@ -119,7 +119,7 @@ verification and acceptance; the task history retains the cutover sequence.
   its service timer. Both publish elapsed ticks on the Machine timeline.
   Only explicit host service requests admit native execution. Reject
   unsupported model, timing and observation requirements before execution.
-  Link each consumer to exactly one runtime. Production PC Apps select Soft.
+  Link each consumer to exactly one runtime. Every PC retains its Soft build. Only the [selected products](#pc-product-composition) add a separate WHP link.
 - `x86-nxvm/chips` owns the extracted PIC, PIT, DMA, RTC, KBC, PPI,
   keyboard, mouse, FDC, HDC and video chip mechanisms. T539 closed their
   independent-chip source ownership. The VL82C420 chipset also lives here.
@@ -296,7 +296,7 @@ Resolve defaults once. Validate hardware and execution requirements before
 publishing a session. Keep one immutable description and derive a temporary
 Core request. Return a common, inspectable admission result for budget units,
 effective timing, supported observations and the reason for rejection.
-This is a proposed contract extension. The present three capability bits
+This is a proposed contract extension. The execution capability bits
 do not encode every guarantee. Do not derive a compatible request simply
 by clearing selected fields. No retry with a weaker requirement. If a
 host resource can only be acquired on first run, check it before guest
@@ -316,14 +316,23 @@ Core can supply common validation, admission information, budget checks,
 clock conversion, route completion and native state access where available.
 A native instruction that runs without an intercept cannot be corrected
 by an ordinary exit handler before its effects. Current whp_complete_exit
-handles port, memory, interrupt window, halt and cancel. It provides no
-general model-specific instruction or retirement interception. Prove any
+handles port, memory, interrupt window, halt and cancel. An optional management-only invalid opcode
+exit handles SXLV RES3 or SX RSM and the bounded SX register transfers
+below. It provides no general model-specific instruction or retirement
+interception. Prove any
 additional mechanism against the target host. Treat unsupported SMM,
 instruction semantics, historical bus cycles or exact retirement as
 unavailable until demonstrated. Do not infer a universal hardware limit
 from an unimplemented hook. Never maintain a shadow interpreter.
 
 ### PC product composition
+
+Only default NXVM, MyOB300 and DSTN MyPC110 have a WHP product path.
+My5160, My5170 and MyDeskPro386 keep their modeled CPU and original
+device timing. MyRaidenII retains software V30. Shared API parity and
+provider contract tests do not authorize additional hardware products.
+Apply the [variant matrix](../../rules/EXECUTION.md#required-release-variants)
+at build and publication. Keep each product's software pair.
 
 Repository CMake resolves x86-core-machine-api in the final link.
 The entry, binding, firmware, Board and session objects are identical
@@ -349,6 +358,104 @@ Preserve the common pause rendezvous before pacing and the HLT path.
 The service runner does not request instruction observations or invent
 a retired count. A precise execution plan fails before arming.
 See [default AT admission](../proposals/m5-x86-execution-latency.md#s170-default-nxvm-at).
+
+HOST_SERVICE measures preparation through exit completion with the
+host performance counter. AT and MyOB300 settle immediately. Only the
+PC110 host binding requests CAP_POLL_INTERVAL with one refresh period
+(498 ticks at 33 MHz). CPU identity never selects the policy.
+The executor reports adjacent scalar IN exits at the same CS base,
+selector, IP, port and width. Interrupt injection, management entry,
+reset or a different exit breaks adjacency. The executor still reports
+all measured ticks. Machine may defer the excess above the poll period
+only if the outstanding total stays within three milliseconds. Otherwise
+publish in full. Include the balance at the next exit even across an ordinary
+run budget. A nonmatching exit publishes the full interval. Drain
+before processor reset, stop-clock service or a machine stop. A cold
+machine reset starts a new clock epoch.
+This can change device and interrupt visibility relative to reads.
+The deferral bound does not extend the individual VP kick budget.
+Compatibility choices apply only to explicit host configurations.
+Preserve all prescribed software clocks and timing behavior.
+Preserve clock ratios, callback order, total time and deadline processing.
+See [PC110 controls](../etc/evidence/t594-s171-receivers.md#pc110-bounded-polling-decision).
+
+The service reset selection describes only the initial fetch. Preserve
+the board's ROM decode and device rate. The 24-bit MyOB300 reset does
+not guarantee later address wrap, bus cycles or an exact processor.
+Keep DeskPro page waits, prefetch and CPU ready gating mandatory.
+
+A raw reset overlay or a decoded replacement may lend aligned,
+read-only pages when the highest-priority route proves the entire
+read and fetch view. Preserve alias order and separate write dispatch.
+PC110 lends read views of Flash, internal shadow and active SMRAM.
+Keep backing live through destruction and signal decode changes before
+re-entry. CPU_PAGE_OVERLAY requires page-uniform decode, separate
+read and write proof and explicit withdrawal on every bank change.
+Only an inactive, unaliased, uncontested mapping to ordinary RAM can
+pass through directly. CPU_RAM_OVERLAY additionally authorizes active
+stores to the same private RAM that supplies reads and fetches. Require
+both whole-page queries, a stable aligned span, infallible stores and
+no other device effects. PC110 opts in only for SMRAM. Keep split
+shadow and Flash writes on dispatch. Preserve write observers, parity, snooping,
+independent DMA routes and the dispatch-only default for CPU overlays.
+See [page ownership](../etc/evidence/t594-s171-receivers.md#cpu-overlay-page-ownership).
+
+The PC110 binding alone opts into a reviewed exception for strict data
+segment reload. Require a matching explicit execution request and verify
+the original visible-cache or real-address policy before deriving the
+service copy. An all-zero descriptor may fault instead of reusing a
+visible cache or constructing a real-address segment. Report the change
+in the monitor and qualify the fixed DSTN firmware. Preserve the original
+Soft request and reject unsupported exact requests at Core admission.
+Gate service separately on SX_EXTERNAL_SMI and STOP_CLOCK. The SX save
+image and RSM are independent of the SXLV window and RES3.
+
+PC110 links a separate immutable CMOS policy with the execution
+request. The model uses mypc110-dstn.cmos and the host service uses
+mypc110-host-dstn.cmos. Each starts without an embedded CMOS seed and
+retains the guest's own Setup and RTC data. Do not migrate or repair
+saved images. Verify first configuration, restart without input and
+isolation from the other profile and retired files.
+See [persistence](../etc/evidence/t594-s171-receivers.md#isolated-pc110-cmos-and-first-configuration).
+
+Base owns the embedded SX image map and control validity checks. SX
+uses 128 descending dwords through ordinary physical CPU transactions
+after the Board switches its decode. Keep SMBASE, I/O restart data and
+the active management session per processor. A pulse remains pending
+across deassertion. Only an active SX handler can return via RSM.
+Validate the candidate image before publishing VP registers. A failed
+transfer cancels its transaction and leaves the active decode owned
+until reset or destruction. Do not substitute a second processor or
+use the SXLV private window for SX. The capability does not imply
+SRESET, exact timing or arbitrary debug-state restoration.
+
+During active real-mode SX management, service unprefixed register
+MOV operations on TR6 and TR7 only. Keep both masked values with the
+processor across RSM and clear them on processor reset. Permit invalid
+tags only. Reject TLB lookup and valid tag insertion before changing
+RIP or register state. No host TLB access or general test-register
+compatibility is implied. See [firmware replay](../etc/evidence/t594-s171-receivers.md#pc110-suspend-and-resume-replay).
+
+STOP_CLOCK is independent of management entry. Soft retains SX stop
+behavior. Service execution requires explicit admission and excludes
+combining STOP_CLOCK with SXLV management. Base owns the special bus
+transaction and shared tick constants. Providers exclude DMA during
+the pending transaction, charge two ticks on grant, keep devices live
+without processor execution during the grant and charge twenty ticks
+on release. Restart CLK before dropping STPCLK. Cancel pending work on
+reset, fault or destruction. A stop grant alone proves no wake path.
+
+External SXLV SMI is a separate capability. A Board lends aligned,
+ordinary read/write/fetch storage for its active translated window and
+keeps the backing alive until finalization. Core owns the pending edge,
+register transfer, replacement mapping and RES3 completion. Recheck the
+window before VP entry and withdraw old translations before resuming.
+Each management image word uses the common CPU transaction with SMM
+provenance. Exclude DMA during the callback and release the transaction
+on both completion and error.
+Reject unknown instructions and unsupported image states. This scope
+excludes general AMD instruction compatibility and Intel management.
+See the [receiver audit](../etc/evidence/t594-s171-receivers.md).
 
 ### Operating rules
 
@@ -421,8 +528,8 @@ My5160, My5170, MyDeskPro386 and NXVM use `assets/my5160`,
 `assets/my5170`, `assets/mydeskpro386` and `assets/nxvm` directly;
 there is no profile child directory.
 MyPC110 uses `assets/mypc110` for its x86/x64 executable pair and
-`mypc110.ini`. Both executables embed the two approved firmware variants;
-the stopped-state `vdisplay` command chooses the variant for the next start.
+`mypc110.ini`. Each new build embeds only the derived DSTN BIOS and
+the Kanji font. The firmware remains fixed across reset and restart.
 These are the current executable locations; `build/` remains compiler state
 apart from historical evidence. The tracked executable/INI pair is adjacent
 and used by deployed-product integration. EXE deployment never rewrites or
@@ -462,8 +569,8 @@ The accepted prerequisites are [T539 chips](../history/M5-T539-independent-share
 app-my5160, app-my5170, app-mydeskpro386 and app-nxvm. Current owns acceptance.
 Their source/test/assets owners are parallel; the PC-family documentation,
 tools, version and task sequence remain unified. The separately admitted
-`app-mypc110` reuses the same Product/Machine route for selectable TFT and
-derived-DSTN firmware pairings. Current owns the remaining qualification and
+`app-mypc110` reuses the same Product/Machine route for the derived
+DSTN firmware. Current owns the remaining qualification and
 acceptance status; a build or background guest frame alone does not prove
 desktop or physical-panel behavior.
 

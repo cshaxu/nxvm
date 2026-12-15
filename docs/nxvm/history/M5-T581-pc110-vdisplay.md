@@ -1,6 +1,17 @@
-# M5 T581 — MyPC110 display selection
+# M5 T581 â€” MyPC110 display selection
 
 Owner admitted the queued [proposal](../proposals/m5-pc110-display-variant-selection.md) on 2026-10-29. T580 S90 provides the accepted baseline. This task retains the proposal's two-artifact, stopped-only switching and complete failure/CMOS verification requirements.
+
+## Retirement in M5 T594 S171
+
+On 2026-12-14 the owner retired TFT and stopped-state display switching
+for both PC110 execution profiles. The following delivery record describes
+the previous product. It remains the reference for the two BIOS images,
+command behavior and separate saved state. T594 also observed both panels
+through Setup, PC DOS, Digitizer and original suspend recovery before
+retirement. See [the final paired observations](../etc/evidence/t594-s171-receivers.md#pc110-suspend-and-resume-replay)
+and [the fixed DSTN scope](../etc/evidence/t594-s171-receivers.md#dstn-only-product).
+The old CMOS files stay user-owned and are never migrated.
 
 ## S1 delivery
 

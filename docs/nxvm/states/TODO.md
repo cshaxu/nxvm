@@ -9,11 +9,11 @@ direction; transfer is not a repair or a claim of implementation.
   observed five additional BIOS reads on the host profile. NXVM owns
   the guest decision trace. Separate payload and request counts for
   S172. Do not assume equal work from matching screens.
-- [ ] **MyRaidenII Machine teardown (`TODO(High)`).** Before T594 S173
-  enables hardware execution, the MyRaidenII owner must propagate failed
-  Machine destruction from `src/app-myraidenii/core/board.c` and keep the
-  board and its backing live for retry. Test retained VP ownership and
-  exactly one finalization. The current software path acquires no VP.
+- [ ] **MyRaidenII Machine teardown (`TODO(High)`).** The MyRaidenII owner
+  must propagate failed Machine destruction from
+  `src/app-myraidenii/core/board.c` and keep the board and its backing
+  live for retry. Test retained ownership and exactly one finalization.
+  S173 checks software teardown. The owner withdrew the V30 hardware port.
   See the [caller audit](../etc/evidence/t594-s169-contract.md).
 - [ ] **MyPC110 peripheral extensions and fidelity (`TODO(Medium)`).** The
   current bounded device qualification retains external PC Card I/O-card

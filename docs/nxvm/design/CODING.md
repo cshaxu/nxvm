@@ -8,8 +8,8 @@ dependencies belong to [System Architecture](ARCHITECTURE.md).
 The product/shared-corpus layout is current. My5160, My5170 and default NXVM
 are flat Apps; only default's `firmware` owns project-authored guest firmware
 source and its build tools. MyDeskPro386 is also flat, with cohesive D4,
-construction, firmware and product files. MyPC110 owns its 486SX construction and stopped-only DSTN/TFT firmware
-selection. Its two host-architecture products share one Machine lifetime;
+construction, firmware and product files. MyPC110 owns its 486SX construction and fixed DSTN firmware
+binding. Its two host-architecture products share one Machine lifetime;
 Current records the retained qualification limits.
 
 ```text
@@ -36,8 +36,8 @@ src/
   app-nxvm/             fixed default AT App: main, product binding,
                          machine plan/configuration/construction and firmware map
     firmware/           project-owned BIOS source and offline ROM construction
-  app-mypc110/          DSTN and TFT PC110 qualification App: board construction,
-                         firmware bindings and stopped-state display selection
+  app-mypc110/          DSTN PC110 board construction, firmware binding,
+                         CMOS persistence and card commands
   app-myob300/         OmniBook 300 board, System Card mapping and validation,
                          Machine construction and fixed Product entry
 ```
@@ -173,11 +173,10 @@ The four fixed Apps consume the sole X86 NXVM Machine/Product implementation;
 they do not supply libraries to one another. Portable Debug/Xasm32 tooling
 remains in x86-debug; NXVM PC mechanisms live in x86-nxvm, and immutable model choices
 and D4 remain in each App.
-`app-mypc110` owns fixed 486SX construction, the two external firmware
-bindings, Product entry/binding and PC110 decode choices. Its selectable TFT and
-derived-DSTN variants use the normal Product/Machine route and deploy one
-executable per host architecture under `assets/mypc110`; Current records remaining
-guest, display and release qualification.
+`app-mypc110` owns fixed 486SX construction, the derived DSTN firmware
+binding, Product entry and PC110 decode choices. Soft and host service
+link the same display and firmware code with independent CMOS filenames.
+Current records guest, display and release qualification.
 
 Each App has its own source, profile assertions, integration registration and
 flat artifact root. PC-family docs/nxvm, tools/nxvm, version and MTSP stay

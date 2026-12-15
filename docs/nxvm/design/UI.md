@@ -18,6 +18,9 @@ INI does not choose a machine, startup action or boot order. BIOS/CMOS remain
 responsible for boot. CPU tables remain a Core capability, not an unrestricted
 replacement menu. Preserve physical media-slot order, not DOS drive letters.
 
+Only default NXVM, MyOB300 and MyPC110 have a planned hardware
+variant. My5160, My5170 and MyDeskPro386 use their software builds.
+
 The default AT hardware build uses the same nxvm.ini and controls.
 Its versioned filename ends in `_whp.exe`. The info command reports
 host ISA and x87 compatibility separately from the configured 80386.
@@ -38,10 +41,16 @@ build-fixed root, never an embedded fallback, INI key or second YAML loader.
 
 ## PC110
 
-PC110 starts with DSTN selected. `vdisplay dstn` and `vdisplay tft` select
-the next cold start firmware only while stopped. Selection is not persisted
-in INI; each variant retains its own CMOS file. Both variants are embedded
-in each of the two host-architecture EXEs.
+`info` identifies the separate host ISA and x87 configuration. It uses
+strict segment reload, so a zero descriptor can fault. Repeated input
+at one instruction can defer up to 3 ms of measured time. Interrupts
+and device events may become visible on a different read. The default
+software configuration retains its original behavior.
+
+PC110 uses the fixed DSTN display. The monitor has no display selector.
+Firmware Setup initializes the configuration on first use. Soft saves
+`mypc110-dstn.cmos` and host service saves `mypc110-host-dstn.cmos`.
+Retired display files remain untouched.
 
 The stopped monitor accepts `pccard insert <a|b> <readonly|overlay|direct>
 <common-image> <attribute-image>` and `pccard eject <a|b>`. These schedule

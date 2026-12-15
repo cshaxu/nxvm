@@ -7,7 +7,9 @@ and subsequently accepted [stage closure](../history/M5-T582-pc110-startup-perfo
 with unresolved performance and correctness debt recorded separately. The
 pending candidates below follow the owner's subsequent priority order.
 
-MyPC110 display selection is owner-closed as [T581](../history/M5-T581-pc110-vdisplay.md).
+MyPC110 display selection is historical [T581](../history/M5-T581-pc110-vdisplay.md).
+The owner retired it in [T594 S171](../proposals/m5-x86-execution-latency.md#s171-two-pc-receivers).
+Only DSTN remains in the PC110 product scope.
 
 The owner explicitly inserted [T564's committed frame import](../proposals/m5-softpc-rgb-frame-import.md)
 on 2026-10-17. T564 is historical, not another pending candidate; the
@@ -126,8 +128,10 @@ above retain their relative order. [Current](CURRENT.md) owns active status.
 The [post-P80 architecture review](../proposals/m5-x86-execution-latency.md#post-p80-architecture-review)
 keeps the following dependencies inside T594. S169 owns shared Machine
 gates. S170 established the default AT production path. S171 reuses it
-for MyOB300 first and the other four PCs. S172 requires all six matched
-pairs. S173 retains V30 feasibility, cleanup and the 23-file audit.
+for MyOB300 first and then DSTN MyPC110. S172 requires these two
+matched pairs and default AT. S173 retains lifecycle checks and the
+19-file audit. The owner withdrew WHP for My5160, My5170, MyDeskPro386
+and MyRaidenII on 2026-12-14. Keep all software regressions.
 Publication checks apply throughout. This sequence does not allocate
 another T or schedule RunOS.
 

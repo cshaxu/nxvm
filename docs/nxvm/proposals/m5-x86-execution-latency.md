@@ -26,9 +26,10 @@ on both widths. Run integration on x64 only for this performance work.
 
 ## Owner extension from S164
 
-The owner requests independently linked hardware versions and six-PC
-comparisons. [WHP boundary](../etc/evidence/t594-s164-whp.md) defines
-the receivers. This supersedes the exclusion of a parallel backend
+The original six-PC request for independently linked hardware versions
+and comparisons is preserved in the [WHP review](../etc/evidence/t594-s164-whp.md).
+The [revised scope](#three-pc-whp-delivery) supersedes earlier hardware
+targets. This supersedes the exclusion of a parallel backend
 below for this explicitly selected variant only. Keep a single executor
 per product build. Review complexity at each extraction. Collapse duplicate
 fault, wait and stop paths at their owner, remove redundant internal checks
@@ -40,13 +41,23 @@ timing qualifications. Do not silently substitute a different CPU.
 
 ## Six PC WHP delivery
 
-The owner requires all six PC rows for T594 closure. The
-[release variant rule](../../rules/EXECUTION.md#required-release-variants)
-also covers every other production consumer, including MyRaidenII through
-its Core Machine link. Qualify its NEC V30 behavior independently.
-The six-PC performance comparison does not limit publication scope. Each row needs a
-separate published Windows x64 WHP executable alongside the software
-releases. Keep each current software stem and replace only its terminal
+Historical scope through S171 P1. The initial six-PC comparison and
+Core-wide release rule also required a MyRaidenII V30 hardware port.
+The following owner decision replaces both requirements.
+
+## Three PC WHP delivery
+
+On 2026-12-14 the owner limited WHP to NXVM default AT, MyOB300 and
+MyPC110. Only these rows require hardware delivery and comparison.
+Retain the [software pairs](../../rules/EXECUTION.md#required-release-variants)
+for all eight products, including the original six-PC software baselines.
+My5160, My5170 and MyDeskPro386 still require DOS Setup to respond to
+Enter on software. MyRaidenII keeps its software V30 configuration.
+No hardware port, native feasibility study or paired run remains for
+these four. Preserve prior findings without claiming compatibility.
+
+For each selected row publish a separate x64 WHP executable alongside
+its software releases. Keep each current software stem and replace only its terminal
 architecture token with `whp` for the additional x64 hardware executable.
 For example, keep MyOB300's versioned `_x86.exe` and `_x64.exe` and add
 `myob300_0_5_0594_whp.exe` at version 0.5.0594. Derive the version from
@@ -59,9 +70,6 @@ guest behavior as open. Never substitute software results or drop a row.
 | App | Stable guest endpoint | Delivery and test owner |
 | --- | --- | --- |
 | NXVM | DOS A prompt | S170 and S172 |
-| My5160 | DOS Setup responds to Enter | S171 and S172 |
-| My5170 | DOS Setup responds to Enter | S171 and S172 |
-| MyDeskPro386 | DOS Setup responds to Enter | S171 and S172 |
 | MyOB300 | Windows Program Manager, separately time complete Main group icons | S171 and S172 |
 | MyPC110 | Digitizer prompt, separately time Starting PC DOS | S171 and S172 |
 
@@ -122,8 +130,8 @@ private includes and fallback. Run the same lifecycle and failure cases with
 both implementations and compare observable behavior for shared capabilities.
 Retain x86 software coverage. A link pass alone cannot qualify guest execution.
 
-Keep the eight P57 trees frozen. Cover all six PC receivers listed above and
-MyRaidenII as a Core consumer. Include MyNES in full release regression.
+Keep the eight P57 trees frozen. Retain all six PC software receivers and
+MyRaidenII as Core consumers. Pair only the three selected PCs with WHP. Include MyNES in full release regression.
 Retain S170 through S173 for product qualification, comparisons and publication
 audit. No new App, CPU model or speed setting is introduced by this revision.
 
@@ -230,13 +238,13 @@ eight frozen P57 trees. Review the following before production admission.
    A failed common gate blocks S170. No extra adapter or App switch.
 
 These are engineering prerequisites. The release rule applies throughout.
-The dependency order is common proof, AT, five receivers, matched pairs,
+The dependency order is common proof, AT, two receivers, matched pairs,
 then the final audit. Track missing variants from the first affected change.
 On 2026-12-14 the owner approved technical acceptance of S169 through
 S172 against their own gates and final publication acceptance at S173.
 This T594 sequencing exception defers only the aggregate closure check.
 Build, verify and publish affected available variants throughout. Retain
-every missing qualification and all 23 release obligations. Never certify
+every missing qualification and all 19 release obligations. Never certify
 an incomplete set or promote a preview.
 
 ### S170 default NXVM AT
@@ -257,7 +265,7 @@ Validate the rate against device traces and a measured standard-speed
 reference. Exact requests still require exact execution.
 
 **Owner decision, 2026-12-14.** Allow a distinct, explicitly labelled host
-ISA and host x87 compatibility configuration for the six PCs only. Validate
+ISA and host x87 compatibility configuration for the PCs in the current WHP matrix. Validate
 and disclose each difference per model. Preserve software configurations,
 device timing and every functional checkpoint. Do not infer V30 approval.
 A single x64 object linked twice at S170 P1 started AX at 5A5A, executed
@@ -305,11 +313,11 @@ qualification. Reject any unapproved requirement mismatch.
 distinct service configuration. The host exposes x87. Preserve the
 recorded floppy traffic difference for S172.
 
-### S171 five PC receivers
+### S171 two PC receivers
 
 **Entry and boundary.** Require S170's reusable build, admission, runner,
 release verification and default AT checkpoints. Retain each original
-machine definition. All five request no modeled FPU. Test for visible
+machine definition. Both request no modeled FPU. Test for visible
 differences before any compatibility decision. No per-App WHP adaptation,
 private CPU access, new platform or shared device fork. Each candidate
 is an NXVM integration and evidence unit. Split any reusable Core change
@@ -318,26 +326,54 @@ into a preceding Shared P with all receivers rechecked.
 | Candidate and source under src | Configuration and required tests | Functional exit |
 | --- | --- | --- |
 | A MyOB300, app-myob300/ob300_board.c and ob300_card.c | Am386SXLV, 20 MHz macro, instruction cost, PIT/RTC, panel vsync, card remaps and SMI pulse. Base debug.c rejects absent SMI operations. Prove assertion, handling and return with actual firmware. | Windows Program Manager and separately all eleven Main icons. Repeat input and lifecycle on the release. |
-| B My5170, app-my5170/machine_config.c | Resolve binding DEFAULT to 80286, 8 MHz macro. Check 24-bit reset alias, protected transition and reset, exception order, A20, keyboard and cascaded interrupts. | DOS Setup responds to Enter. |
-| C My5160, app-my5160/machine_config.c | 8088, 4,772,727 Hz macro, XT reset wrap, single PIC, 8253, one DMA controller, XT PPI keyboard. Check address wrap, opcodes, bus widths and interrupt order. | DOS Setup responds to Enter. |
-| D MyDeskPro386, app-mydeskpro386/machine_config.c and d4_memory.c | 80386, 16 MHz macro, CR MOV decode quirk, limited A20 wrap, page and port waits, prefetch, bus gates, alias, parity and NMI. Preserve effects and flag unsatisfied timing. | DOS Setup responds to Enter. |
-| E MyPC110, app-mypc110/pc110_plan.c and pc110_config.c | 80486SX, 33 MHz macro, visible-cache or real-address reload policy, VL82C420 SMI, stop clock, wake/reset, remap, FDC, display and audio deadlines. Test cold boot and resume. | Digitizer prompt and separately Starting PC DOS. |
+| B MyPC110, app-mypc110/pc110_plan.c and pc110_config.c | 80486SX, 33 MHz macro, visible-cache or real-address reload policy, VL82C420 SMI, stop clock, wake/reset, remap, FDC, display and audio deadlines. Test cold boot and resume. | Digitizer prompt and separately Starting PC DOS. |
 
-Candidate F records the five deployment receipts after product-scoped
+**PC110 owner decision, 2026-12-14.** Only the separate PC110 host
+configuration may explicitly request strict protected data segment
+reload. The exact Soft configuration retains visible-cache or real-address
+reload. Reject the original policy on a host provider unable to implement
+it. Disclose the possible fault on an all-zero descriptor.
+
+**PC110 display revision, 2026-12-14.** The owner retired display
+selection and retained only DSTN on both execution profiles. Keep
+[the previous receiver](../history/M5-T581-pc110-vdisplay.md) as history.
+Verify a single BIOS and font, no captured CMOS seed, independent
+configuration files and no display selector. Transfer the
+real firmware tests to DSTN. Preserve startup, timing, FDC, power,
+wake and lifecycle gates, the three comparisons and all 19 artifacts. Require independent SX external SMI and
+STOP_CLOCK capabilities before admitting this service configuration.
+**WHP compatibility delegation, 2026-12-14.** The owner authorizes
+compatibility changes within the three WHP profiles without individual
+approval. Document each visible difference, verify it on the affected
+receiver and retain all release checkpoints. Preserve mandated timing
+for every Soft configuration. An exact request remains exact.
+
+**Polling decision, 2026-12-14.** Under this delegation, apply bounded
+polling only in the separate PC110 service profile. Use the board's refresh
+period for repeated scalar reads, defer at most three milliseconds and
+settle measured time in full. Disclose the changed event visibility.
+Require conservation, reset, lifecycle, POST and device timing checks.
+Keep immediate settlement on AT, MyOB300 and all original Soft paths.
+See [controls](../etc/evidence/t594-s171-receivers.md#pc110-bounded-polling-decision).
+
+Keep the [DeskPro timing decision](../etc/evidence/t594-s171-receivers.md#deskpro-timing-decision)
+as history. Preserve the original Soft timing, waits, prefetch and bus gates.
+
+Candidate C records two deployment receipts after product-scoped
 binary commits. Each row needs original firmware and media, software
-reference, positive and rejected requirement cases, real VP evidence and
+reference, real admission and cleanup checks, VP evidence and
 the S170 lifecycle matrix. Reuse the same consumer objects within an ABI
 and compare machine-specific traces. An early screen, preview CRC,
 ignored SMI, missing alias, unproved required behavior or skipped row
 blocks that receiver and aggregate exit. Record independent evidence
 for other rows without declaring the blocked one qualified.
 
-### S172 six paired comparisons
+### S172 three paired comparisons
 
-**Entry and boundary.** Require all six qualified S170/S171 rows. NXVM
+**Entry and boundary.** Require all three qualified S170/S171 rows. NXVM
 owns the paired runs and report. Shared owns any separately admitted
 neutral instrumentation. No product tuning, x86 performance run or change
-to device fidelity in this comparison. Keep the [original checkpoints](#six-pc-whp-delivery)
+to device fidelity in this comparison. Keep the [original checkpoints](#three-pc-whp-delivery)
 and prior-build comparisons. Include the inherited DIR budget separately.
 
 - A, NXVM. Freeze serial x64 pairs on the same host with confirmed
@@ -363,55 +399,42 @@ and prior-build comparisons. Include the inherited DIR budget separately.
   I/O-heavy and display work. Keep fixed instruction probes separate when
   the native count is unavailable. No aggregate speedup can replace a row.
 
-**Exit.** Require six complete reports in both configurations, unchanged
+**Exit.** Require three complete reports in both configurations, unchanged
 software checkpoints and a disposition for each divergence. Block on
 mismatched work, missing pairs, unconfirmed speed or unexplained behavior.
 Carry regressions and the one-second DIR decision to T closure.
 
-### S173 V30 and publication
+### S173 lifecycle and publication
 
-**Entry and boundary.** Consume S172 reports and all open publication
-receipts. S173 owns final qualification. The S169 audit already identifies
-the feasibility risk. Escalate a proven hard limit immediately, even if
-encountered before S173. Inventory production links again. MyRaidenII owns the game
-board, driver and product tests. Shared owns common mechanism changes.
-NXVM owns the final T ledger. No substitute modern CPU, software shadow,
-game-specific executor or waiver through an unrelated PC comparison.
+**Entry and boundary.** Require the three accepted S172 reports and all
+earlier release receipts. Inventory production links again. Keep all
+software regressions. No V30 hardware execution or additional product
+port is in scope. Shared owns common mechanisms, each product owns its
+drivers and release checks, and NXVM owns the T ledger.
 
-- A, MyRaidenII. Audit src/app-myraidenii/core/board.c and machine/driver.c
-  against src/x86-core-soft/cpu/cpu_instructions.c. The board requests V30
-  and the driver sends only an instruction quantum. Inventory actual NEC
-  opcodes, mode transitions, flags, wrapping, bus cycles, interrupt entry,
-  restart, time, audio and frame dependencies. Compare focused vectors
-  and guest traces. Determine whether all required behavior can be
-  observed and provided before any incompatible instruction retires.
-  Missing interception or a divergent native interpretation blocks WHP.
-  Record the first difference. Infeasibility is a finding, never a pass.
-- B, MyRaidenII. Propagate destroy status through the Board and all owners,
-  cancel and join before release, keep mappings, audio and devices live
-  across failure, retry safely and finalize once. Force partial acquisition,
-  wake during audio wait, reset, failed release and restart. Preserve the
-  software startup digest db1f73fa40511ae0 at 2,000,000 instructions and
-  isolated Console checks on both widths. Require equivalent verified
-  guest progress, sound, input, frames and lifecycle for WHP. A new
-  comparable endpoint cannot silently replace a required instruction count.
-- C, Shared only if feasible and admitted. Validate common requirements
-  and any native mechanism with the same negative and real VP matrix.
-  D, MyRaidenII. Use the common build and admission path and verify the
-  actual deployed WHP binary. Keep unsupported execution blocked.
-- E, each product owner separately, then NXVM audit. Reconcile selected
-  and full build outputs with the production dependency graph, excluding
-  test links. For the current graph require seven Core triples and the
-  MyNES pair, 23 files. Record source commit, path, SHA-256, PE width,
-  product kind, banner, revision, adjacent INI, backend imports, real VP
-  progress where required, checkpoints and lifecycle for each. Preserve
-  media and settings. Recheck any new consumer and all six paired reports.
+- A, MyRaidenII. Check software Machine failure propagation through
+  src/app-myraidenii/core/board.c and machine/driver.c. Retain the board,
+  audio, devices and backing across failed destruction. Cancel and join
+  before release. Verify retry, single finalization, partial acquisition,
+  reset, audio wake and restart. Preserve the software startup digest
+  db1f73fa40511ae0 at 2,000,000 instructions and isolated Console
+  checks on both widths.
+- B, Shared and NXVM by ownership. Repeat partial acquisition, failed
+  release, retry, reset and restart on the three hardware products.
+  Verify a real VP and no fallback. Check all software-only products
+  for unwanted WHP links, imports, targets and published files.
+- C, each product owner separately, then NXVM audit. Reconcile selected
+  and full build outputs with the [release matrix](../../rules/EXECUTION.md#required-release-variants).
+  Require three triples and five pairs, 19 files. Record source commit,
+  path, SHA-256, PE width, product kind, banner, revision, adjacent INI,
+  backend imports, checkpoints and lifecycle for each. Preserve media
+  and settings. Repeat the six software PC checkpoints, the two game
+  regressions and all three paired checks.
 
-**Exit.** No missing, stale, renamed, duplicate, skipped, unqualified or
-preview variant. No unresolved V30 or lifetime failure. Require the complete
-[release obligations](../../rules/EXECUTION.md#required-release-variants)
-and inherited T closure criteria. If feasibility fails, retain the row,
-owner and reproducer for decision. Do not close S173 or T594.
+**Exit.** Block on any unresolved lifetime failure, unexplained behavior,
+missing, stale, renamed, duplicate, extra, skipped, unqualified or preview
+variant. Require all 19 verified releases, three accepted comparisons,
+the full common gates and inherited T closure criteria.
 
 ### Verification common to the sequence
 
@@ -621,9 +644,9 @@ S2 delivered its approved Core designs and was accepted on 2026-12-04.
 | S168 | Package ownership | Move software mechanisms and tests to x86-core-soft. Place Machine contracts and clock arithmetic in Base. Prove route linkage independently. Keep mutable route state private. Verify standalone packages, PGO paths, consumer dependencies and private header boundaries before integrating hardware. |
 | S169 | Machine contract | Retain the [common gates](#s169-common-prerequisites) after P80. Prove shared semantics separately from profile support. |
 | S170 | [Default NXVM AT](#s170-default-nxvm-at) | Resolve historical requirements, common product build and session admission. Verify real DOS and deployment. |
-| S171 | [Five PC receivers](#s171-five-pc-receivers) | Qualify MyOB300 first. Reuse the AT mechanism across the remaining models. |
-| S172 | [Paired comparisons](#s172-six-paired-comparisons) | Measure all six matched x64 pairs and explain behavior and cost differences. |
-| S173 | [V30 and publication](#s173-v30-and-publication) | Resolve MyRaidenII feasibility, teardown and hardware qualification. Audit the complete release set. |
+| S171 | [Two PC receivers](#s171-two-pc-receivers) | Qualify MyOB300 first. Reuse the AT mechanism across the remaining models. |
+| S172 | [Paired comparisons](#s172-three-paired-comparisons) | Measure all three matched x64 pairs and explain behavior and cost differences. |
+| S173 | [Lifecycle and publication](#s173-lifecycle-and-publication) | Verify software teardown and three hardware releases. Audit the complete release set. |
 
 S3 and S4 were accepted and closed on 2026-12-05. The S4 release is 2243a35c1.
 S5 was accepted and closed on 2026-12-06. The S5 release is f4f26a19c.
@@ -657,7 +680,7 @@ dual-width unit tests and x64 integration under the S152 owner revision. The wit
 requires a separate owner decision to resume.
 
 T closure requires the [full release set](../../rules/EXECUTION.md#required-release-variants),
-[all six PC WHP deliveries and comparisons](#six-pc-whp-delivery),
+[all three PC WHP deliveries and comparisons](#three-pc-whp-delivery),
 every ledger area to have a justified disposition, accepted
 changes to retain a single production path, all required receiving verification,
 and an honest decision on the inherited guest budgets. Completing the S list or
