@@ -42,3 +42,21 @@ The first x64 boundary selftest timed out at 60.17 s. Cause unconfirmed.
 Unmodified isolated replay passed in 22.04 s, then full Release units
 passed x64 736 and x86 730. No timeout changes. Governance, LF and
 P57 passed. Verified clean remote delivery. No source or release change.
+
+## S3 WHP production and receivers
+
+Accepted after reviewing 54439ed85 through eb3d64ad5 by target.
+[Results, residuals and exceptions](../etc/evidence/t595-s3.md)
+cover P1 Shared, P2 MyNES, P3 MyRaidenII, P4 NXVM and P5 evidence.
+Reviewed preset correction and release selectors, private state lifetime,
+write guard, native regression, three digest updates and 19 published
+blobs. Remote verified clean. No public API or frozen edits.
+
+A/F now deduplicate outstanding interrupt notifications while retaining
+live delivery and deadline checks. B and C retain per-operand dispatch
+but avoid one narrow translation class. D/E saw faster text writes,
+limited notebook gains and no demonstrated echo improvement. S4 must
+attribute remaining port and display costs before more production work.
+G passes this release including lifecycle, units, integration and
+artifact inventory. Keep the three excluded capture trials and the
+unmet independent Soft budget. All performance rows remain under review.
