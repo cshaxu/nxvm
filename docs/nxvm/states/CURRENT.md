@@ -15,6 +15,7 @@ T594 remains open. S171 closed. S172 active. See [acceptance](../history/M5-T594
 | S172 first series | [Three x64 pairs](../etc/evidence/t594-s172-pairs.md) measured without PGO and on published products. Keep AT echo and PC110 pre-DOS regressions open. Attribution and behavioral review remain. |
 | S172 input | [AT echo and OB300 DIR](../etc/evidence/t594-s172-input.md). Published x64 DIR median 1546 ms Soft and 203 ms WHP. AT echo delay persists with finer sampling. |
 | S172 profiling | [Worker and previous builds](../etc/evidence/t594-s172-spans.md). Keep slower PC110 Soft and AT WHP samples. Diagnostic timing cannot yet bound counter overhead. |
+| S172 controls | [Fixed work](../etc/evidence/t594-s172-controls.md) showed faster WHP compute and direct RAM, slower port and text VRAM loops. Keep timing perturbation separate from product results. |
 | Performance | S105 release first DIR 1500 ms x64 and 3000 ms x86. The first free-space query reproduces the delay. One-second target remains open. |
 | Delivery | Owner grants permanent authorization for scoped NXVM commits and fast-forward pushes to origin/master, including atomic cross-target batches. Verify remote and clean worktree. |
 | Owner decision | On 2026-12-14 the owner approved technical acceptance per S with full publication acceptance at S173. The later three-product decision supersedes the six-pair and 23-file plan. Require three paired reports and all 19 releases. S171 replaced the preview with production wiring. |
