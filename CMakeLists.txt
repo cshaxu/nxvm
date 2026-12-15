@@ -105,12 +105,15 @@ if(REPOSITORY_BUILD_NXVM)
         endif()
         # Reuse the exact Board archive and consumer object. Only replace
         # the link-selected Machine. App targets retain their existing links.
+        get_target_property(session_links x86-nxvm-machine INTERFACE_LINK_LIBRARIES)
+        list(REMOVE_ITEM session_links x86-nxvm-board-base x86-core-machine)
         get_target_property(board_links x86-nxvm-board-base INTERFACE_LINK_LIBRARIES)
         list(REMOVE_ITEM board_links x86-core-machine)
         add_executable(x86-nxvm-board-contract-whp $<TARGET_OBJECTS:x86-nxvm-board-contract-object>)
         target_link_libraries(x86-nxvm-board-contract-whp PRIVATE
+            $<TARGET_FILE:x86-nxvm-machine> ${session_links}
             $<TARGET_FILE:x86-nxvm-board-base> ${board_links} x86-core-whp)
-        add_dependencies(x86-nxvm-board-contract-whp x86-nxvm-board-base)
+        add_dependencies(x86-nxvm-board-contract-whp x86-nxvm-machine)
         add_test(NAME integration.x86-nxvm-board-contract-whp COMMAND x86-nxvm-board-contract-whp)
         set_tests_properties(integration.x86-nxvm-board-contract-whp PROPERTIES
             LABELS "integration;x86-nxvm" TIMEOUT 30)

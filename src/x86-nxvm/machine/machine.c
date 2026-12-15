@@ -387,7 +387,7 @@ lib_status x86_nxvm_machine_create(const x86_nxvm_machine_config *config,
         x86_nxvm_machine_destroy(session); return LIB_STATUS_INVALID_ARGUMENT;
     }
     status = x86_nxvm_machine_initialize(session);
-    if (status != LIB_STATUS_OK) { x86_nxvm_machine_destroy(session); return LIB_STATUS_NO_MEMORY; }
+    if (status != LIB_STATUS_OK) { x86_nxvm_machine_destroy(session); return status; }
     for (lib_size slot = 0u; slot < construction->floppy_slot_count; ++slot) {
         if (x86_nxvm_machine_config_floppy(config, slot) == LIB_NULL) continue;
         status = x86_nxvm_machine_insert_floppy_at(session, slot,
