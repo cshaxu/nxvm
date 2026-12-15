@@ -376,6 +376,14 @@ neutral instrumentation. No product tuning, x86 performance run or change
 to device fidelity in this comparison. Keep the [original checkpoints](#three-pc-whp-delivery)
 and prior-build comparisons. Include the inherited DIR budget separately.
 
+On 2026-12-15 the [paired device trace](../etc/evidence/t594-s172-order.md)
+identified a correctness failure at final AT PIO completion. Under the
+owner's WHP compatibility authorization, correct both read and write in
+the common project AT firmware and prove both links against known data.
+Keep the original controller and all timing rules. Repeat affected
+release gates, deployment and comparisons before exit. Keep earlier
+results as pre-correction evidence. No performance tuning is admitted.
+
 - A, NXVM. Freeze serial x64 pairs on the same host with confirmed
   speed=standard. Record revisions, hashes, firmware, media, overlay
   reset, power conditions, display path, settings and initial state.

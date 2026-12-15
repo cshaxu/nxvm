@@ -16,6 +16,7 @@ T594 remains open. S171 closed. S172 active. See [acceptance](../history/M5-T594
 | S172 input | [AT echo and OB300 DIR](../etc/evidence/t594-s172-input.md). Published x64 DIR median 1546 ms Soft and 203 ms WHP. AT echo delay persists with finer sampling. |
 | S172 profiling | [Worker and previous builds](../etc/evidence/t594-s172-spans.md). Keep slower PC110 Soft and AT WHP samples. Diagnostic timing cannot yet bound counter overhead. |
 | S172 controls | [Fixed work](../etc/evidence/t594-s172-controls.md) showed faster WHP compute and direct RAM, slower port and text VRAM loops. Keep timing perturbation separate from product results. |
+| S172 correctness hold | [Device order](../etc/evidence/t594-s172-order.md). AT WHP returned unintended fixed-disk sectors despite the DOS prompt. Hold final acceptance until corrected. |
 | Performance | S105 release first DIR 1500 ms x64 and 3000 ms x86. The first free-space query reproduces the delay. One-second target remains open. |
 | Delivery | Owner grants permanent authorization for scoped NXVM commits and fast-forward pushes to origin/master, including atomic cross-target batches. Verify remote and clean worktree. |
 | Owner decision | On 2026-12-14 the owner approved technical acceptance per S with full publication acceptance at S173. The later three-product decision supersedes the six-pair and 23-file plan. Require three paired reports and all 19 releases. S171 replaced the preview with production wiring. |
@@ -25,14 +26,14 @@ T594 remains open. S171 closed. S172 active. See [acceptance](../history/M5-T594
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M5 T594 S172 continuation. Three x64 pairs. |
-| Admission And Approval | Owner authorized through integration, scoped commits and fast-forward publication. S170 and S171 passed. Preserve Soft timing. |
+| Admission And Approval | Owner authorized through integration, scoped commits and fast-forward publication. S170 and S171 passed their recorded gates. The owner's 2026-12-14 authorization for all WHP compatibility corrections covers the AT PIO divergence discovered on 2026-12-15. Preserve Soft timing. |
 | Objective | Compare AT, MyOB300 and DSTN MyPC110 at confirmed Standard. Separate behavior, cost and fidelity. |
 | Reference Baseline | S170 and S171 receipts, current and previous binaries. Distinguish the MyOB300 preview and absent prior PC110 WHP. |
 | Candidate Proposal | [S172](../proposals/m5-x86-execution-latency.md#s172-three-paired-comparisons). A freeze inputs, B measure and attribute, C reconcile all three reports. |
-| Files And ABI Surface | NXVM owns ignored probes, test drivers and reports. No production or ABI change. Admit Shared separately before any common instrumentation. |
-| Non-goals | No tuning, new products, Soft timing relaxation, x86 comparison, frozen edits or release replacement. |
+| Files And ABI Surface | NXVM owns ignored probes, test drivers and reports. Revision on 2026-12-15 admits only NXVM default AT INT 13h final read and write completion, its paired regression, build checks and three replacement AT releases. No ABI change. Admit Shared separately before any common instrumentation. |
+| Non-goals | No tuning, new products, Soft timing relaxation, x86 comparison, frozen edits or other release replacement. |
 | Applicable Rules | NXVM guide, contributing, execution, documentation, architecture, coding, roadmap, UX and source policy. |
-| Verification | Run serially on one host with fresh overlays, matched inputs and recorded environment. One warm-up per side then three pairs alternating Soft first, WHP first, Soft first. Complete no-PGO before published runs. Keep outliers. Record invalid runs separately and repeat the pair. Verify hashes before and after. |
+| Verification | Run serially on one host with fresh overlays, matched inputs and recorded environment. One warm-up per side then three pairs alternating Soft first, WHP first, Soft first. Complete no-PGO before published runs. Keep outliers. Record invalid runs separately and repeat the pair. Verify hashes before and after. Require correct back-to-back CHS reads, overlay write/read, status and payloads on both links, x64 integration, both unit and strict matrices, refreshed AT hashes, lifecycle, deployment and paired rerun. Sweep both transfer directions and controller ownership. |
 | Expected Markers | DOS A prompt and echo, Program Manager and all eleven Main icons separately, Starting PC DOS and Digitizer separately. Compare controls, IRQ, DMA, faults and timing. |
 | Asset Needs | Existing firmware and media, isolated copies in ignored build/t594-s172-pairs, 8 GiB, 2 h per command. Inspect after 300 seconds idle. |
 | Reporting Requirements | Raw samples, median, range, paired deltas, timer resolution, host CPU, input response, disjoint spans, exit reasons, overhead, residual and unavailable measures. Retain first DIR and extra floppy traffic. |

@@ -1,0 +1,2389 @@
+{
+  "probes": {
+    "order.c": "672af1d2015e78114798b1888999647f7943b48516926d3f6151f1404c489105",
+    "links.py": "545fccc0d4e56f953a322cf32a22321fb080d5b96401c70f4667728fef6a0585",
+    "order2.c": "2eba1c3f417bbc99af2f541cdd2833c60ca8f039ad43713e5cc5a70a57af702f",
+    "links2.py": "1cc766dc776f25c27d05d2274907f9f55b9f5bc9a1e78a526d15a0db0ea2edf5",
+    "order3.c": "fb25b294f1240742d25efb9acb38f234266ba20bccf7f214c26ca1f08786a38e",
+    "links3.py": "3573b6dbc49dd5158b697b608be75a17095f06aef0000110093e621b811fcadf",
+    "runorder.py": "a7cc1c96578b1139ffe0c98a244c27fd81ec4a589676599756e1353aefc6d7a5",
+    "runorder2.py": "949edd2ab468704973fcb6a2cf6cf7beb8bb7438bddcec8d5c440d9aab776c1f",
+    "runorder3.py": "7ca83ffb88991b5c7b8f9b8b0b2bdc2263a797903ea468487426cb2d2b6ca9f2",
+    "atawait.py": "a784b5bae5f2b86b2eed386f41ac45ee23db6df781756590be14cc8fa11c5657",
+    "trywait.py": "0fb6969f03c3a6ce742d7448179a5ddff3ade0ace7d87324982f379e9806ba28",
+    "atawait/pilot.rom": "e374f78aadee3901ef55af1cd713e593ddacfd9eac0e9c4381da852a81609a57"
+  },
+  "runs": {
+    "order2-myob300-1-x64": {
+      "start": [
+        1797324266.7325056,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "abe5bfed32a86d443b2c8d9465aa0fdb7daec21f3c216d2209f8dd2a1ed1d1ef",
+      "name": "order2-myob300-1-x64",
+      "ms": 57057,
+      "cpu": 56703.125,
+      "sha": "38157d30cae888e62bbe9c65073e9f2701c01223764d2c07bab7fca0daff9dc5",
+      "finish": [
+        1797324326.0844364,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "9de9d9c9396451d7721fdbbc25d5ed9a56b928df9c22a1ab70947554f86cac1a",
+      "events": 3829,
+      "media_ticks": 91912,
+      "after": [
+        351,
+        318,
+        2294,
+        2294
+      ],
+      "irq": {
+        "8": 396,
+        "112": 1,
+        "118": 690,
+        "9": 6
+      },
+      "irq_order": "2393bd2fce3f1e303cdb53af2519309f2ef76ea131a6c96f303a9cdd50422c46",
+      "disk_order": "a573ad80317cb8ae7999d144445e7f41c50c7d78edac1aaf83ebc3b9a44413b3",
+      "read_count": 584,
+      "write_count": 99,
+      "reads": "8f7d7965fa9ed08d25a5ef21bb3631e9ced772301f571f6137299add74a76537",
+      "writes": "fb275f0561316558d535190891a5d0b4d7f6bc72628a8b68205a6ae7ab1eab08",
+      "dma": [],
+      "dma_program": "1420161cd4ee4a706af6df74e4fb0a1e7f512e317c4f81b001d2a65b4b34ecc7",
+      "dma_first273": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "floppy_count": 0,
+      "floppy_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "tail": [],
+      "pit_writes": [
+        1130155
+      ],
+      "inputs": {
+        "exe": "abe5bfed32a86d443b2c8d9465aa0fdb7daec21f3c216d2209f8dd2a1ed1d1ef",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+      },
+      "endpoint": "302f07c5"
+    },
+    "order2-myob300-1-whp": {
+      "start": [
+        1797324326.110648,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "71696b095198663fb6671d333362a4a2100fdca9af2893c481e64503c00d673b",
+      "name": "order2-myob300-1-whp",
+      "ms": 34749,
+      "cpu": 34531.25,
+      "sha": "fa0fedb430b6ae3b3d9917aac7c89d951bd8c5b5dbb2eef48192e566292629db",
+      "finish": [
+        1797324362.8879986,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "6e3a460fd754dbab76e55ef181e765bd1002a0ddaca11f349459c3b71a340c2c",
+      "events": 3754,
+      "media_ticks": 60288,
+      "after": [
+        351,
+        318,
+        2294,
+        2294
+      ],
+      "irq": {
+        "8": 325,
+        "112": 1,
+        "118": 690,
+        "9": 6
+      },
+      "irq_order": "2393bd2fce3f1e303cdb53af2519309f2ef76ea131a6c96f303a9cdd50422c46",
+      "disk_order": "a573ad80317cb8ae7999d144445e7f41c50c7d78edac1aaf83ebc3b9a44413b3",
+      "read_count": 584,
+      "write_count": 99,
+      "reads": "83205487ef43797f86c9425b24f1feb3b876f8f582d8c3fb20ee5bf66effd776",
+      "writes": "8fb62751b5625f47644979a792bdbdf846058e10be6bef9cf7c65682750acadc",
+      "dma": [],
+      "dma_program": "1420161cd4ee4a706af6df74e4fb0a1e7f512e317c4f81b001d2a65b4b34ecc7",
+      "dma_first273": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "floppy_count": 0,
+      "floppy_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "tail": [],
+      "pit_writes": [
+        128883
+      ],
+      "inputs": {
+        "exe": "71696b095198663fb6671d333362a4a2100fdca9af2893c481e64503c00d673b",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+      },
+      "endpoint": "302f07c5"
+    },
+    "order2-mypc110-1-x64": {
+      "start": [
+        1797324362.9120631,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "1b6d5f4dbd7ef7042138d635fcc39fc6326b3ae16f128b8966d3ee81067ab2ef",
+      "name": "order2-mypc110-1-x64",
+      "ms": 41753,
+      "cpu": 41296.875,
+      "sha": "95bb6ab5bb71aec54f3f8edd07ac97ef399dd96d5e5821f259748702dc2c229e",
+      "finish": [
+        1797324408.5791166,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "a97bd139d28bd54fe27aae55f587dd5c9497f365e9e50ff4c058793950480e5b",
+      "events": 6310,
+      "media_ticks": 191812,
+      "after": [],
+      "irq": {
+        "8": 129,
+        "14": 8,
+        "116": 9,
+        "118": 1838,
+        "9": 23
+      },
+      "irq_order": "67e6370a7f0ec7c6bfbd2473710dbc1cc511f9294c4998ca87110416caea2f4b",
+      "disk_order": "7006c1ac23075a8223b75e1ba6645f8d1fe796c0cbc6ec283ca9049a217c8183",
+      "read_count": 1828,
+      "write_count": 0,
+      "reads": "777ae0bb6006c4d7e44c61b26ffbe9267ba835f27f5aa75622ad2be84783fecc",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [],
+      "dma_program": "f23bc65a75713cd90a9967d0e6fa6a78eae022b29ab70a7eb6ebb0b16d1230f7",
+      "dma_first273": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "floppy_count": 0,
+      "floppy_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "tail": [],
+      "pit_writes": [
+        230221
+      ],
+      "inputs": {
+        "exe": "1b6d5f4dbd7ef7042138d635fcc39fc6326b3ae16f128b8966d3ee81067ab2ef",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+      },
+      "endpoint": "68a22286"
+    },
+    "order2-mypc110-1-whp": {
+      "start": [
+        1797324408.619274,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "ec51bb91feba743f8389a90ec50231727d5e9f8b9e2715271c3e21dad7c35e55",
+      "name": "order2-mypc110-1-whp",
+      "ms": 32776,
+      "cpu": 32406.25,
+      "sha": "05c5480fec5473c2a7f0b7bf8f53ccedfd82472253f44a40a4e9278110a3b2bd",
+      "finish": [
+        1797324445.0690203,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "bccb59a9e78de502458f75558bc12f98abcdf6e639d84e2d3ceccdcdfa964252",
+      "events": 6654,
+      "media_ticks": 133071,
+      "after": [],
+      "irq": {
+        "8": 473,
+        "14": 8,
+        "116": 9,
+        "118": 1838,
+        "9": 23
+      },
+      "irq_order": "67e6370a7f0ec7c6bfbd2473710dbc1cc511f9294c4998ca87110416caea2f4b",
+      "disk_order": "7006c1ac23075a8223b75e1ba6645f8d1fe796c0cbc6ec283ca9049a217c8183",
+      "read_count": 1828,
+      "write_count": 0,
+      "reads": "777ae0bb6006c4d7e44c61b26ffbe9267ba835f27f5aa75622ad2be84783fecc",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [],
+      "dma_program": "f23bc65a75713cd90a9967d0e6fa6a78eae022b29ab70a7eb6ebb0b16d1230f7",
+      "dma_first273": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "floppy_count": 0,
+      "floppy_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "tail": [],
+      "pit_writes": [
+        19386
+      ],
+      "inputs": {
+        "exe": "ec51bb91feba743f8389a90ec50231727d5e9f8b9e2715271c3e21dad7c35e55",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+      },
+      "endpoint": "68a22286"
+    },
+    "order-nxvm-1-x64": {
+      "start": [
+        1797324180.063096,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "a60e3fbecd034722f022101e5c60c3b132c14885aa0b216adcc5734dd2736db7",
+      "name": "order-nxvm-1-x64",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-order-x64.exe": "a60e3fbecd034722f022101e5c60c3b132c14885aa0b216adcc5734dd2736db7",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1359.0,
+      "cpu": 1343.75,
+      "cycles": 2687253328.0,
+      "echo": 31.0,
+      "sha": "351c4573223f23dfd657422e95f66a8cfc82221e97fa5c6074ebf9f51254e71e",
+      "finish": [
+        1797324184.9484165,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "7e4ea26645a355ba5a3f02f96bab41c2536cdb12bd58a05b0bfd5bd6ce199996",
+      "events": 147512,
+      "media_ticks": 4588079,
+      "after": [],
+      "irq": {
+        "14": 823,
+        "8": 35,
+        "9": 4
+      },
+      "irq_order": "5c161936a8c0dd4709fe7d59d0d941a8ba53dc35ced2b0f28a395e41d5303c9c",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          139776,
+          14231845212942569890
+        ]
+      ],
+      "dma_program": "179d5ce170b4ae78fb072655a010fcb27e04f10fff8d0b2566caf1707da07e52",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 273,
+      "floppy_order": "0aa798cb2591693157cd64de17348f643c159feea1b21f92252508fb7ddaadd3",
+      "tail": [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": null,
+      "task": [
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "order-nxvm-1-whp": {
+      "start": [
+        1797324184.9717078,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "33590f71baa7193d862182dc23ffe4ab26b92f919bc222382919f9eed2d205a8",
+      "name": "order-nxvm-1-whp",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-order-whp.exe": "33590f71baa7193d862182dc23ffe4ab26b92f919bc222382919f9eed2d205a8",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1187.0,
+      "cpu": 1171.875,
+      "cycles": 2291501808.0,
+      "echo": 78.0,
+      "sha": "fffee45b2e265ca227f9352e2d2d4355dbb9d7a3d476a7c9b5b276e1b06e126b",
+      "finish": [
+        1797324188.5156462,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "f7f040d2e32e50ecaecf93748d0156d6e0485c109803281ee41b331e90388787",
+      "events": 150207,
+      "media_ticks": 4868738,
+      "after": [],
+      "irq": {
+        "14": 838,
+        "8": 28,
+        "118": 1,
+        "9": 4
+      },
+      "irq_order": "20b7324af5b9912202fe9908eeb057107d28a7aead3cd84682c69c5d9b89849f",
+      "disk_order": "9671c58104fea0d680fc3a4c711e4f44c273de85b5b3e1436633874678156b77",
+      "read_count": 5,
+      "write_count": 0,
+      "reads": "45bd87fd7eba577950c6f825afa1ae46f8bbfaa610e7e6e84420acb5b07aebb0",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          142336,
+          4870322976520301392
+        ]
+      ],
+      "dma_program": "6896819cfb6e6ba5b04f7b8a76d19b25ad356cc8203c1c1d4c117d332bb8cbf8",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 278,
+      "floppy_order": "242ce3d3d225e22b6e25f4d2d2d162963b9499d3cc3b1f07e06b2d4cf9a59887",
+      "tail": [
+        263,
+        264,
+        265,
+        266,
+        531,
+        1,
+        0,
+        19,
+        1,
+        0
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        1,
+        2
+      ],
+      "pio": null,
+      "task": [
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "order3-nxvm-1-x64": {
+      "start": [
+        1797324482.3966944,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "055d4d13bf6e529b524a3930b0c027e460eef3f6cc08c5682325f2639c7b49a6",
+      "name": "order3-nxvm-1-x64",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-order3-x64.exe": "055d4d13bf6e529b524a3930b0c027e460eef3f6cc08c5682325f2639c7b49a6",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1375.0,
+      "cpu": 1359.375,
+      "cycles": 2679938007.0,
+      "echo": 16.0,
+      "sha": "3d135452e3f628070d1eafef27b7f22c26f994d5501b01ab648485d1d9f9e228",
+      "finish": [
+        1797324486.368185,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "859b1321b9ef8e9b4a3b70346fbb3259c5ad6bdfb9ad524e93e6c76a3b90d60a",
+      "events": 148596,
+      "media_ticks": 4677579,
+      "after": [],
+      "irq": {
+        "14": 823,
+        "8": 34,
+        "9": 4
+      },
+      "irq_order": "5c161936a8c0dd4709fe7d59d0d941a8ba53dc35ced2b0f28a395e41d5303c9c",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          139776,
+          14231845212942569890
+        ]
+      ],
+      "dma_program": "179d5ce170b4ae78fb072655a010fcb27e04f10fff8d0b2566caf1707da07e52",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 273,
+      "floppy_order": "0aa798cb2591693157cd64de17348f643c159feea1b21f92252508fb7ddaadd3",
+      "tail": [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "order3-nxvm-1-whp": {
+      "start": [
+        1797324486.3915448,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "dcbcafb8505e8c1035c6e87821cc1915db9cca87c4b367b526b25ab325398744",
+      "name": "order3-nxvm-1-whp",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-order3-whp.exe": "dcbcafb8505e8c1035c6e87821cc1915db9cca87c4b367b526b25ab325398744",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1172.0,
+      "cpu": 1140.625,
+      "cycles": 2272026441.0,
+      "echo": 62.0,
+      "sha": "74b83b7e3c8d453a78e8fa621a0f9fd84ac931f93ae990d2683b52708596a68f",
+      "finish": [
+        1797324489.7923322,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "d8a5087ee2dfd506e86e52209225c8c4f5b1fe382423c304e100c84814b4976e",
+      "events": 151261,
+      "media_ticks": 4730346,
+      "after": [],
+      "irq": {
+        "14": 838,
+        "8": 27,
+        "118": 1,
+        "9": 4
+      },
+      "irq_order": "20b7324af5b9912202fe9908eeb057107d28a7aead3cd84682c69c5d9b89849f",
+      "disk_order": "afe406e85e180932b688bf1b6dd5fd6dbf4152a1bad9d5ee4c7503a219e8da6d",
+      "read_count": 5,
+      "write_count": 0,
+      "reads": "14dff13c9f2a0eddfe82df31ed3cb04c147d564f9d1a5efbdaa8fde1d82d1e38",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          142336,
+          4870322976520301392
+        ]
+      ],
+      "dma_program": "6896819cfb6e6ba5b04f7b8a76d19b25ad356cc8203c1c1d4c117d332bb8cbf8",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 278,
+      "floppy_order": "242ce3d3d225e22b6e25f4d2d2d162963b9499d3cc3b1f07e06b2d4cf9a59887",
+      "tail": [
+        263,
+        264,
+        265,
+        266,
+        531,
+        1,
+        0,
+        19,
+        1,
+        0
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        64,
+        65,
+        66
+      ],
+      "pio": "6e2f5c042e02e250138889f27fc0bc70106ad8b7a76274dda94629e6d1fa79bd",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "floppy3-nxvm-1-x64": {
+      "start": [
+        1797324489.8138921,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "055d4d13bf6e529b524a3930b0c027e460eef3f6cc08c5682325f2639c7b49a6",
+      "name": "floppy3-nxvm-1-x64",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-order3-x64.exe": "055d4d13bf6e529b524a3930b0c027e460eef3f6cc08c5682325f2639c7b49a6",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1390.0,
+      "cpu": 1328.125,
+      "cycles": 2699357456.0,
+      "echo": 31.0,
+      "sha": "c9d68ba760af9d784d962f166580956b4f03800763e2a4e6bb0e5bde4a130efc",
+      "finish": [
+        1797324493.5725706,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "3bd8aa44090b9d5c59a1a3c9a904898138f03deba28a8ce2b78a0b6bf51d2cb0",
+      "events": 147550,
+      "media_ticks": 4627034,
+      "after": [],
+      "irq": {
+        "14": 823,
+        "8": 36,
+        "9": 4
+      },
+      "irq_order": "5c161936a8c0dd4709fe7d59d0d941a8ba53dc35ced2b0f28a395e41d5303c9c",
+      "disk_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "read_count": 0,
+      "write_count": 0,
+      "reads": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          139776,
+          14231845212942569890
+        ]
+      ],
+      "dma_program": "179d5ce170b4ae78fb072655a010fcb27e04f10fff8d0b2566caf1707da07e52",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 273,
+      "floppy_order": "0aa798cb2591693157cd64de17348f643c159feea1b21f92252508fb7ddaadd3",
+      "tail": [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531
+      ],
+      "pit_writes": [],
+      "hdd": [],
+      "pio": null,
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "floppy3-nxvm-1-whp": {
+      "start": [
+        1797324493.5985923,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "dcbcafb8505e8c1035c6e87821cc1915db9cca87c4b367b526b25ab325398744",
+      "name": "floppy3-nxvm-1-whp",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-order3-whp.exe": "dcbcafb8505e8c1035c6e87821cc1915db9cca87c4b367b526b25ab325398744",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1125.0,
+      "cpu": 1109.375,
+      "cycles": 2223524649.0,
+      "echo": 62.0,
+      "sha": "22717f9d557405080027d09d9c5fa485a2d9e0a275b0a9369e77fcaacd256416",
+      "finish": [
+        1797324497.0353124,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "9dc5b4ac62092a4d36766023cdef22a251c00089b325f4ca481e70cd54182b99",
+      "events": 151303,
+      "media_ticks": 4653014,
+      "after": [],
+      "irq": {
+        "14": 844,
+        "8": 28,
+        "9": 4
+      },
+      "irq_order": "f672eff8a777b6f114ccd9a6c3c90b2a221b147408eb89ce59d2e2514ca79dbf",
+      "disk_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "read_count": 0,
+      "write_count": 0,
+      "reads": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          143360,
+          14034560502931019192
+        ]
+      ],
+      "dma_program": "b65c4a0984492f2015df9c77f2efc0aafb07f5981c639f76db8a3c54d45a79b6",
+      "dma_first273": "b62b464bb93cf7cc4dee352a67e471c08fc78e712d3828a7f1a39eea9d19175a",
+      "floppy_count": 280,
+      "floppy_order": "391edf49374d1416f4046128d88f8eeca0b9aac2358966a07b2d6af3c19d565b",
+      "tail": [
+        263,
+        264,
+        265,
+        266,
+        531,
+        1,
+        0,
+        19,
+        1,
+        0
+      ],
+      "pit_writes": [],
+      "hdd": [],
+      "pio": null,
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "wait1-nxvm-1-x64": {
+      "start": [
+        1797324557.3838625,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "a1e1b14a7ed9a8d046f8cd0dc40f26a33939213427e4a1c9e2005111383cd9d7",
+      "name": "wait1-nxvm-1-x64",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-atawait-x64.exe": "a1e1b14a7ed9a8d046f8cd0dc40f26a33939213427e4a1c9e2005111383cd9d7",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1406.0,
+      "cpu": 1390.625,
+      "cycles": 2726613822.0,
+      "echo": 32.0,
+      "sha": "857403b250868148f2cb6be3d2b7315523def182e6814742fb85e55bf461bc78",
+      "finish": [
+        1797324561.360378,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "443d09d879fb7b897b191aa790558cea631829f9dabcbce654dc2fad8054283d",
+      "events": 148619,
+      "media_ticks": 4786305,
+      "after": [],
+      "irq": {
+        "14": 823,
+        "8": 35,
+        "9": 4
+      },
+      "irq_order": "5c161936a8c0dd4709fe7d59d0d941a8ba53dc35ced2b0f28a395e41d5303c9c",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          139776,
+          14231845212942569890
+        ]
+      ],
+      "dma_program": "179d5ce170b4ae78fb072655a010fcb27e04f10fff8d0b2566caf1707da07e52",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 273,
+      "floppy_order": "0aa798cb2591693157cd64de17348f643c159feea1b21f92252508fb7ddaadd3",
+      "tail": [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "wait1-nxvm-1-whp": {
+      "start": [
+        1797324561.3828495,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "3087ae991bb095a80416eb9d2156239e81c2d7dd3d3fa54c3cbcd8b62031ba85",
+      "name": "wait1-nxvm-1-whp",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-atawait-whp.exe": "3087ae991bb095a80416eb9d2156239e81c2d7dd3d3fa54c3cbcd8b62031ba85",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1109.0,
+      "cpu": 1093.75,
+      "cycles": 2173955351.0,
+      "echo": 62.0,
+      "sha": "4d9239c3404a8c04b3464cf7a21f8cf3b4c3a84d8caf5280304110b7027571db",
+      "finish": [
+        1797324564.9159265,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "5e6f984036bf5341d5b5f7a0de1ad9c8103368a196e7dceb0f669eaf0b978fe4",
+      "events": 148570,
+      "media_ticks": 4601707,
+      "after": [],
+      "irq": {
+        "14": 823,
+        "8": 28,
+        "9": 4
+      },
+      "irq_order": "5c161936a8c0dd4709fe7d59d0d941a8ba53dc35ced2b0f28a395e41d5303c9c",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          139776,
+          14231845212942569890
+        ]
+      ],
+      "dma_program": "179d5ce170b4ae78fb072655a010fcb27e04f10fff8d0b2566caf1707da07e52",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 273,
+      "floppy_order": "0aa798cb2591693157cd64de17348f643c159feea1b21f92252508fb7ddaadd3",
+      "tail": [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "wait2-nxvm-1-x64": {
+      "start": [
+        1797324564.939449,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "a1e1b14a7ed9a8d046f8cd0dc40f26a33939213427e4a1c9e2005111383cd9d7",
+      "name": "wait2-nxvm-1-x64",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-atawait-x64.exe": "a1e1b14a7ed9a8d046f8cd0dc40f26a33939213427e4a1c9e2005111383cd9d7",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1422.0,
+      "cpu": 1343.75,
+      "cycles": 2762826684.0,
+      "echo": 32.0,
+      "sha": "766ac42747d145eac6a9fd8ff6575a122cc09a7d33d5c9611eda27aed24bec1e",
+      "finish": [
+        1797324568.5989385,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "3c819726cc307a367ff22b57c5a747a6c9e10786bf708aefb5b0470c4965dd2b",
+      "events": 148619,
+      "media_ticks": 4756974,
+      "after": [],
+      "irq": {
+        "14": 823,
+        "8": 35,
+        "9": 4
+      },
+      "irq_order": "5c161936a8c0dd4709fe7d59d0d941a8ba53dc35ced2b0f28a395e41d5303c9c",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          139776,
+          14231845212942569890
+        ]
+      ],
+      "dma_program": "179d5ce170b4ae78fb072655a010fcb27e04f10fff8d0b2566caf1707da07e52",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 273,
+      "floppy_order": "0aa798cb2591693157cd64de17348f643c159feea1b21f92252508fb7ddaadd3",
+      "tail": [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "wait2-nxvm-1-whp": {
+      "start": [
+        1797324568.6234443,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "3087ae991bb095a80416eb9d2156239e81c2d7dd3d3fa54c3cbcd8b62031ba85",
+      "name": "wait2-nxvm-1-whp",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-atawait-whp.exe": "3087ae991bb095a80416eb9d2156239e81c2d7dd3d3fa54c3cbcd8b62031ba85",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1172.0,
+      "cpu": 1156.25,
+      "cycles": 2278746797.0,
+      "echo": 62.0,
+      "sha": "6c9274584980469c92a7d23e7b6ca7a1dc945d04ba01e573656e58ad418ea586",
+      "finish": [
+        1797324572.0976791,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "4f3230b08d219bf8f4964cd1e7a516a92ab0b4e2873f2d1885f6d796cc4cca80",
+      "events": 151269,
+      "media_ticks": 4643911,
+      "after": [],
+      "irq": {
+        "14": 838,
+        "8": 29,
+        "9": 4
+      },
+      "irq_order": "74c2f63374d30483f8798e5364ac8dac6e09c32c9fc9adfa0699c37843664063",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          142336,
+          4870322976520301392
+        ]
+      ],
+      "dma_program": "6896819cfb6e6ba5b04f7b8a76d19b25ad356cc8203c1c1d4c117d332bb8cbf8",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 278,
+      "floppy_order": "242ce3d3d225e22b6e25f4d2d2d162963b9499d3cc3b1f07e06b2d4cf9a59887",
+      "tail": [
+        263,
+        264,
+        265,
+        266,
+        531,
+        1,
+        0,
+        19,
+        1,
+        0
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "wait3-nxvm-1-x64": {
+      "start": [
+        1797324572.122526,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "a1e1b14a7ed9a8d046f8cd0dc40f26a33939213427e4a1c9e2005111383cd9d7",
+      "name": "wait3-nxvm-1-x64",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-atawait-x64.exe": "a1e1b14a7ed9a8d046f8cd0dc40f26a33939213427e4a1c9e2005111383cd9d7",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1421.0,
+      "cpu": 1343.75,
+      "cycles": 2721966354.0,
+      "echo": 31.0,
+      "sha": "fa3eeb0906dbc491e60e956f72e3cb263b5b137718330d9cae029e36edbfd01e",
+      "finish": [
+        1797324575.8135686,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "cf8a16444c7f1c519f57cb938761927e64e0fd18d01d2af97257973671b80e70",
+      "events": 148620,
+      "media_ticks": 4632539,
+      "after": [],
+      "irq": {
+        "14": 823,
+        "8": 36,
+        "9": 4
+      },
+      "irq_order": "5c161936a8c0dd4709fe7d59d0d941a8ba53dc35ced2b0f28a395e41d5303c9c",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          139776,
+          14231845212942569890
+        ]
+      ],
+      "dma_program": "179d5ce170b4ae78fb072655a010fcb27e04f10fff8d0b2566caf1707da07e52",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 273,
+      "floppy_order": "0aa798cb2591693157cd64de17348f643c159feea1b21f92252508fb7ddaadd3",
+      "tail": [
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    },
+    "wait3-nxvm-1-whp": {
+      "start": [
+        1797324575.8453872,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "3087ae991bb095a80416eb9d2156239e81c2d7dd3d3fa54c3cbcd8b62031ba85",
+      "name": "wait3-nxvm-1-whp",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm-atawait-whp.exe": "3087ae991bb095a80416eb9d2156239e81c2d7dd3d3fa54c3cbcd8b62031ba85",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1281.0,
+      "cpu": 1125.0,
+      "cycles": 2326185105.0,
+      "echo": 78.0,
+      "sha": "ecee517581fd40a72f4b8e3a0c0ab02d987d0bab8d4cbc49ca19b4307ed358f4",
+      "finish": [
+        1797324579.4081774,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "order": "824dcebf207a814ac76610b5f2063703effc5d660dcc36d3d389ec30749c7bc2",
+      "events": 150188,
+      "media_ticks": 5279907,
+      "after": [],
+      "irq": {
+        "14": 832,
+        "8": 28,
+        "9": 4
+      },
+      "irq_order": "571f3a3fc7f947771fe48407cb8c1c295a5fcb4f17e89daffd2ff63a19e1ede6",
+      "disk_order": "a2ef2580dc3bf3000547cee5c45db19986dbe213a92a52aa0f0eb18f9bca1b24",
+      "read_count": 4,
+      "write_count": 0,
+      "reads": "f731d76bc38a07e67cb84f440f00ecb00fb547cf195154c006bcc829f79be5fe",
+      "writes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "dma": [
+        [
+          2,
+          141312,
+          7487724220989576987
+        ]
+      ],
+      "dma_program": "34a2f9d55b9da4e25d88ab8779237f0c8d49fcde74510b9eaccc6ec5cec1fda1",
+      "dma_first273": "caf46049e25191f83eb2f03055f8e20f255ac16c5b8c355ef9c00f4e56400c54",
+      "floppy_count": 276,
+      "floppy_order": "cfd51fb685d2dd9485869504248d6973546c089e2b941499f6f21de47e1251fa",
+      "tail": [
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        531,
+        1,
+        0,
+        19
+      ],
+      "pit_writes": [],
+      "hdd": [
+        0,
+        63,
+        0,
+        0
+      ],
+      "pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874",
+      "task": [
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          161
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ],
+        [
+          498,
+          1,
+          1
+        ],
+        [
+          499,
+          1,
+          1
+        ],
+        [
+          500,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          0
+        ],
+        [
+          502,
+          1,
+          160
+        ],
+        [
+          503,
+          1,
+          32
+        ]
+      ]
+    }
+  },
+  "expected_pio": "8cfb54dc6de803de67e1cab9f37b0e479be7e60bb6f21b476f79e668b3618874"
+}
