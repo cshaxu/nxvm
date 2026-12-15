@@ -11,6 +11,7 @@
 #define MYOB300_CHIPSET_SMM_TRANSLATED 0x20u
 
 typedef struct myob300_chipset {
+    lib_u8 ab_shadow[MYOB300_CHIPSET_AB_SHADOW_BYTES];
     x86_core_machine *core;
     x86_nxvm_board_pic_bus *pic_master;
     x86_nxvm_board_pic_bus *pic_slave;
@@ -26,7 +27,6 @@ typedef struct myob300_chipset {
     lib_u8 keyboard_row_select;
     lib_u16 keyboard_columns[MYOB300_KEYBOARD_ROWS];
     lib_u8 ab_access;
-    lib_u8 ab_shadow[MYOB300_CHIPSET_AB_SHADOW_BYTES];
     lib_bool configuration_enabled;
     lib_bool management_active;
     lib_bool power_key_pressed;

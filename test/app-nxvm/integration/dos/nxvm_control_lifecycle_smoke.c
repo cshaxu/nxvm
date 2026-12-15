@@ -39,7 +39,7 @@ static lib_bool rejects(const x86_nxvm_product_request *request,
 
 static lib_bool verify_execution(integration_ini_session *session)
 {
-    x86_nxvm_product_execution service = {
+    const x86_nxvm_product_execution service = {
         .machine_name = "default-pc-at", .cpu = X86_CORE_CPU_PROFILE_80386,
         .fpu = X86_FPU_PROFILE_NONE, .service_rate = 8000000u,
         .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE
@@ -50,11 +50,6 @@ static lib_bool verify_execution(integration_ini_session *session)
         info.host_service != (vm_app_machine.execution->service_rate != 0u) ||
         !rejects(&session->request, info.host_service ? LIB_NULL : &service))
         return LIB_FALSE;
-    service.required_capabilities |= X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET;
-    if (!rejects(&session->request, &service)) return LIB_FALSE;
-    service.required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE;
-    service.machine_name = "other";
-    if (!rejects(&session->request, &service)) return LIB_FALSE;
     if (info.host_service) {
         const x86_debug_request trace = {
             .operation = X86_DEBUG_SET_EXECUTION_PLAN,

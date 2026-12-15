@@ -1,0 +1,131 @@
+#include "app-mypc110/product_binding_interface.h"
+#include "app-mypc110/pc110_plan_interface.h"
+#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_firmware_interface.h"
+#include "lib/types/file.h"
+#include "lib/types/test.h"
+
+static mypc110_firmware *firmware;
+static lib_bool resume_boot;
+
+static x86_nxvm_machine_profile_binding profile;
+static lib_u32 releases;
+
+static void release_profile(void *context)
+{
+    lib_test_assert(context == profile.context && releases == 0u);
+    ++releases;
+    profile.release(context);
+}
+
+static lib_status prepare(const x86_nxvm_machine_config *config,
+    const x86_nxvm_machine_assets *assets, x86_nxvm_machine_construction *out)
+{
+    lib_status status = mypc110_machine_construction_create(config, assets, out);
+    if (status != LIB_STATUS_OK) return status;
+    lib_test_assert(out->core_config.cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+        out->core_config.protected_data_reload_policy ==
+            X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS);
+    if (resume_boot) {
+        firmware = out->firmware_context;
+        /* Use the original suspend branch in the working copy, as in
+         * the Soft --resume-boot receiver. Leave the embedded ROM alone. */
+        lib_memory_copy(firmware->bios + 0x33ffau, assets->bios[0].data + 0x33ffau, 2u);
+    }
+    profile = out->profile;
+    lib_test_assert(profile.release != LIB_NULL);
+    out->profile.release = release_profile;
+    return LIB_STATUS_OK;
+}
+
+static void reject(const x86_nxvm_product_machine_binding *binding)
+{
+    const x86_nxvm_product_request request = {.display = "console", .memory_bytes = 20u << 20};
+    x86_nxvm_product_machine machine = {.composition.machine = &releases};
+    releases = 0u;
+    lib_test_assert(x86_nxvm_product_compose_machine(binding, &request, &machine) ==
+        LIB_STATUS_UNSUPPORTED && machine.composition.machine == LIB_NULL &&
+        machine.composition.driver.context == LIB_NULL && releases == 1u);
+}
+
+static void verify_resume(emulator_machine_driver *driver)
+{
+    x86_core_machine *machine = firmware->machine;
+    x86_core_machine_run_result result = {0};
+    const x86_core_machine_run_budget slice = {.ticks = MYPC110_CPU_CLOCK_HZ / 1000u};
+    for (lib_u32 i = 0; i < 30000u; ++i) {
+        lib_test_assert(x86_core_machine_run(machine, slice, &result) == LIB_STATUS_OK);
+        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+            x86_vl82c420_suspend_refresh_enabled(firmware->configuration_chip)) break;
+    }
+    lib_c_printf("PC110 suspend pc=%08x ticks=%llu\n", result.linear_pc,
+        (unsigned long long)result.elapsed_ticks);
+    lib_c_fflush(lib_c_stdout);
+    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        result.linear_pc == 0x39333u && firmware->smram_active &&
+        x86_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
+    lib_u8 saved[X86_CORE_SX_IMAGE_BYTES];
+    const lib_u8 *image = firmware->shadow + MYPC110_FIRMWARE_BYTES +
+        X86_CORE_SX_ENTRY + X86_CORE_SX_IMAGE_OFFSET;
+    lib_memory_copy(saved, image, sizeof(saved));
+    lib_test_assert(x86_core_machine_run(machine, slice, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        result.ticks == 0u && result.linear_pc == 0x39333u);
+    kvm_input_event key = {.type = KVM_EVENT_KEY,
+        .data.key = {.key = BASE_KEY_F12, .pressed = LIB_TRUE}};
+    driver->deliver_input(driver->context, &key);
+    key.data.key.pressed = LIB_FALSE;
+    driver->deliver_input(driver->context, &key);
+    lib_test_assert(!x86_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
+    /* Stop at each service boundary to observe the first return from SMM. */
+    const x86_core_machine_run_budget step = {.ticks = 1u};
+    for (lib_u32 i = 0; i < 100000u; ++i) {
+        lib_test_assert(x86_core_machine_run(machine, step, &result) == LIB_STATUS_OK);
+        if (result.linear_pc == 0xfdd11u && !firmware->smram_active) break;
+    }
+    lib_c_printf("PC110 resume pc=%08x ticks=%llu\n", result.linear_pc,
+        (unsigned long long)result.elapsed_ticks);
+    lib_c_fflush(lib_c_stdout);
+    lib_test_assert(result.linear_pc == 0xfdd11u && !firmware->smram_active &&
+        lib_memory_compare(saved, image, sizeof(saved)) == 0);
+}
+
+int main(int argc, char **argv)
+{
+    resume_boot = argc == 2 && lib_text_compare(argv[1], "--resume-boot") == 0;
+    x86_nxvm_product_machine_binding binding = vm_app_machine;
+    x86_nxvm_product_execution policy = *binding.execution;
+    const lib_u32 required = X86_CORE_MACHINE_CAP_HOST_SERVICE |
+        X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_MACHINE_CAP_STOP_CLOCK |
+        X86_CORE_MACHINE_CAP_POLL_INTERVAL;
+    lib_test_assert(policy.strict_data_reload && binding.allow_strict_data_reload &&
+        policy.service_rate == MYPC110_CPU_CLOCK_HZ && policy.required_capabilities == required &&
+        policy.service_poll_ticks == MYPC110_REFRESH_SOURCE_TICKS);
+    binding.prepare = prepare;
+    binding.execution = &policy;
+    if (!resume_boot) {
+        /* A rejected exact request must release its prepared profile once. */
+        policy.strict_data_reload = LIB_FALSE;
+        reject(&binding);
+        policy.strict_data_reload = LIB_TRUE;
+    }
+    lib_test_assert((x86_core_machine_execution_capabilities() & required) == required);
+    const x86_nxvm_product_request request = {.display = "console", .memory_bytes = 20u << 20};
+    mypc110_product_context product = {0};
+    x86_nxvm_product_machine machine = {0};
+    x86_nxvm_product_information info = {0};
+    mypc110_product_cards_initialize(&product.cards);
+    binding.context = &product;
+    releases = 0u;
+    lib_test_assert(x86_nxvm_product_compose_machine(&binding, &request, &machine) ==
+        LIB_STATUS_OK && releases == 0u);
+    lib_test_assert(machine.information(machine.context, machine.composition.machine, &info) ==
+        LIB_STATUS_OK && info.host_service && info.strict_data_reload &&
+        info.service_poll_ticks == MYPC110_REFRESH_SOURCE_TICKS);
+    if (resume_boot) verify_resume(&machine.composition.driver);
+    lib_test_assert(mypc110_machine_close_audio(&product) == LIB_STATUS_OK);
+    lib_test_assert(mypc110_machine_release_cards(&product) == LIB_STATUS_OK);
+    lib_test_assert(machine.composition.destroy(machine.composition.machine) ==
+        LIB_STATUS_OK && releases == 1u);
+    return 0;
+}

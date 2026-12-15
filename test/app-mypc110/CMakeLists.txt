@@ -8,18 +8,18 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/app-mypc110" mypc110)
 endif()
 
-if(TARGET mypc110-selectable-firmware)
-    add_executable(mypc110-firmware-variants-smoke integration/firmware_variants_smoke.c)
-    target_include_directories(mypc110-firmware-variants-smoke PRIVATE "${CMAKE_SOURCE_DIR}/src")
-    target_link_libraries(mypc110-firmware-variants-smoke PRIVATE mypc110-selectable-firmware mypc110-board)
+if(TARGET mypc110-real-firmware-dstn)
+    add_executable(mypc110-dstn-firmware-smoke integration/dstn_firmware_smoke.c)
+    target_include_directories(mypc110-dstn-firmware-smoke PRIVATE "${CMAKE_SOURCE_DIR}/src")
+    target_link_libraries(mypc110-dstn-firmware-smoke PRIVATE mypc110-real-firmware-dstn mypc110-board)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(mypc110-firmware-variants-smoke PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+        target_compile_options(mypc110-dstn-firmware-smoke PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
     endif()
     if(TARGET build-integration-tests)
-        add_dependencies(build-integration-tests mypc110-firmware-variants-smoke)
+        add_dependencies(build-integration-tests mypc110-dstn-firmware-smoke)
     endif()
-    add_test(NAME mypc110.integration/firmware-variants COMMAND mypc110-firmware-variants-smoke)
-    set_tests_properties(mypc110.integration/firmware-variants PROPERTIES LABELS "integration;mypc110" TIMEOUT 30)
+    add_test(NAME mypc110.integration/dstn-firmware COMMAND mypc110-dstn-firmware-smoke)
+    set_tests_properties(mypc110.integration/dstn-firmware PROPERTIES LABELS "integration;mypc110" TIMEOUT 30)
 endif()
 
 add_executable(mypc110-audio-smoke unit/audio_smoke.c
@@ -36,32 +36,6 @@ if(TARGET build-unit-tests)
 endif()
 add_test(NAME mypc110.unit/audio COMMAND mypc110-audio-smoke)
 set_tests_properties(mypc110.unit/audio PROPERTIES LABELS "unit;mypc110" TIMEOUT 30)
-
-add_executable(mypc110-vdisplay-smoke unit/vdisplay_smoke.c
-    "${CMAKE_SOURCE_DIR}/src/app-mypc110/product_vdisplay.c")
-target_include_directories(mypc110-vdisplay-smoke PRIVATE "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(mypc110-vdisplay-smoke PRIVATE types)
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(mypc110-vdisplay-smoke PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
-endif()
-if(TARGET build-unit-tests)
-    add_dependencies(build-unit-tests mypc110-vdisplay-smoke)
-endif()
-add_test(NAME mypc110.unit/vdisplay COMMAND mypc110-vdisplay-smoke)
-set_tests_properties(mypc110.unit/vdisplay PROPERTIES LABELS "unit;mypc110" TIMEOUT 30)
-
-# Reuse the same firmware diagnostic for the separately embedded DSTN BIOS.
-# It is not a qualification test until that firmware's checkpoints are proven.
-if(TARGET mypc110-real-firmware-dstn)
-    add_executable(mypc110-dstn-firmware-diagnostic EXCLUDE_FROM_ALL
-        integration/real_firmware_post_integration.c)
-    target_link_libraries(mypc110-dstn-firmware-diagnostic PRIVATE
-        mypc110-board mypc110-real-firmware-dstn)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(mypc110-dstn-firmware-diagnostic PRIVATE
-            -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
-    endif()
-endif()
 
 add_executable(mypc110-config-route-smoke unit/config_route_smoke.c)
 target_link_libraries(mypc110-config-route-smoke PRIVATE mypc110-board)
@@ -162,6 +136,28 @@ endif()
 add_test(NAME mypc110.unit/ec-block COMMAND mypc110-ec-block-smoke)
 set_tests_properties(mypc110.unit/ec-block PROPERTIES LABELS "unit;mypc110" TIMEOUT 30)
 
+if(TARGET mypc110-whp)
+    add_executable(mypc110-service-admission integration/service_admission_smoke.c)
+    target_link_libraries(mypc110-service-admission PRIVATE mypc110-product)
+    x86_core_select_machine(mypc110-service-admission x86-core-whp)
+    set_property(TARGET mypc110-service-admission PROPERTY
+        X86_NXVM_EXECUTION_REQUEST mypc110-product-service)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(mypc110-service-admission PRIVATE
+            -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    if(TARGET build-integration-tests)
+        add_dependencies(build-integration-tests mypc110-service-admission)
+    endif()
+    add_test(NAME mypc110.integration/service-admission COMMAND mypc110-service-admission)
+    add_test(NAME mypc110.integration/service-resume
+        COMMAND mypc110-service-admission --resume-boot)
+    set_tests_properties(mypc110.integration/service-resume PROPERTIES
+        LABELS "integration;mypc110" TIMEOUT 120 RUN_SERIAL TRUE)
+    set_tests_properties(mypc110.integration/service-admission PROPERTIES
+        LABELS "integration;mypc110" TIMEOUT 30)
+endif()
+
 if(TARGET mypc110-product)
     add_executable(mypc110-product-composition-smoke integration/product_composition_smoke.c)
     target_link_libraries(mypc110-product-composition-smoke PRIVATE mypc110-product)
@@ -190,53 +186,68 @@ if(WIN32 AND TARGET mypc110)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(mypc110-cmos-product-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
-    foreach(variant IN ITEMS tft dstn)
-        add_test(NAME mypc110.integration/${variant}-cmos-product
-            COMMAND mypc110-cmos-product-smoke $<TARGET_FILE:mypc110>
-                ${variant} "${CMAKE_BINARY_DIR}")
-        set_tests_properties(mypc110.integration/${variant}-cmos-product PROPERTIES
-            LABELS "integration;mypc110" TIMEOUT 30 RUN_SERIAL TRUE)
-        if(CMAKE_BUILD_TYPE STREQUAL "Release" AND variant STREQUAL "dstn")
-            get_target_property(artifact mypc110 MYPC110_ARTIFACT_NAME)
-            get_target_property(bios mypc110 MYPC110_DSTN_BIOS_PATH)
-            get_target_property(other mypc110 MYPC110_TFT_BIOS_PATH)
-            get_target_property(font mypc110 MYPC110_FONT_PATH)
-            add_test(NAME mypc110.integration/artifact-firmware
+    add_dependencies(mypc110-cmos-product-smoke mypc110)
+    if(TARGET build-integration-tests)
+        add_dependencies(build-integration-tests mypc110-cmos-product-smoke)
+    endif()
+    add_test(NAME mypc110.integration/dstn-cmos-product
+        COMMAND mypc110-cmos-product-smoke $<TARGET_FILE:mypc110>
+            "${CMAKE_BINARY_DIR}")
+    set_tests_properties(mypc110.integration/dstn-cmos-product PROPERTIES
+        LABELS "integration;mypc110" TIMEOUT 30 RUN_SERIAL TRUE)
+    if(TARGET mypc110-whp)
+        add_dependencies(mypc110-cmos-product-smoke mypc110-whp)
+        add_test(NAME mypc110.integration/dstn-cmos-host
+            COMMAND mypc110-cmos-product-smoke $<TARGET_FILE:mypc110-whp>
+                "${CMAKE_BINARY_DIR}" host)
+        set_tests_properties(mypc110.integration/dstn-cmos-host PROPERTIES
+            LABELS "integration;mypc110" TIMEOUT 60 RUN_SERIAL TRUE)
+    endif()
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        get_target_property(artifact mypc110 MYPC110_ARTIFACT_NAME)
+        get_target_property(bios mypc110 MYPC110_DSTN_BIOS_PATH)
+        get_target_property(font mypc110 MYPC110_FONT_PATH)
+        function(mypc110_verify_firmware target suffix filename)
+            set(check "mypc110.integration/artifact-firmware${suffix}")
+            add_test(NAME "${check}"
                 COMMAND "${CMAKE_COMMAND}"
-                    "-DPROJECT_ARTIFACT_PATH=$<TARGET_FILE:mypc110>"
+                    "-DPROJECT_ARTIFACT_PATH=$<TARGET_FILE:${target}>"
                     "-DPROJECT_ARTIFACT_ARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}"
-                    "-DDEPLOYED_PATH=${CMAKE_CURRENT_BINARY_DIR}/artifact-firmware-positive/${artifact}"
+                    "-DDEPLOYED_PATH=${CMAKE_CURRENT_BINARY_DIR}/artifact-firmware-positive/${filename}"
                     "-DEXPECTED_BIOS=${bios}"
-                    "-DOTHER_BIOS=${other}"
                     "-DFONT_FILE=${font}"
                     "-DSOURCE_ROOT=${CMAKE_SOURCE_DIR}"
                     -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/artifact_firmware.cmake")
-            set_tests_properties(mypc110.integration/artifact-firmware PROPERTIES
-                LABELS "integration;mypc110" TIMEOUT 120)
-            add_test(NAME mypc110.integration/artifact-wrong-firmware
-                COMMAND "${CMAKE_COMMAND}"
-                    "-DPROJECT_ARTIFACT_PATH=$<TARGET_FILE:mypc110>"
-                    "-DPROJECT_ARTIFACT_ARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}"
-                    "-DDEPLOYED_PATH=${CMAKE_CURRENT_BINARY_DIR}/artifact-firmware-negative/${artifact}"
-                    "-DEXPECTED_BIOS=${other}"
-                    "-DOTHER_BIOS=${bios}"
-                    "-DFONT_FILE=${font}"
-                    "-DSOURCE_ROOT=${CMAKE_SOURCE_DIR}"
-                    -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/artifact_firmware_negative.cmake")
-            set_tests_properties(mypc110.integration/artifact-wrong-firmware PROPERTIES
-                LABELS "integration;mypc110" TIMEOUT 120)
+            set_tests_properties("${check}" PROPERTIES LABELS "integration;mypc110" TIMEOUT 120)
+        endfunction()
+        mypc110_verify_firmware(mypc110 "" "${artifact}")
+        if(TARGET mypc110-whp)
+            mypc110_verify_firmware(mypc110-whp "-host" "mypc110_whp.exe")
         endif()
-    endforeach()
+        add_test(NAME mypc110.integration/artifact-wrong-firmware
+            COMMAND "${CMAKE_COMMAND}"
+                "-DPROJECT_ARTIFACT_PATH=$<TARGET_FILE:mypc110>"
+                "-DPROJECT_ARTIFACT_ARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}"
+                "-DDEPLOYED_PATH=${CMAKE_CURRENT_BINARY_DIR}/artifact-firmware-negative/${artifact}"
+                "-DFONT_FILE=${font}"
+                "-DSOURCE_ROOT=${CMAKE_SOURCE_DIR}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/artifact_firmware_negative.cmake")
+        set_tests_properties(mypc110.integration/artifact-wrong-firmware PROPERTIES
+            LABELS "integration;mypc110" TIMEOUT 120)
+    endif()
 endif()
 
-if(TARGET mypc110-real-firmware-tft)
+if(TARGET mypc110-real-firmware-dstn)
     add_executable(mypc110-real-firmware-post-integration
         integration/real_firmware_post_integration.c)
     target_link_libraries(mypc110-real-firmware-post-integration PRIVATE
-        mypc110-board mypc110-real-firmware-tft)
+        mypc110-board mypc110-real-firmware-dstn)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(mypc110-real-firmware-post-integration PRIVATE
             -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    if(TARGET build-integration-tests)
+        add_dependencies(build-integration-tests mypc110-real-firmware-post-integration)
     endif()
     # The firmware receiver covers the earlier timer/SMI prefixes and
     # the integrated controller's reset, IRQ and four SENSE results.

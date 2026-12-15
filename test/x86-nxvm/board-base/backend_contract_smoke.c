@@ -133,6 +133,36 @@ static void exercise(x86_nxvm_board_config config, lib_u32 capability)
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
 }
 
+static void check_service_profiles(x86_nxvm_board_config source)
+{
+    const lib_u32 service = X86_CORE_MACHINE_CAP_HOST_SERVICE;
+    if (!(x86_core_machine_execution_capabilities() & service)) return;
+
+    const lib_u32 sxlv = service | X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI;
+    source.cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV;
+    source.time_axis.ticks_per_second = 20000000u;
+    x86_nxvm_machine_construction prepared = {.core_config = source};
+    lib_test_assert(x86_nxvm_machine_require_service(&prepared, 20000000u, sxlv,
+        LIB_FALSE, 0u) == LIB_STATUS_OK);
+    lib_test_assert(prepared.configured_cpu == source.cpu_profile &&
+        prepared.core_config.required_capabilities == sxlv &&
+        prepared.core_config.service_reset == X86_CORE_MACHINE_SERVICE_RESET_24);
+
+    const lib_u32 sx = service | X86_CORE_MACHINE_CAP_STOP_CLOCK |
+        X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_MACHINE_CAP_POLL_INTERVAL;
+    source.cpu_profile = X86_CORE_CPU_PROFILE_80486SX;
+    source.time_axis.ticks_per_second = 33000000u;
+    source.protected_data_reload_policy =
+        X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS;
+    prepared = (x86_nxvm_machine_construction){.core_config = source};
+    lib_test_assert(x86_nxvm_machine_require_service(&prepared, 33000000u, sx,
+        LIB_TRUE, 498u) == LIB_STATUS_OK);
+    lib_test_assert(prepared.configured_cpu == source.cpu_profile &&
+        prepared.core_config.required_capabilities == sx && prepared.core_config.service_poll_ticks == 498u &&
+        prepared.core_config.service_reset == X86_CORE_MACHINE_SERVICE_RESET_32 &&
+        prepared.core_config.protected_data_reload_policy == X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT);
+}
+
 int main(void)
 {
     x86_nxvm_board_config config = {
@@ -141,6 +171,7 @@ int main(void)
         .clock_plan.pit = {1u, 1u, 0u},
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
     };
+    check_service_profiles(config);
     x86_nxvm_board_config historical = config;
     historical.cpu_profile = X86_CORE_CPU_PROFILE_80386;
     historical.time_axis = (x86_core_machine_time_axis){0};

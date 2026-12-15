@@ -94,6 +94,7 @@ typedef struct x86_nxvm_machine_construction {
 
 /* Resolve a reviewed host execution request before transferring ownership. */
 lib_status x86_nxvm_machine_require_service(x86_nxvm_machine_construction *construction,
-    lib_u32 service_rate, lib_u32 required_capabilities);
+    lib_u32 service_rate, lib_u32 required_capabilities, lib_bool strict_data_reload,
+    lib_u32 service_poll_ticks);
 
 #endif

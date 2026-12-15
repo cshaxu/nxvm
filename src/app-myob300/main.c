@@ -115,6 +115,7 @@ int main(void)
 {
     const x86_nxvm_product_machine_binding binding = {
         .name = "hp-omnibook-300",
+        .execution = &x86_nxvm_product_execution_request,
         .cpu = X86_CORE_CPU_PROFILE_AM386SXLV,
         .fpu = X86_FPU_PROFILE_NONE,
         .initial_speed = X86_NXVM_MACHINE_SPEED_TURBO,

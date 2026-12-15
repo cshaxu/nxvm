@@ -9,9 +9,9 @@
 
 lib_i32 main(void)
 {
-    mypc110_product_context context;
+    mypc110_product_context context = {0};
     x86_nxvm_product_machine_binding binding = vm_app_machine;
-    if (mypc110_product_initialize(&context) != LIB_STATUS_OK) return 1;
+    mypc110_product_cards_initialize(&context.cards);
     binding.context = &context;
     return x86_nxvm_product_run(MYPC110_PRODUCT_NAME, APP_PRODUCT_INI_NAME,
         &binding);

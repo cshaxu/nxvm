@@ -1,0 +1,17 @@
+#include "app-mypc110/pc110_cmos.h"
+#include "app-mypc110/pc110_clock.h"
+#include "x86-nxvm/product/factory_interface.h"
+
+const x86_nxvm_product_execution x86_nxvm_product_execution_request = {
+    .machine_name = "ibm-pc110",
+    .cpu = X86_CORE_CPU_PROFILE_80486SX,
+    .fpu = X86_FPU_PROFILE_NONE,
+    .service_rate = MYPC110_CPU_CLOCK_HZ,
+    .service_poll_ticks = MYPC110_REFRESH_SOURCE_TICKS,
+    .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE |
+        X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_MACHINE_CAP_STOP_CLOCK |
+        X86_CORE_MACHINE_CAP_POLL_INTERVAL,
+    .strict_data_reload = LIB_TRUE
+};
+
+const char mypc110_cmos_name[] = "mypc110-host-dstn.cmos";

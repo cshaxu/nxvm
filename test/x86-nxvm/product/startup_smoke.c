@@ -5,6 +5,7 @@ static lib_u8 candidate;
 static lib_u32 binds;
 static lib_u32 unbinds;
 static lib_u32 destroys;
+static lib_u32 destroy_failures;
 static lib_u32 runs;
 static lib_u32 saves;
 static lib_bool reject_bind;
@@ -46,6 +47,10 @@ static lib_status destroy_machine(void *machine)
 {
     valid = valid && machine == &candidate;
     ++destroys;
+    if (destroy_failures != 0u) {
+        --destroy_failures;
+        return LIB_STATUS_IO_ERROR;
+    }
     return LIB_STATUS_OK;
 }
 
@@ -106,7 +111,7 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
     if (status == LIB_STATUS_OK)
         valid = valid && machine.bind(machine.machine, LIB_NULL) == LIB_STATUS_OK;
     const lib_status destroyed = machine.destroy(machine.machine);
-    valid = valid && destroyed == (reject_save ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK);
+    valid = valid && destroyed == (reject_save || destroy_failures != 0u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK);
     return status == LIB_STATUS_OK && destroyed == LIB_STATUS_OK ? 0 : 1;
 }
 
@@ -142,5 +147,18 @@ lib_i32 main(void)
     if (x86_nxvm_product_run("fixture", "nxvm.ini", &custom_binding) != 0 ||
         !valid || custom_extensions != 1u || runs != 4u || destroys != 4u)
         return 6;
+    expected_binding = &binding;
+    destroy_failures = 1u;
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 1 ||
+        !valid || saves != 4u || destroys != 6u || destroy_failures != 0u)
+        return 7;
+    destroy_failures = 3u;
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 1 ||
+        !valid || saves != 5u || destroys != 8u || destroy_failures != 1u)
+        return 8;
+    destroy_failures = 0u;
+    if (x86_nxvm_product_run("fixture", "nxvm.ini", &binding) != 0 ||
+        !valid || saves != 6u || destroys != 9u || runs != 7u)
+        return 9;
     return 0;
 }

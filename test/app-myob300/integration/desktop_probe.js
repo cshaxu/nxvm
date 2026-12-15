@@ -72,7 +72,7 @@ function stagedIni(text) {
 }
 
 function options(argv) {
-    const flags = new Set(['sample-rip', 'launch-selected']);
+    const flags = new Set(['sample-rip', 'launch-selected', 'standard', 'power-key', 'lifecycle']);
     const fields = new Set(['exe','ini','card','disk','cmos','work','seconds','complete-crc','native-probe']);
     const result = {seconds:180};
     const seen = new Set();
@@ -87,6 +87,10 @@ function options(argv) {
     result.seconds = Number(result.seconds);
     check(Number.isInteger(result.seconds) && result.seconds >= 1 && result.seconds <= 300, '--seconds must be 1..300');
     check(!result['launch-selected'] || result['complete-crc'], '--launch-selected requires --complete-crc');
+    check(!result.lifecycle || (result.standard && result['complete-crc'] && !result['launch-selected']),
+        '--lifecycle requires --standard and --complete-crc and excludes --launch-selected');
+    check(!result['power-key'] || (result['complete-crc'] && !result['launch-selected']),
+        '--power-key requires --complete-crc and excludes --launch-selected');
     return result;
 }
 
@@ -142,7 +146,8 @@ class NativeProbe {
 
 async function observe(args, executable, native, supervisor) {
     const framePath = path.join(args.work, 'native-frame.bin');
-    const client = new NativeProbe(supervisor, native, executable, framePath, args.seconds);
+    const client = new NativeProbe(supervisor, native, executable, framePath,
+        args.seconds * (args.lifecycle ? 3 : 1));
     const rows = [], result = {endpoint:'observation_limit'};
     const wait = async (predicate, label) => {
         const deadline = performance.now() + 10000;
@@ -155,12 +160,19 @@ async function observe(args, executable, native, supervisor) {
         const ready = await client.read();
         check(!args['sample-rip'] || ready.pointer_bits === 64, 'Host-PC sampling requires an x64 native fixture');
         await wait(async () => (await client.request('console')).text.includes('> '), 'initial monitor');
+        if (args.standard) {
+            await client.request('speed standard');
+            await wait(async () => (await client.request('console')).text.includes('Speed: standard'), 'standard speed');
+            result.speed = 'standard';
+        }
         const initial = await client.request('counters'), start = performance.now();
         await client.request('start');
         await wait(async () => (await client.request('status')).window !== '0', 'guest Window');
-        const original = (await client.request('status')).window;
+        let original = (await client.request('status')).window;
+        let bootStart = start, fresh = true;
+        if (args.lifecycle) result.desktop_frames = [];
         let previousCrc = null, nextFrame = 0, launchTime = null, hostSamples = null;
-        while ((performance.now() - start) / 1000 < args.seconds) {
+        while ((performance.now() - bootStart) / 1000 < args.seconds) {
             check((await client.request('status')).alive, 'Product exited during observation');
             const elapsed = (performance.now() - start) / 1000;
             if (args['sample-rip'] && elapsed >= 3) {
@@ -188,12 +200,37 @@ async function observe(args, executable, native, supervisor) {
                     for (let index = 4; index < pixels.length; index += 4) if (pixels[index] !== pixels[0]) { nonuniform = true; break; }
                     const row = {wall_ms:Math.round(performance.now() - start), cpu_ms:counters.cpu_ms - initial.cpu_ms,
                         cycles:counters.cycles - initial.cycles, width, height, crc, title:window.title, nonuniform};
+                    // A retained desktop cannot satisfy a second boot checkpoint.
+                    if (nonuniform && crc !== args['complete-crc']) fresh = true;
                     rows.push(row);
                     fs.writeFileSync(path.join(args.work, `frame-${String(rows.length).padStart(4, '0')}.png`), png(width, height, pixels));
                     console.log(JSON.stringify(row)); previousCrc = identity;
                 }
                 if (width === 640 && height === 480 && crc === args['complete-crc'] && launchTime == null) {
-                    if (!args['launch-selected']) { result.endpoint = 'requested_pixel_checkpoint'; break; }
+                    if (args.lifecycle && fresh) {
+                        result.desktop_frames.push(rows.length);
+                        if (result.desktop_frames.length === 3) {
+                            result.endpoint = 'requested_pixel_checkpoint';
+                            break;
+                        }
+                        const reset = result.desktop_frames.length === 1;
+                        const message = reset ? 'Machine reset and paused.' : 'Machine stopped.';
+                        await client.request(reset ? 'reset' : 'stop');
+                        await wait(async () => (await client.request('console')).text.includes(message), message);
+                        console.log(message);
+                        bootStart = performance.now();
+                        fresh = false;
+                        await client.request(reset ? 'resume' : 'start');
+                        await wait(async () => {
+                            const state = await client.request('status');
+                            return state.window !== '0' && state.title.includes('(Running)');
+                        }, 'running after ' + message);
+                        original = (await client.request('status')).window;
+                    } else if (!args.lifecycle && !args['launch-selected']) {
+                        result.endpoint = 'requested_pixel_checkpoint';
+                        break;
+                    }
+                    if (args.lifecycle) { await sleep(300); continue; }
                     const counters = await client.request('counters'); launchTime = performance.now();
                     result.launch = {wall_ms:Math.round(launchTime - start), cpu_ms:counters.cpu_ms - initial.cpu_ms,
                         cycles:counters.cycles - initial.cycles, input:'injected Window Enter make/break; not physical or RDP input'};
@@ -204,6 +241,11 @@ async function observe(args, executable, native, supervisor) {
             await sleep(args['sample-rip'] ? 10 : 300);
         }
         if (hostSamples) result.host_samples = hostSamples;
+        if (args['power-key'] && result.endpoint === 'requested_pixel_checkpoint') {
+            await client.request('power-key');
+            result.window_chord_sent = true;
+            await sleep(4500);
+        }
         await client.request('pause');
         await wait(async () => (await client.request('status')).title.includes('(Paused)'), 'pause');
         await client.request('resume');

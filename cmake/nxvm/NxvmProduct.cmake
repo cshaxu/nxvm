@@ -762,8 +762,24 @@ target_link_libraries(vm-app PUBLIC
     storage
     base)
 
-target_link_libraries(vm-app INTERFACE
-    "$<IF:$<BOOL:$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>>,$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>,x86-nxvm-product-exact>")
+function(nxvm_product_request target)
+    target_link_libraries(${target} INTERFACE
+        "$<IF:$<BOOL:$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>>,$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>,x86-nxvm-product-exact>")
+endfunction()
+
+function(nxvm_select_service target policy source)
+    add_library(${policy} STATIC "${source}")
+    target_link_libraries(${policy} PRIVATE types)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${policy} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    x86_core_select_machine(${target} x86-core-whp)
+    set_target_properties(${target} PROPERTIES
+        X86_NXVM_EXECUTION_REQUEST ${policy}
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/whp")
+endfunction()
+
+nxvm_product_request(vm-app)
 
 add_executable(vm-control-lifecycle-smoke
     test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c
@@ -1943,17 +1959,9 @@ function(add_current_vm_artifact target version)
         "${PROJECT_ARTIFACT_ARCHITECTURE}" vm-app nxvm-product-firmware)
     x86_core_select_machine(${target} x86-core-machine)
     if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
-        add_library(vm-product-service STATIC src/app-nxvm/host_service.c)
-        target_link_libraries(vm-product-service PRIVATE types)
-        if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-            target_compile_options(vm-product-service PRIVATE -Wall -Wextra -Wpedantic -Werror)
-        endif()
         ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:vm-product-entry>"
             x64 vm-app nxvm-product-firmware)
-        x86_core_select_machine(${target}-whp x86-core-whp)
-        set_target_properties(${target}-whp PROPERTIES
-            X86_NXVM_EXECUTION_REQUEST vm-product-service
-            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/whp")
+        nxvm_select_service(${target}-whp vm-product-service src/app-nxvm/host_service.c)
     endif()
 endfunction()
 

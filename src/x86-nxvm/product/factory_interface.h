@@ -16,7 +16,11 @@ typedef struct x86_nxvm_product_execution {
     x86_core_cpu_profile cpu;
     x86_fpu_profile fpu;
     lib_u32 service_rate;
+    lib_u32 service_poll_ticks;
     lib_u32 required_capabilities;
+    /* Explicitly replace visible-cache or real-address data reload with
+     * strict descriptor checks in this service configuration only. */
+    lib_bool strict_data_reload;
 } x86_nxvm_product_execution;
 
 extern const x86_nxvm_product_execution x86_nxvm_product_execution_request;
@@ -28,6 +32,7 @@ typedef struct x86_nxvm_product_machine_binding {
     void *context;
     const char *name;
     const x86_nxvm_product_execution *execution;
+    lib_bool allow_strict_data_reload;
     x86_core_cpu_profile cpu;
     x86_fpu_profile fpu;
     /* Product-selected runner policy.  Standard remains the zero/default

@@ -25,6 +25,16 @@ static void x86_nxvm_board_system_management_active(void *owner, lib_bool active
         board->profile_binding.system_management_active(board->profile_binding.context, active);
 }
 
+static lib_status x86_nxvm_board_smm_window(void *owner, lib_u32 base,
+    lib_u8 **data, lib_size *bytes)
+{
+    const x86_nxvm_board_state *board = owner;
+    const x86_nxvm_board_profile_binding *profile = &board->profile_binding;
+
+    if (profile->smm_window == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
+    return profile->smm_window(profile->context, base, data, bytes);
+}
+
 static lib_status x86_nxvm_board_read_smm_memory(void *owner, lib_u32 address,
     void *destination, lib_u8 bytes, lib_bool observe_only)
 {
@@ -56,6 +66,9 @@ lib_status x86_nxvm_board_bind_profile(x86_nxvm_board_state *board,
         binding->reset == LIB_NULL || binding->refresh_nmi == LIB_NULL ||
         binding->refresh_request == LIB_NULL || binding->refresh_complete == LIB_NULL ||
         binding->finalize == LIB_NULL ||
+        (board->requires_smm_window && binding->smm_window == LIB_NULL) ||
+        (binding->smm_window != LIB_NULL &&
+         (binding->system_management_active == LIB_NULL || binding->read_smm_memory == LIB_NULL)) ||
         (binding->kbc_command_extension != LIB_NULL &&
          !x86_nxvm_board_keyboard_is_8042(board->keyboard_topology)) ||
         ((binding->read_smm_memory == LIB_NULL) != (binding->write_smm_memory == LIB_NULL)) ||
@@ -197,7 +210,10 @@ lib_status x86_nxvm_board_prepare_executor(
     const lib_bool host_service = config->retirement_time_contract ==
         X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
     const x86_core_machine_executor_config executor = {
-        .required_capabilities = host_service ? X86_CORE_MACHINE_CAP_HOST_SERVICE : 0u,
+        .service_reset = config->service_reset,
+        .service_poll_ticks = config->service_poll_ticks,
+        .required_capabilities = config->required_capabilities |
+            (host_service ? X86_CORE_MACHINE_CAP_HOST_SERVICE : 0u),
         .memory_bytes = config->memory_bytes == 0u ?
             X86_NXVM_BOARD_DEFAULT_MEMORY_BYTES : config->memory_bytes,
         .cpu_profile = !host_service && config->cpu_profile == X86_CORE_CPU_PROFILE_DEFAULT ?
@@ -270,6 +286,8 @@ lib_status x86_nxvm_board_attach_machine(x86_core_machine *machine,
         return LIB_STATUS_NO_MEMORY;
     }
     board->core = machine;
+    board->requires_smm_window =
+        (config->required_capabilities & X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI) != 0u;
     const x86_core_machine_attachment attachment = {
         .memory_admission = x86_nxvm_board_memory_admission,
         .deadline = x86_nxvm_board_deadline_observe,
@@ -291,6 +309,7 @@ lib_status x86_nxvm_board_attach_machine(x86_core_machine *machine,
         .firmware = x86_nxvm_board_register_reset_rom_alias,
         .system_management_active = x86_nxvm_board_system_management_active,
         .context = board,
+        .smm_window = x86_nxvm_board_smm_window,
         .read_smm_memory = x86_nxvm_board_read_smm_memory,
         .write_smm_memory = x86_nxvm_board_write_smm_memory
     };
@@ -344,9 +363,13 @@ lib_status x86_nxvm_board_attach_machine(x86_core_machine *machine,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     reset_alias = 0u;
-    if (board->system_facade == X86_NXVM_BOARD_SYSTEM_FACADE_PC_AT)
-        reset_alias = config->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE ?
-            0xffff0000u : x86_nxvm_board_reset_rom_alias(cpu_profile);
+    if (board->system_facade == X86_NXVM_BOARD_SYSTEM_FACADE_PC_AT) {
+        if (config->retirement_time_contract != X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
+            reset_alias = x86_nxvm_board_reset_rom_alias(cpu_profile);
+        else
+            reset_alias = config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_24 ?
+                0x00ff0000u : 0xffff0000u;
+    }
     board->reset_rom_alias = reset_alias;
     if (installed_bytes >= 0x00100000u && reset_alias != 0u) {
         const x86_core_machine_memory_alias_config alias = {

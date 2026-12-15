@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 foreach(name IN ITEMS PROJECT_ARTIFACT_PATH PROJECT_ARTIFACT_ARCHITECTURE
-        DEPLOYED_PATH EXPECTED_BIOS OTHER_BIOS FONT_FILE SOURCE_ROOT)
+        DEPLOYED_PATH EXPECTED_BIOS FONT_FILE SOURCE_ROOT)
     if(NOT DEFINED ${name})
         message(FATAL_ERROR "Missing artifact verification input: ${name}")
     endif()
@@ -34,7 +34,7 @@ if(NOT built_hash STREQUAL deployed_hash)
 endif()
 
 file(READ "${PROJECT_ARTIFACT_PATH}" image HEX)
-foreach(role IN ITEMS EXPECTED_BIOS OTHER_BIOS FONT_FILE)
+foreach(role IN ITEMS EXPECTED_BIOS FONT_FILE)
     file(READ "${${role}}" expected HEX)
     string(FIND "${image}" "${expected}" offset)
     if(offset EQUAL -1)

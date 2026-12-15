@@ -77,6 +77,7 @@ struct x86_nxvm_board_state {
     x86_nxvm_board_xt_ppi_keyboard *xt_ppi_keyboard;
     x86_xt_keyboard *xt_keyboard;
     x86_nxvm_board_at_parity *planar_parity;
+    lib_bool requires_smm_window;
     x86_nxvm_board_profile_binding profile_binding;
     lib_u8 xt_ppi_speaker_configured;
     lib_u8 speaker_output;

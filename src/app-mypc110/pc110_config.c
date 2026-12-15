@@ -322,14 +322,15 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
                 mypc110_inking_reset(firmware->inking);
         }
 
-        if (status == LIB_STATUS_OK && bank == X86_VL82C420_BANK_BLOCK2) {
-            status = x86_core_machine_set_smi(firmware->machine, x86_vl82c420_smi_asserted(chip));
-            if (status == LIB_STATUS_OK)
-                status = x86_core_machine_set_stop_clock(firmware->machine,
-                    x86_vl82c420_suspend_refresh_enabled(chip));
-        }
-        return status == LIB_STATUS_INVALID_STATE &&
-            bank == X86_VL82C420_BANK_BLOCK2 ? LIB_STATUS_OK : status;
+        if (bank != X86_VL82C420_BANK_BLOCK2) return status;
+        /* Only a locked chipset write is ignored. A processor input
+         * rejected after a successful write remains an error. */
+        if (status == LIB_STATUS_INVALID_STATE) return LIB_STATUS_OK;
+        if (status != LIB_STATUS_OK) return status;
+        status = x86_core_machine_set_smi(firmware->machine, x86_vl82c420_smi_asserted(chip));
+        if (status != LIB_STATUS_OK) return status;
+        return x86_core_machine_set_stop_clock(firmware->machine,
+            x86_vl82c420_suspend_refresh_enabled(chip));
     }
 }
 

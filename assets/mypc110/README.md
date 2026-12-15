@@ -1,10 +1,18 @@
 # MyPC110 artifacts
 
-This directory contains `mypc110_x86.exe` and `mypc110_x64.exe`. Both start
-with DSTN selected and read the adjacent `mypc110.ini`. While stopped, use
-`vdisplay dstn` or `vdisplay tft` to select the next cold start. The selection
-is not persisted across process launches. Each display has its own CMOS file;
-deployment does not rewrite the INI or user-owned CMOS files.
+MyPC110 reads the adjacent `mypc110.ini`. The current source builds
+only the derived DSTN BIOS with the Kanji font. On first use, complete
+firmware Setup. Soft saves `mypc110-dstn.cmos` and host service saves
+`mypc110-host-dstn.cmos`. Deployment preserves the INI and all user files.
+
+`info` identifies the separate host ISA and x87 configuration. It uses
+strict segment reload, so a zero descriptor can fault. Repeated input
+at one instruction can defer up to 3 ms of measured time. Interrupts
+and device events may become visible on a different read. The default
+software configuration retains its original behavior.
+
+The tracked x86 and x64 executables predate this change until the next
+qualified publication. See [display history](../../docs/nxvm/history/M5-T581-pc110-vdisplay.md).
 
 While stopped, `pccard insert a overlay <common-image> <attribute-image>`
 or `pccard insert b ...` schedules a memory card for the next start/reset;

@@ -88,6 +88,46 @@ static BOOL counters(desktop_probe *probe)
     return TRUE;
 }
 
+/* Use only the owned child's private desktop and input queue. Synchronous
+ * messages keep the modifier state valid through both key transitions. */
+static DWORD WINAPI power_key_thread(void *context)
+{
+    desktop_probe *probe = context;
+    BYTE saved[256], keys[256] = {0};
+    DWORD_PTR result;
+    MSG message;
+    DWORD pid = 0u;
+    const DWORD target = GetWindowThreadProcessId(probe->window, &pid);
+    const DWORD own = GetCurrentThreadId();
+
+    if (!target || pid != probe->child.dwProcessId || !SetThreadDesktop(probe->desktop))
+        return 1u;
+    PeekMessageW(&message, NULL, 0, 0, PM_NOREMOVE);
+    if (!AttachThreadInput(own, target, TRUE)) return 2u;
+    BOOL success = GetKeyboardState(saved);
+    if (success) {
+        keys[VK_CONTROL] = keys[VK_MENU] = 0x80;
+        success = SetKeyboardState(keys) &&
+            SendMessageTimeoutW(probe->window, WM_KEYDOWN, 'O', 1 | (0x18 << 16),
+                SMTO_ABORTIFHUNG, 2000u, &result) &&
+            SendMessageTimeoutW(probe->window, WM_KEYUP, 'O',
+                (LPARAM)(1u | (0x18u << 16) | (3u << 30)), SMTO_ABORTIFHUNG, 2000u, &result);
+        if (!SetKeyboardState(saved)) success = FALSE;
+    }
+    if (!AttachThreadInput(own, target, FALSE)) success = FALSE;
+    return success ? 0u : 3u;
+}
+
+static BOOL send_power_key(desktop_probe *probe)
+{
+    DWORD code = 1u;
+    HANDLE thread = CreateThread(NULL, 0u, power_key_thread, probe, 0u, NULL);
+    if (!thread) return FALSE;
+    BOOL success = WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0 &&
+        GetExitCodeThread(thread, &code) && code == 0u;
+    return CloseHandle(thread) && success;
+}
+
 static BOOL command(desktop_probe *probe, const char *text)
 {
     for (lib_size index = 0u; index <= strlen(text); ++index) {
@@ -296,7 +336,10 @@ int wmain(int argc, wchar_t **argv)
         } else if (strcmp(request, "counters") == 0) success = counters(&probe);
         else if (strcmp(request, "capture") == 0) success = capture(&probe);
         else if (strcmp(request, "sample") == 0) success = sample_thread(&probe);
-        else if (strcmp(request, "enter") == 0) {
+        else if (strcmp(request, "power-key") == 0) {
+            success = find_window(&probe) && probe.window && send_power_key(&probe);
+            if (success) puts("{}");
+        } else if (strcmp(request, "enter") == 0) {
             success = find_window(&probe) && probe.window &&
                 PostMessageW(probe.window, WM_KEYDOWN, VK_RETURN, 1 | (0x1c << 16)) &&
                 PostMessageW(probe.window, WM_KEYUP, VK_RETURN, (LPARAM)(1u | (0x1cu << 16) | (3u << 30)));
@@ -305,7 +348,9 @@ int wmain(int argc, wchar_t **argv)
             DWORD code;
             success = WaitForSingleObject(probe.child.hProcess, 10000u) == WAIT_OBJECT_0 && GetExitCodeProcess(probe.child.hProcess, &code);
             if (success) printf("{\"exit_code\":%lu}\n", (unsigned long)code);
-        } else if (strcmp(request, "start") == 0 || strcmp(request, "pause") == 0 ||
+        } else if (strcmp(request, "speed standard") == 0 ||
+                strcmp(request, "reset") == 0 || strcmp(request, "stop") == 0 ||
+                strcmp(request, "start") == 0 || strcmp(request, "pause") == 0 ||
                 strcmp(request, "resume") == 0 || strcmp(request, "exit") == 0) success = command(&probe, request);
         else { SetLastError(ERROR_INVALID_PARAMETER); success = FALSE; }
         if (!success) break;

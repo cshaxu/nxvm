@@ -69,10 +69,6 @@ static lib_status mypc110_machine_apply_cards(mypc110_machine_plan *plan)
 static lib_status mypc110_machine_before_reset(void *opaque, x86_nxvm_board_state *board)
 {
     mypc110_machine_plan *plan = opaque;
-    mypc110_vdisplay *display;
-    mypc110_display_variant selected;
-    const x86_nxvm_machine_assets *assets;
-    lib_u8 old_cmos[X86_NXVM_MACHINE_EXTENDED_CMOS_SEED_BYTES];
     lib_status status;
 
     if (plan == LIB_NULL || board == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -84,35 +80,7 @@ static lib_status mypc110_machine_before_reset(void *opaque, x86_nxvm_board_stat
     plan->audio.clock_valid = LIB_FALSE;
     plan->audio.pcm_until = 0u;
     if (plan->product == LIB_NULL) return LIB_STATUS_OK;
-    status = mypc110_machine_apply_cards(plan);
-    if (status != LIB_STATUS_OK) return status;
-    display = &plan->product->display;
-    selected = (mypc110_display_variant)lib_atomic_i32_load_explicit(
-        &display->requested, LIB_MEMORY_ORDER_SEQ_CST);
-    if (selected == display->active) return LIB_STATUS_OK;
-    if (selected != MYPC110_DISPLAY_DSTN && selected != MYPC110_DISPLAY_TFT)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    assets = display->firmware[selected];
-    if (assets == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_nxvm_board_capture_rtc(board, old_cmos, X86_NXVM_MACHINE_RTC_SEED_BYTES);
-    if (status == LIB_STATUS_OK)
-        status = x86_nxvm_board_capture_cmos(board, old_cmos + X86_NXVM_MACHINE_RTC_SEED_BYTES,
-            sizeof(old_cmos) - X86_NXVM_MACHINE_RTC_SEED_BYTES);
-    if (status != LIB_STATUS_OK) return status;
-    status = mypc110_firmware_select(&plan->firmware, assets->bios[0].data, assets->bios[0].bytes);
-    if (status != LIB_STATUS_OK) return status;
-    status = x86_nxvm_board_restore_cmos(board,
-        display->cmos[selected] + X86_NXVM_MACHINE_RTC_SEED_BYTES,
-        sizeof(old_cmos) - X86_NXVM_MACHINE_RTC_SEED_BYTES);
-    if (status == LIB_STATUS_OK && display->present[selected] && display->cmos[selected][0x0du] == 0x80u)
-        status = x86_nxvm_board_restore_rtc(board, display->cmos[selected],
-            X86_NXVM_MACHINE_RTC_SEED_BYTES);
-    if (status != LIB_STATUS_OK) return status;
-    lib_memory_copy(display->cmos[display->active], old_cmos, sizeof(old_cmos));
-    display->present[display->active] = LIB_TRUE;
-    display->dirty[display->active] = LIB_TRUE;
-    display->active = selected;
-    return LIB_STATUS_OK;
+    return mypc110_machine_apply_cards(plan);
 }
 
 lib_status mypc110_machine_attach_product(void *context,
@@ -191,7 +159,7 @@ static const x86_nxvm_board_config mypc110_machine_configuration = {
 /* The PC110 exposes its MC146818-compatible CMOS through the conventional
  * 70h/71h pair and routes its interrupt through IRQ8.  This is board decode,
  * not a PC/AT facade.  Board applies the selected external configuration
- * defaults while the TFT BIOS remains their ordinary consumer and writer. */
+ * defaults while the DSTN BIOS remains their ordinary consumer and writer. */
 static const x86_nxvm_board_plan_topology mypc110_machine_topology = {
     .dma_present = LIB_TRUE,
     .dma = {2u, X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,

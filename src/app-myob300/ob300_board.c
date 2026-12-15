@@ -31,15 +31,16 @@ typedef enum myob300_power_binding {
 } myob300_power_binding;
 
 struct myob300_board {
+    lib_u8 management_memory[MYOB300_MANAGEMENT_MEMORY_BYTES];
+    myob300_chipset chipset;
+    void *allocation;
     myob300_power_binding power_binding;
     lib_u64 power_binding_source;
-    myob300_chipset chipset;
     lib_u8 power_cmos[MYOB300_POWER_CMOS_END - MYOB300_POWER_CMOS_BASE];
     myob300_mouse mouse;
     lib_u64 mouse_ticks;
     x86_ct_vga *display;
     lib_u8 parallel_data;
-    lib_u8 management_memory[MYOB300_MANAGEMENT_MEMORY_BYTES];
 };
 
 const x86_nxvm_board_config myob300_board_configuration = {
@@ -148,14 +149,19 @@ static lib_u8 *myob300_board_rtc_cmos_override(void *owner, lib_u8 index)
         offset < sizeof(board->power_cmos) ? &board->power_cmos[offset] : LIB_NULL;
 }
 
+static lib_size myob300_board_management_capacity(lib_u8 selection)
+{
+    return selection == 7u ? MYOB300_CHIPSET_AB_SHADOW_BYTES :
+        selection >= 4u ? 0x10000u : 0x8000u;
+}
+
 static lib_status myob300_board_management_range(myob300_board *board, lib_u32 address,
     lib_u8 bytes, lib_u8 **mapping)
 {
     const lib_u8 translation = MYOB300_CHIPSET_SMM_ENABLED | MYOB300_CHIPSET_SMM_TRANSLATED;
     const lib_u8 control = board->chipset.management_control;
     const lib_u8 selection = control & 7u;
-    const lib_size capacity = selection == 7u ? sizeof(board->chipset.ab_shadow) :
-        selection >= 4u ? 0x10000u : 0x8000u;
+    const lib_size capacity = myob300_board_management_capacity(selection);
     const lib_u32 window_end = MYOB300_MANAGEMENT_WINDOW_BASE + (lib_u32)capacity;
     const lib_u64 access_end = (lib_u64)address + bytes;
 
@@ -183,6 +189,19 @@ static lib_status myob300_board_management_range(myob300_board *board, lib_u32 a
     }
     *mapping += address - MYOB300_MANAGEMENT_WINDOW_BASE;
     return LIB_STATUS_OK;
+}
+
+static lib_status myob300_board_management_window(void *owner, lib_u32 base,
+    lib_u8 **data, lib_size *bytes)
+{
+    myob300_board *board = owner;
+    if (!board->chipset.management_active || base != MYOB300_MANAGEMENT_WINDOW_BASE)
+        return LIB_STATUS_UNSUPPORTED;
+    const lib_status status = myob300_board_management_range(board, base, 1u, data);
+    if (status == X86_CORE_MACHINE_SMM_ROUTE_ORDINARY) return LIB_STATUS_UNSUPPORTED;
+    if (status == LIB_STATUS_OK)
+        *bytes = myob300_board_management_capacity(board->chipset.management_control & 7u);
+    return status;
 }
 
 static lib_status myob300_board_management_read(void *owner, lib_u32 address,
@@ -258,9 +277,12 @@ void myob300_board_set_power_key(myob300_board *board, lib_bool pressed)
     /* L2: the awake switch pulses external SMI through SCAMP SMMEN. The
      * held level remains available to the firmware's wake poll in either mode. */
     if (rising_edge && !chipset->management_active &&
-        (chipset->management_control & MYOB300_CHIPSET_SMM_ENABLED) != 0u &&
-        x86_core_machine_set_smi(chipset->core, LIB_TRUE) == LIB_STATUS_OK)
-        (void)x86_core_machine_set_smi(chipset->core, LIB_FALSE);
+        (chipset->management_control & MYOB300_CHIPSET_SMM_ENABLED) != 0u) {
+        lib_status status = x86_core_machine_set_smi(chipset->core, LIB_TRUE);
+        if (status == LIB_STATUS_OK) status = x86_core_machine_set_smi(chipset->core, LIB_FALSE);
+        if (status != LIB_STATUS_OK)
+            (void)x86_core_machine_report_fault(chipset->core, (lib_u32)status);
+    }
 }
 
 lib_bool myob300_board_handle_power_input(myob300_board *board, const kvm_input_event *event)
@@ -336,7 +358,7 @@ static void myob300_board_finalize(void *owner)
 {
     myob300_board *board = owner;
     x86_ct_vga_destroy(board->display);
-    lib_release(board);
+    lib_release(board->allocation);
 }
 
 static lib_status myob300_board_bind(
@@ -344,7 +366,10 @@ static lib_status myob300_board_bind(
     x86_nxvm_board_profile_binding *out_binding)
 {
     myob300_board_setup *setup = owner;
-    myob300_board *board = lib_allocate_zero(1u, sizeof(*board));
+    /* The two leading banks must remain page aligned for live views. */
+    void *allocation = LIB_NULL;
+    myob300_board *board = (myob300_board *)x86_core_memory_allocate_pages(
+        sizeof(*board), &allocation);
     const x86_core_machine_port_route parallel = {
         MYOB300_PARALLEL_DATA_PORT, myob300_board_parallel_read,
         myob300_board_parallel_write, board, LIB_FALSE, 0u
@@ -352,6 +377,7 @@ static lib_status myob300_board_bind(
     lib_status status;
 
     if (board == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    board->allocation = allocation;
     board->chipset.card.common = setup->common;
     board->chipset.card.attribute = setup->attribute;
     board->chipset.fixed_disk_card_installed = setup->fixed_disk_card_installed;
@@ -399,6 +425,7 @@ static lib_status myob300_board_bind(
         .refresh_complete = myob300_board_no_action,
         .finalize = myob300_board_finalize,
         .system_management_active = myob300_board_management_active,
+        .smm_window = myob300_board_management_window,
         .read_smm_memory = myob300_board_management_read,
         .write_smm_memory = myob300_board_management_write,
         .rtc_cmos_override = myob300_board_rtc_cmos_override

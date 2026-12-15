@@ -101,22 +101,50 @@ lib_status x86_nxvm_machine_construction_finish(x86_nxvm_machine_construction *c
 }
 
 lib_status x86_nxvm_machine_require_service(x86_nxvm_machine_construction *construction,
-    lib_u32 service_rate, lib_u32 required_capabilities)
+    lib_u32 service_rate, lib_u32 required_capabilities, lib_bool strict_data_reload,
+    lib_u32 service_poll_ticks)
 {
     if (construction == LIB_NULL || service_rate == 0u) return LIB_STATUS_INVALID_ARGUMENT;
     x86_nxvm_board_config *config = &construction->core_config;
     const x86_core_cpu_instruction_timing *cost = &config->instruction_timing;
-    if (required_capabilities != X86_CORE_MACHINE_CAP_HOST_SERVICE ||
+    /* The service clock is an explicit execution choice independent of
+     * the configured CPU, firmware and nominal board rate. */
+    lib_u32 required = X86_CORE_MACHINE_CAP_HOST_SERVICE |
+        (service_poll_ticks ? X86_CORE_MACHINE_CAP_POLL_INTERVAL : 0u);
+    const lib_bool mobile = config->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV ||
+        config->cpu_profile == X86_CORE_CPU_PROFILE_80486SX;
+    if (mobile) {
+        if (config->time_axis.kind != X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
+            config->time_axis.ticks_per_second != service_rate) return LIB_STATUS_UNSUPPORTED;
+        required |= config->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV ?
+            X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI :
+            X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_MACHINE_CAP_STOP_CLOCK;
+    } else if (config->cpu_profile != X86_CORE_CPU_PROFILE_80386 ||
+        config->time_axis.kind != X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED ||
+        config->time_axis.ticks_per_second != 0u || cost->base_ticks != 1u)
+        return LIB_STATUS_UNSUPPORTED;
+
+    const lib_bool sx = config->cpu_profile == X86_CORE_CPU_PROFILE_80486SX;
+    if (strict_data_reload != sx || config->protected_data_reload_policy !=
+        (sx ? X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS :
+            X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT)) return LIB_STATUS_UNSUPPORTED;
+    if (required_capabilities != required || (config->required_capabilities & ~required) ||
         (required_capabilities & ~x86_core_machine_execution_capabilities()) != 0u ||
         config->retirement_time_contract != X86_CORE_MACHINE_RETIREMENT_TIME_DETERMINISTIC ||
         config->retirement_qualification != LIB_NULL ||
-        config->time_axis.kind != X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED ||
-        config->time_axis.ticks_per_second != 0u ||
-        config->ticks_per_instruction != 1u || cost->base_ticks != 1u ||
+        config->fpu_profile != X86_FPU_PROFILE_NONE ||
+        config->service_reset != X86_CORE_MACHINE_SERVICE_RESET_32 ||
+        config->ticks_per_instruction != 1u || cost->base_ticks > 1u ||
         cost->prefix_surcharge || cost->taken_branch_surcharge || cost->data_memory_surcharge ||
         cost->io_surcharge || cost->rep_iteration_surcharge || config->cpu_80386_cr_mov_ignores_mod)
         return LIB_STATUS_UNSUPPORTED;
 
+    /* Commit the execution copy only after all requirements agree. */
+    if (config->cpu_profile == X86_CORE_CPU_PROFILE_AM386SXLV)
+        config->service_reset = X86_CORE_MACHINE_SERVICE_RESET_24;
+    if (sx) config->protected_data_reload_policy = X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT;
+    config->required_capabilities = required_capabilities;
+    config->service_poll_ticks = service_poll_ticks;
     construction->configured_cpu = config->cpu_profile;
     construction->configured_fpu = config->fpu_profile;
     config->cpu_profile = X86_CORE_CPU_PROFILE_DEFAULT;

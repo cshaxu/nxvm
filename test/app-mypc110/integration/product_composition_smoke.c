@@ -2,7 +2,6 @@
 #include "app-mypc110/product_binding_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "app-mypc110/pc110_audio.h"
-#include "app-mypc110/firmware_variants.h"
 #include "lib/types/test.h"
 #include "lib/types/file.h"
 #include "lib/storage/file_interface.h"
@@ -349,29 +348,25 @@ int main(void)
         "[presentation]\n"
         "display=console\n"
         "console_control=0\n"
-        "[media]\nfixed_disk0=pc110-vdisplay-direct.img|direct\n";
+        "[media]\nfixed_disk0=pc110-dstn-direct.img|direct\n";
     x86_nxvm_product_request request = {0};
     x86_nxvm_product_machine machine = {0};
     x86_nxvm_product_information information = {0};
     x86_nxvm_product_machine_binding binding = vm_app_machine;
     mypc110_product_context product = {0};
-    mypc110_vdisplay *display = &product.display;
     static const lib_u8 zeroes[4096u];
     lib_storage_file_writer *writer = LIB_NULL;
     lib_storage_medium *second = LIB_NULL;
     int failed = 0;
 
     audio_native_delivery();
-    lib_test_assert(lib_storage_file_writer_open("pc110-vdisplay-direct.img",
+    lib_test_assert(lib_storage_file_writer_open("pc110-dstn-direct.img",
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     for (lib_size i = 0u; i < 984u; ++i)
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 
-    mypc110_vdisplay_initialize(display);
     mypc110_product_cards_initialize(&product.cards);
-    display->firmware[0] = &mypc110_dstn_firmware;
-    display->firmware[1] = &mypc110_tft_firmware;
     binding.context = &product;
 
     /* This integration owns no executable-adjacent user state. The process
@@ -390,6 +385,9 @@ int main(void)
         machine.information(machine.context, machine.composition.machine,
             &information) != LIB_STATUS_OK ||
         lib_text_compare(information.machine_name, "ibm-pc110") != 0 ||
+        information.host_service || information.strict_data_reload || information.service_poll_ticks ||
+        !binding.allow_strict_data_reload || binding.execution == LIB_NULL ||
+        binding.execution->strict_data_reload ||
         information.memory_bytes != 20u * 1024u * 1024u ||
         vm_app_machine.firmware == LIB_NULL || vm_app_machine.firmware->bios[0].data == LIB_NULL ||
         vm_app_machine.firmware->bios[0].bytes != 256u * 1024u ||
@@ -397,15 +395,11 @@ int main(void)
         failed = 2;
     }
     for (lib_size index = 0u; index < 4u; ++index) {
-        const mypc110_display_variant selected = (index & 1u) == 0u ?
-            MYPC110_DISPLAY_TFT : MYPC110_DISPLAY_DSTN;
         void *identity = machine.composition.machine;
-        lib_test_assert(lib_storage_medium_open("pc110-vdisplay-direct.img",
+        lib_test_assert(lib_storage_medium_open("pc110-dstn-direct.img",
             LIB_STORAGE_MEDIUM_DIRECT, &second) != LIB_STATUS_OK && second == LIB_NULL);
-        lib_atomic_i32_store_explicit(&display->requested, selected, LIB_MEMORY_ORDER_SEQ_CST);
         lib_test_assert(machine.composition.driver.reset(machine.composition.driver.context));
-        lib_test_assert(display->active == selected && machine.composition.machine == identity);
-        lib_test_assert(display->present[1u - selected] && display->dirty[1u - selected]);
+        lib_test_assert(machine.composition.machine == identity);
     }
     {
         emulator_machine *executor = LIB_NULL;
@@ -451,12 +445,6 @@ int main(void)
             lib_test_assert(lib_text_find_substring(result.text, "Usage:") != LIB_NULL &&
                 product.cards.slot[0].pending_common == pending);
         }
-        provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
-            "vdisplay tft", &result);
-        lib_test_assert(lib_text_compare(result.text, "Display: tft (next start).\r\n") == 0);
-        provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
-            "vdisplay=tft", &result);
-        lib_test_assert(lib_text_find_substring(result.text, "Unknown command.") != LIB_NULL);
 
         lib_test_assert(emulator_machine_reset(executor));
         lib_test_assert(base_sync_event_wait(paused, 30000u) == BASE_SYNC_WAIT_SIGNALED);
@@ -551,9 +539,9 @@ int main(void)
     lib_test_assert(mypc110_product_cards_close_pending(&product.cards) == LIB_STATUS_OK);
     if (machine.composition.destroy(machine.composition.machine) != LIB_STATUS_OK)
         failed = 3;
-    lib_test_assert(lib_storage_medium_open("pc110-vdisplay-direct.img",
+    lib_test_assert(lib_storage_medium_open("pc110-dstn-direct.img",
         LIB_STORAGE_MEDIUM_DIRECT, &second) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_medium_destroy(&second) == LIB_STATUS_OK);
-    lib_test_assert(lib_c_remove("pc110-vdisplay-direct.img") == 0);
+    lib_test_assert(lib_c_remove("pc110-dstn-direct.img") == 0);
     return failed;
 }

@@ -46,15 +46,18 @@ static lib_status x86_nxvm_product_admit_execution(
     const x86_nxvm_product_execution *request = binding->execution;
     if (request == LIB_NULL) return LIB_STATUS_OK;
     if (request->machine_name == LIB_NULL)
-        return request->service_rate == 0u && request->required_capabilities == 0u ?
+        return request->service_rate == 0u && request->required_capabilities == 0u &&
+            !request->service_poll_ticks && !request->strict_data_reload ?
             LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
     if (binding->name == LIB_NULL || lib_text_compare(binding->name, request->machine_name) ||
-        binding->cpu != request->cpu || binding->fpu != request->fpu ||
+        (binding->cpu != X86_CORE_CPU_PROFILE_DEFAULT && binding->cpu != request->cpu) ||
+        (request->strict_data_reload && !binding->allow_strict_data_reload) ||
+        binding->fpu != request->fpu ||
         construction->core_config.cpu_profile != request->cpu ||
         construction->core_config.fpu_profile != request->fpu)
         return LIB_STATUS_UNSUPPORTED;
     return x86_nxvm_machine_require_service(construction, request->service_rate,
-        request->required_capabilities);
+        request->required_capabilities, request->strict_data_reload, request->service_poll_ticks);
 }
 
 lib_status x86_nxvm_product_compose_machine(const x86_nxvm_product_machine_binding *binding,
@@ -126,6 +129,10 @@ static lib_status x86_nxvm_product_read_information(const void *context, const v
     *out_info = (x86_nxvm_product_information){
         .machine_name = binding->name,
         .host_service = info.host_service,
+        .strict_data_reload = info.host_service && binding->execution != LIB_NULL &&
+            binding->execution->strict_data_reload,
+        .service_poll_ticks = info.host_service && binding->execution != LIB_NULL ?
+            binding->execution->service_poll_ticks : 0u,
         .cpu_name = x86_core_cpu_profile_name(info.cpu_profile),
         .memory_bytes = info.memory_bytes,
         .floppy_image_bytes = info.floppy_image_bytes,

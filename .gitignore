@@ -19,8 +19,6 @@
 !/assets/mypc110/mypc110_x86.exe
 !/assets/mypc110/mypc110_x64.exe
 !/assets/mypc110/mypc110_whp.exe
-!/assets/mypc110/mypc110_tft_x86.exe
-!/assets/mypc110/mypc110_tft_x64.exe
 
 # MyNES integration ROM fixtures are owner-local BYOROM inputs.  Tests may
 # discover them locally, but no ROM bytes are repository artifacts.
@@ -29,3 +27,5 @@
 # PC110 runtime CMOS is user-owned machine state, never a release artifact.
 /assets/mypc110/mypc110-dstn.cmos
 /assets/mypc110/mypc110-tft.cmos
+/assets/mypc110/mypc110-host-dstn.cmos
+/assets/mypc110/mypc110-host-tft.cmos

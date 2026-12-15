@@ -153,6 +153,9 @@ typedef struct x86_nxvm_board_config {
      * The facade retains its existing decode; both use one Board owner.
      * Functional L2 behavior does not assert physical reset-pulse timing. */
     lib_bool system_control_port_present;
+    x86_core_machine_service_reset service_reset;
+    lib_u32 service_poll_ticks;
+    lib_u32 required_capabilities;
 } x86_nxvm_board_config;
 
 /* Construction-plan qualifications consume copied Core values. They are not

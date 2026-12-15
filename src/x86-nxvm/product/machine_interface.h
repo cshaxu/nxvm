@@ -9,6 +9,8 @@ typedef struct x86_nxvm_product_information {
     const char *machine_name;
     const char *cpu_name;
     lib_bool host_service;
+    lib_bool strict_data_reload;
+    lib_u32 service_poll_ticks;
     lib_u64 memory_bytes;
     lib_u64 floppy_image_bytes;
     lib_bool floppy_media_inserted;

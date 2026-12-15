@@ -334,6 +334,13 @@ int main(void)
             x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) !=
                 LIB_STATUS_OK || result.executed != 0u ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            /* After STOP GRANT, a stopped CLK prevents STPCLK release.
+             * A valid Block 2 write must propagate that processor error. */
+            x86_core_machine_set_clock_running(machine, LIB_FALSE) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, 0x24u, 0xffu) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, 0x25u, 0u) != LIB_STATUS_INVALID_STATE ||
+            x86_core_machine_set_clock_running(machine, LIB_TRUE) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, 0x25u, 0x82u) != LIB_STATUS_OK ||
             mypc110_firmware_set_resume_button(&firmware, LIB_FALSE) != LIB_STATUS_OK ||
             mypc110_firmware_set_resume_button(&firmware, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_machine_bus_read(machine, 0x704u, &value) != LIB_STATUS_OK || value != 1u ||

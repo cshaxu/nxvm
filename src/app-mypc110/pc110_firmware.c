@@ -230,14 +230,14 @@ static const x86_core_machine_firmware_provider mypc110_provider = {
 };
 
 static lib_status mypc110_firmware_copy_bios(const lib_u8 *bios, lib_size bytes,
-    lib_u8 **out_bios)
+    lib_u8 **out_bios, void **allocation)
 {
     lib_u8 *copy;
 
     if (bios == LIB_NULL || bytes != MYPC110_FIRMWARE_BYTES || out_bios == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_bios = LIB_NULL;
-    copy = lib_allocate(bytes);
+    copy = x86_core_memory_allocate_pages(bytes, allocation);
     if (copy == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     lib_memory_copy(copy, bios, bytes);
     /* L1 boot compatibility for the selected PC110 BIOS: skip the observed
@@ -261,49 +261,23 @@ lib_status mypc110_firmware_create(const lib_u8 *bios, lib_size bytes,
 
     if (out_firmware == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_firmware = (mypc110_firmware) {0};
-    status = mypc110_firmware_copy_bios(bios, bytes, &out_firmware->bios);
+    status = mypc110_firmware_copy_bios(bios, bytes, &out_firmware->bios,
+        &out_firmware->bios_allocation);
     if (status != LIB_STATUS_OK) return status;
-    out_firmware->shadow = lib_allocate_zero(1u, MYPC110_FIRMWARE_BYTES + MYPC110_SMRAM_BYTES);
+    out_firmware->shadow = x86_core_memory_allocate_pages(
+        MYPC110_FIRMWARE_BYTES + MYPC110_SMRAM_BYTES, &out_firmware->shadow_allocation);
     if (out_firmware->shadow == LIB_NULL) {
-        lib_release(out_firmware->bios);
-        out_firmware->bios = LIB_NULL;
+        mypc110_firmware_destroy(out_firmware);
         return LIB_STATUS_NO_MEMORY;
     }
-    return LIB_STATUS_OK;
-}
-
-lib_status mypc110_firmware_select(mypc110_firmware *firmware,
-    const lib_u8 *bios, lib_size bytes)
-{
-    lib_u8 *candidate = LIB_NULL;
-    lib_u8 *previous;
-    lib_status status;
-
-    if (firmware == LIB_NULL || bios == LIB_NULL || bytes != MYPC110_FIRMWARE_BYTES)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    if (firmware->bios == LIB_NULL || firmware->machine == LIB_NULL)
-        return LIB_STATUS_INVALID_STATE;
-    status = mypc110_firmware_copy_bios(bios, bytes, &candidate);
-    if (status != LIB_STATUS_OK) return status;
-    if (lib_memory_compare(firmware->bios + 3u * MYPC110_FIRMWARE_BANK_BYTES,
-            candidate + 3u * MYPC110_FIRMWARE_BANK_BYTES,
-            MYPC110_FIRMWARE_BANK_BYTES) != 0) {
-        lib_release(candidate);
-        return LIB_STATUS_UNSUPPORTED;
-    }
-    previous = firmware->bios;
-    firmware->bios = candidate;
-    x86_core_machine_signal_memory_decode_change(firmware->machine,
-        MYPC110_VIDEO_PHYSICAL_START, MYPC110_FIRMWARE_BYTES);
-    lib_release(previous);
     return LIB_STATUS_OK;
 }
 
 void mypc110_firmware_destroy(mypc110_firmware *firmware)
 {
     if (firmware == LIB_NULL) return;
-    lib_release(firmware->bios);
-    lib_release(firmware->shadow);
+    lib_release(firmware->bios_allocation);
+    lib_release(firmware->shadow_allocation);
     *firmware = (mypc110_firmware) {0};
 }
 
@@ -312,13 +286,29 @@ const x86_core_machine_firmware_provider *mypc110_firmware_provider(void)
     return &mypc110_provider;
 }
 
+/* Only SMRAM has identical private RAM for reads and writes throughout
+ * a decode epoch. Keep split shadow and Flash writes on the chipset. */
+static const lib_u8 *mypc110_firmware_span(void *owner, lib_u32 physical, lib_size bytes)
+{
+    const mypc110_firmware *firmware = owner;
+    lib_size offset;
+    lib_bool internal;
+    lib_bool flash;
+    if (bytes == 0u ||
+        bytes > MYPC110_SHADOW_BLOCK_BYTES - (physical % MYPC110_SHADOW_BLOCK_BYTES) ||
+        mypc110_firmware_decode(firmware, physical, X86_CORE_MACHINE_MEMORY_ACCESS_READ,
+            &offset, &internal, &flash) != LIB_STATUS_OK) return LIB_NULL;
+    if (internal) return firmware->shadow + offset;
+    return flash ? firmware->bios + offset : LIB_NULL;
+}
+
 lib_status mypc110_firmware_install_routes(x86_core_machine *machine,
     mypc110_firmware *firmware)
 {
     const x86_core_machine_memory_device_route routes[] = {
         {MYPC110_SMRAM_PHYSICAL_START, MYPC110_SMRAM_BYTES,
             mypc110_firmware_callbacks,
-            X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY, LIB_NULL},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY, LIB_NULL},
         {MYPC110_VIDEO_PHYSICAL_START, MYPC110_FIRMWARE_BYTES,
             mypc110_firmware_callbacks,
             X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL},
@@ -334,6 +324,8 @@ lib_status mypc110_firmware_install_routes(x86_core_machine *machine,
     if (status == LIB_STATUS_OK) {
         status = x86_core_machine_set_memory_cache_probe(machine, firmware,
             mypc110_firmware_cache_probe);
+        if (status == LIB_STATUS_OK)
+            status = x86_core_machine_set_memory_read_span(machine, firmware, mypc110_firmware_span);
         if (status != LIB_STATUS_OK)
             (void)x86_core_machine_remove_memory_device_routes(machine, firmware);
     }

@@ -1,58 +1,56 @@
+cmake_minimum_required(VERSION 3.23)
 if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-set(project_artifact_roots
-    "assets/nxvm"
-    "assets/my5160"
-    "assets/my5170"
-    "assets/mydeskpro386"
-    "assets/mypc110"
-    "assets/mynes")
-foreach(project_artifact_root IN LISTS project_artifact_roots)
-    if(NOT IS_DIRECTORY "${PROJECT_SOURCE_DIR}/${project_artifact_root}")
-        message(FATAL_ERROR "Missing product artifact root: ${project_artifact_root}")
+include("${PROJECT_SOURCE_DIR}/cmake/PublishProducts.cmake")
+
+function(product_version header output)
+    file(READ "${PROJECT_SOURCE_DIR}/${header}" text)
+    if(NOT text MATCHES "_PRODUCT_VERSION \"([0-9]+)\\.([0-9]+)\\.([0-9][0-9][0-9][0-9])\"")
+        message(FATAL_ERROR "Missing release version in ${header}")
     endif()
-endforeach()
+    set(${output} "${CMAKE_MATCH_1}_${CMAKE_MATCH_2}_${CMAKE_MATCH_3}" PARENT_SCOPE)
+endfunction()
 
-file(GLOB pc110_executables RELATIVE "${PROJECT_SOURCE_DIR}/assets/mypc110"
-    "${PROJECT_SOURCE_DIR}/assets/mypc110/*.exe")
-set(expected_pc110_executables
-    mypc110_x86.exe mypc110_x64.exe)
-list(SORT pc110_executables)
-list(SORT expected_pc110_executables)
-if(NOT pc110_executables STREQUAL expected_pc110_executables)
-    message(FATAL_ERROR "Expected exactly the MyPC110 x86 and x64 releases")
-endif()
-
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/version.h" product_version_header)
-if(NOT product_version_header MATCHES "X86_NXVM_PRODUCT_VERSION \"([0-9]+)\\.([0-9]+)\\.([0-9][0-9][0-9][0-9])\"")
-    message(FATAL_ERROR "Core Product release version is missing")
-endif()
-set(product_version "${CMAKE_MATCH_1}_${CMAKE_MATCH_2}_${CMAKE_MATCH_3}")
-foreach(app IN ITEMS my5160 my5170 mydeskpro386 nxvm)
-    file(GLOB product_executables RELATIVE "${PROJECT_SOURCE_DIR}/assets/${app}"
-        "${PROJECT_SOURCE_DIR}/assets/${app}/*.exe")
-    set(expected_executables
-        "${app}_${product_version}_x64.exe" "${app}_${product_version}_x86.exe")
-    # A hardware release has the same version and x64 PE, but a distinct
-    # suffix and VP entry point. Never accept a renamed software image.
-    if(app STREQUAL "nxvm")
-        set(native "${app}_${product_version}_whp.exe")
-        list(APPEND expected_executables "${native}")
-        set(PROJECT_ARTIFACT_PATH "${PROJECT_SOURCE_DIR}/assets/${app}/${native}")
-        set(PROJECT_ARTIFACT_ARCHITECTURE x64)
-        include("${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/verify_artifact_architecture.cmake")
-        file(STRINGS "${PROJECT_ARTIFACT_PATH}" entries REGEX "WHvRunVirtualProcessor")
-        if(NOT entries)
-            message(FATAL_ERROR "No VP entry in ${native}")
+function(verify_product app stem)
+    set(root "${PROJECT_SOURCE_DIR}/assets/${app}")
+    file(GLOB actual RELATIVE "${root}" "${root}/*.exe")
+    set(variants x86 x64)
+    if(app IN_LIST repository_whp_products)
+        list(APPEND variants whp)
+    endif()
+    set(expected "")
+    foreach(variant IN LISTS variants)
+        set(name "${stem}_${variant}.exe")
+        list(APPEND expected "${name}")
+        set(PROJECT_ARTIFACT_PATH "${root}/${name}")
+        set(PROJECT_ARTIFACT_ARCHITECTURE "${variant}")
+        if(variant STREQUAL "whp")
+            set(PROJECT_ARTIFACT_ARCHITECTURE x64)
         endif()
+        include("${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/verify_artifact_architecture.cmake")
+        file(STRINGS "${PROJECT_ARTIFACT_PATH}" entries REGEX "WHvRunVirtualProcessor" LIMIT_COUNT 1)
+        if((variant STREQUAL "whp" AND NOT entries) OR
+           (NOT variant STREQUAL "whp" AND entries))
+            message(FATAL_ERROR "Unexpected VP entry status for ${name}")
+        endif()
+    endforeach()
+    list(SORT actual)
+    list(SORT expected)
+    if(NOT actual STREQUAL expected)
+        message(FATAL_ERROR "Expected ${expected} for ${app}, found ${actual}")
     endif()
-    list(SORT product_executables)
-    list(SORT expected_executables)
-    if(NOT product_executables STREQUAL expected_executables)
-        message(FATAL_ERROR "Expected exactly the current lowercase release variants for ${app}")
-    endif()
+endfunction()
+
+product_version(src/x86-nxvm/product/version.h pc_version)
+foreach(app IN ITEMS my5160 my5170 mydeskpro386 nxvm myob300)
+    verify_product(${app} "${app}_${pc_version}")
+endforeach()
+verify_product(mypc110 mypc110)
+foreach(app IN ITEMS mynes myraidenii)
+    product_version("src/app-${app}/product/version_interface.h" version)
+    verify_product(${app} "${app}_${version}")
 endforeach()
 
 foreach(retired_artifact_root IN ITEMS "assets/binary-nxvm" "assets/binary-mynes")

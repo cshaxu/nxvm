@@ -5,7 +5,7 @@ add_library(mypc110-board STATIC pc110_audio.c pc110_cmos.c pc110_config.c pc110
     pc110_ec_mailbox.c pc110_es488.c pc110_opl2.c pc110_opl2_synthesis.c
     pc110_firmware.c pc110_font.c pc110_lpt.c pc110_pcic.c pc110_plan.c pc110_uart.c)
 target_include_directories(mypc110-board PUBLIC "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(mypc110-board PUBLIC types x86-core-machine x86-nxvm-chip-vl82c420
+target_link_libraries(mypc110-board PUBLIC types x86-core-machine-api x86-nxvm-chip-vl82c420
     x86-nxvm-machine
     x86-nxvm-board-base x86-nxvm-chip-ct-vga x86-nxvm-chip-rb5c396 x86-nxvm-chip-uart16550)
 target_link_libraries(mypc110-board PRIVATE storage audio-pcm)
@@ -14,105 +14,63 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(mypc110-board PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
-function(mypc110_add_firmware_variant variant machine_key bios_path bios_hash cmos_path cmos_hash)
-    nxvm_require_profile_asset("${bios_path}" 262144 "${bios_hash}")
-    set(font_path "${machine_key}/firmware/pc110-kanji-font.rom")
+if(COMMAND nxvm_require_manifest)
+    nxvm_require_manifest(ibm-pc110-dstn-derived)
+    set(bios_path "ibm-pc110-dstn-derived/firmware/pc110-dstn-derived-2026-07-27.rom")
+    set(font_path "ibm-pc110-dstn-derived/firmware/pc110-kanji-font.rom")
+    nxvm_require_profile_asset("${bios_path}" 262144
+        "aa2ab27a8cc4fee059238fdbd4bd869f209f5f1c3a67096fc8704ca795857121")
     nxvm_require_profile_asset("${font_path}" 1048576
         "9829fdb8281c12022dc3b77686044ed1a5213ab526ce4329f2841cd64171784c")
-    set(cmos_input LIB_NULL)
-    set(cmos_dependency)
-    if(NOT cmos_path STREQUAL "LIB_NULL")
-        nxvm_require_profile_asset("${cmos_path}" 128 "${cmos_hash}")
-        set(cmos_input "${NXVM_PROFILE_ASSETS_ROOT}/${cmos_path}")
-        set(cmos_dependency "${NXVM_PROFILE_ASSETS_ROOT}/${cmos_path}")
-    endif()
-    set(firmware_source "${CMAKE_BINARY_DIR}/generated/app-mypc110/${variant}_firmware.c")
+    set(firmware_source "${CMAKE_BINARY_DIR}/generated/app-mypc110/dstn_firmware.c")
     add_custom_command(OUTPUT "${firmware_source}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/generated/app-mypc110"
         COMMAND "${CMAKE_COMMAND}"
             "-DINPUT_BIOS_0=${NXVM_PROFILE_ASSETS_ROOT}/${bios_path}"
-            -DINPUT_BIOS_1=LIB_NULL -DINPUT_VIDEO=LIB_NULL "-DINPUT_CMOS=${cmos_input}"
+            -DINPUT_BIOS_1=LIB_NULL -DINPUT_VIDEO=LIB_NULL -DINPUT_CMOS=LIB_NULL
             "-DINPUT_FONT=${NXVM_PROFILE_ASSETS_ROOT}/${font_path}"
             "-DOUTPUT=${firmware_source}"
             -P "${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/embed_firmware.cmake"
         DEPENDS
             "${NXVM_PROFILE_ASSETS_ROOT}/${bios_path}"
             "${NXVM_PROFILE_ASSETS_ROOT}/${font_path}"
-            ${cmos_dependency}
             "${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/embed_firmware.cmake"
-        COMMENT "Embedding validated MyPC110 ${variant} firmware"
+        COMMENT "Embedding validated MyPC110 DSTN firmware"
         VERBATIM)
-    add_library(mypc110-real-firmware-${variant} STATIC EXCLUDE_FROM_ALL
-        "${firmware_source}")
-    target_link_libraries(mypc110-real-firmware-${variant} PRIVATE types)
-    target_include_directories(mypc110-real-firmware-${variant} PRIVATE "${CMAKE_SOURCE_DIR}/src")
+    add_library(mypc110-real-firmware-dstn STATIC "${firmware_source}")
+    target_link_libraries(mypc110-real-firmware-dstn PRIVATE types)
+    target_include_directories(mypc110-real-firmware-dstn PRIVATE "${CMAKE_SOURCE_DIR}/src")
 
-endfunction()
-
-if(COMMAND nxvm_require_manifest)
-    nxvm_require_manifest(ibm-pc110-tft)
-    nxvm_require_manifest(ibm-pc110-dstn-derived)
-    mypc110_add_firmware_variant(tft "ibm-pc110-tft"
-        "ibm-pc110-tft/firmware/pc110-tft-bios-1995-09-19.rom"
-        "232101c88466f311bcc32fbc215a4d7569f695ce19f9c07ca67ce2aee5232312"
-        "ibm-pc110-tft/cmos/pc110-tft-live-2026-07-02.cmos"
-        "87275449615d5027094e7e7491aa88a8fdba4a876dede0eaada75ecf08940509")
-    mypc110_add_firmware_variant(dstn "ibm-pc110-dstn-derived"
-        "ibm-pc110-dstn-derived/firmware/pc110-dstn-derived-2026-07-27.rom"
-        "aa2ab27a8cc4fee059238fdbd4bd869f209f5f1c3a67096fc8704ca795857121"
-        LIB_NULL "")
-
-    # Build the same validated inputs under distinct App-owned symbols so one
-    # product can select either image without importing or duplicating ROMs.
-    # The shared Kanji font is embedded once by the DSTN asset view.
-    set(selectable_tft "${CMAKE_BINARY_DIR}/generated/app-mypc110/selectable_tft_firmware.c")
-    add_custom_command(OUTPUT "${selectable_tft}"
-        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/generated/app-mypc110"
-        COMMAND "${CMAKE_COMMAND}"
-            "-DINPUT_BIOS_0=${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-tft/firmware/pc110-tft-bios-1995-09-19.rom"
-            -DINPUT_BIOS_1=LIB_NULL -DINPUT_VIDEO=LIB_NULL
-            "-DINPUT_CMOS=${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-tft/cmos/pc110-tft-live-2026-07-02.cmos"
-            -DINPUT_FONT=LIB_NULL "-DOUTPUT=${selectable_tft}"
-            -P "${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/embed_firmware.cmake"
-        DEPENDS
-            "${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-tft/firmware/pc110-tft-bios-1995-09-19.rom"
-            "${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-tft/cmos/pc110-tft-live-2026-07-02.cmos"
-            "${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/embed_firmware.cmake"
-        VERBATIM)
-    foreach(variant IN ITEMS tft dstn)
-        if(variant STREQUAL "tft")
-            set(selectable_source "${selectable_tft}")
-        else()
-            set(selectable_source "${CMAKE_BINARY_DIR}/generated/app-mypc110/dstn_firmware.c")
-        endif()
-        add_library(mypc110-selectable-firmware-${variant} OBJECT
-            "${selectable_source}")
-        target_include_directories(mypc110-selectable-firmware-${variant} PRIVATE
-            "${CMAKE_SOURCE_DIR}/src")
-        target_link_libraries(mypc110-selectable-firmware-${variant} PRIVATE types)
-        target_compile_definitions(mypc110-selectable-firmware-${variant} PRIVATE
-            vm_app_firmware=mypc110_${variant}_firmware)
-    endforeach()
-    add_library(mypc110-selectable-firmware STATIC
-        $<TARGET_OBJECTS:mypc110-selectable-firmware-tft>
-        $<TARGET_OBJECTS:mypc110-selectable-firmware-dstn>)
-    add_library(mypc110-product STATIC product_binding.c product_vdisplay.c product_card.c)
+    add_library(mypc110-product STATIC product_binding.c product_card.c)
     target_include_directories(mypc110-product PUBLIC "${CMAKE_SOURCE_DIR}/src"
         "${CMAKE_BINARY_DIR}/generated")
-    target_compile_definitions(mypc110-product PRIVATE
-        MYPC110_MACHINE_KEY="ibm-pc110"
-        MYPC110_CMOS_NAME="mypc110-dstn.cmos")
+    target_compile_definitions(mypc110-product PRIVATE MYPC110_MACHINE_KEY="ibm-pc110")
+    add_library(mypc110-model-cmos STATIC model_cmos.c)
+    target_link_libraries(mypc110-model-cmos PRIVATE types)
+    target_link_libraries(mypc110-product INTERFACE
+        "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>>>:mypc110-model-cmos>")
     target_link_libraries(mypc110-product PUBLIC mypc110-board x86-nxvm-product
-        mypc110-selectable-firmware)
+        mypc110-real-firmware-dstn)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(mypc110-product PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_compile_options(mypc110-model-cmos PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
     set(artifact_name "mypc110_${PROJECT_ARTIFACT_ARCHITECTURE}.exe")
-    ibmpc_add_product(mypc110 "${CMAKE_CURRENT_SOURCE_DIR}/main.c"
+    nxvm_product_request(mypc110-product)
+    add_library(mypc110-entry OBJECT main.c)
+    target_link_libraries(mypc110-entry PRIVATE mypc110-product)
+    target_compile_definitions(mypc110-entry PRIVATE MYPC110_PRODUCT_NAME="MyPC110")
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(mypc110-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    ibmpc_add_product(mypc110 "$<TARGET_OBJECTS:mypc110-entry>"
         "${PROJECT_ARTIFACT_ARCHITECTURE}" mypc110-product)
-    target_compile_definitions(mypc110 PRIVATE MYPC110_PRODUCT_NAME="MyPC110")
+    if(REPOSITORY_BUILD_WHP)
+        ibmpc_add_product(mypc110-whp "$<TARGET_OBJECTS:mypc110-entry>"
+            x64 mypc110-product)
+        nxvm_select_service(mypc110-whp mypc110-product-service host_service.c)
+    endif()
     set_target_properties(mypc110 PROPERTIES MYPC110_ARTIFACT_NAME "${artifact_name}"
-        MYPC110_DSTN_BIOS_PATH "${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-dstn-derived/firmware/pc110-dstn-derived-2026-07-27.rom"
-        MYPC110_TFT_BIOS_PATH "${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-tft/firmware/pc110-tft-bios-1995-09-19.rom"
-        MYPC110_FONT_PATH "${NXVM_PROFILE_ASSETS_ROOT}/ibm-pc110-dstn-derived/firmware/pc110-kanji-font.rom")
+        MYPC110_DSTN_BIOS_PATH "${NXVM_PROFILE_ASSETS_ROOT}/${bios_path}"
+        MYPC110_FONT_PATH "${NXVM_PROFILE_ASSETS_ROOT}/${font_path}")
 endif()

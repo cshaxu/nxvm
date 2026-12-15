@@ -147,6 +147,13 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
             information.memory_bytes < (1u << 20) ? "KB" : "MB",
             (lib_u32)information.floppy_image_bytes,
             information.floppy_media_inserted ? "inserted" : "not inserted");
+        if (information.strict_data_reload)
+            x86_nxvm_product_extension_append(out,
+                "Data segments:     Strict reload (no zero-descriptor substitution)\r\n");
+        if (information.service_poll_ticks)
+            x86_nxvm_product_extension_append(out,
+                "Repeated input:    %u ticks per poll, up to %u ms deferred\r\n",
+                information.service_poll_ticks, X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS);
         if (information.fixed_disk_present)
             x86_nxvm_product_extension_append(out,
                 "Hard Disk Drive:   %u cylinders, %u bytes, %s\r\n",

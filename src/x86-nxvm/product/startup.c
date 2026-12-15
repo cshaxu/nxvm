@@ -9,9 +9,15 @@
 /* The run-scoped NXVM descriptor owns the real machine. The PC shell only
  * borrows it for lifetime callbacks and extension configuration. Driver
  * callbacks retain their original machine context. */
+typedef struct x86_nxvm_product_lifetime {
+    x86_nxvm_product_machine machine;
+    lib_bool destroy_failed;
+} x86_nxvm_product_lifetime;
+
 static lib_status x86_nxvm_product_bind_composed(void *opaque, emulator_machine *emulator)
 {
-    x86_nxvm_product_machine *machine = opaque;
+    x86_nxvm_product_lifetime *lifetime = opaque;
+    x86_nxvm_product_machine *machine = &lifetime->machine;
     lib_status status = machine->composition.bind(machine->composition.machine, emulator);
     if (status == LIB_STATUS_OK && emulator != LIB_NULL)
         machine->configuration_save_ready = LIB_TRUE;
@@ -20,13 +26,20 @@ static lib_status x86_nxvm_product_bind_composed(void *opaque, emulator_machine 
 
 static lib_status x86_nxvm_product_destroy_composed(void *opaque)
 {
-    x86_nxvm_product_machine *machine = opaque;
+    x86_nxvm_product_lifetime *lifetime = opaque;
+    x86_nxvm_product_machine *machine = &lifetime->machine;
     const x86_nxvm_product_machine_binding *binding = machine->context;
     lib_status status = LIB_STATUS_OK;
     if (machine->configuration_save_ready && binding->save_configuration != LIB_NULL)
         status = binding->save_configuration(binding->context, machine->composition.machine);
     if (status != LIB_STATUS_OK) return status;
     machine->configuration_save_ready = LIB_FALSE;
+    status = machine->composition.destroy(machine->composition.machine);
+    if (status == LIB_STATUS_OK) return status;
+
+    /* The shell calls destroy once. Retry only the retained owner, so the
+     * shell can free its own storage on recovery. Keep the exit failure. */
+    lifetime->destroy_failed = LIB_TRUE;
     return machine->composition.destroy(machine->composition.machine);
 }
 
@@ -38,7 +51,7 @@ static lib_status x86_nxvm_product_configure_extensions(emulator_product_machine
 
     if (machine == LIB_NULL || machine->machine == LIB_NULL || extensions == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    product = machine->machine;
+    product = &((x86_nxvm_product_lifetime *)machine->machine)->machine;
     binding = product->context;
     if (binding == LIB_NULL) return LIB_STATUS_INVALID_STATE;
     if (binding->configure_extensions != LIB_NULL)
@@ -88,27 +101,29 @@ lib_i32 x86_nxvm_product_run(const char *name, const char *ini_name,
 {
     x86_nxvm_product_request request = {0};
     x86_ibmpc_product_definition definition = {0};
-    x86_nxvm_product_machine machine = {0};
+    x86_nxvm_product_lifetime lifetime = {0};
+    lib_i32 result;
     char banner[256];
     lib_i32 written;
 
     if (name == LIB_NULL || binding == LIB_NULL ||
         x86_nxvm_product_ini_load_request(ini_name, &request) != LIB_STATUS_OK ||
         x86_nxvm_product_configure_ui(&request, &definition.ui) != LIB_STATUS_OK ||
-        x86_nxvm_product_compose_machine(binding, &request, &machine) != LIB_STATUS_OK)
+        x86_nxvm_product_compose_machine(binding, &request, &lifetime.machine) != LIB_STATUS_OK)
         return 1;
     written = lib_c_snprintf(banner, sizeof(banner), "%s [%s]\n%s", name,
         X86_NXVM_PRODUCT_VERSION, X86_NXVM_PRODUCT_COPYRIGHT);
     if (written < 0 || (lib_size)written >= sizeof(banner)) {
-        (void)machine.composition.destroy(machine.composition.machine);
+        (void)x86_nxvm_product_destroy_composed(&lifetime);
         return 1;
     }
-    definition.machine = machine.composition;
-    definition.machine.machine = &machine;
+    definition.machine = lifetime.machine.composition;
+    definition.machine.machine = &lifetime;
     definition.machine.bind = x86_nxvm_product_bind_composed;
     definition.machine.destroy = x86_nxvm_product_destroy_composed;
     definition.name = name;
     definition.banner = banner;
     definition.configure_extensions = x86_nxvm_product_configure_extensions;
-    return x86_ibmpc_product_run(&definition);
+    result = x86_ibmpc_product_run(&definition);
+    return lifetime.destroy_failed ? 1 : result;
 }

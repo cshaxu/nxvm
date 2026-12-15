@@ -297,6 +297,8 @@ lib_status x86_nxvm_board_plan_apply_topology(x86_core_machine *machine,
     }
     if (topology->planar_parity_present && (status = x86_nxvm_board_configure_planar_parity(
             board, &topology->planar_parity)) != LIB_STATUS_OK) return status;
+    if (board->requires_smm_window && plan->profile_factory == LIB_NULL)
+        return LIB_STATUS_UNSUPPORTED;
     if (plan->profile_factory != LIB_NULL && (status = x86_nxvm_board_construct_profile(
             board, plan->profile_factory, plan->profile_factory_context)) != LIB_STATUS_OK)
         return status;

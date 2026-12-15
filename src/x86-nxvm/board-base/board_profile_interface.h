@@ -49,6 +49,8 @@ typedef struct x86_nxvm_board_profile_binding {
     /* Optional board-owned byte selected in place of an RTC data access.
      * Return null for the ordinary RTC. The borrow lasts only for this access. */
     lib_u8 *(*rtc_cmos_override)(void *context, lib_u8 index);
+    /* Same lifetime and plain-memory restrictions as the Machine attachment. */
+    lib_status (*smm_window)(void *context, lib_u32 base, lib_u8 **data, lib_size *bytes);
 } x86_nxvm_board_profile_binding;
 
 /* Scoped construction inputs, not a runtime board getter. Handles are
