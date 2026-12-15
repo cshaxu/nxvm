@@ -29,3 +29,16 @@ units passed on x64 (736) and x86 (730). Governance, LF, diff and P57
 comparison against 0a3df3fc1 passed. Verified origin/master and clean
 status. No executable changes or release claims. S2 consumes the leading
 notification and translation costs before production admission.
+
+## S2 isolated mechanisms
+
+Reviewed both evidence files in 54719783f and rebuilt the 24 samples
+and five counted runs from receipts. [Differential checks](../etc/evidence/t595-s2.md)
+support S3 verification of pending notification reuse (A/F) and narrow
+real-mode translation (C). Discard live readback. Leave timer lifetime
+to S6. B/D/E controls preserved the fixed workload and final output.
+All rows remain open for production qualification including G.
+The first x64 boundary selftest timed out at 60.17 s. Cause unconfirmed.
+Unmodified isolated replay passed in 22.04 s, then full Release units
+passed x64 736 and x86 730. No timeout changes. Governance, LF and
+P57 passed. Verified clean remote delivery. No source or release change.
