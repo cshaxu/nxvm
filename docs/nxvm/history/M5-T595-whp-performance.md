@@ -96,3 +96,16 @@ No shared rule changes or new product. Compared e5b5af2c0 through
 the plan revision, documentation only. No rebuild or publication due.
 Full units x64/x86 736/730, no skips. Governance, diff, LF, frozen trees
 and remote checks passed.
+
+## S7 independent layers
+
+Reviewed Shared bbb22e000 and NXVM bdaa74e9a. Compared all 640
+[raw observations](../etc/evidence/t595-s7.md) to local data and
+confirmed test-only scope against S3 production inputs. Repaired
+the omitted root test dependency in the same delivery. Standalone
+8, integration 61, dual units 736/730, strict 544/519, same-object
+ABI, 16 manifests, 19 EXE and INI hashes, P57, LF and remote passed.
+No release change. B/C show high per-transfer costs. A/F require
+deadline overrun and cancellation evidence in S10. D/E retain first
+pause and apparent idle attribution for S12. S11 owns large memory and
+split/join cases. G production checks remain binding. No owner decision.
