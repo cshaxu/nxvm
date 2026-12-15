@@ -203,16 +203,16 @@ eight frozen P57 trees. Review the following before production admission.
    check per runtime. Do not make the host bit a product selector.
 2. Shared candidate B. Exercise REP INS as well as OUTS on a real VP.
    whp_port leaves a successful operand open. whp_memory completes a prior
-   operand before reads only. A destination write through memory_transfer
-   starts another transaction while transaction_available in Base
-   machine/transaction.h requires no owner. This is a static risk, not a
-   reproduced guest failure. Test byte and word input, RAM, routed and split
+   operand before reads only. P82 reproduced the conflict between an
+   accepted port read and a second transaction for destination writeback.
+   Keep the original read owner through writeback and terminal failure.
+   Test byte and word input, RAM, routed and split
    destinations, failed writeback, partial REP, pending DMA and cancellation.
    Count data consumption, completion, destination writes, index/count,
    restart and first fault. Check the unconditional final whp_complete after
    emulation failure. Preserve exactly one accepted effect without replay
-   or premature DMA. Repair at the shared transaction or private exit owner
-   if reproduced. Do not bypass the map or relax the ownership guard.
+   or premature DMA. Do not bypass the map or relax the ownership guard.
+   See the [native regression](../etc/evidence/t594-s169-writeback.md).
 3. Shared candidate C. Test native timer overrun across PIT, DMA and IRQ
    deadlines, simultaneous host cancel and NMI, masked halt, reset during
    I/O, failed state capture and failed quiescence. Verify fault detail,

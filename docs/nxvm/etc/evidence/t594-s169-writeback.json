@@ -1,0 +1,452 @@
+{
+  "base": "9a7a8818e",
+  "manifests": {
+    "src/lib/": 127,
+    "src/emulator/": 27,
+    "src/x86-debug/": 14,
+    "src/x86-ibmpc/": 12,
+    "src/x86-core-base/": 41,
+    "src/x86-core-soft/": 23,
+    "src/x86-core-whp/": 3,
+    "src/x86-nxvm/": 165,
+    "test/lib/": 78,
+    "test/emulator/": 22,
+    "test/x86-debug/": 8,
+    "test/x86-ibmpc/": 6,
+    "test/x86-core-base/": 7,
+    "test/x86-core-soft/": 206,
+    "test/x86-core-whp/": 4,
+    "test/x86-nxvm/": 308
+  },
+  "artifacts": [
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "50536e49907ac427f4d5ff4f699d60fb51abc3c056ec941c8276bd50134f471d",
+      "revision": "0.5.0594",
+      "ini": "my5160.ini"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "dea6fc72ffe61473a00f0b52cb6c1626c6f499349dc9f8d926ec70f67a118f27",
+      "revision": "0.5.0594",
+      "ini": "my5160.ini"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "2b40d0c1b0174c89886d3ac72598d3e35b64f479b9100748d3941dc0888bb833",
+      "revision": "0.5.0594",
+      "ini": "my5170.ini"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "2f9539ff460cf56340bbd0696b520f3387385260e0032b7c63a3a6593f475ad3",
+      "revision": "0.5.0594",
+      "ini": "my5170.ini"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "b0457be7d8553a854b2f28349bd6c99276657e2df061df0a6a3685220d7acbb8",
+      "revision": "0.5.0594",
+      "ini": "mydeskpro386.ini"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "ba7bf91aa192ca26772a46a078315dd951f41ea16b1a4cb65c60fff10d19ea5b",
+      "revision": "0.5.0594",
+      "ini": "mydeskpro386.ini"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "5426ce9d108083a43e161e7e0634d8370bf96d416f6abe74721e13ef943249f4",
+      "revision": "0.0.0044",
+      "ini": "mynes.ini"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "4835dc875de649d0f0557bc805838a8092cafdf7b45fe2f366fae0509151bfc2",
+      "revision": "0.0.0044",
+      "ini": "mynes.ini"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_whp.exe",
+      "machine": 34404,
+      "backend": "unchanged P71 preview only",
+      "sha256": "11171ac75158c65a77cab56da010fe940d82bc7f290fa995fcf85234f29edb42",
+      "revision": "0.5.0594",
+      "ini": "myob300.ini"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "ae86cb727685b8718fd15ff4e5e12b5d3b20ce9a7b3938b001bc2d96d9fabb02",
+      "revision": "0.5.0594",
+      "ini": "myob300.ini"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "e495e51414c132a798f336cceaec7900f500483020188d599691e6cba40549f7",
+      "revision": "0.5.0594",
+      "ini": "myob300.ini"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "dd9b88eceb0484a75658f2ff157c4353588e2ccfce30209071afe232232d265e",
+      "revision": "0.5.0594",
+      "ini": "mypc110.ini"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "3d39d705fabfc5a56d80b0d9e356959e021e751a07709711bd174f5f6238f740",
+      "revision": "0.5.0594",
+      "ini": "mypc110.ini"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "b3e9e893a209d999be6f7c2f6f9e831a82d68c14ec4d5406fc857c1613270f07",
+      "revision": "0.0.0007",
+      "ini": "myraidenii.ini"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "1fe98ad1d025e81a5d7d8d42098b58cda7e53d430e8ce6d8e195c992002e919e",
+      "revision": "0.0.0007",
+      "ini": "myraidenii.ini"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "2df0b850341707fe38be4c4e7afba675935fbac544576cb4b2cf2a563913ff42",
+      "revision": "0.5.0594",
+      "ini": "nxvm.ini"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0594_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "dff538f32bd2f858cb5ad7cf602ffffddfb0040be1747cf72ef62b577db83621",
+      "revision": "0.5.0594",
+      "ini": "nxvm.ini"
+    }
+  ],
+  "reports": {
+    "publish": {
+      "name": "publish",
+      "rc": 0,
+      "elapsed": 674.12,
+      "sha256": "bb933629cca587f5ae238bc07db6fd77252554071ae8027c5e6c0575f6f44965",
+      "args": [
+        "cmake",
+        "-DPRODUCT=all",
+        "-P",
+        "cmake/BuildProducts.cmake"
+      ]
+    },
+    "x64-build": {
+      "name": "x64-build",
+      "rc": 0,
+      "elapsed": 188.41,
+      "sha256": "0ab93f9e3034c352aec9d57b48ab72b5db95a0fcc06d64c33b6d5e3ceeae3abe",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x64-release",
+        "--target",
+        "build-unit-tests",
+        "build-integration-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    "x64-unit": {
+      "name": "x64-unit",
+      "rc": 0,
+      "elapsed": 347.89,
+      "sha256": "968dd0f43522a6a21b0c4d23f17c6c172b8de8865d80dffe274d9385c294ce6f",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure",
+        "--output-junit",
+        "build/t594-s169-machine/p82-x64-unit.xml",
+        "--no-tests=error"
+      ],
+      "total": 735,
+      "bad": [],
+      "junit": "ffe6a9d89308370e4d4c3b7d69ddcfc8db29d97f4c8a9a2398ec4a8fc32439a8"
+    },
+    "x86-build": {
+      "name": "x86-build",
+      "rc": 0,
+      "elapsed": 154.12,
+      "sha256": "f327ed44c0c941c4d1e705f9597f060992e50718ddf9405708d14de6cc508c09",
+      "args": [
+        "cmake",
+        "--build",
+        "build/.ninja/gcc-x86-release",
+        "--target",
+        "build-unit-tests",
+        "verify-current-specialized-gates",
+        "--parallel",
+        "8"
+      ]
+    },
+    "x86-unit": {
+      "name": "x86-unit",
+      "rc": 0,
+      "elapsed": 186.85,
+      "sha256": "8a2d694af158784da739a4236354dfac8be09f6fdba1e3118fdd9f1d61705924",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x86-release",
+        "-L",
+        "^unit$",
+        "--parallel",
+        "8",
+        "--output-on-failure",
+        "--output-junit",
+        "build/t594-s169-machine/p82-x86-unit.xml",
+        "--no-tests=error"
+      ],
+      "total": 730,
+      "bad": [],
+      "junit": "46c9d739143928b308b94c13eafa93949189489b6e8f6f9416dca47b99385e83"
+    },
+    "x64-integration": {
+      "name": "x64-integration",
+      "rc": 0,
+      "elapsed": 153.75,
+      "sha256": "d69a7621ae72ec1d24ee73fe9fef3214442e3ca302a812d6da215e932874b91f",
+      "args": [
+        "ctest",
+        "--test-dir",
+        "build/.ninja/gcc-x64-release",
+        "-L",
+        "^integration$",
+        "--parallel",
+        "1",
+        "--output-on-failure",
+        "--output-junit",
+        "build/t594-s169-machine/p82-x64-integration.xml",
+        "--no-tests=error"
+      ],
+      "total": 52,
+      "bad": [],
+      "junit": "0ade03f0f98f74f9e7bbd0e3b3d5c865ae69ea87aecfbee4dc5d45330bbb5417"
+    },
+    "x64-extra": {
+      "name": "x64-extra",
+      "rc": 0,
+      "elapsed": 29.85,
+      "sha256": "6b98e8d7d54837e41238e6d19a3d03592f66c73f48f09f87b9ea06c26f7f44c4",
+      "args": [
+        "cmake",
+        "--build",
+        "build\\.ninja\\gcc-x64-release",
+        "--parallel",
+        "8",
+        "--target",
+        "myraidenii-selected-set-startup-probe",
+        "myraidenii-selected-set-product-console-smoke"
+      ]
+    },
+    "x64-startup": {
+      "name": "x64-startup",
+      "rc": 0,
+      "elapsed": 2.79,
+      "sha256": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+      "args": [
+        "node",
+        "tools/myraidenii/selected_set_startup_probe.js",
+        "--inventory",
+        "docs/myraidenii/etc/evidence/t1-s1-rom-inventory.json",
+        "--archive",
+        "../nxvm-assets/media-myraidenii/raiden2.zip",
+        "--temporary-root",
+        "build\\t594-s169-machine",
+        "--probe",
+        "build\\.ninja\\gcc-x64-release\\test\\app-myraidenii\\integration\\myraidenii-selected-set-startup-probe.exe"
+      ]
+    },
+    "x64-console": {
+      "name": "x64-console",
+      "rc": 0,
+      "elapsed": 2.62,
+      "sha256": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+      "args": [
+        "node",
+        "tools/myraidenii/selected_set_startup_probe.js",
+        "--inventory",
+        "docs/myraidenii/etc/evidence/t1-s1-rom-inventory.json",
+        "--archive",
+        "../nxvm-assets/media-myraidenii/raiden2.zip",
+        "--temporary-root",
+        "build\\t594-s169-machine",
+        "--product",
+        "assets\\myraidenii\\myraidenii_0_0_0007_x64.exe",
+        "--product-smoke",
+        "build\\.ninja\\gcc-x64-release\\test\\app-myraidenii\\integration\\myraidenii-selected-set-product-console-smoke.exe"
+      ]
+    },
+    "x64-base": {
+      "tests": 10,
+      "sha256": "ed9b19d96a242bdb97c1a6096d90767db5fe2aac3c21a9ad68c015d1cd1e48b9"
+    },
+    "x64-soft": {
+      "tests": 193,
+      "sha256": "66dd065a10f52f30c024a0e0ef48410bc5ffe42ddca66f7ed67584d163e9606e"
+    },
+    "x64-whp": {
+      "tests": 5,
+      "sha256": "3a8d716059658887620f804bc3191b3118d67fa0ccd8321e8e92a18aad376414"
+    },
+    "x64-media": {
+      "tests": 222,
+      "sha256": "433f2a17845b9d140e28e27c8bfa8e2d80cb1f63ad10f2f35ce32fca322e961a"
+    },
+    "x86-extra": {
+      "name": "x86-extra",
+      "rc": 0,
+      "elapsed": 32.49,
+      "sha256": "aecd9278fa0a876d50176924655bede4b4f39a0db27b6da77987c48e82fe6e32",
+      "args": [
+        "cmake",
+        "--build",
+        "build\\.ninja\\gcc-x86-release",
+        "--parallel",
+        "8",
+        "--target",
+        "myraidenii-selected-set-startup-probe",
+        "myraidenii-selected-set-product-console-smoke"
+      ]
+    },
+    "x86-startup": {
+      "name": "x86-startup",
+      "rc": 0,
+      "elapsed": 2.93,
+      "sha256": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+      "args": [
+        "node",
+        "tools/myraidenii/selected_set_startup_probe.js",
+        "--inventory",
+        "docs/myraidenii/etc/evidence/t1-s1-rom-inventory.json",
+        "--archive",
+        "../nxvm-assets/media-myraidenii/raiden2.zip",
+        "--temporary-root",
+        "build\\t594-s169-machine",
+        "--probe",
+        "build\\.ninja\\gcc-x86-release\\test\\app-myraidenii\\integration\\myraidenii-selected-set-startup-probe.exe"
+      ]
+    },
+    "x86-console": {
+      "name": "x86-console",
+      "rc": 0,
+      "elapsed": 2.22,
+      "sha256": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+      "args": [
+        "node",
+        "tools/myraidenii/selected_set_startup_probe.js",
+        "--inventory",
+        "docs/myraidenii/etc/evidence/t1-s1-rom-inventory.json",
+        "--archive",
+        "../nxvm-assets/media-myraidenii/raiden2.zip",
+        "--temporary-root",
+        "build\\t594-s169-machine",
+        "--product",
+        "assets\\myraidenii\\myraidenii_0_0_0007_x86.exe",
+        "--product-smoke",
+        "build\\.ninja\\gcc-x86-release\\test\\app-myraidenii\\integration\\myraidenii-selected-set-product-console-smoke.exe"
+      ]
+    },
+    "x86-base": {
+      "tests": 10,
+      "sha256": "d3e882f077a7bbdb81377a96459d67e890ace3e04b21c68b90e39718918c684b"
+    },
+    "x86-soft": {
+      "tests": 193,
+      "sha256": "7c448eb13d8b7af74e7d92ee8f1ba43403a6972101d082954c9c788fc34e2a5c"
+    },
+    "x86-media": {
+      "tests": 222,
+      "sha256": "09ead62ec0232306af3404efba5e68600b543ff21046f838b56b351371788789"
+    },
+    "x86-pgo": {
+      "directory": "core-pgo-s169-68AAB86D8B02",
+      "sha256": "292bb3d49bbc0d1ba97c31441519e0ad4d3560e3027f199693604a83a0fd8fa4"
+    },
+    "x64-pgo": {
+      "directory": "core-pgo-s169-68AAB86D8B02",
+      "sha256": "96b5afedfc62723a2d9ed72fcb041cda453d69224d86c45e02683dcc9d0fdd46"
+    },
+    "missing-imports": {
+      "expected_rejection": true,
+      "sha256": "127230d0514c90f3bcdb7cb0ce16d452ce96734e1c0d192cac58fcc938e5731b"
+    },
+    "soft-leak": {
+      "expected_rejection": true,
+      "sha256": "d912eb7776023b243b4e2bcef68817ee96235a54565306c982dd3793c57cc6d8"
+    },
+    "x64-missing": {
+      "expected_rejection": true,
+      "sha256": "ce8fd5f657d170b08c4a878c6e9255aa6fc3c2aa023d5d26e1f5d35c91e68559"
+    },
+    "x86-missing": {
+      "expected_rejection": true,
+      "sha256": "895871d48d623259127f173e05281649433a3e20d01307ea53e692852491814e"
+    },
+    "x64-signature": {
+      "expected_rejection": true,
+      "sha256": "cdbea75f681559aad9d3c037904b30ebca15c027e3a2373c5562c587fd68f63b"
+    },
+    "x86-signature": {
+      "expected_rejection": true,
+      "sha256": "cc8104f6f3cc32924a93402261edfd1bbd63484632380ee9fa5a49b4a52fb95a"
+    },
+    "x64-borrowed": {
+      "expected_rejection": true,
+      "sha256": "291805bbc84cf54ccf08463bdf58b755e1549edd584f8653a7a45d9c0d2e27fc"
+    },
+    "x86-borrowed": {
+      "expected_rejection": true,
+      "sha256": "3039db7ceba0fec93f466e1e03fb58867917d360505f2c227331693ac6d18290"
+    },
+    "repeated-native": {
+      "passes": 15,
+      "sha256": "6f5f49b7ed1db47177c5f17a57bb3c68f3e000cb0b710dcf483b6ad330dd6061"
+    }
+  }
+}

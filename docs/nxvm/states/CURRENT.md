@@ -7,10 +7,11 @@ T594 remains open. S168 closed. S169 active.
 | --- | --- |
 | Latest accepted S | S168 [Package split](../etc/evidence/t594-s168-packages.md). |
 | WHP delivery | [Six PC comparisons and all Core releases](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Isolated hardware probes reached default DOS and advanced My5160 and My5170 Setup via Enter. The MyOB300 WHP preview reached all eleven Main icons with matching software pixels. Its Machine adapter is experimental. Production timing and all seven hardware qualifications remain open. |
+| Common verification | [P82 through P87](../etc/evidence/t594-s169-writeback.md) cover REP input, firmware failure, session admission, capability matrices and deadline probes. No historical WHP qualification. |
 | Machine contract | P75 through P80 [Machine and Board evidence](../etc/evidence/t594-s169-contract.md). Same object links, explicit admission and native VP probes passed. Product compatibility remains open. |
 | Hardware routing | P69 through P74 [Physical write scope](../etc/evidence/t594-s169-watch.md). Standalone native VP and both Core suites passed the targeted checks. The default DOS hardware probe uses experimental timing. |
-| Qualification | P80 [Windows receipts](../etc/evidence/t594-s169-contract.json) after P74 [routing checks](../etc/evidence/t594-s169-watch.json). 1,465 units and 52 x64 integrations passed without skips. P57 frozen trees unchanged. |
-| Artifacts | 17 of 23 files present, including one unqualified preview. P77 through P79 refreshed 16 software files. P71 preview unchanged. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
+| Qualification | P87 [Windows receipts](../etc/evidence/t594-s169-writeback.json) after P80 [interface checks](../etc/evidence/t594-s169-contract.json). 1,465 units and 52 x64 integrations passed without skips. P57 frozen trees unchanged. |
+| Artifacts | 17 of 23 files present, including one unqualified preview. P84 through P86 refreshed 16 software files. P71 preview unchanged. PC 0.5.0594, MyNES 0.0.0044, MyRaidenII 0.0.0007. |
 | Performance | S105 release first DIR 1500 ms x64 and 3000 ms x86. The first free-space query reproduces the delay. One-second target remains open. |
 | Delivery | Owner grants standing approval for scoped commits and one atomic push of a complete cross-target batch. Verify remote and clean worktree. |
 
@@ -27,7 +28,7 @@ T594 remains open. S168 closed. S169 active.
 | Non-goals | No software fallback, App selection change, guest timing downgrade, x86 performance runs or early WHP product claim. |
 | Reference Baseline | eac6113fc and [S168 package evidence](../etc/evidence/t594-s168-packages.md). |
 | Planning revision | Owner authorized a documentation review after P80 on 2026-12-14. P81 [post-P80 review](../proposals/m5-x86-execution-latency.md#post-p80-architecture-review) uses 24be0a7de. Report before S170 implementation. No product change or release waiver. |
-| Common gates | [S169 prerequisites](../proposals/m5-x86-execution-latency.md#s169-common-prerequisites) cover admission, REP input writeback, failure and deadline semantics and session proof. Static risks require reproduction. |
+| Common gates | [S169 prerequisites](../proposals/m5-x86-execution-latency.md#s169-common-prerequisites) cover admission, REP input writeback, failure and deadline semantics and session proof. The REP input conflict was reproduced and fixed. The production AT policy remains unqualified. |
 | Candidate Proposal | S170 default NXVM AT and reusable production selection. S171 MyOB300 first, then four PC receivers. S172 all six paired reports. S173 MyRaidenII V30, retryable teardown and complete publication. S170 is not active. |
 | Files And ABI Surface | NXVM records, Shared Base, Soft, WHP, X86-NXVM, associated tests, manifests, consumers and build wiring. Maintain opaque Machine ownership and software behavior. Follow the [dependency-based release set](../../rules/EXECUTION.md#required-release-variants) for Shared production changes. |
 | Applicable Rules | Guide, contributing, execution, documentation, architecture, coding, roadmap and source policy. |
