@@ -4,6 +4,7 @@
 #include "x86-core-base/machine/clock_interface.h"
 #include "lib/types/win32/clock.h"
 #include "lib/types/win32/scalar.h"
+#include "lib/types/win32/sync.h"
 #include <winhvplatform.h>
 #include <winhvemulation.h>
 
@@ -26,6 +27,9 @@ struct x86_core_executor {
     lib_u16 ip;
     lib_u32 cs_base;
     PTP_TIMER timer;
+    lib_win32_srwlock timer_lock;
+    lib_u64 active_until;
+    lib_u64 armed_until;
     x86_core_machine_clock_domain service_clock;
     lib_bool observe_input_repeats;
     lib_bool previous_input;
@@ -153,6 +157,11 @@ static lib_status whp_remove_processor(x86_core_executor *executor)
 {
     executor->readiness = WHP_UNAVAILABLE;
     if (!executor->created) return LIB_STATUS_OK;
+    /* The owner has joined run. No idle callback can rearm. Drain even
+     * on a failed deletion so a retry cannot inherit a pending kick. */
+    SetThreadpoolTimer(executor->timer, LIB_NULL, 0u, 0u);
+    WaitForThreadpoolTimerCallbacks(executor->timer, LIB_TRUE);
+    executor->armed_until = 0u;
     if (FAILED(WHvDeleteVirtualProcessor(executor->partition, 0u)))
         return LIB_STATUS_IO_ERROR;
     if (executor->management.active) {
@@ -394,13 +403,41 @@ static lib_status whp_sync_parity(x86_core_executor *executor, const x86_core_re
     return LIB_STATUS_OK;
 }
 
+/* A pending wake is a chance to check the live deadline, never a
+ * cancellation token for the entry which first armed it. Hold timer_lock
+ * through cancellation so the owner cannot move on to another run. */
+static void whp_arm(x86_core_executor *executor, lib_u64 now)
+{
+    const lib_u64 frequency = executor->service_clock.denominator;
+    const lib_u64 remaining = executor->active_until - now;
+    /* Split before scaling to cover the full 32-bit microsecond range. */
+    const lib_u64 units = remaining / frequency * 10000000u +
+        (remaining % frequency * 10000000u + frequency - 1u) / frequency;
+    const lib_u64 relative = 0u - units;
+    FILETIME due = {(lib_u32)relative, (lib_u32)(relative >> 32u)};
+    executor->armed_until = executor->active_until;
+    SetThreadpoolTimer(executor->timer, &due, 0u, 0u);
+}
+
 static void CALLBACK whp_deadline(PTP_CALLBACK_INSTANCE instance, void *owner,
     PTP_TIMER timer)
 {
     x86_core_executor *executor = owner;
     (void)instance;
     (void)timer;
-    executor->timer_status = x86_core_executor_cancel(executor);
+    lib_win32_acquire_srwlock_exclusive(&executor->timer_lock);
+    executor->armed_until = 0u;
+    if (executor->active_until != 0u) {
+        lib_win32_counter now;
+        lib_win32_query_performance_counter(&now);
+        if ((lib_u64)now.QuadPart < executor->active_until) {
+            whp_arm(executor, (lib_u64)now.QuadPart);
+        } else {
+            executor->timer_status = x86_core_executor_cancel(executor);
+            executor->active_until = 0u;
+        }
+    }
+    lib_win32_release_srwlock_exclusive(&executor->timer_lock);
 }
 
 static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *plan)
@@ -432,6 +469,7 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
         if (FAILED(WHvEmulatorCreateEmulator(&callbacks, &executor->emulator)))
             return LIB_STATUS_IO_ERROR;
     }
+    executor->timer_lock = (lib_win32_srwlock)LIB_WIN32_SRWLOCK_INIT;
     executor->timer = CreateThreadpoolTimer(whp_deadline, executor, LIB_NULL);
     if (executor->timer == LIB_NULL) return LIB_STATUS_IO_ERROR;
     executor->cs_base = plan->cs_base;
@@ -554,17 +592,25 @@ static lib_status whp_interrupt(x86_core_executor *executor)
 static lib_status whp_enter(x86_core_executor *executor, lib_u32 budget_us,
     WHV_RUN_VP_EXIT_CONTEXT *event)
 {
-    const lib_u64 relative = 0u - (lib_u64)budget_us * 10u;
-    FILETIME due = {(lib_u32)relative, (lib_u32)(relative >> 32u)};
-
+    const lib_u64 duration = ((lib_u64)budget_us * executor->service_clock.denominator +
+        999999u) / 1000000u;
+    lib_win32_counter now;
+    lib_win32_acquire_srwlock_exclusive(&executor->timer_lock);
+    lib_win32_query_performance_counter(&now);
     executor->timer_status = LIB_STATUS_OK;
-    SetThreadpoolTimer(executor->timer, &due, 0u, 0u);
+    executor->active_until = (lib_u64)now.QuadPart + duration;
+    if (!executor->armed_until || executor->active_until < executor->armed_until)
+        whp_arm(executor, (lib_u64)now.QuadPart);
+    lib_win32_release_srwlock_exclusive(&executor->timer_lock);
+
     HRESULT result = WHvRunVirtualProcessor(executor->partition, 0u, event, sizeof(*event));
-    /* No callback may outlive this entry or race processor recreation. */
-    SetThreadpoolTimer(executor->timer, LIB_NULL, 0u, 0u);
-    WaitForThreadpoolTimerCallbacks(executor->timer, LIB_TRUE);
+
+    lib_win32_acquire_srwlock_exclusive(&executor->timer_lock);
+    executor->active_until = 0u;
+    const lib_status timer_status = executor->timer_status;
+    lib_win32_release_srwlock_exclusive(&executor->timer_lock);
     if (FAILED(result)) return LIB_STATUS_IO_ERROR;
-    if (executor->timer_status != LIB_STATUS_OK) return executor->timer_status;
+    if (timer_status != LIB_STATUS_OK) return timer_status;
     for (lib_size i = 0u; i < executor->count; ++i) {
         const x86_core_region *region = &executor->regions[i];
         if (region->parity_map == LIB_NULL) continue;
