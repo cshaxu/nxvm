@@ -384,6 +384,15 @@ On reset or destroy close admission, cancel or drain, join and dispose
 of stale completions before releasing mappings. Retain failed cleanup
 for retry. This is a design constraint, not an admitted queue or device.
 
+WHP keeps one timer per executor. The current QPC deadline is distinct
+from the pending wake. Serialize deadline publication, callback
+revalidation and entry retirement. Keep the lock out of guest execution.
+Disarm and drain before VP deletion, including retries. Bound service
+requests separately from actual host dispatch latency. Machine already
+handles successive exits per budget. Preserve a settlement boundary
+after every operation requiring device service. See the
+[T595 audit](../etc/evidence/t595-s13-audit.md) for scope and limits.
+
 ### PC product composition
 
 Only default NXVM, MyOB300 and DSTN MyPC110 have a WHP product path.

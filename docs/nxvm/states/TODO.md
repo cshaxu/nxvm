@@ -5,6 +5,22 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
+- [ ] **WHP exit and wait limits (`TODO(High)`).** Shared WHP and
+  X86-NXVM owners. Before claiming general full-speed service, repeat
+  [S11](../etc/evidence/t595-s11.md) scalar, MMIO and map controls and
+  [S12](../etc/evidence/t595-s12.md) idle buckets. Separate VP expiry
+  precision from deadline density. Require measurable reductions and
+  unchanged operand, DMA, IRQ, HLT, cancellation and device semantics.
+  Qualify the final ordinary ROM page separately before direct fetch.
+  No wider budgets or artificial idle without qualification.
+- [ ] **Presentation and control tails (`TODO(High)`).** NXVM Console
+  and PC110 owners. Reproduce the [S13](../etc/evidence/t595-s13.md)
+  row-zero difference and S12 delayed input removal on matched images.
+  Compare generation, cursor, publication and consumer timestamps. Test
+  OB300 pre-render waits separately. Retain original CRCs. If the public
+  observation boundary prevents attribution, submit a separate frozen
+  interface proposal with evidence before touching any P57 tree.
+
 - [ ] **Native App extension limits (`TODO(Medium)`).** Before a future
   App needs physical addresses above 32 bits, qualify end arithmetic,
   device and DMA routes, aliases and map lifetimes together. Before

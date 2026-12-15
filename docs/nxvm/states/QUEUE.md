@@ -115,6 +115,11 @@ Completed: [T591 machine composition and real ROM DOS](../history/M5-T591-S4-ob3
 Completed: [T592 OmniBook 300 product assembly and verification](../history/M5-T592-ob300-product-qualification.md).
 Stage-closed: [T593 OmniBook 300 execution and interaction performance](../history/M5-T593-ob300-performance.md).
 
+The [T595 release audit](../etc/evidence/t595-s13-audit.md) records
+the scope of the three measured improvements. Queue future work on
+execution and presentation separately using the [review ledger](TODO.md).
+Preserve the existing product order and Soft acceptance criteria.
+
 On 2026-12-15 the owner prioritized [T595 WHP performance](../proposals/m5-whp-performance.md)
 after T594. The [revised sequence](../proposals/m5-whp-performance.md#revised-sequence-after-s5)
 retains the former timer and final audits in S10 and S13. RunOS is outside
