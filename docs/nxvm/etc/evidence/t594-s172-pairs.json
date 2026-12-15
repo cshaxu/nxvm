@@ -1,0 +1,2867 @@
+{
+  "source": "6797ecee4",
+  "baseline": "3b85cac38",
+  "probe_sha256": {
+    "pair.py": "e1bdbd0f344c841402ba8f2c30caac45bbb0665bebd78dbc6ca45196f731c082",
+    "headless.py": "89b1fcdb28f85d117e22e45072a287573a40a0f0d24452d902014fd60c6889a2",
+    "stats.py": "62be34a1de50dcc9064218a6eea2605d821e9c93fd07c6c5427be8d8b02c86a4",
+    "control.py": "2e66e60f284a6034c24a5a66fba7327cb2a5e321ddc479835064dfa8eec797f1",
+    "commands.log": "98a8213ee0f4b751f2bc2aec25544cfb3497db2693a2ca02d43e5cec711174b8"
+  },
+  "series": {
+    "hplain-nxvm": {
+      "rows": [
+        {
+          "start": [
+            1797320757.8034737,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+          "name": "hplain-nxvm-0-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594-whp.exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1141.0,
+          "cpu": 1125.0,
+          "cycles": 2248361657.0,
+          "echo": 78.0,
+          "sha": "315f4893b84228a79cc672009d44dbb9c6e79e6f244018b0aaba89e19e336df0",
+          "finish": [
+            1797320761.4287283,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 0
+        },
+        {
+          "start": [
+            1797320761.4581282,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+          "name": "hplain-nxvm-0-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594.exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1312.0,
+          "cpu": 1296.875,
+          "cycles": 2591688809.0,
+          "echo": 47.0,
+          "sha": "d57fd261c72ea7baa4b39343afd8a5ee63b2f391622a1163f103479be32729c7",
+          "finish": [
+            1797320764.951267,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 0
+        },
+        {
+          "start": [
+            1797320764.9752944,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+          "name": "hplain-nxvm-1-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594.exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1328.0,
+          "cpu": 1296.875,
+          "cycles": 2630101432.0,
+          "echo": 31.0,
+          "sha": "532b37752c410c82d9db08a617a13b26148ded2273172a2158cff1398be37f85",
+          "finish": [
+            1797320768.428623,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 1
+        },
+        {
+          "start": [
+            1797320768.6171484,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+          "name": "hplain-nxvm-1-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594-whp.exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1156.0,
+          "cpu": 1187.5,
+          "cycles": 2289813985.0,
+          "echo": 15.0,
+          "sha": "b30235b60c76ddb75deb0c3e0647b201e687107eace25111484f6f1e741b4539",
+          "finish": [
+            1797320771.9287663,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 1
+        },
+        {
+          "start": [
+            1797320771.953067,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+          "name": "hplain-nxvm-2-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594-whp.exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1125.0,
+          "cpu": 1140.625,
+          "cycles": 2193324334.0,
+          "echo": 62.0,
+          "sha": "ec036c358b39d464d920d102a078a59e59a581d6f67a4561928ae1ee6b0b7dca",
+          "finish": [
+            1797320775.2020113,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 2
+        },
+        {
+          "start": [
+            1797320775.237203,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+          "name": "hplain-nxvm-2-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594.exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1359.0,
+          "cpu": 1328.125,
+          "cycles": 2661265202.0,
+          "echo": 31.0,
+          "sha": "068592be7d7fd7d0cf43c77b8d235d0bb0fa5190ccb15b48056b7609be35a7cd",
+          "finish": [
+            1797320778.7089257,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 2
+        },
+        {
+          "start": [
+            1797320778.7313802,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+          "name": "hplain-nxvm-3-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594.exe": "a4c64e06a5cd7bedaba602f81626e39a7990a223c34e0c9482eab49229fc3046",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1312.0,
+          "cpu": 1250.0,
+          "cycles": 2576650175.0,
+          "echo": 31.0,
+          "sha": "e0f76de57dc46991e7a9c68ba13b2154d08c20b9c073ce0474dd3ae18f19d9b3",
+          "finish": [
+            1797320782.2460427,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 3
+        },
+        {
+          "start": [
+            1797320782.2685242,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+          "name": "hplain-nxvm-3-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "vm-0-5-0594-whp.exe": "f039b9e48ac6d62cacc783019d83877d96416624f7b8017e84694ad61a4f7074",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1141.0,
+          "cpu": 1109.375,
+          "cycles": 2232809224.0,
+          "echo": 32.0,
+          "sha": "38f342de6a936f02d8349c4c3afe65e948ac8f397755b52e14bcd153d61c5966",
+          "finish": [
+            1797320785.5592,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 3
+        }
+      ],
+      "summary": {
+        "ms": {
+          "soft": [
+            1312.0,
+            1328.0,
+            1359.0
+          ],
+          "whp": [
+            1125.0,
+            1141.0,
+            1156.0
+          ],
+          "paired_ms": [
+            -234.0,
+            -172.0,
+            -171.0
+          ],
+          "paired_percent": [
+            -17.22,
+            -13.03,
+            -12.95
+          ]
+        },
+        "cpu": {
+          "soft": [
+            1250.0,
+            1296.875,
+            1328.125
+          ],
+          "whp": [
+            1109.375,
+            1140.625,
+            1187.5
+          ],
+          "paired_ms": [
+            -187.5,
+            -140.625,
+            -109.375
+          ],
+          "paired_percent": [
+            -14.12,
+            -11.25,
+            -8.43
+          ]
+        },
+        "echo": {
+          "soft": [
+            31.0,
+            31.0,
+            31.0
+          ],
+          "whp": [
+            15.0,
+            32.0,
+            62.0
+          ],
+          "paired_ms": [
+            -16.0,
+            1.0,
+            31.0
+          ],
+          "paired_percent": [
+            -51.61,
+            3.23,
+            100.0
+          ]
+        }
+      }
+    },
+    "hrelease-nxvm": {
+      "rows": [
+        {
+          "start": [
+            1797320785.7671418,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+          "name": "hrelease-nxvm-0-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_whp.exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1125.0,
+          "cpu": 1078.125,
+          "cycles": 2207439884.0,
+          "echo": 63.0,
+          "sha": "c23d54b0121315f4c7d98ae36041da47faf0c79bf2a59962db612990bd46ad22",
+          "finish": [
+            1797320789.1363134,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 0
+        },
+        {
+          "start": [
+            1797320789.162346,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+          "name": "hrelease-nxvm-0-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_x64.exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1313.0,
+          "cpu": 1296.875,
+          "cycles": 2589955315.0,
+          "echo": 31.0,
+          "sha": "a9bb8d9512e44f5d44f207ef887ba71e6f723e07f96ebdc7266ef2be86895d7d",
+          "finish": [
+            1797320792.631232,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 0
+        },
+        {
+          "start": [
+            1797320792.655912,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+          "name": "hrelease-nxvm-1-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_x64.exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1313.0,
+          "cpu": 1296.875,
+          "cycles": 2574757800.0,
+          "echo": 32.0,
+          "sha": "fcfb9d57c4e460bcef95691e79b2b9e78dd2edcfa3b6e2a2208d1fe3fed217fa",
+          "finish": [
+            1797320796.1194496,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 1
+        },
+        {
+          "start": [
+            1797320796.144743,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+          "name": "hrelease-nxvm-1-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_whp.exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1188.0,
+          "cpu": 1171.875,
+          "cycles": 2310774185.0,
+          "echo": 62.0,
+          "sha": "be20cab7555d3c0d5e4b7baec42cadae1bcd401076e7f47045fd04ac26afc53e",
+          "finish": [
+            1797320799.4973695,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 1
+        },
+        {
+          "start": [
+            1797320799.6860957,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+          "name": "hrelease-nxvm-2-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_whp.exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1187.0,
+          "cpu": 1187.5,
+          "cycles": 2261632877.0,
+          "echo": 62.0,
+          "sha": "0625f7b7076411045595cbe5459932ec7db27a39ed368c3dc5dcc6939bbed9ed",
+          "finish": [
+            1797320802.9878438,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 2
+        },
+        {
+          "start": [
+            1797320803.0122032,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+          "name": "hrelease-nxvm-2-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_x64.exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1297.0,
+          "cpu": 1281.25,
+          "cycles": 2531462517.0,
+          "echo": 31.0,
+          "sha": "961ed8f63095022826359fd20776e33ec6a1db42b9cb6b691e0918f69e6b4cb4",
+          "finish": [
+            1797320806.4972975,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 2
+        },
+        {
+          "start": [
+            1797320806.5204155,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+          "name": "hrelease-nxvm-3-x64",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_x64.exe": "8089b04b2c1907a05df708150eb3fcabd7eb6e13c62399a4a240a40c5fbae020",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1328.0,
+          "cpu": 1281.25,
+          "cycles": 2555751858.0,
+          "echo": 31.0,
+          "sha": "138d5866b9baca0d32c01c5043c6b103d2a51a569ef5147a4cadd7c35615155e",
+          "finish": [
+            1797320809.958482,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 3
+        },
+        {
+          "start": [
+            1797320809.9835596,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+          "name": "hrelease-nxvm-3-whp",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0594_whp.exe": "f16cafab117499dd900b83cbca49b9cffa64dff42876dc074f3f6aed56b64340",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1078.0,
+          "cpu": 1062.5,
+          "cycles": 2126381094.0,
+          "echo": 63.0,
+          "sha": "3a9dc1f283bef94f9cfb5137a14e61817caa9402c8f4fbf079d07adef4079f8c",
+          "finish": [
+            1797320813.2323143,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 3
+        }
+      ],
+      "summary": {
+        "ms": {
+          "soft": [
+            1297.0,
+            1313.0,
+            1328.0
+          ],
+          "whp": [
+            1078.0,
+            1187.0,
+            1188.0
+          ],
+          "paired_ms": [
+            -250.0,
+            -125.0,
+            -110.0
+          ],
+          "paired_percent": [
+            -18.83,
+            -9.52,
+            -8.48
+          ]
+        },
+        "cpu": {
+          "soft": [
+            1281.25,
+            1281.25,
+            1296.875
+          ],
+          "whp": [
+            1062.5,
+            1171.875,
+            1187.5
+          ],
+          "paired_ms": [
+            -218.75,
+            -125.0,
+            -93.75
+          ],
+          "paired_percent": [
+            -17.07,
+            -9.64,
+            -7.32
+          ]
+        },
+        "echo": {
+          "soft": [
+            31.0,
+            31.0,
+            32.0
+          ],
+          "whp": [
+            62.0,
+            62.0,
+            63.0
+          ],
+          "paired_ms": [
+            30.0,
+            31.0,
+            32.0
+          ],
+          "paired_percent": [
+            93.75,
+            100.0,
+            103.23
+          ]
+        }
+      }
+    },
+    "plain-myob300": {
+      "rows": [
+        {
+          "start": [
+            1797319895.4542737,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+          "name": "plain-myob300-0-whp",
+          "ms": 36070,
+          "cpu": 36140.625,
+          "sha": "b49589206191d59e9fbf4f2f9c00f41490fd43c580ee2b3764ea853d21da0461",
+          "finish": [
+            1797319933.2818475,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 0,
+          "inputs": {
+            "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 50,
+            "crc": "c5386efb",
+            "ms": 29302,
+            "cpu": 29484.375,
+            "cycles": 58983644763,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 56,
+            "crc": "302f07c5",
+            "ms": 36070,
+            "cpu": 36140.625,
+            "cycles": 72287378317,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 29302,
+          "late": 6768
+        },
+        {
+          "start": [
+            1797319933.3119638,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+          "name": "plain-myob300-0-x64",
+          "ms": 71351,
+          "cpu": 70828.125,
+          "sha": "97175884aaea72b77f7bd00ac00f9989613e6048b2d5656c2fb18a7d6b19800b",
+          "finish": [
+            1797320006.3876207,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 0,
+          "inputs": {
+            "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 59,
+            "crc": "c5386efb",
+            "ms": 54164,
+            "cpu": 53875,
+            "cycles": 106730593969,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 65,
+            "crc": "302f07c5",
+            "ms": 71351,
+            "cpu": 70828.125,
+            "cycles": 140528840775,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 54164,
+          "late": 17187
+        },
+        {
+          "start": [
+            1797320006.4241803,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+          "name": "plain-myob300-1-x64",
+          "ms": 69753,
+          "cpu": 68796.875,
+          "sha": "9364ef1740be5c1d21c3469edd9dbecdb6423512f3faf4f3609e80b7abff62a4",
+          "finish": [
+            1797320077.7893913,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 1,
+          "inputs": {
+            "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 54,
+            "crc": "c5386efb",
+            "ms": 51684,
+            "cpu": 51109.375,
+            "cycles": 102147603452,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 59,
+            "crc": "302f07c5",
+            "ms": 69753,
+            "cpu": 68796.875,
+            "cycles": 137710352672,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 51684,
+          "late": 18069
+        },
+        {
+          "start": [
+            1797320077.8201492,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+          "name": "plain-myob300-1-whp",
+          "ms": 35482,
+          "cpu": 35671.875,
+          "sha": "9662c5ba083ccb5938533dd73d7a2254104debad3c72eb464491b2ca03d1dee9",
+          "finish": [
+            1797320115.0583591,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 1,
+          "inputs": {
+            "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 51,
+            "crc": "c5386efb",
+            "ms": 29755,
+            "cpu": 29906.25,
+            "cycles": 59788906908,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 58,
+            "crc": "302f07c5",
+            "ms": 35482,
+            "cpu": 35671.875,
+            "cycles": 71246365828,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 29755,
+          "late": 5727
+        },
+        {
+          "start": [
+            1797320115.0852876,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+          "name": "plain-myob300-2-whp",
+          "ms": 35993,
+          "cpu": 35515.625,
+          "sha": "bfcfce1c9eb9529c601458a55d08d173d519e50bdacfb226e3ed42afccc16173",
+          "finish": [
+            1797320152.6465623,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 2,
+          "inputs": {
+            "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 49,
+            "crc": "c5386efb",
+            "ms": 29644,
+            "cpu": 29281.25,
+            "cycles": 58869187274,
+            "png": "d205f01d027ef3a0a2bf7a51f9c2c77dbc19421ce4bb669f2b15fa79430d347a"
+          },
+          "last": {
+            "index": 55,
+            "crc": "302f07c5",
+            "ms": 35993,
+            "cpu": 35515.625,
+            "cycles": 71430234865,
+            "png": "b94d48b920b8b096442ab1d30232a386433a85ad9b7429d5e167e05706a3d743"
+          },
+          "early": 29644,
+          "late": 6349
+        },
+        {
+          "start": [
+            1797320152.6770802,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+          "name": "plain-myob300-2-x64",
+          "ms": 57429,
+          "cpu": 57640.625,
+          "sha": "860ad3492eab590d854071cfc35e8f15c883ccd8f2e505390dfe7be5a258c395",
+          "finish": [
+            1797320211.866859,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 2,
+          "inputs": {
+            "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 53,
+            "crc": "c5386efb",
+            "ms": 43142,
+            "cpu": 43406.25,
+            "cycles": 86420093654,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 59,
+            "crc": "302f07c5",
+            "ms": 57429,
+            "cpu": 57640.625,
+            "cycles": 114878648924,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 43142,
+          "late": 14287
+        },
+        {
+          "start": [
+            1797320211.8979616,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+          "name": "plain-myob300-3-x64",
+          "ms": 75813,
+          "cpu": 74859.375,
+          "sha": "4b32a6b97926825b81f2de53177a3c6f8506095aa1c4faab0803f41b6ca20949",
+          "finish": [
+            1797320289.4129705,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 3,
+          "inputs": {
+            "exe": "d878ccc7adcf5650e61b43ba3191e49ea0974bc07dd5b376dfd4bceb6af3795f",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 56,
+            "crc": "c5386efb",
+            "ms": 55463,
+            "cpu": 54812.5,
+            "cycles": 108921719493,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 62,
+            "crc": "302f07c5",
+            "ms": 75813,
+            "cpu": 74859.375,
+            "cycles": 148656666983,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 55463,
+          "late": 20350
+        },
+        {
+          "start": [
+            1797320289.4561262,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+          "name": "plain-myob300-3-whp",
+          "ms": 34907,
+          "cpu": 35203.125,
+          "sha": "d365fb661ee86fae766763b4047343d8654cf4a39b3ed07630405a48ac6ee2be",
+          "finish": [
+            1797320326.6688783,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 3,
+          "inputs": {
+            "exe": "557f3f8fc9122a2ef98b6fa385636874238fbc9a8f404a5b533779d04f377668",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 50,
+            "crc": "8140448a",
+            "ms": 29861,
+            "cpu": 30171.875,
+            "cycles": 59985865664,
+            "png": "223514118e915744a2df080f88456011c0b83ae378a7e92b9a32b8690958a2a8"
+          },
+          "last": {
+            "index": 54,
+            "crc": "302f07c5",
+            "ms": 34907,
+            "cpu": 35203.125,
+            "cycles": 70058793633,
+            "png": "b94d48b920b8b096442ab1d30232a386433a85ad9b7429d5e167e05706a3d743"
+          },
+          "early": 29861,
+          "late": 5046
+        }
+      ],
+      "summary": {
+        "ms": {
+          "soft": [
+            57429,
+            69753,
+            75813
+          ],
+          "whp": [
+            34907,
+            35482,
+            35993
+          ],
+          "paired_ms": [
+            -40906,
+            -34271,
+            -21436
+          ],
+          "paired_percent": [
+            -53.96,
+            -49.13,
+            -37.33
+          ]
+        },
+        "cpu": {
+          "soft": [
+            57640.625,
+            68796.875,
+            74859.375
+          ],
+          "whp": [
+            35203.125,
+            35515.625,
+            35671.875
+          ],
+          "paired_ms": [
+            -39656.25,
+            -33125.0,
+            -22125.0
+          ],
+          "paired_percent": [
+            -52.97,
+            -48.15,
+            -38.38
+          ]
+        },
+        "early": {
+          "soft": [
+            43142,
+            51684,
+            55463
+          ],
+          "whp": [
+            29644,
+            29755,
+            29861
+          ],
+          "paired_ms": [
+            -25602,
+            -21929,
+            -13498
+          ],
+          "paired_percent": [
+            -46.16,
+            -42.43,
+            -31.29
+          ]
+        },
+        "late": {
+          "soft": [
+            14287,
+            18069,
+            20350
+          ],
+          "whp": [
+            5046,
+            5727,
+            6349
+          ],
+          "paired_ms": [
+            -15304,
+            -12342,
+            -7938
+          ],
+          "paired_percent": [
+            -75.2,
+            -68.3,
+            -55.56
+          ]
+        }
+      }
+    },
+    "release-myob300": {
+      "rows": [
+        {
+          "start": [
+            1797320813.4300709,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+          "name": "release-myob300-0-whp",
+          "ms": 35459,
+          "cpu": 35531.25,
+          "sha": "6bd833581fe76613be958f8d4bd2071f22e28e2822f7c6b1d971924ce9740bc2",
+          "finish": [
+            1797320851.034519,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 0,
+          "inputs": {
+            "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 53,
+            "crc": "c5386efb",
+            "ms": 30006,
+            "cpu": 30078.125,
+            "cycles": 60053559613,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 59,
+            "crc": "302f07c5",
+            "ms": 35459,
+            "cpu": 35531.25,
+            "cycles": 70984260778,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 30006,
+          "late": 5453
+        },
+        {
+          "start": [
+            1797320851.0679042,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+          "name": "release-myob300-0-x64",
+          "ms": 59583,
+          "cpu": 58515.625,
+          "sha": "f50505b42daa1ccdd5108fa1435d61317bfed7c4f995e5b91dc3f5260bf70d32",
+          "finish": [
+            1797320912.656284,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 0,
+          "inputs": {
+            "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 48,
+            "crc": "c5386efb",
+            "ms": 43923,
+            "cpu": 43265.625,
+            "cycles": 86639375868,
+            "png": "d205f01d027ef3a0a2bf7a51f9c2c77dbc19421ce4bb669f2b15fa79430d347a"
+          },
+          "last": {
+            "index": 54,
+            "crc": "302f07c5",
+            "ms": 59583,
+            "cpu": 58515.625,
+            "cycles": 117095753024,
+            "png": "b94d48b920b8b096442ab1d30232a386433a85ad9b7429d5e167e05706a3d743"
+          },
+          "early": 43923,
+          "late": 15660
+        },
+        {
+          "start": [
+            1797320912.6938448,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+          "name": "release-myob300-1-x64",
+          "ms": 60455,
+          "cpu": 60093.75,
+          "sha": "a2754412f6bd87c0b1f392f7c99eff622ede2d71457951afbadd546e43a490ea",
+          "finish": [
+            1797320975.1843758,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 1,
+          "inputs": {
+            "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 54,
+            "crc": "c5386efb",
+            "ms": 45909,
+            "cpu": 45640.625,
+            "cycles": 90893174249,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 59,
+            "crc": "302f07c5",
+            "ms": 60455,
+            "cpu": 60093.75,
+            "cycles": 119769278500,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 45909,
+          "late": 14546
+        },
+        {
+          "start": [
+            1797320975.227095,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+          "name": "release-myob300-1-whp",
+          "ms": 37661,
+          "cpu": 37421.875,
+          "sha": "61c0b7303cd574db887bc1aabc3aae927d565294e21eca07497901e89a9ef743",
+          "finish": [
+            1797321015.008585,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 1,
+          "inputs": {
+            "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 51,
+            "crc": "c5386efb",
+            "ms": 30441,
+            "cpu": 30375,
+            "cycles": 60814558854,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 57,
+            "crc": "302f07c5",
+            "ms": 37661,
+            "cpu": 37421.875,
+            "cycles": 74986940062,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 30441,
+          "late": 7220
+        },
+        {
+          "start": [
+            1797321015.0440202,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+          "name": "release-myob300-2-whp",
+          "ms": 41346,
+          "cpu": 40562.5,
+          "sha": "2557ece1325a33b94ef30fd87fa8a02203c12a207308135b0749ee7d79ca30c0",
+          "finish": [
+            1797321058.7141116,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 2,
+          "inputs": {
+            "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 57,
+            "crc": "c5386efb",
+            "ms": 34710,
+            "cpu": 34031.25,
+            "cycles": 67839217965,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 63,
+            "crc": "302f07c5",
+            "ms": 41346,
+            "cpu": 40562.5,
+            "cycles": 80894197107,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 34710,
+          "late": 6636
+        },
+        {
+          "start": [
+            1797321058.7451985,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+          "name": "release-myob300-2-x64",
+          "ms": 68273,
+          "cpu": 67093.75,
+          "sha": "43ecc66e18b8ec490f75d4e335c955fb69c02fb2c64b5821574ead3f0278908b",
+          "finish": [
+            1797321129.1118612,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 2,
+          "inputs": {
+            "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 57,
+            "crc": "c5386efb",
+            "ms": 50838,
+            "cpu": 49984.375,
+            "cycles": 100068181164,
+            "png": "d205f01d027ef3a0a2bf7a51f9c2c77dbc19421ce4bb669f2b15fa79430d347a"
+          },
+          "last": {
+            "index": 63,
+            "crc": "302f07c5",
+            "ms": 68273,
+            "cpu": 67093.75,
+            "cycles": 134269630602,
+            "png": "b94d48b920b8b096442ab1d30232a386433a85ad9b7429d5e167e05706a3d743"
+          },
+          "early": 50838,
+          "late": 17435
+        },
+        {
+          "start": [
+            1797321129.147557,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+          "name": "release-myob300-3-x64",
+          "ms": 73298,
+          "cpu": 71703.125,
+          "sha": "f54b2d88264b01f71764dfbb0b6c8bb3f9bf0b69aa714fdca4ca5f695b04a6e2",
+          "finish": [
+            1797321205.1511645,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 3,
+          "inputs": {
+            "exe": "cb58c03a753622452678500686989dba1d035999c651f15ba2bcdcb092d8fd29",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 60,
+            "crc": "c5386efb",
+            "ms": 55707,
+            "cpu": 54468.75,
+            "cycles": 108689181308,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 67,
+            "crc": "302f07c5",
+            "ms": 73298,
+            "cpu": 71703.125,
+            "cycles": 142804110653,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 55707,
+          "late": 17591
+        },
+        {
+          "start": [
+            1797321205.187424,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+          "name": "release-myob300-3-whp",
+          "ms": 41750,
+          "cpu": 41359.375,
+          "sha": "8fb743855e9f728dce170eed548c6c41735d7245aecfbd132e5d9c58a8381a9f",
+          "finish": [
+            1797321249.078926,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 3,
+          "inputs": {
+            "exe": "b5a17df843c285ce2f8fe72340d02675b78c84dd0a6396b2f24f6d9a2cb9036d",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          },
+          "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+          "native": "8d5dff26dbfc847009072e127c8a2e643602f863c4ad0fdf5cdf25cb53614875",
+          "first": {
+            "index": 59,
+            "crc": "c5386efb",
+            "ms": 34327,
+            "cpu": 34015.625,
+            "cycles": 67876852288,
+            "png": "810bcc39b35daabca942476a4addfdaf94e37c47dddf72eaa0d64bccece12086"
+          },
+          "last": {
+            "index": 66,
+            "crc": "302f07c5",
+            "ms": 41750,
+            "cpu": 41359.375,
+            "cycles": 82459690989,
+            "png": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5"
+          },
+          "early": 34327,
+          "late": 7423
+        }
+      ],
+      "summary": {
+        "ms": {
+          "soft": [
+            60455,
+            68273,
+            73298
+          ],
+          "whp": [
+            37661,
+            41346,
+            41750
+          ],
+          "paired_ms": [
+            -31548,
+            -26927,
+            -22794
+          ],
+          "paired_percent": [
+            -43.04,
+            -39.44,
+            -37.7
+          ]
+        },
+        "cpu": {
+          "soft": [
+            60093.75,
+            67093.75,
+            71703.125
+          ],
+          "whp": [
+            37421.875,
+            40562.5,
+            41359.375
+          ],
+          "paired_ms": [
+            -30343.75,
+            -26531.25,
+            -22671.875
+          ],
+          "paired_percent": [
+            -42.32,
+            -39.54,
+            -37.73
+          ]
+        },
+        "early": {
+          "soft": [
+            45909,
+            50838,
+            55707
+          ],
+          "whp": [
+            30441,
+            34327,
+            34710
+          ],
+          "paired_ms": [
+            -21380,
+            -16128,
+            -15468
+          ],
+          "paired_percent": [
+            -38.38,
+            -33.69,
+            -31.72
+          ]
+        },
+        "late": {
+          "soft": [
+            14546,
+            17435,
+            17591
+          ],
+          "whp": [
+            6636,
+            7220,
+            7423
+          ],
+          "paired_ms": [
+            -10799,
+            -10168,
+            -7326
+          ],
+          "paired_percent": [
+            -61.94,
+            -57.8,
+            -50.36
+          ]
+        }
+      }
+    },
+    "plain-mypc110": {
+      "rows": [
+        {
+          "start": [
+            1797320326.702985,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+          "name": "plain-mypc110-0-whp",
+          "ms": 33165,
+          "cpu": 33328.125,
+          "sha": "9bcc19b7cabfcf2a8ff710a6710857bdf28f62734c5ca85032826026effa0489",
+          "finish": [
+            1797320364.3441741,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 0,
+          "inputs": {
+            "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 17,
+            "crc": "f6f9c88f",
+            "ms": 26582,
+            "cpu": 26781.25,
+            "cycles": 53287710562,
+            "png": "a5bb2471597595763ebef88a7a0fa96501a4af5160927a58b9294018f4f59125"
+          },
+          "last": {
+            "index": 25,
+            "crc": "68a22286",
+            "ms": 33165,
+            "cpu": 33328.125,
+            "cycles": 66405025165,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 26582,
+          "late": 6583
+        },
+        {
+          "start": [
+            1797320364.3861668,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+          "name": "plain-mypc110-0-x64",
+          "ms": 48160,
+          "cpu": 47859.375,
+          "sha": "ac9b6467c3c11d6815582a79f63678e9649d9640700555ccbc44be9b36d7cd5a",
+          "finish": [
+            1797320417.088993,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 0,
+          "inputs": {
+            "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 48,
+            "crc": "67ceedb2",
+            "ms": 25466,
+            "cpu": 25312.5,
+            "cycles": 50523738800,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 73,
+            "crc": "68a22286",
+            "ms": 48160,
+            "cpu": 47859.375,
+            "cycles": 95189346219,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 25466,
+          "late": 22694
+        },
+        {
+          "start": [
+            1797320417.1397405,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+          "name": "plain-mypc110-1-x64",
+          "ms": 49120,
+          "cpu": 46000,
+          "sha": "1834d524272738af3142ace5049578fcd91554bb5bd44cb5c634054ca2026287",
+          "finish": [
+            1797320471.010087,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 1,
+          "inputs": {
+            "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 49,
+            "crc": "67ceedb2",
+            "ms": 31072,
+            "cpu": 28125,
+            "cycles": 55913253714,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 74,
+            "crc": "68a22286",
+            "ms": 49120,
+            "cpu": 46000,
+            "cycles": 91758511736,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 31072,
+          "late": 18048
+        },
+        {
+          "start": [
+            1797320471.057493,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+          "name": "plain-mypc110-1-whp",
+          "ms": 34822,
+          "cpu": 34968.75,
+          "sha": "65b245a5c5c547cb15e8c6ad61edd8e79ced98d9eaf95715b0edc57b2c6e267c",
+          "finish": [
+            1797320510.2554379,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 1,
+          "inputs": {
+            "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 18,
+            "crc": "f6f9c88f",
+            "ms": 27998,
+            "cpu": 28078.125,
+            "cycles": 55879642171,
+            "png": "a5bb2471597595763ebef88a7a0fa96501a4af5160927a58b9294018f4f59125"
+          },
+          "last": {
+            "index": 26,
+            "crc": "68a22286",
+            "ms": 34822,
+            "cpu": 34968.75,
+            "cycles": 69487566343,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 27998,
+          "late": 6824
+        },
+        {
+          "start": [
+            1797320510.3045547,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+          "name": "plain-mypc110-2-whp",
+          "ms": 33294,
+          "cpu": 33625,
+          "sha": "6c8014ff19740b24e5fe2d692cf4e7e9e26b682c6d02b3a093c51571d632f87d",
+          "finish": [
+            1797320547.8660166,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 2,
+          "inputs": {
+            "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 16,
+            "crc": "f6f9c88f",
+            "ms": 26574,
+            "cpu": 26812.5,
+            "cycles": 53315252862,
+            "png": "a5bb2471597595763ebef88a7a0fa96501a4af5160927a58b9294018f4f59125"
+          },
+          "last": {
+            "index": 23,
+            "crc": "68a22286",
+            "ms": 33294,
+            "cpu": 33625,
+            "cycles": 66797281724,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 26574,
+          "late": 6720
+        },
+        {
+          "start": [
+            1797320547.908841,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+          "name": "plain-mypc110-2-x64",
+          "ms": 45237,
+          "cpu": 45234.375,
+          "sha": "81bebd0f7838898e030331ce54f6599f4f85d336e58978b0d26276cb7bc6e25d",
+          "finish": [
+            1797320597.6272552,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 2,
+          "inputs": {
+            "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 49,
+            "crc": "67ceedb2",
+            "ms": 25511,
+            "cpu": 25578.125,
+            "cycles": 50787530125,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 74,
+            "crc": "68a22286",
+            "ms": 45237,
+            "cpu": 45234.375,
+            "cycles": 89948290083,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 25511,
+          "late": 19726
+        },
+        {
+          "start": [
+            1797320597.666593,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+          "name": "plain-mypc110-3-x64",
+          "ms": 47481,
+          "cpu": 47093.75,
+          "sha": "f102e6ace0a17efca28da7d13b38895f34f49d09c3cc0d2fe32a66891e239503",
+          "finish": [
+            1797320649.145486,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 3,
+          "inputs": {
+            "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 50,
+            "crc": "67ceedb2",
+            "ms": 26954,
+            "cpu": 26859.375,
+            "cycles": 53550748230,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 75,
+            "crc": "68a22286",
+            "ms": 47481,
+            "cpu": 47093.75,
+            "cycles": 94149267952,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 26954,
+          "late": 20527
+        },
+        {
+          "start": [
+            1797320649.1859093,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+          "name": "plain-mypc110-3-whp",
+          "ms": 33894,
+          "cpu": 33765.625,
+          "sha": "8ff300996ff3bcde8d1cfd3fdc1dd5a1c3ac0efecfb12e6cc97788d156b55cbd",
+          "finish": [
+            1797320687.242923,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 3,
+          "inputs": {
+            "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 14,
+            "crc": "f6f9c88f",
+            "ms": 27346,
+            "cpu": 27296.875,
+            "cycles": 54407980274,
+            "png": "a5bb2471597595763ebef88a7a0fa96501a4af5160927a58b9294018f4f59125"
+          },
+          "last": {
+            "index": 21,
+            "crc": "68a22286",
+            "ms": 33894,
+            "cpu": 33765.625,
+            "cycles": 67517205476,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 27346,
+          "late": 6548
+        }
+      ],
+      "summary": {
+        "ms": {
+          "soft": [
+            45237,
+            47481,
+            49120
+          ],
+          "whp": [
+            33294,
+            33894,
+            34822
+          ],
+          "paired_ms": [
+            -14298,
+            -13587,
+            -11943
+          ],
+          "paired_percent": [
+            -29.11,
+            -28.62,
+            -26.4
+          ]
+        },
+        "cpu": {
+          "soft": [
+            45234.375,
+            46000,
+            47093.75
+          ],
+          "whp": [
+            33625,
+            33765.625,
+            34968.75
+          ],
+          "paired_ms": [
+            -13328.125,
+            -11609.375,
+            -11031.25
+          ],
+          "paired_percent": [
+            -28.3,
+            -25.66,
+            -23.98
+          ]
+        },
+        "early": {
+          "soft": [
+            25511,
+            26954,
+            31072
+          ],
+          "whp": [
+            26574,
+            27346,
+            27998
+          ],
+          "paired_ms": [
+            -3074,
+            392,
+            1063
+          ],
+          "paired_percent": [
+            -9.89,
+            1.45,
+            4.17
+          ]
+        },
+        "late": {
+          "soft": [
+            18048,
+            19726,
+            20527
+          ],
+          "whp": [
+            6548,
+            6720,
+            6824
+          ],
+          "paired_ms": [
+            -13979,
+            -13006,
+            -11224
+          ],
+          "paired_percent": [
+            -68.1,
+            -65.93,
+            -62.19
+          ]
+        }
+      }
+    },
+    "release-mypc110": {
+      "rows": [
+        {
+          "start": [
+            1797321249.1120715,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+          "name": "release-mypc110-0-whp",
+          "ms": 35829,
+          "cpu": 35859.375,
+          "sha": "6b600183db0385f96259594a1eee85f1fbe30ab7a4baeeafbeea8289dfe31354",
+          "finish": [
+            1797321288.9682007,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 0,
+          "inputs": {
+            "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 17,
+            "crc": "f6f9c88f",
+            "ms": 29037,
+            "cpu": 28984.375,
+            "cycles": 57968960401,
+            "png": "a5bb2471597595763ebef88a7a0fa96501a4af5160927a58b9294018f4f59125"
+          },
+          "last": {
+            "index": 23,
+            "crc": "68a22286",
+            "ms": 35829,
+            "cpu": 35859.375,
+            "cycles": 71566858288,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 29037,
+          "late": 6792
+        },
+        {
+          "start": [
+            1797321289.003282,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+          "name": "release-mypc110-0-x64",
+          "ms": 44848,
+          "cpu": 44421.875,
+          "sha": "8bf74747a5425217eb96c35eeb3643cbc9ae95e0875148043e8cc00898519561",
+          "finish": [
+            1797321338.1440883,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 0,
+          "inputs": {
+            "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 50,
+            "crc": "67ceedb2",
+            "ms": 24805,
+            "cpu": 24500,
+            "cycles": 48812099723,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 75,
+            "crc": "68a22286",
+            "ms": 44848,
+            "cpu": 44421.875,
+            "cycles": 88408775898,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 24805,
+          "late": 20043
+        },
+        {
+          "start": [
+            1797321338.1868684,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+          "name": "release-mypc110-1-x64",
+          "ms": 46597,
+          "cpu": 46562.5,
+          "sha": "d9f59bd412b7d8e2f0dbc0e7227678344dba40c25be5f01f1fd23e913b47d296",
+          "finish": [
+            1797321389.0772297,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 1,
+          "inputs": {
+            "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 47,
+            "crc": "67ceedb2",
+            "ms": 24714,
+            "cpu": 24812.5,
+            "cycles": 49355510260,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 73,
+            "crc": "68a22286",
+            "ms": 46597,
+            "cpu": 46562.5,
+            "cycles": 92687933579,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 24714,
+          "late": 21883
+        },
+        {
+          "start": [
+            1797321389.1193056,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+          "name": "release-mypc110-1-whp",
+          "ms": 33725,
+          "cpu": 34125,
+          "sha": "972eaf3fd41cd0dcd2dd271fab2427d0237c69af42121ce9315107e5dd388ce7",
+          "finish": [
+            1797321426.9389393,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 1,
+          "inputs": {
+            "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 19,
+            "crc": "f6f9c88f",
+            "ms": 27312,
+            "cpu": 27734.375,
+            "cycles": 54806996190,
+            "png": "a5bb2471597595763ebef88a7a0fa96501a4af5160927a58b9294018f4f59125"
+          },
+          "last": {
+            "index": 26,
+            "crc": "68a22286",
+            "ms": 33725,
+            "cpu": 34125,
+            "cycles": 67680493793,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 27312,
+          "late": 6413
+        },
+        {
+          "start": [
+            1797321426.978,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+          "name": "release-mypc110-2-whp",
+          "ms": 33369,
+          "cpu": 33531.25,
+          "sha": "ff53634e2e4d8b16961b09e939a21c96152dca255a4795fe75ed530152437e1b",
+          "finish": [
+            1797321464.4954307,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 2,
+          "inputs": {
+            "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 18,
+            "crc": "f6f9c88f",
+            "ms": 27043,
+            "cpu": 27234.375,
+            "cycles": 54248835614,
+            "png": "a5bb2471597595763ebef88a7a0fa96501a4af5160927a58b9294018f4f59125"
+          },
+          "last": {
+            "index": 25,
+            "crc": "68a22286",
+            "ms": 33369,
+            "cpu": 33531.25,
+            "cycles": 66911169005,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 27043,
+          "late": 6326
+        },
+        {
+          "start": [
+            1797321464.5444686,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+          "name": "release-mypc110-2-x64",
+          "ms": 38006,
+          "cpu": 38078.125,
+          "sha": "c009b743e20fcd094214ac04e9e0c2e39991ef712081a7abac3afad568a97c04",
+          "finish": [
+            1797321507.0944297,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 2,
+          "inputs": {
+            "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 47,
+            "crc": "67ceedb2",
+            "ms": 21087,
+            "cpu": 21187.5,
+            "cycles": 42325911136,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 72,
+            "crc": "68a22286",
+            "ms": 38006,
+            "cpu": 38078.125,
+            "cycles": 75995168853,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 21087,
+          "late": 16919
+        },
+        {
+          "start": [
+            1797321507.1330075,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+          "name": "release-mypc110-3-x64",
+          "ms": 38080,
+          "cpu": 37984.375,
+          "sha": "f6e9905f725b4f5bf38db82afc70131761b48c12fc965a25453c468f9b1895c2",
+          "finish": [
+            1797321549.516181,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "x64",
+          "pair": 3,
+          "inputs": {
+            "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          },
+          "probe": "325e50e4d278c88407860f7b35bdf81412157d3ed389f18cec3ad55004e59213",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 39,
+            "crc": "67ceedb2",
+            "ms": 20329,
+            "cpu": 20281.25,
+            "cycles": 40616479528,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 64,
+            "crc": "68a22286",
+            "ms": 38080,
+            "cpu": 37984.375,
+            "cycles": 75925962299,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 20329,
+          "late": 17751
+        },
+        {
+          "start": [
+            1797321549.555078,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+          "name": "release-mypc110-3-whp",
+          "ms": 33262,
+          "cpu": 33578.125,
+          "sha": "b217711efcb2e266d4d4c317f2a0868c10ac3957b7fb135873bcac63d7d328d0",
+          "finish": [
+            1797321586.7779891,
+            1,
+            98,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "Windows-11-10.0.26300-SP0",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "side": "whp",
+          "pair": 3,
+          "inputs": {
+            "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "74ea3e004ef381781d1879e2a28f89f82836ffaaed4fab72ccd14f5eaa6de4cc"
+          },
+          "probe": "73086447ec5b5a9e666e2a2ac3d78951d415cea326178a9833540c3669fb0167",
+          "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0",
+          "first": {
+            "index": 18,
+            "crc": "67ceedb2",
+            "ms": 26996,
+            "cpu": 27234.375,
+            "cycles": 54320418966,
+            "png": "ba8860d1cf56ba364351b958fb6052b8f9a59706fdb8c8cb3c695182f693007a"
+          },
+          "last": {
+            "index": 24,
+            "crc": "68a22286",
+            "ms": 33262,
+            "cpu": 33578.125,
+            "cycles": 66920734308,
+            "png": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84"
+          },
+          "early": 26996,
+          "late": 6266
+        }
+      ],
+      "summary": {
+        "ms": {
+          "soft": [
+            38006,
+            38080,
+            46597
+          ],
+          "whp": [
+            33262,
+            33369,
+            33725
+          ],
+          "paired_ms": [
+            -12872,
+            -4818,
+            -4637
+          ],
+          "paired_percent": [
+            -27.62,
+            -12.65,
+            -12.2
+          ]
+        },
+        "cpu": {
+          "soft": [
+            37984.375,
+            38078.125,
+            46562.5
+          ],
+          "whp": [
+            33531.25,
+            33578.125,
+            34125
+          ],
+          "paired_ms": [
+            -12437.5,
+            -4546.875,
+            -4406.25
+          ],
+          "paired_percent": [
+            -26.71,
+            -11.94,
+            -11.6
+          ]
+        },
+        "early": {
+          "soft": [
+            20329,
+            21087,
+            24714
+          ],
+          "whp": [
+            26996,
+            27043,
+            27312
+          ],
+          "paired_ms": [
+            2598,
+            5956,
+            6667
+          ],
+          "paired_percent": [
+            10.51,
+            28.24,
+            32.8
+          ]
+        },
+        "late": {
+          "soft": [
+            16919,
+            17751,
+            21883
+          ],
+          "whp": [
+            6266,
+            6326,
+            6413
+          ],
+          "paired_ms": [
+            -15470,
+            -11485,
+            -10593
+          ],
+          "paired_percent": [
+            -70.69,
+            -64.7,
+            -62.61
+          ]
+        }
+      }
+    }
+  },
+  "controls": [
+    {
+      "start": [
+        1797321644.0046527,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+      "name": "ctrlplain-mypc110-1-x64",
+      "ms": 43476,
+      "cpu": 43515.625,
+      "sha": "3838e4025e3833a10c24c092788d55726f1a3f294301c60272e5488130c9c486",
+      "finish": [
+        1797321691.5390096,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "inputs": {
+        "exe": "44122ad28e3a15dc7aba66af96dbee6a9e10f11850a87e208860e80540b870fb",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+      },
+      "dos": 24441
+    },
+    {
+      "start": [
+        1797321691.5729978,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+      "name": "ctrlplain-mypc110-1-whp",
+      "ms": 35053,
+      "cpu": 35375,
+      "sha": "f392222ad6b33e03d947d0896c3a8781fbe6e4fb77fc292aae73f6ef4768023e",
+      "finish": [
+        1797321730.4069061,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "inputs": {
+        "exe": "5747dd69b29cc777a57eb5c5fd9a9c3bbc411cc737f96d4a066785b8859160b2",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "e3dafd449aa115fa5bc267858cb922312f801e274abc849908065925226dcee3"
+      },
+      "dos": 27937
+    },
+    {
+      "start": [
+        1797321730.439869,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+      "name": "ctrlrelease-mypc110-1-x64",
+      "ms": 39592,
+      "cpu": 39765.625,
+      "sha": "cff6a37c035cd6e7f72e8a8e9b1dc72f8067e9b845fd5cc5dc666d1de76e6bbe",
+      "finish": [
+        1797321773.4970899,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "inputs": {
+        "exe": "c6efa926ce758b29c1987b15c5515355cb49a88b15956463066749610203affc",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+      },
+      "dos": 21957
+    },
+    {
+      "start": [
+        1797321773.5308895,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+      "name": "ctrlrelease-mypc110-1-whp",
+      "ms": 33152,
+      "cpu": 33328.125,
+      "sha": "3c9ff94004eba84acf95391e9cc23f7df840fb164a69bbb32cc50370af313390",
+      "finish": [
+        1797321810.1402543,
+        1,
+        98,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "Windows-11-10.0.26300-SP0",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "inputs": {
+        "exe": "2f8e26325246b5cf2d34e75efc21b98f2460a55e9c6e15eea8dcbdae7767ac08",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "e3dafd449aa115fa5bc267858cb922312f801e274abc849908065925226dcee3"
+      },
+      "dos": 26561
+    }
+  ]
+}
