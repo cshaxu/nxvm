@@ -45,7 +45,7 @@ Git-recognized binary files are exempt. Generated build trees are not sources.
 
 Run the lightweight structural check for each affected product:
 
-```powershell
+```bat
 cmake "-DREPOSITORY_ROOT=." "-DPRODUCT=nxvm" -P tools/shared/verify_documentation_governance.cmake
 ```
 

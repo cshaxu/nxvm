@@ -475,11 +475,43 @@ Documentation/design tasks apply only the rules relevant to their artifact and
 do not manufacture runtime verification requirements. Standalone `Td` work
 does not create a task artifact or change the current artifact version.
 
+## Command and automation tools
+
+On Windows explicitly select cmd.exe as the command interpreter. Use the
+first suitable option in this order for interactive work and automation.
+
+1. CMD commands and .cmd or .bat files.
+2. CMake, including cmake -P.
+3. JavaScript running on Node.js.
+4. Purpose-built C programs and tests.
+
+Use native Git, Ninja, CTest, compilers and other required native tools
+directly from the permitted environment. Choose the next option when the
+previous one cannot handle the task reliably, for example structured
+sample analysis or native timing instrumentation. Apply this order to
+inline commands, temporary files, ignored build directories, diagnostics,
+test orchestration, log parsing, evidence, builds and publication.
+
+Do not use Python or PowerShell. This includes implicit shell defaults,
+inline code, script hosts, wrappers, generated commands and child processes.
+If the environment forces a prohibited interpreter and cannot switch,
+report the limitation and leave that operation pending. Do not route
+around the restriction. Preserve work already in flight at adoption.
+
+Before reusing automation, inventory tracked and relevant local scripts,
+check the selected shell, inspect launchers and follow their actual
+child commands, including generated build and test actions. Check staged
+paths and invocation changes at review. A filename search alone cannot
+prove compliance. Preserve historical evidence. Port required workflows
+before their next use and compare inputs, exit codes, coverage, artifacts,
+timeouts and failure records. Leave unrelated archives and frozen trees
+intact. These rules grant no exception to verification or delivery gates.
+
 ## Documentation Governance Gate
 
 Every task and standalone `Td` closure runs:
 
-```powershell
+```bat
 cmake "-DREPOSITORY_ROOT=." "-DPRODUCT=<product>" -P tools/shared/verify_documentation_governance.cmake
 ```
 
