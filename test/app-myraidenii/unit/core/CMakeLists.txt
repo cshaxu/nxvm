@@ -12,6 +12,21 @@ add_test(NAME myraidenii.core/board-bus-smoke COMMAND myraidenii-core-board-bus-
 set_tests_properties(myraidenii.core/board-bus-smoke PROPERTIES
     LABELS "unit;myraidenii" TIMEOUT 30)
 
+if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    add_executable(myraidenii-core-release-smoke release_smoke.c)
+    target_link_libraries(myraidenii-core-release-smoke PRIVATE myraidenii-core)
+    target_compile_options(myraidenii-core-release-smoke PRIVATE
+        -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+    target_link_options(myraidenii-core-release-smoke PRIVATE
+        LINKER:--wrap=x86_core_machine_destroy LINKER:--wrap=x86_core_machine_reset)
+    if(TARGET build-unit-tests)
+        add_dependencies(build-unit-tests myraidenii-core-release-smoke)
+    endif()
+    add_test(NAME myraidenii.core/release-smoke COMMAND myraidenii-core-release-smoke)
+    set_tests_properties(myraidenii.core/release-smoke PROPERTIES
+        LABELS "unit;myraidenii" TIMEOUT 30)
+endif()
+
 add_executable(myraidenii-core-graphics-smoke graphics_smoke.c)
 target_link_libraries(myraidenii-core-graphics-smoke PRIVATE myraidenii-core)
 if(TARGET build-unit-tests)

@@ -1470,29 +1470,38 @@ lib_status myraidenii_core_board_create(const myraidenii_core_board_config *conf
         status = x86_core_machine_freeze_execution_providers(board->machine);
     if (status == LIB_STATUS_OK) status = x86_core_machine_reset(board->machine);
     if (status != LIB_STATUS_OK) {
-        x86_core_machine_destroy(board->machine);
-        myraidenii_core_cop_destroy(board->cop);
-        myraidenii_core_video_graphics_images_release(&board->video);
-        myraidenii_core_sprite_buffer_destroy(board->sprite_buffer);
-        myraidenii_core_sound_destroy(board->sound);
-        lib_release(board->program);
-        lib_release(board);
-        return status;
+        lib_status cleanup = myraidenii_core_board_destroy(board);
+
+        if (cleanup == LIB_STATUS_OK) return status;
+        *out_board = board;
+        return cleanup;
     }
     *out_board = board;
     return LIB_STATUS_OK;
 }
 
-void myraidenii_core_board_destroy(myraidenii_core_board *board)
+lib_status myraidenii_core_board_release_machine(myraidenii_core_board *board)
 {
-    if (board == LIB_NULL) return;
-    x86_core_machine_destroy(board->machine);
+    lib_status status;
+
+    if (board == LIB_NULL || board->machine == LIB_NULL) return LIB_STATUS_OK;
+    status = x86_core_machine_destroy(board->machine);
+    if (status == LIB_STATUS_OK) board->machine = LIB_NULL;
+    return status;
+}
+
+lib_status myraidenii_core_board_destroy(myraidenii_core_board *board)
+{
+    lib_status status = myraidenii_core_board_release_machine(board);
+
+    if (status != LIB_STATUS_OK || board == LIB_NULL) return status;
     myraidenii_core_cop_destroy(board->cop);
     myraidenii_core_video_graphics_images_release(&board->video);
     myraidenii_core_sprite_buffer_destroy(board->sprite_buffer);
     myraidenii_core_sound_destroy(board->sound);
     lib_release(board->program);
     lib_release(board);
+    return LIB_STATUS_OK;
 }
 
 x86_core_machine *myraidenii_core_board_machine_get(myraidenii_core_board *board)

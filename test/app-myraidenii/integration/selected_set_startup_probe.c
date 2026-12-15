@@ -511,8 +511,10 @@ int main(int argument_count, char **arguments)
     }
     lib_release(pixels);
     lib_release(pcm_samples);
-    (void)myraidenii_machine_destroy(&machine_adapter);
-    myraidenii_core_board_destroy(board);
+    if (myraidenii_core_board_release_machine(board) != LIB_STATUS_OK ||
+        myraidenii_machine_destroy(&machine_adapter) != LIB_STATUS_OK ||
+        myraidenii_core_board_destroy(board) != LIB_STATUS_OK)
+        exit_code = 1;
     myraidenii_machine_images_destroy(images);
     return exit_code;
 }

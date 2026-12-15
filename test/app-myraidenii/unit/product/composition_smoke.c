@@ -27,6 +27,9 @@ static lib_bool release_inputs_ok = LIB_TRUE;
 static lib_u32 release_inputs_count;
 static lib_bool leave_bound;
 static lib_bool destroy_fails;
+static lib_bool release_fails;
+static lib_bool executor_live;
+static lib_i32 executor_releases;
 static emulator_product_machine retained_machine;
 
 lib_bool myraidenii_machine_release_inputs(emulator_machine *machine)
@@ -70,12 +73,25 @@ lib_status myraidenii_core_board_create(const myraidenii_core_board_config *conf
     if (config == LIB_NULL || out_board == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_board = board_status == LIB_STATUS_OK ?
         (myraidenii_core_board *)(lib_uptr)2u : LIB_NULL;
+    executor_live = *out_board != LIB_NULL;
     return board_status;
 }
 
-void myraidenii_core_board_destroy(myraidenii_core_board *board)
+lib_status myraidenii_core_board_release_machine(myraidenii_core_board *board)
 {
+    if (board != LIB_NULL && executor_live) {
+        if (release_fails) return LIB_STATUS_IO_ERROR;
+        executor_live = LIB_FALSE;
+        ++executor_releases;
+    }
+    return LIB_STATUS_OK;
+}
+
+lib_status myraidenii_core_board_destroy(myraidenii_core_board *board)
+{
+    assert(!executor_live);
     if (board != LIB_NULL) ++board_destroy_count;
+    return LIB_STATUS_OK;
 }
 
 lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *options,
@@ -113,6 +129,7 @@ lib_status myraidenii_machine_create(myraidenii_core_board *board, lib_audio_pcm
 lib_status myraidenii_machine_destroy(myraidenii_machine **machine)
 {
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    assert(!executor_live);
     if (destroy_fails) return LIB_STATUS_IO_ERROR;
     if (*machine != LIB_NULL) {
         ++machine_destroy_count;
@@ -289,7 +306,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         ui.hotkeys.count == 1u);
     assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
     ++bind_count;
-    if (destroy_fails) {
+    if (destroy_fails || release_fails) {
         retained_machine = definition->machine;
         assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_IO_ERROR);
         return 1;
@@ -357,5 +374,16 @@ int main(void)
     assert(myraidenii_product_run(&config) == 1);
     assert(image_load_count == 9 && image_destroy_count == 8 &&
         machine_destroy_count == 6 && board_destroy_count == 8);
+    assert(executor_releases == 8);
+    config.display = EMULATOR_SESSION_DISPLAY_WINDOW;
+    release_fails = LIB_TRUE;
+    assert(myraidenii_product_run(&config) == 1);
+    assert(executor_live && machine_destroy_count == 6 && board_destroy_count == 8);
+    release_fails = LIB_FALSE;
+    assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
+    assert(executor_releases == 9 && machine_destroy_count == 7 && board_destroy_count == 9);
+    lib_release(retained_machine.machine);
+    assert(myraidenii_product_run(&config) == 0);
+    assert(executor_releases == 10 && machine_destroy_count == 8 && board_destroy_count == 10);
     return 0;
 }

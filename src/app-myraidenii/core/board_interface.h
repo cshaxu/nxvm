@@ -141,9 +141,15 @@ typedef struct myraidenii_core_board_sprite_protection_observation {
     lib_u64 rejected;
 } myraidenii_core_board_sprite_protection_observation;
 
+/* Failed construction may return a retained Board only if cleanup failed.
+ * Such a Board is owned by the caller for destruction retry only. */
 lib_status myraidenii_core_board_create(const myraidenii_core_board_config *config,
     myraidenii_core_board **out_board);
-void myraidenii_core_board_destroy(myraidenii_core_board *board);
+/* After worker shutdown, release the executor before its audio and device
+ * backing. Failure retains all ownership. Success permits adapter teardown
+ * and final Board destruction. Neither state permits further execution. */
+lib_status myraidenii_core_board_release_machine(myraidenii_core_board *board);
+lib_status myraidenii_core_board_destroy(myraidenii_core_board *board);
 
 /* Composition-time borrowed Core executor. The board retains ownership. */
 x86_core_machine *myraidenii_core_board_machine_get(myraidenii_core_board *board);

@@ -19,6 +19,7 @@ typedef struct myraidenii_product_composition {
     const myraidenii_product_config *config;
     myraidenii_core_board *board;
     myraidenii_machine *machine;
+    lib_audio_pcm_stream *pending_stream;
     emulator_machine *emulator;
     emulator_machine_driver driver;
     emulator_product_monitor_provider monitor;
@@ -82,11 +83,17 @@ static lib_status myraidenii_product_destroy_machine(void *opaque)
     lib_status status;
 
     if (composition == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    status = myraidenii_core_board_release_machine(composition->board);
+    if (status != LIB_STATUS_OK) return status;
     status = myraidenii_machine_destroy(&composition->machine);
     if (status != LIB_STATUS_OK) return status;
-    myraidenii_core_board_destroy(composition->board);
-    composition->board = LIB_NULL;
-    return LIB_STATUS_OK;
+    if (composition->pending_stream != LIB_NULL) {
+        status = lib_audio_pcm_stream_destroy(&composition->pending_stream);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    status = myraidenii_core_board_destroy(composition->board);
+    if (status == LIB_STATUS_OK) composition->board = LIB_NULL;
+    return status;
 }
 
 static lib_status myraidenii_product_bind_machine(void *opaque,
@@ -161,7 +168,6 @@ static lib_status myraidenii_product_construct(myraidenii_product_composition *c
     const char *paths[MYRAIDENII_MACHINE_IMAGE_COUNT];
     myraidenii_machine_images *images = LIB_NULL;
     myraidenii_core_board_config board_config;
-    lib_audio_pcm_stream *stream = LIB_NULL;
     lib_status status;
 
     if (composition == LIB_NULL || composition->config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -177,18 +183,16 @@ static lib_status myraidenii_product_construct(myraidenii_product_composition *c
     if (status != LIB_STATUS_OK) return status;
     status = lib_audio_pcm_stream_create(&(lib_audio_pcm_stream_options){
         .sample_rate = MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE,
-        .channel_count = MYRAIDENII_CORE_AUDIO_PCM_CHANNELS}, &stream);
+        .channel_count = MYRAIDENII_CORE_AUDIO_PCM_CHANNELS}, &composition->pending_stream);
     if (status == LIB_STATUS_IO_ERROR || status == LIB_STATUS_UNSUPPORTED)
         status = LIB_STATUS_OK;
-    if (status == LIB_STATUS_OK)
-        status = myraidenii_machine_create(composition->board, stream, &composition->machine);
-    if (status != LIB_STATUS_OK) {
-        (void)lib_audio_pcm_stream_destroy(&stream);
-        myraidenii_core_board_destroy(composition->board);
-        composition->board = LIB_NULL;
-        return status;
+    if (status == LIB_STATUS_OK) {
+        status = myraidenii_machine_create(composition->board, composition->pending_stream,
+            &composition->machine);
+        if (status == LIB_STATUS_OK) composition->pending_stream = LIB_NULL;
     }
-    status = myraidenii_machine_driver_get(composition->machine, &composition->driver);
+    if (status == LIB_STATUS_OK)
+        status = myraidenii_machine_driver_get(composition->machine, &composition->driver);
     if (status != LIB_STATUS_OK) {
         lib_status cleanup_status = myraidenii_product_destroy_machine(composition);
 

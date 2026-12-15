@@ -2,6 +2,16 @@
 
 ## Current Work
 
+### Receiving update from NXVM M5 T594 S173
+
+The [resource lifetime](../design/ARCHITECTURE.md#configuration-and-resource-lifetime)
+now covers failed executor release on shutdown and construction unwind.
+The V30 remains software only at 0007. Both widths passed the retained
+owner, stream failure, reset, wake and restart checks, the selected-set
+startup digest db1f73fa40511ae0 at 2000000 instructions and the isolated
+Console check. Gameplay and audio fidelity remain outside this update.
+See the [receiving review](../etc/evidence/t594-s173-release.md).
+
 ### Receiving update from NXVM M5 T582 S10
 
 The existing 0007 x86/x64 products receive the Shared PIT deadline optimization.

@@ -122,8 +122,16 @@ Machine performs storage at serialized boundaries. Snapshot support is not
 assumed: until it covers both CPUs, devices, pending events and content
 identity, shared save/load report Feature not implemented.
 
-Stop/join the sole executor while sinks remain alive, retire/join UI producers,
-then release wrappers, Machine and Core in the existing Emulator composition
-order. Join/unbind failure retains ownership; no hidden recovery thread.
+Stop and join the sole executor while sinks remain alive. Retire and join
+UI producers before unbinding. A failed join or unbind retains the binding.
+After unbinding, Product first asks Board to release its Core Machine.
+Failure retains the Board, devices, mapped storage, adapter and audio for
+teardown retry only. On success Board clears the executor reference.
+The adapter borrows it from Board during operation. It owns the PCM stream
+only after successful creation. Product retains any untransferred stream.
+Destroy the adapter and pending stream before freeing Board storage.
+Retry skips released resources. A failed constructor can return a retained
+Board for destruction when its own cleanup fails. Persistent teardown
+failure returns a nonzero process result without freeing live dependencies.
 Debug, when implemented, requires the paused lease and explicit V30 debugger
 qualification; current Intel disassembly is not proof of NEC support.
