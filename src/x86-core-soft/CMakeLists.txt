@@ -52,3 +52,6 @@ add_custom_target(x86-core-soft-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
         -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_corpus.cmake"
     VERBATIM)
+
+set_property(TARGET x86-core-machine PROPERTY INTERFACE_X86_MACHINE_IMPLEMENTATION x86-core-machine)
+set_property(TARGET x86-core-machine APPEND PROPERTY COMPATIBLE_INTERFACE_STRING X86_MACHINE_IMPLEMENTATION)

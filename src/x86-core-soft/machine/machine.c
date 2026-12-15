@@ -397,13 +397,10 @@ static lib_status x86_core_machine_execute_budget(
                     return LIB_STATUS_OK;
                 }
             }
-            if (machine->transaction_contract.refresh_cycle_source_ticks != 0u)
-                x86_core_machine_refresh_hold_advance(machine, 0u);
-            if (machine->refresh_cycle_ticks_remaining != 0u) {
-                lib_u64 ticks = machine->refresh_cycle_ticks_remaining;
-
-                if (budget.ticks != 0u && ticks > budget.ticks - result->ticks)
-                    ticks = budget.ticks - result->ticks;
+            const lib_u64 refresh = x86_core_machine_refresh_budget(machine,
+                budget.ticks == 0u ? 0u : budget.ticks - result->ticks);
+            if (refresh != 0u) {
+                const lib_u64 ticks = refresh;
                 if (LIB_UINT64_MAX - result->ticks < ticks ||
                     LIB_UINT64_MAX - machine->elapsed_ticks < ticks) {
                     return x86_core_machine_run_fault(machine, 0x54494d45u);

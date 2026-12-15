@@ -28,6 +28,10 @@ else()
 endif()
 foreach(arch IN ITEMS x86 x64)
     set(tree "${root}/build/.ninja/gcc-${arch}-release")
+    set(hardware OFF)
+    if(arch STREQUAL "x64")
+        set(hardware ON)
+    endif()
     foreach(app IN LISTS selected)
         set(pc ON)
         set(profile default-pc-at-80386-1440k-hdd)
@@ -46,7 +50,7 @@ foreach(arch IN ITEMS x86 x64)
             -DCMAKE_BUILD_TYPE=Release "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
             "-DREPOSITORY_USE_CCACHE=${use_cache}" "-DREPOSITORY_BUILD_NXVM=${pc}"
             -DREPOSITORY_BUILD_MYNES=ON -DREPOSITORY_BUILD_MYRAIDENII=ON
-            "-DNXVM_PRODUCT_PROFILE=${profile}"
+            "-DREPOSITORY_BUILD_WHP=${hardware}" "-DNXVM_PRODUCT_PROFILE=${profile}"
             COMMAND_ERROR_IS_FATAL ANY)
         execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}"
             --target "publish-${app}" --parallel 8 COMMAND_ERROR_IS_FATAL ANY)

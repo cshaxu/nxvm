@@ -188,6 +188,15 @@ lib_status x86_core_machine_publish_elapsed_ticks(x86_core_machine *machine,
 void x86_core_machine_capture_time_observation_private(const x86_core_machine *machine,
     x86_core_machine_time_observation *out_observation);
 lib_bool x86_core_machine_refresh_hold_advance(x86_core_machine *machine, lib_u64 source_ticks);
+/* Before processor entry reserve any outstanding refresh interval.
+ * A zero ceiling denotes an unbounded instruction-only budget. */
+static inline lib_u64 x86_core_machine_refresh_budget(x86_core_machine *machine, lib_u64 ceiling)
+{
+    if (machine->transaction_contract.refresh_cycle_source_ticks != 0u)
+        x86_core_machine_refresh_hold_advance(machine, 0u);
+    const lib_u64 ticks = machine->refresh_cycle_ticks_remaining;
+    return ceiling != 0u && ticks > ceiling ? ceiling : ticks;
+}
 #if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
 void x86_core_machine_transaction_trace(void *opaque,
     x86_core_machine_transaction_owner owner, x86_core_machine_transaction_kind kind,

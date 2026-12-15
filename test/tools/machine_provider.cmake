@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.23)
+# The linker can discard a second archive without ever diagnosing mixed
+# providers. Check CMake's final consumer even through another static library.
+file(MAKE_DIRECTORY "${WORK}")
+file(WRITE "${WORK}/entry.c" "int main(void) { return 0; }\n")
+file(WRITE "${WORK}/CMakeLists.txt" [=[
+cmake_minimum_required(VERSION 3.23)
+project(provider_fixture LANGUAGES C)
+add_subdirectory("${ROOT}/src/x86-core-base" foundation)
+add_subdirectory("${ROOT}/src/x86-core-soft" model)
+add_subdirectory("${ROOT}/src/x86-core-whp" native)
+include("${ROOT}/cmake/MachineProvider.cmake")
+add_library(consumer STATIC entry.c)
+target_link_libraries(consumer PUBLIC x86-core-machine-api)
+add_executable(product entry.c)
+target_link_libraries(product PRIVATE consumer)
+x86_core_select_machine(product x86-core-whp)
+if(MIXED)
+    target_link_libraries(consumer PUBLIC x86-core-machine)
+endif()
+]=])
+foreach(mode IN ITEMS OFF ON)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${WORK}" -B "${WORK}/${mode}"
+        "-DCMAKE_C_COMPILER=${CC}" "-DCMAKE_MAKE_PROGRAM=${NINJA}" "-DROOT=${ROOT}"
+        "-DMIXED=${mode}" RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE diagnostics)
+    if(mode)
+        if(result EQUAL 0 OR NOT diagnostics MATCHES "X86_MACHINE_IMPLEMENTATION")
+            message(FATAL_ERROR "Mixed graph must fail provider validation: ${diagnostics}")
+        endif()
+    elseif(NOT result EQUAL 0)
+        message(FATAL_ERROR "Positive provider control failed: ${diagnostics}")
+    endif()
+endforeach()

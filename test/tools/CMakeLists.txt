@@ -30,6 +30,16 @@ add_test(NAME repository.build-environment
         -P "${CMAKE_CURRENT_SOURCE_DIR}/build_environment.cmake")
 set_tests_properties(repository.build-environment PROPERTIES LABELS "unit;repository" TIMEOUT 180)
 
+if(WIN32 AND PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64" AND CMAKE_GENERATOR STREQUAL "Ninja")
+    add_test(NAME repository.machine-provider-conflict
+        COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/provider-conflict"
+            "-DCC=${CMAKE_C_COMPILER}" "-DNINJA=${CMAKE_MAKE_PROGRAM}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/machine_provider.cmake")
+    set_tests_properties(repository.machine-provider-conflict PROPERTIES
+        LABELS "unit;repository" TIMEOUT 90)
+endif()
+
 if(WIN32)
     add_test(NAME repository.product-publication
         COMMAND "${CMAKE_COMMAND}" -DREPOSITORY_ROOT=${CMAKE_SOURCE_DIR}

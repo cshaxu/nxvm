@@ -350,6 +350,19 @@ lib_status x86_core_machine_run(x86_core_machine *machine, x86_core_machine_run_
             status = x86_core_machine_reset_processor(machine);
             if (status != LIB_STATUS_OK) break;
         }
+        /* A VP entry may perform I/O before the next exit. Honor bus
+         * ownership before entry, including refresh split across quanta. */
+        const lib_u64 refresh = x86_core_machine_refresh_budget(machine,
+            budget.ticks - result->ticks);
+        if (refresh != 0u || (machine->attachment.cpu_hold_asserted != LIB_NULL &&
+                machine->attachment.cpu_hold_asserted(machine->attachment.context))) {
+            status = x86_core_machine_publish_elapsed_ticks(machine, refresh != 0u ? refresh : 1u,
+                refresh != 0u ? X86_CORE_MACHINE_TIME_PUBLICATION_DEADLINE :
+                    X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
+            result->ticks = machine->elapsed_ticks - start;
+            if (status != LIB_STATUS_OK) break;
+            continue;
+        }
         status = service_once(machine, budget.ticks - result->ticks, &service);
         result->ticks = machine->elapsed_ticks - start;
         if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) break;

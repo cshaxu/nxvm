@@ -9,4 +9,20 @@ function(repository_publish_product app target filename)
             "-DPROJECT_ARTIFACT_ARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}"
             -P "${CMAKE_SOURCE_DIR}/cmake/PublishProduct.cmake"
         DEPENDS ${target} VERBATIM)
+    if(TARGET ${target}-whp)
+        if(NOT PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64" OR NOT filename MATCHES "_x64[.]exe$")
+            message(FATAL_ERROR "Hardware publication requires a versioned x64 product")
+        endif()
+        string(REGEX REPLACE "_x64[.]exe$" "_whp.exe" native_filename "${filename}")
+        add_custom_target(publish-${app}-whp
+            COMMAND "${CMAKE_COMMAND}" "-DNM=${CMAKE_NM}" "-DOBJDUMP=${CMAKE_OBJDUMP}"
+                "-DBINARY=$<TARGET_FILE:${target}-whp>" -DOWNER=x86-core-whp
+                -P "${CMAKE_SOURCE_DIR}/test/verify_machine_links.cmake"
+            COMMAND "${CMAKE_COMMAND}" "-DINPUT=$<TARGET_FILE:${target}-whp>"
+                "-DOUTPUT=${CMAKE_SOURCE_DIR}/assets/${app}/${native_filename}"
+                -DPROJECT_ARTIFACT_ARCHITECTURE=x64
+                -P "${CMAKE_SOURCE_DIR}/cmake/PublishProduct.cmake"
+            DEPENDS ${target}-whp VERBATIM)
+        add_dependencies(publish-${app} publish-${app}-whp)
+    endif()
 endfunction()

@@ -9,6 +9,8 @@ typedef struct receiver {
     lib_u32 reads;
     lib_u32 stored;
     lib_bool reject;
+    lib_bool refresh;
+    lib_bool hold;
     lib_bool cancel_input;
     lib_bool reset_on_output;
     lib_u64 scheduled;
@@ -114,6 +116,24 @@ static lib_u64 dma_ticks(void *owner, lib_u64 ticks)
     return ((receiver *)owner)->dma ? ticks : 0u;
 }
 
+static lib_bool refresh_request(void *owner, lib_u8 *address)
+{
+    *address = 0x42u;
+    return ((receiver *)owner)->refresh;
+}
+
+static void refresh_complete(void *owner)
+{
+    receiver *test = owner;
+    lib_test_assert(test->refresh);
+    test->refresh = LIB_FALSE;
+}
+
+static lib_bool hold(void *owner)
+{
+    return ((receiver *)owner)->hold;
+}
+
 static lib_bool dma_request(void *owner)
 {
     return ((receiver *)owner)->dma;
@@ -181,6 +201,7 @@ int main(void)
 {
     receiver test = {0};
     x86_core_machine_executor_config config = {
+        .transaction_contract.refresh_cycle_source_ticks = 8u,
         .memory_bytes = 8192u, .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .address_decode = {0u, LIB_UINT32_MAX, 0x100000u},
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
@@ -199,6 +220,8 @@ int main(void)
     const x86_core_machine_attachment attachment = {
         .context = &test, .finalize_devices = release, .reset_clocks = reset,
         .deadline = deadline, .after_internal_advance = advance,
+        .refresh_request = refresh_request, .refresh_complete = refresh_complete,
+        .cpu_hold_asserted = hold,
         .dma_ticks = dma_ticks, .dma_request = dma_request, .dma_advance = dma_advance,
         .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
     };
@@ -229,9 +252,19 @@ int main(void)
             sizeof(code)) == LIB_STATUS_OK);
         lib_test_assert(x86_core_machine_run(machine,
             (x86_core_machine_run_budget){.instructions = 1u}, &result) == LIB_STATUS_UNSUPPORTED);
+        test.refresh = LIB_TRUE;
+        test.hold = LIB_TRUE;
+        for (lib_u32 slice = 1u; slice <= 3u; ++slice) {
+            lib_test_assert(x86_core_machine_run(machine,
+                (x86_core_machine_run_budget){.ticks = 4u}, &result) == LIB_STATUS_OK);
+            lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.ticks == 4u &&
+                test.elapsed == slice * 4u && test.refresh == (slice == 1u) &&
+                test.writes == pass - 1u);
+        }
+        test.hold = LIB_FALSE;
         lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
         lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
-            result.linear_pc == 0x106u && test.writes == pass && test.elapsed == result.ticks &&
+            result.linear_pc == 0x106u && test.writes == pass && test.elapsed == result.ticks + 12u &&
             result.executed == 0u && result.elapsed_ticks == test.elapsed);
         lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
         lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&

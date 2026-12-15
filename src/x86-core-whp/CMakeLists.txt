@@ -9,8 +9,16 @@ get_target_property(x86_core_runtime_sources x86-core-base X86_CORE_RUNTIME_SOUR
 add_library(x86-core-whp STATIC executor.c machine.c ${x86_core_runtime_sources})
 target_compile_definitions(x86-core-whp PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
-target_link_libraries(x86-core-whp PUBLIC x86-core-base PRIVATE winhvplatform winhvemulation)
+if(TARGET x86-core-base-untrained)
+    target_link_libraries(x86-core-whp PUBLIC x86-core-base-untrained)
+else()
+    target_link_libraries(x86-core-whp PUBLIC x86-core-base)
+endif()
+target_link_libraries(x86-core-whp PRIVATE winhvplatform winhvemulation)
 target_compile_features(x86-core-whp PRIVATE c_std_11)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(x86-core-whp PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
+
+set_property(TARGET x86-core-whp PROPERTY INTERFACE_X86_MACHINE_IMPLEMENTATION x86-core-whp)
+set_property(TARGET x86-core-whp APPEND PROPERTY COMPATIBLE_INTERFACE_STRING X86_MACHINE_IMPLEMENTATION)
