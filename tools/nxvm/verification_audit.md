@@ -110,3 +110,74 @@ added case above. A full comparison against a units-only directory must
 fail. With disposable copies, change one digest, test name, skip count,
 run status or return code, or truncate an XML file. Each must produce a
 nonzero exit. Keep the original evidence unchanged.
+
+## Specialized gate inventory
+
+From CMD, with both cached Release graphs already configured and idle, run
+
+```cmd
+node tools/nxvm/verification_graph.js
+```
+
+[The graph reader](verification_graph.js) uses Ninja's read-only
+`-t query` and `-t commands -s` tools. It walks the phony edges of
+`verify-current-specialized-gates`, stops at custom actions and checks
+each command against the generated build.ninja line. It does not execute
+the commands, configure a tree, or rewrite evidence. Use the installed
+Node and Ninja from the selected build environment.
+
+The reader strips only the recognized CMD prefix that switches to the
+corresponding Release directory. It compares the remaining command text
+and reports the original per-width command digests. The scanner expects
+the current Windows Ninja layout and single-line CMake commands. An
+incomplete query, changed graph during traversal, unverified command
+association or missing literal file aborts the report. A new or unknown
+group always requires manual review. No classification grants reuse.
+
+### Second review on 2026-12-15
+
+The owner requested the second phase of the parallel read-only review.
+Both graphs had 84 distinct actions. Each of the 168 generated commands
+also matched an independent line-by-line comparison. The vocabulary
+alias resolves to one actual action per width. Removing the alias saves
+no execution.
+
+| Group | Actions per width | Disposition |
+| --- | ---: | --- |
+| different-command | 9 | Keep both invocations. Includes CPU fixtures, current artifact, deferred ownership and selftest, direct compilation, strict smoke coverage, unit aggregate, separation and registration. |
+| literal-review | 27 | First pilot candidates. The current scripts use 137 distinct per-script input references across 59 repository files. Compare actual expanded reads before sharing a result. |
+| indirect | 44 | Keep separate pending input enumeration. 42 scripts use glob or path existence tests. Collaborator plan and debugger checks construct paths from variables. Include absent paths and additions in invalidation. |
+| live | 2 | Recheck documentation against the final packet and integration INI membership against current assets. |
+| nested | 2 | Review child operations separately. Never share across a publication or a changed Git inventory. |
+
+The 75 matching command tails include the last four rows. The two
+nested checks have different input lifetimes.
+
+- Product artifact roots include publication definitions and PE
+  verification, enumerate deployed EXEs and inspect imports. Publication
+  definitions alone do not publish an executable when included here.
+- Global fixed-width vocabulary includes the frozen Lib checker, runs
+  29 negative CMake probes and enumerates tracked and untracked files
+  using Git. Retain every probe, its exit code and expected rejection.
+
+The literal group requires identical commands, no observed build
+prerequisite, a repository root argument, a narrow list of CMake
+operations and explicit root-relative reads. The JSON gives script
+digests, per-target paths and a shared input hash table. This is a
+lexical review of the current sources. It cannot prove CMake semantics,
+environment identity, concurrent stability or equivalent failure output.
+The hashes cover the observed checkout only.
+
+Latest local Ninja log entries for the 27 candidates summed to 31.911
+seconds on x64 and 36.361 on x86. Entries can overlap or belong to
+different invocations. These are action sums, not elapsed savings.
+A future pilot should first compare expanded inputs, diagnostics and
+negative controls on an isolated snapshot. Keep the original graph as
+the control, invalidate on any difference and use the queued measurement
+budget. Prioritize scheduling long unit selftests over reducing these
+small checks. No gates or test cases were removed.
+
+Reader controls used an unchanged literal check and in-memory variants
+with a write, include, child command, glob, relative read, existence
+check and build-directory reference. Each variant left the literal
+group. A repository-parent path was rejected.
