@@ -119,21 +119,13 @@ Stage-closed: [T593 OmniBook 300 execution and interaction performance](../histo
 2. [CPU differential tools and specification tests](../proposals/m5-differential-and-unit-evidence.md)
 3. [Retained-machine DOS and Windows qualification](../proposals/m5-retained-guest-qualification.md)
 4. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+5. [MyOB300 Soft first DIR](#myob300-soft-first-dir)
 
-The owner admitted former candidate 5 as [T594](../history/M5-T594-x86-execution-latency.md)
-on 2026-12-04: shared execution architecture and computational-cost research,
-followed by bounded optimization and receiving qualification. The four candidates
-above retain their relative order. [Current](CURRENT.md) owns active status.
-
-The [post-P80 architecture review](../proposals/m5-x86-execution-latency.md#post-p80-architecture-review)
-keeps the following dependencies inside T594. S169 owns shared Machine
-gates. S170 established the default AT production path. S171 reuses it
-for MyOB300 first and then DSTN MyPC110. S172 requires these two
-matched pairs and default AT. S173 retains lifecycle checks and the
-19-file audit. The owner withdrew WHP for My5160, My5170, MyDeskPro386
-and MyRaidenII on 2026-12-14. Keep all software regressions.
-Publication checks apply throughout. This sequence does not allocate
-another T or schedule RunOS.
+The owner accepted [T594 stage closure](../history/M5-T594-x86-execution-latency.md#s173---release-and-stage-closure)
+on 2026-12-15. The new performance candidate follows the four existing
+entries. No new numeric task is admitted. Keep WHP limited to default
+AT, MyOB300 and DSTN MyPC110. Preserve all eight software pairs.
+RunOS remains outside this sequence.
 
 The former PC App test adapter candidate was transferred into T564 S13 by
 owner direction; its [proposal](../proposals/m5-pc-app-test-encapsulation.md)
@@ -184,3 +176,22 @@ receiver.
 MyNeoGeo remains an unadmitted M5 Neo Geo candidate; MyRaidenII now owns the
 independent Seibu product queue linked above. Neither has a numeric T assigned
 by this NXVM queue.
+
+## MyOB300 Soft first DIR
+
+NXVM owns the outstanding [S173 result](../etc/evidence/t594-s173-audit.md#verification-and-inherited-budget).
+At admission reproduce the [DOS fixture](../etc/evidence/t594-s172-input.md#myob300-dos)
+on deployed x64 and x86 Soft in Standard mode. Use fresh processes and
+the read-only DOS copy. Record separate intervals from Enter to file
+display and from file display to the next prompt. The latter consumed
+1406 ms and 1844 ms respectively. Investigate the first free-space
+query with matched work before choosing a change. Keep cold and cached
+runs separate. Preserve prescribed CPU and device timing, guest results,
+input and lifecycle. No prewarming or WHP substitution.
+
+Require the original 1000 ms maximum from Enter through the next prompt
+on **each** Soft width. Retain the other [guest budgets](../etc/evidence/t591-s4-ob300-dos-baseline.md)
+and compare the affected products against their own prior releases.
+Keep [AT echo, PC110 pre-DOS and observer limits](../etc/evidence/t594-s172-review.md)
+visible when evaluating shared work. Any shared change requires the
+full receiving matrix. Transfer does not count as meeting a budget.

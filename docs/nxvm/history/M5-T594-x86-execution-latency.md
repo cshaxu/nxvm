@@ -2832,3 +2832,32 @@ clean tree and eight frozen trees. The paired review reconciles
 additional DOS requests and OB300 timestamps. Carry AT input delay,
 PC110 startup costs, the Soft DIR miss and counter limits to T review.
 S172 closed. T594 remains open for S173.
+
+## S173 - Release and stage closure
+
+On 2026-12-15 the owner accepted stage closure with the one-second
+MyOB300 Soft target transferred intact to a [separate candidate](../states/QUEUE.md#myob300-soft-first-dir).
+The original proposal requires this decision. First DIR measured
+1500 ms x64 and 1953 ms x86. Both miss. No timing rule changed.
+
+Coordinator review accepts MyRaidenII P1 fec27ab8c and P2 a2ad03cc8
+and NXVM P3 ded181503. Reviewed the packet, implementation, caller
+sweep, [lifetime evidence](../../myraidenii/etc/evidence/t594-s173-release.md),
+[three comparisons](../etc/evidence/t594-s172-review.md) and
+[release receipts](../etc/evidence/t594-s173-audit.md). The Board
+retains resources on failed release. Both software V30 builds retain
+the startup digest. All three hardware products passed the bounded
+failure and lifecycle checks. Persistent failure still requires exit.
+Only AT, MyOB300 and DSTN MyPC110 have WHP builds. Host ISA and x87
+differ from Soft. PC110 alone opts into strict reload and bounded
+polling. Retain the measured AT echo and PC110 startup regressions.
+
+The eight fresh Release graphs across four PC configurations and two
+widths yielded exactly the 19 published paths. Rechecked Git and disk
+hashes, adjacent INIs and suite receipts. Both full unit suites
+(736 and 730), 60 x64 integrations, 857 independent checks and strict
+matrices passed. The 16 manifests matched and P57 stayed frozen.
+The remote matched P3 and the tree was clean before this governance
+change. No executable input changed. The release set remains current.
+
+S173 closed. T594 stage closed. M5 remains open. No successor admitted.
