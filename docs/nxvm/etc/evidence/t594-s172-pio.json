@@ -660,5 +660,10 @@
         "845c743d86ecf401ed7d3c27c7cb786311baecd37b00f711205039f326fda42f"
       ]
     ]
+  },
+  "deployment": {
+    "source": "bf1e7fe2b0b40f8664df3b40c21c2bc3f2415999",
+    "verified": 19,
+    "unchanged_non_executables": 40
   }
 }
