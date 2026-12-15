@@ -72,3 +72,14 @@ aggregate render costs and retains changed/idle tails. A/F retain
 the VP boundary and deadline lifetime. Investigate deadline ownership
 together with E in S5. G unchanged. No release changes. Full x64/x86
 units 736/730, governance, diff, LF, P57 and remote checks passed.
+
+## S5 deadline and presentation diagnostics
+
+Reviewed d9761625e against the packet and rebuilt the [trace data](../etc/evidence/t595-s5.md)
+from local records. A/F deadline reuse merits race qualification in S10.
+B/C fixed work improved in 11/11 port and 9/11 video pairs. D/E retain
+the two regressions and the unexplained 177 ms delivery wait. No change
+to rendering, G, deployed bytes or ABI. Full units x64/x86 736/730,
+governance, LF, diff, P57 and remote checks passed. Owner authorized
+S6 architecture review and replanning before further implementation.
+Old S6 and S7 obligations remain binding through S10 and S13 respectively.
