@@ -273,7 +273,7 @@ scratch result; scope confirmation is pending. No source or release change.
 ## S4 P16 acceptance and closure
 
 Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
-artifact/verification delivery P13ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œP15 (3917b053d, ba65dc774, 2243a35c1).
+artifact/verification delivery P13ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“P15 (3917b053d, ba65dc774, 2243a35c1).
 The coordinator reviewed the actual X86 Core source, tests and manifests;
 only the raw lower bound, existing replacement order and exact identity
 clock conversion changed. Both widths passed 717 unit and 48 integration
@@ -2785,3 +2785,20 @@ tree IDs match. Standalone 855, units 735 x64 and 730 x86, integrations
 qualified. S170 receives AT, S171 five PCs, S172 matched measurements,
 S173 V30 and publication. Retain the preview recipe through replacement.
 S169 closed. T594 open.
+
+## S170 - Default AT production integration
+
+Owner authorized distinct host ISA and x87 compatibility profiles for
+the six PCs, individually tested and disclosed. P1 dfbf2c5c8 and P2
+b8cf4575c record admission and the decision. Coordinator review accepts
+P3 c78ba7711 shared selection and bus waits, P4 e172d2498 PC integration,
+P5 ad4b229e5 NXVM, P6 fa08acc2e MyNES and P7 a1597dbae MyRaidenII
+artifacts and P8 53ba1698e [evidence](../etc/evidence/t594-s170-at.md).
+Implementation since P2 across src, test, cmake and root CMake counts
+41 paths, +492/-95, net +397. The additional composition, failure and
+verification code serves both provider links. No frozen changes.
+Default AT progressed from isolated probe to qualified DOS prompt,
+input, lifecycle and deployment on both profiles. Exact requests still
+fail on WHP. Carry the extra BIOS traffic into S172. Verified atomic push
+and clean tree. Five PC rows remain S171. All six comparisons and the
+V30 and 23-release gates remain open. S170 closed. T594 open.

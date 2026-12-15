@@ -301,6 +301,10 @@ qualification. Reject any unapproved requirement mismatch.
   Block on any silent substitution, stale artefact, changed software
   behavior or unmet common gate. A probe or preview cannot exit this step.
 
+[Accepted AT evidence](../etc/evidence/t594-s170-at.md) covers the
+distinct service configuration. The host exposes x87. Preserve the
+recorded floppy traffic difference for S172.
+
 ### S171 five PC receivers
 
 **Entry and boundary.** Require S170's reusable build, admission, runner,

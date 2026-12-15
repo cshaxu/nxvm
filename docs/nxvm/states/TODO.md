@@ -5,13 +5,10 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
-- [ ] **Historical profile admission (`TODO(High)`).** The
-  [S169 session tests](../etc/evidence/t594-s169-writeback.md) preserve
-  rejected requests. NXVM owns the S170 production policy and session
-  integration. An unqualified AT axis, absent-FPU requirement,
-  instruction-only assumptions and profile reporting currently block
-  direct substitution. Preserve these [admission gates](../proposals/m5-x86-execution-latency.md#s170-default-nxvm-at)
-  and retain unresolved differences per receiver.
+- [ ] **AT floppy traffic (`TODO(Medium)`).** [S170](../etc/evidence/t594-s170-at.md)
+  observed five additional BIOS reads on the host profile. NXVM owns
+  the guest decision trace. Separate payload and request counts for
+  S172. Do not assume equal work from matching screens.
 - [ ] **MyRaidenII Machine teardown (`TODO(High)`).** Before T594 S173
   enables hardware execution, the MyRaidenII owner must propagate failed
   Machine destruction from `src/app-myraidenii/core/board.c` and keep the
