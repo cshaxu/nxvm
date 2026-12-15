@@ -273,7 +273,7 @@ scratch result; scope confirmation is pending. No source or release change.
 ## S4 P16 acceptance and closure
 
 Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
-artifact/verification delivery P13ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œP15 (3917b053d, ba65dc774, 2243a35c1).
+artifact/verification delivery P13ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“P15 (3917b053d, ba65dc774, 2243a35c1).
 The coordinator reviewed the actual X86 Core source, tests and manifests;
 only the raw lower bound, existing replacement order and exact identity
 clock conversion changed. Both widths passed 717 unit and 48 integration
@@ -2818,3 +2818,17 @@ retains prescribed timing. Host ISA and x87 differ. Only PC110 opts
 into strict reload and bounded polling. Its 3 ms limit does not cover
 arbitrary host stalls. Keep the F12 test branch distinct from product
 cold boot. S171 closed. T594 remains open for S172 and S173.
+
+## S172 - Three paired comparisons
+
+Coordinator review accepts P1 7d8fafb79, P2 89abff858, P3 fcb06ffb0,
+P4 7831923e1, P5 41818ba78, P6 bf1e7fe2b, P7 f86cff8df and P8
+6861fb68e. [Review and limits](../etc/evidence/t594-s172-review.md).
+The four implementation paths added 130 and removed 16 lines, including
+79 new test lines. The common AT BIOS waits for both PIO directions.
+No controller or prescribed timing change. Both full unit suites,
+integration, strict and deployment gates passed. Verified remote,
+clean tree and eight frozen trees. The paired review reconciles
+additional DOS requests and OB300 timestamps. Carry AT input delay,
+PC110 startup costs, the Soft DIR miss and counter limits to T review.
+S172 closed. T594 remains open for S173.
