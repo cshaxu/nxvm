@@ -115,6 +115,10 @@ Completed: [T591 machine composition and real ROM DOS](../history/M5-T591-S4-ob3
 Completed: [T592 OmniBook 300 product assembly and verification](../history/M5-T592-ob300-product-qualification.md).
 Stage-closed: [T593 OmniBook 300 execution and interaction performance](../history/M5-T593-ob300-performance.md).
 
+On 2026-12-15 the owner prioritized [T595 WHP performance](../proposals/m5-whp-performance.md)
+after T594. The following five candidates keep their order. The separate
+Soft first DIR budget remains unchanged.
+
 1. [MyNeoGeo: Metal Slug 2](../proposals/myneogeo-metal-slug2.md)
 2. [CPU differential tools and specification tests](../proposals/m5-differential-and-unit-evidence.md)
 3. [Retained-machine DOS and Windows qualification](../proposals/m5-retained-guest-qualification.md)
