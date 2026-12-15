@@ -151,3 +151,12 @@ Keep costly large geometry changes and the top ordinary ROM limitation
 visible for future consumers. WHP 9, full units 736/730, 16 manifests,
 19 releases, P57, governance, LF and remote passed. S12 owns display
 and control tails. No decision required.
+
+## S12 device and presentation review
+
+Reviewed ca2380537 against [36 Standard and six diagnostic sessions](../etc/evidence/t595-s12.md).
+Distinguished active DOS, frequent halted service and delayed Console
+observation. No production change. Handoff to S13 includes input,
+dirty visibility, wake density and asynchronous completion constraints.
+Full units 736/730, 16 manifests, 19 unchanged files, P57, governance,
+LF and remote passed. No owner decision on frozen changes sought.

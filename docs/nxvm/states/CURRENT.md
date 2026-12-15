@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T595 S12 active. [Queue](QUEUE.md) retains the other candidates.
+M5 T595 S13 active. [Queue](QUEUE.md) retains the other candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -8,25 +8,25 @@ M5 T595 S12 active. [Queue](QUEUE.md) retains the other candidates.
 | T594 | Stage closed by owner on 2026-12-15 through [S173](../history/M5-T594-x86-execution-latency.md#s173---release-and-stage-closure). [Three WHP pairs](../etc/evidence/t594-s172-review.md) and [19 releases](../etc/evidence/t594-s173-audit.md) accepted. The [MyOB300 Soft budget](QUEUE.md#myob300-soft-first-dir) remains unmet on both widths. |
 | Delivery | Owner grants permanent authorization for scoped NXVM commits and fast-forward pushes to origin/master, including atomic cross-target batches. Verify remote and clean worktree. |
 | M5 Td S188 | Governance complete. Reviewed Shared 647d9cd3c, [tool order](../../rules/EXECUTION.md#command-and-automation-tools) and matching examples after S187. Zero tracked Python or PowerShell scripts, 66 local matches under T595 at inventory. Kept prior evidence and in-flight verification. Migrated remaining checks and receipts to CMD and Node. Checked both Release graphs, three governance gates, LF and P57. No numeric T, artifact or validation change. [Throughput study](QUEUE.md#verification-throughput-study) separate. |
-| T595 S12 | [S11](../history/M5-T595-whp-performance.md#s11-exit-and-mapping-review) accepted. Qualify device and presentation constraints. |
+| T595 S13 | [S12](../history/M5-T595-whp-performance.md#s12-device-and-presentation-review) accepted. Reconcile all products and releases. |
 
 ## S brief
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation M5 T595 S12 after S11. |
-| Admission And Approval | Owner approved diagnostic and architecture work. NXVM evidence and design only. |
-| Objective | Separate presentation and input tails from guest servicing, idle, remap and asynchronous ownership. |
-| Non-goals | No device addition, protocol, RunOS, frozen changes, API, ABI, production or test input edits. |
-| Reference Baseline | [S5](../etc/evidence/t595-s5.md), S10 products, [S11](../etc/evidence/t595-s11.md) and P57. |
-| Candidate Proposal | [S12](../proposals/m5-whp-performance.md#s12-device-and-presentation-constraints). NXVM measurement and design, acceptance. Require revised scope and all receivers before a production change. |
-| Files And ABI Surface | NXVM docs/nxvm evidence, design, history and states. Read Base, WHP, X86-NXVM and frozen interfaces. Use scratch instrumentation only. |
-| Applicable Rules | Guide, contributing, execution and tool order, documentation, coding, architecture, UX, source policy and roadmap. |
-| Verification | Trace control and guest halt, NMI and IRQ, ownership at reset, input and display modes. Check frame, palette, cursor, damage and delivery observations. Full dual units, P57, manifests, 19 unchanged releases, LF, governance and remote. |
-| Expected Markers | Attribute actual tails with explicit limits. Identify eligible linear mappings and handoff prerequisites. |
-| Asset Needs | Existing owner assets, build/t595-whp/s12, 8 GiB, two hours per command. Inspect after 300 s without progress. |
-| Reporting Requirements | Keep wall and CPU separate. Preserve failed samples. State frozen constraints and evidence for deferrals. |
-| Original Owner Request | Reuse frozen window, input and frame interfaces and keep guest state serialized. |
-| Similar-Issue Sweep | Review wait and deadline sources, outstanding completions, existing adapters and pixel differences across three receivers. |
-| Stop Conditions | Uncontrolled writer, lost wake, stale frame, missing evidence or frozen dependency block promotion. |
-| Exit Criteria | Review and transfer remaining timing, control and publication issues to S13 after verified delivery. |
+| Identifier Mode | Continuation M5 T595 S13 after S12. Final reconciliation including former S7. |
+| Admission And Approval | Owner approved full verification, architecture review and handoff. NXVM audit only. No exceptions. |
+| Objective | Reconcile A through G, three paired receivers, contracts, architecture, failures, timing bounds and 19 delivered files. |
+| Non-goals | No bundled fixes, new products, ABI or behavior changes, production edits, waiver or release refresh. |
+| Reference Baseline | [S10](../etc/evidence/t595-s10.md), [S11](../etc/evidence/t595-s11.md), [S12](../etc/evidence/t595-s12.md), prior S8 and P57. |
+| Candidate Proposal | [S13](../proposals/m5-whp-performance.md#s13-final-reconciliation). NXVM paired evidence, architecture and release audit, coordinator disposition. |
+| Files And ABI Surface | NXVM docs/nxvm history, evidence, design and states. Read all receiver trees. No API or ABI effect. |
+| Applicable Rules | Guide, execution and tool order, contributing, coding, architecture, documentation, source policy and UX. Respect game gates. |
+| Verification | Standalone builds and tests, same-object links and dual units, full x64 integration, both cached Release builds with PGO, static, strict, manifests and negative checks. Verify 19 committed images, configuration, remote and P57, governance and LF. |
+| Expected Markers | Standard AT DOS, echo and Window, OB300 Main and Word, DSTN DOS and Digitizer, cold, lifecycle and control, other three Soft PC and both game regressions. Compare Soft, prior S8 WHP and delivered S10. One warm and at least three alternating measured blocks. Retain failures. |
+| Asset Needs | Existing media, build/t595-whp/s13 scratch, 24 GiB, two hours per command. Inspect after 300 s without progress. |
+| Reporting Requirements | Report paired and raw timings, work, host, CPU and exceptions. Recheck actual inputs, owners and published files. |
+| Original Owner Request | Finish original performance and publication obligations. State remaining limits without claiming unproved equivalence or RunOS readiness. |
+| Similar-Issue Sweep | Cover all three native paths, every Soft receiver, both links and failure controls. Separate old Soft budget and future performance owners. |
+| Stop Conditions | Incomplete gates, missing releases, unverified work or unresolved material bottlenecks block success. Retain evidence and owner path. |
+| Exit Criteria | Complete release reconciliation, record bounded conclusions by row and outstanding decisions. Review actual commits before coordinator status. |
