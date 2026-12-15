@@ -160,3 +160,29 @@ observation. No production change. Handoff to S13 includes input,
 dirty visibility, wake density and asynchronous completion constraints.
 Full units 736/730, 16 manifests, 19 unchanged files, P57, governance,
 LF and remote passed. No owner decision on frozen changes sought.
+
+## S13 final reconciliation
+
+Reviewed NXVM 409621ae6 and 8f6ce27e3 against the [proposal](../proposals/m5-whp-performance.md),
+[final pairs](../etc/evidence/t595-s13.md), their raw records and the
+[architecture and release audit](../etc/evidence/t595-s13-audit.md).
+The following scope closes T595. No conclusion of general speed parity
+or automatic eligibility for another product.
+
+| Row | Baseline and experiment | Control, disposition and owner |
+| --- | --- | --- |
+| A | S1 per-entry arm and join, S5 prototype, S10 pending wake | Shared WHP keeps revalidation and deletion drain. Retry, kick, expiry and reset tested. Keep measured overrun for follow-up. |
+| B | S1 scalar cost, S3 window deduplication, S7 REP and S11 continuous service | Shared WHP preserves operand width, order and partial failure. Final IN -16.4% against S8. Keep the SDK completion path and profile remaining transitions. |
+| C | S1 memory cost, S3 proved translation, S11 overlay and dirty control | Shared Base and WHP retain stable maps and checked parity. Reject the extra guard. Revisit large geometry changes only with a consumer. |
+| D | S1 B800, S4 route census, S5 displays and S12 frames | NXVM Board and Shared display owners retain planar and bank semantics. Final B800 -11.2%. Keep original pixels and the failed row-zero attempt. |
+| E | S5 delivery, S10 input pairs and S12 queue observation | Shared presentation and NXVM Console owners retain the exchange. No proved renderer gain or stable echo gain. Transfer long tails. |
+| F | S7 halt and wake, S9 poll conservation, S12 deadline density | Base, WHP and X86-NXVM keep DMA, interrupt, debt and historical timing. No arbitrary sleep. Record hot idle separately. |
+| G | S3, S8 and S10 production gates, S13 independent repeat | NXVM verified all 19 owner files. Standard endpoint changes -4.3%, -7.6%, -12.0% on AT, MyOB300 and DSTN. All original checkpoints reached with one retained lifecycle retry. |
+
+Confirmed both cached Release graphs, PGO, strict 544/519, static and
+negative gates, 16 manifests, standalone 859, same-object links, full
+units 736/730, integration 62, P57, governance, LF and pushed commits.
+No implementation delta since the last release. [TODO](../states/TODO.md)
+retains material limits and the [queue](../states/QUEUE.md) retains the
+independent Soft first DIR obligation. No frozen edit, scope waiver or
+new product required for this delivery. No outstanding owner decision.
