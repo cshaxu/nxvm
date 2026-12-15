@@ -121,3 +121,13 @@ provider-specific retirement and service. Independent 858, full units
 19 committed files, three Standard sets, other receivers, governance,
 LF, P57 and remote verified. Retain the B800 spread and input tails
 for S10–S12. No speed claim or outstanding owner decision.
+
+## S9 service policy
+
+Reviewed ba5197c9d against 156 [diagnostic runs](../etc/evidence/t595-s9.md)
+and the three production requests. Service time conserved, same-site
+poll count confirmed. No demonstrated need to split execution paths.
+WHP standalone eight, seven native integration cases, Board link,
+full units 736/730, 16 manifests, 19 unchanged files, P57, governance,
+LF and remote passed. Keep the bounds for S10 and measure parity
+scan cost in S11. No release or owner decision.
