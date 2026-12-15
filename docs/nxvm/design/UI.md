@@ -18,6 +18,14 @@ INI does not choose a machine, startup action or boot order. BIOS/CMOS remain
 responsible for boot. CPU tables remain a Core capability, not an unrestricted
 replacement menu. Preserve physical media-slot order, not DOS drive letters.
 
+The default AT hardware build uses the same nxvm.ini and controls.
+Its versioned filename ends in `_whp.exe`. The info command reports
+host ISA and x87 compatibility separately from the configured 80386.
+The original software configuration has no coprocessor. On the host
+variant x87 instructions can detect one even though the firmware
+equipment word is unchanged. Exact instruction stepping and execution
+breakpoints are unavailable. A failed start never selects software.
+
 All machine executables use the same schema, with distinct adjacent filenames:
 `my5160.ini`, `my5170.ini`, `mydeskpro386.ini` and `nxvm.ini`.
 Names are declared by each App, never inferred from display names or versioned

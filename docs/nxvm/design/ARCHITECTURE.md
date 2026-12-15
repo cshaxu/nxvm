@@ -323,6 +323,33 @@ instruction semantics, historical bus cycles or exact retirement as
 unavailable until demonstrated. Do not infer a universal hardware limit
 from an unimplemented hook. Never maintain a shadow interpreter.
 
+### PC product composition
+
+Repository CMake resolves x86-core-machine-api in the final link.
+The entry, binding, firmware, Board and session objects are identical
+under the same build policy. Provider compatibility properties reject
+mixed dependencies at generation. When software profile training is
+active the native link consumes the same Base sources without the
+software memory counters. No DLL dispatch or product runtime selection.
+
+A product binds immutable execution data separately from the provider.
+The zero request retains the original descriptor. A reviewed service
+request names its source machine, CPU, FPU, capability and nominal rate.
+Check the prepared configuration before deriving the execution copy.
+Do not infer permission from the selected provider. A failed admission
+releases the prepared profile. Machine keeps configured CPU and FPU
+separate from the service contract. The monitor identifies host ISA and
+x87 explicitly. An unlabelled service fixture cannot report an exact CPU.
+
+A service run uses a positive tick ceiling of at most one millisecond
+at the admitted rate, further limited by the output budget. An individual
+exit may overrun this target. The scheduler orders deadlines within the
+measured interval. Honor refresh and external HOLD before VP entry.
+Preserve the common pause rendezvous before pacing and the HLT path.
+The service runner does not request instruction observations or invent
+a retired count. A precise execution plan fails before arming.
+See [default AT admission](../proposals/m5-x86-execution-latency.md#s170-default-nxvm-at).
+
 ### Operating rules
 
 Use identical errors on equivalent requests. Distinguish malformed values
