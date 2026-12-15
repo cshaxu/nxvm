@@ -20,3 +20,12 @@ to the following bounded observations. All remain open for qualification.
 | E | Snapshot, conversion and Console write observations | S5 Shared presentation and NXVM receive Window and input timing. Frozen paths remain read-only. |
 | F | CLI with pending interrupts, separate arm, drain and device residual | S2 Shared checks live window state, S6 covers product deadlines, DMA and polling debt. |
 | G | Verified corrected plain inputs, 20 Standard runs with pause and exit | No deployment. S3 onward requires affected product gates. S7 NXVM reconciles three pairs and all release owners. |
+
+Coordinator accepted S1 after reviewing the six NXVM documentation
+changes in 1b198e28b against a5793a824, the packet and rows A–G.
+Reconstructed all twenty records from scratch and compared the JSON.
+Queue order, active T and diagnostic scope agree. Full cached Release
+units passed on x64 (736) and x86 (730). Governance, LF, diff and P57
+comparison against 0a3df3fc1 passed. Verified origin/master and clean
+status. No executable changes or release claims. S2 consumes the leading
+notification and translation costs before production admission.
