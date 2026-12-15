@@ -511,14 +511,15 @@ inventory checks remain named static gates.
 
 Every implementation task that changes a runnable product path builds,
 verifies and publishes the complete variant set for each affected product
-under `assets/<product>/`. Determine that set from the product's production
-dependency graph, including indirect links. Test-only links do not qualify.
-Re-evaluate the graph when products, profiles or dependencies change.
+under `assets/<product>/`. The owner's 2026-12-14 revision limits WHP
+to the products below. Audit direct and indirect production links against
+the matrix. Sharing Core or linking a native test does not opt a product
+into WHP. Review new products and changes to this list with the owner.
 
-| Production dependency | Required executable suffixes | Host PE |
+| Product | Required executable suffixes | Host PE |
 | --- | --- | --- |
-| Any `x86-core-*` component, directly or transitively | `_x86.exe`, `_x64.exe`, `_whp.exe` | x86 software, x64 software, x64 WHP |
-| No `x86-core-*` component | `_x86.exe`, `_x64.exe` | x86 software, x64 software |
+| NXVM default AT, MyOB300, MyPC110 | `_x86.exe`, `_x64.exe`, `_whp.exe` | x86 software, x64 software, x64 WHP |
+| My5160, My5170, MyDeskPro386, MyRaidenII, MyNES | `_x86.exe`, `_x64.exe` | x86 software, x64 software |
 
 WHP is a distinct backend on x64. For a selected product and for a full
 publication, verify every required suffix independently. A second x64
@@ -531,10 +532,9 @@ release acceptance.
 
 Every Shared component source/build import or change requires a cached
 full Release build, verification and publication of every runnable
-product's complete set, including otherwise unaffected receivers. Today
-NXVM, My5160, My5170, MyDeskPro386, MyPC110, MyOB300 and MyRaidenII
-require all three variants. MyNES requires the software pair. That gives
-23 EXEs today. The dependency rule governs future additions and removals.
+product's complete set, including otherwise unaffected receivers. The current
+set contains 19 EXEs, two software builds for each of eight products and
+three additional x64 WHP builds. Reject unexpected hardware variants.
 A successful software-only build cannot certify complete publication.
 
 All variants share the product's current revision, banner identity and
