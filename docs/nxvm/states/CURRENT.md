@@ -21,7 +21,7 @@ T594 remains open. S169 closed. S170 active.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M5 T594 S170 Continuation. Default NXVM AT production integration. |
-| Admission And Approval | Owner approved the [post-P80 sequence](../proposals/m5-x86-execution-latency.md#s170-default-nxvm-at) on 2026-12-14 and requested execution through full WHP integration. P88 transferred final aggregate release acceptance to S173. Scoped commits and atomic delivery by target. |
+| Admission And Approval | Owner approved the [post-P80 sequence](../proposals/m5-x86-execution-latency.md#s170-default-nxvm-at) on 2026-12-14 and requested execution through full WHP integration. Owner separately approved labelled host ISA and x87 compatibility for six PCs with individual validation and disclosure. P88 transferred final aggregate release acceptance to S173. Scoped commits and atomic delivery by target. |
 | Objective | Establish one reusable product build and admission mechanism. Reach the DOS A prompt on a real Windows x64 VP with the default AT firmware, input, display and lifecycle. Preserve software behavior and detect unmet CPU, FPU, timing and debug requirements. |
 | Reference Baseline | 98aae98a7 after [S169 common verification](../etc/evidence/t594-s169-writeback.md). Consume the default AT row of the [six-PC ledger](../proposals/m5-x86-execution-latency.md#six-pc-whp-delivery). Five PCs remain S171, comparisons S172, V30 and full release audit S173. |
 | Files And ABI Surface | Shared owns Core, shared build selection and tests. NXVM owns PC build wiring, X86-NXVM composition, session, runner, AT data, verification and records. Refresh affected releases under NXVM, MyNES and MyRaidenII separately. Keep P57 frozen and use one Base API. |

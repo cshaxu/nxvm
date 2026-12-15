@@ -254,9 +254,18 @@ Do not copy the probe's 25 MHz. Preserve the exact descriptor. Require
 separate reviewed compatibility data for host ISA and FPU exposure,
 reset, nominal service rate, PIT/RTC/controller ratios and timing limits.
 Validate the rate against device traces and a measured standard-speed
-reference. No approval for a weaker CPU or FPU requirement is implied.
-If absent-FPU probes or instruction semantics cannot be preserved and
-remain required, reject the variant and retain the blocker.
+reference. Exact requests still require exact execution.
+
+**Owner decision, 2026-12-14.** Allow a distinct, explicitly labelled host
+ISA and host x87 compatibility configuration for the six PCs only. Validate
+and disclose each difference per model. Preserve software configurations,
+device timing and every functional checkpoint. Do not infer V30 approval.
+A single x64 object linked twice at S170 P1 started AX at 5A5A, executed
+FNINIT, FNSTSW AX and FNSTCW to zeroed RAM, then halted. The default
+80386 without FPU left 5A5A and 0000. Host service returned 0000 and
+037F on the Windows VP. Both inverse requests failed creation with
+UNSUPPORTED. This establishes a visible difference, not timing or boot
+qualification. Reject any unapproved requirement mismatch.
 
 **Candidate P order.**
 
