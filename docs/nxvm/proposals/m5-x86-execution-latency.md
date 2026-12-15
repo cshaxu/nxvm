@@ -232,10 +232,12 @@ eight frozen P57 trees. Review the following before production admission.
 These are engineering prerequisites. The release rule applies throughout.
 The dependency order is common proof, AT, five receivers, matched pairs,
 then the final audit. Track missing variants from the first affected change.
-The release rule blocks closure while downstream binaries are missing.
-If the next S requires a closed predecessor, keep dependency work in an
-explicitly admitted continuation or obtain an owner decision on sequencing.
-Do not infer either permission from this plan or certify a partial release.
+On 2026-12-14 the owner approved technical acceptance of S169 through
+S172 against their own gates and final publication acceptance at S173.
+This T594 sequencing exception defers only the aggregate closure check.
+Build, verify and publish affected available variants throughout. Retain
+every missing qualification and all 23 release obligations. Never certify
+an incomplete set or promote a preview.
 
 ### S170 default NXVM AT
 

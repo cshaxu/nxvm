@@ -273,7 +273,7 @@ scratch result; scope confirmation is pending. No source or release change.
 ## S4 P16 acceptance and closure
 
 Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
-artifact/verification delivery P13ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“P15 (3917b053d, ba65dc774, 2243a35c1).
+artifact/verification delivery P13ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œP15 (3917b053d, ba65dc774, 2243a35c1).
 The coordinator reviewed the actual X86 Core source, tests and manifests;
 only the raw lower bound, existing replacement order and exact identity
 clock conversion changed. Both widths passed 717 unit and 48 integration
@@ -2765,3 +2765,23 @@ test executable, and 723 x86 units. Software releases b16e34202,
 6e8cb8d71 and 09bfda910. Removed 2,647,788 scratch bytes after exit.
 S169 owns shared route storage and hardware execution boundaries.
 Standing automatic acceptance. S168 closed, T594 open.
+
+## S169 - Shared Machine and native execution boundary
+
+Owner approved per-stage technical acceptance on 2026-12-14 and requested
+execution through WHP integration. Final publication acceptance moves to
+S173 within T594. The 23 release files and all six paired comparisons
+remain mandatory. No other task or verification rule changes.
+
+Coordinator review accepts P1 through P87 at a91692a21. See the
+[interface audit](../etc/evidence/t594-s169-contract.md), [corrections](../etc/evidence/t594-s169-writeback.md)
+and [receipts](../etc/evidence/t594-s169-writeback.json). From eac6113fc,
+git diff --no-renames on src and test counts 261 paths, +11560/-12572,
+net -1012 lines. Base owns shared Machine state and routing. Soft retains
+modeled retirement. WHP owns the VP. Identical consumer objects link both
+ways. Real VP, fault, lifecycle and admission tests passed. All eight P57
+tree IDs match. Standalone 855, units 735 x64 and 730 x86, integrations
+52 x64, zero skips. Sixteen software hashes verified. No WHP product
+qualified. S170 receives AT, S171 five PCs, S172 matched measurements,
+S173 V30 and publication. Retain the preview recipe through replacement.
+S169 closed. T594 open.
