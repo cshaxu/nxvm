@@ -83,3 +83,16 @@ to rendering, G, deployed bytes or ABI. Full units x64/x86 736/730,
 governance, LF, diff, P57 and remote checks passed. Owner authorized
 S6 architecture review and replanning before further implementation.
 Old S6 and S7 obligations remain binding through S10 and S13 respectively.
+
+## S6 common architecture review
+
+Reviewed 1727e4274, 0a88c6ff1 and b52174acd against S6. Replayed both
+standalone consumers and the same x64 object across providers. The
+[review](../etc/evidence/t595-s6.md) separates symbol coverage from
+capability, lifetime and timing issues. Reported findings and sequence
+to the owner before implementation. A–F measurement continues in S7.
+Old S6 and S7 remain in S10 and S13 with all intervening release gates.
+No shared rule changes or new product. Compared e5b5af2c0 through
+the plan revision, documentation only. No rebuild or publication due.
+Full units x64/x86 736/730, no skips. Governance, diff, LF, frozen trees
+and remote checks passed.
