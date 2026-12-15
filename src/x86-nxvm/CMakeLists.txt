@@ -46,6 +46,10 @@ target_link_libraries(x86-nxvm-chip-kbc8042 PUBLIC x86-nxvm-chip-keyboard)
 if(NOT TARGET x86-core-machine)
     add_subdirectory("${X86_NXVM_SOURCE_ROOT}/x86-core-soft" "${CMAKE_CURRENT_BINARY_DIR}/x86-core-soft")
 endif()
+if(NOT TARGET x86-core-machine-api)
+    # The standalone fixture has only the reference provider.
+    add_library(x86-core-machine-api ALIAS x86-core-machine)
+endif()
 if(NOT TARGET x86-ibmpc-product)
     add_subdirectory("${X86_NXVM_SOURCE_ROOT}/x86-ibmpc" "${CMAKE_CURRENT_BINARY_DIR}/x86-ibmpc")
 endif()
@@ -74,7 +78,7 @@ target_include_directories(x86-nxvm-board-base PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-board-base PUBLIC types x86-nxvm-chip-pit825x x86-nxvm-chip-pic8259
     x86-nxvm-chip-dma8237 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video
     x86-nxvm-chip-rtc146818 x86-nxvm-chip-xtkeyboard x86-nxvm-board-at x86-nxvm-board-xt)
-target_link_libraries(x86-nxvm-board-base PUBLIC x86-core-machine)
+target_link_libraries(x86-nxvm-board-base PUBLIC x86-core-machine-api)
 target_compile_definitions(x86-nxvm-board-base PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
@@ -103,7 +107,10 @@ add_library(x86-nxvm-machine STATIC machine/preparation.c machine/debug.c
     machine/machine_info.c)
 target_include_directories(x86-nxvm-machine PUBLIC ${X86_NXVM_SOURCE_ROOT})
 target_link_libraries(x86-nxvm-machine PUBLIC types base storage kvm-base emulator-machine
-    x86-nxvm-machine-media x86-nxvm-machine-conversion x86-nxvm-board-base x86-core-machine)
+    x86-nxvm-machine-media x86-nxvm-machine-conversion x86-nxvm-board-base x86-core-machine-api)
+
+add_library(x86-nxvm-product-exact STATIC product/exact.c)
+target_link_libraries(x86-nxvm-product-exact PRIVATE types)
 
 add_library(x86-nxvm-product STATIC product/extensions.c product/factory.c product/ini.c product/startup.c)
 target_include_directories(x86-nxvm-product PUBLIC ${X86_NXVM_SOURCE_ROOT})

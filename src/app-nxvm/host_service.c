@@ -1,0 +1,11 @@
+#include "x86-nxvm/product/factory_interface.h"
+
+/* 8 M service ticks/s at 596591/4000000 drives PIT at 1193182 Hz.
+ * This does not qualify instruction retirement or a physical CPU clock. */
+const x86_nxvm_product_execution x86_nxvm_product_execution_request = {
+    .machine_name = "default-pc-at",
+    .cpu = X86_CORE_CPU_PROFILE_80386,
+    .fpu = X86_FPU_PROFILE_NONE,
+    .service_rate = 8000000u,
+    .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE
+};

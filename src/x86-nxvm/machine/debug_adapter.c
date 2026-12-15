@@ -186,6 +186,9 @@ static lib_status x86_nxvm_machine_debug_execute_request(x86_nxvm_machine *machi
         return LIB_STATUS_OK;
     }
     if (request->operation == X86_DEBUG_SET_EXECUTION_PLAN) {
+        if (machine->construction.core_config.retirement_time_contract ==
+                X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
+            return LIB_STATUS_UNSUPPORTED;
         return x86_nxvm_machine_debug_set_execution_plan(&machine->debug, request) ==
             LIB_STATUS_OK ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
     }

@@ -87,6 +87,13 @@ typedef struct x86_nxvm_machine_construction {
     const x86_core_machine_firmware_provider *firmware_provider;
     void *firmware_context;
     x86_nxvm_machine_profile_binding profile;
+    /* Retain the reviewed source identity separately from execution. */
+    x86_core_cpu_profile configured_cpu;
+    x86_fpu_profile configured_fpu;
 } x86_nxvm_machine_construction;
+
+/* Resolve a reviewed host execution request before transferring ownership. */
+lib_status x86_nxvm_machine_require_service(x86_nxvm_machine_construction *construction,
+    lib_u32 service_rate, lib_u32 required_capabilities);
 
 #endif

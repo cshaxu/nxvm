@@ -58,8 +58,8 @@ static void session_contract(x86_nxvm_board_config config, lib_u32 capability)
     x86_nxvm_machine_information information = {0};
     status = x86_nxvm_machine_get_information(session, &information);
     if (capability == X86_CORE_MACHINE_CAP_HOST_SERVICE) {
-        /* Existing session queries demand an exact model and the current
-         * runner sends an instruction quantum. Neither can silently pass. */
+        /* An unlabelled service fixture has no configured CPU to report.
+         * Explicit instruction budgets remain unavailable. */
         x86_core_machine_run_result result;
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED);
         lib_test_assert(x86_core_machine_run(test.core,

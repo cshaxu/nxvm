@@ -23,10 +23,19 @@ lib_status x86_nxvm_machine_get_information(const x86_nxvm_machine *session,
     if (session->x86_core_machine == LIB_NULL) return LIB_STATUS_INVALID_STATE;
     status = x86_core_machine_get_memory_bytes(session->x86_core_machine, &memory_bytes);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_get_cpu_profile(session->x86_core_machine, &cpu_profile);
-    if (status != LIB_STATUS_OK) return status;
+    const lib_bool service = session->construction.core_config.retirement_time_contract ==
+        X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
+    if (service && session->construction.configured_cpu != X86_CORE_CPU_PROFILE_DEFAULT) {
+        cpu_profile = session->construction.configured_cpu;
+    } else {
+        status = x86_core_machine_get_cpu_profile(session->x86_core_machine, &cpu_profile);
+        if (status != LIB_STATUS_OK) return status;
+    }
     lib_memory_set(out_information, 0, sizeof(*out_information));
     out_information->cpu_profile = cpu_profile;
+    out_information->host_service = service;
+    out_information->configured_fpu = service ? session->construction.configured_fpu :
+        session->construction.core_config.fpu_profile;
     out_information->memory_bytes = memory_bytes;
     if (session->construction.floppy_slot_count != 0u) {
         out_information->floppy_image_bytes = x86_nxvm_machine_fdd_image_size(

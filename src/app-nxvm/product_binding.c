@@ -2,6 +2,7 @@
 #include "app-nxvm/machine_construction_interface.h"
 
 const x86_nxvm_product_machine_binding vm_app_machine = {
+    .execution = &x86_nxvm_product_execution_request,
     .name = "default-pc-at",
     .cpu = X86_CORE_CPU_PROFILE_80386,
     .fpu = X86_FPU_PROFILE_NONE,

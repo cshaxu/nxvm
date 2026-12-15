@@ -39,6 +39,24 @@ lib_status x86_nxvm_product_configure_machine(const x86_nxvm_product_machine_bin
     return LIB_STATUS_OK;
 }
 
+static lib_status x86_nxvm_product_admit_execution(
+    const x86_nxvm_product_machine_binding *binding,
+    x86_nxvm_machine_construction *construction)
+{
+    const x86_nxvm_product_execution *request = binding->execution;
+    if (request == LIB_NULL) return LIB_STATUS_OK;
+    if (request->machine_name == LIB_NULL)
+        return request->service_rate == 0u && request->required_capabilities == 0u ?
+            LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
+    if (binding->name == LIB_NULL || lib_text_compare(binding->name, request->machine_name) ||
+        binding->cpu != request->cpu || binding->fpu != request->fpu ||
+        construction->core_config.cpu_profile != request->cpu ||
+        construction->core_config.fpu_profile != request->fpu)
+        return LIB_STATUS_UNSUPPORTED;
+    return x86_nxvm_machine_require_service(construction, request->service_rate,
+        request->required_capabilities);
+}
+
 lib_status x86_nxvm_product_compose_machine(const x86_nxvm_product_machine_binding *binding,
     const x86_nxvm_product_request *request, x86_nxvm_product_machine *out_machine)
 {
@@ -58,8 +76,10 @@ lib_status x86_nxvm_product_compose_machine(const x86_nxvm_product_machine_bindi
     status = x86_nxvm_product_configure_machine(binding, request, &config);
     if (status == LIB_STATUS_OK)
         status = binding->prepare(&config, binding->firmware, &construction);
-    if (status == LIB_STATUS_OK && binding->attach_context != LIB_NULL) {
-        status = binding->attach_context(binding->context, &construction);
+    if (status == LIB_STATUS_OK) {
+        status = x86_nxvm_product_admit_execution(binding, &construction);
+        if (status == LIB_STATUS_OK && binding->attach_context != LIB_NULL)
+            status = binding->attach_context(binding->context, &construction);
         if (status != LIB_STATUS_OK && construction.profile.release != LIB_NULL)
             construction.profile.release(construction.profile.context);
     }
@@ -105,6 +125,7 @@ static lib_status x86_nxvm_product_read_information(const void *context, const v
     if (status != LIB_STATUS_OK) return status;
     *out_info = (x86_nxvm_product_information){
         .machine_name = binding->name,
+        .host_service = info.host_service,
         .cpu_name = x86_core_cpu_profile_name(info.cpu_profile),
         .memory_bytes = info.memory_bytes,
         .floppy_image_bytes = info.floppy_image_bytes,

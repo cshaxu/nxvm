@@ -99,3 +99,32 @@ lib_status x86_nxvm_machine_construction_finish(x86_nxvm_machine_construction *c
     *out_construction = *candidate;
     return LIB_STATUS_OK;
 }
+
+lib_status x86_nxvm_machine_require_service(x86_nxvm_machine_construction *construction,
+    lib_u32 service_rate, lib_u32 required_capabilities)
+{
+    if (construction == LIB_NULL || service_rate == 0u) return LIB_STATUS_INVALID_ARGUMENT;
+    x86_nxvm_board_config *config = &construction->core_config;
+    const x86_core_cpu_instruction_timing *cost = &config->instruction_timing;
+    if (required_capabilities != X86_CORE_MACHINE_CAP_HOST_SERVICE ||
+        (required_capabilities & ~x86_core_machine_execution_capabilities()) != 0u ||
+        config->retirement_time_contract != X86_CORE_MACHINE_RETIREMENT_TIME_DETERMINISTIC ||
+        config->retirement_qualification != LIB_NULL ||
+        config->time_axis.kind != X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED ||
+        config->time_axis.ticks_per_second != 0u ||
+        config->ticks_per_instruction != 1u || cost->base_ticks != 1u ||
+        cost->prefix_surcharge || cost->taken_branch_surcharge || cost->data_memory_surcharge ||
+        cost->io_surcharge || cost->rep_iteration_surcharge || config->cpu_80386_cr_mov_ignores_mod)
+        return LIB_STATUS_UNSUPPORTED;
+
+    construction->configured_cpu = config->cpu_profile;
+    construction->configured_fpu = config->fpu_profile;
+    config->cpu_profile = X86_CORE_CPU_PROFILE_DEFAULT;
+    config->fpu_profile = X86_FPU_PROFILE_NONE;
+    config->ticks_per_instruction = 0u;
+    config->instruction_timing.base_ticks = 0u;
+    config->retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
+    config->time_axis = (x86_core_machine_time_axis){
+        X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, service_rate};
+    return LIB_STATUS_OK;
+}

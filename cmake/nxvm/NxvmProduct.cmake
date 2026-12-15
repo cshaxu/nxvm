@@ -711,7 +711,7 @@ target_link_libraries(vm-profile-tests INTERFACE
 if(CMAKE_LINK_GROUP_USING_RESCAN_SUPPORTED OR
         CMAKE_C_LINK_GROUP_USING_RESCAN_SUPPORTED)
     target_link_libraries(vm-profile-tests INTERFACE
-        "$<LINK_GROUP:RESCAN,x86-nxvm-board-base,x86-nxvm-board-at,x86-nxvm-board-xt,x86-core-machine>")
+        "$<LINK_GROUP:RESCAN,x86-nxvm-board-base,x86-nxvm-board-at,x86-nxvm-board-xt>")
 else()
     target_link_libraries(vm-profile-tests INTERFACE
         x86-nxvm-board-base x86-nxvm-board-at x86-nxvm-board-xt x86-core-machine)
@@ -761,6 +761,9 @@ target_link_libraries(vm-app PUBLIC
     vm-profile-selected
     storage
     base)
+
+target_link_libraries(vm-app INTERFACE
+    "$<IF:$<BOOL:$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>>,$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>,x86-nxvm-product-exact>")
 
 add_executable(vm-control-lifecycle-smoke
     test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c
@@ -1546,6 +1549,19 @@ set(PROJECT_INTEGRATION_FDD_TARGETS
     vm-debug-pause-boundary-smoke
     vm-unified-debug-backend-smoke
     vm-control-lifecycle-smoke)
+if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
+    add_executable(vm-service-lifecycle-smoke
+        test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c
+        test/x86-nxvm/setup/session_ini.c)
+    target_include_directories(vm-service-lifecycle-smoke PRIVATE "${CMAKE_SOURCE_DIR}")
+    target_link_libraries(vm-service-lifecycle-smoke PRIVATE vm-app nxvm-product-firmware)
+    x86_core_select_machine(vm-service-lifecycle-smoke x86-core-whp)
+    set_property(TARGET vm-service-lifecycle-smoke PROPERTY X86_NXVM_EXECUTION_REQUEST vm-product-service)
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(vm-service-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    list(APPEND PROJECT_INTEGRATION_FDD_TARGETS vm-service-lifecycle-smoke)
+endif()
 set(PROJECT_INTEGRATION_FDD_HDD_TARGETS
     vm-app-default-profile-smoke
     vm-full-pc-session-smoke
@@ -1861,6 +1877,9 @@ endforeach()
 # Three boot checkpoints plus two deliberate running intervals exceed the
 # generic single-boot timeout even when each checkpoint stays within budget.
 set_tests_properties(integration.vm-control-lifecycle-smoke PROPERTIES TIMEOUT 60)
+if(TARGET vm-service-lifecycle-smoke)
+    set_tests_properties(integration.vm-service-lifecycle-smoke PROPERTIES TIMEOUT 60)
+endif()
 foreach(target IN LISTS PROJECT_LEGACY_M1_FDD_SMOKE_TARGETS)
     if(target STREQUAL "vm-dos-prompt-smoke" OR
         target STREQUAL "vm-dos-video-port-smoke" OR
@@ -1913,10 +1932,29 @@ function(add_current_vm_artifact target version)
     endif()
     set(directory "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}")
     set(PROJECT_CURRENT_VM_RUNTIME_PATH "${directory}/${task_artifact_filename}" PARENT_SCOPE)
-    ibmpc_add_product(${target} "${NXVM_PRODUCT_ENTRY}"
-        "${PROJECT_ARTIFACT_ARCHITECTURE}" vm-app nxvm-product-firmware)
-    target_compile_definitions(${target} PRIVATE
+    add_library(vm-product-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")
+    target_link_libraries(vm-product-entry PRIVATE vm-app)
+    target_compile_definitions(vm-product-entry PRIVATE
         APP_PRODUCT_INI_NAME="${NXVM_PRODUCT_INI_NAME}")
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(vm-product-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    ibmpc_add_product(${target} "$<TARGET_OBJECTS:vm-product-entry>"
+        "${PROJECT_ARTIFACT_ARCHITECTURE}" vm-app nxvm-product-firmware)
+    x86_core_select_machine(${target} x86-core-machine)
+    if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
+        add_library(vm-product-service STATIC src/app-nxvm/host_service.c)
+        target_link_libraries(vm-product-service PRIVATE types)
+        if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(vm-product-service PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        endif()
+        ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:vm-product-entry>"
+            x64 vm-app nxvm-product-firmware)
+        x86_core_select_machine(${target}-whp x86-core-whp)
+        set_target_properties(${target}-whp PROPERTIES
+            X86_NXVM_EXECUTION_REQUEST vm-product-service
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/whp")
+    endif()
 endfunction()
 
 set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/version.h")
@@ -2842,7 +2880,15 @@ set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
     emulator-session
     vm-app
     emulator-ui
-    ${PROJECT_CURRENT_VM_ARTIFACT_TARGET})
+    vm-product-entry
+    x86-nxvm-product-exact
+    x86-nxvm-machine
+    x86-core-base)
+foreach(product_dependency IN ITEMS vm-product-service x86-core-whp x86-core-base-untrained)
+    if(TARGET ${product_dependency})
+        list(APPEND PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS ${product_dependency})
+    endif()
+endforeach()
 set(PROJECT_DIRECT_COMPILATION_TARGETS
     ${PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS}
     ${PROJECT_ALL_TEST_TARGETS})

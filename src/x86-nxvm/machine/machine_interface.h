@@ -20,6 +20,8 @@ typedef struct x86_nxvm_machine_reset_vector {
  * writes monitor text or exposes its Core, media or control objects. */
 typedef struct x86_nxvm_machine_information {
     x86_core_cpu_profile cpu_profile;
+    x86_fpu_profile configured_fpu;
+    lib_bool host_service;
     lib_size memory_bytes;
     lib_size floppy_image_bytes;
     lib_bool floppy_media_inserted;

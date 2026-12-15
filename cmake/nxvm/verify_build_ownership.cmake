@@ -32,12 +32,20 @@ if(NOT vm_native_bypass EQUAL -1)
     message(FATAL_ERROR "vm-platform must consume only neutral UX contracts")
 endif()
 
-string(REGEX MATCH
-    "ibmpc_add_product\\(\\$\\{target\\} \"\\$\\{NXVM_PRODUCT_ENTRY\\}\""
-    artifact_source "${project_cmake}")
-if(NOT artifact_source OR NOT product_build MATCHES
-        "add_executable\\(\\$\\{target\\} EXCLUDE_FROM_ALL \"\\$\\{entry\\}\"\\)")
-    message(FATAL_ERROR "artifact must compile only app/main.c directly")
+# Both links must consume one object built only from the selected App entry.
+foreach(required IN ITEMS
+        [=[add_library(vm-product-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")]=]
+        [=[ibmpc_add_product(${target} "$<TARGET_OBJECTS:vm-product-entry>"]=]
+        [=[ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:vm-product-entry>"]=])
+    string(FIND "${project_cmake}" "${required}" position)
+    if(position EQUAL -1)
+        message(FATAL_ERROR "Product entry ownership is missing: ${required}")
+    endif()
+endforeach()
+string(FIND "${product_build}"
+    [=[add_executable(${target} EXCLUDE_FROM_ALL "${entry}")]=] entry_position)
+if(entry_position EQUAL -1)
+    message(FATAL_ERROR "The product helper may compile only the supplied entry")
 endif()
 
 message("BUILD-OWNERSHIP:OK")

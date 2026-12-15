@@ -8,12 +8,26 @@
 #include "x86-nxvm/machine/input_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 
+/* The final product links exactly one immutable request. A zero record
+ * preserves the prepared model. Service requests name the reviewed source
+ * configuration and a nominal device time axis independent of host speed. */
+typedef struct x86_nxvm_product_execution {
+    const char *machine_name;
+    x86_core_cpu_profile cpu;
+    x86_fpu_profile fpu;
+    lib_u32 service_rate;
+    lib_u32 required_capabilities;
+} x86_nxvm_product_execution;
+
+extern const x86_nxvm_product_execution x86_nxvm_product_execution_request;
+
 /* Fixed composition values and assets outlive Product. prepare interprets the
  * selected Profile and publishes copied construction plus its context on
  * success; failure releases any partial Profile and leaves no candidate. */
 typedef struct x86_nxvm_product_machine_binding {
     void *context;
     const char *name;
+    const x86_nxvm_product_execution *execution;
     x86_core_cpu_profile cpu;
     x86_fpu_profile fpu;
     /* Product-selected runner policy.  Standard remains the zero/default

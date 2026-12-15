@@ -31,6 +31,8 @@ void x86_nxvm_machine_runner_run(x86_nxvm_machine *session)
     x86_nxvm_machine_control_state *control;
 
     if (session == LIB_NULL || session->x86_core_machine == LIB_NULL) return;
+    const lib_bool service = session->construction.core_config.retirement_time_contract ==
+        X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
     control = &session->control;
     while (x86_nxvm_machine_executor_state_is_active(&control->state)) {
         if (session->executor_callback != LIB_NULL)
@@ -60,20 +62,28 @@ void x86_nxvm_machine_runner_run(x86_nxvm_machine *session)
                 continue;
             }
         }
-        x86_nxvm_machine_control_refresh_debug(control);
-        if (x86_nxvm_machine_debug_breakpoint_due(&session->debug)) {
-            x86_nxvm_machine_debug_complete_breakpoint(&session->debug);
-            continue;
+        if (service) {
+            /* Bound control latency independently of architectural retirement.
+             * Both speeds need a finite cancellation interval. */
+            budget.instructions = 0u;
+            budget.ticks = session->construction.core_config.time_axis.ticks_per_second / 1000u;
+            if (budget.ticks == 0u) budget.ticks = 1u;
+        } else {
+            x86_nxvm_machine_control_refresh_debug(control);
+            if (x86_nxvm_machine_debug_breakpoint_due(&session->debug)) {
+                x86_nxvm_machine_debug_complete_breakpoint(&session->debug);
+                continue;
+            }
+            budget.instructions = session->speed == X86_NXVM_MACHINE_SPEED_TURBO ?
+                X86_NXVM_MACHINE_RUNNER_TURBO_QUANTUM_INSTRUCTIONS :
+                X86_NXVM_MACHINE_RUNNER_QUANTUM_INSTRUCTIONS;
+            budget.instructions = x86_nxvm_machine_debug_limit_instruction_budget(
+                &session->debug, budget.instructions);
+            /* Turbo has no pacing throttle. A profile may bound a quantum to
+             * service finite output, without adding a second guest clock. */
+            budget.ticks = session->speed == X86_NXVM_MACHINE_SPEED_TURBO ? 0u :
+                X86_NXVM_MACHINE_RUNNER_QUANTUM_INSTRUCTIONS;
         }
-        budget.instructions = session->speed == X86_NXVM_MACHINE_SPEED_TURBO ?
-            X86_NXVM_MACHINE_RUNNER_TURBO_QUANTUM_INSTRUCTIONS :
-            X86_NXVM_MACHINE_RUNNER_QUANTUM_INSTRUCTIONS;
-        budget.instructions = x86_nxvm_machine_debug_limit_instruction_budget(
-            &session->debug, budget.instructions);
-        /* Turbo has no pacing throttle. A profile may bound a quantum to
-         * service finite output, without adding a second guest clock. */
-        budget.ticks = session->speed == X86_NXVM_MACHINE_SPEED_TURBO ? 0u :
-            X86_NXVM_MACHINE_RUNNER_QUANTUM_INSTRUCTIONS;
         if (session->construction.profile.output_tick_budget != 0u &&
             (budget.ticks == 0u || budget.ticks > session->construction.profile.output_tick_budget))
             budget.ticks = session->construction.profile.output_tick_budget;
@@ -89,7 +99,7 @@ void x86_nxvm_machine_runner_run(x86_nxvm_machine *session)
                 continue;
             }
         }
-        x86_nxvm_machine_control_refresh_debug(control);
+        if (!service) x86_nxvm_machine_control_refresh_debug(control);
         if (result.reason == X86_CORE_MACHINE_STOP_PAUSED &&
             session->debug.observation_valid && session->debug.observation.watch_hit) {
             x86_nxvm_machine_debug_complete_watchpoint(&session->debug);

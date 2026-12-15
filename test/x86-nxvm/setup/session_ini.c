@@ -25,7 +25,7 @@ static lib_i32 integration_ini_session_find(const char *directory,
     if (directory_bytes != 0u && directory[directory_bytes - 1u] != '/' &&
         directory[directory_bytes - 1u] != '\\') path[directory_bytes++] = '/';
     lib_memory_copy(path + directory_bytes, file_name, file_bytes + 1u);
-    return x86_nxvm_product_ini_load(path, out_request) == LIB_STATUS_OK;
+    return x86_nxvm_product_ini_load((const lib_u8 *)path, out_request) == LIB_STATUS_OK;
 }
 
 lib_i32 integration_ini_session_assets_present(
@@ -35,9 +35,9 @@ lib_i32 integration_ini_session_assets_present(
 
     if (request == LIB_NULL) return 0;
     for (index = 0u; index < request->floppy_count; ++index)
-        if (GetFileAttributesA(request->floppy[index]) == INVALID_FILE_ATTRIBUTES) return 0;
+        if (GetFileAttributesA((const char *)request->floppy[index]) == INVALID_FILE_ATTRIBUTES) return 0;
     for (index = 0u; index < request->fixed_disk_count; ++index)
-        if (GetFileAttributesA(request->fixed_disk[index]) == INVALID_FILE_ATTRIBUTES) return 0;
+        if (GetFileAttributesA((const char *)request->fixed_disk[index]) == INVALID_FILE_ATTRIBUTES) return 0;
     return 1;
 }
 

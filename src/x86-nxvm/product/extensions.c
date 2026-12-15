@@ -137,9 +137,11 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
         }
         x86_nxvm_product_extension_append(out,
             "Device Info\r\n===========\r\nMachine:           %s\r\n"
-            "CPU:               Intel %s\r\nRAM Size:          %u %s\r\n"
+            "%s%s\r\nRAM Size:          %u %s\r\n"
             "Floppy Disk Drive: %u bytes, %s\r\n",
-            information.machine_name, information.cpu_name,
+            information.machine_name,
+            information.host_service ? "Execution:         Host ISA + x87 (compatibility)\r\nConfigured CPU:    " :
+                "CPU:               Intel ", information.cpu_name,
             (lib_u32)(information.memory_bytes < (1u << 20) ?
                 information.memory_bytes >> 10 : information.memory_bytes >> 20),
             information.memory_bytes < (1u << 20) ? "KB" : "MB",
