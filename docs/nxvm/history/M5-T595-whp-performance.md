@@ -60,3 +60,15 @@ attribute remaining port and display costs before more production work.
 G passes this release including lifecycle, units, integration and
 artifact inventory. Keep the three excluded capture trials and the
 unmet independent Soft budget. All performance rows remain under review.
+
+## S4 routed work
+
+Reviewed d5eaa6ec4 against the packet and reconstructed both evidence
+files from local records. [Exit census](../etc/evidence/t595-s4.md)
+reconciles every port and memory exit to its SDK call. B prioritizes
+scalar polling over REP. C/D confirm planar and banked storage and
+exclude a raw mapping. Map churn remains visible. E measures small
+aggregate render costs and retains changed/idle tails. A/F retain
+the VP boundary and deadline lifetime. Investigate deadline ownership
+together with E in S5. G unchanged. No release changes. Full x64/x86
+units 736/730, governance, diff, LF, P57 and remote checks passed.
