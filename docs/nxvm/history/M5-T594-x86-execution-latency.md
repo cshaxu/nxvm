@@ -273,7 +273,7 @@ scratch result; scope confirmation is pending. No source or release change.
 ## S4 P16 acceptance and closure
 
 Owner accepted S4 on 2026-12-05. Accept production P12 (8df5eb396) and
-artifact/verification delivery P13ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“P15 (3917b053d, ba65dc774, 2243a35c1).
+artifact/verification delivery P13ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œP15 (3917b053d, ba65dc774, 2243a35c1).
 The coordinator reviewed the actual X86 Core source, tests and manifests;
 only the raw lower bound, existing replacement order and exact identity
 clock conversion changed. Both widths passed 717 unit and 48 integration
@@ -2802,3 +2802,19 @@ input, lifecycle and deployment on both profiles. Exact requests still
 fail on WHP. Carry the extra BIOS traffic into S172. Verified atomic push
 and clean tree. Five PC rows remain S171. All six comparisons and the
 V30 and 23-release gates remain open. S170 closed. T594 open.
+
+## S171 - Two PC receivers
+
+P1 0bf1e7d46 opened the former scope. Owner revision recorded by
+Td S187 daa79ec3f and 297903355 supersedes the earlier six WHP rows,
+V30 port and 23-file target. Only AT, MyOB300 and DSTN MyPC110 use WHP.
+Coordinator review accepts Shared P2 1fae33840, NXVM P3 6797ecee4,
+release P4 6ab6fa6b3, P5 bab5d3df3 and P6 27315155f, and P7
+5f83895df [qualification](../etc/evidence/t594-s171-receivers.md).
+Verified atomic push, clean tree, all 19 published blobs and unchanged
+P57 trees. The 90 implementation paths add 3068 and remove 1024 lines.
+Common management and poll accounting preserve consumer reuse. Soft
+retains prescribed timing. Host ISA and x87 differ. Only PC110 opts
+into strict reload and bounded polling. Its 3 ms limit does not cover
+arbitrary host stalls. Keep the F12 test branch distinct from product
+cold boot. S171 closed. T594 remains open for S172 and S173.
