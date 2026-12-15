@@ -201,3 +201,38 @@ and compare the affected products against their own prior releases.
 Keep [AT echo, PC110 pre-DOS and observer limits](../etc/evidence/t594-s172-review.md)
 visible when evaluating shared work. Any shared change requires the
 full receiving matrix. Transfer does not count as meeting a budget.
+
+## Verification throughput study
+
+Independent candidate after owner scheduling. No implementation identifier
+or validation substitution allocated. Keep the five product priorities.
+The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10.
+Both passed all five. Inputs and cache state differ. Do not credit the
+difference to scheduling. Keep Shared production work and final delivery
+on the full matrix including 19 files and three physical-host WHP runs.
+
+1. Inventory outputs, working directories, profile writes,
+  media, caches, locks and transitive tool commands by width. Measure
+  standalone versus aggregate overlap by actual input and execution.
+  Independent builds still prove separate dependency closure.
+2. Compare serial and isolated width pipelines under one
+  concurrency budget, including simultaneous compiler and test children.
+  Serialize shared writers and GUI. Schedule ordinary units separately
+  from recompilation negatives. Keep existing timeouts. Performance runs
+  remain exclusive. Compare elapsed time, failures, retries, test names,
+  skipped cases, coverage and hashes. Preserve all failed observations.
+3. Consolidate proven repeated steps into a small compliant
+  tool with command identity, duration, failure and receipt records.
+  For prospective documentation or diagnostic reuse require unchanged
+  source, generated inputs, dependency closure, compiler and SDK versions,
+  flags, profiles, configuration, binaries, fixtures, media, host and
+  environment. Unknown identity invalidates reuse. Any rule change needs
+  separate approved Td. Continue every required suite meanwhile.
+
+For a scheduling pilot predeclare one warmup and three alternating pairs.
+Extend by at most four pairs for opposing signs, overlapping spread or a
+failed control. Report medians, individual tails and total resource cost.
+Stop after two hours per command or seven measured pairs, whichever comes
+first. Insufficient coverage or ambiguous results retain serial scheduling.
+This pilot budget does not replace product acceptance or bound mandatory
+failure investigation.
