@@ -109,3 +109,15 @@ No release change. B/C show high per-transfer costs. A/F require
 deadline overrun and cancellation evidence in S10. D/E retain first
 pause and apparent idle attribution for S12. S11 owns large memory and
 split/join cases. G production checks remain binding. No owner decision.
+
+## S8 shared run admission
+
+Reviewed 133263ebe, dc3d55051, 8f7202420, 0d441604d and bf676279f
+against the packet. [Qualification](../etc/evidence/t595-s8.md) includes
+the pre-fix reset output divergence, corrected partial callback fault,
+header sweep and all release checks. One public entry and unchanged
+provider-specific retirement and service. Independent 858, full units
+736/730, integration 61, strict 544/519, 16 manifests, dual links,
+19 committed files, three Standard sets, other receivers, governance,
+LF, P57 and remote verified. Retain the B800 spread and input tails
+for S10–S12. No speed claim or outstanding owner decision.
