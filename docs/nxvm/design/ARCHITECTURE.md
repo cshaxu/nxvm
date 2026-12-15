@@ -281,12 +281,13 @@ distinguish three independent claims.
 ### Ownership and admission
 
 The following is the production design. Current gaps and tests belong to
-the proposal. Keep the six dimensions explicit.
+the proposal. Keep the seven dimensions explicit.
 
 | Dimension | Owner and rule |
 | --- | --- |
 | Hardware identity | App data and Board composition retain model, RAM, ROM aliases, decode, clocks, chips, IRQ/DMA routes and peripherals. The same machine description feeds both links. |
 | CPU and FPU | Retain the requested model, absent or present coprocessor, exceptions, power inputs and quirks as explicit requirements. Distinguish configured identity from any verified execution guarantee. |
+| Execution policy | A reviewed request selects required guarantees and permitted differences independently of the mechanism. |
 | Provider | Build composition selects exactly one implementation. Its identity never appears in App, Board, devices or shared runner control flow. Only WHP owns VP handles, native exits, host probing and cancellation. |
 | Time | Machine owns one elapsed axis and ordered publication. Distinguish retirement accounting, nominal device rates, verified physical qualification and measured service. Board owns clock ratios. Host pacing never credits guest progress. |
 | Required capabilities | Composition collects hard requirements from the machine, session and enabled options. Base validates structure. The selected implementation checks support and live availability. Optional requests fail explicitly when unavailable. |
@@ -324,6 +325,64 @@ additional mechanism against the target host. Treat unsupported SMM,
 instruction semantics, historical bus cycles or exact retirement as
 unavailable until demonstrated. Do not infer a universal hardware limit
 from an unimplemented hook. Never maintain a shadow interpreter.
+
+### Execution policy and growth boundaries
+
+Use the [four-component review](../etc/evidence/t595-s6.md) for the
+current implementation. Preserve the P57 baseline 0a3df3fc1 for both
+src and test under lib, emulator, x86-debug and x86-ibmpc, including
+build inputs and manifests. Neither copying these mechanisms nor
+redirecting generated code is an extension point. If a public seam
+cannot carry a demonstrated workload, record the failing operation,
+affected owners, measured impact and alternatives for separate review.
+
+Base owns Machine declarations, routing, transaction order, one guest
+time axis and lifetime. Soft owns historical execution. WHP owns native
+execution. X86-NXVM owns PC composition, guest device models and session
+policy. The API, ABI, calling conventions, failure meanings, valid outputs,
+access ordering and synchronization rules are common. The same consumer
+object must work with either link on a supported host ABI. No private
+provider headers in common callers. Expose a new operation only when an
+actual caller and both implementations have a defined result.
+
+Select policy independently of mechanism. Historical operation keeps its
+CPU/FPU, bus, prefetch, retirement, pacing and device contracts. Host
+service conversion is an opt-in compatibility policy. Poll debt, special
+cycles and management windows require their own admitted inputs. A future
+ordinary App such as RunOS should be able to compose a native request
+without the historical conversion. Full speed removes artificial CPU
+rate matching and historical waits. It still needs monotonic guest time,
+device rates, DMA arbitration, IRQ and NMI delivery and bounded control.
+Do not derive guest elapsed time from a presentation wait. Do not expose
+a product flag, sibling executor or new speed mode in Core.
+
+Keep the outer control turn and the inner VP expiry separately measurable.
+The current historical bounds stand until qualified. For a longer turn
+use the earliest applicable caller, device and control deadline. A wake
+may target only a live entry. Recheck the active deadline before cancel,
+exclude re-entry during the cancel decision and drain before replacing or
+freeing a VP. Never hold a callback lock across guest execution. A batch
+can continue only after accepted effects, elapsed publication, remap,
+interrupt, refresh, DMA, fault and control checks are settled. No guest
+loop substitution, replay, elided side effect or cached input value.
+
+Keep guest writes separate from presentation. Text cells, font, cursor
+and palette and VGA planes, latches and banks retain device semantics.
+A future linear buffer needs verified backing lifetime, permissions and
+dirty accounting for CPU, host and DMA writers. Publish a stable snapshot
+using existing frame slots and generation checks. Invalidate on resize,
+mode or palette change. Dirty rectangles may guide producer work only
+where a coherent frame still reaches the consumer. Reuse frozen window,
+input, Console and shutdown paths. No zero-copy promise.
+
+For future asynchronous disk or network I/O, a worker may return an
+owned completion and signal the run owner. Only that owner validates
+the current request and reset generation, commits data through the DMA
+view and publishes status and IRQ in guest order. Arm waits with a
+predicate recheck for controls, IRQ, NMI, deadline and completion.
+On reset or destroy close admission, cancel or drain, join and dispose
+of stale completions before releasing mappings. Retain failed cleanup
+for retry. This is a design constraint, not an admitted queue or device.
 
 ### PC product composition
 

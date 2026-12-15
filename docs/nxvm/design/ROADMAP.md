@@ -94,3 +94,9 @@ its own M0 planning / M1 implementation sequence. It is no longer a pending
 NXVM M5 candidate. MyNeoGeo and the PC110 receivers retain their NXVM M5 scope
 and order; no M6 allocation is implied. Shared production boundaries remain
 unchanged and implementation identifiers still require admission.
+
+[T595](../proposals/m5-whp-performance.md) qualifies the common Machine
+boundary and measures native execution independently from PC firmware.
+Keep future native Apps independent of historical timing conversion.
+RunOS, wide physical addressing and new devices receive no implementation
+identifier here. Retain the three WHP products and eight Soft pairs.
