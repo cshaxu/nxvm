@@ -14,6 +14,7 @@ typedef struct fixture {
     x86_core_memory_map *map;
     lib_u8 *ram;
     const lib_u8 *bank;
+    lib_u32 inputs;
     lib_u32 string_bytes;
     lib_u32 reject_at;
     lib_u32 accesses;
@@ -38,6 +39,11 @@ static lib_status transfer(void *owner, lib_u16 port, lib_u8 width,
 static lib_status read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     fixture *test = owner;
+    if (port == 0x84u) {
+        lib_test_assert(test->inputs == test->completions);
+        *value = 0x50u + ++test->inputs;
+        return LIB_STATUS_OK;
+    }
     lib_test_assert(test->completions == 1u && port == 0x81u && tick == 7u);
     *value = 0x1234u;
     return LIB_STATUS_OK;
@@ -70,6 +76,14 @@ static void complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
         ++test->completions;
         return;
     }
+    if (port == 0x84u) {
+        lib_test_assert(!write && width == 1u && test->inputs == test->completions + 1u);
+        const lib_u8 expected = test->inputs == test->reject_at ?
+            0u : (lib_u8)(0x50u + test->inputs);
+        lib_test_assert(test->ram[0x700u + test->completions] == expected);
+        ++test->completions;
+        return;
+    }
     lib_test_assert(port == 0x80u + test->completions);
     lib_test_assert(width == (port == 0x80u ? 2u : 1u));
     lib_test_assert(write == (port != 0x81u));
@@ -80,6 +94,8 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     fixture *test = owner;
+    if (write && address == 0x701u && test->inputs == 2u && test->reject_at == 2u)
+        return LIB_STATUS_LIMIT_EXCEEDED;
     return write ? x86_core_machine_memory_write_physical(test->map, address,
         lib_pointer_to_uptr(data), bytes, LIB_TRUE) :
         x86_core_machine_memory_read_physical(test->map, address,
@@ -398,7 +414,8 @@ int main(void)
         {.address = 0x80u, .write = write_port, .owner = &test},
         {.address = 0x81u, .read = read_port, .owner = &test},
         {.address = 0x82u, .write = write_port, .owner = &test},
-        {.address = 0x83u, .write = write_port, .owner = &test}
+        {.address = 0x83u, .write = write_port, .owner = &test},
+        {.address = 0x84u, .read = read_port, .owner = &test}
     };
 
     test.ports = x86_core_port_map_create();
@@ -568,6 +585,24 @@ int main(void)
     test.reject_at = 1u;
     expect_rejection(test.executor);
     lib_test_assert(test.string_bytes == 1u && test.completions == 1u);
+
+    /* An accepted INS releases its port once even on failed writeback. */
+    const lib_u8 inputs[] = {0xba,0x84,0,0xbf,0,7,0xb9,3,0,0xf3,0x6c,0xf4};
+    lib_memory_copy(ram, inputs, sizeof(inputs));
+    for (lib_u32 pass = 0u; pass < 2u; ++pass) {
+        lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
+        lib_memory_set(ram + 0x700u, 0, 3u);
+        test.inputs = test.completions = 0u;
+        test.reject_at = pass == 0u ? 2u : 0u;
+        if (test.reject_at) {
+            expect_rejection(test.executor);
+            lib_test_assert(test.inputs == 2u && test.completions == 2u && ram[0x702u] == 0u);
+        } else {
+            lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_TRANSFER);
+            lib_test_assert(run_once(test.executor) == X86_CORE_EXIT_HALT_MASKED);
+            lib_test_assert(test.inputs == 3u && test.completions == 3u);
+        }
+    }
 
     lib_test_assert(x86_core_executor_destroy(test.executor) == LIB_STATUS_OK);
     check_reset_and_wake();

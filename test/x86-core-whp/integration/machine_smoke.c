@@ -6,6 +6,14 @@ typedef struct receiver {
     x86_core_machine *machine;
     lib_u64 elapsed;
     lib_u32 writes;
+    lib_u32 reads;
+    lib_u32 stored;
+    lib_bool reject;
+    lib_bool cancel_input;
+    lib_bool reset_on_output;
+    lib_u64 scheduled;
+    lib_u32 edges;
+    lib_u8 destination[5];
     lib_u32 released;
     lib_u32 acknowledged;
     lib_bool pending;
@@ -16,12 +24,71 @@ typedef struct receiver {
     x86_core_machine_run_result result;
 } receiver;
 
+static lib_status input(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+{
+    receiver *test = owner;
+    lib_test_assert(port == 0x80u && tick == test->elapsed);
+    *value = 0xa530u + ++test->reads;
+    if (test->cancel_input && test->reads == 1u) {
+        lib_test_assert(x86_core_machine_signal_nmi(test->machine));
+        lib_test_assert(x86_core_machine_request_stop(test->machine) == LIB_STATUS_OK);
+    }
+    return LIB_STATUS_OK;
+}
+
+static lib_status query_destination(void *owner, lib_u32 address, lib_uptr bytes,
+    x86_core_machine_memory_access access)
+{
+    (void)owner;
+    (void)address;
+    (void)bytes;
+    return access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_STATUS_OK :
+        LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_status read_destination(void *owner, lib_u32 address, lib_uptr destination,
+    lib_uptr bytes, lib_bool observe_only)
+{
+    (void)owner;
+    (void)address;
+    (void)destination;
+    (void)bytes;
+    (void)observe_only;
+    return LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_status write_destination(void *owner, lib_u32 address, lib_uptr source,
+    lib_uptr bytes)
+{
+    receiver *test = owner;
+    lib_u16 value = 0u;
+    lib_test_assert(address == 0x1000u + test->stored &&
+        bytes <= sizeof(test->destination) - test->stored);
+    /* Neither a second port read nor a DMA grant can precede writeback. */
+    lib_test_assert(test->reads == (test->stored + 1u) / 2u + 1u);
+    lib_test_assert(x86_core_machine_dma_memory_cycle(test->machine, 0x600u, 1u, 2u,
+        X86_CORE_MACHINE_MEMORY_ACCESS_READ, &value, LIB_NULL, LIB_NULL, LIB_NULL) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    if (test->reject && test->stored == 1u) return LIB_STATUS_IO_ERROR;
+    lib_memory_copy(test->destination + test->stored, (const void *)source, bytes);
+    test->stored += (lib_u32)bytes;
+    if (test->stored == sizeof(test->destination)) test->dma = LIB_TRUE;
+    return LIB_STATUS_OK;
+}
+
 static lib_status output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
     receiver *test = owner;
     lib_test_assert(port == 0x80u && bytes == 1u && (lib_u8)value == 0x42u);
     lib_test_assert(x86_core_machine_destroy(test->machine) == LIB_STATUS_INVALID_STATE);
     ++test->writes;
+    if (test->reset_on_output) {
+        test->reset_on_output = LIB_FALSE;
+        test->scheduled = test->elapsed + 1u;
+        x86_core_machine_signal_processor_reset(test->machine);
+        /* Force one VP service interval past both device deadlines. */
+        base_sync_sleep_milliseconds(2u);
+    }
     if (test->entered != LIB_NULL)
         lib_test_assert(base_sync_event_signal(test->entered) == LIB_STATUS_OK);
     if (test->writes == 5u) test->dma = LIB_TRUE;
@@ -65,10 +132,28 @@ static void dma_advance(void *owner, lib_u64 ticks)
     test->copied = LIB_TRUE;
 }
 
+static void deadline(void *owner, lib_u64 now,
+    x86_core_machine_attachment_deadline_observation *out)
+{
+    receiver *test = owner;
+    if (test->scheduled > now) out->source_ticks = test->scheduled - now;
+}
+
 static void advance(void *owner, lib_u64 ticks, lib_u64 due)
 {
     receiver *test = owner;
     lib_test_assert(ticks != 0u && test->elapsed + ticks == due);
+    if (test->scheduled != 0u) {
+        lib_test_assert(due == test->scheduled);
+        if (++test->edges == 1u) {
+            ++test->scheduled;
+            test->dma = LIB_TRUE;
+        } else {
+            lib_test_assert(test->edges == 2u && test->copied);
+            test->scheduled = 0u;
+            test->pending = LIB_TRUE;
+        }
+    }
     test->elapsed = due;
 }
 
@@ -96,7 +181,7 @@ int main(void)
 {
     receiver test = {0};
     x86_core_machine_executor_config config = {
-        .memory_bytes = 4096u, .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+        .memory_bytes = 8192u, .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .address_decode = {0u, LIB_UINT32_MAX, 0x100000u},
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
     };
@@ -113,14 +198,20 @@ int main(void)
     x86_core_machine *machine = test.machine;
     const x86_core_machine_attachment attachment = {
         .context = &test, .finalize_devices = release, .reset_clocks = reset,
-        .after_internal_advance = advance,
+        .deadline = deadline, .after_internal_advance = advance,
         .dma_ticks = dma_ticks, .dma_request = dma_request, .dma_advance = dma_advance,
         .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
     };
-    const x86_core_machine_port_provider provider = {.write = output};
+    const x86_core_machine_port_provider provider = {.read = input, .write = output};
     lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
         &provider, &test) == LIB_STATUS_OK);
+    const x86_core_machine_memory_device_route destination = {
+        0x1000u, 5u, {read_destination, write_destination, query_destination},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
+    };
+    lib_test_assert(x86_core_machine_install_memory_device_routes(machine, &destination,
+        1u, LIB_NULL, LIB_NULL, &test) == LIB_STATUS_OK);
     lib_u8 image[4096] = {0};
     const lib_u8 jump[] = {0xea, 0x00, 0x01, 0x00, 0x00};
     const lib_u8 code[] = {0xfa, 0xb0, 0x42, 0xe6, 0x80, 0xf4};
@@ -145,6 +236,62 @@ int main(void)
         lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
         lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
             result.ticks == 0u && result.elapsed_ticks == test.elapsed && test.writes == pass);
+    }
+    /* REP INSB and INSW store three values and save DI and CX after writeback. */
+    for (lib_u8 width = 1u; width <= 2u; ++width) {
+        const lib_u8 ins[] = {
+            0xfa,0xfc, 0xba,0x80,0, 0xbf,0x00,0x04, 0xb9,3,0,
+            0xf3,(lib_u8)(0x6bu + width), 0x89,0x3e,0x00,0x05,
+            0x89,0x0e,0x02,0x05, 0xf4
+        };
+        lib_u8 bytes[6];
+        lib_u16 progress[2];
+        test.reads = 0u;
+        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, ins,
+            sizeof(ins)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
+        lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+            test.reads == 3u);
+        lib_test_assert(x86_core_machine_memory_read(machine, 0x400u, bytes,
+            sizeof(bytes)) == LIB_STATUS_OK);
+        for (lib_u32 i = 0u; i < 3u; ++i) {
+            lib_test_assert(bytes[i * width] == 0x31u + i);
+            if (width == 2u) lib_test_assert(bytes[i * width + 1u] == 0xa5u);
+        }
+        lib_test_assert(x86_core_machine_memory_read(machine, 0x500u, progress,
+            sizeof(progress)) == LIB_STATUS_OK);
+        lib_test_assert(progress[0] == 0x400u + width * 3u && progress[1] == 0u);
+    }
+    /* First word straddles ordinary RAM and an overlay. Reject the second
+     * operand once, then restart only by explicit reset with a fresh VP. */
+    for (lib_u32 pass = 0u; pass < 2u; ++pass) {
+        const lib_u8 split[] = {0xfa,0xfc, 0xba,0x80,0, 0xbf,0xff,0x0f, 0xb9,3,0,
+            0xf3,0x6d, 0xf4};
+        lib_u8 first;
+        test.reads = 0u;
+        test.stored = 0u;
+        test.reject = pass == 0u;
+        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, split,
+            sizeof(split)) == LIB_STATUS_OK);
+        lib_status status = x86_core_machine_run(machine, budget, &result);
+        if (test.reject) {
+            lib_test_assert(status == LIB_STATUS_IO_ERROR &&
+                result.reason == X86_CORE_MACHINE_STOP_FAULT && !test.copied);
+            lib_test_assert(x86_core_machine_run(machine, budget, &result) ==
+                LIB_STATUS_INTERNAL_ERROR);
+            lib_test_assert(test.reads == 2u && test.stored == 1u);
+        } else {
+            lib_test_assert(status == LIB_STATUS_OK && test.reads == 3u &&
+                result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+                test.copied && test.stored == 5u);
+            lib_test_assert(test.destination[1] == 0x32u && test.destination[2] == 0xa5u &&
+                test.destination[3] == 0x33u && test.destination[4] == 0xa5u);
+            test.copied = LIB_FALSE;
+        }
+        lib_test_assert(x86_core_machine_memory_inspect(machine, 0xfffu, &first, 1u) ==
+            LIB_STATUS_OK && first == 0x31u && test.destination[0] == 0xa5u);
     }
     /* Three OUTSB transfers. DMA writes 0600 after the third completion.
      * IF is clear through the first HLT. NMI resumes at STI. The IRQ can
@@ -217,6 +364,33 @@ int main(void)
         sizeof(code)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.writes == 7u);
+    /* Reset from the OUT callback repeats the reset vector, not the
+     * device reset. Both near deadlines must publish before the next VP. */
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, code,
+        sizeof(code)) == LIB_STATUS_OK);
+    test.reset_on_output = LIB_TRUE;
+    test.copied = LIB_FALSE;
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        test.writes == 9u && test.edges == 2u && test.pending && test.acknowledged == 1u &&
+        result.ticks == test.elapsed && test.elapsed > 2u);
+    test.pending = LIB_FALSE;
+    /* Cancellation and NMI coincide in the same accepted input operand.
+     * The owner completes the native exit and resets before re-entry. */
+    const lib_u8 cancel[] = {0xfa,0xfc, 0xba,0x80,0, 0xbf,0,4, 0xb9,3,0, 0xf3,0x6c,0xf4};
+    test.cancel_input = LIB_TRUE;
+    test.reads = 0u;
+    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, cancel,
+        sizeof(cancel)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_REQUESTED && test.elapsed == 0u);
+    lib_test_assert(test.reads >= 1u && test.reads <= 3u);
+    lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, code,
+        sizeof(code)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && test.writes == 10u);
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && test.released == 1u);
     return 0;
 }

@@ -31,6 +31,73 @@ static lib_status check_firmware(void *owner, x86_core_machine_firmware_context 
     return LIB_STATUS_OK;
 }
 
+static void reset_devices(void *owner)
+{
+    probe *test = owner;
+    x86_core_machine_run_result result;
+    lib_test_assert(x86_core_machine_reset(test->machine) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_run(test->machine,
+        (x86_core_machine_run_budget){.ticks = 1u}, &result) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_machine_destroy(test->machine) == LIB_STATUS_INVALID_STATE);
+}
+
+static void profiles(x86_core_machine_executor_config config)
+{
+    const lib_bool modeled = (x86_core_machine_execution_capabilities() &
+        X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET) != 0u;
+    config.required_capabilities = X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET |
+        X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION;
+    for (int cpu = X86_CORE_CPU_PROFILE_DEFAULT; cpu <= X86_CORE_CPU_PROFILE_AM386SXLV; ++cpu) {
+        const lib_bool sx = cpu == X86_CORE_CPU_PROFILE_80486SX;
+        config.cpu_profile = (x86_core_cpu_profile)cpu;
+        for (int fpu = X86_FPU_PROFILE_NONE; fpu <= X86_FPU_PROFILE_80387; ++fpu) {
+            x86_core_machine *machine = (x86_core_machine *)&config;
+            config.fpu_profile = (x86_fpu_profile)fpu;
+            const lib_bool valid = cpu != X86_CORE_CPU_PROFILE_DEFAULT &&
+                ((!sx && cpu != X86_CORE_CPU_PROFILE_V30) || fpu == X86_FPU_PROFILE_NONE);
+            lib_status status = x86_core_machine_neutral_create(&config, &machine);
+            if (!valid || !modeled) {
+                lib_test_assert(status == (valid ? LIB_STATUS_UNSUPPORTED :
+                    LIB_STATUS_INVALID_ARGUMENT) && machine == LIB_NULL);
+                continue;
+            }
+            x86_core_cpu_profile actual;
+            lib_test_assert(status == LIB_STATUS_OK && machine != LIB_NULL);
+            lib_test_assert(x86_core_machine_get_cpu_profile(machine, &actual) ==
+                LIB_STATUS_OK && actual == config.cpu_profile);
+            lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+            lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+            lib_test_assert(x86_core_machine_set_nmi(machine, LIB_FALSE) ==
+                (sx ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED));
+            lib_test_assert(x86_core_machine_set_smi(machine, LIB_FALSE) ==
+                (sx || cpu == X86_CORE_CPU_PROFILE_AM386SXLV ?
+                    LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED));
+            lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
+        }
+    }
+}
+
+static void service_requirements(x86_core_machine_executor_config config)
+{
+    x86_core_machine *machine = LIB_NULL;
+    config.required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE;
+    config.cpu_profile = X86_CORE_CPU_PROFILE_80386;
+    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
+        LIB_STATUS_INVALID_ARGUMENT && machine == LIB_NULL);
+    config.cpu_profile = X86_CORE_CPU_PROFILE_DEFAULT;
+    config.fpu_profile = X86_FPU_PROFILE_80387;
+    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
+        LIB_STATUS_INVALID_ARGUMENT && machine == LIB_NULL);
+    config.fpu_profile = X86_FPU_PROFILE_NONE;
+    config.transaction_contract.cpu_prefetch_reservation_enabled = LIB_TRUE;
+    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
+        LIB_STATUS_UNSUPPORTED && machine == LIB_NULL);
+    config.transaction_contract.cpu_prefetch_reservation_enabled = LIB_FALSE;
+    config.time_axis.ticks_per_second = 0u;
+    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) ==
+        LIB_STATUS_INVALID_ARGUMENT && machine == LIB_NULL);
+}
+
 static void exercise(x86_core_machine_executor_config config, lib_u32 capability)
 {
     probe test = {0};
@@ -39,7 +106,9 @@ static void exercise(x86_core_machine_executor_config config, lib_u32 capability
     const x86_core_machine_firmware_provider firmware = {
         .configure = check_firmware, .reset = check_firmware
     };
-    const x86_core_machine_attachment attachment = {.finalize_devices = finalize, .context = &test};
+    const x86_core_machine_attachment attachment = {
+        .finalize_devices = finalize, .reset_devices = reset_devices, .context = &test
+    };
     const lib_u8 payload[] = {0x55u, 0xaau};
     lib_u8 copy[2] = {0};
     lib_u32 mask;
@@ -72,6 +141,24 @@ static void exercise(x86_core_machine_executor_config config, lib_u32 capability
     lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_get_lifecycle(machine, &lifecycle) == LIB_STATUS_OK &&
         lifecycle == X86_CORE_MACHINE_STOPPED);
+    const lib_bool service = capability == X86_CORE_MACHINE_CAP_HOST_SERVICE;
+    x86_core_machine_run_result result;
+    x86_core_cpu_state state;
+    lib_u32 value = 0x55aau;
+    lib_test_assert(x86_core_machine_run(machine, (x86_core_machine_run_budget){0},
+        &result) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(result.ticks == 0u && result.executed == 0u);
+    lib_test_assert(x86_core_machine_get_cpu_state(machine, &state) == LIB_STATUS_OK &&
+        state.cs == 0xf000u && state.cs_base == 0xffff0000u && state.eip == 0xfff0u);
+    lib_test_assert(x86_core_machine_debug_read_register(machine,
+        X86_CORE_CPU_DEBUG_EAX, &value) == (service ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_OK));
+    if (service) lib_test_assert(value == 0x55aau);
+    lib_test_assert(x86_core_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_core_machine_set_stop_clock(machine, LIB_TRUE) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_core_machine_set_nmi_mask(machine, 1) == LIB_STATUS_OK);
+    lib_test_assert(!x86_core_machine_signal_nmi(machine));
+    lib_test_assert(x86_core_machine_set_nmi(machine, LIB_TRUE) ==
+        (service ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED));
     lib_test_assert(x86_core_machine_bus_write(machine, 0x7fu, 0x42u) == LIB_STATUS_UNSUPPORTED);
     lib_test_assert(x86_core_machine_bus_write(machine, 0x80u, 0x42u) == LIB_STATUS_OK);
     lib_test_assert(test.writes == 1u);
@@ -100,6 +187,8 @@ int main(void)
     lib_test_assert(x86_core_machine_destroy(LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_execution_capabilities() &
         (X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET | X86_CORE_MACHINE_CAP_HOST_SERVICE));
+    profiles(modeled);
+    service_requirements(native);
     exercise(modeled, X86_CORE_MACHINE_CAP_INSTRUCTION_BUDGET);
     exercise(native, X86_CORE_MACHINE_CAP_HOST_SERVICE);
     return 0;

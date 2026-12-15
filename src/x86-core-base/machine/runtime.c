@@ -275,6 +275,8 @@ lib_status x86_core_machine_complete_run_boundary(x86_core_machine *machine,
 
     if (x86_core_firmware_after_run(machine->firmware_binding) != LIB_STATUS_OK) {
         (void)x86_core_machine_report_fault(machine, 0x46575245u);
+        result->reason = X86_CORE_MACHINE_STOP_FAULT;
+        result->detail = machine->fault_detail;
         return LIB_STATUS_INTERNAL_ERROR;
     }
     if (lib_atomic_i32_load_explicit(&machine->stop_requested, LIB_MEMORY_ORDER_ACQUIRE)) {

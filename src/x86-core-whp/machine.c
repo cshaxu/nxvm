@@ -151,6 +151,13 @@ static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     x86_core_machine *machine = owner;
+    /* INS writes its destination while the accepted port read still owns
+     * the bus. Keep that owner through every fragment, including failure.
+     * The executor completes the operand once after writeback. */
+    if (write && machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_CPU &&
+        machine->transaction.kind == X86_CORE_MACHINE_TRANSACTION_CPU_PORT_READ)
+        return x86_core_machine_memory_write_physical(machine->executor_memory, address,
+            (lib_uptr)data, bytes, LIB_TRUE);
     lib_status status = x86_core_machine_transaction_begin(&machine->transaction,
         X86_CORE_MACHINE_TRANSACTION_OWNER_CPU, write ?
             X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_WRITE :
