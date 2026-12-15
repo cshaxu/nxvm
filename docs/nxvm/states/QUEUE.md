@@ -116,7 +116,9 @@ Completed: [T592 OmniBook 300 product assembly and verification](../history/M5-T
 Stage-closed: [T593 OmniBook 300 execution and interaction performance](../history/M5-T593-ob300-performance.md).
 
 On 2026-12-15 the owner prioritized [T595 WHP performance](../proposals/m5-whp-performance.md)
-after T594. The following five candidates keep their order. The separate
+after T594. The [revised sequence](../proposals/m5-whp-performance.md#revised-sequence-after-s5)
+retains the former timer and final audits in S10 and S13. RunOS is outside
+this admission. The following five candidates keep their order. The separate
 Soft first DIR budget remains unchanged.
 
 1. [MyNeoGeo: Metal Slug 2](../proposals/myneogeo-metal-slug2.md)

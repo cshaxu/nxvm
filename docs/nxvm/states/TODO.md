@@ -5,6 +5,14 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
+- [ ] **Native App extension limits (`TODO(Medium)`).** Before a future
+  App needs physical addresses above 32 bits, qualify end arithmetic,
+  device and DMA routes, aliases and map lifetimes together. Before
+  adding a linear display or asynchronous storage, prove coherent dirty
+  accounting and cancellation through the existing consumer interfaces.
+  See [S6 constraints](../etc/evidence/t595-s6.md). No product, frozen
+  change or new common API admitted.
+
 - [ ] **MyPC110 peripheral extensions and fidelity (`TODO(Medium)`).** The
   current bounded device qualification retains external PC Card I/O-card
   transport, UART host serial/IR/modem connection, dynamic AC/battery/lid
