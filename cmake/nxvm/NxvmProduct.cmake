@@ -1565,23 +1565,38 @@ set(PROJECT_INTEGRATION_FDD_TARGETS
     vm-debug-pause-boundary-smoke
     vm-unified-debug-backend-smoke
     vm-control-lifecycle-smoke)
-if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
-    add_executable(vm-service-lifecycle-smoke
-        test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c
-        test/x86-nxvm/setup/session_ini.c)
-    target_include_directories(vm-service-lifecycle-smoke PRIVATE "${CMAKE_SOURCE_DIR}")
-    target_link_libraries(vm-service-lifecycle-smoke PRIVATE vm-app nxvm-product-firmware)
-    x86_core_select_machine(vm-service-lifecycle-smoke x86-core-whp)
-    set_property(TARGET vm-service-lifecycle-smoke PROPERTY X86_NXVM_EXECUTION_REQUEST vm-product-service)
+function(nxvm_add_service_integration target source)
+    add_executable(${target} ${source} test/x86-nxvm/setup/session_ini.c)
+    target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}")
+    target_link_libraries(${target} PRIVATE vm-app nxvm-product-firmware)
+    x86_core_select_machine(${target} x86-core-whp)
+    set_property(TARGET ${target} PROPERTY X86_NXVM_EXECUTION_REQUEST vm-product-service)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-        target_compile_options(vm-service-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
+endfunction()
+
+if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
+    nxvm_add_service_integration(vm-service-lifecycle-smoke
+        test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c)
     list(APPEND PROJECT_INTEGRATION_FDD_TARGETS vm-service-lifecycle-smoke)
 endif()
 set(PROJECT_INTEGRATION_FDD_HDD_TARGETS
     vm-app-default-profile-smoke
     vm-full-pc-session-smoke
     vm-windows31-checkpoint)
+add_executable(vm-int13-pio-smoke
+    test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c)
+target_link_libraries(vm-int13-pio-smoke PRIVATE integration-session-ini-support)
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(vm-int13-pio-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+list(APPEND PROJECT_INTEGRATION_FDD_HDD_TARGETS vm-int13-pio-smoke)
+if(TARGET vm-service-lifecycle-smoke)
+    nxvm_add_service_integration(vm-service-int13-pio-smoke
+        test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c)
+    list(APPEND PROJECT_INTEGRATION_FDD_HDD_TARGETS vm-service-int13-pio-smoke)
+endif()
 set(PROJECT_INTEGRATION_DOS_FDD_HDD_TARGETS vm-ata-pio-dos-smoke)
 set(PROJECT_INTEGRATION_HDD_TARGETS vm-hdc-hdd-boot-smoke)
 set(PROJECT_INTEGRATION_PROFILE_FLOPPY_MATRIX_TARGETS
@@ -1917,9 +1932,8 @@ foreach(target IN LISTS PROJECT_INTEGRATION_HDD_TARGETS)
     project_add_ini_integration_test(${target} default-pc-at-80386-1440k-hdd.ini)
 endforeach()
 foreach(target IN LISTS PROJECT_INTEGRATION_FDD_HDD_TARGETS)
-    if(target STREQUAL "vm-windows31-checkpoint")
-        project_add_ini_integration_test(${target} default-pc-at-80386-1440k-hdd.ini)
-    elseif(target STREQUAL "vm-full-pc-session-smoke")
+    if(target STREQUAL "vm-windows31-checkpoint" OR target STREQUAL "vm-full-pc-session-smoke" OR
+       target STREQUAL "vm-int13-pio-smoke" OR target STREQUAL "vm-service-int13-pio-smoke")
         project_add_ini_integration_test(${target} default-pc-at-80386-1440k-hdd.ini)
     elseif(target STREQUAL "vm-app-default-profile-smoke")
         project_add_ini_integration_test(${target} default-pc-at-80386-1440k-hdd.ini

@@ -142,8 +142,8 @@ jz $(label_int_13_02_pop_fail)
 mov dx, 01f0
 jmp near $(label_int_13_02_data)
 $(label_int_13_02_done):
-mov dx, 01f7
-in al, dx
+call $(label_int_13_finish)
+jnz $(label_int_13_02_pop_fail)
 pop es
 pop di
 pop si
@@ -251,8 +251,8 @@ jz $(label_int_13_03_pop_fail)
 mov dx, 01f0
 jmp near $(label_int_13_03_data)
 $(label_int_13_03_done):
-mov dx, 01f7
-in al, dx
+call $(label_int_13_finish)
+jnz $(label_int_13_03_pop_fail)
 pop es
 pop ds
 pop di
@@ -374,3 +374,18 @@ or  word ss:[bx+08], ax
 pop bx
 pop ax
 iret
+
+; Complete the final PIO block before returning or accepting a new CHS.
+; Both callers restore AX, CX and DX. ZF means idle without ERR or DRQ.
+$(label_int_13_finish):
+mov dx, 01f7
+mov cx, ffff
+$(label_int_13_finish_wait):
+in al, dx
+test al, 80
+jz $(label_int_13_finish_status)
+dec cx
+jnz $(label_int_13_finish_wait)
+$(label_int_13_finish_status):
+test al, 89
+ret

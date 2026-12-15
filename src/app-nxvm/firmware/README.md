@@ -68,6 +68,12 @@ not compete with the service for SIS/results. IRQ14 reads ATA status and
 acknowledges both PICs, so a completed hard-disk command cannot retain the
 cascade and block later floppy interrupts.
 
+INT 13h hard-disk reads and writes share a final status wait. Transferring
+the last word starts controller service. A new CHS request can lose task
+file writes while BSY is set. Poll primary status up to 65535 times and
+return the existing BIOS error if BSY persists, ERR is set or DRQ remains.
+Both execution profiles use the same firmware and controller clocks.
+
 Protocol authorities are Intel 8272A (1982), printed 6-234/235 (SEEK,
 RECALIBRATE and status), and IBM PC/AT Technical Reference (March 1984),
 printed 5-28/29 and 5-89 (BIOS return contract). These are specification
