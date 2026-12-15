@@ -125,8 +125,8 @@ use a separately admitted Td. The following task-level discipline needs none.
 ### S7 independent diagnostic benchmark
 
 - Goal after S6. Separate fixed guest work from firmware. Shared test
-  changes only under test/x86-core-whp including manifest and local test
-  registration. NXVM owns measurements and procedure. No product input,
+  changes under test/x86-core-whp including manifest and local test
+  registration, plus the root WHP integration-test aggregate. NXVM owns measurements and procedure. No product input,
   public ABI, production executor or performance threshold in CI.
 - Candidate P sequence. Shared checked fixture and layer comparisons,
   Shared event and cost probes where independently runnable, NXVM raw

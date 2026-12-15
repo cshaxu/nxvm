@@ -19,13 +19,13 @@ M5 T595 S7 active. [Queue](QUEUE.md) retains the other candidates.
 | Non-goals | No production or product build change, runtime dispatch, synthetic firmware, new API, release speed claim, second executor, frozen edit or RunOS. |
 | Reference Baseline | [S6 review](../etc/evidence/t595-s6.md), S3 releases, S4 census and S5 timing. |
 | Candidate Proposal | [S7](../proposals/m5-whp-performance.md#s7-independent-diagnostic-benchmark), A–F measurement with G controls. Shared fixture and cost probes, NXVM evidence then governance. |
-| Files And ABI Surface | Shared test/x86-core-whp integration, local CMake registration and manifest only. NXVM docs/nxvm evidence, history and states. No product inputs or ABI changes for six PCs, MyNES or MyRaidenII. |
+| Files And ABI Surface | Shared test/x86-core-whp integration, local CMake registration, manifest and root CMakeLists.txt WHP integration-test dependencies only. NXVM docs/nxvm evidence, history and states. No product inputs or ABI changes for six PCs, MyNES or MyRaidenII. |
 | Applicable Rules | NXVM guide, contributing, execution, documentation, architecture, coding, source policy, UX and roadmap. Use public Base interfaces and existing SDK linkage. |
 | Verification | Standalone and root strict x64 test builds, component registration, manifests, paired real VP runs, x64 integration and both full unit widths. Check same-object ABI, unchanged release inputs and 19 files, P57, LF, governance and remote. |
 | Expected Markers | Check integer and memory results, I/O and MMIO effects, HLT and wake, control latency and mapping activity. Identify unmatched layers. Compare plain and observed runs separately. |
 | Asset Needs | Local WHP x64 and cached Release and standalone trees. Ignored build/t595-whp scratch. 12 GiB, two hours per command. Inspect after 300 s without progress. |
 | Reporting Requirements | Retain raw clock and CPU measurements, exit and service attribution, matched workload and serial alternating samples, tails and limits. Count changed code paths and lines. |
 | Original Owner Request | Separate native service cost from historical polling, timing and firmware and guide the remaining qualified changes. |
-| Similar-Issue Sweep | Check timing and cleanup for each layer, stable and changed mappings, active and idle, read and write, observer overhead, cancellation and reset. Preserve negative controls. |
+| Similar-Issue Sweep | Check timing and cleanup for each layer, stable and changed mappings, active and idle, read and write, observer overhead, cancellation and reset. Preserve negative controls. Reconcile all registered WHP smoke targets against the root test aggregate after the missing layers executable in the first integration run. |
 | Stop Conditions | Wrong results, leaked state, skipped checks, changed products, hidden coverage gaps or frozen dependencies block acceptance. |
 | Exit Criteria | Deliver independently repeatable comparisons, justified exclusions and next measurements, no production inference. Review, commit by target, push and verify clean before S8. |
