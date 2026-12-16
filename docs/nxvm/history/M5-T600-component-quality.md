@@ -119,3 +119,15 @@ Large Windows dual-width builds, unit inventory, standalone x64 registration and
 ## S7 implementation
 
 [Review](../etc/evidence/t600-s7.md) and [receipts](../etc/evidence/t600-s7.json). P1 MyRaidenII snapshot observations, PCM staging, test build and both 0007 releases. P2 NXVM audit and selected-set evidence.
+
+## S7 acceptance
+
+P3 accepts implementation through dccfebf84. MyRaidenII f2b21a7d2 and evidence dccfebf84. Both 0007 releases, 14 cases per width, x64 standalone graph and both selected-set and Console runs passed.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S8 admission
+
+Review all 102 default NXVM production and test inputs, AT assembly, generated BIOS, display, diagnostics and restart.
+Shared x86-nxvm test support and manifest. NXVM production, tests, root PC registration and three default releases. Preserve S6 consumers.
+Large Windows default NXVM and affected profiles. Dual-width App units, gates, x64 integration, CMOS seeds and Soft and WHP product diagnostics. Compare default and 32 MiB plan materialization with x64 O3 before PGO using identical inputs and synthetic BIOS hash. Investigate over five percent beyond spread.
