@@ -79,6 +79,10 @@ copied into this repository.
   timing and requires an x64 native fixture and product; report that run separately from unprofiled receiving. Neither pixel
   equality nor host-PC samples prove identical guest work or inclusive costs.
 
+For an optional [current-tree preflight](verification_audit.md#current-tree-preflight-m5-td-s189-p5)
+run `node tools/nxvm/verification_preflight.js`. Use `--manifests` alone
+for a narrower check. Neither command replaces registered tests.
+
 Run the timing manifest checker with an explicit CPU profile:
 `node tools/nxvm/verify_later_cpu_timing_manifest.js 8086` (or `80186`, `80286`, or `80386DX`) from the repository root.
 An optional second argument selects another manifest.

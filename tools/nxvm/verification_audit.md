@@ -298,3 +298,60 @@ before combining invocations. Keep mutable negative fixtures separate.
 For example, types_layout_selftest changes the fixture between subprocesses
 and checks distinct rejections. No CTest registration, release gate or
 parallelism setting changed here.
+
+## Current-tree preflight (M5 Td S189 P5)
+
+Use the shortest command that answers the diagnostic question. No build
+directory or prior receipt is needed. Run from an idle checkout.
+
+```cmd
+node tools/nxvm/verification_preflight.js --manifests
+node tools/nxvm/verification_preflight.js
+```
+
+The second command includes the first. Do not run both in a routine
+check or add either to a mandatory suite. Both print one JSON report to
+stdout and return nonzero on failure. Check the exit status first.
+A failed report contains the first error and completed work. CMake
+diagnostics go to stderr. No verdict is saved or reused across processes.
+
+The manifest pass lists each Base, Soft and NXVM source and test package
+once. Only listed regular files are read. A single buffer per member
+feeds both the CR scan and raw SHA256. The report includes manifest
+digests, member counts, bytes and milliseconds. This narrow reader expects
+the current uppercase v1 format with LF, one header and sorted unique
+members. It deliberately rejects CRLF and repeated headers even if a
+CMake reader normalizes or skips them. Use the original registered
+checker to resolve any disagreement.
+
+The full command then starts one CMake process with a 120 s diagnostic
+timeout. It calls four ownership, two Types, two corpus, four CPU and
+one Machine script in separate function scopes. NXVM host exceptions
+come from the current literal host_sources declaration. A changed
+registration shape requires review. Each begin marker must match its
+completion. The report records the command, status, duration, check
+names and stdout digest. There is no parallel execution, negative
+fixture replay, build graph edit, product change or release credit.
+
+Run `node tools/nxvm/verification_preflight_test.js` after reader
+changes. It checks read counts and malformed or missing inputs in memory.
+After registration changes compare the 13 labels and diagnostics with
+independent script invocations and review the six manifest roots again.
+The selection is fixed to the P4 study. It cannot detect new registrations
+or prove equality across working directories, tools or environments.
+
+On 2026-12-15 at c228442a6 plus this tooling, the six original CMake
+manifest invocations passed and the other 13 standalone status outputs
+matched their batch segments after line ending normalization. The pilot
+used the S13 work inventory for the original arguments, a single local
+CMake on PATH and the repository root for every working directory.
+After a separate batch for output comparison, 19 individual launches
+took 25.564 s summed (including 5.201 s for manifests). The subsequent
+full Node command took 12.337 s including startup, 0.278 s in manifest
+processing and 11.865 s in CMake. The 752 members totaled 10,385,622
+bytes. This one serial observation includes order and cache effects.
+It establishes neither a scheduling result nor a full-suite speedup.
+Injected nonzero, empty and duplicate child results all failed the CLI.
+The owner requested continuous completion within the independent tooling
+exception. All required suites, frozen paths and active T596 records
+remain under their original owners.

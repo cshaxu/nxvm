@@ -7,6 +7,10 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 
 function sources(directory, prefix = '') {
+    if (!prefix) {
+        const local = path.join(root, directory);
+        if (fs.realpathSync(local) !== local) throw new Error('Redirected package ' + directory);
+    }
     const names = [];
     for (const item of fs.readdirSync(path.join(root, directory, prefix), { withFileTypes: true })) {
         const name = prefix + item.name;
@@ -84,11 +88,7 @@ function workload(args, files) {
 module.exports = function inventory(signatures) {
     const listings = new Map();
     function files(directory) {
-        if (!listings.has(directory)) {
-            const local = path.join(root, directory);
-            if (fs.realpathSync(local) !== local) throw new Error('Redirected package ' + directory);
-            listings.set(directory, sources(directory));
-        }
+        if (!listings.has(directory)) listings.set(directory, sources(directory));
         return listings.get(directory);
     }
     const empty = () => ({ launches: 0, walks: 0, read: 0, strings: 0, hash: 0 });
@@ -117,3 +117,5 @@ module.exports = function inventory(signatures) {
         distinctInputs: inputs.length, distinctHashInputs: inputs.filter(i => i.hashes).length,
         hottest: inputs.slice(0, 10), groups };
 };
+
+module.exports.sources = sources;
