@@ -46,7 +46,7 @@ function readCases(xml, log) {
     return times;
 }
 
-function readStep(dir, name, prefix) {
+function readStep(dir, name, prefix, requireMarkers = false) {
     const base = path.join(dir, prefix + name);
     const log = fs.readFileSync(base + '.log');
     const xml = name.endsWith('-build') ? null : fs.readFileSync(base + '.xml');
@@ -54,6 +54,14 @@ function readStep(dir, name, prefix) {
     const output = log.toString('utf8');
     // Negative ownership checks intentionally emit nested CMake diagnostics.
     check(!/^(FAILED:|ninja: build stopped)/m.test(output), 'Ninja failure in log');
+    if (requireMarkers && /^(x64|x86)-build$/.test(name)) {
+        check(output.includes('Strict CPU smoke command audit passed: 44 target-local compile commands.'),
+            'missing Strict CPU marker');
+        check(/Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred\./.test(output),
+            'missing Direct-compilation marker');
+        check(/Verified [1-9]\d* code and script files, 29 scalar probes/.test(output),
+            'missing scalar probe marker');
+    }
     const cases = xml ? readCases(xml, output) : new Map();
     if (xml) hashes.xml = sha(xml);
     const json = fs.existsSync(base + '.json');
@@ -84,11 +92,11 @@ function readStep(dir, name, prefix) {
         tree: output.match(/^Test project (.+)$/m)?.[1] };
 }
 
-function audit(dir, names, prefix = '') {
+function audit(dir, names, prefix = '', requireMarkers = false) {
     const results = [];
     for (const name of names) {
         try {
-            const { cases, tree, ...step } = readStep(dir, name, prefix);
+            const { cases, tree, ...step } = readStep(dir, name, prefix, requireMarkers);
             const sorted = [...cases.keys()].sort();
             results.push({ ...step, count: cases.size, names: sorted,
                 slowest: [...cases].sort((a, b) => b[1] - a[1]).slice(0, 3) });
@@ -237,13 +245,27 @@ function overlap(dir, countWork = false) {
 
 function main(args) {
     const [mode, before, after, packages] = args;
+    if (mode === 'matrix' && (args.length === 2 || args.length === 3)) {
+        const steps = [...standalone.flatMap(name => [name + '-build', name]), ...full];
+        const runs = args.slice(1).map(dir => audit(dir, steps, '', true));
+        for (const run of runs) {
+            const totals = { standalone: 0, builds: 0, units: 0, integration: 0 };
+            for (const step of run.results) {
+                const bucket = !full.includes(step.name) ? 'standalone' :
+                    step.name.endsWith('-build') ? 'builds' : step.name.endsWith('-unit') ? 'units' : 'integration';
+                totals[bucket] += step.elapsed;
+            }
+            run.seconds = totals;
+        }
+        return summarize(runs);
+    }
     if (mode === 'review' && args.length === 3)
         return require('./verification_review.js')(underBuild(before), after, readStep);
     if (mode === 'overlap' && args.length === 2) return overlap(before);
     if (mode === 'work' && args.length === 2) return overlap(before, true);
     check(['full', 'units'].includes(mode) && after && args.length <= 4 &&
         (!packages || mode === 'full'),
-        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE] or overlap|work DIR or review DIR EVIDENCE');
+        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE] or overlap|work DIR or review DIR EVIDENCE or matrix DIR [AFTER]');
     const runs = [before, after].map(dir => {
         const prefix = path.basename(path.resolve(dir)) + '-';
         const steps = mode === 'units' ? units : full;
@@ -251,14 +273,6 @@ function main(args) {
         check(!(prefixed && fs.existsSync(path.join(dir, steps[0] + '.log'))),
             'mixed run prefixes in ' + dir);
         return audit(dir, steps, prefixed ? prefix : '');
-    });
-    const changes = runs[1].results.map((step, i) => {
-        const previous = new Set(runs[0].results[i].names);
-        const current = new Set(step.names);
-        return { name: step.name,
-            secondsDelta: Number((step.elapsed - runs[0].results[i].elapsed).toFixed(3)),
-            added: step.names.filter(n => !previous.has(n)),
-            removed: [...previous].filter(n => !current.has(n)) };
     });
     if (packages) {
         const independent = audit(packages, standalone);
@@ -269,6 +283,18 @@ function main(args) {
         }
         runs.push(independent);
     }
+    summarize(runs);
+}
+
+function summarize(runs) {
+    const changes = (runs[1]?.results || []).map((step, i) => {
+        const previous = new Set(runs[0].results[i].names);
+        const current = new Set(step.names);
+        return { name: step.name,
+            secondsDelta: Number((step.elapsed - runs[0].results[i].elapsed).toFixed(3)),
+            added: step.names.filter(n => !previous.has(n)),
+            removed: [...previous].filter(n => !current.has(n)) };
+    });
     for (const run of runs) {
         for (const step of run.results) {
             step.namesSha256 = sha(JSON.stringify(step.names));

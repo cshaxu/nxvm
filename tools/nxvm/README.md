@@ -87,6 +87,11 @@ After paired Release units on an unchanged deployment, use the
 [combined review](verification_audit.md#serial-review-after-paired-units-m5-td-s189-p7)
 for receipt, deployment, manifest, frozen-tree, documentation and LF checks.
 
+For the 27 source-only checks choose the [paired review](verification_audit.md#paired-static-review-m5-td-s189-p9)
+when both Release trees are idle. Use the [matrix reader](verification_audit.md#end-to-end-comparison-and-receipt-review-m5-td-s189-p10)
+to compare two completed verification runs. Neither command replaces the
+mandatory build or CTest jobs.
+
 Run the timing manifest checker with an explicit CPU profile:
 `node tools/nxvm/verify_later_cpu_timing_manifest.js 8086` (or `80186`, `80286`, or `80386DX`) from the repository root.
 An optional second argument selects another manifest.

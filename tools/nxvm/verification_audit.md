@@ -499,3 +499,62 @@ command and input, failed or interrupted child and missing, repeated
 or reversed markers. These controls and a live pair passed on 2026-12-15.
 The owner requested reuse after reducing the work. No cross-run cache,
 new concurrency or frozen changes.
+
+## End-to-end comparison and receipt review (M5 Td S189 P10)
+
+Run `node tools/nxvm/verification_audit.js matrix build/t595-whp/s13`
+for one full set of completed receipts. Append a second directory to
+report changes in each step's duration and added or removed cases.
+Use bare step names. The 19 steps comprise seven independent build
+and test pairs, two aggregate builds, two unit labels and one x64
+integration label. Matrix review also requires the aggregate strict
+CPU, direct compilation and scalar probe success markers. A log digest
+alone can describe an interrupted build. Even these markers do not
+prove exit status. Keep the original return codes and verify each
+compact receipt's covered field. Do not mix runs or reuse verdicts.
+
+On 2026-12-15 the owner requested complete verification measurement.
+Historical S13 replay returned 2,387 case observations across 19
+steps. The 1,551 s sum consists of 167 s independent work, 528 s
+aggregate builds, 682 s aggregate units and 174 s integration. A
+same-run comparison returned zero changes. The prior full and unit
+modes passed. An in-progress S4 compact build receipt without the
+direct compilation marker was rejected. This says nothing about
+subsequent recovery. Both individual compilation checks still passed
+directly on both regenerated trees. No second build or CTest writer
+was started in trees owned by S4.
+
+### Measured source-only path
+
+The baseline launches each original script in both width directories.
+The paired path includes Node startup, graph inspection, all fingerprint
+checks, one CMake batch and JSON receipt. Compare the exact stdout
+and stderr digests after framing the baseline stdout with begin and
+passed markers. Require an unchanged paired identity across observations.
+
+Two live series failed the identity control during Release regeneration.
+Discard both. In seconds, the first warmup was 18.029 / 4.154,
+then 20.156 / 3.977 and 17.654 / invalid. The next warmup was
+16.939 / 3.752, then 17.423 / 3.699 and 19.684 / invalid.
+For the final three pairs, copy the 59 inputs, verifier scripts,
+driver and readers into an isolated task directory. Copy each
+build.ninja and CMakeFiles/rules.ninja with only the repository root
+relocated. Run no build from those copies. The 142-file temporary
+tree was previewed and removed after exit via the shared cleanup tool.
+
+| Order | Individual seconds | Paired seconds |
+| --- | ---: | ---: |
+| Warmup, individual first | 18.365 | 3.831 |
+| Paired first | 20.475 | 3.484 |
+| Individual first | 24.686 | 5.415 |
+| Paired first | 31.722 | 4.949 |
+| Median | 24.686 | 4.949 |
+
+All three measured pairs matched the warmup outputs and identity.
+The paired median was 80.0% lower for this 27-script group. The
+measurements include background load. Never subtract this result from
+the historical suite sum. Scheduling stays serial across widths.
+No new timeout, gate waiver, build graph change, frozen edit, shared
+fixture change or application release. A fresh full-matrix comparison
+requires two completed runs with controlled inputs and exclusive
+ownership. The active release run does not provide such a comparison.
