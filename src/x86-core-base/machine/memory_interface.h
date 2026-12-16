@@ -70,7 +70,9 @@ typedef enum x86_core_machine_memory_route {
 
 /* A composition-owned device may claim a configured physical range.  Returning
  * LIB_STATUS_UNSUPPORTED from query leaves the range available to the next
- * registered device or ordinary RAM; other failures are terminal. Read callbacks
+ * registered device or ordinary RAM. The same applies to an ordinary read or
+ * write declining after a successful query. Do not replay the declined
+ * operation on split bytes. Other failures are terminal. Read callbacks
  * with observe_only return the same bytes without changing device state. Query
  * is always observational; inspection never falls back to an operational read. */
 typedef lib_status (*x86_core_machine_memory_device_read)(void *owner,
@@ -201,7 +203,9 @@ lib_status x86_core_machine_memory_write(
     lib_size size);
 
 /* Queries one complete physical range without exposing storage or invoking a
- * provider data callback. It is valid only at a stopped or paused boundary. */
+ * provider data callback. A split reports PROVIDER if any byte selects a
+ * device. An operation can still decline after the query. Valid only at a
+ * stopped or paused boundary. */
 lib_status x86_core_machine_memory_query(
     const x86_core_machine *machine,
     lib_u32 physical,
