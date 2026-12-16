@@ -215,3 +215,19 @@ Large cached Windows release and regression. Verify 19 artifacts, both unit grap
 ## S13 implementation
 
 [Review](../etc/evidence/t600-s13.md) and [receipts](../etc/evidence/t600-s13.json). P1 Shared consolidates chip, board, Machine, Product and test paths. P2 MyNES and P3 MyRaidenII publish the receiving pairs. P4 NXVM includes root wiring, My5170 and two DeskPro negative expectations, PC releases and the [vertical graph](../etc/evidence/t600-s13-graph.json).
+
+## S13 acceptance and batch one pause
+
+P5 accepts Shared 62ccacbdf through NXVM 5b6993eea. Remote master
+matched and the checkout was clean. All eight frozen trees match
+242e3b256. [Per-S measurements](../etc/evidence/t600-first-batch.md)
+include intermediate edits. The direct baseline comparison over src,
+test, app-runos, cmake and CMakePresets.json totals 407 files,
++8504/-9525, net -1021. Excludes governance and published binaries.
+
+The final Windows batch verified 734 x64 and 728 x86 unit cases,
+65 x64 integrations in original order plus three XT profile checks,
+RunOS separately and the selected product probes. Preserve the S11
+capture and S12 resume exceptions in their original records.
+No Linux or manual desktop qualification claimed. T600 remains open.
+Stop here for the owner's review before either remaining batch.
