@@ -118,25 +118,23 @@ Stage-closed: [T593 OmniBook 300 execution and interaction performance](../histo
 The [T595 release audit](../etc/evidence/t595-s13-audit.md) records
 the scope of the three measured improvements. Queue future work on
 execution and presentation separately using the [review ledger](TODO.md).
-Preserve the existing product order and Soft acceptance criteria.
+Preserve the Soft acceptance criteria.
 
-On 2026-12-15 the owner prioritized [T595 WHP performance](../proposals/m5-whp-performance.md)
-after T594. The [revised sequence](../proposals/m5-whp-performance.md#revised-sequence-after-s5)
-retains the former timer and final audits in S10 and S13. RunOS is outside
-this admission. The following five candidates keep their order. The separate
-Soft first DIR budget remains unchanged.
+## Pending M5 product work
 
-1. [MyNeoGeo: Metal Slug 2](../proposals/myneogeo-metal-slug2.md)
-2. [CPU differential tools and specification tests](../proposals/m5-differential-and-unit-evidence.md)
-3. [Retained-machine DOS and Windows qualification](../proposals/m5-retained-guest-qualification.md)
-4. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
-5. [MyOB300 Soft first DIR](#myob300-soft-first-dir)
+1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
-The owner accepted [T594 stage closure](../history/M5-T594-x86-execution-latency.md#s173---release-and-stage-closure)
-on 2026-12-15. The new performance candidate follows the four existing
-entries. No new numeric task is admitted. Keep WHP limited to default
-AT, MyOB300 and DSTN MyPC110. Preserve all eight software pairs.
-RunOS remains outside this sequence.
+## Withdrawn product candidates
+
+On 2026-12-15 the owner withdrew former entries 1, 2, 3 and 5 from
+the product list at 16a337fe1. Retain the proposals for reference only.
+The withdrawals cover [MyNeoGeo](../proposals/myneogeo-metal-slug2.md),
+[CPU differential tools and specification tests](../proposals/m5-differential-and-unit-evidence.md),
+[retained-machine DOS and Windows qualification](../proposals/m5-retained-guest-qualification.md)
+and [MyOB300 Soft first DIR](#myob300-soft-first-dir).
+Former entry 4 remains pending without a numeric identifier.
+Existing product tests, release requirements and the separate verification
+study are unchanged. RunOS remains outside this sequence.
 
 The former PC App test adapter candidate was transferred into T564 S13 by
 owner direction; its [proposal](../proposals/m5-pc-app-test-encapsulation.md)
@@ -184,33 +182,18 @@ The former Multi-App repository consolidation candidate was delivered by
 T536/T537 and removed in Td S172; it is not a remaining NXVM implementation
 receiver.
 
-MyNeoGeo remains an unadmitted M5 Neo Geo candidate; MyRaidenII now owns the
-independent Seibu product queue linked above. Neither has a numeric T assigned
-by this NXVM queue.
-
 ## MyOB300 Soft first DIR
 
-NXVM owns the outstanding [S173 result](../etc/evidence/t594-s173-audit.md#verification-and-inherited-budget).
-At admission reproduce the [DOS fixture](../etc/evidence/t594-s172-input.md#myob300-dos)
-on deployed x64 and x86 Soft in Standard mode. Use fresh processes and
-the read-only DOS copy. Record separate intervals from Enter to file
-display and from file display to the next prompt. The latter consumed
-1406 ms and 1844 ms respectively. Investigate the first free-space
-query with matched work before choosing a change. Keep cold and cached
-runs separate. Preserve prescribed CPU and device timing, guest results,
-input and lifecycle. No prewarming or WHP substitution.
-
-Require the original 1000 ms maximum from Enter through the next prompt
-on **each** Soft width. Retain the other [guest budgets](../etc/evidence/t591-s4-ob300-dos-baseline.md)
-and compare the affected products against their own prior releases.
-Keep [AT echo, PC110 pre-DOS and observer limits](../etc/evidence/t594-s172-review.md)
-visible when evaluating shared work. Any shared change requires the
-full receiving matrix. Transfer does not count as meeting a budget.
+Withdrawn as a separate task. The [S173 result](../etc/evidence/t594-s173-audit.md#verification-and-inherited-budget)
+remains unmet on both Soft widths. File display to prompt alone took
+1406 ms on x64 and 1844 ms on x86 against the original 1000 ms full
+Enter-to-prompt target. Retain the [fixture](../etc/evidence/t594-s172-input.md#myob300-dos)
+and [guest budgets](../etc/evidence/t591-s4-ob300-dos-baseline.md).
 
 ## Verification throughput study
 
 Independent candidate after owner scheduling. No implementation identifier
-or validation substitution allocated. Keep the five product priorities.
+or validation substitution allocated.
 The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10.
 Both passed all five. Inputs and cache state differ. Do not credit the
 difference to scheduling. Keep Shared production work and final delivery
@@ -243,4 +226,4 @@ This pilot budget does not replace product acceptance or bound mandatory
 failure investigation.
 
 The owner advanced [physical memory and device mapping](../history/M5-T596-memory-mapping-proposal.md)
-after WHP performance qualification. Prior candidate order is unchanged.
+after WHP performance qualification. The subsequent withdrawals are recorded above.

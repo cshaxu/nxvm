@@ -54,10 +54,9 @@ timing ledgers, code gaps and reference cross-checks. Exact manual values or
 formulas are L3; range choices, reference/proportional models are L2; order-only
 fallbacks are L1 and need explicit handling. Boot success is not a timing grade.
 
-A bounded differential bridge and specification-driven tests support retained
-CPUs and selected-board contracts. DOS/protected-mode and Windows 3.1
-checkpoints follow hardware prerequisites; compatibility does not replace
-hardware proof.
+The owner withdrew the standalone differential tools and retained-machine
+guest qualification proposals. Existing CPU, board and guest regression
+requirements remain in force.
 
 ### M5: PC110 Hardware And CPU Qualification
 
@@ -91,9 +90,9 @@ The owner originally queued MyArcade for RAIDEN II, then
 [MyNeoGeo](../proposals/myneogeo-metal-slug2.md) for Metal Slug 2. On 2026-10-17,
 MyArcade was renamed [MyRaidenII](../../myraidenii/README.md) and transferred to
 its own M0 planning / M1 implementation sequence. It is no longer a pending
-NXVM M5 candidate. MyNeoGeo and the PC110 receivers retain their NXVM M5 scope
-and order; no M6 allocation is implied. Shared production boundaries remain
-unchanged and implementation identifiers still require admission.
+NXVM M5 candidate. The owner also withdrew MyNeoGeo from the
+[product queue](../states/QUEUE.md#withdrawn-product-candidates).
+PC110 scope and Shared production boundaries remain unchanged.
 
 [T595](../proposals/m5-whp-performance.md) qualifies the common Machine
 boundary and measures native execution independently from PC firmware.
