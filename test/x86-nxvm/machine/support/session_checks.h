@@ -42,4 +42,30 @@ lib_status test_x86_nxvm_session_copy_current(x86_nxvm_machine *session,
     const emulator_machine_driver *driver, kvm_window_frame_storage *frame,
     kvm_console_text_frame *console, lib_bool *produced);
 
+lib_bool test_x86_nxvm_session_active(const x86_nxvm_machine *session);
+lib_bool test_x86_nxvm_session_running(const x86_nxvm_machine *session);
+void test_x86_nxvm_session_start(x86_nxvm_machine *session);
+void test_x86_nxvm_session_stop(x86_nxvm_machine *session);
+lib_status test_x86_nxvm_session_receive_key(const x86_nxvm_machine *session, lib_u8 value);
+lib_bool test_x86_nxvm_session_initialize_once(x86_nxvm_machine *session);
+lib_bool test_x86_nxvm_session_distinct_dma(const x86_nxvm_machine *first,
+    const x86_nxvm_machine *second);
+lib_bool test_x86_nxvm_session_has_registry(const x86_nxvm_machine *session);
+void test_x86_nxvm_session_create_floppy(x86_nxvm_machine *session);
+lib_status test_x86_nxvm_session_insert_floppy(x86_nxvm_machine *session, const char *file_name,
+    lib_storage_medium_mode mode);
+x86_nxvm_board_media_result test_x86_nxvm_session_write_floppy(x86_nxvm_machine *session,
+    lib_u64 offset, const void *buffer, lib_u32 bytes);
+x86_nxvm_board_media_info test_x86_nxvm_session_disk_info(const x86_nxvm_machine *session);
+lib_status test_x86_nxvm_session_query_disk(const x86_nxvm_machine *session,
+    x86_nxvm_board_media_info *info, x86_nxvm_board_media_result *result);
+lib_status test_x86_nxvm_session_read_disk(const x86_nxvm_machine *session,
+    lib_u64 offset, void *buffer, lib_u32 bytes, x86_nxvm_board_media_result *result);
+lib_status test_x86_nxvm_session_eject_disk(x86_nxvm_machine *session);
+lib_status test_x86_nxvm_session_eject_all(x86_nxvm_machine *session);
+lib_bool test_x86_nxvm_session_has_plan(const x86_nxvm_machine *session);
+lib_bool test_x86_nxvm_session_plan_matches(const x86_nxvm_machine *session,
+    const x86_nxvm_board_config *expected,
+    const x86_nxvm_board_controller_timing_rules *controller_timing);
+
 #endif
