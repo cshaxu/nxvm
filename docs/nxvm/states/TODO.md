@@ -11,6 +11,10 @@ direction; transfer is not a repair or a claim of implementation.
   [S12](../etc/evidence/t595-s12.md) idle buckets. Separate VP expiry
   precision from deadline density. Require measurable reductions and
   unchanged operand, DMA, IRQ, HLT, cancellation and device semantics.
+  [Local GPA updates](../etc/evidence/t596-s4.md) reduce remapped
+  bytes. Revision changes still rescan eligible pages. Before changing
+  enumeration, measure a real high-churn owner and fragmented interval
+  list movement separately. Retain watcher and parity proofs.
   Qualify the final ordinary ROM page separately before direct fetch.
   No wider budgets or artificial idle without qualification.
 - [ ] **Presentation and control tails (`TODO(High)`).** NXVM Console
@@ -26,6 +30,9 @@ direction; transfer is not a repair or a claim of implementation.
   device and DMA routes, aliases and map lifetimes together. Before
   adding a linear display or asynchronous storage, prove coherent dirty
   accounting and cancellation through the existing consumer interfaces.
+  Include host and DMA writes absent from the [VP bitmap](../etc/evidence/t596-s2.md).
+  Preserve [latch-dependent writes](../etc/evidence/t596-s3.md) and
+  explicitly test transitions between linear and routed views.
   See [S6 constraints](../etc/evidence/t595-s6.md). No product, frozen
   change or new common API admitted.
 

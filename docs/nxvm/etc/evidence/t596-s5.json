@@ -1,0 +1,2838 @@
+{
+  "releases": [
+    {
+      "path": "assets/my5160/my5160_0_5_0596_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "3a770ae12ed50d8d8a2b5c80333443a573ce314763862f2407f35f90d039a069",
+      "revision": "0.5.0596",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0596_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "02143859937dbc7f21762036a114de462449d8103feae5a3953d1eebeb83968e",
+      "revision": "0.5.0596",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0596_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "340b7e0e1909ea55786fd8f6746ae815f72b63a398c0f57d0eb7e373d4865af6",
+      "revision": "0.5.0596",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0596_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+      "revision": "0.5.0596",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0596_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+      "revision": "0.5.0596",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+      "revision": "0.5.0596",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+      "revision": "0.5.0596",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0596_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+      "revision": "0.5.0596",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0596_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+      "revision": "0.5.0596",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "5cc54a0dfc498647b51c8df5697e977a94059dde447dfe961e297e180c0c1189",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "269e9d2e86b486cac33364bdfe9a266580c03fdd2c1e3e09f4fcb8d2da16e736",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0596_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "a5ff6ab9abfe4aa99254c6f40a0dbac6bdcf9d07df81b0bada7f0c87fb7d28ba",
+      "revision": "0.5.0596",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0596_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "5fff01af6b68d330229c4ca1ab6682ff6ac35b1602847bcf67743fd398a76b6e",
+      "revision": "0.5.0596",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0596_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "e2117dc12315f9a7d388997334a094df44b89769a320cf1267bd8dc1ad5ee9db",
+      "revision": "0.5.0596",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0596_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "20d27fc4448af56692fc080ae344f3d2f4b87a8de30d16eb0307dc442c6f5a5f",
+      "revision": "0.5.0596",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "e2ce14e59e441f11d6cb873ecee1057af7bea603b17a1301ea5cf2b4b1f7363e",
+      "revision": "0.5.0596",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0596_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "6570e7566b37ed8890be83b7ac817c12202fc04f8b84dd97b99ae3cc358b6352",
+      "revision": "0.5.0596",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "e8735346710fa6fed14cb733b3041106a4f1d80614bd1a8a998509b0b81cc5b5",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "9fb8981db5d34d9370996262949217cb8892dadc25eebd9dc407985b6cfa95fd",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "abi": {
+    "x64": [
+      "efb3c8e046b2ea4d63f2824420bbef03dae448a8305c71c8dccee17dd8d34154",
+      154
+    ],
+    "x86": [
+      "114416a453653bbfb7d7e0ee14f03d0d68d7883aab2dc4b01cb7a3647c143a8d",
+      154
+    ]
+  },
+  "gates": {
+    "x64-build": {
+      "seconds": 210,
+      "log": "0c1c47f470992a2f5b52551267747cd67f1ae4601cca9db1363d98e03e2bcffa"
+    },
+    "x64-integration": {
+      "seconds": 151,
+      "log": "6e412f9ea06be023eb34a0bbdde25e26997ec50c4c35193355c55a53ee0a2aab",
+      "total": 63,
+      "xml": "72fe38191ba527e74685c18731c48266bd64ce66c0a3909a6679f116226a0530"
+    },
+    "x64-unit": {
+      "seconds": 423,
+      "log": "8b583b7bd01eef2d7de4bc80b857c12090a0580ce7cbdff8ee2cc5016ca57648",
+      "total": 736,
+      "xml": "b6a3ee532213552728b9de4d03b8b283180079ed68d5207289d5e038673ebfcc"
+    },
+    "x64-x86-core-base-build": {
+      "seconds": 1,
+      "log": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6"
+    },
+    "x64-x86-core-base": {
+      "seconds": 3,
+      "log": "f94f45c5e7da4e5b8a50ca613391d024635af6d0ce8ee5a9c906869eb25ae286",
+      "total": 10,
+      "xml": "be7a608ed5fb68cd4fb3fe7b7d10f6c953660a9f5a12930397f6e1beef765d84"
+    },
+    "x64-x86-core-soft-build": {
+      "seconds": 1,
+      "log": "7716162f3cd3b99cf3b8a8dd6decf324e08c7e941aae7e730baba5e4fc8c075b"
+    },
+    "x64-x86-core-soft": {
+      "seconds": 58,
+      "log": "c0125a5d63b2190a8380d1a4627b7ef5529243d3e71e21bfbb2295978ce72b3f",
+      "total": 193,
+      "xml": "330f277b708d880b61cf594c7e50158b0495c885b203090efb05491d0c4ba855"
+    },
+    "x64-x86-core-whp-build": {
+      "seconds": 1,
+      "log": "7716162f3cd3b99cf3b8a8dd6decf324e08c7e941aae7e730baba5e4fc8c075b"
+    },
+    "x64-x86-core-whp": {
+      "seconds": 8,
+      "log": "cbe3b8ade55f0881b6c222e6ebc3f0b39bda2c82815b5d534b5da75ae578e5ce",
+      "total": 10,
+      "xml": "303d873635f221098d6790b8bd99e6edc88b12e7ab07b9151b555bba6f367665"
+    },
+    "x64-x86-nxvm-build": {
+      "seconds": 5,
+      "log": "067f6bf2baf57a0f740ffc6b6ee9b4940d8bd954ebb66ee70a570c5b83314d7c"
+    },
+    "x64-x86-nxvm": {
+      "seconds": 41,
+      "log": "d6b1924fd6815686e9363ee2e91fc099935256b449a0ba1a88928d9b22df3105",
+      "total": 222,
+      "xml": "1ff6caf9d0c028481243242d35b4533607a6fd07651059a3a935be44f9ad90ab"
+    },
+    "x86-build": {
+      "seconds": 192,
+      "log": "e7777410427c36a6d034974e8951be0d4e26c0e31b83a1539d7258f0a6eaa23a"
+    },
+    "x86-unit": {
+      "seconds": 399,
+      "log": "c30f1712d47c010188cdb40afd9148394a8cf4c8a4779108c941752551251038",
+      "total": 730,
+      "xml": "abe6e8511ad366dda5b4db7e7e76998fbfa33c3e32034daca30de59d37f73663"
+    },
+    "x86-x86-core-base-build": {
+      "seconds": 0,
+      "log": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6"
+    },
+    "x86-x86-core-base": {
+      "seconds": 1,
+      "log": "b7b0ab19304cb5a0176ef2c9f9b7a6ee2f31b7ef3c13049771e65bd563d984d2",
+      "total": 10,
+      "xml": "99f5a329f0a0c547b4e7e22f6502c2b77197d309467fe9d1b78bc9092ccf682e"
+    },
+    "x86-x86-core-soft-build": {
+      "seconds": 1,
+      "log": "7716162f3cd3b99cf3b8a8dd6decf324e08c7e941aae7e730baba5e4fc8c075b"
+    },
+    "x86-x86-core-soft": {
+      "seconds": 66,
+      "log": "92fd5dbd9a689133f1e92c7e70e318915055d6dc784e3676c1e1ff279e50632c",
+      "total": 193,
+      "xml": "d5524d61469f0695d5f6e2199c43abbae3012fc92d69ac7636c239285c8ccaa0"
+    },
+    "x86-x86-nxvm-build": {
+      "seconds": 5,
+      "log": "2d4212dd9d0246acb222c68923caa06a728db0e3ac3f1c6c38acb02e941b38bd"
+    },
+    "x86-x86-nxvm": {
+      "seconds": 28,
+      "log": "58cfeb20e9ff831aec248b714f7d427073dd22e40f6a4ee522ef55c851df0479",
+      "total": 222,
+      "xml": "91e13928f684c56f8b68446f526ec5e1d952f2bc5b321f8f31d9b897165f0596"
+    }
+  },
+  "micro": {
+    "soft": [
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "ba55ebfea3e43d0d5d8f18871c539093a87c77d524f53c4a3552546cfed4b4de",
+        "ms": [
+          [
+            0.796,
+            3.837,
+            0,
+            8398769
+          ],
+          [
+            1061.327,
+            1063.925,
+            1031.25,
+            2084662329
+          ],
+          [
+            93.834,
+            96.4,
+            109.375,
+            183812440
+          ],
+          [
+            70.979,
+            73.896,
+            78.125,
+            144653703
+          ],
+          [
+            97.497,
+            100.417,
+            93.75,
+            199655494
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "b586a43f16b64f8ed4c1205a8a37222c1a169c0d96ed6ea548eef3aa13dae2c8",
+        "ms": [
+          [
+            2.976,
+            18.173,
+            0,
+            23034635
+          ],
+          [
+            945.838,
+            948.651,
+            953.125,
+            1864159214
+          ],
+          [
+            81.267,
+            84.279,
+            78.125,
+            166599330
+          ],
+          [
+            57.84,
+            60.502,
+            62.5,
+            117232864
+          ],
+          [
+            107.486,
+            110.358,
+            109.375,
+            221013683
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "80fa9f890d2a94a58e09c017eb49d548788870fe1f8f490f7eebece6e61d93f1",
+        "ms": [
+          [
+            14.469,
+            18.641,
+            15.625,
+            36500658
+          ],
+          [
+            965.199,
+            967.841,
+            968.75,
+            1903191790
+          ],
+          [
+            99.69,
+            102.401,
+            62.5,
+            192049729
+          ],
+          [
+            64.315,
+            66.959,
+            62.5,
+            133982095
+          ],
+          [
+            85.963,
+            88.558,
+            78.125,
+            173654193
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "913f06aa5e531c9f8f54711ac45b498d3f2f1507926b260818fd7908cd38ac77",
+        "ms": [
+          [
+            14.558,
+            17.847,
+            15.625,
+            35922014
+          ],
+          [
+            971.945,
+            974.969,
+            953.125,
+            1908725114
+          ],
+          [
+            76.128,
+            79.317,
+            78.125,
+            158021125
+          ],
+          [
+            59.818,
+            62.281,
+            62.5,
+            124565374
+          ],
+          [
+            99.01,
+            101.536,
+            93.75,
+            201375244
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "ab1288088ad064eee39e616cb13c2eee48bb584a1fb8c0dffb651c61b0c26528",
+        "ms": [
+          [
+            11.439,
+            14.242,
+            15.625,
+            26337214
+          ],
+          [
+            1041.225,
+            1044.069,
+            1000,
+            2037237964
+          ],
+          [
+            88.347,
+            91.325,
+            93.75,
+            178000680
+          ],
+          [
+            66.455,
+            69.44,
+            62.5,
+            137704242
+          ],
+          [
+            78.308,
+            80.731,
+            78.125,
+            160927696
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "330131204363cd8b42d6de2d0f5905f7536d38fb96fa9aa210b2f9a894e13379",
+        "ms": [
+          [
+            0.939,
+            3.756,
+            15.625,
+            8398568
+          ],
+          [
+            1015.769,
+            1018.53,
+            984.375,
+            2001991193
+          ],
+          [
+            66.052,
+            68.815,
+            62.5,
+            136325603
+          ],
+          [
+            59.322,
+            62.755,
+            62.5,
+            121782743
+          ],
+          [
+            95.437,
+            98.225,
+            93.75,
+            190843549
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "91eaed799b41144a25f56407bfa2dbef5f89ab28960617870bdef719c9706f37",
+        "ms": [
+          [
+            14.917,
+            18.036,
+            15.625,
+            34925611
+          ],
+          [
+            993.573,
+            996.64,
+            953.125,
+            1943890628
+          ],
+          [
+            80.927,
+            83.402,
+            93.75,
+            165319301
+          ],
+          [
+            60.915,
+            63.574,
+            62.5,
+            125860369
+          ],
+          [
+            78.444,
+            81.489,
+            78.125,
+            163023894
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "ff54264be5d94015e49e893c714cbc2c9ca24b690bdbd9f09ffcc81945ad207d",
+        "ms": [
+          [
+            6.159,
+            8.704,
+            0,
+            18279366
+          ],
+          [
+            1022.335,
+            1024.911,
+            984.375,
+            2002473006
+          ],
+          [
+            87.6,
+            90.207,
+            93.75,
+            175283128
+          ],
+          [
+            64.492,
+            67.145,
+            46.875,
+            133037794
+          ],
+          [
+            89.46,
+            91.955,
+            78.125,
+            183029807
+          ]
+        ]
+      }
+    ],
+    "old": [
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "6a723d3dfb4e81a09e041064ef4e2b979a639efb9375452e43815cf764206ff6",
+        "ms": [
+          [
+            9.17,
+            11.839,
+            0,
+            24048010
+          ],
+          [
+            13.513,
+            16.048,
+            15.625,
+            32990685
+          ],
+          [
+            13.267,
+            16.049,
+            15.625,
+            30282310
+          ],
+          [
+            473.207,
+            476.055,
+            453.125,
+            943236947
+          ],
+          [
+            596.234,
+            599.029,
+            546.875,
+            1184610208
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "4ab6362e24dc50671e28156796beb298ef7f04499fda078a36b701bfb7258bf6",
+        "ms": [
+          [
+            9.693,
+            12.567,
+            15.625,
+            24473755
+          ],
+          [
+            0.706,
+            3.279,
+            0,
+            7432107
+          ],
+          [
+            3.592,
+            6.324,
+            31.25,
+            13225295
+          ],
+          [
+            477.031,
+            479.507,
+            468.75,
+            940646336
+          ],
+          [
+            577.906,
+            580.326,
+            562.5,
+            1148208171
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "dc17cd529951ce628d205c3fb116857cbeb25eb5b1f3ddd5019fbb7c5298332b",
+        "ms": [
+          [
+            3.195,
+            5.63,
+            0,
+            12244262
+          ],
+          [
+            4.771,
+            10.146,
+            15.625,
+            17089157
+          ],
+          [
+            9.129,
+            12.455,
+            15.625,
+            24468764
+          ],
+          [
+            483.168,
+            485.981,
+            453.125,
+            943993819
+          ],
+          [
+            556.119,
+            558.926,
+            546.875,
+            1123241006
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "4054ec4898534496a574f8cc8e58d58db5925b062f845b94f1beeee0e0f721fb",
+        "ms": [
+          [
+            4.769,
+            7.804,
+            0,
+            10972012
+          ],
+          [
+            11.472,
+            14.23,
+            15.625,
+            27079332
+          ],
+          [
+            0.823,
+            3.384,
+            0,
+            7469231
+          ],
+          [
+            458.415,
+            461.209,
+            453.125,
+            912450453
+          ],
+          [
+            612.572,
+            615.321,
+            625,
+            1188924150
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "bfb5a20a62a8b61d83b0e736399cbcbc66b178b7a402a3a0fef3e883ac350469",
+        "ms": [
+          [
+            0.924,
+            3.727,
+            0,
+            8329907
+          ],
+          [
+            14.393,
+            16.903,
+            15.625,
+            34661338
+          ],
+          [
+            15.759,
+            18.596,
+            15.625,
+            36809434
+          ],
+          [
+            504.149,
+            506.83,
+            500,
+            986403051
+          ],
+          [
+            589.602,
+            592.147,
+            609.375,
+            1166916090
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "4b53a2dc8d839c3df7a3d6ad98a5cd36b409ecb250f3abcfa9fd8ff9b33ddf6b",
+        "ms": [
+          [
+            8.667,
+            11.261,
+            15.625,
+            19257209
+          ],
+          [
+            14.858,
+            17.758,
+            15.625,
+            36596661
+          ],
+          [
+            8.487,
+            11.12,
+            15.625,
+            21424066
+          ],
+          [
+            480.583,
+            483.317,
+            468.75,
+            942364895
+          ],
+          [
+            565.905,
+            568.306,
+            546.875,
+            1128874322
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "d06290365b60bbd73b3c037d15e96c36198ffcbeae04c716618c37e2e75be5b4",
+        "ms": [
+          [
+            4.007,
+            6.65,
+            0,
+            13681982
+          ],
+          [
+            14.12,
+            16.85,
+            15.625,
+            34112837
+          ],
+          [
+            15.421,
+            18.117,
+            46.875,
+            35255741
+          ],
+          [
+            467.243,
+            469.843,
+            453.125,
+            920393928
+          ],
+          [
+            630.425,
+            632.887,
+            593.75,
+            1250909396
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "ddc1b2fca5a487711cedfe97a588d7e023da439ec9732497ee5b415e83a37ba6",
+        "ms": [
+          [
+            3.73,
+            6.989,
+            0,
+            14561819
+          ],
+          [
+            4.048,
+            6.62,
+            15.625,
+            13449446
+          ],
+          [
+            11.83,
+            14.411,
+            15.625,
+            28498285
+          ],
+          [
+            472.942,
+            475.772,
+            468.75,
+            940275870
+          ],
+          [
+            574.7,
+            577.228,
+            562.5,
+            1154080411
+          ]
+        ]
+      }
+    ],
+    "new": [
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "785882b36d090cc0546c518fc9a293ba59367c3a4ff65c3a8c96a6accae4d1bc",
+        "ms": [
+          [
+            6.336,
+            9.405,
+            15.625,
+            19111103
+          ],
+          [
+            11.827,
+            14.693,
+            15.625,
+            28188508
+          ],
+          [
+            14.532,
+            17.127,
+            31.25,
+            31821029
+          ],
+          [
+            472.367,
+            474.956,
+            484.375,
+            930262357
+          ],
+          [
+            615.704,
+            618.146,
+            609.375,
+            1224255968
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "9f7ce9174333f7d909fae0784175f34cc3ba75e0e2393bc1f0e06b2b561fb5e9",
+        "ms": [
+          [
+            3.249,
+            5.736,
+            15.625,
+            12384780
+          ],
+          [
+            9.482,
+            12.136,
+            15.625,
+            24325646
+          ],
+          [
+            1.093,
+            3.79,
+            0,
+            8284598
+          ],
+          [
+            477.07,
+            479.864,
+            484.375,
+            947516573
+          ],
+          [
+            598.639,
+            601.093,
+            625,
+            1201951674
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "692402a03a4d1cf030e27e04168042513f70112329e7a9ac4c4bb20f8aa99277",
+        "ms": [
+          [
+            9.043,
+            11.884,
+            15.625,
+            24601701
+          ],
+          [
+            11.479,
+            14.021,
+            15.625,
+            28224037
+          ],
+          [
+            3.915,
+            6.754,
+            0,
+            14373795
+          ],
+          [
+            479.738,
+            482.23,
+            484.375,
+            942145114
+          ],
+          [
+            575.698,
+            578.181,
+            546.875,
+            1159866998
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "8cfad58ca40ccf8c1c05e95e76fabde545861ea34e9ae6e6b6a21587bde7b90a",
+        "ms": [
+          [
+            13.531,
+            17.907,
+            15.625,
+            25223448
+          ],
+          [
+            3.841,
+            6.47,
+            0,
+            13177194
+          ],
+          [
+            8.934,
+            12.53,
+            0,
+            25461573
+          ],
+          [
+            452.048,
+            454.634,
+            453.125,
+            897978038
+          ],
+          [
+            591.887,
+            594.465,
+            609.375,
+            1178423443
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "15b19b72cca5a7dda5a23afcc87ec22a42032b3b0a29b8a1dc81d81d8e2a1b09",
+        "ms": [
+          [
+            3.617,
+            6.304,
+            0,
+            12682183
+          ],
+          [
+            6.141,
+            8.65,
+            0,
+            18229470
+          ],
+          [
+            13.947,
+            17.013,
+            15.625,
+            34853555
+          ],
+          [
+            505.121,
+            507.576,
+            515.625,
+            986175300
+          ],
+          [
+            593.079,
+            595.958,
+            609.375,
+            1187519993
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "45d9a32976e7999bb3263a9730f2ff1dfc276f4d28d2ec39acde9383f5aa225b",
+        "ms": [
+          [
+            9.212,
+            11.798,
+            15.625,
+            23825051
+          ],
+          [
+            14.177,
+            16.776,
+            31.25,
+            34371914
+          ],
+          [
+            3.408,
+            6.245,
+            15.625,
+            13275000
+          ],
+          [
+            506.938,
+            509.53,
+            515.625,
+            998332136
+          ],
+          [
+            558.584,
+            561.327,
+            562.5,
+            1129710051
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "9da9c8285b1312d02b0872be4536e471a51bf249aa93ed353b36a8f8949bff18",
+        "ms": [
+          [
+            7.351,
+            9.859,
+            15.625,
+            19861999
+          ],
+          [
+            10.01,
+            12.925,
+            0,
+            23928249
+          ],
+          [
+            1.021,
+            3.638,
+            15.625,
+            8242880
+          ],
+          [
+            479.841,
+            482.517,
+            468.75,
+            947723955
+          ],
+          [
+            611.547,
+            613.954,
+            625,
+            1222659969
+          ]
+        ]
+      },
+      {
+        "hashes": [
+          "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "d086c5518040a3ea71517870d2eb1c01f8d826cdc06983b3079951b6cfb77d63",
+          "f2fc0767b34617ef4591d5db6a2df1e0c611fac776feee3218b291b5a0cb3249",
+          "2c64f82d71bd48826476a20b2908087499ebddf26ae68af5d59229a682378117"
+        ],
+        "trace": "30aa79b6ef7758e084111571a887eeb9c7f9c1159a149a01548a05f5e9b677bf",
+        "ms": [
+          [
+            4.538,
+            7.698,
+            15.625,
+            13134878
+          ],
+          [
+            11.969,
+            14.819,
+            15.625,
+            27488712
+          ],
+          [
+            11.981,
+            14.437,
+            15.625,
+            29073334
+          ],
+          [
+            470.341,
+            472.972,
+            437.5,
+            927818244
+          ],
+          [
+            609.099,
+            611.839,
+            593.75,
+            1212526675
+          ]
+        ]
+      }
+    ]
+  },
+  "pairs": {
+    "nxvm": {
+      "release-x64": [
+        {
+          "name": "release-nxvm-0-x64",
+          "start": [
+            1797390411.605,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_x64.exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1391,
+          "cpu": 1421.875,
+          "cycles": 2714144636,
+          "echo": 32,
+          "sha": "573a64fdaa44ceb004f9913cc7f5b7981e58d025684d37a9a08ad2d62eb3f791",
+          "finish": [
+            1797390414.887,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "release-nxvm-1-x64",
+          "start": [
+            1797390414.947,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_x64.exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1375,
+          "cpu": 1375,
+          "cycles": 2697516924,
+          "echo": 32,
+          "sha": "a15ff14ba9f21923c1a588af1a8059dcf7097d461b46f1b9277765c813c877d7",
+          "finish": [
+            1797390418.179,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "release-nxvm-2-x64",
+          "start": [
+            1797390430.661,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_x64.exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1406,
+          "cpu": 1390.625,
+          "cycles": 2735179867,
+          "echo": 16,
+          "sha": "90ea8d147f31bb3b7e2ffde640cd90fcdd5d4c46df2e693bd3a24d8a5eac7bd2",
+          "finish": [
+            1797390433.961,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "release-nxvm-3-x64",
+          "start": [
+            1797390434.009,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_x64.exe": "eb663f8158ed724e0c94ff57cfe904072402566403166b15b68bd6ef0971d169",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1343,
+          "cpu": 1296.875,
+          "cycles": 2631748760,
+          "echo": 31,
+          "sha": "e9b5bbe63598e91c475d0edaf3bfc042706c7df607dfe637198a8d7964cc91ad",
+          "finish": [
+            1797390437.213,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        }
+      ],
+      "old-whp": [
+        {
+          "name": "old-nxvm-0-whp",
+          "start": [
+            1797390408.585,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0595_whp.exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1109,
+          "cpu": 1093.75,
+          "cycles": 2184082064,
+          "echo": 32,
+          "sha": "4570290cdac19cbfd3bdaac2d2b210eb1e4c354c0074ca8510b5889a23612973",
+          "finish": [
+            1797390411.554,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "old-nxvm-1-whp",
+          "start": [
+            1797390418.223,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0595_whp.exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1172,
+          "cpu": 1156.25,
+          "cycles": 2313818108,
+          "echo": 47,
+          "sha": "f36931aff74fdce70165c95e24810da5fbc1c66859a462ccf79beb6a5db5db4d",
+          "finish": [
+            1797390421.297,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "old-nxvm-2-whp",
+          "start": [
+            1797390427.567,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0595_whp.exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1188,
+          "cpu": 1171.875,
+          "cycles": 2330459741,
+          "echo": 16,
+          "sha": "884dfc6ebd4c18083ef724f3fc8db41f089c6cc7ba2df935eae8246f4886c744",
+          "finish": [
+            1797390430.614,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "old-nxvm-3-whp",
+          "start": [
+            1797390437.26,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0595_whp.exe": "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1156,
+          "cpu": 1156.25,
+          "cycles": 2277500268,
+          "echo": 47,
+          "sha": "96e346ffed91f3990f685247cd653a19205d2c5ba46f403021b63c06470e0088",
+          "finish": [
+            1797390440.301,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        }
+      ],
+      "release-whp": [
+        {
+          "name": "release-nxvm-0-whp",
+          "start": [
+            1797390405.455,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_whp.exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1156,
+          "cpu": 1125,
+          "cycles": 2255286386,
+          "echo": 63,
+          "sha": "1ee2684aa267bcf1ffc8fe664139ba866639c8b3228735648c70b6117c67be36",
+          "finish": [
+            1797390408.54,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "release-nxvm-1-whp",
+          "start": [
+            1797390421.356,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_whp.exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1141,
+          "cpu": 1109.375,
+          "cycles": 2211340840,
+          "echo": 31,
+          "sha": "e01f6c60e18ebb3ef8cbd6d9eae8e909c979d492a0863cbf6c24c30cc13ba9da",
+          "finish": [
+            1797390424.348,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "release-nxvm-2-whp",
+          "start": [
+            1797390424.398,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_whp.exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1172,
+          "cpu": 1171.875,
+          "cycles": 2285076492,
+          "echo": 63,
+          "sha": "188e941dba0498cdfda5cce2955c8bd748a888383368e4ff0a54b46dfc92710b",
+          "finish": [
+            1797390427.507,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        },
+        {
+          "name": "release-nxvm-3-whp",
+          "start": [
+            1797390440.349,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+          "inputs": {
+            "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+            "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+            "nxvm_0_5_0596_whp.exe": "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16",
+            "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+            "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+          },
+          "ms": 1157,
+          "cpu": 1140.625,
+          "cycles": 2283030799,
+          "echo": 63,
+          "sha": "68282173472875a76065d1d0526b7cd824750113ea10647fb4e43d144c917222",
+          "finish": [
+            1797390443.368,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ]
+        }
+      ]
+    },
+    "myob300": {
+      "release-x64": [
+        {
+          "name": "release-myob300-0-x64",
+          "start": [
+            1797390519.93,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+          "ms": 53862,
+          "cpu": 52484.375,
+          "sha": "bf944a43c13a90eaac72fe4113217b20f85b1f0dff046b77cca23be654a1c3e7",
+          "finish": [
+            1797390575.572,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 40945,
+          "inputs": {
+            "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "release-myob300-1-x64",
+          "start": [
+            1797390575.632,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+          "ms": 50261,
+          "cpu": 49921.875,
+          "sha": "f0de50217f67caa09d17421c064c9d37fee8f6743d98f45eb92f4b329b5f3393",
+          "finish": [
+            1797390628.704,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 37652,
+          "inputs": {
+            "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "release-myob300-2-x64",
+          "start": [
+            1797390774.087,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+          "ms": 46598,
+          "cpu": 46250,
+          "sha": "fcceefa275b432dec7fa596d899a196ea424171210f729407f317b15449c8e69",
+          "finish": [
+            1797390823.416,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 35716,
+          "inputs": {
+            "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "release-myob300-3-x64",
+          "start": [
+            1797390823.472,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+          "ms": 50657,
+          "cpu": 49890.625,
+          "sha": "989f92b406e4639b26d50ed73c77f0eaf5ea88a4093531eb33ac05f9a5fadf38",
+          "finish": [
+            1797390876.663,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 37673,
+          "inputs": {
+            "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        }
+      ],
+      "old-whp": [
+        {
+          "name": "old-myob300-0-whp",
+          "start": [
+            1797390481.008,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+          "ms": 36206,
+          "cpu": 35546.875,
+          "sha": "6e91995351a2bd7cb62bc716593319ccbfab2ad33d86d5af9043eba326d8e2e1",
+          "finish": [
+            1797390519.884,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 29294,
+          "inputs": {
+            "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "old-myob300-1-whp",
+          "start": [
+            1797390628.765,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+          "ms": 31935,
+          "cpu": 31390.625,
+          "sha": "6085e6175b246daddba01b6893a1d1d8fd03a5c11c7a9ff4da70dd309c4fd305",
+          "finish": [
+            1797390663.584,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 26924,
+          "inputs": {
+            "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "old-myob300-2-whp",
+          "start": [
+            1797390736.549,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+          "ms": 35119,
+          "cpu": 34375,
+          "sha": "b993d3897707c3c72cc551e1830ea30111b7999360911dbe495e45d1a5a5f823",
+          "finish": [
+            1797390774.029,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 29688,
+          "inputs": {
+            "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "old-myob300-3-whp",
+          "start": [
+            1797390876.713,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+          "ms": 34591,
+          "cpu": 34140.625,
+          "sha": "98c963ecf9717e96be027fca0f0cd88a070a4bbb0b080bf9ab27f6ba28d1fc5a",
+          "finish": [
+            1797390913.857,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 29179,
+          "inputs": {
+            "exe": "d6e8b00a992764650de9a1fab955fb20d2554a92276cc2251ef5ff4380af5eb7",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        }
+      ],
+      "release-whp": [
+        {
+          "name": "release-myob300-0-whp",
+          "start": [
+            1797390443.417,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+          "ms": 34252,
+          "cpu": 33578.125,
+          "sha": "45542f9f8ed2729dbceef10e9f2d36206d5f80f50d97ddf13ca5a20d4c6efc43",
+          "finish": [
+            1797390480.953,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 28385,
+          "inputs": {
+            "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "release-myob300-1-whp",
+          "start": [
+            1797390663.631,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+          "ms": 35371,
+          "cpu": 34609.375,
+          "sha": "93c457ea6e3bf3b66cf3ba766a2cbd34c52144eea365174e2f8cdfd7d9e49ad6",
+          "finish": [
+            1797390701.599,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 30155,
+          "inputs": {
+            "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "release-myob300-2-whp",
+          "start": [
+            1797390701.652,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+          "ms": 32301,
+          "cpu": 32562.5,
+          "sha": "eb0c11d929b02e0bbd2e8fad83e273edb4985f8d5b9df2d47f0e924f23b71e04",
+          "finish": [
+            1797390736.506,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 27200,
+          "inputs": {
+            "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        },
+        {
+          "name": "release-myob300-3-whp",
+          "start": [
+            1797390913.908,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+          "ms": 32060,
+          "cpu": 32093.75,
+          "sha": "bb8869431d2d3a5a9677184df4aaab7920bb5bcb31cd56c8741193f5ff0db4b5",
+          "finish": [
+            1797390948.557,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 26624,
+          "inputs": {
+            "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+            "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+            "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+            "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+            "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+          }
+        }
+      ]
+    },
+    "mypc110": {
+      "release-x64": [
+        {
+          "name": "release-mypc110-0-x64",
+          "start": [
+            1797391014.962,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+          "ms": 38895,
+          "cpu": 38109.375,
+          "sha": "854428fce6fd21a9fb865a8640ec86abbf146e654a55a873406c73cc440fb718",
+          "finish": [
+            1797391058.135,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 21253,
+          "inputs": {
+            "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          }
+        },
+        {
+          "name": "release-mypc110-1-x64",
+          "start": [
+            1797391058.184,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+          "ms": 39047,
+          "cpu": 38593.75,
+          "sha": "9235bce6665d6d94b96344f6031d0dc0e15bda55133c9d6137e48a2f119c07b5",
+          "finish": [
+            1797391101.26,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 20966,
+          "inputs": {
+            "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          }
+        },
+        {
+          "name": "release-mypc110-2-x64",
+          "start": [
+            1797391237.025,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+          "ms": 38619,
+          "cpu": 38015.625,
+          "sha": "2f9e2d11a6a385f1ec8663fc36cbe331d16b060010ffcf2b913e4a9598a0fe99",
+          "finish": [
+            1797391279.665,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 20973,
+          "inputs": {
+            "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          }
+        },
+        {
+          "name": "release-mypc110-3-x64",
+          "start": [
+            1797391279.709,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+          "ms": 38256,
+          "cpu": 37546.875,
+          "sha": "13fe073ed60b5d74a0e85843f157c3361ff677bb30a7f0243bc57339b2f7797e",
+          "finish": [
+            1797391321.866,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 20585,
+          "inputs": {
+            "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+          }
+        }
+      ],
+      "old-whp": [
+        {
+          "name": "old-mypc110-0-whp",
+          "start": [
+            1797390982.034,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+          "ms": 28701,
+          "cpu": 28890.625,
+          "sha": "7a5bae3bcbafd4e64c4e81fb5b94d2b9743821fcfe78fa86f9a2b16bd496c459",
+          "finish": [
+            1797391014.905,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 22355,
+          "inputs": {
+            "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        },
+        {
+          "name": "old-mypc110-1-whp",
+          "start": [
+            1797391101.306,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+          "ms": 29697,
+          "cpu": 29750,
+          "sha": "1a67e8310c264d22c71f5f4b361dc490b9a646c741958c14b58ce57a82dc7221",
+          "finish": [
+            1797391135.315,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 23274,
+          "inputs": {
+            "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        },
+        {
+          "name": "old-mypc110-2-whp",
+          "start": [
+            1797391202.889,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+          "ms": 30059,
+          "cpu": 29718.75,
+          "sha": "4a3f84767c7fb111ea55a44f25d0f1d154e4c7611abbcfc9c27cdb5efb2a2040",
+          "finish": [
+            1797391236.977,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 23621,
+          "inputs": {
+            "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        },
+        {
+          "name": "old-mypc110-3-whp",
+          "start": [
+            1797391321.918,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+          "ms": 30149,
+          "cpu": 29875,
+          "sha": "1bbdd05e299bee6fc042ee55f4ea194e2db139b1519835f9d4c590f8f95dbe22",
+          "finish": [
+            1797391356.352,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 23414,
+          "inputs": {
+            "exe": "d790deabc17f2956a284c2911ba24c3f6bc796b022d75355a4b1188c83caa6f0",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        }
+      ],
+      "release-whp": [
+        {
+          "name": "release-mypc110-0-whp",
+          "start": [
+            1797390948.613,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+          "ms": 28650,
+          "cpu": 28640.625,
+          "sha": "1e2f9a1ed39b11491131f3e8e38c042386cd2e1b6d3f119c95b6ae027e480ede",
+          "finish": [
+            1797390981.977,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 22694,
+          "inputs": {
+            "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        },
+        {
+          "name": "release-mypc110-1-whp",
+          "start": [
+            1797391135.375,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+          "ms": 29820,
+          "cpu": 29828.125,
+          "sha": "9211624918dec00fd15d0f749f57c86c4b4235f36557679047cd2024181f99d7",
+          "finish": [
+            1797391169.28,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 23409,
+          "inputs": {
+            "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        },
+        {
+          "name": "release-mypc110-2-whp",
+          "start": [
+            1797391169.33,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+          "ms": 29433,
+          "cpu": 29140.625,
+          "sha": "dff69c81666db3c682afb52039c7508d2554937dce8e02afd307559fe2a5f9b7",
+          "finish": [
+            1797391202.841,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 23379,
+          "inputs": {
+            "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        },
+        {
+          "name": "release-mypc110-3-whp",
+          "start": [
+            1797391356.398,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+          "ms": 29301,
+          "cpu": 29046.875,
+          "sha": "9cf8142d08a6dcbfd588ed754840feadd71796c4c63e425fe2dad06ddc80d6e5",
+          "finish": [
+            1797391389.735,
+            "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+            "10.0.26300",
+            "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+          ],
+          "early": 23180,
+          "inputs": {
+            "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+            "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+            "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+            "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+            "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+          }
+        }
+      ]
+    }
+  },
+  "controls": {
+    "my5160": "4ad66858d0174583b874bee5b5cfa0610440f472f833cb40ed3e6aab39b2c9cd",
+    "my5170": "60633cbe162e10308ef798fb9a046b5b35553b8b0066bbbade8788e8359b7568",
+    "mydeskpro386": "96f3743c86c72c4789f908b3b90622e843f3695e3f87f7e01f9b48462b9a322a",
+    "window-x64": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4",
+    "window-x86": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4",
+    "window-whp": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc",
+    "raid3-x64-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+    "raid3-x64-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+    "raid3-x64-extra.log": "7716162f3cd3b99cf3b8a8dd6decf324e08c7e941aae7e730baba5e4fc8c075b",
+    "raid3-x86-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+    "raid3-x86-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+    "raid3-x86-extra.log": "7716162f3cd3b99cf3b8a8dd6decf324e08c7e941aae7e730baba5e4fc8c075b",
+    "x86": {
+      "name": "release-nxvm-0-x86",
+      "start": [
+        1797389540.231,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "10.0.26300",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ],
+      "exe": "20d27fc4448af56692fc080ae344f3d2f4b87a8de30d16eb0307dc442c6f5a5f",
+      "inputs": {
+        "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+        "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+        "nxvm_0_5_0596_x86.exe": "20d27fc4448af56692fc080ae344f3d2f4b87a8de30d16eb0307dc442c6f5a5f",
+        "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+        "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+      },
+      "ms": 1328,
+      "cpu": 1328.125,
+      "cycles": 2631550735,
+      "echo": 32,
+      "sha": "e0e58329364d9409260e89bb7d552a517241869d63d1cf1b98c0aafd82edd0cf",
+      "finish": [
+        1797389543.288,
+        "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+        "10.0.26300",
+        "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD"
+      ]
+    },
+    "cycle-myob300-0-whp": {
+      "trace": "6a6d755a8fd38c3d2e34f1a7f50bd6e1eed074edb13a8ad8dc30be69384664ad",
+      "frame": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5",
+      "endpoint": "requested_pixel_checkpoint",
+      "desktop": [55,110,162],
+      "inputs": {
+        "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+      }
+    },
+    "cycle-myob300-0-x64": {
+      "trace": "d7cb85139bbdf3a5642f803987ea356c6683bc77c681c2136283ff370b806d84",
+      "frame": "26e28f8b42acb40c4f99c5ef05d4626f2eb22f29416cc56597a2e475b3fd9fc5",
+      "endpoint": "requested_pixel_checkpoint",
+      "desktop": [58,114,169],
+      "inputs": {
+        "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+      }
+    },
+    "cycle-mypc110-0-whp": {
+      "trace": "fa371f8cae46237807d55f6bc5feda09e2bef042c4cda9365770997b5ce09412",
+      "frame": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84",
+      "enter": [],
+      "saved": [
+        128,
+        "9c837e872e482b3e767f41f5e56031ee0dcdaf3fcd0bb641991dd52886e7e38c"
+      ],
+      "endpoint": "requested_pixel_checkpoint",
+      "desktop": [21,41,59],
+      "inputs": {
+        "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+      }
+    },
+    "cycle-mypc110-0-x64": {
+      "trace": "f2394c2aab4c8eef0c168384e92314027d4c0e5cfa4a76a4b14d979fc06f82df",
+      "frame": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84",
+      "enter": [],
+      "saved": [
+        128,
+        "7bf4e8faa51133f76eb18e3cc0083563a341b8fee8f62930e1890d2a232a1acb"
+      ],
+      "endpoint": "requested_pixel_checkpoint",
+      "desktop": [73,145,216],
+      "inputs": {
+        "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+      }
+    },
+    "fresh-mypc110-0-whp": {
+      "trace": "7985f5bed19c32250d4fa1a6de530f665a2ae86bb5bfefaddec216e7120f5f22",
+      "frame": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84",
+      "enter": [
+        [
+          14,
+          "76f61bdb",
+          17189
+        ],
+        [
+          21,
+          "fe711aac",
+          19766
+        ]
+      ],
+      "saved": [
+        128,
+        "53df3729ee1b598b726abc834905739a764218ce6680d85897c68a5987946da7"
+      ],
+      "endpoint": "requested_pixel_checkpoint",
+      "inputs": {
+        "exe": "4a37226a841931dbb60135fcd42182e5fc2ab038d96fd3eabf011384c0d8b68c",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f"
+      }
+    },
+    "fresh-mypc110-0-x64": {
+      "trace": "5c4d50036cbaf15adf5028c7f05dce30d50367dc6107f049699e82b69937ec83",
+      "frame": "0407781d803147a7ad22e4cdfeb74c8b441ff211771e01ecaa2b062712b30f84",
+      "enter": [
+        [
+          60,
+          "76f61bdb",
+          29453
+        ],
+        [
+          66,
+          "fe711aac",
+          32254
+        ]
+      ],
+      "saved": [
+        128,
+        "8375c5c141332590fe89fb8aded47b4f0bef05e2b4612569c447efc32436cf57"
+      ],
+      "endpoint": "requested_pixel_checkpoint",
+      "inputs": {
+        "exe": "d1004c0702c7fe31b4ac11cbed2bcb1d3bb8c5b031790641e6c2638c187ef869",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f"
+      }
+    },
+    "word-myob300-0-whp": {
+      "trace": "68e522d3fc81ebfaaa0f817f24814a7d8b5252b799b5a3e0992aeecb4a6293c3",
+      "frame": "21d9b15fdb19f4368d61caf23b50e978abfb5fb22757ec253d2dde0a9e62393d",
+      "launch": {
+        "wall_ms": 32754,
+        "cpu_ms": 32734.375,
+        "cycles": 65505474028,
+        "input": "injected Window Enter make/break; not physical or RDP input"
+      },
+      "endpoint": "post_launch_observation_limit",
+      "inputs": {
+        "exe": "f10d3bbdabfbb8afdcbc412172b5051d013d85f66e1b89593f6613620f826cac",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+      }
+    },
+    "word-myob300-0-x64": {
+      "trace": "0ed213a516af2e024bf35f8ec7d14dae720c8d04746833ee360e43b094cdc5ca",
+      "frame": "1ae30a3dfc2676a44452b312168dcdaf18696217383f1315d242f69373c5987d",
+      "launch": {
+        "wall_ms": 49098,
+        "cpu_ms": 48906.25,
+        "cycles": 97527950199,
+        "input": "injected Window Enter make/break; not physical or RDP input"
+      },
+      "endpoint": "post_launch_observation_limit",
+      "inputs": {
+        "exe": "eb4e28fb98e78ee6995c6664a3ca9f73951c7c0bbe001b53b322ab43f24b8472",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+      }
+    }
+  },
+  "failures": {},
+  "tails": {},
+  "accepted": {
+    "release-nxvm-0-x86": 0,
+    "fresh-mypc110-0-whp": 0,
+    "fresh-mypc110-0-x64": 0,
+    "word-myob300-0-whp": 0,
+    "word-myob300-0-x64": 0,
+    "cycle-myob300-0-whp": 0,
+    "cycle-myob300-0-x64": 0,
+    "cycle-mypc110-0-whp": 0,
+    "cycle-mypc110-0-x64": 0,
+    "release-nxvm-0-whp": 0,
+    "old-nxvm-0-whp": 0,
+    "release-nxvm-0-x64": 0,
+    "release-nxvm-1-x64": 1,
+    "old-nxvm-1-whp": 1,
+    "release-nxvm-1-whp": 1,
+    "release-nxvm-2-whp": 2,
+    "old-nxvm-2-whp": 2,
+    "release-nxvm-2-x64": 2,
+    "release-nxvm-3-x64": 3,
+    "old-nxvm-3-whp": 3,
+    "release-nxvm-3-whp": 3,
+    "release-myob300-0-whp": 0,
+    "old-myob300-0-whp": 0,
+    "release-myob300-0-x64": 0,
+    "release-myob300-1-x64": 1,
+    "old-myob300-1-whp": 1,
+    "release-myob300-1-whp": 1,
+    "release-myob300-2-whp": 2,
+    "old-myob300-2-whp": 2,
+    "release-myob300-2-x64": 2,
+    "release-myob300-3-x64": 3,
+    "old-myob300-3-whp": 3,
+    "release-myob300-3-whp": 3,
+    "release-mypc110-0-whp": 0,
+    "old-mypc110-0-whp": 0,
+    "release-mypc110-0-x64": 0,
+    "release-mypc110-1-x64": 1,
+    "old-mypc110-1-whp": 1,
+    "release-mypc110-1-whp": 1,
+    "release-mypc110-2-whp": 2,
+    "old-mypc110-2-whp": 2,
+    "release-mypc110-2-x64": 2,
+    "release-mypc110-3-x64": 3,
+    "old-mypc110-3-whp": 3,
+    "release-mypc110-3-whp": 3
+  },
+  "fixed": [0,1,2,3,4,5,6,7],
+  "owners": {
+    "assets/my5160/my5160_0_5_0596_x64.exe": "ec997f731",
+    "assets/my5170/my5170_0_5_0596_x64.exe": "ec997f731",
+    "assets/mydeskpro386/mydeskpro386_0_5_0596_x64.exe": "ec997f731",
+    "assets/nxvm/nxvm_0_5_0596_whp.exe": "ec997f731",
+    "assets/nxvm/nxvm_0_5_0596_x64.exe": "ec997f731",
+    "assets/mypc110/mypc110_whp.exe": "ec997f731",
+    "assets/mypc110/mypc110_x64.exe": "ec997f731",
+    "assets/myob300/myob300_0_5_0596_whp.exe": "ec997f731",
+    "assets/myob300/myob300_0_5_0596_x64.exe": "ec997f731",
+    "assets/mynes/mynes_0_0_0044_x64.exe": "7e38a1567",
+    "assets/myraidenii/myraidenii_0_0_0007_x64.exe": "b2b9fa3ec",
+    "assets/my5160/my5160_0_5_0596_x86.exe": "ec997f731",
+    "assets/my5170/my5170_0_5_0596_x86.exe": "ec997f731",
+    "assets/mydeskpro386/mydeskpro386_0_5_0596_x86.exe": "ec997f731",
+    "assets/nxvm/nxvm_0_5_0596_x86.exe": "ec997f731",
+    "assets/mypc110/mypc110_x86.exe": "ec997f731",
+    "assets/myob300/myob300_0_5_0596_x86.exe": "ec997f731",
+    "assets/mynes/mynes_0_0_0044_x86.exe": "7e38a1567",
+    "assets/myraidenii/myraidenii_0_0_0007_x86.exe": "b2b9fa3ec"
+  },
+  "windowRepeats": [
+    "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc",
+    "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+  ],
+  "fine": [
+    {
+      "now": [
+        462698,
+        "dcfd54463962231e47f7b4741661e0807190c3c4f7bde92ad8e72a018ca64bf5",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        318253,
+        "6e10553cca1280c85fdc5c54708576aed5fbff2a596bda5075fd4effa870cf2d",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        477798,
+        "75ff05b3059cc751e8acf4a61d3043eacb925141aae5c61bc6f5230f293b01a9",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        478992,
+        "2bfb8971e3693d81d9f2906a55c86538c3109a26b56b52ff6c5f452b19438a25",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        314051,
+        "0e0901a8b0d5c48fcda1108596fe513af18fa76c17bf0656370bedebfeb99f77",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        477728,
+        "8e96c7e83db5497eec3503f076e32c1c255c62736a4b0de531b46ef5798bf030",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        472177,
+        "08353acb7e5b4c6cd66973e39549d4802e16e22de3e7847dfdebbd831cdccd15",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        314715,
+        "b25fef94591ba864c158ba79530c66edb3c1edfe337bfa5e64f8d7dc1f915e0d",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        317061,
+        "7b59341601d57022f5e0ddc6a4273b875df76ba7d53ed868f7d82a0476d94344",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        313095,
+        "ceec0366b236c397113f4d05036d8fd924827da2cb58db71b6778d839c767e89",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        471854,
+        "cfa9474cd0956493bec12130fc4769293189250dee1050d4ce7594495f0a45f1",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        312531,
+        "92f7da0478156f6678459ebd7531a1c97729e1fabfd08b801ab710102ac3b338",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        473460,
+        "991bcbeb2187a92b08c02297a5605b88d11fa523c6062e55504968eab397d2d8",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        315291,
+        "d3f59c5a4a1e354e2d6643ae980090d81edd39719ffee63ce7af2e995a1a383b",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        314103,
+        "5491a2405d29545951a61bfa3b9df169be0958bc791a7cb1e283990a00fc0163",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        500239,
+        "34b58c4f6179081731d41444fe724658c992b0db5dc2fd1d9c2bd73cc8845b33",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        321272,
+        "ee0affa5671bca18bc28b899342dfca5faf9f956a1e65a9acb2ce0c05a05dbda",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        470088,
+        "8794098ffa4f0511273ae1768fe1fb05e2329f739ac61b4e6c1176e4a6ca01a1",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        314752,
+        "30359dc75c5904d123bebec649e7f983e942b2e28b229ff99c1ad84b6445473b",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        318176,
+        "843ebcddcf056d9d6f2c69ecf6e81f5b8cece08b13176aabd4d7c4ec99d74a31",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        317201,
+        "dc6ec1fed938ba427d8563e8a1c28c91346f3c380beecd8aaecb912bc187075c",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        315990,
+        "717144a814d6eff589be9fc76c1eb5c69553a271be2fe6a52ef13e1ac3deb2f9",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        472807,
+        "43a819cc91727fb4314eb27f860e4e1d3f2a4dcae2983e2ca13de82155329da9",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        319995,
+        "6a457da3e9d67f56cb344b0ac60d552692b673452333014ab1351a3d2dd9b482",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        466037,
+        "249ef9a0edc3e512bfe120cf8f8c700d0962c8b1da24124ef1e4d4365612ed6d",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        479494,
+        "cd8b01d2ef4d942e34c594b15f540be7abc5f4e25e50b52d0d7c2a7e81fc851a",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        317678,
+        "8cb86c772a27f7c46d3978ca84d8d50ef1908c572a3caa23c8029e29395c0efe",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        310434,
+        "b047d812a53f0b27397eddf3287c416cc281caeef2055b55ee3d55bf0c6f09ef",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        473569,
+        "36d48d5fdf355186f8520ec571c02ce6c0d25e099fbe5402b56011dcd0f34d69",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        478324,
+        "7139106cdc28382e838b2ce1d3bcce61c8fef0dba4af614174804354d596c7d7",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    },
+    {
+      "old": [
+        472694,
+        "d006770179150fb27b1ae0452d39777556546dd6649c093bf6b8896560f3eeda",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ],
+      "now": [
+        319131,
+        "6af0a31a64eddc63aba1a0f510d62824d5920401cc089ad5b1ab4040e18ef2d8",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ]
+    },
+    {
+      "now": [
+        474126,
+        "d312d666e20bf6bbfdf800329c2956675f4e5278c4592214c84199e512a3b16f",
+        "a933fe68db3eee30a6d38bcc450a29c118c3c4e2c9f2376804d10d3e84254e16"
+      ],
+      "old": [
+        467703,
+        "b4ddab732c2091b30199d01a9fdbf5b88fdc342274c40007cb86416ed2636bc9",
+        "272cbfad9aba96f90ac1885d7340f0b4ab8e520c623dba996d0853e8177eaf6a"
+      ]
+    }
+  ]
+}

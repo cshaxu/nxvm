@@ -93,8 +93,8 @@ verification and acceptance; the task history retains the cutover sequence.
   memory exits through the native instruction emulator. Its cancellation
   timer limits host work without advancing guest time. A binary selects
   one implementation at link time.
-  `x86-core-whp` owns the optional Windows x64 hardware executor. Machine and Board
-  probes select it today. Production Apps still select Soft. Neither Base
+  `x86-core-whp` owns the optional Windows x64 hardware executor. Default AT,
+  MyOB300 and MyPC110 DSTN have WHP builds alongside Soft. Neither Base
   nor WHP includes the software core. Keep host handles, partition state and native exits private to WHP.
 - `x86-core-soft/cpu` and `x86-core-soft/fpu` own the software CPU/FPU mechanisms and
   corresponding tests, with no PC/App or execution-Machine dependency. CPU
@@ -366,6 +366,15 @@ can continue only after accepted effects, elapsed publication, remap,
 interrupt, refresh, DMA, fault and control checks are settled. No guest
 loop substitution, replay, elided side effect or cached input value.
 
+Base owns the CPU page eligibility proof and keeps DMA routing separate.
+WHP owns the installed GPA list. At a changed revision reconcile ordered
+intervals before running the VP. Retain common portions only when GPA,
+backing offset, write grant and parity owner agree. Update the list after
+each successful host operation and publish the revision only after the
+whole walk succeeds. A failure requires reset before execution can resume.
+Never release backing while the partition may reference it. See the
+[local transition tests](../etc/evidence/t596-s4.md).
+
 Keep guest writes separate from presentation. Text cells, font, cursor
 and palette and VGA planes, latches and banks retain device semantics.
 A future linear buffer needs verified backing lifetime, permissions and
@@ -373,7 +382,10 @@ dirty accounting for CPU, host and DMA writers. Publish a stable snapshot
 using existing frame slots and generation checks. Invalidate on resize,
 mode or palette change. Dirty rectangles may guide producer work only
 where a coherent frame still reaches the consumer. Reuse frozen window,
-input, Console and shutdown paths. No zero-copy promise.
+input, Console and shutdown paths. No zero-copy promise. A consuming
+[VP dirty query](../etc/evidence/t596-s2.md) cannot stand in for host
+or DMA notifications. Never lend a plain read view where the read itself
+[changes the next write](../etc/evidence/t596-s3.md).
 
 For future asynchronous disk or network I/O, a worker may return an
 owned completion and signal the run owner. Only that owner validates
