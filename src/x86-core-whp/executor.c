@@ -66,49 +66,96 @@ static lib_status whp_map(WHV_PARTITION_HANDLE partition,
         region->address, region->bytes, flags)) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-static lib_status whp_unmap(x86_core_executor *executor, x86_core_region *region)
+/* Consume the front of an old run only after its pages were withdrawn
+ * or incorporated in the accepted prefix. All remaining entries describe
+ * live mappings, including after an allocation or host failure. */
+static void whp_consume(x86_core_executor *executor, lib_size index, lib_u64 bytes)
 {
-    if (region->backing != 0u &&
-        FAILED(WHvUnmapGpaRange(executor->partition, region->address, region->bytes)))
+    x86_core_region *old = &executor->regions[index];
+    if (bytes == old->bytes) {
+        --executor->count;
+        lib_memory_move(old, old + 1, (executor->count - index) * sizeof(*old));
+    } else {
+        old->address += (lib_u32)bytes;
+        old->backing += (lib_uptr)bytes;
+        old->bytes -= bytes;
+    }
+}
+
+static lib_status whp_discard(x86_core_executor *executor, lib_size index, lib_u64 bytes)
+{
+    if (FAILED(WHvUnmapGpaRange(executor->partition, executor->regions[index].address, bytes)))
         return LIB_STATUS_IO_ERROR;
-    region->backing = 0u;
+    whp_consume(executor, index, bytes);
     return LIB_STATUS_OK;
 }
 
-/* A bank change with unchanged geometry only replaces its own mapping.
- * If extents split or join, withdraw the affected tail before replacing it. */
 static lib_status whp_update(x86_core_executor *executor, lib_size index,
     const x86_core_region *region)
 {
-    lib_status status;
-    if (index < executor->count) {
-        x86_core_region *old = &executor->regions[index];
-        if (old->address == region->address && old->bytes == region->bytes) {
-            if (old->backing == region->backing && old->writable == region->writable &&
-                old->parity_map == region->parity_map) return LIB_STATUS_OK;
-            status = whp_unmap(executor, old);
+    const lib_u64 end = region->bytes == 0u ? (lib_u64)LIB_UINT32_MAX + 1u :
+        region->address + region->bytes;
+    lib_u64 cursor = region->bytes == 0u ? end : region->address;
+
+    /* Walk both views in GPA order. The completed prefix occupies one
+     * slot even when the new run spans many old mappings and holes. */
+    for (;;) {
+        const lib_bool started = cursor > region->address && region->bytes != 0u;
+        const lib_size next = started ? index + 1u : index;
+        x86_core_region *old = next < executor->count ? &executor->regions[next] : LIB_NULL;
+        if (old != LIB_NULL && old->address < cursor) {
+            const lib_u64 gap = cursor - old->address;
+            const lib_u64 discard = gap < old->bytes ? gap : old->bytes;
+            const lib_status status = whp_discard(executor, next, discard);
             if (status != LIB_STATUS_OK) return status;
-        } else {
-            while (executor->count > index) {
-                status = whp_unmap(executor, &executor->regions[executor->count - 1u]);
-                if (status != LIB_STATUS_OK) return status;
-                --executor->count;
-            }
+            continue;
         }
+        if (cursor == end) return LIB_STATUS_OK;
+
+        x86_core_region part = *region;
+        part.address = (lib_u32)cursor;
+        part.backing += (lib_uptr)(cursor - region->address);
+        part.bytes = end - cursor;
+        const lib_bool covered = old != LIB_NULL && old->address == cursor;
+        if (covered) {
+            if (old->bytes < part.bytes) part.bytes = old->bytes;
+            if (old->backing != part.backing || old->writable != part.writable ||
+                old->parity_map != part.parity_map) {
+                const lib_status status = whp_discard(executor, next, part.bytes);
+                if (status != LIB_STATUS_OK) return status;
+                continue;
+            }
+            if (!started && old->bytes == part.bytes) {
+                cursor += part.bytes;
+                continue;
+            }
+        } else if (old != LIB_NULL && old->address < end) {
+            part.bytes = old->address - cursor;
+        }
+
+        if (!started && executor->count == executor->capacity) {
+            const lib_size size = executor->count == 0u ? 8u : executor->count * 2u;
+            x86_core_region *ranges = lib_reallocate(executor->regions, size * sizeof(part));
+            if (ranges == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+            executor->regions = ranges;
+            executor->capacity = size;
+        }
+        if (covered) {
+            whp_consume(executor, next, part.bytes);
+        } else {
+            const lib_status status = whp_map(executor->partition, &part);
+            if (status != LIB_STATUS_OK) return status;
+        }
+        x86_core_region *run = &executor->regions[index];
+        if (started) {
+            run->bytes += part.bytes;
+        } else {
+            lib_memory_move(run + 1, run, (executor->count - index) * sizeof(*run));
+            *run = part;
+            ++executor->count;
+        }
+        cursor += part.bytes;
     }
-    if (region->bytes == 0u) return LIB_STATUS_OK;
-    if (index == executor->capacity) {
-        const lib_size size = index == 0u ? 8u : index * 2u;
-        x86_core_region *ranges = lib_reallocate(executor->regions, size * sizeof(*region));
-        if (ranges == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-        executor->regions = ranges;
-        executor->capacity = size;
-    }
-    status = whp_map(executor->partition, region);
-    if (status != LIB_STATUS_OK) return status;
-    executor->regions[index] = *region;
-    if (index == executor->count) ++executor->count;
-    return LIB_STATUS_OK;
 }
 
 static lib_status whp_refresh(x86_core_executor *executor)

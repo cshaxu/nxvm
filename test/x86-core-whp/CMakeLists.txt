@@ -19,6 +19,9 @@ if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
         LINKER:--wrap=__imp_WaitForThreadpoolTimerCallbacks LINKER:--wrap=__imp_CloseThreadpoolTimer
         LINKER:--wrap=WHvRunVirtualProcessor LINKER:--wrap=WHvCancelRunVirtualProcessor
         LINKER:--wrap=WHvDeleteVirtualProcessor)
+    shared_register_test(x86-core-whp integration/mapping x86-core-whp base)
+    target_link_options(x86-core-whp-test-integration-mapping PRIVATE
+        LINKER:--wrap=WHvMapGpaRange LINKER:--wrap=WHvUnmapGpaRange)
     shared_register_test(x86-core-whp integration/poll x86-core-whp base)
     target_link_options(x86-core-whp-test-integration-poll PRIVATE
         LINKER:--wrap=x86_core_executor_run)
