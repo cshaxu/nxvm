@@ -59,5 +59,5 @@ Apply the [shared candidate gates](../states/QUEUE.md#pending-m5-product-work).
 
 Rows A-D are items 1-4 above. S1 records baseline evidence, production
 caller and promotion thresholds. Require verified effects and before/after
-evidence or a measured limit per row in [history](../history/M5-T598-whp-io.md).
+evidence or a measured limit per row in [history](M5-T598-whp-io.md).
 A blocked row or missing production gain prevents task closure.

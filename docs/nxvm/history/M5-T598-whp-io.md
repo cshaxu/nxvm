@@ -1,7 +1,7 @@
 # M5 T598 WHP exits and scheduling
 
 Owner approved continuous delivery after T597 at cf35fe690.
-See the [proposal](../proposals/m5-whp-io-scheduling.md).
+See the [proposal](M5-T598-whp-io-proposal.md).
 
 ## S1 baseline
 
@@ -17,3 +17,6 @@ comparison and all controls to S2. Display proposal remains pending.
 
 P1 Shared 0e239b068, P2 MyNES 7e5b8d5cc, P3 MyRaidenII 53ac2d66d,
 P4 NXVM 1833d25ed delivered atomically. P5 NXVM [A-D results](../etc/evidence/t598-s2.md).
+
+P6 NXVM accepted P1-P5 after actual change, test, profile, artifact and
+remote review. Close T598. Carry residuals in [TODO](../states/TODO.md).

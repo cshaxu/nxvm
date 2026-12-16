@@ -7,7 +7,12 @@ direction; transfer is not a repair or a claim of implementation.
 
 [T597](../history/M5-T597-memory-routing.md) resolved the masked memory
 transaction entry. The [M5 queue](QUEUE.md#pending-m5-product-work)
-owns WHP exit and wait costs and linear display qualification.
+owns linear display qualification.
+
+- [ ] **WHP idle and scalar cost (`TODO(High)`).** After [T598](../etc/evidence/t598-s2.md)
+  the confirmed real-mode MMIO read path avoids redundant translation.
+  Preserve per-access effects. Investigate high HLT CPU, service precision
+  and intermittent PC110 DSTN POST 102 independently of display bandwidth.
 
 - [ ] **WHP mapping enumeration (`TODO(High)`).** Shared WHP.
   [Local GPA updates](../etc/evidence/t596-s4.md) reduce remapped

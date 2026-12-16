@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T598 S2 active. [Queue](QUEUE.md) lists the ordered product candidates.
+No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -13,25 +13,4 @@ M5 T598 S2 active. [Queue](QUEUE.md) lists the ordered product candidates.
 | M5 Td S190 | Owner withdrew [former product entries 1, 2, 3 and 5](QUEUE.md#withdrawn-product-candidates) on 2026-12-15. At that point only x87 remained pending. Reviewed the list at 16a337fe1, proposal links, roadmap and historical budget. Governance, LF and P57 passed. No numeric admission or release change. |
 | M5 Td S191 | Owner queued [three Shared candidates](QUEUE.md#pending-m5-product-work) ahead of independent x87 on 2026-12-15. Reviewed S190, transferred scoped debt and checked proposal links, governance, LF and P57. No numeric admission or release change. |
 | T597 | Closed through [S2](../history/M5-T597-memory-routing.md#s2-common-transaction-qualification). PC 0597 and [19 releases](../etc/evidence/t597-s2.md) verified. Shared routing and DMA preflight accepted. Preserve Soft timing, P57 and the [queued performance controls](QUEUE.md#pending-m5-product-work). |
-| T598 S2 | [WHP exits and scheduling](../history/M5-T598-whp-io.md) production qualification. |
-
-## S brief
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T598 S2 after S1 P2. |
-| Admission And Approval | Owner approval covers complete T598 and dynamic S planning. No exceptions. |
-| Objective | Qualify same-page real-mode read translations for shipped Standard WHP while preserving fault, mapped memory and control semantics. |
-| Non-goals | No ABI, timing, device model, wider addresses, RunOS, P57 or rules change. |
-| Reference Baseline | [S1 controls](../etc/evidence/t598-s1.md), T597 PC 0597. |
-| Candidate Proposal | [Ledger](../proposals/m5-whp-io-scheduling.md#convergence-ledger) A-D, one dependent production batch. |
-| Files And ABI Surface | Shared WHP executor.c, tests, manifests and presets. NXVM version 0598, My5160, My5170, MyDeskPro386, default NXVM, MyOB300 and MyPC110. MyNES 0044 and MyRaidenII 0007 releases. NXVM evidence and state. No binary interface change. |
-| Applicable Rules | Guide, contributing, execution, documentation, roadmap, architecture, coding, source policy and [precedence](../etc/evidence/t585-s6-pcic-memory.md). |
-| Verification | Run dual GCC Release full units, native x64 integration, independent four components where supported, link parity, strict/static/negative, PGO and 16 manifests. Standard T596 S5 protocol, 19 PE and INI identities. Seven measured alternating pairs after warmup on matched product paths per S1. Review actual diff, P57, governance and LF. |
-| Expected Markers | Zero skips or failures. Correct RAM and callback trace. Setup, AT prompt, echo, Window, Main, Word, DSTN prompts and desktop, lifecycle and both game controls per [T596](../etc/evidence/t596-s5.md). |
-| Asset Needs | Coordinator owns ignored build/t598/s2, cached trees, 24 GiB, 2 h per command, inspect after 300 s inactivity. Reuse T596 licensed external inputs isolated per trial. No raw recorder. |
-| Reporting Requirements | Report repair, tests, performance, code delta and publication. |
-| Original Owner Request | Complete all T598 stages autonomously. |
-| Similar-Issue Sweep | Check read and write flags, other pages, PE, remapped segments, I/O, DMA, register synchronization, diagnosis and product tails. |
-| Stop Conditions | S1 gates, any missed callback, timing regression, frozen drift or missing verification block delivery. |
-| Exit Criteria | All rows, product gain and separate controls verified. Publish by owner, audit, close and move to linear display. |
+| T598 | [WHP exits and scheduling](../history/M5-T598-whp-io.md) closed through S2. PC 0598 [qualification](../etc/evidence/t598-s2.md) complete. Preserve scalar and idle limitations. |
