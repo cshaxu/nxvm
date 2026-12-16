@@ -1,3 +1,4 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "../../../x86-nxvm/machine/support/guest_input.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
@@ -7,11 +8,8 @@
 #include <windows.h>
 #undef exception_code
 
-#include "x86-core-soft/cpu/cpu_interface.h"
+#include "x86-core-base/processor_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "x86-nxvm/machine/control.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
@@ -96,11 +94,11 @@ lib_i32 main(lib_i32 argc, char **argv)
                 virtual_keys[index])) goto fail;
     }
     Sleep(MEM_FAULT_TIMEOUT_MILLISECONDS);
-    result = x86_nxvm_machine_control_is_running(&session->control) ? WAIT_TIMEOUT :
+    result = test_x86_nxvm_session_running(session) ? WAIT_TIMEOUT :
         WAIT_OBJECT_0;
     stage = "FNINIT fault classification";
     if (result == WAIT_OBJECT_0) {
-        if (x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic) !=
+        if (x86_core_machine_get_cpu_diagnostic(test_x86_nxvm_session_observe(session).core, &diagnostic) !=
             LIB_STATUS_OK) goto fail;
         if (diagnostic.first_fault.valid) {
             vm_dos_mem_fault_print(&diagnostic);
@@ -114,19 +112,19 @@ lib_i32 main(lib_i32 argc, char **argv)
     } else {
         printf("NXVM:DOS-MEM-NEXT:RUNNING\n");
     }
-    x86_nxvm_machine_stop(session);
+    test_x86_nxvm_session_stop(session);
     integration_ini_session_close(&ini_session);
     printf("NXVM:DOS-MEM-FNINIT-PASSED:OK\n");
     return 0;
 
 fail:
     fprintf(stderr, "NXVM:DOS-MEM:FAIL stage=%s\n", stage);
-    if (session != LIB_NULL &&
-        x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic) ==
+    if (session != LIB_NULL && !test_x86_nxvm_session_running(session) &&
+        x86_core_machine_get_cpu_diagnostic(test_x86_nxvm_session_observe(session).core, &diagnostic) ==
             LIB_STATUS_OK && diagnostic.first_fault.valid) {
         vm_dos_mem_fault_print(&diagnostic);
     }
-    if (session != LIB_NULL) x86_nxvm_machine_stop(session);
+    if (session != LIB_NULL) test_x86_nxvm_session_stop(session);
     integration_ini_session_close(&ini_session);
     return 1;
 }

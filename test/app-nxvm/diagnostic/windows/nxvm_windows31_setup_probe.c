@@ -1,3 +1,4 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "../../../x86-nxvm/machine/support/guest_input.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "../../../x86-nxvm/board-base/support/controller_fixture.h"
@@ -11,10 +12,6 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
 #include "test/x86-nxvm/setup/session_ini.h"
-#include "x86-nxvm/machine/control.h"
-#include "x86-nxvm/machine/fault.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
 
 #define VM_WINDOWS31_SETUP_TEXT_CELLS (80u * 25u)
 #define VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS 60000u
@@ -81,7 +78,7 @@ static lib_i32 vm_windows31_setup_wait_for(const x86_nxvm_machine *session, cons
     for (elapsed = 0u; elapsed < timeout; elapsed += 10u) {
         if ((text == LIB_NULL && vm_windows31_setup_has_prompt(session)) ||
             (text != LIB_NULL && vm_windows31_setup_has_text(session, text))) return 1;
-        if (elapsed >= 500u && !x86_nxvm_machine_control_is_running(&session->control)) {
+        if (elapsed >= 500u && !test_x86_nxvm_session_running(session)) {
             return 0;
         }
         Sleep(10u);
@@ -173,16 +170,17 @@ static void vm_windows31_setup_report_fault(integration_ini_session *ini_session
     lib_bool was_running;
 
     if (session == LIB_NULL) return;
-    was_running = x86_nxvm_machine_control_is_running(&session->control);
+    was_running = test_x86_nxvm_session_running(session);
     if (emulator_machine_state_get(ini_session->emulator_machine) == EMULATOR_MACHINE_RUNNING &&
         integration_ini_session_pause(ini_session, 5000u) != LIB_STATUS_OK) return;
-    if (emulator_machine_shutdown(session->executor) != LIB_STATUS_OK) return;
-    (void)x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic);
+    if (emulator_machine_shutdown(ini_session->emulator_machine) != LIB_STATUS_OK) return;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    (void)x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic);
     printf("NXVM:WINDOWS31:SETUP:CHECKPOINT stage=%s running=%d "
         "ata_commands=%u last_command=%02X\n", stage,
         was_running,
-        test_board_hdc_observe(session->board).command_count,
-        test_board_hdc_observe(session->board).last_command);
+        test_board_hdc_observe(view.board).command_count,
+        test_board_hdc_observe(view.board).last_command);
     if (diagnostic.first_fault.valid) {
         const x86_core_cpu_fault_snapshot *fault = &diagnostic.first_fault;
 
@@ -207,7 +205,7 @@ static void vm_windows31_setup_report_fault(integration_ini_session *ini_session
                 point->bytes[2]);
         }
     }
-    if (x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+    if (x86_core_machine_debug_capture_cpu_snapshot(view.core,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) ==
             LIB_STATUS_OK) {
         printf("NXVM:WINDOWS31:CPU cr0=%08X cr2=%08X cr3=%08X "
@@ -242,7 +240,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     for (elapsed = 0u; elapsed < VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
         date_prompt = vm_windows31_setup_has_text(session, "Enter new date");
         if (date_prompt || vm_windows31_setup_has_prompt(session)) break;
-        if (elapsed >= 500u && !x86_nxvm_machine_control_is_running(&session->control)) {
+        if (elapsed >= 500u && !test_x86_nxvm_session_running(session)) {
             goto fail;
         }
         Sleep(10u);
@@ -264,7 +262,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         VM_WINDOWS31_SETUP_SETUP_TIMEOUT_MILLISECONDS);
     if (observed_setup_inf) {
         Sleep(VM_WINDOWS31_SETUP_FAULT_OBSERVATION_MILLISECONDS);
-        if (!x86_nxvm_machine_control_is_running(&session->control)) {
+        if (!test_x86_nxvm_session_running(session)) {
             vm_windows31_setup_report_fault(&ini_session, "setup-inf-fault");
             goto done;
         }
@@ -285,7 +283,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                         for (elapsed = 0u;
                                 elapsed < VM_WINDOWS31_SETUP_POST_COPY_TIMEOUT_MILLISECONDS;
                                 elapsed += 100u) {
-                            if (!x86_nxvm_machine_control_is_running(&session->control)) break;
+                            if (!test_x86_nxvm_session_running(session)) break;
                             Sleep(100u);
                         }
                     }
@@ -304,7 +302,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
 
 done:
-    if (session != LIB_NULL) x86_nxvm_machine_stop(session);
+    if (session != LIB_NULL) test_x86_nxvm_session_stop(session);
     integration_ini_session_close(&ini_session);
     return passed ? 0 : 1;
 

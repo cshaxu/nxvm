@@ -1,3 +1,4 @@
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include "../../x86-nxvm/board-base/composition/composition_fixture.h"
@@ -5,9 +6,6 @@
 #include "../../x86-nxvm/board-base/support/kbc_state_fixture.h"
 #include "lib/types/file.h"
 
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/machine_interface.h"
 #include "app-nxvm/machine_config_interface.h"
 
 #include "../support/rom/session_assets.h"
@@ -26,19 +24,20 @@ static lib_i32 pcat_topology_registry_matches_profile(
     lib_i32 failed = 0;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || session->x86_core_machine == LIB_NULL) {
+        session == LIB_NULL || test_x86_nxvm_session_observe(session).core == LIB_NULL) {
         x86_nxvm_machine_destroy(session);
         return 1;
     }
-    board = test_board_capture_composition(session->board);
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    board = test_board_capture_composition(view.board);
     for (index = 0u; index < profile->port_leaf_count; ++index) {
         const x86_nxvm_board_at_port_leaf *leaf =
             &profile->port_leaves[index];
 
-        failed |= test_x86_nxvm_port_accepts_read(session->x86_core_machine, leaf->port) != leaf->read ||
-            test_x86_nxvm_port_accepts_write(session->x86_core_machine, leaf->port) != leaf->write;
+        failed |= test_x86_nxvm_port_accepts_read(view.core, leaf->port) != leaf->read ||
+            test_x86_nxvm_port_accepts_write(view.core, leaf->port) != leaf->write;
     }
-    failed |= x86_core_machine_reset(session->x86_core_machine) != LIB_STATUS_OK;
+    failed |= x86_core_machine_reset(view.core) != LIB_STATUS_OK;
     pit_route = x86_nxvm_board_at_route_find(profile->routes, profile->route_count,
         X86_NXVM_BOARD_AT_ROUTE_PIT_IRQ0);
     keyboard_route = x86_nxvm_board_at_route_find(profile->routes, profile->route_count,
@@ -51,31 +50,31 @@ static lib_i32 pcat_topology_registry_matches_profile(
         X86_NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
     failed |= pit_route == LIB_NULL || keyboard_route == LIB_NULL || aux_route == LIB_NULL ||
         cmos_route == LIB_NULL || fdc_route == LIB_NULL ||
-        !test_board_pic_source_matches(session->board, TEST_BOARD_PIT_IRQ0, pit_route->irq) ||
-        !test_board_pic_source_matches(session->board, TEST_BOARD_KEYBOARD_IRQ1, keyboard_route->irq) ||
-        !test_board_kbc_aux_enabled(session->board) ||
-        !test_board_kbc_command_matches(session->board,
-            session->x86_core_machine, 0x20u, 0x20u, 0u) ||
-        !test_board_pic_source_matches(session->board, TEST_BOARD_KEYBOARD_IRQ12, aux_route->irq) ||
+        !test_board_pic_source_matches(view.board, TEST_BOARD_PIT_IRQ0, pit_route->irq) ||
+        !test_board_pic_source_matches(view.board, TEST_BOARD_KEYBOARD_IRQ1, keyboard_route->irq) ||
+        !test_board_kbc_aux_enabled(view.board) ||
+        !test_board_kbc_command_matches(view.board,
+            view.core, 0x20u, 0x20u, 0u) ||
+        !test_board_pic_source_matches(view.board, TEST_BOARD_KEYBOARD_IRQ12, aux_route->irq) ||
         board.rtc_irq != cmos_route->irq ||
         board.fdc.irq != fdc_route->irq ||
         board.fdc.dma_channel !=
             fdc_route->dma_channel ||
         board.hdc.irq !=
             profile->hdc.irq;
-    failed |= !test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x0061u) ||
-        !test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x0061u) ||
-        test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x0062u) ||
-        test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x0062u) ||
-        test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x0063u) ||
-        test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x0063u) ||
-        test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x03d6u) ||
-        test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x03d6u) ||
-        test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x03d7u) ||
-        test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x03d7u) ||
-        test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x03f3u) ||
-        test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x03f3u);
-    x86_nxvm_machine_destroy(session);
+    failed |= !test_x86_nxvm_port_accepts_read(view.core, 0x0061u) ||
+        !test_x86_nxvm_port_accepts_write(view.core, 0x0061u) ||
+        test_x86_nxvm_port_accepts_read(view.core, 0x0062u) ||
+        test_x86_nxvm_port_accepts_write(view.core, 0x0062u) ||
+        test_x86_nxvm_port_accepts_read(view.core, 0x0063u) ||
+        test_x86_nxvm_port_accepts_write(view.core, 0x0063u) ||
+        test_x86_nxvm_port_accepts_read(view.core, 0x03d6u) ||
+        test_x86_nxvm_port_accepts_write(view.core, 0x03d6u) ||
+        test_x86_nxvm_port_accepts_read(view.core, 0x03d7u) ||
+        test_x86_nxvm_port_accepts_write(view.core, 0x03d7u) ||
+        test_x86_nxvm_port_accepts_read(view.core, 0x03f3u) ||
+        test_x86_nxvm_port_accepts_write(view.core, 0x03f3u);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 

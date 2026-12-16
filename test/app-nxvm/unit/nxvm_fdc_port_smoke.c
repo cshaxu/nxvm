@@ -1,15 +1,11 @@
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../x86-nxvm/machine/support/media.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 #include "../../x86-nxvm/board-base/support/controller_fixture.h"
 #include <stdio.h>
 
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/media/fdd_interface.h"
 #include "../support/rom/session_assets.h"
 #include "lib/storage/file_interface.h"
 
@@ -65,9 +61,10 @@ lib_i32 main(void)
     const char *protected_path = "fdc-write-protect.img";
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || !session->active ||
-        session->x86_core_machine == LIB_NULL) goto done;
-    machine = session->x86_core_machine;
+        session == LIB_NULL || !test_x86_nxvm_session_active(session) ||
+        test_x86_nxvm_session_observe(session).core == LIB_NULL) goto done;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    machine = view.core;
     /* The HLT-only fixture firmware does not perform BIOS PIC initialization. */
     if (x86_core_machine_bus_write(machine, 0x0020u, 0x11u) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x0021u, 0x08u) != LIB_STATUS_OK ||
@@ -79,38 +76,38 @@ lib_i32 main(void)
 
     /* No image is an FDC result, not a host or BIOS shortcut. */
     stage = 2u;
-    if (!fdc_command(session->board, machine, read_sector, sizeof(read_sector)) ||
+    if (!fdc_command(view.board, machine, read_sector, sizeof(read_sector)) ||
         x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
         (value & TEST_FDC_MSR_DIO) == 0u ||
-        !fdc_read_result(session->board, machine, result, sizeof(result)) ||
+        !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         (result[0] & TEST_FDC_ST0_ABNORMAL) == 0u) goto done;
 
-    x86_nxvm_machine_fdd_create_for(session->floppy[0u]);
+    test_x86_nxvm_session_create_floppy(session);
     stage = 3u;
-    test_board_fdc_refresh(session->board);
+    test_board_fdc_refresh(view.board);
     if (x86_core_machine_bus_read(machine, 0x03f7u, &value) != LIB_STATUS_OK ||
         (value & 0x80u) == 0u) goto done;
     /* A real STEP clears disk-change; SEEK to the current PCN does not. */
-    if (!fdc_command(session->board, machine, (const lib_u8[]){ 0x0fu, 0x00u, 0x01u }, 3u) ||
-        !fdc_command(session->board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
-        !fdc_read_result(session->board, machine, result, 2u) ||
-        !fdc_command(session->board, machine, (const lib_u8[]){ 0x0fu, 0x00u, 0x00u }, 3u) ||
-        !fdc_command(session->board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
-        !fdc_read_result(session->board, machine, result, 2u)) goto done;
-    test_board_fdc_refresh(session->board);
+    if (!fdc_command(view.board, machine, (const lib_u8[]){ 0x0fu, 0x00u, 0x01u }, 3u) ||
+        !fdc_command(view.board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
+        !fdc_read_result(view.board, machine, result, 2u) ||
+        !fdc_command(view.board, machine, (const lib_u8[]){ 0x0fu, 0x00u, 0x00u }, 3u) ||
+        !fdc_command(view.board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
+        !fdc_read_result(view.board, machine, result, 2u)) goto done;
+    test_board_fdc_refresh(view.board);
     if (x86_core_machine_bus_read(machine, 0x03f7u, &value) != LIB_STATUS_OK ||
         (value & 0x80u) != 0u) goto done;
 
     stage = 4u;
-    if (!fdc_command(session->board, machine, specify_non_dma, sizeof(specify_non_dma)) ||
-        !fdc_command(session->board, machine, format_track, sizeof(format_track)) ||
-        !fdc_command(session->board, machine, format_id, sizeof(format_id)) ||
-        !test_board_fdc_advance_ticks(session->board, 1u) ||
-        !test_board_controller_scan_interrupt(session->board) ||
-        !fdc_read_result(session->board, machine, result, sizeof(result)) ||
+    if (!fdc_command(view.board, machine, specify_non_dma, sizeof(specify_non_dma)) ||
+        !fdc_command(view.board, machine, format_track, sizeof(format_track)) ||
+        !fdc_command(view.board, machine, format_id, sizeof(format_id)) ||
+        !test_board_fdc_advance_ticks(view.board, 1u) ||
+        !test_board_controller_scan_interrupt(view.board) ||
+        !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         result[0] != TEST_FDC_ST0_NORMAL ||
-        !fdc_command(session->board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
-        !fdc_read_result(session->board, machine, result, 1u) ||
+        !fdc_command(view.board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
+        !fdc_read_result(view.board, machine, result, 1u) ||
         result[0] != 0x80u) goto done;
 
     /* Protection is a real medium access mode, not a private flag mutation. */
@@ -125,25 +122,25 @@ lib_i32 main(void)
         goto done;
     }
     writer = LIB_NULL;
-    if (x86_nxvm_machine_fdd_insert_for(session->floppy[0u], protected_path,
+    if (test_x86_nxvm_session_insert_floppy(session, protected_path,
             LIB_STORAGE_MEDIUM_READONLY)) goto done;
-    if (!fdc_command(session->board, machine, write_sector, sizeof(write_sector)) ||
+    if (!fdc_command(view.board, machine, write_sector, sizeof(write_sector)) ||
         x86_core_machine_bus_write(machine, 0x03f5u, 0x5au) != LIB_STATUS_OK ||
-        !fdc_read_result(session->board, machine, result, sizeof(result)) ||
+        !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         (result[1] & 0x02u) == 0u) goto done;
-    if (x86_nxvm_machine_fdd_remove_for(session->floppy[0u]) ||
-        x86_nxvm_machine_fdd_insert_for(session->floppy[0u], protected_path,
+    if (test_x86_nxvm_session_eject_floppy(session) ||
+        test_x86_nxvm_session_insert_floppy(session, protected_path,
             LIB_STORAGE_MEDIUM_OVERLAY)) goto done;
 
     /* Reserved rate is rejected; restore this medium's 500-kbps rate. */
     stage = 6u;
     if (x86_core_machine_bus_write(machine, 0x03f7u, 0x03u) != LIB_STATUS_OK ||
-        !fdc_command(session->board, machine, read_sector, sizeof(read_sector)) ||
-        !fdc_read_result(session->board, machine, result, sizeof(result)) ||
+        !fdc_command(view.board, machine, read_sector, sizeof(read_sector)) ||
+        !fdc_read_result(view.board, machine, result, sizeof(result)) ||
         (result[1] & 0x04u) == 0u ||
         x86_core_machine_bus_write(machine, 0x03f7u, 0x00u) != LIB_STATUS_OK) goto done;
 
-    if (!fdc_command(session->board, machine, read_sector, sizeof(read_sector)) ||
+    if (!fdc_command(view.board, machine, read_sector, sizeof(read_sector)) ||
         x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK || (value &
         (TEST_FDC_MSR_RQM | TEST_FDC_MSR_DIO | TEST_FDC_MSR_NDM)) !=
         (TEST_FDC_MSR_RQM | TEST_FDC_MSR_DIO | TEST_FDC_MSR_NDM) ||
@@ -151,12 +148,12 @@ lib_i32 main(void)
         goto done;
     for (lib_u16 index = 1u; index < 512u; ++index)
         if (x86_core_machine_bus_read(machine, 0x03f5u, &value) != LIB_STATUS_OK) goto done;
-    if (!fdc_read_result(session->board, machine, result, sizeof(result)) ||
+    if (!fdc_read_result(view.board, machine, result, sizeof(result)) ||
         result[0] != TEST_FDC_ST0_NORMAL) goto done;
     failed = 0;
 done:
     if (writer != LIB_NULL) (void)lib_storage_file_writer_close(writer);
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     (void)remove(protected_path);
     if (failed) {
         lib_c_printf("FDC-PORT:FAIL:%u\n", stage);

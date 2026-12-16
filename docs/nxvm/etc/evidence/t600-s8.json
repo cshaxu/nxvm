@@ -1,0 +1,1357 @@
+{
+  "releases": [
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "2f2ec2863d08122f37eccfafd2df7ed8c798b452d8f80dda8f2ed8b9bb932530",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "ef04adc5e0ff061d0841fc47389f6316811661780293656933b2f4f63e05eb8c",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "fb8015e2cf5a651a2aa48fbc8716bad099eef0fa41204d6699fc8e43bdc05195",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 0,
+      "ms": 1500.7794,
+      "cpu": 1484.375,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 0,
+      "ms": 1542.1599,
+      "cpu": 1515.625,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 1,
+      "ms": 1576.0185,
+      "cpu": 1515.625,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 1,
+      "ms": 1510.376,
+      "cpu": 1484.375,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 2,
+      "ms": 1559.4737,
+      "cpu": 1515.625,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 2,
+      "ms": 1478.0319,
+      "cpu": 1468.75,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 3,
+      "ms": 1515.1831,
+      "cpu": 1515.625,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 3,
+      "ms": 1603.3519,
+      "cpu": 1578.125,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 4,
+      "ms": 1584.8426,
+      "cpu": 1578.125,
+      "total": 2518739491840
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 4,
+      "ms": 1573.4662,
+      "cpu": 1531.25,
+      "total": 2518739491840
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 0,
+      "ms": 1551.5975,
+      "cpu": 1500,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 0,
+      "ms": 1636.2939,
+      "cpu": 1609.375,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 1,
+      "ms": 1696.6404,
+      "cpu": 1703.125,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 1,
+      "ms": 1680.6289,
+      "cpu": 1656.25,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 2,
+      "ms": 1617.7401,
+      "cpu": 1578.125,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 2,
+      "ms": 1650.049,
+      "cpu": 1656.25,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 3,
+      "ms": 1619.2875,
+      "cpu": 1625,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 3,
+      "ms": 1548.0506,
+      "cpu": 1546.875,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 4,
+      "ms": 1682.5692,
+      "cpu": 1656.25,
+      "total": 5037469375488
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 4,
+      "ms": 1491.3159,
+      "cpu": 1468.75,
+      "total": 5037469375488
+    }
+  ],
+  "suites": {
+    "x64-boundaries": {
+      "count": 16,
+      "unique_sha256": "58d1264549d600aa7035013c95b85e394ee8dc63a7fc0255474050ca294c7ceb",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.verifier-negative",
+          15.6501
+        ],
+        [
+          "x86-nxvm.cpu-bus-boundary-negative",
+          6.86961
+        ],
+        [
+          "x86-nxvm.test-route-partition",
+          6.43718
+        ]
+      ]
+    },
+    "x64-combo": {
+      "count": 4,
+      "unique_sha256": "e1d47ab7e11b900edc8caa40dbb64b44b61eec0e3275ed06ddd2f41ab5aaef6b",
+      "slowest_seconds": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.default-pc-at-80386-1440k-hdd.ini",
+          1.63069
+        ],
+        [
+          "integration.pc-product-ini-identity-smoke",
+          0.859149
+        ],
+        [
+          "integration.session-ini-status-smoke",
+          0.151241
+        ]
+      ]
+    },
+    "x64-contract": {
+      "count": 1,
+      "unique_sha256": "00f31531bb15a451e2b5707f52d5ad820959a9bccf67653d2c42bd71ea1640dd",
+      "slowest_seconds": [
+        [
+          "x86-core-soft.links/x86-core-soft-machine-contract",
+          0.450404
+        ]
+      ]
+    },
+    "x64-integration": {
+      "count": 25,
+      "unique_sha256": "09fac38ff7b57af2a6d2305ccb157139335653d71daf3cc9eb9b27c68219a532",
+      "slowest_seconds": [
+        [
+          "integration.vm-control-lifecycle-smoke",
+          14.4239
+        ],
+        [
+          "integration.vm-service-lifecycle-smoke",
+          13.5918
+        ],
+        [
+          "integration.nxvm-linear-hardware",
+          11.0874
+        ]
+      ]
+    },
+    "x64-my5170-seed": {
+      "count": 1,
+      "unique_sha256": "8e8df53c5ab7ec992f1a60c13e83941a87073fe0173da5e6ca0a8a4a94783e80",
+      "slowest_seconds": [
+        [
+          "integration.vm-ini-cmos-seed-smoke",
+          0.22058
+        ]
+      ]
+    },
+    "x64-mydeskpro386-seed": {
+      "count": 1,
+      "unique_sha256": "8e8df53c5ab7ec992f1a60c13e83941a87073fe0173da5e6ca0a8a4a94783e80",
+      "slowest_seconds": [
+        [
+          "integration.vm-ini-cmos-seed-smoke",
+          0.146775
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 36,
+      "unique_sha256": "7fd939225e1e932a22e421453cd759e71497f59a25d4826e3379f33a35170f06",
+      "slowest_seconds": [
+        [
+          "unit.nxvm-firmware-floppy-smoke",
+          5.28502
+        ],
+        [
+          "unit.vm-keyboard-host-ingress-smoke",
+          3.48201
+        ],
+        [
+          "unit.vm-x86-debug-mapping-smoke",
+          3.37181
+        ]
+      ]
+    },
+    "x86-boundaries": {
+      "count": 14,
+      "unique_sha256": "29edb5a1956e5d365d0cca765d53bdb9171dfabcae0d4649fc60dc375c619ed1",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.verifier-negative",
+          16.4598
+        ],
+        [
+          "x86-nxvm.test-route-partition",
+          7.42273
+        ],
+        [
+          "x86-nxvm.cpu-bus-boundary-negative",
+          7.41897
+        ]
+      ]
+    },
+    "x86-contract": {
+      "count": 1,
+      "unique_sha256": "00f31531bb15a451e2b5707f52d5ad820959a9bccf67653d2c42bd71ea1640dd",
+      "slowest_seconds": [
+        [
+          "x86-core-soft.links/x86-core-soft-machine-contract",
+          0.489382
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 36,
+      "unique_sha256": "7fd939225e1e932a22e421453cd759e71497f59a25d4826e3379f33a35170f06",
+      "slowest_seconds": [
+        [
+          "unit.nxvm-firmware-floppy-smoke",
+          4.01562
+        ],
+        [
+          "unit.nxvm-firmware-build",
+          1.62044
+        ],
+        [
+          "unit.nxvm-firmware-embedding",
+          1.36745
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "bench",
+      "sec": 5.529,
+      "status": 1,
+      "hash": "272579ecbd6152c12ee6644f1637aa63db25eac5432e99b19fe11130947f3ff3"
+    },
+    {
+      "key": "bench",
+      "sec": 6.158,
+      "status": 1,
+      "hash": "17531b5427fe72ea86444b84fd6e7d1191705cd0cad2ee3c87db77fcfe2746be"
+    },
+    {
+      "key": "bench",
+      "sec": 47.342,
+      "status": 0,
+      "hash": "070f0ccc4e398858793204b0feb6889c3808520be46c81edd94a3d15520d3876"
+    },
+    {
+      "key": "x86-configure",
+      "sec": 10.68,
+      "status": 0,
+      "hash": "8cbf896fbeb31b5f40db74ef117d0a1fb5e2ba5002dbc5500f2af3b2a5bd94ba"
+    },
+    {
+      "key": "x86-build",
+      "sec": 62.042,
+      "status": 0,
+      "hash": "c67a288d7877b588a4f0a6a3a0f7385a99604d7ceecb35e749243176396fb83f"
+    },
+    {
+      "key": "x86-soft-graph",
+      "sec": 0.18,
+      "status": 0,
+      "hash": "a446c9369ee23b3e1782e5f50fb84ddc6c89542d5bcab0f790ee9ced6b4b3301"
+    },
+    {
+      "key": "x86-imports",
+      "sec": 0.228,
+      "status": 0,
+      "hash": "a91ead76285b8ba1f872a8e219378222dff60f98497d5f193a6df56f45ce954c"
+    },
+    {
+      "key": "x86-contract-plan",
+      "sec": 0.455,
+      "status": 0,
+      "hash": "16291d7e6c16334d442a780ba081933c3f4ef254fd3d054b825d4efa71d0f461"
+    },
+    {
+      "key": "x86-contract",
+      "sec": 0.647,
+      "status": 0,
+      "hash": "09029059aba9c172b1254ce68995573819a850b10cb34cf18c9c5ceb862c9633"
+    },
+    {
+      "key": "x86-stage",
+      "sec": 0.325,
+      "status": 0,
+      "hash": "91d551d0c531a99664d810268b2644411dd92209385db81485960d781c852ddd"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.315,
+      "status": 0,
+      "hash": "57aef726b2f42c58aa9f134c754b60c33679d99abbf815ca37681074d2ec70ff"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 4.326,
+      "status": 0,
+      "hash": "5e8b6d3260189220c08bed9349d741e3692937f3842749c304ce57fdfe701a74"
+    },
+    {
+      "key": "x86-boundaries-plan",
+      "sec": 0.166,
+      "status": 0,
+      "hash": "5bb03462afc4d99efc47a14c2698c1e6cbd7b2627c11a217b32f6272d71230bc"
+    },
+    {
+      "key": "x86-boundaries",
+      "sec": 42.955,
+      "status": 0,
+      "hash": "5f74464e51a2520f5cb8d48c09a12fa67052b10c95c3c89e7558112814b99f73"
+    },
+    {
+      "key": "my5170-configure",
+      "sec": 8.879,
+      "status": 0,
+      "hash": "4365f2e3d3ddbed13d94a149f152a934cef3f6a4030e1b16b28d3b80c0a4c1fc"
+    },
+    {
+      "key": "my5170-build",
+      "sec": 34.696,
+      "status": 0,
+      "hash": "3e59e9c572c4c13751250f386d165c010151fd9ce9d88818a61d9ed70e4319f1"
+    },
+    {
+      "key": "x64-my5170-seed-plan",
+      "sec": 0.469,
+      "status": 0,
+      "hash": "f3d0916f29eac5573c0031d56f18e04bf150de53ccab4fc77b41bcb7b6ec29c9"
+    },
+    {
+      "key": "x64-my5170-seed",
+      "sec": 0.374,
+      "status": 0,
+      "hash": "69108b7dd5e2e335f7aab47735a421ad91ec0d780e5835acfddbde9dfcd22e54"
+    },
+    {
+      "key": "mydeskpro386-configure",
+      "sec": 8.213,
+      "status": 0,
+      "hash": "8a0db98bc8043ae81c3deda387eaf0c60d7a6fde8dda74d73bf41988c5fa8dc5"
+    },
+    {
+      "key": "mydeskpro386-build",
+      "sec": 32.377,
+      "status": 0,
+      "hash": "941da27ed4a890cc81beaa7ec061cbc470e05ae489a57ba39e95beda9731e177"
+    },
+    {
+      "key": "x64-mydeskpro386-seed-plan",
+      "sec": 0.317,
+      "status": 0,
+      "hash": "8a5373b52b9dda1b982f8492a7d15f9fa03678e6a20298933d1153673b7ccb82"
+    },
+    {
+      "key": "x64-mydeskpro386-seed",
+      "sec": 0.305,
+      "status": 0,
+      "hash": "5b1d961c7d3b393ecf3f6ac96b97d8d053375df25b225ed3042566b6132cd30a"
+    },
+    {
+      "key": "x64-configure",
+      "sec": 7.961,
+      "status": 0,
+      "hash": "9788762046a00697f0aade2573fc618a37fd2da60fcd1ead3753e02f4a1cbe31"
+    },
+    {
+      "key": "x64-build",
+      "sec": 207.302,
+      "status": 0,
+      "hash": "c9e005a11d31bff9fcc195606b4b9751756c5c3aed621fb864e767783356ceb4"
+    },
+    {
+      "key": "whp-links",
+      "sec": 0.504,
+      "status": 0,
+      "hash": "8b412ffb30f87e36229f60c60c96458e22213b198cbc2d8966b44b7b6a2dc676"
+    },
+    {
+      "key": "whp-stage",
+      "sec": 0.391,
+      "status": 0,
+      "hash": "79c5bcc120325a4034dbbd32fcc32f08fbba6321132d4a4149872a5218b98230"
+    },
+    {
+      "key": "x64-soft-graph",
+      "sec": 0.202,
+      "status": 0,
+      "hash": "d79b24643d9fac0a5482d98eecf6f4db47a4fe35e75fec99c11a9a50f4fc307b"
+    },
+    {
+      "key": "x64-imports",
+      "sec": 0.114,
+      "status": 0,
+      "hash": "90cf2ddf7d38ff947e1d275e9aa79cab26b3866fda165463c33b8aa626ec4b21"
+    },
+    {
+      "key": "x64-contract-plan",
+      "sec": 0.49,
+      "status": 0,
+      "hash": "f9b4d4e60c67160eba13ad85586a28fb6ec9f13191d8fa65340dcb7d2dcbda3e"
+    },
+    {
+      "key": "x64-contract",
+      "sec": 0.603,
+      "status": 0,
+      "hash": "e26ef85027c380b5f042ba7a8e6e85fd3454cbf2c29d9143e2d611030cbcdd9e"
+    },
+    {
+      "key": "x64-stage",
+      "sec": 0.43,
+      "status": 0,
+      "hash": "8e55d492309de862b8b63a32c1fb9d9e3337d7709174cba7d85254d60349ee73"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 0.176,
+      "status": 0,
+      "hash": "6596e50324be1fcaf15f3c63edc3f921e14d63122f470c8d135a614d8b11ec9c"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 32.474,
+      "status": 0,
+      "hash": "cba5bbd1f749ec75de9e6573f1a552ac217f95f51b2c562d927ebeaa01cd2cf9"
+    },
+    {
+      "key": "x64-boundaries-plan",
+      "sec": 0.171,
+      "status": 0,
+      "hash": "38f2bf11d9b4a31b19e80ece8b7a5dda892d500528ab0228e04d7dfa40814a43"
+    },
+    {
+      "key": "x64-boundaries",
+      "sec": 41.854,
+      "status": 0,
+      "hash": "5477ecdbe64f02a6363c41c74800999a36e9be88ec20d0273a46ddbdae594b73"
+    },
+    {
+      "key": "whp-publish",
+      "sec": 0.372,
+      "status": 0,
+      "hash": "009484d1c8a189f7f3216ba47750071bf3c3cc92a0dc5605fdaaede606718900"
+    },
+    {
+      "key": "x64-publish",
+      "sec": 0.385,
+      "status": 0,
+      "hash": "bac7841522958bc70581baa41b5be19a9e4aa1c33de91f451b2da924e88f3bec"
+    },
+    {
+      "key": "x86-publish",
+      "sec": 0.346,
+      "status": 0,
+      "hash": "5eced36d1fff8e24e1e64f16b81565b7aa93598190d7e79c98719ea5cd86f547"
+    },
+    {
+      "key": "x64-integration-plan",
+      "sec": 0.154,
+      "status": 0,
+      "hash": "e3074bf5ae88625197718e5dd2046775ba694e95579d7f258c91ef21e8fe4411"
+    },
+    {
+      "key": "x64-integration",
+      "sec": 76.407,
+      "status": 0,
+      "hash": "cf27683f0ebf4a213774fb28afa126dc8a4ee0453a0f38386282dc62254cc169"
+    },
+    {
+      "key": "x64-combo-plan",
+      "sec": 0.19,
+      "status": 0,
+      "hash": "feaeb7edd06500487cdbba6d69105ba7e22fdd7e5a0a93c1e8b47752bd54e7b0"
+    },
+    {
+      "key": "x64-combo",
+      "sec": 2.937,
+      "status": 0,
+      "hash": "d12d369268ae077854a31313d9f328a615cbbc8bde4b0d31e01762351ff43ff9"
+    },
+    {
+      "key": "specialized",
+      "sec": 169.015,
+      "status": 0,
+      "hash": "119d2bc259169804a740853dd1a8fe17415933f57ff3ae4b7b6c0c1cd23d292b"
+    }
+  ],
+  "changedFunctions": {
+    "totals": {
+      "cmake/nxvm": {
+        "lines": [
+          53,
+          46
+        ],
+        "decisions": [
+          0,
+          0
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "src/app-nxvm": {
+        "lines": [
+          38,
+          77
+        ],
+        "decisions": [
+          69,
+          60
+        ],
+        "peak": [
+          34,
+          33
+        ]
+      },
+      "test/app-nxvm": {
+        "lines": [
+          651,
+          1924
+        ],
+        "decisions": [
+          1769,
+          1347
+        ],
+        "peak": [
+          119,
+          119
+        ]
+      },
+      "test/x86-nxvm": {
+        "lines": [
+          1384,
+          0
+        ],
+        "decisions": [
+          0,
+          433
+        ],
+        "peak": [
+          0,
+          99
+        ]
+      }
+    },
+    "map": {
+      "src/app-nxvm/firmware/build.c#main": [
+        16,
+        16
+      ],
+      "src/app-nxvm/machine_config.c#vm_profile_default_at_request_select": [
+        14,
+        null
+      ],
+      "src/app-nxvm/machine_config.c#vm_profile_default_at_values_create": [
+        5,
+        null
+      ],
+      "src/app-nxvm/machine_config.c#vm_profile_default_at_plan_create": [
+        5,
+        14
+      ],
+      "src/app-nxvm/machine_config.c#vm_profile_default_descriptor_validate": [
+        34,
+        33
+      ],
+      "test/app-nxvm/diagnostic/dos/nxvm_dos_fdisk_probe.c#vm_dos_fdisk_fdisk_wait": [
+        5,
+        5
+      ],
+      "test/app-nxvm/diagnostic/dos/nxvm_dos_fdisk_probe.c#vm_dos_fdisk_fdisk_submit": [
+        5,
+        5
+      ],
+      "test/app-nxvm/diagnostic/dos/nxvm_dos_fdisk_probe.c#main": [
+        20,
+        20
+      ],
+      "test/app-nxvm/diagnostic/windows/nxvm_windows31_hdd_admission_probe.c#main": [
+        51,
+        51
+      ],
+      "test/app-nxvm/diagnostic/windows/nxvm_windows31_int13_trace_probe.c#main": [
+        38,
+        38
+      ],
+      "test/app-nxvm/diagnostic/windows/nxvm_windows31_setup_probe.c#vm_windows31_setup_wait_for": [
+        8,
+        8
+      ],
+      "test/app-nxvm/diagnostic/windows/nxvm_windows31_setup_probe.c#vm_windows31_setup_report_fault": [
+        9,
+        9
+      ],
+      "test/app-nxvm/diagnostic/windows/nxvm_windows31_setup_probe.c#main": [
+        34,
+        34
+      ],
+      "test/app-nxvm/integration/dos/nxvm_cga_640_system_smoke.c#main": [
+        28,
+        28
+      ],
+      "test/app-nxvm/integration/dos/nxvm_cga_graphics_dos_smoke.c#vm_cga_dos_run_until": [
+        28,
+        28
+      ],
+      "test/app-nxvm/integration/dos/nxvm_cga_graphics_dos_smoke.c#main": [
+        7,
+        7
+      ],
+      "test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c#verify_execution": [
+        10,
+        11
+      ],
+      "test/app-nxvm/integration/dos/nxvm_default_profile_smoke.c#verify": [
+        8,
+        8
+      ],
+      "test/app-nxvm/integration/dos/nxvm_dos_keyboard_smoke.c#vm_dos_keyboard_verify_text_frame": [
+        13,
+        13
+      ],
+      "test/app-nxvm/integration/dos/nxvm_dos_keyboard_smoke.c#vm_dos_keyboard_report_failure": [
+        7,
+        7
+      ],
+      "test/app-nxvm/integration/dos/nxvm_dos_keyboard_smoke.c#main": [
+        42,
+        42
+      ],
+      "test/app-nxvm/integration/dos/nxvm_dos_mem_fault_smoke.c#main": [
+        21,
+        22
+      ],
+      "test/app-nxvm/integration/dos/nxvm_dos_prompt_smoke.c#main": [
+        16,
+        16
+      ],
+      "test/app-nxvm/integration/dos/nxvm_dos_video_port_smoke.c#main": [
+        27,
+        27
+      ],
+      "test/app-nxvm/integration/dos/nxvm_ega_planar_dos_smoke.c#vm_ega_dos_run_until": [
+        19,
+        19
+      ],
+      "test/app-nxvm/integration/dos/nxvm_ega_planar_dos_smoke.c#main": [
+        9,
+        9
+      ],
+      "test/app-nxvm/integration/dos/nxvm_fdc_read_track_dos_smoke.c#vm_fdc242_run_until": [
+        16,
+        16
+      ],
+      "test/app-nxvm/integration/dos/nxvm_fdc_read_track_dos_smoke.c#vm_fdc242_run_case": [
+        18,
+        18
+      ],
+      "test/app-nxvm/integration/dos/nxvm_mouse_driver_dos_smoke.c#vm_mouse_dos_run_until": [
+        13,
+        13
+      ],
+      "test/app-nxvm/integration/dos/nxvm_mouse_driver_dos_smoke.c#vm_mouse_dos_run_until_packet": [
+        11,
+        11
+      ],
+      "test/app-nxvm/integration/dos/nxvm_mouse_driver_dos_smoke.c#main": [
+        18,
+        18
+      ],
+      "test/app-nxvm/integration/dos/nxvm_no_media_video_port_smoke.c#vm_no_media_fixture": [
+        7,
+        1
+      ],
+      "test/app-nxvm/integration/dos/nxvm_no_media_video_port_smoke.c#main": [
+        32,
+        32
+      ],
+      "test/app-nxvm/integration/hdd/nxvm_ata_pio_dos_smoke.c#vm_ata253_run_until": [
+        13,
+        13
+      ],
+      "test/app-nxvm/integration/hdd/nxvm_ata_pio_dos_smoke.c#main": [
+        8,
+        8
+      ],
+      "test/app-nxvm/integration/hdd/nxvm_hdc_hdd_boot_smoke.c#vm_hdc_hdd_boot_partition_lba": [
+        4,
+        4
+      ],
+      "test/app-nxvm/integration/hdd/nxvm_hdc_hdd_boot_smoke.c#vm_hdc_hdd_boot_matches_partition_vbr": [
+        10,
+        10
+      ],
+      "test/app-nxvm/integration/hdd/nxvm_hdc_hdd_boot_smoke.c#main": [
+        18,
+        19
+      ],
+      "test/app-nxvm/integration/nxvm_ini_cmos_seed_smoke.c#vm_ini_cmos_seed_matches": [
+        2,
+        2
+      ],
+      "test/app-nxvm/integration/windows/nxvm_windows31_checkpoint.c#vm_windows31_checkpoint_wait_for_text": [
+        7,
+        7
+      ],
+      "test/app-nxvm/integration/windows/nxvm_windows31_checkpoint.c#vm_windows31_checkpoint_report": [
+        9,
+        10
+      ],
+      "test/app-nxvm/integration/windows/nxvm_windows31_checkpoint.c#main": [
+        21,
+        21
+      ],
+      "test/app-nxvm/support/profile.h#vm_test_profile_construction": [
+        2,
+        null
+      ],
+      "test/app-nxvm/support/profile.h#vm_test_profile_construction_create": [
+        2,
+        null
+      ],
+      "test/app-nxvm/support/profile.h#vm_test_machine_create_from_assets": [
+        4,
+        3
+      ],
+      "test/app-nxvm/support/rom/session_assets.h#vm_test_default_pc_at_assets": [
+        3,
+        1
+      ],
+      "test/app-nxvm/support/rom/session_assets.h#vm_test_default_pc_at_session_create": [
+        2,
+        2
+      ],
+      "test/app-nxvm/unit/firmware/floppy_smoke.c#check": [
+        73,
+        73
+      ],
+      "test/app-nxvm/unit/firmware/text_cursor_smoke.c#default_firmware_initializes_text_cursor": [
+        12,
+        12
+      ],
+      "test/app-nxvm/unit/firmware/text_cursor_smoke.c#default_firmware_initializes_video_modes": [
+        56,
+        56
+      ],
+      "test/app-nxvm/unit/firmware/text_cursor_smoke.c#main": [
+        5,
+        5
+      ],
+      "test/app-nxvm/unit/machine_apply_smoke.c#vm_default_pc_at_fdd_format_is_valid": [
+        21,
+        22
+      ],
+      "test/app-nxvm/unit/machine_apply_smoke.c#vm_default_pc_at_80186_refresh_polling_is_live": [
+        17,
+        18
+      ],
+      "test/app-nxvm/unit/machine_apply_smoke.c#main": [
+        20,
+        21
+      ],
+      "test/app-nxvm/unit/machine_rom_materialization_smoke.c#main": [
+        10,
+        10
+      ],
+      "test/app-nxvm/unit/nxvm_cga_graphics_system_smoke.c#main": [
+        20,
+        21
+      ],
+      "test/app-nxvm/unit/nxvm_cmos_rtc_port_smoke.c#default_at_cmos_seed_is_loaded": [
+        6,
+        6
+      ],
+      "test/app-nxvm/unit/nxvm_cmos_rtc_port_smoke.c#main": [
+        23,
+        23
+      ],
+      "test/app-nxvm/unit/nxvm_console_pause_resume_smoke.c#wait_for": [
+        3,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_console_pause_resume_smoke.c#main": [
+        12,
+        1
+      ],
+      "test/app-nxvm/unit/nxvm_core_executor_storage_smoke.c#main": [
+        10,
+        11
+      ],
+      "test/app-nxvm/unit/nxvm_display_composition_smoke.c#vm_display_composition_port_write": [
+        1,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_display_composition_smoke.c#vm_display_composition_capture": [
+        3,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_display_composition_smoke.c#vm_display_composition_enable_text": [
+        2,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_display_composition_smoke.c#vm_display_composition_enable_planar": [
+        1,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_display_composition_smoke.c#vm_display_composition_delivery": [
+        12,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_display_composition_smoke.c#main": [
+        86,
+        1
+      ],
+      "test/app-nxvm/unit/nxvm_ega_controller_system_smoke.c#main": [
+        12,
+        12
+      ],
+      "test/app-nxvm/unit/nxvm_ega_sequencer_system_smoke.c#main": [
+        17,
+        17
+      ],
+      "test/app-nxvm/unit/nxvm_ega_topology_smoke.c#main": [
+        8,
+        8
+      ],
+      "test/app-nxvm/unit/nxvm_fault_outcome_runner_smoke.c#vm_fault_outcome_prepare": [
+        5,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_fault_outcome_runner_smoke.c#main": [
+        18,
+        1
+      ],
+      "test/app-nxvm/unit/nxvm_fdc_authority_smoke.c#main": [
+        6,
+        7
+      ],
+      "test/app-nxvm/unit/nxvm_fdc_port_smoke.c#main": [
+        62,
+        62
+      ],
+      "test/app-nxvm/unit/nxvm_fdc_read_track_smoke.c#main": [
+        62,
+        62
+      ],
+      "test/app-nxvm/unit/nxvm_hdc_port_smoke.c#vm_hdc_program_chs": [
+        5,
+        5
+      ],
+      "test/app-nxvm/unit/nxvm_hdc_port_smoke.c#vm_hdc_program_lba": [
+        5,
+        5
+      ],
+      "test/app-nxvm/unit/nxvm_hdc_port_smoke.c#vm_hdc_progress_probe": [
+        35,
+        35
+      ],
+      "test/app-nxvm/unit/nxvm_hdc_port_smoke.c#main": [
+        119,
+        119
+      ],
+      "test/app-nxvm/unit/nxvm_host_cancellation_smoke.c#main": [
+        3,
+        4
+      ],
+      "test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c#verify_missing_firmware_rejection": [
+        2,
+        2
+      ],
+      "test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c#verify_default_constructor_output_contract": [
+        7,
+        7
+      ],
+      "test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c#profile_timing_is_materialized": [
+        3,
+        2
+      ],
+      "test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c#session_core_config_is_applied": [
+        8,
+        8
+      ],
+      "test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c#verify_create_materialization": [
+        20,
+        20
+      ],
+      "test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c#verify_recovery": [
+        5,
+        5
+      ],
+      "test/app-nxvm/unit/nxvm_kbc_aux_guest_smoke.c#vm_kbc_aux_read_count": [
+        1,
+        1
+      ],
+      "test/app-nxvm/unit/nxvm_kbc_aux_guest_smoke.c#vm_kbc_aux_run_until_count": [
+        6,
+        6
+      ],
+      "test/app-nxvm/unit/nxvm_kbc_aux_guest_smoke.c#main": [
+        20,
+        21
+      ],
+      "test/app-nxvm/unit/nxvm_keyboard_host_ingress_smoke.c#main": [
+        9,
+        9
+      ],
+      "test/app-nxvm/unit/nxvm_machine_media_lifecycle_smoke.c#main": [
+        10,
+        10
+      ],
+      "test/app-nxvm/unit/nxvm_machine_smoke.c#verify": [
+        6,
+        6
+      ],
+      "test/app-nxvm/unit/nxvm_machine_smoke.c#verify_created": [
+        10,
+        10
+      ],
+      "test/app-nxvm/unit/nxvm_machine_smoke.c#verify_selected_cpu_uses_the_resolved_topology": [
+        4,
+        4
+      ],
+      "test/app-nxvm/unit/nxvm_machine_smoke.c#verify_initialize_once": [
+        7,
+        4
+      ],
+      "test/app-nxvm/unit/nxvm_machine_speed_policy_smoke.c#verify_ratio_compare": [
+        5,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_machine_speed_policy_smoke.c#verify_wait_speed": [
+        19,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_machine_speed_policy_smoke.c#main": [
+        4,
+        1
+      ],
+      "test/app-nxvm/unit/nxvm_pcat_composition_smoke.c#vm_pcat_composition_reset_state_matches": [
+        10,
+        10
+      ],
+      "test/app-nxvm/unit/nxvm_pcat_composition_smoke.c#vm_pcat_composition_reset_rearms_selected_machine": [
+        12,
+        12
+      ],
+      "test/app-nxvm/unit/nxvm_pcat_composition_smoke.c#main": [
+        7,
+        7
+      ],
+      "test/app-nxvm/unit/nxvm_pcat_ownership_smoke.c#main": [
+        19,
+        19
+      ],
+      "test/app-nxvm/unit/nxvm_pcat_topology_smoke.c#pcat_topology_registry_matches_profile": [
+        30,
+        30
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#vm_runner_completed_state": [
+        2,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#vm_runner_pixel_equals": [
+        2,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#vm_runner_debug_execute": [
+        2,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#vm_runner_program_ports": [
+        3,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#vm_runner_step_and_pause": [
+        10,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#vm_runner_blink_cycle": [
+        44,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#vm_runner_bound_delivery": [
+        99,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c#main": [
+        17,
+        1
+      ],
+      "test/app-nxvm/unit/nxvm_runner_error_propagation_smoke.c#vm_runner_error_wait": [
+        1,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_error_propagation_smoke.c#vm_runner_reset_failure_reports_error": [
+        17,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_runner_error_propagation_smoke.c#main": [
+        18,
+        1
+      ],
+      "test/app-nxvm/unit/nxvm_two_session_isolation_smoke.c#main": [
+        8,
+        8
+      ],
+      "test/app-nxvm/unit/nxvm_x86_debug_mapping_smoke.c#vm_debug_execute": [
+        2,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_x86_debug_mapping_smoke.c#vm_debug_wait_paused": [
+        1,
+        null
+      ],
+      "test/app-nxvm/unit/nxvm_x86_debug_mapping_smoke.c#main": [
+        57,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_active": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_running": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_start": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_stop": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_receive_key": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_initialize_once": [
+        null,
+        5
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_distinct_dma": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_has_registry": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_create_floppy": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_insert_floppy": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_write_floppy": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_disk_info": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_query_disk": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_read_disk": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_eject_disk": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_eject_all": [
+        null,
+        7
+      ],
+      "test/x86-nxvm/machine/support/session_plan.c#test_x86_nxvm_session_has_plan": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_plan.c#test_x86_nxvm_session_plan_matches": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/console_pause_resume_checks.c#wait_for": [
+        null,
+        3
+      ],
+      "test/x86-nxvm/machine/support/console_pause_resume_checks.c#test_x86_nxvm_check_console_pause_resume": [
+        null,
+        12
+      ],
+      "test/x86-nxvm/machine/support/display_composition_checks.c#vm_display_composition_port_write": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/display_composition_checks.c#vm_display_composition_capture": [
+        null,
+        3
+      ],
+      "test/x86-nxvm/machine/support/display_composition_checks.c#vm_display_composition_enable_text": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/machine/support/display_composition_checks.c#vm_display_composition_enable_planar": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/display_composition_checks.c#vm_display_composition_delivery": [
+        null,
+        12
+      ],
+      "test/x86-nxvm/machine/support/display_composition_checks.c#test_x86_nxvm_check_display_composition": [
+        null,
+        86
+      ],
+      "test/x86-nxvm/machine/support/fault_outcome_runner_checks.c#vm_fault_outcome_prepare": [
+        null,
+        5
+      ],
+      "test/x86-nxvm/machine/support/fault_outcome_runner_checks.c#test_x86_nxvm_check_fault_outcome_runner": [
+        null,
+        19
+      ],
+      "test/x86-nxvm/machine/support/machine_speed_policy_checks.c#verify_ratio_compare": [
+        null,
+        5
+      ],
+      "test/x86-nxvm/machine/support/machine_speed_policy_checks.c#verify_wait_speed": [
+        null,
+        19
+      ],
+      "test/x86-nxvm/machine/support/machine_speed_policy_checks.c#test_x86_nxvm_check_machine_speed_policy": [
+        null,
+        4
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#vm_runner_completed_state": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#vm_runner_pixel_equals": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#vm_runner_debug_execute": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#vm_runner_program_ports": [
+        null,
+        3
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#vm_runner_step_and_pause": [
+        null,
+        10
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#vm_runner_blink_cycle": [
+        null,
+        44
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#vm_runner_bound_delivery": [
+        null,
+        99
+      ],
+      "test/x86-nxvm/machine/support/runner_display_cadence_checks.c#test_x86_nxvm_check_runner_display_cadence": [
+        null,
+        17
+      ],
+      "test/x86-nxvm/machine/support/runner_error_propagation_checks.c#vm_runner_error_wait": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/runner_error_propagation_checks.c#vm_runner_reset_failure_reports_error": [
+        null,
+        18
+      ],
+      "test/x86-nxvm/machine/support/runner_error_propagation_checks.c#test_x86_nxvm_check_runner_error_propagation": [
+        null,
+        19
+      ],
+      "test/x86-nxvm/machine/support/x86_debug_mapping_checks.c#vm_debug_execute": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/machine/support/x86_debug_mapping_checks.c#vm_debug_wait_paused": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/x86_debug_mapping_checks.c#test_x86_nxvm_check_x86_debug_mapping": [
+        null,
+        58
+      ]
+    }
+  },
+  "probes": [
+    {
+      "exe": "ef04adc5e0ff061d0841fc47389f6316811661780293656933b2f4f63e05eb8c",
+      "ms": 1453,
+      "cpu": 1421.875,
+      "cycles": 2856217300,
+      "echo": 31,
+      "sha": "e5fcd8f74e1d5d796fb18dbb23bda43d649ad243009858fc8666ddca5a078309"
+    },
+    {
+      "exe": "2f2ec2863d08122f37eccfafd2df7ed8c798b452d8f80dda8f2ed8b9bb932530",
+      "ms": 1063,
+      "cpu": 1062.5,
+      "cycles": 2089606599,
+      "echo": 31,
+      "sha": "08cc78e41d80e257f0d583a6cf0164984fd850095d9b2fa4ffd141bb9e7ce233"
+    }
+  ]
+}

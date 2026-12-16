@@ -6,6 +6,8 @@
 #include "x86-debug/xasm32/xasm32_interface.h"
 
 #define BIOS_BYTES 0x10000u
+#define BIOS_FLOPPY 0x0c00u
+#define BIOS_VIDEO 0x4000u
 #define BIOS_IVT 0xf800u
 #define BIOS_BDA 0xfc00u
 #define BIOS_FONT 0xa000u
@@ -178,11 +180,11 @@ lib_i32 main(lib_i32 argc, char **argv)
     } interrupts[] = {
         {0x08u, 0u, "timer_irq"}, {0x09u, 0u, "keyboard_irq"},
         {0x0eu, 0u, "floppy_irq"}, {0x76u, 0u, "disk_irq"},
-        {0x10u, 0x4000u, "video"},
+        {0x10u, BIOS_VIDEO, "video"},
         {0x11u, 0u, "equipment"}, {0x12u, 0u, "memory"},
         {0x13u, 0u, "disk"}, {0x15u, 0u, "system"},
         {0x16u, 0u, "keyboard"}, {0x1au, 0u, "clock"},
-        {0x40u, 0x0c00u, "floppy"}
+        {0x40u, BIOS_FLOPPY, "floppy"}
     };
     static const char *const posts[] = {
         "entry", "rtc_post", "dma_post", "pit_post", "pic_post", "floppy_post", "boot"
@@ -205,21 +207,21 @@ lib_i32 main(lib_i32 argc, char **argv)
     status = bios_font(image, argv[3u]);
     for (index = 0u; status == LIB_STATUS_OK &&
         index < sizeof(interrupts) / sizeof(interrupts[0u]); ++index) {
-        lib_size offset = interrupts[index].fixed_offset != 0u ?
-            interrupts[index].fixed_offset : cursor;
-        lib_size limit = offset == 0x4000u ? BIOS_FONT :
-            offset == 0x0c00u ? 0x4000u : 0x0c00u;
+        const lib_size fixed = interrupts[index].fixed_offset;
+        lib_size offset = fixed != 0u ? fixed : cursor;
+        const lib_size limit = fixed == BIOS_VIDEO ? BIOS_FONT :
+            fixed == BIOS_FLOPPY ? BIOS_VIDEO : BIOS_FLOPPY;
 
         bios_word(image, BIOS_IVT + interrupts[index].vector * 4u, (lib_u16)offset);
         status = bios_assemble(image, &offset, limit, argv[1u], interrupts[index].name);
-        if (interrupts[index].fixed_offset == 0u) cursor = offset;
+        if (fixed == 0u) cursor = offset;
     }
     image[0xfff0u] = 0xeau;
     bios_word(image, 0xfff1u, (lib_u16)cursor);
     bios_word(image, 0xfff3u, 0xf000u);
     for (index = 0u; status == LIB_STATUS_OK &&
         index < sizeof(posts) / sizeof(posts[0u]); ++index)
-        status = bios_assemble(image, &cursor, 0x0c00u, argv[1u], posts[index]);
+        status = bios_assemble(image, &cursor, BIOS_FLOPPY, argv[1u], posts[index]);
     if (status == LIB_STATUS_OK) status = lib_storage_file_writer_open(argv[2u],
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer);
     if (status == LIB_STATUS_OK) status = lib_storage_file_writer_write(writer,

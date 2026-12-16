@@ -1,3 +1,4 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "../../../x86-nxvm/machine/support/guest_input.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
@@ -9,10 +10,6 @@
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/fault.h"
-#include "x86-nxvm/machine/display.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
@@ -103,14 +100,14 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(x86_nxvm_machine *session)
     lib_size title_cell = TEXT_VIDEO_CELLS;
 
     if (session == LIB_NULL ||
-        x86_core_machine_debug_read_memory(session->x86_core_machine, TEXT_VIDEO_BASE,
+        x86_core_machine_debug_read_memory(test_x86_nxvm_session_observe(session).core, TEXT_VIDEO_BASE,
             text, sizeof(text)) != LIB_STATUS_OK) {
         printf("edit display: text memory unavailable\n");
         return 0;
     }
     /* Paused inspection compares frozen Core values. The published UI frame
      * may precede pause by one cadence; observers cannot enter its producer. */
-    if (x86_nxvm_board_capture_display_snapshot(session->board, &frame) != LIB_STATUS_OK) {
+    if (x86_nxvm_board_capture_display_snapshot(test_x86_nxvm_session_observe(session).board, &frame) != LIB_STATUS_OK) {
         printf("edit display: paused frame unavailable\n");
         return 0;
     }
@@ -154,15 +151,16 @@ static void vm_dos_keyboard_report_failure(const x86_nxvm_machine *session,
     lib_size index;
 
     if (session == LIB_NULL || state == LIB_NULL) return;
-    (void)x86_core_machine_debug_read_memory(session->x86_core_machine, 0x041au,
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    (void)x86_core_machine_debug_read_memory(view.core, 0x041au,
         &head, sizeof(head));
-    (void)x86_core_machine_debug_read_memory(session->x86_core_machine, 0x041cu,
+    (void)x86_core_machine_debug_read_memory(view.core, 0x041cu,
         &tail, sizeof(tail));
-    (void)x86_core_machine_debug_read_memory(session->x86_core_machine, 0x0449u,
+    (void)x86_core_machine_debug_read_memory(view.core, 0x0449u,
         &video_mode, sizeof(video_mode));
-    (void)x86_core_machine_debug_read_memory(session->x86_core_machine,
+    (void)x86_core_machine_debug_read_memory(view.core,
         state->cs_base + state->eip, instructions, sizeof(instructions));
-    (void)x86_nxvm_board_keyboard_get_native_scan_set(session->board,
+    (void)x86_nxvm_board_keyboard_get_native_scan_set(view.board,
         &scan_set);
     printf("keyboard smoke timed out: BDA head=%04x tail=%04x\n", head, tail);
     if (test_nxvm_machine_capture_presentation(session, &frame) == LIB_STATUS_OK) {
@@ -211,7 +209,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         x86_core_cpu_state state;
 
         if (integration_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
-            x86_core_machine_debug_read_cpu(session->x86_core_machine, &state) ==
+            x86_core_machine_debug_read_cpu(test_x86_nxvm_session_observe(session).core, &state) ==
                 LIB_STATUS_OK) {
             printf("prompt pause: %04x:%08x flags=%08x\n", state.cs,
                 state.eip, state.eflags);
@@ -236,7 +234,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             x86_core_cpu_state state;
 
             if (integration_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
-                x86_core_machine_debug_read_cpu(session->x86_core_machine, &state) ==
+                x86_core_machine_debug_read_cpu(test_x86_nxvm_session_observe(session).core, &state) ==
                     LIB_STATUS_OK) {
                 printf("date input pause: %04x:%08x flags=%08x\n", state.cs,
                     state.eip, state.eflags);
@@ -259,25 +257,26 @@ lib_i32 main(lib_i32 argc, char **argv)
         Sleep(10u);
     }
     if (elapsed == edit_timeout) {
-        x86_nxvm_machine_fault_outcome outcome;
+        x86_nxvm_machine_information outcome;
         x86_core_cpu_state state;
 
         if (integration_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
-            x86_core_machine_debug_read_cpu(session->x86_core_machine, &state) ==
+            x86_core_machine_debug_read_cpu(test_x86_nxvm_session_observe(session).core, &state) ==
                 LIB_STATUS_OK) {
             printf("edit pause: %04x:%08x flags=%08x\n", state.cs,
                 state.eip, state.eflags);
             vm_dos_keyboard_report_failure(session, &state);
         }
 
-        if (x86_nxvm_machine_fault_get(session, &outcome) == 0 && outcome.valid) {
+        if (x86_nxvm_machine_get_information(session, &outcome) == LIB_STATUS_OK &&
+            outcome.fault_valid) {
             printf("edit fault: detail=%08x pc=%08x mask=%08x code=%08x\n",
-                outcome.run.detail, outcome.run.linear_pc,
-                outcome.diagnostic.first_fault.exception_mask,
-                outcome.diagnostic.first_fault.exception_code);
+                outcome.fault_detail, outcome.fault_linear_pc,
+                outcome.fault_exception_mask,
+                outcome.fault_exception_code);
         } else {
             printf("edit run state: %s\n",
-                emulator_machine_state_get(session->executor) == EMULATOR_MACHINE_RUNNING ?
+                emulator_machine_state_get(ini_session.emulator_machine) == EMULATOR_MACHINE_RUNNING ?
                     "running" : "stopped");
         }
     }
@@ -288,7 +287,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             printf("edit display: pause unavailable\n");
         }
     }
-    x86_nxvm_machine_stop(session);
+    test_x86_nxvm_session_stop(session);
     integration_ini_session_close(&ini_session);
     if (elapsed == edit_timeout || !display_ok) return 1;
     printf("NXVM:EDIT:DOS:OK\n");
@@ -296,10 +295,10 @@ lib_i32 main(lib_i32 argc, char **argv)
 
 fail:
     printf("keyboard smoke failed: stage=%s active=%u state=%u\n", stage,
-        session == LIB_NULL ? 0u : (unsigned)session->active,
+        session == LIB_NULL ? 0u : (unsigned)test_x86_nxvm_session_active(session),
         ini_session.emulator_machine == LIB_NULL ? 0u :
         (unsigned)emulator_machine_state_get(ini_session.emulator_machine));
-    if (session != LIB_NULL) x86_nxvm_machine_stop(session);
+    if (session != LIB_NULL) test_x86_nxvm_session_stop(session);
     integration_ini_session_close(&ini_session);
     return 1;
 }

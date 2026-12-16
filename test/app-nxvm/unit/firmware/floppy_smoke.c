@@ -1,11 +1,10 @@
 #include "../../support/profile.h"
+#include "app-nxvm/product_binding_interface.h"
 /* Repository guest firmware and synthetic media only; no external asset files. */
 #include "x86-nxvm/machine/input_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 #include "lib/types/file.h"
-
-extern const x86_nxvm_machine_assets vm_app_firmware;
 
 typedef struct disk {
     lib_u8 bytes[80u * 2u * 18u * 512u];
@@ -177,8 +176,7 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     media->bytes[offset++] = 0xfau; media->bytes[offset++] = 0xf4u;
     if (offset > 510u) goto done;
     media->bytes[510u] = 0x55u; media->bytes[511u] = 0xaau;
-    if (vm_test_profile_construction_create(VM_MACHINE_PROFILE_DEFAULT_PC_AT,
-        &config, &vm_app_firmware, &profile) != LIB_STATUS_OK ||
+    if (vm_profile_machine_plan_create_default(&config, &vm_app_firmware, &profile) != LIB_STATUS_OK ||
         x86_nxvm_board_plan_create(&profile.core_config, &plan) != LIB_STATUS_OK ||
         plan == LIB_NULL ||
         x86_nxvm_board_plan_set_controller_timing_rules(plan,

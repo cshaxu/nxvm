@@ -1,11 +1,10 @@
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/entry_plan_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
 #include "../support/rom/session_assets.h"
 
 #define VM_CGA_GRAPHICS_BOOT_BUDGET 500000u
@@ -54,22 +53,22 @@ lib_i32 main(void)
     lib_i32 passed = 0;
 
     vm_test_default_pc_at_assets(&assets, rom);
-    if (vm_test_profile_construction_create(VM_MACHINE_PROFILE_DEFAULT_PC_AT,
-            &config, &assets, &construction) != LIB_STATUS_OK) goto done;
+    if (vm_profile_machine_plan_create_default(&config, &assets, &construction) != LIB_STATUS_OK) goto done;
     /* This instruction receiver needs a CGA board, not the default EGA card. */
     construction.topology.display.cga_vram_present = LIB_TRUE;
     construction.topology.display.ega_present = LIB_FALSE;
     construction.topology.display.vertical_irq = 0u;
     if (x86_nxvm_machine_create(&config, &construction, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || x86_core_machine_apply_entry_plan(session->x86_core_machine,
+        session == LIB_NULL || x86_core_machine_apply_entry_plan(test_x86_nxvm_session_observe(session).core,
             &plan) != LIB_STATUS_OK) goto done;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
     for (instruction = 0u; instruction < VM_CGA_GRAPHICS_BOOT_BUDGET;
          ++instruction) {
-        if (x86_core_machine_run(session->x86_core_machine, budget, &result) !=
+        if (x86_core_machine_run(view.core, budget, &result) !=
                 LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
             goto done;
         }
-        if (x86_nxvm_board_capture_display_snapshot(session->board,
+        if (x86_nxvm_board_capture_display_snapshot(view.board,
                 &snapshot) != LIB_STATUS_OK) goto done;
         if (snapshot.kind != X86_VIDEO_KIND_CGA_320X200X4) {
             continue;
@@ -85,7 +84,7 @@ lib_i32 main(void)
     }
 
 done:
-    x86_nxvm_machine_destroy(session);
+    passed = x86_nxvm_machine_destroy(session) == LIB_STATUS_OK && passed;
     if (!passed) return 1;
     printf("CGA:SYSTEM:OK\n");
     return 0;

@@ -131,3 +131,7 @@ clean before recording acceptance. No later batch authorized.
 Review all 102 default NXVM production and test inputs, AT assembly, generated BIOS, display, diagnostics and restart.
 Shared x86-nxvm test support and manifest. NXVM production, tests, root PC registration and three default releases. Preserve S6 consumers.
 Large Windows default NXVM and affected profiles. Dual-width App units, gates, x64 integration, CMOS seeds and Soft and WHP product diagnostics. Compare default and 32 MiB plan materialization with x64 O3 before PGO using identical inputs and synthetic BIOS hash. Investigate over five percent beyond spread.
+
+## S8 implementation
+
+[Review](../etc/evidence/t600-s8.md) and [receipts](../etc/evidence/t600-s8.json). P1 Shared test helpers and manifest. P2 NXVM firmware bounds, plan creation, owning fixture links and three default releases.

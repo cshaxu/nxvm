@@ -1,11 +1,8 @@
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/control.h"
-#include "x86-nxvm/machine/lifecycle.h"
 #include "../support/rom/session_assets.h"
 
 static lib_i32 verify(void)
@@ -20,14 +17,13 @@ static lib_i32 verify(void)
     x86_nxvm_machine *session = LIB_NULL;
 
     if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        session->x86_core_machine == LIB_NULL ||
+        test_x86_nxvm_session_observe(session).core == LIB_NULL ||
         x86_nxvm_machine_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u) {
         x86_nxvm_machine_destroy(session);
         return 1;
     }
-    x86_nxvm_machine_destroy(session);
-    return 0;
+    return x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
 }
 
 static lib_i32 verify_created(void)
@@ -50,8 +46,7 @@ static lib_i32 verify_created(void)
         x86_nxvm_machine_destroy(session);
         return 1;
     }
-    x86_nxvm_machine_destroy(session);
-    return 0;
+    return x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
 }
 
 static lib_i32 verify_selected_cpu_uses_the_resolved_topology(void)
@@ -64,36 +59,24 @@ static lib_i32 verify_selected_cpu_uses_the_resolved_topology(void)
     x86_nxvm_machine *session = LIB_NULL;
 
     if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        x86_core_machine_get_cpu_profile(session->x86_core_machine, &profile) != LIB_STATUS_OK ||
+        x86_core_machine_get_cpu_profile(test_x86_nxvm_session_observe(session).core, &profile) != LIB_STATUS_OK ||
         profile != X86_CORE_CPU_PROFILE_80286) {
         x86_nxvm_machine_destroy(session);
         return 1;
     }
-    x86_nxvm_machine_destroy(session);
-    return 0;
+    return x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
 }
 
 static lib_i32 verify_initialize_once(void)
 {
     x86_nxvm_machine *session = LIB_NULL;
-    x86_core_machine *x86_core_machine;
-    x86_nxvm_machine_control_state *control;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || !session->active) {
+        session == LIB_NULL || !test_x86_nxvm_session_initialize_once(session)) {
         x86_nxvm_machine_destroy(session);
         return 1;
     }
-    x86_core_machine = session->x86_core_machine;
-    control = &session->control;
-    x86_nxvm_machine_initialize(session);
-    if (!session->active || session->x86_core_machine != x86_core_machine ||
-        &session->control != control) {
-        x86_nxvm_machine_destroy(session);
-        return 1;
-    }
-    x86_nxvm_machine_destroy(session);
-    return 0;
+    return x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
 }
 
 static lib_i32 verify_rejects_unattached_media_slots(void)

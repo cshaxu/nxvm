@@ -1,3 +1,4 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <ctype.h>
@@ -5,19 +6,10 @@
 
 #include <windows.h>
 
-
-
-
-
-
-
 #include "x86-core-base/machine/debug_interface.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-#include "x86-nxvm/machine/lifecycle.h"
-
-#include "x86-nxvm/machine/machine_private.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
 #define TEXT_VIDEO_BASE 0x000b8000u
@@ -73,7 +65,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         goto fail;
     if (!prompt_seen) prompt_seen = has_dos_prompt(session);
     if (!prompt_seen) {
-        dump_first_fault(session->x86_core_machine);
+        dump_first_fault(test_x86_nxvm_session_observe(session).core);
         fprintf(stderr, "%s", "NXVM:DOS-PROMPT:TIMEOUT\n");
         goto fail;
     }
@@ -82,7 +74,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     return 0;
 
 fail:
-    if (session != LIB_NULL) dump_first_fault(session->x86_core_machine);
+    if (session != LIB_NULL) dump_first_fault(test_x86_nxvm_session_observe(session).core);
     integration_ini_session_close(&ini_session);
     return 1;
 }

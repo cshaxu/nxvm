@@ -1,10 +1,10 @@
+#include "x86-nxvm/machine/media/media_interface.h"
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/waiting.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
 #define VM_CGA254_BOOT_BUDGET 500000u
@@ -57,17 +57,18 @@ lib_i32 main(lib_i32 argc, char **argv)
             argv[1], argv[2], vm_cga254_boot_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
     for (instruction = 0u; instruction < VM_CGA254_BOOT_BUDGET; ++instruction) {
         lib_status capture_status;
 
-        if (x86_core_machine_run(session->x86_core_machine, budget, &result) != LIB_STATUS_OK ||
+        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) goto done;
-        capture_status = x86_nxvm_board_capture_display_snapshot(session->board, &snapshot);
+        capture_status = x86_nxvm_board_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED) goto done;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (x86_nxvm_machine_waiting_advance(session, &result, &advanced) !=
+            if (test_x86_nxvm_session_advance_wait(session, &result, &advanced) !=
                     LIB_STATUS_OK || !advanced) goto done;
         }
         if (capture_status != LIB_STATUS_OK) continue;
@@ -76,12 +77,12 @@ lib_i32 main(lib_i32 argc, char **argv)
             snapshot.pixels[2] == 1u && snapshot.pixels[640u] == 0u &&
             snapshot.pixels[641u] == 1u && snapshot.palette_rgb[0] == 0u &&
             snapshot.palette_rgb[1] == 0xffffffu &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x0449u, &mode,
+            x86_core_machine_memory_read(view.core, 0x0449u, &mode,
                 sizeof(mode)) == LIB_STATUS_OK && mode == 0x06u) {
             saw_cga = 1;
         }
         if (saw_cga && snapshot.kind == X86_VIDEO_KIND_TEXT &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x0449u, &mode,
+            x86_core_machine_memory_read(view.core, 0x0449u, &mode,
                 sizeof(mode)) == LIB_STATUS_OK && mode == 0x03u) {
             saw_text = 1;
             break;

@@ -1,9 +1,10 @@
+#include "x86-debug/product/protocol_interface.h"
+#include "emulator/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
 #include "lib/base/sync_interface.h"
 #include "app-nxvm/product_binding_interface.h"
-#include "x86-nxvm/machine/debug_adapter.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
 
@@ -57,7 +58,10 @@ static lib_bool verify_execution(integration_ini_session *session)
         };
         x86_debug_response response;
         lib_size bytes = 1u;
-        if (x86_nxvm_machine_debug_execute(session->session, &trace, sizeof(trace),
+        emulator_machine_driver driver;
+
+        if (x86_nxvm_machine_describe_emulator_driver(session->session, &driver) != LIB_STATUS_OK ||
+            driver.execute_debug(driver.context, &trace, sizeof(trace),
                 &response, sizeof(response), &bytes) != LIB_STATUS_UNSUPPORTED || bytes != 0u)
             return LIB_FALSE;
     }

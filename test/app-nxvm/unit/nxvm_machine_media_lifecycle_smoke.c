@@ -56,7 +56,7 @@ lib_i32 main(void)
         !information.floppy_media_inserted || information.floppy_image_bytes != 1440u * 1024u ||
         !information.fixed_disk_present;
     vm_test_emulator_machine_unbind(session);
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     (void)lib_c_remove(floppy_path);
     if (failed) return 1;
     lib_c_printf("MEDIA-LIFECYCLE:OK\n");

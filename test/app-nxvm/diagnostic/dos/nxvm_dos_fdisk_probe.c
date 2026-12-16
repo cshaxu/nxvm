@@ -1,21 +1,18 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include <windows.h>
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include <stdio.h>
 #include "lib/types/types_interface.h"
 
-
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
-#include "x86-nxvm/machine/control.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
 #define VM_DOS_FDISK_FDISK_CELLS (80u * 25u)
 
 static DWORD WINAPI vm_dos_fdisk_fdisk_run(void *opaque)
 {
-    x86_nxvm_machine_control_start(&((x86_nxvm_machine *)opaque)->control);
+    test_x86_nxvm_session_start(opaque);
     return 0u;
 }
 
@@ -44,7 +41,7 @@ static lib_i32 vm_dos_fdisk_fdisk_wait(const x86_nxvm_machine *session, const ch
 
     for (elapsed = 0u; elapsed < timeout; elapsed += 10u) {
         if (vm_dos_fdisk_fdisk_has_text(session, text)) return 1;
-        if (elapsed >= 500u && !x86_nxvm_machine_control_is_running(&session->control)) {
+        if (elapsed >= 500u && !test_x86_nxvm_session_running(session)) {
             return 0;
         }
         Sleep(10u);
@@ -59,7 +56,7 @@ static lib_i32 vm_dos_fdisk_fdisk_submit(const x86_nxvm_machine *session, const 
 
     if (session == LIB_NULL || codes == LIB_NULL) return 0;
     for (index = 0u; index < count; ++index) {
-        if (x86_nxvm_board_keyboard_receive_native_byte(session->board,
+        if (test_x86_nxvm_session_receive_key(session,
                 codes[index]) != LIB_STATUS_OK) return 0;
     }
     return 1;
@@ -102,7 +99,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     passed = 1;
 
 done:
-    if (session != LIB_NULL) x86_nxvm_machine_stop(session);
+    if (session != LIB_NULL) test_x86_nxvm_session_stop(session);
     if (thread != LIB_NULL) {
         WaitForSingleObject(thread, 2000u);
         CloseHandle(thread);

@@ -85,87 +85,47 @@ vm_profile_default_pc_at_descriptor_get(void)
     return &default_pc_at_descriptor;
 }
 
-static lib_status vm_profile_default_at_request_select(
-    const vm_profile_default_at_request *request,
-    x86_core_cpu_profile *out_cpu, x86_fpu_profile *out_fpu,
-    lib_size *out_memory)
-{
-    const x86_nxvm_board_pc_at_descriptor *descriptor =
-        vm_profile_default_pc_at_descriptor_get();
-
-    if (request == LIB_NULL || out_cpu == LIB_NULL || out_fpu == LIB_NULL ||
-        out_memory == LIB_NULL ||
-        (request->requested_options & ~(VM_PROFILE_DEFAULT_AT_SESSION_OPTION_CPU_FPU |
-            VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY |
-            VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY)) != 0u) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    *out_cpu = descriptor->cpu_profile;
-    *out_fpu = descriptor->fpu_profile;
-    *out_memory = descriptor->default_memory_bytes;
-    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_CPU_FPU) != 0u) {
-        *out_cpu = request->cpu_profile;
-        *out_fpu = request->fpu_profile;
-    }
-    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY) != 0u) {
-        if (request->memory_bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-        *out_memory = request->memory_bytes;
-    }
-    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY) != 0u &&
-        request->floppy_cmos_type != 0x10u && request->floppy_cmos_type != 0x20u &&
-        request->floppy_cmos_type != 0x30u && request->floppy_cmos_type != 0x40u) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    return LIB_STATUS_OK;
-}
-
-static lib_status vm_profile_default_at_values_create(
-    const vm_profile_default_at_request *request,
-    x86_nxvm_board_contract_values *out_values)
-{
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile fpu_profile;
-    lib_size memory_bytes;
-    x86_nxvm_board_contract_values values = {0};
-    const x86_nxvm_board_contract_catalog catalog = { default_pc_at_contract_ids,
-        sizeof(default_pc_at_contract_ids) / sizeof(default_pc_at_contract_ids[0]) };
-
-    if (out_values == LIB_NULL ||
-        vm_profile_default_at_request_select(request, &cpu_profile, &fpu_profile,
-            &memory_bytes) != LIB_STATUS_OK ||
-        x86_nxvm_board_pc_at_values_create(vm_profile_default_pc_at_descriptor_get(),
-            cpu_profile, fpu_profile, &values) != LIB_STATUS_OK) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    values.core.configuration.memory_bytes = memory_bytes;
-    values.firmware_policy = X86_NXVM_BOARD_CONTRACT_FIRMWARE_POLICY_BUILTIN;
-    values.media_policy = X86_NXVM_BOARD_CONTRACT_MEDIA_POLICY_SESSION;
-    values.allowed_session_options =
-        VM_PROFILE_DEFAULT_AT_SESSION_OPTION_CPU_FPU |
-        VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY |
-        VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY;
-    if (x86_nxvm_board_contract_validate(&values, &catalog, request->requested_options) !=
-        LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_values = values;
-    return LIB_STATUS_OK;
-}
-
 lib_status vm_profile_default_at_plan_create(
     const vm_profile_default_at_request *request,
     x86_nxvm_board_pc_at_plan_snapshot *out_profile)
 {
-    if (out_profile == LIB_NULL || request == LIB_NULL) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
+    const x86_nxvm_board_pc_at_descriptor *descriptor = vm_profile_default_pc_at_descriptor_get();
+    const lib_u32 allowed = VM_PROFILE_DEFAULT_AT_SESSION_OPTION_CPU_FPU |
+        VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY | VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY;
+    const x86_nxvm_board_contract_catalog catalog = { default_pc_at_contract_ids,
+        sizeof(default_pc_at_contract_ids) / sizeof(default_pc_at_contract_ids[0]) };
+    x86_core_cpu_profile cpu = descriptor->cpu_profile;
+    x86_fpu_profile fpu = descriptor->fpu_profile;
+    lib_u8 floppy = descriptor->cmos.floppy_type;
+    x86_nxvm_board_contract_values values = {0};
+    lib_size bytes = descriptor->default_memory_bytes;
+
+    if (request == LIB_NULL || out_profile == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(out_profile, 0, sizeof(*out_profile));
-    if (vm_profile_default_at_values_create(request, &out_profile->values) != LIB_STATUS_OK) {
-        return LIB_STATUS_INVALID_ARGUMENT;
+    if ((request->requested_options & ~allowed) != 0u) return LIB_STATUS_INVALID_ARGUMENT;
+    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_CPU_FPU) != 0u) {
+        cpu = request->cpu_profile;
+        fpu = request->fpu_profile;
     }
-    return x86_nxvm_board_pc_at_snapshot_copy(out_profile,
-        vm_profile_default_pc_at_descriptor_get(), "default-at",
-        (request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY) != 0u ?
-            request->floppy_cmos_type :
-            vm_profile_default_pc_at_descriptor_get()->cmos.floppy_type);
+    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY) != 0u) {
+        bytes = request->memory_bytes;
+        if (bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY) != 0u) {
+        floppy = request->floppy_cmos_type;
+        if (floppy != 0x10u && floppy != 0x20u && floppy != 0x30u && floppy != 0x40u)
+            return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    if (x86_nxvm_board_pc_at_values_create(descriptor, cpu, fpu, &values) != LIB_STATUS_OK)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    values.core.configuration.memory_bytes = bytes;
+    values.firmware_policy = X86_NXVM_BOARD_CONTRACT_FIRMWARE_POLICY_BUILTIN;
+    values.media_policy = X86_NXVM_BOARD_CONTRACT_MEDIA_POLICY_SESSION;
+    values.allowed_session_options = allowed;
+    if (x86_nxvm_board_contract_validate(&values, &catalog, request->requested_options) !=
+        LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
+    out_profile->values = values;
+    return x86_nxvm_board_pc_at_snapshot_copy(out_profile, descriptor, "default-at", floppy);
 }
 
 static lib_i32 vm_profile_default_descriptor_validate(
@@ -189,7 +149,6 @@ static lib_i32 vm_profile_default_descriptor_validate(
         descriptor->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED &&
         descriptor->time_axis.ticks_per_second == 0u &&
         descriptor->ega_present && !descriptor->cga_vram_present &&
-        descriptor->firmware_slot == X86_NXVM_BOARD_PC_AT_FIRMWARE_SLOT_GENERIC &&
         !descriptor->diskette_drive_a_field_upgrade &&
         descriptor->hdc.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
         descriptor->hdc.bus.task_file.data_port == 0x01f0u &&

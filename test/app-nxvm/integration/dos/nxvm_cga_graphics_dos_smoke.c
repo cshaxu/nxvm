@@ -1,3 +1,5 @@
+#include "x86-nxvm/machine/media/media_interface.h"
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <ctype.h>
@@ -6,8 +8,6 @@
 #include <windows.h>
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/waiting.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
 #define VM_CGA_DOS_BOOT_BUDGET 6000000u
@@ -142,17 +142,18 @@ static lib_i32 vm_cga_dos_run_until(x86_nxvm_machine *session, lib_u32 limit,
     x86_video_snapshot snapshot = {0};
     lib_u32 executed = 0u;
 
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
     while (executed < limit) {
         lib_status capture_status;
 
-        if (x86_core_machine_run(session->x86_core_machine, budget, &result) != LIB_STATUS_OK ||
+        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
-        capture_status = x86_nxvm_board_capture_display_snapshot(session->board, &snapshot);
+        capture_status = x86_nxvm_board_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED) return 0;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (x86_nxvm_machine_waiting_advance(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (test_x86_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
         if (capture_status == LIB_STATUS_OK && !want_graphics && vm_cga_dos_has_prompt(&snapshot)) {
@@ -195,7 +196,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (
         !vm_cga_dos_run_until(session, VM_CGA_DOS_BOOT_BUDGET, 0)) goto done;
     for (index = 0u; index < sizeof(command); ++index) {
-        if (x86_nxvm_board_keyboard_receive_native_byte(session->board,
+        if (test_x86_nxvm_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
     passed = vm_cga_dos_run_until(session, VM_CGA_DOS_RUN_BUDGET, 1);

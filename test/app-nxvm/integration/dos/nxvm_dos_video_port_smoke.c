@@ -1,3 +1,4 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <ctype.h>
@@ -5,9 +6,6 @@
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/waiting.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
 #define VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET 1500000u
@@ -48,12 +46,13 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (argc != 3 || integration_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
-    if (!session->active) goto fail;
-    x86_nxvm_machine_reset(session);
+    if (!test_x86_nxvm_session_active(session)) goto fail;
+    (void)test_x86_nxvm_session_reset(session);
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
     for (instruction = 0u; instruction < VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
-        if (x86_core_machine_capture_observation(session->x86_core_machine, &observation) !=
-                LIB_STATUS_OK || x86_core_machine_memory_read(session->x86_core_machine,
+        if (x86_core_machine_capture_observation(view.core, &observation) !=
+                LIB_STATUS_OK || x86_core_machine_memory_read(view.core,
                 observation.cpu.cs_base + observation.cpu.eip, opcode,
                 sizeof(opcode)) != LIB_STATUS_OK) {
             failed = 1;
@@ -61,7 +60,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0x10u) {
             ++int10_count;
-            if (x86_core_machine_debug_read_register(session->x86_core_machine,
+            if (x86_core_machine_debug_read_register(view.core,
                     X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK) {
                 failed = 1;
                 break;
@@ -71,7 +70,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (opcode[0] == 0xcdu && opcode[1] == 0xf2u) {
             ++f2_count;
         }
-        if (x86_core_machine_run(session->x86_core_machine, budget, &result) != LIB_STATUS_OK ||
+        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_MACHINE_STOP_FAULT) {
             failed = 1;
             break;
@@ -79,7 +78,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            if (x86_nxvm_machine_waiting_advance(session, &result, &advanced) != LIB_STATUS_OK ||
+            if (test_x86_nxvm_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) {
                 failed = 1;
                 break;
@@ -89,7 +88,7 @@ lib_i32 main(lib_i32 argc, char **argv)
          * but avoid copying a complete display frame after every instruction. */
         if ((instruction % VM_DOS_VIDEO_DISPLAY_OBSERVATION_QUANTUM == 0u ||
              instruction + 1u == VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET) &&
-            x86_nxvm_board_capture_display_snapshot(session->board, &snapshot) ==
+            x86_nxvm_board_capture_display_snapshot(view.board, &snapshot) ==
                 LIB_STATUS_OK && vm_dos_video_has_prompt(&snapshot)) {
             prompt_seen = 1;
             break;

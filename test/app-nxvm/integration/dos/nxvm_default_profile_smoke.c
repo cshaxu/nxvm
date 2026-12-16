@@ -1,11 +1,8 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/media/fdd_interface.h"
-#include "x86-nxvm/machine/media/hdd_interface.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 
 static lib_i32 verify(const char *directory, const char *file_name)
@@ -19,13 +16,13 @@ static lib_i32 verify(const char *directory, const char *file_name)
     }
     session = ini_session.session;
     if (
-        x86_nxvm_machine_control_is_running(&session->control)) {
+        test_x86_nxvm_session_running(session)) {
         integration_ini_session_close(&ini_session);
         return 1;
     }
-    x86_nxvm_machine_reset(session);
-    if (x86_nxvm_machine_fdd_remove_for(session->floppy[0u]) ||
-        x86_nxvm_machine_hdd_remove(session->fixed_disk[0u]) ||
+    (void)test_x86_nxvm_session_reset(session);
+    if (test_x86_nxvm_session_eject_floppy(session) ||
+        test_x86_nxvm_session_eject_disk(session) ||
         x86_nxvm_machine_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u) {
         integration_ini_session_close(&ini_session);

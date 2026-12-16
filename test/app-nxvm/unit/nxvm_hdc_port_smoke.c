@@ -1,13 +1,10 @@
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../x86-nxvm/machine/support/media.h"
 #include "lib/types/types_interface.h"
 #include "../../x86-nxvm/board-base/support/controller_fixture.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/machine_interface.h"
-#include "x86-nxvm/machine/media/media_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
 #include "app-nxvm/machine_config_interface.h"
 #include "../support/rom/session_assets.h"
 
@@ -40,25 +37,27 @@ static lib_i32 vm_hdc_complete_command(x86_nxvm_board_state *board)
 
 static lib_i32 vm_hdc_program_chs(x86_nxvm_machine *session)
 {
-    return vm_hdc_write(session->x86_core_machine, HDC_SECTOR_COUNT_PORT, 1u) &&
-        vm_hdc_write(session->x86_core_machine, HDC_SECTOR_NUMBER_PORT, 1u) &&
-        vm_hdc_write(session->x86_core_machine, HDC_CYLINDER_LOW_PORT, 0u) &&
-        vm_hdc_write(session->x86_core_machine, HDC_CYLINDER_HIGH_PORT, 0u) &&
-        vm_hdc_write(session->x86_core_machine, HDC_DRIVE_HEAD_PORT, 0u);
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    return vm_hdc_write(view.core, HDC_SECTOR_COUNT_PORT, 1u) &&
+        vm_hdc_write(view.core, HDC_SECTOR_NUMBER_PORT, 1u) &&
+        vm_hdc_write(view.core, HDC_CYLINDER_LOW_PORT, 0u) &&
+        vm_hdc_write(view.core, HDC_CYLINDER_HIGH_PORT, 0u) &&
+        vm_hdc_write(view.core, HDC_DRIVE_HEAD_PORT, 0u);
 }
 
 static lib_i32 vm_hdc_program_lba(x86_nxvm_machine *session, lib_u32 lba,
     lib_u8 sector_count)
 {
-    return vm_hdc_write(session->x86_core_machine, HDC_SECTOR_COUNT_PORT,
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    return vm_hdc_write(view.core, HDC_SECTOR_COUNT_PORT,
             sector_count) &&
-        vm_hdc_write(session->x86_core_machine, HDC_SECTOR_NUMBER_PORT,
+        vm_hdc_write(view.core, HDC_SECTOR_NUMBER_PORT,
             (lib_u8)lba) &&
-        vm_hdc_write(session->x86_core_machine, HDC_CYLINDER_LOW_PORT,
+        vm_hdc_write(view.core, HDC_CYLINDER_LOW_PORT,
             (lib_u8)(lba >> 8u)) &&
-        vm_hdc_write(session->x86_core_machine, HDC_CYLINDER_HIGH_PORT,
+        vm_hdc_write(view.core, HDC_CYLINDER_HIGH_PORT,
             (lib_u8)(lba >> 16u)) &&
-        vm_hdc_write(session->x86_core_machine, HDC_DRIVE_HEAD_PORT,
+        vm_hdc_write(view.core, HDC_DRIVE_HEAD_PORT,
             0x40u | (lib_u8)(lba >> 24u));
 }
 
@@ -117,35 +116,36 @@ static lib_i32 vm_hdc_progress_probe(x86_nxvm_machine *session)
     lib_u32 value;
     lib_u16 word;
 
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
     if (!vm_hdc_program_lba(session, 0u, 2u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        test_board_hdc_observe(session->board).phase != X86_HDC_PHASE_PENDING_COMMAND ||
-        test_board_hdc_observe(session->board).next_service_tick !=
-            test_board_hdc_observe(session->board).elapsed_ticks + 200u ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_SECTOR_COUNT_PORT, &value) ||
-        value != 1u || !vm_hdc_read(session->x86_core_machine,
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        test_board_hdc_observe(view.board).phase != X86_HDC_PHASE_PENDING_COMMAND ||
+        test_board_hdc_observe(view.board).next_service_tick !=
+            test_board_hdc_observe(view.board).elapsed_ticks + 200u ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_drain_data(view.core, view.board, &word) ||
+        !vm_hdc_read(view.core, HDC_SECTOR_COUNT_PORT, &value) ||
+        value != 1u || !vm_hdc_read(view.core,
             HDC_SECTOR_NUMBER_PORT, &value) || value != 1u ||
-        !test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
-        test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_SECTOR_COUNT_PORT, &value) ||
-        value != 0u || !vm_hdc_read(session->x86_core_machine,
+        !test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
+        test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_drain_data(view.core, view.board, &word) ||
+        !vm_hdc_read(view.core, HDC_SECTOR_COUNT_PORT, &value) ||
+        value != 0u || !vm_hdc_read(view.core,
             HDC_SECTOR_NUMBER_PORT, &value) || value != 1u) return 0;
     if (!vm_hdc_program_lba(session, 3u, 2u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x30u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_fill_data(session->x86_core_machine, session->board, 0x1357u) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_SECTOR_COUNT_PORT, &value) ||
-        value != 1u || !vm_hdc_fill_data(session->x86_core_machine, session->board, 0x2468u) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_SECTOR_COUNT_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x30u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_fill_data(view.core, view.board, 0x1357u) ||
+        !vm_hdc_read(view.core, HDC_SECTOR_COUNT_PORT, &value) ||
+        value != 1u || !vm_hdc_fill_data(view.core, view.board, 0x2468u) ||
+        !vm_hdc_read(view.core, HDC_SECTOR_COUNT_PORT, &value) ||
         value != 0u || !vm_hdc_program_lba(session, 3u, 2u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) || word != 0x1357u ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) || word != 0x2468u) return 0;
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_drain_data(view.core, view.board, &word) || word != 0x1357u ||
+        !vm_hdc_drain_data(view.core, view.board, &word) || word != 0x2468u) return 0;
     return 1;
 }
 
@@ -164,125 +164,126 @@ lib_i32 main(void)
     config.create_hdd_cylinders = 2u;
     if (!vm_hdc_profile_contract_is_valid() ||
         vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || session->x86_core_machine == LIB_NULL) goto fail;
-    invalid_lba = (lib_u32)vm_test_hdd_info(session->fixed_disk[0u]).geometry.cylinders * vm_test_hdd_info(session->fixed_disk[0u]).geometry.heads *
-        vm_test_hdd_info(session->fixed_disk[0u]).geometry.sectors_per_track;
-    if (x86_nxvm_board_media_query(session->media_registry, X86_NXVM_MACHINE_MEDIA_HDD_ID,
+        session == LIB_NULL || test_x86_nxvm_session_observe(session).core == LIB_NULL) goto fail;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    invalid_lba = (lib_u32)test_x86_nxvm_session_disk_info(session).geometry.cylinders * test_x86_nxvm_session_disk_info(session).geometry.heads *
+        test_x86_nxvm_session_disk_info(session).geometry.sectors_per_track;
+    if (test_x86_nxvm_session_query_disk(session,
             &media_info, &media_result) != LIB_STATUS_OK ||
         media_result != X86_NXVM_BOARD_MEDIA_RESULT_OK || !media_info.present ||
         media_info.geometry.cylinders != 2u ||
-        !test_board_hdc_binding_is_present(session->board) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0xecu) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, &value) ||
+        !test_board_hdc_binding_is_present(view.board) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0xecu) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_read(view.core, HDC_ALT_STATUS_CONTROL_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC |
-            X86_HDC_STATUS_DRQ) || !test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
-        test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) || word != 0x0040u ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+            X86_HDC_STATUS_DRQ) || !test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
+        test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_drain_data(view.core, view.board, &word) || word != 0x0040u ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC) ||
         !vm_hdc_program_chs(session) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x30u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x30u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC |
             X86_HDC_STATUS_DRQ) ||
-        !vm_hdc_fill_data(session->x86_core_machine, session->board, 0xa55au) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_fill_data(view.core, view.board, 0xa55au) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC) ||
         !vm_hdc_program_chs(session) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) || word != 0xa55au ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_drain_data(view.core, view.board, &word) || word != 0xa55au ||
         !vm_hdc_program_lba(session, 1u, 1u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x30u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_fill_data(session->x86_core_machine, session->board, 0x5aa5u) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x30u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_fill_data(view.core, view.board, 0x5aa5u) ||
         !vm_hdc_program_lba(session, 1u, 1u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) || word != 0x5aa5u ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_drain_data(view.core, view.board, &word) || word != 0x5aa5u ||
         !vm_hdc_program_lba(session, 0u, 0u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_complete_command(session->board) ||
-        test_board_hdc_observe(session->board).sectors_remaining != 256u ||
-        !vm_hdc_read(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, &value) ||
-        !test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
-        test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_DATA_PORT, &value) ||
-        test_board_hdc_observe(session->board).sectors_remaining != 256u ||
-        !vm_hdc_write(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, 0x04u) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
-        value != X86_HDC_STATUS_BSY || test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_complete_command(view.board) ||
+        test_board_hdc_observe(view.board).sectors_remaining != 256u ||
+        !vm_hdc_read(view.core, HDC_ALT_STATUS_CONTROL_PORT, &value) ||
+        !test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
+        test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_read(view.core, HDC_DATA_PORT, &value) ||
+        test_board_hdc_observe(view.board).sectors_remaining != 256u ||
+        !vm_hdc_write(view.core, HDC_ALT_STATUS_CONTROL_PORT, 0x04u) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
+        value != X86_HDC_STATUS_BSY || test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != X86_HDC_STATUS_BSY ||
-        !vm_hdc_write(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, 0x00u) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_ALT_STATUS_CONTROL_PORT, 0x00u) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC) ||
         !vm_hdc_program_lba(session, invalid_lba, 1u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_ERR) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_ERROR_PORT, &value) ||
+        !vm_hdc_read(view.core, HDC_ERROR_PORT, &value) ||
         value != X86_HDC_ERROR_ID_NOT_FOUND ||
-        !vm_hdc_write(session->x86_core_machine, HDC_DRIVE_HEAD_PORT, 0x10u) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0xecu) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_DRIVE_HEAD_PORT, 0x10u) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0xecu) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_ERR) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_ERROR_PORT, &value) ||
+        !vm_hdc_read(view.core, HDC_ERROR_PORT, &value) ||
         value != X86_HDC_ERROR_ABORT ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x99u) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0x99u) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_ERR) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_ERROR_PORT, &value) ||
+        !vm_hdc_read(view.core, HDC_ERROR_PORT, &value) ||
         value != X86_HDC_ERROR_ABORT ||
-        !vm_hdc_write(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, 0x04u) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_ALT_STATUS_CONTROL_PORT, 0x04u) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != X86_HDC_STATUS_BSY ||
-        !vm_hdc_write(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, 0x00u) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_ALT_STATUS_CONTROL_PORT, 0x00u) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT,
+        !vm_hdc_write(view.core, HDC_ALT_STATUS_CONTROL_PORT,
             X86_HDC_DEVICE_CONTROL_NIEN) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0xecu) ||
-        !vm_hdc_complete_command(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0xecu) ||
+        !vm_hdc_complete_command(view.board) ||
+        !vm_hdc_read(view.core, HDC_ALT_STATUS_CONTROL_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC |
-            X86_HDC_STATUS_DRQ) || test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_ALT_STATUS_CONTROL_PORT, 0x00u) ||
-        !test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
-        test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
-        !vm_hdc_write(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0xecu) ||
-        !vm_hdc_complete_command(session->board) ||
-        !test_board_hdc_irq_pending(session->board) ||
-        !vm_hdc_read(session->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
-        !vm_hdc_drain_data(session->x86_core_machine, session->board, &word)) {
+            X86_HDC_STATUS_DRQ) || test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_write(view.core, HDC_ALT_STATUS_CONTROL_PORT, 0x00u) ||
+        !test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
+        test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_drain_data(view.core, view.board, &word) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(view.core, HDC_STATUS_COMMAND_PORT, 0xecu) ||
+        !vm_hdc_complete_command(view.board) ||
+        !test_board_hdc_irq_pending(view.board) ||
+        !vm_hdc_read(view.core, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_drain_data(view.core, view.board, &word)) {
         failed = 1;
     }
     if (!failed && !vm_hdc_progress_probe(session)) failed = 1;
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
 
     if (failed || vm_test_default_pc_at_session_create(LIB_NULL, &no_media) != LIB_STATUS_OK ||
         no_media == LIB_NULL || !vm_hdc_program_chs(no_media) ||
-        !vm_hdc_write(no_media->x86_core_machine, HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !vm_hdc_complete_command(no_media->board) ||
-        !vm_hdc_read(no_media->x86_core_machine, HDC_STATUS_COMMAND_PORT, &value) ||
+        !vm_hdc_write(test_x86_nxvm_session_observe(no_media).core, HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !vm_hdc_complete_command(test_x86_nxvm_session_observe(no_media).board) ||
+        !vm_hdc_read(test_x86_nxvm_session_observe(no_media).core, HDC_STATUS_COMMAND_PORT, &value) ||
         value != (X86_HDC_STATUS_DRDY | X86_HDC_STATUS_ERR) ||
-        !vm_hdc_read(no_media->x86_core_machine, HDC_ERROR_PORT, &value) ||
+        !vm_hdc_read(test_x86_nxvm_session_observe(no_media).core, HDC_ERROR_PORT, &value) ||
         value != X86_HDC_ERROR_ABORT) {
         failed = 1;
     }
-    x86_nxvm_machine_destroy(no_media);
+    failed |= x86_nxvm_machine_destroy(no_media) != LIB_STATUS_OK;
     if (failed) return 1;
     printf("ATA-NIEN:VM-PORT:OK\n");
     printf("ATA-PIO-PROGRESS:PORT:OK lba=%04X irq=14\n",

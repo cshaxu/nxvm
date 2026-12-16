@@ -3,8 +3,6 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
 #include "../support/rom/session_assets.h"
 
 lib_i32 main(void)
@@ -29,13 +27,11 @@ lib_i32 main(void)
     if (vm_test_submit_host_input(session, &event) != LIB_STATUS_OK) goto fail;
     event.kind = (x86_nxvm_test_guest_input_kind)2;
     if (vm_test_submit_host_input(session, &event) != LIB_STATUS_INVALID_ARGUMENT) goto fail;
-    x86_nxvm_machine_destroy(session);
+    if (x86_nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
     printf("HOST-INGRESS:OK\n");
     return 0;
 
 fail:
-    event.kind = (x86_nxvm_test_guest_input_kind)2;
-    if (vm_test_submit_host_input(session, &event) != LIB_STATUS_INVALID_ARGUMENT) goto fail;
     x86_nxvm_machine_destroy(session);
     return 1;
 }

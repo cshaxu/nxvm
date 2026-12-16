@@ -1,7 +1,7 @@
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
-#include "x86-nxvm/machine/machine_private.h"
 
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
 #include "x86-core-base/machine/debug_interface.h"
@@ -56,12 +56,14 @@ lib_i32 main(void)
         second == LIB_NULL) failed = 1;
 
     if (!failed) {
-        failed = first->fdc_dma_request.core_token == second->fdc_dma_request.core_token;
+        const test_x86_nxvm_session_view first_view = test_x86_nxvm_session_observe(first);
+        const test_x86_nxvm_session_view second_view = test_x86_nxvm_session_observe(second);
+        failed = !test_x86_nxvm_session_distinct_dma(first, second);
         failed = failed || !sessions_are_isolated(
-            first->x86_core_machine, second->x86_core_machine, first->board, second->board);
+            first_view.core, second_view.core, first_view.board, second_view.board);
     }
 
-    x86_nxvm_machine_destroy(second);
+    failed |= x86_nxvm_machine_destroy(second) != LIB_STATUS_OK;
     x86_nxvm_machine_destroy(first);
 
     if (failed) return 1;

@@ -1,13 +1,12 @@
+#include "../../../x86-nxvm/machine/support/session_checks.h"
 #include "../../support/profile.h"
+#include "app-nxvm/product_binding_interface.h"
 #include "lib/types/file.h"
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/frame_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
-
-extern const x86_nxvm_machine_assets vm_app_firmware;
 
 static lib_bool default_firmware_text_geometry(const x86_video_snapshot *snapshot)
 {
@@ -47,17 +46,18 @@ static lib_bool default_firmware_text_bda(x86_core_machine *core)
 
 static lib_bool default_firmware_initializes_text_cursor(x86_nxvm_machine *machine)
 {
+    const test_x86_nxvm_session_view machine_view = test_x86_nxvm_session_observe(machine);
     for (lib_u32 instruction = 0u; instruction < 100000u; ++instruction) {
         x86_core_machine_run_result run = {0};
         x86_video_snapshot snapshot;
         lib_status captured;
 
-        if (x86_core_machine_run(machine->x86_core_machine,
+        if (x86_core_machine_run(machine_view.core,
                 (x86_core_machine_run_budget){1u, 0u}, &run) !=
                 LIB_STATUS_OK || run.reason == X86_CORE_MACHINE_STOP_FAULT) {
             return LIB_FALSE;
         }
-        captured = x86_nxvm_board_capture_display_snapshot(machine->board, &snapshot);
+        captured = x86_nxvm_board_capture_display_snapshot(machine_view.board, &snapshot);
         /* A mode setter programs multiple registers before its frame is ready. */
         if (captured == LIB_STATUS_UNSUPPORTED) continue;
         if (captured != LIB_STATUS_OK) return LIB_FALSE;
@@ -65,7 +65,7 @@ static lib_bool default_firmware_initializes_text_cursor(x86_nxvm_machine *machi
             snapshot.text_cell_height == 16u && snapshot.cursor_visible &&
             snapshot.cursor_top == 14u && snapshot.cursor_bottom == 15u) {
             return default_firmware_text_geometry(&snapshot) &&
-                default_firmware_text_bda(machine->x86_core_machine);
+                default_firmware_text_bda(machine_view.core);
         }
     }
     return LIB_FALSE;
@@ -129,7 +129,8 @@ static lib_bool default_firmware_initializes_video_modes(x86_nxvm_machine *machi
             [X86_CORE_CPU_DEBUG_EBX] = 0x1357u, [X86_CORE_CPU_DEBUG_ECX] = 0x2468u,
             [X86_CORE_CPU_DEBUG_EDX] = 0x369cu}
     };
-    x86_core_machine *core = machine->x86_core_machine;
+    const test_x86_nxvm_session_view machine_view = test_x86_nxvm_session_observe(machine);
+    x86_core_machine *core = machine_view.core;
 
     for (lib_size index = 0u; index < sizeof(modes) / sizeof(modes[0]); ++index) {
         const lib_u8 program[] = {0xb8u, modes[index].mode, 0u, 0xcdu, 0x10u, 0xf4u};
@@ -180,7 +181,7 @@ static lib_bool default_firmware_initializes_video_modes(x86_nxvm_machine *machi
                     LIB_STATUS_OK ||
                 x86_core_machine_memory_write(core, 0xb8000u + 24u * 160u, first, sizeof(first)) !=
                     LIB_STATUS_OK || !default_firmware_text_bda(core) ||
-                x86_nxvm_board_capture_display_snapshot(machine->board, &snapshot) != LIB_STATUS_OK ||
+                x86_nxvm_board_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
                 snapshot.kind != X86_VIDEO_KIND_TEXT || snapshot.columns != 80u ||
                 snapshot.rows != 25u || !default_firmware_text_geometry(&snapshot) ||
                 snapshot.characters[0] != 'A' ||
@@ -205,7 +206,7 @@ static lib_bool default_firmware_initializes_video_modes(x86_nxvm_machine *machi
         if (x86_core_machine_memory_write(core, 0xa0000u, &(lib_u8){0x80u}, 1u) !=
                 LIB_STATUS_OK || x86_core_machine_memory_write(core,
                 0xa0000u + modes[index].width / 8u, &(lib_u8){0x40u}, 1u) != LIB_STATUS_OK ||
-            x86_nxvm_board_capture_display_snapshot(machine->board, &snapshot) != LIB_STATUS_OK ||
+            x86_nxvm_board_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
             snapshot.kind != modes[index].kind || snapshot.pixel_width != modes[index].width ||
             snapshot.pixel_height != modes[index].height || snapshot.pixels[0] != 15u ||
             snapshot.pixels[modes[index].width + 1u] != 15u ||
@@ -223,14 +224,12 @@ lib_i32 main(void)
     x86_nxvm_machine *machine = LIB_NULL;
     lib_bool passed;
 
-    if (vm_test_machine_create_from_assets(VM_MACHINE_PROFILE_DEFAULT_PC_AT,
-            &config, &vm_app_firmware, &machine) != LIB_STATUS_OK ||
+    if (vm_test_machine_create_from_assets(&config, &vm_app_firmware, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL) {
         x86_nxvm_machine_destroy(machine);
         return 1;
     }
     passed = default_firmware_initializes_text_cursor(machine) &&
         default_firmware_initializes_video_modes(machine);
-    x86_nxvm_machine_destroy(machine);
-    return passed ? 0 : 1;
+    return x86_nxvm_machine_destroy(machine) != LIB_STATUS_OK || !passed;
 }

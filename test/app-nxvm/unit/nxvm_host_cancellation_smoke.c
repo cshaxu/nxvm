@@ -3,9 +3,7 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "x86-nxvm/machine/machine_interface.h"
 #include "../support/rom/session_assets.h"
-#include "x86-nxvm/machine/machine_private.h"
 
 #define VM_HOST_CANCELLATION_F9_SCAN_CODE 0x43u
 #define VM_HOST_CANCELLATION_F9_VIRTUAL_KEY 0x78u
@@ -21,7 +19,7 @@ lib_i32 main(void)
     event.data.key.virtual_key = VM_HOST_CANCELLATION_F9_VIRTUAL_KEY;
     event.data.key.pressed = LIB_TRUE;
     if (vm_test_submit_host_input(session, &event) != LIB_STATUS_OK) goto fail;
-    x86_nxvm_machine_destroy(session);
+    if (x86_nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
     printf("HOST-CANCELLATION:OK\n");
     return 0;
 
