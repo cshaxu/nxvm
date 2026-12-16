@@ -1,0 +1,2937 @@
+{
+  "scope": "Includes from non-frozen C/H, frozen owners as terminals. Configured test links and product link inputs are distinct from actual extracted archive members. Product SHA and WHP import checked against delivery. Reverse callbacks require manual review.",
+  "source": {
+    "counts": {
+      "test/x86-nxvm": 327,
+      "src/app-runos": 4,
+      "test/app-runos": 1,
+      "src/app-my5160": 9,
+      "src/app-my5170": 8,
+      "src/app-mydeskpro386": 19,
+      "src/app-mynes": 36,
+      "src/app-myob300": 18,
+      "src/app-mypc110": 41,
+      "src/app-myraidenii": 37,
+      "src/app-nxvm": 30,
+      "src/emulator": 28,
+      "src/lib": 128,
+      "src/x86-core-base": 43,
+      "src/x86-core-soft": 24,
+      "src/x86-core-whp": 8,
+      "src/x86-debug": 15,
+      "src/x86-ibmpc": 13,
+      "src/x86-nxvm": 167,
+      "test/root": 11,
+      "test/app-my5160": 3,
+      "test/app-my5170": 9,
+      "test/app-mydeskpro386": 39,
+      "test/app-mynes": 68,
+      "test/app-myob300": 4,
+      "test/app-mypc110": 18,
+      "test/app-myraidenii": 22,
+      "test/app-nxvm": 72,
+      "test/emulator": 23,
+      "test/lib": 79,
+      "test/setup": 2,
+      "test/tools": 13,
+      "test/x86-core-base": 10,
+      "test/x86-core-soft": 209,
+      "test/x86-core-whp": 10,
+      "test/x86-debug": 9,
+      "test/x86-ibmpc": 7
+    },
+    "nonfrozen_ch": 1138,
+    "source_sha256": "ea91f3609bf0afdcec26821f0460bd6e3adf7eee4edf65bfe85b8b5c4d5dab41",
+    "receipts": {
+      "edges": {
+        "count": 3998,
+        "sha256": "bc61210daeff14559e9e4c9cd12f958469a7db2d66bce9b5f05bef3388788f15"
+      },
+      "bindings": {
+        "count": 2943,
+        "sha256": "61cb4aa4ae9f7bb81c77fe94e65b67f9dec9e5f152ef2b1205ed118833f3fc84"
+      },
+      "attention": {
+        "count": 9,
+        "sha256": "1cf962ea36e95864bec7bea399d914a2dba706d55f0f2fe2097eba8841d802fc"
+      }
+    },
+    "hosts": {
+      "<winhvplatform.h>": 6,
+      "<winhvemulation.h>": 1,
+      "<ctype.h>": 11,
+      "<stdio.h>": 48,
+      "<windows.h>": 23,
+      "<stdlib.h>": 2,
+      "<wchar.h>": 2,
+      "<tlhelp32.h>": 1,
+      "<psapi.h>": 1,
+      "VM_PRODUCT_BINDING_HEADER": 2,
+      "<winerror.h>": 1
+    },
+    "packages": {
+      "test/x86-nxvm -> src/lib": 436,
+      "test/x86-nxvm -> src/x86-nxvm": 467,
+      "src/app-my5160 -> src/lib": 2,
+      "src/app-my5160 -> src/x86-nxvm": 10,
+      "src/app-my5160 -> src/x86-core-base": 1,
+      "src/app-my5170 -> src/x86-nxvm": 6,
+      "src/app-mydeskpro386 -> src/lib": 9,
+      "src/app-mydeskpro386 -> src/x86-core-base": 3,
+      "src/app-mydeskpro386 -> src/x86-nxvm": 20,
+      "src/app-mynes -> src/lib": 19,
+      "src/app-mynes -> src/emulator": 10,
+      "src/app-myob300 -> src/x86-nxvm": 9,
+      "src/app-myob300 -> src/lib": 8,
+      "src/app-myob300 -> src/x86-core-base": 9,
+      "src/app-mypc110 -> src/x86-nxvm": 22,
+      "src/app-mypc110 -> src/lib": 10,
+      "src/app-mypc110 -> src/x86-core-base": 14,
+      "src/app-mypc110 -> src/x86-ibmpc": 1,
+      "src/app-myraidenii -> src/lib": 27,
+      "src/app-myraidenii -> src/x86-core-base": 3,
+      "src/app-myraidenii -> src/emulator": 4,
+      "src/app-nxvm -> src/lib": 3,
+      "src/app-nxvm -> src/x86-debug": 1,
+      "src/app-nxvm -> src/x86-nxvm": 7,
+      "src/x86-core-base -> src/lib": 22,
+      "src/x86-core-soft -> src/lib": 13,
+      "src/x86-core-soft -> src/x86-core-base": 4,
+      "src/x86-core-whp -> src/x86-core-base": 7,
+      "src/x86-core-whp -> src/lib": 4,
+      "src/x86-nxvm -> src/x86-core-base": 38,
+      "src/x86-nxvm -> src/lib": 111,
+      "src/x86-nxvm -> src/x86-debug": 2,
+      "src/x86-nxvm -> src/emulator": 4,
+      "src/x86-nxvm -> src/x86-ibmpc": 2,
+      "test/app-my5160 -> src/app-my5160": 3,
+      "test/app-my5160 -> test/x86-nxvm": 4,
+      "test/app-my5160 -> src/x86-nxvm": 2,
+      "test/app-my5160 -> src/lib": 2,
+      "test/app-my5160 -> src/x86-debug": 1,
+      "test/app-my5170 -> src/lib": 11,
+      "test/app-my5170 -> test/setup": 1,
+      "test/app-my5170 -> src/app-my5170": 6,
+      "test/app-my5170 -> src/x86-nxvm": 10,
+      "test/app-my5170 -> test/x86-nxvm": 17,
+      "test/app-my5170 -> src/x86-core-base": 1,
+      "test/app-mydeskpro386 -> test/x86-nxvm": 70,
+      "test/app-mydeskpro386 -> src/x86-nxvm": 58,
+      "test/app-mydeskpro386 -> src/lib": 58,
+      "test/app-mydeskpro386 -> src/x86-core-base": 17,
+      "test/app-mydeskpro386 -> test/setup": 1,
+      "test/app-mydeskpro386 -> src/app-mydeskpro386": 22,
+      "test/app-mydeskpro386 -> src/x86-core-soft": 1,
+      "test/app-mynes -> src/app-mynes": 88,
+      "test/app-mynes -> src/lib": 99,
+      "test/app-mynes -> src/emulator": 16,
+      "test/app-myob300 -> src/lib": 5,
+      "test/app-myob300 -> src/app-myob300": 3,
+      "test/app-myob300 -> src/x86-core-base": 2,
+      "test/app-myob300 -> src/x86-debug": 1,
+      "test/app-myob300 -> src/x86-nxvm": 1,
+      "test/app-mypc110 -> src/lib": 17,
+      "test/app-mypc110 -> test/setup": 1,
+      "test/app-mypc110 -> src/x86-nxvm": 6,
+      "test/app-mypc110 -> src/app-mypc110": 37,
+      "test/app-mypc110 -> src/x86-core-base": 14,
+      "test/app-mypc110 -> src/x86-ibmpc": 1,
+      "test/app-mypc110 -> src/x86-debug": 2,
+      "test/app-mypc110 -> test/x86-nxvm": 1,
+      "test/app-myraidenii -> src/lib": 21,
+      "test/app-myraidenii -> test/setup": 1,
+      "test/app-myraidenii -> src/app-myraidenii": 25,
+      "test/app-myraidenii -> src/x86-core-base": 2,
+      "test/app-myraidenii -> src/emulator": 2,
+      "test/app-nxvm -> test/x86-nxvm": 110,
+      "test/app-nxvm -> src/x86-nxvm": 81,
+      "test/app-nxvm -> src/lib": 70,
+      "test/app-nxvm -> src/x86-core-base": 40,
+      "test/app-nxvm -> src/emulator": 3,
+      "test/app-nxvm -> test/setup": 1,
+      "test/app-nxvm -> src/x86-debug": 4,
+      "test/app-nxvm -> src/app-nxvm": 11,
+      "test/setup -> src/lib": 2,
+      "test/tools -> src/lib": 1,
+      "test/x86-core-base -> src/x86-core-base": 9,
+      "test/x86-core-base -> src/lib": 6,
+      "test/x86-core-soft -> src/x86-core-soft": 64,
+      "test/x86-core-soft -> src/lib": 250,
+      "test/x86-core-soft -> src/x86-core-base": 86,
+      "test/x86-core-whp -> src/lib": 14,
+      "test/x86-core-whp -> src/x86-core-base": 18,
+      "test/x86-nxvm -> src/x86-core-base": 118,
+      "test/x86-nxvm -> src/x86-core-soft": 2,
+      "test/x86-nxvm -> test/setup": 1,
+      "test/x86-nxvm -> src/x86-debug": 2
+    },
+    "reach": {
+      "test/x86-nxvm": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm",
+        "test/setup"
+      ],
+      "src/app-my5160": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "src/app-my5170": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "src/app-mydeskpro386": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "src/app-mynes": [
+        "src/emulator",
+        "src/lib"
+      ],
+      "src/app-myob300": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "src/app-mypc110": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "src/app-myraidenii": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base"
+      ],
+      "src/app-nxvm": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "src/x86-core-base": [
+        "src/lib"
+      ],
+      "src/x86-core-soft": [
+        "src/lib",
+        "src/x86-core-base"
+      ],
+      "src/x86-core-whp": [
+        "src/lib",
+        "src/x86-core-base"
+      ],
+      "src/x86-nxvm": [
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc"
+      ],
+      "test/app-my5160": [
+        "src/app-my5160",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm",
+        "test/setup",
+        "test/x86-nxvm"
+      ],
+      "test/app-my5170": [
+        "src/app-my5170",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm",
+        "test/setup",
+        "test/x86-nxvm"
+      ],
+      "test/app-mydeskpro386": [
+        "src/app-mydeskpro386",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm",
+        "test/setup",
+        "test/x86-nxvm"
+      ],
+      "test/app-mynes": [
+        "src/app-mynes",
+        "src/emulator",
+        "src/lib"
+      ],
+      "test/app-myob300": [
+        "src/app-myob300",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "test/app-mypc110": [
+        "src/app-mypc110",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm",
+        "test/setup",
+        "test/x86-nxvm"
+      ],
+      "test/app-myraidenii": [
+        "src/app-myraidenii",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "test/setup"
+      ],
+      "test/app-nxvm": [
+        "src/app-nxvm",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm",
+        "test/setup",
+        "test/x86-nxvm"
+      ],
+      "test/setup": [
+        "src/lib"
+      ],
+      "test/tools": [
+        "src/lib"
+      ],
+      "test/x86-core-base": [
+        "src/lib",
+        "src/x86-core-base"
+      ],
+      "test/x86-core-soft": [
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft"
+      ],
+      "test/x86-core-whp": [
+        "src/lib",
+        "src/x86-core-base"
+      ]
+    },
+    "cycles": [],
+    "modules": {
+      "test/x86-nxvm/chips/support -> src/lib/types": 2,
+      "test/x86-nxvm/chips/support -> src/x86-nxvm/chips/keyboard": 1,
+      "test/x86-nxvm/machine -> src/x86-nxvm/machine": 75,
+      "test/x86-nxvm/machine -> src/lib/base": 2,
+      "src/app-my5160 -> src/lib/types": 2,
+      "src/app-my5160 -> src/x86-nxvm/board-base": 5,
+      "src/app-my5160 -> src/x86-nxvm/machine": 3,
+      "src/app-my5160 -> src/x86-core-base/machine": 1,
+      "src/app-my5160 -> src/x86-nxvm/product": 2,
+      "src/app-my5170 -> src/x86-nxvm/board-base": 1,
+      "src/app-my5170 -> src/x86-nxvm/machine": 3,
+      "src/app-my5170 -> src/x86-nxvm/product": 2,
+      "src/app-mydeskpro386 -> src/lib/types": 9,
+      "src/app-mydeskpro386 -> src/x86-core-base/machine": 3,
+      "src/app-mydeskpro386 -> src/x86-nxvm/board-base": 13,
+      "src/app-mydeskpro386 -> src/x86-nxvm/chips/pit825x": 1,
+      "src/app-mydeskpro386 -> src/x86-nxvm/board-at": 1,
+      "src/app-mydeskpro386 -> src/x86-nxvm/machine": 3,
+      "src/app-mydeskpro386 -> src/x86-nxvm/product": 2,
+      "src/app-mynes/core -> src/lib/types": 5,
+      "src/app-mynes/machine -> src/app-mynes/core": 3,
+      "src/app-mynes/machine -> src/lib/types": 1,
+      "src/app-mynes/machine -> src/lib/base": 2,
+      "src/app-mynes/machine -> src/lib/audio": 1,
+      "src/app-mynes/machine -> src/emulator/machine": 1,
+      "src/app-mynes/machine -> src/lib/storage": 1,
+      "src/app-mynes/product -> src/app-mynes/machine": 2,
+      "src/app-mynes/product -> src/app-mynes/core": 1,
+      "src/app-mynes/product -> src/emulator/product": 4,
+      "src/app-mynes/product -> src/lib/types": 4,
+      "src/app-mynes/product -> src/lib/storage": 3,
+      "src/app-mynes/product -> src/emulator/session": 3,
+      "src/app-mynes/product -> src/emulator/machine": 1,
+      "src/app-mynes/product -> src/emulator/ui": 1,
+      "src/app-mynes/product -> src/lib/kvm-base": 1,
+      "src/app-mynes/product -> src/lib/base": 1,
+      "src/app-myob300 -> src/x86-nxvm/product": 2,
+      "src/app-myob300 -> src/lib/storage": 2,
+      "src/app-myob300 -> src/lib/types": 4,
+      "src/app-myob300 -> src/x86-core-base/machine": 9,
+      "src/app-myob300 -> src/lib/kvm-base": 1,
+      "src/app-myob300 -> src/x86-nxvm/board-base": 3,
+      "src/app-myob300 -> src/x86-nxvm/chips/ct-vga": 1,
+      "src/app-myob300 -> src/x86-nxvm/machine": 3,
+      "src/app-myob300 -> src/lib/base": 1,
+      "src/app-mypc110 -> src/x86-nxvm/product": 4,
+      "src/app-mypc110 -> src/lib/audio": 1,
+      "src/app-mypc110 -> src/lib/storage": 3,
+      "src/app-mypc110 -> src/x86-nxvm/machine": 5,
+      "src/app-mypc110 -> src/x86-core-base/machine": 14,
+      "src/app-mypc110 -> src/lib/types": 6,
+      "src/app-mypc110 -> src/x86-nxvm/chips/vl82c420": 3,
+      "src/app-mypc110 -> src/x86-nxvm/chips/ct-vga": 1,
+      "src/app-mypc110 -> src/x86-nxvm/board-base": 7,
+      "src/app-mypc110 -> src/x86-nxvm/chips/rb5c396": 1,
+      "src/app-mypc110 -> src/x86-nxvm/chips/uart16550": 1,
+      "src/app-mypc110 -> src/x86-ibmpc/product": 1,
+      "src/app-myraidenii/core -> src/lib/types": 11,
+      "src/app-myraidenii/core -> src/x86-core-base/machine": 3,
+      "src/app-myraidenii/machine -> src/lib/audio": 2,
+      "src/app-myraidenii/machine -> src/lib/types": 3,
+      "src/app-myraidenii/machine -> src/app-myraidenii/core": 4,
+      "src/app-myraidenii/machine -> src/lib/storage": 1,
+      "src/app-myraidenii/machine -> src/lib/base": 2,
+      "src/app-myraidenii/machine -> src/emulator/machine": 1,
+      "src/app-myraidenii/product -> src/emulator/product": 2,
+      "src/app-myraidenii/product -> src/lib/kvm-base": 1,
+      "src/app-myraidenii/product -> src/lib/audio": 1,
+      "src/app-myraidenii/product -> src/app-myraidenii/core": 2,
+      "src/app-myraidenii/product -> src/app-myraidenii/machine": 3,
+      "src/app-myraidenii/product -> src/lib/types": 4,
+      "src/app-myraidenii/product -> src/lib/base": 1,
+      "src/app-myraidenii/product -> src/lib/storage": 1,
+      "src/app-myraidenii/product -> src/emulator/session": 1,
+      "src/app-nxvm/firmware -> src/lib/types": 2,
+      "src/app-nxvm/firmware -> src/lib/storage": 1,
+      "src/app-nxvm/firmware -> src/x86-debug/xasm32": 1,
+      "src/app-nxvm -> src/x86-nxvm/product": 3,
+      "src/app-nxvm -> src/x86-nxvm/board-base": 1,
+      "src/app-nxvm -> src/x86-nxvm/machine": 3,
+      "src/x86-core-base/machine -> src/lib/types": 19,
+      "src/x86-core-base/machine -> src/x86-core-base": 6,
+      "src/x86-core-base -> src/lib/types": 3,
+      "src/x86-core-soft/cpu -> src/lib/types": 7,
+      "src/x86-core-soft/cpu -> src/x86-core-soft/fpu": 3,
+      "src/x86-core-soft/cpu -> src/x86-core-base": 2,
+      "src/x86-core-soft/fpu -> src/lib/types": 2,
+      "src/x86-core-soft/fpu -> src/x86-core-base": 1,
+      "src/x86-core-soft/machine -> src/lib/types": 4,
+      "src/x86-core-soft/machine -> src/x86-core-soft/cpu": 3,
+      "src/x86-core-soft/machine -> src/x86-core-soft/fpu": 1,
+      "src/x86-core-soft/machine -> src/x86-core-base/machine": 1,
+      "src/x86-core-whp -> src/x86-core-base/machine": 5,
+      "src/x86-core-whp -> src/lib/types": 4,
+      "src/x86-core-whp -> src/x86-core-base": 2,
+      "src/x86-nxvm/board-at -> src/x86-nxvm/chips/ps2mouse": 1,
+      "src/x86-nxvm/board-at -> src/x86-nxvm/chips/keyboard": 1,
+      "src/x86-nxvm/board-at -> src/x86-nxvm/chips/kbc8042": 2,
+      "src/x86-nxvm/board-at -> src/x86-core-base/machine": 5,
+      "src/x86-nxvm/board-at -> src/lib/types": 2,
+      "src/x86-nxvm/board-at -> src/x86-nxvm/chips/pit825x": 1,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/board-at": 7,
+      "src/x86-nxvm/board-base -> src/lib/types": 24,
+      "src/x86-nxvm/board-base -> src/x86-core-base/machine": 20,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/pit825x": 3,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/fdc8272": 2,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/video": 3,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/dma8237": 1,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/hdc": 1,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/board-xt": 2,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/rtc146818": 1,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/xtkeyboard": 1,
+      "src/x86-nxvm/board-base -> src/x86-nxvm/chips/pic8259": 2,
+      "src/x86-nxvm/board-xt -> src/lib/types": 3,
+      "src/x86-nxvm/board-xt -> src/x86-core-base/machine": 2,
+      "src/x86-nxvm/board-xt -> src/x86-nxvm/chips/ppi8255": 1,
+      "src/x86-nxvm/chips/ct-vga -> src/lib/types": 1,
+      "src/x86-nxvm/chips/ct-vga -> src/x86-nxvm/chips/video": 1,
+      "src/x86-nxvm/chips/dma8237 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/fdc8272 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/hdc -> src/lib/types": 1,
+      "src/x86-nxvm/chips/kbc8042 -> src/x86-nxvm/chips/keyboard": 2,
+      "src/x86-nxvm/chips/kbc8042 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/keyboard -> src/lib/types": 1,
+      "src/x86-nxvm/chips/pic8259 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/pit825x -> src/lib/types": 3,
+      "src/x86-nxvm/chips/ppi8255 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/ps2mouse -> src/lib/types": 1,
+      "src/x86-nxvm/chips/rb5c396 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/rtc146818 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/uart16550 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/video -> src/lib/types": 1,
+      "src/x86-nxvm/chips/vl82c420 -> src/lib/types": 1,
+      "src/x86-nxvm/chips/xtkeyboard -> src/lib/types": 1,
+      "src/x86-nxvm/machine -> src/lib/types": 36,
+      "src/x86-nxvm/machine -> src/lib/storage": 6,
+      "src/x86-nxvm/machine -> src/lib/kvm-base": 2,
+      "src/x86-nxvm/machine -> src/x86-nxvm/board-base": 19,
+      "src/x86-nxvm/machine -> src/x86-core-base/machine": 11,
+      "src/x86-nxvm/machine -> src/x86-debug/product": 2,
+      "src/x86-nxvm/machine -> src/emulator/machine": 3,
+      "src/x86-nxvm/machine -> src/lib/base": 6,
+      "src/x86-nxvm/machine -> src/lib/kvm-window": 1,
+      "src/x86-nxvm/machine -> src/lib/kvm-console": 1,
+      "src/x86-nxvm/machine -> src/x86-nxvm/chips/video": 1,
+      "src/x86-nxvm/product -> src/lib/types": 9,
+      "src/x86-nxvm/product -> src/x86-nxvm/machine": 5,
+      "src/x86-nxvm/product -> src/x86-ibmpc/product": 2,
+      "src/x86-nxvm/product -> src/lib/storage": 2,
+      "src/x86-nxvm/product -> src/emulator/product": 1,
+      "src/x86-nxvm/product -> src/lib/base": 1,
+      "test/app-my5160/unit -> src/app-my5160": 3,
+      "test/app-my5160/unit -> test/x86-nxvm/machine": 1,
+      "test/app-my5160/unit -> src/x86-nxvm/machine": 1,
+      "test/app-my5160/unit -> src/lib/types": 2,
+      "test/app-my5160/unit -> test/x86-nxvm/board-base": 3,
+      "test/app-my5160/unit -> src/x86-nxvm/board-base": 1,
+      "test/app-my5160/unit -> src/x86-debug/product": 1,
+      "test/app-my5170/integration -> src/lib/types": 2,
+      "test/app-my5170/integration -> test/setup": 1,
+      "test/app-my5170/support -> src/app-my5170": 1,
+      "test/app-my5170/support -> src/x86-nxvm/board-base": 1,
+      "test/app-my5170/support -> src/x86-nxvm/machine": 1,
+      "test/app-my5170/unit -> src/x86-nxvm/machine": 4,
+      "test/app-my5170/unit -> src/lib/types": 9,
+      "test/app-my5170/unit -> test/x86-nxvm/board-base": 11,
+      "test/app-my5170/unit -> src/x86-nxvm/board-base": 4,
+      "test/app-my5170/unit -> test/x86-nxvm/machine": 5,
+      "test/app-my5170/unit -> src/app-my5170": 5,
+      "test/app-my5170/unit -> test/app-my5170/support": 4,
+      "test/app-my5170/unit -> src/x86-core-base/machine": 1,
+      "test/app-my5170/unit -> test/x86-nxvm/support": 1,
+      "test/app-mydeskpro386/diagnostic -> test/x86-nxvm/machine": 3,
+      "test/app-mydeskpro386/diagnostic -> src/x86-nxvm/machine": 2,
+      "test/app-mydeskpro386/diagnostic -> test/app-mydeskpro386/support": 2,
+      "test/app-mydeskpro386/diagnostic -> test/x86-nxvm/board-base": 4,
+      "test/app-mydeskpro386/diagnostic -> src/lib/types": 2,
+      "test/app-mydeskpro386/diagnostic -> src/x86-core-base/machine": 7,
+      "test/app-mydeskpro386/diagnostic -> src/x86-nxvm/board-base": 1,
+      "test/app-mydeskpro386/diagnostic -> test/x86-nxvm/setup": 2,
+      "test/app-mydeskpro386/integration -> src/lib/types": 2,
+      "test/app-mydeskpro386/integration -> src/lib/base": 1,
+      "test/app-mydeskpro386/integration -> test/x86-nxvm/setup": 1,
+      "test/app-mydeskpro386/integration -> test/setup": 1,
+      "test/app-mydeskpro386/support -> src/app-mydeskpro386": 6,
+      "test/app-mydeskpro386/support -> src/x86-nxvm/board-base": 2,
+      "test/app-mydeskpro386/support -> src/lib/types": 1,
+      "test/app-mydeskpro386/support -> src/x86-nxvm/chips/rtc146818": 1,
+      "test/app-mydeskpro386/support -> src/x86-nxvm/machine": 2,
+      "test/app-mydeskpro386/support -> test/x86-nxvm/machine": 1,
+      "test/app-mydeskpro386/unit -> src/lib/types": 52,
+      "test/app-mydeskpro386/unit -> src/x86-core-base/machine": 10,
+      "test/app-mydeskpro386/unit -> src/app-mydeskpro386": 16,
+      "test/app-mydeskpro386/unit -> test/app-mydeskpro386/support": 34,
+      "test/app-mydeskpro386/unit -> test/x86-nxvm/board-base": 34,
+      "test/app-mydeskpro386/unit -> src/x86-nxvm/board-base": 23,
+      "test/app-mydeskpro386/unit -> src/x86-core-soft/cpu": 1,
+      "test/app-mydeskpro386/unit -> test/x86-nxvm/machine": 23,
+      "test/app-mydeskpro386/unit -> src/x86-nxvm/machine": 25,
+      "test/app-mydeskpro386/unit -> test/x86-nxvm/support": 2,
+      "test/app-mydeskpro386/unit -> src/x86-nxvm/chips/rtc146818": 1,
+      "test/app-mydeskpro386/unit -> src/x86-nxvm/board-at": 1,
+      "test/app-mynes/diagnostic -> src/app-mynes/machine": 3,
+      "test/app-mynes/diagnostic -> src/app-mynes/core": 4,
+      "test/app-mynes/diagnostic -> src/lib/kvm-base": 1,
+      "test/app-mynes/diagnostic -> src/lib/types": 5,
+      "test/app-mynes/diagnostic -> src/lib/kvm-console": 2,
+      "test/app-mynes/diagnostic -> src/lib/storage": 2,
+      "test/app-mynes/diagnostic -> src/lib/base": 1,
+      "test/app-mynes/integration -> src/lib/types": 13,
+      "test/app-mynes/integration -> src/app-mynes/product": 5,
+      "test/app-mynes/integration -> src/emulator/machine": 8,
+      "test/app-mynes/integration -> src/app-mynes/machine": 11,
+      "test/app-mynes/integration -> src/lib/base": 6,
+      "test/app-mynes/integration -> src/lib/storage": 12,
+      "test/app-mynes/integration -> src/emulator/session": 3,
+      "test/app-mynes/integration -> src/app-mynes/core": 2,
+      "test/app-mynes/integration -> src/lib/kvm-console": 3,
+      "test/app-mynes/integration -> src/emulator/ui": 2,
+      "test/app-mynes/unit -> src/lib/types": 46,
+      "test/app-mynes/unit -> src/app-mynes/core": 52,
+      "test/app-mynes/unit -> src/app-mynes/machine": 7,
+      "test/app-mynes/unit -> src/lib/kvm-console": 1,
+      "test/app-mynes/unit -> src/lib/kvm-window": 1,
+      "test/app-mynes/unit -> src/lib/storage": 4,
+      "test/app-mynes/unit -> src/lib/base": 2,
+      "test/app-mynes/unit -> src/emulator/machine": 1,
+      "test/app-mynes/unit -> src/emulator/product": 1,
+      "test/app-mynes/unit -> src/emulator/session": 1,
+      "test/app-mynes/unit -> src/app-mynes/product": 4,
+      "test/app-myob300/integration -> src/lib/types": 2,
+      "test/app-myob300/unit -> src/app-myob300": 3,
+      "test/app-myob300/unit -> src/lib/base": 1,
+      "test/app-myob300/unit -> src/lib/types": 2,
+      "test/app-myob300/unit -> src/x86-core-base/machine": 2,
+      "test/app-myob300/unit -> src/x86-debug/product": 1,
+      "test/app-myob300/unit -> src/x86-nxvm/machine": 1,
+      "test/app-mypc110/integration -> src/lib/storage": 2,
+      "test/app-mypc110/integration -> src/lib/types": 7,
+      "test/app-mypc110/integration -> test/setup": 1,
+      "test/app-mypc110/integration -> src/x86-nxvm/machine": 1,
+      "test/app-mypc110/integration -> src/app-mypc110": 17,
+      "test/app-mypc110/integration -> src/x86-core-base/machine": 6,
+      "test/app-mypc110/integration -> src/x86-ibmpc/product": 1,
+      "test/app-mypc110/integration -> src/lib/base": 2,
+      "test/app-mypc110/integration -> src/x86-debug/product": 1,
+      "test/app-mypc110/integration -> src/x86-nxvm/product": 2,
+      "test/app-mypc110/integration -> src/x86-nxvm/chips/ct-vga": 1,
+      "test/app-mypc110/integration -> test/x86-nxvm/machine": 1,
+      "test/app-mypc110/unit -> src/app-mypc110": 20,
+      "test/app-mypc110/unit -> src/x86-core-base/machine": 8,
+      "test/app-mypc110/unit -> src/lib/base": 1,
+      "test/app-mypc110/unit -> src/lib/storage": 1,
+      "test/app-mypc110/unit -> src/lib/types": 2,
+      "test/app-mypc110/unit -> src/lib/kvm-console": 1,
+      "test/app-mypc110/unit -> src/lib/kvm-window": 1,
+      "test/app-mypc110/unit -> src/x86-nxvm/machine": 1,
+      "test/app-mypc110/unit -> src/x86-nxvm/chips/ct-vga": 1,
+      "test/app-mypc110/unit -> src/x86-debug/product": 1,
+      "test/app-myraidenii/integration -> src/lib/types": 3,
+      "test/app-myraidenii/integration -> test/setup": 1,
+      "test/app-myraidenii/integration -> src/lib/base": 1,
+      "test/app-myraidenii/integration -> src/app-myraidenii/core": 1,
+      "test/app-myraidenii/integration -> src/lib/audio": 1,
+      "test/app-myraidenii/integration -> src/app-myraidenii/machine": 2,
+      "test/app-myraidenii/integration -> src/x86-core-base/machine": 1,
+      "test/app-myraidenii/unit -> src/app-myraidenii/core": 12,
+      "test/app-myraidenii/unit -> src/lib/types": 10,
+      "test/app-myraidenii/unit -> src/x86-core-base/machine": 1,
+      "test/app-myraidenii/unit -> src/app-myraidenii/machine": 7,
+      "test/app-myraidenii/unit -> src/lib/storage": 2,
+      "test/app-myraidenii/unit -> src/lib/audio": 2,
+      "test/app-myraidenii/unit -> src/lib/base": 2,
+      "test/app-myraidenii/unit -> src/emulator/product": 2,
+      "test/app-myraidenii/unit -> src/app-myraidenii/product": 3,
+      "test/app-nxvm/diagnostic -> test/x86-nxvm/machine": 7,
+      "test/app-nxvm/diagnostic -> src/x86-nxvm/machine": 5,
+      "test/app-nxvm/diagnostic -> src/x86-nxvm/board-base": 1,
+      "test/app-nxvm/diagnostic -> src/lib/types": 10,
+      "test/app-nxvm/diagnostic -> test/x86-nxvm/setup": 4,
+      "test/app-nxvm/diagnostic -> src/lib/kvm-window": 2,
+      "test/app-nxvm/diagnostic -> src/x86-core-base/machine": 7,
+      "test/app-nxvm/diagnostic -> src/emulator/machine": 1,
+      "test/app-nxvm/diagnostic -> test/setup": 1,
+      "test/app-nxvm/diagnostic -> test/app-nxvm/support": 1,
+      "test/app-nxvm/diagnostic -> test/x86-nxvm/board-base": 2,
+      "test/app-nxvm/integration -> src/x86-nxvm/machine": 23,
+      "test/app-nxvm/integration -> test/x86-nxvm/machine": 25,
+      "test/app-nxvm/integration -> src/lib/types": 21,
+      "test/app-nxvm/integration -> src/x86-nxvm/board-base": 9,
+      "test/app-nxvm/integration -> test/x86-nxvm/setup": 21,
+      "test/app-nxvm/integration -> src/x86-debug/product": 4,
+      "test/app-nxvm/integration -> src/emulator/machine": 2,
+      "test/app-nxvm/integration -> src/lib/base": 2,
+      "test/app-nxvm/integration -> src/app-nxvm": 1,
+      "test/app-nxvm/integration -> src/x86-core-base/machine": 13,
+      "test/app-nxvm/integration -> src/x86-core-base": 1,
+      "test/app-nxvm/integration -> src/x86-nxvm/chips/hdc": 1,
+      "test/app-nxvm/integration -> test/x86-nxvm/board-base": 2,
+      "test/app-nxvm/support -> src/app-nxvm": 1,
+      "test/app-nxvm/support -> src/x86-nxvm/machine": 1,
+      "test/app-nxvm/support -> src/x86-nxvm/board-base": 1,
+      "test/app-nxvm/unit -> test/app-nxvm/support": 34,
+      "test/app-nxvm/unit -> src/app-nxvm": 9,
+      "test/app-nxvm/unit -> src/x86-nxvm/machine": 26,
+      "test/app-nxvm/unit -> src/x86-nxvm/board-base": 13,
+      "test/app-nxvm/unit -> src/lib/types": 33,
+      "test/app-nxvm/unit -> test/x86-nxvm/machine": 32,
+      "test/app-nxvm/unit -> src/x86-core-base/machine": 19,
+      "test/app-nxvm/unit -> test/x86-nxvm/board-base": 16,
+      "test/app-nxvm/unit -> src/x86-nxvm/chips/rtc146818": 1,
+      "test/app-nxvm/unit -> test/x86-nxvm/support": 1,
+      "test/app-nxvm/unit -> src/lib/storage": 2,
+      "test/setup -> src/lib/types": 2,
+      "test/tools/build_fixture -> src/lib/types": 1,
+      "test/x86-core-base/machine -> src/x86-core-base/machine": 8,
+      "test/x86-core-base/machine -> src/lib/types": 5,
+      "test/x86-core-base -> src/lib/types": 1,
+      "test/x86-core-base -> src/x86-core-base/machine": 1,
+      "test/x86-core-soft/cpu -> src/x86-core-soft/cpu": 28,
+      "test/x86-core-soft/cpu -> src/lib/types": 146,
+      "test/x86-core-soft/fpu -> src/x86-core-soft/fpu": 1,
+      "test/x86-core-soft/machine -> src/lib/types": 104,
+      "test/x86-core-soft/machine -> src/x86-core-base/machine": 86,
+      "test/x86-core-soft/machine -> src/x86-core-soft/machine": 29,
+      "test/x86-core-soft/machine -> src/x86-core-soft/cpu": 5,
+      "test/x86-core-soft/machine -> src/x86-core-soft/fpu": 1,
+      "test/x86-core-whp/integration -> src/lib/types": 12,
+      "test/x86-core-whp/integration -> src/x86-core-base": 4,
+      "test/x86-core-whp/integration -> src/x86-core-base/machine": 14,
+      "test/x86-core-whp/integration -> src/lib/base": 2,
+      "test/x86-nxvm/board-at -> src/lib/types": 5,
+      "test/x86-nxvm/board-at -> src/x86-nxvm/board-at": 12,
+      "test/x86-nxvm/board-at -> src/x86-core-base/machine": 6,
+      "test/x86-nxvm/board-at -> src/x86-nxvm/chips/keyboard": 1,
+      "test/x86-nxvm/board-base -> src/x86-nxvm/board-base": 299,
+      "test/x86-nxvm/board-base -> src/lib/types": 317,
+      "test/x86-nxvm/board-base -> src/x86-core-base/machine": 101,
+      "test/x86-nxvm/board-base -> src/x86-nxvm/machine": 1,
+      "test/x86-nxvm/board-base -> test/x86-nxvm/board-at": 9,
+      "test/x86-nxvm/board-base -> src/x86-nxvm/chips/rtc146818": 4,
+      "test/x86-nxvm/board-base -> test/x86-nxvm/board-xt": 2,
+      "test/x86-nxvm/board-base -> src/x86-core-soft/cpu": 2,
+      "test/x86-nxvm/board-base -> src/x86-nxvm/board-at": 1,
+      "test/x86-nxvm/board-base -> src/x86-nxvm/chips/fdc8272": 2,
+      "test/x86-nxvm/board-base -> src/x86-nxvm/chips/hdc": 2,
+      "test/x86-nxvm/board-base -> test/x86-nxvm/chips/video": 1,
+      "test/x86-nxvm/board-base -> src/x86-nxvm/chips/ppi8255": 1,
+      "test/x86-nxvm/board-xt -> src/x86-nxvm/board-xt": 5,
+      "test/x86-nxvm/board-xt -> src/x86-core-base/machine": 1,
+      "test/x86-nxvm/board-xt -> src/lib/types": 1,
+      "test/x86-nxvm/board-xt -> src/x86-nxvm/chips/ppi8255": 1,
+      "test/x86-nxvm/chips/ct-vga -> src/x86-nxvm/chips/ct-vga": 1,
+      "test/x86-nxvm/chips/ct-vga -> src/lib/types": 1,
+      "test/x86-nxvm/chips/dma8237 -> src/x86-nxvm/chips/dma8237": 1,
+      "test/x86-nxvm/chips/fdc8272 -> test/x86-nxvm/chips/support": 1,
+      "test/x86-nxvm/chips/fdc8272 -> src/x86-nxvm/chips/fdc8272": 5,
+      "test/x86-nxvm/chips/fdc8272 -> src/lib/types": 3,
+      "test/x86-nxvm/chips/hdc -> src/lib/types": 5,
+      "test/x86-nxvm/chips/hdc -> test/x86-nxvm/chips/support": 1,
+      "test/x86-nxvm/chips/hdc -> src/x86-nxvm/chips/hdc": 4,
+      "test/x86-nxvm/chips/kbc8042 -> src/x86-nxvm/chips/kbc8042": 2,
+      "test/x86-nxvm/chips/kbc8042 -> test/x86-nxvm/chips/support": 1,
+      "test/x86-nxvm/chips/kbc8042 -> src/x86-nxvm/chips/ps2mouse": 1,
+      "test/x86-nxvm/chips/keyboard -> test/x86-nxvm/chips/support": 1,
+      "test/x86-nxvm/chips/pic8259 -> src/x86-nxvm/chips/pic8259": 2,
+      "test/x86-nxvm/chips/pit825x -> src/lib/types": 6,
+      "test/x86-nxvm/chips/pit825x -> src/x86-nxvm/chips/pit825x": 4,
+      "test/x86-nxvm/chips/ppi8255 -> src/lib/types": 1,
+      "test/x86-nxvm/chips/ppi8255 -> src/x86-nxvm/chips/ppi8255": 1,
+      "test/x86-nxvm/chips/ps2mouse -> src/x86-nxvm/chips/ps2mouse": 1,
+      "test/x86-nxvm/chips/rb5c396 -> src/lib/types": 1,
+      "test/x86-nxvm/chips/rb5c396 -> src/x86-nxvm/chips/rb5c396": 1,
+      "test/x86-nxvm/chips/rtc146818 -> src/lib/types": 2,
+      "test/x86-nxvm/chips/rtc146818 -> src/x86-nxvm/chips/rtc146818": 2,
+      "test/x86-nxvm/chips/uart16550 -> src/lib/types": 1,
+      "test/x86-nxvm/chips/uart16550 -> src/x86-nxvm/chips/uart16550": 1,
+      "test/x86-nxvm/chips/video -> src/lib/types": 31,
+      "test/x86-nxvm/chips/video -> src/x86-nxvm/chips/video": 4,
+      "test/x86-nxvm/chips/vl82c420 -> src/x86-nxvm/chips/vl82c420": 1,
+      "test/x86-nxvm/chips/xtkeyboard -> src/lib/types": 1,
+      "test/x86-nxvm/chips/xtkeyboard -> src/x86-nxvm/chips/xtkeyboard": 1,
+      "test/x86-nxvm/integration -> src/x86-nxvm/machine": 1,
+      "test/x86-nxvm/integration -> test/x86-nxvm/machine": 2,
+      "test/x86-nxvm/integration -> src/lib/types": 7,
+      "test/x86-nxvm/integration -> src/x86-nxvm/board-base": 2,
+      "test/x86-nxvm/integration -> src/x86-core-base/machine": 3,
+      "test/x86-nxvm/integration -> test/x86-nxvm/setup": 2,
+      "test/x86-nxvm/integration -> test/x86-nxvm/board-base": 1,
+      "test/x86-nxvm/integration -> src/x86-nxvm/product": 1,
+      "test/x86-nxvm/integration -> test/setup": 1,
+      "test/x86-nxvm/machine -> src/lib/types": 38,
+      "test/x86-nxvm/machine -> src/x86-core-base/machine": 6,
+      "test/x86-nxvm/machine -> src/lib/storage": 3,
+      "test/x86-nxvm/machine -> src/x86-nxvm/board-base": 10,
+      "test/x86-nxvm/machine -> src/x86-nxvm/board-at": 1,
+      "test/x86-nxvm/machine -> test/x86-nxvm/board-base": 3,
+      "test/x86-nxvm/machine -> src/x86-nxvm/chips/video": 1,
+      "test/x86-nxvm/machine -> src/x86-debug/product": 2,
+      "test/x86-nxvm/product -> src/lib/types": 4,
+      "test/x86-nxvm/product -> src/x86-nxvm/product": 6,
+      "test/x86-nxvm/product -> src/x86-nxvm/machine": 1,
+      "test/x86-nxvm/product -> src/lib/base": 1,
+      "test/x86-nxvm/setup -> src/x86-nxvm/machine": 4,
+      "test/x86-nxvm/setup -> src/lib/types": 3,
+      "test/x86-nxvm/setup -> src/x86-nxvm/product": 2,
+      "test/x86-nxvm/setup -> test/x86-nxvm/machine": 2,
+      "test/x86-nxvm/setup -> src/lib/base": 1,
+      "test/x86-nxvm/setup -> src/x86-nxvm/board-base": 1,
+      "test/x86-nxvm/support -> test/x86-nxvm/board-base": 1,
+      "test/x86-nxvm/support -> src/x86-core-base/machine": 1
+    },
+    "moduleCycles": [],
+    "attention": [
+      [
+        "src/x86-core-soft/machine/machine.h",
+        8,
+        "review non-interface",
+        "src/x86-core-base/machine/runtime.h"
+      ],
+      [
+        "src/x86-core-whp/machine.c",
+        3,
+        "review non-interface",
+        "src/x86-core-base/machine/runtime.h"
+      ],
+      [
+        "src/x86-core-whp/management.c",
+        2,
+        "review non-interface",
+        "src/x86-core-base/machine/transaction.h"
+      ],
+      [
+        "test/app-nxvm/integration/nxvm_ini_cmos_seed_smoke.c",
+        8,
+        "macro",
+        "VM_PRODUCT_BINDING_HEADER"
+      ],
+      [
+        "test/x86-nxvm/board-base/qualification/machine_80186_timing_manifest_runner.c",
+        59,
+        "unresolved",
+        "cpu_timing_manifest_metadata_catalog.inc"
+      ],
+      [
+        "test/x86-nxvm/board-base/qualification/machine_80286_timing_manifest_runner.c",
+        129,
+        "unresolved",
+        "cpu_timing_manifest_metadata_catalog.inc"
+      ],
+      [
+        "test/x86-nxvm/board-base/qualification/machine_80386_timing_manifest_runner.c",
+        126,
+        "unresolved",
+        "cpu_timing_manifest_metadata_catalog.inc"
+      ],
+      [
+        "test/x86-nxvm/board-base/qualification/machine_8086_timing_manifest_runner.c",
+        85,
+        "unresolved",
+        "cpu_timing_manifest_metadata_catalog.inc"
+      ],
+      [
+        "test/x86-nxvm/setup/session_ini.c",
+        9,
+        "macro",
+        "VM_PRODUCT_BINDING_HEADER"
+      ]
+    ]
+  },
+  "tests": {
+    "x64": {
+      "configured": 723,
+      "planMatches": 698,
+      "sha256": "31bcb1fb0130c128281ead82ad728d5f8e7de79104345ad06b5795f2b00148c2",
+      "counts": {
+        "test/x86-nxvm -> src/x86-core-base": 192,
+        "test/x86-nxvm -> src/x86-core-soft": 191,
+        "test/x86-nxvm -> src/x86-nxvm": 238,
+        "test/app-nxvm -> src/app-my5160": 34,
+        "test/app-nxvm -> src/app-my5170": 34,
+        "test/app-nxvm -> src/app-mydeskpro386": 34,
+        "test/app-nxvm -> src/app-nxvm": 62,
+        "test/app-nxvm -> src/emulator": 64,
+        "test/app-nxvm -> src/lib": 64,
+        "test/app-nxvm -> src/x86-core-base": 64,
+        "test/app-nxvm -> src/x86-core-soft": 61,
+        "test/app-nxvm -> src/x86-nxvm": 62,
+        "test/app-nxvm -> test/x86-nxvm": 59,
+        "test/app-my5170 -> src/app-my5170": 6,
+        "test/app-my5170 -> src/emulator": 6,
+        "test/app-my5170 -> src/lib": 6,
+        "test/app-my5170 -> src/x86-core-base": 6,
+        "test/app-my5170 -> src/x86-core-soft": 6,
+        "test/app-my5170 -> src/x86-nxvm": 6,
+        "test/app-my5170 -> test/x86-nxvm": 5,
+        "test/app-mydeskpro386 -> src/app-mydeskpro386": 30,
+        "test/app-mydeskpro386 -> src/emulator": 25,
+        "test/app-mydeskpro386 -> src/lib": 25,
+        "test/app-mydeskpro386 -> src/x86-core-base": 31,
+        "test/app-mydeskpro386 -> src/x86-core-soft": 31,
+        "test/app-mydeskpro386 -> src/x86-nxvm": 31,
+        "test/app-mydeskpro386 -> test/x86-nxvm": 28,
+        "test/app-mydeskpro386 -> src/app-nxvm": 3,
+        "test/app-mydeskpro386 -> src/x86-debug": 3,
+        "test/app-mydeskpro386 -> src/x86-ibmpc": 3,
+        "test/app-mydeskpro386 -> test/setup": 1,
+        "test/setup -> src/emulator": 1,
+        "test/setup -> src/lib": 1,
+        "test/setup -> src/x86-core-base": 1,
+        "test/setup -> src/x86-core-soft": 1,
+        "test/setup -> src/x86-debug": 1,
+        "test/setup -> src/x86-ibmpc": 1,
+        "test/setup -> src/x86-nxvm": 1,
+        "test/setup -> test/x86-nxvm": 1,
+        "test/app-nxvm -> src/x86-debug": 28,
+        "test/app-nxvm -> src/x86-ibmpc": 28,
+        "test/app-my5170 -> test/setup": 1,
+        "test/app-nxvm -> test/setup": 1,
+        "test/app-my5160 -> src/app-my5160": 2,
+        "test/app-my5160 -> src/emulator": 2,
+        "test/app-my5160 -> src/lib": 2,
+        "test/app-my5160 -> src/x86-core-base": 2,
+        "test/app-my5160 -> src/x86-core-soft": 2,
+        "test/app-my5160 -> src/x86-nxvm": 2,
+        "test/app-my5160 -> test/x86-nxvm": 2,
+        "test/x86-nxvm -> src/app-nxvm": 2,
+        "test/x86-nxvm -> src/emulator": 12,
+        "test/x86-nxvm -> src/lib": 19,
+        "test/x86-nxvm -> src/x86-debug": 6,
+        "test/x86-nxvm -> src/x86-ibmpc": 6,
+        "test/app-nxvm -> src/x86-core-whp": 3,
+        "test/x86-nxvm -> src/x86-core-whp": 1,
+        "test/lib -> src/lib": 51,
+        "test/emulator -> src/emulator": 16,
+        "test/emulator -> src/lib": 16,
+        "test/x86-debug -> src/emulator": 3,
+        "test/x86-debug -> src/lib": 3,
+        "test/x86-debug -> src/x86-debug": 6,
+        "test/x86-ibmpc -> src/emulator": 3,
+        "test/x86-ibmpc -> src/lib": 3,
+        "test/x86-ibmpc -> src/x86-ibmpc": 4,
+        "test/x86-ibmpc -> src/x86-debug": 2,
+        "test/x86-core-base -> src/x86-core-base": 7,
+        "test/x86-core-whp -> src/lib": 8,
+        "test/x86-core-whp -> src/x86-core-base": 8,
+        "test/x86-core-whp -> src/x86-core-whp": 8,
+        "test/x86-core-soft -> src/x86-core-base": 179,
+        "test/x86-core-soft -> src/x86-core-soft": 179,
+        "test/app-mypc110 -> src/app-mypc110": 14,
+        "test/app-mypc110 -> src/emulator": 14,
+        "test/app-mypc110 -> src/lib": 15,
+        "test/app-mypc110 -> src/x86-core-base": 14,
+        "test/app-mypc110 -> src/x86-core-soft": 13,
+        "test/app-mypc110 -> src/x86-nxvm": 14,
+        "test/app-mypc110 -> src/x86-core-whp": 1,
+        "test/app-mypc110 -> src/x86-debug": 2,
+        "test/app-mypc110 -> src/x86-ibmpc": 2,
+        "test/app-mypc110 -> test/setup": 1,
+        "test/app-mypc110 -> test/x86-nxvm": 1,
+        "test/app-myob300 -> src/app-myob300": 1,
+        "test/app-myob300 -> src/emulator": 1,
+        "test/app-myob300 -> src/lib": 1,
+        "test/app-myob300 -> src/x86-core-base": 1,
+        "test/app-myob300 -> src/x86-core-soft": 1,
+        "test/app-myob300 -> src/x86-nxvm": 1,
+        "test/app-mynes -> src/app-mynes": 58,
+        "test/app-mynes -> src/emulator": 24,
+        "test/app-mynes -> src/lib": 24,
+        "test/app-myraidenii -> src/app-myraidenii": 14,
+        "test/app-myraidenii -> src/x86-core-base": 14,
+        "test/app-myraidenii -> src/x86-core-soft": 14,
+        "test/app-myraidenii -> src/emulator": 8,
+        "test/app-myraidenii -> src/lib": 9,
+        "test/app-myraidenii -> test/setup": 1
+      },
+      "attention": [
+        {
+          "name": "nxvm-firmware-floppy-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "nxvm-firmware-text-cursor-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-default-pc-at-profile-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-pcat-topology-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-pcat-composition-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-model40-byob-retirement-capture.exe",
+          "from": "test/app-mydeskpro386",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-default-ega-topology-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-hdc-port-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-default-pc-at-apply-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-default-pc-at-rom-materialization-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-app-session-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-machine-initialization-atomicity-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-machine-media-lifecycle-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-machine-speed-policy-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "nxvm-default-dma-deadline-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "nxvm-default-pc-at-plan-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-keyboard-host-ingress-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-host-cancellation-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-model40-frame-start-smoke.exe",
+          "from": "test/app-mydeskpro386",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-kbc-aux-guest-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "session-ini-status-smoke.exe",
+          "from": "test/x86-nxvm",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-model40-byob-dos-boot-probe.exe",
+          "from": "test/app-mydeskpro386",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-profile-floppy-boot-matrix.exe",
+          "from": "test/x86-nxvm",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-ega-controller-system-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-display-composition-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-ega-sequencer-system-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-cga-graphics-system-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-cmos-rtc-port-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-pcat-ownership-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fdc-authority-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fdc-port-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fdc-read-track-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-runner-display-cadence-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-console-pause-resume-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fault-outcome-runner-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-runner-error-propagation-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-two-session-isolation-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-x86-debug-mapping-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-core-executor-storage-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        }
+      ]
+    },
+    "x86": {
+      "configured": 709,
+      "planMatches": 640,
+      "sha256": "7b0cd9d6dd539602d14dd0d51b380435aee92aec90610f3273ca2d19dc640fde",
+      "counts": {
+        "test/x86-nxvm -> src/x86-core-base": 191,
+        "test/x86-nxvm -> src/x86-core-soft": 191,
+        "test/x86-nxvm -> src/x86-nxvm": 237,
+        "test/app-nxvm -> src/app-my5160": 34,
+        "test/app-nxvm -> src/app-my5170": 34,
+        "test/app-nxvm -> src/app-mydeskpro386": 34,
+        "test/app-nxvm -> src/app-nxvm": 60,
+        "test/app-nxvm -> src/emulator": 60,
+        "test/app-nxvm -> src/lib": 60,
+        "test/app-nxvm -> src/x86-core-base": 60,
+        "test/app-nxvm -> src/x86-core-soft": 60,
+        "test/app-nxvm -> src/x86-nxvm": 60,
+        "test/app-nxvm -> test/x86-nxvm": 57,
+        "test/app-my5170 -> src/app-my5170": 6,
+        "test/app-my5170 -> src/emulator": 6,
+        "test/app-my5170 -> src/lib": 6,
+        "test/app-my5170 -> src/x86-core-base": 6,
+        "test/app-my5170 -> src/x86-core-soft": 6,
+        "test/app-my5170 -> src/x86-nxvm": 6,
+        "test/app-my5170 -> test/x86-nxvm": 5,
+        "test/app-mydeskpro386 -> src/app-mydeskpro386": 30,
+        "test/app-mydeskpro386 -> src/emulator": 25,
+        "test/app-mydeskpro386 -> src/lib": 25,
+        "test/app-mydeskpro386 -> src/x86-core-base": 31,
+        "test/app-mydeskpro386 -> src/x86-core-soft": 31,
+        "test/app-mydeskpro386 -> src/x86-nxvm": 31,
+        "test/app-mydeskpro386 -> test/x86-nxvm": 28,
+        "test/app-mydeskpro386 -> src/app-nxvm": 3,
+        "test/app-mydeskpro386 -> src/x86-debug": 3,
+        "test/app-mydeskpro386 -> src/x86-ibmpc": 3,
+        "test/app-mydeskpro386 -> test/setup": 1,
+        "test/setup -> src/emulator": 1,
+        "test/setup -> src/lib": 1,
+        "test/setup -> src/x86-core-base": 1,
+        "test/setup -> src/x86-core-soft": 1,
+        "test/setup -> src/x86-debug": 1,
+        "test/setup -> src/x86-ibmpc": 1,
+        "test/setup -> src/x86-nxvm": 1,
+        "test/setup -> test/x86-nxvm": 1,
+        "test/app-nxvm -> src/x86-debug": 26,
+        "test/app-nxvm -> src/x86-ibmpc": 26,
+        "test/app-my5170 -> test/setup": 1,
+        "test/app-nxvm -> test/setup": 1,
+        "test/app-my5160 -> src/app-my5160": 2,
+        "test/app-my5160 -> src/emulator": 2,
+        "test/app-my5160 -> src/lib": 2,
+        "test/app-my5160 -> src/x86-core-base": 2,
+        "test/app-my5160 -> src/x86-core-soft": 2,
+        "test/app-my5160 -> src/x86-nxvm": 2,
+        "test/app-my5160 -> test/x86-nxvm": 2,
+        "test/x86-nxvm -> src/app-nxvm": 2,
+        "test/x86-nxvm -> src/emulator": 11,
+        "test/x86-nxvm -> src/lib": 18,
+        "test/x86-nxvm -> src/x86-debug": 6,
+        "test/x86-nxvm -> src/x86-ibmpc": 6,
+        "test/lib -> src/lib": 51,
+        "test/emulator -> src/emulator": 16,
+        "test/emulator -> src/lib": 16,
+        "test/x86-debug -> src/emulator": 3,
+        "test/x86-debug -> src/lib": 3,
+        "test/x86-debug -> src/x86-debug": 6,
+        "test/x86-ibmpc -> src/emulator": 3,
+        "test/x86-ibmpc -> src/lib": 3,
+        "test/x86-ibmpc -> src/x86-ibmpc": 4,
+        "test/x86-ibmpc -> src/x86-debug": 2,
+        "test/x86-core-base -> src/x86-core-base": 7,
+        "test/x86-core-soft -> src/x86-core-base": 179,
+        "test/x86-core-soft -> src/x86-core-soft": 179,
+        "test/app-mypc110 -> src/app-mypc110": 13,
+        "test/app-mypc110 -> src/emulator": 13,
+        "test/app-mypc110 -> src/lib": 14,
+        "test/app-mypc110 -> src/x86-core-base": 13,
+        "test/app-mypc110 -> src/x86-core-soft": 13,
+        "test/app-mypc110 -> src/x86-nxvm": 13,
+        "test/app-mypc110 -> src/x86-debug": 1,
+        "test/app-mypc110 -> src/x86-ibmpc": 1,
+        "test/app-mypc110 -> test/setup": 1,
+        "test/app-mypc110 -> test/x86-nxvm": 1,
+        "test/app-myob300 -> src/app-myob300": 1,
+        "test/app-myob300 -> src/emulator": 1,
+        "test/app-myob300 -> src/lib": 1,
+        "test/app-myob300 -> src/x86-core-base": 1,
+        "test/app-myob300 -> src/x86-core-soft": 1,
+        "test/app-myob300 -> src/x86-nxvm": 1,
+        "test/app-mynes -> src/app-mynes": 58,
+        "test/app-mynes -> src/emulator": 24,
+        "test/app-mynes -> src/lib": 24,
+        "test/app-myraidenii -> src/app-myraidenii": 14,
+        "test/app-myraidenii -> src/x86-core-base": 14,
+        "test/app-myraidenii -> src/x86-core-soft": 14,
+        "test/app-myraidenii -> src/emulator": 8,
+        "test/app-myraidenii -> src/lib": 9,
+        "test/app-myraidenii -> test/setup": 1
+      },
+      "attention": [
+        {
+          "name": "nxvm-firmware-floppy-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "nxvm-firmware-text-cursor-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-default-pc-at-profile-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-pcat-topology-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-pcat-composition-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-model40-byob-retirement-capture.exe",
+          "from": "test/app-mydeskpro386",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-default-ega-topology-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-hdc-port-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-default-pc-at-apply-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-default-pc-at-rom-materialization-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-app-session-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-machine-initialization-atomicity-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-machine-media-lifecycle-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-machine-speed-policy-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "nxvm-default-dma-deadline-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "nxvm-default-pc-at-plan-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-keyboard-host-ingress-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-host-cancellation-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-model40-frame-start-smoke.exe",
+          "from": "test/app-mydeskpro386",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-kbc-aux-guest-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "session-ini-status-smoke.exe",
+          "from": "test/x86-nxvm",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-model40-byob-dos-boot-probe.exe",
+          "from": "test/app-mydeskpro386",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-profile-floppy-boot-matrix.exe",
+          "from": "test/x86-nxvm",
+          "peer": [
+            "src/app-nxvm"
+          ],
+          "unresolved": [],
+          "covered": false
+        },
+        {
+          "name": "vm-ega-controller-system-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-display-composition-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-ega-sequencer-system-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-cga-graphics-system-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-cmos-rtc-port-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-pcat-ownership-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fdc-authority-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fdc-port-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fdc-read-track-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-runner-display-cadence-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-console-pause-resume-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-fault-outcome-runner-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-runner-error-propagation-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-two-session-isolation-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-x86-debug-mapping-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        },
+        {
+          "name": "vm-core-executor-storage-smoke.exe",
+          "from": "test/app-nxvm",
+          "peer": [
+            "src/app-my5160",
+            "src/app-my5170",
+            "src/app-mydeskpro386"
+          ],
+          "unresolved": [],
+          "covered": true
+        }
+      ]
+    }
+  },
+  "products": [
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x64.exe",
+      "sha256": "ff35a03fa7a0a2976ea8f3ff75e70ac47c896cc1e231295886129dd211fb6d1a",
+      "whp": false,
+      "used": [
+        "src/app-my5160",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "618fe28d5c2c1e0061a74f6a1e2ed785aeeb4ff35d22d5b3d2d44129d95fbce1"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x64.exe",
+      "sha256": "6953920eb08c500b1e62bdd0bb24be4a3f5a323ae2f45aec4319a34612f0256c",
+      "whp": false,
+      "used": [
+        "src/app-my5170",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "775e2dc8144f899d8dbb52e1e708a650d49acaf8f1febb5176d53652ed93c498"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe",
+      "sha256": "384f6fea7ab203308e042d17287f694d2f58f71a45fc2ab7fb8f7a5583d98354",
+      "whp": false,
+      "used": [
+        "src/app-mydeskpro386",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "bc275df1535c5a371140f6c4f31391a4eaaaf5c918e4d3fc5381bd16f8e4624f"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x64.exe",
+      "sha256": "ecfddc031c3bcd48438440552a905e5284e89468b6039c9a3527760949892927",
+      "whp": false,
+      "used": [
+        "src/app-nxvm",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "f18788995f41bc125563cabfa21df1f888ded0bc85f45c1db538dfdff246ff59"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_whp.exe",
+      "sha256": "eb637c5b424dbdc6f4972aa62dad917efa4bcc6ee6241c7f30b2f8d624e51587",
+      "whp": true,
+      "used": [
+        "src/app-nxvm",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-whp",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "4b5f8c99565f49d923494e2c2776d9b5e4226493d626a06d8544bb73a52f5c62"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "sha256": "5ad3adeac83fbed24403ee5d3261e3543545eaf18df50addafcfb36a7bb6054c",
+      "whp": false,
+      "used": [
+        "src/app-mypc110",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "ef99dac796dc79a4b9e0f8bed18f015a23831ee132be3ea5aa323dd170bbaedd"
+    },
+    {
+      "path": "assets/mypc110/mypc110_whp.exe",
+      "sha256": "c0ce545da233b884b1fda2860c0c701ff8aa99ded5970d36b8f1fbb25c44433e",
+      "whp": true,
+      "used": [
+        "src/app-mypc110",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-whp",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "8542437c036545f870a736116d3a455863c40aeb2c82114fd5a5515e7b8a4c1e"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x64.exe",
+      "sha256": "e05fdbd94d68f40f8895624707b46b844a79a33daeb109b2707f655c7c70dcf0",
+      "whp": false,
+      "used": [
+        "src/app-myob300",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "86c97e19291e44fcd98dae39d8ed42fef8231492403f4e98582271af6d092dfb"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_whp.exe",
+      "sha256": "29c306554b29fce90006b0b1ad4c7fa7c74e9ca103cc74bac625826741677f70",
+      "whp": true,
+      "used": [
+        "src/app-myob300",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-whp",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "29bc56249f090549bfb1e5d94d9463de0120fefff03cd68eeb41c074cfd7aa3a"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "sha256": "ad757c99eafd9ee7a41495d6d7b7a12abe79b6173d3333498bc8cb2a9f4408ae",
+      "whp": false,
+      "used": [
+        "src/app-mynes",
+        "src/emulator",
+        "src/lib"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "186229f7edfb7174b08a46e2464030a9c6bac6208dc4277beb0e550350d81715"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "sha256": "1598c2802fd0f5744ce4e049951fcdbfba73fcacf46cdc9c256a4bdb19beaf25",
+      "whp": false,
+      "used": [
+        "src/app-myraidenii",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "2efc0dbc4a3eef8956ac13dc99ea7088a9278794b8e7c373baa4249108b52414"
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x86.exe",
+      "sha256": "6e08671aa7e53a84ab2e7cd1756f34406b6ca02a20c57fbad8bfba85a75dea84",
+      "whp": false,
+      "used": [
+        "src/app-my5160",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "fd620294a1ef80920fc29445b37dda24ef4f86610fee9d9cafa4894ebab0511f"
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x86.exe",
+      "sha256": "84aceb186dda78416faf3cd59ea735512d19ff5dc68e878037ac7088357949d3",
+      "whp": false,
+      "used": [
+        "src/app-my5170",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "b61aefdd68685d77bc82f3b732abf7254c3120602a3525c6a0f4f50b4c446fd7"
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe",
+      "sha256": "3d4a82408f3e59bd1f0c51c80056c3ae3014cff6ebfa2c4836aaf0d43bdfb50c",
+      "whp": false,
+      "used": [
+        "src/app-mydeskpro386",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "c555c0865bc6c7c6e46f5175ae8ddecfe19c78481556b9e8fe4fdc1c0b92ba88"
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x86.exe",
+      "sha256": "5f3b794112de5a8838839b027cb34c1ba2734a34b49198fe2afa8078101c6985",
+      "whp": false,
+      "used": [
+        "src/app-nxvm",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "ed9510a06e1fbedf46c6d1cea45df824b2e39b160e6e75f23ae74234a8332a61"
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "sha256": "9b4122ffe888ffcaf12c83fb5cc635558eec893f3619f4808f5c37c63bb8bbab",
+      "whp": false,
+      "used": [
+        "src/app-mypc110",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "22a995a39bfa2b4c4b0b509c9e7f1a125d4b1779957cb47f36b5884243018300"
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x86.exe",
+      "sha256": "b019293e8e25279f78109d1bf51996c0fab55310be7e86e64dae0bde6bc317b8",
+      "whp": false,
+      "used": [
+        "src/app-myob300",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft",
+        "src/x86-debug",
+        "src/x86-ibmpc",
+        "src/x86-nxvm"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "6c2df62f4bfb2e787be06b2756e45989118a8e3c2b2d38b0e0bf92ee87646fe7"
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "sha256": "5dcc878012b8e7bb3f8e0da443af5f642738e71b5278b2a4f68ed65b5bca7a7e",
+      "whp": false,
+      "used": [
+        "src/app-mynes",
+        "src/emulator",
+        "src/lib"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "6ef34bac0338546bc040c1ce3dbaa7ba1486cf668190887009649e5715389588"
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "sha256": "fb338df0a0b4e6f79efa345fb6998febf9e48cb8f781434f1b33f533167f24c9",
+      "whp": false,
+      "used": [
+        "src/app-myraidenii",
+        "src/emulator",
+        "src/lib",
+        "src/x86-core-base",
+        "src/x86-core-soft"
+      ],
+      "unresolved": [],
+      "unknown_members": [],
+      "refs_sha256": "58bf295ef864154dfea06f46a950a48584188777d76a2fe3b4e74239ddcc6487"
+    }
+  ],
+  "references": {
+    "src/app-my5160 -> src/x86-nxvm/product": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-my5160 -> src/x86-nxvm/board-base": {
+      "products": 2,
+      "references": 8,
+      "visible": 8
+    },
+    "src/app-my5160 -> src/x86-nxvm/machine": {
+      "products": 2,
+      "references": 6,
+      "visible": 6
+    },
+    "src/app-my5160 -> build/root": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/emulator/machine -> src/lib/base": {
+      "products": 19,
+      "references": 323,
+      "visible": 289
+    },
+    "src/emulator/machine -> src/lib/kvm-base": {
+      "products": 19,
+      "references": 114,
+      "visible": 102
+    },
+    "src/emulator/product -> src/emulator/machine": {
+      "products": 19,
+      "references": 152,
+      "visible": 136
+    },
+    "src/emulator/product -> src/emulator/session": {
+      "products": 19,
+      "references": 133,
+      "visible": 119
+    },
+    "src/emulator/product -> src/emulator/ui": {
+      "products": 19,
+      "references": 57,
+      "visible": 51
+    },
+    "src/emulator/session -> src/emulator/machine": {
+      "products": 19,
+      "references": 190,
+      "visible": 170
+    },
+    "src/emulator/session -> src/emulator/ui": {
+      "products": 19,
+      "references": 152,
+      "visible": 136
+    },
+    "src/emulator/session -> src/lib/base": {
+      "products": 19,
+      "references": 171,
+      "visible": 153
+    },
+    "src/emulator/ui -> src/lib/console-broker": {
+      "products": 19,
+      "references": 95,
+      "visible": 85
+    },
+    "src/emulator/ui -> src/lib/kvm-console": {
+      "products": 19,
+      "references": 76,
+      "visible": 68
+    },
+    "src/emulator/ui -> src/lib/kvm-window": {
+      "products": 19,
+      "references": 133,
+      "visible": 119
+    },
+    "src/emulator/ui -> src/lib/console": {
+      "products": 19,
+      "references": 76,
+      "visible": 68
+    },
+    "src/lib/console-broker -> src/lib/console": {
+      "products": 19,
+      "references": 133,
+      "visible": 119
+    },
+    "src/lib/console-broker -> src/lib/base": {
+      "products": 19,
+      "references": 95,
+      "visible": 85
+    },
+    "src/lib/console -> src/lib/base": {
+      "products": 19,
+      "references": 95,
+      "visible": 85
+    },
+    "src/lib/kvm-base -> src/lib/base": {
+      "products": 19,
+      "references": 247,
+      "visible": 221
+    },
+    "src/lib/kvm-console -> src/lib/kvm-base": {
+      "products": 19,
+      "references": 285,
+      "visible": 255
+    },
+    "src/lib/kvm-console -> src/lib/console": {
+      "products": 19,
+      "references": 95,
+      "visible": 85
+    },
+    "src/lib/kvm-console -> src/lib/base": {
+      "products": 19,
+      "references": 76,
+      "visible": 68
+    },
+    "src/lib/kvm-window -> src/lib/base": {
+      "products": 19,
+      "references": 19,
+      "visible": 17
+    },
+    "src/lib/kvm-window -> src/lib/kvm-base": {
+      "products": 19,
+      "references": 266,
+      "visible": 238
+    },
+    "src/x86-core-base/machine -> src/x86-core-soft/machine": {
+      "products": 14,
+      "references": 140,
+      "visible": 14
+    },
+    "src/x86-core-soft/machine -> src/x86-core-soft/cpu": {
+      "products": 14,
+      "references": 840,
+      "visible": 270
+    },
+    "src/x86-core-soft/machine -> src/x86-core-soft/fpu": {
+      "products": 14,
+      "references": 140,
+      "visible": 48
+    },
+    "src/x86-core-soft/machine -> src/x86-core-base/machine": {
+      "products": 14,
+      "references": 364,
+      "visible": 134
+    },
+    "src/x86-core-soft/cpu -> src/x86-core-soft/fpu": {
+      "products": 14,
+      "references": 140,
+      "visible": 26
+    },
+    "src/x86-debug/product -> src/emulator/machine": {
+      "products": 15,
+      "references": 45,
+      "visible": 45
+    },
+    "src/x86-debug/product -> src/lib/storage": {
+      "products": 15,
+      "references": 105,
+      "visible": 105
+    },
+    "src/x86-debug/product -> src/x86-debug/xasm32": {
+      "products": 15,
+      "references": 30,
+      "visible": 30
+    },
+    "src/x86-ibmpc/product -> src/emulator/product": {
+      "products": 15,
+      "references": 120,
+      "visible": 120
+    },
+    "src/x86-ibmpc/product -> src/lib/kvm-base": {
+      "products": 15,
+      "references": 30,
+      "visible": 30
+    },
+    "src/x86-ibmpc/product -> src/x86-debug/product": {
+      "products": 15,
+      "references": 90,
+      "visible": 90
+    },
+    "src/x86-ibmpc/product -> src/emulator/session": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-ibmpc/product -> src/emulator/machine": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/board-at -> src/x86-core-base/machine": {
+      "products": 15,
+      "references": 105,
+      "visible": 105
+    },
+    "src/x86-nxvm/board-at -> src/x86-nxvm/chips/kbc8042": {
+      "products": 15,
+      "references": 375,
+      "visible": 375
+    },
+    "src/x86-nxvm/board-at -> src/x86-nxvm/chips/keyboard": {
+      "products": 15,
+      "references": 195,
+      "visible": 195
+    },
+    "src/x86-nxvm/board-at -> src/x86-nxvm/chips/ps2mouse": {
+      "products": 15,
+      "references": 75,
+      "visible": 75
+    },
+    "src/x86-nxvm/board-at -> src/x86-core-soft/machine": {
+      "products": 12,
+      "references": 12,
+      "visible": 12
+    },
+    "src/x86-nxvm/board-at -> src/x86-nxvm/chips/pit825x": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/board-base -> src/x86-core-base/machine": {
+      "products": 15,
+      "references": 585,
+      "visible": 581
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/board-at": {
+      "products": 15,
+      "references": 465,
+      "visible": 425
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/pit825x": {
+      "products": 15,
+      "references": 180,
+      "visible": 180
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/pic8259": {
+      "products": 15,
+      "references": 195,
+      "visible": 195
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/dma8237": {
+      "products": 15,
+      "references": 180,
+      "visible": 180
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/fdc8272": {
+      "products": 15,
+      "references": 225,
+      "visible": 225
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/hdc": {
+      "products": 15,
+      "references": 165,
+      "visible": 165
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/video": {
+      "products": 15,
+      "references": 360,
+      "visible": 360
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/rtc146818": {
+      "products": 15,
+      "references": 105,
+      "visible": 105
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/chips/xtkeyboard": {
+      "products": 15,
+      "references": 120,
+      "visible": 120
+    },
+    "src/x86-nxvm/board-base -> src/x86-core-soft/machine": {
+      "products": 12,
+      "references": 48,
+      "visible": 48
+    },
+    "src/x86-nxvm/board-base -> src/x86-nxvm/board-xt": {
+      "products": 15,
+      "references": 195,
+      "visible": 195
+    },
+    "src/x86-nxvm/board-xt -> src/x86-core-base/machine": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/board-xt -> src/x86-nxvm/chips/ppi8255": {
+      "products": 15,
+      "references": 90,
+      "visible": 90
+    },
+    "src/x86-nxvm/chips/kbc8042 -> src/x86-nxvm/chips/keyboard": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/machine -> src/lib/storage": {
+      "products": 15,
+      "references": 255,
+      "visible": 255
+    },
+    "src/x86-nxvm/machine -> src/x86-core-soft/machine": {
+      "products": 12,
+      "references": 12,
+      "visible": 12
+    },
+    "src/x86-nxvm/machine -> src/x86-nxvm/board-base": {
+      "products": 15,
+      "references": 540,
+      "visible": 506
+    },
+    "src/x86-nxvm/machine -> src/x86-core-base/machine": {
+      "products": 15,
+      "references": 450,
+      "visible": 450
+    },
+    "src/x86-nxvm/machine -> src/lib/base": {
+      "products": 15,
+      "references": 75,
+      "visible": 75
+    },
+    "src/x86-nxvm/machine -> src/emulator/machine": {
+      "products": 15,
+      "references": 120,
+      "visible": 120
+    },
+    "src/x86-nxvm/product -> src/emulator/machine": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/product -> src/x86-core-base": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/product -> src/x86-nxvm/machine": {
+      "products": 15,
+      "references": 120,
+      "visible": 120
+    },
+    "src/x86-nxvm/product -> src/lib/storage": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/product -> src/lib/base": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/x86-nxvm/product -> src/x86-ibmpc/product": {
+      "products": 15,
+      "references": 15,
+      "visible": 15
+    },
+    "src/app-my5170 -> src/x86-nxvm/product": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-my5170 -> src/x86-nxvm/board-at": {
+      "products": 2,
+      "references": 4,
+      "visible": 4
+    },
+    "src/app-my5170 -> src/x86-nxvm/board-base": {
+      "products": 2,
+      "references": 8,
+      "visible": 8
+    },
+    "src/app-my5170 -> src/x86-nxvm/machine": {
+      "products": 2,
+      "references": 4,
+      "visible": 4
+    },
+    "src/app-my5170 -> build/root": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-mydeskpro386 -> src/x86-nxvm/product": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-mydeskpro386 -> src/x86-core-base/machine": {
+      "products": 2,
+      "references": 18,
+      "visible": 18
+    },
+    "src/app-mydeskpro386 -> src/x86-core-soft/machine": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-mydeskpro386 -> src/x86-nxvm/chips/pit825x": {
+      "products": 2,
+      "references": 8,
+      "visible": 8
+    },
+    "src/app-mydeskpro386 -> src/x86-nxvm/machine": {
+      "products": 2,
+      "references": 8,
+      "visible": 8
+    },
+    "src/app-mydeskpro386 -> src/x86-nxvm/board-base": {
+      "products": 2,
+      "references": 24,
+      "visible": 24
+    },
+    "src/app-mydeskpro386 -> src/x86-nxvm/board-at": {
+      "products": 2,
+      "references": 8,
+      "visible": 8
+    },
+    "src/app-mydeskpro386 -> build/root": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-nxvm -> src/x86-nxvm/product": {
+      "products": 3,
+      "references": 5,
+      "visible": 5
+    },
+    "src/app-nxvm -> src/x86-nxvm/board-base": {
+      "products": 3,
+      "references": 21,
+      "visible": 21
+    },
+    "src/app-nxvm -> src/x86-nxvm/machine": {
+      "products": 3,
+      "references": 6,
+      "visible": 6
+    },
+    "src/app-nxvm -> src/x86-nxvm/board-at": {
+      "products": 3,
+      "references": 6,
+      "visible": 6
+    },
+    "src/app-nxvm -> build/root": {
+      "products": 3,
+      "references": 3,
+      "visible": 3
+    },
+    "src/x86-core-whp -> src/x86-core-base/machine": {
+      "products": 3,
+      "references": 87,
+      "visible": 87
+    },
+    "src/x86-core-whp -> src/x86-core-base": {
+      "products": 3,
+      "references": 9,
+      "visible": 9
+    },
+    "src/x86-core-base/machine -> src/x86-core-whp": {
+      "products": 3,
+      "references": 30,
+      "visible": 30
+    },
+    "src/x86-nxvm/board-at -> src/x86-core-whp": {
+      "products": 3,
+      "references": 3,
+      "visible": 3
+    },
+    "src/x86-nxvm/board-base -> src/x86-core-whp": {
+      "products": 3,
+      "references": 12,
+      "visible": 12
+    },
+    "src/x86-nxvm/machine -> src/x86-core-whp": {
+      "products": 3,
+      "references": 3,
+      "visible": 3
+    },
+    "src/app-mypc110 -> src/x86-nxvm/product": {
+      "products": 3,
+      "references": 11,
+      "visible": 11
+    },
+    "src/app-mypc110 -> src/lib/audio": {
+      "products": 3,
+      "references": 24,
+      "visible": 24
+    },
+    "src/app-mypc110 -> src/lib/storage": {
+      "products": 3,
+      "references": 30,
+      "visible": 30
+    },
+    "src/app-mypc110 -> src/x86-nxvm/machine": {
+      "products": 3,
+      "references": 9,
+      "visible": 9
+    },
+    "src/app-mypc110 -> src/x86-core-base/machine": {
+      "products": 3,
+      "references": 102,
+      "visible": 102
+    },
+    "src/app-mypc110 -> src/x86-core-soft/machine": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-mypc110 -> src/x86-nxvm/chips/vl82c420": {
+      "products": 3,
+      "references": 48,
+      "visible": 48
+    },
+    "src/app-mypc110 -> src/x86-nxvm/chips/ct-vga": {
+      "products": 3,
+      "references": 27,
+      "visible": 27
+    },
+    "src/app-mypc110 -> src/x86-nxvm/board-base": {
+      "products": 3,
+      "references": 51,
+      "visible": 51
+    },
+    "src/app-mypc110 -> src/x86-nxvm/chips/rb5c396": {
+      "products": 3,
+      "references": 36,
+      "visible": 36
+    },
+    "src/app-mypc110 -> src/x86-nxvm/chips/uart16550": {
+      "products": 3,
+      "references": 27,
+      "visible": 27
+    },
+    "src/app-mypc110 -> build/root": {
+      "products": 3,
+      "references": 3,
+      "visible": 3
+    },
+    "src/app-mypc110 -> src/emulator/machine": {
+      "products": 3,
+      "references": 3,
+      "visible": 3
+    },
+    "src/lib/audio -> src/lib/base": {
+      "products": 7,
+      "references": 91,
+      "visible": 65
+    },
+    "src/app-mypc110 -> src/x86-core-whp": {
+      "products": 1,
+      "references": 1,
+      "visible": 1
+    },
+    "src/app-myob300 -> src/lib/storage": {
+      "products": 3,
+      "references": 24,
+      "visible": 24
+    },
+    "src/app-myob300 -> src/x86-nxvm/machine": {
+      "products": 3,
+      "references": 12,
+      "visible": 12
+    },
+    "src/app-myob300 -> src/x86-nxvm/product": {
+      "products": 3,
+      "references": 11,
+      "visible": 11
+    },
+    "src/app-myob300 -> src/x86-core-base/machine": {
+      "products": 3,
+      "references": 69,
+      "visible": 69
+    },
+    "src/app-myob300 -> src/x86-nxvm/chips/ct-vga": {
+      "products": 3,
+      "references": 27,
+      "visible": 27
+    },
+    "src/app-myob300 -> src/x86-nxvm/board-base": {
+      "products": 3,
+      "references": 18,
+      "visible": 18
+    },
+    "src/app-myob300 -> src/x86-core-soft/machine": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-myob300 -> src/x86-core-whp": {
+      "products": 1,
+      "references": 1,
+      "visible": 1
+    },
+    "src/app-mynes/machine -> src/lib/base": {
+      "products": 2,
+      "references": 4,
+      "visible": 0
+    },
+    "src/app-mynes/machine -> src/app-mynes/core": {
+      "products": 2,
+      "references": 50,
+      "visible": 0
+    },
+    "src/app-mynes/machine -> src/lib/audio": {
+      "products": 2,
+      "references": 12,
+      "visible": 0
+    },
+    "src/app-mynes/machine -> src/lib/storage": {
+      "products": 2,
+      "references": 8,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/emulator/machine": {
+      "products": 2,
+      "references": 16,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/emulator/product": {
+      "products": 2,
+      "references": 16,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/lib/kvm-base": {
+      "products": 2,
+      "references": 4,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/app-mynes/machine": {
+      "products": 2,
+      "references": 12,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/lib/base": {
+      "products": 2,
+      "references": 2,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/lib/storage": {
+      "products": 2,
+      "references": 14,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/app-mynes/core": {
+      "products": 2,
+      "references": 2,
+      "visible": 0
+    },
+    "src/app-mynes/product -> src/emulator/session": {
+      "products": 2,
+      "references": 2,
+      "visible": 0
+    },
+    "src/app-myraidenii/core -> src/x86-core-base/machine": {
+      "products": 2,
+      "references": 22,
+      "visible": 22
+    },
+    "src/app-myraidenii/core -> src/x86-core-soft/machine": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-myraidenii/machine -> src/lib/audio": {
+      "products": 2,
+      "references": 12,
+      "visible": 12
+    },
+    "src/app-myraidenii/machine -> src/app-myraidenii/core": {
+      "products": 2,
+      "references": 10,
+      "visible": 10
+    },
+    "src/app-myraidenii/machine -> src/lib/storage": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-myraidenii/machine -> src/lib/base": {
+      "products": 2,
+      "references": 6,
+      "visible": 6
+    },
+    "src/app-myraidenii/machine -> src/emulator/machine": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-myraidenii/machine -> src/x86-core-base/machine": {
+      "products": 2,
+      "references": 10,
+      "visible": 10
+    },
+    "src/app-myraidenii/product -> src/lib/base": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-myraidenii/product -> src/lib/storage": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-myraidenii/product -> src/emulator/product": {
+      "products": 2,
+      "references": 16,
+      "visible": 16
+    },
+    "src/app-myraidenii/product -> src/emulator/session": {
+      "products": 2,
+      "references": 2,
+      "visible": 2
+    },
+    "src/app-myraidenii/product -> src/lib/kvm-base": {
+      "products": 2,
+      "references": 4,
+      "visible": 4
+    },
+    "src/app-myraidenii/product -> src/lib/audio": {
+      "products": 2,
+      "references": 4,
+      "visible": 4
+    },
+    "src/app-myraidenii/product -> src/app-myraidenii/core": {
+      "products": 2,
+      "references": 6,
+      "visible": 6
+    },
+    "src/app-myraidenii/product -> src/app-myraidenii/machine": {
+      "products": 2,
+      "references": 14,
+      "visible": 14
+    }
+  }
+}

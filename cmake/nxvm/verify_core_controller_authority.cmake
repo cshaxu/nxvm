@@ -89,12 +89,16 @@ if(input_operations MATCHES "->board" OR input_operations MATCHES "x86_core_mach
 endif()
 string(FIND "${neutral_contract}"
     "lib_i32 x86_core_machine_mutable_operation_is_allowed(const x86_core_machine *machine);" input_guard)
-string(REGEX MATCHALL "x86_core_machine_mutable_operation_is_allowed\\(board->core\\)"
-    input_guards "${input_operations}")
-list(LENGTH input_guards input_guard_count)
-if(input_guard EQUAL -1 OR NOT input_guard_count EQUAL 4)
-    message(FATAL_ERROR "Board mutation eligibility must use the sole public Core guard")
+if(input_guard EQUAL -1 OR NOT input_operations MATCHES
+   "keyboard_receive_native_byte\\([^{}]+\\)[ \t\r\n]*\\{[ \t\r\n]*return x86_nxvm_board_keyboard_receive_native_bytes\\(board, &native_byte, 1u\\);[ \t\r\n]*\\}")
+    message(FATAL_ERROR "Single byte must use the checked Board keyboard batch route")
 endif()
+foreach(operation IN ITEMS keyboard_receive_native_bytes set_xt_ppi_fault_input mouse_receive_relative)
+    if(NOT input_operations MATCHES
+       "lib_status x86_nxvm_board_${operation}\\([^{}]+\\)[ \t\r\n]*\\{[^{}]*!x86_core_machine_mutable_operation_is_allowed\\(board->core\\)")
+        message(FATAL_ERROR "Board mutation bypasses Core guard: ${operation}")
+    endif()
+endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_text)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND scheduler_text "\n${shared_scheduler}")

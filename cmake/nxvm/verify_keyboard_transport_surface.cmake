@@ -10,7 +10,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_s
 string(APPEND scheduler_source "\n${shared_scheduler}")
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/machine.c" input_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/lifecycle.c" driver_source)
-file(READ "${PROJECT_SOURCE_DIR}/test/x86-nxvm/machine/support/guest_input.h" fixture_source)
+file(READ "${PROJECT_SOURCE_DIR}/test/x86-nxvm/machine/support/guest_input.c" fixture_source)
 file(READ "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/nxvm_keyboard_host_ingress_smoke.c"
     input_smoke_source)
 

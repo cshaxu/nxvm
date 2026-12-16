@@ -211,3 +211,7 @@ clean before recording acceptance. No later batch authorized.
 Review 488 production and test paths in x86-nxvm and reconcile vertical production, test, configuration, link and runtime ownership for batch one.
 Shared x86-nxvm and tests, My5170 test consumer and NXVM root checks and wiring. Refresh all Windows releases.
 Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Compare x64 pre-PGO chips, board and Machine with alternate pairs. Investigate over five percent outside spread. Check final graph for every provider and owner.
+
+## S13 implementation
+
+[Review](../etc/evidence/t600-s13.md) and [receipts](../etc/evidence/t600-s13.json). P1 Shared consolidates chip, board, Machine, Product and test paths. P2 MyNES and P3 MyRaidenII publish the receiving pairs. P4 NXVM includes root wiring, My5170 and two DeskPro negative expectations, PC releases and the [vertical graph](../etc/evidence/t600-s13-graph.json).

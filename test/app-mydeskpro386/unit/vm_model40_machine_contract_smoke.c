@@ -110,7 +110,7 @@ lib_i32 main(void)
         event.data.relative_mouse.buttons = 1u;
         if (x86_core_machine_bus_read(view.core, 0x64u, &value) != LIB_STATUS_OK ||
             (value & 0x01u) != 0u ||
-            vm_test_submit_host_input(session, &event) != LIB_STATUS_OK ||
+            vm_test_submit_host_input(session, &event) != LIB_STATUS_INVALID_STATE ||
             x86_core_machine_bus_read(view.core, 0x64u, &value) != LIB_STATUS_OK ||
             (value & 0x01u) != 0u ||
             x86_core_machine_bus_write(view.core, 0x0064u, 0xa8u) != LIB_STATUS_OK ||

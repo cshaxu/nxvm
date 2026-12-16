@@ -192,3 +192,20 @@ Entry f35593f5b. [Review](t600-s12.md) and [verification](t600-s12.json).
 - test/x86-core-whp +7/-3
 
 All code, test and build inputs +44/-41, net +3. Excludes releases and governance records.
+
+## S13 x86-nxvm
+
+Entry 93c93f19f. [Review](t600-s13.md) and [verification](t600-s13.json).
+
+| Scope | Files | Lines | Functions | Returns | Decisions | Peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| src | 167 → 167 | 29252 → 29007 | 1223 → 1219 | 2620 → 2581 | 6356 → 6276 | 66 → 66 |
+| test | 321 → 327 | 74196 → 74233 | 2003 → 2002 | 3527 → 3530 | 19533 → 19527 | 280 → 280 |
+
+- cmake/nxvm +25/-16
+- src/x86-nxvm +415/-660
+- test/app-my5170 +3/-3
+- test/app-mydeskpro386 +2/-2
+- test/x86-nxvm +586/-549
+
+All code, test and build inputs +1031/-1230, net -199. Excludes releases and governance records.

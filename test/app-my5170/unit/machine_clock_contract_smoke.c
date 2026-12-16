@@ -90,9 +90,9 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
             X86_NXVM_BOARD_TIMING_CAPABILITY_CTRL_PIT, &disposition) != LIB_STATUS_OK ||
             disposition != X86_NXVM_BOARD_TIMING_DISPOSITION_L3_REQUIRED;
     }
-    failed = failed || board.kbc_typematic_initial_ticks != 4000000u ||
-        board.kbc_typematic_repeat_ticks != 800000u ||
-        board.kbc_command_response_ticks != 800u;
+    failed = failed || plan.kbc_typematic_initial_ticks != 4000000u ||
+        plan.kbc_typematic_repeat_ticks != 800000u ||
+        plan.kbc_command_response_ticks != 800u;
     failed = failed || test_board_keyboard_repeat_cadence(view.board, 4000000u, 800000u);
     {
         lib_u64 ticks = 0u;

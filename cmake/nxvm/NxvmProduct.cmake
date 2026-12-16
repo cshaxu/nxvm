@@ -95,6 +95,10 @@ add_executable(vm-pcat-composition-smoke
     test/app-nxvm/unit/nxvm_pcat_composition_smoke.c)
 target_link_libraries(vm-pcat-composition-smoke PRIVATE nxvm-test-session vm-profile-tests)
 add_library(nxvm-test-session STATIC
+    test/x86-nxvm/machine/support/emulator_machine_fixture.c
+    test/x86-nxvm/machine/support/guest_input.c
+    test/x86-nxvm/machine/support/nxvm_presentation_capture.c
+    test/x86-nxvm/machine/support/session_overlay.c
     test/x86-nxvm/machine/support/session_checks.c
     test/x86-nxvm/machine/support/session_plan.c)
 target_link_libraries(nxvm-test-session PUBLIC x86-nxvm-machine)
@@ -270,7 +274,7 @@ target_sources(vm-machine-initialization-atomicity-smoke PRIVATE
 target_link_libraries(vm-machine-initialization-atomicity-smoke PRIVATE nxvm-test-session vm-profile-tests)
 add_executable(vm-machine-media-lifecycle-smoke
     test/app-nxvm/unit/nxvm_machine_media_lifecycle_smoke.c)
-target_link_libraries(vm-machine-media-lifecycle-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-machine-media-lifecycle-smoke PRIVATE nxvm-test-session vm-profile-tests)
 add_executable(vm-machine-speed-policy-smoke
     test/app-nxvm/unit/nxvm_machine_speed_policy_smoke.c
     test/x86-nxvm/machine/support/machine_speed_policy_checks.c)
@@ -763,7 +767,7 @@ add_executable(vm-control-lifecycle-smoke
 add_executable(vm-model40-frame-start-smoke
     test/app-mydeskpro386/integration/model40_frame_start_smoke.c)
 target_link_libraries(vm-model40-frame-start-smoke PRIVATE integration-session-ini-support)
-target_link_libraries(vm-control-lifecycle-smoke PRIVATE
+target_link_libraries(vm-control-lifecycle-smoke PRIVATE nxvm-test-session
     integration-session-ini-support
 )
 
@@ -817,6 +821,7 @@ add_library(integration-session-ini-support STATIC
     test/x86-nxvm/setup/session_ini.c
 )
 target_link_libraries(integration-session-ini-support PUBLIC
+    nxvm-test-session
     vm-app
     nxvm-product-firmware)
 target_include_directories(integration-session-ini-support PUBLIC
@@ -826,7 +831,7 @@ add_executable(vm-profile-floppy-boot-matrix
     test/x86-nxvm/integration/dos/pc_profile_floppy_boot_matrix.c
     test/x86-nxvm/board-base/support/controller_fixture.c
 )
-target_link_libraries(vm-profile-floppy-boot-matrix PRIVATE
+target_link_libraries(vm-profile-floppy-boot-matrix PRIVATE nxvm-test-session
     integration-session-ini-support)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-ata-pio-dos-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -875,7 +880,7 @@ add_executable(vm-display-composition-smoke
     test/app-nxvm/unit/nxvm_display_composition_smoke.c
     test/x86-nxvm/machine/support/display_composition_checks.c
 )
-target_link_libraries(vm-display-composition-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-display-composition-smoke PRIVATE nxvm-test-session vm-profile-tests)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-display-composition-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -969,11 +974,11 @@ endforeach()
 add_executable(vm-runner-display-cadence-smoke
     test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c
     test/x86-nxvm/machine/support/runner_display_cadence_checks.c)
-target_link_libraries(vm-runner-display-cadence-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-runner-display-cadence-smoke PRIVATE nxvm-test-session vm-profile-tests)
 add_executable(vm-console-pause-resume-smoke
     test/app-nxvm/unit/nxvm_console_pause_resume_smoke.c
     test/x86-nxvm/machine/support/console_pause_resume_checks.c)
-target_link_libraries(vm-console-pause-resume-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-console-pause-resume-smoke PRIVATE nxvm-test-session vm-profile-tests)
 add_executable(vm-dos-video-port-smoke
     test/app-nxvm/integration/dos/nxvm_dos_video_port_smoke.c)
 target_link_libraries(vm-dos-video-port-smoke PRIVATE nxvm-test-session integration-session-ini-support)
@@ -997,7 +1002,7 @@ add_executable(vm-runner-error-propagation-smoke
     test/app-nxvm/unit/nxvm_runner_error_propagation_smoke.c
     test/x86-nxvm/machine/support/runner_error_propagation_checks.c
     test/x86-nxvm/machine/support/runner_failure_fixture.c)
-target_link_libraries(vm-runner-error-propagation-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-runner-error-propagation-smoke PRIVATE nxvm-test-session vm-profile-tests)
 add_executable(machine-fpu-escape-smoke
     test/x86-nxvm/board-base/composition/machine_fpu_escape_smoke.c)
 target_link_libraries(machine-fpu-escape-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
@@ -1046,7 +1051,7 @@ add_executable(vm-x86-debug-mapping-smoke
     test/app-nxvm/unit/nxvm_x86_debug_mapping_smoke.c
     test/x86-nxvm/machine/support/x86_debug_mapping_checks.c
 )
-target_link_libraries(vm-x86-debug-mapping-smoke PRIVATE
+target_link_libraries(vm-x86-debug-mapping-smoke PRIVATE nxvm-test-session
     vm-profile-tests
 )
 add_executable(vm-full-pc-session-smoke
@@ -1543,7 +1548,7 @@ set(PROJECT_INTEGRATION_FDD_TARGETS
 function(nxvm_add_service_integration target source)
     add_executable(${target} ${source} test/x86-nxvm/setup/session_ini.c)
     target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}")
-    target_link_libraries(${target} PRIVATE vm-app nxvm-product-firmware)
+    target_link_libraries(${target} PRIVATE nxvm-test-session vm-app nxvm-product-firmware)
     x86_core_select_machine(${target} x86-core-whp)
     set_property(TARGET ${target} PROPERTY X86_NXVM_EXECUTION_REQUEST vm-product-service)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
@@ -1562,7 +1567,7 @@ set(PROJECT_INTEGRATION_FDD_HDD_TARGETS
     vm-windows31-checkpoint)
 add_executable(vm-int13-pio-smoke
     test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c)
-target_link_libraries(vm-int13-pio-smoke PRIVATE integration-session-ini-support)
+target_link_libraries(vm-int13-pio-smoke PRIVATE nxvm-test-session integration-session-ini-support)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-int13-pio-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
