@@ -115,3 +115,7 @@ clean before recording acceptance. No later batch authorized.
 Review 58 MyRaidenII source and test inputs for V30 binding, Board, frame, PCM, controls and Product lifetimes.
 MyRaidenII source, registration, tests and two 0007 assets. NXVM evidence. Keep software-only V30, guest timing and real image checks.
 Large Windows dual-width builds, unit inventory, standalone x64 registration and selected-set startup and Console on both widths. Compare untrained x64 O3 two million stereo blocks, 128 warmups, one discarded pair then five alternating pairs. Require 1030000000, 120 s per child. Investigate over five percent beyond spread.
+
+## S7 implementation
+
+[Review](../etc/evidence/t600-s7.md) and [receipts](../etc/evidence/t600-s7.json). P1 MyRaidenII snapshot observations, PCM staging, test build and both 0007 releases. P2 NXVM audit and selected-set evidence.

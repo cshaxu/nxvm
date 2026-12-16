@@ -1,0 +1,382 @@
+{
+  "releases": [
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "74b6cee98b5a7ef2bc38fccc01f1e37fd9a0355dae37db459f4181bf614c3156",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "c49cfba97fdae471cef550b700e1c79f87c4a2a22140edabb907b83409c3c142",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "side": "old",
+      "i": 0,
+      "ms": 279.111,
+      "cpu": 281.25,
+      "total": 1030000000
+    },
+    {
+      "side": "new",
+      "i": 0,
+      "ms": 153.7116,
+      "cpu": 156.25,
+      "total": 1030000000
+    },
+    {
+      "side": "new",
+      "i": 1,
+      "ms": 138.3997,
+      "cpu": 140.625,
+      "total": 1030000000
+    },
+    {
+      "side": "old",
+      "i": 1,
+      "ms": 276.5939,
+      "cpu": 281.25,
+      "total": 1030000000
+    },
+    {
+      "side": "old",
+      "i": 2,
+      "ms": 292.9735,
+      "cpu": 296.875,
+      "total": 1030000000
+    },
+    {
+      "side": "new",
+      "i": 2,
+      "ms": 144.9753,
+      "cpu": 140.625,
+      "total": 1030000000
+    },
+    {
+      "side": "new",
+      "i": 3,
+      "ms": 145.4054,
+      "cpu": 140.625,
+      "total": 1030000000
+    },
+    {
+      "side": "old",
+      "i": 3,
+      "ms": 301.008,
+      "cpu": 296.875,
+      "total": 1030000000
+    },
+    {
+      "side": "old",
+      "i": 4,
+      "ms": 293.7988,
+      "cpu": 296.875,
+      "total": 1030000000
+    },
+    {
+      "side": "new",
+      "i": 4,
+      "ms": 138.4072,
+      "cpu": 140.625,
+      "total": 1030000000
+    }
+  ],
+  "suites": {
+    "x64-unit": {
+      "count": 14,
+      "unique_sha256": "34db0eb5ce2d6e37990d0ac6a1b3ad5a3758ef726beff6fbab38142c1ba13b29",
+      "slowest_seconds": [
+        [
+          "myraidenii.core/graphics-smoke",
+          3.08387
+        ],
+        [
+          "myraidenii.core/board-bus-smoke",
+          2.2
+        ],
+        [
+          "myraidenii.core/sound-smoke",
+          1.86799
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 14,
+      "unique_sha256": "34db0eb5ce2d6e37990d0ac6a1b3ad5a3758ef726beff6fbab38142c1ba13b29",
+      "slowest_seconds": [
+        [
+          "myraidenii.core/sound-smoke",
+          2.64837
+        ],
+        [
+          "myraidenii.core/graphics-smoke",
+          2.55685
+        ],
+        [
+          "myraidenii.core/board-bus-smoke",
+          0.87245
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "x64-build",
+      "sec": 57.457,
+      "status": 0,
+      "hash": "8376828055d3ab6960735f7bb508b67b6da2633fe2edc91e1c959ad840a85db5"
+    },
+    {
+      "key": "x86-build",
+      "sec": 58.935,
+      "status": 0,
+      "hash": "ec4a05a8be8e97ac1cc8edde0ef8ea074082cf0037f378c8673733959189b5ad"
+    },
+    {
+      "key": "x64-publish",
+      "sec": 0.488,
+      "status": 0,
+      "hash": "e800e43cc58668c3302884fb4b67ef388d3e21c9d59112249f1617526b1fd6e8"
+    },
+    {
+      "key": "x86-publish",
+      "sec": 0.368,
+      "status": 0,
+      "hash": "0ea5b42c8ddfbc6f2a0f55d579c85271e119a0a01712af283fa1407b7a8b6e0f"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 0.699,
+      "status": 0,
+      "hash": "196a5bfcbeec37d720429da847236fefcfdeec863e6d206f4dace03ab48d13f8"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 4.212,
+      "status": 0,
+      "hash": "33760eae45975d1bd745b0a6f550905e62a63db64175ab7343c9c761000f072c"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.674,
+      "status": 0,
+      "hash": "a0c353f965fd7a3b119e493834301a873d33d748fdfe0e6148c843be0c186041"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 2.875,
+      "status": 0,
+      "hash": "3e30269028ef872d369661d757d5cdc56236db671f047252d40bda4432e128f1"
+    },
+    {
+      "key": "selected-set",
+      "sec": 14.754,
+      "status": 0,
+      "hash": "d2bded65842016d9ced4000655937683c01c7dd93f1165b6e69bf8acef513be1"
+    },
+    {
+      "key": "standalone-configure",
+      "sec": 6.159,
+      "status": 0,
+      "hash": "8c8f2b2c67b20b2c5d62c33bf22b073ac1c3079a06ecf30e0b828855cb01dd6d"
+    },
+    {
+      "key": "standalone-build",
+      "sec": 28.373,
+      "status": 0,
+      "hash": "18d411475113e9be85af97dfbaa553fc5c20214ac123f46802ba723ecd9e97c3"
+    },
+    {
+      "key": "standalone-plan",
+      "sec": 0.339,
+      "status": 0,
+      "hash": "191f209d1ccb58eb714f6e5dedcacf942187359050257b2c37009b8db818a419"
+    }
+  ],
+  "changedFunctions": {
+    "totals": {
+      "src/app-myraidenii": {
+        "lines": [
+          105,
+          141
+        ],
+        "decisions": [
+          36,
+          21
+        ],
+        "peak": [
+          11,
+          9
+        ]
+      },
+      "test/app-myraidenii": {
+        "lines": [
+          195,
+          333
+        ],
+        "decisions": [
+          205,
+          205
+        ],
+        "peak": [
+          101,
+          99
+        ]
+      }
+    },
+    "map": {
+      "src/app-myraidenii/machine/audio.c#myraidenii_machine_audio_pop": [
+        1,
+        null
+      ],
+      "src/app-myraidenii/machine/audio.c#myraidenii_machine_audio_copy_board": [
+        10,
+        null
+      ],
+      "src/app-myraidenii/machine/audio.c#myraidenii_machine_audio_submit": [
+        11,
+        3
+      ],
+      "src/app-myraidenii/machine/audio.c#myraidenii_machine_audio_drain": [
+        4,
+        8
+      ],
+      "src/app-myraidenii/machine/configuration.c#myraidenii_machine_path_absolute": [
+        4,
+        3
+      ],
+      "src/app-myraidenii/machine/configuration.c#myraidenii_machine_image_path": [
+        10,
+        9
+      ],
+      "src/app-myraidenii/machine/configuration.c#myraidenii_machine_images_board_config": [
+        3,
+        3
+      ],
+      "test/app-myraidenii/integration/selected_set_startup_probe.c#myraidenii_startup_pcm_observe": [
+        4,
+        4
+      ],
+      "test/app-myraidenii/integration/selected_set_startup_probe.c#main": [
+        101,
+        99
+      ],
+      "test/app-myraidenii/unit/core/release_smoke.c#main": [
+        5,
+        5
+      ],
+      "test/app-myraidenii/unit/machine/audio_smoke.c#lib_audio_pcm_stream_enqueue": [
+        6,
+        7
+      ],
+      "test/app-myraidenii/unit/machine/audio_smoke.c#reset_fixture": [
+        1,
+        1
+      ],
+      "test/app-myraidenii/unit/machine/audio_smoke.c#audio_retains_partial_prefix_suffix": [
+        10,
+        10
+      ],
+      "test/app-myraidenii/unit/machine/audio_smoke.c#main": [
+        7,
+        8
+      ],
+      "test/app-myraidenii/unit/machine/configuration_smoke.c#lib_storage_file_read_owned": [
+        2,
+        2
+      ],
+      "test/app-myraidenii/unit/machine/configuration_smoke.c#main": [
+        1,
+        1
+      ],
+      "test/app-myraidenii/unit/machine/image_hash_smoke.c#main": [
+        1,
+        1
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#myraidenii_machine_release_inputs": [
+        1,
+        1
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#myraidenii_machine_images_load": [
+        7,
+        7
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#myraidenii_core_board_destroy": [
+        2,
+        2
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#lib_audio_pcm_stream_create": [
+        4,
+        4
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#myraidenii_machine_destroy": [
+        4,
+        4
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#emulator_product_monitor_format_window_titles": [
+        6,
+        6
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#emulator_product_monitor_format_window_status": [
+        5,
+        5
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#kvm_hotkey_registry_initialize": [
+        1,
+        1
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#emulator_product_monitor_request_lifecycle": [
+        7,
+        7
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#emulator_product_run": [
+        18,
+        18
+      ],
+      "test/app-myraidenii/unit/product/composition_smoke.c#main": [
+        29,
+        29
+      ],
+      "test/app-myraidenii/unit/product/config_smoke.c#base_process_executable_directory": [
+        1,
+        1
+      ],
+      "test/app-myraidenii/unit/product/config_smoke.c#lib_storage_file_read_owned": [
+        3,
+        3
+      ],
+      "test/app-myraidenii/unit/product/config_smoke.c#main": [
+        3,
+        3
+      ]
+    }
+  }
+}
