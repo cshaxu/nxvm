@@ -84,11 +84,7 @@ static const x86_nxvm_board_pc_at_descriptor ibm_5170_model_339_descriptor = {
     { .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506, .irq = 14u,
         .service = {16000u, 7840u},
         .bus.task_file = {
-            .data_port = 0x01f0u, .error_features_port = 0x01f1u,
-            .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u,
-            .cylinder_low_port = 0x01f4u, .cylinder_high_port = 0x01f5u,
-            .drive_head_port = 0x01f6u, .status_command_port = 0x01f7u,
-            .alternate_status_device_control_port = 0x03f6u,
+            X86_NXVM_BOARD_HDC_PRIMARY_PORTS,
             .lba28_supported = LIB_FALSE, .clock_ticks_per_second = 8000000u }},
     x86_nxvm_board_pc_at_firmware_services,
     sizeof(x86_nxvm_board_pc_at_firmware_services) /
@@ -180,15 +176,7 @@ static lib_i32 vm_profile_ibm_5170_descriptor_validate(
         descriptor->cmos.fixed_disk_type == 0x30u &&
         descriptor->cmos.fixed_disk_type_extended_0 == 0u &&
         descriptor->hdc.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_IBM_WD1003_ST506 &&
-        descriptor->hdc.bus.task_file.data_port == 0x01f0u &&
-        descriptor->hdc.bus.task_file.error_features_port == 0x01f1u &&
-        descriptor->hdc.bus.task_file.sector_count_port == 0x01f2u &&
-        descriptor->hdc.bus.task_file.sector_number_port == 0x01f3u &&
-        descriptor->hdc.bus.task_file.cylinder_low_port == 0x01f4u &&
-        descriptor->hdc.bus.task_file.cylinder_high_port == 0x01f5u &&
-        descriptor->hdc.bus.task_file.drive_head_port == 0x01f6u &&
-        descriptor->hdc.bus.task_file.status_command_port == 0x01f7u &&
-        descriptor->hdc.bus.task_file.alternate_status_device_control_port == 0x03f6u &&
+        x86_nxvm_board_hdc_has_primary_ports(&descriptor->hdc.bus.task_file) &&
         descriptor->hdc.irq == 14u && !descriptor->hdc.bus.task_file.lba28_supported &&
         descriptor->hdc.bus.task_file.clock_ticks_per_second == 8000000u &&
         descriptor->firmware_services != LIB_NULL &&

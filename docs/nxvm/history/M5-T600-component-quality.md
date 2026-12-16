@@ -248,3 +248,9 @@ diff, remote hashes and clean checkout. Repository tests passed 11/11
 on x64 and 9/9 on x86. Four documentation checks, LF and frozen identity
 passed. Cleanup preview and apply agreed on 17 task files, 25,483 bytes.
 No unrelated archive or cache removed. Pause T600 pending S15 approval.
+
+## S15 admission and implementation
+
+From 917878fe8. Check all nine Apps. Share AT plan projection and ports. Split profile-specific INI observers from common test setup.
+P1 Shared, P2 MyNES, P3 MyRaidenII, P4 NXVM.
+[Seven gates](../etc/evidence/t600-s15.md) and [receipts](../etc/evidence/t600-s15.json).

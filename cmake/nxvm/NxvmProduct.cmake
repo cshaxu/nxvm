@@ -41,10 +41,10 @@ add_custom_command(OUTPUT "${nxvm_test_firmware_source}"
     VERBATIM)
 add_executable(nxvm-firmware-floppy-smoke
     test/app-nxvm/unit/firmware/floppy_smoke.c "${nxvm_test_firmware_source}")
-target_link_libraries(nxvm-firmware-floppy-smoke PRIVATE vm-profile-tests)
+target_link_libraries(nxvm-firmware-floppy-smoke PRIVATE nxvm-machine)
 add_executable(nxvm-firmware-text-cursor-smoke
     test/app-nxvm/unit/firmware/text_cursor_smoke.c "${nxvm_test_firmware_source}")
-target_link_libraries(nxvm-firmware-text-cursor-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(nxvm-firmware-text-cursor-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_custom_command(OUTPUT "${nxvm_test_firmware_rom}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/generated"
     COMMAND nxvm-firmware-build "${CMAKE_SOURCE_DIR}/src/app-nxvm/firmware"
@@ -87,13 +87,13 @@ target_compile_definitions(mydeskpro386-d4-observable PUBLIC
 
 add_executable(vm-default-pc-at-profile-smoke
     test/app-nxvm/unit/machine_config_smoke.c)
-target_link_libraries(vm-default-pc-at-profile-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-default-pc-at-profile-smoke PRIVATE nxvm-machine)
 add_executable(vm-pcat-topology-smoke
     test/app-nxvm/unit/nxvm_pcat_topology_smoke.c)
-target_link_libraries(vm-pcat-topology-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-pcat-topology-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-pcat-composition-smoke
     test/app-nxvm/unit/nxvm_pcat_composition_smoke.c)
-target_link_libraries(vm-pcat-composition-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-pcat-composition-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_library(nxvm-test-session STATIC
     test/x86-nxvm/machine/support/emulator_machine_fixture.c
     test/x86-nxvm/machine/support/guest_input.c
@@ -173,12 +173,6 @@ target_link_libraries(vm-model40-fdd-smoke PRIVATE nxvm-test-session mydeskpro38
 add_executable(vm-model40-byob-smoke
     test/app-mydeskpro386/unit/vm_model40_byob_smoke.c)
 target_link_libraries(vm-model40-byob-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-add_executable(vm-model40-byob-retirement-capture
-    test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c
-    test/x86-nxvm/board-base/support/cmos_fixture.c)
-target_link_libraries(vm-model40-byob-retirement-capture PRIVATE nxvm-test-session
-    mydeskpro386-machine integration-session-ini-support)
 add_executable(vm-model40-byob-boot-media-smoke
     test/app-mydeskpro386/unit/vm_model40_byob_boot_media_smoke.c)
 target_link_libraries(vm-model40-byob-boot-media-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
@@ -218,7 +212,7 @@ target_sources(vm-ibm-5170-model-339-cga-topology-smoke PRIVATE
     test/x86-nxvm/board-base/support/video_topology_fixture.c)
 add_executable(vm-default-ega-topology-smoke
     test/app-nxvm/unit/nxvm_ega_topology_smoke.c)
-target_link_libraries(vm-default-ega-topology-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-default-ega-topology-smoke PRIVATE nxvm-test-session nxvm-machine)
 target_sources(vm-default-ega-topology-smoke PRIVATE
     test/x86-nxvm/board-base/composition/composition_fixture.c
     test/x86-nxvm/support/video_topology_fixture.c
@@ -227,23 +221,14 @@ add_executable(vm-ibm-5170-model-339-firmware-fdc-topology-smoke
     test/app-my5170/unit/machine_firmware_fdc_topology_smoke.c)
 target_link_libraries(vm-ibm-5170-model-339-firmware-fdc-topology-smoke PRIVATE nxvm-test-session my5170-machine)
 add_executable(vm-hdc-port-smoke test/app-nxvm/unit/nxvm_hdc_port_smoke.c)
-target_link_libraries(vm-hdc-port-smoke PRIVATE nxvm-test-session vm-profile-tests)
-add_executable(vm-hdc-hdd-boot-smoke
-    test/app-nxvm/integration/hdd/nxvm_hdc_hdd_boot_smoke.c
-    test/x86-nxvm/board-base/support/controller_fixture.c)
-target_link_libraries(vm-hdc-hdd-boot-smoke PRIVATE nxvm-test-session integration-session-ini-support)
+target_link_libraries(vm-hdc-port-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-default-pc-at-apply-smoke
     test/app-nxvm/unit/machine_apply_smoke.c)
-target_link_libraries(vm-default-pc-at-apply-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-default-pc-at-apply-smoke PRIVATE nxvm-test-session nxvm-machine)
 
 add_executable(vm-default-pc-at-rom-materialization-smoke
     test/app-nxvm/unit/machine_rom_materialization_smoke.c)
-target_link_libraries(vm-default-pc-at-rom-materialization-smoke PRIVATE nxvm-test-session vm-profile-tests)
-add_executable(vm-timer-firmware-smoke
-    test/app-nxvm/integration/dos/nxvm_timer_firmware_smoke.c)
-target_link_libraries(vm-timer-firmware-smoke PRIVATE integration-session-ini-support)
-add_executable(vm-app-default-profile-smoke test/app-nxvm/integration/dos/nxvm_default_profile_smoke.c)
-target_link_libraries(vm-app-default-profile-smoke PRIVATE nxvm-test-session integration-session-ini-support)
+target_link_libraries(vm-default-pc-at-rom-materialization-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(my5170-console-lifecycle-smoke
     test/app-my5170/integration/my5170_console_lifecycle_smoke.c
     test/setup/console_process.c)
@@ -261,27 +246,23 @@ if(WIN32)
         "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
     target_link_libraries(nxvm-deployed-boot-probe PRIVATE gdi32 user32)
 endif()
-add_executable(vm-ini-cmos-seed-smoke
-    test/app-nxvm/integration/nxvm_ini_cmos_seed_smoke.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
-target_link_libraries(vm-ini-cmos-seed-smoke PRIVATE nxvm-test-session integration-session-ini-support)
 add_executable(vm-app-session-smoke test/app-nxvm/unit/nxvm_machine_smoke.c)
-target_link_libraries(vm-app-session-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-app-session-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-machine-initialization-atomicity-smoke
     test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c)
 target_sources(vm-machine-initialization-atomicity-smoke PRIVATE
     test/x86-nxvm/board-base/support/composition_fixture.c)
-target_link_libraries(vm-machine-initialization-atomicity-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-machine-initialization-atomicity-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-machine-media-lifecycle-smoke
     test/app-nxvm/unit/nxvm_machine_media_lifecycle_smoke.c)
-target_link_libraries(vm-machine-media-lifecycle-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-machine-media-lifecycle-smoke PRIVATE nxvm-test-session nxvm-machine storage)
 add_executable(vm-machine-speed-policy-smoke
     test/app-nxvm/unit/nxvm_machine_speed_policy_smoke.c
     test/x86-nxvm/machine/support/machine_speed_policy_checks.c)
-target_link_libraries(vm-machine-speed-policy-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-machine-speed-policy-smoke PRIVATE nxvm-machine)
 add_executable(nxvm-default-dma-deadline-smoke
     test/app-nxvm/unit/nxvm_dma_deadline_smoke.c)
-target_link_libraries(nxvm-default-dma-deadline-smoke PRIVATE vm-profile-tests)
+target_link_libraries(nxvm-default-dma-deadline-smoke PRIVATE nxvm-machine)
 add_executable(my5170-dma-deadline-smoke
     test/app-my5170/unit/machine_dma_deadline_smoke.c)
 target_link_libraries(my5170-dma-deadline-smoke PRIVATE my5170-machine)
@@ -300,7 +281,7 @@ foreach(target IN ITEMS
 endforeach()
 add_executable(nxvm-default-pc-at-plan-smoke
     test/app-nxvm/unit/machine_plan_smoke.c)
-target_link_libraries(nxvm-default-pc-at-plan-smoke PRIVATE vm-profile-tests)
+target_link_libraries(nxvm-default-pc-at-plan-smoke PRIVATE nxvm-machine)
 add_executable(my5170-plan-smoke
     test/app-my5170/unit/machine_plan_smoke.c)
 target_link_libraries(my5170-plan-smoke PRIVATE
@@ -651,9 +632,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-pcat-topology-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-pcat-composition-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-hdc-port-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(vm-hdc-hdd-boot-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-default-pc-at-apply-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(vm-app-default-profile-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(my5170-console-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-app-session-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-machine-initialization-atomicity-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -686,17 +665,6 @@ if(PROJECT_NODE_EXECUTABLE)
     )
 endif()
 
-
-
-# Explicit multi-profile fixtures never feed a production x86.
-add_library(vm-profile-tests INTERFACE)
-target_link_libraries(vm-profile-tests INTERFACE
-    nxvm-machine
-    my5160-machine
-    my5170-machine
-    mydeskpro386-machine
-    storage)
-
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "xt")
     add_library(vm-profile-selected ALIAS my5160-machine)
 elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "at")
@@ -711,12 +679,12 @@ add_executable(vm-keyboard-host-ingress-smoke
     test/app-nxvm/unit/nxvm_keyboard_host_ingress_smoke.c
 )
 target_link_libraries(vm-keyboard-host-ingress-smoke PRIVATE
-    nxvm-test-session vm-profile-tests)
+    nxvm-test-session nxvm-machine)
 add_executable(vm-host-cancellation-smoke
     test/app-nxvm/unit/nxvm_host_cancellation_smoke.c
 )
 target_link_libraries(vm-host-cancellation-smoke PRIVATE
-    nxvm-test-session vm-profile-tests)
+    nxvm-test-session nxvm-machine)
 
 
 
@@ -761,15 +729,6 @@ endfunction()
 
 nxvm_product_request(vm-app)
 
-add_executable(vm-control-lifecycle-smoke
-    test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c
-)
-add_executable(vm-model40-frame-start-smoke
-    test/app-mydeskpro386/integration/model40_frame_start_smoke.c)
-target_link_libraries(vm-model40-frame-start-smoke PRIVATE integration-session-ini-support)
-target_link_libraries(vm-control-lifecycle-smoke PRIVATE nxvm-test-session
-    integration-session-ini-support
-)
 
 add_executable(core-machine-cpu-fault-diagnostic-smoke
     test/x86-nxvm/board-base/composition/cpu_fault_diagnostic_smoke.c
@@ -789,34 +748,10 @@ target_link_libraries(core-machine-d4-memory-transaction-smoke PRIVATE mydeskpro
 add_executable(vm-kbc-aux-guest-smoke
     test/app-nxvm/unit/nxvm_kbc_aux_guest_smoke.c
 )
-target_link_libraries(vm-kbc-aux-guest-smoke PRIVATE nxvm-test-session vm-profile-tests)
-add_executable(vm-mouse-driver-dos-smoke
-    test/app-nxvm/integration/dos/nxvm_mouse_driver_dos_smoke.c
-)
-target_link_libraries(vm-mouse-driver-dos-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-add_executable(vm-fdc-read-track-dos-smoke
-    test/app-nxvm/integration/dos/nxvm_fdc_read_track_dos_smoke.c
-)
-target_link_libraries(vm-fdc-read-track-dos-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-add_executable(vm-ata-pio-dos-smoke
-    test/app-nxvm/integration/hdd/nxvm_ata_pio_dos_smoke.c
-)
-target_link_libraries(vm-ata-pio-dos-smoke PRIVATE nxvm-test-session integration-session-ini-support)
+target_link_libraries(vm-kbc-aux-guest-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(session-ini-status-smoke
     test/x86-nxvm/integration/session_ini_status_smoke.c)
 target_link_libraries(session-ini-status-smoke PRIVATE integration-session-ini-support)
-add_executable(vm-model40-byob-dos-boot-probe
-    test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c
-    test/x86-nxvm/board-base/support/boot_fixture.c
-    test/x86-nxvm/chips/video/support/register_fixture.c
-    test/x86-nxvm/board-base/support/controller_fixture.c
-    test/x86-nxvm/board-base/support/composition_fixture.c
-    test/x86-nxvm/board-at/support/boot_fixture.c
-    test/x86-nxvm/board-xt/support/boot_fixture.c
-)
-target_link_libraries(vm-model40-byob-dos-boot-probe PRIVATE nxvm-test-session
-    mydeskpro386-machine integration-session-ini-support)
 add_library(integration-session-ini-support STATIC
     test/x86-nxvm/setup/session_ini.c
 )
@@ -827,60 +762,112 @@ target_link_libraries(integration-session-ini-support PUBLIC
 target_include_directories(integration-session-ini-support PUBLIC
     "${CMAKE_SOURCE_DIR}"
 )
+
+# INI observers use the same binding and firmware as the selected product.
+function(nxvm_add_ini_observer target)
+    add_executable(${target} ${ARGN})
+    target_link_libraries(${target} PRIVATE integration-session-ini-support)
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+endfunction()
+
+if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
+    nxvm_add_ini_observer(vm-hdc-hdd-boot-smoke
+        test/app-nxvm/integration/hdd/nxvm_hdc_hdd_boot_smoke.c
+        test/x86-nxvm/board-base/support/controller_fixture.c)
+    nxvm_add_ini_observer(vm-timer-firmware-smoke
+        test/app-nxvm/integration/dos/nxvm_timer_firmware_smoke.c)
+    nxvm_add_ini_observer(vm-app-default-profile-smoke
+        test/app-nxvm/integration/dos/nxvm_default_profile_smoke.c)
+    nxvm_add_ini_observer(vm-control-lifecycle-smoke
+        test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c)
+    nxvm_add_ini_observer(vm-mouse-driver-dos-smoke
+        test/app-nxvm/integration/dos/nxvm_mouse_driver_dos_smoke.c)
+    nxvm_add_ini_observer(vm-fdc-read-track-dos-smoke
+        test/app-nxvm/integration/dos/nxvm_fdc_read_track_dos_smoke.c)
+    nxvm_add_ini_observer(vm-ata-pio-dos-smoke
+        test/app-nxvm/integration/hdd/nxvm_ata_pio_dos_smoke.c)
+    nxvm_add_ini_observer(vm-windows31-checkpoint
+        test/app-nxvm/integration/windows/nxvm_windows31_checkpoint.c)
+    nxvm_add_ini_observer(vm-windows31-setup-probe
+        test/app-nxvm/diagnostic/windows/nxvm_windows31_setup_probe.c
+        test/x86-nxvm/board-base/support/controller_fixture.c)
+    nxvm_add_ini_observer(vm-windows31-int13-trace-probe
+        test/app-nxvm/diagnostic/windows/nxvm_windows31_int13_trace_probe.c)
+    nxvm_add_ini_observer(vm-dos-fdisk-probe
+        test/app-nxvm/diagnostic/dos/nxvm_dos_fdisk_probe.c)
+    nxvm_add_ini_observer(vm-windows31-hdd-admission-probe
+        test/app-nxvm/diagnostic/windows/nxvm_windows31_hdd_admission_probe.c
+        test/x86-nxvm/board-base/support/controller_fixture.c)
+    nxvm_add_ini_observer(vm-cga-640-system-smoke
+        test/app-nxvm/integration/dos/nxvm_cga_640_system_smoke.c)
+    nxvm_add_ini_observer(vm-no-media-video-port-smoke
+        test/app-nxvm/integration/dos/nxvm_no_media_video_port_smoke.c)
+    nxvm_add_ini_observer(vm-cga-graphics-dos-smoke
+        test/app-nxvm/integration/dos/nxvm_cga_graphics_dos_smoke.c)
+    nxvm_add_ini_observer(vm-ega-planar-dos-smoke
+        test/app-nxvm/integration/dos/nxvm_ega_planar_dos_smoke.c)
+    nxvm_add_ini_observer(vm-rom-ega-int10-dos-smoke
+        test/app-nxvm/integration/dos/nxvm_ega_planar_dos_smoke.c)
+    target_compile_definitions(vm-rom-ega-int10-dos-smoke PRIVATE
+        VM_EGA_PLANAR_ROM_INT10_SMOKE=1)
+    nxvm_add_ini_observer(vm-dos-video-port-smoke
+        test/app-nxvm/integration/dos/nxvm_dos_video_port_smoke.c)
+    nxvm_add_ini_observer(vm-dos-prompt-smoke
+        test/app-nxvm/integration/dos/nxvm_dos_prompt_smoke.c)
+    nxvm_add_ini_observer(vm-dos-keyboard-smoke
+        test/app-nxvm/integration/dos/nxvm_dos_keyboard_smoke.c)
+    nxvm_add_ini_observer(vm-dos-mem-fault-smoke
+        test/app-nxvm/integration/dos/nxvm_dos_mem_fault_smoke.c)
+    nxvm_add_ini_observer(vm-debug-pause-boundary-smoke
+        test/app-nxvm/integration/dos/nxvm_debug_pause_boundary_smoke.c)
+    nxvm_add_ini_observer(vm-unified-debug-backend-smoke
+        test/app-nxvm/integration/dos/nxvm_unified_debug_backend_smoke.c)
+    nxvm_add_ini_observer(vm-full-pc-session-smoke
+        test/app-nxvm/integration/dos/nxvm_full_pc_session_smoke.c)
+    nxvm_add_ini_observer(vm-int13-pio-smoke
+        test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c)
+elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
+    nxvm_add_ini_observer(vm-model40-byob-retirement-capture
+        test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c
+        test/x86-nxvm/board-base/composition/composition_fixture.c
+        test/x86-nxvm/board-base/support/cmos_fixture.c)
+    target_link_libraries(vm-model40-byob-retirement-capture PRIVATE mydeskpro386-machine)
+    nxvm_add_ini_observer(vm-model40-frame-start-smoke
+        test/app-mydeskpro386/integration/model40_frame_start_smoke.c)
+    nxvm_add_ini_observer(vm-model40-byob-dos-boot-probe
+        test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c
+        test/x86-nxvm/board-base/composition/composition_fixture.c
+        test/x86-nxvm/board-base/support/boot_fixture.c
+        test/x86-nxvm/chips/video/support/register_fixture.c
+        test/x86-nxvm/board-base/support/controller_fixture.c
+        test/x86-nxvm/board-base/support/composition_fixture.c
+        test/x86-nxvm/board-at/support/boot_fixture.c
+        test/x86-nxvm/board-xt/support/boot_fixture.c)
+    target_link_libraries(vm-model40-byob-dos-boot-probe PRIVATE mydeskpro386-machine)
+endif()
+if(NXVM_PRODUCT_MACHINE_KEY MATCHES "^(at|model40)$")
+    nxvm_add_ini_observer(vm-ini-cmos-seed-smoke
+        test/app-${NXVM_PRODUCT_ARTIFACT_NAME}/integration/ini_cmos_seed_smoke.c
+        test/x86-nxvm/board-base/composition/composition_fixture.c)
+endif()
+
 add_executable(vm-profile-floppy-boot-matrix
     test/x86-nxvm/integration/dos/pc_profile_floppy_boot_matrix.c
     test/x86-nxvm/board-base/support/controller_fixture.c
 )
 target_link_libraries(vm-profile-floppy-boot-matrix PRIVATE nxvm-test-session
     integration-session-ini-support)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-ata-pio-dos-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(vm-windows31-checkpoint
-    test/app-nxvm/integration/windows/nxvm_windows31_checkpoint.c)
-target_link_libraries(vm-windows31-checkpoint PRIVATE nxvm-test-session integration-session-ini-support)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-windows31-checkpoint PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(vm-windows31-setup-probe
-    test/app-nxvm/diagnostic/windows/nxvm_windows31_setup_probe.c
-    test/x86-nxvm/board-base/support/controller_fixture.c
-)
-target_link_libraries(vm-windows31-setup-probe PRIVATE nxvm-test-session integration-session-ini-support)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-windows31-setup-probe PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(vm-windows31-int13-trace-probe
-    test/app-nxvm/diagnostic/windows/nxvm_windows31_int13_trace_probe.c
-)
-target_link_libraries(vm-windows31-int13-trace-probe PRIVATE nxvm-test-session integration-session-ini-support)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-windows31-int13-trace-probe PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(vm-dos-fdisk-probe
-    test/app-nxvm/diagnostic/dos/nxvm_dos_fdisk_probe.c
-)
-target_link_libraries(vm-dos-fdisk-probe PRIVATE nxvm-test-session integration-session-ini-support)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-dos-fdisk-probe PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(vm-windows31-hdd-admission-probe
-    test/app-nxvm/diagnostic/windows/nxvm_windows31_hdd_admission_probe.c
-    test/x86-nxvm/board-base/support/controller_fixture.c
-)
-target_link_libraries(vm-windows31-hdd-admission-probe PRIVATE nxvm-test-session integration-session-ini-support)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-windows31-hdd-admission-probe PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
 add_executable(vm-ega-controller-system-smoke
     test/app-nxvm/unit/nxvm_ega_controller_system_smoke.c
 )
-target_link_libraries(vm-ega-controller-system-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-ega-controller-system-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-display-composition-smoke
     test/app-nxvm/unit/nxvm_display_composition_smoke.c
     test/x86-nxvm/machine/support/display_composition_checks.c
 )
-target_link_libraries(vm-display-composition-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-display-composition-smoke PRIVATE nxvm-test-session nxvm-machine)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-display-composition-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -888,30 +875,10 @@ endif()
 add_executable(vm-ega-sequencer-system-smoke
     test/app-nxvm/unit/nxvm_ega_sequencer_system_smoke.c
 )
-target_link_libraries(vm-ega-sequencer-system-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-ega-sequencer-system-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-cga-graphics-system-smoke
     test/app-nxvm/unit/nxvm_cga_graphics_system_smoke.c)
-target_link_libraries(vm-cga-graphics-system-smoke PRIVATE nxvm-test-session vm-profile-tests)
-add_executable(vm-cga-640-system-smoke
-    test/app-nxvm/integration/dos/nxvm_cga_640_system_smoke.c)
-target_link_libraries(vm-cga-640-system-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-add_executable(vm-no-media-video-port-smoke
-    test/app-nxvm/integration/dos/nxvm_no_media_video_port_smoke.c)
-target_link_libraries(vm-no-media-video-port-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-add_executable(vm-cga-graphics-dos-smoke
-    test/app-nxvm/integration/dos/nxvm_cga_graphics_dos_smoke.c
-)
-target_link_libraries(vm-cga-graphics-dos-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-add_executable(vm-ega-planar-dos-smoke
-    test/app-nxvm/integration/dos/nxvm_ega_planar_dos_smoke.c
-)
-target_link_libraries(vm-ega-planar-dos-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-add_executable(vm-rom-ega-int10-dos-smoke
-    test/app-nxvm/integration/dos/nxvm_ega_planar_dos_smoke.c
-)
-target_compile_definitions(vm-rom-ega-int10-dos-smoke PRIVATE
-    VM_EGA_PLANAR_ROM_INT10_SMOKE=1)
-target_link_libraries(vm-rom-ega-int10-dos-smoke PRIVATE nxvm-test-session integration-session-ini-support)
+target_link_libraries(vm-cga-graphics-system-smoke PRIVATE nxvm-test-session nxvm-machine)
 
 add_executable(vm-cmos-rtc-port-smoke test/app-nxvm/unit/nxvm_cmos_rtc_port_smoke.c)
 target_sources(vm-cmos-rtc-port-smoke PRIVATE test/x86-nxvm/board-base/support/cmos_fixture.c)
@@ -926,7 +893,7 @@ foreach(_pcat_composition_target IN ITEMS vm-pcat-topology-smoke
         test/x86-nxvm/board-base/support/kbc_state_fixture.c
         test/x86-nxvm/board-at/support/state_fixture.c)
 endforeach()
-target_link_libraries(vm-cmos-rtc-port-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-cmos-rtc-port-smoke PRIVATE nxvm-test-session nxvm-machine)
 target_sources(vm-model40-fdd-smoke PRIVATE
     test/x86-nxvm/board-base/support/controller_fixture.c)
 target_sources(vm-model40-hdc-smoke PRIVATE
@@ -958,14 +925,14 @@ target_sources(vm-ibm-5170-model-339-firmware-fdc-topology-smoke PRIVATE
     test/x86-nxvm/board-base/composition/composition_fixture.c
     test/x86-nxvm/board-base/support/composition_fixture.c)
 add_executable(vm-pcat-ownership-smoke test/app-nxvm/unit/nxvm_pcat_ownership_smoke.c)
-target_link_libraries(vm-pcat-ownership-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-pcat-ownership-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-fdc-authority-smoke test/app-nxvm/unit/nxvm_fdc_authority_smoke.c)
-target_link_libraries(vm-fdc-authority-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-fdc-authority-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-fdc-port-smoke test/app-nxvm/unit/nxvm_fdc_port_smoke.c)
-target_link_libraries(vm-fdc-port-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-fdc-port-smoke PRIVATE nxvm-test-session nxvm-machine storage)
 add_executable(vm-fdc-read-track-smoke
     test/app-nxvm/unit/nxvm_fdc_read_track_smoke.c)
-target_link_libraries(vm-fdc-read-track-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-fdc-read-track-smoke PRIVATE nxvm-test-session nxvm-machine)
 foreach(_controller_composition_target IN ITEMS vm-fdc-authority-smoke
         vm-fdc-port-smoke vm-fdc-read-track-smoke vm-hdc-port-smoke)
     target_sources(${_controller_composition_target} PRIVATE
@@ -974,35 +941,20 @@ endforeach()
 add_executable(vm-runner-display-cadence-smoke
     test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c
     test/x86-nxvm/machine/support/runner_display_cadence_checks.c)
-target_link_libraries(vm-runner-display-cadence-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-runner-display-cadence-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-console-pause-resume-smoke
     test/app-nxvm/unit/nxvm_console_pause_resume_smoke.c
     test/x86-nxvm/machine/support/console_pause_resume_checks.c)
-target_link_libraries(vm-console-pause-resume-smoke PRIVATE nxvm-test-session vm-profile-tests)
-add_executable(vm-dos-video-port-smoke
-    test/app-nxvm/integration/dos/nxvm_dos_video_port_smoke.c)
-target_link_libraries(vm-dos-video-port-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-add_executable(vm-dos-prompt-smoke
-    test/app-nxvm/integration/dos/nxvm_dos_prompt_smoke.c)
-target_link_libraries(vm-dos-prompt-smoke PRIVATE
-    nxvm-test-session integration-session-ini-support)
-add_executable(vm-dos-keyboard-smoke
-    test/app-nxvm/integration/dos/nxvm_dos_keyboard_smoke.c)
-target_link_libraries(vm-dos-keyboard-smoke PRIVATE
-    nxvm-test-session integration-session-ini-support)
-add_executable(vm-dos-mem-fault-smoke
-    test/app-nxvm/integration/dos/nxvm_dos_mem_fault_smoke.c)
-target_link_libraries(vm-dos-mem-fault-smoke PRIVATE
-    nxvm-test-session integration-session-ini-support)
+target_link_libraries(vm-console-pause-resume-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-fault-outcome-runner-smoke
     test/app-nxvm/unit/nxvm_fault_outcome_runner_smoke.c
     test/x86-nxvm/machine/support/fault_outcome_runner_checks.c)
-target_link_libraries(vm-fault-outcome-runner-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-fault-outcome-runner-smoke PRIVATE nxvm-machine)
 add_executable(vm-runner-error-propagation-smoke
     test/app-nxvm/unit/nxvm_runner_error_propagation_smoke.c
     test/x86-nxvm/machine/support/runner_error_propagation_checks.c
     test/x86-nxvm/machine/support/runner_failure_fixture.c)
-target_link_libraries(vm-runner-error-propagation-smoke PRIVATE nxvm-test-session vm-profile-tests)
+target_link_libraries(vm-runner-error-propagation-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(machine-fpu-escape-smoke
     test/x86-nxvm/board-base/composition/machine_fpu_escape_smoke.c)
 target_link_libraries(machine-fpu-escape-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
@@ -1038,32 +990,20 @@ add_executable(vm-two-session-isolation-smoke
     test/app-nxvm/unit/nxvm_two_session_isolation_smoke.c
     test/x86-nxvm/board-base/support/composition_fixture.c)
 target_link_libraries(vm-two-session-isolation-smoke PRIVATE
-    nxvm-test-session vm-profile-tests)
-add_executable(vm-debug-pause-boundary-smoke
-    test/app-nxvm/integration/dos/nxvm_debug_pause_boundary_smoke.c)
-target_link_libraries(vm-debug-pause-boundary-smoke PRIVATE
-    integration-session-ini-support)
-add_executable(vm-unified-debug-backend-smoke
-    test/app-nxvm/integration/dos/nxvm_unified_debug_backend_smoke.c)
-target_link_libraries(vm-unified-debug-backend-smoke PRIVATE
-    integration-session-ini-support)
+    nxvm-test-session nxvm-machine)
 add_executable(vm-x86-debug-mapping-smoke
     test/app-nxvm/unit/nxvm_x86_debug_mapping_smoke.c
     test/x86-nxvm/machine/support/x86_debug_mapping_checks.c
 )
 target_link_libraries(vm-x86-debug-mapping-smoke PRIVATE nxvm-test-session
-    vm-profile-tests
+    nxvm-machine
 )
-add_executable(vm-full-pc-session-smoke
-    test/app-nxvm/integration/dos/nxvm_full_pc_session_smoke.c
-)
-target_link_libraries(vm-full-pc-session-smoke PRIVATE integration-session-ini-support)
 
 add_executable(vm-core-executor-storage-smoke
     test/app-nxvm/unit/nxvm_core_executor_storage_smoke.c
 )
 target_link_libraries(vm-core-executor-storage-smoke PRIVATE
-    nxvm-test-session vm-profile-tests)
+    nxvm-test-session nxvm-machine)
 
 set(PROJECT_UNIT_TEST_TARGETS
     nxvm-firmware-floppy-smoke
@@ -1336,20 +1276,14 @@ set(PROJECT_UNIT_TEST_TARGETS
     storage-smoke
     vm-keyboard-host-ingress-smoke
     vm-host-cancellation-smoke
-    vm-dos-prompt-smoke
-    vm-dos-keyboard-smoke
-    vm-dos-mem-fault-smoke
     vm-fault-outcome-runner-smoke
     vm-runner-error-propagation-smoke
     vm-cmos-rtc-port-smoke
     vm-pcat-ownership-smoke
     vm-fdc-port-smoke
     vm-fdc-read-track-smoke
-    vm-hdc-hdd-boot-smoke
     vm-runner-display-cadence-smoke
     vm-console-pause-resume-smoke
-    vm-debug-pause-boundary-smoke
-    vm-unified-debug-backend-smoke
     vm-x86-debug-mapping-smoke
     vm-app-session-smoke
     vm-machine-initialization-atomicity-smoke
@@ -1434,8 +1368,7 @@ set(PROJECT_UNDEFINED_OPCODE_NO_REAL_NEGATIVE_TARGETS
     x86-core-soft-test-cpu-cpu_protected_far
     core-machine-protected-ud-delivery-smoke
     x86-core-soft-machine-task-switch-cross-width-smoke
-    machine-vm86-delivery-smoke
-    vm-dos-mem-fault-smoke)
+    machine-vm86-delivery-smoke)
 
 function(project_verify_undefined_opcode_dispositions)
 foreach(undefined_opcode_target IN LISTS PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARGETS)
@@ -1526,6 +1459,12 @@ list(REMOVE_DUPLICATES PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARGETS)
 project_verify_undefined_opcode_dispositions()
 endfunction()
 
+# Keep the DOS integration assertion in the opcode inventory without
+# treating the executable as a unit test.
+if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
+    list(APPEND PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARGETS vm-dos-mem-fault-smoke)
+    list(APPEND PROJECT_UNDEFINED_OPCODE_NO_REAL_NEGATIVE_TARGETS vm-dos-mem-fault-smoke)
+endif()
 project_verify_undefined_opcode_unit_test_inventory()
 
 set(PROJECT_LEGACY_M1_FDD_SMOKE_TARGETS
@@ -1565,12 +1504,6 @@ set(PROJECT_INTEGRATION_FDD_HDD_TARGETS
     vm-app-default-profile-smoke
     vm-full-pc-session-smoke
     vm-windows31-checkpoint)
-add_executable(vm-int13-pio-smoke
-    test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c)
-target_link_libraries(vm-int13-pio-smoke PRIVATE nxvm-test-session integration-session-ini-support)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-int13-pio-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
 list(APPEND PROJECT_INTEGRATION_FDD_HDD_TARGETS vm-int13-pio-smoke)
 if(TARGET vm-service-lifecycle-smoke)
     nxvm_add_service_integration(vm-service-int13-pio-smoke
@@ -1598,10 +1531,8 @@ set(PROJECT_INTEGRATION_TEST_TARGETS
     ${PROJECT_INTEGRATION_PROFILE_FLOPPY_MATRIX_TARGETS}
     ${PROJECT_INTEGRATION_PRODUCT_TARGETS})
 
-# A product build owns one board.  Retain every integration executable, but
-# register only the rows whose fixture and assertions describe this build's
-# fixed Profile.  T closure runs the four configured products; treating a
-# Model 40 fixture as a Default-PC/AT test would create a false second route.
+# Only register tests that exercise this product. The family matrix runs
+# the four profile selections separately.
 set(PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS
     vm-profile-floppy-boot-matrix pc-product-ini-identity-smoke)
 if(NXVM_PRODUCT_PROFILE STREQUAL "default-pc-at-80386-1440k-hdd")
@@ -1695,19 +1626,22 @@ if(NOT PROJECT_INTEGRATION_TEST_JOBS MATCHES "^[1-9][0-9]*$")
 endif()
 set(PROJECT_ASSETS_ROOT "${CMAKE_SOURCE_DIR}/../nxvm-assets/media-nxvm" CACHE PATH
     "Owner-provided local asset root for current runtime smoke coverage")
-set(PROJECT_WINDOWS31_CHECKPOINT_HDD_IMAGE "" CACHE FILEPATH
-    "Owner-supplied local HDD image for the opt-in Windows readiness checkpoint")
-# The retained Windows HDD/INT13 observation remains explicitly outside
-# the current gate.  The runner validates this opt-in input before it can
-# execute the host-side diagnostic probe.
-add_custom_target(run-windows31-hdd-checkpoint
-    COMMAND "${CMAKE_COMMAND}"
-        "-DPROJECT_WINDOWS31_CHECKPOINT_EXECUTABLE:FILEPATH=$<TARGET_FILE:vm-windows31-hdd-admission-probe>"
-        "-DPROJECT_WINDOWS31_CHECKPOINT_HDD_IMAGE:FILEPATH=${PROJECT_WINDOWS31_CHECKPOINT_HDD_IMAGE}"
-        -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/run_windows31_hdd_checkpoint.cmake"
-    DEPENDS vm-windows31-hdd-admission-probe
-    COMMENT "Running the opt-in owner-supplied Windows readiness HDD checkpoint"
-    VERBATIM)
+
+if(TARGET vm-windows31-hdd-admission-probe)
+    set(PROJECT_WINDOWS31_CHECKPOINT_HDD_IMAGE "" CACHE FILEPATH
+        "Owner-supplied local HDD image for the opt-in Windows readiness checkpoint")
+    # The retained Windows HDD/INT13 observation remains explicitly outside
+    # the current gate.  The runner validates this opt-in input before it can
+    # execute the host-side diagnostic probe.
+    add_custom_target(run-windows31-hdd-checkpoint
+        COMMAND "${CMAKE_COMMAND}"
+            "-DPROJECT_WINDOWS31_CHECKPOINT_EXECUTABLE:FILEPATH=$<TARGET_FILE:vm-windows31-hdd-admission-probe>"
+            "-DPROJECT_WINDOWS31_CHECKPOINT_HDD_IMAGE:FILEPATH=${PROJECT_WINDOWS31_CHECKPOINT_HDD_IMAGE}"
+            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/run_windows31_hdd_checkpoint.cmake"
+        DEPENDS vm-windows31-hdd-admission-probe
+        COMMENT "Running the opt-in owner-supplied Windows readiness HDD checkpoint"
+        VERBATIM)
+endif()
 
 function(project_test_app_label target out_label)
     get_target_property(project_test_sources ${target} SOURCES)
@@ -2573,11 +2507,9 @@ file(GENERATE
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(vm-machine-executor-state-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-media-direct-readonly-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(vm-full-pc-session-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-core-executor-storage-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-core-soft-machine-executor-run-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-nxvm-board-cpu-pic-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(vm-control-lifecycle-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
 # owner-test strict classification promotes only non-strict unit executables whose complete
@@ -2712,9 +2644,7 @@ set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
     x86-debug-xasm32
     x86-debug-product
     vm-profile-selected
-    vm-profile-tests
     x86-nxvm-machine-media
-    mydeskpro386-d4
     emulator-session
     vm-app
     emulator-ui

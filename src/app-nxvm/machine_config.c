@@ -64,11 +64,7 @@ static const x86_nxvm_board_pc_at_descriptor default_pc_at_descriptor = {
          * not a universal ATA mechanical-time or wall-clock assertion. */
         .service = {200u, 200u},
         .bus.task_file = {
-            .data_port = 0x01f0u, .error_features_port = 0x01f1u,
-            .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u,
-            .cylinder_low_port = 0x01f4u, .cylinder_high_port = 0x01f5u,
-            .drive_head_port = 0x01f6u, .status_command_port = 0x01f7u,
-            .alternate_status_device_control_port = 0x03f6u,
+            X86_NXVM_BOARD_HDC_PRIMARY_PORTS,
             .lba28_supported = LIB_TRUE }},
     x86_nxvm_board_pc_at_firmware_services,
     sizeof(x86_nxvm_board_pc_at_firmware_services) /
@@ -151,14 +147,6 @@ static lib_i32 vm_profile_default_descriptor_validate(
         descriptor->ega_present && !descriptor->cga_vram_present &&
         !descriptor->diskette_drive_a_field_upgrade &&
         descriptor->hdc.protocol == X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO &&
-        descriptor->hdc.bus.task_file.data_port == 0x01f0u &&
-        descriptor->hdc.bus.task_file.error_features_port == 0x01f1u &&
-        descriptor->hdc.bus.task_file.sector_count_port == 0x01f2u &&
-        descriptor->hdc.bus.task_file.sector_number_port == 0x01f3u &&
-        descriptor->hdc.bus.task_file.cylinder_low_port == 0x01f4u &&
-        descriptor->hdc.bus.task_file.cylinder_high_port == 0x01f5u &&
-        descriptor->hdc.bus.task_file.drive_head_port == 0x01f6u &&
-        descriptor->hdc.bus.task_file.status_command_port == 0x01f7u &&
-        descriptor->hdc.bus.task_file.alternate_status_device_control_port == 0x03f6u &&
+        x86_nxvm_board_hdc_has_primary_ports(&descriptor->hdc.bus.task_file) &&
         descriptor->hdc.irq == 14u && descriptor->hdc.bus.task_file.lba28_supported;
 }

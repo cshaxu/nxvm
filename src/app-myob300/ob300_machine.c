@@ -12,15 +12,7 @@ static lib_status myob300_machine_configure(void *owner, x86_nxvm_board_plan *pl
         .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
         .irq = 14u,
         .bus.task_file = {
-            .data_port = 0x01f0u,
-            .error_features_port = 0x01f1u,
-            .sector_count_port = 0x01f2u,
-            .sector_number_port = 0x01f3u,
-            .cylinder_low_port = 0x01f4u,
-            .cylinder_high_port = 0x01f5u,
-            .drive_head_port = 0x01f6u,
-            .status_command_port = 0x01f7u,
-            .alternate_status_device_control_port = 0x03f6u,
+            X86_NXVM_BOARD_HDC_PRIMARY_PORTS,
             .ata_power_on_cylinder_low = 0xaau,
             .ata_power_on_cylinder_high = 0x55u
         }

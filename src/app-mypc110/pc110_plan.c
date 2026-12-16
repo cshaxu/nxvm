@@ -221,15 +221,7 @@ static const x86_nxvm_board_hdc_config mypc110_machine_hdc = {
     .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
     .irq = 14u,
     .bus.task_file = {
-        .data_port = 0x01f0u,
-        .error_features_port = 0x01f1u,
-        .sector_count_port = 0x01f2u,
-        .sector_number_port = 0x01f3u,
-        .cylinder_low_port = 0x01f4u,
-        .cylinder_high_port = 0x01f5u,
-        .drive_head_port = 0x01f6u,
-        .status_command_port = 0x01f7u,
-        .alternate_status_device_control_port = 0x03f6u,
+        X86_NXVM_BOARD_HDC_PRIMARY_PORTS,
         .lba28_supported = LIB_TRUE}};
 
 static lib_status mypc110_machine_capture_display(void *context,

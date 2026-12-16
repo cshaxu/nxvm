@@ -37,11 +37,7 @@ static lib_status mydeskpro386_materialize_controllers(x86_nxvm_board_plan *plan
     hdc = (x86_nxvm_board_hdc_config) {
         .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB,
         .irq = 14u, .service = {0u, 0u}, .bus.task_file = {
-            .data_port = 0x01f0u, .error_features_port = 0x01f1u,
-            .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u,
-            .cylinder_low_port = 0x01f4u, .cylinder_high_port = 0x01f5u,
-            .drive_head_port = 0x01f6u, .status_command_port = 0x01f7u,
-            .alternate_status_device_control_port = 0x03f6u,
+            X86_NXVM_BOARD_HDC_PRIMARY_PORTS,
             .drive_address_port = 0x03f7u, .lba28_supported = LIB_FALSE}};
     if (x86_nxvm_board_plan_configure_fdc(plan, &drives, &fdc) != LIB_STATUS_OK ||
         x86_nxvm_board_plan_bind_fdc_terminal_observation(plan,
