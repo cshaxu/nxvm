@@ -685,3 +685,50 @@ overlap. Do not extrapolate to host loads or the complete unit suite.
 Eight registration exclusions and five malformed concurrency traces
 were rejected. Keep default scheduling unchanged outside this opt-in
 diagnostic. No registered test has been removed or rescheduled.
+
+## V30 scheduling limits (M5 Td S189 P13)
+
+On 2026-12-15 the owner requested further parallel scheduling work.
+The original 16-case selection is still available. Use `--v30` for
+27 explicitly reviewed V30 cases per width. The same exact registration
+checks apply. Commands remain argument-free, native and isolated.
+The planner reads each Release executable once. A live run stages the
+same bytes that were hashed, with one in-memory copy per executable
+until staging completes (about 35 MB for this inventory).
+
+```cmd
+node tools/nxvm/verification_parallel.js build/t596/s4 --v30 --slots=6
+node tools/nxvm/verification_parallel_test.js build/t596/s4 build/t596/s5
+```
+
+Both examples are read-only. The first reports a plan for each budget
+from two through the smaller of host parallelism and the selected cap.
+The cap defaults to four and accepts integers 2 through 8. Pick the
+smallest budget within 2% of the fastest modeled pooled time. This
+heuristic avoids extra slots for negligible projected gains. It does
+not model changing host contention. Both comparison arms use that
+same count. The lower bound is the larger of the slowest case and
+the sum of case seconds divided by the number of slots.
+
+For a live diagnostic only, add `--pool` or `--pilot` to the first
+command in an idle window under the P12 exclusions. The second command
+checks the budget and trace controls. With a second directory it fixes
+the order and slot choices from the first run before using the separate
+standalone observations for replay. Output digests must match. The two
+build contexts have different binaries and the replay cannot substitute
+for timing either one.
+
+| Slots | S4 separate | S4 pool | S5 replay separate | S5 replay pool |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 64.977 | 64.940 | 44.977 | 38.061 |
+| 6 | 57.973 | 43.297 | 42.062 | 30.876 |
+| 8 | 57.973 | 32.482 | 42.062 | 30.876 |
+
+All values are modeled seconds. The 16-case gain does not generalize
+to the 54-case four-slot estimate. In the independent replay the
+longest case limits both six and eight slots. Keep four as the
+default ceiling. CTest discovery in a fresh copy verified all 54
+names, commands, labels, working directories, timeouts and their order.
+The active S5 release suite retained exclusive execution. No live
+54-case timing claim, production schedule change, frozen edit, source
+import or release credit.

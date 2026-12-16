@@ -94,9 +94,10 @@ to compare two completed verification runs. Neither command replaces the
 mandatory build or CTest jobs.
 
 The [native scheduling pilot](verification_audit.md#native-unit-scheduling-pilot-m5-td-s189-p12)
-can run 16 isolated CPU cases from both Release widths in one four-slot
-queue. Use `--pool` only in an idle diagnostic window. Omit that flag for
-a read-only estimate.
+uses 16 isolated CPU cases by default. The [V30 planner](verification_audit.md#v30-scheduling-limits-m5-td-s189-p13)
+accepts `--v30` for 54 cases and `--slots=6` for a six-slot ceiling.
+Omit both `--pool` and `--pilot` for a read-only estimate. Reserve live
+runs for an idle diagnostic window.
 
 Run the timing manifest checker with an explicit CPU profile:
 `node tools/nxvm/verify_later_cpu_timing_manifest.js 8086` (or `80186`, `80286`, or `80386DX`) from the repository root.

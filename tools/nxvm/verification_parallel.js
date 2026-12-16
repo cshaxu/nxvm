@@ -3,15 +3,19 @@
 // Diagnostic scheduling trial only. Never launch a command taken from a log.
 const fs = require('node:fs');
 const path = require('node:path');
+const { availableParallelism } = require('node:os');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { readCases, readStep, registrations, underBuild } = require('./verification_audit.js');
 const root = path.resolve(__dirname, '../..');
 const build = path.join(root, 'build');
 const widths = ['x64', 'x86'];
-const jobs = 4;
 const allowed = ['control_flow', 'mode_transition', 'flags', 'transfer',
     'nominal_transfer', 'segment', 'bit_field', 'escape'];
+const expanded = [...allowed, 'emulation', 'software_entry', 'multiply_divide', 'block_transfer',
+    'decimal', 'conditional_repeat', 'alu', 'stack', 'shift_rotate', 'form_admission',
+    'packed_bcd', 'memory_transfer', 'interrupt', 'bit_nibble', 'native', 'port_transfer',
+    'software_arbitration', 'bus_lock', 'elapsed'];
 const sha = data => createHash('sha256').update(data).digest('hex');
 
 function outputs(xml) {
@@ -23,7 +27,7 @@ function outputs(xml) {
     return result;
 }
 
-function plan(dir) {
+function plan(dir, all = false, binaries) {
     const rows = [];
     for (const width of widths) {
         const tree = path.join(build, '.ninja', 'gcc-' + width + '-release');
@@ -32,7 +36,7 @@ function plan(dir) {
         const reference = outputs(step.xml);
         if (!step.tree || path.resolve(step.tree) !== tree) throw new Error('Wrong Release tree');
         const tests = registrations(pkg);
-        for (const suffix of allowed) {
+        for (const suffix of all ? expanded : allowed) {
             const test = 'cpu_v30_' + suffix;
             const id = 'x86-core-soft.cpu/' + test;
             const row = tests.get(id);
@@ -47,6 +51,7 @@ function plan(dir) {
             if (bytes.readUInt16LE() !== 0x5a4d || bytes.readUInt32LE(pe) !== 0x4550 ||
                 bytes.readUInt16LE(pe + 4) !== (width === 'x64' ? 0x8664 : 0x14c))
                 throw new Error('Wrong executable width ' + id);
+            if (binaries) binaries.set(width + '-' + test, bytes);
             rows.push({ width, name: width + '.' + id, local: width + '-' + test, exe: path.relative(root, exe),
                 timeout: Number(timeout[1]), seconds: step.cases.get(id),
                 output: reference.get(id), sha256: sha(bytes) });
@@ -61,7 +66,25 @@ function schedule(rows, slots) {
     return Math.max(...loads);
 }
 
-function concurrency(log) {
+// A list schedule is an estimate. Extra slots can have diminishing returns
+// or even make it worse. Use the smallest count within 2% of the best time.
+function budgets(rows, limit) {
+    if (!Number.isInteger(limit) || limit < 2 || limit > 8) throw new Error('Expected 2 to 8 slots');
+    const lanes = widths.map(w => rows.filter(r => r.width === w));
+    const work = rows.reduce((sum, r) => sum + r.seconds, 0);
+    const tail = Math.max(...rows.map(r => r.seconds));
+    const estimates = [];
+    for (let slots = 2; slots <= limit; slots++) {
+        const pooled = schedule(rows, slots);
+        const separate = lanes.reduce((sum, lane) => sum + schedule(lane, slots), 0);
+        estimates.push({ slots, pooled, separate, lowerBound: Math.max(tail, work / slots) });
+    }
+    const best = Math.min(...estimates.map(e => e.pooled));
+    const selected = estimates.find(e => e.pooled <= best * 1.02);
+    return { selected, estimates };
+}
+
+function concurrency(log, jobs = 4) {
     const running = new Set();
     let peak = 0, overlap = false;
     for (const line of log.split(/\r?\n/)) {
@@ -78,7 +101,7 @@ function concurrency(log) {
     return { peak, overlap };
 }
 
-function trial(folder, rows, label) {
+function prepare(folder, rows, label) {
     const cwd = path.join(folder, label);
     fs.mkdirSync(cwd);
     const lines = [];
@@ -92,6 +115,11 @@ function trial(folder, rows, label) {
             row.timeout + ' WORKING_DIRECTORY [=[' + local + ']=])');
     }
     fs.writeFileSync(path.join(cwd, 'CTestTestfile.cmake'), lines.join('\n') + '\n');
+    return cwd;
+}
+
+function trial(folder, rows, label, jobs) {
+    const cwd = prepare(folder, rows, label);
     const args = ['--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
         '--output-junit', 'result.xml'];
     const t = performance.now();
@@ -106,8 +134,8 @@ function trial(folder, rows, label) {
         const xml = fs.readFileSync(path.join(cwd, 'result.xml'));
         receipt.xml = sha(xml);
         const cases = readCases(xml, log.toString('utf8'));
-        receipt.slots = concurrency(log.toString('utf8'));
-        if (rows.length === widths.length * allowed.length && !receipt.slots.overlap)
+        receipt.slots = concurrency(log.toString('utf8'), jobs);
+        if (new Set(rows.map(r => r.width)).size > 1 && !receipt.slots.overlap)
             throw new Error('Missing cross-width overlap');
         const markers = outputs(xml);
         if (cases.size !== rows.length || rows.some(r => !cases.has(r.name)))
@@ -128,14 +156,21 @@ function trial(folder, rows, label) {
     }
 }
 
-function main([dir, mode, ...extra]) {
-    if (!dir || extra.length || (mode && !['--pool', '--pilot'].includes(mode)))
-        throw new Error('usage: node tools/nxvm/verification_parallel.js RECEIPTS [--pool|--pilot]');
-    const rows = plan(underBuild(dir));
+function main([dir, ...args]) {
+    const modes = args.filter(arg => arg === '--pool' || arg === '--pilot');
+    const limits = args.filter(arg => /^--slots=[2-8]$/.test(arg));
+    const all = args.includes('--v30');
+    if (!dir || modes.length > 1 || limits.length > 1 ||
+        args.length !== modes.length + limits.length + Number(all))
+        throw new Error('usage: node tools/nxvm/verification_parallel.js RECEIPTS [--v30] [--slots=2..8] [--pool|--pilot]');
+    const mode = modes[0];
+    const cap = limits.length ? Number(limits[0].slice(-1)) : 4;
+    const binaries = mode ? new Map() : undefined;
+    const rows = plan(underBuild(dir), all, binaries);
+    const { selected, estimates } = budgets(rows, Math.min(availableParallelism(), cap));
+    const jobs = selected.slots;
     const lanes = widths.map(w => rows.filter(r => r.width === w));
-    const report = { diagnosticOnly: true, jobs, rows, modelSeconds: {
-        separate: lanes.reduce((sum, lane) => sum + schedule(lane, jobs), 0),
-        pooled: schedule(rows, jobs) } };
+    const report = { diagnosticOnly: true, cap, jobs, rows, estimates, modelSeconds: selected };
     if (mode) {
         if (fs.realpathSync(build) !== build) throw new Error('Redirected build root');
         const folder = fs.mkdtempSync(path.join(build, 'parallel-'));
@@ -143,18 +178,17 @@ function main([dir, mode, ...extra]) {
         report.directory = path.relative(root, folder);
         fs.mkdirSync(path.join(folder, 'bin'));
         fs.writeFileSync(path.join(folder, 'plan.json'), JSON.stringify(report));
-        for (const row of rows) {
-            const data = fs.readFileSync(path.join(root, row.exe));
-            if (sha(data) !== row.sha256) throw new Error('Source executable changed');
-            fs.writeFileSync(path.join(folder, 'bin', row.local + '.exe'), data, { flag: 'wx' });
+        for (const [local, bytes] of binaries) {
+            fs.writeFileSync(path.join(folder, 'bin', local + '.exe'), bytes, { flag: 'wx' });
         }
+        binaries.clear();
         report.runs = [];
         const pilot = mode === '--pilot';
         for (let i = 0; i <= (pilot ? 3 : 0); i++) {
             const order = !pilot ? [true] : i % 2 ? [true, false] : [false, true];
             for (const pooled of order) {
-                const runs = pooled ? [trial(folder, rows, i + '-pool')] :
-                    lanes.map((lane, k) => trial(folder, lane, i + '-' + widths[k]));
+                const runs = pooled ? [trial(folder, rows, i + '-pool', jobs)] :
+                    lanes.map((lane, k) => trial(folder, lane, i + '-' + widths[k], jobs));
                 const times = runs.flatMap(r => Object.values(r.cases));
                 const summary = { i, pooled, ms: runs.reduce((sum, r) => sum + r.ms, 0),
                     peak: Math.max(...runs.map(r => r.slots.peak)), overlap: runs.some(r => r.slots.overlap),
@@ -168,7 +202,7 @@ function main([dir, mode, ...extra]) {
     console.log(JSON.stringify(report, null, 2));
 }
 
-module.exports = { plan, schedule, outputs, concurrency };
+module.exports = { plan, schedule, budgets, outputs, concurrency, prepare };
 if (require.main === module) {
     try {
         main(process.argv.slice(2));
