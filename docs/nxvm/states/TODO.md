@@ -5,18 +5,16 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
-- [ ] **WHP exit and wait limits (`TODO(High)`).** Shared WHP and
-  X86-NXVM owners. Before claiming general full-speed service, repeat
-  [S11](../etc/evidence/t595-s11.md) scalar, MMIO and map controls and
-  [S12](../etc/evidence/t595-s12.md) idle buckets. Separate VP expiry
-  precision from deadline density. Require measurable reductions and
-  unchanged operand, DMA, IRQ, HLT, cancellation and device semantics.
+The [M5 queue](QUEUE.md#pending-m5-product-work) now owns masked
+memory transactions, WHP exit and wait costs and linear display
+qualification. Transfer does not establish a fix.
+
+- [ ] **WHP mapping enumeration (`TODO(High)`).** Shared WHP.
   [Local GPA updates](../etc/evidence/t596-s4.md) reduce remapped
   bytes. Revision changes still rescan eligible pages. Before changing
   enumeration, measure a real high-churn owner and fragmented interval
   list movement separately. Retain watcher and parity proofs.
   Qualify the final ordinary ROM page separately before direct fetch.
-  No wider budgets or artificial idle without qualification.
 - [ ] **Presentation and control tails (`TODO(High)`).** NXVM Console
   and PC110 owners. Reproduce the [S13](../etc/evidence/t595-s13.md)
   row-zero difference and S12 delayed input removal on matched images.
@@ -28,11 +26,8 @@ direction; transfer is not a repair or a claim of implementation.
 - [ ] **Native App extension limits (`TODO(Medium)`).** Before a future
   App needs physical addresses above 32 bits, qualify end arithmetic,
   device and DMA routes, aliases and map lifetimes together. Before
-  adding a linear display or asynchronous storage, prove coherent dirty
-  accounting and cancellation through the existing consumer interfaces.
-  Include host and DMA writes absent from the [VP bitmap](../etc/evidence/t596-s2.md).
-  Preserve [latch-dependent writes](../etc/evidence/t596-s3.md) and
-  explicitly test transitions between linear and routed views.
+  adding asynchronous storage, prove completion ordering and cancellation
+  through the existing consumer interfaces.
   See [S6 constraints](../etc/evidence/t595-s6.md). No product, frozen
   change or new common API admitted.
 
@@ -58,13 +53,6 @@ direction; transfer is not a repair or a claim of implementation.
   implementing them; do not silently accept a size that is not constructed.
   Do not treat a lower RAM setting as the T582 performance solution. See
   [S39 evidence](../etc/evidence/t582-s39-execution-convergence.md).
-- [ ] **X86 Core masked memory-span routing (`TODO(High)`).** A multi-byte
-  access crossing an address bit cleared by the active mask can reach the wrong
-  backing addresses. A provider that accepts the query but returns UNSUPPORTED
-  on the operation also exposes an incorrect fallback. Design and test one
-  consistent route covering RAM, provider decline, aliases, partial writes,
-  bounds, parity and observers; the S39 partial experiment was not retained.
-  See [S39 evidence](../etc/evidence/t582-s39-execution-convergence.md).
 - [ ] **MyPC110 usable startup and guest execution performance (`TODO(High)`).**
   T582 delivered bounded optimizations, but the latest private-media runs still
   needed minutes to reach the sampled interface. Establish a repeatable

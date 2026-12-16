@@ -122,7 +122,22 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
-1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+1. [Physical memory routing and transaction correctness](../proposals/m5-memory-routing-correctness.md)
+2. [WHP I/O exits and execution scheduling](../proposals/m5-whp-io-scheduling.md)
+3. [Linear framebuffer and presentation qualification](../proposals/m5-linear-display.md)
+4. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+
+The first three Shared candidates follow T596 in this order. Plan S
+batches from evidence at admission. Keep a coverage ledger per proposal
+with context, owner, evidence and disposition for every row. Resolve
+blockers before claiming coverage. Preserve P57, Soft timing, Machine
+API parity and build-time backend selection. Compare matched work on
+one host serially with warmup, alternating repeats and all failures.
+Separate diagnostic and release results. Require the full
+[execution gates](../../rules/EXECUTION.md) for production changes,
+including three Standard WHP comparisons and the 19-file matrix.
+The independent x87 candidate remains eligible regardless of default
+FPU installation. RunOS integration stays outside the NXVM queue.
 
 ## Withdrawn product candidates
 
