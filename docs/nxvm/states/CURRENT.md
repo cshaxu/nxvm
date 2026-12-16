@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S11 is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S12 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S11 active after S10. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
+| Identifier Mode | M5 T600 S12 active after S11. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
 | Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
-| Objective | Audit the 231 Soft source and test inputs, including CPU, FPU, instruction boundaries, timing, allocator injection and profile registration. |
+| Objective | Review all 18 WHP production and test inputs, VP service loop, GPA edits, budget and failure order. |
 | Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
-| Reference Baseline | c25858a06 and the original directory inventory at 242e3b256. |
+| Reference Baseline | 1b51afd08 and the original directory inventory at 242e3b256. |
 | Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | Shared x86-core-soft and corresponding tests, move profile closure to the correct test owner and update x86-nxvm tests. NXVM physical checks and test registration. Refresh all Windows products. |
+| Files And ABI Surface | Shared x86-core-whp and tests, manifest. Refresh all Windows releases. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Compare x64 pre-PGO Soft reset at 2 and 16 MiB and a million fixed guest operations over both revisions. Warmup, alternate five pairs, identical results. Investigate over five percent outside spread. |
+| Verification | Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Real VP non-PGO poll comparisons using five alternating pairs. Check guest assertions and investigate over five percent outside spread. |
 | Expected Markers | Stable guest results, all required cases pass, manifests, links, package boundaries and frozen hashes match. |
 | Asset Needs | Six PC pairs at 0600 or product naming, three WHP and two independent App pairs. Existing external media only, isolated probes. |
-| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s11, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
+| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s12, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
 | Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | Resolve the complete S11 row on final inputs, verify pushed commits and clean state before advancing. |
+| Exit Criteria | Resolve the complete S12 row on final inputs, verify pushed commits and clean state before advancing. |
 | Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Trace faults, decode breaks, reset error order, profile closure, warning exceptions, Machine tests and matching fixtures. |
+| Similar-Issue Sweep | Capture, polling, reset and grant order, deadline and mapping failure cases, publication and cleanup. |
