@@ -39,29 +39,25 @@ function argumentsFrom(args) {
     return { targets, reviewed, apply, requireClean };
 }
 
-const linkEntries = new Map();
-function linksIn(directory) {
-    if (linkEntries.has(directory)) return linkEntries.get(directory);
+function checkLink(file, item, checked) {
+    if (item.isSymbolicLink()) reject(`Refusing link/junction: ${file}`);
+    const directory = path.dirname(file);
+    if (process.platform !== 'win32' || checked.has(directory)) return;
     // CWD carries the directory without putting user paths into CMD source.
     const result = spawnSync('cmd.exe', ['/d', '/c', 'dir /a:l /b'], { cwd: directory, encoding: 'buffer', windowsHide: true });
     if (result.error || ![0, 1].includes(result.status)) reject(`Cannot inspect reparse points in ${directory}`);
-    const count = result.status === 0 ? result.stdout.toString('latin1').split(/\r?\n/).filter(Boolean).length : 0;
-    linkEntries.set(directory, count);
-    return count;
-}
-function checkLink(file, item) {
-    if (item.isSymbolicLink()) reject(`Refusing link/junction: ${file}`);
-    if (process.platform !== 'win32' || !linksIn(path.dirname(file))) return;
+    const listed = result.status === 0 ? result.stdout.toString('latin1').split(/\r?\n/).filter(Boolean).length : 0;
+    checked.add(directory);
+    if (!listed) return;
     // Reject an unclassified reparse point in the same directory because
     // opening it to classify the tag could traverse an external target.
-    const ordinary = fs.readdirSync(path.dirname(file), { withFileTypes: true })
+    const ordinary = fs.readdirSync(directory, { withFileTypes: true })
         .filter(entry => entry.isSymbolicLink()).length;
-    const listed = linksIn(path.dirname(file));
     if (listed !== ordinary) reject(`Refusing link/junction: ${file}`);
 }
-function inspect(file, reviewed) {
+function inspect(file, reviewed, checked) {
     const item = fs.lstatSync(file);
-    checkLink(file, item);
+    checkLink(file, item, checked);
     if (['.git', '.gitmodules', '.gitconfig'].includes(lower(path.basename(file))) ||
         (item.isDirectory() && exists(path.join(file, 'HEAD')) && exists(path.join(file, 'objects')))) {
         reject(`Refusing Git data: ${file}`);
@@ -70,7 +66,7 @@ function inspect(file, reviewed) {
         let bytes = 0;
         let files = 0;
         for (const name of fs.readdirSync(file)) {
-            const child = inspect(path.join(file, name), reviewed);
+            const child = inspect(path.join(file, name), reviewed, checked);
             bytes += child.bytes;
             files += child.files;
         }
@@ -86,15 +82,16 @@ function inspect(file, reviewed) {
     return { bytes: item.size, files: 1 };
 }
 
-try {
-    const { targets, reviewed, apply, requireClean } = argumentsFrom(process.argv.slice(2));
-    checkLink(repository, fs.lstatSync(repository));
+function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
+    const checked = new Set();
+    const { targets, reviewed, apply, requireClean } = argumentsFrom(args);
+    checkLink(repository, fs.lstatSync(repository), checked);
     const buildItem = fs.lstatSync(build);
-    checkLink(build, buildItem);
+    checkLink(build, buildItem, checked);
     if (!buildItem.isDirectory()) reject('Repository build directory does not exist');
     for (const name of persistent) {
         const file = path.join(build, name);
-        if (exists(file)) checkLink(file, fs.lstatSync(file));
+        if (exists(file)) checkLink(file, fs.lstatSync(file), checked);
     }
     const plans = new Map();
     for (const target of targets) {
@@ -104,11 +101,11 @@ try {
         if (persistent.has(lower(parts[0]))) reject(`Refusing persistent cache: ${target}`);
         const file = path.join(build, ...parts);
         for (let ancestor = path.dirname(file); ancestor !== build; ancestor = path.dirname(ancestor)) {
-            checkLink(ancestor, fs.lstatSync(ancestor));
+            checkLink(ancestor, fs.lstatSync(ancestor), checked);
         }
         const key = lower(file);
         if (plans.has(key)) reject(`Overlapping targets: ${target}`);
-        plans.set(key, { file, target: parts.join('/'), size: inspect(file, reviewed) });
+        plans.set(key, { file, target: parts.join('/'), size: inspect(file, reviewed, checked) });
     }
     for (const plan of plans.values()) {
         for (let ancestor = path.dirname(plan.file); ancestor !== build; ancestor = path.dirname(ancestor)) {
@@ -124,10 +121,17 @@ try {
             fs.rmSync(file, { recursive: true });
             if (exists(file)) reject(`Target remains: ${target}`);
         }
-        console.log(JSON.stringify({ Target: target, Bytes: size.bytes, Files: size.files, Deleted: apply }));
+        report({ Target: target, Bytes: size.bytes, Files: size.files, Deleted: apply });
     }
     if (requireClean && apply && disposable().length) reject('Disposable build content remains after cleanup');
-} catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+}
+
+module.exports = clearBuild;
+if (require.main === module) {
+    try {
+        clearBuild(process.argv.slice(2));
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
 }

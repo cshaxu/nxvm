@@ -3,6 +3,12 @@ add_test(NAME repository.line-endings
         -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_line_endings.cmake")
 set_tests_properties(repository.line-endings PROPERTIES LABELS "unit;repository" TIMEOUT 60)
 
+add_test(NAME repository.automation
+    COMMAND "${CMAKE_COMMAND}" "-DREPOSITORY_ROOT=${CMAKE_SOURCE_DIR}"
+        "-DGRAPH=${CMAKE_BINARY_DIR}" "-DGENERATOR=${CMAKE_GENERATOR}"
+        "-DNINJA=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_automation.cmake")
+set_tests_properties(repository.automation PROPERTIES LABELS "unit;repository" TIMEOUT 60)
+
 find_program(REPOSITORY_TEST_NODE NAMES node REQUIRED)
 add_test(NAME repository.decoder-80186-ledger
     COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/decoder_80186_ledger.js")
@@ -53,11 +59,10 @@ endif()
 
 option(REPOSITORY_ENABLE_HEADLESS_RUN_TESTS "Run verified headless-run process-tree behavior test" OFF)
 if(WIN32 AND REPOSITORY_ENABLE_HEADLESS_RUN_TESTS)
-    find_program(NXVM_NODE_EXECUTABLE NAMES node REQUIRED)
     include("${CMAKE_SOURCE_DIR}/tools/shared/headless_run.cmake")
     nxvm_headless_run_path(NXVM_HEADLESS_RUN_EXECUTABLE)
     add_test(NAME repository.headless-run-behavior
-        COMMAND "${NXVM_NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/headless_run_behavior.js"
+        COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/headless_run_behavior.js"
             "${NXVM_HEADLESS_RUN_EXECUTABLE}" "${CMAKE_CURRENT_BINARY_DIR}")
     set_tests_properties(repository.headless-run-behavior PROPERTIES
         LABELS "unit;repository" TIMEOUT 45)

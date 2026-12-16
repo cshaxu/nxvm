@@ -4,10 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawnSync } = require('node:child_process');
+const clearBuild = require('../../tools/shared/clear_build.js');
 const repository = path.resolve(__dirname, '../..');
 const build = path.join(repository, 'build');
-const tool = path.join(repository, 'tools/shared/clear_build.js');
 const scratch = fs.mkdtempSync(path.join(build, 'cleanup-contract-'));
 const name = path.basename(scratch);
 const ordinary = path.join(scratch, 'ordinary.txt');
@@ -16,15 +15,11 @@ const git = path.join(scratch, '.git');
 const link = path.join(scratch, 'junction');
 
 function run(args, expected) {
-    const child = spawnSync(process.execPath, [tool, ...args], { encoding: 'utf8', windowsHide: true });
-    if (child.error) throw child.error;
-    if (expected) {
-        assert.notEqual(child.status, 0);
-        assert.match(child.stderr, new RegExp(expected));
-    } else {
-        assert.equal(child.status, 0, child.stderr);
-        return child.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line));
-    }
+    const results = [];
+    const execute = () => clearBuild(args, row => results.push(row));
+    if (expected) assert.throws(execute, new RegExp(expected));
+    else execute();
+    return results;
 }
 
 try {

@@ -510,6 +510,10 @@ before their next use and compare inputs, exit codes, coverage, artifacts,
 timeouts and failure records. Leave unrelated archives and frozen trees
 intact. These rules grant no exception to verification or delivery gates.
 
+Run `repository.automation` on each selected Windows graph to check
+script paths, literal launchers, Ninja commands and CTest registrations.
+Review dynamic commands and ignored task inputs separately.
+
 ## Documentation Governance Gate
 
 Every task and standalone `Td` closure runs:

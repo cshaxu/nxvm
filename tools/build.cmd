@@ -22,43 +22,8 @@ echo   0. Exit
 choice /c 1234567890 /n /m "Product: "
 if errorlevel 255 goto finish
 if errorlevel 10 exit /b 0
-if errorlevel 9 (
-    set "build_app=all"
-    goto run
-)
-if errorlevel 8 (
-    set "build_app=myob300"
-    goto run
-)
-if errorlevel 7 (
-    set "build_app=myraidenii"
-    goto run
-)
-if errorlevel 6 (
-    set "build_app=mynes"
-    goto run
-)
-if errorlevel 5 (
-    set "build_app=mypc110"
-    goto run
-)
-if errorlevel 4 (
-    set "build_app=mydeskpro386"
-    goto run
-)
-if errorlevel 3 (
-    set "build_app=my5170"
-    goto run
-)
-if errorlevel 2 (
-    set "build_app=my5160"
-    goto run
-)
-if errorlevel 1 (
-    set "build_app=nxvm"
-    goto run
-)
-goto finish
+if not errorlevel 1 goto finish
+for /f "tokens=%errorlevel%" %%A in ("nxvm my5160 my5170 mydeskpro386 mypc110 mynes myraidenii myob300 all") do set "build_app=%%A"
 :run
 where.exe cmake.exe >nul 2>&1
 if errorlevel 1 (
