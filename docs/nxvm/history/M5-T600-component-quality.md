@@ -254,3 +254,11 @@ No unrelated archive or cache removed. Pause T600 pending S15 approval.
 From 917878fe8. Check all nine Apps. Share AT plan projection and ports. Split profile-specific INI observers from common test setup.
 P1 Shared, P2 MyNES, P3 MyRaidenII, P4 NXVM.
 [Seven gates](../etc/evidence/t600-s15.md) and [receipts](../etc/evidence/t600-s15.json).
+
+## S15 acceptance
+
+P5 accepts 711ccb1ef, b8087876d, ff1219031, 6f622e720.
+Reviewed the published changes, verified each remote revision and clean checkout.
+Windows 735 x64-unit, 729 x86-unit, 65 x64-integration, 14 additional profile cases,
+RunOS governance and 19 release identities checked. Both final CMOS observers passed. PC110 cold WHP reached target on the documented rerun. POST 102 remains open.
+Next authorized layer is S16.
