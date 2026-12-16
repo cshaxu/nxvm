@@ -1,0 +1,1308 @@
+{
+  "releases": [
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "3f1d31fa6b7723ba7775b7054f92a43e553b52d5b3302d103053d712d07460a5",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "18503d4183597727a86a7752ab70d39ff4b89d7dc2817650852bb93f7505521f",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "input",
+      "side": "old",
+      "i": 0,
+      "ms": 127.0434,
+      "cpu": 125,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "new",
+      "i": 0,
+      "ms": 109.9123,
+      "cpu": 109.375,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "new",
+      "i": 1,
+      "ms": 134.5523,
+      "cpu": 140.625,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "old",
+      "i": 1,
+      "ms": 135.3705,
+      "cpu": 125,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "old",
+      "i": 2,
+      "ms": 131.2041,
+      "cpu": 140.625,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "new",
+      "i": 2,
+      "ms": 109.1522,
+      "cpu": 109.375,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "new",
+      "i": 3,
+      "ms": 95.111,
+      "cpu": 93.75,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "old",
+      "i": 3,
+      "ms": 148.1263,
+      "cpu": 140.625,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "old",
+      "i": 4,
+      "ms": 166.4658,
+      "cpu": 171.875,
+      "total": 127500000
+    },
+    {
+      "variant": "input",
+      "side": "new",
+      "i": 4,
+      "ms": 136.8903,
+      "cpu": 140.625,
+      "total": 127500000
+    },
+    {
+      "variant": "snapshot",
+      "side": "old",
+      "i": 0,
+      "ms": 923.4368,
+      "cpu": 921.875,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "new",
+      "i": 0,
+      "ms": 693.5216,
+      "cpu": 671.875,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "new",
+      "i": 1,
+      "ms": 833.399,
+      "cpu": 828.125,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "old",
+      "i": 1,
+      "ms": 894.5356,
+      "cpu": 890.625,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "old",
+      "i": 2,
+      "ms": 872.7182,
+      "cpu": 859.375,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "new",
+      "i": 2,
+      "ms": 665.1725,
+      "cpu": 671.875,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "new",
+      "i": 3,
+      "ms": 683.0891,
+      "cpu": 671.875,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "old",
+      "i": 3,
+      "ms": 712.8677,
+      "cpu": 718.75,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "old",
+      "i": 4,
+      "ms": 718.9433,
+      "cpu": 687.5,
+      "total": 565514240
+    },
+    {
+      "variant": "snapshot",
+      "side": "new",
+      "i": 4,
+      "ms": 762.4787,
+      "cpu": 765.625,
+      "total": 565514240
+    }
+  ],
+  "suites": {
+    "x64-integration": {
+      "count": 12,
+      "unique_sha256": "86f4ee705a2a8f4d4fac1c7cb877569d5c647f8a145a0c9ce940a7ad9830b2f5",
+      "slowest_seconds": [
+        [
+          "mynes.integration.native-console-smoke",
+          1.10694
+        ],
+        [
+          "mynes.integration.snapshot-transaction-smoke",
+          1.07761
+        ],
+        [
+          "mynes.integration.native-window-smoke",
+          0.765828
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 44,
+      "unique_sha256": "6ca19f81dbcfecaa0debfc279f21ea4f29a5f3659d336f6191a55a7dd65c4a05",
+      "slowest_seconds": [
+        [
+          "mynes.core.alu-exhaustive-smoke",
+          21.8652
+        ],
+        [
+          "mynes.core.snapshot-smoke",
+          3.42465
+        ],
+        [
+          "mynes.core.cycle-ledger-smoke",
+          0.764991
+        ]
+      ]
+    },
+    "x86-stack": {
+      "count": 1,
+      "unique_sha256": "1f61798437b5fabccaf3d0dbc6840b4acd17826051453a4ff4b3e8e279ddfb43",
+      "slowest_seconds": [
+        [
+          "lib.kvm-window/win32/kvm_window_capture_contract",
+          0.540201
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 44,
+      "unique_sha256": "6ca19f81dbcfecaa0debfc279f21ea4f29a5f3659d336f6191a55a7dd65c4a05",
+      "slowest_seconds": [
+        [
+          "mynes.core.alu-exhaustive-smoke",
+          31.8159
+        ],
+        [
+          "mynes.core.snapshot-smoke",
+          2.92923
+        ],
+        [
+          "mynes.app.composition-smoke",
+          0.585101
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "x64-build",
+      "sec": 42.014,
+      "status": 0,
+      "hash": "7a9395c96e0713b1fe30e4dd2d8974454432122dfea54bb08c400d27e6d37590"
+    },
+    {
+      "key": "x86-build",
+      "sec": 37.994,
+      "status": 0,
+      "hash": "aef5648cd8a5c7d49f0d001818321f4ecc4e645bd1bce4ed58eb2f05fb8a9ea7"
+    },
+    {
+      "key": "x64-publish",
+      "sec": 0.385,
+      "status": 0,
+      "hash": "337bab69406d6212dd63200a49ced528d07c9dc67da3fd28d46b6b069090e98e"
+    },
+    {
+      "key": "x86-publish",
+      "sec": 0.385,
+      "status": 0,
+      "hash": "be189dfba23465afb9cc1aa915bac6bc217ac8121750a7cec96e49b4d0c6ec86"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 0.523,
+      "status": 0,
+      "hash": "dad86ed8c8ac3d3590dc8d16c7d4edb218b274ce89de1431c579a6b416157895"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 22.008,
+      "status": 0,
+      "hash": "480415d5eb8f9ea47f0a42bce5e18e1f8d06da0d91cc9eabd6cb9dc6c945adde"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.678,
+      "status": 0,
+      "hash": "f822afd07f819ace2be9fbb9ddcf4d1ffd13730586946f33cc88aa884f54dfa0"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 31.983,
+      "status": 0,
+      "hash": "8bb2f4a8e6da1f8e9e46e1e8f7e9a51c3b2eb8bc3a0678c7a19bc10dfa9cdbb9"
+    },
+    {
+      "key": "x64-integration-plan",
+      "sec": 0.155,
+      "status": 0,
+      "hash": "4af180806de8a79b723e312ff562eaf20755d010076bd77db7897fbb4bcae7fd"
+    },
+    {
+      "key": "x64-integration",
+      "sec": 6.503,
+      "status": 0,
+      "hash": "5bd4b0832f94caf677157748f6624dee9a667e8920e0afc78bc57ceb5cc7d0cd"
+    },
+    {
+      "key": "x64-owner-rom",
+      "sec": 9.307,
+      "status": 0,
+      "hash": "2ae55df05b5c73a00b39ceec5e791c93f4ee3b126ea9d7a6073c4e4af31de8f0"
+    },
+    {
+      "key": "x64-controller",
+      "sec": 1.95,
+      "status": 0,
+      "hash": "20f04c82f1b983abf319ea23f88793526112828a2d86117c9b094ce57cda2267"
+    },
+    {
+      "key": "x64-performance-graphics",
+      "sec": 4.254,
+      "status": 0,
+      "hash": "9502792352eed9db947173095f0f34b5ef4b940891d96a44b0cdd7bd8cb305f9"
+    },
+    {
+      "key": "x64-performance-text",
+      "sec": 4.3,
+      "status": 0,
+      "hash": "4647de7eb41f65375928161e639b4991a20b91e105b7aebea41bc28891b655c1"
+    },
+    {
+      "key": "x86-stack-link",
+      "sec": 1.602,
+      "status": 0,
+      "hash": "e586d3c510b26f8525dc432b827d152a12e8131151f5be998e6c836a7f813434"
+    },
+    {
+      "key": "x86-stack-plan",
+      "sec": 0.167,
+      "status": 0,
+      "hash": "7ea46b4a9e0f9adad9e4aa4beb1a76aff32a423de8398f80c84c076bf694ffa9"
+    },
+    {
+      "key": "x86-stack",
+      "sec": 0.881,
+      "status": 0,
+      "hash": "1798218aa9e30dc87ccc0865a97a07cc201b30649fc38945dce828dc3bd89870"
+    }
+  ],
+  "changedFunctions": {
+    "totals": {
+      "cmake/mynes": {
+        "lines": [
+          8,
+          10
+        ],
+        "decisions": [
+          0,
+          0
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "src/app-mynes": {
+        "lines": [
+          94,
+          167
+        ],
+        "decisions": [
+          234,
+          194
+        ],
+        "peak": [
+          60,
+          60
+        ]
+      },
+      "test/app-mynes": {
+        "lines": [
+          1675,
+          1779
+        ],
+        "decisions": [
+          664,
+          660
+        ],
+        "peak": [
+          40,
+          40
+        ]
+      }
+    },
+    "map": {
+      "src/app-mynes/machine/debug.c#machine_driver_execute_debug": [
+        60,
+        60
+      ],
+      "src/app-mynes/machine/debug.c#machine_driver_debug_execute": [
+        1,
+        null
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_clear_staged_audio": [
+        2,
+        1
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_clear_submitted_audio": [
+        5,
+        4
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_snapshot_write": [
+        3,
+        null
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_snapshot_read": [
+        3,
+        null
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_capture_audio": [
+        8,
+        6
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_pace": [
+        10,
+        9
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_drain_audio": [
+        14,
+        11
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_button_for_binding": [
+        9,
+        null
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_refresh_source_buttons": [
+        9,
+        null
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_combined_buttons": [
+        5,
+        null
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_publish_buttons": [
+        1,
+        4
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_clear_inputs": [
+        3,
+        3
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_admit_source": [
+        4,
+        4
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_create": [
+        8,
+        8
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_make_driver": [
+        3,
+        3
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_begin_state_read": [
+        6,
+        6
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_take_state_read_result": [
+        4,
+        4
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_write_state": [
+        6,
+        6
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_reset": [
+        3,
+        3
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_request_wake": [
+        2,
+        1
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_deliver_input": [
+        15,
+        15
+      ],
+      "src/app-mynes/machine/driver.c#machine_driver_buttons_for_bindings": [
+        null,
+        4
+      ],
+      "src/app-mynes/machine/media.c#core_battery_write_u32": [
+        1,
+        null
+      ],
+      "src/app-mynes/machine/media.c#core_battery_read_u32": [
+        1,
+        null
+      ],
+      "src/app-mynes/machine/media.c#core_battery_write_u64": [
+        1,
+        null
+      ],
+      "src/app-mynes/machine/media.c#core_battery_read_u64": [
+        1,
+        null
+      ],
+      "src/app-mynes/machine/media.c#machine_driver_set_media": [
+        8,
+        8
+      ],
+      "src/app-mynes/machine/media.c#machine_driver_save_battery_ram": [
+        12,
+        12
+      ],
+      "src/app-mynes/machine/media.c#machine_driver_load_battery_ram": [
+        17,
+        17
+      ],
+      "src/app-mynes/machine/media.c#machine_battery_write_u32": [
+        null,
+        1
+      ],
+      "src/app-mynes/machine/media.c#machine_battery_read_u32": [
+        null,
+        1
+      ],
+      "src/app-mynes/machine/media.c#machine_battery_write_u64": [
+        null,
+        1
+      ],
+      "src/app-mynes/machine/media.c#machine_battery_read_u64": [
+        null,
+        1
+      ],
+      "src/app-mynes/product/command.c#app_command_message": [
+        11,
+        11
+      ],
+      "src/app-mynes/product/command.c#app_command_equal": [
+        11,
+        2
+      ],
+      "src/app-mynes/product/command.c#app_command_after": [
+        9,
+        3
+      ],
+      "src/app-mynes/product/command.c#app_command_match": [
+        null,
+        5
+      ],
+      "src/app-mynes/product/composition.c#app_composition_destroy_machine": [
+        5,
+        5
+      ],
+      "src/app-mynes/product/composition.c#app_composition_run": [
+        8,
+        6
+      ],
+      "test/app-mynes/diagnostic/performance_probe.c#clock_read": [
+        1,
+        null
+      ],
+      "test/app-mynes/diagnostic/performance_probe.c#measure_round": [
+        32,
+        32
+      ],
+      "test/app-mynes/diagnostic/performance_probe.c#measure_conversion": [
+        19,
+        19
+      ],
+      "test/app-mynes/integration/app_debug_commands_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/app_debug_commands_smoke.c#wait_for_paused": [
+        4,
+        4
+      ],
+      "test/app-mynes/integration/app_debug_commands_smoke.c#submit": [
+        2,
+        2
+      ],
+      "test/app-mynes/integration/app_debug_commands_smoke.c#main": [
+        2,
+        2
+      ],
+      "test/app-mynes/integration/app_media_commands_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/app_media_commands_smoke.c#main": [
+        8,
+        8
+      ],
+      "test/app-mynes/integration/app_snapshot_commands_smoke.c#wait_state": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/app_snapshot_commands_smoke.c#write_rom": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/app_snapshot_commands_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/controller_rom_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/controller_rom_smoke.c#main": [
+        5,
+        5
+      ],
+      "test/app-mynes/integration/debug_workflow_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/debug_workflow_smoke.c#wait_for_paused": [
+        4,
+        4
+      ],
+      "test/app-mynes/integration/debug_workflow_smoke.c#execute": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/debug_workflow_smoke.c#wait_for_instruction_count": [
+        6,
+        6
+      ],
+      "test/app-mynes/integration/debug_workflow_smoke.c#main": [
+        12,
+        12
+      ],
+      "test/app-mynes/integration/lifecycle_smoke.c#note_state": [
+        2,
+        2
+      ],
+      "test/app-mynes/integration/lifecycle_smoke.c#reset_and_wait": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/lifecycle_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/lifecycle_smoke.c#wait_for_state": [
+        4,
+        4
+      ],
+      "test/app-mynes/integration/lifecycle_smoke.c#observe": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/lifecycle_smoke.c#main": [
+        7,
+        7
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#emit": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#load_store": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#ppu_address": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#write_fixture": [
+        6,
+        6
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#run_frame": [
+        2,
+        null
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#run_fresh_frames": [
+        3,
+        null
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#rgb_at": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#prove_console": [
+        4,
+        4
+      ],
+      "test/app-mynes/integration/motion_rom_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#state_sink": [
+        7,
+        7
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#frame_sink": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#ui_event_sink": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#wait_for_machine_state": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#submit_line": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#send_key_state": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#pause_with_escape": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#capture_console": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#wait_for_frame": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#wait_for_changed_image": [
+        4,
+        4
+      ],
+      "test/app-mynes/integration/native_console_smoke.c#main": [
+        2,
+        2
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#state_sink": [
+        7,
+        7
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#frame_sink": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#note_runtime": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#assert_no_window": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#expect_runtime": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#wait_for_runtime": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#wait_for_title": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#send_hotkey": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#wait_for_window_retirement": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#submit_line": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/native_window_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/ppu_timing_rom_smoke.c#emit": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/ppu_timing_rom_smoke.c#load_store": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/ppu_timing_rom_smoke.c#ppu_address": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/ppu_timing_rom_smoke.c#write_fixture": [
+        5,
+        5
+      ],
+      "test/app-mynes/integration/ppu_timing_rom_smoke.c#run_fresh_frames": [
+        3,
+        null
+      ],
+      "test/app-mynes/integration/ppu_timing_rom_smoke.c#rgb_at": [
+        1,
+        null
+      ],
+      "test/app-mynes/integration/ppu_timing_rom_smoke.c#prove_fine_x": [
+        4,
+        4
+      ],
+      "test/app-mynes/integration/snapshot_transaction_smoke.c#wait_state": [
+        4,
+        4
+      ],
+      "test/app-mynes/integration/snapshot_transaction_smoke.c#fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/snapshot_transaction_smoke.c#debug": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/snapshot_transaction_smoke.c#run_and_check": [
+        5,
+        5
+      ],
+      "test/app-mynes/integration/snapshot_transaction_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/visual_rom_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/integration/visual_rom_smoke.c#run_frame": [
+        2,
+        null
+      ],
+      "test/app-mynes/integration/visual_rom_smoke.c#prove_window": [
+        3,
+        3
+      ],
+      "test/app-mynes/integration/visual_rom_smoke.c#prove_console": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/core/addressing_smoke.c#run_one": [
+        2,
+        2
+      ],
+      "test/app-mynes/unit/core/addressing_smoke.c#main": [
+        30,
+        30
+      ],
+      "test/app-mynes/unit/core/alu_exhaustive_smoke.c#run_case": [
+        7,
+        7
+      ],
+      "test/app-mynes/unit/core/alu_smoke.c#step": [
+        2,
+        2
+      ],
+      "test/app-mynes/unit/core/alu_smoke.c#assert_implied_trace": [
+        5,
+        5
+      ],
+      "test/app-mynes/unit/core/alu_smoke.c#main": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/core/apu_smoke.c#make_machine": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/apu_smoke.c#main": [
+        22,
+        22
+      ],
+      "test/app-mynes/unit/core/branch_smoke.c#run_case": [
+        9,
+        9
+      ],
+      "test/app-mynes/unit/core/branch_smoke.c#main": [
+        8,
+        8
+      ],
+      "test/app-mynes/unit/core/bus_smoke.c#make_machine": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/bus_smoke.c#main": [
+        17,
+        17
+      ],
+      "test/app-mynes/unit/core/cartridge_contract_smoke.c#mmc1_write_value": [
+        2,
+        2
+      ],
+      "test/app-mynes/unit/core/cartridge_contract_smoke.c#check_mmc1": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/cartridge_contract_smoke.c#main": [
+        13,
+        13
+      ],
+      "test/app-mynes/unit/core/control_smoke.c#main": [
+        5,
+        5
+      ],
+      "test/app-mynes/unit/core/controller_smoke.c#main": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/core/cycle_ledger_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/decode_ledger_smoke.c#main": [
+        7,
+        7
+      ],
+      "test/app-mynes/unit/core/dma_smoke.c#main": [
+        28,
+        28
+      ],
+      "test/app-mynes/unit/core/indirect_wrap_smoke.c#step": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/indirect_wrap_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/interrupt_smoke.c#make_machine": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/interrupt_smoke.c#assert_entry": [
+        15,
+        15
+      ],
+      "test/app-mynes/unit/core/interrupt_smoke.c#main": [
+        23,
+        23
+      ],
+      "test/app-mynes/unit/core/load_semantics_smoke.c#step": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/load_semantics_smoke.c#main": [
+        10,
+        10
+      ],
+      "test/app-mynes/unit/core/logic_compare_smoke.c#step": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/logic_compare_smoke.c#main": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/core/machine_smoke.c#main": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/mapper1_smoke.c#write_serial": [
+        2,
+        2
+      ],
+      "test/app-mynes/unit/core/mapper1_smoke.c#owner_local_header_load": [
+        4,
+        null
+      ],
+      "test/app-mynes/unit/core/mapper1_smoke.c#main": [
+        6,
+        6
+      ],
+      "test/app-mynes/unit/core/mapper2_smoke.c#bus_read": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/mapper2_smoke.c#bus_write": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/mapper2_smoke.c#main": [
+        2,
+        2
+      ],
+      "test/app-mynes/unit/core/mapper3_smoke.c#bus_write": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/mapper3_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/mapper4_smoke.c#mapper_write": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/mapper4_smoke.c#bus_read": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/mapper4_smoke.c#main": [
+        7,
+        7
+      ],
+      "test/app-mynes/unit/core/memory_increment_semantics_smoke.c#step": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/memory_increment_semantics_smoke.c#main": [
+        14,
+        14
+      ],
+      "test/app-mynes/unit/core/opcode_profile.c#one": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/opcode_profile.c#main": [
+        7,
+        7
+      ],
+      "test/app-mynes/unit/core/ppu_smoke.c#main": [
+        40,
+        40
+      ],
+      "test/app-mynes/unit/core/register_semantics_smoke.c#step": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/register_semantics_smoke.c#main": [
+        12,
+        12
+      ],
+      "test/app-mynes/unit/core/reset_smoke.c#main": [
+        21,
+        21
+      ],
+      "test/app-mynes/unit/core/rmw_smoke.c#main": [
+        12,
+        12
+      ],
+      "test/app-mynes/unit/core/run_step_equivalence_smoke.c#make_machine": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/run_step_equivalence_smoke.c#compare_checkpoint": [
+        11,
+        11
+      ],
+      "test/app-mynes/unit/core/run_step_equivalence_smoke.c#main": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/shift_semantics_smoke.c#run_memory_case": [
+        5,
+        5
+      ],
+      "test/app-mynes/unit/core/shift_semantics_smoke.c#run_accumulator_case": [
+        5,
+        5
+      ],
+      "test/app-mynes/unit/core/snapshot_smoke.c#capture": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/snapshot_smoke.c#reject_unchanged": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/snapshot_smoke.c#invalid_fields": [
+        2,
+        2
+      ],
+      "test/app-mynes/unit/core/snapshot_smoke.c#mapper_restore": [
+        15,
+        15
+      ],
+      "test/app-mynes/unit/core/snapshot_smoke.c#main": [
+        5,
+        5
+      ],
+      "test/app-mynes/unit/core/stack_control_smoke.c#run_steps": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/stack_control_smoke.c#main": [
+        32,
+        32
+      ],
+      "test/app-mynes/unit/core/status_instruction_smoke.c#step": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/core/status_instruction_smoke.c#main": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/core/store_addressing_smoke.c#main": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/machine/battery_persistence_smoke.c#write_image": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/battery_persistence_smoke.c#load_driver": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/battery_persistence_smoke.c#ram_at": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/battery_persistence_smoke.c#write_damaged_save": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/battery_persistence_smoke.c#main": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/machine/battery_persistence_smoke.c#battery_dirty": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/machine/media_failure_contract_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/media_failure_contract_smoke.c#main": [
+        24,
+        22
+      ],
+      "test/app-mynes/unit/machine/media_title_suffix_smoke.c#write_image": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/media_title_suffix_smoke.c#write_truncated_image": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/media_title_suffix_smoke.c#main": [
+        2,
+        1
+      ],
+      "test/app-mynes/unit/machine/owner_rom_probe.c#probe_audio_queued": [
+        2,
+        null
+      ],
+      "test/app-mynes/unit/machine/owner_rom_probe.c#probe": [
+        11,
+        null
+      ],
+      "test/app-mynes/unit/machine/owner_rom_probe.c#main": [
+        2,
+        null
+      ],
+      "test/app-mynes/unit/machine/pacing_smoke.c#write_fixture": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/machine/pacing_smoke.c#main": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/machine/palette_smoke.c#main": [
+        19,
+        18
+      ],
+      "test/app-mynes/unit/product/battery_failure_smoke.c#save_battery": [
+        2,
+        2
+      ],
+      "test/app-mynes/unit/product/battery_failure_smoke.c#main": [
+        3,
+        3
+      ],
+      "test/app-mynes/unit/product/command_smoke.c#verify_stopped_startup": [
+        4,
+        4
+      ],
+      "test/app-mynes/unit/product/command_smoke.c#main": [
+        17,
+        17
+      ],
+      "test/app-mynes/unit/product/composition_smoke.c#main": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/product/config_smoke.c#base_process_executable_directory": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/product/config_smoke.c#lib_storage_file_read_owned": [
+        1,
+        1
+      ],
+      "test/app-mynes/unit/product/config_smoke.c#main": [
+        10,
+        10
+      ],
+      "test/app-mynes/diagnostic/owner_rom_probe.c#probe_audio_queued": [
+        null,
+        2
+      ],
+      "test/app-mynes/diagnostic/owner_rom_probe.c#probe": [
+        null,
+        9
+      ],
+      "test/app-mynes/diagnostic/owner_rom_probe.c#owner_local_header_load": [
+        null,
+        4
+      ],
+      "test/app-mynes/diagnostic/owner_rom_probe.c#main": [
+        null,
+        7
+      ],
+      "test/app-mynes/integration/video_rom_fixture.h#emit": [
+        null,
+        1
+      ],
+      "test/app-mynes/integration/video_rom_fixture.h#load_store": [
+        null,
+        1
+      ],
+      "test/app-mynes/integration/video_rom_fixture.h#ppu_address": [
+        null,
+        1
+      ],
+      "test/app-mynes/integration/video_rom_fixture.h#run_frame": [
+        null,
+        2
+      ],
+      "test/app-mynes/integration/video_rom_fixture.h#run_fresh_frames": [
+        null,
+        3
+      ],
+      "test/app-mynes/integration/video_rom_fixture.h#rgb_at": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/core/machine_fixture.c#test_core_bus_write": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/core/machine_fixture.c#test_core_bus_read": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/core/machine_fixture.c#test_core_live_buttons": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/core/machine_fixture.c#test_core_latch_buttons": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/core/machine_fixture.c#test_core_read_button": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/core/machine_fixture.c#test_core_create_video_source": [
+        null,
+        1
+      ],
+      "test/app-mynes/unit/core/machine_fixture.c#test_core_begin_frame": [
+        null,
+        1
+      ]
+    }
+  }
+}

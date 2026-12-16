@@ -67,3 +67,7 @@ clean before recording acceptance. No later batch authorized.
 Review the 101 MyNES production and test files including input, snapshot and media lifetimes across Core, Machine and Product.
 MyNES source, tests, cmake/mynes and both 0044 assets. NXVM evidence. Keep the Emulator ABI and snapshot bytes.
 Large MyNES Windows build and tests on both widths, x64 integrations and ROM diagnostics. Compare x64 O3 Machine before PGO for four million input pairs and 4096 state writes with fixed archives. Warmup then five alternating pairs, require identical totals. Investigate median slowdown over five percent beyond spread, 120 seconds per run.
+
+## S4 implementation
+
+[Review](../etc/evidence/t600-s4.md) and [receipts](../etc/evidence/t600-s4.json). P1 MyNES sources, tests, registration and 0044 pair. P2 NXVM records actual diagnostics and qualification.
