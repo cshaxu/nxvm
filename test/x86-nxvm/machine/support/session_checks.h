@@ -15,11 +15,11 @@ typedef struct test_x86_nxvm_session_view {
 } test_x86_nxvm_session_view;
 
 test_x86_nxvm_session_view test_x86_nxvm_session_observe(const x86_nxvm_machine *session);
-lib_bool test_x86_nxvm_session_reset(x86_nxvm_machine *session);
 lib_bool test_x86_nxvm_session_fdd_matches(const x86_nxvm_machine *session,
     lib_u32 cylinders, lib_u32 heads, lib_u32 sectors);
 test_board_plan_observation test_x86_nxvm_session_capture_plan(const x86_nxvm_machine *session);
 
+lib_bool test_x86_nxvm_session_reset(x86_nxvm_machine *session);
 lib_bool test_x86_nxvm_session_reject_reset(x86_nxvm_machine *session, lib_status failure);
 lib_status test_x86_nxvm_session_detach(x86_nxvm_machine *session);
 lib_status test_x86_nxvm_session_replace_floppy(x86_nxvm_machine *session,
@@ -36,5 +36,10 @@ lib_bool test_x86_nxvm_session_publish_text(x86_nxvm_machine *session, lib_u16 c
 void test_x86_nxvm_session_start_executor(x86_nxvm_machine *session);
 lib_status test_x86_nxvm_session_advance_wait(x86_nxvm_machine *session,
     const x86_core_machine_run_result *result, lib_bool *advanced);
+
+void test_x86_nxvm_session_end_executor(x86_nxvm_machine *session);
+lib_status test_x86_nxvm_session_copy_current(x86_nxvm_machine *session,
+    const emulator_machine_driver *driver, kvm_window_frame_storage *frame,
+    kvm_console_text_frame *console, lib_bool *produced);
 
 #endif

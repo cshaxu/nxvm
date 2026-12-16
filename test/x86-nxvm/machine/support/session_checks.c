@@ -107,3 +107,18 @@ lib_status test_x86_nxvm_session_advance_wait(x86_nxvm_machine *session,
 {
     return x86_nxvm_machine_waiting_advance(session, result, advanced);
 }
+
+void test_x86_nxvm_session_end_executor(x86_nxvm_machine *session)
+{
+    x86_nxvm_machine_control_end_run(&session->control);
+}
+
+lib_status test_x86_nxvm_session_copy_current(x86_nxvm_machine *session,
+    const emulator_machine_driver *driver, kvm_window_frame_storage *frame,
+    kvm_console_text_frame *console, lib_bool *produced)
+{
+    lib_status status = x86_nxvm_machine_publish_display(session, LIB_TRUE);
+
+    if (status != LIB_STATUS_OK) return status;
+    return driver->copy_frame(driver->context, frame, console, produced);
+}
