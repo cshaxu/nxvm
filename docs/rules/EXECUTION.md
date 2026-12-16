@@ -459,9 +459,10 @@ milestone summary; Git history remains the detailed evidence source.
 
 **Test closure.** A focused selection is transient: it is named only by the
 active S packet, changes with that S, and is never a fixed manifest, source
-list or retained task evidence. Every numbered S requires Large
-and the seven-gate self-audit below. Every numbered T also requires
-its complete owner-managed external-ROM/disk integration suite. Standalone
+list or retained task evidence. Apply [Large verification](#verification-tiers)
+and the seven-gate self-audit to the S impact at every numbered S exit
+and the cumulative T impact at T exit. Include the complete owner-managed
+external-ROM/disk integration suite for the affected products at T exit. Standalone
 documentation work runs only its applicable governance checks.
 
 **Long-running build and test execution.** Run a complete build, unit suite,
@@ -698,45 +699,80 @@ boundary becomes necessary.
 
 ## Verification tiers
 
-The executor chooses the least costly tier that covers the risk each round.
-Record the tier, reason, affected consumers, expected checks, time budget
-and escalation triggers in the active packet. Use the five Windows lanes
-below. The columns describe coverage, not three successive runs.
+Choose depth and scope independently for every round. Depth determines
+how much of each selected target to exercise. Scope determines which
+targets and consumers must be covered. Record both in the existing packet,
+including the baseline, evidence for exclusions, expected counts by lane,
+time budget and escalation triggers. Reconcile with the actual diff before
+acceptance. Git change targets identify ownership only. The six PC Apps
+are separate verification targets even though they share one commit prefix.
 
-| Lane | Small | Medium | Large |
+### Verification scope
+
+Trace changed source, headers, public contracts and ABI, build definitions,
+generated inputs, configuration, test fixtures and runtime behavior through
+the configured build and link graph, registrations and runtime consumers.
+Include indirect consumers and affected variants. Record the evidence for
+each boundary. Widen to all plausible consumers when uncertain and use the
+whole repository when no narrower boundary can be established.
+
+| Change | Required scope |
+| --- | --- |
+| One isolated App | That complete App at closure. Build prerequisites as needed. Omit unrelated Apps and independent suites of unchanged dependencies whose inputs and behavior are unaffected. |
+| Multiple Apps | Union of affected Apps, with common checks executed once per equivalent evidence set. |
+| Component or shared input | Changed owners, their independent checks and all affected direct and transitive consumers. Include their applicable App suites. |
+| Repository-wide build or test mechanism, unbounded impact or full repository release | Entire repository. |
+| Standalone documentation | All affected governance checks and review. Explain the runtime exclusions. |
+
+For example, a RunOS-only VHD change requires the complete RunOS x64
+build, units and integration at S exit. Its x86 lanes are unsupported.
+An isolated MyPC110 change covers that App's supported variants. For a
+WHP change trace actual WHP consumers including test targets. A Core Base
+change requires tracing both backends. Recheck scope if a version input,
+shared fixture or generated file also changes.
+
+### Verification depth
+
+Select the least costly sufficient tier within scope. Go directly to the
+required tier without running preceding tiers first.
+
+| Windows lane | Small | Medium | Large within scope |
 | --- | --- | --- | --- |
-| x86 Release build | Changed targets if applicable | Affected targets and dependents | Complete required x86 build |
-| x64 Release build | Changed targets | Affected targets and dependents including WHP | Complete required x64 build including WHP |
-| x86 unit | Direct cases for affected portable code | Affected component suites | Complete repository unit suite |
-| x64 unit | Direct cases | Affected component and consumer suites | Complete repository unit suite |
-| x64 integration | Shortest affected scenario | All affected scenarios and lifecycle paths | Complete repository x64 integration suite, including required media and hardware checks |
+| x86 Release build | Changed targets | Affected targets and dependents | All required x86 targets |
+| x64 Release build | Changed targets | Affected targets and dependents | All required x64 targets including applicable WHP |
+| x86 unit | Direct cases | Affected module suites | Complete x86 unit suites |
+| x64 unit | Direct cases | Affected module and consumer suites | Complete x64 unit suites |
+| x64 integration | Shortest affected scenario | Affected scenarios and lifecycle paths | Complete x64 integration suites including required media and hardware checks |
 
-- **Small** for isolated edits with known callers and a local proof.
-- **Medium** for interactions across modules, device behavior or a hot
-  path with a bounded impact. Escalate when a failure escapes that scope.
-- **Large** for shared contracts, broad build changes, uncertain reach
-  or a gate that requires full coverage. **Every numbered S ends with
-  Large**, including intermediate S within a T. Run it on the final
-  implementation inputs before acceptance. A focused pass cannot close S.
+Use Small for isolated edits, Medium for bounded interactions or hot
+paths and Large for shared contracts, broad changes or uncertain reach.
+Escalate when a failure escapes the planned coverage. Measure every round.
 
-Both widths cover the repository. Respect each target's supported
-architectures and backends. WHP remains x64 only. Verify that
-the selected build trees actually include the required targets and tests.
-An empty selection, missing required guest media or unavailable WHP blocks that
-claim. Preserve all additional packet, release and T-level requirements.
-For standalone documentation Td, the test closure rule limits Large to
-the complete applicable governance checks and review.
-Record why each runtime lane is inapplicable. Apply the same self-audit.
+- **S closure** requires Large for the entire S impact across all P commits
+  on the final inputs. A focused subset within an affected App cannot close S.
+- **T closure** requires Large for the cumulative union of all S scopes,
+  reconciled against the task baseline and final graph. Include earlier
+  consumers even if absent from the last S diff. Preserve the complete
+  owner-managed integration requirement.
+- **Full repository release** requires repository-wide Large. Independently
+  satisfy [release obligations](#required-release-variants), including the
+  19-file Shared production check even for a narrower regression scope.
+  Artifact verification alone neither certifies suites nor adds unrelated
+  suites to a scoped change.
+- **Standalone Td** uses the documentation scope above and the same
+  seven-gate self-audit.
 
-Measure the affected workload at every tier. Go directly to Large when
-ready to close. Use one deduplicated final execution for coincident S and
-T obligations. Keep focused filters only in the active packet. Retain
-scope, counts, timings and outcomes without a permanent focused list.
-Apply the [test plan](#test-ownership-and-execution) when inputs change.
+Verify expected targets and registered cases against actual results per
+lane. Justify unsupported lanes from the product configuration. WHP is
+x64 only. Missing required builds, tests, media or hardware block acceptance.
+Preserve all additional packet and release checks. Combine coincident
+S, T and release obligations into one final run per equivalent evidence
+set under the [test plan](#test-ownership-and-execution). Keep focused
+filters transient. Retain scope decisions, counts, timings and outcomes.
 
 ### Large self-audit
 
-Review the complete S diff against its starting revision, including tests,
+Review the complete S or T diff against its starting revision, including tests,
 build wiring and all rounds. In the existing evidence record give each
 of the [seven gates](CODING.md#seven-review-gates) its own verdict, evidence
 location, finding and correction or justified inapplicability. Reconcile
