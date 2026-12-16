@@ -167,3 +167,15 @@ Large cached Windows release and regression. Verify 19 artifacts, both unit grap
 ## S10 implementation
 
 [Review](../etc/evidence/t600-s10.md) and [receipts](../etc/evidence/t600-s10.json). P1 Shared Base changes and tests. P2 MyNES, P3 MyRaidenII and P4 NXVM releases. [Per-S entry and exit](../etc/evidence/t600-first-batch.md) includes cross-directory totals.
+
+## S10 acceptance
+
+P5 accepts implementation through c25858a06. Shared a9b1b21fd through NXVM c25858a06. Verified all 19 releases, 736 and 730 units, 65 plus three integrations, RunOS and native probes.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S11 admission
+
+Audit the 231 Soft source and test inputs, including CPU, FPU, instruction boundaries, timing, allocator injection and profile registration.
+Shared x86-core-soft and corresponding tests, move profile closure to the correct test owner and update x86-nxvm tests. NXVM physical checks and test registration. Refresh all Windows products.
+Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Compare x64 pre-PGO Soft reset at 2 and 16 MiB and a million fixed guest operations over both revisions. Warmup, alternate five pairs, identical results. Investigate over five percent outside spread.
