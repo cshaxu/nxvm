@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S1 is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S2 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New M5 T600 S1. Coordinator owns admission, review and delivery. Three agents may prepare isolated candidates. Only the admitted S may enter the checkout. |
-| Admission And Approval | Owner request on 2026-12-16 after T599 and Td S193, including autonomous execution and parallel preparation. S1 covers My5160 and the common PC revision transition. No release exception. |
-| Objective | Review and correct the 12 tracked My5160 production and test files against all seven gates. Prove XT binding, configuration, ROM, DMA and test ownership. |
-| Non-goals | No other implementation changes, new hardware, firmware changes, timing downgrade or behavior change. Freeze the eight src and test trees named in the proposal. |
-| Reference Baseline | 242e3b25656c87b87b6e39046f6c680d083a4416. Retain PC 0598 until a qualifying implementation change. |
-| Candidate Proposal | [Three batches](../proposals/m5-component-quality.md) and [S1 ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | NXVM owns src/app-my5160, test/app-my5160 and its registration. Update x86-nxvm/product/version.h and manifest, Shared root preset references and release files for 0600. All six PCs consume the version. MyNES and MyRaidenII retain their revisions. No RunOS dependency or public ABI change. |
+| Identifier Mode | M5 T600 S2 active after S1. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
+| Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
+| Objective | Audit all 17 My5170 source and test files. Unify AT memory materialization, validate 640 KiB CMOS and preserve real Setup and board checks. |
+| Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
+| Reference Baseline | bb1e28c77 and the original directory inventory at 242e3b256. |
+| Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
+| Files And ABI Surface | Shared test/x86-nxvm Machine fixture and manifest. NXVM owns src and test app-my5170, cmake/nxvm registration and My5170 pair. No new production API. No other build consumer of new fixture yet. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Compare XT construction and release against baseline at x64 O3 without App PGO, two ROM sets, 128 warmups and one discarded pair, five alternating pairs of 50000. Check memory, disk and topology on every iteration. Investigate median wall regression above 10% and 1 ms, report CPU and spread. Check documentation, LF, baseline inventory and frozen trees. Cached Windows Large and 19-file release for the shared version transition. Build both widths, expand CTest with -N -V, reconcile both unit sets and x64 integration including XT profile, DMA deadline, real 360K INI boot and session status. Check strict compilation, manifests, product and backend identity, lifecycle and WHP receivers. |
-| Expected Markers | Profile and deadline assertions, original XT boot predicate and session status pass. No skipped required cases, reversed edges, duplicate routes or unresolved gate failures. |
-| Asset Needs | Existing owner ROMs, INI and media with isolated writes. No assets for admission. Follow release rules for runnable changes. |
-| Reporting Requirements | Record all 12 files, edges, seven verdicts, complexity, measurements, diff and verification. Coordinator owns build/t600/s1, 8 GiB, two hours per suite, registered case limits, inspect at 300 s idle, one diagnosed rerun. Preserve hashes and results then clear owned scratch. Agent previews for S2 through S13 stay in their own build/t600 subdirectories until admission. |
+| Verification | GCC x64 O3 unprofiled plan construction, 512 and 1536 KiB, 128 warmups, discarded pair then five alternating pairs of 150000, 120 s per child. Check CMOS, topology and checksum. Investigate median regression above 5% outside baseline spread. Verify 640 separately. Large both Release widths and all My5170 units, x64 registered AT integrations, manifest, boundaries, strict links and deployed identity. |
+| Expected Markers | Six unit cases per width and five AT integrations, including real IBM Setup, status, CMOS seed, INI identity and console lifecycle. No skip. |
+| Asset Needs | Existing external IBM firmware and media. Republish verified 0600 My5170 pair only. Other deployed inputs unchanged. |
+| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s2, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
 | Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | Resolve S1 ledger with direct proof, review actual diff and applicable Large evidence, reconcile assets, push and verify clean state. Admit S2 only after S1 closes. Stop after batch one for owner review. |
+| Exit Criteria | Resolve the complete S2 row on final inputs, verify pushed commits and clean state before advancing. |
 | Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Compare XT construction, firmware and test harness responsibilities with AT and shared PC code. Record common extraction candidates for S14 and S15. |
+| Similar-Issue Sweep | Review stopped-session fixture ownership and AT descriptor callers for DeskPro and default AT. Record horizontal candidates separately. |

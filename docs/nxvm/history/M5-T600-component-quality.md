@@ -23,3 +23,15 @@ media, version, interface or test changes and no runtime qualification.
 [Seven gates and execution evidence](../etc/evidence/t600-s1.md).
 Only the first batch is approved for autonomous execution. Keep later
 rows pending owner review. No change to the frozen eight directories.
+
+## S1 acceptance
+
+P6 accepts implementation through bb1e28c77. Shared 40a6b8e61, MyNES acd90f3de, MyRaidenII 88c607c1e and NXVM bb1e28c77 delivered atomically. 19 verified releases, 737 and 731 units, 65 default integrations and three XT checks passed.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S2 admission
+
+Audit all 17 My5170 source and test files. Unify AT memory materialization, validate 640 KiB CMOS and preserve real Setup and board checks.
+Shared test/x86-nxvm Machine fixture and manifest. NXVM owns src and test app-my5170, cmake/nxvm registration and My5170 pair. No new production API. No other build consumer of new fixture yet.
+GCC x64 O3 unprofiled plan construction, 512 and 1536 KiB, 128 warmups, discarded pair then five alternating pairs of 150000, 120 s per child. Check CMOS, topology and checksum. Investigate median regression above 5% outside baseline spread. Verify 640 separately. Large both Release widths and all My5170 units, x64 registered AT integrations, manifest, boundaries, strict links and deployed identity.
