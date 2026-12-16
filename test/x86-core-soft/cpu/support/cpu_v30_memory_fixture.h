@@ -216,4 +216,42 @@ static inline lib_i32 v30_memory_check_nominal(const v30_memory_fixture *fixture
     return 0;
 }
 
+static inline lib_u32 *v30_memory_gpr(t_cpu *cpu, lib_u8 reg)
+{
+    lib_u32 *words[] = {&cpu->data.eax,&cpu->data.ecx,&cpu->data.edx,&cpu->data.ebx,
+        &cpu->data.esp,&cpu->data.ebp,&cpu->data.esi,&cpu->data.edi};
+    return words[reg];
+}
+
+static inline lib_u16 v30_memory_flags_bits(lib_u16 bits)
+{
+    static const lib_u16 masks[] = {VCPU_EFLAGS_CF,VCPU_EFLAGS_PF,VCPU_EFLAGS_AF,
+        VCPU_EFLAGS_ZF,VCPU_EFLAGS_SF,VCPU_EFLAGS_IF,VCPU_EFLAGS_DF,VCPU_EFLAGS_OF};
+    lib_u16 flags = 0u;
+    for (lib_u8 bit = 0u; bit < sizeof(masks)/sizeof(masks[0]); ++bit)
+        if (bits & (1u << bit)) flags |= masks[bit];
+    return flags;
+}
+
+static inline void v30_memory_store_word(v30_memory_fixture *fixture, lib_u32 address, lib_u16 value)
+{
+    fixture->memory[address]=(lib_u8)value;
+    fixture->memory[address+1u]=(lib_u8)(value >> 8u);
+}
+
+static inline void v30_memory_clear_interrupt_trace(v30_memory_fixture *fixture)
+{
+    lib_memory_set(&fixture->record_count,0,
+        sizeof(*fixture)-lib_offsetof(v30_memory_fixture,record_count));
+    fixture->bus.faults=fixture->bus.delivered_exceptions=fixture->bus.instruction_count=0u;
+    fixture->bus.acknowledgements=0u;
+}
+
+static inline lib_u16 *v30_memory_gpr16(t_cpu *cpu, lib_u8 reg)
+{
+    lib_u16 *registers[] = {&cpu->data.ax,&cpu->data.cx,&cpu->data.dx,&cpu->data.bx,
+        &cpu->data.sp,&cpu->data.bp,&cpu->data.si,&cpu->data.di};
+    return registers[reg];
+}
+
 #endif

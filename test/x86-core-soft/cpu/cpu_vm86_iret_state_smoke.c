@@ -11,18 +11,10 @@
 
 typedef cpu_instruction_fixture vm86_iret_state;
 
-static lib_status vm86_iret_write(vm86_iret_state *state,
-    lib_u32 address, const void *data, lib_size bytes)
-{
-    if (address > sizeof(state->memory) ||
-        bytes > sizeof(state->memory) - address) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(state->memory + address, data, bytes);
-    return LIB_STATUS_OK;
-}
 static lib_i32 vm86_iret_write_u32(vm86_iret_state *state,
     lib_u32 address, lib_u32 value)
 {
-    return vm86_iret_write(state, address, &value, sizeof(value)) == LIB_STATUS_OK;
+    return cpu_instruction_memory_write(state, address, &value, sizeof(value)) == LIB_STATUS_OK;
 }
 static lib_status vm86_iret_run(vm86_iret_state *state, lib_u32 instructions)
 {
@@ -43,11 +35,11 @@ static lib_i32 vm86_iret_prepare(vm86_iret_state *state,
     t_cpu *cpu;
 
     cpu_instruction_prepare(state, profile);
-    if (vm86_iret_write(state, VM86_IRET_CODE, instruction,
+    if (cpu_instruction_memory_write(state, VM86_IRET_CODE, instruction,
             bytes) != LIB_STATUS_OK ||
-        vm86_iret_write(state, 0x2010u,
+        cpu_instruction_memory_write(state, 0x2010u,
             (const lib_u8[]){ 0x90u, 0xf4u }, 2u) != LIB_STATUS_OK ||
-        vm86_iret_write(state, VM86_IRET_STACK, frame,
+        cpu_instruction_memory_write(state, VM86_IRET_STACK, frame,
             sizeof(frame)) != LIB_STATUS_OK)
         return 0;
     cpu = &state->cpu;

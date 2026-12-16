@@ -48,14 +48,6 @@ static lib_u32 direct_flags_expected(lib_u8 opcode, lib_u32 flags)
     }
 }
 
-static lib_i32 direct_flags_run(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    state->cpu.data.eip = 0u;
-    return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
-        !state->fault.valid;
-}
-
 static lib_i32 direct_flags_test_default(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -83,7 +75,7 @@ static lib_i32 direct_flags_test_default(void)
             direct_flags_seed(&state);
             state.cpu.data.eflags = flags;
             before = state.cpu;
-            if (!direct_flags_run(&state, &cases[form].opcode, 1u, &after) ||
+            if (!cpu_instruction_run_from_zero(&state, &cases[form].opcode, 1u, &after) ||
                 after.data.eip != 1u ||
                 !direct_flags_gprs_same(&before, &after) ||
                 after.data.eflags != direct_flags_expected(
@@ -161,7 +153,7 @@ static lib_i32 direct_flags_test_386_attributes(x86_core_cpu_profile profile)
             cpu_instruction_prepare(&state, profile);
             direct_flags_seed(&state);
             before = state.cpu;
-            if (!direct_flags_run(&state, code, bytes, &after) ||
+            if (!cpu_instruction_run_from_zero(&state, code, bytes, &after) ||
                 after.data.eip != bytes ||
                 !direct_flags_gprs_same(&before, &after) ||
                 after.data.eflags != direct_flags_expected(opcodes[opcode],
@@ -191,7 +183,7 @@ static lib_i32 direct_flags_test_vm86(x86_core_cpu_profile profile)
         state.cpu.data.cs.dpl = 3u;
         state.cpu.data.ss.dpl = 3u;
         before = state.cpu;
-        if (!direct_flags_run(&state, &opcodes[opcode], 1u, &after) ||
+        if (!cpu_instruction_run_from_zero(&state, &opcodes[opcode], 1u, &after) ||
             after.data.eip != 1u ||
             !direct_flags_gprs_same(&before, &after) ||
             after.data.eflags != direct_flags_expected(opcodes[opcode],

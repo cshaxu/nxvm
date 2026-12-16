@@ -27,14 +27,6 @@ static lib_i32 iret_write(iret_machine *state, lib_u32 address,
     lib_memory_copy(state->memory + address, data, bytes);
     return 1;
 }
-static lib_status iret_read(iret_machine *state, lib_u32 address,
-    void *data, lib_size bytes)
-{
-    if (address > sizeof(state->memory) ||
-        bytes > sizeof(state->memory) - address) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(data, state->memory + address, bytes);
-    return LIB_STATUS_OK;
-}
 static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     lib_i32 small_stack, lib_i32 conforming, lib_i32 user_cpl)
 {
@@ -158,10 +150,10 @@ static lib_i32 iret_test_failure(iret_negative negative, lib_u32 mask,
         before = state.cpu;
         failed |= !iret_write(&state, IRET_CODE_BASE, program, sizeof(program)) ||
             !iret_write(&state, IRET_STACK, frame, sizeof(frame)) ||
-            iret_read(&state,
+            cpu_instruction_memory_read(&state,
                 IRET_CODE_ACCESS, &access_before, 1u) != LIB_STATUS_OK ||
             !iret_run(&state, 1, &after, &diagnostic) ||
-            iret_read(&state,
+            cpu_instruction_memory_read(&state,
                 IRET_CODE_ACCESS, &access_after, 1u) != LIB_STATUS_OK ||
             after.data.eip != before.data.eip || after.data.esp != before.data.esp ||
             after.data.eflags != before.data.eflags ||

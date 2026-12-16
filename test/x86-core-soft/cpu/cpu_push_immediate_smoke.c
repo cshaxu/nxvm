@@ -2,29 +2,6 @@
 #include "lib/types/file.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: UD and shutdown remain distinct CPU proofs. */
-static void push_immediate_seed(cpu_instruction_fixture *state)
-{
-    t_cpu *cpu = &state->cpu;
-
-    cpu->data.eax = 0xa1a23344u;
-    cpu->data.ecx = 0xb1b25566u;
-    cpu->data.edx = 0xc1c27788u;
-    cpu->data.ebx = 0xd1d299aau;
-    cpu->data.esp = 0x12348000u;
-    cpu->data.ebp = 0xe1e2bbcdu;
-    cpu->data.esi = 0xf1f2ddefu;
-    cpu->data.edi = 0x1122a5a5u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF |
-        VCPU_EFLAGS_IF;
-}
-
-static lib_i32 push_immediate_gprs_same(const t_cpu *before, const t_cpu *after)
-{
-    return before->data.eax == after->data.eax && before->data.ecx == after->data.ecx &&
-        before->data.edx == after->data.edx && before->data.ebx == after->data.ebx &&
-        before->data.ebp == after->data.ebp && before->data.esi == after->data.esi &&
-        before->data.edi == after->data.edi;
-}
 
 static lib_i32 push_immediate_test_success(x86_core_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_u32 expected)
@@ -39,13 +16,13 @@ static lib_i32 push_immediate_test_success(x86_core_cpu_profile profile,
 
     if (!failed)
     {
-        push_immediate_seed(&state);
+        cpu_instruction_seed_stack(&state);
         before = state.cpu;
         failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != bytes || after.data.esp !=
             ((before.data.esp & 0xffff0000u) | stack) ||
             after.data.eflags != before.data.eflags ||
-            !push_immediate_gprs_same(&before, &after) ||
+            !cpu_instruction_gprs_except_esp_same(&before, &after) ||
             !cpu_instruction_segments_same(&before, &after) ||
             cpu_instruction_read(&state, stack, &observed, width,
                 X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
@@ -66,7 +43,7 @@ static lib_i32 push_immediate_expect_ud(x86_core_cpu_profile profile,
 
     if (!failed)
     {
-        push_immediate_seed(&state);
+        cpu_instruction_seed_stack(&state);
         failed |= cpu_instruction_write(&state, 0x7ffcu, &sentinel, sizeof(sentinel),
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
@@ -181,7 +158,7 @@ static lib_i32 push_immediate_test_protected(x86_core_cpu_profile profile)
             lib_u32 stack = form == 0u ? 0xbffeu : 0xbffcu;
             lib_u8 width = form == 0u ? 2u : 4u;
 
-            push_immediate_seed(&state);
+            cpu_instruction_seed_stack(&state);
             state.cpu.data.ss.limit = 0xffffu;
             state.cpu.data.ss.seg.data.expdown = LIB_TRUE;
             failed |= cpu_instruction_write(&state, stack, &sentinel, width,

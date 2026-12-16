@@ -1,0 +1,21 @@
+#ifndef TEST_X86_CORE_SOFT_MACHINE_DETERMINISTIC_TIME_H
+#define TEST_X86_CORE_SOFT_MACHINE_DETERMINISTIC_TIME_H
+
+#include "x86-core-soft/machine/machine.h"
+
+/* Test-only. Physical time always comes from execution or a device deadline. */
+static inline lib_status test_x86_core_machine_advance_time(x86_core_machine *machine,
+    lib_u64 source_ticks)
+{
+    if (machine == LIB_NULL || machine->retirement_time_contract ==
+        X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL ||
+        !x86_core_machine_mutable_operation_is_allowed(machine) ||
+        (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
+        machine->lifecycle != X86_CORE_MACHINE_PAUSED)) {
+        return LIB_STATUS_INVALID_STATE;
+    }
+    return x86_core_machine_publish_elapsed_ticks(machine, source_ticks,
+        X86_CORE_MACHINE_TIME_PUBLICATION_DETERMINISTIC_ADVANCE);
+}
+
+#endif

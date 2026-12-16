@@ -1,3 +1,4 @@
+#include "support/deterministic_time.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
@@ -631,7 +632,7 @@ static lib_i32 invalidation_cycle_contract(void)
             fixture.mode = mode;
             fixture.pending = LIB_TRUE;
             bus_invalidation_cycles = 0u;
-            failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 fixture.pending || fixture.status != LIB_STATUS_OK ||
                 machine->bus_invalidation_cycles != expected || bus_invalidation_cycles != 0u;
             failed |= x86_core_machine_memory_write(machine, 0xffff0u,
@@ -685,7 +686,7 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
         prefetch_observed_cpu = machine->executor_cpu_execution;
         prefetch_grants = 0u;
         bus_granted_ticks = bus_blocked_ticks = 0u;
-        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK;
+        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK;
         failed |= prefetch_grants != 1u ||
             bus_granted_ticks != bus_tick || bus_blocked_ticks != 0u ||
             machine->transaction.external_cycle.overlap_valid ||
@@ -694,37 +695,37 @@ static lib_i32 prefetch_grant_contract(x86_core_cpu_profile profile)
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA, 0u) != LIB_STATUS_OK;
         failed |= x86_core_machine_transaction_hold_acknowledge(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA) != LIB_STATUS_OK;
-        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             prefetch_grants != 1u || bus_granted_ticks != bus_tick || bus_blocked_ticks != bus_tick;
         x86_core_machine_transaction_hold_release(&machine->transaction,
             X86_CORE_MACHINE_TRANSACTION_OWNER_DMA);
         refresh_pending = LIB_TRUE;
-        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             prefetch_grants != 1u || bus_granted_ticks != bus_tick || bus_blocked_ticks != 2u * bus_tick;
-        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             prefetch_grants != 2u || bus_granted_ticks != 2u * bus_tick || bus_blocked_ticks != 2u * bus_tick;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
         prefetch_grants = 0u;
-        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             prefetch_grants != 1u || bus_granted_ticks != 3u * bus_tick || bus_blocked_ticks != 2u * bus_tick;
         failed |= x86_core_machine_set_cpu_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
-            x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             bus_granted_ticks != 3u * bus_tick || bus_blocked_ticks != 3u * bus_tick;
         failed |= x86_core_machine_set_cpu_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
-            x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             bus_granted_ticks != 4u * bus_tick || bus_blocked_ticks != 3u * bus_tick;
     }
     if (!failed) {
         const lib_u64 before = prefetch_grants;
         refresh_pending = LIB_FALSE;
         prefetch_inject_refresh = LIB_TRUE;
-        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
             !refresh_pending || prefetch_inject_refresh || prefetch_grants != before;
         /* The DMA callback raised a point-service request. Only the first
          * tick of the next interval is occupied by that refresh. */
         const lib_u64 blocked = bus_blocked_ticks;
         const lib_u64 granted = bus_granted_ticks;
-        failed |= x86_core_machine_advance_time(machine, 3u) != LIB_STATUS_OK ||
+        failed |= test_x86_core_machine_advance_time(machine, 3u) != LIB_STATUS_OK ||
             refresh_pending || prefetch_grants != before + 1u ||
             bus_blocked_ticks != blocked + bus_tick ||
             bus_granted_ticks != granted + 2u * bus_tick;

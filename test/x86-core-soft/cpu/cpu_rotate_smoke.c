@@ -327,17 +327,6 @@ static lib_bool rotate_test_count_boundaries(void)
     return LIB_TRUE;
 }
 
-static lib_u32 shift_parity(lib_u32 value)
-{
-    lib_u8 bits = 0u;
-    value &= 0xffu;
-    while (value) {
-        bits ^= (lib_u8)(value & 1u);
-        value >>= 1u;
-    }
-    return bits ? 0u : VCPU_EFLAGS_PF;
-}
-
 static lib_u32 shift_result(lib_u8 operation, lib_u8 width, lib_u32 value,
     lib_u8 count, lib_u32 *carry)
 {
@@ -454,7 +443,7 @@ static lib_i32 rotate_test_shift_forms(void)
         cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80386);
         if (expected & (1u << (width - 1u))) expected_flags |= VCPU_EFLAGS_SF;
         if ((expected & rotate_mask(width)) == 0u) expected_flags |= VCPU_EFLAGS_ZF;
-        expected_flags |= shift_parity(expected);
+        expected_flags |= cpu_instruction_parity_flag(expected);
         if (mode == 1u) {
             if (operation == 0u)
                 expected_flags |= ((expected >> (width - 1u)) & 1u) ^ carry ? VCPU_EFLAGS_OF : 0u;
@@ -534,7 +523,7 @@ static lib_i32 rotate_test_shift_boundaries(void)
                 (after.data.eflags & (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)) !=
                 ((expected & (1u << (width - 1u)) ? VCPU_EFLAGS_SF : 0u) |
                 ((expected & rotate_mask(width)) == 0u ? VCPU_EFLAGS_ZF : 0u) |
-                shift_parity(expected));
+                cpu_instruction_parity_flag(expected));
 
             if (failed) return 0;
         }
@@ -826,7 +815,7 @@ static lib_bool rotate_test_sar_extremes(void)
         const lib_i64 divisor = 1ll << (count < width ? count : width);
         const lib_i64 quotient = value / divisor - (value < 0 && value % divisor != 0);
         const lib_u32 expected = (lib_u32)quotient & mask;
-        const lib_u32 result_flags = shift_parity(expected) |
+        const lib_u32 result_flags = cpu_instruction_parity_flag(expected) |
             (expected & sign ? VCPU_EFLAGS_SF : 0u) |
             (expected == 0u ? VCPU_EFLAGS_ZF : 0u);
         const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF | VCPU_EFLAGS_IF;

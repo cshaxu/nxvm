@@ -2,36 +2,6 @@
 #include "lib/types/file.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
-static void gpr_push_pop_seed(cpu_instruction_fixture *state)
-{
-    t_cpu *cpu = &state->cpu;
-
-    cpu->data.eax = 0xa1a23344u;
-    cpu->data.ecx = 0xb1b25566u;
-    cpu->data.edx = 0xc1c27788u;
-    cpu->data.ebx = 0xd1d299aau;
-    cpu->data.esp = 0x12348000u;
-    cpu->data.ebp = 0xe1e2bbcdu;
-    cpu->data.esi = 0xf1f2ddefu;
-    cpu->data.edi = 0x1122a5a5u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF |
-        VCPU_EFLAGS_IF;
-}
-
-static lib_i32 gpr_push_pop_cpu_same(const t_cpu *before, const t_cpu *after)
-{
-    return before->data.eax == after->data.eax &&
-        before->data.ecx == after->data.ecx &&
-        before->data.edx == after->data.edx &&
-        before->data.ebx == after->data.ebx &&
-        before->data.esp == after->data.esp &&
-        before->data.ebp == after->data.ebp &&
-        before->data.esi == after->data.esi &&
-        before->data.edi == after->data.edi &&
-        before->data.eip == after->data.eip &&
-        before->data.eflags == after->data.eflags &&
-        cpu_instruction_segments_same(before, after);
-}
 
 static lib_u32 gpr_push_pop_register(const t_cpu *cpu, lib_u8 index)
 {
@@ -86,7 +56,7 @@ static lib_i32 gpr_push_pop_test_push_registers(void)
 
             if (!failed)
             {
-                gpr_push_pop_seed(&state);
+                cpu_instruction_seed_stack(&state);
                 before = state.cpu;
                 failed |= cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
                     state.fault.valid;
@@ -127,7 +97,7 @@ static lib_i32 gpr_push_pop_test_pop_esp_address(x86_core_cpu_profile profile)
 
     if (!failed)
     {
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.esp = 0x00008000u;
         failed |= cpu_instruction_write(&state, 0x8000u, &stack_value, sizeof(stack_value),
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
@@ -172,7 +142,7 @@ static lib_i32 gpr_push_pop_test_pop_registers(void)
 
             if (!failed)
             {
-                gpr_push_pop_seed(&state);
+                cpu_instruction_seed_stack(&state);
                 failed |= cpu_instruction_write(&state, 0x8000u, &value, sizeof(value),
                     X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 before = state.cpu;
@@ -243,7 +213,7 @@ static lib_i32 gpr_push_pop_test_rm_forms(void)
 
         if (!failed)
         {
-            gpr_push_pop_seed(&state);
+            cpu_instruction_seed_stack(&state);
             state.cpu.data.bp = 0x20u;
             if (form == 3u || form == 5u)
                 address = 0x20u;
@@ -303,7 +273,7 @@ static lib_i32 gpr_push_pop_expect_ud(x86_core_cpu_profile profile,
 
     if (!failed)
     {
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         failed |= cpu_instruction_write(&state, 0x20u, &source, sizeof(source),
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
 
@@ -391,7 +361,7 @@ static lib_i32 gpr_push_pop_test_attributes(x86_core_cpu_profile profile)
 
         if (!failed)
         {
-            gpr_push_pop_seed(&state);
+            cpu_instruction_seed_stack(&state);
             if (form == 2u)
                 failed |= cpu_instruction_write(&state, 0x20u, &value, sizeof(value),
                     X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
@@ -449,7 +419,7 @@ static lib_i32 gpr_push_pop_protected_fault(x86_core_cpu_profile profile,
         failed |= !cpu_instruction_boot_protected(&state);
     if (!failed)
     {
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.esp = 0x12348000u;
         if (limit_segment == 0u)
         {
@@ -538,7 +508,7 @@ static lib_bool gpr_push_pop_test_early_wrap(void)
         t_cpu after;
         const lib_u16 expected = (lib_u16)(stacks[index] - 2u);
         cpu_instruction_prepare(&state, profiles[profile]);
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.sp = stacks[index];
         if (cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.sp != expected || after.data.eip != 1u ||
@@ -567,7 +537,7 @@ static lib_bool gpr_push_pop_test_push_shutdown(x86_core_cpu_profile profile)
         cpu_instruction_fixture state;
         t_cpu after;
         cpu_instruction_prepare(&state, profile);
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.esp = 1u;
         if (vm) {
             state.cpu.data.cr0 |= VCPU_CR0_PE;
@@ -610,7 +580,7 @@ static lib_bool gpr_push_pop_test_push_shutdown_receiver(x86_core_cpu_profile pr
 
         cpu_instruction_prepare(&state, profile);
         if (!cpu_instruction_boot_protected(&state)) return LIB_FALSE;
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.esp = receiver_control ? 0xffffu : 1u;
         state.cpu.data.eflags |= 2u | VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL;
         state.cpu.data.cs.selector = state.cpu.data.ss.selector =
@@ -656,7 +626,7 @@ static lib_bool gpr_push_pop_test_push_shutdown_receiver(x86_core_cpu_profile pr
                  state.cpu.data.cs.selector != 8u || state.cpu.data.eip != 0x100u) :
                 (!state.execution.shutdown_requested ||
                  state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
-                 !gpr_push_pop_cpu_same(&before, &state.cpu)))) {
+                 !cpu_instruction_stack_state_same(&before, &state.cpu)))) {
             lib_c_printf("PUSH receiver profile=%u form=%u wide=%u mask=%x cs=%x eip=%x\n",
                 (unsigned)profile, (unsigned)form, (unsigned)operand32,
                 (unsigned)state.delivered_exception.exception_mask,
@@ -705,7 +675,7 @@ static lib_bool gpr_push_pop_test_alias_failure_matrix(x86_core_cpu_profile prof
         if (form == 2u) { code[bytes++] = 0x44u; code[bytes++] = 0x24u; code[bytes++] = 4u; }
         lib_memory_set(&fixture, 0, sizeof(fixture));
         cpu_instruction_prepare_with_bus(state, profile, &bus, &fixture);
-        gpr_push_pop_seed(state);
+        cpu_instruction_seed_stack(state);
         state->cpu.data.esp = initial_sp;
         state->cpu.data.ss.limit = state->cpu.data.ds.limit =
             mode == 2u ? 0xffffu : 0x3ffffu;
@@ -731,7 +701,7 @@ static lib_bool gpr_push_pop_test_alias_failure_matrix(x86_core_cpu_profile prof
             fixture.frame_accesses != (failure ? failure : form == 2u ? 2u : 1u) ||
             (failure && (!state->fault.valid ||
                 state->fault.exception_mask != VCPUINS_EXCEPT_CE ||
-                !gpr_push_pop_cpu_same(&before, &after))) ||
+                !cpu_instruction_stack_state_same(&before, &after))) ||
             (!failure && (after.data.esp != (form == 2u ? initial_sp + width :
                 operand32 ? source : (initial_sp & 0xffff0000u) | (source & 0xffffu)) ||
                 after.data.eip != bytes || after.data.eflags != before.data.eflags ||
@@ -771,7 +741,7 @@ static lib_bool gpr_push_pop_test_early_frame_callers(void)
         t_cpu after;
         const lib_u16 final_sp = (lib_u16)(stacks[stack] - frames[form]);
         cpu_instruction_prepare(&state, profiles[profile]);
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.sp = stacks[stack];
         cpu_instruction_write(&state, 0x30u * 4u, vector, sizeof(vector),
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
@@ -806,7 +776,7 @@ static lib_bool gpr_push_pop_test_real_stack_range(void)
         cpu_instruction_fixture state;
         t_cpu after;
         cpu_instruction_prepare(&state, profiles[profile]);
-        gpr_push_pop_seed(&state);
+        cpu_instruction_seed_stack(&state);
         if (leave) state.cpu.data.bp = 0xffffu;
         else state.cpu.data.sp = 0xffffu;
         cpu_instruction_write(&state, (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ?

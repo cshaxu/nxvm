@@ -2,27 +2,6 @@
 #include "lib/types/file.h"
 #include "support/cpu_instruction_fixture.h"
 
-static lib_i32 near_run(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_u8 bytes, t_cpu *after)
-{
-    state->cpu.data.eip = 0u;
-    return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
-        !state->fault.valid;
-}
-
-static lib_i32 near_run_steps(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, lib_u8 steps, t_cpu *after)
-{
-    lib_memory_copy(state->memory, code, bytes);
-    state->cpu.data.eip = 0u;
-    for (lib_u8 step = 0u; step < steps; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
-        if (state->execution.stop_requested || state->fault.valid) return 0;
-    }
-    *after = state->cpu;
-    return 1;
-}
-
 static lib_i32 near_test_call_and_return_forms(x86_core_cpu_profile profile)
 {
     static const lib_u8 code32_call32[] = {0xe8u,3u,0,0,0,0xb0u,0xa5u,0xf4u,0xc3u};
@@ -44,7 +23,7 @@ static lib_i32 near_test_call_and_return_forms(x86_core_cpu_profile profile)
         state.cpu.data.cs.seg.data.big = index < 2u;
         state.cpu.data.esp = 0x8000u;
         before = state.cpu;
-        if (!near_run_steps(&state, programs[index], sizes[index], 3u, &after) ||
+        if (!cpu_instruction_run_steps(&state, programs[index], sizes[index], 3u, &after) ||
             after.data.eax != 0x000000a5u || after.data.esp != before.data.esp ||
             after.data.eflags != before.data.eflags) return 0;
     }
@@ -76,7 +55,7 @@ static lib_i32 near_test_return_immediate(x86_core_cpu_profile profile)
         lib_memory_copy(state.memory + state.cpu.data.esp, targets[index],
             target_sizes[index]);
         before = state.cpu;
-        if (!near_run(&state, programs[index], sizes[index], &after) ||
+        if (!cpu_instruction_run_from_zero(&state, programs[index], sizes[index], &after) ||
             after.data.esp != before.data.esp + expected[index]) return 0;
     }
     return 1;
@@ -100,20 +79,20 @@ static lib_i32 near_test_indirect_and_fault_boundaries(x86_core_cpu_profile prof
     state.cpu.data.cs.seg.data.big = LIB_TRUE;
     state.cpu.data.esp = 0x8000u;
     before = state.cpu;
-    if (!near_run_steps(&state, call32, sizeof(call32), 4u, &after) ||
+    if (!cpu_instruction_run_steps(&state, call32, sizeof(call32), 4u, &after) ||
         after.data.eax != 0xa5u || after.data.esp != before.data.esp) return 0;
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.esp = 0x8000u;
     before = state.cpu;
-    if (!near_run_steps(&state, call16, sizeof(call16), 4u, &after) ||
+    if (!cpu_instruction_run_steps(&state, call16, sizeof(call16), 4u, &after) ||
         after.data.eax != 0xa5u || after.data.esp != before.data.esp) return 0;
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.cs.seg.data.big = LIB_TRUE;
     lib_memory_copy(state.memory + 0x100u, target32, sizeof(target32));
-    if (!near_run(&state, jmp32, sizeof(jmp32), &after) || after.data.eip != 8u) return 0;
+    if (!cpu_instruction_run_from_zero(&state, jmp32, sizeof(jmp32), &after) || after.data.eip != 8u) return 0;
     cpu_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x100u, target16, sizeof(target16));
-    if (!near_run(&state, jmp16, sizeof(jmp16), &after) || after.data.eip != 6u) return 0;
+    if (!cpu_instruction_run_from_zero(&state, jmp16, sizeof(jmp16), &after) || after.data.eip != 6u) return 0;
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.cs.seg.data.big = LIB_TRUE;
     state.cpu.data.cs.limit = 0x7fu;

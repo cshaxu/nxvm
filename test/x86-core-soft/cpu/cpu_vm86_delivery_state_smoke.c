@@ -10,7 +10,6 @@
 #define VM86_PAGE_TABLE 0xb000u
 #define VM86_PAGE_FLAGS 0x00000007u
 
-
 /* Full cached CPU rollback belongs to the CPU owner, not the PC board. */
 static lib_i32 vm86_delivery_prepare(cpu_instruction_fixture *state,
     x86_core_cpu_profile profile, lib_u8 vector)
@@ -62,14 +61,6 @@ static lib_i32 vm86_delivery_prepare(cpu_instruction_fixture *state,
     return 1;
 }
 
-static lib_status vm86_state_write(cpu_instruction_fixture *state,
-    lib_u32 address, const void *data, lib_size bytes)
-{
-    if (address > sizeof(state->memory) ||
-        bytes > sizeof(state->memory) - address) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(state->memory + address, data, bytes);
-    return LIB_STATUS_OK;
-}
 static lib_i32 vm86_delivery_expect_prepublication(cpu_instruction_fixture *state)
 {
     const lib_u8 ud[] = {0x0fu,0x0bu};
@@ -93,7 +84,7 @@ static lib_i32 vm86_delivery_invalid_gate(x86_core_cpu_profile profile)
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
         lib_u8 absent[8u] = {0u};
-        failed |= vm86_state_write(&state, VM86_IDT_BASE + 6u * 8u, absent,
+        failed |= cpu_instruction_memory_write(&state, VM86_IDT_BASE + 6u * 8u, absent,
             sizeof(absent)) != LIB_STATUS_OK || !vm86_delivery_expect_prepublication(&state);
     }
     return !failed;
@@ -102,7 +93,7 @@ static lib_i32 vm86_delivery_bad_gate_access(x86_core_cpu_profile profile, lib_u
 {
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
-        failed |= vm86_state_write(&state, VM86_IDT_BASE + 6u * 8u + 5u,
+        failed |= cpu_instruction_memory_write(&state, VM86_IDT_BASE + 6u * 8u + 5u,
             &access, sizeof(access)) != LIB_STATUS_OK ||
             !vm86_delivery_expect_prepublication(&state);
     }
@@ -132,7 +123,7 @@ static lib_i32 vm86_delivery_invalid_ss0(x86_core_cpu_profile profile)
     cpu_instruction_fixture state; lib_u16 ss0 = 0u;
     lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
-        failed |= vm86_state_write(&state, VM86_TSS_BASE + 8u, &ss0,
+        failed |= cpu_instruction_memory_write(&state, VM86_TSS_BASE + 8u, &ss0,
             sizeof(ss0)) != LIB_STATUS_OK || !vm86_delivery_expect_prepublication(&state);
     }
     return !failed;
@@ -142,10 +133,10 @@ static lib_i32 vm86_delivery_bad_ss0(x86_core_cpu_profile profile, lib_u16 ss0, 
 {
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
-        failed |= vm86_state_write(&state, VM86_TSS_BASE + 4u, &esp0,
-            sizeof(esp0)) != LIB_STATUS_OK || vm86_state_write(&state,
+        failed |= cpu_instruction_memory_write(&state, VM86_TSS_BASE + 4u, &esp0,
+            sizeof(esp0)) != LIB_STATUS_OK || cpu_instruction_memory_write(&state,
             VM86_TSS_BASE + 8u, &ss0, sizeof(ss0)) != LIB_STATUS_OK ||
-            vm86_state_write(&state, VM86_GDT_BASE + 16u + 5u, &access,
+            cpu_instruction_memory_write(&state, VM86_GDT_BASE + 16u + 5u, &access,
             sizeof(access)) != LIB_STATUS_OK || !vm86_delivery_expect_prepublication(&state);
     }
     return !failed;
@@ -157,11 +148,11 @@ static lib_i32 vm86_delivery_short_stack(x86_core_cpu_profile profile)
     lib_u32 esp0 = 0x00000020u;
     lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
-        failed |= vm86_state_write(&state, VM86_TSS_BASE + 4u, &esp0,
-            sizeof(esp0)) != LIB_STATUS_OK || vm86_state_write(&state,
+        failed |= cpu_instruction_memory_write(&state, VM86_TSS_BASE + 4u, &esp0,
+            sizeof(esp0)) != LIB_STATUS_OK || cpu_instruction_memory_write(&state,
             VM86_GDT_BASE + 16u, &limit_lo, sizeof(limit_lo)) != LIB_STATUS_OK ||
-            vm86_state_write(&state, VM86_GDT_BASE + 17u, &limit_hi,
-            sizeof(limit_hi)) != LIB_STATUS_OK || vm86_state_write(&state,
+            cpu_instruction_memory_write(&state, VM86_GDT_BASE + 17u, &limit_hi,
+            sizeof(limit_hi)) != LIB_STATUS_OK || cpu_instruction_memory_write(&state,
             VM86_GDT_BASE + 22u, &flags, sizeof(flags)) != LIB_STATUS_OK ||
             !vm86_delivery_expect_prepublication(&state);
     }

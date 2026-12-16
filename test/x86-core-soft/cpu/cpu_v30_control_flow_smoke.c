@@ -19,13 +19,6 @@ typedef struct v30_control_case {
     lib_bool overlap;
 } v30_control_case;
 
-static lib_u32 *v30_control_word(t_cpu *cpu, lib_u8 reg)
-{
-    lib_u32 *words[] = {&cpu->data.eax,&cpu->data.ecx,&cpu->data.edx,&cpu->data.ebx,
-        &cpu->data.esp,&cpu->data.ebp,&cpu->data.esi,&cpu->data.edi};
-    return words[reg];
-}
-
 static lib_u32 v30_control_address(const t_cpu *cpu, const v30_control_case *item)
 {
     const lib_u8 mod = item->modrm >> 6u, rm = item->modrm & 7u;
@@ -75,7 +68,7 @@ static lib_u8 v30_control_prepare(v30_memory_fixture *fixture, const v30_control
     lib_u8 code[8], length = 0u;
     v30_memory_restart(fixture);
     for (lib_u8 reg = 0u; reg < 8u; ++reg)
-        *v30_control_word(&fixture->bus.cpu,reg) = 0x12340000u + reg*0x1100u + 0x701u;
+        *v30_memory_gpr(&fixture->bus.cpu,reg) = 0x12340000u + reg*0x1100u + 0x701u;
     fixture->bus.cpu.data.eip = item->pc;
     fixture->bus.cpu.data.sp = item->sp;
     fixture->bus.cpu.data.cx = item->count;
@@ -107,7 +100,7 @@ static lib_u8 v30_control_prepare(v30_memory_fixture *fixture, const v30_control
         const lib_u8 mod = item->modrm >> 6u, rm = item->modrm & 7u;
         code[length++] = item->modrm;
         if (mod == 3u) {
-            lib_u32 *word = v30_control_word(&fixture->bus.cpu,rm);
+            lib_u32 *word = v30_memory_gpr(&fixture->bus.cpu,rm);
             *word = (*word & 0xffff0000u) | item->target;
         } else {
             if (mod || rm == 6u) {
@@ -223,7 +216,7 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
             if (far) segment = fixture.memory[address+2u] + 256u*fixture.memory[address+3u];
             v30_memory_plan_transfer(&plan,&fixture,address,2u,LIB_FALSE,target);
             if (far) v30_memory_plan_transfer(&plan,&fixture,address+2u,2u,LIB_FALSE,segment);
-        } else target = (lib_u16)*v30_control_word(&expected,item->modrm & 7u);
+        } else target = (lib_u16)*v30_memory_gpr(&expected,item->modrm & 7u);
     }
     if (returning) {
         const lib_u32 address = 0x20000u+before.data.sp;

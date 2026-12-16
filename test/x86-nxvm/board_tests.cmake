@@ -456,7 +456,6 @@ shared_register_test(x86-nxvm board-base/composition/board_real_exception_final 
 shared_register_test(x86-nxvm board-base/composition/board_real_ud_delivery x86-nxvm-board-base x86-core-machine)
 shared_register_test(x86-nxvm board-base/composition/board_segment_selector x86-nxvm-board-base x86-core-machine)
 shared_register_test(x86-nxvm board-base/composition/cpu_fault_diagnostic x86-nxvm-board-base x86-core-machine)
-shared_register_test(x86-nxvm board-base/composition/cpu_fpu_profile_closure x86-nxvm-board-base x86-core-machine)
 shared_register_test(x86-nxvm board-base/composition/cpu_fpu_profile x86-nxvm-board-base x86-core-machine)
 shared_register_test(x86-nxvm board-base/composition/machine_fpu_escape x86-nxvm-board-base x86-core-machine)
 shared_register_test(x86-nxvm board-base/composition/machine_protected_privilege_board x86-nxvm-board-base x86-core-machine)

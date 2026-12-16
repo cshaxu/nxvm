@@ -1,7 +1,6 @@
+#include "support/deterministic_time.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
-
-
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-soft/machine/machine.h"
@@ -1141,7 +1140,7 @@ static lib_bool executor_dma_hold(void)
         if (!failed) {
             stage = "grant";
 
-            failed = x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+            failed = test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != (wait != 0u ? 2u : 4u) ||
                 machine->transaction.hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
         }
@@ -1149,19 +1148,19 @@ static lib_bool executor_dma_hold(void)
             stage = "ready";
             before = probe.granted_ticks;
             failed = x86_core_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
-                x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+                test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before || machine->dma_cycle_wait_remaining != 0u ||
                 x86_core_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
-                x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+                test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before || machine->dma_cycle_wait_remaining != 1u ||
-                x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+                test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before + 1u || machine->dma_cycle_wait_remaining != 0u;
         }
         if (!failed && wait == 0u) {
             stage = "idle-dma";
             before = probe.granted_ticks;
             probe.requested = LIB_FALSE;
-            failed = x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+            failed = test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before;
             probe.requested = LIB_TRUE;
         }
@@ -1172,18 +1171,18 @@ static lib_bool executor_dma_hold(void)
             failed = x86_core_machine_transaction_begin(&machine->transaction,
                 X86_CORE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK,
                 0x100u, 0u, 0u) != LIB_STATUS_OK ||
-                x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+                test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before ||
                 machine->transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_CPU;
             x86_core_machine_transaction_commit(&machine->transaction);
             probe.locked = LIB_FALSE;
-            failed = failed || x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+            failed = failed || test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before + (wait != 0u ? 2u : 4u) ||
                 machine->transaction.hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
         }
         if (!failed && wait != 0u) {
             stage = "reset-wait";
-            failed = x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            failed = test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u ||
                 x86_core_machine_reset(machine) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u;
@@ -1192,23 +1191,23 @@ static lib_bool executor_dma_hold(void)
             stage = "bounded-dma-service";
             const lib_u64 interval = 4096u;
             before = probe.granted_ticks;
-            failed = x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            failed = test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u;
             probe.requested = LIB_FALSE;
             probe.request_observations = 0u;
-            failed = failed || x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+            failed = failed || test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u || probe.granted_ticks != before;
             const lib_u32 idle = probe.request_observations;
             probe.requested = LIB_TRUE;
             probe.request_observations = 0u;
             failed = failed || x86_core_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
-                x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+                test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u || probe.granted_ticks != before;
             const lib_u32 blocked = probe.request_observations;
             probe.clear_after_grant = LIB_TRUE;
             probe.request_observations = 0u;
             failed = failed || x86_core_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
-                x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+                test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u || probe.granted_ticks != before + 1u ||
                 probe.requested || probe.bad_grant;
             /* Only idle arbitration can supply the prefetch observation.

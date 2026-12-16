@@ -1,3 +1,4 @@
+#include "support/deterministic_time.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
@@ -352,7 +353,7 @@ static lib_i32 timing_test_physical_contract(void)
 
     if (!failed) {
         entries[0].opcode ^= 1u; /* create copied the descriptor. */
-        failed |= x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_STATE ||
+        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_STATE ||
             x86_core_machine_memory_write(machine, TIMING_RESET_LINEAR, exact,
                 sizeof(exact)) != LIB_STATUS_OK ||
             x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||

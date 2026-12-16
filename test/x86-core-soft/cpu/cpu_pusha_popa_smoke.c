@@ -2,36 +2,6 @@
 #include "lib/types/file.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
-static void pusha_popa_seed(cpu_instruction_fixture *state)
-{
-    t_cpu *cpu = &state->cpu;
-
-    cpu->data.eax = 0xa1a23344u;
-    cpu->data.ecx = 0xb1b25566u;
-    cpu->data.edx = 0xc1c27788u;
-    cpu->data.ebx = 0xd1d299aau;
-    cpu->data.esp = 0x12348000u;
-    cpu->data.ebp = 0xe1e2bbcdu;
-    cpu->data.esi = 0xf1f2ddefu;
-    cpu->data.edi = 0x1122a5a5u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF |
-        VCPU_EFLAGS_IF;
-}
-
-static lib_i32 pusha_popa_cpu_same(const t_cpu *before, const t_cpu *after)
-{
-    return before->data.eax == after->data.eax &&
-        before->data.ecx == after->data.ecx &&
-        before->data.edx == after->data.edx &&
-        before->data.ebx == after->data.ebx &&
-        before->data.esp == after->data.esp &&
-        before->data.ebp == after->data.ebp &&
-        before->data.esi == after->data.esi &&
-        before->data.edi == after->data.edi &&
-        before->data.eip == after->data.eip &&
-        before->data.eflags == after->data.eflags &&
-        cpu_instruction_segments_same(before, after);
-}
 
 static lib_i32 pusha_popa_read_image(cpu_instruction_fixture *state, lib_u32 address,
     lib_u8 width, lib_u32 *value)
@@ -76,7 +46,7 @@ static lib_i32 pusha_popa_test_pusha_success(x86_core_cpu_profile profile,
 
     if (!failed)
     {
-        pusha_popa_seed(&state);
+        cpu_instruction_seed_stack(&state);
         for (slot = 0u; slot != 8u; ++slot)
             failed |= cpu_instruction_write(&state, stack + slot * width, &sentinel, width,
                 X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
@@ -108,7 +78,7 @@ static lib_i32 pusha_popa_test_popa_success(x86_core_cpu_profile profile,
 
     if (!failed)
     {
-        pusha_popa_seed(&state);
+        cpu_instruction_seed_stack(&state);
         for (slot = 0u; slot != 8u; ++slot)
             failed |= cpu_instruction_write(&state, 0x8000u + slot * width, &image[slot], width,
                 X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
@@ -196,7 +166,7 @@ static lib_i32 pusha_popa_test_reject_case(x86_core_cpu_profile profile,
 
     if (!failed)
     {
-        pusha_popa_seed(&state);
+        cpu_instruction_seed_stack(&state);
         failed |= cpu_instruction_write(&state, 0x7000u, image, sizeof(image),
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x9000u, image, sizeof(image),
@@ -275,7 +245,7 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_cpu_profile profil
         failed |= !cpu_instruction_boot_protected(&state);
     if (!failed)
     {
-        pusha_popa_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.ss.limit = 0x18u;
         state.cpu.data.ss.seg.data.expdown = LIB_TRUE;
         state.cpu.data.esp = 0x12340022u;
@@ -325,7 +295,7 @@ static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_cpu_profile profile
         failed |= !cpu_instruction_boot_protected(&state);
     if (!failed)
     {
-        pusha_popa_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.ss.limit = 0x1fu;
         state.cpu.data.esp = 0x12340018u;
         failed |= cpu_instruction_write(&state, 0x4018u, image, sizeof(image),
@@ -358,7 +328,6 @@ static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_cpu_profile profile
     }
     return !failed;
 }
-
 
 static lib_bool pusha_popa_test_frame_admission(void)
 {
@@ -445,7 +414,7 @@ static lib_bool pusha_popa_test_ordered_failure(void)
 
         lib_memory_set(&fixture, 0, sizeof(fixture));
         cpu_instruction_prepare_with_bus(state, profiles[profile], &bus, &fixture);
-        pusha_popa_seed(state);
+        cpu_instruction_seed_stack(state);
         state->cpu.data.esp = stack32 ? 0x4080u : 0x12344080u;
         state->cpu.data.ss.seg.data.big = stack32;
         before = state->cpu;
@@ -466,7 +435,7 @@ static lib_bool pusha_popa_test_ordered_failure(void)
         if (cpu_instruction_run(state, code + offset, sizeof(code) - offset,
                 &after) != LIB_STATUS_INTERNAL_ERROR ||
             !state->fault.valid || state->fault.exception_mask != VCPUINS_EXCEPT_CE ||
-            fixture.frame_accesses != failure || !pusha_popa_cpu_same(&before, &after)) {
+            fixture.frame_accesses != failure || !cpu_instruction_stack_state_same(&before, &after)) {
             lib_c_printf("ordered stack profile=%u operand32=%u stack32=%u pop=%u failure=%u count=%u\n",
                 (unsigned)profile, (unsigned)operand32, (unsigned)stack32,
                 (unsigned)pop, (unsigned)failure, (unsigned)fixture.frame_accesses);
@@ -503,7 +472,7 @@ static lib_bool pusha_popa_test_initial_sp(void)
         t_cpu after;
         const lib_bool shutdown = stack <= 5u;
         cpu_instruction_prepare(&state, profiles[profile]);
-        pusha_popa_seed(&state);
+        cpu_instruction_seed_stack(&state);
         state.cpu.data.esp = stack;
         cpu_instruction_write(&state, 13u * 4u, vector, sizeof(vector),
             X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);

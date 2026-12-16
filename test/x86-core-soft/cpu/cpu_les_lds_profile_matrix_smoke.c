@@ -19,18 +19,6 @@ static void les_lds_seed(cpu_instruction_fixture *state)
         VCPU_EFLAGS_OF;
 }
 
-static lib_i32 les_lds_gprs_same_except_eax(const t_cpu *before,
-    const t_cpu *after)
-{
-    return after->data.ecx == before->data.ecx &&
-        after->data.edx == before->data.edx &&
-        after->data.ebx == before->data.ebx &&
-        after->data.esp == before->data.esp &&
-        after->data.ebp == before->data.ebp &&
-        after->data.esi == before->data.esi &&
-        after->data.edi == before->data.edi;
-}
-
 static lib_i32 les_lds_read(cpu_instruction_fixture *state, lib_u32 physical,
     void *data, lib_u8 bytes)
 {
@@ -103,7 +91,7 @@ static lib_i32 les_lds_real_case(x86_core_cpu_profile profile,
         failed |= (status = cpu_instruction_run(&state, code, count, &after)) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != expected_eip ||
             after.data.eax != expected_eax ||
-            !les_lds_gprs_same_except_eax(&before, &after) ||
+            !cpu_instruction_gprs_except_eax_same(&before, &after) ||
             after.data.eflags != before.data.eflags ||
             (opcode == 0xc4u ? after.data.es.selector : after.data.ds.selector) !=
             0x1234u || (opcode == 0xc4u ? after.data.es.base : after.data.ds.base) !=
@@ -299,7 +287,7 @@ static lib_i32 les_lds_protected_case(x86_core_cpu_profile profile,
                 state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != before.data.eip ||
                 after.data.eax != before.data.eax ||
-                !les_lds_gprs_same_except_eax(&before, &after) ||
+                !cpu_instruction_gprs_except_eax_same(&before, &after) ||
                 after.data.eflags != before.data.eflags ||
                 lib_memory_compare(opcode == 0xc4u ? &before.data.es : &before.data.ds,
                 opcode == 0xc4u ? &after.data.es : &after.data.ds,
@@ -313,7 +301,7 @@ static lib_i32 les_lds_protected_case(x86_core_cpu_profile profile,
             failed |= state.execution.stop_requested ||
                 state.fault.valid || after.data.eip != 4u ||
                 after.data.eax != 0xaabb3344u ||
-                !les_lds_gprs_same_except_eax(&before, &after) ||
+                !cpu_instruction_gprs_except_eax_same(&before, &after) ||
                 after.data.eflags != before.data.eflags ||
                 (opcode == 0xc4u ? after.data.es.selector : after.data.ds.selector) !=
                 0u || (opcode == 0xc4u ? after.data.es.flagValid :
@@ -327,7 +315,7 @@ static lib_i32 les_lds_protected_case(x86_core_cpu_profile profile,
             failed |= state.execution.stop_requested ||
                 state.fault.valid || after.data.eip != 4u ||
                 after.data.eax != 0xaabb3344u ||
-                !les_lds_gprs_same_except_eax(&before, &after) ||
+                !cpu_instruction_gprs_except_eax_same(&before, &after) ||
                 after.data.eflags != before.data.eflags ||
                 (opcode == 0xc4u ? after.data.es.selector : after.data.ds.selector) !=
                 0x18u || !(opcode == 0xc4u ? after.data.es.flagValid :
@@ -396,7 +384,7 @@ static lib_i32 les_lds_test_limit(x86_core_cpu_profile profile)
                 state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != before.data.eip ||
                 after.data.eax != before.data.eax ||
-                !les_lds_gprs_same_except_eax(&before, &after) ||
+                !cpu_instruction_gprs_except_eax_same(&before, &after) ||
                 after.data.eflags != before.data.eflags ||
                 lib_memory_compare(opcodes[opcode] == 0xc4u ? &before.data.es :
                 &before.data.ds, opcodes[opcode] == 0xc4u ? &after.data.es :

@@ -1,27 +1,13 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file.h"
 
-static lib_u32 *cmpxchg_register(t_cpu *cpu, lib_u8 index)
-{
-    switch (index) {
-    case 0: return &cpu->data.eax;
-    case 1: return &cpu->data.ecx;
-    case 2: return &cpu->data.edx;
-    case 3: return &cpu->data.ebx;
-    case 4: return &cpu->data.esp;
-    case 5: return &cpu->data.ebp;
-    case 6: return &cpu->data.esi;
-    default: return &cpu->data.edi;
-    }
-}
-
 static lib_u32 cmpxchg_operand(t_cpu *cpu, lib_u8 index, lib_u8 width)
 {
     const lib_u8 reg = width == 1u ? index & 3u : index;
     const lib_u8 shift = width == 1u && index >= 4u ? 8u : 0u;
     const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
 
-    return (*cmpxchg_register(cpu, reg) >> shift) & mask;
+    return (*cpu_instruction_gpr(cpu, reg) >> shift) & mask;
 }
 
 static void cmpxchg_set_operand(t_cpu *cpu, lib_u8 index, lib_u8 width, lib_u32 value)
@@ -29,7 +15,7 @@ static void cmpxchg_set_operand(t_cpu *cpu, lib_u8 index, lib_u8 width, lib_u32 
     const lib_u8 reg = width == 1u ? index & 3u : index;
     const lib_u8 shift = width == 1u && index >= 4u ? 8u : 0u;
     const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
-    lib_u32 *target = cmpxchg_register(cpu, reg);
+    lib_u32 *target = cpu_instruction_gpr(cpu, reg);
 
     *target = (*target & ~(mask << shift)) | ((value & mask) << shift);
 }
@@ -74,7 +60,7 @@ static lib_bool cmpxchg_register_forms(lib_bool code32)
                     fixture.cpu.data.cr0 |= (vector & 1u ? VCPU_CR0_EM : 0u) |
                         (vector & 2u ? VCPU_CR0_TS : 0u);
                     for (lib_u8 reg = 0u; reg != 8u; ++reg)
-                        *cmpxchg_register(&fixture.cpu, reg) = 0xaabbccddu;
+                        *cpu_instruction_gpr(&fixture.cpu, reg) = 0xaabbccddu;
                     cmpxchg_set_operand(&fixture.cpu, destination, width,
                         values[(vector + 3u) % (sizeof(values) / sizeof(values[0]))]);
                     cmpxchg_set_operand(&fixture.cpu, source, width, values[vector]);

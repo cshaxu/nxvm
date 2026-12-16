@@ -54,20 +54,6 @@ static void v30_shift_prepare(v30_shift_fixture *fixture, x86_core_cpu_profile p
     fixture->instruction.cpu.data.edi = 0x89a9210fu;
 }
 
-static lib_u32 *v30_shift_register(t_cpu *cpu, lib_u8 index)
-{
-    switch (index) {
-    case 0u: return &cpu->data.eax;
-    case 1u: return &cpu->data.ecx;
-    case 2u: return &cpu->data.edx;
-    case 3u: return &cpu->data.ebx;
-    case 4u: return &cpu->data.esp;
-    case 5u: return &cpu->data.ebp;
-    case 6u: return &cpu->data.esi;
-    default: return &cpu->data.edi;
-    }
-}
-
 static lib_u16 v30_shift_oracle(lib_u8 operation, lib_u8 bits, lib_u16 value,
     lib_u8 count, lib_u32 *flags, lib_u32 *defined)
 {
@@ -132,7 +118,7 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     lib_u32 mask = (width == 1u ? 0xffu : 0xffffu) << shift;
     if (memory) lib_memory_copy(fixture.instruction.memory + address, &value, width);
     else {
-        lib_u32 *reg = v30_shift_register(&fixture.instruction.cpu, width == 1u ? destination % 4u : destination);
+        lib_u32 *reg = cpu_instruction_gpr(&fixture.instruction.cpu, width == 1u ? destination % 4u : destination);
         *reg = (*reg & ~mask) | ((lib_u32)value << shift & mask);
     }
     const t_cpu before = fixture.instruction.cpu;
@@ -142,7 +128,7 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     const lib_u16 result = v30_shift_oracle(operation, bits, value, actual_count, &expected_flags, &defined);
     if (form == 0u) defined |= VCPU_EFLAGS_OF;
     if (!memory) {
-        lib_u32 *reg = v30_shift_register(&expected, width == 1u ? destination % 4u : destination);
+        lib_u32 *reg = cpu_instruction_gpr(&expected, width == 1u ? destination % 4u : destination);
         *reg = (*reg & ~mask) | ((lib_u32)result << shift & mask);
     }
     lib_u8 code[6], size = 0u;

@@ -11,16 +11,6 @@
 #define CPU_OUTER_USER_STACK_BASE 0x5000u
 #define CPU_OUTER_TSS_BASE 0x0600u
 
-static inline void cpu_outer_set_gate(lib_u8 *idt, lib_u8 vector, lib_u16 offset)
-{
-    const lib_u16 index = (lib_u16)vector * 8u;
-
-    idt[index] = (lib_u8)offset;
-    idt[index + 1u] = (lib_u8)(offset >> 8u);
-    idt[index + 2u] = 0x08u;
-    idt[index + 5u] = 0x86u;
-}
-
 /* CPU-only protected layout for outer RETF/IRET and their fault handlers. */
 static inline void cpu_outer_return_configure(cpu_instruction_fixture *fixture)
 {
@@ -43,9 +33,9 @@ static inline void cpu_outer_return_configure(cpu_instruction_fixture *fixture)
     const lib_u16 ss0 = 0x0010u;
     t_cpu *const cpu = &fixture->cpu;
 
-    cpu_outer_set_gate(idt, 11u, 0x0110u);
-    cpu_outer_set_gate(idt, 12u, 0x0120u);
-    cpu_outer_set_gate(idt, 13u, 0x0100u);
+    cpu_instruction_set_interrupt_gate(idt, 11u, 0x0110u);
+    cpu_instruction_set_interrupt_gate(idt, 12u, 0x0120u);
+    cpu_instruction_set_interrupt_gate(idt, 13u, 0x0100u);
     handlers[0u] = handlers[0x10u] = handlers[0x20u] = 0xf4u;
     lib_memory_copy(tss + 4u, &esp0, sizeof(esp0));
     lib_memory_copy(tss + 8u, &ss0, sizeof(ss0));
@@ -94,16 +84,6 @@ static inline void cpu_outer_return_prepare(cpu_instruction_fixture *fixture,
 {
     cpu_instruction_prepare(fixture, profile);
     cpu_outer_return_configure(fixture);
-}
-
-static inline lib_bool cpu_outer_return_step(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    fixture->cpu.data.eip = 0u;
-    lib_memory_copy(fixture->memory + fixture->cpu.data.cs.base, code, bytes);
-    x86_core_cpu_execution_refresh(&fixture->execution);
-    *after = fixture->cpu;
-    return !fixture->execution.stop_requested && !fixture->fault.valid;
 }
 
 #endif

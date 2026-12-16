@@ -123,14 +123,6 @@ static lib_i32 dttr_test_memory_and_attributes(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 dttr_expect_ud(x86_core_cpu_profile profile,
-    const lib_u8 *code, lib_u8 bytes)
-{
-    cpu_instruction_fixture state;
-    cpu_instruction_prepare(&state, profile);
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
-}
-
 static lib_i32 dttr_test_rejections(void)
 {
     static const lib_u8 form[] = {0x0fu,0,0xc0u};
@@ -138,14 +130,14 @@ static lib_i32 dttr_test_rejections(void)
     static const lib_u8 prefix66[] = {0x66u,0x0fu,0,0xc0u};
     static const lib_u8 prefix67[] = {0x67u,0x0fu,0,0xc0u};
 
-    return dttr_expect_ud(X86_CORE_CPU_PROFILE_80186, form, sizeof(form)) &&
-        dttr_expect_ud(X86_CORE_CPU_PROFILE_80286, form, sizeof(form)) &&
-        dttr_expect_ud(X86_CORE_CPU_PROFILE_80386, form, sizeof(form)) &&
-        dttr_expect_ud(X86_CORE_CPU_PROFILE_80386, lock, sizeof(lock)) &&
-        dttr_expect_ud(X86_CORE_CPU_PROFILE_80486SX, form, sizeof(form)) &&
-        dttr_expect_ud(X86_CORE_CPU_PROFILE_80486SX, lock, sizeof(lock)) &&
-        dttr_expect_ud(X86_CORE_CPU_PROFILE_80286, prefix66, sizeof(prefix66)) &&
-        dttr_expect_ud(X86_CORE_CPU_PROFILE_80286, prefix67, sizeof(prefix67));
+    return cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80186, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80386, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80386, lock, sizeof(lock)) &&
+        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80486SX, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80486SX, lock, sizeof(lock)) &&
+        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, prefix66, sizeof(prefix66)) &&
+        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, prefix67, sizeof(prefix67));
 }
 
 lib_i32 main(void)

@@ -2,15 +2,6 @@
 #include "lib/types/file.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid SGDT/SIDT stops at the CPU. */
-static lib_i32 sgdt_sidt_run(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    lib_memory_copy(state->memory, code, bytes);
-    x86_core_cpu_execution_refresh(&state->execution);
-    *after = state->cpu;
-    return !state->execution.stop_requested && !state->fault.valid &&
-        after->data.eip == bytes;
-}
 
 static void sgdt_sidt_expected(lib_u8 image[6], lib_u16 limit,
     lib_u32 base, lib_bool operand32, x86_core_cpu_profile profile)
@@ -44,7 +35,7 @@ static lib_i32 sgdt_sidt_case(x86_core_cpu_profile profile,
     state.cpu.data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_CF;
     lib_memory_set(state.memory + 0x0200u, 0xa5, sizeof(image));
     before = state.cpu;
-    if (!sgdt_sidt_run(&state, code, bytes, &after)) return 0;
+    if (!cpu_instruction_run_to_end(&state, code, bytes, &after)) return 0;
     lib_memory_copy(image, state.memory + 0x0200u, sizeof(image));
     sgdt_sidt_expected(expected, limit, base, operand32, profile);
     return lib_memory_compare(image, expected, sizeof(image)) == 0 &&
@@ -103,14 +94,6 @@ static lib_i32 sgdt_sidt_test_values(void)
     return 1;
 }
 
-static lib_i32 sgdt_sidt_expect_ud(x86_core_cpu_profile profile,
-    const lib_u8 *code, lib_u8 bytes)
-{
-    cpu_instruction_fixture state;
-    cpu_instruction_prepare(&state, profile);
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
-}
-
 static lib_i32 sgdt_sidt_test_rejections(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -131,17 +114,17 @@ static lib_i32 sgdt_sidt_test_rejections(void)
         code[2] |= table << 3u;
         direct[2] |= table << 3u;
         lock[3] |= table << 3u;
-        if (!sgdt_sidt_expect_ud(X86_CORE_CPU_PROFILE_80186, code,
+        if (!cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80186, code,
             sizeof(code))) return 0;
         for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
-            if (!sgdt_sidt_expect_ud(profiles[profile], direct, sizeof(direct)) ||
-                !sgdt_sidt_expect_ud(profiles[profile], lock, sizeof(lock))) return 0;
+            if (!cpu_instruction_expect_ud(profiles[profile], direct, sizeof(direct)) ||
+                !cpu_instruction_expect_ud(profiles[profile], lock, sizeof(lock))) return 0;
         }
     }
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        if (!sgdt_sidt_expect_ud(profiles[profile], reserved_form,
+        if (!cpu_instruction_expect_ud(profiles[profile], reserved_form,
             sizeof(reserved_form))) return 0;
     }
     return 1;
@@ -172,7 +155,7 @@ static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_cpu_profile profile)
         state.cpu.data.idtr.limit = 0x1357u;
         state.cpu.data.idtr.base = 0x89abcdefu;
         lib_memory_set(state.memory + addresses[form], 0xa5, sizeof(image));
-        if (!sgdt_sidt_run(&state, forms[form], bytes[form], &after)) return 0;
+        if (!cpu_instruction_run_to_end(&state, forms[form], bytes[form], &after)) return 0;
         lib_memory_copy(image, state.memory + addresses[form], sizeof(image));
         sgdt_sidt_expected(expected, form == 2u ? 0x1357u : 0x2468u,
             form == 2u ? 0x89abcdefu : 0x12345678u, LIB_FALSE,
@@ -193,7 +176,7 @@ static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_cpu_profile profile)
         state.cpu.data.ss.dpl = 3u;
         state.cpu.data.gdtr.limit = 0x9876u;
         state.cpu.data.gdtr.base = 0x12345678u;
-        if (!sgdt_sidt_run(&state, sgdt, sizeof(sgdt), &after)) { lib_c_fprintf(lib_c_stderr, "vm run\n"); return 0; }
+        if (!cpu_instruction_run_to_end(&state, sgdt, sizeof(sgdt), &after)) { lib_c_fprintf(lib_c_stderr, "vm run\n"); return 0; }
         lib_memory_copy(image, state.memory + 0x0200u, sizeof(image));
         sgdt_sidt_expected(expected, 0x9876u, 0x12345678u, LIB_FALSE,
             profile);

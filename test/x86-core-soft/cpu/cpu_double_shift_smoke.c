@@ -1,20 +1,12 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file.h"
 
-static lib_u32 shift_parity(lib_u32 value)
-{
-    lib_u8 bits = 0u;
-    value &= 0xffu;
-    while (value) { bits ^= (lib_u8)(value & 1u); value >>= 1u; }
-    return bits ? 0u : VCPU_EFLAGS_PF;
-}
-
 static lib_u32 shift_flags(lib_u32 result, lib_u32 destination, lib_u8 count,
     lib_u8 width, lib_i32 right)
 {
     const lib_u32 sign = width == 16u ? 0x8000u : 0x80000000u;
     const lib_u32 mask = width == 16u ? 0xffffu : 0xffffffffu;
-    lib_u32 flags = shift_parity(result);
+    lib_u32 flags = cpu_instruction_parity_flag(result);
     lib_u32 cf = right ? (destination >> (count - 1u)) :
         (destination >> (width - count));
     if (cf & 1u) flags |= VCPU_EFLAGS_CF;

@@ -1,25 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file.h"
 
-static void debug_state_enter_protected(cpu_instruction_fixture *fixture,
-    lib_u8 cpl, lib_bool vm86)
-{
-    t_cpu *cpu = &fixture->cpu;
-
-    cpu->data.cr0 |= VCPU_CR0_PE;
-    cpu->data.cs.selector = (lib_u16)(0x0008u | cpl);
-    cpu->data.cs.base = 0u;
-    cpu->data.cs.limit = 0xffffu;
-    cpu->data.cs.dpl = cpl;
-    cpu->data.cs.flagValid = LIB_TRUE;
-    cpu->data.cs.sregtype = SREG_CODE;
-    cpu->data.cs.seg.executable = LIB_TRUE;
-    if (vm86) {
-        cpu->data.eflags |= VCPU_EFLAGS_VM;
-        cpu->data.cs.dpl = 3u;
-    }
-}
-
 static lib_i32 debug_state_same(const t_cpu *before, const t_cpu *after)
 {
     return before->data.eax == after->data.eax &&
@@ -121,7 +102,7 @@ static lib_i32 debug_state_test_mov_dr(void)
         t_cpu before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
-        debug_state_enter_protected(&fixture, 0u, LIB_FALSE);
+        cpu_instruction_enter_protected(&fixture, 0u, LIB_FALSE);
         fixture.cpu.data.eax = 0xaabbccddu;
         fixture.cpu.data.ecx = 0x11223344u;
         fixture.cpu.data.dr0 = 0x55667788u;
@@ -158,7 +139,7 @@ static lib_i32 debug_state_test_mov_dr(void)
         t_cpu before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
-        debug_state_enter_protected(&fixture, 3u, index != 0u);
+        cpu_instruction_enter_protected(&fixture, 3u, index != 0u);
         fixture.cpu.data.eax = 0xaabbccddu;
         fixture.cpu.data.dr0 = 0x55667788u;
         before = fixture.cpu;
@@ -171,7 +152,7 @@ static lib_i32 debug_state_test_mov_dr(void)
         t_cpu before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
-        debug_state_enter_protected(&fixture, 0u, LIB_FALSE);
+        cpu_instruction_enter_protected(&fixture, 0u, LIB_FALSE);
         fixture.cpu.data.eax = 0xaabbccddu;
         fixture.cpu.data.ecx = 0x11223344u;
         fixture.cpu.data.dr0 = 0x55667788u;
@@ -371,7 +352,7 @@ static lib_bool debug_state_test_rf_images(x86_core_cpu_profile profile)
         if (index == 2u) fixture.cpu.data.dr7 = 1u;
         if (index == 3u) flags |= VCPU_EFLAGS_TF;
         if (mode) {
-            debug_state_enter_protected(&fixture, 0u, LIB_FALSE);
+            cpu_instruction_enter_protected(&fixture, 0u, LIB_FALSE);
             fixture.cpu.data.gdtr.base = 0x300u;
             fixture.cpu.data.gdtr.limit = sizeof(gdt) - 1u;
             fixture.cpu.data.idtr.base = 0x400u;

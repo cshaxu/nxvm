@@ -39,13 +39,6 @@ typedef enum task_switch_case {
     TASK_SWITCH_CASE_LDT_NOT_PRESENT
 } task_switch_case;
 
-static lib_i32 write_bytes(x86_core_machine *machine, lib_u32 address,
-    const lib_u8 *bytes, lib_size count)
-{
-    return x86_core_machine_memory_write(machine, address, bytes, count) ==
-        LIB_STATUS_OK;
-}
-
 static lib_i32 task_switch_prepare(task_switch_fixture *fixture,
     x86_core_cpu_profile profile)
 {
@@ -254,33 +247,33 @@ static lib_i32 task_switch_install(task_switch_fixture *fixture,
         break;
     }
 
-    return write_bytes(fixture->machine, GDT_POINTER, gdt_pointer,
+    return test_x86_core_machine_fixture_write_bytes(fixture->machine, GDT_POINTER, gdt_pointer,
             sizeof(gdt_pointer)) &&
-        write_bytes(fixture->machine, GDT_BASE, gdt, sizeof(gdt)) &&
-        write_bytes(fixture->machine, TASK_A_BASE, (const lib_u8[44]){0}, 44u) &&
-        write_bytes(fixture->machine, TASK_B_BASE, task_b_state,
+        test_x86_core_machine_fixture_write_bytes(fixture->machine, GDT_BASE, gdt, sizeof(gdt)) &&
+        test_x86_core_machine_fixture_write_bytes(fixture->machine, TASK_A_BASE, (const lib_u8[44]){0}, 44u) &&
+        test_x86_core_machine_fixture_write_bytes(fixture->machine, TASK_B_BASE, task_b_state,
             sizeof(task_b_state)) &&
         ((test_case != TASK_SWITCH_CASE_LDT_SUCCESS &&
             test_case != TASK_SWITCH_CASE_LDT_NOT_PRESENT) ||
-            (write_bytes(fixture->machine, GDT_BASE + 0x40u, ldt_descriptor,
-                sizeof(ldt_descriptor)) && write_bytes(fixture->machine,
+            (test_x86_core_machine_fixture_write_bytes(fixture->machine, GDT_BASE + 0x40u, ldt_descriptor,
+                sizeof(ldt_descriptor)) && test_x86_core_machine_fixture_write_bytes(fixture->machine,
                 0x0900u, ldt, sizeof(ldt)))) &&
-        write_bytes(fixture->machine, 0u, bootstrap_code, bootstrap_bytes) &&
-        write_bytes(fixture->machine, KERNEL_BASE, kernel_code,
+        test_x86_core_machine_fixture_write_bytes(fixture->machine, 0u, bootstrap_code, bootstrap_bytes) &&
+        test_x86_core_machine_fixture_write_bytes(fixture->machine, KERNEL_BASE, kernel_code,
             sizeof(kernel_code)) &&
         (test_case != TASK_SWITCH_CASE_INDIRECT_SUCCESS ||
-            write_bytes(fixture->machine, 0x5200u,
+            test_x86_core_machine_fixture_write_bytes(fixture->machine, 0x5200u,
                 indirect_pointer, sizeof(indirect_pointer))) &&
         (test_case != TASK_SWITCH_CASE_INDIRECT_ADDRESS32_SUCCESS ||
-            write_bytes(fixture->machine, 0x5200u,
+            test_x86_core_machine_fixture_write_bytes(fixture->machine, 0x5200u,
                 indirect_pointer, sizeof(indirect_pointer))) &&
         (test_case != TASK_SWITCH_CASE_INDIRECT_OPERAND32_SUCCESS ||
-            write_bytes(fixture->machine, 0x5200u,
+            test_x86_core_machine_fixture_write_bytes(fixture->machine, 0x5200u,
                 indirect_pointer32, sizeof(indirect_pointer32))) &&
         (test_case != TASK_SWITCH_CASE_INDIRECT_OPERAND_ADDRESS32_SUCCESS ||
-            write_bytes(fixture->machine, 0x5200u,
+            test_x86_core_machine_fixture_write_bytes(fixture->machine, 0x5200u,
                 indirect_pointer32, sizeof(indirect_pointer32))) &&
-        write_bytes(fixture->machine, KERNEL_BASE + 0x100u, task_b_code,
+        test_x86_core_machine_fixture_write_bytes(fixture->machine, KERNEL_BASE + 0x100u, task_b_code,
             sizeof(task_b_code));
 }
 
@@ -355,12 +348,12 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(lib_u8 nested,
         failed |= !task_switch_install(&fixture, nested ?
             (task_gate ? TASK_SWITCH_CASE_TASK_GATE_SUCCESS :
                 TASK_SWITCH_CASE_CALL_SUCCESS) : TASK_SWITCH_CASE_SUCCESS) ||
-            !write_bytes(fixture.machine, GDT_BASE + 0x30u, descriptor,
+            !test_x86_core_machine_fixture_write_bytes(fixture.machine, GDT_BASE + 0x30u, descriptor,
                 sizeof(descriptor)) ||
             x86_core_machine_memory_write(fixture.machine, TASK_B_BASE + 0x1cu,
                 &target, sizeof(target)) != LIB_STATUS_OK ||
-            (task_return && (!write_bytes(fixture.machine, KERNEL_BASE + 0x100u,
-                iret, sizeof(iret)) || !write_bytes(fixture.machine,
+            (task_return && (!test_x86_core_machine_fixture_write_bytes(fixture.machine, KERNEL_BASE + 0x100u,
+                iret, sizeof(iret)) || !test_x86_core_machine_fixture_write_bytes(fixture.machine,
                 KERNEL_BASE + 8u, &iret[1], 1u))) ||
             x86_core_machine_run(fixture.machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
@@ -467,11 +460,11 @@ static lib_i32 task_switch_expect_cross_width_32_to_16(lib_u8 nested,
     if (nested) source[48] = 0x9au;
     if (task_gate) source[51] = 0x38u;
     if (!failed) {
-        failed |= !write_bytes(fixture.machine, GDT_POINTER, gdt_pointer,
-                sizeof(gdt_pointer)) || !write_bytes(fixture.machine, GDT_BASE,
-                gdt, sizeof(gdt)) || !write_bytes(fixture.machine, 0u,
-                bootstrap, sizeof(bootstrap)) || !write_bytes(fixture.machine,
-                KERNEL_BASE, source, sizeof(source)) || !write_bytes(
+        failed |= !test_x86_core_machine_fixture_write_bytes(fixture.machine, GDT_POINTER, gdt_pointer,
+                sizeof(gdt_pointer)) || !test_x86_core_machine_fixture_write_bytes(fixture.machine, GDT_BASE,
+                gdt, sizeof(gdt)) || !test_x86_core_machine_fixture_write_bytes(fixture.machine, 0u,
+                bootstrap, sizeof(bootstrap)) || !test_x86_core_machine_fixture_write_bytes(fixture.machine,
+                KERNEL_BASE, source, sizeof(source)) || !test_x86_core_machine_fixture_write_bytes(
                 fixture.machine, KERNEL_BASE + 0x100u, task_return ? target_iret :
                 target_halt, task_return ? sizeof(target_iret) : sizeof(target_halt)) ||
             x86_core_machine_memory_write(fixture.machine, TASK_A_BASE + 0x1cu,

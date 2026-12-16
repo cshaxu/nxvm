@@ -12,22 +12,6 @@ static lib_i32 iret_entry(cpu_instruction_fixture *state, lib_u32 eip)
     state->cpu.data.eip = eip;
     return 1;
 }
-static lib_status iret_write(cpu_instruction_fixture *state,
-    lib_u32 address, const void *data, lib_size bytes)
-{
-    if (address > sizeof(state->memory) ||
-        bytes > sizeof(state->memory) - address) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(state->memory + address, data, bytes);
-    return LIB_STATUS_OK;
-}
-static lib_status iret_read(cpu_instruction_fixture *state,
-    lib_u32 address, void *data, lib_size bytes)
-{
-    if (address > sizeof(state->memory) ||
-        bytes > sizeof(state->memory) - address) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(data, state->memory + address, bytes);
-    return LIB_STATUS_OK;
-}
 static lib_status iret_run(cpu_instruction_fixture *state, lib_u32 instructions)
 {
     while (instructions-- != 0u && !state->execution.stop_requested &&
@@ -105,25 +89,25 @@ static lib_i32 iret_real_case(x86_core_cpu_profile profile,
         lib_memory_copy(code, prefix, prefix_bytes);
         code[prefix_bytes] = 0xcfu;
         failed = !iret_entry(&state, code_offset);
-        failed |= iret_write(&state, code_offset, code,
+        failed |= cpu_instruction_memory_write(&state, code_offset, code,
             prefix_bytes + 1u) != LIB_STATUS_OK;
-        failed |= iret_write(&state, return_ip, &hlt,
+        failed |= cpu_instruction_memory_write(&state, return_ip, &hlt,
             sizeof(hlt)) != LIB_STATUS_OK;
         if (wrap_stack) {
             const lib_u32 stack_base = state.cpu.data.ss.base;
 
-            failed |= wide || iret_write(&state,
+            failed |= wide || cpu_instruction_memory_write(&state,
                 stack_base + 0xfffeu, frame16, sizeof(frame16[0u])) != LIB_STATUS_OK;
-            failed |= iret_write(&state, stack_base,
+            failed |= cpu_instruction_memory_write(&state, stack_base,
                 frame16 + 1u, sizeof(frame16[0u])) != LIB_STATUS_OK;
-            failed |= iret_write(&state, stack_base + 2u,
+            failed |= cpu_instruction_memory_write(&state, stack_base + 2u,
                 frame16 + 2u, sizeof(frame16[0u])) != LIB_STATUS_OK;
         } else {
-            failed |= iret_write(&state, 0x8000u,
+            failed |= cpu_instruction_memory_write(&state, 0x8000u,
                 wide ? (const void *)frame32 : (const void *)frame16,
                 wide ? sizeof(frame32) : sizeof(frame16)) != LIB_STATUS_OK;
         }
-        failed |= iret_write(&state, 0x18000u,
+        failed |= cpu_instruction_memory_write(&state, 0x18000u,
             unselected_before, sizeof(unselected_before)) != LIB_STATUS_OK;
     }
     if (!failed) {
@@ -152,7 +136,7 @@ static lib_i32 iret_real_case(x86_core_cpu_profile profile,
         failed |= after.data.esi != before.data.esi;
         failed |= after.data.edi != before.data.edi;
         failed |= !iret_sregs_same(&before, &after);
-        failed |= iret_read(&state, 0x18000u,
+        failed |= cpu_instruction_memory_read(&state, 0x18000u,
             (void *)unselected_after,
             sizeof(unselected_after)) != LIB_STATUS_OK;
         failed |= lib_memory_compare(unselected_before, unselected_after,
@@ -211,7 +195,7 @@ static lib_i32 iret_test_80286_stack_boundary(void)
 
     if (!failed) {
         failed = !iret_entry(&state, 0u);
-        failed |= iret_write(&state, 0u, code,
+        failed |= cpu_instruction_memory_write(&state, 0u, code,
             sizeof(code)) != LIB_STATUS_OK;
     }
     if (!failed) {
@@ -231,7 +215,7 @@ static lib_i32 iret_expect_ud(x86_core_cpu_profile profile,
 
     if (!failed) {
         failed = !iret_entry(&state, 0u);
-        failed |= iret_write(&state, 0u, code, bytes) !=
+        failed |= cpu_instruction_memory_write(&state, 0u, code, bytes) !=
             LIB_STATUS_OK;
     }
     if (!failed) {
@@ -288,7 +272,6 @@ static lib_i32 iret_test_rejections(void)
     }
     return 1;
 }
-
 
 lib_i32 main(void)
 {

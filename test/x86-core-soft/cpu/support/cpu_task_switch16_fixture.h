@@ -41,17 +41,6 @@ typedef enum cpu_task16_case {
     CPU_TASK16_READABLE_CODE_DATA
 } cpu_task16_case;
 
-static inline void cpu_task16_set_gate(lib_u8 *idt, lib_u8 vector,
-    lib_u16 offset)
-{
-    const lib_u16 index = (lib_u16)vector * 8u;
-
-    idt[index] = (lib_u8)offset;
-    idt[index + 1u] = (lib_u8)(offset >> 8u);
-    idt[index + 2u] = 0x08u;
-    idt[index + 5u] = 0x86u;
-}
-
 static inline void cpu_task16_configure(cpu_instruction_fixture *fixture,
     cpu_task16_case test_case)
 {
@@ -248,11 +237,11 @@ static inline void cpu_task16_configure(cpu_instruction_fixture *fixture,
         source[6] = 0u;
         source[7] = 0x30u;
     }
-    cpu_task16_set_gate(idt, 8u, 0x0180u);
-    cpu_task16_set_gate(idt, 10u, 0x0180u);
-    cpu_task16_set_gate(idt, 11u, 0x0180u);
-    cpu_task16_set_gate(idt, 12u, 0x0180u);
-    cpu_task16_set_gate(idt, 13u, 0x0180u);
+    cpu_instruction_set_interrupt_gate(idt, 8u, 0x0180u);
+    cpu_instruction_set_interrupt_gate(idt, 10u, 0x0180u);
+    cpu_instruction_set_interrupt_gate(idt, 11u, 0x0180u);
+    cpu_instruction_set_interrupt_gate(idt, 12u, 0x0180u);
+    cpu_instruction_set_interrupt_gate(idt, 13u, 0x0180u);
     if (test_case == CPU_TASK16_IDT_GATE) {
         const lib_u8 task_gate[] = {0,0,0x30u,0,0,0x85u,0,0};
         lib_memory_copy(idt + 3u * 8u, task_gate, sizeof(task_gate));

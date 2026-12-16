@@ -23,11 +23,6 @@ add_library(x86-core-soft-cpu STATIC cpu/cpu.c cpu/cpu_bus.c cpu/cpu_instruction
     cpu/cpu_timing.c cpu/cpu_timing_model.c)
 target_include_directories(x86-core-soft-cpu PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(x86-core-soft-cpu PUBLIC types x86-core-base PRIVATE x86-core-soft-fpu)
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    # Retain the existing instruction unit's narrow historical exceptions.
-    set_source_files_properties(cpu/cpu_instructions.c PROPERTIES
-        COMPILE_OPTIONS "-Wno-unused-parameter;-Wno-unused-variable;-Wno-unused-but-set-variable;-Wno-unused-function;-Wno-empty-body")
-endif()
 get_target_property(x86_core_runtime_sources x86-core-base X86_CORE_RUNTIME_SOURCES)
 set(x86_core_machine_sources
     ${x86_core_runtime_sources}

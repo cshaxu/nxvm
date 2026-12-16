@@ -12,13 +12,6 @@ typedef struct v30_entry_case {
     lib_u8 vector, modrm, prefix;
 } v30_entry_case;
 
-static lib_u16 *v30_entry_register(t_cpu *cpu, lib_u8 reg)
-{
-    lib_u16 *registers[] = {&cpu->data.ax,&cpu->data.cx,&cpu->data.dx,&cpu->data.bx,
-        &cpu->data.sp,&cpu->data.bp,&cpu->data.si,&cpu->data.di};
-    return registers[reg];
-}
-
 static lib_u32 v30_entry_address(const t_cpu *cpu, const v30_entry_case *item)
 {
     const lib_u8 mod = item->modrm >> 6u, rm = item->modrm & 7u;
@@ -29,22 +22,6 @@ static lib_u32 v30_entry_address(const t_cpu *cpu, const v30_entry_case *item)
     const lib_u32 bases[] = {stack ? 0x20000u : 0x10000u,0x30000u,0x80000u,0x20000u,0x10000u};
     return bases[item->prefix]+(lib_u16)(mod == 0u && rm == 6u ? 0x501u :
         offsets[rm]+(mod == 1u ? 1u : mod == 2u ? 0xffffu : 0u));
-}
-
-static lib_u16 v30_entry_flags(lib_u16 bits)
-{
-    static const lib_u16 masks[] = {VCPU_EFLAGS_CF,VCPU_EFLAGS_PF,VCPU_EFLAGS_AF,
-        VCPU_EFLAGS_ZF,VCPU_EFLAGS_SF,VCPU_EFLAGS_IF,VCPU_EFLAGS_DF,VCPU_EFLAGS_OF};
-    lib_u16 flags = 0u;
-    for (lib_u8 bit = 0u; bit < sizeof(masks)/sizeof(masks[0]); ++bit)
-        if (bits & (1u << bit)) flags |= masks[bit];
-    return flags;
-}
-
-static void v30_entry_store(v30_memory_fixture *fixture, lib_u32 address, lib_u16 value)
-{
-    fixture->memory[address] = (lib_u8)value;
-    fixture->memory[address+1u] = (lib_u8)(value >> 8u);
 }
 
 static lib_u16 v30_entry_word(const v30_memory_fixture *fixture, lib_u32 address)
@@ -68,23 +45,23 @@ static lib_u8 v30_entry_prepare(v30_memory_fixture *fixture, const v30_entry_cas
     fixture->bus.cpu.data.eip = item->pc;
     fixture->bus.cpu.data.eflags = 0x8002u | item->flags;
     if (item->operation == V30_ENTRY_BOUNDS)
-        *v30_entry_register(&fixture->bus.cpu,(item->modrm >> 3u) & 7u) = item->index;
+        *v30_memory_gpr16(&fixture->bus.cpu,(item->modrm >> 3u) & 7u) = item->index;
     for (lib_i8 word = -3; word <= 3; ++word)
-        v30_entry_store(fixture,0x20000u+(lib_u16)(fixture->bus.cpu.data.sp+2*word),0xa55au);
+        v30_memory_store_word(fixture,0x20000u+(lib_u16)(fixture->bus.cpu.data.sp+2*word),0xa55au);
     if (item->operation == V30_ENTRY_RETURN) {
         const lib_u16 words[] = {item->target,item->segment,item->index};
         for (lib_u8 word = 0u; word < 3u; ++word)
-            v30_entry_store(fixture,0x20000u+(lib_u16)(item->sp+2u*word),words[word]);
+            v30_memory_store_word(fixture,0x20000u+(lib_u16)(item->sp+2u*word),words[word]);
     }
     if (item->operation == V30_ENTRY_BOUNDS) {
         const lib_u32 address = v30_entry_address(&fixture->bus.cpu,item);
-        v30_entry_store(fixture,address,item->lower);
-        v30_entry_store(fixture,address+2u,item->upper);
+        v30_memory_store_word(fixture,address,item->lower);
+        v30_memory_store_word(fixture,address+2u,item->upper);
     }
     const lib_u8 vector = item->operation == V30_ENTRY_BREAKPOINT ? 3u :
         item->operation == V30_ENTRY_OVERFLOW ? 4u : item->operation == V30_ENTRY_BOUNDS ? 5u : item->vector;
-    v30_entry_store(fixture,4u*vector,0x200u);
-    v30_entry_store(fixture,4u*vector+2u,0x9000u);
+    v30_memory_store_word(fixture,4u*vector,0x200u);
+    v30_memory_store_word(fixture,4u*vector+2u,0x9000u);
     fixture->memory[0x90200u] = 0xcfu;
     fixture->memory[0x90201u] = 0x90u;
     lib_u8 code[6], length = 0u;
@@ -273,7 +250,7 @@ lib_i32 main(void)
                     sizeof(bounds)/sizeof(bounds[0]) : 1u); ++bound) {
                     const v30_entry_case item = {.operation=(v30_entry_operation)operation,.pc=0x100u,.sp=0x701u,
                         .index=(lib_u16)value,.lower=bounds[bound][0],.upper=bounds[bound][1],.modrm=0x06u,
-                        .flags=v30_entry_flags(operation == V30_ENTRY_RETURN ? 255u*flags : flags),
+                        .flags=v30_memory_flags_bits(operation == V30_ENTRY_RETURN ? 255u*flags : flags),
                         .vector=(lib_u8)value,.target=0x3456u,.segment=0x9000u};
                     if (v30_entry_check(&item,LIB_FALSE)) return 1;
                     ++cases;
@@ -287,7 +264,7 @@ lib_i32 main(void)
                             for (lib_u16 modrm = 0u; modrm < (operation == V30_ENTRY_BOUNDS ? 192u : 1u); ++modrm) {
                                 const v30_entry_case item = {.operation=(v30_entry_operation)operation,.pc=pcs[pc],
                                     .sp=stacks[stack],.index=values[value],.lower=5u,.upper=37u,.modrm=(lib_u8)modrm,
-                                    .prefix=prefix,.flags=v30_entry_flags(255u*flags),.vector=(lib_u8)values[value],
+                                    .prefix=prefix,.flags=v30_memory_flags_bits(255u*flags),.vector=(lib_u8)values[value],
                                     .target=values[value],.segment=segments[value % 4u]};
                                 if (v30_entry_check(&item,LIB_TRUE)) return 1;
                                 ++cases;

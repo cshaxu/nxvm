@@ -88,7 +88,7 @@ static lib_bool cpu_outer_conforming_returns(void)
                     lib_memory_copy(state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u,
                         wide ? (const void *)frames32[form] : (const void *)frames16[form],
                         frame_bytes);
-                    if (!cpu_outer_return_step(&state, programs[form], 1u, &after) ||
+                    if (!cpu_instruction_protected_step(&state, programs[form], 1u, &after) ||
                         state.delivered_exception.valid || after.data.eip != 0x10u ||
                         after.data.esp != 0x12341000u ||
                         !cpu_outer_conforming_user_code(&after.data.cs, dpl ? 3u : 0u) ||
@@ -131,7 +131,7 @@ static lib_bool cpu_outer_nonconforming_dpl_rejection(void)
             lib_memory_copy(state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u,
                 frames[form], words * sizeof(frames[form][0]));
             before = state.cpu;
-            if (!cpu_outer_return_step(&state, programs[form], 1u, &after)) return LIB_FALSE;
+            if (!cpu_instruction_protected_step(&state, programs[form], 1u, &after)) return LIB_FALSE;
             x86_core_cpu_execution_refresh(&state.execution);
             after = state.cpu;
             if (state.fault.valid || !state.delivered_exception.valid ||
@@ -200,7 +200,7 @@ static lib_bool cpu_outer_iret_success(x86_core_cpu_profile profile)
         lib_memory_copy(frame_before,
             state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, frame_bytes);
         before = state.cpu;
-        if (!cpu_outer_return_step(&state, programs[form], bytes[form], &after)) return LIB_FALSE;
+        if (!cpu_instruction_protected_step(&state, programs[form], bytes[form], &after)) return LIB_FALSE;
         lib_memory_copy(frame_after,
             state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, frame_bytes);
         if (after.data.eip != 0x10u || after.data.eflags != expected_flags ||
@@ -237,7 +237,7 @@ static lib_bool cpu_outer_retf_success(x86_core_cpu_profile profile)
     lib_memory_copy(frame_before,
         state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, sizeof(frame_before));
     before = state.cpu;
-    if (!cpu_outer_return_step(&state, retf, sizeof(retf), &after)) return LIB_FALSE;
+    if (!cpu_instruction_protected_step(&state, retf, sizeof(retf), &after)) return LIB_FALSE;
     lib_memory_copy(frame_after,
         state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, sizeof(frame_after));
     return after.data.eip == 0x10u && after.data.eflags == before.data.eflags &&
@@ -263,7 +263,7 @@ static lib_bool cpu_outer_retf_immediate(x86_core_cpu_profile profile)
     state.cpu.data.esp = 0x12348000u;
     lib_memory_copy(state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u,
         frame, sizeof(frame));
-    if (!cpu_outer_return_step(&state, retf, sizeof(retf), &after)) return LIB_FALSE;
+    if (!cpu_instruction_protected_step(&state, retf, sizeof(retf), &after)) return LIB_FALSE;
     return after.data.eip == 0x10u && after.data.esp == 0x12341004u &&
         cpu_outer_user_code(&after.data.cs) && cpu_outer_user_stack(&after.data.ss);
 }
@@ -306,7 +306,7 @@ static lib_bool cpu_outer_ldt_returns(void)
         lib_memory_copy(state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u,
             frame, (iret ? 5u : 4u) * sizeof(frame[0]));
 
-        if (!cpu_outer_return_step(&state, &cases[index].opcode, 1u, &after) ||
+        if (!cpu_instruction_protected_step(&state, &cases[index].opcode, 1u, &after) ||
             state.delivered_exception.valid || after.data.eip != 0x10u ||
             after.data.cs.selector != cases[index].cs ||
             after.data.cs.base != CPU_OUTER_USER_CODE_BASE ||
@@ -347,7 +347,7 @@ static lib_bool cpu_outer_int_ldt_target(void)
         state.cpu.data.ss.selector = 0x23u;
         state.cpu.data.ss.base = CPU_OUTER_USER_STACK_BASE;
         state.cpu.data.ss.dpl = 3u;
-        if (!cpu_outer_return_step(&state, code, sizeof(code), &after) ||
+        if (!cpu_instruction_protected_step(&state, code, sizeof(code), &after) ||
             state.delivered_exception.valid || after.data.cs.selector != 0x0cu ||
             after.data.cs.base != CPU_OUTER_KERNEL_BASE || after.data.eip != 0x10u ||
             after.data.ss.selector != 0x10u ||
@@ -379,7 +379,7 @@ static lib_bool cpu_outer_iret_nonpresent_stack(x86_core_cpu_profile profile)
     lib_memory_copy(frame_before,
         state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, sizeof(frame_before));
     before = state.cpu;
-    const lib_bool completed = cpu_outer_return_step(&state, iret, sizeof(iret), &after);
+    const lib_bool completed = cpu_instruction_protected_step(&state, iret, sizeof(iret), &after);
     if (completed) {
         x86_core_cpu_execution_refresh(&state.execution);
         after = state.cpu;
@@ -438,7 +438,7 @@ static lib_bool cpu_outer_error_delivery(x86_core_cpu_profile profile)
             lib_memory_copy(frame_before,
                 state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, frame_bytes);
             before = state.cpu;
-            if (!cpu_outer_return_step(&state, programs[form], sizeof(programs[form]),
+            if (!cpu_instruction_protected_step(&state, programs[form], sizeof(programs[form]),
                     &after)) return LIB_FALSE;
             x86_core_cpu_execution_refresh(&state.execution);
             after = state.cpu;
@@ -542,7 +542,7 @@ static lib_bool cpu_outer_call_gate_stack(void)
         if (wide) { code[bytes++] = 0u; code[bytes++] = 0u; }
         code[bytes++] = 0x53u;
         code[bytes++] = 0u;
-        if (!cpu_outer_return_step(&state, code, bytes, &after) ||
+        if (!cpu_instruction_protected_step(&state, code, bytes, &after) ||
             state.delivered_exception.valid || after.data.eip != 0x100u ||
             after.data.cs.selector != 8u || after.data.ss.selector != 0x10u ||
             after.data.esp != expected_sp || after.data.ss.seg.data.big != stack_big) {

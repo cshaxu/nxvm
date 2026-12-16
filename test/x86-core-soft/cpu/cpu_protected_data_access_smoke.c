@@ -22,7 +22,7 @@ static lib_bool pda_same(const t_cpu *before, const t_cpu *after,
 static lib_bool pda_step(cpu_instruction_fixture *state, const lib_u8 *code,
     lib_u8 bytes, t_cpu *after)
 {
-    return cpu_protected_step(state, code, bytes, after);
+    return cpu_instruction_protected_step(state, code, bytes, after);
 }
 
 static lib_bool pda_default_access(x86_core_cpu_profile profile)

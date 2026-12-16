@@ -12,12 +12,6 @@ typedef struct v30_mode_case {
     lib_u8 vector, alias;
 } v30_mode_case;
 
-static void v30_mode_store(v30_memory_fixture *fixture, lib_u32 address, lib_u16 value)
-{
-    fixture->memory[address] = (lib_u8)value;
-    fixture->memory[address+1u] = (lib_u8)(value >> 8u);
-}
-
 static void v30_mode_code(v30_memory_fixture *fixture, lib_u32 base, lib_u16 pc,
     const lib_u8 *code, lib_u8 length)
 {
@@ -62,15 +56,15 @@ static lib_i32 v30_mode_prepare(v30_memory_fixture *fixture, const v30_mode_case
     v30_memory_restart(fixture);
     if (item->operation != V30_MODE_BRKEM) {
         v30_mode_code(fixture,0x80000u,0x100u,brkem,sizeof(brkem));
-        v30_mode_store(fixture,0x200u,0x200u);
-        v30_mode_store(fixture,0x202u,0x9000u);
+        v30_memory_store_word(fixture,0x200u,0x200u);
+        v30_memory_store_word(fixture,0x202u,0x9000u);
         x86_core_cpu_execution_refresh(&fixture->bus.execution);
         if (fixture->bus.execution.stop_requested || !fixture->bus.execution.nec_md_write_enabled ||
             (fixture->bus.cpu.data.eflags & X86_CPU_NEC_PSW_MD)) return 1;
         if (item->operation == V30_MODE_RETI || item->operation == V30_MODE_POP_PSW) {
             v30_mode_code(fixture,0x90000u,0x200u,calln,sizeof(calln));
-            v30_mode_store(fixture,0x204u,0x300u);
-            v30_mode_store(fixture,0x206u,0x8000u);
+            v30_memory_store_word(fixture,0x204u,0x300u);
+            v30_memory_store_word(fixture,0x206u,0x8000u);
             x86_core_cpu_execution_refresh(&fixture->bus.execution);
             if (fixture->bus.execution.stop_requested ||
                 !(fixture->bus.cpu.data.eflags & X86_CPU_NEC_PSW_MD)) return 1;
@@ -89,16 +83,16 @@ static lib_i32 v30_mode_prepare(v30_memory_fixture *fixture, const v30_mode_case
     fixture->bus.cpu.data.ss.base = stack_base;
     fixture->bus.cpu.data.ss.selector = (lib_u16)(stack_base >> 4u);
     for (lib_i8 word = -3; word <= 3; ++word)
-        v30_mode_store(fixture,stack_base+(lib_u16)(item->sp+2*word),0xa55au);
+        v30_memory_store_word(fixture,stack_base+(lib_u16)(item->sp+2*word),0xa55au);
     const lib_u16 words[] = {item->target,item->segment,item->restored};
     if (item->operation >= V30_MODE_RETEM && item->operation <= V30_MODE_POP_PSW) {
         for (lib_u8 word = 0u; word < 3u; ++word)
-            v30_mode_store(fixture,stack_base+(lib_u16)(item->sp+2u*word),words[word]);
+            v30_memory_store_word(fixture,stack_base+(lib_u16)(item->sp+2u*word),words[word]);
         if (item->operation == V30_MODE_POP_PSW)
-            v30_mode_store(fixture,stack_base+item->sp,item->restored);
+            v30_memory_store_word(fixture,stack_base+item->sp,item->restored);
     }
-    v30_mode_store(fixture,4u*item->vector,0x200u);
-    v30_mode_store(fixture,4u*item->vector+2u,0x9000u);
+    v30_memory_store_word(fixture,4u*item->vector,0x200u);
+    v30_memory_store_word(fixture,4u*item->vector+2u,0x9000u);
     const lib_u8 code[][3] = {{0x0fu,0xffu,item->vector},{0xedu,0xedu,item->vector},
         {0xedu,0xfdu},{0xcfu},{0x9du},{0x00u}};
     const lib_u8 lengths[] = {3u,3u,2u,1u,1u,1u};
@@ -252,8 +246,8 @@ static lib_i32 v30_mode_round_trip(lib_u8 source, lib_bool enabled,
         calln ? (const lib_u8[]){0xedu,0xedu,0x30u,0xedu,0xfdu} :
         (const lib_u8[]){0x00u,0xedu,0xfdu},calln ? 5u : 3u);
     const lib_u8 vector = nmi ? 2u : 0x30u;
-    v30_mode_store(&fixture,4u*vector,0x300u);
-    v30_mode_store(&fixture,4u*vector+2u,0xa000u);
+    v30_memory_store_word(&fixture,4u*vector,0x300u);
+    v30_memory_store_word(&fixture,4u*vector+2u,0xa000u);
     fixture.memory[0xa0300u] = 0xcfu;
     if (nmi && !x86_core_cpu_request_nmi(&fixture.bus.execution)) return 1;
     fixture.bus.interrupt = intr;
@@ -307,7 +301,7 @@ static lib_i32 v30_mode_round_trip(lib_u8 source, lib_bool enabled,
         lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected))) return 1;
     /* RETEM must lock MD again: a subsequent native POP PSW cannot clear it. */
     fixture.memory[0x80103u] = 0x9du;
-    v30_mode_store(&fixture,0x20000u+fixture.bus.cpu.data.sp,0u);
+    v30_memory_store_word(&fixture,0x20000u+fixture.bus.cpu.data.sp,0u);
     v30_mode_clear_probes(&fixture);
     x86_core_cpu_execution_refresh(&fixture.bus.execution);
     return fixture.bus.execution.stop_requested || fixture.bus.execution.nec_md_write_enabled ||

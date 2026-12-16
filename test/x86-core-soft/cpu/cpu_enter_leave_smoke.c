@@ -18,21 +18,6 @@ static void enter_leave_seed(cpu_instruction_fixture *state)
         VCPU_EFLAGS_IF;
 }
 
-static lib_i32 enter_leave_cpu_same(const t_cpu *before, const t_cpu *after)
-{
-    return before->data.eax == after->data.eax &&
-        before->data.ecx == after->data.ecx &&
-        before->data.edx == after->data.edx &&
-        before->data.ebx == after->data.ebx &&
-        before->data.esp == after->data.esp &&
-        before->data.ebp == after->data.ebp &&
-        before->data.esi == after->data.esi &&
-        before->data.edi == after->data.edi &&
-        before->data.eip == after->data.eip &&
-        before->data.eflags == after->data.eflags &&
-        cpu_instruction_segments_same(before, after);
-}
-
 static lib_i32 enter_leave_read(cpu_instruction_fixture *state, lib_u32 address,
     lib_u8 width, lib_u32 *value)
 {
@@ -419,7 +404,7 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_cpu_profile profile)
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
-            !enter_leave_cpu_same(&before, &after) ||
+            !cpu_instruction_stack_state_same(&before, &after) ||
             cpu_instruction_read(&state, 0x4018u, observed_frame,
                 sizeof(observed_frame), X86_CORE_CPU_MEMORY_ACCESS_DATA,
                 LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
@@ -449,7 +434,7 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_cpu_profile profile)
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
-            !enter_leave_cpu_same(&before, &after) || !enter_leave_read(&state,
+            !cpu_instruction_stack_state_same(&before, &after) || !enter_leave_read(&state,
             0x4020u, 2u, &value) || value != stack_image[0];
     }
     return !failed;
@@ -562,7 +547,7 @@ static lib_bool enter_leave_test_ordered_failure(void)
                 fixture.frame_accesses != (failure ? failure : transfers) ||
                 (failure && (!state->fault.valid ||
                     state->fault.exception_mask != VCPUINS_EXCEPT_CE ||
-                    !enter_leave_cpu_same(&before, &after))) ||
+                    !cpu_instruction_stack_state_same(&before, &after))) ||
                 (!failure && (state->fault.valid ||
                     after.data.eip != sizeof(code) - offset ||
                     after.data.eflags != before.data.eflags ||

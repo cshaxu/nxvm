@@ -91,14 +91,6 @@ static lib_i32 fpu_interface_prepare(x86_core_cpu_profile profile,
         x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
 }
 
-static x86_core_cpu_debug_cpu_snapshot fpu_interface_capture(x86_core_machine *machine)
-{
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
-            &snapshot) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
-    return snapshot;
-}
-
 static lib_i32 fpu_interface_run(fpu_interface_machine *state,
     const lib_u8 *code, lib_size size, x86_core_cpu_debug_cpu_snapshot *after,
     x86_core_cpu_diagnostic *diagnostic, lib_status *status)
@@ -112,7 +104,7 @@ static lib_i32 fpu_interface_run(fpu_interface_machine *state,
     }
     *status = x86_core_machine_run(state->machine,
         (x86_core_machine_run_budget){ 1u, 0u }, &result);
-    *after = fpu_interface_capture(state->machine);
+    *after = test_x86_core_machine_fixture_capture_cpu(state->machine);
     return x86_core_machine_get_cpu_diagnostic(state->machine, diagnostic) ==
         LIB_STATUS_OK;
 }
@@ -136,7 +128,7 @@ static lib_i32 fpu_interface_success(const lib_u8 *code, lib_size size,
     if (failed) lib_c_fprintf(lib_c_stderr, "FPU prepare: profile=%u\n", (lib_u32)profile);
     if (!failed) {
         test_x86_core_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_CR0, cr0);
-        before = fpu_interface_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= !fpu_interface_run(&state, code, size, &after,
             &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid || after.eip != size ||
@@ -240,7 +232,7 @@ static lib_i32 fpu_interface_mf(void)
         x86_fpu_load_control_word(state.machine->fpu, 0x037eu);
         failed |= x86_fpu_store_m32(state.machine->fpu, &(lib_u32){0}) !=
             X86_FPU_EXECUTE_COMPLETED || !x86_fpu_wait_pending(state.machine->fpu);
-        before = fpu_interface_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= !fpu_interface_run(&state, wait, sizeof(wait), &after,
             &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid ||
@@ -276,7 +268,7 @@ static lib_i32 fpu_interface_reject(const lib_u8 *code, lib_size size,
         X86_FPU_PROFILE_NONE, &state);
 
     if (!failed) {
-        before = fpu_interface_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= !fpu_interface_run(&state, code, size, &after,
             &diagnostic, &status) || status != LIB_STATUS_INTERNAL_ERROR ||
             !diagnostic.first_fault.valid || diagnostic.first_fault.exception_mask !=
@@ -305,14 +297,14 @@ static lib_i32 fpu_interface_handoff(x86_core_cpu_profile cpu,
     lib_i32 failed = !fpu_interface_prepare(cpu, profile, &state);
 
     if (!failed) {
-        before = fpu_interface_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= x86_core_machine_memory_write(state.machine, 0u, fadd_wait,
             sizeof(fadd_wait)) != LIB_STATUS_OK;
         status = x86_core_machine_run(state.machine, (x86_core_machine_run_budget){ 1u, 0u },
             &(x86_core_machine_run_result){ 0 });
         failed |= x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
             LIB_STATUS_OK;
-        after = fpu_interface_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         if (!failed) failed |= status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
             after.eip != sizeof(fadd_wait) - 1u ||
             after.eax != before.eax || after.ebx != before.ebx ||
@@ -390,7 +382,7 @@ static lib_i32 fpu_interface_80286_esc_restart(void)
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_fpu_ticks_until_completion(state.machine->fpu,
                 &(lib_u64){0}) != LIB_STATUS_OK;
-        after = fpu_interface_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= after.eip != 2u;
         if (!failed) {
             result = (x86_core_machine_run_result){0};
@@ -398,7 +390,7 @@ static lib_i32 fpu_interface_80286_esc_restart(void)
                 (x86_core_machine_run_budget){1u, 0u}, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
                 result.executed != 0u;
-            after = fpu_interface_capture(state.machine);
+            after = test_x86_core_machine_fixture_capture_cpu(state.machine);
             failed |= after.eip != 2u;
         }
         for (attempts = 0u; !failed && attempts != 64u &&
@@ -424,7 +416,7 @@ static lib_i32 fpu_interface_80286_esc_restart(void)
                 x86_core_machine_run(state.machine,
                     (x86_core_machine_run_budget){1u, 0u}, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u;
-            after = fpu_interface_capture(state.machine);
+            after = test_x86_core_machine_fixture_capture_cpu(state.machine);
             failed |= after.eip != sizeof(escapes);
         }
     }
@@ -557,7 +549,7 @@ static lib_i32 fpu_interface_wait_interrupt(void)
         failed |= x86_core_machine_run(machine, (x86_core_machine_run_budget){2u, 0u},
             &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             result.executed != 0u || result.ticks != 0u;
-        after = fpu_interface_capture(machine);
+        after = test_x86_core_machine_fixture_capture_cpu(machine);
         failed |= input.interrupt_pending || after.eip != vector_offset ||
             x86_core_machine_memory_read(machine, after.ss.base + (lib_u16)after.esp,
                 (void *)lib_pointer_to_uptr(&(frame_ip)), sizeof(frame_ip)) !=
@@ -566,7 +558,7 @@ static lib_i32 fpu_interface_wait_interrupt(void)
             failed |= x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK || result.reason !=
                     X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT || result.executed != 1u;
-            after = fpu_interface_capture(machine);
+            after = test_x86_core_machine_fixture_capture_cpu(machine);
             failed |= after.eip != vector_offset + 1u;
         }
     }
@@ -623,7 +615,7 @@ static lib_i32 fpu_interface_80186_escape_trap(void)
         x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK;
 
     if (!failed) {
-        after = fpu_interface_capture(machine);
+        after = test_x86_core_machine_fixture_capture_cpu(machine);
         failed |= diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid || !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_NM)) != 0u) || after.eip != vector_offset ||
             x86_core_machine_memory_read(machine, after.ss.base + (lib_u16)after.esp,
@@ -646,7 +638,7 @@ static lib_i32 fpu_interface_incompatible(void)
         X86_FPU_PROFILE_8087, &state);
 
     if (!failed) {
-        before = fpu_interface_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= !fpu_interface_run(&state, fninit, sizeof(fninit), &after,
             &diagnostic, &status) || status != LIB_STATUS_INTERNAL_ERROR ||
             !diagnostic.first_fault.valid || !(((diagnostic.first_fault.exception_mask) & (VCPUINS_EXCEPT_FPU_UNSUPPORTED)) != 0u) || !fpu_interface_same(&before, &after);
@@ -686,7 +678,7 @@ static lib_i32 fpu_interface_nm_delivery(const lib_u8 *code,
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK;
-        after = fpu_interface_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         if (!failed) failed |= diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid || !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_NM)) != 0u) || after.eip != offset ||
             x86_core_machine_memory_read(state.machine,
@@ -696,7 +688,7 @@ static lib_i32 fpu_interface_nm_delivery(const lib_u8 *code,
         failed |= x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        after = fpu_interface_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= after.eip != offset + 1u;
     }
     x86_core_machine_destroy(state.machine);
@@ -727,7 +719,7 @@ static lib_i32 fpu_interface_vm86(void)
             .values = {0}
         };
         failed |= x86_core_machine_debug_patch_registers(state.machine, &segments) != LIB_STATUS_OK;
-        before = fpu_interface_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= x86_core_machine_memory_write(state.machine, 0u, esc,
             sizeof(esc)) != LIB_STATUS_OK;
         status = x86_core_machine_run(state.machine,
@@ -736,7 +728,7 @@ static lib_i32 fpu_interface_vm86(void)
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK;
-        after = fpu_interface_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= after.eip != sizeof(esc) || after.eax != before.eax ||
             after.ecx != before.ecx || after.edx != before.edx ||
             after.ebx != before.ebx || after.esp != before.esp ||
@@ -803,13 +795,13 @@ static lib_i32 fpu_interface_protected_nm(void)
     if (!failed) {
         test_x86_core_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_CR0,
             test_x86_core_machine_fixture_read_register(state.machine, X86_CORE_CPU_DEBUG_CR0) | VCPU_CR0_EM);
-        before = fpu_interface_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= x86_core_machine_memory_write(state.machine, FPU_CODE_BASE, esc,
             sizeof(esc)) != LIB_STATUS_OK || x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){64u,0u}, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK;
-        after = fpu_interface_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         if (!failed) failed |= x86_core_machine_memory_read(state.machine,
             after.ss.base + (lib_u16)after.esp, (void *)lib_pointer_to_uptr(&(frame_ip)),
             sizeof(frame_ip)) != LIB_STATUS_OK;
@@ -826,7 +818,7 @@ static lib_i32 fpu_interface_protected_nm(void)
         failed |= x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        after = fpu_interface_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= after.eip != 0x101u;
     }
     x86_core_machine_destroy(state.machine);

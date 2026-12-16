@@ -12,16 +12,6 @@ static void lgdt_lidt_image(lib_u8 image[6], lib_u16 limit, lib_u32 base)
     image[5] = (lib_u8)(base >> 24u);
 }
 
-static lib_i32 lgdt_lidt_run(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    lib_memory_copy(state->memory, code, bytes);
-    x86_core_cpu_execution_refresh(&state->execution);
-    *after = state->cpu;
-    return !state->execution.stop_requested && !state->fault.valid &&
-        after->data.eip == bytes;
-}
-
 static lib_i32 lgdt_lidt_case(x86_core_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool idt, lib_bool operand32)
 {
@@ -38,7 +28,7 @@ static lib_i32 lgdt_lidt_case(x86_core_cpu_profile profile,
     state.cpu.data.ecx = 0x55667788u;
     state.cpu.data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_CF;
     before = state.cpu;
-    if (!lgdt_lidt_run(&state, code, bytes, &after)) return 0;
+    if (!cpu_instruction_run_to_end(&state, code, bytes, &after)) return 0;
     return (idt ? after.data.idtr.limit == limit &&
         after.data.idtr.base == (operand32 ? base : (base & 0x00ffffffu)) :
         after.data.gdtr.limit == limit &&
@@ -97,14 +87,6 @@ static lib_i32 lgdt_lidt_test_values(void)
     return 1;
 }
 
-static lib_i32 lgdt_lidt_expect_ud(x86_core_cpu_profile profile,
-    const lib_u8 *code, lib_u8 bytes)
-{
-    cpu_instruction_fixture state;
-    cpu_instruction_prepare(&state, profile);
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
-}
-
 static lib_i32 lgdt_lidt_test_rejections(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -131,15 +113,15 @@ static lib_i32 lgdt_lidt_test_rejections(void)
         locked[3] |= table << 3u;
         operand[3] |= table << 3u;
         address[3] |= table << 3u;
-        if (!lgdt_lidt_expect_ud(X86_CORE_CPU_PROFILE_80186, low_code,
-                sizeof(low_code)) || !lgdt_lidt_expect_ud(
+        if (!cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80186, low_code,
+                sizeof(low_code)) || !cpu_instruction_expect_ud(
                 X86_CORE_CPU_PROFILE_80286, operand, sizeof(operand)) ||
-            !lgdt_lidt_expect_ud(X86_CORE_CPU_PROFILE_80286, address,
+            !cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, address,
                 sizeof(address))) return 0;
         for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
-            if (!lgdt_lidt_expect_ud(profiles[profile], direct, sizeof(direct)) ||
-                !lgdt_lidt_expect_ud(profiles[profile], locked, sizeof(locked))) return 0;
+            if (!cpu_instruction_expect_ud(profiles[profile], direct, sizeof(direct)) ||
+                !cpu_instruction_expect_ud(profiles[profile], locked, sizeof(locked))) return 0;
         }
     }
     return 1;

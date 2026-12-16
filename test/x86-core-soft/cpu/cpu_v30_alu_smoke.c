@@ -25,16 +25,9 @@ typedef struct v30_alu_case {
     lib_bool carry, seed_accumulator;
 } v30_alu_case;
 
-static lib_u32 *v30_alu_word(t_cpu *cpu, lib_u8 reg)
-{
-    lib_u32 *words[] = {&cpu->data.eax,&cpu->data.ecx,&cpu->data.edx,&cpu->data.ebx,
-        &cpu->data.esp,&cpu->data.ebp,&cpu->data.esi,&cpu->data.edi};
-    return words[reg];
-}
-
 static lib_u16 v30_alu_get(t_cpu *cpu, lib_u8 reg, lib_u8 width)
 {
-    const lib_u32 value = *v30_alu_word(cpu, width == 2u ? reg : reg & 3u);
+    const lib_u32 value = *v30_memory_gpr(cpu, width == 2u ? reg : reg & 3u);
     return width == 2u ? (lib_u16)value : (lib_u8)(value >> (reg < 4u ? 0u : 8u));
 }
 
@@ -42,7 +35,7 @@ static void v30_alu_set(t_cpu *cpu, lib_u8 reg, lib_u8 width, lib_u16 value)
 {
     const lib_u8 shift = width == 1u && reg >= 4u ? 8u : 0u;
     const lib_u32 mask = (width == 2u ? 0xffffu : 0xffu) << shift;
-    lib_u32 *word = v30_alu_word(cpu, width == 2u ? reg : reg & 3u);
+    lib_u32 *word = v30_memory_gpr(cpu, width == 2u ? reg : reg & 3u);
     *word = (*word & ~mask) | (((lib_u32)value << shift) & mask);
 }
 
@@ -113,7 +106,7 @@ static void v30_alu_prepare(v30_memory_fixture *fixture, const v30_alu_case *ite
 {
     v30_memory_restart(fixture);
     for (lib_u8 reg = 0u; reg < 8u; ++reg)
-        *v30_alu_word(&fixture->bus.cpu,reg) = 0x12340000u + reg * 0x1111u + 0x1987u;
+        *v30_memory_gpr(&fixture->bus.cpu,reg) = 0x12340000u + reg * 0x1111u + 0x1987u;
     fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
         VCPU_EFLAGS_OF | VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_PF;
     if (item->carry) fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF;

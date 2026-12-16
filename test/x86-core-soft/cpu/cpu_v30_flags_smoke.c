@@ -14,16 +14,6 @@ typedef struct v30_flags_case {
     lib_u8 prefix;
 } v30_flags_case;
 
-static lib_u16 v30_flags_bits(lib_u16 bits)
-{
-    static const lib_u16 masks[] = {VCPU_EFLAGS_CF,VCPU_EFLAGS_PF,VCPU_EFLAGS_AF,
-        VCPU_EFLAGS_ZF,VCPU_EFLAGS_SF,VCPU_EFLAGS_IF,VCPU_EFLAGS_DF,VCPU_EFLAGS_OF};
-    lib_u16 flags = 0u;
-    for (lib_u8 bit = 0u; bit < sizeof(masks)/sizeof(masks[0]); ++bit)
-        if (bits & (1u << bit)) flags |= masks[bit];
-    return flags;
-}
-
 static lib_u8 v30_flags_prepare(v30_memory_fixture *fixture, const v30_flags_case *item)
 {
     static const lib_u8 opcodes[] = {0x9cu,0x9du,0x9eu,0x9fu,0xf8u,0xf9u,
@@ -197,7 +187,7 @@ static lib_i32 v30_flags_debug_entry(lib_u32 *cases)
         v30_memory_restart(&fixture);
         const t_cpu before = fixture.bus.cpu;
         const x86_core_cpu_entry_plan_state plan = {.cs=0x1234u,.ds=0x2345u,.es=0x3456u,.ss=0x4567u,
-            .ip=0x6789u,.sp=0x789au,.eflags=v30_flags_bits(value & 255u) | (value & 256u ? VCPU_EFLAGS_TF : 0u)};
+            .ip=0x6789u,.sp=0x789au,.eflags=v30_memory_flags_bits(value & 255u) | (value & 256u ? VCPU_EFLAGS_TF : 0u)};
         x86_core_cpu_prepared_entry *entry = LIB_NULL;
         if (x86_core_cpu_prepare_entry(&fixture.bus.execution,&plan,&entry) != LIB_STATUS_OK || entry == LIB_NULL ||
             lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) return 1;
@@ -247,7 +237,7 @@ lib_i32 main(void)
             for (lib_u32 value = 0u; value < (operation == V30_FLAGS_POP ? 65536u :
                 operation == V30_FLAGS_FROM_AH || operation == V30_FLAGS_TO_AH ? 256u : 1u); ++value) {
                 const v30_flags_case item = {.operation=(v30_flags_operation)operation,.value=(lib_u16)value,
-                    .flags=v30_flags_bits(operation == V30_FLAGS_POP ? 255u*flags : flags),.pc=0x100u,.sp=0x701u};
+                    .flags=v30_memory_flags_bits(operation == V30_FLAGS_POP ? 255u*flags : flags),.pc=0x100u,.sp=0x701u};
                 if (v30_flags_check(&item,LIB_FALSE)) return 1;
                 ++cases;
             }
@@ -258,7 +248,7 @@ lib_i32 main(void)
                     for (lib_u8 value = 0u; value < sizeof(values)/sizeof(values[0]); ++value)
                         for (lib_u8 flags = 0u; flags < 2u; ++flags) {
                             const v30_flags_case item = {.operation=(v30_flags_operation)operation,
-                                .value=values[value],.flags=v30_flags_bits(255u*flags),.prefix=prefix,
+                                .value=values[value],.flags=v30_memory_flags_bits(255u*flags),.prefix=prefix,
                                 .pc=pcs[pc],.sp=stacks[stack]};
                             if (v30_flags_check(&item,LIB_TRUE)) return 1;
                             ++cases;

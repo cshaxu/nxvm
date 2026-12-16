@@ -7,14 +7,6 @@ typedef struct control_transfer_jcc_case {
     lib_u32 taken_flags;
 } control_transfer_jcc_case;
 
-static lib_i32 control_transfer_run(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    state->cpu.data.eip = 0u;
-    return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
-        !state->fault.valid;
-}
-
 static lib_i32 control_transfer_test_short_jcc(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -45,7 +37,7 @@ static lib_i32 control_transfer_test_short_jcc(void)
             state.cpu.data.eax = 0x123456a5u;
             state.cpu.data.eflags = 0x00000002u | cases[form].taken_flags;
             before = state.cpu;
-            if (!control_transfer_run(&state, code, sizeof(code), &after) ||
+            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 4u || after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags) return 0;
 
@@ -54,7 +46,7 @@ static lib_i32 control_transfer_test_short_jcc(void)
             state.cpu.data.eflags = 0x00000002u |
                 cases[form ^ 1u].taken_flags;
             before = state.cpu;
-            if (!control_transfer_run(&state, code, sizeof(code), &after) ||
+            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 2u || after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags) return 0;
         }
@@ -228,12 +220,12 @@ static lib_i32 control_transfer_test_zero_displacement_timing(void)
 
         cpu_instruction_prepare(&state, profiles[index]);
         state.cpu.data.eflags |= VCPU_EFLAGS_ZF;
-        if (!control_transfer_run(&state, nonzero, sizeof(nonzero), &after)) return 0;
+        if (!cpu_instruction_run_from_zero(&state, nonzero, sizeof(nonzero), &after)) return 0;
         nonzero_timing = x86_core_cpu_capture_timing(&state.execution);
         if (nonzero_timing.source_timing_unallocated || !nonzero_timing.ticks) return 0;
         cpu_instruction_prepare(&state, profiles[index]);
         state.cpu.data.eflags |= VCPU_EFLAGS_ZF;
-        if (!control_transfer_run(&state, zero, sizeof(zero), &after)) return 0;
+        if (!cpu_instruction_run_from_zero(&state, zero, sizeof(zero), &after)) return 0;
         zero_timing = x86_core_cpu_capture_timing(&state.execution);
         if (zero_timing.source_timing_unallocated ||
             zero_timing.ticks != nonzero_timing.ticks) return 0;
@@ -256,7 +248,7 @@ static lib_i32 control_transfer_test_jumps(x86_core_cpu_profile profile)
 
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.cs.seg.data.big = LIB_TRUE;
-        if (!control_transfer_run(&state, code32_jumps[form], jump_sizes[form],
+        if (!cpu_instruction_run_from_zero(&state, code32_jumps[form], jump_sizes[form],
             &after) || after.data.eip != jump_sizes[form] + 2u) return 0;
     }
     return 1;
@@ -285,7 +277,7 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
             state.cpu.data.eax = 0x123456a5u;
             state.cpu.data.eflags = flags;
             before = state.cpu;
-            if (!control_transfer_run(&state, code, sizeof(code), &after) ||
+            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 4u || after.data.ecx != 1u ||
                 after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags) return 0;
@@ -299,7 +291,7 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
             state.cpu.data.ecx = 2u;
             state.cpu.data.eflags = 0x00000002u |
                 (condition == 0u ? VCPU_EFLAGS_ZF : 0u);
-            if (!control_transfer_run(&state, code, sizeof(code), &after) ||
+            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 2u || after.data.ecx != 1u) return 0;
         }
         for (lib_u8 count = 0u; count != 2u; ++count) {
@@ -309,7 +301,7 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
 
             cpu_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.ecx = count;
-            if (!control_transfer_run(&state, code, sizeof(code), &after) ||
+            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != (count == 0u ? 4u : 2u) ||
                 after.data.ecx != count) return 0;
         }

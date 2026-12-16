@@ -22,14 +22,6 @@ typedef struct iret_machine {
     x86_core_machine *machine;
 } iret_machine;
 
-static x86_core_cpu_debug_cpu_snapshot iret_capture(const x86_core_machine *machine)
-{
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
-            &snapshot) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
-    return snapshot;
-}
-
 static lib_i32 iret_write(iret_machine *state, lib_u32 address,
     const void *data, lib_size bytes)
 {
@@ -101,7 +93,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     }
     test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS,
         user_cpl ? 2u : 0x202u);
-    const x86_core_cpu_debug_cpu_snapshot snapshot = iret_capture(state->machine);
+    const x86_core_cpu_debug_cpu_snapshot snapshot = test_x86_core_machine_fixture_capture_cpu(state->machine);
     return snapshot.cs.selector == (user_cpl ? 0x0bu : 8u) &&
         snapshot.cs.base == IRET_CODE_BASE && snapshot.cs.defsize &&
         snapshot.ss.selector == (user_cpl ? 0x13u : 0x10u) &&
@@ -119,7 +111,7 @@ static lib_i32 iret_run(iret_machine *state, lib_i32 expect_shutdown,
 
     if (x86_core_machine_get_cpu_diagnostic(state->machine, diagnostic) !=
         LIB_STATUS_OK) return 0;
-    *after = iret_capture(state->machine);
+    *after = test_x86_core_machine_fixture_capture_cpu(state->machine);
     return expect_shutdown ? status == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         result.detail == VCPUINS_EXCEPT_SHUTDOWN : status == LIB_STATUS_OK &&
@@ -168,7 +160,7 @@ static lib_i32 iret_test_failure(iret_negative negative)
     lib_i32 failed = !iret_prepare(&state, negative, 0, 0, 0);
 
     if (!failed) {
-        before = iret_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= !iret_write(&state, IRET_CODE_BASE, program, sizeof(program)) ||
             !iret_write(&state, IRET_STACK, frame, sizeof(frame)) ||
             x86_core_machine_memory_inspect(state.machine,
@@ -205,7 +197,7 @@ static lib_i32 iret_test_user_flags(void)
             x86_core_machine_run(state.machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK;
-        after = iret_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         if (!failed) failed |= diagnostic.first_fault.valid || after.eip != 1u ||
             after.esp != IRET_STACK + 12u || after.cs.selector != 0x000bu ||
             after.eflags != 0x00010003u;

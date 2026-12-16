@@ -65,13 +65,6 @@ static const x86_core_machine_port_provider iomap_port_provider = {
     iomap_port_read, iomap_port_write
 };
 
-static lib_i32 write_bytes(x86_core_machine *machine, lib_u32 address,
-    const lib_u8 *bytes, lib_size count)
-{
-    return x86_core_machine_memory_write(machine, address, bytes, count) ==
-        LIB_STATUS_OK;
-}
-
 static lib_i32 iomap_prepare(iomap_machine *state, x86_core_cpu_profile profile)
 {
     const x86_core_machine_executor_config config = {
@@ -190,33 +183,33 @@ static lib_i32 iomap_install(iomap_machine *state, x86_core_cpu_profile profile,
         lib_u16 sp0 = 0x9000u;
 
         gdt[45] = 0x81u;
-        if (!write_bytes(state->machine, TSS_BASE + 2u,
+        if (!test_x86_core_machine_fixture_write_bytes(state->machine, TSS_BASE + 2u,
                 (const lib_u8 *)&sp0, sizeof(sp0)) ||
-            !write_bytes(state->machine, TSS_BASE + 4u,
+            !test_x86_core_machine_fixture_write_bytes(state->machine, TSS_BASE + 4u,
                 (const lib_u8 *)&ss0, sizeof(ss0))) return 0;
-    } else if (!write_bytes(state->machine, TSS_BASE + 4u,
+    } else if (!test_x86_core_machine_fixture_write_bytes(state->machine, TSS_BASE + 4u,
             (const lib_u8 *)&esp0, sizeof(esp0)) ||
-        !write_bytes(state->machine, TSS_BASE + 8u,
+        !test_x86_core_machine_fixture_write_bytes(state->machine, TSS_BASE + 8u,
             (const lib_u8 *)&ss0, sizeof(ss0))) {
         return 0;
     }
     gdt[40] = (lib_u8)tss_limit;
     gdt[41] = (lib_u8)(tss_limit >> 8u);
-    return write_bytes(state->machine, GDT_PTR, gdt_pointer, sizeof(gdt_pointer)) &&
-        write_bytes(state->machine, IDT_PTR, idt_pointer, sizeof(idt_pointer)) &&
-        write_bytes(state->machine, GDT_BASE, gdt, sizeof(gdt)) &&
-        write_bytes(state->machine, IDT_BASE, idt, sizeof(idt)) &&
-        write_bytes(state->machine, TSS_BASE + 0x66u,
+    return test_x86_core_machine_fixture_write_bytes(state->machine, GDT_PTR, gdt_pointer, sizeof(gdt_pointer)) &&
+        test_x86_core_machine_fixture_write_bytes(state->machine, IDT_PTR, idt_pointer, sizeof(idt_pointer)) &&
+        test_x86_core_machine_fixture_write_bytes(state->machine, GDT_BASE, gdt, sizeof(gdt)) &&
+        test_x86_core_machine_fixture_write_bytes(state->machine, IDT_BASE, idt, sizeof(idt)) &&
+        test_x86_core_machine_fixture_write_bytes(state->machine, TSS_BASE + 0x66u,
             (const lib_u8 *)&iomap_base, sizeof(iomap_base)) &&
-        write_bytes(state->machine, TSS_BASE + iomap_base + 0x1cu,
+        test_x86_core_machine_fixture_write_bytes(state->machine, TSS_BASE + iomap_base + 0x1cu,
             &iomap_byte, sizeof(iomap_byte)) &&
-        write_bytes(state->machine, 0u, real_code, sizeof(real_code)) &&
-        write_bytes(state->machine, KERNEL_BASE, kernel_entry, sizeof(kernel_entry)) &&
-        write_bytes(state->machine, KERNEL_BASE + 0x110u, kernel_stop,
+        test_x86_core_machine_fixture_write_bytes(state->machine, 0u, real_code, sizeof(real_code)) &&
+        test_x86_core_machine_fixture_write_bytes(state->machine, KERNEL_BASE, kernel_entry, sizeof(kernel_entry)) &&
+        test_x86_core_machine_fixture_write_bytes(state->machine, KERNEL_BASE + 0x110u, kernel_stop,
             sizeof(kernel_stop)) &&
-        write_bytes(state->machine, KERNEL_BASE + 0x120u, kernel_fault,
+        test_x86_core_machine_fixture_write_bytes(state->machine, KERNEL_BASE + 0x120u, kernel_fault,
             sizeof(kernel_fault)) &&
-        write_bytes(state->machine, USER_CODE_BASE, user_code, user_code_bytes);
+        test_x86_core_machine_fixture_write_bytes(state->machine, USER_CODE_BASE, user_code, user_code_bytes);
 }
 
 static lib_i32 iomap_run_case(x86_core_cpu_profile profile, iomap_case test_case)

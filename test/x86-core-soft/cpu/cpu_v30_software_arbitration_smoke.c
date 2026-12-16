@@ -13,20 +13,6 @@ typedef struct v30_software_case {
     lib_u8 events;
 } v30_software_case;
 
-static void v30_software_word(v30_memory_fixture *fixture, lib_u32 address, lib_u16 value)
-{
-    fixture->memory[address]=(lib_u8)value;
-    fixture->memory[address+1u]=(lib_u8)(value >> 8u);
-}
-
-static void v30_software_clear(v30_memory_fixture *fixture)
-{
-    lib_memory_set(&fixture->record_count,0,
-        sizeof(*fixture)-lib_offsetof(v30_memory_fixture,record_count));
-    fixture->bus.faults=fixture->bus.delivered_exceptions=fixture->bus.instruction_count=0u;
-    fixture->bus.acknowledgements=0u;
-}
-
 static lib_u8 v30_software_vector(v30_software_operation operation)
 {
     static const lib_u8 vectors[]={3u,0x31u,4u,0u,5u,0x81u,0x82u,4u,5u};
@@ -47,8 +33,8 @@ static lib_u8 v30_software_prepare(v30_memory_fixture *fixture, const v30_softwa
     v30_memory_restart(fixture);
     if (item->operation == V30_SOFTWARE_CALLN) {
         lib_memory_copy(fixture->memory+0x80100u,(const lib_u8[]){0x0fu,0xffu,0x80u},3u);
-        v30_software_word(fixture,0x200u,0x100u);
-        v30_software_word(fixture,0x202u,0x9000u);
+        v30_memory_store_word(fixture,0x200u,0x100u);
+        v30_memory_store_word(fixture,0x202u,0x9000u);
         x86_core_cpu_execution_refresh(&fixture->bus.execution);
         if (fixture->bus.execution.stop_requested || !fixture->bus.execution.nec_md_write_enabled ||
             (fixture->bus.cpu.data.flags & X86_CPU_NEC_PSW_MD)) return 0u;
@@ -67,13 +53,13 @@ static lib_u8 v30_software_prepare(v30_memory_fixture *fixture, const v30_softwa
     if (item->operation == V30_SOFTWARE_OVERFLOW_CLEAR) cpu->data.flags &= ~VCPU_EFLAGS_OF;
     for (lib_i16 byte=-12; byte < 2; ++byte)
         fixture->memory[0x20000u+(lib_u16)(item->sp+byte)]=0xa5u;
-    v30_software_word(fixture,0x10500u,0u);
-    v30_software_word(fixture,0x10502u,item->operation == V30_SOFTWARE_INDEX_VALID ? 2u : 0u);
+    v30_memory_store_word(fixture,0x10500u,0u);
+    v30_memory_store_word(fixture,0x10502u,item->operation == V30_SOFTWARE_INDEX_VALID ? 2u : 0u);
     static const lib_u8 vectors[]={0u,1u,2u,3u,4u,5u,0x30u,0x31u,0x81u,0x82u};
     for (lib_u8 index=0u; index < sizeof(vectors); ++index) {
         const lib_u16 target=v30_software_target(vectors[index]);
-        v30_software_word(fixture,4u*vectors[index],target);
-        v30_software_word(fixture,4u*vectors[index]+2u,0x9000u);
+        v30_memory_store_word(fixture,4u*vectors[index],target);
+        v30_memory_store_word(fixture,4u*vectors[index]+2u,0x9000u);
         fixture->memory[0x90000u+target]=0x90u;
         fixture->memory[0x90001u+target]=0xcfu;
     }
@@ -90,7 +76,7 @@ static lib_u8 v30_software_prepare(v30_memory_fixture *fixture, const v30_softwa
         fixture->memory[0x80000u+(lib_u16)(item->pc+byte)]=code[item->operation][byte];
     if ((item->events & 1u) && !x86_core_cpu_request_nmi(&fixture->bus.execution)) return 0u;
     fixture->bus.interrupt=(item->events & 2u) != 0u;
-    v30_software_clear(fixture);
+    v30_memory_clear_interrupt_trace(fixture);
     return length;
 }
 
@@ -195,7 +181,7 @@ static lib_i32 v30_software_check(const v30_software_case *item)
     if (!taken) return 0;
     /* A real handler instruction, not a second refresh of the old completion,
      * reopens asynchronous admission; mode calls preserve IE/BRK. */
-    v30_software_clear(&fixture);
+    v30_memory_clear_interrupt_trace(&fixture);
     plan=(v30_memory_plan){0};
     ++expected.data.eip;
     if (expected.data.flags & VCPU_EFLAGS_TF) expected.data.dr6 |= 0x4000u;
@@ -244,7 +230,7 @@ static lib_i32 v30_software_refusals(void)
                 !fixture.bus.execution.nmi_pending ||
                 lib_memory_compare(&fixture.bus.cpu,&checkpoint,sizeof(checkpoint))) return 1;
             const lib_u32 observations=fixture.observations;
-            v30_software_clear(&fixture);
+            v30_memory_clear_interrupt_trace(&fixture);
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (fixture.bus.execution.stop_requested || v30_memory_check_plan(&fixture,&plan,LIB_FALSE)) return 1;
             const lib_u32 counts[]={fixture.reads,fixture.writes,fixture.fetches,observations};

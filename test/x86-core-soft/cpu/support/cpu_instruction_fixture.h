@@ -22,6 +22,24 @@ static inline lib_u32 cpu_instruction_fixture_prefixes(
         x86_core_cpu_instruction_prefix_count(context, &context->instructions->data) : 0u;
 }
 
+static inline lib_status cpu_instruction_memory_write(cpu_instruction_fixture *state,
+    lib_u32 address, const void *data, lib_size bytes)
+{
+    if (address > sizeof(state->memory) ||
+        bytes > sizeof(state->memory) - address) return LIB_STATUS_IO_ERROR;
+    lib_memory_copy(state->memory + address, data, bytes);
+    return LIB_STATUS_OK;
+}
+
+static inline lib_status cpu_instruction_memory_read(cpu_instruction_fixture *state,
+    lib_u32 address, void *data, lib_size bytes)
+{
+    if (address > sizeof(state->memory) ||
+        bytes > sizeof(state->memory) - address) return LIB_STATUS_IO_ERROR;
+    lib_memory_copy(data, state->memory + address, bytes);
+    return LIB_STATUS_OK;
+}
+
 static lib_status cpu_instruction_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes,
     x86_core_cpu_memory_access_provenance provenance,
@@ -33,10 +51,7 @@ static lib_status cpu_instruction_read(void *opaque, lib_u32 address,
     (void)provenance;
     (void)observe_only;
     (void)reset_fetch;
-    if (address > sizeof(fixture->memory) ||
-        bytes > sizeof(fixture->memory) - address) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(destination, fixture->memory + address, bytes);
-    return LIB_STATUS_OK;
+    return cpu_instruction_memory_read(fixture, address, destination, bytes);
 }
 
 static lib_status cpu_instruction_write(void *opaque, lib_u32 address,
@@ -47,11 +62,9 @@ static lib_status cpu_instruction_write(void *opaque, lib_u32 address,
     cpu_instruction_fixture *fixture = (cpu_instruction_fixture *)opaque;
 
     (void)provenance;
-    if (address > sizeof(fixture->memory) ||
-        bytes > sizeof(fixture->memory) - address) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(fixture->memory + address, source, bytes);
-    ++fixture->writes;
-    return LIB_STATUS_OK;
+    const lib_status status = cpu_instruction_memory_write(fixture, address, source, bytes);
+    if (status == LIB_STATUS_OK) ++fixture->writes;
+    return status;
 }
 
 static lib_bool cpu_instruction_interrupt_pending(void *opaque)
@@ -280,6 +293,178 @@ static inline lib_bool cpu_instruction_expect_real_fault(cpu_instruction_fixture
     before.data.sp = (lib_u16)(before.data.sp - 6u);
     before.data.eflags &= ~(VCPU_EFLAGS_IF | VCPU_EFLAGS_TF | VCPU_EFLAGS_RF);
     return lib_memory_compare(&before, &after, sizeof(before)) == 0;
+}
+
+static inline lib_u32 *cpu_instruction_gpr(t_cpu *cpu, lib_u8 index)
+{
+    switch (index) {
+    case 0: return &cpu->data.eax;
+    case 1: return &cpu->data.ecx;
+    case 2: return &cpu->data.edx;
+    case 3: return &cpu->data.ebx;
+    case 4: return &cpu->data.esp;
+    case 5: return &cpu->data.ebp;
+    case 6: return &cpu->data.esi;
+    default: return &cpu->data.edi;
+    }
+}
+
+static inline void cpu_instruction_enter_protected(cpu_instruction_fixture *fixture,
+    lib_u8 cpl, lib_bool vm86)
+{
+    t_cpu *cpu = &fixture->cpu;
+
+    cpu->data.cr0 |= VCPU_CR0_PE;
+    cpu->data.cs.selector = (lib_u16)(0x0008u | cpl);
+    cpu->data.cs.base = 0u;
+    cpu->data.cs.limit = 0xffffu;
+    cpu->data.cs.dpl = cpl;
+    cpu->data.cs.flagValid = LIB_TRUE;
+    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.seg.executable = LIB_TRUE;
+    if (vm86) {
+        cpu->data.eflags |= VCPU_EFLAGS_VM;
+        cpu->data.cs.dpl = 3u;
+    }
+}
+
+static inline lib_bool cpu_instruction_gprs_flags_same(const t_cpu *before, const t_cpu *after)
+{
+    return before->data.eax == after->data.eax &&
+        before->data.ecx == after->data.ecx &&
+        before->data.edx == after->data.edx &&
+        before->data.ebx == after->data.ebx &&
+        before->data.esp == after->data.esp &&
+        before->data.ebp == after->data.ebp &&
+        before->data.esi == after->data.esi &&
+        before->data.edi == after->data.edi &&
+        before->data.eflags == after->data.eflags;
+}
+
+static inline lib_bool cpu_instruction_run_from_zero(cpu_instruction_fixture *state,
+    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+{
+    state->cpu.data.eip = 0u;
+    return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
+        !state->fault.valid;
+}
+
+static inline lib_bool cpu_instruction_run_steps(cpu_instruction_fixture *state, const lib_u8 *code,
+    lib_u8 bytes, lib_u8 steps, t_cpu *after)
+{
+    lib_memory_copy(state->memory, code, bytes);
+    state->cpu.data.eip = 0u;
+    for (lib_u8 step = 0u; step < steps; ++step) {
+        x86_core_cpu_execution_refresh(&state->execution);
+        if (state->execution.stop_requested || state->fault.valid) return LIB_FALSE;
+    }
+    *after = state->cpu;
+    return LIB_TRUE;
+}
+
+static inline lib_bool cpu_instruction_expect_ud(x86_core_cpu_profile profile,
+    const lib_u8 *code, lib_u8 bytes)
+{
+    cpu_instruction_fixture state;
+    cpu_instruction_prepare(&state, profile);
+    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
+}
+
+static inline lib_u32 cpu_instruction_parity_flag(lib_u32 value)
+{
+    lib_u8 bits = 0u;
+    value &= 0xffu;
+    while (value) { bits ^= (lib_u8)(value & 1u); value >>= 1u; }
+    return bits ? 0u : VCPU_EFLAGS_PF;
+}
+
+static inline void cpu_instruction_seed_stack(cpu_instruction_fixture *state)
+{
+    t_cpu *cpu = &state->cpu;
+
+    cpu->data.eax = 0xa1a23344u;
+    cpu->data.ecx = 0xb1b25566u;
+    cpu->data.edx = 0xc1c27788u;
+    cpu->data.ebx = 0xd1d299aau;
+    cpu->data.esp = 0x12348000u;
+    cpu->data.ebp = 0xe1e2bbcdu;
+    cpu->data.esi = 0xf1f2ddefu;
+    cpu->data.edi = 0x1122a5a5u;
+    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF |
+        VCPU_EFLAGS_IF;
+}
+
+static inline lib_bool cpu_instruction_inc_dec_run(cpu_instruction_fixture *state, const lib_u8 *code,
+    lib_size bytes, lib_bool fault, t_cpu *out,
+    x86_core_cpu_diagnostic *diagnostic)
+{
+    lib_status status;
+
+    if (fault) state->cpu.data.idtr.limit = 0x17u;
+    status = cpu_instruction_run(state, code, (lib_u8)bytes, out);
+    *diagnostic = (x86_core_cpu_diagnostic){0};
+    diagnostic->first_fault = state->fault;
+    return status == (fault ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+}
+
+static inline lib_bool cpu_instruction_gprs_except_eax_same(const t_cpu *before,
+    const t_cpu *after)
+{
+    return after->data.ecx == before->data.ecx &&
+        after->data.edx == before->data.edx &&
+        after->data.ebx == before->data.ebx &&
+        after->data.esp == before->data.esp &&
+        after->data.ebp == before->data.ebp &&
+        after->data.esi == before->data.esi &&
+        after->data.edi == before->data.edi;
+}
+
+static inline lib_bool cpu_instruction_gprs_except_esp_same(const t_cpu *before,
+    const t_cpu *after)
+{
+    return before->data.eax == after->data.eax &&
+        before->data.ecx == after->data.ecx &&
+        before->data.edx == after->data.edx &&
+        before->data.ebx == after->data.ebx &&
+        before->data.ebp == after->data.ebp &&
+        before->data.esi == after->data.esi &&
+        before->data.edi == after->data.edi;
+}
+
+static inline lib_bool cpu_instruction_run_to_end(cpu_instruction_fixture *state,
+    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+{
+    return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
+        !state->fault.valid && after->data.eip == bytes;
+}
+
+static inline lib_status cpu_instruction_read_data(cpu_instruction_fixture *state, lib_u32 address,
+    void *bytes, lib_size byte_count)
+{
+    if (byte_count > 255u) return LIB_STATUS_INVALID_ARGUMENT;
+    return cpu_instruction_read(state, address, bytes,
+        (lib_u8)byte_count, X86_CORE_CPU_MEMORY_ACCESS_DATA,
+        LIB_FALSE, LIB_FALSE, 0u);
+}
+
+static inline void cpu_instruction_set_interrupt_gate(lib_u8 *idt, lib_u8 vector, lib_u16 offset)
+{
+    const lib_u16 index = (lib_u16)vector * 8u;
+
+    idt[index] = (lib_u8)offset;
+    idt[index + 1u] = (lib_u8)(offset >> 8u);
+    idt[index + 2u] = 0x08u;
+    idt[index + 5u] = 0x86u;
+}
+
+static inline lib_bool cpu_instruction_protected_step(cpu_instruction_fixture *fixture,
+    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+{
+    fixture->cpu.data.eip = 0u;
+    lib_memory_copy(fixture->memory + fixture->cpu.data.cs.base, code, bytes);
+    x86_core_cpu_execution_refresh(&fixture->execution);
+    *after = fixture->cpu;
+    return !fixture->execution.stop_requested && !fixture->fault.valid;
 }
 
 #endif

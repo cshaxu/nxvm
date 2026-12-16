@@ -1,20 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file.h"
 
-static lib_u32 *vme_gpr(t_cpu *cpu, lib_u8 index)
-{
-    switch (index) {
-    case 0u: return &cpu->data.eax;
-    case 1u: return &cpu->data.ecx;
-    case 2u: return &cpu->data.edx;
-    case 3u: return &cpu->data.ebx;
-    case 4u: return &cpu->data.esp;
-    case 5u: return &cpu->data.ebp;
-    case 6u: return &cpu->data.esi;
-    default: return &cpu->data.edi;
-    }
-}
-
 static lib_bool vme_control(void)
 {
     for (lib_u8 protected_mode = 0u; protected_mode < 2u; ++protected_mode)
@@ -31,7 +17,7 @@ static lib_bool vme_control(void)
         if (protected_mode) cpu_instruction_prepare_protected_exception(&fixture, 0u);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.cr4 = write ? 1u - value : value;
-        *vme_gpr(&fixture.cpu, reg) = write ? value : 0x12345678u;
+        *cpu_instruction_gpr(&fixture.cpu, reg) = write ? value : 0x12345678u;
         if (prefixes & 1u) code[bytes++] = 0x66u;
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0x0fu;
@@ -40,7 +26,7 @@ static lib_bool vme_control(void)
         if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             after.data.eip != bytes || after.data.cr4 != value ||
-            *vme_gpr(&after, reg) != value || after.data.eflags != 2u)
+            *cpu_instruction_gpr(&after, reg) != value || after.data.eflags != 2u)
             return LIB_FALSE;
     }
     for (lib_u8 bit = 1u; bit < 32u; ++bit) {
@@ -151,8 +137,8 @@ static lib_bool vme_expect_fault(cpu_instruction_fixture *fixture,
         after.data.cr4 != before.data.cr4) return LIB_FALSE;
     lib_memory_copy(frame, fixture->memory + after.data.esp, words * 4u);
     for (lib_u8 reg = 0u; reg < 8u; ++reg)
-        if (reg != 4u && *vme_gpr(&fixture->cpu, reg) !=
-            *vme_gpr(&before, reg)) return LIB_FALSE;
+        if (reg != 4u && *cpu_instruction_gpr(&fixture->cpu, reg) !=
+            *cpu_instruction_gpr(&before, reg)) return LIB_FALSE;
     return (!error_words || frame[0] == 0u) && frame[error_words] == 0u &&
         frame[error_words + 1u] == before.data.cs.selector &&
         frame[error_words + 2u] == (before.data.eflags | VCPU_EFLAGS_RF) &&
@@ -180,7 +166,7 @@ static lib_bool vme_control_rejections(void)
         cpu_instruction_prepare_protected_exception(&fixture, mode);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.cr4 = write ? 0u : VCPU_CR4_VME;
-        if (reg != 4u) *vme_gpr(&fixture.cpu, reg) = write ? 1u : 0x12345678u;
+        if (reg != 4u) *cpu_instruction_gpr(&fixture.cpu, reg) = write ? 1u : 0x12345678u;
         if (locked) code[bytes++] = 0xf0u;
         if (prefixes & 1u) code[bytes++] = 0x66u;
         if (prefixes & 2u) code[bytes++] = 0x67u;
@@ -716,7 +702,7 @@ static lib_bool vme_int_paging(void)
         x86_core_cpu_execution_refresh(&fixture.execution);
         if (fixture.execution.stop_requested || fixture.fault.valid) return LIB_FALSE;
         for (lib_u8 reg = 0u; reg < 8u; ++reg)
-            if (reg != 4u && *vme_gpr(&fixture.cpu, reg) != *vme_gpr(&before, reg))
+            if (reg != 4u && *cpu_instruction_gpr(&fixture.cpu, reg) != *cpu_instruction_gpr(&before, reg))
                 return LIB_FALSE;
         image = (lib_u16)flags;
         if (iopl < 3u) image |= VCPU_EFLAGS_IOPL;
@@ -1066,7 +1052,7 @@ static lib_bool vme_iret_enters_vm86(void)
             lib_memory_compare(fixture.memory + 0x800u, frame, sizeof(frame)) != 0)
             return LIB_FALSE;
         for (lib_u8 reg = 0u; reg < 8u; ++reg)
-            if (reg != 4u && *vme_gpr(&after, reg) != *vme_gpr(&before, reg))
+            if (reg != 4u && *cpu_instruction_gpr(&after, reg) != *cpu_instruction_gpr(&before, reg))
                 return LIB_FALSE;
     }
     return LIB_TRUE;

@@ -1,3 +1,4 @@
+#include "support/deterministic_time.h"
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "lib/types/file.h"
@@ -84,10 +85,10 @@ static lib_i32 v30_time_poll_receiver(lib_u8 stage, lib_u8 wait)
         result.reason!=X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         !observation.next_deadline_valid || observation.next_deadline_tick!=total+5u ||
         x86_core_machine_get_cpu_state(machine,&cpu)!=LIB_STATUS_OK || !cpu.halted ||
-        x86_core_machine_advance_time(machine,4u)!=LIB_STATUS_OK || probe.samples!=1u)
+        test_x86_core_machine_advance_time(machine,4u)!=LIB_STATUS_OK || probe.samples!=1u)
         goto cleanup;
     probe.blocked=LIB_FALSE;
-    if (x86_core_machine_advance_time(machine,1u)!=LIB_STATUS_OK || probe.samples!=2u ||
+    if (test_x86_core_machine_advance_time(machine,1u)!=LIB_STATUS_OK || probe.samples!=2u ||
         probe.ticks!=total+5u ||
         x86_core_machine_get_cpu_state(machine,&cpu)!=LIB_STATUS_OK || cpu.halted ||
         x86_core_machine_capture_time_observation(machine,&observation)!=LIB_STATUS_OK ||
@@ -102,7 +103,7 @@ static lib_i32 v30_time_poll_receiver(lib_u8 stage, lib_u8 wait)
         probe.source_ticks!=2u ||
         x86_core_machine_run(machine,(x86_core_machine_run_budget){1u,0u},&result)!=LIB_STATUS_OK ||
         result.executed || result.ticks || result.elapsed_ticks!=total+10u || probe.retired!=3u ||
-        x86_core_machine_advance_time(machine,11u)!=LIB_STATUS_OK ||
+        test_x86_core_machine_advance_time(machine,11u)!=LIB_STATUS_OK ||
         probe.ticks!=total+21u || probe.samples!=2u || probe.retired!=3u) goto cleanup;
     status=0;
 cleanup:

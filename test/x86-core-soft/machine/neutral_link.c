@@ -1,3 +1,4 @@
+#include "support/deterministic_time.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 #include "x86-core-soft/machine/machine.h"
@@ -101,19 +102,19 @@ static lib_i32 neutral_time_publication(void)
     };
     lib_u8 advanced = 0xa5u;
     lib_i32 failed = 1;
-    if (x86_core_machine_advance_time(LIB_NULL, 1u) != LIB_STATUS_INVALID_STATE ||
+    if (test_x86_core_machine_advance_time(LIB_NULL, 1u) != LIB_STATUS_INVALID_STATE ||
         x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_machine_bind_execution_provider(machine, &provider, &delivered) != LIB_STATUS_OK ||
         x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK || delivered != 0u) goto done;
-    if (x86_core_machine_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
-        x86_core_machine_advance_time(machine, 37u) != LIB_STATUS_OK || delivered != 37u ||
+    if (test_x86_core_machine_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
+        test_x86_core_machine_advance_time(machine, 37u) != LIB_STATUS_OK || delivered != 37u ||
         x86_core_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
         observed.elapsed_ticks != 37u ||
-        x86_core_machine_advance_time(machine, LIB_UINT64_MAX) != LIB_STATUS_INVALID_ARGUMENT || delivered != 37u ||
+        test_x86_core_machine_advance_time(machine, LIB_UINT64_MAX) != LIB_STATUS_INVALID_ARGUMENT || delivered != 37u ||
         x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 37u ||
-        x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || delivered != 1u ||
+        test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || delivered != 1u ||
         x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 38u ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK || delivered != 0u ||
         x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 0u) goto done;
@@ -138,7 +139,7 @@ static lib_i32 neutral_time_publication(void)
         x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK || advanced ||
         !event.armed || event.deliveries != 1u ||
         x86_core_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 5u ||
-        x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || event.armed ||
+        test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || event.armed ||
         event.deliveries != 2u || event.delivered_tick != 6u ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK || event.deliveries != 0u) goto done;
     const lib_u8 nop = 0x90u;

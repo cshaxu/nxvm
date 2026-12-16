@@ -29,13 +29,6 @@ typedef struct v30_stack_model {
     lib_u32 count;
 } v30_stack_model;
 
-static lib_u16 *v30_stack_register(t_cpu *cpu, lib_u8 reg)
-{
-    lib_u16 *registers[] = {&cpu->data.ax,&cpu->data.cx,&cpu->data.dx,&cpu->data.bx,
-        &cpu->data.sp,&cpu->data.bp,&cpu->data.si,&cpu->data.di};
-    return registers[reg];
-}
-
 static lib_u16 v30_stack_word_transfer(v30_stack_model *model, lib_u32 address,
     lib_bool write, lib_u16 value)
 {
@@ -69,11 +62,11 @@ static void v30_stack_expect(v30_stack_model *model, const v30_stack_case *item)
 {
     lib_u16 values[8], frame;
     switch (item->operation) {
-    case V30_STACK_PUSH_REG: v30_stack_push(model, *v30_stack_register(&model->cpu,item->reg)); break;
+    case V30_STACK_PUSH_REG: v30_stack_push(model, *v30_memory_gpr16(&model->cpu,item->reg)); break;
     case V30_STACK_PUSH_DECREMENTED_SP: v30_stack_push(model, (lib_u16)(model->cpu.data.sp - 2u)); break;
     case V30_STACK_POP_REG:
         frame = v30_stack_pop(model);
-        *v30_stack_register(&model->cpu,item->reg) = frame;
+        *v30_memory_gpr16(&model->cpu,item->reg) = frame;
         break;
     case V30_STACK_PUSH_VALUE: v30_stack_push(model,item->value); break;
     case V30_STACK_PUSH_MEMORY:
@@ -85,13 +78,13 @@ static void v30_stack_expect(v30_stack_model *model, const v30_stack_case *item)
         (void)v30_stack_word_transfer(model,item->address,LIB_TRUE,frame);
         break;
     case V30_STACK_PUSH_ALL:
-        for (lib_u8 reg=0u; reg<8u; ++reg) values[reg]=*v30_stack_register(&model->cpu,reg);
+        for (lib_u8 reg=0u; reg<8u; ++reg) values[reg]=*v30_memory_gpr16(&model->cpu,reg);
         for (lib_u8 reg=0u; reg<8u; ++reg) v30_stack_push(model,values[reg]);
         break;
     case V30_STACK_POP_ALL:
         for (lib_u8 slot=0u; slot<8u; ++slot) {
             if (slot==3u) model->cpu.data.sp=(lib_u16)(model->cpu.data.sp+2u);
-            else *v30_stack_register(&model->cpu,7u-slot)=v30_stack_pop(model);
+            else *v30_memory_gpr16(&model->cpu,7u-slot)=v30_stack_pop(model);
         }
         break;
     case V30_STACK_ENTER:

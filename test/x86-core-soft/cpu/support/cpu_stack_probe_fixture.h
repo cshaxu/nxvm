@@ -40,4 +40,11 @@ static lib_status cpu_stack_probe_write(void *opaque, lib_u32 address,
         bytes, provenance, cache_control);
 }
 
+static inline lib_bool cpu_instruction_stack_state_same(const t_cpu *before, const t_cpu *after)
+{
+    return cpu_instruction_gprs_flags_same(before, after) &&
+        before->data.eip == after->data.eip &&
+        cpu_instruction_segments_same(before, after);
+}
+
 #endif

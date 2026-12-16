@@ -100,16 +100,6 @@ static inline void cpu_protected_prepare_data(cpu_instruction_fixture *fixture,
     fixture->cpu.data.esp = 0x8000u;
 }
 
-static inline lib_bool cpu_protected_step(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    fixture->cpu.data.eip = 0u;
-    lib_memory_copy(fixture->memory + fixture->cpu.data.cs.base, code, bytes);
-    x86_core_cpu_execution_refresh(&fixture->execution);
-    *after = fixture->cpu;
-    return !fixture->execution.stop_requested && !fixture->fault.valid;
-}
-
 /* These fixtures deliberately provide no usable protected-mode exception
  * receiver. A delivery failure is therefore architectural shutdown, not a
  * host-visible replacement fault. The original instruction must not retire. */
@@ -119,7 +109,7 @@ static inline lib_bool cpu_protected_shutdown(cpu_instruction_fixture *fixture,
     t_cpu after;
 
     fixture->cpu.data.idtr.limit = 0x17u;
-    (void)cpu_protected_step(fixture, code, bytes, &after);
+    (void)cpu_instruction_protected_step(fixture, code, bytes, &after);
     return x86_core_cpu_is_shutdown(&fixture->execution) &&
         !fixture->execution.stop_requested && !fixture->fault.valid &&
         fixture->delivered_exception.valid &&

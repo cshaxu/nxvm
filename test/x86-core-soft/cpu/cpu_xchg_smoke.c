@@ -178,24 +178,11 @@ static lib_u32 *xchg_acc_target(t_cpu *cpu, lib_u8 opcode)
     }
 }
 
-static lib_i32 xchg_acc_gpr_flags_equal(const t_cpu *before, const t_cpu *after)
-{
-    return before->data.eax == after->data.eax &&
-        before->data.ecx == after->data.ecx &&
-        before->data.edx == after->data.edx &&
-        before->data.ebx == after->data.ebx &&
-        before->data.esp == after->data.esp &&
-        before->data.ebp == after->data.ebp &&
-        before->data.esi == after->data.esi &&
-        before->data.edi == after->data.edi &&
-        before->data.eflags == after->data.eflags;
-}
-
 static lib_i32 xchg_acc_nonparticipants_equal(const t_cpu *before,
     const t_cpu *after, lib_u8 opcode)
 {
     if (opcode == 0x90u)
-        return xchg_acc_gpr_flags_equal(before, after);
+        return cpu_instruction_gprs_flags_same(before, after);
 
     return before->data.eflags == after->data.eflags &&
         (opcode == 0x91u || before->data.ecx == after->data.ecx) &&

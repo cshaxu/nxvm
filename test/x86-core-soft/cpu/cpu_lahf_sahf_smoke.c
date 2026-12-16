@@ -20,26 +20,6 @@ static void lahf_sahf_seed(cpu_instruction_fixture *state)
     cpu->data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
 }
 
-static lib_i32 lahf_sahf_nonparticipants_same(const t_cpu *before,
-    const t_cpu *after)
-{
-    return after->data.ecx == before->data.ecx &&
-        after->data.edx == before->data.edx &&
-        after->data.ebx == before->data.ebx &&
-        after->data.esp == before->data.esp &&
-        after->data.ebp == before->data.ebp &&
-        after->data.esi == before->data.esi &&
-        after->data.edi == before->data.edi;
-}
-
-static lib_i32 lahf_sahf_run(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    state->cpu.data.eip = 0u;
-    return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
-        !state->fault.valid;
-}
-
 static lib_i32 lahf_sahf_test_default(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -64,9 +44,9 @@ static lib_i32 lahf_sahf_test_default(void)
             lahf_sahf_seed(&state);
             state.cpu.data.eflags = flags;
             before = state.cpu;
-            if (!lahf_sahf_run(&state, &lahf, sizeof(lahf), &after) ||
+            if (!cpu_instruction_run_from_zero(&state, &lahf, sizeof(lahf), &after) ||
                 after.data.eip != 1u ||
-                !lahf_sahf_nonparticipants_same(&before, &after) ||
+                !cpu_instruction_gprs_except_eax_same(&before, &after) ||
                 after.data.eax != ((before.data.eax & 0xffff00ffu) |
                     ((transfer | 0x02u) << 8u)) ||
                 after.data.eflags != flags) return 0;
@@ -75,9 +55,9 @@ static lib_i32 lahf_sahf_test_default(void)
             lahf_sahf_seed(&state);
             state.cpu.data.eax = 0xaabb00ddU | (image << 8u);
             before = state.cpu;
-            if (!lahf_sahf_run(&state, &sahf, sizeof(sahf), &after) ||
+            if (!cpu_instruction_run_from_zero(&state, &sahf, sizeof(sahf), &after) ||
                 after.data.eip != 1u ||
-                !lahf_sahf_nonparticipants_same(&before, &after) ||
+                !cpu_instruction_gprs_except_eax_same(&before, &after) ||
                 after.data.eax != before.data.eax ||
                 (after.data.eflags & LAHF_SAHF_MASK) !=
                     transfer ||
@@ -150,9 +130,9 @@ static lib_i32 lahf_sahf_test_386_attributes(x86_core_cpu_profile profile)
         if (form < 3u) state.cpu.data.eflags |= LAHF_SAHF_MASK;
         else state.cpu.data.eax = 0xaabb00ddU;
         before = state.cpu;
-        if (!lahf_sahf_run(&state, codes[form], bytes, &after) ||
+        if (!cpu_instruction_run_from_zero(&state, codes[form], bytes, &after) ||
             after.data.eip != bytes ||
-            !lahf_sahf_nonparticipants_same(&before, &after) ||
+            !cpu_instruction_gprs_except_eax_same(&before, &after) ||
             (form >= 3u ? after.data.eax != before.data.eax ||
                 (after.data.eflags & LAHF_SAHF_MASK) != 0u ||
                 (after.data.eflags & ~LAHF_SAHF_MASK) !=
@@ -184,9 +164,9 @@ static lib_i32 lahf_sahf_test_vm86(x86_core_cpu_profile profile)
         state.cpu.data.ss.dpl = 3u;
         if (opcodes[opcode] == 0x9eu) state.cpu.data.eax = 0xaabb00ddU;
         before = state.cpu;
-        if (!lahf_sahf_run(&state, &opcodes[opcode], 1u, &after) ||
+        if (!cpu_instruction_run_from_zero(&state, &opcodes[opcode], 1u, &after) ||
             after.data.eip != 1u ||
-            !lahf_sahf_nonparticipants_same(&before, &after) ||
+            !cpu_instruction_gprs_except_eax_same(&before, &after) ||
             (opcodes[opcode] == 0x9eu ?
                 after.data.eax != before.data.eax ||
                 (after.data.eflags & LAHF_SAHF_MASK) != 0u ||

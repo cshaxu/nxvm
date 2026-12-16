@@ -15,16 +15,9 @@ typedef struct v30_multiply_case {
     lib_bool flags, aligned_stack;
 } v30_multiply_case;
 
-static lib_u32 *v30_multiply_word(t_cpu *cpu, lib_u8 reg)
-{
-    lib_u32 *words[] = {&cpu->data.eax,&cpu->data.ecx,&cpu->data.edx,&cpu->data.ebx,
-        &cpu->data.esp,&cpu->data.ebp,&cpu->data.esi,&cpu->data.edi};
-    return words[reg];
-}
-
 static lib_u16 v30_multiply_register(t_cpu *cpu, lib_u8 reg, lib_u8 width)
 {
-    const lib_u32 word = *v30_multiply_word(cpu,width == 2u ? reg : reg % 4u);
+    const lib_u32 word = *v30_memory_gpr(cpu,width == 2u ? reg : reg % 4u);
     return width == 2u ? (lib_u16)word : (lib_u8)(word >> (reg < 4u ? 0u : 8u));
 }
 
@@ -47,7 +40,7 @@ static lib_u8 v30_multiply_prepare(v30_memory_fixture *fixture, const v30_multip
     const lib_u8 mod = item->modrm >> 6u, rm = item->modrm & 7u;
     v30_memory_restart(fixture);
     for (lib_u8 reg = 0u; reg < 8u; ++reg)
-        *v30_multiply_word(&fixture->bus.cpu,reg) = 0x12340000u + reg * 0x1100u + 0x701u;
+        *v30_memory_gpr(&fixture->bus.cpu,reg) = 0x12340000u + reg * 0x1100u + 0x701u;
     fixture->bus.cpu.data.ax = (lib_u16)item->dividend;
     fixture->bus.cpu.data.dx = (lib_u16)(item->dividend >> 16u);
     if (item->aligned_stack) fixture->bus.cpu.data.sp &= 0xfffeu;
@@ -55,7 +48,7 @@ static lib_u8 v30_multiply_prepare(v30_memory_fixture *fixture, const v30_multip
     if (item->flags) fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
         VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF;
     if (mod == 3u) {
-        lib_u32 *word = v30_multiply_word(&fixture->bus.cpu,item->width == 2u ? rm : rm % 4u);
+        lib_u32 *word = v30_memory_gpr(&fixture->bus.cpu,item->width == 2u ? rm : rm % 4u);
         const lib_u8 shift = item->width == 1u && rm >= 4u ? 8u : 0u;
         const lib_u32 mask = (item->width == 2u ? 0xffffu : 0xffu) << shift;
         *word = (*word & ~mask) | (((lib_u32)item->operand << shift) & mask);
@@ -127,8 +120,8 @@ static lib_bool v30_multiply_expected(t_cpu *cpu, const v30_multiply_case *item,
     cpu->data.eflags = (cpu->data.eflags & ~(VCPU_EFLAGS_CF | VCPU_EFLAGS_OF)) |
         (overflow ? VCPU_EFLAGS_CF | VCPU_EFLAGS_OF : 0u);
     if (item->operation >= V30_MULTIPLY_IMMEDIATE_BYTE)
-        *v30_multiply_word(cpu,(item->modrm >> 3u) & 7u) =
-            (*v30_multiply_word(cpu,(item->modrm >> 3u) & 7u) & 0xffff0000u) | (lib_u16)product;
+        *v30_memory_gpr(cpu,(item->modrm >> 3u) & 7u) =
+            (*v30_memory_gpr(cpu,(item->modrm >> 3u) & 7u) & 0xffff0000u) | (lib_u16)product;
     else if (item->width == 1u) cpu->data.ax = (lib_u16)product;
     else { cpu->data.ax = (lib_u16)product; cpu->data.dx = (lib_u16)((lib_u32)product >> bits); }
     return LIB_FALSE;

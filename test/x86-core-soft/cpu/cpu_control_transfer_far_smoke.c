@@ -12,19 +12,6 @@ static lib_i32 far_step(cpu_instruction_fixture *state, const lib_u8 *code,
     return !state->execution.stop_requested && !state->fault.valid;
 }
 
-static lib_i32 far_steps(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_u8 bytes, lib_u8 steps, t_cpu *after)
-{
-    lib_memory_copy(state->memory, code, bytes);
-    state->cpu.data.eip = 0u;
-    for (lib_u8 step = 0u; step < steps; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
-        if (state->execution.stop_requested || state->fault.valid) return 0;
-    }
-    *after = state->cpu;
-    return 1;
-}
-
 static void far_prepare_protected(cpu_instruction_fixture *state,
     x86_core_cpu_profile profile)
 {
@@ -243,39 +230,39 @@ static lib_i32 far_test_real_near_control(x86_core_cpu_profile profile)
 
     cpu_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!far_steps(&state, jump_near, sizeof(jump_near), 2u, &after) ||
+    if (!cpu_instruction_run_steps(&state, jump_near, sizeof(jump_near), 2u, &after) ||
         after.data.ip != sizeof(jump_near) || after.data.ax != before.data.ax ||
         after.data.sp != before.data.sp || after.data.eflags != before.data.eflags) return 0;
     cpu_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!far_steps(&state, jump_short, sizeof(jump_short), 2u, &after) ||
+    if (!cpu_instruction_run_steps(&state, jump_short, sizeof(jump_short), 2u, &after) ||
         after.data.ip != sizeof(jump_short) || after.data.ax != before.data.ax ||
         after.data.sp != before.data.sp || after.data.eflags != before.data.eflags) return 0;
     cpu_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!far_steps(&state, call_near, sizeof(call_near), 3u, &after) ||
+    if (!cpu_instruction_run_steps(&state, call_near, sizeof(call_near), 3u, &after) ||
         after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
     cpu_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!far_steps(&state, call_indirect, sizeof(call_indirect), 4u, &after) ||
+    if (!cpu_instruction_run_steps(&state, call_indirect, sizeof(call_indirect), 4u, &after) ||
         after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
     cpu_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!far_steps(&state, jump_indirect, sizeof(jump_indirect), 3u, &after) ||
+    if (!cpu_instruction_run_steps(&state, jump_indirect, sizeof(jump_indirect), 3u, &after) ||
         after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
     cpu_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x0100u, (const lib_u8[]){7u,0u}, 2u);
     before = state.cpu;
-    if (!far_steps(&state, call_indirect_memory, sizeof(call_indirect_memory), 3u,
+    if (!cpu_instruction_run_steps(&state, call_indirect_memory, sizeof(call_indirect_memory), 3u,
             &after) || after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
     cpu_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x0100u, (const lib_u8[]){4u,0u}, 2u);
     before = state.cpu;
-    if (!far_steps(&state, jump_indirect_memory, sizeof(jump_indirect_memory), 2u,
+    if (!cpu_instruction_run_steps(&state, jump_indirect_memory, sizeof(jump_indirect_memory), 2u,
             &after) || after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
     cpu_instruction_prepare(&state, profile);

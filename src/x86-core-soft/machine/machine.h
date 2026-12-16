@@ -7,8 +7,7 @@
 
 #include "x86-core-base/machine/runtime.h"
 
-void x86_core_machine_cpu_diagnostic_initialize(x86_core_machine *machine);
-void x86_core_machine_cpu_diagnostic_reset(x86_core_machine *machine);
+lib_bool x86_core_machine_retirement_time_is_qualified(const x86_core_machine *machine);
 void x86_core_machine_retirement_observation_initialize(x86_core_machine *machine);
 void x86_core_machine_retirement_observation_reset(x86_core_machine *machine);
 void x86_core_machine_retirement_observation_capture_instruction(x86_core_machine *machine,
@@ -17,16 +16,6 @@ void x86_core_machine_retirement_observation_capture_eligibility_key(
     x86_core_machine *machine);
 void x86_core_machine_retirement_observation_publish(x86_core_machine *machine,
     lib_u64 source_ticks);
-typedef struct x86_core_machine_memory_test_allocation {
-    lib_u8 fail;
-    lib_size attempts;
-} x86_core_machine_memory_test_allocation;
-
-/* Private fault injection; production composition uses neutral_create. */
-lib_status x86_core_machine_neutral_create_with_test_allocation(
-    const x86_core_machine_executor_config *config,
-    x86_core_machine_memory_test_allocation *test_allocation,
-    x86_core_machine **out_machine);
 
 extern const x86_core_cpu_bus_provider x86_core_machine_cpu_bus;
 void x86_core_machine_cpu_bus_snoop_write(void *opaque, lib_u32 physical, lib_size bytes);
@@ -46,9 +35,4 @@ extern const x86_core_cpu_execution_diagnostic_provider
  * observer or a physical retirement contract actually needs it. */
 extern const x86_core_cpu_execution_diagnostic_provider
     x86_core_machine_cpu_fault_diagnostic_provider;
-lib_bool x86_core_machine_retirement_time_is_qualified(const x86_core_machine *machine);
-/* Deterministic Core-test helper. Product execution advances through the
- * CPU/event boundary or x86_core_machine_advance_to_next_deadline(). */
-lib_status x86_core_machine_advance_time(x86_core_machine *machine,
-    lib_u64 source_ticks);
 #endif

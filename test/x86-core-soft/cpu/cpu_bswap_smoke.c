@@ -1,20 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file.h"
 
-static lib_u32 *bswap_register(t_cpu *cpu, lib_u8 index)
-{
-    switch (index) {
-    case 0: return &cpu->data.eax;
-    case 1: return &cpu->data.ecx;
-    case 2: return &cpu->data.edx;
-    case 3: return &cpu->data.ebx;
-    case 4: return &cpu->data.esp;
-    case 5: return &cpu->data.ebp;
-    case 6: return &cpu->data.esi;
-    default: return &cpu->data.edi;
-    }
-}
-
 static lib_bool bswap_forms(void)
 {
     for (lib_u8 code32 = 0u; code32 != 2u; ++code32) {
@@ -29,13 +15,13 @@ static lib_bool bswap_forms(void)
                 fixture.cpu.data.cs.seg.exec.defsize = code32;
                 fixture.cpu.data.eflags = 0x8d7u;
                 for (lib_u8 index = 0u; index != 8u; ++index)
-                    *bswap_register(&fixture.cpu, index) = 0x12345678u + index;
+                    *cpu_instruction_gpr(&fixture.cpu, index) = 0x12345678u + index;
                 if (!code32) code[bytes++] = 0x66u;
                 if (address_prefix) code[bytes++] = 0x67u;
                 code[bytes++] = 0x0fu;
                 code[bytes++] = (lib_u8)(0xc8u + reg);
                 expected = fixture.cpu;
-                *bswap_register(&expected, reg) =
+                *cpu_instruction_gpr(&expected, reg) =
                     ((0x78u + reg) << 24u) | 0x00563412u;
                 expected.data.eip = bytes;
                 if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,

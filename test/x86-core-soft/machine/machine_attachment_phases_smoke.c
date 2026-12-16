@@ -1,3 +1,4 @@
+#include "support/deterministic_time.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 #include "x86-core-soft/machine/machine.h"
@@ -247,13 +248,13 @@ static lib_i32 verify_explicit_time_contract(void)
 
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
         return 1;
-    if (x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_STATE ||
+    if (test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_STATE ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_INVALID_STATE ||
         machine->elapsed_ticks != 0u ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
-        x86_core_machine_advance_time(machine, 5u) != LIB_STATUS_OK ||
+        test_x86_core_machine_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
+        test_x86_core_machine_advance_time(machine, 5u) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 5u ||
         x86_core_machine_get_elapsed_ticks(machine, &timeline) != LIB_STATUS_OK ||
@@ -261,11 +262,11 @@ static lib_i32 verify_explicit_time_contract(void)
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 0u ||
-        x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+        test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 1u) goto done;
     machine->elapsed_ticks = LIB_UINT64_MAX;
-    failed = x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_ARGUMENT ||
+    failed = test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_ARGUMENT ||
         machine->elapsed_ticks != LIB_UINT64_MAX;
 done:
     x86_core_machine_destroy(machine);

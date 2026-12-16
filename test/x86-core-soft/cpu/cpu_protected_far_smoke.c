@@ -54,7 +54,7 @@ static lib_bool pft_run_forms(x86_core_cpu_profile profile)
         before = state.cpu;
         state.execution.bus = &bus;
         pft_target_descriptor_bytes = 0u;
-        if (!cpu_protected_step(&state, forms[index], sizes[index], &after) ||
+        if (!cpu_instruction_protected_step(&state, forms[index], sizes[index], &after) ||
             after.data.cs.selector != 0x18u || after.data.cs.base != 0x4000u ||
             after.data.eip != 0u || after.data.eflags != before.data.eflags ||
             pft_target_descriptor_bytes != 8u) return LIB_FALSE;
@@ -86,26 +86,26 @@ static lib_bool pft_run_extended_forms(x86_core_cpu_profile profile)
 
     cpu_protected_prepare_far(&state, profile);
     state.memory[0x4100u] = 0xf4u;
-    if (!cpu_protected_step(&state, jmp32, sizeof(jmp32), &after) || after.data.eip != 0x100u)
+    if (!cpu_instruction_protected_step(&state, jmp32, sizeof(jmp32), &after) || after.data.eip != 0x100u)
         return LIB_FALSE;
     cpu_protected_prepare_far(&state, profile);
     state.memory[0x4100u] = 0xf4u;
-    if (!cpu_protected_step(&state, call32, sizeof(call32), &after) || after.data.eip != 0x100u ||
+    if (!cpu_instruction_protected_step(&state, call32, sizeof(call32), &after) || after.data.eip != 0x100u ||
         after.data.esp != 0x7ff8u) return LIB_FALSE;
     cpu_protected_prepare_far(&state, profile);
     state.memory[0x4100u] = 0xf4u;
     lib_memory_copy(state.memory + CPU_PROTECTED_DATA_BASE + 0x100u, pointer16, sizeof(pointer16));
-    if (!cpu_protected_step(&state, jmp67, sizeof(jmp67), &after) || after.data.eip != 0x100u)
+    if (!cpu_instruction_protected_step(&state, jmp67, sizeof(jmp67), &after) || after.data.eip != 0x100u)
         return LIB_FALSE;
     cpu_protected_prepare_far(&state, profile);
     state.memory[0x4100u] = 0xf4u;
     lib_memory_copy(state.memory + CPU_PROTECTED_DATA_BASE + 0x100u, pointer32, sizeof(pointer32));
-    if (!cpu_protected_step(&state, jmp3267, sizeof(jmp3267), &after) || after.data.eip != 0x100u)
+    if (!cpu_instruction_protected_step(&state, jmp3267, sizeof(jmp3267), &after) || after.data.eip != 0x100u)
         return LIB_FALSE;
     cpu_protected_prepare_far(&state, profile);
     state.memory[0x4100u] = 0xf4u;
     lib_memory_copy(state.memory + CPU_PROTECTED_DATA_BASE + 0x100u, pointer32, sizeof(pointer32));
-    if (!cpu_protected_step(&state, call3267, sizeof(call3267), &after) || after.data.eip != 0x100u ||
+    if (!cpu_instruction_protected_step(&state, call3267, sizeof(call3267), &after) || after.data.eip != 0x100u ||
         after.data.esp != 0x7ff8u) return LIB_FALSE;
     cpu_protected_prepare_far(&state, profile);
     before = state.cpu;
@@ -143,10 +143,10 @@ static lib_bool pft_descriptor_and_rollback(x86_core_cpu_profile profile)
             &before) || !pft_same(&before, &state.cpu)) return LIB_FALSE;
     }
     cpu_protected_prepare_far(&state, profile); state.memory[0x6000u] = 0xf4u;
-    if (!cpu_protected_step(&state, conform_jmp, sizeof(conform_jmp), &after) ||
+    if (!cpu_instruction_protected_step(&state, conform_jmp, sizeof(conform_jmp), &after) ||
         after.data.cs.selector != 0x20u || !after.data.cs.seg.exec.conform) return LIB_FALSE;
     cpu_protected_prepare_far(&state, profile); state.memory[0x6000u] = 0xf4u;
-    if (!cpu_protected_step(&state, conform_call, sizeof(conform_call), &after) ||
+    if (!cpu_instruction_protected_step(&state, conform_call, sizeof(conform_call), &after) ||
         after.data.cs.selector != 0x20u || !after.data.cs.seg.exec.conform || after.data.esp != 0x7ffcu)
         return LIB_FALSE;
     cpu_protected_prepare_far(&state, profile);
@@ -226,7 +226,7 @@ static lib_bool pft_fault_vectors(x86_core_cpu_profile profile)
                         &cases[index].selector, 2u);
                 }
                 before = state.cpu;
-                if (!cpu_protected_step(&state, code, bytes, &after) ||
+                if (!cpu_instruction_protected_step(&state, code, bytes, &after) ||
                     x86_core_cpu_is_shutdown(&state.execution) ||
                     !state.delivered_exception.valid ||
                     state.delivered_exception.exception_mask != (1u << cases[index].vector) ||

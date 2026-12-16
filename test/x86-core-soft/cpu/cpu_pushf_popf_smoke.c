@@ -16,25 +16,6 @@ static lib_u16 pushf_real_flags_known_mask(
     return profile < X86_CORE_CPU_PROFILE_80286 ? 0x0fd5u : 0x7fd5u;
 }
 
-static lib_i32 pushf_step(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
-{
-    state->cpu.data.eip = 0u;
-    return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
-        !state->fault.valid;
-}
-
-static lib_i32 pushf_gprs_same(const t_cpu *before, const t_cpu *after)
-{
-    return before->data.eax == after->data.eax &&
-        before->data.ecx == after->data.ecx &&
-        before->data.edx == after->data.edx &&
-        before->data.ebx == after->data.ebx &&
-        before->data.ebp == after->data.ebp &&
-        before->data.esi == after->data.esi &&
-        before->data.edi == after->data.edi;
-}
-
 static lib_i32 pushf_test_defaults(void)
 {
     static const x86_core_cpu_profile profiles[] = {
@@ -68,11 +49,11 @@ static lib_i32 pushf_test_defaults(void)
             if (form != 0u) lib_memory_copy(state.memory + 0x8000u,
                 &image, sizeof(image));
             before = state.cpu;
-            if (!pushf_step(&state, &opcodes[form], 1u, &after) ||
+            if (!cpu_instruction_run_from_zero(&state, &opcodes[form], 1u, &after) ||
                 after.data.eip != 1u ||
                 after.data.esp != (form == 0u ? 0x12347ffeu :
                     0x12348002u) ||
-                !pushf_gprs_same(&before, &after) ||
+                !cpu_instruction_gprs_except_esp_same(&before, &after) ||
                 !cpu_instruction_segments_same(&before, &after)) return 0;
             if (form == 0u) {
                 lib_memory_copy(&observed, state.memory + 0x7ffeu,
@@ -134,11 +115,11 @@ static lib_i32 pushf_test_attributes(x86_core_cpu_profile profile)
             if (opcode == 0x9du)
                 lib_memory_copy(state.memory + 0x8000u, &image, width);
             before = state.cpu;
-            if (!pushf_step(&state, code, bytes, &after) ||
+            if (!cpu_instruction_run_from_zero(&state, code, bytes, &after) ||
                 after.data.eip != bytes || after.data.esp !=
                     (opcode == 0x9cu ? 0x12348000u - width :
                         0x12348000u + width) ||
-                !pushf_gprs_same(&before, &after) ||
+                !cpu_instruction_gprs_except_esp_same(&before, &after) ||
                 !cpu_instruction_segments_same(&before, &after)) return 0;
             if (opcode == 0x9cu) {
                 lib_memory_copy(&observed, state.memory +
@@ -240,7 +221,7 @@ static lib_i32 pushf_test_legacy_forms(x86_core_cpu_profile profile)
         state.cpu.data.eflags = flags;
         if (form >= 2u)
             lib_memory_copy(state.memory + 0x8000u, &image, width);
-        if (!pushf_step(&state, forms[form], bytes, &after) ||
+        if (!cpu_instruction_run_from_zero(&state, forms[form], bytes, &after) ||
             after.data.eip != bytes ||
             after.data.esp != 0x8000u + (form < 2u ?
                 (lib_u32)(0u - width) : width)) return 0;
@@ -503,7 +484,7 @@ static lib_bool pushf_test_286_real_preservation(void)
             cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
             state.fault.valid || (after.data.eflags & 0x7fd5u) != expected ||
             after.data.sp != 0x8002u || after.data.eip != 1u ||
-            !pushf_gprs_same(&before, &after) || !cpu_instruction_segments_same(&before, &after)) {
+            !cpu_instruction_gprs_except_esp_same(&before, &after) || !cpu_instruction_segments_same(&before, &after)) {
             lib_c_printf("286 real POPF old=%u popped=%u flags=%x expected=%x\n",
                 (unsigned)old_bits, (unsigned)popped_bits,
                 (unsigned)after.data.eflags, (unsigned)expected);
@@ -559,7 +540,7 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
                 LIB_STATUS_OK || state.fault.valid ||
             (after.data.eflags & 0x7fd5u) != expected ||
             after.data.sp != 0x8000u + width || after.data.eip != form + 1u ||
-            !pushf_gprs_same(&before, &after) || !cpu_instruction_segments_same(&before, &after))
+            !cpu_instruction_gprs_except_esp_same(&before, &after) || !cpu_instruction_segments_same(&before, &after))
             ++failures[profile];
     }
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {

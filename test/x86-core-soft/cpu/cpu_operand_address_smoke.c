@@ -19,15 +19,6 @@ static lib_i32 oas_write(oas_machine *state, lib_u32 address,
         X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK;
 }
 
-static lib_status oas_read(oas_machine *state, lib_u32 address,
-    void *bytes, lib_size byte_count)
-{
-    if (byte_count > 255u) return LIB_STATUS_INVALID_ARGUMENT;
-    return cpu_instruction_read(&state->chip, address, bytes,
-        (lib_u8)byte_count, X86_CORE_CPU_MEMORY_ACCESS_DATA,
-        LIB_FALSE, LIB_FALSE, 0u);
-}
-
 static lib_status oas_execute(oas_machine *state, lib_u32 budget)
 {
     lib_u32 step;
@@ -394,7 +385,7 @@ static lib_i32 oas_test_memory_strings(x86_core_cpu_profile profile)
     if (!failed) failed |= !oas_write(&state, OAS_DATA_ADDRESS + 0x0100u,
         source, sizeof(source)) || !oas_run_halt(&state, movs, sizeof(movs),
         &after) || after.data.esi != 0x0102u || after.data.edi != 0x0202u ||
-        after.data.ecx != 0u || oas_read(&state, OAS_DATA_ADDRESS + 0x0200u, destination, sizeof(destination)) !=
+        after.data.ecx != 0u || cpu_instruction_read_data(&state.chip, OAS_DATA_ADDRESS + 0x0200u, destination, sizeof(destination)) !=
             LIB_STATUS_OK || lib_memory_compare(source, destination, sizeof(source));
 
     if (!failed) failed = !oas_prepare(&state, profile, 1);
@@ -402,7 +393,7 @@ static lib_i32 oas_test_memory_strings(x86_core_cpu_profile profile)
         state.chip.cpu.data.es.base = OAS_STACK_ADDRESS;
         failed |= !oas_write(&state, OAS_DATA_ADDRESS + 0x0100u, source, 1u) ||
             !oas_run_halt(&state, movs, sizeof(movs), &after) ||
-            oas_read(&state, OAS_STACK_ADDRESS + 0x0200u,
+            cpu_instruction_read_data(&state.chip, OAS_STACK_ADDRESS + 0x0200u,
                 destination, 1u) != LIB_STATUS_OK || destination[0] != source[0];
     }
 

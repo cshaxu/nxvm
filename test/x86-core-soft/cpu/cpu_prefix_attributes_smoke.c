@@ -25,14 +25,6 @@ static lib_status prefix_attributes_write(prefix_attributes_machine *state,
         X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
 }
 
-static lib_status prefix_attributes_read(prefix_attributes_machine *state,
-    lib_u32 address, void *bytes, lib_size byte_count)
-{
-    if (byte_count > 255u) return LIB_STATUS_INVALID_ARGUMENT;
-    return cpu_instruction_read(&state->chip, address, bytes, (lib_u8)byte_count,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u);
-}
-
 static lib_i32 prefix_attributes_preflight_ud(prefix_attributes_machine *state)
 {
     state->chip.cpu.data.idtr.limit = 0x17u;
@@ -277,7 +269,7 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_cpu_profile c
             !prefix_attributes_gprs_same_except_eax(&before, &after) ||
             after.data.eflags != before.data.eflags ||
             !cpu_instruction_segments_same(&before, &after) ||
-            prefix_attributes_read(&state, 0x0100u, &other_image,
+            cpu_instruction_read_data(&state.chip, 0x0100u, &other_image,
                 sizeof(other_image)) != LIB_STATUS_OK || other_image != image;
     }
 
@@ -307,11 +299,11 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_cpu_profile c
             after.data.eflags != before.data.eflags ||
             !prefix_attributes_gprs_same_except_eax(&before, &after) ||
             !cpu_instruction_segments_same(&before, &after) ||
-            prefix_attributes_read(&state, 0x00010100u,
+            cpu_instruction_read_data(&state.chip, 0x00010100u,
                 &observed_byte,
                 sizeof(byte_image)) != LIB_STATUS_OK ||
             observed_byte != byte_image ||
-            prefix_attributes_read(&state, 0x0100u, &observed_byte,
+            cpu_instruction_read_data(&state.chip, 0x0100u, &observed_byte,
                 sizeof(other_byte)) != LIB_STATUS_OK ||
             observed_byte != other_byte;
     }
@@ -341,9 +333,9 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_cpu_profile c
             !prefix_attributes_gprs_same_except_eax(&before, &after) ||
             after.data.eflags != before.data.eflags ||
             !cpu_instruction_segments_same(&before, &after) ||
-            prefix_attributes_read(&state, 0x00010100u, &byte_image,
+            cpu_instruction_read_data(&state.chip, 0x00010100u, &byte_image,
                 sizeof(byte_image)) != LIB_STATUS_OK || byte_image != 0x6du ||
-            prefix_attributes_read(&state, 0x0100u, &other_byte,
+            cpu_instruction_read_data(&state.chip, 0x0100u, &other_byte,
                 sizeof(other_byte)) != LIB_STATUS_OK || other_byte != 0x33u;
     }
 
@@ -365,7 +357,7 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_cpu_profile c
             !prefix_attributes_gprs_same_except_eax(&before, &after) ||
             after.data.eflags != before.data.eflags ||
             !cpu_instruction_segments_same(&before, &after) ||
-            prefix_attributes_read(&state, 0x0100u, &image,
+            cpu_instruction_read_data(&state.chip, 0x0100u, &image,
                 sizeof(image)) != LIB_STATUS_OK || image != 0x11223344u;
     }
 
@@ -383,7 +375,7 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_cpu_profile c
             lock_add, sizeof(lock_add), 1u, &after, &diagnostic, &status) ||
             status != LIB_STATUS_OK || diagnostic.valid ||
             after.data.eip != sizeof(lock_add) ||
-            prefix_attributes_read(&state, 0x0100u, &image,
+            cpu_instruction_read_data(&state.chip, 0x0100u, &image,
                 sizeof(image)) != LIB_STATUS_OK || image != 3u;
     }
 
@@ -406,7 +398,7 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_cpu_profile c
             !state.chip.delivered_exception.valid ||
             state.chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
             !prefix_attributes_cpu_same(&before,
-                    &after) || prefix_attributes_read(&state, 0x0100u,
+                    &after) || cpu_instruction_read_data(&state.chip, 0x0100u,
                         &image, sizeof(image)) !=
                 LIB_STATUS_OK || image != 0x55667788u;
     }
@@ -507,7 +499,7 @@ static lib_i32 prefix_attributes_test_lock_group_legality(x86_core_cpu_profile c
                 !state.chip.delivered_exception.valid ||
                 state.chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
                 !prefix_attributes_cpu_same(&before, &after) ||
-                prefix_attributes_read(&state, 0x0100u, &image, sizeof(image)) !=
+                cpu_instruction_read_data(&state.chip, 0x0100u, &image, sizeof(image)) !=
                     LIB_STATUS_OK || image != 0x1234u;
         }
 
@@ -550,7 +542,7 @@ static lib_i32 prefix_attributes_test_lock_group_writes(x86_core_cpu_profile cpu
                 after.data.eip != sizeof(forms[form]) ||
                 !prefix_attributes_gprs_same(&before, &after) ||
                 !cpu_instruction_segments_same(&before, &after) ||
-                prefix_attributes_read(&state, 0x0100u, &image, sizeof(image)) !=
+                cpu_instruction_read_data(&state.chip, 0x0100u, &image, sizeof(image)) !=
                     LIB_STATUS_OK || image != expected[form];
         }
 
@@ -646,7 +638,7 @@ static lib_i32 prefix_attributes_test_fixed_segment_and_register(x86_core_cpu_pr
                 sizeof(fixed_segment), 1u, &after, &diagnostic, &status) ||
             status != LIB_STATUS_OK || diagnostic.valid ||
             after.data.eip != sizeof(fixed_segment) || after.data.esi != 0x0101u ||
-            after.data.edi != 0x0201u || prefix_attributes_read(&state, 0x11200u, &target, sizeof(target)) != LIB_STATUS_OK ||
+            after.data.edi != 0x0201u || cpu_instruction_read_data(&state.chip, 0x11200u, &target, sizeof(target)) != LIB_STATUS_OK ||
             target != source;
     }
 
@@ -702,7 +694,7 @@ static lib_i32 prefix_attributes_test_rep_movs(x86_core_cpu_profile cpu_profile)
             status != LIB_STATUS_OK || diagnostic.valid ||
             after.data.eip != sizeof(code) || after.data.esi != 0x0103u ||
             after.data.edi != 0x0203u || after.data.ecx != 0x11220000u ||
-            prefix_attributes_read(&state, 0x11200u, target,
+            cpu_instruction_read_data(&state.chip, 0x11200u, target,
                 sizeof(target)) != LIB_STATUS_OK ||
             lib_memory_compare(source, target, sizeof(source)) != 0;
     }
@@ -741,7 +733,7 @@ static lib_i32 prefix_attributes_test_rep_edges(x86_core_cpu_profile cpu_profile
                 after.data.ecx != 0x33440000u ||
                 after.data.esi != 0x0100u + counts[form] ||
                 after.data.edi != 0x0200u + counts[form] ||
-                prefix_attributes_read(&state, 0x0200u, &target,
+                cpu_instruction_read_data(&state.chip, 0x0200u, &target,
                     sizeof(target)) != LIB_STATUS_OK ||
                 target != (counts[form] ? source : 0xc3u);
         }
@@ -776,7 +768,7 @@ static lib_i32 prefix_attributes_test_repne_movs(x86_core_cpu_profile cpu_profil
             status != LIB_STATUS_OK || diagnostic.valid ||
             after.data.eip != sizeof(code) || after.data.esi != 0x0101u ||
             after.data.edi != 0x0201u || after.data.ecx != 0x55660000u ||
-            prefix_attributes_read(&state, 0x0200u, &target,
+            cpu_instruction_read_data(&state.chip, 0x0200u, &target,
                 sizeof(target)) != LIB_STATUS_OK || target != source;
     }
 
@@ -826,7 +818,7 @@ static lib_i32 prefix_attributes_test_mixed_repeat_last_wins(x86_core_cpu_profil
                 (after.data.eflags & PREFIX_ATTRIBUTES_CMP_FLAGS) !=
                     (VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF) ||
                 !cpu_instruction_segments_same(&before, &after) ||
-                prefix_attributes_read(&state, 0x0200u, observed,
+                cpu_instruction_read_data(&state.chip, 0x0200u, observed,
                     sizeof(observed)) != LIB_STATUS_OK ||
                 lib_memory_compare(image, observed, sizeof(image)) != 0;
         }

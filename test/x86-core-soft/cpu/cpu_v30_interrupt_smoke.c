@@ -13,20 +13,6 @@ typedef struct v30_interrupt_case {
     lib_bool emulation, masked;
 } v30_interrupt_case;
 
-static void v30_interrupt_word(v30_memory_fixture *fixture, lib_u32 address, lib_u16 value)
-{
-    fixture->memory[address]=(lib_u8)value;
-    fixture->memory[address+1u]=(lib_u8)(value >> 8u);
-}
-
-static void v30_interrupt_clear(v30_memory_fixture *fixture)
-{
-    lib_memory_set(&fixture->record_count,0,
-        sizeof(*fixture)-lib_offsetof(v30_memory_fixture,record_count));
-    fixture->bus.faults=fixture->bus.delivered_exceptions=fixture->bus.instruction_count=0u;
-    fixture->bus.acknowledgements=0u;
-}
-
 static lib_u16 v30_interrupt_target(lib_u8 vector)
 {
     return (lib_u16)(0x200u+4u*vector);
@@ -43,8 +29,8 @@ static lib_u8 v30_interrupt_prepare(v30_memory_fixture *fixture, const v30_inter
     v30_memory_restart(fixture);
     if (item->emulation) {
         lib_memory_copy(fixture->memory+0x80100u,(const lib_u8[]){0x0fu,0xffu,0x80u},3u);
-        v30_interrupt_word(fixture,0x200u,0x100u);
-        v30_interrupt_word(fixture,0x202u,0x9000u);
+        v30_memory_store_word(fixture,0x200u,0x100u);
+        v30_memory_store_word(fixture,0x202u,0x9000u);
         x86_core_cpu_execution_refresh(&fixture->bus.execution);
         if (fixture->bus.execution.stop_requested || !fixture->bus.execution.nec_md_write_enabled ||
             (fixture->bus.cpu.data.flags & X86_CPU_NEC_PSW_MD)) return 0u;
@@ -68,8 +54,8 @@ static lib_u8 v30_interrupt_prepare(v30_memory_fixture *fixture, const v30_inter
     static const lib_u8 vectors[]={1u,2u,0x30u};
     for (lib_u8 index=0u; index < sizeof(vectors); ++index) {
         const lib_u16 target=v30_interrupt_target(vectors[index]);
-        v30_interrupt_word(fixture,4u*vectors[index],target);
-        v30_interrupt_word(fixture,4u*vectors[index]+2u,0x9000u);
+        v30_memory_store_word(fixture,4u*vectors[index],target);
+        v30_memory_store_word(fixture,4u*vectors[index]+2u,0x9000u);
         fixture->memory[0x90000u+target]=0x90u;
         fixture->memory[0x90001u+target]=0xcfu;
     }
@@ -85,7 +71,7 @@ static lib_u8 v30_interrupt_prepare(v30_memory_fixture *fixture, const v30_inter
     x86_core_cpu_set_nmi_mask(&fixture->bus.execution,item->masked);
     if ((item->events & 1u) && x86_core_cpu_request_nmi(&fixture->bus.execution) == item->masked) return 0u;
     fixture->bus.interrupt=(item->events & 2u) != 0u;
-    v30_interrupt_clear(fixture);
+    v30_memory_clear_interrupt_trace(fixture);
     return length;
 }
 
@@ -190,7 +176,7 @@ static lib_i32 v30_interrupt_case_check(const v30_interrupt_case *item)
         return 1;
     }
     if (!winner && (item->operation == V30_INTERRUPT_SEGMENT || item->operation == V30_INTERRUPT_EI)) {
-        v30_interrupt_clear(&fixture);
+        v30_memory_clear_interrupt_trace(&fixture);
         plan=(v30_memory_plan){0};
         ++after.data.eip;
         after.data.eip=(lib_u16)after.data.eip;
@@ -209,7 +195,7 @@ static lib_i32 v30_interrupt_case_check(const v30_interrupt_case *item)
             v30_memory_check_plan(&fixture,&plan,LIB_FALSE)) return 1;
     }
     if (!winner) return 0;
-    v30_interrupt_clear(&fixture);
+    v30_memory_clear_interrupt_trace(&fixture);
     plan=(v30_memory_plan){0};
     ++expected.data.eip;
     x86_core_cpu_execution_refresh(&fixture.bus.execution);
@@ -235,7 +221,7 @@ static lib_i32 v30_interrupt_case_check(const v30_interrupt_case *item)
         return 1;
     }
     if (retained_int) {
-        v30_interrupt_clear(&fixture);
+        v30_memory_clear_interrupt_trace(&fixture);
         plan=(v30_memory_plan){0};
         ++expected.data.eip;
         x86_core_cpu_execution_refresh(&fixture.bus.execution);
@@ -252,7 +238,7 @@ static lib_i32 v30_interrupt_case_check(const v30_interrupt_case *item)
     /* RETI restores BRK, but a fresh guest instruction must precede the next
      * step. Neither an old request nor a step in either handler may substitute. */
     if (after.data.flags & VCPU_EFLAGS_TF) {
-        v30_interrupt_clear(&fixture);
+        v30_memory_clear_interrupt_trace(&fixture);
         plan=(v30_memory_plan){0};
         v30_interrupt_case next=*item;
         next.pc=(lib_u16)after.data.eip;
@@ -290,7 +276,7 @@ static lib_i32 v30_interrupt_wake(v30_memory_fixture *fixture, const v30_interru
     if (item->events == 1u) {
         if (!x86_core_cpu_request_nmi(&fixture->bus.execution)) return 1;
     } else fixture->bus.interrupt=LIB_TRUE;
-    v30_interrupt_clear(fixture);
+    v30_memory_clear_interrupt_trace(fixture);
     return 0;
 }
 
@@ -314,7 +300,7 @@ static lib_i32 v30_interrupt_refusals(void)
                     fixture.bus.acknowledgements || fixture.bus.instruction_count || fixture.reads || fixture.writes ||
                     lib_memory_compare(&fixture.bus.cpu,&halted,sizeof(halted))) return 1;
                 const lib_u32 observations=fixture.observations;
-                v30_interrupt_clear(&fixture);
+                v30_memory_clear_interrupt_trace(&fixture);
                 x86_core_cpu_execution_refresh(&fixture.bus.execution);
                 if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
                     fixture.bus.execution.debug_trap_pending ||
@@ -510,7 +496,7 @@ static lib_i32 v30_interrupt_arrivals(void)
             return 1;
         }
         /* The selected entry completes before a newly arriving NMI can nest. */
-        v30_interrupt_clear(&fixture.memory);
+        v30_memory_clear_interrupt_trace(&fixture.memory);
         plan=(v30_memory_plan){0};
         ++expected.data.eip;
         const t_cpu handler=expected;
@@ -525,12 +511,12 @@ static lib_i32 v30_interrupt_arrivals(void)
             return 1;
         }
         if (pending_nmi) {
-            v30_interrupt_clear(&fixture.memory);
+            v30_memory_clear_interrupt_trace(&fixture.memory);
             ++expected.data.eip;
             x86_core_cpu_execution_refresh(&fixture.memory.bus.execution);
             if (lib_memory_compare(&fixture.memory.bus.cpu,&expected,sizeof(expected)) ||
                 fixture.memory.bus.faults || fixture.memory.bus.writes) return 1;
-            v30_interrupt_clear(&fixture.memory);
+            v30_memory_clear_interrupt_trace(&fixture.memory);
             plan=(v30_memory_plan){0};
             v30_interrupt_return_plan(&fixture.memory,&expected,&handler,&plan);
             x86_core_cpu_execution_refresh(&fixture.memory.bus.execution);
@@ -538,7 +524,7 @@ static lib_i32 v30_interrupt_arrivals(void)
                 lib_memory_compare(&fixture.memory.bus.cpu,&handler,sizeof(handler)) ||
                 v30_memory_check_plan(&fixture.memory,&plan,LIB_FALSE)) return 1;
         }
-        v30_interrupt_clear(&fixture.memory);
+        v30_memory_clear_interrupt_trace(&fixture.memory);
         plan=(v30_memory_plan){0};
         v30_interrupt_return_plan(&fixture.memory,&handler,&retired,&plan);
         expected=retired;
@@ -587,12 +573,12 @@ static lib_i32 v30_interrupt_loaded_brk(void)
             const lib_u16 words[]={0x111u,return_cs,word};
             const lib_u8 count=mode ? 3u : 1u;
             for (lib_u8 part=0u; part<count; ++part)
-                v30_interrupt_word(&fixture,0x20000u+(lib_u16)(stacks[stack]+2u*part),
+                v30_memory_store_word(&fixture,0x20000u+(lib_u16)(stacks[stack]+2u*part),
                     mode ? words[part] : word);
             fixture.memory[fixture.bus.cpu.data.cs.base+pcs[position]]=mode ? 0xcfu : 0x9du;
             fixture.memory[0x90000u+v30_interrupt_target(1u)]=0xcfu;
             x86_core_cpu_execution_invalidate_prefetch(&fixture.bus.execution);
-            v30_interrupt_clear(&fixture);
+            v30_memory_clear_interrupt_trace(&fixture);
             const t_cpu before=fixture.bus.cpu;
             t_cpu retired=before;
             retired.data.eip=mode ? 0x111u : (lib_u16)(pcs[position]+1u);
@@ -621,7 +607,7 @@ static lib_i32 v30_interrupt_loaded_brk(void)
                 return 1;
             }
             if (outgoing) {
-                v30_interrupt_clear(&fixture);
+                v30_memory_clear_interrupt_trace(&fixture);
                 plan=(v30_memory_plan){0};
                 v30_interrupt_return_plan(&fixture,&expected,&retired,&plan);
                 x86_core_cpu_execution_refresh(&fixture.bus.execution);
@@ -629,7 +615,7 @@ static lib_i32 v30_interrupt_loaded_brk(void)
                     lib_memory_compare(&fixture.bus.cpu,&retired,sizeof(retired)) ||
                     v30_memory_check_plan(&fixture,&plan,LIB_FALSE)) return 1;
             }
-            v30_interrupt_clear(&fixture);
+            v30_memory_clear_interrupt_trace(&fixture);
             plan=(v30_memory_plan){0};
             ++retired.data.eip;
             retired.data.eip=(lib_u16)retired.data.eip;

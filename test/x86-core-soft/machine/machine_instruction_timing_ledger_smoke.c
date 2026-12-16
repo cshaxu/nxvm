@@ -1,3 +1,4 @@
+#include "debug_fixture.h"
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
 #include "x86-core-soft/machine/machine.h"
@@ -119,25 +120,6 @@ static lib_i32 timing_ledger_prepare(x86_core_machine **out_machine,
     }
     *out_machine = machine;
     return 1;
-}
-
-static lib_i32 timing_ledger_patch_register(x86_core_machine *machine,
-    x86_core_cpu_debug_register register_id, lib_u32 mask, lib_u32 value)
-{
-    lib_u32 previous;
-
-    return x86_core_machine_debug_read_register(machine, register_id, &previous) == LIB_STATUS_OK &&
-        x86_core_machine_debug_write_register(machine, register_id,
-            (previous & ~mask) | value) == LIB_STATUS_OK;
-}
-
-static lib_i32 timing_ledger_register_matches(x86_core_machine *machine,
-    x86_core_cpu_debug_register register_id, lib_u32 mask, lib_u32 expected)
-{
-    lib_u32 value;
-
-    return x86_core_machine_debug_read_register(machine, register_id, &value) == LIB_STATUS_OK &&
-        (value & mask) == expected;
 }
 
 static lib_i32 timing_ledger_real_entry(x86_core_machine *machine)
@@ -390,7 +372,7 @@ static lib_i32 timing_ledger_physical_far_jmp_memory(lib_i32 protected_mode)
             target, sizeof(target)) != LIB_STATUS_OK;
 
     if (!failed && protected_mode) {
-        failed = !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_CR0, 0u, 1u);
+        failed = !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_CR0, 0u, 1u);
     }
     if (!failed) {
         failed |= x86_core_machine_run(machine, budget, &result) !=
@@ -540,22 +522,22 @@ static lib_i32 timing_ledger_test_memory(void)
         failed |= !timing_ledger_load(machine, mov_read, sizeof(mov_read)) ||
             x86_core_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) !=
                 LIB_STATUS_OK || !timing_ledger_execute(machine, 1u, 4u, &state) ||
-            !timing_ledger_register_matches(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, value);
+            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, value);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, mov_write, sizeof(mov_write)) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, value) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, value) ||
             !timing_ledger_execute(machine, 1u, 2u, &state);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, moffs_read, sizeof(moffs_read)) ||
             x86_core_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) !=
                 LIB_STATUS_OK || !timing_ledger_execute(machine, 1u, 4u, &state) ||
-            !timing_ledger_register_matches(machine, X86_CORE_CPU_DEBUG_EAX, 0xffffu, value);
+            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_CPU_DEBUG_EAX, 0xffffu, value);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, moffs_write, sizeof(moffs_write)) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_EAX, 0xffffu, value) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EAX, 0xffffu, value) ||
             !timing_ledger_execute(machine, 1u, 2u, &state);
     }
     x86_core_machine_destroy(machine);
@@ -583,12 +565,12 @@ static lib_i32 timing_ledger_test_ports(void)
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, in_dx, sizeof(in_dx)) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
             !timing_ledger_execute(machine, 1u, 13u, &state) || state.reads != 2u;
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, out_dx, sizeof(out_dx)) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
             !timing_ledger_execute(machine, 1u, 11u, &state) || state.writes != 2u;
     }
     x86_core_machine_destroy(machine);
@@ -607,13 +589,13 @@ static lib_i32 timing_ledger_test_jcc_and_repeat(void)
 
     if (!failed) {
         failed |= !timing_ledger_load(machine, taken, sizeof(taken)) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
                 0u, X86_CORE_CPU_DEBUG_EFLAGS_ZF) ||
             !timing_ledger_execute(machine, 1u, 8u, &state);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, not_taken, sizeof(not_taken)) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
                 0u, X86_CORE_CPU_DEBUG_EFLAGS_ZF) ||
             !timing_ledger_execute(machine, 1u, 3u, &state);
     }
@@ -621,9 +603,9 @@ static lib_i32 timing_ledger_test_jcc_and_repeat(void)
         failed |= !timing_ledger_load(machine, rep_movsb, sizeof(rep_movsb)) ||
             x86_core_machine_memory_write(machine, 0x1000u, source, sizeof(source)) !=
                 LIB_STATUS_OK ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, 3u) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_ESI, 0xffffu, 0x1000u) ||
-            !timing_ledger_patch_register(machine, X86_CORE_CPU_DEBUG_EDI, 0xffffu, 0x1100u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, 3u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_ESI, 0xffffu, 0x1000u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EDI, 0xffffu, 0x1100u) ||
             !timing_ledger_execute(machine, 3u, 17u, &state);
     }
     x86_core_machine_destroy(machine);
@@ -671,7 +653,7 @@ static lib_i32 timing_ledger_test_budget_overflow_and_reset(void)
         failed |= x86_core_machine_run(machine, insufficient, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 0u ||
             result.ticks != 0u || result.elapsed_ticks != 0u ||
-            !timing_ledger_register_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xffffffffu, 0xfff0u) || state.advanced_ticks != 0u;
+            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xffffffffu, 0xfff0u) || state.advanced_ticks != 0u;
     }
     if (!failed) {
         failed |= x86_core_machine_run(machine, sufficient, &result) != LIB_STATUS_OK ||

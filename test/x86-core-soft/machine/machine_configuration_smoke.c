@@ -5,6 +5,22 @@
 #include "x86-core-soft/machine/machine.h"
 #include "support/memory_alias_fixture.h"
 
+/* Fail at the actual map allocation, after the CPU and FPU owners exist. */
+static lib_size map_attempts;
+static lib_bool reject_map;
+
+static x86_core_memory_map *configuration_map_create(lib_size bytes,
+    x86_core_machine_address_decode decode, x86_core_machine_memory_write_observer snoop,
+    void *owner)
+{
+    ++map_attempts;
+    return reject_map ? LIB_NULL : x86_core_memory_map_create(bytes, decode, snoop, owner);
+}
+
+#define x86_core_memory_map_create configuration_map_create
+#include "x86-core-soft/machine/machine.c"
+#undef x86_core_memory_map_create
+
 static lib_status machine_configuration_port_read(void *owner,
     lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
@@ -33,14 +49,13 @@ static lib_i32 machine_allocation_contract(void)
             .cpu_profile = X86_CORE_CPU_PROFILE_80386
         };
         for (lib_size reject = 0u; reject <= 1u; ++reject) {
-            x86_core_machine_memory_test_allocation allocation = {
-                reject != 0u, 0u
-            };
+            map_attempts = 0u;
+            reject_map = reject != 0u;
             x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
-            const lib_status status = x86_core_machine_neutral_create_with_test_allocation(
-                &config, &allocation, &machine);
+            const lib_status status = x86_core_machine_neutral_create(
+                &config, &machine);
 
-            failed |= allocation.attempts != 1u;
+            failed |= map_attempts != 1u;
             if (reject != 0u) {
                 failed |= status != LIB_STATUS_NO_MEMORY || machine != LIB_NULL;
             } else {
@@ -58,13 +73,14 @@ static lib_i32 machine_allocation_contract(void)
         const x86_core_machine_executor_config config = {
             .cpu_profile = X86_CORE_CPU_PROFILE_80386
         };
-        x86_core_machine_memory_test_allocation allocation = {LIB_TRUE, 0u};
+        map_attempts = 0u;
+        reject_map = LIB_TRUE;
         x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
 
-        failed |= x86_core_machine_neutral_create_with_test_allocation(&config,
-            &allocation, &machine) != LIB_STATUS_INVALID_ARGUMENT ||
-            machine != LIB_NULL || allocation.attempts != 0u;
+        failed |= x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_INVALID_ARGUMENT ||
+            machine != LIB_NULL || map_attempts != 0u;
     }
+    reject_map = LIB_FALSE;
     return failed;
 }
 

@@ -1,3 +1,4 @@
+#include "support/deterministic_time.h"
 #include "lib/types/file.h"
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-base/machine/attachment_interface.h"
@@ -131,7 +132,7 @@ static lib_bool power_run(x86_core_cpu_special_cycle cycle, lib_u8 finish)
         ticks = machine->elapsed_ticks;
     }
     if (!failed) {
-        failed = x86_core_machine_advance_time(machine, 3u) != LIB_STATUS_OK ||
+        failed = test_x86_core_machine_advance_time(machine, 3u) != LIB_STATUS_OK ||
             machine->elapsed_ticks != ticks + 3u || probe.ticks != machine->elapsed_ticks ||
             probe.polls != 1u || probe.commits;
     }

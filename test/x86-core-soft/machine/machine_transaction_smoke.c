@@ -1,3 +1,4 @@
+#include "support/exception_fixture.h"
 #include "lib/types/file.h"
 #include "lib/types/types_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
@@ -51,14 +52,6 @@ static void dma_cycle_after(void *owner, lib_u8 channel, lib_u16 *value)
         x86_core_machine_memory_inspect(probe->machine,
             0x11235u, (void *)&observed, 1u) == LIB_STATUS_OK &&
         observed == (lib_u8)*value;
-}
-
-static lib_status dma_cycle_failing_read(void *owner, lib_u32 physical,
-    lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
-{
-    (void)owner; (void)physical; (void)destination; (void)bytes;
-    (void)observe_only;
-    return LIB_STATUS_IO_ERROR;
 }
 
 static lib_status dma_cycle_failing_write(void *owner, lib_u32 physical,
@@ -365,7 +358,7 @@ lib_i32 main(void)
         dma_machine.transaction.committed_count != 2u;
     failed |= x86_core_machine_install_memory_device_routes(&dma_machine,
             &(const x86_core_machine_memory_device_route){0x11240u, 1u,
-                {dma_cycle_failing_read, dma_cycle_failing_write, dma_cycle_failing_query},
+                {test_x86_core_exception_read, dma_cycle_failing_write, dma_cycle_failing_query},
                 X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, 1u, LIB_NULL, LIB_NULL, &dma_probe) != LIB_STATUS_OK;
     failed |= x86_core_machine_dma_memory_cycle(&dma_machine, 0x11240u, 1u, 2u,
         X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,

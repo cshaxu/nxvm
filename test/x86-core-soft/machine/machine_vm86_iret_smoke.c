@@ -12,22 +12,6 @@
 
 typedef struct vm86_iret_state { x86_core_machine *machine; } vm86_iret_state;
 
-static x86_core_cpu_debug_cpu_snapshot vm86_iret_capture(const x86_core_machine *machine)
-{
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK)
-        lib_test_assert(LIB_FALSE);
-    return snapshot;
-}
-
-static lib_i32 vm86_iret_write_u32(x86_core_machine *machine,
-    lib_u32 address, lib_u32 value)
-{
-    return x86_core_machine_memory_write(machine, address, &value, sizeof(value)) ==
-        LIB_STATUS_OK;
-}
-
 static lib_i32 vm86_iret_prepare(vm86_iret_state *state,
     const lib_u8 *instruction, lib_u8 bytes,
     lib_u32 stack_limit)
@@ -81,7 +65,7 @@ static lib_i32 vm86_iret_prepare(vm86_iret_state *state,
     test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EIP, 0u);
     test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS,
         X86_CORE_CPU_DEBUG_EFLAGS_IF);
-    const x86_core_cpu_debug_cpu_snapshot snapshot = vm86_iret_capture(state->machine);
+    const x86_core_cpu_debug_cpu_snapshot snapshot = test_x86_core_machine_fixture_capture_cpu(state->machine);
     return snapshot.cs.selector == 8u && snapshot.cs.base == VM86_IRET_CODE &&
         snapshot.cs.defsize && snapshot.ss.selector == 0x10u &&
         snapshot.ss.limit == stack_limit && snapshot.ss.big &&
@@ -111,7 +95,7 @@ static lib_i32 vm86_iret_success(const lib_u8 *instruction,
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK ||
             diagnostic.first_fault.valid;
-        after = vm86_iret_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= after.eflags !=
                 (X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF | 0x02u) ||
             after.eip != 0x0011u ||
@@ -134,10 +118,10 @@ static lib_i32 vm86_iret_stack_atomic(void)
         1u, VM86_IRET_STACK + 31u);
 
     if (!failed) {
-        before = vm86_iret_capture(state.machine);
+        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         (void)x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 1u, 0u }, &result);
-        after = vm86_iret_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= lib_memory_compare(&before, &after, sizeof(before)) != 0;
     }
     x86_core_machine_destroy(state.machine);
@@ -154,23 +138,23 @@ static lib_i32 vm86_iret_paging_success(void)
         1u, 0x0000ffffu);
 
     if (!failed) {
-        failed |= !vm86_iret_write_u32(state.machine, VM86_IRET_PAGE_DIRECTORY,
+        failed |= !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_DIRECTORY,
                 VM86_IRET_PAGE_TABLE | VM86_IRET_PAGE_FLAGS) ||
-            !vm86_iret_write_u32(state.machine, VM86_IRET_PAGE_TABLE,
+            !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_TABLE,
                 VM86_IRET_PAGE_FLAGS) ||
-            !vm86_iret_write_u32(state.machine, VM86_IRET_PAGE_TABLE + 2u * 4u,
+            !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_TABLE + 2u * 4u,
                 0x2000u | VM86_IRET_PAGE_FLAGS) ||
-            !vm86_iret_write_u32(state.machine, VM86_IRET_PAGE_TABLE + 8u * 4u,
+            !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_TABLE + 8u * 4u,
                 0x8000u | VM86_IRET_PAGE_FLAGS);
         test_x86_core_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_CR3, VM86_IRET_PAGE_DIRECTORY);
         test_x86_core_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_CR0,
-            vm86_iret_capture(state.machine).cr0 | 0x80000000u);
+            test_x86_core_machine_fixture_capture_cpu(state.machine).cr0 | 0x80000000u);
         failed |= x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK || diagnostic.first_fault.valid;
-        after = vm86_iret_capture(state.machine);
+        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= after.cr3 != VM86_IRET_PAGE_DIRECTORY ||
             after.eip != 0x0011u ||
             after.esp != 0x00001234u ||
