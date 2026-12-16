@@ -20,3 +20,12 @@ local withdrawal for D, retain separate DMA accounting and limit the
 linear claim to identical storage work. C must prove real effects.
 Units 736/730, releases, manifests, P57, LF and governance passed.
 No product, ABI or version change. Concurrent Td tools remain separate.
+
+## S3 Historical video equivalence
+
+Reviewed 9af7d59e4 (+61 NXVM evidence). C open to rejected plain
+aperture mapping for all three [bindings](../etc/evidence/t596-s3.md).
+Equal reads produced different subsequent guest writes. Retain both
+device owners. Units 736/730, manifests, 19 unchanged releases, P57,
+governance and LF verified. No version or API change. D takes only
+the independent GPA experiment. Td S189 tool edits are unrelated.
