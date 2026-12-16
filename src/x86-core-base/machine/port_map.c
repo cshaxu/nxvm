@@ -4,8 +4,8 @@
 
 struct x86_core_port_map_entry {
     lib_u16 port_id;
-    lib_u8 write;
-    lib_u8 wired_or;
+    lib_bool write;
+    lib_bool wired_or;
     lib_u16 byte_lane_end;
     /* Only the current bucket head publishes whether any link is wired-OR. */
     lib_bool bucket_has_wired_or;
@@ -16,7 +16,7 @@ struct x86_core_port_map_entry {
 };
 
 static x86_core_port_map_entry *x86_core_port_map_find_provider(
-    const x86_core_port_map *port, lib_u16 port_id, lib_u8 write)
+    const x86_core_port_map *port, lib_u16 port_id, lib_bool write)
 {
     x86_core_port_map_entry *entry;
 
@@ -28,10 +28,10 @@ static x86_core_port_map_entry *x86_core_port_map_find_provider(
 }
 
 static lib_status x86_core_port_map_add_provider(x86_core_port_map *port,
-    lib_u16 port_id, lib_u8 write,
+    lib_u16 port_id, lib_bool write,
     x86_core_machine_port_read_provider read_provider,
     x86_core_machine_port_write_provider write_provider, void *owner,
-    lib_u8 wired_or, lib_u16 byte_lane_end)
+    lib_bool wired_or, lib_u16 byte_lane_end)
 {
     x86_core_port_map_entry *entry;
 
@@ -39,14 +39,6 @@ static lib_status x86_core_port_map_add_provider(x86_core_port_map *port,
     /* Contributors need an existing reader. Ordinary routes require a free slot. */
     if (wired_or ? entry == LIB_NULL : entry != LIB_NULL) {
         return LIB_STATUS_INVALID_STATE;
-    }
-    if (port->test_allocation != LIB_NULL) {
-        ++port->test_allocation->attempts;
-        if (port->test_allocation->fail_at != 0u &&
-            port->test_allocation->attempts ==
-                port->test_allocation->fail_at) {
-            return LIB_STATUS_NO_MEMORY;
-        }
     }
     entry = (x86_core_port_map_entry *)lib_allocate_zero(1u, sizeof(*entry));
     if (entry == LIB_NULL) return LIB_STATUS_NO_MEMORY;

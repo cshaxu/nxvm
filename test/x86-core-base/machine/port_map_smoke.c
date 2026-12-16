@@ -1,5 +1,10 @@
 #include "lib/types/file.h"
 #include "x86-core-base/machine/port_map.h"
+#include "route_allocation.h"
+
+#define lib_allocate_zero route_allocate_zero
+#include "x86-core-base/machine/port_map.c"
+#undef lib_allocate_zero
 
 typedef struct machine_port_probe {
     lib_u32 value;
@@ -117,21 +122,20 @@ static lib_i32 machine_port_allocation_prefixes(void)
 
         for (lib_size fail_at = 1u; fail_at <= count; ++fail_at) {
             x86_core_port_map storage = {0};
-            x86_core_port_map_test_allocation allocation = {fail_at, 0u};
             x86_core_port_map *port = &storage;
 
             failed |= x86_core_port_map_install(port, &existing, 1u) != LIB_STATUS_OK;
-            port->test_allocation = &allocation;
+            route_fail_on(fail_at);
             failed |= x86_core_port_map_install(port, routes, count) != LIB_STATUS_NO_MEMORY ||
-                allocation.attempts != fail_at ||
+                route_attempts != fail_at ||
                 x86_core_port_map_read(port, 0x80u, 1u, 0u, &read_value) != LIB_STATUS_OK ||
                 read_value != 0x5au;
             for (lib_size index = 0u; index < count; ++index)
                 failed |= x86_core_port_map_has_write(port, routes[index].address);
-            allocation.fail_at = count + 1u;
-            allocation.attempts = 0u;
+            route_fail_on(count + 1u);
             failed |= x86_core_port_map_install(port, routes, count) != LIB_STATUS_OK ||
-                allocation.attempts != count;
+                route_attempts != count;
+            route_fail_on(0u);
             for (lib_size index = 0u; index < count; ++index)
                 failed |= !x86_core_port_map_has_write(port, routes[index].address);
             x86_core_port_map_remove(port, &candidate);
@@ -178,7 +182,6 @@ static lib_i32 machine_port_wired_bucket_rollback(void)
     x86_core_port_map storage = {0};
     machine_port_probe base = {.value = 1u}, wired = {.value = 2u}, collision = {.value = 4u};
     machine_port_probe rejected = {.value = 8u};
-    x86_core_port_map_test_allocation allocation = {2u, 0u};
     const x86_core_machine_port_route routes[] = {
         {.address = 0x61u, .read = machine_port_read, .owner = &base},
         {.address = 0x61u, .read = machine_port_read, .owner = &wired,
@@ -193,12 +196,13 @@ static lib_i32 machine_port_wired_bucket_rollback(void)
     x86_core_port_map *port = &storage;
 
     lib_i32 failed = x86_core_port_map_install(port, routes, 3u) != LIB_STATUS_OK;
-    port->test_allocation = &allocation;
+    route_fail_on(2u);
     failed |= x86_core_port_map_install(port, failed_batch, 2u) != LIB_STATUS_NO_MEMORY ||
         x86_core_port_map_read(port, 0x61u, 1u, 0u, &read_value) != LIB_STATUS_OK ||
         read_value != 3u ||
         x86_core_port_map_read(port, 0x161u, 1u, 0u, &read_value) != LIB_STATUS_OK ||
         read_value != 4u || rejected.reads != 0u;
+    route_fail_on(0u);
     x86_core_port_map_remove(port, &base);
     failed |= x86_core_port_map_read(port, 0x61u, 1u, 0u, &read_value) != LIB_STATUS_OK ||
         read_value != 2u ||
@@ -239,7 +243,6 @@ static lib_i32 port_registration_atomicity(void)
     for (lib_size fail_at = 1u; fail_at <= 9u; ++fail_at) {
         x86_core_port_map storage = {0};
         x86_core_port_map *port = &storage;
-        x86_core_port_map_test_allocation allocation = {fail_at, 0u};
         lib_u8 sentinel = 0x5au;
         lib_u8 owner = 0x3cu;
         const x86_core_machine_port_route saved = {
@@ -254,16 +257,16 @@ static lib_i32 port_registration_atomicity(void)
         const lib_bool exhausted = fail_at <= 8u;
 
         failed |= x86_core_port_map_install(port, &saved, 1u) != LIB_STATUS_OK;
-        port->test_allocation = &allocation;
+        route_fail_on(fail_at);
         failed |= x86_core_port_map_install(port, routes, 4u) !=
                 (exhausted ? LIB_STATUS_NO_MEMORY : LIB_STATUS_OK) ||
-            allocation.attempts != (exhausted ? fail_at : 8u) ||
+            route_attempts != (exhausted ? fail_at : 8u) ||
             x86_core_port_map_read(port, 0x80u, 1u, 0u, &read_value) != LIB_STATUS_OK ||
             read_value != sentinel;
         for (lib_size index = 0u; index < 4u; ++index)
             failed |= x86_core_port_map_has_read(port, routes[index].address) != !exhausted ||
                 x86_core_port_map_has_write(port, routes[index].address) != !exhausted;
-        allocation.fail_at = 0u;
+        route_fail_on(0u);
         if (exhausted)
             failed |= x86_core_port_map_install(port, routes, 4u) != LIB_STATUS_OK;
         x86_core_port_map_remove(port, &owner);
@@ -287,16 +290,15 @@ static lib_i32 port_registration_atomicity(void)
 static lib_i32 machine_port_range_failure(void)
 {
     x86_core_port_map map = {0};
-    x86_core_port_map_test_allocation allocation = {3u, 0u};
     const x86_core_machine_port_provider provider = {machine_port_read, machine_port_write};
     machine_port_probe probe = {0};
 
-    map.test_allocation = &allocation;
+    route_fail_on(3u);
     lib_i32 failed = x86_core_port_map_register_range(&map, 0xe0u, 0xe1u,
         &provider, &probe) != LIB_STATUS_NO_MEMORY ||
         x86_core_port_map_has_read(&map, 0xe0u) || x86_core_port_map_has_write(&map, 0xe0u) ||
         x86_core_port_map_has_read(&map, 0xe1u) || x86_core_port_map_has_write(&map, 0xe1u);
-    allocation.fail_at = 0u;
+    route_fail_on(0u);
     failed |= x86_core_port_map_register_range(&map, 0xe0u, 0xe1u,
         &provider, &probe) != LIB_STATUS_OK;
     x86_core_port_map_finalize(&map);

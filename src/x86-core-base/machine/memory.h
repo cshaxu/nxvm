@@ -3,9 +3,6 @@
 
 #include "x86-core-base/machine/memory_map_interface.h"
 
-typedef struct x86_core_machine_memory_test_allocation
-    x86_core_machine_memory_test_allocation;
-
 #define X86_CORE_MACHINE_MEMORY_PAGE_SHIFT 12u
 #define X86_CORE_MACHINE_MEMORY_PAGE_BYTES (1u << X86_CORE_MACHINE_MEMORY_PAGE_SHIFT)
 #define X86_CORE_MACHINE_MEMORY_PAGE_PROOF_CAPACITY 16u
@@ -25,7 +22,7 @@ typedef struct {
     lib_u32 physical_start;
     lib_u32 backing_start;
     lib_uptr bytes;
-    lib_u8 selected;
+    lib_bool selected;
     lib_bool writable;
 } x86_core_machine_memory_mapping;
 
@@ -49,19 +46,19 @@ typedef struct {
     x86_core_machine_memory_device_query query;
     x86_core_machine_memory_device_failure_observer failure;
     void *owner;
-    lib_u8 overlay;
+    lib_bool overlay;
     /* Immutable reset-ROM alias decoded at its raw physical address before
      * ordinary address-line decoding. */
-    lib_u8 raw_decode;
+    lib_bool raw_decode;
     lib_bool cpu_only;
     lib_bool page_overlay;
     lib_bool ram_overlay;
     /* A selected board decode that replaces an otherwise valid lower route. */
-    lib_u8 replacement;
+    lib_bool replacement;
     lib_bool partial_claim;
     /* An open-bus board window used only when no installed device decodes the
      * access. It is never a reset-ROM source. */
-    lib_u8 fallback;
+    lib_bool fallback;
 } x86_core_machine_memory_device_provider;
 
 typedef struct {
@@ -82,8 +79,7 @@ typedef struct {
     x86_core_machine_memory_device_provider *device_providers;
     lib_uptr device_provider_count;
     lib_uptr device_provider_capacity;
-    x86_core_machine_memory_test_allocation *device_provider_test_allocation;
-    lib_u8 mappings_frozen;
+    lib_bool mappings_frozen;
     lib_u32 raw_provider_first;
     lib_u8 decoded_provider_order[X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT];
     x86_core_machine_address_decode address_decode;
@@ -112,22 +108,12 @@ static inline void x86_core_machine_memory_clear_page_routes(x86_core_memory_map
     lib_memory_set(ram->data.page_route_keys, 0u, sizeof(ram->data.page_route_keys));
 }
 
-/* Private test-only observation for one Core-owned allocation. */
-struct x86_core_machine_memory_test_allocation {
-    lib_u8 fail;
-    lib_size attempts;
-};
-
 void x86_core_machine_memory_finalize(x86_core_memory_map *ram);
 
 lib_status x86_core_machine_memory_enable_parity(x86_core_memory_map *ram, lib_size bytes,
     x86_core_machine_memory_parity_fault_observer fault, void *owner);
 
 void x86_core_machine_memory_release_parity(x86_core_memory_map *ram);
-
-lib_status x86_core_machine_memory_register_mapping(x86_core_memory_map *ram,
-    lib_u32 physical_start,
-    lib_u32 backing_start, lib_size bytes, lib_u8 selected);
 
 lib_status x86_core_machine_memory_register_write_observer(x86_core_memory_map *ram,
     const x86_core_machine_memory_watch *watch, void *owner);

@@ -18,12 +18,6 @@ static lib_status x86_core_machine_memory_reserve_device_provider(x86_core_memor
     if (capacity > X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT) {
         capacity = X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT;
     }
-    if (ram->connect.device_provider_test_allocation != LIB_NULL) {
-        ++ram->connect.device_provider_test_allocation->attempts;
-        if (ram->connect.device_provider_test_allocation->fail) {
-            return LIB_STATUS_NO_MEMORY;
-        }
-    }
     providers = (x86_core_machine_memory_device_provider *)lib_allocate_zero(capacity,
         sizeof(*providers));
     if (providers == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -103,22 +97,25 @@ lib_status x86_core_memory_map_install_aliases(x86_core_memory_map *memory,
     const x86_core_machine_memory_alias_config *aliases, lib_size count,
     lib_bool selected)
 {
-    lib_size boundary;
+    if (memory == LIB_NULL || (selected != LIB_FALSE && selected != LIB_TRUE) ||
+        (count != 0u && (aliases == LIB_NULL || memory->connect.mappings_frozen)))
+        return LIB_STATUS_INVALID_ARGUMENT;
 
-    if (memory == LIB_NULL || (count != 0u && aliases == LIB_NULL) ||
-        (selected != LIB_FALSE && selected != LIB_TRUE)) return LIB_STATUS_INVALID_ARGUMENT;
-    boundary = memory->connect.mapping_count;
+    /* Publish the new extent only after the complete batch validates. */
+    lib_uptr next = memory->connect.mapping_count;
     for (lib_size index = 0u; index < count; ++index) {
         const x86_core_machine_memory_alias_config *alias = &aliases[index];
-        lib_status status = x86_core_machine_memory_register_mapping(
-            memory, alias->physical_start,
-            alias->backing_start, alias->bytes, selected);
-
-        if (status != LIB_STATUS_OK) {
-            memory->connect.mapping_count = boundary;
-            return status;
-        }
+        if (alias->bytes == 0u || alias->backing_start > memory->connect.installed_bytes ||
+            alias->bytes > memory->connect.installed_bytes - alias->backing_start ||
+            alias->bytes > (lib_u64)LIB_UINT32_MAX + 1u - alias->physical_start)
+            return LIB_STATUS_INVALID_ARGUMENT;
+        if (next >= X86_CORE_MACHINE_MEMORY_MAPPING_CAPACITY) return LIB_STATUS_NO_MEMORY;
+        memory->connect.mappings[next++] = (x86_core_machine_memory_mapping){
+            .physical_start = alias->physical_start, .backing_start = alias->backing_start,
+            .bytes = alias->bytes, .selected = selected, .writable = LIB_TRUE
+        };
     }
+    memory->connect.mapping_count = next;
     return LIB_STATUS_OK;
 }
 

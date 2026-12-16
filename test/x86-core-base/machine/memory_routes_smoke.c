@@ -1,4 +1,9 @@
 #include "x86-core-base/machine/memory.h"
+#include "route_allocation.h"
+
+#define lib_allocate_zero route_allocate_zero
+#include "x86-core-base/machine/memory_routes.c"
+#undef lib_allocate_zero
 
 static lib_status overlay_read(void *opaque, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
@@ -86,7 +91,6 @@ static lib_status priority_query(void *owner, lib_u32 physical,
 static lib_i32 registration_growth_and_priority(void)
 {
     x86_core_memory_map memory = {0};
-    x86_core_machine_memory_test_allocation allocation = {LIB_TRUE, 0u};
     priority_provider first = {0x3cu, LIB_FALSE};
     priority_provider overlay = {0xa5u, LIB_FALSE};
     lib_u8 filler = 0u;
@@ -101,17 +105,17 @@ static lib_i32 registration_growth_and_priority(void)
                 {overlay_read, overlay_write, overlay_query},
                 X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_OK;
     }
-    memory.connect.device_provider_test_allocation = &allocation;
+    route_fail_on(1u);
     failed |= x86_core_machine_memory_register_device_route(&memory,
             &(const x86_core_machine_memory_device_route){0x1c00u, 1u,
                 {overlay_read, overlay_write, overlay_query},
                 X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_NO_MEMORY;
-    failed |= allocation.attempts != 1u ||
+    failed |= route_attempts != 1u ||
         memory.connect.device_provider_count !=
             X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY ||
         memory.connect.device_provider_capacity !=
             X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY;
-    memory.connect.device_provider_test_allocation = LIB_NULL;
+    route_fail_on(0u);
     failed |= x86_core_machine_memory_register_device_route(&memory,
             &(const x86_core_machine_memory_device_route){0x1c00u, 1u,
                 {overlay_read, overlay_write, overlay_query},
@@ -371,20 +375,19 @@ static lib_i32 registration_allocation_failure(void)
         0xa0000u, 1u, {overlay_read, overlay_write, overlay_query},
         X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK, LIB_NULL
     };
-    x86_core_machine_memory_test_allocation allocation = {LIB_TRUE, 0u};
     x86_core_memory_map map = {0};
     lib_u8 owner = 0x3cu;
     lib_i32 failed;
 
     if (x86_core_machine_memory_allocate_for(&map, 0x10000u) != LIB_STATUS_OK)
         return 1;
-    map.connect.device_provider_test_allocation = &allocation;
+    route_fail_on(1u);
     failed = x86_core_memory_map_install(&map, &route, 1u,
         LIB_NULL, LIB_NULL, &owner) != LIB_STATUS_NO_MEMORY ||
-        allocation.attempts != 1u ||
+        route_attempts != 1u ||
         map.connect.device_provider_count != 0u ||
         map.connect.device_provider_capacity != 0u;
-    map.connect.device_provider_test_allocation = LIB_NULL;
+    route_fail_on(0u);
     failed |= x86_core_memory_map_install(&map, &route, 1u,
         LIB_NULL, LIB_NULL, &owner) != LIB_STATUS_OK ||
         map.connect.device_provider_count != 1u ||

@@ -493,32 +493,6 @@ void x86_core_machine_memory_release_parity(x86_core_memory_map *ram)
     ram->connect.parity_owner = LIB_NULL;
 }
 
-lib_status x86_core_machine_memory_register_mapping(x86_core_memory_map *ram,
-    lib_u32 physical_start,
-    lib_u32 backing_start, lib_size bytes, lib_u8 selected)
-{
-    x86_core_machine_memory_mapping *mapping;
-
-    if (ram == LIB_NULL || ram->connect.mappings_frozen ||
-        (selected != LIB_FALSE && selected != LIB_TRUE) || bytes == 0u ||
-        backing_start > ram->connect.installed_bytes ||
-        bytes > ram->connect.installed_bytes - backing_start ||
-        (lib_u64)physical_start + bytes >
-            (lib_u64)LIB_UINT32_MAX + 1u) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    if (ram->connect.mapping_count >= X86_CORE_MACHINE_MEMORY_MAPPING_CAPACITY) {
-        return LIB_STATUS_NO_MEMORY;
-    }
-    mapping = &ram->connect.mappings[ram->connect.mapping_count++];
-    mapping->physical_start = physical_start;
-    mapping->backing_start = backing_start;
-    mapping->bytes = bytes;
-    mapping->selected = selected;
-    mapping->writable = LIB_TRUE;
-    return LIB_STATUS_OK;
-}
-
 void x86_core_machine_memory_order_devices(x86_core_memory_map *ram)
 {
     lib_uptr position = 0u;

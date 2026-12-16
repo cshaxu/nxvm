@@ -45,13 +45,15 @@ lib_i32 main(void)
     result |= x86_core_machine_memory_read_physical(&first_memory, 0x00100000u,
         (lib_uptr)&observed, 1u, LIB_TRUE) != LIB_STATUS_OK;
     result |= observed != value;
-    result |= x86_core_machine_memory_register_mapping(&first_memory, 0xfffffff0u,
-        0x000ffff0u, 16u, LIB_FALSE) != LIB_STATUS_OK;
+    result |= x86_core_memory_map_install_aliases(&first_memory,
+        &(const x86_core_machine_memory_alias_config){0xfffffff0u, 0x000ffff0u, 16u},
+        1u, LIB_FALSE) != LIB_STATUS_OK;
     {
         const lib_uptr mapping_count = first_memory.connect.mapping_count;
 
-        result |= x86_core_machine_memory_register_mapping(&first_memory, 0xfffffff0u,
-            0x000ffff0u, 17u, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
+        result |= x86_core_memory_map_install_aliases(&first_memory,
+            &(const x86_core_machine_memory_alias_config){0xfffffff0u, 0x000ffff0u, 17u},
+            1u, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
         result |= first_memory.connect.mapping_count != mapping_count;
     }
     value = 0xebu;
@@ -62,8 +64,9 @@ lib_i32 main(void)
         (lib_uptr)&observed, 1u, LIB_TRUE) != LIB_STATUS_OK;
     result |= observed != value;
     x86_core_machine_memory_freeze_mappings(&first_memory);
-    result |= x86_core_machine_memory_register_mapping(&first_memory, 0xfff00000u,
-        0x000f0000u, 16u, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
+    result |= x86_core_memory_map_install_aliases(&first_memory,
+        &(const x86_core_machine_memory_alias_config){0xfff00000u, 0x000f0000u, 16u},
+        1u, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
 
     x86_core_machine_memory_reset(&first_memory);
     observed = 0xffu;

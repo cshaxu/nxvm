@@ -11,14 +11,8 @@
 typedef struct x86_core_port_map_entry
     x86_core_port_map_entry;
 
-typedef struct x86_core_port_map_test_allocation {
-    lib_size fail_at;
-    lib_size attempts;
-} x86_core_port_map_test_allocation;
-
 struct x86_core_port_map {
     x86_core_port_map_entry *buckets[X86_CORE_PORT_BUCKET_COUNT];
-    x86_core_port_map_test_allocation *test_allocation;
 };
 
 void x86_core_port_map_finalize(x86_core_port_map *port);
