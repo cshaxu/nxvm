@@ -29,3 +29,14 @@ Equal reads produced different subsequent guest writes. Retain both
 device owners. Units 736/730, manifests, 19 unchanged releases, P57,
 governance and LF verified. No version or API change. D takes only
 the independent GPA experiment. Td S189 tool edits are unrelated.
+
+## S4 Local GPA transitions
+
+D open to delivered. Reviewed dfab763c1, 7e38a1567, b2b9fa3ec,
+ec997f731 and 56b2d2ebf. [Proof](../etc/evidence/t596-s4.md) includes
+all three controls, exceptions observed and 19 owner receipts. Executor
++77/-30 replaces suffix teardown with ordered subrange ownership under
+failure. Test +133 and registration +3 verify live transitions and retry.
+Revision and preset edits are size neutral. No public change. Full gates
+passed, including 736/730 units, 63 integrations and P57. No claimed
+general speedup. E takes final independent measurement and review.
