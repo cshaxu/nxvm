@@ -2254,11 +2254,7 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
 
 
 
-    add_custom_target(verify-build-ownership
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_build_ownership.cmake"
-        COMMENT "Verifying VM build source and native-library ownership"
-        VERBATIM)
+    include("${CMAKE_SOURCE_DIR}/tools/nxvm/verification_static.cmake")
 
     add_custom_target(verify-debugger-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
@@ -2296,12 +2292,6 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
 
 
 
-    add_custom_target(verify-dma-fdc-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_dma_fdc_boundary.cmake"
-        COMMENT "Verifying core DMA and FDC channel boundary"
-        VERBATIM)
-
     add_custom_target(verify-fdc-state-machine-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_fdc_state_machine_boundary.cmake"
@@ -2309,34 +2299,10 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         VERBATIM)
 
 
-    add_custom_target(verify-keyboard-transport-surface
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_keyboard_transport_surface.cmake"
-        COMMENT "Verifying VM keyboard transport surface closure"
-        VERBATIM)
-
     add_custom_target(verify-console-adapter-closure
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_console_adapter_closure.cmake"
         COMMENT "Verifying Console adapter selected-borrow closure"
-        VERBATIM)
-
-    add_custom_target(verify-current-media-smoke-classification
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_integration_test_classification.cmake"
-        COMMENT "Verifying current media smoke classification"
-        VERBATIM)
-
-    add_custom_target(verify-linux-adapter-hygiene
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_linux_adapter_hygiene.cmake"
-        COMMENT "Verifying Linux adapter hygiene"
-        VERBATIM)
-
-    add_custom_target(verify-default-pc-at-profile-closure
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_default_pc_at_profile_closure.cmake"
-        COMMENT "Verifying default PC/AT profile ownership closure"
         VERBATIM)
 
     add_custom_target(verify-core-vm-pcat-ownership
@@ -2345,35 +2311,11 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         COMMENT "Verifying Core/VM PC/AT ownership closure"
         VERBATIM)
 
-    add_custom_target(verify-ega-sequencer-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_ega_sequencer_boundary.cmake"
-        COMMENT "Verifying EGA sequencer ownership boundary"
-        VERBATIM)
-
-    add_custom_target(verify-ega-controller-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_ega_controller_boundary.cmake"
-        COMMENT "Verifying EGA controller ownership boundary"
-        VERBATIM)
-
-    add_custom_target(verify-ega-crtc-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_ega_crtc_boundary.cmake"
-        COMMENT "Verifying EGA CRTC boundary closure"
-        VERBATIM)
-
 
     add_custom_target(verify-rom-ega-int10-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_rom_ega_int10_boundary.cmake"
         COMMENT "Verifying ROM EGA INT 10h boundary"
-        VERBATIM)
-
-    add_custom_target(verify-keyboard-portal-closure
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_keyboard_portal_closure.cmake"
-        COMMENT "Verifying keyboard portal retirement"
         VERBATIM)
 
     add_custom_target(verify-boot-failure-portal-closure
@@ -2394,112 +2336,16 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         COMMENT "Verifying VM CMOS/RTC deterministic-time boundary"
         VERBATIM)
 
-    add_custom_target(verify-board-port-b-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_port_b_boundary.cmake"
-        COMMENT "Verifying AT Port-B atomic route and parity ownership"
-        VERBATIM)
-
-    add_custom_target(verify-hdc-port-routes
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_hdc_port_routes.cmake"
-        COMMENT "Verifying HDC atomic routes and 3F7 wired-OR"
-        VERBATIM)
-
-    add_custom_target(verify-vadp-port-routes
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_vadp_port_routes.cmake"
-        COMMENT "Verifying VADP Core-owned atomic port routes"
-        VERBATIM)
-
-    add_custom_target(verify-vadp-memory-routes
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_vadp_memory_routes.cmake"
-        COMMENT "Verifying VADP Core-owned memory routes and copied inspection"
-        VERBATIM)
-
     add_custom_target(verify-d4-memory-routes
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_d4_memory_routes.cmake"
         COMMENT "Verifying D4 Core-owned atomic memory routes and parity"
         VERBATIM)
 
-    add_custom_target(verify-rom-memory-routes
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_rom_memory_routes.cmake"
-        COMMENT "Verifying Core-owned ROM image and alias routes"
-        VERBATIM)
-
-    add_custom_target(verify-a20-fallback-routes
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_a20_fallback_routes.cmake"
-        COMMENT "Verifying Board A20 adaptation and neutral absent-memory routes"
-        VERBATIM)
-
     add_custom_target(verify-dma-core-cycle-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_dma_core_cycle_boundary.cmake"
         COMMENT "Verifying Core-owned DMA memory and transaction cycle"
-        VERBATIM)
-
-    add_custom_target(verify-board-deadline-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_deadline_boundary.cmake"
-        COMMENT "Verifying copied board deadline inputs to Core"
-        VERBATIM)
-
-    add_custom_target(verify-board-peripheral-advance-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_peripheral_advance_boundary.cmake"
-        COMMENT "Verifying board-owned peripheral advance after Core readiness"
-        VERBATIM)
-
-    add_custom_target(verify-board-readiness-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_readiness_boundary.cmake"
-        COMMENT "Verifying board readiness around Core FPU advancement"
-        VERBATIM)
-
-    add_custom_target(verify-board-refresh-request-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_refresh_request_boundary.cmake"
-        COMMENT "Verifying copied D4 refresh request around Core transaction"
-        VERBATIM)
-
-    add_custom_target(verify-board-dma-arbitration-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_dma_arbitration_boundary.cmake"
-        COMMENT "Verifying board DMA effects around Core HOLD and prefetch"
-        VERBATIM)
-
-    add_custom_target(verify-board-pit-pic-tail-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_pit_pic_tail_boundary.cmake"
-        COMMENT "Verifying board PIT/PIC tail after Core DMA arbitration"
-        VERBATIM)
-
-    add_custom_target(verify-board-pic-cpu-locality-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_board_pic_cpu_locality_boundary.cmake"
-        COMMENT "Verifying copied PIC signals and Core-owned CPU locality"
-        VERBATIM)
-
-    add_custom_target(verify-rational-clock-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_rational_clock_boundary.cmake"
-        COMMENT "Verifying core rational device-clock boundary"
-        VERBATIM)
-
-    add_custom_target(verify-core-event-deadline-scheduler
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_core_event_deadline_scheduler.cmake"
-        COMMENT "Verifying Core event-deadline scheduler convergence"
-        VERBATIM)
-
-    add_custom_target(verify-ata-pio-feature-boundary
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_ata_pio_feature_boundary.cmake"
-        COMMENT "Verifying VM ATA PIO feature ownership boundary"
         VERBATIM)
 
     add_custom_target(verify-media-sole-route
@@ -2523,14 +2369,6 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         verify-vm-machine-owner)
 
 
-
-    add_custom_target(verify-vm-machine-lifecycle
-        COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
-            -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_vm_machine_lifecycle.cmake"
-        COMMENT "Verifying VM machine lifecycle closure"
-        VERBATIM)
-    list(APPEND PROJECT_CURRENT_SPECIALIZED_VERIFIER_TARGETS
-        verify-vm-machine-lifecycle)
 
     add_custom_target(verify-fpu-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
@@ -2666,47 +2504,21 @@ set(PROJECT_CURRENT_SPECIALIZED_VERIFIER_CANDIDATES
     verify-bounded-formatting
     verify-vm-provider-composition
     verify-ram-reconfigure-closure
-    verify-build-ownership
+    verify-static-source-checks
     verify-debugger-boundary
     verify-collaborator-plan-boundary
     verify-current-artifact-target
-    verify-dma-fdc-boundary
     verify-fdc-state-machine-boundary
-    verify-keyboard-transport-surface
     verify-console-adapter-closure
-    verify-current-media-smoke-classification
-    verify-linux-adapter-hygiene
-    verify-default-pc-at-profile-closure
     verify-core-vm-pcat-ownership
-    verify-ega-sequencer-boundary
-    verify-ega-controller-boundary
-    verify-keyboard-portal-closure
-    verify-ega-crtc-boundary
     verify-boot-failure-portal-closure
     verify-cmos-rtc-boundary
-    verify-board-port-b-boundary
-    verify-hdc-port-routes
-    verify-vadp-port-routes
-    verify-vadp-memory-routes
     verify-d4-memory-routes
     verify-firmware-capability
-    verify-rom-memory-routes
-    verify-a20-fallback-routes
     verify-dma-core-cycle-boundary
-    verify-board-deadline-boundary
-    verify-board-peripheral-advance-boundary
-    verify-board-readiness-boundary
-    verify-board-refresh-request-boundary
-    verify-board-dma-arbitration-boundary
-    verify-board-pit-pic-tail-boundary
-    verify-board-pic-cpu-locality-boundary
-    verify-rational-clock-boundary
-    verify-core-event-deadline-scheduler
-    verify-ata-pio-feature-boundary
     verify-media-sole-route
     verify-core-debug-completion-boundary
     verify-vm-machine-owner
-    verify-vm-machine-lifecycle
     verify-unit-test-registration
     verify-integration-ini-boundary
     verify-product-artifact-roots

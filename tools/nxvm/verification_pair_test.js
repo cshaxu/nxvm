@@ -7,6 +7,10 @@ const { plan, verifyFiles, accept } = require('./verification_pair.js');
 const cmake = execFileSync('where.exe', ['cmake.exe'], { encoding: 'utf8' }).split(/\r?\n/)[0];
 const snapshot = inventory(true);
 const rows = plan(snapshot, cmake);
+const mixed = structuredClone(snapshot);
+mixed.rows = mixed.rows.filter(r => r.target !== 'verify-static-source-checks');
+mixed.rows.push({ target: 'verify-static-source-checks', group: 'single-width' });
+assert.throws(() => plan(mixed, cmake), /mixed graph versions/);
 assert.equal(rows.length, 27);
 assert.throws(() => plan(snapshot, 'changed'), /Unexpected CMake/);
 for (const field of ['group', 'target', 'file', 'scriptSha256', 'command']) {

@@ -1,9 +1,22 @@
-cmake_minimum_required(VERSION 3.23)
 # Only the reviewed source-only checks. Keep independent variable and policy
 # scopes and let the original FATAL_ERROR terminate the complete batch.
-get_filename_component(PROJECT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+if(CMAKE_SCRIPT_MODE_FILE)
+    cmake_minimum_required(VERSION 3.23)
+    get_filename_component(PROJECT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+else()
+    add_custom_target(verify-static-source-checks
+        COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_LIST_FILE}"
+        COMMENT "Verifying NXVM source-only boundaries" VERBATIM)
+endif()
 
 function(nxvm_static_check target script)
+    if(NOT CMAKE_SCRIPT_MODE_FILE)
+        add_custom_target(${target}
+            COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
+                -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/${script}.cmake"
+            COMMENT "Running ${target}" VERBATIM)
+        return()
+    endif()
     message(STATUS "begin ${target}")
     include("${PROJECT_SOURCE_DIR}/cmake/nxvm/${script}.cmake")
     message(STATUS "passed ${target}")

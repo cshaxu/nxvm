@@ -18,7 +18,7 @@ function ninja(dir, ...args) {
 
 // Resolve phony aliases once. Never descend through the custom command into
 // its build dependencies, which may include the entire product graph.
-function graph(width) {
+function graph(width, forPair) {
     const dir = path.join(root, 'build/.ninja/gcc-' + width + '-release');
     const file = path.join(dir, 'build.ninja');
     const generated = fs.readFileSync(file, 'utf8');
@@ -53,6 +53,15 @@ function graph(width) {
             }
         }
         if (!queue.every(name => visited.has(name))) throw new Error('Incomplete query ' + width);
+        // For paired diagnostics inspect the independent commands behind
+        // the batch too. Normal inventory shows only actual aggregate work.
+        if (forPair && next.has('verify-static-source-checks')) {
+            const driver = fs.readFileSync(path.join(__dirname, 'verification_static.cmake'), 'utf8');
+            for (const [, target] of driver.matchAll(/^nxvm_static_check\((verify-[\w-]+) \w+\)$/gm)) {
+                if (next.has(target)) throw new Error('Duplicate aggregate check ' + target);
+                next.add(target);
+            }
+        }
         queue = [...next].filter(name => !visited.has(name));
     }
     const names = [...actions.keys()].sort();
@@ -108,7 +117,7 @@ function inspect(command) {
 }
 
 function inventory(forPair = false) {
-    const a = graph('x64'), b = graph('x86');
+    const a = graph('x64', forPair), b = graph('x86', forPair);
     const rows = [], counts = {}, files = new Map();
     for (const name of [...new Set([...a.keys(), ...b.keys()])].sort()) {
         const left = a.get(name), right = b.get(name);
@@ -118,8 +127,9 @@ function inventory(forPair = false) {
         else if (!left.command || !right.command) row.group = 'unknown-command';
         else if (left.command !== right.command) row.group = 'different-command';
         else if (left.dependent || right.dependent) row.group = 'dependent';
+        else if (row.target === 'verify-static-source-checks') row.group = 'static-batch';
         else Object.assign(row, inspect(left.command));
-        if (forPair && row.group === 'literal-review') row.command = left.command;
+        if (forPair && ['literal-review', 'static-batch'].includes(row.group)) row.command = left.command;
         for (const input of row.inputs || []) {
             if (!files.has(input)) files.set(input, digest(fs.readFileSync(path.join(root, input))));
         }

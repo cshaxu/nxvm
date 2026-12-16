@@ -558,3 +558,57 @@ No new timeout, gate waiver, build graph change, frozen edit, shared
 fixture change or application release. A fresh full-matrix comparison
 requires two completed runs with controlled inputs and exclusive
 ownership. The active release run does not provide such a comparison.
+
+## Default static aggregation (M5 Td S189 P11)
+
+The owner requested default integration and measurement after P10.
+When the dependency DAG is enabled, the normal
+`verify-current-specialized-gates` target now depends on
+`verify-static-source-checks` once per tree. The next normal CMake
+regeneration picks this up. No extra command or opt-in is needed.
+The same roster registers the 27 individual targets and runs their
+scripts in separate scopes. Keep an individual target for diagnosis.
+Do not add it as another aggregate dependency. New members must be
+source-only, with no child operations, side effects, generated inputs
+or working-directory assumptions. Renew the P9 review and pins if
+the roster or driver changes.
+
+The graph inventory shows actual aggregate actions. Paired diagnostics
+also inspect the underlying independent commands. A partially regenerated
+pair is rejected. Each default tree deliberately executes its own batch.
+There is no persistent cache or cross-width release substitution.
+
+### Verification on 2026-12-15
+
+The isolated td-s189-p11 copy used P10 at 72b7b9377, the eight tracked
+INIs, Release Ninja with the two local GCC toolchains, WHP on x64 only
+and the dependency DAG enabled. The first configuration lacked the
+INI files. Adding the tracked inputs allowed both configurations.
+For each width the default aggregate went from 84 direct dependencies
+to 58. Replacing the new action with the 27 independent commands
+reproduced the complete original sorted set of script commands.
+CTest discovery before and after matched exactly (797 x64, 778 x86).
+A missing board deadline binding failed both the batch and the
+individual target with the same diagnostic. Restored the fixture.
+Paired tests covered both graph layouts and mixed-version rejection.
+
+On the regenerated graphs use Ninja with one job, x64 then x86.
+Compare the 27 individual targets with the new batch. Check all 27
+success markers against the original graph and verify batch order.
+Times include Ninja startup and both widths in seconds.
+
+| Order | Individual | Default batch |
+| --- | ---: | ---: |
+| Warmup, individual first | 23.226 | 1.895 |
+| Batch first | 21.708 | 1.847 |
+| Individual first | 20.896 | 2.156 |
+| Batch first | 20.693 | 2.448 |
+| Median | 20.896 | 2.156 |
+
+The median fell 89.7% for these static checks. Full CTest execution
+was not repeated in the release owner's trees. The earlier completed
+S13 and S4 matrices took 1,551 and 1,587 summed step seconds. Both
+precede default integration. S4 adds the mapping test in standalone
+WHP and aggregate integration. The previous partial S4 receipt is
+superseded by the complete replay. Neither sum measures this edit.
+No product, frozen tree, release input or test registration changed.

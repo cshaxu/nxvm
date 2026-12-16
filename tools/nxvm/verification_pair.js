@@ -20,6 +20,9 @@ function plan(snapshot, cmake) {
     if (sha(JSON.stringify(signature)) !== '137ac54ab272a0a2352c0c175e56b1c345ea3bd0969968e171177a5b7c09f77d')
         throw new Error('Static cohort changed. Review scripts and run individual gates.');
     const base = root.replaceAll('\\', '/');
+    const batch = snapshot.rows.find(r => r.target === 'verify-static-source-checks');
+    if (batch && (batch.group !== 'static-batch' || batch.command !== cmake + ' -P ' + base + '/' + driver))
+        throw new Error('Unexpected CMake batch command or mixed graph versions');
     for (const row of rows) {
         if (row.command !== cmake + ' -DPROJECT_SOURCE_DIR:PATH=' + base + ' -P ' + base + '/' + row.file)
             throw new Error('Unexpected CMake or arguments for ' + row.target);
@@ -48,7 +51,7 @@ function run(report) {
     const cmake = execFileSync('where.exe', ['cmake.exe'], { encoding: 'utf8' }).split(/\r?\n/)[0];
     const files = new Map(graphs.map(file => [file, hash(path.join(root, file))]));
     files.set(cmake, hash(cmake));
-    files.set(driver, '2092eda2297adba1fdc124bb50798b4be162b4b16d5986c2cfb742789b76c4e2');
+    files.set(driver, 'c1e6a69914100c9afa9b000a293fba4cf3154caffb94bf16b5632c678690598e');
     const snapshot = inventory(true);
     const rows = plan(snapshot, cmake);
     for (const row of rows) files.set(row.file, row.scriptSha256);
