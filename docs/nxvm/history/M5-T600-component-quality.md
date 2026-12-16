@@ -99,3 +99,7 @@ clean before recording acceptance. No later batch authorized.
 Review all 59 MyPC110 production and test files, including chipset configuration, power controls, media and POST ownership.
 Shared test/x86-nxvm stopped session fixture and manifest. NXVM MyPC110 production, test and three assets. No Shared production changes.
 Large Windows MyPC110 x86 and x64 unit and owner checks, x64 integration, fresh and lifecycle desktop runs for Soft and WHP. Compare x64 O3 untrained config owner with identical libraries, 8192000 writes, 2048 warmups, five alternating pairs each for unrelated and unchanged selections. Check checksum and pending state, 120 s per child. Investigate above five percent beyond spread.
+
+## S6 implementation
+
+[Review](../etc/evidence/t600-s6.md) and [receipts](../etc/evidence/t600-s6.json). P1 Shared Machine test support. P2 NXVM PC110 register side effects, firmware and test boundaries, all three releases.

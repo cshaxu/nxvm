@@ -453,13 +453,13 @@ static int mypc110_check_master_geometry(const x86_nxvm_machine_assets *assets)
             LIB_STATUS_OK) failed = 3;
     if (!failed && (x86_nxvm_machine_get_information(machine, &information) !=
             LIB_STATUS_OK || information.fixed_disk_cylinders != 123u)) failed = 4;
-    x86_nxvm_machine_destroy(machine);
+    if (x86_nxvm_machine_destroy(machine) != LIB_STATUS_OK && !failed) failed = 8;
     machine = LIB_NULL;
     if (!failed && mypc110_machine_construction_create(&short_image, assets,
             &construction) != LIB_STATUS_OK) failed = 5;
     if (!failed && x86_nxvm_machine_create(&short_image, &construction, &machine) !=
             LIB_STATUS_INVALID_ARGUMENT) failed = 6;
-    x86_nxvm_machine_destroy(machine);
+    if (x86_nxvm_machine_destroy(machine) != LIB_STATUS_OK && !failed) failed = 8;
     if (lib_c_remove(exact_path) != 0 && !failed) failed = 7;
     if (lib_c_remove(short_path) != 0 && !failed) failed = 7;
     return failed;
@@ -562,8 +562,7 @@ int main(int argc, char **argv)
                 return 1;
             }
         }
-        x86_nxvm_machine_destroy(machine);
-        return 0;
+        return x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK ? 0 : 1;
     }
     font[0] = 0x55u;
     font[MYPC110_FONT_BANK_BYTES] = 0xaau;
@@ -769,7 +768,7 @@ int main(int argc, char **argv)
             rtc_year != 0x24u) failed = 41;
     }
     if (!failed && !mypc110_test_product_routes(&driver, &construction)) failed = 74;
-    x86_nxvm_machine_destroy(machine);
+    if (x86_nxvm_machine_destroy(machine) != LIB_STATUS_OK && !failed) failed = 78;
     machine = LIB_NULL;
     if (!failed) {
         x86_nxvm_machine_assets recovered = assets;
@@ -789,7 +788,7 @@ int main(int argc, char **argv)
         if (!failed && (x86_nxvm_machine_capture_rtc(machine, rtc_snapshot,
                 sizeof(rtc_snapshot)) != LIB_STATUS_OK || rtc_snapshot[9u] != 0x24u))
             failed = 77;
-        x86_nxvm_machine_destroy(machine);
+        if (x86_nxvm_machine_destroy(machine) != LIB_STATUS_OK && !failed) failed = 78;
     }
     if (!save_for_restart && lib_c_remove(cmos_path) != 0 && !failed) failed = 63;
     if (!failed) failed = mypc110_check_master_geometry(&assets);

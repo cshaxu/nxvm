@@ -94,7 +94,10 @@ int main(void)
         inking.control = 0x38u;
         inking.pending = LIB_TRUE;
         x86_nxvm_board_pic_irq_source_assert(inking.irq);
-        failed |= x86_core_machine_bus_write(machine, 0x74u, 0x16u) != LIB_STATUS_OK ||
+        failed |= x86_core_machine_bus_write(machine, 0x74u, 0x17u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(machine, 0x76u, 0xe2u) != LIB_STATUS_OK ||
+            !inking.pending || !x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
+            x86_core_machine_bus_write(machine, 0x74u, 0x96u) != LIB_STATUS_OK ||
             x86_core_machine_bus_write(machine, 0x76u, 0xa1u) != LIB_STATUS_OK ||
             !inking.pending || !x86_nxvm_board_pic_irq_source_is_asserted(inking.irq) ||
             x86_core_machine_bus_write(machine, 0x76u, 0xe2u) != LIB_STATUS_OK ||

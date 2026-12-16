@@ -1,4 +1,5 @@
 #include "app-mypc110/product_binding_interface.h"
+#include "app-mypc110/product_context.h"
 #include "x86-nxvm/product/startup_interface.h"
 
 #define APP_PRODUCT_INI_NAME "mypc110.ini"

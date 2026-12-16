@@ -1,4 +1,5 @@
 #include "app-mypc110/product_binding_interface.h"
+#include "app-mypc110/product_context.h"
 #include "app-mypc110/pc110_cmos.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "x86-nxvm/product/startup_interface.h"
@@ -6,8 +7,6 @@
 #ifndef MYPC110_MACHINE_KEY
 #error "MyPC110 build must select one fixed machine key."
 #endif
-
-extern const x86_nxvm_machine_assets vm_app_firmware;
 
 static lib_status mypc110_prepare(const x86_nxvm_machine_config *config,
     const x86_nxvm_machine_assets *assets, x86_nxvm_machine_construction *out)

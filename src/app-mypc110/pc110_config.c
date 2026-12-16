@@ -179,6 +179,89 @@ static lib_status mypc110_config_read(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
+static void mypc110_write_cpu_power_mode(mypc110_firmware *firmware,
+    lib_u8 access_bytes, lib_u16 value)
+{
+    if ((firmware->cpu_power_mode & 1u) == 0u) {
+        if (firmware->cpu_unlock_step == 1u && access_bytes == 1u &&
+            (value & 0x80u) != 0u) {
+            firmware->cpu_unlock_step = 2u;
+        } else {
+            if (firmware->cpu_unlock_step == 2u && access_bytes == 2u &&
+                (value & 0x8000u) == 0u)
+                firmware->cpu_power_mode = (lib_u16)(value | 1u);
+            firmware->cpu_unlock_step = 0u;
+        }
+    } else if (access_bytes == 1u) {
+        firmware->cpu_power_mode = (lib_u16)(
+            (firmware->cpu_power_mode & 0xff00u) | (value & 0xfeu) | 1u);
+    } else if (access_bytes == 2u) {
+        firmware->cpu_power_mode = (lib_u16)(value | 1u);
+    }
+    if (access_bytes == 2u && (value & 0x0100u) != 0u) {
+        /* CPU configuration lock is independent of Block 2's protocol. */
+        firmware->cpu_power_mode &= (lib_u16)~1u;
+        firmware->cpu_unlock_step = 0u;
+    }
+}
+
+static void mypc110_eced_decode_change(mypc110_firmware *firmware,
+    lib_u8 index, lib_u8 changed)
+{
+    lib_u32 start = 0u;
+    lib_size bytes = 0u;
+
+    if (index == 0x07u && (changed & 0x08u) != 0u) {
+        start = MYPC110_VIDEO_PHYSICAL_START;
+        bytes = MYPC110_FIRMWARE_BYTES;
+    } else if (index == 0x0cu && (changed & 0x30u) != 0u) {
+        start = 0xe0000u;
+        bytes = 0x20000u;
+    } else if ((index >= 0x0fu && index <= 0x12u) ||
+        (index >= 0x15u && index <= 0x18u &&
+            (changed & 0xaau) != 0u)) {
+        start = MYPC110_VIDEO_PHYSICAL_START +
+            ((index - (index <= 0x12u ? 0x0fu : 0x15u)) << 16u);
+        bytes = 0x10000u;
+    }
+    if (bytes != 0u)
+        x86_core_machine_signal_memory_decode_change(firmware->machine, start, bytes);
+}
+
+/* SCAMP and EC/ED replace the selected byte. Block 2 has lock and SMI side effects. */
+static lib_status mypc110_write_configuration_data(mypc110_firmware *firmware,
+    x86_vl82c420_bank bank, lib_u8 value)
+{
+    x86_vl82c420 *chip = firmware->configuration_chip;
+    lib_u8 index, before;
+    lib_status status;
+
+    if (bank == X86_VL82C420_BANK_BLOCK2) {
+        /* Ignore only a locked chipset write, not a processor input failure. */
+        status = x86_vl82c420_write_selected(chip, bank, value);
+        if (status == LIB_STATUS_INVALID_STATE) return LIB_STATUS_OK;
+        if (status != LIB_STATUS_OK) return status;
+        status = x86_core_machine_set_smi(firmware->machine, x86_vl82c420_smi_asserted(chip));
+        if (status != LIB_STATUS_OK) return status;
+        return x86_core_machine_set_stop_clock(firmware->machine,
+            x86_vl82c420_suspend_refresh_enabled(chip));
+    }
+
+    status = x86_vl82c420_selected_index(chip, bank, &index);
+    if (status != LIB_STATUS_OK) return status;
+    if (bank == X86_VL82C420_BANK_SCAMP && (index != 0x16u || firmware->inking == LIB_NULL))
+        return x86_vl82c420_write_selected(chip, bank, value);
+    status = x86_vl82c420_read_register(chip, bank, index, &before);
+    if (status != LIB_STATUS_OK || before == value) return status;
+    status = x86_vl82c420_write_selected(chip, bank, value);
+    if (status != LIB_STATUS_OK) return status;
+    if (bank == X86_VL82C420_BANK_ECED)
+        mypc110_eced_decode_change(firmware, index, before ^ value);
+    else
+        mypc110_inking_reset(firmware->inking);
+    return LIB_STATUS_OK;
+}
+
 static lib_status mypc110_config_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
@@ -229,27 +312,7 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
         return LIB_STATUS_OK;
     }
     if (port == MYPC110_CPU_POWER_MODE_PORT) {
-        if ((firmware->cpu_power_mode & 1u) == 0u) {
-            if (firmware->cpu_unlock_step == 1u && access_bytes == 1u &&
-                (value & 0x80u) != 0u) {
-                firmware->cpu_unlock_step = 2u;
-            } else {
-                if (firmware->cpu_unlock_step == 2u && access_bytes == 2u &&
-                    (value & 0x8000u) == 0u)
-                    firmware->cpu_power_mode = (lib_u16)(value | 1u);
-                firmware->cpu_unlock_step = 0u;
-            }
-        } else if (access_bytes == 1u) {
-            firmware->cpu_power_mode = (lib_u16)(
-                (firmware->cpu_power_mode & 0xff00u) | (value & 0xfeu) | 1u);
-        } else if (access_bytes == 2u) {
-            firmware->cpu_power_mode = (lib_u16)(value | 1u);
-        }
-        if (access_bytes == 2u && (value & 0x0100u) != 0u) {
-            /* CPU configuration lock is independent of Block 2's protocol. */
-            firmware->cpu_power_mode &= (lib_u16)~1u;
-            firmware->cpu_unlock_step = 0u;
-        }
+        mypc110_write_cpu_power_mode(firmware, access_bytes, (lib_u16)value);
         return LIB_STATUS_OK;
     }
     /* L2 compatibility strobes. The unchanged BIOS accesses EC/ED after F9;
@@ -275,63 +338,7 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
     } else if (port == MYPC110_SCAMP_DATA_PORT) bank = X86_VL82C420_BANK_SCAMP;
     else if (port == MYPC110_ECED_DATA_PORT) bank = X86_VL82C420_BANK_ECED;
     else return LIB_STATUS_UNSUPPORTED;
-    {
-        lib_u8 inking_before = 0u;
-        lib_u8 cache_index = 0u, cache_before = 0u;
-        if (bank == X86_VL82C420_BANK_ECED) {
-            lib_status status = x86_vl82c420_selected_index(chip, bank, &cache_index);
-            if (status != LIB_STATUS_OK) return status;
-            status = x86_vl82c420_read_selected(chip, bank, &cache_before);
-            if (status != LIB_STATUS_OK) return status;
-        }
-        if (bank == X86_VL82C420_BANK_SCAMP && firmware->inking != LIB_NULL) {
-            lib_status status = x86_vl82c420_read_register(chip, bank, 0x16u,
-                &inking_before);
-            if (status != LIB_STATUS_OK) return status;
-        }
-        lib_status status = x86_vl82c420_write_selected(chip, bank,
-            (lib_u8)value);
-
-        if (status == LIB_STATUS_OK && bank == X86_VL82C420_BANK_ECED &&
-            cache_before != (lib_u8)value) {
-            lib_u32 start = 0u;
-            lib_size bytes = 0u;
-            if (cache_index == 0x07u && ((cache_before ^ value) & 0x08u) != 0u) {
-                start = MYPC110_VIDEO_PHYSICAL_START;
-                bytes = MYPC110_FIRMWARE_BYTES;
-            } else if (cache_index == 0x0cu &&
-                ((cache_before ^ value) & 0x30u) != 0u) {
-                start = 0xe0000u;
-                bytes = 0x20000u;
-            } else if ((cache_index >= 0x0fu && cache_index <= 0x12u) ||
-                (cache_index >= 0x15u && cache_index <= 0x18u &&
-                    ((cache_before ^ value) & 0xaau) != 0u)) {
-                start = MYPC110_VIDEO_PHYSICAL_START +
-                    ((cache_index - (cache_index <= 0x12u ? 0x0fu : 0x15u)) << 16u);
-                bytes = 0x10000u;
-            }
-            if (bytes != 0u)
-                x86_core_machine_signal_memory_decode_change(firmware->machine, start, bytes);
-        }
-
-        if (status == LIB_STATUS_OK && bank == X86_VL82C420_BANK_SCAMP &&
-            firmware->inking != LIB_NULL) {
-            lib_u8 inking_after;
-            status = x86_vl82c420_read_register(chip, bank, 0x16u, &inking_after);
-            if (status == LIB_STATUS_OK && inking_before != inking_after)
-                mypc110_inking_reset(firmware->inking);
-        }
-
-        if (bank != X86_VL82C420_BANK_BLOCK2) return status;
-        /* Only a locked chipset write is ignored. A processor input
-         * rejected after a successful write remains an error. */
-        if (status == LIB_STATUS_INVALID_STATE) return LIB_STATUS_OK;
-        if (status != LIB_STATUS_OK) return status;
-        status = x86_core_machine_set_smi(firmware->machine, x86_vl82c420_smi_asserted(chip));
-        if (status != LIB_STATUS_OK) return status;
-        return x86_core_machine_set_stop_clock(firmware->machine,
-            x86_vl82c420_suspend_refresh_enabled(chip));
-    }
+    return mypc110_write_configuration_data(firmware, bank, (lib_u8)value);
 }
 
 lib_status mypc110_firmware_set_resume_button(mypc110_firmware *firmware,

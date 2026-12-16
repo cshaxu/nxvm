@@ -1,0 +1,665 @@
+{
+  "releases": [
+    {
+      "path": "assets/mypc110/mypc110_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "2d1f3e0a097d8e7b0111a57743d108544c002cb27ff20b03ac38db13c703f9ae",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "d0fb748dd624a92cac97ba8b95b40df0fbd7bd59a7888634fb86d370bcbb6d8c",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "fe19b8ed68cfe4bf1af273cdb35a8bb842e9697436268509fd34da33e359f806",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "other",
+      "side": "old",
+      "i": 0,
+      "ms": 103.8478,
+      "cpu": 109.375,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "new",
+      "i": 0,
+      "ms": 71.7724,
+      "cpu": 78.125,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "new",
+      "i": 1,
+      "ms": 79.5146,
+      "cpu": 93.75,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "old",
+      "i": 1,
+      "ms": 100.0074,
+      "cpu": 93.75,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "old",
+      "i": 2,
+      "ms": 105.5944,
+      "cpu": 109.375,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "new",
+      "i": 2,
+      "ms": 73.2304,
+      "cpu": 78.125,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "new",
+      "i": 3,
+      "ms": 74.3973,
+      "cpu": 78.125,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "old",
+      "i": 3,
+      "ms": 104.6428,
+      "cpu": 109.375,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "old",
+      "i": 4,
+      "ms": 91.3734,
+      "cpu": 93.75,
+      "total": 1044480000
+    },
+    {
+      "variant": "other",
+      "side": "new",
+      "i": 4,
+      "ms": 70.8919,
+      "cpu": 78.125,
+      "total": 1044480000
+    },
+    {
+      "variant": "same",
+      "side": "old",
+      "i": 0,
+      "ms": 104.9292,
+      "cpu": 93.75,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "new",
+      "i": 0,
+      "ms": 63.3075,
+      "cpu": 62.5,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "new",
+      "i": 1,
+      "ms": 61.8178,
+      "cpu": 62.5,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "old",
+      "i": 1,
+      "ms": 100.8883,
+      "cpu": 78.125,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "old",
+      "i": 2,
+      "ms": 94.5914,
+      "cpu": 93.75,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "new",
+      "i": 2,
+      "ms": 64.9068,
+      "cpu": 62.5,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "new",
+      "i": 3,
+      "ms": 59.691,
+      "cpu": 46.875,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "old",
+      "i": 3,
+      "ms": 104.3825,
+      "cpu": 109.375,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "old",
+      "i": 4,
+      "ms": 91.93,
+      "cpu": 93.75,
+      "total": 1318912000
+    },
+    {
+      "variant": "same",
+      "side": "new",
+      "i": 4,
+      "ms": 58.0377,
+      "cpu": 62.5,
+      "total": 1318912000
+    }
+  ],
+  "suites": {
+    "x64-contract": {
+      "count": 1,
+      "unique_sha256": "00f31531bb15a451e2b5707f52d5ad820959a9bccf67653d2c42bd71ea1640dd",
+      "slowest_seconds": [
+        [
+          "x86-core-soft.links/x86-core-soft-machine-contract",
+          0.40501
+        ]
+      ]
+    },
+    "x64-fixtures": {
+      "count": 5,
+      "unique_sha256": "3248d7d45e9c65a5a7b62358aada4028cb384d402e5098d1c25e0aaaf60656ca",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.test-route-partition",
+          8.09789
+        ],
+        [
+          "x86-nxvm.test-types-boundary",
+          3.34876
+        ],
+        [
+          "x86-nxvm.test-ownership",
+          1.24804
+        ]
+      ]
+    },
+    "x64-integration": {
+      "count": 12,
+      "unique_sha256": "46379446d69c9352fb5075831efbd7ec603d6ce7056e4001aeddbc14b31c2b8a",
+      "slowest_seconds": [
+        [
+          "mypc110.integration/real-firmware-resume-boot-handoff",
+          28.5555
+        ],
+        [
+          "mypc110.integration/real-firmware-cold-boot-handoff",
+          24.3014
+        ],
+        [
+          "mypc110.integration/real-firmware-fdc-reset",
+          11.9314
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 10,
+      "unique_sha256": "a3afb0088bbdc534c237de941cbb6e4846e5139789b8b891afb7d9fe9be1db03",
+      "slowest_seconds": [
+        [
+          "mypc110.unit/font-rom",
+          1.60989
+        ],
+        [
+          "mypc110.unit/pcic",
+          1.39356
+        ],
+        [
+          "mypc110.unit/ec-mailbox",
+          1.33546
+        ]
+      ]
+    },
+    "x86-contract": {
+      "count": 1,
+      "unique_sha256": "00f31531bb15a451e2b5707f52d5ad820959a9bccf67653d2c42bd71ea1640dd",
+      "slowest_seconds": [
+        [
+          "x86-core-soft.links/x86-core-soft-machine-contract",
+          0.470897
+        ]
+      ]
+    },
+    "x86-fixtures": {
+      "count": 5,
+      "unique_sha256": "3248d7d45e9c65a5a7b62358aada4028cb384d402e5098d1c25e0aaaf60656ca",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.test-route-partition",
+          8.04857
+        ],
+        [
+          "x86-nxvm.test-types-boundary",
+          3.28375
+        ],
+        [
+          "x86-nxvm.test-ownership",
+          1.39309
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 10,
+      "unique_sha256": "a3afb0088bbdc534c237de941cbb6e4846e5139789b8b891afb7d9fe9be1db03",
+      "slowest_seconds": [
+        [
+          "mypc110.unit/ec-mailbox",
+          0.322303
+        ],
+        [
+          "mypc110.unit/machine-construction",
+          0.181166
+        ],
+        [
+          "mypc110.unit/config-route",
+          0.153402
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "x86-configure",
+      "sec": 9.963,
+      "status": 0,
+      "hash": "d38337dbcba47d8cb89eda81c942442683665775798e0e1448eaa65ca510724e"
+    },
+    {
+      "key": "x86-build",
+      "sec": 44.475,
+      "status": 0,
+      "hash": "fb4e07697a5dca2632ef702492415ca0c6df742dfedbe30467e143aa19670980"
+    },
+    {
+      "key": "x86-soft-graph",
+      "sec": 0.201,
+      "status": 0,
+      "hash": "d3e77b982a87dad073a6f15f3ad8acc8d1abb9230b5646824f3c5824febfdf62"
+    },
+    {
+      "key": "x86-imports",
+      "sec": 0.212,
+      "status": 0,
+      "hash": "135915f09823ad231cd7eacfa17a7fa7c817f17dc033731e5e8e3f6c37918bb9"
+    },
+    {
+      "key": "x86-contract-plan",
+      "sec": 0.533,
+      "status": 0,
+      "hash": "16291d7e6c16334d442a780ba081933c3f4ef254fd3d054b825d4efa71d0f461"
+    },
+    {
+      "key": "x86-contract",
+      "sec": 0.634,
+      "status": 0,
+      "hash": "b9ffbbef20975d2199065088b9db64f763d6b0276f6c335032162a28aa3b4ae9"
+    },
+    {
+      "key": "x86-stage",
+      "sec": 0.319,
+      "status": 0,
+      "hash": "9420eced7679ce8fa5c61559f7657bf3a0a2f0a8f7e7ce3b558447de32188f61"
+    },
+    {
+      "key": "x64-configure",
+      "sec": 9.323,
+      "status": 0,
+      "hash": "691c2814aa9a54f41ed63452a122043842455ac547c7a9bbce4ff831c89a365a"
+    },
+    {
+      "key": "x64-build",
+      "sec": 49.787,
+      "status": 0,
+      "hash": "5595482c9de424335c35679434e18d915d24e277e32e12807ffec7ec8eee67e7"
+    },
+    {
+      "key": "whp-links",
+      "sec": 0.639,
+      "status": 0,
+      "hash": "d01ebe393fb9de8ecd723ebc5b59481b9d2290de2594687c7373aa6bbea56cd8"
+    },
+    {
+      "key": "whp-stage",
+      "sec": 0.365,
+      "status": 0,
+      "hash": "5f58a323f62c67d76a4f85c203d84610c3e619b2b723e099e37bb0715697414d"
+    },
+    {
+      "key": "x64-soft-graph",
+      "sec": 0.177,
+      "status": 0,
+      "hash": "a7d0bcad0718451312d5c1099b61e10934b45f7686ac6048f7b97febf3a416fe"
+    },
+    {
+      "key": "x64-imports",
+      "sec": 0.126,
+      "status": 0,
+      "hash": "69b3fd5c02706be3ec5d7d69a057f48d6607d3794d91e14f805faa86e18a1073"
+    },
+    {
+      "key": "x64-contract-plan",
+      "sec": 0.705,
+      "status": 0,
+      "hash": "f9b4d4e60c67160eba13ad85586a28fb6ec9f13191d8fa65340dcb7d2dcbda3e"
+    },
+    {
+      "key": "x64-contract",
+      "sec": 0.573,
+      "status": 0,
+      "hash": "6c6869ecf18a4247561dae2eaa7ea40744fc6e877b883a002f73de14c92322ba"
+    },
+    {
+      "key": "x64-stage",
+      "sec": 0.412,
+      "status": 0,
+      "hash": "2f01f8e2930e4e512d2c985af1dce99095f45294bd97e5eca7aae437ee7934ad"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.145,
+      "status": 0,
+      "hash": "6faa69208bf6980bc2915d1be79f91664b25b49866dcf1f1e31f06b0e24e8855"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 0.76,
+      "status": 0,
+      "hash": "e1227928091ebd0b2c0e521ba8dcbc2d6c00e493d0360106d76c474ecb013e9b"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 0.152,
+      "status": 0,
+      "hash": "40743764c033c05c7b71c8e948c6a0e17353d37181e8146cbd33638a3894ee7a"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 3.837,
+      "status": 0,
+      "hash": "7307909a8c026aac3effcb935a9b608a035d1179e5aca3e53fd8cc49ea467567"
+    },
+    {
+      "key": "whp-publish",
+      "sec": 0.397,
+      "status": 0,
+      "hash": "74683e182b8d2d693be69746cea8597f2c7957cff19eaf3005b882c9b0476885"
+    },
+    {
+      "key": "x64-publish",
+      "sec": 0.375,
+      "status": 0,
+      "hash": "750db5cc9796977f97662251fbd6c8464abef5726c9a2a4a2b16b2aa36dd19c5"
+    },
+    {
+      "key": "x86-publish",
+      "sec": 0.305,
+      "status": 0,
+      "hash": "e96c1db623587142936b5a3f64247e00e7c8e01687e0d5562aa852ad4e6dbba7"
+    },
+    {
+      "key": "x64-integration-plan",
+      "sec": 0.143,
+      "status": 0,
+      "hash": "395202bd8eff15ca442b270b638ed22ae5ee92023de0f2b56f554cf875eb6a7b"
+    },
+    {
+      "key": "x64-integration",
+      "sec": 90.421,
+      "status": 0,
+      "hash": "56decc29a3e1ebdd1793e7088595883887af45a12e4813ee2b874355273b6c14"
+    },
+    {
+      "key": "x64-fixtures-plan",
+      "sec": 0.191,
+      "status": 0,
+      "hash": "95729bc51fed4960838f19bf9c342da37a6db0118b8cdd1eb0c8ae97997d2a5e"
+    },
+    {
+      "key": "x64-fixtures",
+      "sec": 14.542,
+      "status": 0,
+      "hash": "928fbc852f30983ff3680ab55b51206f638a4a2a0695a534e1866c0fd328af80"
+    },
+    {
+      "key": "x86-fixtures-plan",
+      "sec": 0.441,
+      "status": 0,
+      "hash": "905dd22f1b4b0f224a82a54e2b29a7b10fa046b16d0340a2597491aeedbcf388"
+    },
+    {
+      "key": "x86-fixtures",
+      "sec": 14.713,
+      "status": 0,
+      "hash": "ad92ee8c56e03ea2c88c69c36f07d2db2ebeeed23c0dda02445bf00e76915e6c"
+    },
+    {
+      "key": "dag",
+      "sec": 1.262,
+      "status": 0,
+      "hash": "4b982444fb4479d86e4a22db72ca9a671d2e9cd5af7dc5eb697a4a8dc6ffcc1d"
+    }
+  ],
+  "changedFunctions": {
+    "totals": {
+      "src/app-mypc110": {
+        "lines": [
+          89,
+          82
+        ],
+        "decisions": [
+          70,
+          64
+        ],
+        "peak": [
+          71,
+          31
+        ]
+      },
+      "test/app-mypc110": {
+        "lines": [
+          133,
+          140
+        ],
+        "decisions": [
+          1180,
+          1161
+        ],
+        "peak": [
+          646,
+          615
+        ]
+      },
+      "test/x86-nxvm": {
+        "lines": [
+          21,
+          1
+        ],
+        "decisions": [
+          0,
+          1
+        ],
+        "peak": [
+          0,
+          2
+        ]
+      }
+    },
+    "map": {
+      "src/app-mypc110/pc110_config.c#mypc110_config_write": [
+        71,
+        31
+      ],
+      "src/app-mypc110/pc110_config.c#mypc110_write_cpu_power_mode": [
+        null,
+        12
+      ],
+      "src/app-mypc110/pc110_config.c#mypc110_eced_decode_change": [
+        null,
+        12
+      ],
+      "src/app-mypc110/pc110_config.c#mypc110_write_configuration_data": [
+        null,
+        13
+      ],
+      "test/app-mypc110/integration/real_firmware_post_integration.c#mypc110_post_diagnostic_write_frame": [
+        14,
+        13
+      ],
+      "test/app-mypc110/integration/real_firmware_post_integration.c#mypc110_post_check_apm": [
+        30,
+        30
+      ],
+      "test/app-mypc110/integration/real_firmware_post_integration.c#main": [
+        646,
+        615
+      ],
+      "test/app-mypc110/unit/config_route_smoke.c#main": [
+        269,
+        273
+      ],
+      "test/app-mypc110/unit/machine_construction_smoke.c#mypc110_check_master_geometry": [
+        18,
+        22
+      ],
+      "test/app-mypc110/unit/machine_construction_smoke.c#main": [
+        163,
+        168
+      ],
+      "test/app-mypc110/unit/pc110_pcic_smoke.c#memory_card_smoke": [
+        47,
+        47
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_end_executor": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_copy_current": [
+        null,
+        2
+      ]
+    }
+  },
+  "native": [
+    {
+      "product": "mypc110",
+      "arch": "x64",
+      "backend": "software",
+      "exe": "d0fb748dd624a92cac97ba8b95b40df0fbd7bd59a7888634fb86d370bcbb6d8c",
+      "ms": 76681,
+      "cpu": 76234.375,
+      "sha": "c96397d698efa717f9797b1bce70fc52bb4a55145453bb31e62d15d15637b679",
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "68a22286",
+      "inputs": true,
+      "exit": true
+    },
+    {
+      "product": "mypc110",
+      "arch": "x64",
+      "backend": "software",
+      "exe": "d0fb748dd624a92cac97ba8b95b40df0fbd7bd59a7888634fb86d370bcbb6d8c",
+      "ms": 120900,
+      "cpu": 120234.375,
+      "sha": "68099d302ac8a471e28e2e0fbec928ff45b46c36d892a5b343dad5d5bfd5fa33",
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "68a22286",
+      "frames": 3,
+      "inputs": true,
+      "exit": true
+    },
+    {
+      "product": "mypc110",
+      "arch": "x64",
+      "backend": "WHP",
+      "exe": "2d1f3e0a097d8e7b0111a57743d108544c002cb27ff20b03ac38db13c703f9ae",
+      "ms": 49542,
+      "cpu": 49687.5,
+      "sha": "d42e787188eac6ff0528951832b05142bd0d8987e9537598c84cbe44d65484d0",
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "68a22286",
+      "inputs": true,
+      "exit": true
+    },
+    {
+      "product": "mypc110",
+      "arch": "x64",
+      "backend": "WHP",
+      "exe": "2d1f3e0a097d8e7b0111a57743d108544c002cb27ff20b03ac38db13c703f9ae",
+      "ms": 86738,
+      "cpu": 86750,
+      "sha": "c1dbef6fc964ba8c516a790afaf26e603375e8a3210a5f3e61d38239180984b5",
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "68a22286",
+      "frames": 3,
+      "inputs": true,
+      "exit": true
+    }
+  ]
+}

@@ -22,13 +22,9 @@ if(TARGET mypc110-real-firmware-dstn)
     set_tests_properties(mypc110.integration/dstn-firmware PROPERTIES LABELS "integration;mypc110" TIMEOUT 30)
 endif()
 
-add_executable(mypc110-audio-smoke unit/audio_smoke.c
-    "${CMAKE_SOURCE_DIR}/src/app-mypc110/pc110_audio.c"
-    "${CMAKE_SOURCE_DIR}/src/app-mypc110/pc110_opl2_synthesis.c")
-target_include_directories(mypc110-audio-smoke PRIVATE "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(mypc110-audio-smoke PRIVATE types)
+add_executable(mypc110-audio-smoke unit/audio_smoke.c)
+target_link_libraries(mypc110-audio-smoke PRIVATE mypc110-board)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_link_libraries(mypc110-audio-smoke PRIVATE m)
     target_compile_options(mypc110-audio-smoke PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
 endif()
 if(TARGET build-unit-tests)
@@ -241,7 +237,7 @@ if(TARGET mypc110-real-firmware-dstn)
     add_executable(mypc110-real-firmware-post-integration
         integration/real_firmware_post_integration.c)
     target_link_libraries(mypc110-real-firmware-post-integration PRIVATE
-        mypc110-board mypc110-real-firmware-dstn)
+        mypc110-board mypc110-real-firmware-dstn nxvm-test-session)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(mypc110-real-firmware-post-integration PRIVATE
             -UNDEBUG -Wall -Wextra -Wpedantic -Werror)

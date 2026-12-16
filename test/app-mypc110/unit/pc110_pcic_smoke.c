@@ -210,15 +210,13 @@ static int memory_card_smoke(x86_core_machine *machine, mypc110_pcic *pcic, lib_
     failed |= pcic->range_bytes != 0u ||
         x86_core_machine_memory_read(machine, 0xc0000u, &actual, 1u) != LIB_STATUS_OK ||
         actual != lower[0];
+done:
     failed |= mypc110_pcic_set_memory_card(pcic, 0u, LIB_NULL, LIB_NULL, LIB_FALSE) != LIB_STATUS_OK;
     failed |= mypc110_pcic_set_memory_card(pcic, 1u, LIB_NULL, LIB_NULL, LIB_FALSE) != LIB_STATUS_OK;
     failed |= pcic->range_bytes != 0u;
-done:
-    (void)mypc110_pcic_set_memory_card(pcic, 0u, LIB_NULL, LIB_NULL, LIB_FALSE);
-    (void)mypc110_pcic_set_memory_card(pcic, 1u, LIB_NULL, LIB_NULL, LIB_FALSE);
-    if (common != LIB_NULL) (void)lib_storage_medium_destroy(&common);
-    if (attribute != LIB_NULL) (void)lib_storage_medium_destroy(&attribute);
-    if (second != LIB_NULL) (void)lib_storage_medium_destroy(&second);
+    if (common != LIB_NULL) failed |= lib_storage_medium_destroy(&common) != LIB_STATUS_OK;
+    if (attribute != LIB_NULL) failed |= lib_storage_medium_destroy(&attribute) != LIB_STATUS_OK;
+    if (second != LIB_NULL) failed |= lib_storage_medium_destroy(&second) != LIB_STATUS_OK;
     return failed;
 }
 

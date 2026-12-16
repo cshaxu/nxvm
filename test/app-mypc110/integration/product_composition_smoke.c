@@ -1,5 +1,6 @@
 #include "x86-ibmpc/product/command_provider_interface.h"
 #include "app-mypc110/product_binding_interface.h"
+#include "app-mypc110/product_context.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "app-mypc110/pc110_audio.h"
 #include "lib/types/test.h"

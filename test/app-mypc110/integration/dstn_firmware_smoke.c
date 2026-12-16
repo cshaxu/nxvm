@@ -1,11 +1,10 @@
 #include "x86-nxvm/machine/input_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"
+#include "app-mypc110/product_binding_interface.h"
 #include "app-mypc110/pc110_font_interface.h"
 #include "app-mypc110/pc110_config_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
-
-extern const x86_nxvm_machine_assets vm_app_firmware;
 
 static lib_bool check_dstn_read_routes(void)
 {
