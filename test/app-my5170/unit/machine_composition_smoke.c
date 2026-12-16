@@ -3,7 +3,6 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
-#include "../../x86-nxvm/machine/support/media.h"
 #include "../../x86-nxvm/board-base/composition/composition_fixture.h"
 #include "../../x86-nxvm/board-base/board_binding_fixture.h"
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
@@ -12,26 +11,10 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "../../x86-nxvm/board-base/composition/bus_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "app-my5170/machine_config_interface.h"
 
 #include "../support/session_assets.h"
-
-static lib_status vm_test_create_5170_from_assets(const x86_nxvm_machine_config *config,
-    const x86_nxvm_machine_assets *assets, x86_nxvm_machine **out_session)
-{
-    x86_nxvm_machine_construction construction;
-    lib_status status;
-
-    if (config == LIB_NULL || assets == LIB_NULL || out_session == LIB_NULL) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    *out_session = LIB_NULL;
-    status = vm_profile_machine_plan_create_5170(config, assets, &construction);
-    if (status != LIB_STATUS_OK) return status;
-    return x86_nxvm_machine_create(config, &construction, out_session);
-}
 
 static lib_status vm_test_create_5170(const x86_nxvm_machine_config *config,
     x86_nxvm_machine **out_session)
@@ -88,8 +71,9 @@ static lib_i32 vm_model_339_selected_contract(void)
     }
     test_board_observe_constructor(LIB_NULL, LIB_NULL);
     failed |= constructor_count != 1u;
-    board = test_board_capture_composition(session->board);
-    failed |= (x86_nxvm_board_capture_display_snapshot(session->board,
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    board = test_board_capture_composition(view.board);
+    failed |= (x86_nxvm_board_capture_display_snapshot(view.board,
         &snapshot) != LIB_STATUS_OK || !snapshot.text_glyphs_present ||
         snapshot.text_glyphs['A' *
         X86_VIDEO_TEXT_GLYPH_ROWS] != 0x81u ||
@@ -104,43 +88,43 @@ static lib_i32 vm_model_339_selected_contract(void)
         transaction->external_cycle_timing.overlap_policy !=
             X86_CORE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED ||
         transaction->external_access_wait_windows[0].wait_ticks != 0u) ? 0x0002 : 0;
-    failed |= (x86_core_machine_bus_write(session->x86_core_machine, X86_NXVM_BOARD_PC_AT_PORT_B,
+    failed |= (x86_core_machine_bus_write(view.core, X86_NXVM_BOARD_PC_AT_PORT_B,
         0x02u) != LIB_STATUS_OK || x86_nxvm_board_get_speaker_observation(
-        session->board, &speaker) != LIB_STATUS_OK || !speaker.configured ||
+        view.board, &speaker) != LIB_STATUS_OK || !speaker.configured ||
         speaker.timer_gate || !speaker.data_enabled || speaker.output != speaker.timer_output) ? 0x0004 : 0;
-    failed |= (x86_core_machine_get_cpu_profile(session->x86_core_machine, &cpu_profile) !=
+    failed |= (x86_core_machine_get_cpu_profile(view.core, &cpu_profile) !=
         LIB_STATUS_OK || cpu_profile != X86_CORE_CPU_PROFILE_80286) ? 0x0008 : 0;
-    failed |= (test_board_kbc_aux_enabled(session->board) ||
-        !test_board_kbc_command_matches(session->board,
-            session->x86_core_machine, 0x20u,
+    failed |= (test_board_kbc_aux_enabled(view.board) ||
+        !test_board_kbc_command_matches(view.board,
+            view.core, 0x20u,
             0x20u, 0u)) ? 0x0010 : 0;
-    failed |= (!test_board_kbc_command_matches(session->board,
-            session->x86_core_machine, 0xd0u, 0xffu, 0x03u) ||
-        !test_x86_nxvm_a20_is_enabled(session->x86_core_machine)) ? 0x0011 : 0;
-    failed |= (x86_core_machine_get_memory_bytes(session->x86_core_machine, &memory_bytes) !=
+    failed |= (!test_board_kbc_command_matches(view.board,
+            view.core, 0xd0u, 0xffu, 0x03u) ||
+        !test_x86_nxvm_a20_is_enabled(view.core)) ? 0x0011 : 0;
+    failed |= (x86_core_machine_get_memory_bytes(view.core, &memory_bytes) !=
         LIB_STATUS_OK || memory_bytes != 512u * 1024u) ? 0x0020 : 0;
-    failed |= (x86_nxvm_board_get_planar_parity_observation(session->board,
+    failed |= (x86_nxvm_board_get_planar_parity_observation(view.board,
         &parity) != LIB_STATUS_OK || !parity.configured) ? 0x0040 : 0;
-    failed |= x86_core_machine_set_address_clear_mask(session->x86_core_machine, 0u) != LIB_STATUS_OK ? 0x0080 : 0;
-    failed |= (x86_core_machine_memory_query(session->x86_core_machine, 0x00100003u, 1u,
+    failed |= x86_core_machine_set_address_clear_mask(view.core, 0u) != LIB_STATUS_OK ? 0x0080 : 0;
+    failed |= (x86_core_machine_memory_query(view.core, 0x00100003u, 1u,
         X86_CORE_MACHINE_MEMORY_ACCESS_READ, &memory_route) != LIB_STATUS_OK ||
         memory_route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER) ? 0x0100 : 0;
-    failed |= (x86_core_machine_memory_read(session->x86_core_machine, 0x00100003u, &before,
+    failed |= (x86_core_machine_memory_read(view.core, 0x00100003u, &before,
         sizeof(before)) != LIB_STATUS_OK || before != 0xffu) ? 0x0200 : 0;
-    failed |= (x86_core_machine_memory_write(session->x86_core_machine, 0x00100003u,
+    failed |= (x86_core_machine_memory_write(view.core, 0x00100003u,
         &(lib_u8){0x5au}, sizeof(lib_u8)) != LIB_STATUS_OK) ? 0x0400 : 0;
-    failed |= (x86_core_machine_memory_read(session->x86_core_machine, 0x00100003u, &after,
+    failed |= (x86_core_machine_memory_read(view.core, 0x00100003u, &after,
         sizeof(after)) != LIB_STATUS_OK || after != 0xffu) ? 0x0800 : 0;
-    failed |= (x86_core_machine_memory_read(session->x86_core_machine, 0x000c0000u,
+    failed |= (x86_core_machine_memory_read(view.core, 0x000c0000u,
         &option_rom_probe, sizeof(option_rom_probe)) != LIB_STATUS_OK ||
         option_rom_probe != 0xffu) ? 0x0900 : 0;
-    failed |= (!test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x01f0u) ||
-        !test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x01f0u) ||
-        test_x86_nxvm_machine_fixture_read_bus(session->x86_core_machine, 0x03f1u) != 0x50u ||
+    failed |= (!test_x86_nxvm_port_accepts_read(view.core, 0x01f0u) ||
+        !test_x86_nxvm_port_accepts_write(view.core, 0x01f0u) ||
+        test_x86_nxvm_machine_fixture_read_bus(view.core, 0x03f1u) != 0x50u ||
         board.hdc.service.command_ticks != 16000u ||
         board.hdc.service.next_sector_ticks != 7840u) ? 0x1000 : 0;
-    failed |= test_board_pic_unmask_delay_matches(session->board, 120u);
-    x86_nxvm_machine_destroy(session);
+    failed |= test_board_pic_unmask_delay_matches(view.board, 120u);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 
@@ -159,22 +143,27 @@ static lib_i32 vm_model_339_floppy_contract(void)
     };
     x86_nxvm_machine *session = LIB_NULL;
     lib_i32 failed = vm_test_create_5170(&native, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || session->construction.floppy_kind != X86_NXVM_BOARD_FLOPPY_525_1200K ||
-        vm_test_fdd_info(session->floppy[0u]).geometry.cylinders != 80u || vm_test_fdd_info(session->floppy[0u]).geometry.heads != 2u ||
-        vm_test_fdd_info(session->floppy[0u]).geometry.sectors_per_track != 15u;
+        session == LIB_NULL ||
+        test_x86_nxvm_session_observe(session).construction->floppy_kind !=
+            X86_NXVM_BOARD_FLOPPY_525_1200K ||
+        !test_x86_nxvm_session_fdd_matches(session, 80u, 2u, 15u);
 
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
-    failed |= vm_test_create_5170(&compatible, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || session->construction.floppy_kind != X86_NXVM_BOARD_FLOPPY_525_1200K ||
-        session->construction.media_kind != X86_NXVM_BOARD_FLOPPY_525_360K ||
-        vm_test_fdd_info(session->floppy[0u]).geometry.cylinders != 40u || vm_test_fdd_info(session->floppy[0u]).geometry.heads != 2u ||
-        vm_test_fdd_info(session->floppy[0u]).geometry.sectors_per_track != 9u ||
-        test_board_capture_composition(session->board).drive_cylinders != 80u;
-    x86_nxvm_machine_destroy(session);
+    if (vm_test_create_5170(&compatible, &session) != LIB_STATUS_OK || session == LIB_NULL) {
+        failed = 1;
+    } else {
+        const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+
+        failed |= view.construction->floppy_kind != X86_NXVM_BOARD_FLOPPY_525_1200K ||
+            view.construction->media_kind != X86_NXVM_BOARD_FLOPPY_525_360K ||
+            !test_x86_nxvm_session_fdd_matches(session, 40u, 2u, 9u) ||
+            test_board_capture_composition(view.board).drive_cylinders != 80u;
+    }
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
     failed |= vm_test_create_5170(&rejected, &session) == LIB_STATUS_OK || session != LIB_NULL;
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 
@@ -210,16 +199,14 @@ static lib_i32 vm_model_339_refresh_polling_is_live(void)
     x86_nxvm_machine *session = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK || session == LIB_NULL ||
-        x86_core_machine_memory_write(session->x86_core_machine, 0x0500u, program,
-            sizeof(program)) != LIB_STATUS_OK) {
-        x86_nxvm_machine_destroy(session);
-        return 1;
-    }
-    failed = vm_model_339_prepare_refresh(session->x86_core_machine) != LIB_STATUS_OK ||
-        x86_core_machine_run(session->x86_core_machine, (x86_core_machine_run_budget) {1000u, 0u},
+    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    failed = x86_core_machine_memory_write(view.core, 0x0500u, program,
+        sizeof(program)) != LIB_STATUS_OK ||
+        vm_model_339_prepare_refresh(view.core) != LIB_STATUS_OK ||
+        x86_core_machine_run(view.core, (x86_core_machine_run_budget) {1000u, 0u},
         &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 
@@ -243,22 +230,20 @@ static lib_i32 vm_model_339_refresh_post_loop_is_calibrated(void)
     x86_nxvm_machine *session = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK || session == LIB_NULL ||
-        x86_core_machine_memory_write(session->x86_core_machine, 0x0500u, program,
-            sizeof(program)) != LIB_STATUS_OK) {
-        x86_nxvm_machine_destroy(session);
-        return 1;
-    }
-    failed = vm_model_339_prepare_refresh(session->x86_core_machine) != LIB_STATUS_OK ||
-        x86_core_machine_run(session->x86_core_machine,
+    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    failed = x86_core_machine_memory_write(view.core, 0x0500u, program,
+        sizeof(program)) != LIB_STATUS_OK ||
+        vm_model_339_prepare_refresh(view.core) != LIB_STATUS_OK ||
+        x86_core_machine_run(view.core,
         (x86_core_machine_run_budget) {200000u, 0u}, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-        x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+        x86_core_machine_debug_capture_cpu_snapshot(view.core,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK ||
         (cpu.ecx & 0xffffu) < 0xf600u;
     if (failed) lib_c_printf("MODEL339-REFRESH:CX=%04X:EIP=%04X:reason=%u\n",
         (unsigned int)(cpu.ecx & 0xffffu), (unsigned int)cpu.eip, result.reason);
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 
@@ -284,18 +269,16 @@ static lib_i32 vm_model_339_dma_page_word_io_is_converted(void)
     x86_nxvm_machine *session = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK || session == LIB_NULL ||
-        x86_core_machine_memory_write(session->x86_core_machine, 0x0500u, program,
-            sizeof(program)) != LIB_STATUS_OK) {
-        x86_nxvm_machine_destroy(session);
-        return 1;
-    }
-    failed = x86_core_machine_debug_patch_registers(session->x86_core_machine, &entry) !=
-        LIB_STATUS_OK || x86_core_machine_run(session->x86_core_machine, (x86_core_machine_run_budget) {64u, 0u},
+    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    failed = x86_core_machine_memory_write(view.core, 0x0500u, program,
+        sizeof(program)) != LIB_STATUS_OK ||
+        x86_core_machine_debug_patch_registers(view.core, &entry) !=
+        LIB_STATUS_OK || x86_core_machine_run(view.core, (x86_core_machine_run_budget) {64u, 0u},
         &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-        x86_core_machine_debug_read_register(session->x86_core_machine,
+        x86_core_machine_debug_read_register(view.core,
             X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK || (eax & 0xffffu) != 0x55aau;
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 
@@ -316,16 +299,16 @@ static lib_i32 vm_model_339_external_rom_route(void)
     even[0u] = 0x12u;
     odd[0u] = 0x34u;
     assets.video = (x86_nxvm_machine_asset_bytes) { video, sizeof(video) };
-    failed = vm_test_create_5170_from_assets(&config, &assets, &session) !=
-            LIB_STATUS_OK || session == LIB_NULL ||
-        session->construction.firmware_provider == LIB_NULL ||
-        x86_core_machine_memory_read(session->x86_core_machine, 0x000f0000u, observed,
+    if (vm_test_create_5170_from_assets(&config, &assets, &session) != LIB_STATUS_OK) return 1;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    failed = view.construction->firmware_provider == LIB_NULL ||
+        x86_core_machine_memory_read(view.core, 0x000f0000u, observed,
             sizeof(observed)) != LIB_STATUS_OK || observed[0u] != 0x12u ||
             observed[1u] != 0x34u ||
-        x86_core_machine_memory_read(session->x86_core_machine, 0x000c0000u, observed,
+        x86_core_machine_memory_read(view.core, 0x000c0000u, observed,
             sizeof(observed)) != LIB_STATUS_OK || observed[0u] != 0x55u ||
             observed[1u] != 0xaau;
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 

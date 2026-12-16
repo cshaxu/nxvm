@@ -1,0 +1,662 @@
+{
+  "releases": [
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "91b7e755ac98ad939b5d36d2b7d94a4332d4ca2b86e4682433bf51cd8ce16af3",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "fe3bebf66298197e257a267b34b3f6827ede8f6c16d6a9cc38e5175c20dad1c4",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 0,
+      "ms": 1034.6875,
+      "cpu": 1015.625,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 0,
+      "ms": 972.532,
+      "cpu": 937.5,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 1,
+      "ms": 1167.406,
+      "cpu": 1140.625,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 1,
+      "ms": 1136.9345,
+      "cpu": 1109.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 2,
+      "ms": 1112.4398,
+      "cpu": 1093.75,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 2,
+      "ms": 917.8305,
+      "cpu": 906.25,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 3,
+      "ms": 901.9556,
+      "cpu": 859.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 3,
+      "ms": 999.9443,
+      "cpu": 968.75,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 4,
+      "ms": 1034.1125,
+      "cpu": 1000,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 4,
+      "ms": 936.21,
+      "cpu": 937.5,
+      "total": 78787174400
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 0,
+      "ms": 1128.4808,
+      "cpu": 1093.75,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 0,
+      "ms": 1188.6332,
+      "cpu": 1187.5,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 1,
+      "ms": 1341.836,
+      "cpu": 1296.875,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 1,
+      "ms": 951.3062,
+      "cpu": 937.5,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 2,
+      "ms": 1153.86,
+      "cpu": 1140.625,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 2,
+      "ms": 981.3938,
+      "cpu": 968.75,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 3,
+      "ms": 1144.4684,
+      "cpu": 1109.375,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 3,
+      "ms": 961.4683,
+      "cpu": 921.875,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 4,
+      "ms": 989.3777,
+      "cpu": 984.375,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 4,
+      "ms": 1229.1844,
+      "cpu": 1140.625,
+      "total": 236227008512
+    }
+  ],
+  "suites": {
+    "x64-fixtures": {
+      "count": 5,
+      "unique_sha256": "3248d7d45e9c65a5a7b62358aada4028cb384d402e5098d1c25e0aaaf60656ca",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.test-route-partition",
+          6.22434
+        ],
+        [
+          "x86-nxvm.test-types-boundary",
+          2.5115
+        ],
+        [
+          "x86-nxvm.test-route-partition-negative",
+          1.02247
+        ]
+      ]
+    },
+    "x64-integration": {
+      "count": 5,
+      "unique_sha256": "f457cde3b63014aaeefb19812b0d1380204e6b10672457553eec333be9af47ad",
+      "slowest_seconds": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.ibm-5170-model-339-1200k.ini",
+          12.8397
+        ],
+        [
+          "integration.pc-product-ini-identity-smoke",
+          0.458752
+        ],
+        [
+          "integration.my5170-console-lifecycle-smoke",
+          0.418005
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 6,
+      "unique_sha256": "9c4cfc009c4c705d56f50739b331df019e354f77b3fb55b371c17e55cce4f62d",
+      "slowest_seconds": [
+        [
+          "unit.vm-ibm-5170-model-339-composition-smoke",
+          0.826071
+        ],
+        [
+          "unit.vm-ibm-5170-model-339-firmware-fdc-topology-smoke",
+          0.809931
+        ],
+        [
+          "unit.vm-ibm-5170-model-339-cga-topology-smoke",
+          0.598881
+        ]
+      ]
+    },
+    "x86-fixtures": {
+      "count": 5,
+      "unique_sha256": "3248d7d45e9c65a5a7b62358aada4028cb384d402e5098d1c25e0aaaf60656ca",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.test-route-partition",
+          7.61141
+        ],
+        [
+          "x86-nxvm.test-types-boundary",
+          2.53105
+        ],
+        [
+          "x86-nxvm.test-route-partition-negative",
+          1.02156
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 6,
+      "unique_sha256": "9c4cfc009c4c705d56f50739b331df019e354f77b3fb55b371c17e55cce4f62d",
+      "slowest_seconds": [
+        [
+          "unit.vm-ibm-5170-model-339-firmware-fdc-topology-smoke",
+          0.178692
+        ],
+        [
+          "unit.vm-ibm-5170-model-339-composition-smoke",
+          0.178488
+        ],
+        [
+          "unit.my5170-dma-deadline-smoke",
+          0.175516
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "x64-configure",
+      "sec": 8.775,
+      "status": 0,
+      "hash": "6f097c2e7069db1ffda2735e96c3fc6fe6318fa4ae8a26c0f5e203b8edebefa9"
+    },
+    {
+      "key": "x86-configure",
+      "sec": 9.77,
+      "status": 0,
+      "hash": "630941e9900477d3348d57a69525a0dc59858ba8e20e111924e66871c48ae5d9"
+    },
+    {
+      "key": "x64-build",
+      "sec": 40.732,
+      "status": 0,
+      "hash": "f1cb536241ce5572294b286054038b7b12b39a1bc569bf8588cd04d9a6aedd28"
+    },
+    {
+      "key": "x86-build",
+      "sec": 38.49,
+      "status": 0,
+      "hash": "1da84c8c79fa0006487c0bb3c8a6a808cfbbb420b076291a7f2b9a3e938ef8b0"
+    },
+    {
+      "key": "x64-publish",
+      "sec": 0.535,
+      "status": 0,
+      "hash": "769f6515e373b2da47c9a12790e57fa89fd244753661d2cfe6d02f7ac9d79513"
+    },
+    {
+      "key": "x86-publish",
+      "sec": 0.371,
+      "status": 0,
+      "hash": "22b6f6e35792594922460b842dd257b8c83d285f5808796752bfe7a44fc17f15"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 0.347,
+      "status": 0,
+      "hash": "655be1021184b2b1bd37fa5167de1e236c609296a1b97b00bfe6e7d66d9bca3d"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 1.61,
+      "status": 0,
+      "hash": "334ca39bdd4ecd4669c98d5a4cbe046908752c1f585c0e6855ed97831d7ed3d8"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.543,
+      "status": 0,
+      "hash": "9798c4fda61a1fbf36da6f4a91c439d40fd0b7cf38a9c9a953270accfa35797c"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 0.52,
+      "status": 0,
+      "hash": "71eaf1d4c51af86499aee0351afb725c3f798f6c597d7c19bbebc3966a4c135c"
+    },
+    {
+      "key": "x64-integration-plan",
+      "sec": 0.14,
+      "status": 0,
+      "hash": "7c82c93c9e6bfeaaee12710ca933663b043902cd355dd431fa70b7ebbdf768a3"
+    },
+    {
+      "key": "x64-integration",
+      "sec": 14.105,
+      "status": 0,
+      "hash": "1fd03b6cd088dcaf6ddd13f8db1a1ab45ff0e964e15f77afaa5acc329cb0a076"
+    },
+    {
+      "key": "x64-fixtures-plan",
+      "sec": 0.168,
+      "status": 0,
+      "hash": "df6f6ac925c40a155c8ba697580a14deccde95363b3aec4b4151476b2b2e1107"
+    },
+    {
+      "key": "x64-fixtures",
+      "sec": 11.451,
+      "status": 0,
+      "hash": "17612534f914cf36f55c72b8891c87028b6c3f1249e91a23b594fedea1f3099e"
+    },
+    {
+      "key": "x86-fixtures-plan",
+      "sec": 0.562,
+      "status": 0,
+      "hash": "19afe142e9142d6906a5f5391f6602357526efed17c186ff16f3c4b24b3a0dd9"
+    },
+    {
+      "key": "x86-fixtures",
+      "sec": 12.695,
+      "status": 0,
+      "hash": "b60ef90be80c74849e75463bc7024bb15e817dbc52b6bab005747ea46492a48a"
+    },
+    {
+      "key": "dag",
+      "sec": 0.267,
+      "status": 1,
+      "hash": "7856c17d65d867e4320a125ac1e306a0b0ccc21b62a23f05f88110c97cb330ca"
+    },
+    {
+      "key": "dag",
+      "sec": 0.907,
+      "status": 0,
+      "hash": "4b982444fb4479d86e4a22db72ca9a671d2e9cd5af7dc5eb697a4a8dc6ffcc1d"
+    }
+  ],
+  "pinned": [
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 0,
+      "ms": 967.4955,
+      "cpu": 968.75,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 0,
+      "ms": 883.3696,
+      "cpu": 828.125,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 1,
+      "ms": 899.5217,
+      "cpu": 859.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 1,
+      "ms": 957.9353,
+      "cpu": 906.25,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 2,
+      "ms": 1068.4271,
+      "cpu": 984.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 2,
+      "ms": 922.2792,
+      "cpu": 906.25,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 3,
+      "ms": 936.4114,
+      "cpu": 859.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 3,
+      "ms": 899.4405,
+      "cpu": 890.625,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 4,
+      "ms": 862.7528,
+      "cpu": 859.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 4,
+      "ms": 902.4262,
+      "cpu": 859.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 5,
+      "ms": 981.8182,
+      "cpu": 937.5,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 5,
+      "ms": 878.8388,
+      "cpu": 859.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 6,
+      "ms": 887.1613,
+      "cpu": 859.375,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 6,
+      "ms": 979.8577,
+      "cpu": 875,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 7,
+      "ms": 894.4815,
+      "cpu": 875,
+      "total": 78787174400
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 7,
+      "ms": 976.2671,
+      "cpu": 921.875,
+      "total": 78787174400
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 0,
+      "ms": 857.8432,
+      "cpu": 812.5,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 0,
+      "ms": 902.0228,
+      "cpu": 828.125,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 1,
+      "ms": 925.0594,
+      "cpu": 843.75,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 1,
+      "ms": 883.9288,
+      "cpu": 843.75,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 2,
+      "ms": 881.7534,
+      "cpu": 859.375,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 2,
+      "ms": 883.1372,
+      "cpu": 875,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 3,
+      "ms": 927.9171,
+      "cpu": 906.25,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 3,
+      "ms": 897.5343,
+      "cpu": 843.75,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 4,
+      "ms": 866.4379,
+      "cpu": 828.125,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 4,
+      "ms": 862.4213,
+      "cpu": 828.125,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 5,
+      "ms": 900.6193,
+      "cpu": 859.375,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 5,
+      "ms": 887.1185,
+      "cpu": 843.75,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 6,
+      "ms": 978.3799,
+      "cpu": 921.875,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 6,
+      "ms": 883.2593,
+      "cpu": 828.125,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 7,
+      "ms": 884.2432,
+      "cpu": 828.125,
+      "total": 236227008512
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 7,
+      "ms": 873.0694,
+      "cpu": 875,
+      "total": 236227008512
+    }
+  ]
+}

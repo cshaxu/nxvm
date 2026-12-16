@@ -4,8 +4,7 @@
 
 #include "../../x86-nxvm/board-base/composition/composition_fixture.h"
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "app-my5170/machine_config_interface.h"
 #include "../support/session_assets.h"
 
@@ -24,19 +23,20 @@ lib_i32 main(void)
         vm_test_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) goto done;
 
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
     route = x86_nxvm_board_at_route_find(profile->routes, profile->route_count,
         X86_NXVM_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
     if (route == LIB_NULL || route->irq != 6u ||
         route->dma_channel != 2u ||
-        !test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x03f2u) ||
-        !test_x86_nxvm_port_accepts_read(session->x86_core_machine, 0x03f4u) ||
-        !test_x86_nxvm_port_accepts_write(session->x86_core_machine, 0x03f5u)) goto done;
+        !test_x86_nxvm_port_accepts_write(view.core, 0x03f2u) ||
+        !test_x86_nxvm_port_accepts_read(view.core, 0x03f4u) ||
+        !test_x86_nxvm_port_accepts_write(view.core, 0x03f5u)) goto done;
     const test_board_composition_observation composition =
-        test_board_capture_composition(session->board);
+        test_board_capture_composition(view.board);
     failed = composition.fdc.irq != route->irq ||
         composition.fdc.dma_channel != route->dma_channel;
 done:
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
     lib_c_printf("MODEL339-FIRMWARE-FDC-TOPOLOGY:OK\n");
     return 0;

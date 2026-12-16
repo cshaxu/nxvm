@@ -111,9 +111,18 @@ target_link_libraries(vm-pcat-topology-smoke PRIVATE vm-profile-tests)
 add_executable(vm-pcat-composition-smoke
     test/app-nxvm/unit/nxvm_pcat_composition_smoke.c)
 target_link_libraries(vm-pcat-composition-smoke PRIVATE vm-profile-tests)
+add_library(nxvm-test-session STATIC
+    test/x86-nxvm/machine/support/session_checks.c
+    test/x86-nxvm/machine/support/session_plan.c)
+target_link_libraries(nxvm-test-session PUBLIC x86-nxvm-machine)
+if(MSVC)
+    target_compile_options(nxvm-test-session PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nxvm-test-session PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+endif()
 add_executable(vm-ibm-5170-model-339-composition-smoke
     test/app-my5170/unit/machine_composition_smoke.c)
-target_link_libraries(vm-ibm-5170-model-339-composition-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-ibm-5170-model-339-composition-smoke PRIVATE nxvm-test-session my5170-machine)
 add_executable(vm-model40-composition-smoke
     test/app-mydeskpro386/unit/vm_model40_composition_smoke.c)
 target_link_libraries(vm-model40-composition-smoke PRIVATE vm-profile-tests)
@@ -212,10 +221,10 @@ target_sources(my5170-clock-contract-smoke PRIVATE
     test/x86-nxvm/board-base/support/composition_fixture.c
     test/x86-nxvm/board-base/support/kbc_state_fixture.c
     test/x86-nxvm/board-at/support/state_fixture.c)
-target_link_libraries(my5170-clock-contract-smoke PRIVATE vm-profile-tests)
+target_link_libraries(my5170-clock-contract-smoke PRIVATE nxvm-test-session my5170-machine)
 add_executable(vm-ibm-5170-model-339-cga-topology-smoke
     test/app-my5170/unit/machine_video_topology_smoke.c)
-target_link_libraries(vm-ibm-5170-model-339-cga-topology-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-ibm-5170-model-339-cga-topology-smoke PRIVATE nxvm-test-session my5170-machine)
 target_sources(vm-ibm-5170-model-339-cga-topology-smoke PRIVATE
     test/x86-nxvm/board-base/composition/composition_fixture.c
     test/x86-nxvm/support/video_topology_fixture.c
@@ -229,7 +238,7 @@ target_sources(vm-default-ega-topology-smoke PRIVATE
     test/x86-nxvm/board-base/support/video_topology_fixture.c)
 add_executable(vm-ibm-5170-model-339-firmware-fdc-topology-smoke
     test/app-my5170/unit/machine_firmware_fdc_topology_smoke.c)
-target_link_libraries(vm-ibm-5170-model-339-firmware-fdc-topology-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-ibm-5170-model-339-firmware-fdc-topology-smoke PRIVATE nxvm-test-session my5170-machine)
 add_executable(vm-hdc-port-smoke test/app-nxvm/unit/nxvm_hdc_port_smoke.c)
 target_link_libraries(vm-hdc-port-smoke PRIVATE vm-profile-tests)
 add_executable(vm-hdc-hdd-boot-smoke
@@ -254,7 +263,7 @@ add_executable(my5170-console-lifecycle-smoke
 target_include_directories(my5170-console-lifecycle-smoke PRIVATE
     "${CMAKE_SOURCE_DIR}")
 target_link_libraries(my5170-console-lifecycle-smoke PRIVATE
-    vm-app vm-profile-tests)
+    types)
 if(WIN32)
     # Diagnostic observer only: a captured screen requires semantic review;
     # process survival must not become a passing CTest boot assertion.
@@ -287,7 +296,7 @@ add_executable(nxvm-default-dma-deadline-smoke
 target_link_libraries(nxvm-default-dma-deadline-smoke PRIVATE vm-profile-tests)
 add_executable(my5170-dma-deadline-smoke
     test/app-my5170/unit/machine_dma_deadline_smoke.c)
-target_link_libraries(my5170-dma-deadline-smoke PRIVATE vm-profile-tests)
+target_link_libraries(my5170-dma-deadline-smoke PRIVATE my5170-machine)
 add_executable(mydeskpro386-dma-deadline-smoke
     test/app-mydeskpro386/unit/model40_dma_deadline_smoke.c)
 target_link_libraries(mydeskpro386-dma-deadline-smoke PRIVATE vm-profile-tests)
@@ -307,7 +316,7 @@ target_link_libraries(nxvm-default-pc-at-plan-smoke PRIVATE vm-profile-tests)
 add_executable(my5170-plan-smoke
     test/app-my5170/unit/machine_plan_smoke.c)
 target_link_libraries(my5170-plan-smoke PRIVATE
-    vm-profile-tests x86-nxvm-board-base x86-core-machine)
+    my5170-machine)
 add_executable(mydeskpro386-plan-smoke
     test/app-mydeskpro386/unit/model40_plan_smoke.c)
 target_link_libraries(mydeskpro386-plan-smoke PRIVATE vm-profile-tests)

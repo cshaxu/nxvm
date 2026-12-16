@@ -1,4 +1,4 @@
-# My5170 owns its fixed composition; shared PC mechanisms stay in ibmpc.
+# My5170 owns its fixed composition; shared PC mechanisms stay in x86-nxvm.
 set(MY5170_MACHINE_SOURCES
     src/app-my5170/machine_config.c
     src/app-my5170/machine_plan.c)

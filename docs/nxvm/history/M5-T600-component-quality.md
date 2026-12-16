@@ -35,3 +35,7 @@ clean before recording acceptance. No later batch authorized.
 Audit all 17 My5170 source and test files. Unify AT memory materialization, validate 640 KiB CMOS and preserve real Setup and board checks.
 Shared test/x86-nxvm Machine fixture and manifest. NXVM owns src and test app-my5170, cmake/nxvm registration and My5170 pair. No new production API. No other build consumer of new fixture yet.
 GCC x64 O3 unprofiled plan construction, 512 and 1536 KiB, 128 warmups, discarded pair then five alternating pairs of 150000, 120 s per child. Check CMOS, topology and checksum. Investigate median regression above 5% outside baseline spread. Verify 640 separately. Large both Release widths and all My5170 units, x64 registered AT integrations, manifest, boundaries, strict links and deployed identity.
+
+## S2 implementation
+
+[My5170 seven gates and release checks](../etc/evidence/t600-s2.md).

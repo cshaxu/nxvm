@@ -1,6 +1,5 @@
 #include "app-my5170/machine_config_interface.h"
 
-static lib_i32 vm_profile_ibm_5170_memory_is_valid(lib_size memory_bytes);
 static lib_i32 vm_profile_ibm_5170_descriptor_validate(
     const x86_nxvm_board_pc_at_descriptor *descriptor);
 
@@ -112,73 +111,41 @@ vm_profile_ibm_5170_model_339_descriptor_get(void)
     return &ibm_5170_model_339_descriptor;
 }
 
-lib_status vm_profile_ibm_5170_values_create(lib_size memory_bytes,
-    x86_nxvm_board_contract_values *out_values)
-{
-    const x86_nxvm_board_pc_at_descriptor *descriptor =
-        vm_profile_ibm_5170_model_339_descriptor_get();
-    x86_nxvm_board_contract_values values = {0};
-    const x86_nxvm_board_contract_catalog catalog = { ibm_5170_contract_ids,
-        sizeof(ibm_5170_contract_ids) / sizeof(ibm_5170_contract_ids[0]) };
-
-    if (out_values == LIB_NULL || !vm_profile_ibm_5170_memory_is_valid(memory_bytes) ||
-        x86_nxvm_board_pc_at_values_create(descriptor, descriptor->cpu_profile,
-            descriptor->fpu_profile, &values) != LIB_STATUS_OK) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    if (memory_bytes != 0u) {
-        values.core.configuration.memory_bytes = memory_bytes;
-        values.allowed_session_options = VM_PROFILE_5170_SESSION_OPTION_MEMORY;
-    }
-    values.firmware_policy = X86_NXVM_BOARD_CONTRACT_FIRMWARE_POLICY_BUILTIN;
-    values.media_policy = X86_NXVM_BOARD_CONTRACT_MEDIA_POLICY_SESSION;
-    if (x86_nxvm_board_contract_validate(&values, &catalog, memory_bytes != 0u ?
-            VM_PROFILE_5170_SESSION_OPTION_MEMORY : 0u) != LIB_STATUS_OK) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    *out_values = values;
-    return LIB_STATUS_OK;
-}
-
-static lib_i32 vm_profile_ibm_5170_memory_is_valid(lib_size memory_bytes)
-{
-    if (memory_bytes == 0u || memory_bytes == 512u * 1024u ||
-        memory_bytes == 640u * 1024u) return 1;
-    return memory_bytes >= 1536u * 1024u && memory_bytes <= 3u * 1024u * 1024u &&
-        (memory_bytes - 1024u * 1024u) % (512u * 1024u) == 0u;
-}
-
 lib_status vm_profile_ibm_5170_plan_create_memory(lib_size memory_bytes,
     x86_nxvm_board_pc_at_plan_snapshot *out_profile)
 {
-    const x86_nxvm_board_pc_at_descriptor *source =
-        vm_profile_ibm_5170_model_339_descriptor_get();
-    x86_nxvm_board_pc_at_descriptor descriptor;
+    x86_nxvm_board_pc_at_descriptor descriptor = ibm_5170_model_339_descriptor;
+    x86_nxvm_board_contract_values values = {0};
+    const x86_nxvm_board_contract_catalog catalog = { ibm_5170_contract_ids,
+        sizeof(ibm_5170_contract_ids) / sizeof(ibm_5170_contract_ids[0]) };
+    lib_status status;
 
-    if (out_profile == LIB_NULL || !vm_profile_ibm_5170_memory_is_valid(memory_bytes)) {
-        return LIB_STATUS_INVALID_ARGUMENT;
+    if (out_profile == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (memory_bytes != 0u) {
+        descriptor.default_memory_bytes = memory_bytes;
+        descriptor.cmos.base_memory_kib = memory_bytes == 512u * 1024u ? 512u : 640u;
+        descriptor.unpopulated_extended_memory = memory_bytes <= 640u * 1024u;
     }
-    descriptor = *source;
-    if (memory_bytes != 0u) descriptor.default_memory_bytes = memory_bytes;
-    if (memory_bytes == 640u * 1024u || memory_bytes >= 1536u * 1024u) {
-        descriptor.cmos.base_memory_kib = 0x0280u;
-    }
-    if (memory_bytes >= 1536u * 1024u) {
-        descriptor.unpopulated_extended_memory = LIB_FALSE;
-    }
+    status = x86_nxvm_board_pc_at_values_create(&descriptor, descriptor.cpu_profile,
+        descriptor.fpu_profile, &values);
+    if (status != LIB_STATUS_OK) return status;
+    if (memory_bytes != 0u) values.allowed_session_options = VM_PROFILE_5170_SESSION_OPTION_MEMORY;
+    values.firmware_policy = X86_NXVM_BOARD_CONTRACT_FIRMWARE_POLICY_BUILTIN;
+    values.media_policy = X86_NXVM_BOARD_CONTRACT_MEDIA_POLICY_SESSION;
+    status = x86_nxvm_board_contract_validate(&values, &catalog,
+        memory_bytes != 0u ? VM_PROFILE_5170_SESSION_OPTION_MEMORY : 0u);
+    if (status != LIB_STATUS_OK) return status;
     lib_memory_set(out_profile, 0, sizeof(*out_profile));
-    if (vm_profile_ibm_5170_values_create(memory_bytes, &out_profile->values) !=
-        LIB_STATUS_OK) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
+    out_profile->values = values;
     return x86_nxvm_board_pc_at_snapshot_copy(out_profile, &descriptor, "pc-at-5170",
         descriptor.cmos.floppy_type);
 }
 
-lib_status vm_profile_ibm_5170_plan_create(
-    x86_nxvm_board_pc_at_plan_snapshot *out_profile)
+static lib_bool vm_profile_ibm_5170_memory_is_valid(lib_size bytes)
 {
-    return vm_profile_ibm_5170_plan_create_memory(0u, out_profile);
+    return bytes == 512u * 1024u || bytes == 640u * 1024u ||
+        (bytes >= 1536u * 1024u && bytes <= 3u * 1024u * 1024u &&
+            bytes % (512u * 1024u) == 0u);
 }
 
 static lib_i32 vm_profile_ibm_5170_descriptor_validate(
@@ -189,12 +156,9 @@ static lib_i32 vm_profile_ibm_5170_descriptor_validate(
     return descriptor->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL &&
         descriptor->time_axis.ticks_per_second == 8000000u &&
         vm_profile_ibm_5170_memory_is_valid(descriptor->default_memory_bytes) &&
-        ((descriptor->default_memory_bytes == 512u * 1024u &&
-            descriptor->unpopulated_extended_memory &&
-            descriptor->cmos.base_memory_kib == 0x0200u) ||
-            (descriptor->default_memory_bytes != 512u * 1024u &&
-                !descriptor->unpopulated_extended_memory &&
-                descriptor->cmos.base_memory_kib == 0x0280u)) &&
+        descriptor->unpopulated_extended_memory == (descriptor->default_memory_bytes <= 640u * 1024u) &&
+        descriptor->cmos.base_memory_kib ==
+            (descriptor->default_memory_bytes == 512u * 1024u ? 512u : 640u) &&
         descriptor->fdc_bounce_segment == 0x7000u &&
         descriptor->fdc_installed_mask == 0x01u &&
         descriptor->fdc_double_sided_mask == 0x01u &&

@@ -8,7 +8,7 @@ static lib_i32 ibm_5170_plan_is_complete(void)
     x86_nxvm_board_plan *plan = LIB_NULL;
     lib_status status;
 
-    if (vm_profile_ibm_5170_plan_create(&profile) != LIB_STATUS_OK ||
+    if (vm_profile_ibm_5170_plan_create_memory(0u, &profile) != LIB_STATUS_OK ||
         !x86_nxvm_board_pc_at_descriptor_is_valid(&profile.descriptor) ||
         profile.values.core.configuration.cpu_profile != X86_CORE_CPU_PROFILE_80286 ||
         profile.values.core.configuration.memory_bytes != 512u * 1024u ||
@@ -37,6 +37,12 @@ static lib_i32 ibm_5170_memory_options_stay_bounded(void)
     x86_nxvm_board_pc_at_plan_snapshot expanded;
     x86_nxvm_board_pc_at_plan_snapshot rejected;
 
+    if (vm_profile_ibm_5170_plan_create_memory(640u * 1024u, &expanded) != LIB_STATUS_OK ||
+        expanded.values.core.configuration.memory_bytes != 640u * 1024u ||
+        expanded.descriptor.cmos.base_memory_kib != 640u ||
+        !expanded.descriptor.unpopulated_extended_memory ||
+        expanded.topology.absent_memory_count == 0u ||
+        expanded.topology.absent_memory[0].physical_start != 0x00100000u) return 1;
     if (vm_profile_ibm_5170_plan_create_memory(1536u * 1024u, &expanded) !=
         LIB_STATUS_OK || expanded.values.core.configuration.memory_bytes !=
             1536u * 1024u || expanded.descriptor.default_memory_bytes !=
