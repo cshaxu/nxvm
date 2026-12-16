@@ -231,3 +231,12 @@ RunOS separately and the selected product probes. Preserve the S11
 capture and S12 resume exceptions in their original records.
 No Linux or manual desktop qualification claimed. T600 remains open.
 Stop here for the owner's review before either remaining batch.
+
+## S14 admission and implementation
+
+On 2026-12-16 the owner inserted Windows automation cleanup after S13.
+Move the former layer and final reviews forward by one to S15–S19.
+P1 aligns the NXVM vocabulary inventory with authorized launcher types.
+P2 owns the Shared CMD menu, cleanup tool and repository checks.
+See [scope, seven gates and timings](../etc/evidence/t600-s14.md).
+No product delivery or admission of the next batch.

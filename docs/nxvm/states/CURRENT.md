@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 is paused after S13. No S is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 has admitted S14 for Windows automation. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S13 closed through P5. Batch one delivered. Await owner review before admitting S14. |
-| Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
-| Objective | Review 488 production and test paths in x86-nxvm and reconcile vertical production, test, configuration, link and runtime ownership for batch one. |
-| Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
-| Reference Baseline | S13 entry 93c93f19f and the original directory inventory at 242e3b256. |
-| Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | Shared x86-nxvm and tests, My5170 test consumer and NXVM root checks and wiring. Refresh all Windows releases. |
+| Identifier Mode | M5 T600 S14 active. Batch one closed through S13 P5. |
+| Admission And Approval | Owner inserted S14 on 2026-12-16. Former S14–S18 move to S15–S19. Pause before S15. |
+| Objective | Audit Windows automation, simplify cleanup and enforce the approved tool order. |
+| Non-goals | No changes to products, eight frozen trees or unrelated work. Retain stable caches. |
+| Reference Baseline | 7f273f3bb after [batch one](../etc/evidence/t600-first-batch.md). |
+| Candidate Proposal | [Automation](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
+| Files And ABI Surface | Shared tools, repository checks and documentation. No product ABI. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Compare x64 pre-PGO chips, board and Machine with alternate pairs. Investigate over five percent outside spread. Check final graph for every provider and owner. |
-| Expected Markers | Stable guest results, all required cases pass, manifests, links, package boundaries and frozen hashes match. |
-| Asset Needs | Six PC pairs at 0600 or product naming, three WHP and two independent App pairs. Existing external media only, isolated probes. |
-| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s13, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
-| Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | [Entry and exit measurements](../etc/evidence/t600-first-batch.md), [vertical graph and review](../etc/evidence/t600-s13.md) and [19 releases and tests](../etc/evidence/t600-s13.json) delivered through 5b6993eea. No S14 or later admission. |
-| Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Chip resets, device deadlines, interrupt delivery, rollback, disk and input semantics, test fixture ownership and consumer checks. Pause after S13. |
+| Verification | Small per change and Large across affected tools. Repository x64 11 and x86 9, negative automation checks, cleanup safety, governance, LF and frozen identity. Reassess if release inputs change. |
+| Expected Markers | No prohibited scripts or command dependencies. Preview and refusal semantics intact. |
+| Asset Needs | None. Tooling only. |
+| Reporting Requirements | Entry and exit counts, decisions, diff, verification and limits. Coordinator owns build/t600-s14, 128 MiB, 15 minutes per suite, inspect after 120 seconds idle. Archive evidence then retire scratch. |
+| Stop Conditions | Product impact, frozen edits, unsafe deletion or ambiguous ownership. |
+| Exit Criteria | Verified Windows graphs, recorded evidence, clean published commits. |
+| Original Owner Request | Prefer CMD, CMake, Node then necessary native tools. Review sibling practice read-only. |
+| Similar-Issue Sweep | Automation files, tool entry points, generated build and test commands, native probes. |

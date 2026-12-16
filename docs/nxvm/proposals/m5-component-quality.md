@@ -64,6 +64,15 @@ Separate construction-time binding from runtime dependencies. Retain
 one state owner and one route per behavior. Resolve cycles, private access
 and unjustified outward edges before horizontal consolidation.
 
+### S14, Windows automation review
+
+The owner inserted this review after batch one. Apply the
+[tool order](../../rules/EXECUTION.md#command-and-automation-tools) to
+repository automation and generated commands. Remove redundant launches,
+check script policy, retain justified native probes and verify cleanup
+safety and both Windows build graphs. Keep product inputs unchanged.
+Resume the layer reviews only after separate admission.
+
 ### Batch two, outer to inner
 
 Each S owns one source layer. Migrate all callers and their tests in the
@@ -74,10 +83,10 @@ explicit justification. An independent App may skip layers.
 
 | S | Layer | Horizontal review and permitted extraction |
 | --- | --- | --- |
-| S14 | Nine Apps | Remove sibling imports and copied fixtures. Move common PC behavior to x86-nxvm. Preserve App identity and hardware facts. Keep non-PC Apps independent. |
-| S15 | PC family, x86-nxvm | Compare board variants, chip adapters, Machine and Product. Move shared board logic to board-base and neutral execution responsibilities to their Core owner. |
-| S16 | Execution backends, Soft and WHP | Compare dispatch, lifecycle, mapping, transfer completion and error paths. Share identical contracts and operations through Base. Keep native VP and software execution separate. |
-| S17 | Core Base | Reconcile peer modules, eliminate duplicate routing and redundant validation. Reuse existing inner public capabilities. No dependency on a backend or App. |
+| S15 | Nine Apps | Remove sibling imports and copied fixtures. Move common PC behavior to x86-nxvm. Preserve App identity and hardware facts. Keep non-PC Apps independent. |
+| S16 | PC family, x86-nxvm | Compare board variants, chip adapters, Machine and Product. Move shared board logic to board-base and neutral execution responsibilities to their Core owner. |
+| S17 | Execution backends, Soft and WHP | Compare dispatch, lifecycle, mapping, transfer completion and error paths. Share identical contracts and operations through Base. Keep native VP and software execution separate. |
+| S18 | Core Base | Reconcile peer modules, eliminate duplicate routing and redundant validation. Reuse existing inner public capabilities. No dependency on a backend or App. |
 
 Require concrete callers with the same semantics, lifetime and failure
 contract before extraction. No generic manager, second dispatch path,
@@ -88,7 +97,7 @@ backend selection through the composition root and the actual link graph.
 
 | S | Scope | Exit proof |
 | --- | --- | --- |
-| S18 | Whole repository within the frozen boundary | Reconcile all preceding rows against final source, tests, shared setup, root registration, CMake, tools, presets, manifests, documentation and release inputs. Repair remaining cross-component violations and recheck consumers. |
+| S19 | Whole repository within the frozen boundary | Reconcile all preceding rows against final source, tests, shared setup, root registration, CMake, tools, presets, manifests, documentation and release inputs. Repair remaining cross-component violations and recheck consumers. |
 
 Include test/setup, test/tools, root test helpers and product-specific
 tooling. Trace each shared mechanism once across the final graph, including
@@ -104,7 +113,7 @@ peak complexity under one counting method. Record actual size changes,
 removed and retained paths, correctness markers, timings and regressions.
 Preserve negative cases and real integration coverage. Reuse equivalent
 evidence once. Require Large across the final S impact at each S exit and
-the cumulative T union at S18. Reconcile supported Windows lanes with the
+the cumulative T union at S19. Reconcile supported Windows lanes with the
 [release matrix](../../rules/EXECUTION.md#required-release-variants),
 including the 19-file check for Shared production changes. Keep RunOS
 checks separate. Require final seven-gate judgments, graph and file
