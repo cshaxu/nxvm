@@ -15,8 +15,12 @@ lib_status __real_x86_core_executor_run(x86_core_executor *, lib_u32, x86_core_r
 lib_status __wrap_x86_core_executor_run(x86_core_executor *executor,
     lib_u32 budget, x86_core_run_result *result)
 {
-    lib_status status = __real_x86_core_executor_run(executor, budget, result);
-    if (status != LIB_STATUS_OK || result->reason == X86_CORE_EXIT_CANCELLED) return status;
+    /* The 500-tick split allows just 16 us on the host. Give native
+     * dispatch its own guard while replaying guest time below. */
+    lib_test_assert(budget > 0u);
+    lib_status status = __real_x86_core_executor_run(executor, 100000u, result);
+    if (status != LIB_STATUS_OK) return status;
+    lib_test_assert(result->reason != X86_CORE_EXIT_CANCELLED);
     const lib_u32 interval[] = {10u, delay, 100u, 100u, 10u, 20u};
     lib_test_assert(exits < 6u && result->repeated_input == (polling && exits >= 1u && exits <= 3u));
     result->service_ticks = interval[exits++];

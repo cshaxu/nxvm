@@ -447,6 +447,39 @@ static lib_status service_stop_clock(x86_core_machine *machine, lib_bool *waitin
         X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
 }
 
+/* Publish one interval. The caller accounts elapsed time and handles
+ * reset, stop and fault precedence for every source of the interval. */
+static lib_status service_slice(x86_core_machine *machine, lib_u64 remaining,
+    lib_bool *waiting)
+{
+    x86_core_cpu_execution_context *cpu = machine->executor_cpu_execution;
+    if (cpu->deferred_ticks && (cpu->reset_pending || cpu->stop_asserted ||
+            cpu->stop_polling || cpu->stop_granted))
+        return settle_poll(machine);
+    if (cpu->reset_pending) {
+        lib_status status = x86_core_machine_reset_processor(machine);
+        if (status != LIB_STATUS_OK) return status;
+    }
+
+    /* The next VP entry can issue I/O. Grant the bus to refresh and HOLD first. */
+    const lib_u64 refresh = x86_core_machine_refresh_budget(machine, remaining);
+    if (refresh != 0u)
+        return x86_core_machine_publish_elapsed_ticks(machine, refresh,
+            X86_CORE_MACHINE_TIME_PUBLICATION_DEADLINE);
+    if (machine->attachment.cpu_hold_asserted != LIB_NULL &&
+            machine->attachment.cpu_hold_asserted(machine->attachment.context))
+        return x86_core_machine_publish_elapsed_ticks(machine, 1u,
+            X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
+    if (cpu->stop_asserted || cpu->stop_polling || cpu->stop_granted)
+        return service_stop_clock(machine, waiting);
+
+    x86_core_run_result service;
+    lib_status status = service_once(machine, remaining, &service);
+    if (status == LIB_STATUS_OK)
+        *waiting = service.reason == X86_CORE_EXIT_HALT || service.reason == X86_CORE_EXIT_HALT_MASKED;
+    return status;
+}
+
 lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
     x86_core_machine_run_budget budget, x86_core_machine_run_result *result)
 {
@@ -458,45 +491,11 @@ lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
     lib_status status = LIB_STATUS_OK;
     machine->lifecycle = X86_CORE_MACHINE_RUNNING;
     while (result->ticks < budget.ticks && !stopped(machine)) {
-        x86_core_run_result service;
-        if (cpu->deferred_ticks && (cpu->reset_pending || cpu->stop_asserted ||
-                cpu->stop_polling || cpu->stop_granted)) {
-            status = settle_poll(machine);
-            result->ticks = machine->elapsed_ticks - start;
-            if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) break;
-            continue;
-        }
-        if (cpu->reset_pending) {
-            status = x86_core_machine_reset_processor(machine);
-            if (status != LIB_STATUS_OK) break;
-        }
-        /* A VP entry may perform I/O before the next exit. Honor bus
-         * ownership before entry, including refresh split across quanta. */
-        const lib_u64 refresh = x86_core_machine_refresh_budget(machine,
-            budget.ticks - result->ticks);
-        if (refresh != 0u || (machine->attachment.cpu_hold_asserted != LIB_NULL &&
-                machine->attachment.cpu_hold_asserted(machine->attachment.context))) {
-            status = x86_core_machine_publish_elapsed_ticks(machine, refresh != 0u ? refresh : 1u,
-                refresh != 0u ? X86_CORE_MACHINE_TIME_PUBLICATION_DEADLINE :
-                    X86_CORE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
-            result->ticks = machine->elapsed_ticks - start;
-            if (status != LIB_STATUS_OK) break;
-            continue;
-        }
-        if (cpu->stop_asserted || cpu->stop_polling || cpu->stop_granted) {
-            lib_bool waiting;
-            status = service_stop_clock(machine, &waiting);
-            result->ticks = machine->elapsed_ticks - start;
-            if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) break;
-            if (cpu->reset_pending || !waiting) continue;
-            reason = X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-            break;
-        }
-        status = service_once(machine, budget.ticks - result->ticks, &service);
+        lib_bool waiting = LIB_FALSE;
+        status = service_slice(machine, budget.ticks - result->ticks, &waiting);
         result->ticks = machine->elapsed_ticks - start;
         if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_MACHINE_FAULTED) break;
-        if (cpu->reset_pending) continue;
-        if (service.reason == X86_CORE_EXIT_HALT || service.reason == X86_CORE_EXIT_HALT_MASKED) {
+        if (waiting && !cpu->reset_pending) {
             reason = X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
             break;
         }
