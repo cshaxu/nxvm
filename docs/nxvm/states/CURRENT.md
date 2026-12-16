@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
+M5 T600 S1 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -49,3 +49,24 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 | 5 | Reviewed RunOS, MyPC110, multiple Apps, WHP, Core Base, unknown reach, cumulative closure and full release cases. Retained the 19-file requirement. |
 | 6 | Governance timing in delivery report. Both build and unit widths and x64 integration inapplicable to standalone text. |
 | 7 | One governance invocation per product, RunOS via CTest. Separate LF, P57 and diff checks. |
+
+## S brief
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M5 T600 S1. Single session, coordinator then executor and independent review of the actual diff. |
+| Admission And Approval | Owner request on 2026-12-16 after T599 and Td S193. Admit three batches across all non-frozen components. S1 covers NXVM My5160 only. No exception. |
+| Objective | Review and correct the 12 tracked My5160 production and test files against all seven gates. Prove XT binding, configuration, ROM, DMA and test ownership. |
+| Non-goals | No other component edits, new hardware, firmware changes, timing downgrade or behavior change. Freeze the eight src and test trees named in the proposal. |
+| Reference Baseline | 242e3b25656c87b87b6e39046f6c680d083a4416. Retain PC 0598 until a qualifying implementation change. |
+| Candidate Proposal | [Three batches](../proposals/m5-component-quality.md) and [S1 ledger](../history/M5-T600-component-quality.md). |
+| Files And ABI Surface | NXVM owns src/app-my5160, test/app-my5160 and My5160 registration in cmake/nxvm. Trace shared dependencies read-only. No public ABI change planned. Expand the packet before changes to shared inputs. |
+| Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
+| Verification | Admission checks documentation, LF, baseline inventory and eight frozen trees. At S exit use cached Windows Large for the entire impact. Build My5160 x86 and x64, run both unit sets including XT profile and DMA deadline, x64 INI boot and session status with the real 360K profile. Compare registration to executed cases, include dependencies and expand for shared changes. |
+| Expected Markers | Profile and deadline assertions, original XT boot predicate and session status pass. No skipped required cases, reversed edges, duplicate routes or unresolved gate failures. |
+| Asset Needs | Existing owner ROMs, INI and media with isolated writes. No assets for admission. Follow release rules for runnable changes. |
+| Reporting Requirements | Record all 12 files, responsibility and edges, seven separate verdicts, changed functions and decision counts, retained cases, timings, diff and verification. Separate admission from implementation. |
+| Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
+| Exit Criteria | Resolve S1 ledger with direct proof, review actual diff and applicable Large evidence, reconcile assets, push and verify clean state. Admit S2 only after S1 closes. |
+| Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
+| Similar-Issue Sweep | Compare XT construction, firmware and test harness responsibilities with AT and shared PC code. Record common extraction candidates for S14 and S15. |

@@ -128,6 +128,9 @@ Completed [WHP I/O](../history/M5-T598-whp-io.md).
 
 Completed [linear display](../history/M5-T599-linear-display.md).
 
+The owner directly admitted [component quality](../proposals/m5-component-quality.md)
+as [T600](../history/M5-T600-component-quality.md) ahead of the pending work.
+
 1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Plan S
