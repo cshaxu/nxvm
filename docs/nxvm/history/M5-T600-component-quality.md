@@ -55,3 +55,15 @@ Large Windows DeskPro both widths including D4 and Board composition consumers, 
 ## S3 implementation
 
 [Review](../etc/evidence/t600-s3.md) and [receipts](../etc/evidence/t600-s3.json). P1 Shared stopped Machine and video test support. P2 NXVM D4 construction, direct test links, failure checks and both DeskPro releases.
+
+## S3 acceptance
+
+P3 accepts implementation through 918465256. Shared 4ce5f50be and NXVM 918465256 verified. Each width passed 25 App, 24 overlapping Board, four additional consumers, five fixture gates and two diagnostics. Six x64 integrations passed.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S4 admission
+
+Review the 101 MyNES production and test files including input, snapshot and media lifetimes across Core, Machine and Product.
+MyNES source, tests, cmake/mynes and both 0044 assets. NXVM evidence. Keep the Emulator ABI and snapshot bytes.
+Large MyNES Windows build and tests on both widths, x64 integrations and ROM diagnostics. Compare x64 O3 Machine before PGO for four million input pairs and 4096 state writes with fixed archives. Warmup then five alternating pairs, require identical totals. Investigate median slowdown over five percent beyond spread, 120 seconds per run.

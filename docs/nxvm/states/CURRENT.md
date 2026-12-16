@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S3 is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S4 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S3 active after S2. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
+| Identifier Mode | M5 T600 S4 active after S3. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
 | Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
-| Objective | Review the 58 DeskPro 386 files, D4 selection, parity, attachment lifetime, failure handling and Model 40 boot. |
+| Objective | Review the 101 MyNES production and test files including input, snapshot and media lifetimes across Core, Machine and Product. |
 | Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
-| Reference Baseline | 519eae7ce and the original directory inventory at 242e3b256. |
+| Reference Baseline | 918465256 and the original directory inventory at 242e3b256. |
 | Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | Shared test/x86-nxvm Machine and video fixtures and manifest. NXVM DeskPro production, tests, CMake including D4 and consumers, both releases. No new production API. |
+| Files And ABI Surface | MyNES source, tests, cmake/mynes and both 0044 assets. NXVM evidence. Keep the Emulator ABI and snapshot bytes. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large Windows DeskPro both widths including D4 and Board composition consumers, console, firmware, Setup and diagnostics. Compare x64 O3 App source before PGO with identical archives, 64 create/destroy and 1048576 reads, warmup and five alternating pairs. Require 925 cylinders and byte 0x8f. Review median regression over 5% beyond spread, 120 s per process. |
-| Expected Markers | Model 40, D4, Board and fixture cases pass, complete x64 profile integrations including frame start. No hidden attachment or sibling dependencies. |
-| Asset Needs | Existing Compaq firmware and external overlay media, two 0600 executables. |
-| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s3, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
+| Verification | Large MyNES Windows build and tests on both widths, x64 integrations and ROM diagnostics. Compare x64 O3 Machine before PGO for four million input pairs and 4096 state writes with fixed archives. Warmup then five alternating pairs, require identical totals. Investigate median slowdown over five percent beyond spread, 120 seconds per run. |
+| Expected Markers | Every retained case passes. Run the external owner probe as diagnostic. Preserve controller latch, restore, shutdown and error paths. |
+| Asset Needs | MyNES 0044 software pair. Existing configured ROM read only. |
+| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s4, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
 | Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | Resolve the complete S3 row on final inputs, verify pushed commits and clean state before advancing. |
+| Exit Criteria | Resolve the complete S4 row on final inputs, verify pushed commits and clean state before advancing. |
 | Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Check AT and default consumers of the new stopped-session support and composition targets. Record multi-App needs for later batches. |
+| Similar-Issue Sweep | Trace Machine tests to their own Core fixtures and review input reset, partial output, state handoff and teardown. |
