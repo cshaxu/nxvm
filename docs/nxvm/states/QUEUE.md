@@ -124,11 +124,12 @@ Preserve the Soft acceptance criteria.
 
 Completed [memory routing](../history/M5-T597-memory-routing.md).
 
-1. [WHP I/O exits and execution scheduling](../proposals/m5-whp-io-scheduling.md)
-2. [Linear framebuffer and presentation qualification](../proposals/m5-linear-display.md)
-3. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+Admitted [WHP I/O](../history/M5-T598-whp-io.md).
 
-The two Shared candidates follow T597 in this order. Plan S
+1. [Linear framebuffer and presentation qualification](../proposals/m5-linear-display.md)
+2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+
+Linear display follows T598. Plan S
 batches from evidence at admission. Keep a coverage ledger per proposal
 with context, owner, evidence and disposition for every row. Resolve
 blockers before claiming coverage. Preserve P57, Soft timing, Machine

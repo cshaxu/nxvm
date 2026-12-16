@@ -105,3 +105,5 @@ local remaps and display equivalence before extending direct access.
 Retain routed effects and independent DMA. No new product scope.
 
 [Memory transaction correctness](../history/M5-T597-memory-routing.md) follows mapping qualification. Require consistent preflight, decline and backing effects before the next WHP I/O study.
+
+[WHP execution costs](../history/M5-T598-whp-io.md) require a measured production improvement before mapped display qualification. Keep hardware transitions distinct from host work.
