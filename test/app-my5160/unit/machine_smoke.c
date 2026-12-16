@@ -7,7 +7,7 @@
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
 #include "../../x86-nxvm/board-base/support/controller_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
+#include "x86-debug/product/protocol_interface.h"
 #include "app-my5160/machine_config.h"
 
 static lib_status vm_xt_test_create(const x86_nxvm_machine_config *config,
@@ -44,8 +44,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
 {
     vm_profile_xt_5160_268_plan_snapshot profile;
 
-    if (vm_profile_xt_5160_268_values_create(&profile.values) != LIB_STATUS_OK ||
-        vm_profile_xt_5160_268_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
+    if (vm_profile_xt_5160_268_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
         profile.values.core.configuration.memory_bytes != 256u * 1024u ||
         profile.values.core.configuration.cpu_profile !=
             X86_CORE_CPU_PROFILE_8088 ||
@@ -200,10 +199,26 @@ done:
     return failed;
 }
 
+static lib_i32 vm_xt_check_rom(x86_nxvm_machine *session, lib_u32 address,
+    const lib_u8 *expected)
+{
+    emulator_machine_driver driver;
+    const x86_debug_request request = {
+        .operation = X86_DEBUG_READ_LINEAR, .address = address, .bytes = 2u};
+    x86_debug_response response;
+    lib_size bytes;
+
+    return x86_nxvm_machine_describe_emulator_driver(session, &driver) != LIB_STATUS_OK ||
+        driver.execute_debug(driver.context, &request, sizeof(request),
+            &response, sizeof(response), &bytes) != LIB_STATUS_OK ||
+        bytes != sizeof(response) || response.data[0] != expected[0] ||
+        response.data[1] != expected[1];
+}
+
 static lib_i32 vm_xt_5160_268_byob_session_uses_one_xt_route(void)
 {
     static lib_u8 system[VM_PROFILE_XT_5160_268_SYSTEM_ROM_BYTES];
-    static lib_u8 xebec[VM_PROFILE_XT_5160_268_XEBEC_ROM_BYTES];
+    static lib_u8 xebec[VM_PROFILE_XT_5160_268_XEBEC_ROM_BYTES] = {0x5au, 0xa5u};
     static lib_u8 video[512] = {0x55u, 0xaau, 1u};
     x86_nxvm_machine_config config = {
         .bios_count = 1u
@@ -213,31 +228,32 @@ static lib_i32 vm_xt_5160_268_byob_session_uses_one_xt_route(void)
     }, .video = { video, sizeof(video) } };
     x86_nxvm_machine *session = LIB_NULL;
     x86_nxvm_machine_reset_vector vector;
-    lib_u8 observed[2] = {0};
     lib_i32 failed = 1;
 
     if (vm_xt_test_create(
             &config, &assets, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || session->x86_core_machine == LIB_NULL ||
+        session == LIB_NULL ||
         x86_nxvm_machine_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(session->x86_core_machine, 0x000c0000u,
-        observed, sizeof(observed)) != LIB_STATUS_OK || observed[0u] != 0x55u ||
-        observed[1u] != 0xaau) goto done;
-    x86_nxvm_machine_destroy(session);
+        vm_xt_check_rom(session, 0x000c0000u, video)) goto done;
+    if (x86_nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
     session = LIB_NULL;
     config.bios_count = 2u;
+    assets.bios[1].bytes = sizeof(xebec) - 1u;
+    if (vm_xt_test_create(&config, &assets, &session) != LIB_STATUS_INVALID_ARGUMENT ||
+        session != LIB_NULL) goto done;
+    assets.bios[1].bytes = sizeof(xebec);
     if (vm_xt_test_create(
         &config, &assets, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL) goto done;
-    x86_nxvm_machine_destroy(session);
+        session == LIB_NULL || vm_xt_check_rom(session,
+            VM_PROFILE_XT_5160_268_XEBEC_ROM_PHYSICAL_START, xebec)) goto done;
+    if (x86_nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
     session = LIB_NULL;
     config.cpu_profile = X86_CORE_CPU_PROFILE_8086;
     failed = vm_xt_test_create(
         &config, &assets, &session) !=
         LIB_STATUS_INVALID_ARGUMENT || session != LIB_NULL;
 done:
-    x86_nxvm_machine_destroy(session);
-    return failed;
+    return x86_nxvm_machine_destroy(session) != LIB_STATUS_OK || failed;
 }
 
 int main(void)

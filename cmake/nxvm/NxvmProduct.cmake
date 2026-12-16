@@ -293,7 +293,7 @@ add_executable(mydeskpro386-dma-deadline-smoke
 target_link_libraries(mydeskpro386-dma-deadline-smoke PRIVATE vm-profile-tests)
 add_executable(my5160-dma-deadline-smoke
     test/app-my5160/unit/machine_dma_deadline_smoke.c)
-target_link_libraries(my5160-dma-deadline-smoke PRIVATE vm-profile-tests)
+target_link_libraries(my5160-dma-deadline-smoke PRIVATE my5160-machine)
 foreach(target IN ITEMS
     nxvm-default-dma-deadline-smoke
     my5170-dma-deadline-smoke

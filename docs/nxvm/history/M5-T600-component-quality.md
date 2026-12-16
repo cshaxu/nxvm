@@ -17,3 +17,9 @@ S1 covers nine source and build files, two unit sources and one integration
 registration. Record review findings and their disposition here before
 acceptance. Admission changes only NXVM records. No production, executable,
 media, version, interface or test changes and no runtime qualification.
+
+## S1 implementation
+
+[Seven gates and execution evidence](../etc/evidence/t600-s1.md).
+Only the first batch is approved for autonomous execution. Keep later
+rows pending owner review. No change to the frozen eight directories.

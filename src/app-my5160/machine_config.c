@@ -4,8 +4,7 @@
 #include "app-my5160/machine_config.h"
 #include "x86-nxvm/board-base/floppy_interface.h"
 
-/* This bit represents only the B1 CPU/Core input. It is not a claim that a
- * 5160 board device has been bound. */
+/* Select the Core contract independently of board device wiring. */
 #define VM_PROFILE_XT_5160_268_CORE_DEVICE 0x00000001u
 #define VM_PROFILE_XT_5160_268_CONTRACT_ID 2u
 
@@ -13,7 +12,7 @@ static const lib_u32 vm_profile_xt_5160_268_contract_ids[] = {
     VM_PROFILE_XT_5160_268_CONTRACT_ID
 };
 
-lib_status vm_profile_xt_5160_268_values_create(
+static lib_status vm_profile_xt_5160_268_values_create(
     x86_nxvm_board_contract_values *out_values)
 {
     x86_nxvm_board_contract_values values = {0};
@@ -21,7 +20,6 @@ lib_status vm_profile_xt_5160_268_values_create(
         sizeof(vm_profile_xt_5160_268_contract_ids) /
             sizeof(vm_profile_xt_5160_268_contract_ids[0]) };
 
-    if (out_values == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     values.core.id = VM_PROFILE_XT_5160_268_CONTRACT_ID;
     values.core.configuration.memory_bytes = 256u * 1024u;
     values.core.configuration.cpu_profile = X86_CORE_CPU_PROFILE_8088;
@@ -70,7 +68,7 @@ lib_status vm_profile_xt_5160_268_values_create(
 
 lib_status vm_profile_xt_5160_268_plan_create(
     vm_profile_xt_5160_268_plan_snapshot *out_profile,
-    lib_u8 xebec_rom_present)
+    lib_bool xebec_rom_present)
 {
     if (out_profile == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;

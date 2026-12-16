@@ -1,0 +1,621 @@
+{
+  "releases": [
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "208365e9b2cf352675fbead7051cec46b912cafbeb3337de3a7909fdbf82fb3b",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "f9a69a28e4f0cfcd98ed1b7d13d688939eaa3c78bf04f9eabc1c409f3dbe900e",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "4f64197d0454d07e10b8f66b890ae112860363c98dc9bd63ddfd29c5e69070d7",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "0a366447f97704ced752bac1747b3de01b8419cf7c1a4e1ffb684864436b261a",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "fa895b0ca8b09979151fc843aefafc22d8cc759f739d5039fd2f52bbb241d8ad",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "eeae03e45106752b9cd877bb072b104335399766b0699e953c64166219a42d75",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "622b06cf6aa5b72037035deb50016862d8b2c7bd73b4317703f3855fd1c2f861",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "bf1c5821d7b0035946bd942f1350e55ef05099ee71398f4fa1cbe740419dc889",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "c77a2f4ddc35d6a3d98c844ef01155b8f4bb684d587a36513844704921e463b6",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "92698e82e87ef77e00de9cebe07029afd2840ca08da897990eb930d2fb220827",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "80aff0423b09673b7c2184086f0a37ed6f1733b648a67a3ae35cce689ccdb0cb",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "6c14a2efa852b3f3236b5b4a1ccdaaee0b790e6e8d45de60b6e9abe5dbaaed77",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "d3fe696c17751cecffcd87a46ff72756de1ccb52abee65fdec8e92e5d99ceabb",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "d13a7faedd5fde441ef9eea1fcb1a6c6c720d83369b57bc2ba332beb581a0b4d",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "c5b446e953758792112ec23c5f0a5ad9e2d9bc41fdb4c17e621fd5f1ee06f8af",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "f815c4b8badfd0d9bfcbd91d66db19783d00cfeb3ee7b1a7e1f49422a0ee76bb",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "7c32db0183c298f3d0c2e2f61543a1324f5fcefd2e1a978df9643d2f91a02050",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "9aa66535d0a18e96988128da7d5ea2ab2802af3b981decd61e9f460a0c9a942c",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "6c2c217c133b82f1d5448a2914f4620f249eb4135f78fc2c234cb3ec3c62efd2",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 0,
+      "ms": 186.8263,
+      "cpu": 187.5,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 0,
+      "ms": 163.254,
+      "cpu": 156.25,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 1,
+      "ms": 169.5934,
+      "cpu": 171.875,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 1,
+      "ms": 184.5246,
+      "cpu": 187.5,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 2,
+      "ms": 177.7304,
+      "cpu": 171.875,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 2,
+      "ms": 162.5546,
+      "cpu": 156.25,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 3,
+      "ms": 160.2666,
+      "cpu": 156.25,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 3,
+      "ms": 179.5125,
+      "cpu": 171.875,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 4,
+      "ms": 183.8837,
+      "cpu": 187.5,
+      "total": 13140904816
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 4,
+      "ms": 156.8765,
+      "cpu": 156.25,
+      "total": 13140904816
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 0,
+      "ms": 283.8873,
+      "cpu": 281.25,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 0,
+      "ms": 190.1585,
+      "cpu": 187.5,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 1,
+      "ms": 181.76,
+      "cpu": 171.875,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 1,
+      "ms": 280.2265,
+      "cpu": 281.25,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 2,
+      "ms": 282.7699,
+      "cpu": 281.25,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 2,
+      "ms": 178.6534,
+      "cpu": 171.875,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 3,
+      "ms": 176.9458,
+      "cpu": 187.5,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 3,
+      "ms": 279.7585,
+      "cpu": 281.25,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 4,
+      "ms": 279.0218,
+      "cpu": 281.25,
+      "total": 13140954944
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 4,
+      "ms": 177.6112,
+      "cpu": 171.875,
+      "total": 13140954944
+    }
+  ],
+  "suites": {
+    "x64-integration": {
+      "count": 65,
+      "unique_sha256": "12ab8d10bdfbe9d88ff2c85da552c304b2e4e5f2753d6163fa142e93cb60cfc3",
+      "slowest_seconds": [
+        [
+          "mypc110.integration/real-firmware-resume-boot-handoff",
+          22.5984
+        ],
+        [
+          "mypc110.integration/real-firmware-cold-boot-handoff",
+          18.888
+        ],
+        [
+          "integration.vm-control-lifecycle-smoke",
+          15.3777
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 737,
+      "unique_sha256": "e5888eab49f4fd696762ceab441413e35db3316052aeaa3a21576ccf7cc400a2",
+      "slowest_seconds": [
+        [
+          "lib.types-layout-selftest",
+          96.1046
+        ],
+        [
+          "lib.test-boundaries-selftest",
+          34.4428
+        ],
+        [
+          "x86-core-soft.cpu/cpu_v30_emulation",
+          31.6447
+        ]
+      ]
+    },
+    "x64-xt": {
+      "count": 3,
+      "unique_sha256": "287b91a6489277569b375f410408b0f383320dae564e5db909d5e9e3f16a6446",
+      "slowest_seconds": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini",
+          11.2922
+        ],
+        [
+          "integration.pc-product-ini-identity-smoke",
+          0.493881
+        ],
+        [
+          "integration.session-ini-status-smoke",
+          0.124689
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 731,
+      "unique_sha256": "787d50b9f1fc5cda45aeafead860617cd10ec4f27e474f8c531f17682c0fa9e1",
+      "slowest_seconds": [
+        [
+          "lib.types-layout-selftest",
+          99.9475
+        ],
+        [
+          "lib.test-boundaries-selftest",
+          47.68
+        ],
+        [
+          "x86-core-soft.cpu/cpu_v30_block_transfer",
+          34.9876
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "deploy",
+      "sec": 9.461,
+      "status": 0,
+      "hash": "e573ab04cf42e46a08fd10d809c27cda5b50c52e5cd47e23bbcf4d2303377cc1"
+    },
+    {
+      "key": "runos",
+      "sec": 0.453,
+      "status": 0,
+      "hash": "2a1b87a835511516e767c89a902ffbb2cbeada77ddba0daa92bbe0e31110da36"
+    },
+    {
+      "key": "x64-build",
+      "sec": 204.825,
+      "status": 0,
+      "hash": "919babbbcc3c9a979ad6ab1ca30a14048d1d0898c6a480529353af6380821cb3"
+    },
+    {
+      "key": "x86-build",
+      "sec": 213.209,
+      "status": 0,
+      "hash": "87ba2be50580053cdb393d5928235d82e6b4e69c2665f2f9d7cb54a197371ae5"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 221.268,
+      "status": 0,
+      "hash": "4c7938396d5669fc5e7de04108d4b679daf0872932c09d9b08f9ac29a85e342e"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 378.591,
+      "status": 0,
+      "hash": "ad16d8724d89162c2ea07ff8ef1cdf2d7ab82161fa9a00da6c55c1eb9be812c8"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 24.037,
+      "status": 0,
+      "hash": "8f46482eacc2f51d325b53412e0032bace4bb3b150f86a6755df06b64e2e2bb9"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 339.232,
+      "status": 0,
+      "hash": "a0ccd8cf6a109b79678a497a81bb3584b4e9dda3f997e8dc156f3046e07901c6"
+    },
+    {
+      "key": "x64-integration-plan",
+      "sec": 11.159,
+      "status": 0,
+      "hash": "68d156ff1d760e1c82dd8e1952509f6933dfc2cafce71d15caf246fdc8792ab9"
+    },
+    {
+      "key": "x64-integration",
+      "sec": 185.399,
+      "status": 0,
+      "hash": "c74d371c3e4aae0d30b44e7abdb50568c590a065f4cd8ec54142e922425f801e"
+    },
+    {
+      "key": "xt-config",
+      "sec": 10.193,
+      "status": 0,
+      "hash": "8394d45db31940179e7d1bd6d74460fe81f63d2b8755bbb1f7d0c427b9e39ff8"
+    },
+    {
+      "key": "xt-build",
+      "sec": 37.585,
+      "status": 0,
+      "hash": "d8bbc2d2a883671233fd68a2df9f2411d751d149d86b8679441e76e2363976a7"
+    },
+    {
+      "key": "x64-xt-plan",
+      "sec": 0.705,
+      "status": 0,
+      "hash": "08ee190ca68edfcb210df716251945f0416f1f88720d7f20455abb7420a49cc4"
+    },
+    {
+      "key": "x64-xt",
+      "sec": 12.094,
+      "status": 0,
+      "hash": "77b5347c5544ca3146c922cb444beedf8133aff65933f7404167f6dab93462bf"
+    },
+    {
+      "key": "restore",
+      "sec": 8.837,
+      "status": 0,
+      "hash": "2ddf75a8c6ec5f81f0a921848598885f8bb6381fa8945b1f8afb98cff2651a2c"
+    }
+  ],
+  "products": {
+    "release-nxvm-0-whp": {
+      "ms": 1406,
+      "sha": "eb79b0788ec01f1792e95d2ed4b38771c5782009828bacb263e9530bd37c72e8",
+      "exe": "0a366447f97704ced752bac1747b3de01b8419cf7c1a4e1ffb684864436b261a"
+    },
+    "fresh-mypc110-0-whp": {
+      "ms": 51249,
+      "sha": "084bf6c9b138144ae7f88cae93a989ed931f371352ed43bec89fd8e4e90c7701",
+      "exe": "eeae03e45106752b9cd877bb072b104335399766b0699e953c64166219a42d75"
+    },
+    "cycle-myob300-0-whp": {
+      "ms": 123135,
+      "sha": "2245840199d87a89cb132e382297b09134ad1ac148eeddba5c99b8b61fabd452",
+      "exe": "bf1c5821d7b0035946bd942f1350e55ef05099ee71398f4fa1cbe740419dc889"
+    },
+    "cycle-mypc110-0-whp": {
+      "ms": 88451,
+      "sha": "14bf5be467075a5962a6197006fcc69d26e8facc7503142daca9c430f567e41f",
+      "exe": "eeae03e45106752b9cd877bb072b104335399766b0699e953c64166219a42d75"
+    }
+  },
+  "probes": {
+    "pcs.log": "75b788e421419c4aca94a512943f4b5c28293266bf79258c5a7b31a19587e605",
+    "mobile.log": "2b1e8e1930d9abab8a36ecacd186ca2a19d498134588e3f966a99416d0526474",
+    "raid3-x64-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+    "raid3-x64-extra.log": "7716162f3cd3b99cf3b8a8dd6decf324e08c7e941aae7e730baba5e4fc8c075b",
+    "raid3-x64-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+    "raid3-x86-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+    "raid3-x86-extra.log": "7716162f3cd3b99cf3b8a8dd6decf324e08c7e941aae7e730baba5e4fc8c075b",
+    "raid3-x86-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+  }
+}
