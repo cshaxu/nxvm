@@ -103,3 +103,15 @@ Large Windows MyPC110 x86 and x64 unit and owner checks, x64 integration, fresh 
 ## S6 implementation
 
 [Review](../etc/evidence/t600-s6.md) and [receipts](../etc/evidence/t600-s6.json). P1 Shared Machine test support. P2 NXVM PC110 register side effects, firmware and test boundaries, all three releases.
+
+## S6 acceptance
+
+P3 accepts implementation through bd8cb8a4a. Shared 916d2dc14 and NXVM bd8cb8a4a. Per width ten PC110 units, five fixture gates and Soft contract passed. Twelve x64 integrations and four desktop runs passed. Three releases verified.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S7 admission
+
+Review 58 MyRaidenII source and test inputs for V30 binding, Board, frame, PCM, controls and Product lifetimes.
+MyRaidenII source, registration, tests and two 0007 assets. NXVM evidence. Keep software-only V30, guest timing and real image checks.
+Large Windows dual-width builds, unit inventory, standalone x64 registration and selected-set startup and Console on both widths. Compare untrained x64 O3 two million stereo blocks, 128 warmups, one discarded pair then five alternating pairs. Require 1030000000, 120 s per child. Investigate over five percent beyond spread.
