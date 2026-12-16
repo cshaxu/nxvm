@@ -2,43 +2,41 @@
 
 ## Current work
 
-M0 Td S7 complete on master. No active packet. No numeric task, executable or guest result.
+M0 Td S8 complete on master. No active packet. No numeric task, executable or guest result.
 See [Queue](QUEUE.md) and [Roadmap](../design/ROADMAP.md).
 
 ## Review result
 
-Reviewed all thirteen candidate exits and the delta from Td S6. No T1 admission.
-Large documentation scope applies. Both build lanes, both unit lanes
-and x64 integration are inapplicable under shared test closure because
-only product planning text changed. No release or guest claim.
+Reviewed the five M0 candidate contracts against f9c1c8471. Eight M1–M2
+entries remain in order. No implementation or numeric admission.
 
 | Gate | Self-audit |
 | --- | --- |
-| 1 | No executable guards or rejection paths changed. |
-| 2 | Guide, queue and proposal reference the product coding plan. Shared rules remain upstream. |
-| 3 | One tier table reuses existing performance and test controls. No new harness. |
-| 4 | No functions changed. Cyclomatic comparison inapplicable. |
-| 5 | Reviewed tier triggers, x64-only product scope and exit conditions against the shared rules. |
-| 6 | Time the registered governance case in the delivery report. No runnable change. |
-| 7 | One registered case includes App and shared checks. Run once and report actual count and time. |
+| 1 | No executable checks changed. |
+| 2 | Shared execution owns concurrency rules. Queue owns order and proposals own local dependencies. |
+| 3 | Moved each M0 contract once and retained one common requirements section. |
+| 4 | No product functions changed. Complexity comparison inapplicable. |
+| 5 | Checked entry, stage boundaries, independent work and exit for each candidate. |
+| 6 | Governance time in delivery report. Neither build width, unit suite nor integration applies to text alone. |
+| 7 | One registered governance case covers both nested checks. Separate contract, link, LF and P57 checks. |
 
 ## Reviewed packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance, M0 Td S7 P1, runos only. |
-| Admission And Approval | Owner requested tier selection and full S closure after 4344e86f4. No exceptions. |
-| Objective | Select efficient round coverage and require full verification plus seven self-audit findings at each S exit. |
-| Non-goals | No numeric admission, code, tools, shared rules, release or ABI change. |
-| Reference Baseline | Td S6, shared test closure rules and T599 S1 Windows evidence. |
+| Identifier Mode | Governance, runos M0 Td S8 P1 after S7. |
+| Admission And Approval | Owner requested the complete M0 queue and visibility into parallel work after f9c1c8471. No exceptions. |
+| Objective | Give the five pending M0 candidates independent proposals, dependencies and exits. |
+| Non-goals | No numeric admission, product implementation, Shared edits or parallel execution. |
+| Reference Baseline | f9c1c8471, M0 Td S7 and Shared M5 Td S193. |
 | Candidate Proposal | [Candidate contracts](../proposals/shared-reuse.md). |
-| Files And ABI Surface | RunOS guide, coding plan, queue, proposal, history and status only. |
-| Applicable Rules | Guide, execution, contributing, documentation, architecture and coding. |
-| Verification | Large Td scope. Inspect actual diff, gates, queue, nested registration, links, LF, P57, governance and remote. |
-| Expected Markers | Three tiers, five lanes, seven findings and no duplicate run. |
-| Asset Needs | No media. Reuse link checker and CTest tree, 60 s case and idle limits, 5 min overall, no blind retries. |
-| Reporting Requirements | Report selection, exclusions, self-audit, elapsed time and result. |
-| Stop Conditions | Conflict, missing proof, timeout or failed check. |
-| Exit Criteria | Reconcile all candidates and shared requirements. Verify pushed commit. |
-| Original Owner Request | Choose small, medium or large efficiently every round. Always finish each S with large and self-audit all seven gates. |
-| Similar-Issue Sweep | Review reading set, candidate exits, focused selection lifetime and duplicate execution. |
+| Files And ABI Surface | RunOS queue, proposals and status. No ABI or build changes. |
+| Applicable Rules | RunOS guide, execution, contributing, documentation, architecture and coding. |
+| Verification | Large documentation scope. Review order, dependencies, archive boundaries, links, governance, LF, P57 and remote. |
+| Expected Markers | Five M0 proposals, eight later candidates, no assigned numeric identifiers. |
+| Asset Needs | No media. Local links and registered governance case, 60 s idle and case limits, 5 min total, no automatic retries. |
+| Reporting Requirements | Seven findings, measured time and candidate order. |
+| Stop Conditions | Missing contract, conflicting edit or failed check. |
+| Exit Criteria | Verify all queue entries and remote. |
+| Original Owner Request | Show all M0 tasks and put them in the queue before considering parallel execution. |
+| Similar-Issue Sweep | Trace proposal links, milestone checks, task serialization and overlapping resources. |

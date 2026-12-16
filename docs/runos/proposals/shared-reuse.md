@@ -6,8 +6,8 @@ components from product work. The [roadmap](../design/ROADMAP.md) owns
 milestone exits.
 
 For each package use the previous acceptance as entry evidence. Start
-with the Td S4 graph for the first package. The two paragraphs below
-each heading describe proposed stages and their combined exit. Scope
+with the Td S4 graph for the first package. Each M0 proposal owns its stages and exit. Later candidates remain
+outlined below. Scope
 each implementation delivery to a tested change and its evidence.
 Apply the [seven review gates](../../rules/CODING.md#seven-review-gates)
 to every stage. Select a [verification tier](../../rules/EXECUTION.md#verification-tiers)
@@ -23,53 +23,9 @@ Preserve the P57 eight-tree freeze, Soft timing, Machine contract parity
 and all 19 existing release artifacts. Use the [source policy](../etc/operations/policy/source-policy.md)
 before firmware or media work. No protected content belongs in Git.
 
-## App and Machine
+## M0 proposals
 
-Use the existing root provider and an App-local Windows x64 target. Check link
-maps, capability failure before acquiring media and the same consumer object
-against both Machine providers. Production must exclude the Soft CPU and FPU.
-
-Bind 128 MiB, a reset alias and a synthetic ROM. Verify a guest-written
-signature, HLT, a second reset, partial creation failure and cleanup retry. No
-external firmware or disk.
-
-## Execution and lifecycle
-
-Use the synthetic guest for busy execution, masked HLT, IRQ, NMI, pause,
-resume and stop. Distinguish host wake requests, measured service and guest
-time. Leave historical poll compensation and CPU-rate matching disabled.
-
-Measure drift, idle CPU and cancellation tails through Emulator. Check exact
-effects, frozen pause time, VP recreation and no stale callback. Block on
-spinning idle, lost wake or unbounded stop.
-
-## Hardware profile
-
-Review the address map, port ranges, IRQ/DMA assignments, reset ordering,
-CPUID exposure, CMOS, BIOS discovery, VGA and disk resource reservations.
-Check the selected firmware requirements before freezing the layout.
-
-Produce one versioned resource table and conflict tests for overlaps, aliases
-and absent devices. Reserve expansion space for PCI BARs, LFB, ACPI and APIC.
-Do not enumerate unimplemented hardware.
-
-## PC Board
-
-Compose existing chip owners through public Board and Machine routes. Verify
-PIC cascade, PIT edges, RTC reporting, ISA DMA arbitration, 8042, A20 and PS/2
-delivery with synthetic probes.
-
-Compare traces with the frozen table across resets. Require ordered memory
-effects and interrupts. Leave the FDC and optical drive absent.
-
-## Firmware and VGA
-
-Qualify system and VGA ROM provenance, build inputs, hashes, reset mapping and
-option ROM discovery. Check serial progress, ordered VGA access and keyboard
-interaction.
-
-Require correct memory reporting, the expected no-boot-device outcome, reset
-back to POST and clean stop. An unidentified ROM or a silent hang blocks M0.
+[App and Machine](m0-app-and-machine.md) · [Execution and lifecycle](m0-execution-and-lifecycle.md) · [Hardware profile](m0-hardware-profile.md) · [PC Board](m0-pc-board.md) · [Firmware and VGA](m0-firmware-and-vga.md)
 
 ## Fixed VHD
 
