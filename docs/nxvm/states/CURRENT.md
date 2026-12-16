@@ -31,3 +31,21 @@ integration do not apply to governance text alone. No runtime claims.
 | 5 | Pass. Reviewed the tier table, S and T obligations, test layouts and documentation exception together. |
 | 6 | Governance timings only. See delivery report for measured times across the four products. |
 | 7 | Four unique product checks. RunOS includes the nested shared check. Link, LF and P57 checks cover separate properties. |
+
+### M5 Td S193 review
+
+Owner approved independent [scope](../../rules/EXECUTION.md#verification-scope)
+and [depth](../../rules/EXECUTION.md#verification-depth) after S192 at
+7e4e3cd3e. P1 Shared execution, P2 NXVM closure. Large covers the entire
+S impact, the cumulative T union and the whole repository for full releases.
+Reviewed all four guides and nine Apps. No numeric admission or release change.
+
+| Gate | Verdict and evidence |
+| --- | --- |
+| 1 | No executable guards changed. Governance text only. |
+| 2 | Shared execution remains upstream of all App guides. Verified the distinction between PC ownership and App scope. |
+| 3 | One tier matrix. Common checks deduplicated by evidence set. |
+| 4 | No functions changed. Complexity comparison inapplicable. |
+| 5 | Reviewed RunOS, MyPC110, multiple Apps, WHP, Core Base, unknown reach, cumulative closure and full release cases. Retained the 19-file requirement. |
+| 6 | Governance timing in delivery report. Both build and unit widths and x64 integration inapplicable to standalone text. |
+| 7 | One governance invocation per product, RunOS via CTest. Separate LF, P57 and diff checks. |
