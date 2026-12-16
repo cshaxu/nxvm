@@ -9,8 +9,8 @@ For each package use the previous acceptance as entry evidence. Start
 with the Td S4 graph for the first package. The two paragraphs below
 each heading describe proposed stages and their combined exit. Scope
 each implementation delivery to a tested change and its evidence.
-Apply the [seven review gates](../design/CODING.md#seven-review-gates)
-to every stage. Select a [verification tier](../design/CODING.md#verification-tiers)
+Apply the [seven review gates](../../rules/CODING.md#seven-review-gates)
+to every stage. Select a [verification tier](../../rules/EXECUTION.md#verification-tiers)
 per round and finish every S with Large and a seven-gate self-audit.
 Specify the workload, source-to-test map, non-overlapping
 commands and time limits before execution.

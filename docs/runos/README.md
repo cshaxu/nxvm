@@ -17,8 +17,8 @@ For product work read [Goal](design/GOAL.md), [Architecture](design/ARCHITECTURE
 and [coding rules](../rules/CODING.md). Read the [source policy](etc/operations/policy/source-policy.md)
 before research, media or imports.
 
-Read the [seven review gates](design/CODING.md#seven-review-gates),
-[verification tiers](design/CODING.md#verification-tiers) and
+Read the [seven review gates](../rules/CODING.md#seven-review-gates),
+[verification tiers](../rules/EXECUTION.md#verification-tiers) and
 [performance plan](design/PERFORMANCE.md) for every round. Review
 [hardware research](etc/hardware.md), [shared dependencies](etc/components.md)
 and the [reuse proposal](proposals/shared-reuse.md) before selecting a Board.
