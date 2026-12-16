@@ -1,0 +1,213 @@
+#include "probe.h"
+#include "emulator/machine/machine_interface.h"
+#include "lib/kvm-window/window_interface.h"
+#include "lib/types/win32/clock.h"
+
+typedef struct session {
+    linear_surface *surface;
+    emulator_machine *machine;
+    kvm_window *window;
+    emulator_machine_executor_callback callback;
+    void *context;
+    HANDLE wake, published, ack;
+    lib_u32 sequence;
+    lib_u64 delivered;
+    lib_bool ready, full;
+} session;
+
+static lib_u64 now(void)
+{
+    LARGE_INTEGER t;
+    lib_test_assert(QueryPerformanceCounter(&t));
+    return (lib_u64)t.QuadPart;
+}
+
+static void wait_event(HANDLE event)
+{
+    lib_test_assert(WaitForSingleObject(event, 5000u) == WAIT_OBJECT_0);
+}
+
+static lib_bool reset(void *owner)
+{
+    session *s = owner;
+    s->ready = LIB_TRUE;
+    return LIB_TRUE;
+}
+
+static void notify(void *owner)
+{
+    session *s = owner;
+    lib_test_assert(SetEvent(s->wake));
+}
+
+static void heartbeat(void *owner, lib_bool enabled)
+{
+    if (enabled) notify(owner);
+}
+
+static void install(void *owner, emulator_machine_executor_callback callback, void *context)
+{
+    session *s = owner;
+    s->callback = callback;
+    s->context = context;
+}
+
+static lib_bool run(void *owner)
+{
+    session *s = owner;
+    DWORD result = WaitForSingleObject(s->wake, 1000u);
+    lib_test_assert(result == WAIT_OBJECT_0 || result == WAIT_TIMEOUT);
+    s->callback(s->context);
+    return LIB_TRUE;
+}
+
+static void deliver(void *owner, const kvm_input_event *event)
+{
+    session *s = owner;
+    lib_test_assert(event->type == KVM_EVENT_TEXT);
+    s->delivered = now();
+    s->full = event->data.text.scalar == 'F';
+    s->surface->pixels[40960] ^= 0xffu;
+    linear_damage(s->surface, 40960u, 1u);
+    s->ready = LIB_TRUE;
+}
+
+static lib_status copy(void *owner, kvm_window_frame_storage *writer,
+    kvm_console_text_frame *console, lib_bool *produced)
+{
+    session *s = owner;
+    lib_u32 changed;
+    (void)console;
+    *produced = s->ready;
+    s->ready = LIB_FALSE;
+    if (!*produced) return LIB_STATUS_OK;
+    return linear_copy(s->surface, writer, s->full, &changed);
+}
+
+static void publish(void *owner, lib_u32 sequence, lib_bool graphics, lib_u32 generation)
+{
+    session *s = owner;
+    lib_test_assert(graphics && sequence == s->sequence + 1u && generation);
+    s->sequence = sequence;
+    lib_test_assert(kvm_window_publish_frame(s->window,
+        emulator_machine_frame_exchange(s->machine)) == LIB_STATUS_OK);
+    lib_test_assert(SetEvent(s->published));
+}
+
+static lib_bool sink(void *owner, const kvm_input_event *event)
+{
+    session *s = owner;
+    if (event->type == KVM_EVENT_WINDOW_ACK) lib_test_assert(SetEvent(s->ack));
+    return LIB_TRUE;
+}
+
+static void failure(void *owner, lib_u64 identity, lib_status status)
+{
+    (void)owner;
+    (void)identity;
+    lib_test_assert(status == LIB_STATUS_OK);
+}
+
+static void consume(session *s)
+{
+    wait_event(s->published);
+    lib_test_assert(kvm_window_request_ack(s->window) == LIB_STATUS_OK);
+    wait_event(s->ack);
+}
+
+static void visible(const char *title, const linear_surface *surface)
+{
+    /* ACK is a consumption barrier only. Wait separately for actual paint. */
+    for (lib_u32 i = 0u; i < 40u; ++i) {
+        HWND hwnd = FindWindowA(LIB_NULL, title);
+        DWORD pid = 0u;
+        RECT r;
+        if (hwnd && GetWindowThreadProcessId(hwnd, &pid) && pid == GetCurrentProcessId() &&
+            IsWindowVisible(hwnd) && GetClientRect(hwnd, &r) && r.right && r.bottom) {
+            HDC dc = CreateCompatibleDC(LIB_NULL);
+            BITMAPINFO info = {0};
+            info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+            info.bmiHeader.biWidth = r.right;
+            info.bmiHeader.biHeight = -r.bottom;
+            info.bmiHeader.biPlanes = 1u;
+            info.bmiHeader.biBitCount = 32u;
+            void *bits;
+            HBITMAP image = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, LIB_NULL, 0);
+            lib_test_assert(dc && image && bits);
+            HGDIOBJ old = SelectObject(dc, image);
+            lib_test_assert(old && old != HGDI_ERROR);
+            lib_test_assert(PrintWindow(hwnd, dc, PW_CLIENTONLY) && GdiFlush());
+            COLORREF top = GetPixel(dc, r.right / 2, r.bottom / 160);
+            COLORREF bottom = GetPixel(dc, r.right / 2, r.bottom / 2);
+            lib_bool match = r.right == 640 && r.bottom == 480;
+            if (i == 10u) lib_c_printf("window %ld %ld\n", r.right, r.bottom);
+            if (match) {
+                const lib_u32 *image_pixels = bits;
+                for (lib_u32 k = 0u; k < 640u * 480u; ++k) {
+                    lib_u32 expected;
+                    lib_memory_copy(&expected, surface->pixels + 4u * k, 4u);
+                    if ((image_pixels[k] & 0xffffffu) != (expected & 0xffffffu)) {
+                        if (i == 10u) lib_c_printf("pixel %u expected %x got %x\n", k, expected, image_pixels[k]);
+                        match = LIB_FALSE;
+                        break;
+                    }
+                }
+            }
+            lib_test_assert(SelectObject(dc, old) == image && DeleteObject(image) && DeleteDC(dc));
+            if (match && top == RGB(240,144,48) && bottom == RGB(0,0,0)) {
+                lib_c_printf("paint %ld %ld %lx %lx\n", r.right, r.bottom, top, bottom);
+                return;
+            }
+        }
+        Sleep(10u);
+    }
+    lib_test_assert(LIB_FALSE);
+}
+
+void probe_window(linear_surface *surface)
+{
+    session s = {.surface = surface};
+    s.wake = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
+    s.published = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
+    s.ack = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
+    lib_test_assert(s.wake && s.published && s.ack);
+    const kvm_window_options options = {
+        .component = {.input_context = &s, .input_sink = sink, .failure_sink = failure},
+        .initial_title = "NXVM linear display qualification", .initial_frozen = LIB_TRUE
+    };
+    const emulator_machine_driver driver = {
+        .context = &s, .reset = reset, .run = run, .request_stop = notify,
+        .request_wake = notify, .set_heartbeat = heartbeat, .set_executor_callback = install,
+        .deliver_input = deliver, .copy_frame = copy
+    };
+    lib_test_assert(kvm_window_create(&s.window, &options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&s.machine, &driver) == LIB_STATUS_OK);
+    emulator_machine_set_frame_sink(s.machine, publish, &s);
+    lib_test_assert(emulator_machine_start(s.machine));
+    consume(&s);
+    visible(options.initial_title, surface);
+    for (lib_u32 i = 0u; i < 64u; ++i) {
+        const lib_u32 key = i % 4u == 0u || i % 4u == 3u ? 'F' : 'D';
+        const kvm_input_event event = {.type = KVM_EVENT_TEXT, .data.text.scalar = key};
+        const lib_u64 start = now();
+        lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
+        consume(&s);
+        lib_test_assert(s.sequence == i + 2u);
+        lib_c_printf("input,%u,%llu,%llu\n", key, s.delivered - start, now() - start);
+    }
+    /* Publish an odd burst without waiting for the consumer. The final
+     * client image must include the new pixel even if frames coalesced. */
+    for (lib_u32 i = 0u; i < 17u; ++i) {
+        const kvm_input_event event = {.type = KVM_EVENT_TEXT, .data.text.scalar = 'D'};
+        lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
+        wait_event(s.published);
+    }
+    lib_test_assert(kvm_window_request_ack(s.window) == LIB_STATUS_OK);
+    wait_event(s.ack);
+    lib_test_assert(s.sequence == 82u && surface->pixels[40960] == 0xffu);
+    visible(options.initial_title, surface);
+    lib_test_assert(emulator_machine_shutdown(s.machine) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_destroy(s.window) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(s.machine) == LIB_STATUS_OK);
+    lib_test_assert(CloseHandle(s.wake) && CloseHandle(s.published) && CloseHandle(s.ack));
+}

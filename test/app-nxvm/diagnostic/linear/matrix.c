@@ -1,0 +1,143 @@
+#include "probe.h"
+#include "lib/types/win32/clock.h"
+
+enum pattern { IDLE, CURSOR, SCROLL, DRAG, PARTIAL, REDRAW };
+
+static lib_u64 ticks(void)
+{
+    LARGE_INTEGER t;
+    lib_test_assert(QueryPerformanceCounter(&t));
+    return (lib_u64)t.QuadPart;
+}
+
+static lib_u64 cycles(void)
+{
+    ULONG64 value;
+    lib_test_assert(QueryThreadCycleTime(GetCurrentThread(), &value));
+    return value;
+}
+
+static void verify(const linear_surface *s, const kvm_window_frame *frame, lib_u32 sequence)
+{
+    lib_test_assert(frame && frame->sequence == sequence && frame->graphics);
+    const kvm_window_graphics_frame *g = frame->graphics;
+    lib_test_assert(g->width == s->width && g->height == s->height && g->stride == s->width);
+    for (lib_u32 i = 0u; i < s->width * s->height; ++i) {
+        const lib_u8 *p = s->pixels + i * (s->depth / 8u);
+        lib_u32 expected = 0u;
+        lib_memory_copy(&expected, p, s->depth / 8u);
+        if (s->depth == 8u) expected *= 65793u;
+        if (s->depth == 16u) {
+            const lib_u32 red = expected / 2048u;
+            const lib_u32 green = expected / 32u % 64u;
+            expected = red * 524288u + green * 1024u + expected % 32u * 8u;
+        }
+        lib_test_assert(g->pixels[i] == (expected & 0xffffffu));
+    }
+}
+
+static void draw(linear_surface *s, enum pattern pattern, lib_u32 step)
+{
+    const lib_u32 bytes = s->depth / 8u;
+    const lib_u32 row = s->width * bytes;
+    const lib_u32 count = s->height * row;
+    const lib_u8 color = (lib_u8)(step * 37u + 9u);
+    if (pattern == IDLE) return;
+    if (pattern == SCROLL) {
+        lib_memory_move(s->pixels, s->pixels + row, count - row);
+        lib_memory_set(s->pixels + count - row, color, row);
+        linear_damage(s, 0u, count);
+    } else if (pattern == DRAG) {
+        for (lib_u32 i = 80u; i < 112u; ++i) {
+            lib_u32 start = i * row + step * bytes;
+            lib_memory_set(s->pixels + start, 0, bytes);
+            lib_memory_set(s->pixels + start + bytes, color, 64u * bytes);
+            linear_damage(s, start, 65u * bytes);
+        }
+    } else {
+        const lib_u32 offset = pattern == CURSOR ? row * 7u + 3u * bytes :
+            pattern == PARTIAL ? 4096u - bytes : 0u;
+        const lib_u32 size = pattern == CURSOR ? bytes : pattern == PARTIAL ? row * 4u : count;
+        lib_memory_set(s->pixels + offset, color, size);
+        linear_damage(s, offset, size);
+    }
+}
+
+static void sample(linear_surface *s, kvm_frame_exchange *exchange, lib_u32 sequence,
+    lib_bool full, enum pattern pattern, lib_u32 step)
+{
+    draw(s, pattern, step);
+    lib_u32 changed;
+    const lib_u64 cpu = cycles();
+    const lib_u64 start = ticks();
+    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(exchange);
+    lib_test_assert(linear_copy(s, writer, full, &changed) == LIB_STATUS_OK);
+    const lib_u64 copied = ticks();
+    writer->frame.sequence = sequence;
+    lib_test_assert(kvm_window_frame_commit(exchange) == LIB_STATUS_OK);
+    const lib_u64 published = ticks();
+    const kvm_window_frame *frame = kvm_frame_exchange_take(exchange, LIB_NULL);
+    const lib_u64 acquired = ticks();
+    const lib_u64 used = cycles() - cpu;
+    verify(s, frame, sequence);
+    const lib_u64 before = ticks();
+    kvm_frame_exchange_finish(exchange, LIB_TRUE);
+    const lib_u64 released = ticks();
+    if (!full && pattern == CURSOR && step >= 4u) lib_test_assert(changed < s->width * s->height);
+    lib_c_printf("sample,%u,%u,%u,%u,%u,%u,%u,%llu,%llu,%llu,%llu\n",
+        s->width, s->height, s->depth, full, pattern, step, changed,
+        copied - start, published - copied, acquired - published + released - before, used);
+}
+
+static void delayed(linear_surface *s, kvm_frame_exchange *exchange)
+{
+    lib_test_assert(linear_mode(s, 640u, 480u, 32u) == LIB_STATUS_OK);
+    const kvm_window_frame *held = LIB_NULL;
+    for (lib_u32 i = 1u; i <= 9u; ++i) {
+        if (i == 5u) lib_test_assert(linear_mode(s, 800u, 600u, 16u) == LIB_STATUS_OK);
+        lib_memory_set(s->pixels, (lib_u8)i, 4u);
+        linear_damage(s, 0u, 4u);
+        lib_u32 count;
+        kvm_window_frame_storage *writer = kvm_frame_exchange_writer(exchange);
+        lib_test_assert(linear_copy(s, writer, LIB_FALSE, &count) == LIB_STATUS_OK);
+        writer->frame.sequence = i;
+        lib_test_assert(kvm_window_frame_commit(exchange) == LIB_STATUS_OK);
+        if (i == 1u) held = kvm_frame_exchange_take(exchange, LIB_NULL);
+        lib_test_assert(held && held->sequence == 1u && held->graphics->width == 640u &&
+            held->graphics->pixels[0] == 0x010101u);
+    }
+    kvm_frame_exchange_finish(exchange, LIB_FALSE);
+    verify(s, kvm_frame_exchange_take(exchange, LIB_NULL), 9u);
+    kvm_frame_exchange_finish(exchange, LIB_TRUE);
+    kvm_frame_exchange_invalidate(exchange);
+    lib_test_assert(!kvm_frame_exchange_take(exchange, LIB_NULL));
+}
+
+void probe_matrix(linear_surface *s)
+{
+    static const lib_u32 modes[][3] = {
+        {640,480,8}, {640,480,16}, {640,480,32}, {800,600,16}, {800,600,32},
+        {1024,768,16}, {1024,768,32}, {1280,1024,32}, {1920,1080,32}
+    };
+    LARGE_INTEGER frequency;
+    lib_test_assert(QueryPerformanceFrequency(&frequency));
+    lib_c_printf("frequency,%lld\n", frequency.QuadPart);
+    kvm_frame_exchange *exchange;
+    lib_test_assert(kvm_frame_exchange_create(&exchange, sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(linear_mode(s, 1920u, 1080u, 32u) == LIB_STATUS_OK);
+    lib_test_assert(linear_mode(s, LIB_UINT32_MAX, 2u, 32u) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(s->width == 1920u);
+    delayed(s, exchange);
+    lib_u32 sequence = 9u;
+    for (lib_u32 i = 0u; i < sizeof(modes) / sizeof(modes[0]); ++i) {
+        for (lib_u32 side = 0u; side < 2u; ++side) {
+            lib_test_assert(linear_mode(s, modes[i][0], modes[i][1], modes[i][2]) == LIB_STATUS_OK);
+            lib_memory_set(s->pixels, 0, DISPLAY_BYTES);
+            for (enum pattern p = IDLE; p <= REDRAW; ++p)
+                for (lib_u32 step = 0u; step < 10u; ++step)
+                    sample(s, exchange, ++sequence, (side + i) % 2u, p, step);
+        }
+    }
+    kvm_frame_exchange_destroy(exchange);
+}

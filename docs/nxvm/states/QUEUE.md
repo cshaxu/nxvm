@@ -126,8 +126,9 @@ Completed [memory routing](../history/M5-T597-memory-routing.md).
 
 Completed [WHP I/O](../history/M5-T598-whp-io.md).
 
-1. [Linear framebuffer and presentation qualification](../proposals/m5-linear-display.md)
-2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+Admitted [linear display](../history/M5-T599-linear-display.md).
+
+1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Linear display follows T598. Plan S
 batches from evidence at admission. Keep a coverage ledger per proposal

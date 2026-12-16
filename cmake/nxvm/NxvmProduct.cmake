@@ -2055,6 +2055,30 @@ set(PROJECT_UNIT_TEST_AUXILIARY_TESTS
 if(REPOSITORY_BUILD_WHP)
     list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS x86-nxvm-board-contract-whp)
 endif()
+if(REPOSITORY_BUILD_WHP AND MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    set(linear_dir test/app-nxvm/diagnostic/linear)
+    foreach(binding IN ITEMS software hardware)
+        set(probe nxvm-linear-${binding})
+        add_executable(${probe} ${linear_dir}/main.c ${linear_dir}/surface.c
+            ${linear_dir}/matrix.c ${linear_dir}/window.c ${linear_dir}/${binding}.c)
+        target_compile_options(${probe} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+        target_link_libraries(${probe} PRIVATE emulator-machine gdi32 user32)
+        if(binding STREQUAL "hardware")
+            target_link_libraries(${probe} PRIVATE x86-core-whp)
+            x86_core_select_machine(${probe} x86-core-whp)
+            target_link_options(${probe} PRIVATE
+                LINKER:--wrap=WHvMapGpaRange LINKER:--wrap=WHvRunVirtualProcessor)
+        else()
+            target_link_libraries(${probe} PRIVATE x86-core-machine)
+            x86_core_select_machine(${probe} x86-core-machine)
+        endif()
+        list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS ${probe})
+        list(APPEND diagnostic_display_tests ${probe})
+        project_add_test(${probe} integration)
+        set_tests_properties(integration.${probe} PROPERTIES
+            RUN_SERIAL TRUE TIMEOUT 60)
+    endforeach()
+endif()
 file(GENERATE
     OUTPUT "${CMAKE_BINARY_DIR}/unit-test-targets.txt"
     CONTENT "$<JOIN:${project_unit_test_single_targets},\n>\n")
@@ -2092,7 +2116,7 @@ add_dependencies(build-unit-tests
     nxvm-firmware-build)
 
 add_custom_target(build-integration-tests)
-add_dependencies(build-integration-tests ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS})
+add_dependencies(build-integration-tests ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS} ${diagnostic_display_tests})
 
 if(WIN32)
     add_custom_target(run-unit-tests
