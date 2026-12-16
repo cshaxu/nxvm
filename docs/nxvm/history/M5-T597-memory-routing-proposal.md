@@ -31,5 +31,5 @@ Apply the [shared candidate gates](../states/QUEUE.md#pending-m5-product-work).
 
 Rows A through D correspond to items 1 through 4 above. Record route,
 initiator, operation, addresses, outcome, regression owner and proof in
-[history](../history/M5-T597-memory-routing.md). Each row requires direct
+[history](M5-T597-memory-routing.md). Each row requires direct
 proof or justified inapplicability. Unresolved defects block closure.

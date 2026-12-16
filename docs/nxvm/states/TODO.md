@@ -5,9 +5,9 @@ The public-component entries were transferred to the open
 [T564 S6--S13 plan](../proposals/m5-softpc-rgb-frame-import.md) by owner
 direction; transfer is not a repair or a claim of implementation.
 
-The [M5 queue](QUEUE.md#pending-m5-product-work) now owns masked
-memory transactions, WHP exit and wait costs and linear display
-qualification. Transfer does not establish a fix.
+[T597](../history/M5-T597-memory-routing.md) resolved the masked memory
+transaction entry. The [M5 queue](QUEUE.md#pending-m5-product-work)
+owns WHP exit and wait costs and linear display qualification.
 
 - [ ] **WHP mapping enumeration (`TODO(High)`).** Shared WHP.
   [Local GPA updates](../etc/evidence/t596-s4.md) reduce remapped

@@ -122,7 +122,7 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
-Admitted [memory routing](../history/M5-T597-memory-routing.md).
+Completed [memory routing](../history/M5-T597-memory-routing.md).
 
 1. [WHP I/O exits and execution scheduling](../proposals/m5-whp-io-scheduling.md)
 2. [Linear framebuffer and presentation qualification](../proposals/m5-linear-display.md)
