@@ -1,6 +1,6 @@
-#include "x86-nxvm/machine/machine_interface.h"
-#ifndef TEST_X86_NXVM_MACHINE_QUALIFICATION_MODEL40_SESSION_ASSETS_H
-#define TEST_X86_NXVM_MACHINE_QUALIFICATION_MODEL40_SESSION_ASSETS_H
+#ifndef TEST_MYDESKPRO386_MODEL40_SESSION_ASSETS_H
+#define TEST_MYDESKPRO386_MODEL40_SESSION_ASSETS_H
+
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 

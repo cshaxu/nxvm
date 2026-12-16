@@ -4,9 +4,7 @@
 
 #include "x86-nxvm/board-base/vadp_interface.h"
 #include "../../x86-nxvm/board-base/composition/bus_fixture.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "../support/model40_session_assets.h"
 
 lib_i32 main(void)
@@ -18,7 +16,7 @@ lib_i32 main(void)
     failed |= vm_model40_fixture_create(&session) !=
         LIB_STATUS_OK || session == LIB_NULL;
     if (!failed) {
-        core = session->x86_core_machine;
+        core = test_x86_nxvm_session_observe(session).core;
         failed |= test_x86_nxvm_machine_fixture_read_bus(core,
             0x03c2u) != 0xe0u;
         test_x86_nxvm_machine_fixture_write_port(core, 0x03c2u,
@@ -26,13 +24,13 @@ lib_i32 main(void)
         failed |= test_x86_nxvm_machine_fixture_read_bus(core,
             0x03c2u) != 0xf0u;
     }
+    if (!failed) failed = !test_x86_nxvm_session_reset(session);
     if (!failed) {
-        x86_nxvm_machine_reset(session);
-        core = session->x86_core_machine;
+        core = test_x86_nxvm_session_observe(session).core;
         failed |= test_x86_nxvm_machine_fixture_read_bus(core,
             0x03c2u) != 0xe0u;
     }
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (!failed) {
         lib_c_printf("MODEL40-INPUT-STATUS-0:OK\n");
         return 0;

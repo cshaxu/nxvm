@@ -9,8 +9,7 @@
 #include "test/x86-nxvm/board-base/support/cmos_fixture.h"
 #include "x86-core-base/machine/retirement_observation_interface.h"
 #include "test/x86-nxvm/setup/session_ini.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/waiting.h"
+#include "test/x86-nxvm/machine/support/session_checks.h"
 
 #define MODEL40_CAPTURE_FORM_LIMIT 128u
 /* DeskPro firmware performs a complete multi-pass RAM verification before its
@@ -1240,6 +1239,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     integration_ini_session ini_session = {0};
     x86_nxvm_machine *session;
     lib_status status = LIB_STATUS_OK;
+    mydeskpro386_observation profile = {0};
     lib_u32 index;
     lib_u64 elapsed_before_terminal = 0u;
     const char *terminal = "retirement-budget-exhausted";
@@ -1279,17 +1279,18 @@ lib_i32 main(lib_i32 argc, char **argv)
     capture.c0a_diagnostic = c0a_diagnostic != 0;
     capture.c1_transfer_diagnostic = c1_transfer_diagnostic != 0;
     capture.d4_timer_history_enabled = port_sequence_diagnostic != 0;
-    capture.machine = session->x86_core_machine;
-    capture.board = session->board;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    capture.machine = view.core;
+    capture.board = view.board;
     provider.callback = model40_capture_observe;
     provider.context = &capture;
     status = x86_core_machine_set_retirement_observation_provider(
-        session->x86_core_machine, &provider);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_reset(session->x86_core_machine);
+        view.core, &provider);
+    if (status == LIB_STATUS_OK) status = x86_core_machine_reset(view.core);
     if (status == LIB_STATUS_OK) {
-        capture.reset_vector2_read = x86_core_machine_memory_read(session->x86_core_machine,
+        capture.reset_vector2_read = x86_core_machine_memory_read(view.core,
             8u, capture.reset_vector2, sizeof(capture.reset_vector2)) == LIB_STATUS_OK;
-        status = x86_core_machine_debug_set_watchpoint(session->x86_core_machine,
+        status = x86_core_machine_debug_set_watchpoint(view.core,
             X86_CORE_CPU_DEBUG_WATCH_WRITE, 0x0000001au);
     }
     for (index = 0u; status == LIB_STATUS_OK && index < MODEL40_CAPTURE_RUN_LIMIT &&
@@ -1303,18 +1304,18 @@ lib_i32 main(lib_i32 argc, char **argv)
         !capture.zero_code_seen &&
         capture.unallocated == 0u; ++index) {
         elapsed_before_terminal = result.elapsed_ticks;
-        status = x86_core_machine_run(session->x86_core_machine, budget, &result);
+        status = x86_core_machine_run(view.core, budget, &result);
         if (status != LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) break;
         if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
-            status = x86_nxvm_machine_waiting_advance(session, &result, &advanced);
+            status = test_x86_nxvm_session_advance_wait(session, &result, &advanced);
             if (status != LIB_STATUS_OK || !advanced) break;
         }
-        status = x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+        status = x86_core_machine_debug_capture_cpu_snapshot(view.core,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &current_cpu);
         if (status == LIB_STATUS_OK) {
-            status = x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+            status = x86_core_machine_debug_capture_cpu_snapshot(view.core,
                 X86_CORE_CPU_SNAPSHOT_INSTRUCTION_ENTRY, &entry_cpu);
         }
         if (status != LIB_STATUS_OK) break;
@@ -1322,7 +1323,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             !capture.last_software_interrupt_target_stopped_read) {
             /* Sample after bounded run, not inside the retirement callback. */
             capture.last_software_interrupt_target_stopped_read =
-                x86_core_machine_memory_read(session->x86_core_machine,
+                x86_core_machine_memory_read(view.core,
                     capture.last_software_interrupt_target,
                     capture.last_software_interrupt_target_stopped_bytes,
                     sizeof(capture.last_software_interrupt_target_stopped_bytes)) ==
@@ -1330,21 +1331,21 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (capture.iret_frame_seen && !capture.iret_frame_stopped_read) {
             capture.iret_frame_stopped_read = x86_core_machine_memory_read(
-                session->x86_core_machine, capture.iret_frame_address,
+                view.core, capture.iret_frame_address,
                 capture.iret_frame_stopped, sizeof(capture.iret_frame_stopped)) ==
                 LIB_STATUS_OK;
         }
         if (capture.interrupt_service_entry_seen &&
             !capture.interrupt_service_frame_read) {
             capture.interrupt_service_frame_read = x86_core_machine_memory_read(
-                session->x86_core_machine, entry_cpu.ss.base + capture.interrupt_service_sp,
+                view.core, entry_cpu.ss.base + capture.interrupt_service_sp,
                 capture.interrupt_service_frame,
                 sizeof(capture.interrupt_service_frame)) == LIB_STATUS_OK;
         }
         {
             x86_core_cpu_state cpu = {0};
 
-            if (x86_core_machine_get_cpu_state(session->x86_core_machine, &cpu) == LIB_STATUS_OK &&
+            if (x86_core_machine_get_cpu_state(view.core, &cpu) == LIB_STATUS_OK &&
                 cpu.cs_base + cpu.eip == 0x000f1bd0u) {
                 capture.nmi_entry_seen = LIB_TRUE;
                 ++capture.nmi_entry_count;
@@ -1356,15 +1357,15 @@ lib_i32 main(lib_i32 argc, char **argv)
                 capture.nmi_entry_source_flags = (lib_u16)entry_cpu.eflags;
                 capture.nmi_entry_source_cr0 = entry_cpu.cr0;
                 capture.nmi_entry_vector2_read = x86_core_machine_memory_read(
-                    session->x86_core_machine, 8u, capture.nmi_entry_vector2,
+                    view.core, 8u, capture.nmi_entry_vector2,
                     sizeof(capture.nmi_entry_vector2)) == LIB_STATUS_OK;
                 capture.nmi_entry_frame_read = x86_core_machine_memory_read(
-                    session->x86_core_machine, current_cpu.ss.base + capture.nmi_entry_sp,
+                    view.core, current_cpu.ss.base + capture.nmi_entry_sp,
                     capture.nmi_entry_frame, sizeof(capture.nmi_entry_frame)) ==
                     LIB_STATUS_OK;
             }
             if (!capture.interrupt_handler_entry_seen &&
-                x86_core_machine_get_cpu_state(session->x86_core_machine, &cpu) == LIB_STATUS_OK &&
+                x86_core_machine_get_cpu_state(view.core, &cpu) == LIB_STATUS_OK &&
                 cpu.cs_base + cpu.eip == 0x000f0060u &&
                 (entry_cpu.cs.base + entry_cpu.eip < 0x000f0060u ||
                 entry_cpu.cs.base + entry_cpu.eip > 0x000f0067u)) {
@@ -1389,13 +1390,13 @@ lib_i32 main(lib_i32 argc, char **argv)
                 capture.interrupt_handler_source_ip = (lib_u16)entry_cpu.eip;
                 capture.interrupt_handler_source_sp = (lib_u16)entry_cpu.esp;
                 capture.interrupt_handler_frame_read = x86_core_machine_memory_read(
-                    session->x86_core_machine, current_cpu.ss.base +
+                    view.core, current_cpu.ss.base +
                     capture.interrupt_handler_sp, capture.interrupt_handler_frame,
                     sizeof(capture.interrupt_handler_frame)) == LIB_STATUS_OK;
                 for (vector = 0u; vector != 0xffu; ++vector) {
                     lib_u16 entry[2] = {0};
 
-                    if (x86_core_machine_memory_read(session->x86_core_machine,
+                    if (x86_core_machine_memory_read(view.core,
                             (lib_u32)vector * 4u, entry, sizeof(entry)) ==
                             LIB_STATUS_OK && entry[1u] == 0xf000u && entry[0u] <= 0x0060u) {
                         if (entry[0u] == 0x0060u) {
@@ -1414,7 +1415,8 @@ lib_i32 main(lib_i32 argc, char **argv)
             }
         }
         if (fdc_read_data_diagnostic) {
-            const mydeskpro386_observation profile = vm_test_model40_observation(session);
+            status = mydeskpro386_observe(vm_test_profile_construction(session), &profile);
+            if (status != LIB_STATUS_OK) break;
             if (!capture.fdc_read_data_baseline_valid && model40_capture_c0a_reached(&capture)) {
                 capture.fdc_read_data_baseline_valid = LIB_TRUE;
                 if (profile.fdc_terminal_valid) {
@@ -1493,11 +1495,11 @@ lib_i32 main(lib_i32 argc, char **argv)
             (unsigned)capture.fdc_read_data_baseline_valid,
             (unsigned)capture.fdc_port_seen,
             (unsigned)capture.fdc_read_data_reached,
-            (unsigned)vm_test_model40_observation(session).fdc_terminal_valid,
+            (unsigned)profile.fdc_terminal_valid,
             (unsigned)capture.post_c0_io_seen);
-        if (x86_core_machine_get_cpu_state(session->x86_core_machine, &cpu) == LIB_STATUS_OK) {
+        if (x86_core_machine_get_cpu_state(view.core, &cpu) == LIB_STATUS_OK) {
             linear_pc = cpu.cs_base + cpu.eip;
-            if (x86_core_machine_memory_read(session->x86_core_machine, linear_pc, bytes,
+            if (x86_core_machine_memory_read(view.core, linear_pc, bytes,
                     sizeof(bytes)) == LIB_STATUS_OK) {
                 printf("MODEL40:FDC-PREDECESSOR-PC=%08X-bytes=%02X,%02X,%02X,%02X\n",
                     (unsigned)linear_pc, (unsigned)bytes[0u], (unsigned)bytes[1u],
@@ -1505,7 +1507,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             }
         }
     }
-    if (x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic) ==
+    if (x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic) ==
         LIB_STATUS_OK) {
         printf("MODEL40:CPU-EXCEPTION-DIAGNOSTIC:fault-valid=%u-fault-mask=%08X-fault-code=%08X-fault-pc=%08X-fault-bytes=%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X-count=%u-first-valid=%u-first-mask=%08X-first-code=%08X-first-pc=%08X-last-valid=%u-last-mask=%08X-last-code=%08X-last-pc=%08X\n",
             (unsigned)diagnostic.first_fault.valid,
@@ -1533,7 +1535,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     {
         lib_u8 bytes[X86_CORE_CPU_DIAGNOSTIC_BYTES] = {0};
 
-        if (x86_core_machine_memory_read(session->x86_core_machine, result.linear_pc,
+        if (x86_core_machine_memory_read(view.core, result.linear_pc,
                 bytes, sizeof(bytes)) == LIB_STATUS_OK) {
             printf("MODEL40:FINAL-PC:pc=%08X-bytes=%02X,%02X,%02X,%02X,%02X,%02X\n",
                 (unsigned)result.linear_pc, (unsigned)bytes[0u],
@@ -1544,14 +1546,14 @@ lib_i32 main(lib_i32 argc, char **argv)
     {
         x86_core_cpu_state cpu = {0};
 
-        if (x86_core_machine_get_cpu_state(session->x86_core_machine, &cpu) == LIB_STATUS_OK) {
+        if (x86_core_machine_get_cpu_state(view.core, &cpu) == LIB_STATUS_OK) {
             printf("MODEL40:FINAL-CPU:cs=%04X-base=%08X-eip=%08X-flags=%08X-halted=%u\n",
                 (unsigned)cpu.cs, (unsigned)cpu.cs_base,
                 (unsigned)cpu.eip, (unsigned)cpu.eflags,
                 (unsigned)cpu.halted);
         }
     }
-    if (x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+    if (x86_core_machine_debug_capture_cpu_snapshot(view.core,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &current_cpu) == LIB_STATUS_OK) {
         printf("MODEL40:FINAL-INTERNAL-CPU:es=%04X-base=%08X-ds=%04X-base=%08X-ss=%04X-base=%08X-ebx=%08X-eax=%08X-cr0=%08X\n",
             (unsigned)current_cpu.es.selector,

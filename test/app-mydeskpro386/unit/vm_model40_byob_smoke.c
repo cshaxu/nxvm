@@ -1,15 +1,13 @@
 #include "app-mydeskpro386/machine_observation_interface.h"
 #include "../support/profile.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../x86-nxvm/machine/support/media.h"
 #include "../../x86-nxvm/board-base/support/composition_fixture.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "app-mydeskpro386/machine_config.h"
-#include "x86-nxvm/machine/machine_interface.h"
 #include "../support/model40_session_assets.h"
 
 static lib_bool refresh_count_matches(x86_core_machine *machine, lib_u16 expected)
@@ -113,11 +111,11 @@ lib_i32 main(void)
     assets.bios[1u] = (x86_nxvm_machine_asset_bytes) { odd, sizeof(odd) };
     assets.video = (x86_nxvm_machine_asset_bytes) { video, sizeof(video) };
     assets.cmos_seed = (x86_nxvm_machine_asset_bytes) { cmos_seed, sizeof(cmos_seed) };
-    if (vm_test_machine_create_from_assets(VM_MACHINE_PROFILE_COMPAQ_DESKPRO_386_MODEL_40,
+    if (vm_model40_fixture_machine_create_from_assets(
         &config, &assets, &session) != LIB_STATUS_OK ||
         session == LIB_NULL || !vm_test_profile_is_model40(vm_test_profile_construction(session))) goto done;
     if (!observation_argument_contract(session)) goto done;
-    const test_board_plan_observation plan = test_board_capture_plan(session->x86_nxvm_board_plan);
+    const test_board_plan_observation plan = test_x86_nxvm_session_capture_plan(session);
     if (plan.memory_bytes != 2u * 1024u * 1024u ||
         plan.retirement_time_contract !=
             X86_CORE_MACHINE_RETIREMENT_TIME_DETERMINISTIC ||
@@ -131,62 +129,63 @@ lib_i32 main(void)
     if (rom == LIB_NULL || rom->even_bytes == LIB_NULL || rom->even_bytes[0] != 0u ||
         rom->odd_bytes == LIB_NULL || rom->odd_bytes[0] != 1u ||
         rom->video_bytes == LIB_NULL || rom->video_bytes[0u] != 0x55u) goto done;
-    if (x86_core_machine_capture_time_observation(session->x86_core_machine,
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    if (x86_core_machine_capture_time_observation(view.core,
             &time_observation) != LIB_STATUS_OK || !time_observation.pacing_time_available ||
         time_observation.pacing_ticks_per_second != 16000000u || time_observation.physical_time_available ||
         time_observation.physical_ticks_per_second != 0u ||
-        vm_test_fdd_info(session->floppy[0u]).geometry.sectors_per_track != 15u ||
-        x86_core_machine_memory_read(session->x86_core_machine,
+        test_x86_nxvm_session_floppy_info(session).geometry.sectors_per_track != 15u ||
+        x86_core_machine_memory_read(view.core,
             MYDESKPRO386_VIDEO_ROM_PHYSICAL_START, &observed_memory,
         sizeof(observed_memory)) != LIB_STATUS_OK || observed_memory != 0x55u) goto done;
-    if (x86_core_machine_memory_read(session->x86_core_machine,
+    if (x86_core_machine_memory_read(view.core,
         MYDESKPRO386_VIDEO_ROM_PHYSICAL_START +
             MYDESKPRO386_VIDEO_ROM_ALIAS_SKIP_BYTES, &video_body_byte,
-        sizeof(video_body_byte)) != LIB_STATUS_OK || x86_core_machine_memory_read(session->x86_core_machine,
+        sizeof(video_body_byte)) != LIB_STATUS_OK || x86_core_machine_memory_read(view.core,
         MYDESKPRO386_VIDEO_ROM_COMPATIBILITY_ALIAS_START +
             MYDESKPRO386_VIDEO_ROM_ALIAS_SKIP_BYTES, &observed_memory,
         sizeof(observed_memory)) != LIB_STATUS_OK || video_body_byte != 0x5au ||
         observed_memory != video_body_byte ||
-        x86_core_machine_memory_write(session->x86_core_machine,
+        x86_core_machine_memory_write(view.core,
             MYDESKPRO386_VIDEO_ROM_COMPATIBILITY_ALIAS_START +
                 MYDESKPRO386_VIDEO_ROM_ALIAS_SKIP_BYTES,
             &rejected_video_write, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(session->x86_core_machine,
+        x86_core_machine_memory_read(view.core,
             MYDESKPRO386_VIDEO_ROM_COMPATIBILITY_ALIAS_START +
                 MYDESKPRO386_VIDEO_ROM_ALIAS_SKIP_BYTES,
             &observed_memory, 1u) != LIB_STATUS_OK || observed_memory != 0x5au ||
         x86_nxvm_machine_get_reset_vector(session, &reset_vector) != LIB_STATUS_OK ||
         reset_vector.cs != 0xf000u || reset_vector.ip != 0xfff0u) goto done;
-    retained_memory_bytes = session->construction.core_config.memory_bytes;
+    retained_memory_bytes = view.construction->core_config.memory_bytes;
     const x86_core_machine_clock_ratio refresh_clock =
-        session->construction.core_config.clock_plan.pit;
+        view.construction->core_config.clock_plan.pit;
     const lib_u64 first_pit_tick =
         ((lib_u64)refresh_clock.denominator + refresh_clock.numerator - 1u) /
             refresh_clock.numerator;
     if (x86_nxvm_machine_reconfigure_memory(session, 2u * 1024u * 1024u) !=
-        LIB_STATUS_INVALID_STATE || x86_core_machine_get_memory_bytes(session->x86_core_machine,
+        LIB_STATUS_INVALID_STATE || x86_core_machine_get_memory_bytes(test_x86_nxvm_session_observe(session).core,
         &memory_bytes) != LIB_STATUS_OK || memory_bytes != 2u * 1024u * 1024u ||
-        session->construction.core_config.memory_bytes != retained_memory_bytes ||
-        x86_core_machine_run(session->x86_core_machine,
+        test_x86_nxvm_session_observe(session).construction->core_config.memory_bytes != retained_memory_bytes ||
+        x86_core_machine_run(test_x86_nxvm_session_observe(session).core,
         (x86_core_machine_run_budget) {1u, 0u}, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u ||
-        x86_core_machine_reset(session->x86_core_machine) != LIB_STATUS_OK ||
-        !advance_to_first_pit_edge(session->x86_core_machine, first_pit_tick) ||
-        !refresh_count_matches(session->x86_core_machine, 18u) ||
+        x86_core_machine_reset(test_x86_nxvm_session_observe(session).core) != LIB_STATUS_OK ||
+        !advance_to_first_pit_edge(test_x86_nxvm_session_observe(session).core, first_pit_tick) ||
+        !refresh_count_matches(test_x86_nxvm_session_observe(session).core, 18u) ||
         x86_nxvm_machine_get_reset_vector(session, &reset_vector) != LIB_STATUS_OK ||
         reset_vector.cs != 0xf000u || reset_vector.ip != 0xfff0u) goto done;
     even[0u] = 2u;
     if (rom->even_bytes[0] != 0u || rom->odd_bytes[0] != 1u) goto done;
-    x86_nxvm_machine_destroy(session);
+    if (x86_nxvm_machine_destroy(session) != LIB_STATUS_OK) return 1;
     session = LIB_NULL;
     config.memory_bytes = 2u * 1024u * 1024u;
-    if (vm_test_machine_create_from_assets(VM_MACHINE_PROFILE_COMPAQ_DESKPRO_386_MODEL_40,
+    if (vm_model40_fixture_machine_create_from_assets(
         &config, &assets, &session) != LIB_STATUS_INVALID_ARGUMENT ||
         session != LIB_NULL) goto done;
     config.memory_bytes = 0u;
     failed = !short_video_copy_is_bounded();
 done:
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (!failed) lib_c_printf("MODEL40-BYOB-MANIFEST:OK\nMODEL40-BYOB-VALIDATION:OK\nMODEL40-PUBLIC-COMPOSITION:OK\nMODEL40-BYOB-RESET-LIFECYCLE:OK\nMODEL40-IMMUTABLE-CONFIGURATION:OK\n");
     return failed;
 }

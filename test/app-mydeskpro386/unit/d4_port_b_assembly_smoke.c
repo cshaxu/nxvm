@@ -1,4 +1,4 @@
-#include "app-mydeskpro386/d4_platform_interface.h"
+#include "../support/d4_platform.h"
 #include "../../x86-nxvm/board-base/composition/port_assembly_fixture.h"
 #include "lib/types/file.h"
 

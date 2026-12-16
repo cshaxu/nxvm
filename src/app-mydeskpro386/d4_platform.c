@@ -34,9 +34,8 @@ lib_status mydeskpro386_d4_platform_create(x86_core_machine *core, x86_pit *pit,
         config->failsafe_pit_counter == config->speed_pit_counter ||
         config->speed_pit_count == 0u || config->speed_pit_count > 0x38u ||
         speaker == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    platform = lib_allocate(sizeof(*platform));
+    platform = lib_allocate_zero(1u, sizeof(*platform));
     if (platform == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    lib_memory_set(platform, 0, sizeof(*platform));
     platform->core = core;
     platform->shared_pit = pit;
     platform->auxiliary_pit = auxiliary_pit;
@@ -376,36 +375,4 @@ lib_status mydeskpro386_d4_platform_observe(const mydeskpro386_d4_platform *plat
     out_observation->memory_control = platform->memory.control;
     out_observation->memory_ram_setup = platform->memory.ram_setup;
     return LIB_STATUS_OK;
-}
-
-typedef struct model40_d4_construction {
-    const mydeskpro386_d4_platform_config *config;
-    mydeskpro386_d4_platform *candidate;
-} model40_d4_construction;
-
-static lib_status model40_d4_factory(const x86_nxvm_board_profile_services *services,
-    void *context, x86_nxvm_board_profile_binding *out_binding)
-{
-    model40_d4_construction *construction = context;
-    lib_status status = mydeskpro386_d4_platform_create(services->core, services->pit,
-        services->auxiliary_pit, construction->config, services->speaker,
-        services->speaker_context, &construction->candidate);
-
-    if (status == LIB_STATUS_OK)
-        *out_binding = mydeskpro386_d4_platform_binding(construction->candidate);
-    return status;
-}
-
-lib_status mydeskpro386_d4_platform_attach(x86_nxvm_board_state *board,
-    const mydeskpro386_d4_platform_config *config,
-    mydeskpro386_d4_platform **out_platform)
-{
-    model40_d4_construction construction = {config, LIB_NULL};
-    lib_status status;
-
-    if (out_platform == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_platform = LIB_NULL;
-    status = x86_nxvm_board_construct_profile(board, model40_d4_factory, &construction);
-    if (status == LIB_STATUS_OK) *out_platform = construction.candidate;
-    return status;
 }

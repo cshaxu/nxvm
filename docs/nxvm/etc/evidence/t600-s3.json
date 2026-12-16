@@ -1,0 +1,1280 @@
+{
+  "releases": [
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "bf81cb74fcdc5be616efd7869dfa5bd536058bc24c7adb2358de5eed9deb81c7",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "d8bd1331aee0bfb2dc95c75f48eed1f7cf5eaf48d26850ffc15fba56b96fae33",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 0,
+      "ms": 80.1686,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 0,
+      "ms": 86.5147,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 1,
+      "ms": 89.1519,
+      "cpu": 93.75,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 1,
+      "ms": 82.2565,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 2,
+      "ms": 76.055,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 2,
+      "ms": 93.1126,
+      "cpu": 93.75,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 3,
+      "ms": 82.0065,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 3,
+      "ms": 82.8176,
+      "cpu": 93.75,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 4,
+      "ms": 85.2953,
+      "cpu": 93.75,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 4,
+      "ms": 81.6495,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 0,
+      "ms": 20.8296,
+      "cpu": 0,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 0,
+      "ms": 19.2225,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 1,
+      "ms": 22.0094,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 1,
+      "ms": 26.8555,
+      "cpu": 31.25,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 2,
+      "ms": 18.4379,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 2,
+      "ms": 18.9146,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 3,
+      "ms": 19.7954,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 3,
+      "ms": 22.6625,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 4,
+      "ms": 26.1678,
+      "cpu": 31.25,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 4,
+      "ms": 17.1577,
+      "cpu": 15.625,
+      "total": 149946368
+    }
+  ],
+  "suites": {
+    "x64-board": {
+      "count": 24,
+      "unique_sha256": "eceb5b0e8cc8130015d280015314082fd35a771c0d65851a925e3123f90e1659",
+      "slowest_seconds": [
+        [
+          "unit.core-machine-d4-refresh-hold-smoke",
+          2.19076
+        ],
+        [
+          "unit.core-machine-movx-smoke",
+          2.10707
+        ],
+        [
+          "unit.core-machine-call-gate-privilege-entry-smoke",
+          2.0644
+        ]
+      ]
+    },
+    "x64-edges": {
+      "count": 4,
+      "unique_sha256": "f1748bcd30bddc528f23da57da14583c31abcdee0e329608729c5460c96cf7e4",
+      "slowest_seconds": [
+        [
+          "unit.core-machine-cpu-fault-diagnostic-smoke",
+          1.92723
+        ],
+        [
+          "unit.vm-pcat-composition-smoke",
+          1.81094
+        ],
+        [
+          "unit.vm-machine-media-lifecycle-smoke",
+          0.994243
+        ]
+      ]
+    },
+    "x64-fixtures": {
+      "count": 5,
+      "unique_sha256": "3248d7d45e9c65a5a7b62358aada4028cb384d402e5098d1c25e0aaaf60656ca",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.test-route-partition",
+          6.20057
+        ],
+        [
+          "x86-nxvm.test-types-boundary",
+          2.55098
+        ],
+        [
+          "x86-nxvm.test-route-partition-negative",
+          1.0622
+        ]
+      ]
+    },
+    "x64-integration": {
+      "count": 6,
+      "unique_sha256": "2272c10ae3b9367c5e9120a70ee2970f2d52b98a633f8ae328eeed30765d5f42",
+      "slowest_seconds": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.compaq-deskpro-386-model-40-1200k.ini",
+          41.7088
+        ],
+        [
+          "integration.vm-model40-frame-start-smoke",
+          4.81295
+        ],
+        [
+          "integration.pc-product-ini-identity-smoke",
+          0.498293
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 25,
+      "unique_sha256": "08a6f568bce9c0e9f32adf84d362639cce5edc23390c0554fc5b703c91209499",
+      "slowest_seconds": [
+        [
+          "unit.model40-d4-refresh-deadline-smoke",
+          2.26335
+        ],
+        [
+          "unit.vm-model40-cecg-input-status-smoke",
+          1.7983
+        ],
+        [
+          "unit.vm-model40-machine-contract-smoke",
+          1.76113
+        ]
+      ]
+    },
+    "x86-board": {
+      "count": 24,
+      "unique_sha256": "eceb5b0e8cc8130015d280015314082fd35a771c0d65851a925e3123f90e1659",
+      "slowest_seconds": [
+        [
+          "unit.core-machine-segment-selector-smoke",
+          0.181268
+        ],
+        [
+          "unit.core-machine-operand-address-smoke",
+          0.178988
+        ],
+        [
+          "unit.core-machine-real-exception-final-smoke",
+          0.169087
+        ]
+      ]
+    },
+    "x86-edges": {
+      "count": 4,
+      "unique_sha256": "f1748bcd30bddc528f23da57da14583c31abcdee0e329608729c5460c96cf7e4",
+      "slowest_seconds": [
+        [
+          "unit.vm-ibm-5170-model-339-composition-smoke",
+          0.133788
+        ],
+        [
+          "unit.vm-machine-media-lifecycle-smoke",
+          0.126699
+        ],
+        [
+          "unit.vm-pcat-composition-smoke",
+          0.126317
+        ]
+      ]
+    },
+    "x86-fixtures": {
+      "count": 5,
+      "unique_sha256": "3248d7d45e9c65a5a7b62358aada4028cb384d402e5098d1c25e0aaaf60656ca",
+      "slowest_seconds": [
+        [
+          "x86-nxvm.test-route-partition",
+          6.5001
+        ],
+        [
+          "x86-nxvm.test-types-boundary",
+          2.77351
+        ],
+        [
+          "x86-nxvm.test-ownership",
+          1.07839
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 25,
+      "unique_sha256": "08a6f568bce9c0e9f32adf84d362639cce5edc23390c0554fc5b703c91209499",
+      "slowest_seconds": [
+        [
+          "unit.vm-model40-d4-compatibility-smoke",
+          0.178729
+        ],
+        [
+          "unit.model40-d4-prefetch-locality-smoke",
+          0.178517
+        ],
+        [
+          "unit.vm-model40-byob-smoke",
+          0.178051
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "x64-configure",
+      "sec": 8.935,
+      "status": 0,
+      "hash": "cc1fe620ce40de5b17473593bf2f6b0db4867f6cb12e4771520edafcf55c73e2"
+    },
+    {
+      "key": "x86-configure",
+      "sec": 8.132,
+      "status": 0,
+      "hash": "2d3802aa1b2adb197d0745fb4d38078dd1bc2836682409f9f28bca868fb80718"
+    },
+    {
+      "key": "x64-build",
+      "sec": 34.852,
+      "status": 1,
+      "hash": "cabeb12436ae5f4d4b75da71002e46c7fab380aded1252c0cbf3ad875d6f4a24"
+    },
+    {
+      "key": "x64-build",
+      "sec": 11.646,
+      "status": 1,
+      "hash": "b7b004e9f753c2eb3496270084926951568c1d107a2c1ac285b70154c98499e7"
+    },
+    {
+      "key": "x64-build",
+      "sec": 56.597,
+      "status": 0,
+      "hash": "1629ac4937c2439dcdbc3735442a5cb269b290f6f2be72033d77cec98127983b"
+    },
+    {
+      "key": "x86-build",
+      "sec": 61.178,
+      "status": 0,
+      "hash": "2391b511bca7d9e273978732426455adb1fe2a71b9d2a0bbcdfa194a90259e35"
+    },
+    {
+      "key": "x64-publish",
+      "sec": 0.576,
+      "status": 0,
+      "hash": "8674f6d238a64b99a9d0fbb394d11a6f489d816345616b3cba99afbcdeb9e5bb"
+    },
+    {
+      "key": "x86-publish",
+      "sec": 0.362,
+      "status": 0,
+      "hash": "3028619e3618bf83152d56a2ce618a993713aebe1563e85493a4e45d4fdb5ff5"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 0.582,
+      "status": 0,
+      "hash": "62e07b944cec92141edcb16aebad70043b3fc6265662ffee1c83760ff8d69fac"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 11.992,
+      "status": 0,
+      "hash": "77e8c30c02f4357a5562fcba9f0dede56bd46f91c9bdb3b3ddfacf49b52bf79a"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.48,
+      "status": 0,
+      "hash": "aeec4a50d610b331d305268a4a39fa132f5eebc5d0c4a82c1f14708b27cc18ec"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 1.571,
+      "status": 0,
+      "hash": "1c6da5aa4aef8e018fbeec5811624892ed74991b4a9b622fb27c8d5c14aed48c"
+    },
+    {
+      "key": "x64-integration-plan",
+      "sec": 0.15,
+      "status": 0,
+      "hash": "287daaf37f5723622bc8d89f41a9a15c604f673b0e46936f85019835fb600939"
+    },
+    {
+      "key": "x64-integration",
+      "sec": 47.775,
+      "status": 0,
+      "hash": "8ab8faabda279c0a764da4115e9abc723d843f0127682621084516af6f1e6ad7"
+    },
+    {
+      "key": "x64-board-build",
+      "sec": 64.389,
+      "status": 0,
+      "hash": "5648dc1e85d6f6ef1dd7ec46a44c15eb7ec2c264660bf7e7d89c1bb916d27f32"
+    },
+    {
+      "key": "x64-board-plan",
+      "sec": 0.153,
+      "status": 0,
+      "hash": "8a1e6170e2f42f3dc007ffabe5af0d39c078a803c24222084525c5ddb025817a"
+    },
+    {
+      "key": "x64-board",
+      "sec": 14.524,
+      "status": 0,
+      "hash": "5fa7005ad5731627440916cd6f333464f5b084cd850c326905e6d1b9adc88c9f"
+    },
+    {
+      "key": "x64-vm-model40-byob-retirement-capture",
+      "sec": 0.102,
+      "status": 0,
+      "hash": "7896ccbac81d8260870eb915ba5d77490d22b75719d86527c1e9f072f955f48d"
+    },
+    {
+      "key": "x64-vm-model40-byob-dos-boot-probe",
+      "sec": 0.102,
+      "status": 0,
+      "hash": "f52001bda3abf5616ca8566604637370d930255f364a34da8c98a0175b3a65e1"
+    },
+    {
+      "key": "x86-board-build",
+      "sec": 71.152,
+      "status": 0,
+      "hash": "4ed4f16056dc064341e9e086c65d2137b9c7ae2309b4af8e3351dd2f677feac9"
+    },
+    {
+      "key": "x86-board-plan",
+      "sec": 0.154,
+      "status": 0,
+      "hash": "54db87e109c76c18a279f061396256e7899409b92a0de75528a31f0048ea0aaf"
+    },
+    {
+      "key": "x86-board",
+      "sec": 1.467,
+      "status": 0,
+      "hash": "50eaee5876639afb8f116c5c9b77620092012bf089a1c1cf0538edf3c7e68144"
+    },
+    {
+      "key": "x86-vm-model40-byob-retirement-capture",
+      "sec": 0.093,
+      "status": 0,
+      "hash": "7896ccbac81d8260870eb915ba5d77490d22b75719d86527c1e9f072f955f48d"
+    },
+    {
+      "key": "x86-vm-model40-byob-dos-boot-probe",
+      "sec": 0.079,
+      "status": 0,
+      "hash": "f52001bda3abf5616ca8566604637370d930255f364a34da8c98a0175b3a65e1"
+    },
+    {
+      "key": "x64-restore",
+      "sec": 7.995,
+      "status": 0,
+      "hash": "c56ffc47290cf7e3e15b1dd474c39e3b77da0e1cd45027e1b51d5d973d915a22"
+    },
+    {
+      "key": "x64-links",
+      "sec": 147.647,
+      "status": 0,
+      "hash": "6b34262a87b2c83cbb531c55d9112b9fbdb6e7e69e48ac75c581c85c34b4cb96"
+    },
+    {
+      "key": "x64-edges-plan",
+      "sec": 0.527,
+      "status": 0,
+      "hash": "4b7e98618420cf040e69dcd977ca9076544c391dbe79d3c049c57d90577cfad6"
+    },
+    {
+      "key": "x64-edges",
+      "sec": 3.096,
+      "status": 0,
+      "hash": "48bd8128ff7dca7e3f6bb89927a60af4ab1858de8f95a64460e2bdf079519b0e"
+    },
+    {
+      "key": "x64-fixtures-plan",
+      "sec": 0.142,
+      "status": 0,
+      "hash": "95729bc51fed4960838f19bf9c342da37a6db0118b8cdd1eb0c8ae97997d2a5e"
+    },
+    {
+      "key": "x64-fixtures",
+      "sec": 11.989,
+      "status": 0,
+      "hash": "136379514883cff576099692a1f69631338d52d2a4b22ed34ef84294ee35b5c6"
+    },
+    {
+      "key": "x86-restore",
+      "sec": 8.275,
+      "status": 0,
+      "hash": "1ba9afe0c19318288deb04b8e0142e3136c3af1ab1dcb2a352bfe60794af4ab9"
+    },
+    {
+      "key": "x86-links",
+      "sec": 3.399,
+      "status": 0,
+      "hash": "d0b6a4dd2a3170dd32d20054568122942c4682771a28f98cf61b45ac424fe94a"
+    },
+    {
+      "key": "x86-edges-plan",
+      "sec": 0.517,
+      "status": 0,
+      "hash": "2d632b17c5d78396ec572a31c90b4cc6e0466c4bd67b313b2d1b849fb7618b11"
+    },
+    {
+      "key": "x86-edges",
+      "sec": 0.446,
+      "status": 0,
+      "hash": "e3fc12caef560fdc32ad49139ea8cf04059fed1bdc52e5a59e97e6ea71f9e803"
+    },
+    {
+      "key": "x86-fixtures-plan",
+      "sec": 0.164,
+      "status": 0,
+      "hash": "905dd22f1b4b0f224a82a54e2b29a7b10fa046b16d0340a2597491aeedbcf388"
+    },
+    {
+      "key": "x86-fixtures",
+      "sec": 12.054,
+      "status": 0,
+      "hash": "bcfa6476332c3d5b860076b7160b13014366173a0895ef0c9fed793b11dc9dcd"
+    }
+  ],
+  "changedFunctions": {
+    "totals": {
+      "cmake/nxvm": {
+        "lines": [
+          56,
+          86
+        ],
+        "decisions": [
+          0,
+          0
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "src/app-mydeskpro386": {
+        "lines": [
+          23,
+          65
+        ],
+        "decisions": [
+          68,
+          64
+        ],
+        "peak": [
+          17,
+          17
+        ]
+      },
+      "test/app-mydeskpro386": {
+        "lines": [
+          799,
+          827
+        ],
+        "decisions": [
+          1429,
+          1417
+        ],
+        "peak": [
+          251,
+          251
+        ]
+      },
+      "test/x86-nxvm": {
+        "lines": [
+          154,
+          0
+        ],
+        "decisions": [
+          0,
+          20
+        ],
+        "peak": [
+          0,
+          8
+        ]
+      }
+    },
+    "map": {
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_state": [
+        1,
+        null
+      ],
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_setup_read": [
+        4,
+        3
+      ],
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_setup_write": [
+        2,
+        2
+      ],
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_setup_query": [
+        2,
+        2
+      ],
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_control_read": [
+        14,
+        14
+      ],
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_control_write": [
+        11,
+        11
+      ],
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_parity_fault": [
+        3,
+        3
+      ],
+      "src/app-mydeskpro386/d4_memory.c#mydeskpro386_d4_memory_write_observer": [
+        4,
+        4
+      ],
+      "src/app-mydeskpro386/d4_platform.c#mydeskpro386_d4_platform_create": [
+        17,
+        17
+      ],
+      "src/app-mydeskpro386/d4_platform.c#model40_d4_factory": [
+        2,
+        null
+      ],
+      "src/app-mydeskpro386/d4_platform.c#mydeskpro386_d4_platform_attach": [
+        3,
+        null
+      ],
+      "src/app-mydeskpro386/machine_plan.c#vm_profile_machine_plan_model40": [
+        13,
+        null
+      ],
+      "src/app-mydeskpro386/machine_plan.c#vm_profile_machine_plan_capture_fdc_terminal": [
+        3,
+        null
+      ],
+      "src/app-mydeskpro386/machine_plan.c#mydeskpro386_configure": [
+        1,
+        1
+      ],
+      "src/app-mydeskpro386/machine_plan.c#mydeskpro386_release": [
+        1,
+        null
+      ],
+      "src/app-mydeskpro386/machine_plan.c#mydeskpro386_machine_plan_create": [
+        3,
+        3
+      ],
+      "src/app-mydeskpro386/machine_plan.c#mydeskpro386_materialize_profile": [
+        null,
+        13
+      ],
+      "src/app-mydeskpro386/machine_plan.c#mydeskpro386_capture_fdc_terminal": [
+        null,
+        3
+      ],
+      "test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c#vm_byob_model40_video_retirement_record": [
+        15,
+        12
+      ],
+      "test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c#vm_byob_paused_sample_smoke": [
+        20,
+        20
+      ],
+      "test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c#vm_byob_send_f1": [
+        5,
+        5
+      ],
+      "test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c#main": [
+        251,
+        251
+      ],
+      "test/app-mydeskpro386/diagnostic/model40/model40_profile.h#model40_profile_is_selected": [
+        2,
+        null
+      ],
+      "test/app-mydeskpro386/diagnostic/model40/model40_profile.h#model40_profile_d4_observe": [
+        4,
+        null
+      ],
+      "test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c#main": [
+        181,
+        182
+      ],
+      "test/app-mydeskpro386/support/model40.h#vm_test_model40_observation": [
+        2,
+        null
+      ],
+      "test/app-mydeskpro386/support/profile.h#vm_test_profile_construction": [
+        2,
+        2
+      ],
+      "test/app-mydeskpro386/support/profile.h#vm_test_machine_create_from_assets": [
+        4,
+        null
+      ],
+      "test/app-mydeskpro386/unit/d4_memory_transaction_smoke.c#run_case": [
+        31,
+        31
+      ],
+      "test/app-mydeskpro386/unit/d4_prefetch_locality_smoke.c#main": [
+        19,
+        19
+      ],
+      "test/app-mydeskpro386/unit/d4_refresh_deadline_smoke.c#main": [
+        31,
+        31
+      ],
+      "test/app-mydeskpro386/unit/machine_d4_refresh_hold_smoke.c#refresh_non_d4_contract": [
+        12,
+        12
+      ],
+      "test/app-mydeskpro386/unit/machine_d4_refresh_hold_smoke.c#main": [
+        54,
+        54
+      ],
+      "test/app-mydeskpro386/unit/model40_floppy_geometry_smoke.c#main": [
+        33,
+        28
+      ],
+      "test/app-mydeskpro386/unit/model40_rom_layout_smoke.c#main": [
+        21,
+        21
+      ],
+      "test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c#core_machine_port_b_exclusivity": [
+        14,
+        14
+      ],
+      "test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c#main": [
+        133,
+        133
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_byob_boot_media_smoke.c#main": [
+        14,
+        11
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_byob_smoke.c#main": [
+        54,
+        55
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_cpu_video_gate_smoke.c#main": [
+        5,
+        6
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_feature_environment_smoke.c#main": [
+        13,
+        14
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_input_status_smoke.c#main": [
+        5,
+        6
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_io_base_smoke.c#main": [
+        9,
+        10
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_odd_even_smoke.c#vm_model40_cecg_session_write": [
+        1,
+        1
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_odd_even_smoke.c#vm_model40_cecg_select_ega_320": [
+        1,
+        1
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_odd_even_smoke.c#main": [
+        17,
+        18
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cecg_smoke.c#main": [
+        14,
+        15
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c#vm_model40_cmos_read": [
+        1,
+        1
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c#vm_model40_cmos_write": [
+        1,
+        1
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c#vm_model40_cmos_seed_session_create": [
+        2,
+        2
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c#main": [
+        17,
+        17
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_composition_smoke.c#main": [
+        93,
+        93
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_d4_a20_reset_smoke.c#main": [
+        17,
+        17
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_d4_compatibility_smoke.c#main": [
+        24,
+        24
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_d4_parity_smoke.c#main": [
+        24,
+        24
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_dma_smoke.c#main": [
+        14,
+        15
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_fdc_smoke.c#main": [
+        132,
+        140
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_hdc_smoke.c#read_first_sector": [
+        29,
+        29
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_hdc_smoke.c#main": [
+        16,
+        10
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_machine_contract_smoke.c#model40_kbc_extension_contract": [
+        19,
+        19
+      ],
+      "test/app-mydeskpro386/unit/vm_model40_machine_contract_smoke.c#main": [
+        116,
+        109
+      ],
+      "test/x86-nxvm/board-base/support/boot_fixture.c#test_board_boot_raster_phase": [
+        null,
+        3
+      ],
+      "test/x86-nxvm/board-base/support/boot_fixture.c#test_board_boot_capture_registers": [
+        null,
+        3
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_reject_reset": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_detach": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_replace_floppy": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_eject_floppy": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_floppy_size": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_floppy_info": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_query_floppy": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_mount_disk": [
+        null,
+        7
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_publish_text": [
+        null,
+        8
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_start_executor": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/machine/support/session_checks.c#test_x86_nxvm_session_advance_wait": [
+        null,
+        1
+      ],
+      "test/app-mydeskpro386/support/d4_platform.h#model40_d4_factory": [
+        null,
+        2
+      ],
+      "test/app-mydeskpro386/support/d4_platform.h#mydeskpro386_d4_platform_attach": [
+        null,
+        3
+      ],
+      "test/x86-nxvm/chips/video/support/register_fixture.c#test_video_raster_phase": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/chips/video/support/register_fixture.c#test_video_capture_registers": [
+        null,
+        2
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 0,
+      "ms": 69.7736,
+      "cpu": 46.875,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 0,
+      "ms": 77.8414,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 1,
+      "ms": 82.4474,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 1,
+      "ms": 80.5985,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 2,
+      "ms": 87.603,
+      "cpu": 93.75,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 2,
+      "ms": 80.0997,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 3,
+      "ms": 68.2137,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 3,
+      "ms": 64.7599,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 4,
+      "ms": 69.1477,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 4,
+      "ms": 72.5745,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 5,
+      "ms": 84.9666,
+      "cpu": 93.75,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 5,
+      "ms": 76.7149,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 6,
+      "ms": 74.8861,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 6,
+      "ms": 77.5848,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 7,
+      "ms": 68.1312,
+      "cpu": 62.5,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 7,
+      "ms": 76.6448,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 8,
+      "ms": 71.5348,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 8,
+      "ms": 78.9627,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "new",
+      "i": 9,
+      "ms": 71.8567,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "assembly",
+      "side": "old",
+      "i": 9,
+      "ms": 79.3526,
+      "cpu": 78.125,
+      "total": 59200
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 0,
+      "ms": 15.397,
+      "cpu": 0,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 0,
+      "ms": 17.0485,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 1,
+      "ms": 16.5797,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 1,
+      "ms": 15.5673,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 2,
+      "ms": 15.2907,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 2,
+      "ms": 15.6768,
+      "cpu": 31.25,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 3,
+      "ms": 15.7381,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 3,
+      "ms": 17.807,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 4,
+      "ms": 15.2905,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 4,
+      "ms": 17.2644,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 5,
+      "ms": 15.3036,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 5,
+      "ms": 15.5374,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 6,
+      "ms": 15.8246,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 6,
+      "ms": 16.7321,
+      "cpu": 31.25,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 7,
+      "ms": 16.3361,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 7,
+      "ms": 17.7488,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 8,
+      "ms": 15.5211,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 8,
+      "ms": 15.2639,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "new",
+      "i": 9,
+      "ms": 15.451,
+      "cpu": 15.625,
+      "total": 149946368
+    },
+    {
+      "variant": "bus",
+      "side": "old",
+      "i": 9,
+      "ms": 15.9244,
+      "cpu": 15.625,
+      "total": 149946368
+    }
+  ]
+}

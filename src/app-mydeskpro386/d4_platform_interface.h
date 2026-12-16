@@ -8,7 +8,6 @@
 #include "app-mydeskpro386/d4_memory_interface.h"
 
 typedef struct mydeskpro386_d4_platform mydeskpro386_d4_platform;
-typedef struct x86_nxvm_board_state x86_nxvm_board_state;
 typedef struct mydeskpro386_d4_platform_config {
     lib_u16 port;
     lib_u8 failsafe_pit_counter;
@@ -35,10 +34,6 @@ typedef void (*mydeskpro386_d4_speaker_output)(void *context, lib_u8 lines);
 lib_status mydeskpro386_d4_platform_create(x86_core_machine *core, x86_pit *pit,
     x86_pit *auxiliary_pit, const mydeskpro386_d4_platform_config *config,
     mydeskpro386_d4_speaker_output speaker, void *context,
-    mydeskpro386_d4_platform **out_platform);
-/* Construction transfers ownership to the board only on success. */
-lib_status mydeskpro386_d4_platform_attach(x86_nxvm_board_state *board,
-    const mydeskpro386_d4_platform_config *config,
     mydeskpro386_d4_platform **out_platform);
 void mydeskpro386_d4_platform_destroy(mydeskpro386_d4_platform *platform);
 lib_status mydeskpro386_d4_platform_configure_memory(mydeskpro386_d4_platform *platform,

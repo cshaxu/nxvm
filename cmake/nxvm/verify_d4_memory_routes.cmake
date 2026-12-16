@@ -49,6 +49,8 @@ endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" board)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-at/parity.c" parity)
 file(READ "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/d4_platform.c" d4_platform)
+file(READ "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/machine_construction.c" d4_construction)
+file(READ "${PROJECT_SOURCE_DIR}/test/app-mydeskpro386/support/d4_platform.h" d4_fixture)
 if(d4_platform MATCHES "machine_board_state.h|->board")
     message(FATAL_ERROR "D4 platform retains private emulator-board dependency")
 endif()
@@ -72,6 +74,7 @@ foreach(operation IN ITEMS
     "d4_port_read"
     "d4_port_write"
     "x86_nxvm_board_configure_planar_parity"
+    "model40_selected_board_factory"
     "mydeskpro386_d4_platform_attach"
     "x86_nxvm_board_report_planar_parity_fault"
     "mydeskpro386_d4_platform_clear_iochk"
@@ -80,7 +83,7 @@ foreach(operation IN ITEMS
     "x86_nxvm_board_get_speaker_observation"
     "x86_nxvm_board_configure_absent_memory"
     "x86_nxvm_board_get_planar_parity_observation")
-    set(electrical "${board}\n${parity}\n${d4_platform}")
+    set(electrical "${board}\n${parity}\n${d4_platform}\n${d4_construction}\n${d4_fixture}")
     string(REGEX MATCH "${operation}\\([^;]*\\{" signature "${electrical}")
     if(signature STREQUAL "")
         message(FATAL_ERROR "Electrical definition missing: ${operation}")

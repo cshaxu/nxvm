@@ -7,8 +7,7 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/lifecycle.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/media/fdd_interface.h"
 #include "../support/model40_session_assets.h"
 
@@ -100,6 +99,7 @@ lib_i32 main(void)
     static const lib_u8 read_last_dma[] = {0xe6u, 0u, 0u, 0u, 15u, 2u, 15u, 0x1bu, 0xffu};
     static const lib_u8 read_oob[] = {0xe6u, 0u, 0u, 0u, 16u, 2u, 16u, 0x1bu, 0xffu};
     x86_nxvm_machine *session = LIB_NULL;
+    mydeskpro386_observation observation;
     x86_nxvm_board_state *board = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
     lib_u8 result[7] = {0};
@@ -117,11 +117,11 @@ lib_i32 main(void)
     image[511u] = 0xaau;
     image[(15u - 1u) * 512u] = 0xa5u;
     if (vm_model40_fixture_create_bytes(even, odd, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || x86_nxvm_machine_fdd_replace_bytes(session->floppy[0u], image,
-            sizeof(image)) != LIB_FALSE) goto done;
+        session == LIB_NULL || test_x86_nxvm_session_replace_floppy(session, image,
+            sizeof(image)) != LIB_STATUS_OK) goto done;
     {
-        board = session->board;
-        machine = session->x86_core_machine;
+        board = test_x86_nxvm_session_observe(session).board;
+        machine = test_x86_nxvm_session_observe(session).core;
         if (x86_core_machine_bus_write(machine, 0x0064u, 0xc0u) != LIB_STATUS_OK) goto done;
         test_board_kbc_advance(board, 1u);
         if (x86_core_machine_bus_read(machine, 0x0060u, &value) != LIB_STATUS_OK ||
@@ -134,7 +134,7 @@ lib_i32 main(void)
             config.clock_ticks_per_second != 16000000u ||
             drives.installed_mask != 0x03u ||
             drives.track_zero_active_low_mask != 0u ||
-            session->construction.floppy_kind != X86_NXVM_BOARD_FLOPPY_525_1200K) goto done;
+            test_x86_nxvm_session_observe(session).construction->floppy_kind != X86_NXVM_BOARD_FLOPPY_525_1200K) goto done;
         static const struct { lib_u8 index; lib_u8 value; } cmos[] = {
             {0x14u, 0x41u}, {0x10u, 0x22u}, {0x12u, 0x80u},
             {0x19u, 0u}, {0x17u, 0u}, {0x18u, 0x04u}
@@ -157,7 +157,8 @@ lib_i32 main(void)
             x86_core_machine_bus_write(machine, 0x03f7u, 0u) != LIB_STATUS_OK ||
             !model40_fdc_command(board, machine, specify, sizeof(specify)) ||
             !model40_fdc_command(board, machine, read_last, sizeof(read_last)) ||
-            vm_test_model40_observation(session).fdc_terminal_valid ||
+            mydeskpro386_observe(vm_test_profile_construction(session), &observation) != LIB_STATUS_OK ||
+            observation.fdc_terminal_valid ||
             !test_board_fdc_irq_source_is_asserted(board) ||
             x86_core_machine_bus_read(machine, 0x03f5u, &value) != LIB_STATUS_OK ||
             value != 0xa5u || test_board_fdc_irq_source_is_asserted(board)) goto done;
@@ -168,10 +169,11 @@ lib_i32 main(void)
         if (!model40_fdc_result(board, machine, result, sizeof(result)) ||
             result[0] != TEST_FDC_ST0_NORMAL || result[1] != 0u ||
             result[5] != 16u || result[6] != 2u ||
-            !vm_test_model40_observation(session).fdc_terminal_valid ||
-            vm_test_model40_observation(session).fdc_terminal.command != 0x66u ||
-            vm_test_model40_observation(session).fdc_terminal.result[0] != result[0] ||
-            vm_test_model40_observation(session).fdc_terminal.result[1] != result[1] ||
+            mydeskpro386_observe(vm_test_profile_construction(session), &observation) != LIB_STATUS_OK ||
+            !observation.fdc_terminal_valid ||
+            observation.fdc_terminal.command != 0x66u ||
+            observation.fdc_terminal.result[0] != result[0] ||
+            observation.fdc_terminal.result[1] != result[1] ||
             !model40_fdc_command(board, machine, specify_dma, sizeof(specify_dma)) ||
             !model40_fdc_write_dma2(machine, 0x0600u, 511u) ||
             !model40_fdc_command(board, machine, read_last_dma, sizeof(read_last_dma))) goto done;
@@ -181,22 +183,27 @@ lib_i32 main(void)
         }
         if (x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
             value != TEST_FDC_MSR_CB ||
-            x86_core_machine_memory_read(session->x86_core_machine, 0x0600u, &result[0],
+            x86_core_machine_memory_read(machine, 0x0600u, &result[0],
                 sizeof(result[0])) != LIB_STATUS_OK || result[0] != 0xa5u ||
             !model40_fdc_result(board, machine, result, sizeof(result)) ||
             result[0] != TEST_FDC_ST0_NORMAL || result[1] != 0u ||
-            !vm_test_model40_observation(session).fdc_terminal_valid ||
-            !vm_test_model40_observation(session).fdc_terminal.successful ||
-            x86_nxvm_machine_reset(session) != LIB_STATUS_OK ||
-            vm_test_model40_observation(session).fdc_terminal_valid ||
+            mydeskpro386_observe(vm_test_profile_construction(session), &observation) != LIB_STATUS_OK ||
+            !observation.fdc_terminal_valid ||
+            !observation.fdc_terminal.successful ||
+            !test_x86_nxvm_session_reset(session)) goto done;
+        board = test_x86_nxvm_session_observe(session).board;
+        machine = test_x86_nxvm_session_observe(session).core;
+        if (mydeskpro386_observe(vm_test_profile_construction(session), &observation) != LIB_STATUS_OK ||
+            observation.fdc_terminal_valid ||
             !model40_fdc_command(board, machine, read_oob, sizeof(read_oob)) ||
             !model40_fdc_result(board, machine, result, sizeof(result)) ||
             result[0] != TEST_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
-            !vm_test_model40_observation(session).fdc_terminal_valid ||
-            vm_test_model40_observation(session).fdc_terminal.successful ||
-            vm_test_model40_observation(session).fdc_terminal.result[0] != result[0] ||
-            vm_test_model40_observation(session).fdc_terminal.result[1] != result[1] ||
-            x86_nxvm_machine_fdd_remove_for(session->floppy[0u]) != LIB_FALSE) goto done;
+            mydeskpro386_observe(vm_test_profile_construction(session), &observation) != LIB_STATUS_OK ||
+            !observation.fdc_terminal_valid ||
+            observation.fdc_terminal.successful ||
+            observation.fdc_terminal.result[0] != result[0] ||
+            observation.fdc_terminal.result[1] != result[1] ||
+            test_x86_nxvm_session_eject_floppy(session) != LIB_STATUS_OK) goto done;
         test_board_fdc_refresh(board);
         if (!model40_fdc_command(board, machine, read_last, sizeof(read_last)) ||
             x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
@@ -239,7 +246,7 @@ lib_i32 main(void)
             {{0x4au, 0u}, 2u},
             {{0x4du, 0u, 2u, 15u, 0x54u, 0xf6u}, 6u}
         };
-        if (x86_nxvm_machine_fdd_replace_bytes(session->floppy[0u], image, sizeof(image))) goto done;
+        if (test_x86_nxvm_session_replace_floppy(session, image, sizeof(image)) != LIB_STATUS_OK) goto done;
         for (lib_u8 rate = 1u; rate <= 3u; ++rate) {
             for (lib_size command = 0u; command < sizeof(commands) / sizeof(commands[0]); ++command) {
                 test_board_fdc_reset(board);
@@ -257,20 +264,22 @@ lib_i32 main(void)
             result[0] != 0u || result[1] != 0u || result[2] != 0u) goto done;
     }
     {
-        const mydeskpro386_observation captured = vm_test_model40_observation(session);
+        mydeskpro386_observation captured;
         mydeskpro386_observation detached = {0};
 
-        if (!captured.d4.configured || !captured.fdc_terminal_valid ||
-            x86_nxvm_machine_finish_reset(session, LIB_STATUS_INTERNAL_ERROR) != LIB_STATUS_INTERNAL_ERROR ||
-            !vm_test_model40_observation(session).fdc_terminal_valid) goto done;
-        x86_nxvm_machine_finalize(session);
+        if (mydeskpro386_observe(vm_test_profile_construction(session), &captured) != LIB_STATUS_OK ||
+            !captured.d4.configured || !captured.fdc_terminal_valid ||
+            !test_x86_nxvm_session_reject_reset(session, LIB_STATUS_INTERNAL_ERROR) ||
+            mydeskpro386_observe(vm_test_profile_construction(session), &observation) != LIB_STATUS_OK ||
+            !observation.fdc_terminal_valid) goto done;
+        if (test_x86_nxvm_session_detach(session) != LIB_STATUS_OK) goto done;
         if (mydeskpro386_observe(vm_test_profile_construction(session), &detached) !=
                 LIB_STATUS_OK || detached.d4.configured || detached.fdc_terminal_valid ||
             !captured.d4.configured || !captured.fdc_terminal_valid) goto done;
     }
     failed = 0;
 done:
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
     lib_c_printf("FDC-12MB-LOGICAL:OK\n");
     lib_c_printf("FDC-DMA2-IRQ6:OK\n");

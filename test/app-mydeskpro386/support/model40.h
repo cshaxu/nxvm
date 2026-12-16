@@ -1,21 +1,8 @@
+#ifndef TEST_MYDESKPRO386_MODEL40_H
+#define TEST_MYDESKPRO386_MODEL40_H
+
 #include "profile.h"
 #include "app-mydeskpro386/machine_observation_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
-#ifndef NXVM_TEST_MODEL40_H
-#define NXVM_TEST_MODEL40_H
-
-#include "x86-nxvm/machine/machine_private.h"
-
-/* Test views capture the actual Profile owner; they maintain no live state. */
-static inline mydeskpro386_observation vm_test_model40_observation(
-    const x86_nxvm_machine *machine)
-{
-    mydeskpro386_observation observation = {0};
-
-    if (machine != LIB_NULL)
-        (void)mydeskpro386_observe(vm_test_profile_construction(machine), &observation);
-    return observation;
-}
 
 static inline lib_status vm_test_model40_d4_observe(const x86_nxvm_machine *machine,
     mydeskpro386_d4_platform_observation *out_observation)

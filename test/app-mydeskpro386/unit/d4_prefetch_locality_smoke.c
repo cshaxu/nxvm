@@ -1,6 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "app-mydeskpro386/d4_platform.h"
-#include "app-mydeskpro386/d4_platform_interface.h"
+#include "../support/d4_platform.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
@@ -104,7 +104,7 @@ lib_i32 main(void)
             platform->d4_refresh_hold_pending || platform->d4_refresh_pulse_active ||
             platform->d4_refresh_address != 0u;
     }
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "D4 prefetch/refresh: grants=%u request=%u ack=%u commit=%u release=%u\n",
             prefetch_grants, trace.requests, trace.acknowledgements, trace.commits, trace.releases);

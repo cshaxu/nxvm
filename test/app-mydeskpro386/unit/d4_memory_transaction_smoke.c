@@ -169,7 +169,7 @@ static lib_i32 run_case(lib_u32 mode)
         goto done;
     failed = 0;
 done:
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     if (failed) lib_c_printf("D4-MEMORY-TRANSACTION:mode=%u:attempts=%u:fillers=%llu\n",
         mode, state.attempts, (unsigned long long)count);
 

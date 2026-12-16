@@ -8,11 +8,6 @@
 #define MYDESKPRO386_D4_RELOCATED_START 0x000e0000u
 #define MYDESKPRO386_D4_RELOCATED_BYTES 0x00020000u
 
-static mydeskpro386_d4_memory *mydeskpro386_d4_state(void *owner)
-{
-    return (mydeskpro386_d4_memory *)owner;
-}
-
 static lib_status mydeskpro386_d4_apply_control(mydeskpro386_d4_memory *memory,
     lib_u8 control)
 {
@@ -42,11 +37,11 @@ static lib_bool mydeskpro386_d4_setup_blocks_extension(const mydeskpro386_d4_mem
 static lib_status mydeskpro386_d4_setup_read(void *opaque, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    const mydeskpro386_d4_memory *memory = mydeskpro386_d4_state(opaque);
+    const mydeskpro386_d4_memory *memory = opaque;
 
     (void)physical;
     (void)observe_only;
-    if (memory == LIB_NULL || destination == 0u || !mydeskpro386_d4_setup_blocks_extension(memory)) {
+    if (destination == 0u || !mydeskpro386_d4_setup_blocks_extension(memory)) {
         return LIB_STATUS_UNSUPPORTED;
     }
     lib_memory_set((void *)destination, 0xff, bytes);
@@ -56,7 +51,7 @@ static lib_status mydeskpro386_d4_setup_read(void *opaque, lib_u32 physical,
 static lib_status mydeskpro386_d4_setup_write(void *opaque, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
-    const mydeskpro386_d4_memory *memory = mydeskpro386_d4_state(opaque);
+    const mydeskpro386_d4_memory *memory = opaque;
 
     (void)physical;
     (void)source;
@@ -68,7 +63,7 @@ static lib_status mydeskpro386_d4_setup_write(void *opaque, lib_u32 physical,
 static lib_status mydeskpro386_d4_setup_query(void *opaque, lib_u32 physical,
     lib_uptr bytes, x86_core_machine_memory_access access)
 {
-    const mydeskpro386_d4_memory *memory = mydeskpro386_d4_state(opaque);
+    const mydeskpro386_d4_memory *memory = opaque;
 
     (void)physical;
     (void)bytes;
@@ -80,7 +75,7 @@ static lib_status mydeskpro386_d4_setup_query(void *opaque, lib_u32 physical,
 static lib_status mydeskpro386_d4_control_read(void *opaque, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    mydeskpro386_d4_memory *memory = mydeskpro386_d4_state(opaque);
+    mydeskpro386_d4_memory *memory = opaque;
     lib_u32 offset;
     lib_u16 value;
 
@@ -107,7 +102,7 @@ static lib_status mydeskpro386_d4_control_read(void *opaque, lib_u32 physical,
 static lib_status mydeskpro386_d4_control_write(void *opaque, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
-    mydeskpro386_d4_memory *memory = mydeskpro386_d4_state(opaque);
+    mydeskpro386_d4_memory *memory = opaque;
     lib_u32 offset;
     lib_u16 value = 0u;
 
@@ -144,7 +139,7 @@ static lib_status mydeskpro386_d4_control_query(void *opaque, lib_u32 physical,
 
 static void mydeskpro386_d4_parity_fault(void *opaque, lib_u32 physical)
 {
-    mydeskpro386_d4_memory *memory = mydeskpro386_d4_state(opaque);
+    mydeskpro386_d4_memory *memory = opaque;
 
     if (memory == LIB_NULL) return;
     memory->parity_fault_mask |= (lib_u8)(1u << (physical & 3u));
@@ -155,7 +150,7 @@ static void mydeskpro386_d4_parity_fault(void *opaque, lib_u32 physical)
 static void mydeskpro386_d4_memory_write_observer(void *opaque, lib_u32 physical,
     lib_uptr bytes)
 {
-    mydeskpro386_d4_memory *memory = mydeskpro386_d4_state(opaque);
+    mydeskpro386_d4_memory *memory = opaque;
 
     (void)physical;
     (void)bytes;

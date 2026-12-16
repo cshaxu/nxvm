@@ -1,4 +1,4 @@
-#include "app-mydeskpro386/d4_platform_interface.h"
+#include "../support/d4_platform.h"
 #include "app-mydeskpro386/d4_platform.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
@@ -139,7 +139,7 @@ static lib_i32 refresh_non_d4_contract(void)
         X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
         X86_CORE_MACHINE_TRANSACTION_OWNER_REFRESH,
         X86_CORE_MACHINE_TRANSACTION_REFRESH_MEMORY_CYCLE, 0u, &index);
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     return !failed;
 }
 lib_i32 main(void)
@@ -265,7 +265,7 @@ lib_i32 main(void)
         !test_model40_refresh_reset_is_clear(d4_board) ||
         mydeskpro386_d4_platform_cpu_hold_asserted(d4_board);
 
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     failed = failed || !refresh_non_d4_contract();
     if (failed) return 1;
     lib_c_printf("D4-REFRESH-HOLD:OK\n");

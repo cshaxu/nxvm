@@ -12,10 +12,7 @@
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/display.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "../support/model40_session_assets.h"
 
 static lib_i32 model40_kbc_extension_contract(x86_nxvm_machine *session)
@@ -23,30 +20,30 @@ static lib_i32 model40_kbc_extension_contract(x86_nxvm_machine *session)
     lib_u32 status = 0u;
     lib_u32 value = 0u;
 
-    if (session == LIB_NULL || session->x86_core_machine == LIB_NULL ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xa3u) !=
+    if (session == LIB_NULL || test_x86_nxvm_session_observe(session).core == LIB_NULL ||
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0064u, 0xa3u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xa4u) !=
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0064u, 0xa4u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0064u, &status) !=
+        x86_core_machine_bus_read(test_x86_nxvm_session_observe(session).core, 0x0064u, &status) !=
             LIB_STATUS_OK || (status & 0x01u) != 0u ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xa5u) !=
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0064u, 0xa5u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0064u, &status) !=
+        x86_core_machine_bus_read(test_x86_nxvm_session_observe(session).core, 0x0064u, &status) !=
             LIB_STATUS_OK || (status & 0x01u) != 0u ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0060u, &value) !=
+        x86_core_machine_bus_read(test_x86_nxvm_session_observe(session).core, 0x0060u, &value) !=
             LIB_STATUS_OK || value != 0xb4u ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0x60u) !=
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0064u, 0x60u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0060u, 0x20u) !=
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0060u, 0x20u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xa5u) !=
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0064u, 0xa5u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0060u, &value) !=
+        x86_core_machine_bus_read(test_x86_nxvm_session_observe(session).core, 0x0060u, &value) !=
             LIB_STATUS_OK || value != 0xa4u ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0x60u) !=
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0064u, 0x60u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0060u, 0x43u) !=
+        x86_core_machine_bus_write(test_x86_nxvm_session_observe(session).core, 0x0060u, 0x43u) !=
             LIB_STATUS_OK) return 0;
     return 1;
 }
@@ -74,32 +71,34 @@ lib_i32 main(void)
     even[0x3ff8u] = 0xa5u;
 
     stage = 1;
-    if (vm_test_machine_create_from_assets(VM_MACHINE_PROFILE_COMPAQ_DESKPRO_386_MODEL_40,
+    if (vm_model40_fixture_machine_create_from_assets(
         &invalid_config, &missing_assets, &session) !=
         LIB_STATUS_INVALID_ARGUMENT || session != LIB_NULL ||
         vm_model40_fixture_create_bytes(even, odd, &session) !=
-        LIB_STATUS_OK || session == LIB_NULL || session->x86_core_machine == LIB_NULL ||
+        LIB_STATUS_OK || session == LIB_NULL) goto done;
+    test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    if (view.core == LIB_NULL ||
         !vm_test_profile_is_model40(vm_test_profile_construction(session)) ||
-        x86_core_machine_get_cpu_profile(session->x86_core_machine, &cpu_profile) !=
+        x86_core_machine_get_cpu_profile(view.core, &cpu_profile) !=
             LIB_STATUS_OK || cpu_profile != X86_CORE_CPU_PROFILE_80386 ||
-        x86_core_machine_get_memory_bytes(session->x86_core_machine, &memory_bytes) !=
+        x86_core_machine_get_memory_bytes(view.core, &memory_bytes) !=
             LIB_STATUS_OK || memory_bytes != 2u * 1024u * 1024u ||
         vm_test_model40_d4_observe(session, &d4) !=
             LIB_STATUS_OK || !d4.configured || d4.iochk_enabled ||
         d4.failsafe_enabled ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x07c6u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x07c6u, &value) !=
             LIB_STATUS_OK || value != 0x0du ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0bc6u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x0bc6u, &value) !=
             LIB_STATUS_OK || value != 0x30u ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0fc6u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x0fc6u, &value) !=
             LIB_STATUS_OK || value != 0x01u ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0061u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x0061u, &value) !=
             LIB_STATUS_OK || value != 0x1fu ||
-        x86_core_machine_memory_read(session->x86_core_machine, 0x000ffff0u, &rom_byte,
+        x86_core_machine_memory_read(view.core, 0x000ffff0u, &rom_byte,
             sizeof(rom_byte)) != LIB_STATUS_OK || rom_byte != 0xa5u ||
-        test_board_kbc_aux_enabled(session->board) ||
-        !test_board_kbc_command_matches(session->board,
-            session->x86_core_machine, 0x20u,
+        test_board_kbc_aux_enabled(view.board) ||
+        !test_board_kbc_command_matches(view.board,
+            view.core, 0x20u,
             0x20u, 0u) || !model40_kbc_extension_contract(session)) goto done;
     stage = 2;
     {
@@ -109,90 +108,91 @@ lib_i32 main(void)
         event.data.relative_mouse.delta_x = 1;
         event.data.relative_mouse.delta_y = 1;
         event.data.relative_mouse.buttons = 1u;
-        if (x86_core_machine_bus_read(session->x86_core_machine, 0x64u, &value) != LIB_STATUS_OK ||
+        if (x86_core_machine_bus_read(view.core, 0x64u, &value) != LIB_STATUS_OK ||
             (value & 0x01u) != 0u ||
             vm_test_submit_host_input(session, &event) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x64u, &value) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(view.core, 0x64u, &value) != LIB_STATUS_OK ||
             (value & 0x01u) != 0u ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xa8u) != LIB_STATUS_OK ||
-            test_board_kbc_aux_enabled(session->board) ||
-            !test_board_kbc_command_matches(session->board,
-            session->x86_core_machine, 0x20u,
+            x86_core_machine_bus_write(view.core, 0x0064u, 0xa8u) != LIB_STATUS_OK ||
+            test_board_kbc_aux_enabled(view.board) ||
+            !test_board_kbc_command_matches(view.board,
+            view.core, 0x20u,
             0x20u, 0u)) goto done;
-        composition = test_board_capture_composition(session->board);
+        composition = test_board_capture_composition(view.board);
         if (composition.drives.installed_mask != 0x03u ||
             composition.drives.double_sided_mask != 0x03u ||
             composition.drives.cylinder_count[0u] != 80u ||
             composition.drives.cylinder_count[1u] != 80u ||
             composition.drives.track_zero_active_low_mask != 0u) goto done;
-        floppy_type = test_board_cmos_read_register(session->board, X86_NXVM_BOARD_RTC_TYPE_DISK_FLOPPY);
+        floppy_type = test_board_cmos_read_register(view.board, X86_NXVM_BOARD_RTC_TYPE_DISK_FLOPPY);
         if (floppy_type != 0x22u ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0060u, 0xf5u) != LIB_STATUS_OK ||
-            test_board_kbc_read_reply(session->board, session->x86_core_machine) != 0xfau ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xd4u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0060u, 0xf4u) != LIB_STATUS_OK ||
-            test_board_keyboard_scanning(session->board) ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x64u, &value) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x0060u, 0xf5u) != LIB_STATUS_OK ||
+            test_board_kbc_read_reply(view.board, view.core) != 0xfau ||
+            x86_core_machine_bus_write(view.core, 0x0064u, 0xd4u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x0060u, 0xf4u) != LIB_STATUS_OK ||
+            test_board_keyboard_scanning(view.board) ||
+            x86_core_machine_bus_read(view.core, 0x64u, &value) != LIB_STATUS_OK ||
             (value & 0x01u) != 0u ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x60u, 0xeeu) != LIB_STATUS_OK ||
-            test_board_kbc_read_reply(session->board, session->x86_core_machine) != 0xeeu) goto done;
+            x86_core_machine_bus_write(view.core, 0x60u, 0xeeu) != LIB_STATUS_OK ||
+            test_board_kbc_read_reply(view.board, view.core) != 0xeeu) goto done;
     }
     stage = 3;
-    if (x86_nxvm_machine_reset(session) != LIB_STATUS_OK) goto done;
-    composition = test_board_capture_composition(session->board);
+    if (!test_x86_nxvm_session_reset(session)) goto done;
+    view = test_x86_nxvm_session_observe(session);
+    composition = test_board_capture_composition(view.board);
     if (!composition.auxiliary_pit_configured || !composition.fdc_configured ||
             composition.fdc.irq != 6u || composition.fdc.dma_channel != 2u ||
             !composition.hdc_configured || composition.hdc.irq != 14u ||
             composition.hdc.protocol !=
                 X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB ||
             !composition.rtc_cmos_configured || composition.rtc_irq != 8u ||
-            !test_x86_nxvm_port_accepts_read(session->x86_core_machine,
+            !test_x86_nxvm_port_accepts_read(view.core,
                 0x03f7u) || !test_x86_nxvm_port_accepts_write(
-                session->x86_core_machine, 0x004bu)) goto done;
+                view.core, 0x004bu)) goto done;
     stage = 4;
     {
-        if (x86_core_machine_bus_write(session->x86_core_machine, 0x03f2u, 0u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03f2u, 0x1cu) != LIB_STATUS_OK ||
-            !test_board_fdc_advance_due(session->board) ||
-            !test_board_fdc_irq_source_is_asserted(session->board)) goto done;
+        if (x86_core_machine_bus_write(view.core, 0x03f2u, 0u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03f2u, 0x1cu) != LIB_STATUS_OK ||
+            !test_board_fdc_advance_due(view.board) ||
+            !test_board_fdc_irq_source_is_asserted(view.board)) goto done;
         for (sense_status = 0u; sense_status < X86_NXVM_BOARD_FDC_DRIVE_COUNT;
             ++sense_status) {
-            if (x86_core_machine_bus_write(session->x86_core_machine, 0x03f5u, 0x08u) != LIB_STATUS_OK ||
-                !test_board_fdc_advance_ticks(session->board, 1u) ||
-                x86_core_machine_bus_read(session->x86_core_machine, 0x03f5u, &value) != LIB_STATUS_OK)
+            if (x86_core_machine_bus_write(view.core, 0x03f5u, 0x08u) != LIB_STATUS_OK ||
+                !test_board_fdc_advance_ticks(view.board, 1u) ||
+                x86_core_machine_bus_read(view.core, 0x03f5u, &value) != LIB_STATUS_OK)
                 goto done;
             reset_status[sense_status] = (lib_u8)value;
-            if (x86_core_machine_bus_read(session->x86_core_machine, 0x03f5u, &value) != LIB_STATUS_OK)
+            if (x86_core_machine_bus_read(view.core, 0x03f5u, &value) != LIB_STATUS_OK)
                 goto done;
             sense_cylinder = (lib_u8)value;
             if (reset_status[sense_status] !=
                 (TEST_FDC_ST0_READY_CHANGE | sense_status) ||
                 sense_cylinder != 0u) goto done;
         }
-        if (x86_core_machine_bus_write(session->x86_core_machine, 0x03f5u, 0x08u) != LIB_STATUS_OK ||
-            !test_board_fdc_advance_ticks(session->board, 1u) ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x03f5u, &value) != LIB_STATUS_OK)
+        if (x86_core_machine_bus_write(view.core, 0x03f5u, 0x08u) != LIB_STATUS_OK ||
+            !test_board_fdc_advance_ticks(view.board, 1u) ||
+            x86_core_machine_bus_read(view.core, 0x03f5u, &value) != LIB_STATUS_OK)
             goto done;
         sense_status = (lib_u8)value;
         if (sense_status != 0x80u ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x03f4u, &value) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(view.core, 0x03f4u, &value) != LIB_STATUS_OK ||
             (value & (TEST_FDC_MSR_RQM | TEST_FDC_MSR_DIO | TEST_FDC_MSR_CB)) !=
             TEST_FDC_MSR_RQM) goto done;
     }
     stage = 5;
     {
-        if (x86_core_machine_bus_write(session->x86_core_machine, 0x01f6u, 0x2au) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x01f7u, 0x90u) != LIB_STATUS_OK) goto done;
-        test_board_hdc_service(session->board);
-        if (test_board_hdc_observe(session->board).error != 0x01u ||
-            !test_board_hdc_irq_pending(session->board) ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x01f7u, &value) != LIB_STATUS_OK ||
-            test_board_hdc_irq_pending(session->board) ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x01f7u, 0xecu) != LIB_STATUS_OK) goto done;
-        test_board_hdc_service(session->board);
-        if (x86_core_machine_bus_read(session->x86_core_machine, 0x01f7u, &value) != LIB_STATUS_OK ||
+        if (x86_core_machine_bus_write(view.core, 0x01f6u, 0x2au) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x01f7u, 0x90u) != LIB_STATUS_OK) goto done;
+        test_board_hdc_service(view.board);
+        if (test_board_hdc_observe(view.board).error != 0x01u ||
+            !test_board_hdc_irq_pending(view.board) ||
+            x86_core_machine_bus_read(view.core, 0x01f7u, &value) != LIB_STATUS_OK ||
+            test_board_hdc_irq_pending(view.board) ||
+            x86_core_machine_bus_write(view.core, 0x01f7u, 0xecu) != LIB_STATUS_OK) goto done;
+        test_board_hdc_service(view.board);
+        if (x86_core_machine_bus_read(view.core, 0x01f7u, &value) != LIB_STATUS_OK ||
             (value & X86_HDC_STATUS_ERR) == 0u ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x01f1u, &value) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(view.core, 0x01f1u, &value) != LIB_STATUS_OK ||
             value != X86_HDC_ERROR_ABORT) goto done;
     }
     stage = 6;
@@ -205,28 +205,21 @@ lib_i32 main(void)
         };
 
         for (lib_size index = 0u; index < sizeof(geometry) / sizeof(geometry[0]); ++index)
-            if (x86_core_machine_bus_write(session->x86_core_machine, 0x03d4u,
+            if (x86_core_machine_bus_write(view.core, 0x03d4u,
                     geometry[index][0]) != LIB_STATUS_OK ||
-                x86_core_machine_bus_write(session->x86_core_machine, 0x03d5u,
+                x86_core_machine_bus_write(view.core, 0x03d5u,
                     geometry[index][1]) != LIB_STATUS_OK) goto done;
-        if (x86_core_machine_bus_write(session->x86_core_machine, 0x03d4u, 0x09u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d5u, 13u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d4u, 0x0au) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d5u, 12u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d4u, 0x0bu) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d5u, 0u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d4u, 0x0eu) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d5u, 0u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d4u, 0x0fu) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x03d5u, 0u) != LIB_STATUS_OK ||
-            x86_nxvm_machine_publish_display(session, LIB_TRUE) != LIB_STATUS_OK ||
-            session->latest_snapshot.kind != X86_VIDEO_KIND_TEXT ||
-            !session->latest_snapshot.cursor_enabled ||
-            session->latest_snapshot.text_glyph_height != 14u ||
-            session->latest_snapshot.columns != 80u ||
-            session->latest_snapshot.rows != 25u ||
-            session->latest_snapshot.cursor_top != 12u ||
-            session->latest_snapshot.cursor_bottom != 13u) goto done;
+        if (x86_core_machine_bus_write(view.core, 0x03d4u, 0x09u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d5u, 13u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d4u, 0x0au) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d5u, 12u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d4u, 0x0bu) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d5u, 0u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d4u, 0x0eu) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d5u, 0u) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d4u, 0x0fu) != LIB_STATUS_OK ||
+            x86_core_machine_bus_write(view.core, 0x03d5u, 0u) != LIB_STATUS_OK ||
+            !test_x86_nxvm_session_publish_text(session, 80u, 25u, 14u, 12u, 13u)) goto done;
     }
     failed = 0;
 done:
@@ -239,8 +232,8 @@ done:
             (unsigned int)reset_status[1u], (unsigned int)reset_status[2u],
             (unsigned int)reset_status[3u], (unsigned int)sense_status);
     }
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (!failed) lib_c_printf("MODEL40-MACHINE-CONTRACT:OK\n");
     if (!failed) lib_c_printf("MODEL40-CONTROLS:OK\n");
-    x86_nxvm_machine_destroy(session);
     return failed ? 1 : 0;
 }

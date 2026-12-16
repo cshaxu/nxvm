@@ -72,28 +72,11 @@ set(PROJECT_SHARED_CORPUS_TEST_TARGETS
     x86-core-soft-tests
     x86-nxvm-board-tests)
 
-set(MYDESKPRO386_D4_TEST_SOURCES
-    src/app-mydeskpro386/d4_memory.c
-    src/app-mydeskpro386/d4_platform.c)
-add_library(mydeskpro386-d4 STATIC ${MYDESKPRO386_D4_TEST_SOURCES})
-# NXVM owns only its concrete Model40 extension; the board is Shared-owned.
-add_library(mydeskpro386-d4-runtime ALIAS mydeskpro386-d4)
-target_include_directories(mydeskpro386-d4 PUBLIC
-    "${CMAKE_SOURCE_DIR}/src"
-)
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_definitions(mydeskpro386-d4 PUBLIC
-        X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=1)
-else()
-    target_compile_definitions(mydeskpro386-d4 PUBLIC
-        X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=0)
-endif()
-
 # Release artifacts omit development trace observation. A small set of unit
 # tests verifies that trace contract itself, so those tests link the same
 # Core sources in an observable test-only library rather than changing the
 # production library's build definition.
-add_library(mydeskpro386-d4-observable STATIC ${MYDESKPRO386_D4_TEST_SOURCES})
+add_library(mydeskpro386-d4-observable STATIC ${MYDESKPRO386_D4_SOURCES})
 target_include_directories(mydeskpro386-d4-observable PUBLIC
     "${CMAKE_SOURCE_DIR}/src"
 )
@@ -125,79 +108,79 @@ add_executable(vm-ibm-5170-model-339-composition-smoke
 target_link_libraries(vm-ibm-5170-model-339-composition-smoke PRIVATE nxvm-test-session my5170-machine)
 add_executable(vm-model40-composition-smoke
     test/app-mydeskpro386/unit/vm_model40_composition_smoke.c)
-target_link_libraries(vm-model40-composition-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-composition-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-cmos-seed-smoke
     test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c
     test/x86-nxvm/board-base/composition/composition_fixture.c)
-target_link_libraries(vm-model40-cmos-seed-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-cmos-seed-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-machine-contract-smoke
     test/app-mydeskpro386/unit/vm_model40_machine_contract_smoke.c)
-target_link_libraries(vm-model40-machine-contract-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-machine-contract-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-cecg-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_smoke.c)
-target_link_libraries(vm-model40-cecg-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-cecg-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 target_sources(vm-model40-cecg-smoke PRIVATE test/x86-nxvm/support/video_topology_fixture.c
     test/x86-nxvm/board-base/composition/composition_fixture.c)
 add_executable(vm-model40-cecg-feature-environment-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_feature_environment_smoke.c)
-target_link_libraries(vm-model40-cecg-feature-environment-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-cecg-feature-environment-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-cecg-cpu-video-gate-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_cpu_video_gate_smoke.c)
-target_link_libraries(vm-model40-cecg-cpu-video-gate-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-cecg-cpu-video-gate-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 target_sources(vm-model40-cecg-cpu-video-gate-smoke PRIVATE test/x86-nxvm/support/video_topology_fixture.c
     test/x86-nxvm/board-base/composition/composition_fixture.c)
 add_executable(vm-model40-cecg-io-base-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_io_base_smoke.c)
-target_link_libraries(vm-model40-cecg-io-base-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-cecg-io-base-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-cecg-input-status-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_input_status_smoke.c)
-target_link_libraries(vm-model40-cecg-input-status-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-cecg-input-status-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-cecg-odd-even-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_odd_even_smoke.c)
-target_link_libraries(vm-model40-cecg-odd-even-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-cecg-odd-even-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-rom-layout-smoke
     test/app-mydeskpro386/unit/model40_rom_layout_smoke.c)
-target_link_libraries(vm-model40-rom-layout-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-rom-layout-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-d4-compatibility-smoke
     test/app-mydeskpro386/unit/vm_model40_d4_compatibility_smoke.c)
-target_link_libraries(vm-model40-d4-compatibility-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-d4-compatibility-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-d4-map-smoke
     test/app-mydeskpro386/unit/vm_model40_d4_map_smoke.c)
-target_link_libraries(vm-model40-d4-map-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-d4-map-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-d4-parity-smoke
     test/app-mydeskpro386/unit/vm_model40_d4_parity_smoke.c
     test/x86-nxvm/board-base/composition/composition_fixture.c)
-target_link_libraries(vm-model40-d4-parity-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-d4-parity-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-fdc-smoke
     test/app-mydeskpro386/unit/vm_model40_fdc_smoke.c
     test/x86-nxvm/board-base/support/controller_fixture.c
     test/x86-nxvm/board-base/support/composition_fixture.c)
-target_link_libraries(vm-model40-fdc-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-fdc-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-d4-a20-reset-smoke
     test/app-mydeskpro386/unit/vm_model40_d4_a20_reset_smoke.c
     test/x86-nxvm/board-base/composition/composition_fixture.c)
-target_link_libraries(vm-model40-d4-a20-reset-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-d4-a20-reset-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-dma-smoke
     test/app-mydeskpro386/unit/vm_model40_dma_smoke.c)
-target_link_libraries(vm-model40-dma-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-dma-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-fdd-smoke
     test/app-mydeskpro386/unit/model40_floppy_geometry_smoke.c)
-target_link_libraries(vm-model40-fdd-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-fdd-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-byob-smoke
     test/app-mydeskpro386/unit/vm_model40_byob_smoke.c)
-target_link_libraries(vm-model40-byob-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-byob-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-byob-retirement-capture
     test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c
     test/x86-nxvm/board-base/composition/composition_fixture.c
     test/x86-nxvm/board-base/support/cmos_fixture.c)
-target_link_libraries(vm-model40-byob-retirement-capture PRIVATE
-    integration-session-ini-support)
+target_link_libraries(vm-model40-byob-retirement-capture PRIVATE nxvm-test-session
+    mydeskpro386-machine integration-session-ini-support)
 add_executable(vm-model40-byob-boot-media-smoke
     test/app-mydeskpro386/unit/vm_model40_byob_boot_media_smoke.c)
-target_link_libraries(vm-model40-byob-boot-media-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-byob-boot-media-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-hdc-smoke
     test/app-mydeskpro386/unit/vm_model40_hdc_smoke.c)
-target_link_libraries(vm-model40-hdc-smoke PRIVATE vm-profile-tests)
+target_link_libraries(vm-model40-hdc-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-console-ini-smoke
     test/app-mydeskpro386/integration/product/vm_model40_console_ini_smoke.c
     test/setup/console_process.c)
@@ -214,7 +197,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
 endif()
 target_include_directories(vm-model40-console-ini-smoke PRIVATE
     "${CMAKE_SOURCE_DIR}")
-target_link_libraries(vm-model40-console-ini-smoke PRIVATE vm-app vm-profile-tests)
+target_link_libraries(vm-model40-console-ini-smoke PRIVATE types)
 add_executable(my5170-clock-contract-smoke
     test/app-my5170/unit/machine_clock_contract_smoke.c)
 target_sources(my5170-clock-contract-smoke PRIVATE
@@ -299,7 +282,7 @@ add_executable(my5170-dma-deadline-smoke
 target_link_libraries(my5170-dma-deadline-smoke PRIVATE my5170-machine)
 add_executable(mydeskpro386-dma-deadline-smoke
     test/app-mydeskpro386/unit/model40_dma_deadline_smoke.c)
-target_link_libraries(mydeskpro386-dma-deadline-smoke PRIVATE vm-profile-tests)
+target_link_libraries(mydeskpro386-dma-deadline-smoke PRIVATE mydeskpro386-machine)
 add_executable(my5160-dma-deadline-smoke
     test/app-my5160/unit/machine_dma_deadline_smoke.c)
 target_link_libraries(my5160-dma-deadline-smoke PRIVATE my5160-machine)
@@ -319,7 +302,7 @@ target_link_libraries(my5170-plan-smoke PRIVATE
     my5170-machine)
 add_executable(mydeskpro386-plan-smoke
     test/app-mydeskpro386/unit/model40_plan_smoke.c)
-target_link_libraries(mydeskpro386-plan-smoke PRIVATE vm-profile-tests)
+target_link_libraries(mydeskpro386-plan-smoke PRIVATE mydeskpro386-machine)
 add_executable(vm-xt-5160-268-profile-smoke
     test/app-my5160/unit/machine_smoke.c)
 target_sources(vm-xt-5160-268-profile-smoke PRIVATE
@@ -406,19 +389,19 @@ endif()
 
 add_executable(core-machine-operand-address-smoke
     test/x86-nxvm/board-base/composition/board_operand_address_smoke.c)
-target_link_libraries(core-machine-operand-address-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-operand-address-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 add_executable(core-machine-legacy-lock-smoke
     test/x86-nxvm/board-base/composition/board_legacy_lock_smoke.c)
-target_link_libraries(core-machine-legacy-lock-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-legacy-lock-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(core-machine-legacy-lock-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-movx-smoke test/x86-nxvm/board-base/composition/board_movx_smoke.c)
-target_link_libraries(core-machine-movx-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-movx-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 add_executable(core-machine-legacy-alu-smoke
     test/x86-nxvm/board-base/composition/board_legacy_alu_smoke.c)
-target_link_libraries(core-machine-legacy-alu-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-legacy-alu-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(core-machine-legacy-alu-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -432,39 +415,39 @@ if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-fs-gs-stack-smoke test/x86-nxvm/board-base/composition/board_fs_gs_stack_smoke.c)
-target_link_libraries(core-machine-fs-gs-stack-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-fs-gs-stack-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 
 add_executable(core-machine-protected-16-gate-smoke
     test/x86-nxvm/board-base/composition/board_protected_16_gate_board_smoke.c)
-target_link_libraries(core-machine-protected-16-gate-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-protected-16-gate-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(core-machine-protected-16-gate-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-protected-16-external-smoke
     test/x86-nxvm/board-base/composition/board_protected_16_external_board_smoke.c)
-target_link_libraries(core-machine-protected-16-external-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-protected-16-external-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(core-machine-protected-16-external-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-protected-16-outer-smoke
     test/x86-nxvm/board-base/composition/board_protected_16_outer_board_smoke.c)
-target_link_libraries(core-machine-protected-16-outer-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-protected-16-outer-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(core-machine-protected-16-outer-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-protected-16-outer-iret-smoke
     test/x86-nxvm/board-base/composition/board_protected_16_outer_iret_board_smoke.c)
-target_link_libraries(core-machine-protected-16-outer-iret-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-protected-16-outer-iret-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(core-machine-protected-16-outer-iret-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-protected-16-call-gate-smoke
     test/x86-nxvm/board-base/composition/board_protected_16_call_gate_board_smoke.c)
-target_link_libraries(core-machine-protected-16-call-gate-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-protected-16-call-gate-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(core-machine-protected-16-call-gate-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -475,27 +458,27 @@ endif()
 
 add_executable(core-machine-80286-protected-mode-smoke
     test/x86-nxvm/board-base/composition/board_80286_protected_mode_smoke.c)
-target_link_libraries(core-machine-80286-protected-mode-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-80286-protected-mode-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 
 
 add_executable(core-machine-segment-selector-smoke
     test/x86-nxvm/board-base/composition/board_segment_selector_smoke.c)
-target_link_libraries(core-machine-segment-selector-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-segment-selector-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 
 
 add_executable(machine-protected-privilege-board-smoke
     test/x86-nxvm/board-base/composition/machine_protected_privilege_board_smoke.c)
-target_link_libraries(machine-protected-privilege-board-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(machine-protected-privilege-board-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 
 
 add_executable(core-machine-call-gate-privilege-entry-smoke
     test/x86-nxvm/board-base/composition/board_call_gate_privilege_entry_board_smoke.c)
-target_link_libraries(core-machine-call-gate-privilege-entry-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-call-gate-privilege-entry-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 
 
 add_executable(machine-task-switch32-paging-smoke
     test/x86-nxvm/board-base/composition/machine_task_switch32_paging_smoke.c)
-target_link_libraries(machine-task-switch32-paging-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(machine-task-switch32-paging-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(x86-core-soft-machine-task-switch-cross-width-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -524,9 +507,7 @@ endforeach()
 
 
 
-# The strict CPU qualification owns this exact source-to-target inventory.  Keep strict options on the
-# smoke executables themselves: mydeskpro386-d4 is a linked dependency and is not
-# evidence of strict compilation for a smoke source.
+# Qualify the smoke sources directly. Linked libraries do not establish strict compilation.
 function(project_configure_strict_cpu_smokes)
 set(PROJECT_STRICT_CPU_SMOKE_INVENTORY
     "x86-nxvm-board-cli-sti-smoke|test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c"
@@ -661,7 +642,6 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(nxvm-firmware-build PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(nxvm-firmware-floppy-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(nxvm-firmware-text-cursor-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(mydeskpro386-d4 PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-default-pc-at-profile-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-pcat-topology-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(vm-pcat-composition-smoke PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -702,9 +682,6 @@ if(PROJECT_NODE_EXECUTABLE)
 endif()
 
 
-target_link_libraries(mydeskpro386-d4 PUBLIC x86-nxvm-chip-pit825x x86-nxvm-chip-rtc146818 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video x86-nxvm-chip-ps2mouse x86-nxvm-chip-keyboard x86-nxvm-chip-kbc8042 x86-nxvm-chip-ppi8255 x86-nxvm-chip-xtkeyboard)
-target_link_libraries(mydeskpro386-d4-observable PUBLIC x86-nxvm-chip-pit825x x86-nxvm-chip-rtc146818 x86-nxvm-chip-fdc8272 x86-nxvm-chip-hdc x86-nxvm-chip-video x86-nxvm-chip-ps2mouse x86-nxvm-chip-keyboard x86-nxvm-chip-kbc8042 x86-nxvm-chip-ppi8255 x86-nxvm-chip-xtkeyboard)
-target_link_libraries(mydeskpro386-d4 PUBLIC x86-nxvm-board-base x86-nxvm-board-at x86-nxvm-board-xt x86-core-machine)
 
 # Explicit multi-profile fixtures never feed a production x86.
 add_library(vm-profile-tests INTERFACE)
@@ -713,18 +690,7 @@ target_link_libraries(vm-profile-tests INTERFACE
     my5160-machine
     my5170-machine
     mydeskpro386-machine
-    mydeskpro386-d4
     storage)
-# Board callbacks and Core providers form one selected composition. GNU's
-# archive scan must close this set even when App and fixture paths converge.
-if(CMAKE_LINK_GROUP_USING_RESCAN_SUPPORTED OR
-        CMAKE_C_LINK_GROUP_USING_RESCAN_SUPPORTED)
-    target_link_libraries(vm-profile-tests INTERFACE
-        "$<LINK_GROUP:RESCAN,x86-nxvm-board-base,x86-nxvm-board-at,x86-nxvm-board-xt>")
-else()
-    target_link_libraries(vm-profile-tests INTERFACE
-        x86-nxvm-board-base x86-nxvm-board-at x86-nxvm-board-xt x86-core-machine)
-endif()
 
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "xt")
     add_library(vm-profile-selected ALIAS my5160-machine)
@@ -804,7 +770,7 @@ add_executable(core-machine-cpu-fault-diagnostic-smoke
     test/x86-nxvm/board-base/composition/cpu_fault_diagnostic_smoke.c
 )
 target_link_libraries(core-machine-cpu-fault-diagnostic-smoke PRIVATE
-    mydeskpro386-d4-observable
+    x86-nxvm-board-base-observable
 )
 
 add_executable(core-machine-d4-platform-smoke
@@ -838,17 +804,18 @@ add_executable(vm-model40-byob-dos-boot-probe
     test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c
     test/x86-nxvm/board-base/composition/composition_fixture.c
     test/x86-nxvm/board-base/support/boot_fixture.c
+    test/x86-nxvm/chips/video/support/register_fixture.c
     test/x86-nxvm/board-base/support/controller_fixture.c
     test/x86-nxvm/board-base/support/composition_fixture.c
     test/x86-nxvm/board-at/support/boot_fixture.c
     test/x86-nxvm/board-xt/support/boot_fixture.c
 )
-target_link_libraries(vm-model40-byob-dos-boot-probe PRIVATE integration-session-ini-support)
+target_link_libraries(vm-model40-byob-dos-boot-probe PRIVATE nxvm-test-session
+    mydeskpro386-machine integration-session-ini-support)
 add_library(integration-session-ini-support STATIC
     test/x86-nxvm/setup/session_ini.c
 )
 target_link_libraries(integration-session-ini-support PUBLIC
-    vm-profile-tests
     vm-app
     nxvm-product-firmware)
 target_include_directories(integration-session-ini-support PUBLIC
@@ -1028,27 +995,27 @@ target_link_libraries(vm-runner-error-propagation-smoke PRIVATE vm-profile-tests
 add_executable(core-machine-cpu-fpu-profile-smoke
     test/x86-nxvm/board-base/composition/cpu_fpu_profile_smoke.c)
 target_link_libraries(core-machine-cpu-fpu-profile-smoke PRIVATE
-    mydeskpro386-d4)
+    x86-nxvm-board-base x86-core-machine)
 add_executable(machine-fpu-escape-smoke
     test/x86-nxvm/board-base/composition/machine_fpu_escape_smoke.c)
-target_link_libraries(machine-fpu-escape-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(machine-fpu-escape-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 add_executable(core-machine-real-exception-final-smoke
     test/x86-nxvm/board-base/composition/board_real_exception_final_smoke.c)
-target_link_libraries(core-machine-real-exception-final-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-real-exception-final-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(core-machine-real-exception-final-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-protected-ud-delivery-smoke
     test/x86-nxvm/board-base/composition/board_protected_ud_delivery_smoke.c)
-target_link_libraries(core-machine-protected-ud-delivery-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-protected-ud-delivery-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(core-machine-protected-ud-delivery-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(core-machine-real-ud-delivery-smoke
     test/x86-nxvm/board-base/composition/board_real_ud_delivery_smoke.c)
-target_link_libraries(core-machine-real-ud-delivery-smoke PRIVATE mydeskpro386-d4)
+target_link_libraries(core-machine-real-ud-delivery-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(core-machine-real-ud-delivery-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -1056,7 +1023,7 @@ endif()
 add_executable(core-machine-cpu-fpu-profile-closure-smoke
     test/x86-nxvm/board-base/composition/cpu_fpu_profile_closure_smoke.c)
 target_link_libraries(core-machine-cpu-fpu-profile-closure-smoke PRIVATE
-    mydeskpro386-d4)
+    x86-nxvm-board-base x86-core-machine)
 add_custom_target(core-machine-cpu-fpu-static-closure
     COMMAND ${CMAKE_COMMAND} -DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P ${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_cpu_fpu_closure.cmake

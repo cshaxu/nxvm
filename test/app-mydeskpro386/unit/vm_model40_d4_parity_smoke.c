@@ -5,7 +5,7 @@
 
 #include "x86-core-base/machine/memory_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "../support/model40_session_assets.h"
 
 static x86_core_machine_memory_parity_config registered_parity;
@@ -64,15 +64,16 @@ lib_i32 main(void)
     CHECK(vm_model40_fixture_create_bytes(even, odd, &session) == LIB_STATUS_OK &&
         session != LIB_NULL);
     if (!failed) {
-        CHECK(read_byte(session->x86_core_machine,
+        const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+        CHECK(read_byte(view.core,
             MYDESKPRO386_D4_CONTROL_PHYSICAL, &value) && value == 0x8fu);
-        CHECK(write_byte(session->x86_core_machine, parity_physical, 0x5au));
-        CHECK(x86_core_machine_bus_write(session->x86_core_machine, 0x0070u, 0x80u) ==
+        CHECK(write_byte(view.core, parity_physical, 0x5au));
+        CHECK(x86_core_machine_bus_write(view.core, 0x0070u, 0x80u) ==
             LIB_STATUS_OK);
         /* DeskPro port 61h bit 3 disables IOCHK/NMI after reset.  Enable the
          * selected source before injecting the parity fault; the CMOS mask
          * keeps the fault latched until the following observation. */
-        CHECK(x86_core_machine_bus_write(session->x86_core_machine, 0x0061u, 0x07u) ==
+        CHECK(x86_core_machine_bus_write(view.core, 0x0061u, 0x07u) ==
             LIB_STATUS_OK);
         CHECK(registration_count == 1u && registered_owner != LIB_NULL &&
             registered_parity.bytes == 1024u * 1024u &&
@@ -80,30 +81,30 @@ lib_i32 main(void)
         /* Machine tests own corruption/detection. Exercise the exact callback
          * registered by this App, then its real diagnostic/NMI/clear routes. */
         registered_parity.fault(registered_owner, parity_physical);
-        CHECK(read_byte(session->x86_core_machine, parity_physical, &value) && value == 0x5au);
-        CHECK(read_byte(session->x86_core_machine,
+        CHECK(read_byte(view.core, parity_physical, &value) && value == 0x5au);
+        CHECK(read_byte(view.core,
             MYDESKPRO386_D4_CONTROL_PHYSICAL, &value) && value == 0x8du);
         CHECK(vm_test_model40_d4_observe(session,
             &observation) == LIB_STATUS_OK && observation.iochk_latched &&
             !observation.nmi_signaled);
-        CHECK(x86_core_machine_bus_read(session->x86_core_machine, 0x0061u, &port_value) ==
+        CHECK(x86_core_machine_bus_read(view.core, 0x0061u, &port_value) ==
             LIB_STATUS_OK && (port_value & 0x40u) != 0u);
-        CHECK(x86_core_machine_bus_write(session->x86_core_machine, 0x0070u, 0u) == LIB_STATUS_OK);
+        CHECK(x86_core_machine_bus_write(view.core, 0x0070u, 0u) == LIB_STATUS_OK);
         CHECK(vm_test_model40_d4_observe(session,
             &observation) == LIB_STATUS_OK && observation.iochk_latched &&
             observation.nmi_signaled);
-        CHECK(write_byte(session->x86_core_machine, clear_physical, 0xa5u));
+        CHECK(write_byte(view.core, clear_physical, 0xa5u));
         CHECK(vm_test_model40_d4_observe(session,
             &observation) == LIB_STATUS_OK && !observation.iochk_latched &&
             !observation.nmi_signaled);
-        CHECK(read_byte(session->x86_core_machine,
+        CHECK(read_byte(view.core,
             MYDESKPRO386_D4_CONTROL_PHYSICAL, &value) && value == 0x8du);
-        CHECK(write_byte(session->x86_core_machine,
+        CHECK(write_byte(view.core,
             MYDESKPRO386_D4_CONTROL_PHYSICAL, 0xffu));
-        CHECK(read_byte(session->x86_core_machine,
+        CHECK(read_byte(view.core,
             MYDESKPRO386_D4_CONTROL_PHYSICAL, &value) && value == 0x8fu);
-        CHECK(x86_core_machine_reset(session->x86_core_machine) == LIB_STATUS_OK);
-        CHECK(read_byte(session->x86_core_machine,
+        CHECK(x86_core_machine_reset(view.core) == LIB_STATUS_OK);
+        CHECK(read_byte(view.core,
             MYDESKPRO386_D4_CONTROL_PHYSICAL, &value) && value == 0x8fu);
         CHECK(vm_test_model40_d4_observe(session,
             &observation) == LIB_STATUS_OK && !observation.iochk_latched &&
@@ -111,7 +112,7 @@ lib_i32 main(void)
     }
 done:
 #undef CHECK
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (failed) {
         lib_c_printf("D4-PARITY-DIAGNOSTIC:STEP-%u\n", (unsigned int)failed);
         return 1;

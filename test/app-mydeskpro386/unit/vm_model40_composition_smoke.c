@@ -11,8 +11,7 @@
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "lib/types/file.h"
 
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/machine_interface.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/board-at/kbc_interface.h"
 #include "../support/model40_session_assets.h"
 #include "x86-core-base/machine/clock_interface.h"
@@ -76,7 +75,7 @@ lib_i32 main(void)
     even[0x3ff8u] = 0x26u;
     odd[0x3ff8u] = 0x90u;
 
-    if (!failed) failed = vm_test_machine_create_from_assets(VM_MACHINE_PROFILE_COMPAQ_DESKPRO_386_MODEL_40,
+    if (!failed) failed = vm_model40_fixture_machine_create_from_assets(
         &invalid_config, &missing_assets, &session) !=
         LIB_STATUS_INVALID_ARGUMENT || session != LIB_NULL;
     test_board_observe_constructor(&executor, &constructor_count);
@@ -85,12 +84,13 @@ lib_i32 main(void)
     test_board_observe_constructor(LIB_NULL, LIB_NULL);
     failed |= constructor_count != 1u;
     if (!failed) {
+        const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
         const x86_core_machine_transaction_contract transaction =
             executor.transaction_contract;
         const test_board_composition_observation composition =
-            test_board_capture_composition(session->board);
+            test_board_capture_composition(view.board);
         const test_board_plan_observation plan =
-            test_board_capture_plan(session->x86_nxvm_board_plan);
+            test_x86_nxvm_session_capture_plan(session);
 
         failed = !vm_test_profile_is_model40(vm_test_profile_construction(session)) ||
         executor.retirement_time_contract !=
@@ -121,83 +121,85 @@ lib_i32 main(void)
         composition.auxiliary_pit_clock.denominator != 4u ||
         composition.rtc_clock.numerator != 256u ||
         composition.rtc_clock.denominator != 125000u ||
-        x86_core_machine_get_cpu_profile(session->x86_core_machine, &cpu_profile) !=
+        x86_core_machine_get_cpu_profile(view.core, &cpu_profile) !=
             LIB_STATUS_OK || cpu_profile != X86_CORE_CPU_PROFILE_80386 ||
-        x86_core_machine_get_memory_bytes(session->x86_core_machine, &memory_bytes) !=
+        x86_core_machine_get_memory_bytes(view.core, &memory_bytes) !=
             LIB_STATUS_OK || memory_bytes != 2u * 1024u * 1024u ||
-        test_board_cmos_read_register(session->board, X86_NXVM_BOARD_RTC_BASEMEM_LSB) != 0x80u ||
-        test_board_cmos_read_register(session->board, X86_NXVM_BOARD_RTC_BASEMEM_MSB) != 0x02u ||
-        test_board_cmos_read_register(session->board, X86_NXVM_BOARD_RTC_EXTMEM_LSB) != 0u ||
-        test_board_cmos_read_register(session->board, X86_NXVM_BOARD_RTC_EXTMEM_MSB) != 0x04u ||
+        test_board_cmos_read_register(view.board, X86_NXVM_BOARD_RTC_BASEMEM_LSB) != 0x80u ||
+        test_board_cmos_read_register(view.board, X86_NXVM_BOARD_RTC_BASEMEM_MSB) != 0x02u ||
+        test_board_cmos_read_register(view.board, X86_NXVM_BOARD_RTC_EXTMEM_LSB) != 0u ||
+        test_board_cmos_read_register(view.board, X86_NXVM_BOARD_RTC_EXTMEM_MSB) != 0x04u ||
         vm_test_model40_d4_observe(session, &d4) !=
             LIB_STATUS_OK || !d4.configured || d4.iochk_enabled ||
         d4.failsafe_enabled ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x07c6u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x07c6u, &value) !=
             LIB_STATUS_OK || value != 0x0du ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0bc6u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x0bc6u, &value) !=
             LIB_STATUS_OK || value != 0x30u ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0fc6u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x0fc6u, &value) !=
             LIB_STATUS_OK || value != 0x01u ||
-        x86_core_machine_bus_read(session->x86_core_machine, 0x0061u, &value) !=
+        x86_core_machine_bus_read(view.core, 0x0061u, &value) !=
             LIB_STATUS_OK || value != 0x1fu ||
-        x86_core_machine_memory_read(session->x86_core_machine, 0x000ffff0u, &rom_byte,
+        x86_core_machine_memory_read(view.core, 0x000ffff0u, &rom_byte,
             sizeof(rom_byte)) != LIB_STATUS_OK || rom_byte != 0x26u ||
-        test_board_kbc_aux_enabled(session->board) ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0061u, 0x02u) !=
+        test_board_kbc_aux_enabled(view.board) ||
+        x86_core_machine_bus_write(view.core, 0x0061u, 0x02u) !=
             LIB_STATUS_OK || x86_nxvm_board_get_speaker_observation(
-            session->board, &speaker) != LIB_STATUS_OK ||
+            view.board, &speaker) != LIB_STATUS_OK ||
         !speaker.configured || speaker.timer_gate || !speaker.data_enabled ||
-        speaker.output != speaker.timer_output || x86_core_machine_bus_write(session->x86_core_machine, 0x0061u,
+        speaker.output != speaker.timer_output || x86_core_machine_bus_write(view.core, 0x0061u,
             0x0fu) != LIB_STATUS_OK ||
         plan.memory_bytes != 2u * 1024u * 1024u ||
         plan.cpu_profile != X86_CORE_CPU_PROFILE_80386 ||
-        test_board_kbc_aux_enabled(session->board) ||
-        !test_board_kbc_command_matches(session->board,
-            session->x86_core_machine, 0x20u,
+        test_board_kbc_aux_enabled(view.board) ||
+        !test_board_kbc_command_matches(view.board,
+            view.core, 0x20u,
             0x20u, 0u);
     }
     if (!failed) {
+        const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
         /* Model-40 selects the existing generic-AT 2-tick initial prefetch
          * locality miss in addition to the deterministic base instruction tick. */
-        failed = x86_core_machine_run(session->x86_core_machine, budget, &result) !=
+        failed = x86_core_machine_run(view.core, budget, &result) !=
             LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             result.executed != 1u || result.ticks != 3u ||
             result.elapsed_ticks != 3u;
     }
     if (!failed) {
+        const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
         x86_nxvm_test_guest_input_event event = {0};
 
         event.kind = X86_NXVM_TEST_GUEST_INPUT_RELATIVE_MOUSE;
         event.data.relative_mouse.delta_x = 1;
         event.data.relative_mouse.delta_y = 1;
         event.data.relative_mouse.buttons = 1u;
-        failed = x86_core_machine_bus_read(session->x86_core_machine, 0x64u, &value) !=
+        failed = x86_core_machine_bus_read(view.core, 0x64u, &value) !=
             LIB_STATUS_OK || (value & 0x01u) != 0u ||
             vm_test_submit_host_input(session, &event) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x64u, &value) !=
+            x86_core_machine_bus_read(view.core, 0x64u, &value) !=
             LIB_STATUS_OK || (value & 0x01u) != 0u ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xa8u) !=
-            LIB_STATUS_OK || test_board_kbc_aux_enabled(session->board) ||
-            !test_board_kbc_command_matches(session->board,
-                session->x86_core_machine, 0x20u, 0x20u, 0u) ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0060u, 0xf5u) !=
-            LIB_STATUS_OK || test_board_kbc_read_reply(session->board,
-                session->x86_core_machine) != 0xfau ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0064u, 0xd4u) !=
+            x86_core_machine_bus_write(view.core, 0x0064u, 0xa8u) !=
+            LIB_STATUS_OK || test_board_kbc_aux_enabled(view.board) ||
+            !test_board_kbc_command_matches(view.board,
+                view.core, 0x20u, 0x20u, 0u) ||
+            x86_core_machine_bus_write(view.core, 0x0060u, 0xf5u) !=
+            LIB_STATUS_OK || test_board_kbc_read_reply(view.board,
+                view.core) != 0xfau ||
+            x86_core_machine_bus_write(view.core, 0x0064u, 0xd4u) !=
             LIB_STATUS_OK ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x0060u, 0xf4u) !=
-            LIB_STATUS_OK || test_board_keyboard_scanning(session->board) ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x64u, &value) !=
+            x86_core_machine_bus_write(view.core, 0x0060u, 0xf4u) !=
+            LIB_STATUS_OK || test_board_keyboard_scanning(view.board) ||
+            x86_core_machine_bus_read(view.core, 0x64u, &value) !=
             LIB_STATUS_OK || (value & 0x01u) != 0u ||
-            x86_core_machine_bus_write(session->x86_core_machine, 0x60u, 0xeeu) !=
-            LIB_STATUS_OK || test_board_kbc_read_reply(session->board,
-            session->x86_core_machine) != 0xeeu;
+            x86_core_machine_bus_write(view.core, 0x60u, 0xeeu) !=
+            LIB_STATUS_OK || test_board_kbc_read_reply(view.board,
+            view.core) != 0xeeu;
     }
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (!failed) lib_c_printf("MODEL40-COMPOSITION:OK\n");
     if (!failed) lib_c_printf("MODEL40-SPEAKER-SELECTION:OK\n");
     if (!failed) lib_c_printf("EXTERNAL-ROM-GUARD:OK\n");
     if (!failed) lib_c_printf("MODEL40-DETERMINISTIC-CONTRACT:OK\n");
     if (!failed) lib_c_printf("DESKPRO-SESSION-CUTOVER:OK\n");
-    x86_nxvm_machine_destroy(session);
     return failed ? 1 : 0;
 }

@@ -51,3 +51,7 @@ clean before recording acceptance. No later batch authorized.
 Review the 58 DeskPro 386 files, D4 selection, parity, attachment lifetime, failure handling and Model 40 boot.
 Shared test/x86-nxvm Machine and video fixtures and manifest. NXVM DeskPro production, tests, CMake including D4 and consumers, both releases. No new production API.
 Large Windows DeskPro both widths including D4 and Board composition consumers, console, firmware, Setup and diagnostics. Compare x64 O3 App source before PGO with identical archives, 64 create/destroy and 1048576 reads, warmup and five alternating pairs. Require 925 cylinders and byte 0x8f. Review median regression over 5% beyond spread, 120 s per process.
+
+## S3 implementation
+
+[Review](../etc/evidence/t600-s3.md) and [receipts](../etc/evidence/t600-s3.json). P1 Shared stopped Machine and video test support. P2 NXVM D4 construction, direct test links, failure checks and both DeskPro releases.

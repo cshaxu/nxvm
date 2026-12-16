@@ -1,15 +1,21 @@
 # MyDeskPro386 owns its D4 hardware and fixed board composition.
-set(MYDESKPRO386_MACHINE_SOURCES
+set(MYDESKPRO386_D4_SOURCES
     src/app-mydeskpro386/d4_memory.c
-    src/app-mydeskpro386/d4_platform.c
+    src/app-mydeskpro386/d4_platform.c)
+add_library(mydeskpro386-d4 STATIC ${MYDESKPRO386_D4_SOURCES})
+target_include_directories(mydeskpro386-d4 PUBLIC "${CMAKE_SOURCE_DIR}/src")
+target_link_libraries(mydeskpro386-d4 PUBLIC x86-nxvm-board-base x86-core-machine)
+
+set(MYDESKPRO386_MACHINE_SOURCES
     src/app-mydeskpro386/machine_plan.c
     src/app-mydeskpro386/machine_config.c
     src/app-mydeskpro386/machine_construction.c
     src/app-mydeskpro386/firmware_map.c)
 add_library(mydeskpro386-machine STATIC ${MYDESKPRO386_MACHINE_SOURCES})
 target_include_directories(mydeskpro386-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(mydeskpro386-machine PUBLIC x86-nxvm-machine x86-nxvm-board-base x86-core-machine)
+target_link_libraries(mydeskpro386-machine PUBLIC mydeskpro386-d4 x86-nxvm-machine x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(mydeskpro386-d4 PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(mydeskpro386-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 

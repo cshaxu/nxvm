@@ -1,6 +1,6 @@
 #include "test/x86-nxvm/machine/support/guest_input.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "test/app-mydeskpro386/diagnostic/model40/model40_profile.h"
+#include "../../support/model40.h"
 #include "test/x86-nxvm/board-base/support/boot_fixture.h"
 #include "lib/types/types_interface.h"
 #include <ctype.h>
@@ -13,18 +13,12 @@
 #endif
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "x86-nxvm/board-base/machine_board_state.h"
-#include "x86-nxvm/board-base/vadp.h"
-#include "x86-nxvm/chips/video/video.h"
 #include "test/x86-nxvm/board-base/composition/composition_fixture.h"
 #include "x86-core-base/machine/retirement_observation_interface.h"
 #include "x86-core-base/machine/trace_interface.h"
 #include "test/x86-nxvm/setup/session_ini.h"
-#include "x86-nxvm/machine/control.h"
-#include "x86-nxvm/machine/lifecycle.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
-#include "x86-nxvm/machine/waiting.h"
+#include "test/x86-nxvm/machine/support/session_checks.h"
 
 #define VM_BYOB_BOOT_WALL_LIMIT_MILLISECONDS 300000u
 #define VM_BYOB_BOOT_NO_PROGRESS_LIMIT_MILLISECONDS 15000u
@@ -509,9 +503,7 @@ static void vm_byob_model40_video_retirement_record(vm_byob_boot_trace *trace,
     record->port = observation->io_port;
     record->value = (lib_u8)observation->io_value;
     record->write = observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE;
-    trace->model40_video_port_phases[index] = trace->board != LIB_NULL &&
-        trace->board->shared_vadp != LIB_NULL && trace->board->shared_vadp->chip != LIB_NULL ?
-        (lib_u32)trace->board->shared_vadp->chip->data.raster_phase : 0u;
+    trace->model40_video_port_phases[index] = test_board_boot_raster_phase(trace->board);
     ++trace->model40_video_port_accesses;
     {
         const lib_u16 ports[5u] = { 0x03c2u, 0x03c6u, 0x07c6u,
@@ -1586,7 +1578,7 @@ static lib_i32 vm_byob_paused_sample_smoke(void)
         trace.model40_int10_vector_history_segment[0u] != 0u) goto done;
     failed = 0;
 done:
-    x86_core_machine_destroy(trace.machine);
+    failed |= x86_core_machine_destroy(trace.machine) != LIB_STATUS_OK;
     printf("MODEL40:PAUSED-WRITE-SAMPLE:%s\n", failed ? "FAIL" : "OK");
     return failed;
 }
@@ -1629,9 +1621,9 @@ static lib_i32 vm_byob_send_f1(x86_nxvm_machine *session, lib_i32 pressed,
     x86_nxvm_test_guest_input_event event = {0};
     lib_u8 scan_set = 0u;
 
-    if (session == LIB_NULL || session->x86_core_machine == LIB_NULL ||
+    if (session == LIB_NULL || test_x86_nxvm_session_observe(session).core == LIB_NULL ||
         out_scan_set == LIB_NULL || x86_nxvm_board_keyboard_get_native_scan_set(
-            session->board, &scan_set) !=
+            test_x86_nxvm_session_observe(session).board, &scan_set) !=
             LIB_STATUS_OK) return 0;
     *out_scan_set = scan_set;
     event.kind = X86_NXVM_TEST_GUEST_INPUT_KEY;
@@ -1739,6 +1731,7 @@ int main(lib_i32 argc, char **argv)
        guest instruction is stalled behind an unbounded Core wait path. */
     x86_core_machine_run_budget budget = {256u, 256u};
     integration_ini_session ini_session = {0};
+    test_x86_nxvm_session_view view = {0};
     x86_nxvm_machine *session = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_video_snapshot snapshot;
@@ -1828,37 +1821,38 @@ int main(lib_i32 argc, char **argv)
     if (session == LIB_NULL) goto done;
     /* A diagnostic begins at the same explicit reset boundary as the delivery
        runner, rather than inheriting construction's initial Core reset. */
-    if (x86_nxvm_machine_reset(session) != LIB_STATUS_OK) {
+    if (!test_x86_nxvm_session_reset(session)) {
         printf("BOOT-PROBE=reset-failed\n");
         goto done;
     }
+    view = test_x86_nxvm_session_observe(session);
     {
         x86_core_machine_memory_route boundary_route = X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER;
-        const lib_status boundary_status = x86_core_machine_memory_query(session->x86_core_machine, 0x00100000u, 2u,
+        const lib_status boundary_status = x86_core_machine_memory_query(view.core, 0x00100000u, 2u,
             X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &boundary_route);
         lib_size memory_bytes = 0u;
 
-        if (x86_core_machine_get_memory_bytes(session->x86_core_machine,
+        if (x86_core_machine_get_memory_bytes(view.core,
                 &memory_bytes) != LIB_STATUS_OK) goto done;
 
         printf("BOOT-PROBE=memory-installed=%llu-a20=%u-boundary-write-status=%u-route=%u\n",
             (unsigned long long)memory_bytes,
-            (unsigned int)test_x86_nxvm_a20_is_enabled(session->x86_core_machine),
+            (unsigned int)test_x86_nxvm_a20_is_enabled(view.core),
             (unsigned int)boundary_status, (unsigned int)boundary_route);
     }
-    trace.machine = session->x86_core_machine;
-    trace.board = session->board;
-    if (model40_profile_is_selected(&session->construction)) {
-        (void)x86_core_machine_debug_set_watchpoint(session->x86_core_machine,
+    trace.machine = view.core;
+    trace.board = view.board;
+    if (vm_test_profile_is_model40(view.construction)) {
+        (void)x86_core_machine_debug_set_watchpoint(view.core,
             X86_CORE_CPU_DEBUG_WATCH_WRITE, 0x00fe0000u);
     }
     {
         lib_u16 offset = 0u;
         lib_u16 segment = 0u;
 
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0054u, &offset,
+        if (x86_core_machine_memory_read(view.core, 0x0054u, &offset,
                 sizeof(offset)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x0056u, &segment,
+            x86_core_machine_memory_read(view.core, 0x0056u, &segment,
                 sizeof(segment)) == LIB_STATUS_OK) {
             trace.int15_linear = (lib_u32)segment * 16u + offset;
         }
@@ -1876,31 +1870,31 @@ int main(lib_i32 argc, char **argv)
         budget.ticks = 0u;
     }
     if (!no_retirement_observation &&
-        x86_core_machine_set_retirement_observation_provider(session->x86_core_machine,
+        x86_core_machine_set_retirement_observation_provider(view.core,
             &(x86_core_machine_retirement_observation_provider) {
                 vm_byob_retirement_observe, &trace }) != LIB_STATUS_OK) {
         printf("BOOT-PROBE=setup-failed\n");
         goto done;
     }
-    if (!no_retirement_observation || model40_profile_is_selected(&session->construction)) {
+    if (!no_retirement_observation || vm_test_profile_is_model40(view.construction)) {
         budget.instructions = 1u;
         printf("BOOT-PROBE=memory-sampling=paused-instruction-boundary-write-source=cpu-debug-record-not-bus-log\n");
     }
     /* This is probe-only observability after construction; the FDC retains the
        sole terminal event path and no guest-visible state is changed. */
-    test_board_boot_bind_fdc_observer(session->board,
+    test_board_boot_bind_fdc_observer(view.board,
         &(x86_nxvm_board_fdc_terminal_observation_provider) {
             vm_byob_fdc_terminal_observe, &trace });
     if (trace_enabled) {
         trace_provider.callback = vm_byob_trace;
         trace_provider.context = &trace;
-        if (x86_core_machine_set_trace_provider(session->x86_core_machine, &trace_provider) !=
+        if (x86_core_machine_set_trace_provider(view.core, &trace_provider) !=
             LIB_STATUS_OK) {
             printf("BOOT-PROBE=setup-failed\n");
             goto done;
         }
     }
-    x86_nxvm_machine_executor_state_start(&session->control.state);
+    test_x86_nxvm_session_start_executor(session);
     started = GetTickCount64();
     progress = started;
     next_display_capture = started;
@@ -1912,10 +1906,10 @@ int main(lib_i32 argc, char **argv)
 
         if (stop_at_first_exception && have_linear_pc &&
             (linear_pc == 0x0001450fu || linear_pc == 0x000145efu) &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x0018u,
+            x86_core_machine_memory_read(view.core, 0x0018u,
                 &trace.int6_pre_fault_offset,
                 sizeof(trace.int6_pre_fault_offset)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x001au,
+            x86_core_machine_memory_read(view.core, 0x001au,
                 &trace.int6_pre_fault_segment,
                 sizeof(trace.int6_pre_fault_segment)) == LIB_STATUS_OK) {
             trace.int6_pre_fault_snapshot_valid = LIB_TRUE;
@@ -1924,17 +1918,17 @@ int main(lib_i32 argc, char **argv)
         /* This probe drives Core directly; its host input is delivered by the
          * VM adapter before each Core quantum. */
         const lib_status run_status = x86_core_machine_run(
-            session->x86_core_machine, run_budget, &result);
+            view.core, run_budget, &result);
         if (trace_enabled && result.reason == X86_CORE_MACHINE_STOP_RESET_REQUESTED) {
             trace.model40_shutdown_diagnostic_valid =
-                x86_core_machine_get_cpu_diagnostic(session->x86_core_machine,
+                x86_core_machine_get_cpu_diagnostic(view.core,
                     &trace.model40_shutdown_diagnostic) == LIB_STATUS_OK;
             trace.model40_protected_transition_observed =
-                x86_core_machine_memory_read(session->x86_core_machine, 0x0009f300u,
+                x86_core_machine_memory_read(view.core, 0x0009f300u,
                     trace.model40_gdt, sizeof(trace.model40_gdt)) == LIB_STATUS_OK;
         }
         if (result.executed != 0u &&
-            model40_profile_is_selected(&session->construction)) {
+            vm_test_profile_is_model40(view.construction)) {
             const lib_status sample_status = vm_byob_paused_write_sample(&trace);
 
             if (sample_status != LIB_STATUS_OK) {
@@ -1952,11 +1946,11 @@ int main(lib_i32 argc, char **argv)
             lib_u8 descriptor[8] = {0u};
             x86_core_cpu_debug_cpu_snapshot fault_cpu;
 
-            (void)x86_core_machine_memory_read(session->x86_core_machine,
+            (void)x86_core_machine_memory_read(view.core,
                 result.linear_pc, fault_bytes, sizeof(fault_bytes));
-            (void)x86_core_machine_memory_read(session->x86_core_machine,
+            (void)x86_core_machine_memory_read(view.core,
                 0x000f8a1fu, far_pointer, sizeof(far_pointer));
-            (void)x86_core_machine_memory_read(session->x86_core_machine,
+            (void)x86_core_machine_memory_read(view.core,
                 0x000f0a0bu, descriptor, sizeof(descriptor));
             printf("BOOT-PROBE=run-failed-reason=%u-detail=%08X-pc=%05X\n",
                 (unsigned int)result.reason, (unsigned int)result.detail,
@@ -1964,7 +1958,7 @@ int main(lib_i32 argc, char **argv)
             printf("BOOT-PROBE=fault-bytes=%02X,%02X,%02X,%02X\n",
                 (unsigned int)fault_bytes[0u], (unsigned int)fault_bytes[1u],
                 (unsigned int)fault_bytes[2u], (unsigned int)fault_bytes[3u]);
-            if (x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+            if (x86_core_machine_debug_capture_cpu_snapshot(view.core,
                     X86_CORE_CPU_SNAPSHOT_CURRENT, &fault_cpu) == LIB_STATUS_OK) {
                 printf("BOOT-PROBE=cpu-cr0=%08X-cs=%04X-base=%08X-eip=%08X-gdt=%08X/%08X\n",
                     (unsigned int)fault_cpu.cr0, (unsigned int)fault_cpu.cs.selector,
@@ -1972,12 +1966,12 @@ int main(lib_i32 argc, char **argv)
                     (unsigned int)fault_cpu.gdtr.base, (unsigned int)fault_cpu.gdtr.limit);
             }
             mydeskpro386_d4_platform_observation d4 = {0};
-            (void)model40_profile_d4_observe(session, &d4);
+            if (vm_test_model40_d4_observe(session, &d4) != LIB_STATUS_OK) goto done;
             printf("BOOT-PROBE=d4-control=%02X-ram-setup=%04X\n",
                 (unsigned int)d4.memory_control,
                 (unsigned int)d4.memory_ram_setup);
             printf("BOOT-PROBE=refresh-pending=%u\n",
-                (unsigned int)test_board_boot_refresh_request(session->board,
+                (unsigned int)test_board_boot_refresh_request(view.board,
                     &(lib_u8){0}));
             printf("BOOT-PROBE=far-pointer=%02X,%02X,%02X,%02X,%02X,%02X-gdt-entry=%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X\n",
                 (unsigned int)far_pointer[0u], (unsigned int)far_pointer[1u],
@@ -1994,7 +1988,7 @@ int main(lib_i32 argc, char **argv)
         last_detail = result.detail;
         executed_total += result.executed;
         if (stop_at_first_exception && x86_core_machine_get_cpu_diagnostic(
-                session->x86_core_machine, &diagnostic) == LIB_STATUS_OK &&
+                view.core, &diagnostic) == LIB_STATUS_OK &&
             diagnostic.first_delivered_exception.valid) {
             lib_size index;
 
@@ -2017,7 +2011,7 @@ int main(lib_i32 argc, char **argv)
             goto done;
         }
         x86_fdc_observation fdc_observation;
-        if (test_board_fdc_capture(session->board, &fdc_observation) != LIB_STATUS_OK) {
+        if (test_board_fdc_capture(view.board, &fdc_observation) != LIB_STATUS_OK) {
             printf("BOOT-PROBE=fdc-observation-unavailable\n");
             goto done;
         }
@@ -2031,7 +2025,7 @@ int main(lib_i32 argc, char **argv)
             last_fdc_result[2u] = fdc_observation.st2;
             last_fdc_phase = (lib_u8)fdc_observation.phase;
             last_fdc_remaining = fdc_observation.transfer_remaining;
-            last_dma = test_board_boot_dma_signals(session->board, 0u);
+            last_dma = test_board_boot_dma_signals(view.board, 0u);
         }
         if (result.reason == X86_CORE_MACHINE_STOP_FAULT) {
             printf("BOOT-PROBE=guest-fault\n");
@@ -2042,9 +2036,9 @@ int main(lib_i32 argc, char **argv)
             x86_core_machine_time_observation observation;
             lib_bool advanced = LIB_FALSE;
 
-            if (x86_core_machine_capture_time_observation(session->x86_core_machine,
+            if (x86_core_machine_capture_time_observation(view.core,
                     &observation) != LIB_STATUS_OK ||
-                x86_core_machine_get_cpu_state(session->x86_core_machine, &cpu) !=
+                x86_core_machine_get_cpu_state(view.core, &cpu) !=
                     LIB_STATUS_OK) {
                 printf("BOOT-PROBE=run-failed\n");
                 goto done;
@@ -2056,7 +2050,7 @@ int main(lib_i32 argc, char **argv)
                 cpu.cs_base + cpu.eip < 0x00100000u;
             waiting_in_low_memory = cpu.cs_base + cpu.eip < 0x00040000u;
             waiting_linear_pc = cpu.cs_base + cpu.eip;
-            if (x86_nxvm_machine_waiting_advance(session, &result, &advanced) !=
+            if (test_x86_nxvm_session_advance_wait(session, &result, &advanced) !=
                 LIB_STATUS_OK) {
                 printf("BOOT-PROBE=run-failed\n");
                 goto done;
@@ -2071,7 +2065,7 @@ int main(lib_i32 argc, char **argv)
         if (result.executed != 0u || result.ticks != 0u) progress = now;
         if (now >= next_display_capture) {
             lib_status display_status = x86_nxvm_board_capture_display_snapshot(
-                session->board, &snapshot);
+                view.board, &snapshot);
 
             next_display_capture = now + VM_BYOB_BOOT_DISPLAY_CADENCE_MILLISECONDS;
             if (display_status != LIB_STATUS_OK && display_status != LIB_STATUS_UNSUPPORTED) {
@@ -2081,9 +2075,9 @@ int main(lib_i32 argc, char **argv)
             }
             if (now >= next_text_memory_scan) {
                 const lib_i32 resume_visible = vm_byob_text_memory_has(
-                    session->x86_core_machine, "RESUME");
+                    view.core, "RESUME");
                 const lib_i32 installer_visible = resume_f1_sent &&
-                    vm_byob_text_memory_has(session->x86_core_machine, "ENTER=Continue");
+                    vm_byob_text_memory_has(view.core, "ENTER=Continue");
 
                 next_text_memory_scan = now + 250u;
                 if (press_resume_f1 && !resume_f1_sent &&
@@ -2162,7 +2156,7 @@ int main(lib_i32 argc, char **argv)
         }
         if (GetTickCount64() - progress >= no_progress_limit) {
             if (waiting_for_interrupt) {
-                if (x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+                if (x86_core_machine_debug_capture_cpu_snapshot(view.core,
                         X86_CORE_CPU_SNAPSHOT_CURRENT, &current_cpu) != LIB_STATUS_OK) {
                     printf("BOOT-PROBE=waiting-cpu-snapshot-unavailable\n");
                     goto done;
@@ -2178,21 +2172,21 @@ int main(lib_i32 argc, char **argv)
                     (unsigned int)waiting_linear_pc);
                 printf("BOOT-PROBE=post-message-offset=%04X\n",
                     (unsigned int)(lib_u16)current_cpu.ebp);
-                if (x86_core_machine_memory_read(session->x86_core_machine,
+                if (x86_core_machine_memory_read(view.core,
                         current_cpu.ss.base +
                         (lib_u16)current_cpu.esp + 2u,
                         &post_caller_offset, sizeof(post_caller_offset)) == LIB_STATUS_OK) {
                     printf("BOOT-PROBE=post-caller-offset=%04X\n",
                         (unsigned int)post_caller_offset);
                 }
-                if (x86_core_machine_memory_read(session->x86_core_machine, 0x046bu,
+                if (x86_core_machine_memory_read(view.core, 0x046bu,
                         &post_interrupt_flag, sizeof(post_interrupt_flag)) ==
                     LIB_STATUS_OK) {
                     printf(post_interrupt_flag == 0u ?
                         "BOOT-PROBE=post-interrupt-flag-cleared\n" :
                         "BOOT-PROBE=post-interrupt-flag-set\n");
                 }
-                if (x86_core_machine_memory_read(session->x86_core_machine, 0x0415u,
+                if (x86_core_machine_memory_read(view.core, 0x0415u,
                         &post_manufacturing_error_flag,
                         sizeof(post_manufacturing_error_flag)) == LIB_STATUS_OK) {
                     printf("BOOT-PROBE=post-manufacturing-error-flag=%02X\n",
@@ -2202,13 +2196,13 @@ int main(lib_i32 argc, char **argv)
                     (unsigned int)(current_cpu.ebx & 0xffu),
                     (unsigned int)(current_cpu.eflags & 0xffffu));
                 {
-                    x86_dma_signals dma = test_board_boot_dma_signals(session->board, 0u);
+                    x86_dma_signals dma = test_board_boot_dma_signals(view.board, 0u);
                     printf("BOOT-PROBE=post-dma-eligible=%02X-active=%u-enabled=%u\n",
                         (unsigned int)dma.requests, (unsigned int)dma.active_channel,
                         (unsigned int)dma.enabled);
                 }
                 printf("BOOT-PROBE=post-elapsed-ticks=%llu\n",
-                    (unsigned long long)test_x86_nxvm_elapsed_ticks(session->x86_core_machine));
+                    (unsigned long long)test_x86_nxvm_elapsed_ticks(view.core));
                 printf("BOOT-PROBE=pit-waits-first=%llu-second=%llu-irq0=%llu\n",
                     (unsigned long long)trace.pit_wait_first_retires,
                     (unsigned long long)trace.pit_wait_second_retires,
@@ -2216,26 +2210,26 @@ int main(lib_i32 argc, char **argv)
                 printf("BOOT-PROBE=trace-cpu-retires=%llu\n",
                     (unsigned long long)trace.cpu_retires);
                 printf("PIT:out0=%u:out1=%u\n",
-                    (unsigned int)test_board_boot_pit_output(session->board, 0u),
-                    (unsigned int)test_board_boot_pit_output(session->board, 1u));
+                    (unsigned int)test_board_boot_pit_output(view.board, 0u),
+                    (unsigned int)test_board_boot_pit_output(view.board, 1u));
                 {
                     x86_ppi8255_pins pins = {0u, 0u};
                     lib_u64 next = 0u;
-                    if (test_board_boot_ppi_output(session->board,
+                    if (test_board_boot_ppi_output(view.board,
                             1u, &pins) == LIB_STATUS_OK) {
                         printf("BOOT-PROBE=xt-ppi-pb=%02X-drive=%02X\n",
                             (unsigned int)pins.latch, (unsigned int)pins.output_mask);
                     }
-                    if (test_board_boot_xt_keyboard_event(session->board,
+                    if (test_board_boot_xt_keyboard_event(view.board,
                             &next) == LIB_STATUS_OK) {
                         printf("BOOT-PROBE=xt-keyboard-next=%llu\n", (unsigned long long)next);
                     }
                 }
-                if (test_board_boot_xt_byte_ready(session->board))
+                if (test_board_boot_xt_byte_ready(view.board))
                     printf("BOOT-PROBE=xt-keyboard-byte-ready\n");
                 {
                     lib_u8 mask = 0u;
-                    mask = test_board_boot_pic_mask(session->board);
+                    mask = test_board_boot_pic_mask(view.board);
                     printf("BOOT-PROBE=pic-imr=%02X\n", (unsigned int)mask);
                     if (mask == 0xffu) printf("BOOT-PROBE=pic-imr-ff\n");
                     else printf("BOOT-PROBE=pic-imr-not-ff\n");
@@ -2274,11 +2268,11 @@ int main(lib_i32 argc, char **argv)
     }
     printf("BOOT-PROBE=wall-timeout-limit=%u\n", (unsigned int)wall_limit);
     if (trace_enabled) {
-    (void)x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic);
+    (void)x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic);
     printf("BOOT-PROBE=run-count=%llu-last-reason=%u-wait-advanced=%u\n",
         (unsigned long long)run_count, (unsigned int)last_reason,
         (unsigned int)last_wait_advanced);
-    if (x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+    if (x86_core_machine_debug_capture_cpu_snapshot(view.core,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &current_cpu) == LIB_STATUS_OK) {
         printf("BOOT-PROBE=last-detail=%08X-cs=%08X-ip=%08X\n",
             (unsigned int)last_detail,
@@ -2320,7 +2314,7 @@ int main(lib_i32 argc, char **argv)
     } else printf("BOOT-PROBE=wall-timeout-fdc-and-xt-ppi\n");
     }
 done:
-    if (session != LIB_NULL && session->x86_core_machine != LIB_NULL) {
+    if (session != LIB_NULL && view.core != LIB_NULL) {
         lib_u16 bda_equipment = 0u;
         lib_u8 low_memory_12 = 0u;
         lib_u16 bda_keyboard_head = 0u;
@@ -2343,14 +2337,14 @@ done:
         lib_u8 int13_state[5] = {0u};
         lib_u8 next_instruction_bytes[8] = {0u};
 
-        if (x86_core_machine_debug_capture_cpu_snapshot(session->x86_core_machine,
+        if (x86_core_machine_debug_capture_cpu_snapshot(view.core,
                 X86_CORE_CPU_SNAPSHOT_CURRENT, &current_cpu) != LIB_STATUS_OK) {
             printf("BOOT-PROBE=final-cpu-snapshot-unavailable\n");
             exit_code = 1;
             goto cleanup;
         }
         lib_memory_set(&diagnostic, 0, sizeof(diagnostic));
-        (void)x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic);
+        (void)x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic);
         if (diagnostic.first_fault.valid) {
             const x86_core_cpu_execution_point *point =
                 &diagnostic.first_fault.point;
@@ -2368,9 +2362,9 @@ done:
                 (unsigned int)point->linear_pc, (unsigned int)point->bytes[0u],
                 (unsigned int)point->bytes[1u], (unsigned int)point->bytes[2u],
                 (unsigned int)point->bytes[3u]);
-            (void)x86_core_machine_memory_read(session->x86_core_machine, descriptor_linear,
+            (void)x86_core_machine_memory_read(view.core, descriptor_linear,
                 descriptor, sizeof(descriptor));
-            (void)x86_core_machine_memory_read(session->x86_core_machine, idt_linear,
+            (void)x86_core_machine_memory_read(view.core, idt_linear,
                 idt_descriptor, sizeof(idt_descriptor));
             printf("BOOT-PROBE=first-fault-gdtr=%05X/%04X-selector=%04X-desc=%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X\n",
                 (unsigned int)current_cpu.gdtr.base,
@@ -2387,7 +2381,7 @@ done:
                 (unsigned int)idt_descriptor[2u], (unsigned int)idt_descriptor[3u],
                 (unsigned int)idt_descriptor[4u], (unsigned int)idt_descriptor[5u],
                 (unsigned int)idt_descriptor[6u], (unsigned int)idt_descriptor[7u]);
-            (void)x86_core_machine_memory_read(session->x86_core_machine,
+            (void)x86_core_machine_memory_read(view.core,
                 current_cpu.gdtr.base + 0x30u,
                 descriptor, sizeof(descriptor));
             printf("BOOT-PROBE=debug-gdt-30=%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X\n",
@@ -2456,9 +2450,9 @@ done:
             lib_u16 int42_segment = 0u;
             lib_u64 entry;
 
-            (void)x86_core_machine_memory_read(session->x86_core_machine, 0x0108u,
+            (void)x86_core_machine_memory_read(view.core, 0x0108u,
                 &int42_offset, sizeof(int42_offset));
-            (void)x86_core_machine_memory_read(session->x86_core_machine, 0x010au,
+            (void)x86_core_machine_memory_read(view.core, 0x010au,
                 &int42_segment, sizeof(int42_segment));
             printf("BOOT-PROBE=model40-int42-vector=%04X:%04X\n",
                 (unsigned int)int42_segment, (unsigned int)int42_offset);
@@ -2536,9 +2530,9 @@ done:
                     (unsigned int)trace.model40_video_pit_history[slot]);
             }
         }
-        if (trace.board != LIB_NULL && trace.board->shared_vadp != LIB_NULL &&
-            trace.board->shared_vadp->chip != LIB_NULL) {
-            const x86_video_data *video = &trace.board->shared_vadp->chip->data;
+        test_video_registers registers;
+        if (test_board_boot_capture_registers(trace.board, &registers)) {
+            const test_video_registers *video = &registers;
 
             printf("BOOT-PROBE=model40-video-state=phase:%llu-seq:%02X/%02X-graphics:%02X/%02X-attribute:%02X/%02X-crtc:"
                 "%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X\n",
@@ -2655,8 +2649,8 @@ done:
             (unsigned long long)run_count, (unsigned int)last_reason);
         printf("BOOT-PROBE=final-pc=%05X-elapsed=%llu\n",
             (unsigned int)linear_pc,
-            (unsigned long long)test_x86_nxvm_elapsed_ticks(session->x86_core_machine));
-        if (x86_core_machine_memory_read(session->x86_core_machine, linear_pc,
+            (unsigned long long)test_x86_nxvm_elapsed_ticks(view.core));
+        if (x86_core_machine_memory_read(view.core, linear_pc,
                 next_instruction_bytes, sizeof(next_instruction_bytes)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=next-bytes=%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X\n",
                 (unsigned int)next_instruction_bytes[0u],
@@ -2677,13 +2671,13 @@ done:
             (unsigned int)(current_cpu.eax & 0xffffu),
             (unsigned int)(current_cpu.ebp & 0xffffu));
         printf("PIT:out0=%u:out1=%u\n",
-            (unsigned int)test_board_boot_pit_output(session->board, 0u),
-            (unsigned int)test_board_boot_pit_output(session->board, 1u));
+            (unsigned int)test_board_boot_pit_output(view.board, 0u),
+            (unsigned int)test_board_boot_pit_output(view.board, 1u));
         x86_fdc_observation fdc_observation;
-        if (test_board_fdc_capture(session->board, &fdc_observation) == LIB_STATUS_OK) {
+        if (test_board_fdc_capture(view.board, &fdc_observation) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=fdc-phase=%u-dor=%02X-msr=%02X-st=%02X/%02X/%02X-reset=%u/%u-seek=%u-cylinder=%u\n",
                 (unsigned int)fdc_observation.phase,
-                (unsigned int)test_board_boot_fdc_dor(session->board),
+                (unsigned int)test_board_boot_fdc_dor(view.board),
                 (unsigned int)fdc_observation.msr,
                 (unsigned int)fdc_observation.st0,
                 (unsigned int)fdc_observation.st1,
@@ -2729,7 +2723,10 @@ done:
             (unsigned long long)trace.model40_video_delay_entries,
             (unsigned int)trace.model40_video_delay_predecessor);
         mydeskpro386_d4_platform_observation d4 = {0};
-        (void)model40_profile_d4_observe(session, &d4);
+        if (vm_test_model40_d4_observe(session, &d4) != LIB_STATUS_OK) {
+            exit_code = 1;
+            goto cleanup;
+        }
         printf("BOOT-PROBE=model40-d4-control=%02X-ram-setup=%04X\n",
             (unsigned int)d4.memory_control,
             (unsigned int)d4.memory_ram_setup);
@@ -3147,10 +3144,10 @@ done:
             (unsigned long long)trace.a20_port_write_count,
             (unsigned int)trace.a20_port_last_pc,
             (unsigned int)trace.a20_port_last_value,
-            (unsigned int)test_x86_nxvm_a20_is_enabled(session->x86_core_machine));
+            (unsigned int)test_x86_nxvm_a20_is_enabled(view.core));
         {
             lib_u64 ticks = 0u;
-            const lib_status status = test_board_kbc_ticks_until_event(session->board, &ticks);
+            const lib_status status = test_board_kbc_ticks_until_event(view.board, &ticks);
             printf("BOOT-PROBE=kbc-deadline-status=%u-ticks=%llu\n",
                 (unsigned int)status, (unsigned long long)ticks);
         }
@@ -3231,15 +3228,15 @@ done:
             (unsigned int)trace.kbc_reset_xmit_transactions[3u].address,
             (unsigned int)trace.kbc_reset_xmit_transactions[3u].value);
         printf("BOOT-PROBE=hdc-phase=%u-status=%02X-error=%02X-command=%02X-count=%u-sector=%u-cylinder=%02X%02X-drive-head=%02X\n",
-            (unsigned int)test_board_hdc_observe(session->board).phase,
-            (unsigned int)test_board_hdc_observe(session->board).status,
-            (unsigned int)test_board_hdc_observe(session->board).error,
-            (unsigned int)test_board_hdc_observe(session->board).last_command,
-            (unsigned int)test_board_hdc_observe(session->board).command_count,
-            (unsigned int)test_board_hdc_observe(session->board).sector_number,
-            (unsigned int)test_board_hdc_observe(session->board).cylinder_high,
-            (unsigned int)test_board_hdc_observe(session->board).cylinder_low,
-            (unsigned int)test_board_hdc_observe(session->board).drive_head);
+            (unsigned int)test_board_hdc_observe(view.board).phase,
+            (unsigned int)test_board_hdc_observe(view.board).status,
+            (unsigned int)test_board_hdc_observe(view.board).error,
+            (unsigned int)test_board_hdc_observe(view.board).last_command,
+            (unsigned int)test_board_hdc_observe(view.board).command_count,
+            (unsigned int)test_board_hdc_observe(view.board).sector_number,
+            (unsigned int)test_board_hdc_observe(view.board).cylinder_high,
+            (unsigned int)test_board_hdc_observe(view.board).cylinder_low,
+            (unsigned int)test_board_hdc_observe(view.board).drive_head);
         if (trace.fdc_port_accesses != 0u) {
             const lib_u64 history = trace.fdc_port_accesses <
                 VM_BYOB_FDC_PORT_HISTORY ? trace.fdc_port_accesses :
@@ -3288,32 +3285,32 @@ done:
             }
         }
         printf("BOOT-PROBE=pic-pending=%u-fdc-irq=%u\n",
-            (unsigned int)test_board_controller_scan_interrupt(session->board),
-            (unsigned int)test_board_fdc_irq_source_is_asserted(session->board));
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0410u,
+            (unsigned int)test_board_controller_scan_interrupt(view.board),
+            (unsigned int)test_board_fdc_irq_source_is_asserted(view.board));
+        if (x86_core_machine_memory_read(view.core, 0x0410u,
                 &bda_equipment, sizeof(bda_equipment)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x0415u,
+            x86_core_machine_memory_read(view.core, 0x0415u,
                 &bda_post_status, sizeof(bda_post_status)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x041au,
+            x86_core_machine_memory_read(view.core, 0x041au,
                 &bda_keyboard_head, sizeof(bda_keyboard_head)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x041cu,
+            x86_core_machine_memory_read(view.core, 0x041cu,
                 &bda_keyboard_tail, sizeof(bda_keyboard_tail)) == LIB_STATUS_OK) {
-        (void)x86_core_machine_memory_read(session->x86_core_machine, 0x0012u,
+        (void)x86_core_machine_memory_read(view.core, 0x0012u,
             &low_memory_12, sizeof(low_memory_12));
         printf("BOOT-PROBE=bda-equipment=%04X-post-status=%02X-low12=%02X-kbd-head=%04X-kbd-tail=%04X\n",
             (unsigned int)bda_equipment, (unsigned int)bda_post_status,
             (unsigned int)low_memory_12,
             (unsigned int)bda_keyboard_head, (unsigned int)bda_keyboard_tail);
-        (void)x86_core_machine_memory_read(session->x86_core_machine, 0x0441u,
+        (void)x86_core_machine_memory_read(view.core, 0x0441u,
             &bda_diskette_status, sizeof(bda_diskette_status));
-        (void)x86_core_machine_memory_read(session->x86_core_machine, 0x043eu,
+        (void)x86_core_machine_memory_read(view.core, 0x043eu,
             &bda_motor_wait, sizeof(bda_motor_wait));
-        (void)x86_core_machine_memory_read(session->x86_core_machine, 0x043fu,
+        (void)x86_core_machine_memory_read(view.core, 0x043fu,
             &bda_motor_status, sizeof(bda_motor_status));
         printf("BOOT-PROBE=bda-diskette-status=%02X-motor-wait=%02X-motor-status=%02X\n",
             (unsigned int)bda_diskette_status, (unsigned int)bda_motor_wait,
             (unsigned int)bda_motor_status);
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0480u,
+        if (x86_core_machine_memory_read(view.core, 0x0480u,
                 bda_wait_state, sizeof(bda_wait_state)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=bda-80=%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X,"
                 "%02X,%02X,%02X,%02X,%02X,%02X,%02X,%02X\n",
@@ -3326,30 +3323,30 @@ done:
                 (unsigned int)bda_wait_state[12u], (unsigned int)bda_wait_state[13u],
                 (unsigned int)bda_wait_state[14u], (unsigned int)bda_wait_state[15u]);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0490u,
+        if (x86_core_machine_memory_read(view.core, 0x0490u,
                 bda_wait_state, 4u) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=bda-fdc-post=%02X,%02X,%02X,%02X\n",
                 (unsigned int)bda_wait_state[0u], (unsigned int)bda_wait_state[1u],
                 (unsigned int)bda_wait_state[2u], (unsigned int)bda_wait_state[3u]);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x004cu, &int13_offset,
+        if (x86_core_machine_memory_read(view.core, 0x004cu, &int13_offset,
                 sizeof(int13_offset)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x004eu, &int13_segment,
+            x86_core_machine_memory_read(view.core, 0x004eu, &int13_segment,
                 sizeof(int13_segment)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=int13-vector=%04X:%04X\n",
                 (unsigned int)int13_segment, (unsigned int)int13_offset);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0413u, &bda_memory_kib,
+        if (x86_core_machine_memory_read(view.core, 0x0413u, &bda_memory_kib,
                 sizeof(bda_memory_kib)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=bda-memory-kib=%u\n", (unsigned int)bda_memory_kib);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0078u, &int1e_offset,
+        if (x86_core_machine_memory_read(view.core, 0x0078u, &int1e_offset,
                 sizeof(int1e_offset)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x007au, &int1e_segment,
+            x86_core_machine_memory_read(view.core, 0x007au, &int1e_segment,
                 sizeof(int1e_segment)) == LIB_STATUS_OK) {
             lib_u8 int1e_bytes[4] = {0u};
 
-            (void)x86_core_machine_memory_read(session->x86_core_machine,
+            (void)x86_core_machine_memory_read(view.core,
                 (lib_u32)int1e_segment * 16u + int1e_offset,
                 int1e_bytes, sizeof(int1e_bytes));
             printf("BOOT-PROBE=int1e-vector=%04X:%04X-bytes=%02X,%02X,%02X,%02X\n",
@@ -3357,28 +3354,28 @@ done:
                 (unsigned int)int1e_bytes[0u], (unsigned int)int1e_bytes[1u],
                 (unsigned int)int1e_bytes[2u], (unsigned int)int1e_bytes[3u]);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0038u, &irq6_offset,
+        if (x86_core_machine_memory_read(view.core, 0x0038u, &irq6_offset,
                 sizeof(irq6_offset)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x003au, &irq6_segment,
+            x86_core_machine_memory_read(view.core, 0x003au, &irq6_segment,
                 sizeof(irq6_segment)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=irq6-vector=%04X:%04X\n",
                 (unsigned int)irq6_segment, (unsigned int)irq6_offset);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0054u, &int15_offset,
+        if (x86_core_machine_memory_read(view.core, 0x0054u, &int15_offset,
                 sizeof(int15_offset)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x0056u, &int15_segment,
+            x86_core_machine_memory_read(view.core, 0x0056u, &int15_segment,
                 sizeof(int15_segment)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=int15-vector=%04X:%04X\n",
                 (unsigned int)int15_segment, (unsigned int)int15_offset);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0018u, &int6_offset,
+        if (x86_core_machine_memory_read(view.core, 0x0018u, &int6_offset,
                 sizeof(int6_offset)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x001au, &int6_segment,
+            x86_core_machine_memory_read(view.core, 0x001au, &int6_segment,
                 sizeof(int6_segment)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=int6-vector=%04X:%04X\n",
                 (unsigned int)int6_segment, (unsigned int)int6_offset);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x003eu, int13_state,
+        if (x86_core_machine_memory_read(view.core, 0x003eu, int13_state,
                 sizeof(int13_state)) == LIB_STATUS_OK) {
             printf("BOOT-PROBE=int13-state=%02X,%02X,%02X,%02X,%02X\n",
                 (unsigned int)int13_state[0u], (unsigned int)int13_state[1u],
@@ -3386,7 +3383,7 @@ done:
                 (unsigned int)int13_state[4u]);
         }
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine,
+        if (x86_core_machine_memory_read(view.core,
                 current_cpu.ss.base +
                     (current_cpu.esp & 0xffffu),
                 stack_words, sizeof(stack_words)) == LIB_STATUS_OK) {
@@ -3404,60 +3401,60 @@ done:
                 (unsigned int)waiting_interrupts_enabled,
                 (unsigned int)last_wait_advanced,
                 (unsigned int)waiting_linear_pc);
-            if (test_board_fdc_capture(session->board, &fdc_observation) == LIB_STATUS_OK) {
+            if (test_board_fdc_capture(view.board, &fdc_observation) == LIB_STATUS_OK) {
                 printf("BOOT-PROBE=waiting-fdc-phase=%u-hdc-phase=%u-dma-pending=%u\n",
                     (unsigned int)fdc_observation.phase,
-                    (unsigned int)test_board_hdc_observe(session->board).phase,
-                    (unsigned int)test_board_dma_has_pending_request(session->board));
+                    (unsigned int)test_board_hdc_observe(view.board).phase,
+                    (unsigned int)test_board_dma_has_pending_request(view.board));
             }
             {
                 lib_u64 ticks = 0u;
-                const lib_status status = test_board_boot_keyboard_repeat(session->board, &ticks);
+                const lib_status status = test_board_boot_keyboard_repeat(view.board, &ticks);
                 printf("BOOT-PROBE=waiting-keyboard-repeat-status=%u-ticks=%llu\n",
                     (unsigned int)status, (unsigned long long)ticks);
             }
             {
                 lib_u64 ticks = 0u;
-                const lib_status status = test_board_kbc_ticks_until_event(session->board, &ticks);
+                const lib_status status = test_board_kbc_ticks_until_event(view.board, &ticks);
                 printf("BOOT-PROBE=waiting-kbc-deadline-status=%u-ticks=%llu-pit-rule=%u\n",
                     (unsigned int)status, (unsigned long long)ticks,
-                    (unsigned int)test_board_boot_pit_rule(session->board));
+                    (unsigned int)test_board_boot_pit_rule(view.board));
             }
         }
         if (post_resume_required) printf("BOOT-PROBE=post-resume-required\n");
         if (post_memory_failure) printf("BOOT-PROBE=post-memory-failure\n");
         if (post_keyboard_failure) printf("BOOT-PROBE=post-keyboard-failure\n");
         if (post_floppy_failure) printf("BOOT-PROBE=post-floppy-failure\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "101"))
+        if (vm_byob_text_memory_has(view.core, "101"))
             printf("BOOT-PROBE=text-system-board-error\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "201"))
+        if (vm_byob_text_memory_has(view.core, "201"))
             printf("BOOT-PROBE=text-memory-error\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "301"))
+        if (vm_byob_text_memory_has(view.core, "301"))
             printf("BOOT-PROBE=text-keyboard-error\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "601"))
+        if (vm_byob_text_memory_has(view.core, "601"))
             printf("BOOT-PROBE=text-diskette-error\n");
-        vm_byob_print_text_rows(session->x86_core_machine);
-        if (vm_byob_text_memory_has(session->x86_core_machine, "RESUME"))
+        vm_byob_print_text_rows(view.core);
+        if (vm_byob_text_memory_has(view.core, "RESUME"))
             printf("BOOT-PROBE=text-resume-required\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "MS-DOS"))
+        if (vm_byob_text_memory_has(view.core, "MS-DOS"))
             printf("BOOT-PROBE=text-msdos\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "Starting MS-DOS"))
+        if (vm_byob_text_memory_has(view.core, "Starting MS-DOS"))
             printf("BOOT-PROBE=text-starting-msdos\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "Non-System disk"))
+        if (vm_byob_text_memory_has(view.core, "Non-System disk"))
             printf("BOOT-PROBE=text-non-system-disk\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "Replace and press"))
+        if (vm_byob_text_memory_has(view.core, "Replace and press"))
             printf("BOOT-PROBE=text-replace-media\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "Current date"))
+        if (vm_byob_text_memory_has(view.core, "Current date"))
             printf("BOOT-PROBE=text-date-input\n");
-        if (vm_byob_text_memory_has(session->x86_core_machine, "A:\\>"))
+        if (vm_byob_text_memory_has(view.core, "A:\\>"))
             printf("BOOT-PROBE=text-dos-prompt\n");
-        if (vm_byob_memory_has(session->x86_core_machine, 0x0500u, 11u, "IO      SYS"))
+        if (vm_byob_memory_has(view.core, 0x0500u, 11u, "IO      SYS"))
             printf("BOOT-PROBE=root-first-is-io-sys\n");
-        if (vm_byob_memory_has(session->x86_core_machine, 0x0520u, 11u, "MSDOS   SYS"))
+        if (vm_byob_memory_has(view.core, 0x0520u, 11u, "MSDOS   SYS"))
             printf("BOOT-PROBE=root-second-is-msdos-sys\n");
-        if (vm_byob_memory_equal(session->x86_core_machine, 0x0500u, 0x7de6u, 11u))
+        if (vm_byob_memory_equal(view.core, 0x0500u, 0x7de6u, 11u))
             printf("BOOT-PROBE=root-first-name-equals-loader\n");
-        if (vm_byob_memory_equal(session->x86_core_machine, 0x0520u, 0x7df1u, 11u))
+        if (vm_byob_memory_equal(view.core, 0x0520u, 0x7df1u, 11u))
             printf("BOOT-PROBE=root-second-name-equals-loader\n");
         if (trace.boot_loader_jz_observed) {
             printf("BOOT-PROBE=boot-loader-jz-outcome=%u\n",
@@ -3507,17 +3504,17 @@ done:
         }
         printf("BOOT-PROBE=last-retired-pc=%05X\n",
             (unsigned int)trace.last_linear_pc);
-        if (x86_core_machine_bus_read(session->x86_core_machine, 0x0061u, &port_61) ==
+        if (x86_core_machine_bus_read(view.core, 0x0061u, &port_61) ==
                 LIB_STATUS_OK &&
-            x86_core_machine_bus_read(session->x86_core_machine, 0x0087u, &port_87) ==
+            x86_core_machine_bus_read(view.core, 0x0087u, &port_87) ==
                 LIB_STATUS_OK) {
             printf("BOOT-PROBE=post-port-61=%02X-87=%02X\n",
                 (unsigned int)port_61, (unsigned int)port_87);
         }
     }
 cleanup:
-    if (session != LIB_NULL && session->x86_core_machine != LIB_NULL) {
-        (void)x86_core_machine_set_trace_provider(session->x86_core_machine, LIB_NULL);
+    if (session != LIB_NULL && view.core != LIB_NULL) {
+        (void)x86_core_machine_set_trace_provider(view.core, LIB_NULL);
     }
     integration_ini_session_close(&ini_session);
     return exit_code;

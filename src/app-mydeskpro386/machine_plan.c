@@ -19,7 +19,7 @@ typedef struct mydeskpro386_machine_plan {
     } firmware;
 } mydeskpro386_machine_plan;
 
-static lib_status vm_profile_machine_plan_model40(mydeskpro386_machine_plan *plan,
+static lib_status mydeskpro386_materialize_profile(mydeskpro386_machine_plan *plan,
     const x86_nxvm_machine_config *config, const x86_nxvm_machine_assets *assets)
 {
     mydeskpro386_external_rom source;
@@ -60,7 +60,7 @@ static lib_status vm_profile_machine_plan_model40(mydeskpro386_machine_plan *pla
     return LIB_STATUS_OK;
 }
 
-static void vm_profile_machine_plan_capture_fdc_terminal(void *context,
+static void mydeskpro386_capture_fdc_terminal(void *context,
     const x86_nxvm_board_fdc_terminal_observation *observation)
 {
     mydeskpro386_machine_plan *plan = context;
@@ -76,7 +76,7 @@ static lib_status mydeskpro386_configure(void *context, x86_nxvm_board_plan *cor
 
     return mydeskpro386_materialize_plan(core_plan,
         (x86_nxvm_board_fdc_terminal_observation_provider) {
-            vm_profile_machine_plan_capture_fdc_terminal, plan }, &plan->firmware.board);
+            mydeskpro386_capture_fdc_terminal, plan }, &plan->firmware.board);
 }
 
 static void mydeskpro386_notify(void *context, x86_nxvm_machine_profile_event event)
@@ -85,11 +85,6 @@ static void mydeskpro386_notify(void *context, x86_nxvm_machine_profile_event ev
 
     if (event == X86_NXVM_MACHINE_PROFILE_BOARD_DETACHED) plan->firmware.board = LIB_NULL;
     plan->firmware.fdc_terminal_valid = LIB_FALSE;
-}
-
-static void mydeskpro386_release(void *context)
-{
-    lib_release(context);
 }
 
 lib_status mydeskpro386_machine_plan_create(const x86_nxvm_machine_config *config,
@@ -105,12 +100,12 @@ lib_status mydeskpro386_machine_plan_create(const x86_nxvm_machine_config *confi
         .context = plan,
         .configure = mydeskpro386_configure,
         .notify = mydeskpro386_notify,
-        .release = mydeskpro386_release};
+        .release = lib_release};
     plan->construction.fixed_geometry = LIB_TRUE;
     plan->construction.cylinders = 925u;
     plan->construction.heads = 5u;
     plan->construction.sectors = 17u;
-    status = vm_profile_machine_plan_model40(plan, config, assets);
+    status = mydeskpro386_materialize_profile(plan, config, assets);
     return x86_nxvm_machine_construction_finish(&plan->construction, config, assets, status, out_construction);
 }
 

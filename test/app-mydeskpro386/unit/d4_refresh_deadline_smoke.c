@@ -1,4 +1,4 @@
-#include "app-mydeskpro386/d4_platform_interface.h"
+#include "../support/d4_platform.h"
 #include "app-mydeskpro386/d4_platform.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
@@ -53,7 +53,7 @@ lib_i32 main(void)
         !x86_pit_get_output(d4_board->shared_pit, 0u)) goto done;
     failed = 0;
 done:
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     x86_nxvm_board_plan_destroy(plan);
     if (failed) return 1;
     lib_c_printf("D4-REFRESH-DEADLINE:OK\n");

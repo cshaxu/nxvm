@@ -1,4 +1,4 @@
-#include "app-mydeskpro386/d4_platform_interface.h"
+#include "../support/d4_platform.h"
 #include "app-mydeskpro386/d4_platform.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
@@ -35,7 +35,7 @@ static lib_i32 core_machine_port_b_exclusivity(void)
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(machine, X86_NXVM_BOARD_PC_AT_PORT_B, &value) !=
             LIB_STATUS_OK || (value & 0x0fu) != 0x04u;
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
 
     machine = LIB_NULL;
     value = 0u;
@@ -47,7 +47,7 @@ static lib_i32 core_machine_port_b_exclusivity(void)
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(machine, X86_NXVM_BOARD_PC_AT_PORT_B, &value) !=
             LIB_STATUS_OK || (value & 0x0fu) != 0x0fu;
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     return failed;
 }
 static lib_u16 read_refresh_count(x86_core_machine *machine)
@@ -245,7 +245,7 @@ lib_i32 main(void)
         value != 0x1fu || test_x86_nxvm_machine_fixture_nmi_prepare(machine) ||
         test_x86_nxvm_machine_fixture_nmi_execute(machine, LIB_FALSE);
     if (!failed) failed |= core_machine_port_b_exclusivity();
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     if (failed) return 1;
     lib_c_printf("PORT-B-EXCLUSIVITY:OK\n");
     lib_c_printf("D4-RESET-ISOLATION:OK\n");

@@ -1,4 +1,3 @@
-#include "../support/profile.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
@@ -6,22 +5,21 @@
 
 #include "../../x86-nxvm/board-base/composition/composition_fixture.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "../support/model40_session_assets.h"
 
 static lib_u8 vm_model40_cmos_read(x86_nxvm_machine *session,
     lib_u8 index)
 {
-    test_x86_nxvm_write_port_after_run(session->x86_core_machine, 0x0070u, index);
-    return (lib_u8)test_x86_nxvm_read_port_after_run(session->x86_core_machine, 0x0071u);
+    test_x86_nxvm_write_port_after_run(test_x86_nxvm_session_observe(session).core, 0x0070u, index);
+    return (lib_u8)test_x86_nxvm_read_port_after_run(test_x86_nxvm_session_observe(session).core, 0x0071u);
 }
 
 static void vm_model40_cmos_write(x86_nxvm_machine *session, lib_u8 index,
     lib_u8 value)
 {
-    test_x86_nxvm_write_port_after_run(session->x86_core_machine, 0x0070u, index);
-    test_x86_nxvm_write_port_after_run(session->x86_core_machine, 0x0071u, value);
+    test_x86_nxvm_write_port_after_run(test_x86_nxvm_session_observe(session).core, 0x0070u, index);
+    test_x86_nxvm_write_port_after_run(test_x86_nxvm_session_observe(session).core, 0x0071u, value);
 }
 
 static lib_i32 vm_model40_cmos_checksum_is_valid(x86_nxvm_machine *session)
@@ -90,7 +88,7 @@ static lib_status vm_model40_cmos_seed_session_create(
     vm_model40_fixture_cmos_seed(default_seed);
     assets.cmos_seed = (x86_nxvm_machine_asset_bytes) { seed == LIB_NULL ? default_seed : seed,
         X86_NXVM_MACHINE_CMOS_SEED_BYTES };
-    return vm_test_machine_create_from_assets(VM_MACHINE_PROFILE_COMPAQ_DESKPRO_386_MODEL_40,
+    return vm_model40_fixture_machine_create_from_assets(
         &config, &assets, out_session);
 }
 
@@ -107,7 +105,7 @@ lib_i32 main(void)
     if (!failed) failed = !vm_model40_cmos_seed_matches(first);
     if (!failed) {
         vm_model40_cmos_write(first, X86_NXVM_BOARD_RTC_EQUIPMENT, 0x5au);
-        failed = x86_nxvm_machine_reset(first) != LIB_STATUS_OK ||
+        failed = !test_x86_nxvm_session_reset(first) ||
             vm_model40_cmos_read(first, X86_NXVM_BOARD_RTC_EQUIPMENT) != 0x5au;
     }
     failed = failed || vm_model40_cmos_seed_session_create(LIB_NULL, &second) != LIB_STATUS_OK ||
@@ -124,9 +122,9 @@ lib_i32 main(void)
             vm_model40_cmos_read(seeded, 0x2fu) != seed[0x2fu] ||
             !vm_model40_cmos_checksum_is_valid(seeded);
     }
-    x86_nxvm_machine_destroy(seeded);
-    x86_nxvm_machine_destroy(second);
-    x86_nxvm_machine_destroy(first);
+    failed |= x86_nxvm_machine_destroy(seeded) != LIB_STATUS_OK;
+    failed |= x86_nxvm_machine_destroy(second) != LIB_STATUS_OK;
+    failed |= x86_nxvm_machine_destroy(first) != LIB_STATUS_OK;
     if (failed) return 1;
     lib_c_printf("MODEL40-CMOS-SEED:OK\n");
     return 0;

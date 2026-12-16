@@ -1,13 +1,10 @@
-#include "../support/profile.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../x86-nxvm/machine/support/media.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 
 #include "x86-nxvm/board-base/media_interface.h"
 #include "x86-nxvm/machine/media/media_interface.h"
-#include "x86-nxvm/machine/machine_interface.h"
-#include "x86-nxvm/machine/machine_private.h"
+#include "../../x86-nxvm/machine/support/session_checks.h"
 #include "x86-nxvm/machine/media/fdd_interface.h"
 #include "../support/model40_session_assets.h"
 
@@ -23,7 +20,6 @@ lib_i32 main(void)
     x86_nxvm_machine_assets assets = {0};
     x86_nxvm_machine *session = LIB_NULL;
     x86_nxvm_board_media_info info;
-    x86_nxvm_board_media_result result;
     lib_i32 failed = 0;
 
     lib_memory_set(odd, 1, sizeof(odd));
@@ -36,17 +32,16 @@ lib_i32 main(void)
     assets.bios[0u] = (x86_nxvm_machine_asset_bytes) { even, sizeof(even) };
     assets.bios[1u] = (x86_nxvm_machine_asset_bytes) { odd, sizeof(odd) };
     assets.cmos_seed = (x86_nxvm_machine_asset_bytes) { cmos_seed, sizeof(cmos_seed) };
-    failed |= vm_test_machine_create_from_assets(VM_MACHINE_PROFILE_COMPAQ_DESKPRO_386_MODEL_40,
+    failed |= vm_model40_fixture_machine_create_from_assets(
         &config, &assets, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || x86_nxvm_machine_fdd_replace_bytes(session->floppy[0u], image,
-            sizeof(image)) != LIB_FALSE || !vm_test_fdd_info(session->floppy[0u]).present ||
-        vm_test_fdd_info(session->floppy[0u]).geometry.cylinders != 80u || vm_test_fdd_info(session->floppy[0u]).geometry.heads != 2u ||
-        vm_test_fdd_info(session->floppy[0u]).geometry.sectors_per_track != 15u || vm_test_fdd_info(session->floppy[0u]).geometry.bytes_per_sector != 512u ||
-        x86_nxvm_board_media_query(session->media_registry, X86_NXVM_MACHINE_MEDIA_FDD_ID,
-            &info, &result) != LIB_STATUS_OK || result != X86_NXVM_BOARD_MEDIA_RESULT_OK ||
+        session == LIB_NULL || test_x86_nxvm_session_replace_floppy(session, image,
+            sizeof(image)) != LIB_STATUS_OK || !test_x86_nxvm_session_floppy_info(session).present ||
+        !test_x86_nxvm_session_fdd_matches(session, 80u, 2u, 15u) ||
+        test_x86_nxvm_session_floppy_info(session).geometry.bytes_per_sector != 512u ||
+        !test_x86_nxvm_session_query_floppy(session, &info) ||
         !info.present || info.geometry.logical_sector_count != 2400u ||
         info.geometry.bytes_per_sector != 512u;
-    x86_nxvm_machine_destroy(session);
+    failed |= x86_nxvm_machine_destroy(session) != LIB_STATUS_OK;
     if (!failed) lib_c_printf("MODEL40-BYOB-BOOT-MEDIA:OK\n");
     return failed;
 }
