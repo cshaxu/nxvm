@@ -6,28 +6,6 @@ static lib_bool x86_vl82c420_bank_valid(x86_vl82c420_bank bank)
         bank <= X86_VL82C420_BANK_ECED;
 }
 
-static lib_u8 *x86_vl82c420_bank_data(x86_vl82c420 *chip,
-    x86_vl82c420_bank bank)
-{
-    switch (bank) {
-    case X86_VL82C420_BANK_SCAMP: return chip->scamp;
-    case X86_VL82C420_BANK_BLOCK2: return chip->block2;
-    case X86_VL82C420_BANK_ECED: return chip->eced;
-    default: return LIB_NULL;
-    }
-}
-
-static const lib_u8 *x86_vl82c420_bank_data_const(const x86_vl82c420 *chip,
-    x86_vl82c420_bank bank)
-{
-    switch (bank) {
-    case X86_VL82C420_BANK_SCAMP: return chip->scamp;
-    case X86_VL82C420_BANK_BLOCK2: return chip->block2;
-    case X86_VL82C420_BANK_ECED: return chip->eced;
-    default: return LIB_NULL;
-    }
-}
-
 static lib_status x86_vl82c420_access_status(const x86_vl82c420 *chip,
     x86_vl82c420_bank bank)
 {
@@ -117,6 +95,14 @@ lib_status x86_vl82c420_selected_index(const x86_vl82c420 *chip,
     return LIB_STATUS_OK;
 }
 
+static lib_u8 x86_vl82c420_register_value(const x86_vl82c420 *chip,
+    x86_vl82c420_bank bank, lib_u8 index)
+{
+    if (bank == X86_VL82C420_BANK_SCAMP) return chip->scamp[index & 0x7fu];
+    if (bank == X86_VL82C420_BANK_ECED) return chip->eced[index];
+    return index == 0xfau ? 0xffu : chip->block2[index];
+}
+
 lib_status x86_vl82c420_read_selected(const x86_vl82c420 *chip,
     x86_vl82c420_bank bank, lib_u8 *out_value)
 {
@@ -125,21 +111,19 @@ lib_status x86_vl82c420_read_selected(const x86_vl82c420 *chip,
     if (out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_vl82c420_access_status(chip, bank);
     if (status != LIB_STATUS_OK) return status;
-    return x86_vl82c420_read_register(chip, bank, chip->selected[bank], out_value);
+    *out_value = x86_vl82c420_register_value(chip, bank, chip->selected[bank]);
+    return LIB_STATUS_OK;
 }
 
 lib_status x86_vl82c420_read_register(const x86_vl82c420 *chip,
     x86_vl82c420_bank bank, lib_u8 index, lib_u8 *out_value)
 {
-    const lib_u8 *data;
     lib_status status;
 
     if (out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_vl82c420_access_status(chip, bank);
     if (status != LIB_STATUS_OK) return status;
-    data = x86_vl82c420_bank_data_const(chip, bank);
-    *out_value = data[bank == X86_VL82C420_BANK_SCAMP ? index & 0x7fu : index];
-    if (bank == X86_VL82C420_BANK_BLOCK2 && index == 0xfau) *out_value = 0xffu;
+    *out_value = x86_vl82c420_register_value(chip, bank, index);
     return LIB_STATUS_OK;
 }
 
@@ -158,24 +142,28 @@ static void x86_vl82c420_update_smi(x86_vl82c420 *chip)
 lib_status x86_vl82c420_write_selected(x86_vl82c420 *chip,
     x86_vl82c420_bank bank, lib_u8 value)
 {
-    lib_u8 *data;
     lib_status status = x86_vl82c420_access_status(chip, bank);
 
     if (status != LIB_STATUS_OK) return status;
-    data = x86_vl82c420_bank_data(chip, bank);
-    if (bank == X86_VL82C420_BANK_BLOCK2 && chip->selected[bank] == 0xb7u) {
-        data[0xb7u] &= value;
-    } else if (bank == X86_VL82C420_BANK_BLOCK2 && chip->selected[bank] == 0xfau) {
+    const lib_u8 index = chip->selected[bank];
+    if (bank != X86_VL82C420_BANK_BLOCK2) {
+        lib_u8 *data = bank == X86_VL82C420_BANK_SCAMP ? chip->scamp : chip->eced;
+        data[index] = value;
+        return LIB_STATUS_OK;
+    }
+    if (index == 0xb7u) {
+        chip->block2[index] &= value;
+    } else if (index == 0xfau) {
         if (value == 1u) {
             chip->smi_armed = LIB_TRUE;
             chip->smi_asserted = LIB_FALSE;
         }
     } else {
-        data[chip->selected[bank]] = value;
-        if (bank == X86_VL82C420_BANK_BLOCK2 && chip->selected[bank] == 0xfbu &&
-            (value & 8u) == 0u) chip->resume_smi_pending = LIB_FALSE;
+        chip->block2[index] = value;
+        if (index == 0xfbu && (value & 8u) == 0u)
+            chip->resume_smi_pending = LIB_FALSE;
     }
-    if (bank == X86_VL82C420_BANK_BLOCK2) x86_vl82c420_update_smi(chip);
+    x86_vl82c420_update_smi(chip);
     return LIB_STATUS_OK;
 }
 

@@ -3,7 +3,7 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "x86-nxvm/board-base/vadp.h"
 
-static lib_u8 board_consider_relative(lib_u64 source_ticks, lib_u64 *io_source_ticks)
+static lib_bool board_consider_relative(lib_u64 source_ticks, lib_u64 *io_source_ticks)
 {
     if (source_ticks == 0u) return LIB_TRUE;
     if (*io_source_ticks == 0u || source_ticks < *io_source_ticks)
@@ -11,7 +11,7 @@ static lib_u8 board_consider_relative(lib_u64 source_ticks, lib_u64 *io_source_t
     return LIB_FALSE;
 }
 
-static lib_u8 board_consider_clock(const x86_core_machine_clock_domain *clock,
+static lib_bool board_consider_clock(const x86_core_machine_clock_domain *clock,
     lib_u64 device_ticks, lib_u64 *io_source_ticks)
 {
     lib_u64 source_ticks;
@@ -22,7 +22,7 @@ static lib_u8 board_consider_clock(const x86_core_machine_clock_domain *clock,
     return board_consider_relative(source_ticks, io_source_ticks);
 }
 
-static lib_u8 board_consider_absolute(lib_u64 now, lib_u64 due_tick,
+static lib_bool board_consider_absolute(lib_u64 now, lib_u64 due_tick,
     lib_u64 *io_source_ticks)
 {
     if (due_tick <= now) return LIB_TRUE;
@@ -51,8 +51,6 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
     x86_nxvm_board_state *board = owner;
     lib_u64 device_ticks;
     lib_u64 due_tick;
-    lib_u8 dma_pending;
-    lib_u8 dma_qualified;
 
     if (out_observation == LIB_NULL) return;
     *out_observation = (x86_core_machine_attachment_deadline_observation){0};
@@ -60,11 +58,8 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
     if (board->profile_binding.cpu_hold_asserted != LIB_NULL &&
         board->profile_binding.cpu_hold_asserted(board->profile_binding.context))
         out_observation->source_ticks = 1u;
-    dma_pending = x86_nxvm_board_dma_has_pending_request(
-        board->shared_dma) ?
-        LIB_TRUE : LIB_FALSE;
-    dma_qualified = board->timing_declarations_copied &&
-        board->dma_clock_explicit;
+    const lib_bool dma_pending = x86_nxvm_board_dma_has_pending_request(board->shared_dma);
+    const lib_bool dma_qualified = board->timing_declarations_copied && board->dma_clock_explicit;
     if (dma_pending && !dma_qualified) {
         out_observation->l1_compatibility = LIB_TRUE;
         out_observation->fast_advance_blocked = LIB_TRUE;
@@ -82,7 +77,7 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
         const lib_bool coherent = board->pit_advanced_through_tick == now && now != LIB_UINT64_MAX;
         board_consider_pit(board->shared_pit, &board->pit_clock, now,
             coherent, &board->pit_projected_due[0], &out_observation->source_ticks);
-        if (board->auxiliary_pit_configured)
+        if (board->auxiliary_pit != LIB_NULL)
             board_consider_pit(board->auxiliary_pit, &board->auxiliary_pit_clock, now,
                 coherent, &board->pit_projected_due[1], &out_observation->source_ticks);
 
@@ -113,7 +108,7 @@ void x86_nxvm_board_deadline_observe(void *owner, lib_u64 now,
         board_consider_absolute(now, due_tick,
             &out_observation->source_ticks))
         out_observation->immediate_due = LIB_TRUE;
-    if (board->keyboard_topology != X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_NONE &&
+    if (board->shared_kbc != LIB_NULL &&
         x86_nxvm_board_kbc_ticks_until_event(board->shared_kbc,
             &device_ticks) == LIB_STATUS_OK &&
         board_consider_clock(&board->kbc_clock, device_ticks,

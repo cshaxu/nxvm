@@ -267,11 +267,6 @@ void x86_nxvm_board_kbc_set_input_port(t_kbc *attachment, lib_u8 value)
     if (attachment != LIB_NULL) x86_kbc8042_set_input_port(attachment->chip, value);
 }
 
-void x86_nxvm_board_kbc_set_test_inputs(t_kbc *attachment, lib_u8 value)
-{
-    if (attachment != LIB_NULL) x86_kbc8042_set_test_inputs(attachment->chip, value);
-}
-
 void x86_nxvm_board_kbc_set_reset_output_port(t_kbc *attachment, lib_u8 value)
 {
     if (attachment != LIB_NULL) x86_kbc8042_set_reset_output_port(attachment->chip, value);

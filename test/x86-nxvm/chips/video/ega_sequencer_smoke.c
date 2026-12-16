@@ -62,25 +62,25 @@ lib_i32 main(void)
 
     if (x86_video_create(&video) != LIB_STATUS_OK) return 1;
     failed |= x86_video_configure_ega_sequencer(video, &config) != LIB_STATUS_OK;
-    failed |= video_test_read(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX) != 0xffu ||
+    failed |= !video_test_write_only(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX) ||
         video->data.sequencer_index != 0u;
-    failed |= video_test_read(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[0] != 0x03u;
 
     video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 1u);
     video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0xffu);
-    failed |= video_test_read(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[1] != 0x0fu;
     video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
     video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0xa5u);
-    failed |= video_test_read(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[2] != 0x05u;
     video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 3u);
     video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0xffu);
-    failed |= video_test_read(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[3] != 0x0fu;
     video_test_write(video, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
-    failed |= video_test_read(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(video, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         video->data.sequencer[2] != 0x05u;
 
 

@@ -3,13 +3,6 @@
 #include "lib/types/file.h"
 
 
-static lib_i32 write_byte(x86_video *video, lib_u32 physical,
-    lib_u8 value)
-{
-    return x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR, physical,
-        &value, sizeof(value)) == LIB_STATUS_OK;
-}
-
 static lib_i32 configure_ega(x86_video *vadp)
 {
     const x86_video_ega_sequencer_config sequencer = {
@@ -65,7 +58,7 @@ lib_i32 main(void)
     (void)video_test_read(vadp, X86_VIDEO_REGISTER_COLOR_STATUS);
     video_test_write(vadp, X86_VIDEO_REGISTER_ATTRIBUTE, 0x2fu);
     video_test_write(vadp, X86_VIDEO_REGISTER_ATTRIBUTE, 0x21u);
-    failed |= !write_byte(vadp, X86_VIDEO_EGA_APERTURE_BASE,
+    failed |= !video_test_planar_write(vadp, X86_VIDEO_EGA_APERTURE_BASE,
         0x80u);
 
     lib_memory_set(&snapshot, 0, sizeof(snapshot));

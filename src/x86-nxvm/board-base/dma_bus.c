@@ -271,31 +271,27 @@ lib_status x86_nxvm_board_dma_bind_channel(x86_nxvm_board_dma_bus *bus, lib_u8 d
     return LIB_STATUS_OK;
 }
 
+static lib_bool x86_nxvm_board_dma_binding_matches(const x86_nxvm_board_dma_bus *bus,
+    const x86_nxvm_board_dma_request_binding *binding)
+{
+    return bus != LIB_NULL && binding != LIB_NULL && binding->core_token != 0u &&
+        binding->core_token == bus->primary.connect.request_token &&
+        bus->primary.connect.peer == &bus->secondary;
+}
+
 void x86_nxvm_board_dma_request_assert(x86_nxvm_board_dma_bus *bus,
     const x86_nxvm_board_dma_request_binding *binding)
 {
-    if (bus == LIB_NULL) return;
-    t_dma *primary = &bus->primary;
-    t_dma *secondary = &bus->secondary;
-    if (binding == LIB_NULL ||
-        binding->core_token == 0u ||
-        binding->core_token != primary->connect.request_token ||
-        primary->connect.peer != secondary) return;
-    x86_nxvm_board_dma_set_drq(primary, secondary,
+    if (!x86_nxvm_board_dma_binding_matches(bus, binding)) return;
+    x86_nxvm_board_dma_set_drq(&bus->primary, &bus->secondary,
         binding->channel, LIB_TRUE);
 }
 
 void x86_nxvm_board_dma_request_deassert(x86_nxvm_board_dma_bus *bus,
     const x86_nxvm_board_dma_request_binding *binding)
 {
-    if (bus == LIB_NULL) return;
-    t_dma *primary = &bus->primary;
-    t_dma *secondary = &bus->secondary;
-    if (binding == LIB_NULL ||
-        binding->core_token == 0u ||
-        binding->core_token != primary->connect.request_token ||
-        primary->connect.peer != secondary) return;
-    x86_nxvm_board_dma_set_drq(primary, secondary,
+    if (!x86_nxvm_board_dma_binding_matches(bus, binding)) return;
+    x86_nxvm_board_dma_set_drq(&bus->primary, &bus->secondary,
         binding->channel, LIB_FALSE);
 }
 
@@ -304,19 +300,12 @@ void x86_nxvm_board_dma_request_terminate(x86_nxvm_board_dma_bus *bus,
 {
     t_dma *dma;
     lib_u8 channel;
-    if (bus == LIB_NULL) return;
-    t_dma *primary = &bus->primary;
-    t_dma *secondary = &bus->secondary;
-
-    if (binding == LIB_NULL ||
-        binding->core_token == 0u ||
-        binding->core_token != primary->connect.request_token ||
-        primary->connect.peer != secondary) return;
+    if (!x86_nxvm_board_dma_binding_matches(bus, binding)) return;
     if (binding->channel <= 3u) {
-        dma = primary;
+        dma = &bus->primary;
         channel = binding->channel;
     } else if (binding->channel >= 5u && binding->channel <= 7u) {
-        dma = secondary;
+        dma = &bus->secondary;
         channel = binding->channel - 4u;
     } else {
         return;

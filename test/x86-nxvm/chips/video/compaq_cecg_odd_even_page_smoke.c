@@ -15,20 +15,6 @@ static lib_i32 read(x86_video *video, lib_u8 *value)
         value, sizeof(*value)) == LIB_STATUS_OK;
 }
 
-static lib_i32 write_at(x86_video *video, lib_u32 physical,
-    lib_u8 value)
-{
-    return x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR, physical,
-        &value, sizeof(value)) == LIB_STATUS_OK;
-}
-
-static lib_i32 read_at(x86_video *video, lib_u32 physical,
-    lib_u8 *value)
-{
-    return x86_video_memory_read(video, X86_VIDEO_MEMORY_PLANAR, physical,
-        value, sizeof(*value)) == LIB_STATUS_OK;
-}
-
 static void select_ega_320(x86_video *port)
 {
     video_test_write(port, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x01u);
@@ -94,7 +80,7 @@ lib_i32 main(void)
      * can select the odd plane address without moving CPU memory. */
     video_test_write(vadp, X86_VIDEO_REGISTER_EXTERNAL_CONTROL,
         0x03u);
-    failed |= !write_at(vadp, X86_VIDEO_EGA_APERTURE_BASE + 2u, 0x80u);
+    failed |= !video_test_planar_write(vadp, X86_VIDEO_EGA_APERTURE_BASE + 2u, 0x80u);
     video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x17u);
     video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, 0xe3u);
     video_test_write(vadp, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, 0x0du);
@@ -116,9 +102,9 @@ lib_i32 main(void)
     /* Retained L2 B000 compatibility alias shares the same planar store. */
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x0eu);
-    failed |= !write_at(vadp, 0x000b0000u, 0x11u) ||
-        !write_at(vadp, 0x000b8000u, 0x22u) ||
-        !read_at(vadp, 0x000b0000u, &value) || value != 0x22u;
+    failed |= !video_test_planar_write(vadp, 0x000b0000u, 0x11u) ||
+        !video_test_planar_write(vadp, 0x000b8000u, 0x22u) ||
+        !video_test_planar_read(vadp, 0x000b0000u, &value) || value != 0x22u;
     x86_video_reset(vadp);
     select_ega_320(vadp);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);

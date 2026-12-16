@@ -42,6 +42,9 @@ test_board_plan_observation test_board_capture_plan(const x86_nxvm_board_plan *p
         .retirement_time_contract = plan->configuration.retirement_time_contract,
         .l1_compatibility_policy = plan->configuration.l1_compatibility_policy,
         .cpu_80386_cr_mov_ignores_mod = plan->configuration.cpu_80386_cr_mov_ignores_mod,
+        .kbc_typematic_initial_ticks = plan->configuration.kbc_typematic_initial_ticks,
+        .kbc_typematic_repeat_ticks = plan->configuration.kbc_typematic_repeat_ticks,
+        .kbc_command_response_ticks = plan->configuration.kbc_command_response_ticks,
         .time_axis_kind = plan->configuration.time_axis.kind,
         .controller_timing = plan->controller_timing
     };
@@ -66,11 +69,8 @@ test_board_composition_observation test_board_capture_composition(
         .vadp_clock = {board->vadp_clock.numerator, board->vadp_clock.denominator, board->vadp_clock.reset_phase},
         .rtc_ticks_per_second = board->rtc_cmos_config.ticks_per_second,
         .controller_timing = board->controller_timing,
-        .kbc_typematic_initial_ticks = board->kbc_typematic_initial_ticks,
-        .kbc_typematic_repeat_ticks = board->kbc_typematic_repeat_ticks,
-        .kbc_command_response_ticks = board->kbc_command_response_ticks,
         .drives = board->fdc_topology.drives,
-        .auxiliary_pit_configured = board->auxiliary_pit_configured,
+        .auxiliary_pit_configured = board->auxiliary_pit != LIB_NULL,
         .fdc_configured = board->fdc_configured,
         .hdc_configured = board->hdc_configured,
         .rtc_cmos_configured = board->rtc_cmos_configured

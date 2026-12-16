@@ -56,8 +56,7 @@ void x86_nxvm_machine_runner_run(x86_nxvm_machine *session)
         if (x86_nxvm_machine_executor_state_take_reset(&control->state)) {
             lib_status reset_status = x86_nxvm_machine_control_reset_at_boundary(control);
 
-            (void)x86_nxvm_machine_finish_reset(session, reset_status);
-            if (reset_status != LIB_STATUS_OK) {
+            if (x86_nxvm_machine_finish_reset(session, reset_status) != LIB_STATUS_OK) {
                 x86_nxvm_machine_runner_fail(session);
                 continue;
             }

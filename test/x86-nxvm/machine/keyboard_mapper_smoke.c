@@ -215,7 +215,7 @@ static lib_bool vm_keyboard_set3_receiving_route(void)
 done:
     x86_nxvm_board_kbc_destroy(keyboard);
     x86_nxvm_board_pic_finalize(master, slave);
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     return failed;
 }
 

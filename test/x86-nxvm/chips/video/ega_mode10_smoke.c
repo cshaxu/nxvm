@@ -12,12 +12,6 @@
     (_EGA_MODE10_START_BYTE + (_EGA_MODE10_HEIGHT - 1u) * \
         _EGA_MODE10_ROW_BYTES)
 
-static lib_i32 _write_byte(x86_video *video, lib_u32 physical, lib_u8 value)
-{
-    return x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR, physical,
-        &value, sizeof(value)) == LIB_STATUS_OK;
-}
-
 lib_i32 main(void)
 {
     const x86_video_ega_sequencer_config sequencer = {
@@ -72,10 +66,10 @@ lib_i32 main(void)
     for (plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
         video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
         video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, (lib_u8)(1u << plane));
-        failed |= !_write_byte(vadp,
+        failed |= !video_test_planar_write(vadp,
             X86_VIDEO_EGA_APERTURE_BASE + _EGA_MODE10_START_BYTE,
             0x80u);
-        failed |= !_write_byte(vadp,
+        failed |= !video_test_planar_write(vadp,
             X86_VIDEO_EGA_APERTURE_BASE + _EGA_MODE10_LAST_ROW_OFFSET,
             0x80u);
     }

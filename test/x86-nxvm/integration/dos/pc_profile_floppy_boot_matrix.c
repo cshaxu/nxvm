@@ -1,5 +1,5 @@
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../machine/support/media.h"
+#include "../../machine/support/session_checks.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
@@ -11,8 +11,7 @@
 #include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
-#include "x86-nxvm/machine/lifecycle.h"
-#include "x86-nxvm/machine/machine_private.h"
+#include "x86-core-base/machine/retirement_observation_interface.h"
 #include "x86-nxvm/board-base/floppy_interface.h"
 #include "test/x86-nxvm/setup/session_ini.h"
 #include "test/x86-nxvm/board-base/support/controller_fixture.h"
@@ -214,48 +213,49 @@ static void boot_timeout_report(const x86_nxvm_machine *session, const char *nam
     lib_size index;
     lib_size row;
 
-    if (session == LIB_NULL || name == LIB_NULL) return;
-    if (x86_core_machine_get_cpu_state(session->x86_core_machine, &cpu) == LIB_STATUS_OK) {
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    if (x86_core_machine_get_cpu_state(view.core, &cpu) == LIB_STATUS_OK) {
+        const x86_nxvm_board_media_info floppy = test_x86_nxvm_session_floppy_info(session);
         lib_c_printf("NXVM:INI-BOOT:%s:CPU:%04X:%08X:base=%08X:flags=%08X:halted=%u:FDD=%u:%ux%ux%u\n",
             name, cpu.cs, cpu.eip, cpu.cs_base, cpu.eflags, cpu.halted,
-            vm_test_fdd_info(session->floppy[0u]).present,
-            vm_test_fdd_info(session->floppy[0u]).geometry.cylinders, vm_test_fdd_info(session->floppy[0u]).geometry.heads, vm_test_fdd_info(session->floppy[0u]).geometry.sectors_per_track);
-        if (x86_core_machine_capture_observation(session->x86_core_machine, &observation) ==
+            floppy.present,
+            floppy.geometry.cylinders, floppy.geometry.heads, floppy.geometry.sectors_per_track);
+        if (x86_core_machine_capture_observation(view.core, &observation) ==
                 LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:STATE:elapsed=%llu:lifecycle=%u\n", name,
                 (unsigned long long)observation.elapsed_ticks, observation.lifecycle);
         }
-        if (x86_core_machine_capture_time_observation(session->x86_core_machine,
+        if (x86_core_machine_capture_time_observation(view.core,
                 &time_observation) == LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:TIME:deadline=%llu:valid=%u:progress=%u\n",
                 name, (unsigned long long)time_observation.next_deadline_tick,
                 time_observation.next_deadline_valid,
                 time_observation.progress_disposition);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x00000410u,
+        if (x86_core_machine_memory_read(view.core, 0x00000410u,
                 equipment, sizeof(equipment)) == LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:BDA:equipment=%02X%02X\n", name,
                 equipment[1u], equipment[0u]);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x0000046au,
+        if (x86_core_machine_memory_read(view.core, 0x0000046au,
                 &interrupt_flag, 1u) == LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:POST-INTR-FLAG=%02X\n", name,
                 interrupt_flag);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x00000024u,
+        if (x86_core_machine_memory_read(view.core, 0x00000024u,
                 keyboard_vector, sizeof(keyboard_vector)) == LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:INT09=%02X%02X:%02X%02X\n", name,
                 keyboard_vector[1u], keyboard_vector[0u], keyboard_vector[3u],
                 keyboard_vector[2u]);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x000c0000u,
+        if (x86_core_machine_memory_read(view.core, 0x000c0000u,
                 option_signature, sizeof(option_signature)) == LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:C0000=%02X%02X\n", name,
                 option_signature[0u], option_signature[1u]);
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, 0x00007c00u,
+        if (x86_core_machine_memory_read(view.core, 0x00007c00u,
                 boot_bytes, sizeof(boot_bytes)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(session->x86_core_machine, 0x00007dfeu,
+            x86_core_machine_memory_read(view.core, 0x00007dfeu,
                 boot_signature, sizeof(boot_signature)) == LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:BOOT=%02X/%02X/%02X/%02X:sig=%02X%02X\n",
                 name, boot_bytes[0u], boot_bytes[1u], boot_bytes[2u], boot_bytes[3u],
@@ -263,19 +263,19 @@ static void boot_timeout_report(const x86_nxvm_machine *session, const char *nam
         }
         {
             lib_bool a20;
-            if (x86_nxvm_board_observe_a20(session->board, &a20) == LIB_STATUS_OK)
+            if (x86_nxvm_board_observe_a20(view.board, &a20) == LIB_STATUS_OK)
                 lib_c_printf("NXVM:INI-BOOT:%s:A20=%u\n", name, (unsigned int)a20);
         }
         {
             x86_fdc_observation fdc;
-            if (test_board_fdc_capture(session->board, &fdc) == LIB_STATUS_OK)
+            if (test_board_fdc_capture(view.board, &fdc) == LIB_STATUS_OK)
                 lib_c_printf("NXVM:INI-BOOT:%s:FDC:phase=%u:msr=%02X:cmd=%02X:st=%02X/%02X/%02X:remaining=%u:result=%u/%u:irq=%u:wire=%u:drq=%u\n",
                     name, (lib_u32)fdc.phase, (lib_u32)fdc.msr,
                     (lib_u32)fdc.command[0], (lib_u32)fdc.st0, (lib_u32)fdc.st1,
                     (lib_u32)fdc.st2, fdc.transfer_remaining,
                     (lib_u32)fdc.result_index, (lib_u32)fdc.result_length,
                     (lib_u32)fdc.irq,
-                    (lib_u32)test_board_fdc_irq_source_is_asserted(session->board),
+                    (lib_u32)test_board_fdc_irq_source_is_asserted(view.board),
                     (lib_u32)fdc.drq);
         }
         if (trace_probe != LIB_NULL) {
@@ -364,7 +364,7 @@ static void boot_timeout_report(const x86_nxvm_machine *session, const char *nam
 
             for (captured = 0u; captured < sizeof(registers) / sizeof(registers[0]);
                     ++captured) {
-                if (x86_core_machine_debug_read_register(session->x86_core_machine,
+                if (x86_core_machine_debug_read_register(view.core,
                         registers[captured], &values[captured]) != LIB_STATUS_OK) break;
             }
             if (captured == sizeof(registers) / sizeof(registers[0])) {
@@ -373,19 +373,19 @@ static void boot_timeout_report(const x86_nxvm_machine *session, const char *nam
                     values[4], values[5], values[6]);
             }
         }
-        if (x86_core_machine_memory_read(session->x86_core_machine, cpu.cs_base + cpu.eip, pc_bytes,
+        if (x86_core_machine_memory_read(view.core, cpu.cs_base + cpu.eip, pc_bytes,
                 sizeof(pc_bytes)) == LIB_STATUS_OK) {
             lib_c_printf("NXVM:INI-BOOT:%s:PC-BYTES:%02X/%02X/%02X/%02X/%02X/%02X/%02X/%02X\n",
                 name, pc_bytes[0u], pc_bytes[1u], pc_bytes[2u], pc_bytes[3u],
                 pc_bytes[4u], pc_bytes[5u], pc_bytes[6u], pc_bytes[7u]);
         }
-        if (x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic) ==
+        if (x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic) ==
                 LIB_STATUS_OK && diagnostic.first_fault.valid) {
             lib_c_printf("BOOT-DIAG:%s:FIRST-FAULT:mask=%08X:code=%08X:pc=%04X:%08X\n",
                 name, diagnostic.first_fault.exception_mask, diagnostic.first_fault.exception_code,
                 diagnostic.first_fault.point.cs, diagnostic.first_fault.point.eip);
         }
-        if (x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic) ==
+        if (x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic) ==
                 LIB_STATUS_OK && diagnostic.recent_count != 0u) {
             const x86_core_cpu_execution_point *point =
                 &diagnostic.recent[diagnostic.recent_count - 1u];
@@ -398,7 +398,7 @@ static void boot_timeout_report(const x86_nxvm_machine *session, const char *nam
         const lib_status status = test_nxvm_machine_capture_presentation(session, &frame);
         x86_video_snapshot snapshot;
         const lib_status capture = x86_nxvm_board_capture_display_snapshot(
-            session->board, &snapshot);
+            view.board, &snapshot);
         lib_c_printf("NXVM:INI-BOOT:%s:DISPLAY:published-status=%u:kind=%u:core-status=%u:kind=%u\n",
             name, (lib_u32)status, status == LIB_STATUS_OK ? (lib_u32)frame.kind : 0u,
             (lib_u32)capture, capture == LIB_STATUS_OK ? (lib_u32)snapshot.kind : 0u);
@@ -410,7 +410,7 @@ static void boot_timeout_report(const x86_nxvm_machine *session, const char *nam
         }
         {
             lib_u8 video_bda[6];
-            if (x86_core_machine_memory_read(session->x86_core_machine, 0x449u,
+            if (x86_core_machine_memory_read(view.core, 0x449u,
                     video_bda, sizeof(video_bda)) == LIB_STATUS_OK) {
                 lib_c_printf("NXVM:INI-BOOT:%s:VIDEO-BDA:mode=%02X:columns=%u:page-size=%u\n",
                     name, (lib_u32)video_bda[0],
@@ -453,13 +453,14 @@ static lib_i32 boot_cmos_seed_matches(const x86_nxvm_machine *session)
 {
     lib_u8 index;
 
-    if (session == LIB_NULL || !session->construction.cmos_seed_present) return 1;
+    const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+    if (!view.construction->cmos_seed_present) return 1;
     for (index = 0x0eu; index < X86_NXVM_MACHINE_CMOS_SEED_BYTES; ++index) {
-        lib_u8 expected = session->construction.cmos_seed[index];
+        lib_u8 expected = view.construction->cmos_seed[index];
         lib_u32 actual;
 
-        if (x86_core_machine_bus_write(session->x86_core_machine, 0x0070u, index) != LIB_STATUS_OK ||
-            x86_core_machine_bus_read(session->x86_core_machine, 0x0071u, &actual) != LIB_STATUS_OK)
+        if (x86_core_machine_bus_write(view.core, 0x0070u, index) != LIB_STATUS_OK ||
+            x86_core_machine_bus_read(view.core, 0x0071u, &actual) != LIB_STATUS_OK)
             return 0;
         if (actual != expected) {
             lib_c_printf("NXVM:CMOS:index=%02X:expected=%02X:actual=%02X\n", index,
@@ -504,10 +505,11 @@ int main(int argc, char **argv)
     }
     session = ini_session.session;
     if (trace_enabled) {
-        if (x86_core_machine_set_retirement_observation_provider(session->x86_core_machine,
+        const test_x86_nxvm_session_view view = test_x86_nxvm_session_observe(session);
+        if (x86_core_machine_set_retirement_observation_provider(view.core,
                 &(x86_core_machine_retirement_observation_provider) {boot_retirement_observe,
                     &trace_probe}) != LIB_STATUS_OK) goto done;
-        if (x86_core_machine_set_trace_provider(session->x86_core_machine,
+        if (x86_core_machine_set_trace_provider(view.core,
                 &(x86_core_machine_trace_provider) {boot_trace_observe, &trace_probe}) !=
                 LIB_STATUS_OK) {
             lib_c_fprintf(lib_c_stderr, "NXVM:INI-BOOT:%s:TRACE-SETUP-FAILED\n", argv[2]);

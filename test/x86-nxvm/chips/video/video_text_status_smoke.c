@@ -3,12 +3,6 @@
 #include "lib/types/file.h"
 
 
-static void vadp_write_crtc(x86_video *port, lib_u8 index, lib_u8 value)
-{
-    video_test_write(port, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, index);
-    video_test_write(port, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, value);
-}
-
 static lib_u8 vadp_read_crtc(x86_video *port, lib_u8 index)
 {
     video_test_write(port, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, index);
@@ -45,10 +39,10 @@ lib_i32 main(void)
     failed |= initial_status != 0x00u ||
         video_test_read(vadp, X86_VIDEO_REGISTER_COLOR_STATUS) != initial_status;
 
-    vadp_write_crtc(vadp, 0x0au, 0xffu);
-    vadp_write_crtc(vadp, 0x0bu, 0xffu);
-    vadp_write_crtc(vadp, 0x0cu, 0xffu);
-    vadp_write_crtc(vadp, 0x0eu, 0xffu);
+    video_test_crtc_write(vadp, 0x0au, 0xffu);
+    video_test_crtc_write(vadp, 0x0bu, 0xffu);
+    video_test_crtc_write(vadp, 0x0cu, 0xffu);
+    video_test_crtc_write(vadp, 0x0eu, 0xffu);
     failed |= vadp_read_crtc(vadp, 0x0au) != 0u ||
         vadp_read_crtc(vadp, 0x0bu) != 0u ||
         vadp_read_crtc(vadp, 0x0cu) != 0u ||
@@ -57,24 +51,24 @@ lib_i32 main(void)
     value = 'P';
     failed |= video_test_backing_write(&memory, 0x000b9000u,
         &value, sizeof(value)) != LIB_STATUS_OK;
-    vadp_write_crtc(vadp, 0x0cu, 0x08u);
-    vadp_write_crtc(vadp, 0x0du, 0x00u);
-    vadp_write_crtc(vadp, 0x0eu, 0x08u);
-    vadp_write_crtc(vadp, 0x0fu, 0x51u);
-    vadp_write_crtc(vadp, 0x0au, 0x06u);
-    vadp_write_crtc(vadp, 0x0bu, 0x06u);
+    video_test_crtc_write(vadp, 0x0cu, 0x08u);
+    video_test_crtc_write(vadp, 0x0du, 0x00u);
+    video_test_crtc_write(vadp, 0x0eu, 0x08u);
+    video_test_crtc_write(vadp, 0x0fu, 0x51u);
+    video_test_crtc_write(vadp, 0x0au, 0x06u);
+    video_test_crtc_write(vadp, 0x0bu, 0x06u);
     failed |= !vadp_capture(vadp, &memory, &snapshot) ||
         snapshot.characters[0] != 'P' || !snapshot.cursor_visible ||
         snapshot.cursor_x != 1u || snapshot.cursor_y != 1u ||
         snapshot.cursor_top != 6u || snapshot.cursor_bottom != 6u;
 
-    vadp_write_crtc(vadp, 0x0au, 0x26u);
+    video_test_crtc_write(vadp, 0x0au, 0x26u);
     failed |= !vadp_capture(vadp, &memory, &snapshot) || snapshot.cursor_visible ||
         snapshot.cursor_top != 6u || snapshot.cursor_bottom != 6u;
 
-    vadp_write_crtc(vadp, 0x0au, 0x06u);
-    vadp_write_crtc(vadp, 0x0eu, 0x0fu);
-    vadp_write_crtc(vadp, 0x0fu, 0xd0u);
+    video_test_crtc_write(vadp, 0x0au, 0x06u);
+    video_test_crtc_write(vadp, 0x0eu, 0x0fu);
+    video_test_crtc_write(vadp, 0x0fu, 0xd0u);
     failed |= !vadp_capture(vadp, &memory, &snapshot) || snapshot.cursor_visible ||
         snapshot.cursor_x != 0u || snapshot.cursor_y != 0u;
 
@@ -84,8 +78,8 @@ lib_i32 main(void)
     value = 'R';
     failed |= video_test_backing_write(&memory, X86_VIDEO_TEXT_BASE,
         &value, sizeof(value)) != LIB_STATUS_OK;
-    vadp_write_crtc(vadp, 0x0cu, 0x1fu);
-    vadp_write_crtc(vadp, 0x0du, 0xffu);
+    video_test_crtc_write(vadp, 0x0cu, 0x1fu);
+    video_test_crtc_write(vadp, 0x0du, 0xffu);
     failed |= !vadp_capture(vadp, &memory, &snapshot) ||
         snapshot.characters[0] != 'W' || snapshot.characters[1] != 'R';
 
@@ -99,11 +93,11 @@ lib_i32 main(void)
     x86_video_advance(vadp, 1u);
     failed |= video_test_read(vadp, X86_VIDEO_REGISTER_COLOR_STATUS) != 0x00u;
 
-    vadp_write_crtc(vadp, 0x0cu, 0u);
-    vadp_write_crtc(vadp, 0x0du, 0u);
-    vadp_write_crtc(vadp, 0x0eu, 0u);
-    vadp_write_crtc(vadp, 0x0fu, 0u);
-    vadp_write_crtc(vadp, 0x0bu, 6u);
+    video_test_crtc_write(vadp, 0x0cu, 0u);
+    video_test_crtc_write(vadp, 0x0du, 0u);
+    video_test_crtc_write(vadp, 0x0eu, 0u);
+    video_test_crtc_write(vadp, 0x0fu, 0u);
+    video_test_crtc_write(vadp, 0x0bu, 6u);
     {
         lib_u8 mode;
         lib_u8 field;
@@ -111,7 +105,7 @@ lib_i32 main(void)
         for (mode = 0u; mode < 4u; ++mode) {
             x86_video_reset(vadp);
             video_test_write(vadp, X86_VIDEO_REGISTER_MODE, 0x0du);
-            vadp_write_crtc(vadp, 0x0au, (lib_u8)((mode << 5u) | 6u));
+            video_test_crtc_write(vadp, 0x0au, (lib_u8)((mode << 5u) | 6u));
             for (field = 0u; field < 32u; ++field) {
                 const lib_bool visible = mode == 0u ||
                     (mode == 2u && field % 16u < 8u) ||
@@ -129,7 +123,7 @@ lib_i32 main(void)
          * count fields without narrowing. MAX/6 modulo 32 is ten. */
         x86_video_reset(vadp);
         video_test_write(vadp, X86_VIDEO_REGISTER_MODE, 0x0du);
-        vadp_write_crtc(vadp, 0x0au, 0x46u);
+        video_test_crtc_write(vadp, 0x0au, 0x46u);
         failed |= !vadp_capture(vadp, &memory, &snapshot) || !snapshot.cursor_visible;
         x86_video_advance(vadp, LIB_UINT64_MAX);
         failed |= !vadp_capture(vadp, &memory, &snapshot) || snapshot.cursor_visible;
@@ -137,7 +131,7 @@ lib_i32 main(void)
         failed |= !vadp_capture(vadp, &memory, &snapshot) || !snapshot.cursor_visible;
     }
 
-    vadp_write_crtc(vadp, 0x00u, 0x04u);
+    video_test_crtc_write(vadp, 0x00u, 0x04u);
     {
         lib_u16 attribute;
         lib_u8 blink;
@@ -151,7 +145,7 @@ lib_i32 main(void)
             x86_video_reset(vadp);
             video_test_write(vadp, X86_VIDEO_REGISTER_MODE,
                 blink ? 0x2du : 0x0du);
-            vadp_write_crtc(vadp, 0x0au, 0x26u);
+            video_test_crtc_write(vadp, 0x0au, 0x26u);
             for (field = 0u; field < 16u; ++field) {
                 if (field != 0u) x86_video_advance(vadp, 6u);
                 failed |= !vadp_capture(vadp, &memory, &snapshot);
@@ -174,15 +168,15 @@ lib_i32 main(void)
         }
         video_test_write(vadp, X86_VIDEO_REGISTER_MODE, 0x0du);
     }
-    vadp_write_crtc(vadp, 0x01u, 0x03u);
-    vadp_write_crtc(vadp, 0x02u, 0x03u);
-    vadp_write_crtc(vadp, 0x03u, 0x11u);
-    vadp_write_crtc(vadp, 0x04u, 0xffu);
-    vadp_write_crtc(vadp, 0x05u, 0xffu);
-    vadp_write_crtc(vadp, 0x06u, 0xffu);
-    vadp_write_crtc(vadp, 0x07u, 0xffu);
-    vadp_write_crtc(vadp, 0x08u, 0xffu);
-    vadp_write_crtc(vadp, 0x09u, 0xffu);
+    video_test_crtc_write(vadp, 0x01u, 0x03u);
+    video_test_crtc_write(vadp, 0x02u, 0x03u);
+    video_test_crtc_write(vadp, 0x03u, 0x11u);
+    video_test_crtc_write(vadp, 0x04u, 0xffu);
+    video_test_crtc_write(vadp, 0x05u, 0xffu);
+    video_test_crtc_write(vadp, 0x06u, 0xffu);
+    video_test_crtc_write(vadp, 0x07u, 0xffu);
+    video_test_crtc_write(vadp, 0x08u, 0xffu);
+    video_test_crtc_write(vadp, 0x09u, 0xffu);
     failed |= vadp_read_crtc(vadp, 0x00u) != 0u ||
         vadp_read_crtc(vadp, 0x01u) != 0u ||
         vadp_read_crtc(vadp, 0x02u) != 0u ||
@@ -193,15 +187,15 @@ lib_i32 main(void)
         vadp_read_crtc(vadp, 0x07u) != 0u ||
         vadp_read_crtc(vadp, 0x08u) != 0u ||
         vadp_read_crtc(vadp, 0x09u) != 0u;
-    vadp_write_crtc(vadp, 0x04u, 0x02u);
-    vadp_write_crtc(vadp, 0x05u, 0x01u);
-    vadp_write_crtc(vadp, 0x06u, 0x02u);
-    vadp_write_crtc(vadp, 0x07u, 0x02u);
-    vadp_write_crtc(vadp, 0x09u, 0x03u);
-    vadp_write_crtc(vadp, 0x0cu, 0u);
-    vadp_write_crtc(vadp, 0x0du, 0u);
-    vadp_write_crtc(vadp, 0x0eu, 0u);
-    vadp_write_crtc(vadp, 0x0fu, 0u);
+    video_test_crtc_write(vadp, 0x04u, 0x02u);
+    video_test_crtc_write(vadp, 0x05u, 0x01u);
+    video_test_crtc_write(vadp, 0x06u, 0x02u);
+    video_test_crtc_write(vadp, 0x07u, 0x02u);
+    video_test_crtc_write(vadp, 0x09u, 0x03u);
+    video_test_crtc_write(vadp, 0x0cu, 0u);
+    video_test_crtc_write(vadp, 0x0du, 0u);
+    video_test_crtc_write(vadp, 0x0eu, 0u);
+    video_test_crtc_write(vadp, 0x0fu, 0u);
     x86_video_reset(vadp);
     failed |= video_test_read(vadp, X86_VIDEO_REGISTER_COLOR_STATUS) != 0x01u ||
         !vadp_capture(vadp, &memory, &snapshot) || snapshot.columns != 3u ||
@@ -217,8 +211,8 @@ lib_i32 main(void)
      * Test each edge, not a presenter clock or a private counter assignment. */
     x86_video_reset(vadp);
     video_test_write(vadp, X86_VIDEO_REGISTER_MODE, 0x0du);
-    vadp_write_crtc(vadp, 0x0au, 0x46u);
-    vadp_write_crtc(vadp, 0x0bu, 6u);
+    video_test_crtc_write(vadp, 0x0au, 0x46u);
+    video_test_crtc_write(vadp, 0x0bu, 6u);
     x86_video_advance(vadp, 8u * 65u - 1u);
     failed |= !vadp_capture(vadp, &memory, &snapshot) || !snapshot.cursor_visible;
     x86_video_advance(vadp, 1u);

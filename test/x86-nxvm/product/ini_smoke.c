@@ -17,13 +17,10 @@ lib_status base_process_executable_directory(char *output, lib_size capacity)
 
 static lib_bool text_equal(const lib_u8 *left, const char *right)
 {
-    while (*left != '\0' && *right != '\0') {
-        if (*left++ != (lib_u8)*right++) return LIB_FALSE;
-    }
-    return *left == '\0' && *right == '\0';
+    return lib_text_compare((const char *)left, right) == 0;
 }
 
-static lib_i32 parse(lib_u8 *text, x86_nxvm_product_request *request)
+static lib_bool parse(lib_u8 *text, x86_nxvm_product_request *request)
 {
     return x86_nxvm_product_ini_parse((const lib_u8 *)"unit-root",
         (const lib_u8 *)"product.ini", text, request) == LIB_STATUS_OK;
@@ -34,7 +31,8 @@ lib_i32 main(void)
     static lib_u8 valid[] =
         "[machine]\nmemory_kib=640\n[presentation]\ndisplay=window\n"
         "console_control=1\n[media]\nfloppy0=boot.img|overlay\n"
-        "floppy1=C:/owner/second.img|readonly\nfixed_disk0=disk.img|direct\n";
+        "floppy1=C:/owner/second.img|readonly\nfixed_disk0=disk.img|direct\n"
+        "fixed_disk1=backup.img|readonly\n";
     static lib_u8 duplicate[] = "[media]\nfloppy0=one.img|overlay\nfloppy0=two.img|overlay\n";
     static lib_u8 sparse[] = "[media]\nfloppy1=two.img|overlay\n";
     static lib_u8 forbidden[] = "[machine]\nprofile=ibm-5170-model-339\n";
@@ -66,11 +64,14 @@ lib_i32 main(void)
         x86_nxvm_product_ini_load((const lib_u8 *)"product.ini", LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
         !parse(valid, &request) || request.memory_bytes != 640u * 1024u ||
         !text_equal(request.display, "window") || !request.console_control ||
-        request.floppy_count != 2u || request.fixed_disk_count != 1u ||
+        request.floppy_count != 2u || request.fixed_disk_count != 2u ||
         !text_equal(request.floppy[0u], "unit-root/boot.img") ||
         !text_equal(request.floppy[1u], "C:/owner/second.img") ||
         request.floppy_mode[0u] != LIB_STORAGE_MEDIUM_OVERLAY ||
         request.floppy_mode[1u] != LIB_STORAGE_MEDIUM_READONLY ||
+        !text_equal(request.fixed_disk[0u], "unit-root/disk.img") ||
+        !text_equal(request.fixed_disk[1u], "unit-root/backup.img") ||
+        request.fixed_disk_mode[1u] != LIB_STORAGE_MEDIUM_READONLY ||
         request.fixed_disk_mode[0u] != LIB_STORAGE_MEDIUM_DIRECT) return 1;
     lib_memory_set(&request, 0xff, sizeof(request));
     if (x86_nxvm_product_ini_load((const lib_u8 *)"", &request) != LIB_STATUS_INTERNAL_ERROR ||

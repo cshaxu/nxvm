@@ -1,30 +1,9 @@
 #include "fixture.h"
-#include "lib/types/test.h"
-
-static lib_bool fail_allocation;
-static lib_u32 attempts, live_allocations;
-
-static void *allocate(lib_size count, lib_size size)
-{
-    ++attempts;
-    if (fail_allocation) return LIB_NULL;
-    void *memory = lib_allocate_zero(count, size);
-    if (memory != LIB_NULL) ++live_allocations;
-    return memory;
-}
-
-static void release(void *memory)
-{
-    if (memory != LIB_NULL) {
-        lib_test_assert(live_allocations != 0u);
-        --live_allocations;
-    }
-    lib_release(memory);
-}
+#include "../support/allocation.h"
 
 /* Owner-local failure injection, no allocator seam in the product contract. */
-#define lib_allocate_zero allocate
-#define lib_release release
+#define lib_allocate_zero chip_test_allocate
+#define lib_release chip_test_release
 #include "x86-nxvm/chips/fdc8272/fdc.c"
 #undef lib_allocate_zero
 #undef lib_release

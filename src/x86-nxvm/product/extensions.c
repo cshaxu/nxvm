@@ -11,34 +11,6 @@ static const emulator_product_help_row x86_nxvm_product_standard_help_rows[] = {
     {"floppy eject", "eject drive A media while stopped/paused"}
 };
 
-static lib_status x86_nxvm_product_information_read(const x86_nxvm_product_machine *machine,
-    x86_nxvm_product_information *out_info)
-{
-    if (machine == LIB_NULL || machine->composition.machine == LIB_NULL ||
-        machine->information == LIB_NULL)
-        return LIB_STATUS_INVALID_STATE;
-    return machine->information(machine->context, machine->composition.machine,
-        out_info);
-}
-
-static lib_status x86_nxvm_product_speed_read(const x86_nxvm_product_machine *machine,
-    x86_nxvm_machine_speed *out_speed)
-{
-    if (machine == LIB_NULL || machine->composition.machine == LIB_NULL ||
-        machine->get_speed == LIB_NULL)
-        return LIB_STATUS_INVALID_STATE;
-    return machine->get_speed(machine->composition.machine, out_speed);
-}
-
-static lib_status x86_nxvm_product_speed_write(const x86_nxvm_product_machine *machine,
-    x86_nxvm_machine_speed speed)
-{
-    if (machine == LIB_NULL || machine->composition.machine == LIB_NULL ||
-        machine->set_speed == LIB_NULL)
-        return LIB_STATUS_INVALID_STATE;
-    return machine->set_speed(machine->composition.machine, speed);
-}
-
 static void x86_nxvm_product_extension_append(emulator_session_command_result *out,
     const char *format, ...)
 {
@@ -46,9 +18,7 @@ static void x86_nxvm_product_extension_append(emulator_session_command_result *o
     lib_i32 written;
     lib_c_va_list arguments;
 
-    if (out == LIB_NULL || format == LIB_NULL) return;
     used = lib_text_length((const char *)out->text);
-    if (used >= sizeof(out->text)) return;
     lib_c_va_start(arguments, format);
     written = lib_c_vsnprintf((char *)out->text + used,
         sizeof(out->text) - used, format, arguments);
@@ -117,6 +87,35 @@ static lib_bool x86_nxvm_product_extension_floppy(emulator_machine *machine,
     return LIB_TRUE;
 }
 
+static lib_bool x86_nxvm_product_extension_speed(const x86_nxvm_product_machine *app,
+    const emulator_product_monitor_arguments *arguments, emulator_session_command_result *out)
+{
+    x86_nxvm_machine_speed speed;
+    void *target = app->composition.machine;
+
+    if (arguments->count == 0u) {
+        if (target == LIB_NULL || app->get_speed == LIB_NULL ||
+            app->get_speed(target, &speed) != LIB_STATUS_OK)
+            return LIB_TRUE;
+    } else {
+        if (arguments->count != 1u) return LIB_FALSE;
+        if (x86_nxvm_product_extension_equal(arguments->values[0], "standard"))
+            speed = X86_NXVM_MACHINE_SPEED_STANDARD;
+        else if (x86_nxvm_product_extension_equal(arguments->values[0], "turbo"))
+            speed = X86_NXVM_MACHINE_SPEED_TURBO;
+        else return LIB_FALSE;
+        if (target == LIB_NULL || app->set_speed == LIB_NULL ||
+            app->set_speed(target, speed) != LIB_STATUS_OK) {
+            x86_nxvm_product_extension_append(out,
+                "Cannot change speed while session is running.\r\n");
+            return LIB_TRUE;
+        }
+    }
+    x86_nxvm_product_extension_append(out, "Speed: %s\r\n",
+        speed == X86_NXVM_MACHINE_SPEED_TURBO ? "turbo" : "standard");
+    return LIB_TRUE;
+}
+
 static lib_bool x86_nxvm_product_standard_extension(void *context,
     emulator_machine *machine, emulator_session_machine_state state,
     const char *name, const emulator_product_monitor_arguments *arguments,
@@ -124,14 +123,13 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
 {
     const x86_nxvm_product_machine *app = context;
     x86_nxvm_product_information information;
-    x86_nxvm_machine_speed speed;
 
-    (void)machine;
     if (app == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL || out == LIB_NULL)
         return LIB_FALSE;
     *out = (emulator_session_command_result){0};
     if (x86_nxvm_product_extension_equal(name, "info") && arguments->count == 0u) {
-        if (x86_nxvm_product_information_read(app, &information) != LIB_STATUS_OK) {
+        if (app->composition.machine == LIB_NULL || app->information == LIB_NULL ||
+            app->information(app->context, app->composition.machine, &information) != LIB_STATUS_OK) {
             x86_nxvm_product_extension_append(out, "Machine information unavailable.\r\n");
             return LIB_TRUE;
         }
@@ -166,25 +164,8 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
             state == EMULATOR_SESSION_MACHINE_RUNNING ? "Yes" : "No");
         return LIB_TRUE;
     }
-    if (x86_nxvm_product_extension_equal(name, "speed") && arguments->count == 0u) {
-        if (x86_nxvm_product_speed_read(app, &speed) == LIB_STATUS_OK)
-            x86_nxvm_product_extension_append(out, "Speed: %s\r\n",
-                speed == X86_NXVM_MACHINE_SPEED_TURBO ? "turbo" : "standard");
-        return LIB_TRUE;
-    }
-    if (x86_nxvm_product_extension_equal(name, "speed") && arguments->count == 1u &&
-        (x86_nxvm_product_extension_equal(arguments->values[0], "standard") ||
-         x86_nxvm_product_extension_equal(arguments->values[0], "turbo"))) {
-        speed = x86_nxvm_product_extension_equal(arguments->values[0], "turbo") ?
-            X86_NXVM_MACHINE_SPEED_TURBO : X86_NXVM_MACHINE_SPEED_STANDARD;
-        if (x86_nxvm_product_speed_write(app, speed) == LIB_STATUS_OK)
-            x86_nxvm_product_extension_append(out, "Speed: %s\r\n",
-                speed == X86_NXVM_MACHINE_SPEED_TURBO ? "turbo" : "standard");
-        else
-            x86_nxvm_product_extension_append(out,
-                "Cannot change speed while session is running.\r\n");
-        return LIB_TRUE;
-    }
+    if (x86_nxvm_product_extension_equal(name, "speed"))
+        return x86_nxvm_product_extension_speed(app, arguments, out);
     if (x86_nxvm_product_extension_equal(name, "floppy"))
         return x86_nxvm_product_extension_floppy(machine, state, arguments, out);
     return LIB_FALSE;

@@ -90,7 +90,7 @@ lib_i32 main(void)
     config.auxiliary_pit_base_port = 0x0048u;
     failed |= x86_nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
     if (!failed) {
-        failed |= !board->auxiliary_pit_configured;
+        failed |= board->auxiliary_pit == LIB_NULL;
         failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
         failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
         failed |= x86_core_machine_bus_read(machine, 0x0048u, &value) != LIB_STATUS_OK ||

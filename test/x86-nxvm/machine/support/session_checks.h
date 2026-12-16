@@ -6,7 +6,7 @@
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "../../board-base/support/composition_fixture.h"
 
-/* Borrow from a live, stopped test session only. Do not retain across
+/* Borrow from a live test session only while stopped or paused. Do not retain across
  * reset, reconfiguration or destroy, and never share with a worker. */
 typedef struct test_x86_nxvm_session_view {
     x86_core_machine *core;
@@ -67,5 +67,11 @@ lib_bool test_x86_nxvm_session_has_plan(const x86_nxvm_machine *session);
 lib_bool test_x86_nxvm_session_plan_matches(const x86_nxvm_machine *session,
     const x86_nxvm_board_config *expected,
     const x86_nxvm_board_controller_timing_rules *controller_timing);
+
+/* Whole test overlays only. The host validates all pointers before calling. */
+lib_status test_x86_nxvm_session_overlay_read(const x86_nxvm_machine *machine,
+    x86_nxvm_board_media_id id, void **out_bytes, lib_size *out_count);
+lib_status test_x86_nxvm_session_overlay_write(x86_nxvm_machine *machine,
+    x86_nxvm_board_media_id id, const void *bytes, lib_size byte_count);
 
 #endif

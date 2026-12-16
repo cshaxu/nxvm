@@ -19,8 +19,10 @@ lib_status x86_nxvm_product_configure_machine(const x86_nxvm_product_machine_bin
 
     if (out_config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(out_config, 0, sizeof(*out_config));
-    if (binding == LIB_NULL || request == LIB_NULL || (lib_text_compare((const char *)request->display, "console") != 0 &&
-         lib_text_compare((const char *)request->display, "window") != 0)) return LIB_STATUS_INVALID_ARGUMENT;
+    if (binding == LIB_NULL || request == LIB_NULL ||
+        (lib_text_compare((const char *)request->display, "console") != 0 &&
+         lib_text_compare((const char *)request->display, "window") != 0))
+        return LIB_STATUS_INVALID_ARGUMENT;
     out_config->cpu_profile = binding->cpu;
     out_config->fpu_profile = binding->fpu;
     out_config->floppy_format = binding->floppy_format;
@@ -126,22 +128,21 @@ static lib_status x86_nxvm_product_read_information(const void *context, const v
     lib_status status = x86_nxvm_machine_get_information(machine, &info);
 
     if (status != LIB_STATUS_OK) return status;
+    const x86_nxvm_product_execution *execution = info.host_service ? binding->execution : LIB_NULL;
     *out_info = (x86_nxvm_product_information){
         .machine_name = binding->name,
         .host_service = info.host_service,
-        .strict_data_reload = info.host_service && binding->execution != LIB_NULL &&
-            binding->execution->strict_data_reload,
-        .service_poll_ticks = info.host_service && binding->execution != LIB_NULL ?
-            binding->execution->service_poll_ticks : 0u,
+        .strict_data_reload = execution != LIB_NULL && execution->strict_data_reload,
+        .service_poll_ticks = execution != LIB_NULL ? execution->service_poll_ticks : 0u,
         .cpu_name = x86_core_cpu_profile_name(info.cpu_profile),
         .memory_bytes = info.memory_bytes,
         .floppy_image_bytes = info.floppy_image_bytes,
-        .floppy_media_inserted = info.floppy_media_inserted ? LIB_TRUE : LIB_FALSE,
-        .fixed_disk_present = info.fixed_disk_present ? LIB_TRUE : LIB_FALSE,
+        .floppy_media_inserted = info.floppy_media_inserted,
+        .fixed_disk_present = info.fixed_disk_present,
         .fixed_disk_cylinders = info.fixed_disk_cylinders,
         .fixed_disk_image_bytes = info.fixed_disk_image_bytes,
-        .fixed_disk_media_connected = info.fixed_disk_media_connected ? LIB_TRUE : LIB_FALSE,
-        .external_firmware = info.external_firmware ? LIB_TRUE : LIB_FALSE
+        .fixed_disk_media_connected = info.fixed_disk_media_connected,
+        .external_firmware = info.external_firmware
     };
     return LIB_STATUS_OK;
 }

@@ -231,9 +231,10 @@ static void check_floppy_lifecycle(void)
     lib_test_assert(x86_nxvm_machine_eject_fdd(machine) == 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == X86_NXVM_BOARD_MEDIA_RESULT_ABSENT &&
         !after.present && machine->floppy_image_path[0u][0] == '\0');
-    lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_bind_emulator_machine(machine, LIB_NULL) == LIB_STATUS_OK);
-    x86_nxvm_machine_destroy(machine);
+    lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
+    lib_test_assert(x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(probe.released && lib_c_remove(path) == 0);
 }
 
@@ -307,7 +308,7 @@ static void check_fixed_disk_slot_contract(void)
     sector[0u] = 0u;
     lib_test_assert(provider->read_bytes(disk, 0u, sector, sizeof(sector)) ==
         X86_NXVM_BOARD_MEDIA_RESULT_OK && sector[0u] == 0xabu);
-    x86_nxvm_machine_destroy(machine);
+    lib_test_assert(x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(probe.released && probe.release_count == 1u);
 
     probe = (construction_probe){0};
@@ -333,7 +334,7 @@ static void check_no_floppy_media_contract(void)
         LIB_STORAGE_MEDIUM_OVERLAY) == LIB_STATUS_UNSUPPORTED);
     lib_test_assert(x86_nxvm_machine_set_emulator_media(machine, "not-a-floppy.img",
         LIB_STORAGE_MEDIUM_OVERLAY) == LIB_STATUS_UNSUPPORTED);
-    x86_nxvm_machine_destroy(machine);
+    lib_test_assert(x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(probe.released && probe.release_count == 1u);
 }
 
@@ -473,7 +474,7 @@ static lib_u64 check_output_budget(lib_u64 limit)
     driver.set_executor_callback(driver.context, output_budget_turn, &output);
     lib_test_assert(driver.run(driver.context));
     lib_test_assert(output.calls == 2u && output.ticks != 0u);
-    x86_nxvm_machine_destroy(machine);
+    lib_test_assert(x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK);
     return output.ticks;
 }
 

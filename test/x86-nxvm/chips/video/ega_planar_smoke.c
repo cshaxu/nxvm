@@ -3,20 +3,6 @@
 #include "lib/types/file.h"
 
 
-static lib_i32 ega_planar_write(x86_video *video, lib_u32 physical,
-    lib_u8 value)
-{
-    return x86_video_memory_write(video, X86_VIDEO_MEMORY_PLANAR, physical,
-        &value, sizeof(value)) == LIB_STATUS_OK;
-}
-
-static lib_i32 ega_planar_read(x86_video *video, lib_u32 physical,
-    lib_u8 *value)
-{
-    return x86_video_memory_read(video, X86_VIDEO_MEMORY_PLANAR, physical,
-        value, sizeof(*value)) == LIB_STATUS_OK;
-}
-
 static void ega_graphics_write(x86_video *port, lib_u8 index,
     lib_u8 value)
 {
@@ -186,24 +172,24 @@ lib_i32 main(void)
 
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x0fu);
-    failed |= video_test_read(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         vadp->data.sequencer[2] != 0x0fu;
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x00u);
-    failed |= video_test_read(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA) != 0xffu ||
+    failed |= !video_test_write_only(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA) ||
         vadp->data.graphics[5] != 0x00u;
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
-    failed |= video_test_read(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA) != 0xffu ||
+    failed |= !video_test_write_only(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA) ||
         vadp->data.graphics[6] != 0x05u;
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x05u);
     (void)video_test_read(vadp, X86_VIDEO_REGISTER_COLOR_STATUS);
     video_test_write(vadp, X86_VIDEO_REGISTER_ATTRIBUTE, 0x30u);
     video_test_write(vadp, X86_VIDEO_REGISTER_ATTRIBUTE, 0x01u);
-    failed |= video_test_read(vadp, X86_VIDEO_REGISTER_ATTRIBUTE_DATA) != 0xffu ||
+    failed |= !video_test_write_only(vadp, X86_VIDEO_REGISTER_ATTRIBUTE_DATA) ||
         vadp->data.attribute[16] != 0x01u;
 
-    failed |= !ega_planar_write(vadp, 0x000a0000u, 0xa5u);
-    failed |= !ega_planar_read(vadp, 0x000a0000u, &value) ||
+    failed |= !video_test_planar_write(vadp, 0x000a0000u, 0xa5u);
+    failed |= !video_test_planar_read(vadp, 0x000a0000u, &value) ||
         value != 0xa5u;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= x86_video_capture_snapshot_from(vadp, &reader, &snapshot) != LIB_STATUS_OK ||
@@ -233,49 +219,49 @@ lib_i32 main(void)
     ega_graphics_write(vadp, 5u, 0u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x01u);
-    failed |= !ega_planar_write(vadp, 0x000a0003u, 0xaau);
+    failed |= !video_test_planar_write(vadp, 0x000a0003u, 0xaau);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x02u);
-    failed |= !ega_planar_write(vadp, 0x000a0003u, 0x55u);
+    failed |= !video_test_planar_write(vadp, 0x000a0003u, 0x55u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x04u);
-    failed |= !ega_planar_write(vadp, 0x000a0003u, 0xf0u);
+    failed |= !video_test_planar_write(vadp, 0x000a0003u, 0xf0u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x08u);
-    failed |= !ega_planar_write(vadp, 0x000a0003u, 0x0fu);
+    failed |= !video_test_planar_write(vadp, 0x000a0003u, 0x0fu);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x0fu);
     ega_graphics_write(vadp, 4u, 0u);
-    failed |= !ega_planar_read(vadp, 0x000a0003u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0003u, &value) ||
         value != 0xaau;
     ega_graphics_write(vadp, 2u, 0x01u);
     ega_graphics_write(vadp, 7u, 0x0eu);
     ega_graphics_write(vadp, 5u, 0x08u);
-    failed |= !ega_planar_read(vadp, 0x000a0003u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0003u, &value) ||
         value != 0xaau;
     ega_graphics_write(vadp, 5u, 0u);
     ega_graphics_write(vadp, 4u, 0x02u);
-    failed |= !ega_planar_read(vadp, 0x000a0003u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0003u, &value) ||
         value != 0xf0u;
     ega_graphics_write(vadp, 4u, 0x04u);
-    failed |= !ega_planar_read(vadp, 0x000a0003u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0003u, &value) ||
         value != 0u;
     ega_graphics_write(vadp, 5u, 0x01u);
-    failed |= !ega_planar_write(vadp, 0x000a0004u, 0u);
+    failed |= !video_test_planar_write(vadp, 0x000a0004u, 0u);
     ega_graphics_write(vadp, 5u, 0u);
     ega_graphics_write(vadp, 4u, 0x03u);
-    failed |= !ega_planar_read(vadp, 0x000a0004u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0004u, &value) ||
         value != 0x0fu;
     ega_graphics_write(vadp, 5u, 0x02u);
-    failed |= !ega_planar_write(vadp, 0x000a0005u, 0x05u);
+    failed |= !video_test_planar_write(vadp, 0x000a0005u, 0x05u);
     ega_graphics_write(vadp, 5u, 0u);
     ega_graphics_write(vadp, 4u, 0x00u);
-    failed |= !ega_planar_read(vadp, 0x000a0005u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0005u, &value) ||
         value != 0xffu;
     ega_graphics_write(vadp, 4u, 0x01u);
-    failed |= !ega_planar_read(vadp, 0x000a0005u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0005u, &value) ||
         value != 0u;
     ega_graphics_write(vadp, 4u, 0x02u);
-    failed |= !ega_planar_read(vadp, 0x000a0005u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0005u, &value) ||
         value != 0xffu;
     ega_graphics_write(vadp, 4u, 0x03u);
-    failed |= !ega_planar_read(vadp, 0x000a0005u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0005u, &value) ||
         value != 0u;
     ega_graphics_write(vadp, 5u, 0x04u);
     failed |= x86_video_memory_query(vadp, X86_VIDEO_MEMORY_PLANAR, 0x000a0005u, 1u,
@@ -287,7 +273,7 @@ lib_i32 main(void)
 
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 0u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x02u);
-    failed |= video_test_read(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         vadp->data.sequencer[0] != 0x02u ||
         x86_video_memory_write(vadp, X86_VIDEO_MEMORY_PLANAR,
         0xa0000u, &value, 1u) != LIB_STATUS_UNSUPPORTED ||
@@ -297,7 +283,7 @@ lib_i32 main(void)
         snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x01u);
-    failed |= video_test_read(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         vadp->data.sequencer[0] != 0x01u ||
         x86_video_memory_read(vadp, X86_VIDEO_MEMORY_PLANAR,
         0xa0000u, &value, 1u) != LIB_STATUS_UNSUPPORTED ||
@@ -307,18 +293,18 @@ lib_i32 main(void)
         snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16 ||
         snapshot.pixels[0] != 0u;
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x03u);
-    failed |= video_test_read(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) != 0xffu ||
+    failed |= !video_test_write_only(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA) ||
         vadp->data.sequencer[0] != 0x03u ||
-        !ega_planar_read(vadp, 0x000a0000u, &value) ||
+        !video_test_planar_read(vadp, 0x000a0000u, &value) ||
         value != 0xa5u || x86_video_memory_query(vadp, X86_VIDEO_MEMORY_PLANAR, 0x000a0000u, 1u,
         LIB_FALSE) != LIB_STATUS_OK;
 
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x02u);
-    failed |= !ega_planar_write(vadp, 0x000a0001u, 0x80u);
+    failed |= !video_test_planar_write(vadp, 0x000a0001u, 0x80u);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x01u);
-    failed |= !ega_planar_read(vadp, 0x000a0001u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0001u, &value) ||
         value != 0x80u;
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 0u);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x01u);
@@ -330,10 +316,10 @@ lib_i32 main(void)
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0xffu);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_INDEX, 2u);
     video_test_write(vadp, X86_VIDEO_REGISTER_SEQUENCER_DATA, 0x01u);
-    failed |= !ega_planar_write(vadp, 0x000a0002u, 0x00u);
+    failed |= !video_test_planar_write(vadp, 0x000a0002u, 0x00u);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 4u);
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x00u);
-    failed |= !ega_planar_read(vadp, 0x000a0002u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0002u, &value) ||
         value != 0xffu;
 
     video_test_write(vadp, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 6u);
@@ -357,7 +343,7 @@ lib_i32 main(void)
 
     failed |= !x86_video_ega_aperture_contains(vadp, 0x000a0000u,
         0x00010000u);
-    failed |= !ega_planar_read(vadp, 0x000a0000u, &value) ||
+    failed |= !video_test_planar_read(vadp, 0x000a0000u, &value) ||
         value != 0u;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= x86_video_capture_snapshot_from(vadp, &reader, &snapshot) != LIB_STATUS_OK ||

@@ -1,4 +1,4 @@
-#include "x86-nxvm/chips/keyboard/keyboard_interface.h"
+#include "../support/keyboard.h"
 
 typedef struct keyboard_probe {
     x86_keyboard *keyboard;
@@ -48,13 +48,6 @@ static lib_status receive_repeat(void *context, const lib_u8 *bytes, lib_size co
     probe->repeated = bytes[count - 1u];
     ++probe->repeats;
     return LIB_STATUS_OK;
-}
-
-static lib_bool repeat_due_in(const x86_keyboard *keyboard, lib_u32 ticks)
-{
-    const x86_keyboard_signals signals = x86_keyboard_get_signals(keyboard);
-
-    return signals.repeat_bytes != 0u && signals.repeat_ticks == ticks;
 }
 
 static lib_bool reply_is(x86_keyboard *keyboard, lib_u8 command,

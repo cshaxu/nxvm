@@ -24,7 +24,6 @@ typedef struct {
     lib_u64 observation_sequence;
 } x86_nxvm_board_fdc_connection;
 
-
 typedef struct {
     lib_u8 dor, dir, ccr;
     lib_u64 observed_media_generation[X86_NXVM_BOARD_FDC_DRIVE_COUNT];
@@ -56,7 +55,6 @@ struct x86_nxvm_board_fdc {
 #define VFDC_CCR_RATE_250 0x02u
 #define VFDC_CCR_RATE_MASK 0x03u
 
-
 lib_status x86_nxvm_board_fdc_connect(x86_nxvm_board_fdc *fdc,
     const x86_nxvm_board_media_registry *media_registry,
     const x86_nxvm_board_fdc_drive_bindings *drives,
@@ -68,13 +66,6 @@ lib_status x86_nxvm_board_fdc_connect(x86_nxvm_board_fdc *fdc,
     const x86_nxvm_board_fdc_terminal_observation_provider *observation_provider);
 const x86_nxvm_board_dma_channel_provider *x86_nxvm_board_fdc_dma_provider(void);
 lib_status x86_nxvm_board_fdc_initialize(x86_nxvm_board_fdc *fdc);
-void x86_nxvm_board_fdc_reset(x86_nxvm_board_fdc *fdc);
-void x86_nxvm_board_fdc_advance_at(x86_nxvm_board_fdc *fdc,
-    lib_u64 elapsed_ticks);
-lib_status x86_nxvm_board_fdc_next_due_tick(const x86_nxvm_board_fdc *fdc,
-    lib_u64 *out_due_tick);
-void x86_nxvm_board_fdc_refresh(x86_nxvm_board_fdc *fdc);
 void x86_nxvm_board_fdc_finalize(x86_nxvm_board_fdc *fdc);
-
 
 #endif

@@ -7,7 +7,8 @@
 #include "test/x86-nxvm/setup/session_ini.h"
 #include "x86-nxvm/product/factory_interface.h"
 #include VM_PRODUCT_BINDING_HEADER
-#include "x86-nxvm/machine/machine_private.h"
+#include "../machine/support/emulator_machine_fixture.h"
+#include "../machine/support/session_checks.h"
 #include "lib/base/sync_interface.h"
 
 static lib_i32 integration_ini_session_find(const char *directory,
@@ -41,37 +42,35 @@ lib_i32 integration_ini_session_assets_present(
     return 1;
 }
 
+static lib_status integration_ini_session_release(integration_ini_session *session)
+{
+    lib_status status = vm_test_emulator_machine_release(session->session, session->emulator_machine);
+    if (status != LIB_STATUS_OK) return status;
+    session->emulator_machine = LIB_NULL;
+    status = x86_nxvm_machine_destroy(session->session);
+    if (status == LIB_STATUS_OK) session->session = LIB_NULL;
+    return status;
+}
+
 lib_status integration_ini_session_restart(integration_ini_session *session)
 {
     x86_nxvm_product_machine composed = {0};
-    void *machine = LIB_NULL;
     lib_status status;
 
     if (session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (session->emulator_machine != LIB_NULL) {
-        (void)emulator_machine_shutdown(session->emulator_machine);
-        (void)x86_nxvm_machine_bind_emulator_machine(session->session, LIB_NULL);
-        (void)emulator_machine_destroy(session->emulator_machine);
-        session->emulator_machine = LIB_NULL;
-    }
-    if (session->session != LIB_NULL) {
-        x86_nxvm_machine_destroy(session->session);
-        session->session = LIB_NULL;
-    }
-    status = x86_nxvm_product_compose_machine(&vm_app_machine, &session->request, &composed);
-    machine = composed.composition.machine;
-    session->session = machine;
+    status = integration_ini_session_release(session);
     if (status != LIB_STATUS_OK) return status;
-    if (session->session == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
+    status = x86_nxvm_product_compose_machine(&vm_app_machine, &session->request, &composed);
+    if (status != LIB_STATUS_OK) return status;
+    session->session = composed.composition.machine;
     if (session->transform != LIB_NULL) {
         status = session->transform(session, session->transform_opaque);
+        if (status != LIB_STATUS_OK) {
+            lib_status release = integration_ini_session_release(session);
+            if (release != LIB_STATUS_OK) return release;
+        }
     }
-    if (status != LIB_STATUS_OK) {
-        x86_nxvm_machine_destroy(session->session);
-        session->session = LIB_NULL;
-        return status;
-    }
-    return LIB_STATUS_OK;
+    return status;
 }
 
 static void integration_ini_session_state_fact(void *context,
@@ -220,52 +219,22 @@ lib_status integration_ini_session_open_with_overlay_transform(const char *direc
 lib_status integration_ini_session_overlay_read(const integration_ini_session *session,
     x86_nxvm_board_media_id id, void **out_bytes, lib_size *out_count)
 {
-    x86_nxvm_board_media_info info;
-    x86_nxvm_board_media_result result;
-    lib_size count;
-    void *bytes;
-
-    if (session == LIB_NULL || session->session == LIB_NULL || out_bytes == LIB_NULL ||
-        out_count == LIB_NULL || x86_nxvm_board_media_query(session->session->media_registry,
-            id, &info, &result) != LIB_STATUS_OK || result != X86_NXVM_BOARD_MEDIA_RESULT_OK ||
-        info.geometry.bytes_per_sector == 0u ||
-        info.geometry.logical_sector_count > (lib_size)-1 / info.geometry.bytes_per_sector) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    count = (lib_size)info.geometry.logical_sector_count * info.geometry.bytes_per_sector;
-    if (count == 0u || count > LIB_UINT32_MAX) return LIB_STATUS_INVALID_ARGUMENT;
-    bytes = lib_allocate(count);
-    if (bytes == LIB_NULL || x86_nxvm_board_media_read_bytes(session->session->media_registry,
-            id, 0u, bytes, (lib_u32)count, &result) != LIB_STATUS_OK ||
-        result != X86_NXVM_BOARD_MEDIA_RESULT_OK) {
-        lib_release(bytes);
-        return LIB_STATUS_INTERNAL_ERROR;
-    }
-    *out_bytes = bytes;
-    *out_count = count;
-    return LIB_STATUS_OK;
+    if (session == LIB_NULL || session->session == LIB_NULL ||
+        out_bytes == LIB_NULL || out_count == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    return test_x86_nxvm_session_overlay_read(session->session, id, out_bytes, out_count);
 }
 
 lib_status integration_ini_session_overlay_write(integration_ini_session *session,
     x86_nxvm_board_media_id id, const void *bytes, lib_size byte_count)
 {
-    x86_nxvm_board_media_result result;
-
-    if (session == LIB_NULL || session->session == LIB_NULL || bytes == LIB_NULL ||
-        byte_count > LIB_UINT32_MAX || x86_nxvm_board_media_write_bytes(
-            session->session->media_registry, id, 0u, bytes,
-            (lib_u32)byte_count, &result) != LIB_STATUS_OK ||
-        result != X86_NXVM_BOARD_MEDIA_RESULT_OK) return LIB_STATUS_INVALID_ARGUMENT;
-    return LIB_STATUS_OK;
+    if (session == LIB_NULL || session->session == LIB_NULL || bytes == LIB_NULL)
+        return LIB_STATUS_INVALID_ARGUMENT;
+    return test_x86_nxvm_session_overlay_write(session->session, id, bytes, byte_count);
 }
 
 void integration_ini_session_close(integration_ini_session *session)
 {
     if (session == LIB_NULL) return;
-    (void)emulator_machine_shutdown(session->emulator_machine);
-    (void)x86_nxvm_machine_bind_emulator_machine(session->session, LIB_NULL);
-    (void)emulator_machine_destroy(session->emulator_machine);
-    session->emulator_machine = LIB_NULL;
-    x86_nxvm_machine_destroy(session->session);
+    vm_test_require_release(integration_ini_session_release(session));
     lib_memory_set(session, 0, sizeof(*session));
 }

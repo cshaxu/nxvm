@@ -47,7 +47,7 @@ struct x86_nxvm_board_plan {
 
 typedef struct x86_nxvm_board_absent_memory {
     x86_nxvm_board_absent_memory_config config;
-    lib_u8 configured;
+    lib_bool configured;
 } x86_nxvm_board_absent_memory;
 
 /* One board-owned lifetime. Fields move here by their actual owner; Core
@@ -64,7 +64,6 @@ struct x86_nxvm_board_state {
     x86_nxvm_board_pic_irq_source *rtc_irq_source;
     x86_pit *shared_pit;
     x86_pit *auxiliary_pit;
-    lib_u8 auxiliary_pit_configured;
     x86_nxvm_board_dma_bus *shared_dma;
     x86_rtc *shared_rtc;
     lib_u8 rtc_selected_register;
@@ -79,26 +78,21 @@ struct x86_nxvm_board_state {
     x86_nxvm_board_at_parity *planar_parity;
     lib_bool requires_smm_window;
     x86_nxvm_board_profile_binding profile_binding;
-    lib_u8 xt_ppi_speaker_configured;
+    lib_bool xt_ppi_speaker_configured;
     lib_u8 speaker_output;
     lib_u8 speaker_lines;
     x86_nxvm_board_absent_memory absent_memory[X86_NXVM_BOARD_ABSENT_MEMORY_WINDOW_COUNT];
     t_vadp *shared_vadp;
     x86_core_machine_clock_domain dma_clock;
-    lib_u8 dma_clock_explicit;
+    lib_bool dma_clock_explicit;
     x86_core_machine_clock_domain pit_clock;
     x86_core_machine_clock_domain auxiliary_pit_clock;
     x86_core_machine_clock_domain rtc_clock;
     x86_core_machine_clock_domain vadp_clock;
     x86_core_machine_clock_domain kbc_clock;
-    lib_u32 kbc_typematic_initial_ticks;
-    lib_u32 kbc_typematic_repeat_ticks;
-    lib_u32 kbc_command_response_ticks;
-    lib_u8 kbc_command_response_status_polls;
-    lib_u32 kbc_serial_delivery_ticks;
-    lib_u8 kbc_input_port_configured;
+    lib_bool kbc_input_port_configured;
     lib_u8 kbc_input_port;
-    lib_u8 kbc_reset_system_flag_configured;
+    lib_bool kbc_reset_system_flag_configured;
     lib_u8 kbc_reset_system_flag;
     x86_nxvm_board_keyboard_topology keyboard_topology;
     x86_nxvm_board_display_topology display_topology;
@@ -107,20 +101,20 @@ struct x86_nxvm_board_state {
     lib_u8 system_control;
     lib_bool keyboard_a20_enabled;
     x86_nxvm_board_display_port_topology display_ports;
-    lib_u8 display_configured;
+    lib_bool display_configured;
     x86_nxvm_board_dma_wiring dma_wiring;
     x86_nxvm_board_dma_request_binding fdc_dma_request;
     x86_nxvm_board_dma_request_binding hdc_dma_request;
     x86_nxvm_board_dma_request_binding refresh_dma_request;
     lib_bool refresh_hold_pending;
     lib_u8 refresh_row;
-    lib_u8 dma_configured;
+    lib_bool dma_configured;
     x86_nxvm_board_rtc_cmos_config rtc_cmos_config;
-    lib_u8 rtc_cmos_configured;
+    lib_bool rtc_cmos_configured;
     x86_nxvm_board_fdc_topology fdc_topology;
-    lib_u8 fdc_configured;
+    lib_bool fdc_configured;
     x86_nxvm_board_hdc_topology hdc_topology;
-    lib_u8 hdc_configured;
+    lib_bool hdc_configured;
     /* Guest-time projections of the primary and auxiliary PIT deadlines. */
     lib_u64 pit_projected_due[2];
     lib_u64 pit_advanced_through_tick;

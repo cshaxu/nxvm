@@ -21,41 +21,28 @@ static lib_status x86_nxvm_machine_remove_fdd_direct(x86_nxvm_machine *session);
 static lib_status x86_nxvm_machine_deliver_key(x86_nxvm_machine *session,
     const kvm_input_event *event)
 {
-    lib_status status = LIB_STATUS_OK;
+    x86_nxvm_machine_keyboard_sequence sequence;
+    lib_u8 native_scan_set;
 
-    if (session == LIB_NULL || !session->active) return LIB_STATUS_INVALID_ARGUMENT;
-    {
-        x86_nxvm_machine_keyboard_sequence sequence;
-        lib_u8 native_scan_set;
-
-        if (x86_nxvm_board_keyboard_get_native_scan_set(session->board,
-                &native_scan_set) == LIB_STATUS_OK &&
-            x86_nxvm_machine_keyboard_map_kvm_event_for_scan_set(
-                event,
-                native_scan_set, &sequence) ==
-            LIB_STATUS_OK) {
-            status = x86_nxvm_board_keyboard_receive_native_bytes(session->board,
-                sequence.bytes, sequence.count);
-        }
-    }
-    return status;
+    if (x86_nxvm_board_keyboard_get_native_scan_set(session->board, &native_scan_set) !=
+            LIB_STATUS_OK ||
+        x86_nxvm_machine_keyboard_map_kvm_event_for_scan_set(event, native_scan_set,
+            &sequence) != LIB_STATUS_OK)
+        return LIB_STATUS_OK;
+    return x86_nxvm_board_keyboard_receive_native_bytes(session->board,
+        sequence.bytes, sequence.count);
 }
 
 static lib_status x86_nxvm_machine_deliver_mouse(x86_nxvm_machine *session,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons)
 {
-    if (session == LIB_NULL || !session->active) return LIB_STATUS_INVALID_ARGUMENT;
-    {
-        x86_nxvm_machine_mouse_report report;
+    x86_nxvm_machine_mouse_report report;
 
-        if (x86_nxvm_machine_mouse_map_host_relative(
-                delta_x, delta_y, buttons, &report) ==
-            LIB_STATUS_OK) {
-            return x86_nxvm_board_mouse_receive_relative(session->board,
-                report.delta_x, report.delta_y, report.buttons);
-        }
-    }
-    return LIB_STATUS_OK;
+    if (x86_nxvm_machine_mouse_map_host_relative(delta_x, delta_y, buttons, &report) !=
+            LIB_STATUS_OK)
+        return LIB_STATUS_OK;
+    return x86_nxvm_board_mouse_receive_relative(session->board,
+        report.delta_x, report.delta_y, report.buttons);
 }
 
 lib_status x86_nxvm_machine_deliver_emulator_input(x86_nxvm_machine *session,
@@ -107,34 +94,6 @@ static lib_status x86_nxvm_machine_copy_path(char *destination, lib_size capacit
     if (length >= capacity) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_copy(destination, source, length + 1u);
     return LIB_STATUS_OK;
-}
-
-static const char *x86_nxvm_machine_config_floppy(const x86_nxvm_machine_config *config,
-    lib_size slot)
-{
-    if (config == LIB_NULL || slot >= X86_NXVM_MACHINE_FLOPPY_SLOT_COUNT) return LIB_NULL;
-    return config->floppy_image[slot];
-}
-
-static const char *x86_nxvm_machine_config_fixed_disk(const x86_nxvm_machine_config *config,
-    lib_size slot)
-{
-    if (config == LIB_NULL || slot >= X86_NXVM_MACHINE_FIXED_DISK_SLOT_COUNT) return LIB_NULL;
-    return config->fixed_disk_image[slot];
-}
-
-static lib_storage_medium_mode x86_nxvm_machine_config_floppy_mode(
-    const x86_nxvm_machine_config *config, lib_size slot)
-{
-    return config != LIB_NULL && slot < X86_NXVM_MACHINE_FLOPPY_SLOT_COUNT ?
-        config->floppy_mode[slot] : LIB_STORAGE_MEDIUM_OVERLAY;
-}
-
-static lib_storage_medium_mode x86_nxvm_machine_config_fixed_disk_mode(
-    const x86_nxvm_machine_config *config, lib_size slot)
-{
-    return config != LIB_NULL && slot < X86_NXVM_MACHINE_FIXED_DISK_SLOT_COUNT ?
-        config->fixed_disk_mode[slot] : LIB_STORAGE_MEDIUM_OVERLAY;
 }
 
 lib_status x86_nxvm_machine_apply_cmos_seed(const x86_nxvm_machine *session,
@@ -271,17 +230,11 @@ lib_status x86_nxvm_machine_storage_initialize(x86_nxvm_machine *machine)
     status = x86_nxvm_board_plan_set_controller_timing_rules(
         machine->x86_nxvm_board_plan,
         &machine->construction.timing_rules);
-    if (status != LIB_STATUS_OK) return status;
+    if (status != LIB_STATUS_OK) goto fail;
     status = x86_nxvm_board_media_registry_create(&machine->media_registry);
-    if (status != LIB_STATUS_OK) {
-        x86_nxvm_machine_storage_finalize(machine);
-        return status;
-    }
+    if (status != LIB_STATUS_OK) goto fail;
     status = x86_nxvm_board_display_provider_slot_create(&machine->display_provider);
-    if (status != LIB_STATUS_OK) {
-        x86_nxvm_machine_storage_finalize(machine);
-        return status;
-    }
+    if (status != LIB_STATUS_OK) goto fail;
     if (machine->construction.display_snapshot_provider != LIB_NULL) {
         x86_nxvm_board_display_provider_slot_bind(machine->display_provider,
             machine->construction.display_snapshot_context,
@@ -292,7 +245,7 @@ lib_status x86_nxvm_machine_storage_initialize(x86_nxvm_machine *machine)
     }
     topology = machine->construction.topology;
     status = x86_nxvm_machine_apply_cmos_seed(machine, &topology);
-    if (status != LIB_STATUS_OK) { x86_nxvm_machine_storage_finalize(machine); return status; }
+    if (status != LIB_STATUS_OK) goto fail;
     topology.display.text_glyphs = machine->construction.text_glyphs;
     status = x86_nxvm_board_plan_set_topology(machine->x86_nxvm_board_plan, &topology);
     if (status == LIB_STATUS_OK && (machine->construction.floppy_slot_count != 0u ||
@@ -304,17 +257,11 @@ lib_status x86_nxvm_machine_storage_initialize(x86_nxvm_machine *machine)
         status = x86_nxvm_board_plan_bind_display_provider(machine->x86_nxvm_board_plan,
             machine->display_provider);
     }
-    if (status != LIB_STATUS_OK) {
-        x86_nxvm_machine_storage_finalize(machine);
-        return status;
-    }
+    if (status != LIB_STATUS_OK) goto fail;
     status = machine->construction.profile.configure == LIB_NULL ? LIB_STATUS_OK :
         machine->construction.profile.configure(machine->construction.profile.context,
             machine->x86_nxvm_board_plan);
-    if (status != LIB_STATUS_OK) {
-        x86_nxvm_machine_storage_finalize(machine);
-        return status;
-    }
+    if (status != LIB_STATUS_OK) goto fail;
     status = x86_nxvm_board_create_from_plan(machine->x86_nxvm_board_plan,
         &machine->x86_core_machine, &machine->board);
     if (status == LIB_STATUS_OK && machine->construction.rtc_seed_present) {
@@ -325,12 +272,13 @@ lib_status x86_nxvm_machine_storage_initialize(x86_nxvm_machine *machine)
         status = x86_nxvm_board_get_fdc_dma_request_binding(machine->board,
             &machine->fdc_dma_request);
     }
-    if (status != LIB_STATUS_OK) {
-        x86_nxvm_machine_storage_finalize(machine);
-        return status;
-    }
+    if (status != LIB_STATUS_OK) goto fail;
     machine->display_generation = 0u;
     return LIB_STATUS_OK;
+
+fail:
+    x86_nxvm_machine_storage_finalize(machine);
+    return status;
 }
 
 lib_status x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine)
@@ -369,6 +317,7 @@ lib_status x86_nxvm_machine_create(const x86_nxvm_machine_config *config,
         return LIB_STATUS_NO_MEMORY;
     }
     session->construction = *construction;
+    status = LIB_STATUS_INVALID_ARGUMENT;
     if (construction->floppy_slot_count > X86_NXVM_MACHINE_FLOPPY_SLOT_COUNT ||
         construction->fixed_disk_slot_count > X86_NXVM_MACHINE_FIXED_DISK_SLOT_COUNT ||
         (construction->hdc_present != (construction->fixed_disk_slot_count != 0u)) ||
@@ -380,38 +329,36 @@ lib_status x86_nxvm_machine_create(const x86_nxvm_machine_config *config,
             construction->sectors == 0u)) ||
         (config->floppy_image[1u] != LIB_NULL && construction->floppy_slot_count < 2u) ||
         (config->fixed_disk_image[0u] != LIB_NULL && construction->fixed_disk_slot_count == 0u) ||
-        (config->fixed_disk_image[1u] != LIB_NULL && construction->fixed_disk_slot_count < 2u)) {
-        x86_nxvm_machine_destroy(session); return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    if (construction->fixed_disk_slot_count == 0u && config->create_hdd_cylinders != 0u) {
-        x86_nxvm_machine_destroy(session); return LIB_STATUS_INVALID_ARGUMENT;
-    }
+        (config->fixed_disk_image[1u] != LIB_NULL && construction->fixed_disk_slot_count < 2u)) goto fail;
+    if (construction->fixed_disk_slot_count == 0u && config->create_hdd_cylinders != 0u) goto fail;
     status = x86_nxvm_machine_initialize(session);
-    if (status != LIB_STATUS_OK) { x86_nxvm_machine_destroy(session); return status; }
+    if (status != LIB_STATUS_OK) goto fail;
     for (lib_size slot = 0u; slot < construction->floppy_slot_count; ++slot) {
-        if (x86_nxvm_machine_config_floppy(config, slot) == LIB_NULL) continue;
+        if (config->floppy_image[slot] == LIB_NULL) continue;
         status = x86_nxvm_machine_insert_floppy_at(session, slot,
-            x86_nxvm_machine_config_floppy(config, slot),
-            x86_nxvm_machine_config_floppy_mode(config, slot));
-        if (status != LIB_STATUS_OK) { x86_nxvm_machine_destroy(session); return status; }
+            config->floppy_image[slot], config->floppy_mode[slot]);
+        if (status != LIB_STATUS_OK) goto fail;
     }
     for (lib_size slot = 0u; slot < construction->fixed_disk_slot_count; ++slot) {
-        if (x86_nxvm_machine_config_fixed_disk(config, slot) == LIB_NULL) continue;
+        if (config->fixed_disk_image[slot] == LIB_NULL) continue;
         status = x86_nxvm_machine_insert_hdd_at_startup(session, slot,
-            x86_nxvm_machine_config_fixed_disk(config, slot),
-            x86_nxvm_machine_config_fixed_disk_mode(config, slot));
-        if (status != LIB_STATUS_OK) { x86_nxvm_machine_destroy(session); return status; }
+            config->fixed_disk_image[slot], config->fixed_disk_mode[slot]);
+        if (status != LIB_STATUS_OK) goto fail;
     }
     if (config->create_fdd && construction->floppy_slot_count != 0u)
         x86_nxvm_machine_fdd_create_for(session->floppy[0u]);
     if (construction->fixed_disk_slot_count != 0u && config->create_hdd_cylinders != 0u) {
         status = x86_nxvm_machine_hdd_create(session->fixed_disk[0u], config->create_hdd_cylinders);
-        if (status != LIB_STATUS_OK) { x86_nxvm_machine_destroy(session); return status; }
+        if (status != LIB_STATUS_OK) goto fail;
     }
     status = x86_nxvm_machine_reset(session);
-    if (status != LIB_STATUS_OK) { x86_nxvm_machine_destroy(session); return status; }
+    if (status != LIB_STATUS_OK) goto fail;
     *out_session = session;
     return LIB_STATUS_OK;
+
+fail:
+    x86_nxvm_machine_destroy(session);
+    return status;
 }
 
 lib_status x86_nxvm_machine_reconfigure_memory(x86_nxvm_machine *session,

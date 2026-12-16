@@ -71,7 +71,7 @@ void test_kbc_without_aux(t_kbc *kbc)
 
 void test_kbc_set_test_inputs(t_kbc *kbc, lib_u8 inputs)
 {
-    x86_nxvm_board_kbc_set_test_inputs(kbc, inputs);
+    x86_kbc8042_set_test_inputs(kbc->chip, inputs);
 }
 
 static lib_bool test_kbc_unpublished(const t_kbc *kbc)

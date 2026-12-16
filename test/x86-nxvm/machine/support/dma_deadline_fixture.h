@@ -79,7 +79,7 @@ static inline lib_i32 test_x86_nxvm_dma_deadline_assert(const char *name,
         }
     }
 done:
-    x86_core_machine_destroy(machine);
+    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
     x86_nxvm_board_plan_destroy(plan);
     return failed;
 }

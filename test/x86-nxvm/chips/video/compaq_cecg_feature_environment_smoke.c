@@ -31,7 +31,8 @@ lib_i32 main(void)
         failed |= vadp->data.compaq_feature_control != feature ||
             video_test_read(vadp, X86_VIDEO_REGISTER_ENVIRONMENT) != 0x0du;
     }
-    video_test_write(vadp, X86_VIDEO_REGISTER_ENVIRONMENT, 0xffu);
+    failed |= x86_video_register_write(vadp, X86_VIDEO_REGISTER_ENVIRONMENT, 0xffu) !=
+        LIB_STATUS_INVALID_ARGUMENT;
     failed |= video_test_read(vadp, X86_VIDEO_REGISTER_ENVIRONMENT) != 0x0du;
     lib_memory_copy(&before, &vadp->data, sizeof(before));
     failed |= x86_video_observe_bus(vadp, &bus) != LIB_STATUS_OK ||

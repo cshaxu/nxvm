@@ -18,9 +18,6 @@ typedef struct test_board_composition_observation {
     x86_core_machine_clock_ratio vadp_clock;
     lib_u32 rtc_ticks_per_second;
     x86_nxvm_board_controller_timing_rules controller_timing;
-    lib_u32 kbc_typematic_initial_ticks;
-    lib_u32 kbc_typematic_repeat_ticks;
-    lib_u32 kbc_command_response_ticks;
     x86_nxvm_board_fdc_drive_bindings drives;
     lib_bool auxiliary_pit_configured;
     lib_bool fdc_configured;
@@ -35,6 +32,9 @@ typedef struct test_board_plan_observation {
     x86_core_machine_retirement_time_contract retirement_time_contract;
     x86_core_machine_l1_compatibility_policy l1_compatibility_policy;
     lib_u8 cpu_80386_cr_mov_ignores_mod;
+    lib_u32 kbc_typematic_initial_ticks;
+    lib_u32 kbc_typematic_repeat_ticks;
+    lib_u32 kbc_command_response_ticks;
     x86_core_machine_time_axis_kind time_axis_kind;
     x86_nxvm_board_controller_timing_rules controller_timing;
 } test_board_plan_observation;

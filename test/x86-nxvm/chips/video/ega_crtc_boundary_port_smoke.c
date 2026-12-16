@@ -8,13 +8,6 @@
 _Static_assert(_CRTC_ADJACENT_INDEX < X86_VIDEO_CRTC_REGISTER_COUNT,
     "adjacent CRTC test index must fit the VADP CRTC register bank");
 
-static void x86_nxvm_test_ega_crtc_write(x86_video *port, lib_u8 index,
-    lib_u8 value)
-{
-    video_test_write(port, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, index);
-    video_test_write(port, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, value);
-}
-
 static lib_u8 x86_nxvm_test_ega_crtc_read(x86_video *port, lib_u8 index)
 {
     lib_u8 value = 0xa5u;
@@ -67,9 +60,9 @@ lib_i32 main(void)
     mode = video_test_read(vadp, X86_VIDEO_REGISTER_MODE);
     color = video_test_read(vadp, X86_VIDEO_REGISTER_COLOR);
     vadp->data.crtc[_CRTC_ADJACENT_INDEX] = 0x5du;
-    x86_nxvm_test_ega_crtc_write(vadp, 0x01u, 0x4fu);
-    x86_nxvm_test_ega_crtc_write(vadp, 0x07u, 0x02u);
-    x86_nxvm_test_ega_crtc_write(vadp, 0x13u, 0x28u);
+    video_test_crtc_write(vadp, 0x01u, 0x4fu);
+    video_test_crtc_write(vadp, 0x07u, 0x02u);
+    video_test_crtc_write(vadp, 0x13u, 0x28u);
 
     failed |= x86_nxvm_test_ega_crtc_read(vadp, 0x13u) != 0xa5u ||
         vadp->data.crtc[0x13u] != 0x28u ||
@@ -80,21 +73,21 @@ lib_i32 main(void)
     failed |= x86_video_capture_snapshot_from(vadp, LIB_NULL, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != X86_VIDEO_KIND_EGA_640X350X16;
 
-    x86_nxvm_test_ega_crtc_write(vadp, 0x07u, 0x00u);
-    x86_nxvm_test_ega_crtc_write(vadp, 0x12u, 0xc7u);
+    video_test_crtc_write(vadp, 0x07u, 0x00u);
+    video_test_crtc_write(vadp, 0x12u, 0xc7u);
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= x86_video_capture_snapshot_from(vadp, LIB_NULL, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != X86_VIDEO_KIND_EGA_640X200X16 ||
         snapshot.pixel_width != 640u || snapshot.pixel_height != 200u;
 
-    x86_nxvm_test_ega_crtc_write(vadp, 0x01u, 0x27u);
-    x86_nxvm_test_ega_crtc_write(vadp, 0x13u, 0x14u);
+    video_test_crtc_write(vadp, 0x01u, 0x27u);
+    video_test_crtc_write(vadp, 0x13u, 0x14u);
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
     failed |= x86_video_capture_snapshot_from(vadp, LIB_NULL, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != X86_VIDEO_KIND_EGA_320X200X16;
 
     for (index = 0u; index <= X86_VIDEO_CRTC_EGA_LAST; ++index) {
-        x86_nxvm_test_ega_crtc_write(vadp, index, 0xffu);
+        video_test_crtc_write(vadp, index, 0xffu);
         failed |= vadp->data.crtc[index] != masks[index] ||
             x86_nxvm_test_ega_crtc_read(vadp, index) !=
             (index >= 0x0cu && index <= 0x0fu ? masks[index] : 0xa5u);

@@ -46,7 +46,7 @@ lib_bool x86_nxvm_board_dma_request(void *owner)
 {
     const x86_nxvm_board_state *board = owner;
     if (board == LIB_NULL) return LIB_FALSE;
-    return x86_nxvm_board_dma_has_pending_request(board->shared_dma) ? LIB_TRUE : LIB_FALSE;
+    return x86_nxvm_board_dma_has_pending_request(board->shared_dma);
 }
 
 void x86_nxvm_board_dma_advance(void *owner, lib_u64 dma_ticks)
@@ -68,7 +68,7 @@ void x86_nxvm_board_before_internal_advance(void *owner,
     board->pit_advanced_through_tick = LIB_UINT64_MAX;
     primary_ticks = x86_core_machine_clock_domain_advance(&board->pit_clock,
         source_ticks);
-    auxiliary_ticks = board->auxiliary_pit_configured ?
+    auxiliary_ticks = board->auxiliary_pit != LIB_NULL ?
         x86_core_machine_clock_domain_advance(&board->auxiliary_pit_clock,
             source_ticks) : 0u;
     if (primary_ticks != 0u) x86_pit_advance(board->shared_pit, primary_ticks);

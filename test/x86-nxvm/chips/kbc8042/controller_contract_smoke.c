@@ -1,6 +1,6 @@
 #include "x86-nxvm/chips/kbc8042/kbc8042_interface.h"
 #include "x86-nxvm/chips/kbc8042/controller.h"
-#include "x86-nxvm/chips/keyboard/keyboard_interface.h"
+#include "../support/keyboard.h"
 #include "x86-nxvm/chips/ps2mouse/ps2mouse_interface.h"
 
 typedef struct controller_fixture {
@@ -605,13 +605,6 @@ static lib_bool command_personalities(controller_fixture *f)
         }
     }
     return failed;
-}
-
-static lib_bool repeat_due_in(const x86_keyboard *keyboard, lib_u32 ticks)
-{
-    const x86_keyboard_signals signals = x86_keyboard_get_signals(keyboard);
-
-    return signals.repeat_bytes != 0u && signals.repeat_ticks == ticks;
 }
 
 static lib_bool native_repeat_transport(controller_fixture *f)

@@ -47,7 +47,6 @@
 #define X86_NXVM_BOARD_VADP_PORT_COMPAQ_DISPLAY_TYPE 0x0bc6u
 #define X86_NXVM_BOARD_VADP_PORT_COMPAQ_INITIAL_MODE 0x0fc6u
 
-
 typedef struct x86_core_machine x86_core_machine;
 typedef struct x86_nxvm_board_display_config x86_nxvm_board_display_config;
 
@@ -59,7 +58,5 @@ struct t_vadp {
 };
 
 lib_status x86_nxvm_board_vadp_initialize(t_vadp *adapter, x86_core_machine *machine);
-lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
-    const x86_nxvm_board_display_config *config);
 void x86_nxvm_board_vadp_finalize(t_vadp *adapter);
 #endif

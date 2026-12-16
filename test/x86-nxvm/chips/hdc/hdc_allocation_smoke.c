@@ -1,27 +1,8 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/test.h"
+#include "../support/allocation.h"
 #include "x86-nxvm/chips/hdc/hdc_interface.h"
 
-static lib_bool fail_allocation;
-static lib_u32 attempts, live_allocations, signals;
-
-static void *allocate(lib_size count, lib_size size)
-{
-    ++attempts;
-    if (fail_allocation) return LIB_NULL;
-    void *memory = lib_allocate_zero(count, size);
-    if (memory != LIB_NULL) ++live_allocations;
-    return memory;
-}
-
-static void release(void *memory)
-{
-    if (memory != LIB_NULL) {
-        lib_test_assert(live_allocations != 0u);
-        --live_allocations;
-    }
-    lib_release(memory);
-}
+static lib_u32 signals;
 
 static void signal_level(void *context, lib_bool asserted)
 {
@@ -31,8 +12,8 @@ static void signal_level(void *context, lib_bool asserted)
 }
 
 /* Owner-local fault injection; no allocator API is added to the chip. */
-#define lib_allocate_zero allocate
-#define lib_release release
+#define lib_allocate_zero chip_test_allocate
+#define lib_release chip_test_release
 #include "x86-nxvm/chips/hdc/hdc.c"
 #undef lib_allocate_zero
 #undef lib_release
