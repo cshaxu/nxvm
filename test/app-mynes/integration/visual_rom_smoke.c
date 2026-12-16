@@ -1,8 +1,7 @@
 #include "lib/kvm-console/frame_interface.h"
-#include <assert.h>
+#include "lib/types/test.h"
 
-#include "machine/driver.h"
-#include "core/machine.h"
+#include "video_rom_fixture.h"
 #include "lib/storage/file_interface.h"
 
 static kvm_console_text_frame console_frame;
@@ -63,16 +62,10 @@ static void write_fixture(void)
     bytes[4] = 1u;
     lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
-}
-
-static void run_frame(machine_driver *driver)
-{
-    lib_u32 index;
-    for (index = 0u; index < 64u; ++index) assert(machine_driver_run(driver));
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static lib_u32 pixel_rgb(const kvm_window_frame_storage *frame, lib_u32 pixel)
@@ -86,23 +79,23 @@ static void prove_window(void)
     static kvm_window_frame_storage frame;
     kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = 1u };
 
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     run_frame(driver);
-    assert(!driver->machine->trap.trap_valid);
-    assert(driver->machine->ppu.palette[1] == 0x21u);
-    assert(driver->machine->cartridge->chr[0] == 0xffu);
-    assert(driver->machine->ppu.mask == 0x0au);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
-    assert(frame_produced && frame.frame.graphics);
-    assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u);
-    assert(pixel_rgb(&frame, 9u) == COLOR_IDLE);
+    lib_test_assert(!driver->machine->trap.trap_valid);
+    lib_test_assert(driver->machine->ppu.palette[1] == 0x21u);
+    lib_test_assert(driver->machine->cartridge->chr[0] == 0xffu);
+    lib_test_assert(driver->machine->ppu.mask == 0x0au);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(frame_produced && frame.frame.graphics);
+    lib_test_assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u);
+    lib_test_assert(pixel_rgb(&frame, 9u) == COLOR_IDLE);
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     run_frame(driver);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
-    assert(pixel_rgb(&frame, 9u) == COLOR_A);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(pixel_rgb(&frame, 9u) == COLOR_A);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
 }
 
 static void prove_console(void)
@@ -112,22 +105,22 @@ static void prove_console(void)
     kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = 2u };
     kvm_text_cell idle;
 
-    assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
         LIB_STATUS_OK);
-    assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     run_frame(driver);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
-    assert(frame_produced && !frame.frame.graphics);
-    assert(frame.data.text->base.text_columns == 80u && frame.data.text->base.text_rows == 25u);
-    assert(frame.data.text->base.cells[0].glyph_index == ' ');
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(frame_produced && !frame.frame.graphics);
+    lib_test_assert(frame.data.text->base.text_columns == 80u && frame.data.text->base.text_rows == 25u);
+    lib_test_assert(frame.data.text->base.cells[0].glyph_index == ' ');
     idle = frame.data.text->base.cells[7];
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     run_frame(driver);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
-    assert(frame.data.text->base.cells[7].glyph_index != idle.glyph_index ||
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(frame.data.text->base.cells[7].glyph_index != idle.glyph_index ||
         frame.data.text->base.cells[7].foreground != idle.foreground);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
 }
 
 int main(void)

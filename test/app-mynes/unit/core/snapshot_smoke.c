@@ -1,5 +1,4 @@
-#include <assert.h>
-#include <stddef.h>
+#include "lib/types/test.h"
 
 #include "core/machine.h"
 #include "core/snapshot_interface.h"
@@ -30,7 +29,7 @@ static lib_status get(void *opaque, lib_u8 *bytes, lib_size count)
 static void capture(core_machine *machine, snapshot_bytes *snapshot)
 {
     snapshot->size = snapshot->cursor = 0u;
-    assert(core_snapshot_write(machine, put, snapshot) == LIB_STATUS_OK);
+    lib_test_assert(core_snapshot_write(machine, put, snapshot) == LIB_STATUS_OK);
 }
 
 static void fixture(lib_u8 *rom)
@@ -48,32 +47,32 @@ static void reject_unchanged(core_machine *machine, snapshot_bytes *bad)
     static snapshot_bytes before, after;
     capture(machine, &before);
     bad->cursor = 0u;
-    assert(core_snapshot_read(machine, get, bad) != LIB_STATUS_OK);
+    lib_test_assert(core_snapshot_read(machine, get, bad) != LIB_STATUS_OK);
     capture(machine, &after);
-    assert(before.size == after.size);
-    assert(lib_memory_compare(before.bytes, after.bytes, before.size) == 0);
+    lib_test_assert(before.size == after.size);
+    lib_test_assert(lib_memory_compare(before.bytes, after.bytes, before.size) == 0);
 }
 
 static void invalid_fields(core_machine *source, core_machine *target)
 {
     static snapshot_bytes bad;
     static const struct { lib_size offset; lib_u8 value; } cases[] = {
-        {offsetof(core_machine, ppu.next_secondary_oam_count), 32u},
-        {offsetof(core_machine, ppu.secondary_oam_count), 9u},
-        {offsetof(core_machine, ppu.next_sprite_count), 9u},
-        {offsetof(core_machine, ppu.selected_sprite_count), 9u},
-        {offsetof(core_machine, ppu.next_secondary_oam_count), 1u},
-        {offsetof(core_machine, ppu.fine_x), 255u},
-        {offsetof(core_machine, ppu.sprite_evaluation_byte), 4u},
-        {offsetof(core_machine, apu.pulse_phase[0]), 8u},
-        {offsetof(core_machine, apu.triangle_phase), 32u},
-        {offsetof(core_machine, apu.dmc_bits), 9u},
-        {offsetof(core_machine, apu.frame_mode), 2u},
-        {offsetof(core_machine, apu.dmc_output), 128u},
-        {offsetof(core_machine, controller.index), 9u},
-        {offsetof(core_machine, dma_phase), 4u},
-        {offsetof(core_machine, dmc_dma_phase), 5u},
-        {offsetof(core_machine, interrupt_phase), 3u}
+        {lib_offsetof(core_machine, ppu.next_secondary_oam_count), 32u},
+        {lib_offsetof(core_machine, ppu.secondary_oam_count), 9u},
+        {lib_offsetof(core_machine, ppu.next_sprite_count), 9u},
+        {lib_offsetof(core_machine, ppu.selected_sprite_count), 9u},
+        {lib_offsetof(core_machine, ppu.next_secondary_oam_count), 1u},
+        {lib_offsetof(core_machine, ppu.fine_x), 255u},
+        {lib_offsetof(core_machine, ppu.sprite_evaluation_byte), 4u},
+        {lib_offsetof(core_machine, apu.pulse_phase[0]), 8u},
+        {lib_offsetof(core_machine, apu.triangle_phase), 32u},
+        {lib_offsetof(core_machine, apu.dmc_bits), 9u},
+        {lib_offsetof(core_machine, apu.frame_mode), 2u},
+        {lib_offsetof(core_machine, apu.dmc_output), 128u},
+        {lib_offsetof(core_machine, controller.index), 9u},
+        {lib_offsetof(core_machine, dma_phase), 4u},
+        {lib_offsetof(core_machine, dmc_dma_phase), 5u},
+        {lib_offsetof(core_machine, interrupt_phase), 3u}
     };
     lib_size index;
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
@@ -107,28 +106,28 @@ static void mapper_restore(void)
     for (lib_u8 variant = 0u; variant < 2u; ++variant) {
         lib_size size = 16u + 3u * 16384u + (variant == 0u ? 3u * 8192u : 0u);
         rom[5] = variant == 0u ? 3u : 0u;
-        assert(core_machine_create(&source, rom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
-        assert(core_machine_create(&target, rom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
+        lib_test_assert(core_machine_create(&source, rom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
+        lib_test_assert(core_machine_create(&target, rom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
         if (source->cartridge->chr_ram)
             for (lib_size index = 0u; index < source->cartridge->chr_bytes; ++index)
                 source->cartridge->chr[index] = (lib_u8)(index >> 10u);
         for (lib_u8 index = 0u; index < 8u; ++index) {
-            assert(core_cartridge_cpu_write(source->cartridge, 0x8000u, (lib_u8)(0xc0u | index)));
-            assert(core_cartridge_cpu_write(source->cartridge, 0x8001u, (lib_u8)(255u - index)));
+            lib_test_assert(core_cartridge_cpu_write(source->cartridge, 0x8000u, (lib_u8)(0xc0u | index)));
+            lib_test_assert(core_cartridge_cpu_write(source->cartridge, 0x8001u, (lib_u8)(255u - index)));
         }
         capture(source, &saved);
-        assert(core_snapshot_read(target, get, &saved) == LIB_STATUS_OK);
+        lib_test_assert(core_snapshot_read(target, get, &saved) == LIB_STATUS_OK);
         for (lib_u32 address = 0x8000u; address <= 0xffffu; ++address)
-            assert(core_cartridge_cpu_read(source->cartridge, (lib_u16)address) ==
+            lib_test_assert(core_cartridge_cpu_read(source->cartridge, (lib_u16)address) ==
                 core_cartridge_cpu_read(target->cartridge, (lib_u16)address));
         for (lib_u16 address = 0u; address < 0x2000u; ++address)
-            assert(core_cartridge_ppu_read(source->cartridge, address) ==
+            lib_test_assert(core_cartridge_ppu_read(source->cartridge, address) ==
                 core_cartridge_ppu_read(target->cartridge, address));
         capture(target, &after);
-        assert(saved.size == after.size && lib_memory_compare(saved.bytes, after.bytes, saved.size) == 0);
-        assert(core_machine_reset(target, CORE_RESET_WARM) == LIB_STATUS_OK);
+        lib_test_assert(saved.size == after.size && lib_memory_compare(saved.bytes, after.bytes, saved.size) == 0);
+        lib_test_assert(core_machine_reset(target, CORE_RESET_WARM) == LIB_STATUS_OK);
         for (lib_u32 address = 0x8000u; address <= 0xffffu; ++address)
-            assert(core_cartridge_cpu_read(source->cartridge, (lib_u16)address) ==
+            lib_test_assert(core_cartridge_cpu_read(source->cartridge, (lib_u16)address) ==
                 core_cartridge_cpu_read(target->cartridge, (lib_u16)address));
         core_machine_destroy(target); core_machine_destroy(source);
     }
@@ -142,11 +141,11 @@ static void mapper_restore(void)
         lib_memory_set(cnrom, 0, 16u);
         cnrom[0] = 'N'; cnrom[1] = 'E'; cnrom[2] = 'S'; cnrom[3] = 0x1au;
         cnrom[4] = 2u; cnrom[5] = banks; cnrom[6] = 0x30u;
-        assert(core_machine_create(&source, cnrom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
-        assert(core_machine_create(&target, cnrom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
-        assert(core_cartridge_cpu_write(source->cartridge, 0x8000u, banks - 1u));
+        lib_test_assert(core_machine_create(&source, cnrom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
+        lib_test_assert(core_machine_create(&target, cnrom, size, &(core_machine_options){0}) == LIB_STATUS_OK);
+        lib_test_assert(core_cartridge_cpu_write(source->cartridge, 0x8000u, banks - 1u));
         capture(source, &saved);
-        assert(core_snapshot_read(target, get, &saved) == LIB_STATUS_OK);
+        lib_test_assert(core_snapshot_read(target, get, &saved) == LIB_STATUS_OK);
         capture(target, &before);
         for (lib_u32 value = banks; value <= 255u; ++value) {
             source->cartridge->cnrom_chr_bank = (lib_u8)value;
@@ -154,7 +153,7 @@ static void mapper_restore(void)
             reject_unchanged(target, &saved);
         }
         capture(target, &after);
-        assert(before.size == after.size && lib_memory_compare(before.bytes, after.bytes, before.size) == 0);
+        lib_test_assert(before.size == after.size && lib_memory_compare(before.bytes, after.bytes, before.size) == 0);
         core_machine_destroy(target); core_machine_destroy(source);
     }
 }
@@ -166,15 +165,15 @@ int main(void)
     static snapshot_bytes saved, continued, replayed;
     core_run_result run;
     fixture(rom);
-    assert(core_machine_create(&machine, rom, sizeof(rom),
+    lib_test_assert(core_machine_create(&machine, rom, sizeof(rom),
         &(core_machine_options){0}) == LIB_STATUS_OK);
-    assert(core_machine_create(&other, rom, sizeof(rom),
+    lib_test_assert(core_machine_create(&other, rom, sizeof(rom),
         &(core_machine_options){0}) == LIB_STATUS_OK);
 
     invalid_fields(machine, other);
-    assert(core_machine_run(machine, 10u, 100u, &run) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 10u, 100u, &run) == LIB_STATUS_OK);
     capture(machine, &saved);
-    assert(saved.size == 136007u && saved.bytes[4] == 3u &&
+    lib_test_assert(saved.size == 136007u && saved.bytes[4] == 3u &&
         saved.bytes[5] == 0u && saved.bytes[6] == 0u && saved.bytes[7] == 0u);
     saved.bytes[0] = 'X';
     reject_unchanged(other, &saved);
@@ -200,19 +199,19 @@ int main(void)
     machine->ppu.sprite_evaluation_byte = 3u;
     capture(machine, &saved);
     other->ppu.sprite_evaluation_byte = 1u;
-    assert(core_snapshot_read(other, get, &saved) == LIB_STATUS_OK);
-    assert(other->ppu.sprite_evaluation_byte == 3u);
-    assert(core_machine_run(machine, 200u, 2000u, &run) == LIB_STATUS_OK);
-    assert(core_machine_run(other, 200u, 2000u, &run) == LIB_STATUS_OK);
+    lib_test_assert(core_snapshot_read(other, get, &saved) == LIB_STATUS_OK);
+    lib_test_assert(other->ppu.sprite_evaluation_byte == 3u);
+    lib_test_assert(core_machine_run(machine, 200u, 2000u, &run) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(other, 200u, 2000u, &run) == LIB_STATUS_OK);
     capture(machine, &continued);
     capture(other, &replayed);
-    assert(continued.size == replayed.size);
-    assert(lib_memory_compare(continued.bytes, replayed.bytes, continued.size) == 0);
+    lib_test_assert(continued.size == replayed.size);
+    lib_test_assert(lib_memory_compare(continued.bytes, replayed.bytes, continued.size) == 0);
 
     core_machine_destroy(other);
     fixture(other_rom);
     other_rom[17] = 0xeau;
-    assert(core_machine_create(&other, other_rom, sizeof(other_rom),
+    lib_test_assert(core_machine_create(&other, other_rom, sizeof(other_rom),
         &(core_machine_options){0}) == LIB_STATUS_OK);
     reject_unchanged(other, &saved);
     core_machine_destroy(other);

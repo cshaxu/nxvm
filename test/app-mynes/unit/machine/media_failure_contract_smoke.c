@@ -1,8 +1,8 @@
 #include "lib/kvm-console/frame_interface.h"
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "machine/driver.h"
-#include "core/machine.h"
+#include "../core/machine_fixture.h"
 #include "machine/debug_interface.h"
 #include "lib/kvm-window/frame_interface.h"
 #include "lib/storage/file_interface.h"
@@ -17,10 +17,10 @@ static void write_fixture(void)
 {
     lib_storage_file_writer *writer = LIB_NULL;
 
-    assert(lib_storage_file_writer_open("fixture.nes", LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open("fixture.nes", LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, fixture, fixture_size) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, fixture, fixture_size) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void make_fixture(void)
@@ -68,23 +68,24 @@ int main(void)
 {
     machine_driver *driver = LIB_NULL;
     core_machine *accepted;
+    core_observation observation;
+    core_machine_battery cartridge;
     lib_size index;
     static kvm_window_frame_storage frame;
 
     make_fixture();
     write_fixture();
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
-    assert(accepted != LIB_NULL);
+    lib_test_assert(accepted != LIB_NULL);
     {
         kvm_input_event input = { .type = KVM_EVENT_KEY };
         input.source_identity = 101u;
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert(core_controller_read(&driver->machine->controller) == 1u);
+        test_core_latch_buttons(driver->machine);
+        lib_test_assert(test_core_read_button(driver->machine) == 1u);
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
         /* Both physical modifier sides and scan-less virtual/RDP keys map
@@ -97,12 +98,11 @@ int main(void)
         machine_driver_deliver_input(driver, &input);
         input.data.key.scan_code = 0x2au; input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        assert((driver->machine->controller.live & 0x04u) != 0u);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x04u) != 0u);
         input.data.key.scan_code = 0x36u;
         machine_driver_deliver_input(driver, &input);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert((driver->machine->controller.live & 0x04u) == 0u);
+        test_core_latch_buttons(driver->machine);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x04u) == 0u);
         input.data.key.key = BASE_KEY_CONTROL; input.data.key.scan_code = 0x1du;
         input.data.key.flags = 0u; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
@@ -110,12 +110,11 @@ int main(void)
         machine_driver_deliver_input(driver, &input);
         input.data.key.flags = 0u; input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        assert((driver->machine->controller.live & 0x02u) != 0u);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x02u) != 0u);
         input.data.key.flags = BASE_KEY_FLAG_EXTENDED;
         machine_driver_deliver_input(driver, &input);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert((driver->machine->controller.live & 0x02u) == 0u);
+        test_core_latch_buttons(driver->machine);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x02u) == 0u);
         input.data.key.key = BASE_KEY_ALT; input.data.key.scan_code = 0x38u;
         input.data.key.flags = 0u; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
@@ -123,36 +122,32 @@ int main(void)
         machine_driver_deliver_input(driver, &input);
         input.data.key.flags = 0u; input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        assert((driver->machine->controller.live & 0x01u) != 0u);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x01u) != 0u);
         input.data.key.flags = BASE_KEY_FLAG_EXTENDED;
         machine_driver_deliver_input(driver, &input);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert((driver->machine->controller.live & 0x01u) == 0u);
+        test_core_latch_buttons(driver->machine);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x01u) == 0u);
         input.data.key.key = BASE_KEY_ALT; input.data.key.scan_code = 0u;
         input.data.key.flags = 0u; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        assert((driver->machine->controller.live & 0x01u) != 0u);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x01u) != 0u);
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert((driver->machine->controller.live & 0x01u) == 0u);
+        test_core_latch_buttons(driver->machine);
+        lib_test_assert((test_core_live_buttons(driver->machine) & 0x01u) == 0u);
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         input.source_identity = 202u;
         machine_driver_deliver_input(driver, &input);
         input.source_identity = 101u;
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert(core_controller_read(&driver->machine->controller) == 1u);
+        test_core_latch_buttons(driver->machine);
+        lib_test_assert(test_core_read_button(driver->machine) == 1u);
         input.type = KVM_EVENT_SOURCE_RETIRED;
         input.source_identity = 202u;
         machine_driver_deliver_input(driver, &input);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert(core_controller_read(&driver->machine->controller) == 0u);
+        test_core_latch_buttons(driver->machine);
+        lib_test_assert(test_core_read_button(driver->machine) == 0u);
         {
             static const struct { lib_u32 scalar; lib_u8 button; } text_map[] = {
                 { '\r', 0x08u }, { '\n', 0x08u }, { 'w', 0x10u },
@@ -164,14 +159,10 @@ int main(void)
                 text_index < sizeof(text_map) / sizeof(text_map[0]); ++text_index) {
                 input.data.text.scalar = text_map[text_index].scalar;
                 machine_driver_deliver_input(driver, &input);
-                assert(driver->machine->controller.live == text_map[text_index].button);
-                core_controller_write_strobe(&driver->machine->controller, 1u);
-                core_controller_write_strobe(&driver->machine->controller, 0u);
-                assert(driver->machine->controller.captured == text_map[text_index].button);
-                assert(driver->machine->controller.live == 0u);
-                core_controller_write_strobe(&driver->machine->controller, 1u);
-                core_controller_write_strobe(&driver->machine->controller, 0u);
-                assert(driver->machine->controller.captured == 0u);
+                lib_test_assert(test_core_live_buttons(driver->machine) == text_map[text_index].button);
+                lib_test_assert(test_core_latch_buttons(driver->machine) == text_map[text_index].button);
+                lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
+                lib_test_assert(test_core_latch_buttons(driver->machine) == 0u);
             }
         }
         {
@@ -190,9 +181,8 @@ int main(void)
             /* The modifier-side coverage above deliberately left short makes
              * pending; model the guest's next ordinary controller latch
              * before testing each independent input. */
-            core_controller_write_strobe(&driver->machine->controller, 1u);
-            core_controller_write_strobe(&driver->machine->controller, 0u);
-            assert(driver->machine->controller.live == 0u);
+            test_core_latch_buttons(driver->machine);
+            lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
             input = (kvm_input_event) { .type = KVM_EVENT_KEY, .source_identity = 404u };
             for (lib_u32 key_index = 0u;
                 key_index < sizeof(physical_map) / sizeof(physical_map[0]); ++key_index) {
@@ -203,11 +193,9 @@ int main(void)
                 machine_driver_deliver_input(driver, &input);
                 input.data.key.pressed = 0u;
                 machine_driver_deliver_input(driver, &input);
-                assert(driver->machine->controller.live == physical_map[key_index].button);
-                core_controller_write_strobe(&driver->machine->controller, 1u);
-                core_controller_write_strobe(&driver->machine->controller, 0u);
-                assert(driver->machine->controller.captured == physical_map[key_index].button);
-                assert(driver->machine->controller.live == 0u);
+                lib_test_assert(test_core_live_buttons(driver->machine) == physical_map[key_index].button);
+                lib_test_assert(test_core_latch_buttons(driver->machine) == physical_map[key_index].button);
+                lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
             }
             input.type = KVM_EVENT_SOURCE_RETIRED;
             machine_driver_deliver_input(driver, &input);
@@ -219,109 +207,108 @@ int main(void)
         input.source_identity = 202u;
         input.data.key.key = 'S'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        assert(driver->machine->controller.live == 0x30u);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert(driver->machine->controller.captured == 0x30u);
-        assert(driver->machine->controller.live == 0u);
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0x30u);
+        lib_test_assert(test_core_latch_buttons(driver->machine) == 0x30u);
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        assert(driver->machine->controller.live == 0x10u);
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0x10u);
         input.source_identity = 101u;
         input.data.key.key = 'A'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
         input.source_identity = 202u;
         input.data.key.key = 'D'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        assert(driver->machine->controller.live == 0xd0u);
-        core_controller_write_strobe(&driver->machine->controller, 1u);
-        core_controller_write_strobe(&driver->machine->controller, 0u);
-        assert(driver->machine->controller.captured == 0xd0u);
-        assert(driver->machine->controller.live == 0x10u);
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0xd0u);
+        lib_test_assert(test_core_latch_buttons(driver->machine) == 0xd0u);
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0x10u);
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        assert(driver->machine->controller.live == 0x50u);
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0x50u);
         input.source_identity = 303u;
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        assert(driver->machine->controller.live == 0x50u);
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0x50u);
         /* A pause/stop sink requests this reset.  The first resumed run must
          * clear held state before guest code observes it, and queued releases
          * cannot recreate a retired held state. */
         input.source_identity = 101u;
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        assert(driver->machine->controller.live != 0u);
+        lib_test_assert(test_core_live_buttons(driver->machine) != 0u);
         machine_driver_request_input_reset(driver);
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
-        assert(machine_driver_run(driver));
-        assert(driver->machine->controller.live == 0u);
+        lib_test_assert(machine_driver_run(driver));
+        lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
     }
     for (index = 0u; index < 64u; ++index)
-        assert(machine_driver_run(driver));
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
-    assert(frame_produced && frame.frame.graphics != LIB_NULL);
-    assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u &&
+        lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(frame_produced && frame.frame.graphics != LIB_NULL);
+    lib_test_assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u &&
         frame.data.graphics->stride == 256u);
-    assert(frame.data.graphics->pixels[0] == 0x666666u &&
+    lib_test_assert(frame.data.graphics->pixels[0] == 0x666666u &&
         frame.data.graphics->pixels[256u * 239u + 255u] == 0x666666u);
-    assert(frame.data.graphics->pixels[0] == 0x666666u);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 0u);
-    driver->machine->ppu.completed[0] = 0x1c3u;
-    ++driver->machine->ppu.frame_revision;
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
+    lib_test_assert(frame.data.graphics->pixels[0] == 0x666666u);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 0u);
+    test_core_begin_frame(driver->machine)[0] = 0x1c3u;
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
     /* Palette index 3 with every emphasis bit uses the immutable combined
      * attenuation table: 0x3b00a4 -> 0x21005c. */
-    assert(frame.data.graphics->pixels[0] == 0x21005cu);
+    lib_test_assert(frame.data.graphics->pixels[0] == 0x21005cu);
     {
         lib_u8 request[16] = { MACHINE_DEBUG_VERSION, 0u, MACHINE_DEBUG_OUTPUT_SET, 0u, 8u };
         lib_u8 response[16]; lib_size response_size = 0u;
         request[8] = 1u;
-        assert(machine_driver_debug_execute()(driver, request, sizeof(request), response,
+        lib_test_assert(machine_driver_execute_debug(driver, request, sizeof(request), response,
             sizeof(response), &response_size) == LIB_STATUS_OK && response_size == 12u);
-        assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK &&
+        lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK &&
             frame_produced && frame.frame.graphics == LIB_NULL);
-        assert(frame.data.text->base.cells[0].glyph_index == ' ' &&
+        lib_test_assert(frame.data.text->base.cells[0].glyph_index == ' ' &&
             frame.data.text->base.cells[0].foreground == 0u &&
             frame.data.text->base.cells[7].glyph_index == '-' &&
             frame.data.text->base.cells[7].foreground == 8u &&
             console_frame.characters->primary['-'] == '-' && console_frame.characters->primary[0x80u] == ' ');
         request[8] = 2u;
-        assert(machine_driver_debug_execute()(driver, request, sizeof(request), response,
+        lib_test_assert(machine_driver_execute_debug(driver, request, sizeof(request), response,
             sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);
-        assert(driver->text_output);
+        lib_test_assert(driver->text_output);
         request[8] = 0u;
-        assert(machine_driver_debug_execute()(driver, request, sizeof(request), response,
+        lib_test_assert(machine_driver_execute_debug(driver, request, sizeof(request), response,
             sizeof(response), &response_size) == LIB_STATUS_OK);
     }
-    assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
     for (index = 0u; index < 64u; ++index)
-        assert(machine_driver_run(driver));
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
-    assert(!machine_driver_set_media(driver, "missing.nes", LIB_STORAGE_MEDIUM_READONLY));
-    assert(driver->machine == accepted);
+        lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame_produced == 1u);
+    lib_test_assert(!machine_driver_set_media(driver, "missing.nes", LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(driver->machine == accepted);
     make_uxrom_fixture();
     write_fixture();
-    assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
-    assert(accepted != LIB_NULL && accepted->cartridge->mapper == 2u);
+    lib_test_assert(core_machine_battery_capture(accepted, &cartridge) == LIB_STATUS_OK);
+    lib_test_assert(cartridge.mapper == 2u);
     for (index = 0u; index < 64u; ++index)
-        assert(machine_driver_run(driver));
-    assert(!accepted->trap.trap_valid);
+        lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(core_machine_observe(accepted, &observation) == LIB_STATUS_OK);
+    lib_test_assert(!observation.trap_valid);
     make_cnrom_fixture();
     write_fixture();
-    assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
-    assert(accepted != LIB_NULL && accepted->cartridge->mapper == 3u);
+    lib_test_assert(core_machine_battery_capture(accepted, &cartridge) == LIB_STATUS_OK);
+    lib_test_assert(cartridge.mapper == 3u);
     for (index = 0u; index < 64u; ++index)
-        assert(machine_driver_run(driver));
-    assert(!accepted->trap.trap_valid);
-    assert(!machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_DIRECT));
-    assert(driver->machine == accepted);
-    assert(machine_driver_set_media(driver, LIB_NULL, LIB_STORAGE_MEDIUM_READONLY));
-    assert(driver->machine == LIB_NULL);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+        lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(core_machine_observe(accepted, &observation) == LIB_STATUS_OK);
+    lib_test_assert(!observation.trap_valid);
+    lib_test_assert(!machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_DIRECT));
+    lib_test_assert(driver->machine == accepted);
+    lib_test_assert(machine_driver_set_media(driver, LIB_NULL, LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(driver->machine == LIB_NULL);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

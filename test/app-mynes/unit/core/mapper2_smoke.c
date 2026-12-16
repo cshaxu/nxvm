@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/bus.h"
 #include "core/machine.h"
@@ -21,13 +21,13 @@ static lib_u8 bus_read(core_machine *machine, lib_u16 address)
 {
     lib_u8 value;
 
-    assert(core_bus_read(machine, address, &value) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_read(machine, address, &value) == LIB_STATUS_OK);
     return value;
 }
 
 static void bus_write(core_machine *machine, lib_u16 address, lib_u8 value)
 {
-    assert(core_bus_write(machine, address, value) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_write(machine, address, value) == LIB_STATUS_OK);
 }
 
 int main(void)
@@ -37,39 +37,39 @@ int main(void)
     core_machine_options options = { 0 };
 
     make_image(image, LIB_FALSE);
-    assert(core_machine_create(&machine, image, sizeof(image), &options) ==
+    lib_test_assert(core_machine_create(&machine, image, sizeof(image), &options) ==
         LIB_STATUS_OK);
-    assert(machine->cartridge->mapper == 2u &&
+    lib_test_assert(machine->cartridge->mapper == 2u &&
         machine->cartridge->chr_ram == LIB_TRUE);
-    assert(bus_read(machine, 0x8000u) == 0u);
-    assert(bus_read(machine, 0xc000u) == 7u);
+    lib_test_assert(bus_read(machine, 0x8000u) == 0u);
+    lib_test_assert(bus_read(machine, 0xc000u) == 7u);
     bus_write(machine, 0xc000u, 5u);
-    assert(bus_read(machine, 0x8000u) == 5u);
-    assert(bus_read(machine, 0xc000u) == 7u);
+    lib_test_assert(bus_read(machine, 0x8000u) == 5u);
+    lib_test_assert(bus_read(machine, 0xc000u) == 7u);
     /* The currently mapped bank 5 drives the bus at $8000, so writing 7
      * produces the hardware AND result 5 rather than selecting bank 7. */
     bus_write(machine, 0x8000u, 7u);
-    assert(bus_read(machine, 0x8000u) == 5u);
+    lib_test_assert(bus_read(machine, 0x8000u) == 5u);
     bus_write(machine, 0xc000u, 0xffu);
-    assert(bus_read(machine, 0x8000u) == 7u);
+    lib_test_assert(bus_read(machine, 0x8000u) == 7u);
     bus_write(machine, 0x7fffu, 0u);
-    assert(bus_read(machine, 0x8000u) == 7u);
-    assert(core_cartridge_ppu_write(machine->cartridge, 0u, 0x5au));
-    assert(core_cartridge_ppu_write(machine->cartridge, 0x1fffu, 0xa5u));
-    assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 0x5au);
-    assert(core_cartridge_ppu_read(machine->cartridge, 0x1fffu) == 0xa5u);
-    assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
+    lib_test_assert(bus_read(machine, 0x8000u) == 7u);
+    lib_test_assert(core_cartridge_ppu_write(machine->cartridge, 0u, 0x5au));
+    lib_test_assert(core_cartridge_ppu_write(machine->cartridge, 0x1fffu, 0xa5u));
+    lib_test_assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 0x5au);
+    lib_test_assert(core_cartridge_ppu_read(machine->cartridge, 0x1fffu) == 0xa5u);
+    lib_test_assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
         core_cartridge_ciram_address(machine->cartridge, 0x2400u));
     core_machine_destroy(machine);
 
     make_image(image, LIB_TRUE);
-    assert(core_machine_create(&machine, image, sizeof(image), &options) ==
+    lib_test_assert(core_machine_create(&machine, image, sizeof(image), &options) ==
         LIB_STATUS_OK);
     bus_write(machine, 0xc000u, 3u);
-    assert(bus_read(machine, 0x8000u) == 3u);
-    assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
+    lib_test_assert(bus_read(machine, 0x8000u) == 3u);
+    lib_test_assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
         core_cartridge_ciram_address(machine->cartridge, 0x2800u));
-    assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) !=
+    lib_test_assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) !=
         core_cartridge_ciram_address(machine->cartridge, 0x2400u));
     core_machine_destroy(machine);
     return 0;

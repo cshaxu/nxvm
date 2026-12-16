@@ -10,7 +10,6 @@
 
 static void machine_driver_clear_staged_audio(machine_driver *driver)
 {
-    if (driver == LIB_NULL) return;
     driver->audio_staging_read = 0u;
     driver->audio_staging_write = 0u;
     driver->audio_staging_count = 0u;
@@ -21,27 +20,10 @@ static void machine_driver_clear_staged_audio(machine_driver *driver)
  * worker attachment would make first reset depend on the host endpoint. */
 static void machine_driver_clear_submitted_audio(machine_driver *driver)
 {
-    if (driver == LIB_NULL) return;
     machine_driver_clear_staged_audio(driver);
     if (driver->audio != LIB_NULL && driver->audio_needs_clear != LIB_FALSE &&
         lib_audio_pcm_stream_clear(driver->audio) == LIB_STATUS_OK)
         driver->audio_needs_clear = LIB_FALSE;
-}
-
-static lib_status machine_driver_snapshot_write(void *opaque, const lib_u8 *bytes,
-    lib_size byte_count)
-{
-    const emulator_machine_state_writer *writer = opaque;
-    return writer == LIB_NULL || writer->write == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        writer->write(writer->context, bytes, byte_count);
-}
-
-static lib_status machine_driver_snapshot_read(void *opaque, lib_u8 *bytes,
-    lib_size byte_count)
-{
-    const emulator_machine_state_reader *reader = opaque;
-    return reader == LIB_NULL || reader->read == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        reader->read(reader->context, bytes, byte_count);
 }
 
 static void machine_driver_capture_audio(machine_driver *driver)
@@ -49,7 +31,6 @@ static void machine_driver_capture_audio(machine_driver *driver)
     lib_u16 capacity;
     lib_u16 captured;
 
-    if (driver == LIB_NULL || driver->machine == LIB_NULL) return;
     while (driver->audio_staging_count < MACHINE_DRIVER_AUDIO_STAGING_CAPACITY) {
         capacity = (lib_u16)(MACHINE_DRIVER_AUDIO_STAGING_CAPACITY -
             driver->audio_staging_count);
@@ -83,12 +64,7 @@ static void machine_driver_pace(machine_driver *driver)
     lib_u64 now;
     lib_u64 elapsed;
     lib_u64 due;
-    if (!driver->pacing_ready || driver->machine == LIB_NULL) return;
-    /* A Common wake requests prompt callback service; it must not grant the
-     * guest extra elapsed time.  The bounded wait below already services it
-     * within five milliseconds. */
-    (void)lib_atomic_i32_exchange_explicit(&driver->wake_requested, 0,
-        LIB_MEMORY_ORDER_SEQ_CST);
+    if (!driver->pacing_ready) return;
     if (core_machine_observe(driver->machine, &observation) != LIB_STATUS_OK) return;
     elapsed = (observation.cycles - driver->pacing_origin_cycles) * 1000u /
         MACHINE_DRIVER_CPU_HZ;
@@ -116,13 +92,12 @@ static void machine_driver_drain_audio(machine_driver *driver)
     lib_u32 queued;
     lib_u32 writable;
     lib_i16 pcm[LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION];
+    lib_status status;
     lib_u32 accepted;
     lib_u32 index;
 
-    if (driver->audio == LIB_NULL || driver->machine == LIB_NULL) return;
+    if (driver->audio == LIB_NULL) return;
     machine_driver_capture_audio(driver);
-    if (driver->audio_staging_count < MACHINE_DRIVER_AUDIO_PLAY_BLOCK)
-        return;
     while (driver->audio_staging_count >= MACHINE_DRIVER_AUDIO_PLAY_BLOCK) {
         if (lib_audio_pcm_stream_query(driver->audio, &queued, &writable) != LIB_STATUS_OK ||
             writable < MACHINE_DRIVER_AUDIO_PLAY_BLOCK) return;
@@ -133,14 +108,13 @@ static void machine_driver_drain_audio(machine_driver *driver)
             else if (mixed < -32768) pcm[index] = -32768;
             else pcm[index] = (lib_i16)mixed;
         }
-        if (lib_audio_pcm_stream_enqueue(driver->audio, pcm, MACHINE_DRIVER_AUDIO_PLAY_BLOCK,
-                &accepted) != LIB_STATUS_OK || accepted > MACHINE_DRIVER_AUDIO_PLAY_BLOCK)
-            return;
+        status = lib_audio_pcm_stream_enqueue(driver->audio, pcm,
+            MACHINE_DRIVER_AUDIO_PLAY_BLOCK, &accepted);
         if (accepted != 0u) driver->audio_needs_clear = LIB_TRUE;
         driver->audio_staging_read = (lib_u16)((driver->audio_staging_read + accepted) %
             MACHINE_DRIVER_AUDIO_STAGING_CAPACITY);
         driver->audio_staging_count = (lib_u16)(driver->audio_staging_count - accepted);
-        if (accepted != MACHINE_DRIVER_AUDIO_PLAY_BLOCK) return;
+        if (status != LIB_STATUS_OK || accepted != MACHINE_DRIVER_AUDIO_PLAY_BLOCK) return;
     }
 }
 
@@ -249,19 +223,6 @@ static lib_u8 machine_driver_binding_for_key(const kvm_input_event *event)
     return 0xffu;
 }
 
-static lib_u8 machine_driver_button_for_binding(lib_u8 binding)
-{
-    if (binding <= MACHINE_DRIVER_BINDING_A_ALT_VIRTUAL) return 0u;
-    if (binding <= MACHINE_DRIVER_BINDING_B_CONTROL_VIRTUAL) return 1u;
-    if (binding <= MACHINE_DRIVER_BINDING_SELECT_SHIFT_VIRTUAL) return 2u;
-    if (binding == MACHINE_DRIVER_BINDING_START_ENTER) return 3u;
-    if (binding == MACHINE_DRIVER_BINDING_UP_W) return 4u;
-    if (binding == MACHINE_DRIVER_BINDING_DOWN_S) return 5u;
-    if (binding == MACHINE_DRIVER_BINDING_LEFT_A) return 6u;
-    if (binding == MACHINE_DRIVER_BINDING_RIGHT_D) return 7u;
-    return 0xffu;
-}
-
 static lib_u8 machine_driver_button_for_text(lib_u32 scalar)
 {
     if (scalar == '\r' || scalar == '\n') return 3u;
@@ -274,36 +235,30 @@ static lib_u8 machine_driver_button_for_text(lib_u32 scalar)
     return 0xffu;
 }
 
-static void machine_driver_refresh_source_buttons(machine_driver *driver, lib_u32 source)
+static lib_u8 machine_driver_buttons_for_bindings(lib_u16 bindings)
 {
-    lib_u16 bindings = driver->input_source_bindings[source];
-    lib_u8 buttons = 0u;
+    /* Enter and the four directions occupy bits 11..15 in controller order.
+     * The first three buttons each accept multiple physical bindings. */
+    lib_u8 buttons = (lib_u8)((bindings & 0xf800u) >> 8u);
 
     if ((bindings & 0x000fu) != 0u) buttons |= 0x01u;
     if ((bindings & 0x00f0u) != 0u) buttons |= 0x02u;
     if ((bindings & 0x0700u) != 0u) buttons |= 0x04u;
-    if ((bindings & 0x0800u) != 0u) buttons |= 0x08u;
-    if ((bindings & 0x1000u) != 0u) buttons |= 0x10u;
-    if ((bindings & 0x2000u) != 0u) buttons |= 0x20u;
-    if ((bindings & 0x4000u) != 0u) buttons |= 0x40u;
-    if ((bindings & 0x8000u) != 0u) buttons |= 0x80u;
-    driver->input_source_buttons[source] = buttons;
-}
-
-static lib_u8 machine_driver_combined_buttons(const machine_driver *driver)
-{
-    lib_u32 index;
-    lib_u8 buttons = 0u;
-    for (index = 0u; index < MACHINE_DRIVER_INPUT_SOURCE_CAPACITY; ++index)
-        if (driver->input_source_active[index]) buttons |= driver->input_source_buttons[index];
-    if ((buttons & 0x30u) == 0x30u) buttons &= (lib_u8)~0x30u;
-    if ((buttons & 0xc0u) == 0xc0u) buttons &= (lib_u8)~0xc0u;
     return buttons;
 }
 
 static void machine_driver_publish_buttons(machine_driver *driver)
 {
-    (void)core_machine_set_buttons(driver->machine, machine_driver_combined_buttons(driver));
+    lib_u32 index;
+    lib_u16 bindings = 0u;
+    lib_u8 buttons;
+
+    for (index = 0u; index < MACHINE_DRIVER_INPUT_SOURCE_CAPACITY; ++index)
+        bindings |= driver->input_source_bindings[index];
+    buttons = machine_driver_buttons_for_bindings(bindings);
+    if ((buttons & 0x30u) == 0x30u) buttons &= (lib_u8)~0x30u;
+    if ((buttons & 0xc0u) == 0xc0u) buttons &= (lib_u8)~0xc0u;
+    (void)core_machine_set_buttons(driver->machine, buttons);
 }
 
 static void machine_driver_clear_inputs(machine_driver *driver)
@@ -311,7 +266,6 @@ static void machine_driver_clear_inputs(machine_driver *driver)
     lib_u32 index;
     for (index = 0u; index < MACHINE_DRIVER_INPUT_SOURCE_CAPACITY; ++index) {
         driver->input_source_identities[index] = 0u;
-        driver->input_source_buttons[index] = 0u;
         driver->input_source_bindings[index] = 0u;
         driver->input_source_active[index] = LIB_FALSE;
     }
@@ -337,8 +291,6 @@ static lib_u32 machine_driver_admit_source(machine_driver *driver, lib_u64 ident
     for (index = 0u; index < MACHINE_DRIVER_INPUT_SOURCE_CAPACITY; ++index)
         if (!driver->input_source_active[index]) {
             driver->input_source_identities[index] = identity;
-            driver->input_source_buttons[index] = 0u;
-            driver->input_source_bindings[index] = 0u;
             driver->input_source_active[index] = LIB_TRUE;
             return index;
         }
@@ -355,14 +307,14 @@ lib_status machine_driver_create(machine_driver **out_driver,
     if (options == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     driver = lib_allocate_zero(1u, sizeof(*driver));
     if (driver == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    driver->options = *options;
+    driver->initial_ram_byte = options->initial_ram_byte;
     driver->text_output = options->text_output;
     if (options->audio_enabled != LIB_FALSE) {
         lib_status audio_status = lib_audio_pcm_stream_create(&(lib_audio_pcm_stream_options) {
             .sample_rate = 48000u, .channel_count = 1u
         }, &driver->audio);
         /* Input, video and CPU execution remain useful in an RDP session or
-         * host without a WaveOut endpoint.  Audio is an optional host sink;
+         * host without a playback endpoint.  Audio is an optional host sink;
          * preserve the machine rather than reject its construction. */
         if (audio_status != LIB_STATUS_OK && audio_status != LIB_STATUS_IO_ERROR &&
             audio_status != LIB_STATUS_UNSUPPORTED) {
@@ -371,7 +323,6 @@ lib_status machine_driver_create(machine_driver **out_driver,
         }
     }
     lib_atomic_i32_initialize(&driver->stop_requested, 0);
-    lib_atomic_i32_initialize(&driver->wake_requested, 0);
     lib_atomic_i32_initialize(&driver->debug_stop_requested, 0);
     lib_atomic_i32_initialize(&driver->input_reset_requested, 0);
     *out_driver = driver;
@@ -405,7 +356,7 @@ lib_status machine_driver_make_driver(machine_driver *driver,
         .begin_state_read = machine_driver_begin_state_read,
         .take_state_read_result = machine_driver_take_state_read_result,
         .write_state = machine_driver_write_state,
-        .execute_debug = machine_driver_debug_execute(),
+        .execute_debug = machine_driver_execute_debug,
         .take_debug_stop = machine_driver_take_debug_stop,
         .cancel_debug = machine_driver_cancel_debug
     };
@@ -418,9 +369,8 @@ lib_status machine_driver_begin_state_read(void *context,
     machine_driver *driver = context;
     if (driver == LIB_NULL || driver->machine == LIB_NULL || writer == LIB_NULL ||
         writer->write == LIB_NULL || driver->state_read_ready) return LIB_STATUS_INVALID_STATE;
-    driver->state_writer = *writer;
     driver->state_read_status = core_snapshot_write(driver->machine,
-        machine_driver_snapshot_write, &driver->state_writer);
+        writer->write, writer->context);
     driver->state_read_ready = LIB_TRUE;
     return LIB_STATUS_OK;
 }
@@ -432,7 +382,6 @@ lib_bool machine_driver_take_state_read_result(void *context, lib_status *out_st
         return LIB_FALSE;
     *out_status = driver->state_read_status;
     driver->state_read_ready = LIB_FALSE;
-    driver->state_writer = (emulator_machine_state_writer) { 0 };
     return LIB_TRUE;
 }
 
@@ -443,7 +392,7 @@ lib_status machine_driver_write_state(void *context,
     lib_status status;
     if (driver == LIB_NULL || driver->machine == LIB_NULL || reader == LIB_NULL ||
         reader->read == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = core_snapshot_read(driver->machine, machine_driver_snapshot_read, (void *)reader);
+    status = core_snapshot_read(driver->machine, reader->read, reader->context);
     if (status == LIB_STATUS_OK) {
         /* Restore starts a new run without reset: retire the previous run's
          * stop latch and frame cache only after the image has committed. */
@@ -473,7 +422,6 @@ lib_bool machine_driver_reset(void *context)
 
     if (driver == LIB_NULL || driver->machine == LIB_NULL) return LIB_FALSE;
     lib_atomic_i32_store_explicit(&driver->stop_requested, 0, LIB_MEMORY_ORDER_SEQ_CST);
-    lib_atomic_i32_store_explicit(&driver->wake_requested, 0, LIB_MEMORY_ORDER_SEQ_CST);
     lib_atomic_i32_store_explicit(&driver->debug_stop_requested, 0, LIB_MEMORY_ORDER_SEQ_CST);
     machine_driver_clear_submitted_audio(driver);
     machine_driver_reset_pacing(driver);
@@ -516,9 +464,9 @@ void machine_driver_request_stop(void *context)
 
 void machine_driver_request_wake(void *context)
 {
-    machine_driver *driver = context;
-    if (driver != LIB_NULL) lib_atomic_i32_store_explicit(&driver->wake_requested,
-        1, LIB_MEMORY_ORDER_SEQ_CST);
+    /* The executor services callbacks at both ends of every slice. Its only
+     * pacing wait is bounded to five milliseconds and has no wake handle. */
+    (void)context;
 }
 
 void machine_driver_set_heartbeat(void *context, lib_bool enabled)
@@ -547,7 +495,8 @@ void machine_driver_set_executor_callback(void *context,
 void machine_driver_deliver_input(void *context, const kvm_input_event *event)
 {
     machine_driver *driver = context;
-    lib_u8 button;
+    lib_u8 binding;
+    lib_u16 mask;
     lib_u32 source;
 
     if (driver == LIB_NULL || event == LIB_NULL || driver->machine == LIB_NULL) return;
@@ -555,35 +504,34 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
         source = machine_driver_find_source(driver, event->source_identity);
         if (source == MACHINE_DRIVER_INPUT_SOURCE_CAPACITY) return;
         driver->input_source_identities[source] = 0u;
-        driver->input_source_buttons[source] = 0u;
         driver->input_source_bindings[source] = 0u;
         driver->input_source_active[source] = LIB_FALSE;
         machine_driver_publish_buttons(driver);
         return;
     }
     if (event->type == KVM_EVENT_TEXT) {
-        button = machine_driver_button_for_text(event->data.text.scalar);
+        lib_u8 button = machine_driver_button_for_text(event->data.text.scalar);
         if (button == 0xffu || lib_atomic_i32_load_explicit(&driver->input_reset_requested,
                 LIB_MEMORY_ORDER_SEQ_CST) != 0) return;
         (void)core_machine_tap_buttons(driver->machine, (lib_u8)(1u << button));
         return;
     }
     if (event->type != KVM_EVENT_KEY || event->data.key.key == 0u) return;
-    button = machine_driver_binding_for_key(event);
-    if (button == 0xffu || lib_atomic_i32_load_explicit(&driver->input_reset_requested,
+    binding = machine_driver_binding_for_key(event);
+    if (binding == 0xffu || lib_atomic_i32_load_explicit(&driver->input_reset_requested,
             LIB_MEMORY_ORDER_SEQ_CST) != 0) return;
     source = machine_driver_admit_source(driver, event->source_identity);
     if (source == MACHINE_DRIVER_INPUT_SOURCE_CAPACITY) return;
+    mask = (lib_u16)(1u << binding);
     if (event->data.key.pressed) {
         /* A NES only observes input on its next controller latch.  Preserve
          * every mapped make until that latch even if an RDP/virtual keyboard
          * delivers its paired break before the guest samples it.  The source
          * binding still owns held input and release semantics. */
         (void)core_machine_tap_buttons(driver->machine,
-            (lib_u8)(1u << machine_driver_button_for_binding(button)));
-        driver->input_source_bindings[source] |= (lib_u16)(1u << button);
-    } else driver->input_source_bindings[source] &= (lib_u16)~(1u << button);
-    machine_driver_refresh_source_buttons(driver, source);
+            machine_driver_buttons_for_bindings(mask));
+        driver->input_source_bindings[source] |= mask;
+    } else driver->input_source_bindings[source] &= (lib_u16)~mask;
     machine_driver_publish_buttons(driver);
 }
 

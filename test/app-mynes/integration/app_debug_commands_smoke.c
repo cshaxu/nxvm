@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "product/command.h"
 #include "emulator/machine/machine_interface.h"
@@ -39,10 +39,10 @@ static void make_fixture(lib_u8 *bytes)
 static void write_fixture(const lib_u8 *bytes, lib_size size)
 {
     lib_storage_file_writer *writer = 0;
-    assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, size) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, size) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void wait_for_paused(emulator_machine *machine)
@@ -52,14 +52,14 @@ static void wait_for_paused(emulator_machine *machine)
         if (emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED) return;
         base_sync_sleep_milliseconds(1u);
     }
-    assert(0 && "machine did not pause");
+    lib_test_assert(0 && "machine did not pause");
 }
 
 static void submit(app_command_context *context, const char *line,
     emulator_session_command_result *result)
 {
     app_command_submit_line(context, EMULATOR_SESSION_MACHINE_PAUSED, line, result);
-    assert(result->arm_prompt && !result->exit_requested);
+    lib_test_assert(result->arm_prompt && !result->exit_requested);
 }
 
 int main(void)
@@ -73,52 +73,52 @@ int main(void)
 
     make_fixture(fixture);
     write_fixture(fixture, sizeof(fixture));
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
-    assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
         LIB_STORAGE_MEDIUM_READONLY));
-    assert(emulator_machine_reset(machine));
+    lib_test_assert(emulator_machine_reset(machine));
     wait_for_paused(machine);
     app_command_initialize(&command, machine, LIB_TRUE,
         EMULATOR_SESSION_DISPLAY_WINDOW);
 
     submit(&command, "debug", &result);
-    assert(result.prompt[0] == '-' && result.prompt[1] == '\0');
+    lib_test_assert(result.prompt[0] == '-' && result.prompt[1] == '\0');
     submit(&command, "r", &result);
-    assert(lib_text_compare(result.text, "A=00 X=00 Y=00 S=FD P=24 PC=8000 cycles=7 instructions=0\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "A=00 X=00 Y=00 S=FD P=24 PC=8000 cycles=7 instructions=0\n") == 0);
     submit(&command, "e $10 $55 170", &result);
-    assert(lib_text_compare(result.text, "Memory updated.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Memory updated.\n") == 0);
     submit(&command, "d 16 2", &result);
-    assert(lib_text_compare(result.text, "0010: 55 AA\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "0010: 55 AA\n") == 0);
     submit(&command, "set mem.count 2", &result);
-    assert(lib_text_compare(result.text, "Unknown debug command; enter debug help.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Unknown debug command; enter debug help.\n") == 0);
     submit(&command, "d 16 2", &result);
-    assert(lib_text_compare(result.text, "0010: 55 AA\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "0010: 55 AA\n") == 0);
     submit(&command, "set disasm.count 3", &result);
-    assert(lib_text_compare(result.text, "Unknown debug command; enter debug help.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Unknown debug command; enter debug help.\n") == 0);
     submit(&command, "u $8000 3", &result);
-    assert(lib_text_compare(result.text,
+    lib_test_assert(lib_text_compare(result.text,
         "8000: A9 2A    LDA #$2A\n"
         "8002: EA       NOP\n"
         "8003: 4C 02 80 JMP $8002\n") == 0);
     submit(&command, "t", &result);
-    assert(lib_text_compare(result.text, "Stepped 1 instruction(s), 2 cycle(s); PC=8002.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Stepped 1 instruction(s), 2 cycle(s); PC=8002.\n") == 0);
     submit(&command, "b $8002", &result);
-    assert(lib_text_compare(result.text, "Set breakpoint 8002.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Set breakpoint 8002.\n") == 0);
     submit(&command, "bl", &result);
-    assert(lib_text_compare(result.text, "Breakpoints: 8002\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Breakpoints: 8002\n") == 0);
     submit(&command, "bc 32770", &result);
-    assert(lib_text_compare(result.text, "Removed breakpoint 8002.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Removed breakpoint 8002.\n") == 0);
     submit(&command, "z", &result);
-    assert(lib_text_compare(result.text, "Soft reset complete; machine paused.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Soft reset complete; machine paused.\n") == 0);
     app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_RUNNING, "q", &result);
     app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_RUNNING, "debug", &result);
-    assert(app_command_normal_output_compare(result.text,
+    lib_test_assert(app_command_normal_output_compare(result.text,
         "Pause with a cartridge before debugging.\r\n") == 0);
 
-    assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
-    assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

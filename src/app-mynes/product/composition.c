@@ -139,7 +139,7 @@ static lib_status app_composition_destroy_machine(void *opaque)
         return status;
     status = machine_driver_destroy(composition->driver);
     if (status == LIB_STATUS_OK)
-        composition->driver = LIB_NULL;
+        lib_release(composition);
     return status;
 }
 
@@ -216,7 +216,6 @@ lib_i32 app_composition_run(const app_startup_config *config)
 {
     app_composition *composition;
     emulator_machine_driver emulator_driver;
-    lib_i32 result = 1;
 
     if (config == LIB_NULL)
         return 1;
@@ -227,16 +226,24 @@ lib_i32 app_composition_run(const app_startup_config *config)
                                                      .text_output = config->display ==
                                                                     EMULATOR_SESSION_DISPLAY_CONSOLE,
                                                      .audio_enabled = LIB_TRUE}) != LIB_STATUS_OK)
-        goto cleanup;
+    {
+        lib_release(composition);
+        return 1;
+    }
     if (machine_driver_make_driver(composition->driver, &emulator_driver) != LIB_STATUS_OK)
-        goto cleanup;
+    {
+        (void)app_composition_destroy_machine(composition);
+        return 1;
+    }
     composition->command.cartridge_present = config->rom_path[0] != '\0';
     composition->console_control = config->console_control;
     composition->command.display = config->display;
     if (composition->command.cartridge_present)
         lib_memory_copy(composition->startup_rom_path, config->rom_path,
                         lib_text_length((const char *)config->rom_path) + 1u);
-    result = emulator_product_run(&(emulator_product_definition){
+    /* From here only the ordered destroy callback may release the context.
+     * Failed executor shutdown can leave it borrowed after run returns. */
+    return emulator_product_run(&(emulator_product_definition){
         .banner = APP_PRODUCT_BANNER,
         .machine = {
             .machine = composition,
@@ -248,10 +255,4 @@ lib_i32 app_composition_run(const app_startup_config *config)
         .context = composition,
         .configure_control = app_composition_configure_control,
         .configure_ui = app_composition_configure_ui});
-cleanup:
-    if (composition->driver != LIB_NULL &&
-        app_composition_destroy_machine(composition) != LIB_STATUS_OK)
-        return 1;
-    lib_release(composition);
-    return result;
 }

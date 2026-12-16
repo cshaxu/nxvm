@@ -1,7 +1,7 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "machine/driver.h"
-#include "core/machine.h"
+#include "core/machine_interface.h"
 #include "lib/base/clock_interface.h"
 #include "lib/storage/file_interface.h"
 
@@ -14,10 +14,10 @@ static void write_fixture(void)
 {
     lib_storage_file_writer *writer = LIB_NULL;
 
-    assert(lib_storage_file_writer_open("pacing-fixture.nes",
+    lib_test_assert(lib_storage_file_writer_open("pacing-fixture.nes",
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, fixture, sizeof(fixture)) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, fixture, sizeof(fixture)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void make_fixture(void)
@@ -35,37 +35,40 @@ int main(void)
     machine_driver *driver = LIB_NULL;
     lib_u64 begin;
     lib_u64 end;
+    core_observation observation;
     lib_u64 begin_cycles;
     lib_u64 guest_milliseconds;
     lib_u32 slice;
 
     make_fixture();
     write_fixture();
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_set_media(driver, "pacing-fixture.nes",
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_set_media(driver, "pacing-fixture.nes",
         LIB_STORAGE_MEDIUM_READONLY));
-    assert(machine_driver_reset(driver));
-    assert(driver->audio_needs_clear == LIB_FALSE);
+    lib_test_assert(machine_driver_reset(driver));
+    lib_test_assert(driver->audio_needs_clear == LIB_FALSE);
     machine_driver_set_heartbeat(driver, LIB_TRUE);
-    begin_cycles = driver->machine->cycles;
-    assert(base_clock_milliseconds(&begin) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_observe(driver->machine, &observation) == LIB_STATUS_OK);
+    begin_cycles = observation.cycles;
+    lib_test_assert(base_clock_milliseconds(&begin) == LIB_STATUS_OK);
     for (slice = 0u; slice < PACING_SLICES; ++slice) {
         /* A continuous wake stream models active host input/callback traffic.
          * It may shorten response latency, but cannot accelerate the guest. */
         machine_driver_request_wake(driver);
-        assert(machine_driver_run(driver));
+        lib_test_assert(machine_driver_run(driver));
     }
-    assert(base_clock_milliseconds(&end) == LIB_STATUS_OK);
-    guest_milliseconds = (driver->machine->cycles - begin_cycles) * 1000u /
+    lib_test_assert(base_clock_milliseconds(&end) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_observe(driver->machine, &observation) == LIB_STATUS_OK);
+    guest_milliseconds = (observation.cycles - begin_cycles) * 1000u /
         PACING_CPU_HZ;
-    assert(end >= begin);
+    lib_test_assert(end >= begin);
     /* Allow one 5 ms host scheduling quantum while rejecting a spin loop. */
-    assert(end - begin + 5u >= guest_milliseconds);
+    lib_test_assert(end - begin + 5u >= guest_milliseconds);
     /* A physical output can be present yet stopped by the test/RDP host. Core
      * preserves order under that backpressure and remains bounded either way. */
-    assert(driver->audio_staging_count <= MACHINE_DRIVER_AUDIO_STAGING_CAPACITY);
+    lib_test_assert(driver->audio_staging_count <= MACHINE_DRIVER_AUDIO_STAGING_CAPACITY);
     machine_driver_set_heartbeat(driver, LIB_FALSE);
-    assert(driver->audio_staging_count == 0u);
+    lib_test_assert(driver->audio_staging_count == 0u);
     /* Resume starts pacing at the current guest position, not the pre-pause
      * origin. Disable is idempotent and discards the adapter's pending PCM. */
     for (slice = 0u; slice < 2u; ++slice) {
@@ -73,15 +76,16 @@ int main(void)
         driver->audio_staging_read = 1u;
         driver->audio_staging_write = 3u;
         machine_driver_set_heartbeat(driver, LIB_FALSE);
-        assert(driver->audio_staging_count == 0u);
-        assert(driver->audio_staging_read == 0u && driver->audio_staging_write == 0u);
+        lib_test_assert(driver->audio_staging_count == 0u);
+        lib_test_assert(driver->audio_staging_read == 0u && driver->audio_staging_write == 0u);
     }
     driver->pacing_ready = LIB_FALSE;
     driver->pacing_origin_cycles = LIB_UINT64_MAX;
     machine_driver_set_heartbeat(driver, LIB_TRUE);
-    assert(driver->pacing_ready);
-    assert(driver->pacing_origin_cycles == driver->machine->cycles);
+    lib_test_assert(driver->pacing_ready);
+    lib_test_assert(core_machine_observe(driver->machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(driver->pacing_origin_cycles == observation.cycles);
     machine_driver_set_heartbeat(driver, LIB_FALSE);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

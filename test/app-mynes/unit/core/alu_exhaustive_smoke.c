@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -46,12 +46,12 @@ static void run_case(lib_u8 opcode, lib_u8 a, lib_u8 value, lib_bool carry,
     bytes[19u] = decimal ? 0xf8u : 0xd8u;
     bytes[20u] = opcode; bytes[21u] = value;
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, 4u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 4u && run.cycles == 8u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.a == (lib_u8)total);
-    assert(observation.p == expected_flags(a, value, carry, subtract, decimal));
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 4u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 4u && run.cycles == 8u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.a == (lib_u8)total);
+    lib_test_assert(observation.p == expected_flags(a, value, carry, subtract, decimal));
     core_machine_destroy(machine);
 }
 

@@ -313,7 +313,6 @@ static void app_command_message(char *target, lib_size target_capacity,
         --length;
     if (length != 0u)
         lib_memory_copy(target, text, length);
-    target[length] = '\0';
     if (length != 0u && length + 2u < target_capacity) {
         target[length++] = '\r';
         target[length++] = '\n';
@@ -321,45 +320,31 @@ static void app_command_message(char *target, lib_size target_capacity,
     target[length] = '\0';
 }
 
-static lib_bool app_command_equal(const char *left, const char *right)
+static const char *app_command_match(const char *line, const char *lowercase)
 {
-    if (left == LIB_NULL || right == LIB_NULL)
-        return LIB_FALSE;
-    while (*left != '\0' && *right != '\0')
+    while (*lowercase != '\0')
     {
-        char left_char = *left;
-        char right_char = *right;
-        if (left_char >= 'A' && left_char <= 'Z')
-            left_char = (char)(left_char + ('a' - 'A'));
-        if (right_char >= 'A' && right_char <= 'Z')
-            right_char = (char)(right_char + ('a' - 'A'));
-        if (left_char != right_char)
-            return LIB_FALSE;
-        ++left;
-        ++right;
+        char value = *line;
+        if (value >= 'A' && value <= 'Z')
+            value = (char)(value + ('a' - 'A'));
+        if (value != *lowercase)
+            return LIB_NULL;
+        ++line;
+        ++lowercase;
     }
-    return *left == '\0' && *right == '\0';
+    return line;
+}
+
+static lib_bool app_command_equal(const char *line, const char *word)
+{
+    const char *rest = app_command_match(line, word);
+    return rest != LIB_NULL && *rest == '\0';
 }
 
 static const char *app_command_after(const char *line, const char *prefix)
 {
-    lib_size length = lib_text_length(prefix);
-    lib_size index;
-
-    if (line == LIB_NULL || lib_text_length(line) <= length)
-        return LIB_NULL;
-    for (index = 0u; index < length; ++index)
-    {
-        char left = line[index];
-        char right = prefix[index];
-        if (left >= 'A' && left <= 'Z')
-            left = (char)(left + ('a' - 'A'));
-        if (right >= 'A' && right <= 'Z')
-            right = (char)(right + ('a' - 'A'));
-        if (left != right)
-            return LIB_NULL;
-    }
-    return line + length;
+    const char *rest = app_command_match(line, prefix);
+    return rest != LIB_NULL && *rest != '\0' ? rest : LIB_NULL;
 }
 
 static void app_command_regs(app_command_context *context,

@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -76,13 +76,13 @@ int main(void)
         bytes[16u] = forms[index].opcode;
         bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
         bytes[16u + 0x3ffeu] = 0u; bytes[16u + 0x3fffu] = 0x80u;
-        assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-        assert(core_machine_run(machine, 1u, 20u, &result) == LIB_STATUS_OK);
-        assert(!result.trap_valid && result.instructions == 1u);
-        assert(result.cycles == forms[index].cycles);
-        assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-        assert(observation.pc == expected_pc(&forms[index]));
-        assert(observation.p == expected_p(forms[index].opcode));
+        lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+        lib_test_assert(core_machine_run(machine, 1u, 20u, &result) == LIB_STATUS_OK);
+        lib_test_assert(!result.trap_valid && result.instructions == 1u);
+        lib_test_assert(result.cycles == forms[index].cycles);
+        lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+        lib_test_assert(observation.pc == expected_pc(&forms[index]));
+        lib_test_assert(observation.p == expected_p(forms[index].opcode));
         core_machine_destroy(machine);
     }
     return 0;

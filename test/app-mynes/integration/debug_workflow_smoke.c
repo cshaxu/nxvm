@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "emulator/machine/machine_interface.h"
 #include "machine/driver_interface.h"
@@ -46,10 +46,10 @@ static void make_fixture(lib_u8 *bytes)
 static void write_fixture(const lib_u8 *bytes, lib_size size)
 {
     lib_storage_file_writer *writer = 0;
-    assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, size) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, size) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void wait_for_paused(emulator_machine *machine)
@@ -59,7 +59,7 @@ static void wait_for_paused(emulator_machine *machine)
         if (emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED) return;
         base_sync_sleep_milliseconds(1u);
     }
-    assert(0 && "machine did not pause");
+    lib_test_assert(0 && "machine did not pause");
 }
 
 static lib_size execute(emulator_machine *machine, const lib_u8 *request,
@@ -67,8 +67,8 @@ static lib_size execute(emulator_machine *machine, const lib_u8 *request,
 {
     emulator_machine_debug_lease lease;
     lib_size response_size = 0u;
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request,
         request_size, response, response_capacity, &response_size) == LIB_STATUS_OK);
     return response_size;
 }
@@ -95,7 +95,7 @@ static void wait_for_instruction_count(emulator_machine *machine, lib_u64 expect
         }
         base_sync_sleep_milliseconds(1u);
     }
-    assert(0 && "machine did not stop at expected instruction count");
+    lib_test_assert(0 && "machine did not stop at expected instruction count");
 }
 
 int main(void)
@@ -111,95 +111,95 @@ int main(void)
 
     make_fixture(fixture);
     write_fixture(fixture, sizeof(fixture));
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
-    assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
         LIB_STORAGE_MEDIUM_READONLY));
-    assert(emulator_machine_reset(machine));
+    lib_test_assert(emulator_machine_reset(machine));
     wait_for_paused(machine);
 
     header(request, 1u, 0u);
-    assert(execute(machine, request, 8u, response, sizeof(response)) == 52u);
-    assert(read_u16(response) == 1u && read_u16(response + 2u) == 1u);
-    assert(read_u16(response + 18u) == 0x8000u);
+    lib_test_assert(execute(machine, request, 8u, response, sizeof(response)) == 52u);
+    lib_test_assert(read_u16(response) == 1u && read_u16(response + 2u) == 1u);
+    lib_test_assert(read_u16(response + 18u) == 0x8000u);
 
     header(request, 3u, 6u);
     write_u16(request + 8u, 0x0010u); write_u16(request + 10u, 2u);
     request[12] = 0x55u; request[13] = 0xaau;
-    assert(execute(machine, request, 14u, response, sizeof(response)) == 12u);
+    lib_test_assert(execute(machine, request, 14u, response, sizeof(response)) == 12u);
 
     header(request, 2u, 4u);
     write_u16(request + 8u, 0x0010u); write_u16(request + 10u, 2u);
-    assert(execute(machine, request, 12u, response, sizeof(response)) == 18u);
-    assert(read_u16(response + 12u) == 2u && response[16] == 0x55u && response[17] == 0xaau);
+    lib_test_assert(execute(machine, request, 12u, response, sizeof(response)) == 18u);
+    lib_test_assert(read_u16(response + 12u) == 2u && response[16] == 0x55u && response[17] == 0xaau);
 
     header(request, 4u, 4u); write_u32(request + 8u, 1u);
-    assert(execute(machine, request, 12u, response, sizeof(response)) == 60u);
-    assert(response[8] == 1u && response[12] == 1u && response[20] == 0x2au);
+    lib_test_assert(execute(machine, request, 12u, response, sizeof(response)) == 60u);
+    lib_test_assert(response[8] == 1u && response[12] == 1u && response[20] == 0x2au);
 
     header(request, 5u, 4u);
     write_u16(request + 8u, 0x8002u); write_u16(request + 10u, 1u);
-    assert(execute(machine, request, 12u, response, sizeof(response)) == 12u);
+    lib_test_assert(execute(machine, request, 12u, response, sizeof(response)) == 12u);
     header(request, 6u, 0u);
-    assert(execute(machine, request, 8u, response, sizeof(response)) == 18u);
-    assert(read_u16(response + 12u) == 1u && read_u16(response + 16u) == 0x8002u);
+    lib_test_assert(execute(machine, request, 8u, response, sizeof(response)) == 18u);
+    lib_test_assert(read_u16(response + 12u) == 1u && read_u16(response + 16u) == 0x8002u);
 
-    assert(emulator_machine_resume(machine));
+    lib_test_assert(emulator_machine_resume(machine));
     wait_for_instruction_count(machine, 1u);
     header(request, 1u, 0u);
     (void)execute(machine, request, 8u, response, sizeof(response));
-    assert(read_u16(response + 18u) == 0x8002u);
-    assert(emulator_machine_resume(machine));
+    lib_test_assert(read_u16(response + 18u) == 0x8002u);
+    lib_test_assert(emulator_machine_resume(machine));
     wait_for_instruction_count(machine, 3u);
     (void)execute(machine, request, 8u, response, sizeof(response));
-    assert(read_u16(response + 18u) == 0x8002u);
+    lib_test_assert(read_u16(response + 18u) == 0x8002u);
 
     header(request, 7u, 0u);
-    assert(execute(machine, request, 8u, response, sizeof(response)) == 52u);
-    assert(read_u16(response + 18u) == 0x8000u);
+    lib_test_assert(execute(machine, request, 8u, response, sizeof(response)) == 52u);
+    lib_test_assert(read_u16(response + 18u) == 0x8000u);
     header(request, 2u, 4u);
     write_u16(request + 8u, 0x0010u); write_u16(request + 10u, 2u);
     (void)execute(machine, request, 12u, response, sizeof(response));
-    assert(response[16] == 0x55u && response[17] == 0xaau);
+    lib_test_assert(response[16] == 0x55u && response[17] == 0xaau);
 
     header(request, 3u, 5u);
     write_u16(request + 8u, 0x8000u); write_u16(request + 10u, 1u); request[12] = 0u;
     lib_memory_set(response, 0x5au, sizeof(response));
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 13u,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 13u,
         response, sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);
-    assert(response_size == 0u && response[0] == 0x5au);
+    lib_test_assert(response_size == 0u && response[0] == 0x5au);
 
     header(request, 8u, 8u);
     lib_memory_set(request + 8u, 0, 8u);
     request[8u] = 1u;
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 16u,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 16u,
         response, sizeof(response), &response_size) == LIB_STATUS_OK);
-    assert(response_size == 12u && read_u16(response + 2u) == 8u);
+    lib_test_assert(response_size == 12u && read_u16(response + 2u) == 8u);
     request[8u] = 2u;
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 16u,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 16u,
         response, sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);
 
     header(request, 9u, 12u);
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 20u,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 20u,
         response, sizeof(response), &response_size) == LIB_STATUS_UNSUPPORTED);
     lib_memory_set(response, 0x5au, sizeof(response));
     header(request, 1u, 0u); request[0] = 2u;
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
         response, sizeof(response), &response_size) == LIB_STATUS_UNSUPPORTED);
-    assert(response_size == 0u && response[0] == 0x5au);
+    lib_test_assert(response_size == 0u && response[0] == 0x5au);
     header(request, 1u, 1u); request[8] = 0u;
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 9u,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 9u,
         response, sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);
     header(request, 1u, 0u);
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
         response, 51u, &response_size) == LIB_STATUS_INVALID_ARGUMENT);
 
     {
@@ -211,19 +211,19 @@ int main(void)
         }
         header(request, 5u, 4u);
         write_u16(request + 8u, 0x8110u); write_u16(request + 10u, 1u);
-        assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-        assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 12u,
+        lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 12u,
             response, sizeof(response), &response_size) == LIB_STATUS_LIMIT_EXCEEDED);
     }
     header(request, 1u, 0u);
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_reset(machine));
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_reset(machine));
     wait_for_paused(machine);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
         response, sizeof(response), &response_size) == LIB_STATUS_INVALID_STATE);
 
-    assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
-    assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

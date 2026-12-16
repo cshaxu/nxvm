@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "machine/driver_interface.h"
 #include "emulator/machine/machine_interface.h"
@@ -11,7 +11,7 @@ static lib_u32 save_calls, media_calls;
 
 static lib_status save_battery(machine_driver *driver, const char *path)
 {
-    assert(driver != LIB_NULL && path != LIB_NULL);
+    lib_test_assert(driver != LIB_NULL && path != LIB_NULL);
     ++save_calls;
     return save_status;
 }
@@ -34,28 +34,34 @@ static lib_bool set_media(emulator_machine *machine, const char *path,
 
 int main(void)
 {
-    app_composition composition = {0};
+    app_composition *composition = lib_allocate_zero(1u, sizeof(*composition));
     emulator_machine_driver driver;
     emulator_machine *machine = LIB_NULL;
-    assert(machine_driver_create(&composition.driver,
+    lib_test_assert(composition != LIB_NULL);
+    lib_test_assert(machine_driver_create(&composition->driver,
         &(machine_driver_options){0}) == LIB_STATUS_OK);
-    assert(machine_driver_make_driver(composition.driver, &driver) == LIB_STATUS_OK);
-    composition.command.display = EMULATOR_SESSION_DISPLAY_CONSOLE;
-    assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
-    assert(app_composition_bind_machine(&composition, machine) == LIB_STATUS_OK);
-    lib_memory_copy(composition.battery_path, "previous.sav", sizeof("previous.sav"));
+    lib_test_assert(machine_driver_make_driver(composition->driver, &driver) == LIB_STATUS_OK);
+    composition->command.display = EMULATOR_SESSION_DISPLAY_CONSOLE;
+    lib_test_assert(emulator_machine_create(&machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(app_composition_bind_machine(composition, machine) == LIB_STATUS_OK);
+    lib_memory_copy(composition->battery_path, "previous.sav", sizeof("previous.sav"));
 
     save_status = LIB_STATUS_IO_ERROR;
-    assert(!app_composition_set_media(&composition, LIB_NULL));
-    assert(save_calls == 1u && media_calls == 0u);
-    assert(lib_text_compare((const char *)composition.battery_path, "previous.sav") == 0);
+    lib_test_assert(!app_composition_set_media(composition, LIB_NULL));
+    lib_test_assert(save_calls == 1u && media_calls == 0u);
+    lib_test_assert(lib_text_compare((const char *)composition->battery_path, "previous.sav") == 0);
     /* Shutdown uses this same checked status, converting failure to exit 1. */
-    assert(app_composition_save_battery(&composition) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(app_composition_save_battery(composition) == LIB_STATUS_IO_ERROR);
     save_status = LIB_STATUS_OK;
-    assert(app_composition_set_media(&composition, LIB_NULL));
-    assert(media_calls == 1u && composition.battery_path[0] == '\0');
-    assert(app_composition_bind_machine(&composition, LIB_NULL) == LIB_STATUS_OK);
-    assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-    assert(app_composition_destroy_machine(&composition) == LIB_STATUS_OK);
+    lib_test_assert(app_composition_set_media(composition, LIB_NULL));
+    lib_test_assert(media_calls == 1u && composition->battery_path[0] == '\0');
+    lib_test_assert(app_composition_bind_machine(composition, LIB_NULL) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    lib_memory_copy(composition->battery_path, "final.sav", sizeof("final.sav"));
+    save_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(app_composition_destroy_machine(composition) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(composition->driver != LIB_NULL);
+    save_status = LIB_STATUS_OK;
+    lib_test_assert(app_composition_destroy_machine(composition) == LIB_STATUS_OK);
     return 0;
 }

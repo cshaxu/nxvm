@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -28,42 +28,42 @@ int main(void)
 
     make_nrom_fixture(fixture);
     options.initial_ram_byte = 0u;
-    assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
+    lib_test_assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
         LIB_STATUS_OK);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.pc == 0x8000u);
-    assert(observation.cycles == 7u);
-    assert(core_machine_run(machine, 96u, 1000u, &result) == LIB_STATUS_OK);
-    assert(!result.trap_valid);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.pc == 0x8000u);
+    lib_test_assert(observation.cycles == 7u);
+    lib_test_assert(core_machine_run(machine, 96u, 1000u, &result) == LIB_STATUS_OK);
+    lib_test_assert(!result.trap_valid);
     {
         lib_u8 value = 0u;
-        assert(core_machine_peek(machine, 0x0200u, 1u, &value) == LIB_STATUS_OK);
-        assert(value == 0x2au);
+        lib_test_assert(core_machine_peek(machine, 0x0200u, 1u, &value) == LIB_STATUS_OK);
+        lib_test_assert(value == 0x2au);
     }
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.x == 0x0au);
-    assert(observation.pc == 0x800du);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.x == 0x0au);
+    lib_test_assert(observation.pc == 0x800du);
     core_machine_destroy(machine);
 
     fixture[0] = 0u;
-    assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
+    lib_test_assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
         LIB_STATUS_INVALID_ARGUMENT);
 
     make_nrom_fixture(fixture);
     fixture[4] = 0u;
-    assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
+    lib_test_assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
         LIB_STATUS_INVALID_ARGUMENT);
     make_nrom_fixture(fixture);
     fixture[5] = 2u;
-    assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
+    lib_test_assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
         LIB_STATUS_INVALID_ARGUMENT);
     make_nrom_fixture(fixture);
     fixture[6] = 2u;
-    assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
+    lib_test_assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
         LIB_STATUS_INVALID_ARGUMENT);
     make_nrom_fixture(fixture);
     fixture[7] = 1u;
-    assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
+    lib_test_assert(core_machine_create(&machine, fixture, sizeof(fixture), &options) ==
         LIB_STATUS_INVALID_ARGUMENT);
 
     lib_memory_set(large_fixture, 0, sizeof(large_fixture));
@@ -74,14 +74,14 @@ int main(void)
     large_fixture[16u + 16384u] = 0x22u;
     large_fixture[16u + 0x7ffcu] = 0x00u;
     large_fixture[16u + 0x7ffdu] = 0x80u;
-    assert(core_machine_create(&machine, large_fixture, sizeof(large_fixture),
+    lib_test_assert(core_machine_create(&machine, large_fixture, sizeof(large_fixture),
         &options) == LIB_STATUS_OK);
     {
         lib_u8 values[2];
-        assert(core_machine_peek(machine, 0x8000u, 1u, values) == LIB_STATUS_OK);
-        assert(values[0] == 0x11u);
-        assert(core_machine_peek(machine, 0xc000u, 1u, values) == LIB_STATUS_OK);
-        assert(values[0] == 0x22u);
+        lib_test_assert(core_machine_peek(machine, 0x8000u, 1u, values) == LIB_STATUS_OK);
+        lib_test_assert(values[0] == 0x11u);
+        lib_test_assert(core_machine_peek(machine, 0xc000u, 1u, values) == LIB_STATUS_OK);
+        lib_test_assert(values[0] == 0x22u);
     }
     core_machine_destroy(machine);
     return 0;

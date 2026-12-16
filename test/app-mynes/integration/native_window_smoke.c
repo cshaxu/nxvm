@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 #include <windows.h>
 
 #include "product/command.h"
@@ -80,10 +80,10 @@ static void write_fixture(void)
     lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u;
     bytes[16u + 0x3ffdu] = 0x80u;
-    assert(lib_storage_file_writer_open(FIXTURE_PATH,
+    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH,
                                         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void state_sink(void *opaque, emulator_machine_state state, lib_u32 generation)
@@ -111,7 +111,7 @@ static void state_sink(void *opaque, emulator_machine_state state, lib_u32 gener
     case EMULATOR_MACHINE_ERROR:
         break;
     }
-    assert(emulator_session_enqueue_runtime_completed(fixture->session, session_state,
+    lib_test_assert(emulator_session_enqueue_runtime_completed(fixture->session, session_state,
                                                     generation));
 }
 
@@ -121,7 +121,7 @@ static void frame_sink(void *opaque, lib_u32 sequence, lib_bool graphics,
     native_window_fixture *fixture = opaque;
     (void)sequence;
     (void)graphics;
-    assert(emulator_session_enqueue_frame_completed(fixture->session, generation));
+    lib_test_assert(emulator_session_enqueue_frame_completed(fixture->session, generation));
 }
 
 static void note_runtime(void *opaque, emulator_session_machine_state prior,
@@ -142,7 +142,7 @@ static void note_runtime(void *opaque, emulator_session_machine_state prior,
         lib_atomic_i32_store_explicit(&fixture->expected_runtime,
                                       NATIVE_WINDOW_RUNTIME_NONE,
                                       LIB_MEMORY_ORDER_SEQ_CST);
-        assert(base_sync_event_signal(fixture->runtime_processed) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_event_signal(fixture->runtime_processed) == LIB_STATUS_OK);
     }
 }
 
@@ -187,13 +187,13 @@ static void assert_no_window(void)
 {
     window_handle = NULL;
     EnumWindows(find_mynes_window, 0);
-    assert(window_handle == NULL);
+    lib_test_assert(window_handle == NULL);
 }
 
 static void expect_runtime(native_window_fixture *fixture,
                            emulator_session_machine_state expected)
 {
-    assert(base_sync_event_reset(fixture->runtime_processed) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_reset(fixture->runtime_processed) == LIB_STATUS_OK);
     lib_atomic_i32_store_explicit(&fixture->expected_runtime, (lib_i32)expected,
                                   LIB_MEMORY_ORDER_SEQ_CST);
 }
@@ -202,11 +202,11 @@ static void wait_for_runtime(native_window_fixture *fixture,
                              emulator_session_machine_state expected,
                              emulator_machine_state machine_expected)
 {
-    assert(base_sync_event_wait(fixture->runtime_processed, 3000u) ==
+    lib_test_assert(base_sync_event_wait(fixture->runtime_processed, 3000u) ==
            BASE_SYNC_WAIT_SIGNALED);
-    assert(lib_atomic_i32_load_explicit(&fixture->observed_runtime,
+    lib_test_assert(lib_atomic_i32_load_explicit(&fixture->observed_runtime,
                                         LIB_MEMORY_ORDER_SEQ_CST) == (lib_i32)expected);
-    assert(emulator_machine_state_get(fixture->machine) == machine_expected);
+    lib_test_assert(emulator_machine_state_get(fixture->machine) == machine_expected);
 }
 
 static COLORREF wait_for_pixel(HWND window, COLORREF previous)
@@ -244,13 +244,13 @@ static void wait_for_title(HWND window, const char *expected)
             return;
         Sleep(10u);
     } while (GetTickCount() - started < 3000u);
-    assert(!"Window did not reach its expected title");
+    lib_test_assert(!"Window did not reach its expected title");
 }
 
 static void send_hotkey(HWND window, WPARAM key)
 {
-    assert(PostMessageW(window, WM_KEYDOWN, key, 0));
-    assert(PostMessageW(window, WM_KEYUP, key, 0));
+    lib_test_assert(PostMessageW(window, WM_KEYDOWN, key, 0));
+    lib_test_assert(PostMessageW(window, WM_KEYUP, key, 0));
 }
 
 static void wait_for_window_retirement(HWND window)
@@ -262,18 +262,18 @@ static void wait_for_window_retirement(HWND window)
             return;
         Sleep(10u);
     } while (GetTickCount() - started < 3000u);
-    assert(!"Window close did not retire the native receiver");
+    lib_test_assert(!"Window close did not retire the native receiver");
 }
 
 static void submit_line(native_window_fixture *fixture, const char *text)
 {
     emulator_ui_event event = {0};
     lib_size length = lib_text_length(text);
-    assert(length < sizeof(event.value.line.text));
+    lib_test_assert(length < sizeof(event.value.line.text));
     event.kind = EMULATOR_UI_EVENT_MONITOR_LINE;
     lib_memory_copy(event.value.line.text, text, length);
     event.value.line.length = (lib_u32)length;
-    assert(emulator_session_enqueue_ui_event(fixture->session, &event));
+    lib_test_assert(emulator_session_enqueue_ui_event(fixture->session, &event));
 }
 
 int main(void)
@@ -288,14 +288,14 @@ int main(void)
     COLORREF active;
 
     write_fixture();
-    assert(machine_driver_create(&fixture.driver, &(machine_driver_options){0}) == LIB_STATUS_OK);
-    assert(machine_driver_make_driver(fixture.driver, &driver) == LIB_STATUS_OK);
-    assert(emulator_machine_create(&fixture.machine, &driver) == LIB_STATUS_OK);
-    assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
+    lib_test_assert(machine_driver_create(&fixture.driver, &(machine_driver_options){0}) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_make_driver(fixture.driver, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&fixture.machine, &driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_set_removable_media(fixture.machine, FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
     app_command_initialize(&fixture.command, fixture.machine, LIB_TRUE,
                            EMULATOR_SESSION_DISPLAY_WINDOW);
-    assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
                                   &fixture.runtime_processed) == LIB_STATUS_OK);
     lib_atomic_i32_initialize(&fixture.expected_runtime,
                               NATIVE_WINDOW_RUNTIME_NONE);
@@ -312,13 +312,13 @@ int main(void)
             .submit_line = app_command_submit_line,
             .handle_hotkey = app_command_handle_hotkey,
             .note_runtime = note_runtime}};
-    assert(emulator_session_create(&fixture.session, &session_options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_create(&fixture.session, &session_options) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(fixture.machine, state_sink, &fixture);
     emulator_machine_set_frame_sink(fixture.machine, frame_sink, &fixture);
     state_sink(&fixture, EMULATOR_MACHINE_STOPPED,
         emulator_machine_run_generation(fixture.machine));
     kvm_hotkey_registry_initialize(&hotkeys);
-    assert(kvm_hotkey_registry_register(&hotkeys, BASE_KEY_ESCAPE, 0u,
+    lib_test_assert(kvm_hotkey_registry_register(&hotkeys, BASE_KEY_ESCAPE, 0u,
                                         "pause-toggle") == LIB_STATUS_OK);
     ui_options = (emulator_ui_options){
         .event_context = fixture.session,
@@ -327,11 +327,11 @@ int main(void)
         .running_window_title = "MyNes native smoke (Running)",
         .paused_window_title = "MyNes native smoke (Paused)",
         .graphics_console_status_text = "NES video requires a window."};
-    assert(emulator_ui_create(&fixture.ui, &ui_options) == LIB_STATUS_OK);
-    assert(emulator_session_bind_ui(fixture.session, fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_ui_create(&fixture.ui, &ui_options) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_bind_ui(fixture.session, fixture.ui) == LIB_STATUS_OK);
     native_window_runtime_observer = &fixture;
     fixture.session_thread = CreateThread(NULL, 0u, run_session, &fixture, 0u, NULL);
-    assert(fixture.session_thread != NULL);
+    lib_test_assert(fixture.session_thread != NULL);
 
     /* INIT transitions to STOPPED without a monitor completion notice. */
     assert_no_window();
@@ -340,9 +340,9 @@ int main(void)
     wait_for_runtime(&fixture, EMULATOR_SESSION_MACHINE_RUNNING,
                      EMULATOR_MACHINE_RUNNING);
     window = wait_for_window();
-    assert(window != NULL);
+    lib_test_assert(window != NULL);
     idle = wait_for_pixel(window, CLR_INVALID);
-    assert(idle != CLR_INVALID && idle != RGB(0u, 0u, 0u));
+    lib_test_assert(idle != CLR_INVALID && idle != RGB(0u, 0u, 0u));
     expect_runtime(&fixture, EMULATOR_SESSION_MACHINE_PAUSED);
     send_hotkey(window, VK_ESCAPE);
     wait_for_runtime(&fixture, EMULATOR_SESSION_MACHINE_PAUSED,
@@ -363,27 +363,27 @@ int main(void)
     wait_for_runtime(&fixture, EMULATOR_SESSION_MACHINE_RUNNING,
                      EMULATOR_MACHINE_RUNNING);
     wait_for_title(window, "MyNes native smoke (Running)");
-    assert(PostMessageW(window, WM_KEYDOWN, 'K', 0));
+    lib_test_assert(PostMessageW(window, WM_KEYDOWN, 'K', 0));
     active = wait_for_pixel(window, idle);
-    assert(active != CLR_INVALID && active != idle);
-    assert(PostMessageW(window, WM_KEYUP, 'K', 0));
+    lib_test_assert(active != CLR_INVALID && active != idle);
+    lib_test_assert(PostMessageW(window, WM_KEYUP, 'K', 0));
 
     expect_runtime(&fixture, EMULATOR_SESSION_MACHINE_PAUSED);
-    assert(PostMessageW(window, WM_CLOSE, 0u, 0));
+    lib_test_assert(PostMessageW(window, WM_CLOSE, 0u, 0));
     wait_for_window_retirement(window);
     wait_for_runtime(&fixture, EMULATOR_SESSION_MACHINE_PAUSED,
                      EMULATOR_MACHINE_PAUSED);
 
     submit_line(&fixture, "exit");
-    assert(WaitForSingleObject(fixture.session_thread, 5000u) == WAIT_OBJECT_0);
-    assert(fixture.session_result == 1);
+    lib_test_assert(WaitForSingleObject(fixture.session_thread, 5000u) == WAIT_OBJECT_0);
+    lib_test_assert(fixture.session_result == 1);
     CloseHandle(fixture.session_thread);
-    assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
-    assert(emulator_ui_destroy(fixture.ui) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_shutdown(fixture.machine) == LIB_STATUS_OK);
+    lib_test_assert(emulator_ui_destroy(fixture.ui) == LIB_STATUS_OK);
     native_window_runtime_observer = NULL;
     base_sync_event_destroy(fixture.runtime_processed);
-    assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
-    assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);
-    assert(machine_driver_destroy(fixture.driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_session_destroy(fixture.session) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(fixture.machine) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_destroy(fixture.driver) == LIB_STATUS_OK);
     return 0;
 }

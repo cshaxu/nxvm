@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "emulator/machine/machine_interface.h"
 #include "machine/driver_interface.h"
@@ -12,15 +12,15 @@ static void note_state(void *context, emulator_machine_state state, lib_u32 gene
 {
     (void)generation;
     if (state == EMULATOR_MACHINE_RESET_COMPLETED)
-        assert(base_sync_event_signal(context) == LIB_STATUS_OK);
+        lib_test_assert(base_sync_event_signal(context) == LIB_STATUS_OK);
 }
 
 static void reset_and_wait(emulator_machine *machine, base_sync_event *completed)
 {
-    assert(base_sync_event_reset(completed) == LIB_STATUS_OK);
-    assert(emulator_machine_reset(machine));
-    assert(base_sync_event_wait(completed, 1000u) == BASE_SYNC_WAIT_SIGNALED);
-    assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
+    lib_test_assert(base_sync_event_reset(completed) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_reset(machine));
+    lib_test_assert(base_sync_event_wait(completed, 1000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
 }
 
 static void make_fixture(lib_u8 *bytes)
@@ -42,10 +42,10 @@ static void write_fixture(const char *path, const lib_u8 *bytes, lib_size size)
 {
     lib_storage_file_writer *writer = 0;
 
-    assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, size) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, size) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void wait_for_state(emulator_machine *machine, emulator_machine_state expected)
@@ -55,7 +55,7 @@ static void wait_for_state(emulator_machine *machine, emulator_machine_state exp
         if (emulator_machine_state_get(machine) == expected) return;
         base_sync_sleep_milliseconds(1u);
     }
-    assert(0 && "machine did not reach its expected lifecycle state");
+    lib_test_assert(0 && "machine did not reach its expected lifecycle state");
 }
 
 static void observe(emulator_machine *machine, lib_u8 *response)
@@ -64,10 +64,10 @@ static void observe(emulator_machine *machine, lib_u8 *response)
     static const lib_u8 request[8] = { 1u, 0u, 1u, 0u, 0u, 0u, 0u, 0u };
     lib_size response_size = 0u;
 
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request,
         sizeof(request), response, 64u, &response_size) == LIB_STATUS_OK);
-    assert(response_size == 52u);
+    lib_test_assert(response_size == 52u);
 }
 
 int main(void)
@@ -91,48 +91,48 @@ int main(void)
     write_fixture(FIXTURE_PATH, fixture, sizeof(fixture));
     write_fixture(REPLACEMENT_PATH, replacement, sizeof(replacement));
     write_fixture("mynes-invalid-fixture.nes", invalid, sizeof(invalid));
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
-    assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
-    assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &reset_completed) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_make_driver(driver, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&machine, &emulator_driver) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &reset_completed) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, note_state, reset_completed);
-    assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
+    lib_test_assert(emulator_machine_set_removable_media(machine, FIXTURE_PATH,
         LIB_STORAGE_MEDIUM_READONLY));
     reset_and_wait(machine, reset_completed);
     observe(machine, response);
-    assert(response[13] == 0u && response[18] == 0u && response[19] == 0x80u);
+    lib_test_assert(response[13] == 0u && response[18] == 0u && response[19] == 0x80u);
     for (repetition = 0u; repetition < 3u; ++repetition) {
-        assert(emulator_machine_resume(machine));
+        lib_test_assert(emulator_machine_resume(machine));
         wait_for_state(machine, EMULATOR_MACHINE_RUNNING);
-        assert(emulator_machine_pause(machine));
+        lib_test_assert(emulator_machine_pause(machine));
         wait_for_state(machine, EMULATOR_MACHINE_PAUSED);
         observe(machine, response);
-        assert(response[46] == 0u);
+        lib_test_assert(response[46] == 0u);
     }
     observe(machine, response);
-    assert(response[13] == 0x0au && response[18] == 0x0du && response[19] == 0x80u);
+    lib_test_assert(response[13] == 0x0au && response[18] == 0x0du && response[19] == 0x80u);
     lib_memory_copy(response_before_rejection, response, sizeof(response_before_rejection));
-    assert(!emulator_machine_set_removable_media(machine, "mynes-invalid-fixture.nes",
+    lib_test_assert(!emulator_machine_set_removable_media(machine, "mynes-invalid-fixture.nes",
         LIB_STORAGE_MEDIUM_READONLY));
-    assert(machine_driver_has_cartridge(driver));
-    assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
+    lib_test_assert(machine_driver_has_cartridge(driver));
+    lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     observe(machine, response);
-    assert(lib_memory_compare(response, response_before_rejection, 52u) == 0);
-    assert(emulator_machine_set_removable_media(machine, REPLACEMENT_PATH,
+    lib_test_assert(lib_memory_compare(response, response_before_rejection, 52u) == 0);
+    lib_test_assert(emulator_machine_set_removable_media(machine, REPLACEMENT_PATH,
         LIB_STORAGE_MEDIUM_READONLY));
-    assert(machine_driver_has_cartridge(driver));
+    lib_test_assert(machine_driver_has_cartridge(driver));
     observe(machine, response);
-    assert(response[18] == 0x10u && response[19] == 0x80u);
+    lib_test_assert(response[18] == 0x10u && response[19] == 0x80u);
     reset_and_wait(machine, reset_completed);
     observe(machine, response);
-    assert(response[13] == 0u);
-    assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
+    lib_test_assert(response[13] == 0u);
+    lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     base_sync_sleep_milliseconds(5u);
-    assert(emulator_machine_set_removable_media(machine, 0, LIB_STORAGE_MEDIUM_READONLY));
-    assert(!machine_driver_has_cartridge(driver));
-    assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
-    assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_set_removable_media(machine, 0, LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(!machine_driver_has_cartridge(driver));
+    lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
     base_sync_event_destroy(reset_completed);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

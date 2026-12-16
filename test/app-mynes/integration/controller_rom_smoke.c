@@ -1,7 +1,7 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "machine/driver.h"
-#include "core/machine.h"
+#include "core/machine_interface.h"
 #include "lib/storage/file_interface.h"
 
 #define FIXTURE_PATH "mynes-controller-rom-fixture.nes"
@@ -27,10 +27,10 @@ static void write_fixture(void)
     bytes[4] = 1u;
     lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 int main(void)
@@ -38,26 +38,31 @@ int main(void)
     machine_driver *driver = LIB_NULL;
     kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = 1u };
     lib_u32 index;
+    lib_u8 button;
 
     write_fixture();
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) assert(machine_driver_run(driver));
-    assert((driver->machine->ram[0] & 1u) == 1u);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(core_machine_peek(driver->machine, 0u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert((button & 1u) == 1u);
     input.data.key.pressed = 0u;
     machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) assert(machine_driver_run(driver));
-    assert((driver->machine->ram[0] & 1u) == 0u);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(core_machine_peek(driver->machine, 0u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert((button & 1u) == 0u);
     input.data.key.key = BASE_KEY_ENTER; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) assert(machine_driver_run(driver));
-    assert((driver->machine->ram[3] & 1u) == 1u);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(core_machine_peek(driver->machine, 3u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert((button & 1u) == 1u);
     input.data.key.pressed = 0u;
     machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) assert(machine_driver_run(driver));
-    assert((driver->machine->ram[3] & 1u) == 0u);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(core_machine_peek(driver->machine, 3u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert((button & 1u) == 0u);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

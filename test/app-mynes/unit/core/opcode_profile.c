@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -21,11 +21,11 @@ static core_observation one(core_machine *machine, lib_u32 cycles)
 {
     core_run_result result;
     core_observation observation;
-    assert(core_machine_run(machine, 1u, 10u, &result) == LIB_STATUS_OK);
-    assert(result.instructions == 1u);
-    assert(result.cycles == cycles);
-    assert(!result.trap_valid);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 1u, 10u, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.instructions == 1u);
+    lib_test_assert(result.cycles == cycles);
+    lib_test_assert(!result.trap_valid);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
     return observation;
 }
 
@@ -38,21 +38,21 @@ int main(void)
     lib_u8 value;
 
     fixture(bytes);
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    observation = one(machine, 2u); assert((observation.p & 0x04u) != 0u);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    observation = one(machine, 2u); lib_test_assert((observation.p & 0x04u) != 0u);
     (void)one(machine, 2u);
-    observation = one(machine, 2u); assert(observation.a == 0x80u && (observation.p & 0x80u));
+    observation = one(machine, 2u); lib_test_assert(observation.a == 0x80u && (observation.p & 0x80u));
     (void)one(machine, 3u);
-    observation = one(machine, 3u); assert(observation.a == 0x80u && (observation.p & 0x80u));
+    observation = one(machine, 3u); lib_test_assert(observation.a == 0x80u && (observation.p & 0x80u));
     (void)one(machine, 4u);
-    assert(core_machine_peek(machine, 0x0200u, 1u, &value) == LIB_STATUS_OK && value == 0x80u);
-    observation = one(machine, 2u); assert(observation.x == 0u && (observation.p & 0x02u));
-    observation = one(machine, 2u); assert(observation.x == 1u && (observation.p & 0x02u) == 0u);
-    observation = one(machine, 2u); assert(observation.x == 0u && (observation.p & 0x02u));
-    observation = one(machine, 2u); assert((observation.p & 0x03u) == 0x03u);
-    observation = one(machine, 2u); assert(observation.pc == 0x8013u);
-    observation = one(machine, 2u); assert(observation.pc == 0x8014u);
-    observation = one(machine, 3u); assert(observation.pc == 0x8014u);
+    lib_test_assert(core_machine_peek(machine, 0x0200u, 1u, &value) == LIB_STATUS_OK && value == 0x80u);
+    observation = one(machine, 2u); lib_test_assert(observation.x == 0u && (observation.p & 0x02u));
+    observation = one(machine, 2u); lib_test_assert(observation.x == 1u && (observation.p & 0x02u) == 0u);
+    observation = one(machine, 2u); lib_test_assert(observation.x == 0u && (observation.p & 0x02u));
+    observation = one(machine, 2u); lib_test_assert((observation.p & 0x03u) == 0x03u);
+    observation = one(machine, 2u); lib_test_assert(observation.pc == 0x8013u);
+    observation = one(machine, 2u); lib_test_assert(observation.pc == 0x8014u);
+    observation = one(machine, 3u); lib_test_assert(observation.pc == 0x8014u);
     core_machine_destroy(machine);
 
     fixture(bytes);
@@ -61,10 +61,10 @@ int main(void)
     bytes[20u] = 0xd0u; bytes[21u] = 0x02u;
     bytes[22u] = 0xeau; bytes[23u] = 0xeau;
     bytes[24u] = 0x4cu; bytes[25u] = 0x08u; bytes[26u] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
     (void)one(machine, 2u);
-    observation = one(machine, 2u); assert((observation.p & 0x02u) == 0u);
-    observation = one(machine, 3u); assert(observation.pc == 0x8008u);
+    observation = one(machine, 2u); lib_test_assert((observation.p & 0x02u) == 0u);
+    observation = one(machine, 3u); lib_test_assert(observation.pc == 0x8008u);
     core_machine_destroy(machine);
     return 0;
 }

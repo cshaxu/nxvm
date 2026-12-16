@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -18,41 +18,41 @@ int main(void)
     bytes[0] = 'N'; bytes[1] = 'E'; bytes[2] = 'S'; bytes[3] = 0x1au;
     bytes[4] = 1u; lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0xa5u);
-    assert(core_machine_run(machine, 5u, 20u, &run) == LIB_STATUS_OK && run.instructions == 5u);
-    assert(core_machine_reset(machine, CORE_RESET_WARM) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0xa5u);
+    lib_test_assert(core_machine_run(machine, 5u, 20u, &run) == LIB_STATUS_OK && run.instructions == 5u);
+    lib_test_assert(core_machine_reset(machine, CORE_RESET_WARM) == LIB_STATUS_OK);
     {
         core_bus_transfer trace[CORE_MACHINE_TRACE_CAPACITY];
         lib_u32 count = 0u;
-        assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
+        lib_test_assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
             &count) == LIB_STATUS_OK);
-        assert(count == 7u);
-        assert(trace[0].kind == CORE_BUS_TRANSFER_READ && trace[1].kind == CORE_BUS_TRANSFER_READ);
-        assert(trace[2].address == 0x0180u && trace[3].address == 0x017fu &&
+        lib_test_assert(count == 7u);
+        lib_test_assert(trace[0].kind == CORE_BUS_TRANSFER_READ && trace[1].kind == CORE_BUS_TRANSFER_READ);
+        lib_test_assert(trace[2].address == 0x0180u && trace[3].address == 0x017fu &&
             trace[4].address == 0x017eu);
-        assert(trace[5].address == 0xfffcu && trace[6].address == 0xfffdu);
+        lib_test_assert(trace[5].address == 0xfffcu && trace[6].address == 0xfffdu);
     }
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.a == 0x55u && observation.x == 0x80u && observation.y == 0x33u);
-    assert(observation.s == 0x7du && observation.p == 0x24u && observation.pc == 0x8000u);
-    assert(observation.cycles == 25u && observation.instructions == 5u);
-    assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0x55u);
-    assert(core_machine_reset(machine, CORE_RESET_POWER) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.a == 0x55u && observation.x == 0x80u && observation.y == 0x33u);
+    lib_test_assert(observation.s == 0x7du && observation.p == 0x24u && observation.pc == 0x8000u);
+    lib_test_assert(observation.cycles == 25u && observation.instructions == 5u);
+    lib_test_assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0x55u);
+    lib_test_assert(core_machine_reset(machine, CORE_RESET_POWER) == LIB_STATUS_OK);
     {
         core_bus_transfer trace[CORE_MACHINE_TRACE_CAPACITY];
         lib_u32 count = 0u;
-        assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
+        lib_test_assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
             &count) == LIB_STATUS_OK);
-        assert(count == 7u);
-        assert(trace[2].address == 0x0100u && trace[3].address == 0x01ffu &&
+        lib_test_assert(count == 7u);
+        lib_test_assert(trace[2].address == 0x0100u && trace[3].address == 0x01ffu &&
             trace[4].address == 0x01feu);
-        assert(trace[5].address == 0xfffcu && trace[6].address == 0xfffdu);
+        lib_test_assert(trace[5].address == 0xfffcu && trace[6].address == 0xfffdu);
     }
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.a == 0u && observation.x == 0u && observation.y == 0u);
-    assert(observation.s == 0xfdu && observation.p == 0x24u && observation.pc == 0x8000u);
-    assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0xa5u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.a == 0u && observation.x == 0u && observation.y == 0u);
+    lib_test_assert(observation.s == 0xfdu && observation.p == 0x24u && observation.pc == 0x8000u);
+    lib_test_assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0xa5u);
     core_machine_destroy(machine);
     return 0;
 }

@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -26,19 +26,19 @@ static void run_case(const branch_case *test)
     bytes[16u + test->setup_size] = test->opcode;
     bytes[17u + test->setup_size] = 2u;
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, test->setup_instructions, 20u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == test->setup_instructions);
-    assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 1u && run.cycles == (test->taken ? 3u : 2u));
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.pc == (lib_u16)(branch_pc + (test->taken ? 4u : 2u)));
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, test->setup_instructions, 20u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == test->setup_instructions);
+    lib_test_assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 1u && run.cycles == (test->taken ? 3u : 2u));
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.pc == (lib_u16)(branch_pc + (test->taken ? 4u : 2u)));
     if (test->taken) {
         core_bus_transfer trace[CORE_MACHINE_TRACE_CAPACITY];
         lib_u32 count = 0u;
-        assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
+        lib_test_assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
             &count) == LIB_STATUS_OK);
-        assert(count == 3u && trace[2].kind == CORE_BUS_TRANSFER_READ &&
+        lib_test_assert(count == 3u && trace[2].kind == CORE_BUS_TRANSFER_READ &&
             trace[2].address == (lib_u16)(branch_pc + 4u));
     }
     core_machine_destroy(machine);
@@ -70,19 +70,19 @@ int main(void)
     bytes[4] = 1u;
     bytes[16u + 0x00fdu] = 0x10u; bytes[16u + 0x00feu] = 1u;
     bytes[16u + 0x3ffcu] = 0xfdu; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 1u && run.cycles == 4u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.pc == 0x8100u);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 1u && run.cycles == 4u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.pc == 0x8100u);
     {
         core_bus_transfer trace[CORE_MACHINE_TRACE_CAPACITY];
         lib_u32 count = 0u;
-        assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
+        lib_test_assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
             &count) == LIB_STATUS_OK);
-        assert(count == 4u);
-        assert(trace[0].address == 0x80fdu && trace[1].address == 0x80feu);
-        assert(trace[2].address == 0x8000u && trace[2].kind == CORE_BUS_TRANSFER_READ);
-        assert(trace[3].address == 0x8100u && trace[3].kind == CORE_BUS_TRANSFER_READ);
+        lib_test_assert(count == 4u);
+        lib_test_assert(trace[0].address == 0x80fdu && trace[1].address == 0x80feu);
+        lib_test_assert(trace[2].address == 0x8000u && trace[2].kind == CORE_BUS_TRANSFER_READ);
+        lib_test_assert(trace[3].address == 0x8100u && trace[3].kind == CORE_BUS_TRANSFER_READ);
     }
     core_machine_destroy(machine);
     return 0;

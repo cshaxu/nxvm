@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 #include "core/opcode_interface.h"
@@ -26,23 +26,23 @@ int main(void)
         bytes[4] = 1u; bytes[16u] = (lib_u8)opcode;
         bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
         bytes[16u + 0x3ffeu] = 0u; bytes[16u + 0x3fffu] = 0x80u;
-        assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-        assert(core_opcode_describe((lib_u8)opcode, &metadata) ==
+        lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+        lib_test_assert(core_opcode_describe((lib_u8)opcode, &metadata) ==
             is_official((lib_u8)opcode));
         if (is_official((lib_u8)opcode)) {
-            assert(metadata.mnemonic[0] != '\0');
-            assert(metadata.bytes >= 1u && metadata.bytes <= 3u);
+            lib_test_assert(metadata.mnemonic[0] != '\0');
+            lib_test_assert(metadata.bytes >= 1u && metadata.bytes <= 3u);
         }
-        assert(core_machine_run(machine, 1u, 20u, &result) == LIB_STATUS_OK);
-        assert(result.trap_valid == !is_official((lib_u8)opcode));
+        lib_test_assert(core_machine_run(machine, 1u, 20u, &result) == LIB_STATUS_OK);
+        lib_test_assert(result.trap_valid == !is_official((lib_u8)opcode));
         if (is_official((lib_u8)opcode)) {
-            assert(result.instructions == 1u);
+            lib_test_assert(result.instructions == 1u);
         } else {
             core_observation observation;
-            assert(result.instructions == 0u && result.cycles == 1u);
-            assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-            assert(observation.trap_reason == CORE_MACHINE_STOP_UNSUPPORTED_OPCODE);
-            assert(observation.trap_pc == 0x8000u && observation.trap_opcode == (lib_u8)opcode);
+            lib_test_assert(result.instructions == 0u && result.cycles == 1u);
+            lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+            lib_test_assert(observation.trap_reason == CORE_MACHINE_STOP_UNSUPPORTED_OPCODE);
+            lib_test_assert(observation.trap_pc == 0x8000u && observation.trap_opcode == (lib_u8)opcode);
         }
         core_machine_destroy(machine);
     }

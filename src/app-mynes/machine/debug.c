@@ -76,7 +76,7 @@ static void machine_debug_begin_response(lib_u8 *output, lib_u16 operation,
     machine_debug_write_u32(output + MACHINE_DEBUG_HEADER_BYTES, domain);
 }
 
-static lib_status machine_driver_execute_debug(void *context, const void *request,
+lib_status machine_driver_execute_debug(void *context, const void *request,
     lib_size request_size, void *response, lib_size response_capacity,
     lib_size *response_size)
 {
@@ -212,9 +212,4 @@ static lib_status machine_driver_execute_debug(void *context, const void *reques
     }
     *response_size = total_size;
     return LIB_STATUS_OK;
-}
-
-emulator_machine_debug_execute machine_driver_debug_execute(void)
-{
-    return machine_driver_execute_debug;
 }

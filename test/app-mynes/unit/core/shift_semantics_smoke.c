@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -26,12 +26,12 @@ static void run_memory_case(const shift_case *test)
     bytes[20u] = test->carry ? 0x38u : 0x18u;
     bytes[21u] = test->opcode; bytes[22u] = 0x10u;
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, 4u, 20u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 4u && run.cycles == 12u);
-    assert(core_machine_peek(machine, 0x10u, 1u, &value) == LIB_STATUS_OK && value == test->output);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert((observation.p & 0xc3u) == test->flags);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 4u, 20u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 4u && run.cycles == 12u);
+    lib_test_assert(core_machine_peek(machine, 0x10u, 1u, &value) == LIB_STATUS_OK && value == test->output);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert((observation.p & 0xc3u) == test->flags);
     core_machine_destroy(machine);
 }
 
@@ -49,11 +49,11 @@ static void run_accumulator_case(const shift_case *test)
     bytes[18u] = test->carry ? 0x38u : 0x18u;
     bytes[19u] = test->opcode;
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, 3u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 3u && run.cycles == 6u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.a == test->output && (observation.p & 0xc3u) == test->flags);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 3u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 3u && run.cycles == 6u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.a == test->output && (observation.p & 0xc3u) == test->flags);
     core_machine_destroy(machine);
 }
 

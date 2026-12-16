@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/bus.h"
 #include "core/machine.h"
@@ -24,7 +24,7 @@ static void make_image(lib_u8 *image, lib_bool vertical)
 
 static void bus_write(core_machine *machine, lib_u16 address, lib_u8 value)
 {
-    assert(core_bus_write(machine, address, value) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_write(machine, address, value) == LIB_STATUS_OK);
 }
 
 int main(void)
@@ -35,32 +35,32 @@ int main(void)
     lib_size index;
 
     make_image(image, LIB_FALSE);
-    assert(core_machine_create(&machine, image, sizeof(image), &options) ==
+    lib_test_assert(core_machine_create(&machine, image, sizeof(image), &options) ==
         LIB_STATUS_OK);
-    assert(machine->cartridge->mapper == 3u && !machine->cartridge->chr_ram);
-    assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 0u);
+    lib_test_assert(machine->cartridge->mapper == 3u && !machine->cartridge->chr_ram);
+    lib_test_assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 0u);
     for (index = 0u; index < 4u; ++index) {
         bus_write(machine, (lib_u16)(0xc000u + index), (lib_u8)index);
-        assert(core_cartridge_ppu_read(machine->cartridge, 0u) == index);
+        lib_test_assert(core_cartridge_ppu_read(machine->cartridge, 0u) == index);
     }
     /* ROM byte 2 at $8000 turns a write of 3 into selected bank 2. */
     bus_write(machine, 0x8000u, 3u);
-    assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 2u);
+    lib_test_assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 2u);
     bus_write(machine, 0x7fffu, 0u);
-    assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 2u);
-    assert(!core_cartridge_ppu_write(machine->cartridge, 0u, 0xffu));
-    assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
+    lib_test_assert(core_cartridge_ppu_read(machine->cartridge, 0u) == 2u);
+    lib_test_assert(!core_cartridge_ppu_write(machine->cartridge, 0u, 0xffu));
+    lib_test_assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
         core_cartridge_ciram_address(machine->cartridge, 0x2400u));
     core_machine_destroy(machine);
 
     make_image(image, LIB_TRUE);
-    assert(core_machine_create(&machine, image, sizeof(image), &options) ==
+    lib_test_assert(core_machine_create(&machine, image, sizeof(image), &options) ==
         LIB_STATUS_OK);
     bus_write(machine, 0xc003u, 3u);
-    assert(core_cartridge_ppu_read(machine->cartridge, 0x1fffu) == 3u);
-    assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
+    lib_test_assert(core_cartridge_ppu_read(machine->cartridge, 0x1fffu) == 3u);
+    lib_test_assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) ==
         core_cartridge_ciram_address(machine->cartridge, 0x2800u));
-    assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) !=
+    lib_test_assert(core_cartridge_ciram_address(machine->cartridge, 0x2000u) !=
         core_cartridge_ciram_address(machine->cartridge, 0x2400u));
     core_machine_destroy(machine);
     return 0;

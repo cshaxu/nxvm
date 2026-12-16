@@ -1,32 +1,13 @@
 #include "lib/kvm-console/frame_interface.h"
-#include <assert.h>
+#include "lib/types/test.h"
 
-#include "machine/driver.h"
-#include "core/machine.h"
+#include "video_rom_fixture.h"
 #include "lib/storage/file_interface.h"
 
 static kvm_console_text_frame console_frame;
 static lib_bool frame_produced;
 
 #define FIXTURE_PATH "mynes-motion-rom-fixture.nes"
-
-static void emit(lib_u8 *program, lib_u32 *size, lib_u8 value)
-{
-    program[(*size)++] = value;
-}
-
-static void load_store(lib_u8 *program, lib_u32 *size, lib_u8 value, lib_u16 address)
-{
-    emit(program, size, 0xa9u); emit(program, size, value);
-    emit(program, size, 0x8du); emit(program, size, (lib_u8)address);
-    emit(program, size, (lib_u8)(address >> 8u));
-}
-
-static void ppu_address(lib_u8 *program, lib_u32 *size, lib_u16 address)
-{
-    load_store(program, size, (lib_u8)(address >> 8u), 0x2006u);
-    load_store(program, size, (lib_u8)address, 0x2006u);
-}
 
 static void write_fixture(void)
 {
@@ -96,30 +77,10 @@ static void write_fixture(void)
     bytes[4] = 1u;
     lib_memory_copy(bytes + 16u, program, size);
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
-}
-
-static void run_frame(machine_driver *driver)
-{
-    lib_u32 index;
-    for (index = 0u; index < 64u; ++index) assert(machine_driver_run(driver));
-}
-
-static void run_fresh_frames(machine_driver *driver, lib_u32 count)
-{
-    lib_u32 revision = driver->machine->ppu.frame_revision + count;
-    lib_u32 limit;
-    for (limit = 0u; driver->machine->ppu.frame_revision < revision && limit < 256u; ++limit)
-        assert(machine_driver_run(driver));
-    assert(driver->machine->ppu.frame_revision >= revision);
-}
-
-static lib_u32 rgb_at(const kvm_window_frame_storage *frame, lib_u32 x, lib_u32 y)
-{
-    return frame->data.graphics->pixels[y * 256u + x];
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void prove_console(void)
@@ -129,19 +90,19 @@ static void prove_console(void)
     kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = 2u };
     kvm_text_cell idle;
 
-    assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
         LIB_STATUS_OK);
-    assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     run_frame(driver);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
     idle = frame.data.text->base.cells[7u];
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     run_fresh_frames(driver, 2u);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
-    assert(frame.data.text->base.cells[7u].glyph_index != idle.glyph_index ||
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
+    lib_test_assert(frame.data.text->base.cells[7u].glyph_index != idle.glyph_index ||
         frame.data.text->base.cells[7u].foreground != idle.foreground);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
 }
 
 int main(void)
@@ -151,21 +112,21 @@ int main(void)
     kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = 1u };
 
     write_fixture();
-    assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     run_frame(driver);
     run_fresh_frames(driver, 2u);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
-    assert(rgb_at(&frame, 0u, 1u) == 0x388700u);
-    assert(rgb_at(&frame, 8u, 1u) == 0x9290ffu);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
+    lib_test_assert(rgb_at(&frame, 0u, 1u) == 0x388700u);
+    lib_test_assert(rgb_at(&frame, 8u, 1u) == 0x9290ffu);
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     run_fresh_frames(driver, 2u);
-    assert(!driver->machine->trap.trap_valid);
-    assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
-    assert(rgb_at(&frame, 0u, 1u) == 0x9290ffu);
-    assert(rgb_at(&frame, 16u, 1u) == 0x388700u);
-    assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(!driver->machine->trap.trap_valid);
+    lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
+    lib_test_assert(rgb_at(&frame, 0u, 1u) == 0x9290ffu);
+    lib_test_assert(rgb_at(&frame, 16u, 1u) == 0x388700u);
+    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     prove_console();
     return 0;
 }

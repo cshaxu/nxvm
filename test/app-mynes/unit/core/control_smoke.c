@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -18,10 +18,10 @@ int main(void)
     bytes[0] = 'N'; bytes[1] = 'E'; bytes[2] = 'S'; bytes[3] = 0x1au;
     bytes[4] = 1u; lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, 5u, 30u, &result) == LIB_STATUS_OK);
-    assert(result.instructions == 5u && result.cycles == 17u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.pc == 0x1234u);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 5u, 30u, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.instructions == 5u && result.cycles == 17u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.pc == 0x1234u);
     core_machine_destroy(machine);
 
     lib_memory_set(bytes, 0, sizeof(bytes));
@@ -32,12 +32,12 @@ int main(void)
     bytes[21u] = 0xeau;
     bytes[22u] = 0xa9u; bytes[23u] = 0x42u; bytes[24u] = 0x60u;
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, 3u, 20u, &result) == LIB_STATUS_OK);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
-    assert(observation.pc == 0x8003u && observation.a == 0x42u);
-    assert(core_machine_run(machine, 1u, 10u, &result) == LIB_STATUS_OK);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0x55u);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 3u, 20u, &result) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.pc == 0x8003u && observation.a == 0x42u);
+    lib_test_assert(core_machine_run(machine, 1u, 10u, &result) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0x55u);
     core_machine_destroy(machine);
     return 0;
 }

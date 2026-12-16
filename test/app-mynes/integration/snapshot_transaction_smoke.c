@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "emulator/machine/machine_interface.h"
 #include "machine/debug_interface.h"
@@ -35,7 +35,7 @@ static void wait_state(emulator_machine *machine, emulator_machine_state state)
         if (emulator_machine_state_get(machine) == state) return;
         base_sync_sleep_milliseconds(1u);
     }
-    assert(0 && "lifecycle did not complete");
+    lib_test_assert(0 && "lifecycle did not complete");
 }
 
 static void fixture(void)
@@ -54,10 +54,10 @@ static void fixture(void)
     bytes[4] = 1;
     lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16397] = 0x80;
-    assert(lib_storage_file_writer_open("mynes-snapshot.nes",
+    lib_test_assert(lib_storage_file_writer_open("mynes-snapshot.nes",
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
-    assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 }
 
 static void debug(emulator_machine *machine, const lib_u8 *request,
@@ -65,10 +65,10 @@ static void debug(emulator_machine *machine, const lib_u8 *request,
 {
     emulator_machine_debug_lease lease;
     lib_size size = 0u;
-    assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    assert(emulator_machine_debug_execute_with_lease(machine, &lease, request,
+    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request,
         request_size, response, expected_size, &size) == LIB_STATUS_OK);
-    assert(size == expected_size);
+    lib_test_assert(size == expected_size);
 }
 
 static lib_u64 cycles(emulator_machine *machine)
@@ -88,24 +88,24 @@ static void run_and_check(emulator_machine *machine, lib_bool pressed)
     kvm_input_event event = {0};
     lib_u8 request[12] = {MACHINE_DEBUG_VERSION, 0, MACHINE_DEBUG_PEEK, 0, 4, 0, 0, 0, 0, 0, 1};
     lib_u8 response[17];
-    assert(emulator_machine_resume(machine));
+    lib_test_assert(emulator_machine_resume(machine));
     wait_state(machine, EMULATOR_MACHINE_RUNNING);
     event.type = KVM_EVENT_KEY;
     event.source_identity = 1u;
     event.data.key.key = 'K';
     event.data.key.pressed = pressed;
-    assert(emulator_machine_enqueue_input(machine, &event) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_enqueue_input(machine, &event) == LIB_STATUS_OK);
     sequence = emulator_machine_published_frame_sequence(machine);
     for (lib_u32 i = 0u; i < 1000u; ++i) {
         if (emulator_machine_published_frame_sequence(machine) - sequence >= 2u) break;
         base_sync_sleep_milliseconds(1u);
     }
-    assert(emulator_machine_pause(machine));
+    lib_test_assert(emulator_machine_pause(machine));
     wait_state(machine, EMULATOR_MACHINE_PAUSED);
-    assert(cycles(machine) > before && "Running must actually advance guest cycles");
-    assert(emulator_machine_published_frame_sequence(machine) - sequence >= 2u);
+    lib_test_assert(cycles(machine) > before && "Running must actually advance guest cycles");
+    lib_test_assert(emulator_machine_published_frame_sequence(machine) - sequence >= 2u);
     debug(machine, request, sizeof(request), response, sizeof(response));
-    assert(response[16] == (pressed ? 1u : 0u));
+    lib_test_assert(response[16] == (pressed ? 1u : 0u));
 }
 
 int main(void)
@@ -117,53 +117,53 @@ int main(void)
         emulator_machine_driver binding;
         snapshot_bytes snapshot = {0};
         lib_u64 saved;
-        assert(machine_driver_create(&driver, &(machine_driver_options){.text_output = text != 0u}) == LIB_STATUS_OK);
-        assert(machine_driver_make_driver(driver, &binding) == LIB_STATUS_OK);
-        assert(emulator_machine_create(&machine, &binding) == LIB_STATUS_OK);
-        assert(emulator_machine_set_removable_media(machine, "mynes-snapshot.nes", LIB_STORAGE_MEDIUM_READONLY));
-        assert(emulator_machine_reset(machine));
+        lib_test_assert(machine_driver_create(&driver, &(machine_driver_options){.text_output = text != 0u}) == LIB_STATUS_OK);
+        lib_test_assert(machine_driver_make_driver(driver, &binding) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&machine, &binding) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_set_removable_media(machine, "mynes-snapshot.nes", LIB_STORAGE_MEDIUM_READONLY));
+        lib_test_assert(emulator_machine_reset(machine));
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
         run_and_check(machine, LIB_TRUE);
-        assert(emulator_machine_read_state(machine, &(emulator_machine_state_writer){put, &snapshot}) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_read_state(machine, &(emulator_machine_state_writer){put, &snapshot}) == LIB_STATUS_OK);
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
         run_and_check(machine, LIB_FALSE);
         saved = cycles(machine);
         snapshot.size = 0u;
-        assert(emulator_machine_read_state(machine, &(emulator_machine_state_writer){put, &snapshot}) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_read_state(machine, &(emulator_machine_state_writer){put, &snapshot}) == LIB_STATUS_OK);
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
         /* Restore the same completed frame: the old publication cache must
          * not suppress the first image of the new run generation. */
         {
             lib_u32 sequence = emulator_machine_published_frame_sequence(machine);
-            assert(emulator_machine_stop(machine));
+            lib_test_assert(emulator_machine_stop(machine));
             wait_state(machine, EMULATOR_MACHINE_STOPPED);
             snapshot.cursor = 0u;
-            assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) == LIB_STATUS_OK);
+            lib_test_assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) == LIB_STATUS_OK);
             wait_state(machine, EMULATOR_MACHINE_PAUSED);
-            assert(cycles(machine) == saved);
-            assert(emulator_machine_published_frame_sequence(machine) != sequence);
+            lib_test_assert(cycles(machine) == saved);
+            lib_test_assert(emulator_machine_published_frame_sequence(machine) != sequence);
         }
         run_and_check(machine, LIB_FALSE);
         for (lib_u32 repeat = 0u; repeat < 2u; ++repeat) {
-            assert(emulator_machine_stop(machine));
+            lib_test_assert(emulator_machine_stop(machine));
             wait_state(machine, EMULATOR_MACHINE_STOPPED);
             snapshot.cursor = 0u;
-            assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) == LIB_STATUS_OK);
+            lib_test_assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) == LIB_STATUS_OK);
             wait_state(machine, EMULATOR_MACHINE_PAUSED);
-            assert(cycles(machine) == saved);
+            lib_test_assert(cycles(machine) == saved);
             run_and_check(machine, repeat == 0u);
         }
-        assert(emulator_machine_stop(machine));
+        lib_test_assert(emulator_machine_stop(machine));
         wait_state(machine, EMULATOR_MACHINE_STOPPED);
         snapshot.bytes[0] = 'X'; snapshot.cursor = 0u;
-        assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) != LIB_STATUS_OK);
-        assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
-        assert(emulator_machine_reset(machine));
+        lib_test_assert(emulator_machine_write_state(machine, &(emulator_machine_state_reader){get, &snapshot}) != LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
+        lib_test_assert(emulator_machine_reset(machine));
         wait_state(machine, EMULATOR_MACHINE_PAUSED);
         run_and_check(machine, LIB_FALSE);
-        assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
-        assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-        assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+        lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     }
     return 0;
 }

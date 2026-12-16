@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -6,9 +6,9 @@ static core_observation step(core_machine *machine)
 {
     core_run_result run;
     core_observation observation;
-    assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 1u && run.cycles == 2u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 1u && run.cycles == 2u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK);
     return observation;
 }
 
@@ -26,19 +26,19 @@ int main(void)
     bytes[0] = 'N'; bytes[1] = 'E'; bytes[2] = 'S'; bytes[3] = 0x1au;
     bytes[4] = 1u; lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
     (void)step(machine);
-    observation = step(machine); assert(observation.x == 0x80u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.x == 0x81u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.x == 0x80u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.y == 0x80u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.y == 0x81u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.y == 0x80u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.a == 0x80u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.a == 0x80u && (observation.p & 0x82u) == 0x80u);
-    observation = step(machine); assert(observation.x == 0u && (observation.p & 0x82u) == 0x02u);
-    observation = step(machine); assert(observation.s == 0u && (observation.p & 0x82u) == 0x02u);
-    observation = step(machine); assert(observation.x == 0u && (observation.p & 0x82u) == 0x02u);
+    observation = step(machine); lib_test_assert(observation.x == 0x80u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.x == 0x81u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.x == 0x80u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.y == 0x80u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.y == 0x81u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.y == 0x80u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.a == 0x80u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.a == 0x80u && (observation.p & 0x82u) == 0x80u);
+    observation = step(machine); lib_test_assert(observation.x == 0u && (observation.p & 0x82u) == 0x02u);
+    observation = step(machine); lib_test_assert(observation.s == 0u && (observation.p & 0x82u) == 0x02u);
+    observation = step(machine); lib_test_assert(observation.x == 0u && (observation.p & 0x82u) == 0x02u);
     core_machine_destroy(machine);
     return 0;
 }

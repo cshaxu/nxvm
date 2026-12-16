@@ -17,3 +17,8 @@ endif()
 add_executable(mynes-controller-input-probe EXCLUDE_FROM_ALL controller_input_probe.c)
 target_link_libraries(mynes-controller-input-probe PRIVATE mynes-machine-driver kvm-base)
 mynes_enable_strict_warnings(mynes-controller-input-probe)
+
+add_executable(mynes-machine-owner-rom-probe EXCLUDE_FROM_ALL owner_rom_probe.c)
+target_link_libraries(mynes-machine-owner-rom-probe PRIVATE mynes-machine-driver)
+target_compile_options(mynes-machine-owner-rom-probe PRIVATE ${MYNES_TEST_ASSERTIONS})
+mynes_enable_strict_warnings(mynes-machine-owner-rom-probe)

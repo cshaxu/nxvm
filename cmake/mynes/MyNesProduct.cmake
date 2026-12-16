@@ -1,5 +1,5 @@
 # Derived from the owner-provided MyNES root CMake entry point.  The root
-# repository has already configured C11 and the neutral Lib/Common corpora;
+# repository has already configured C11 and the neutral Lib/Emulator corpora;
 # this module owns only the MyNES product traversal.
 
 if(DEFINED MYNES_EXPECTED_POINTER_SIZE AND
@@ -22,6 +22,12 @@ endfunction()
 add_subdirectory("${CMAKE_SOURCE_DIR}/src/app-mynes/core" app-mynes-core)
 add_subdirectory("${CMAKE_SOURCE_DIR}/src/app-mynes/machine" app-mynes-machine)
 add_subdirectory("${CMAKE_SOURCE_DIR}/src/app-mynes/product" app-mynes-product)
+# Assertion expressions drive the Release test fixtures on every compiler.
+if(MSVC)
+    set(MYNES_TEST_ASSERTIONS /UNDEBUG)
+else()
+    set(MYNES_TEST_ASSERTIONS -UNDEBUG)
+endif()
 add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/unit/core" test-app-mynes-unit-core)
 add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/unit/machine" test-app-mynes-unit-machine)
 add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/unit/product" test-app-mynes-unit-product)
@@ -47,7 +53,7 @@ get_property(mynes_integration_test_targets DIRECTORY
 add_dependencies(mynes-integration-test-binaries ${mynes_integration_test_targets})
 
 add_custom_target(mynes-diagnostic-binaries DEPENDS
-    mynes-performance-probe mynes-controller-input-probe)
+    mynes-performance-probe mynes-controller-input-probe mynes-machine-owner-rom-probe)
 
 add_custom_target(mynes-test-binaries)
 add_dependencies(mynes-test-binaries
@@ -74,11 +80,3 @@ add_custom_target(run-mynes-tests
     DEPENDS mynes-test-binaries
     COMMENT "Executing MyNES product tests"
     VERBATIM)
-
-# The imported capture-contract fixture holds one maximum-size Window frame on
-# its test stack.  Preserve the MyNES CMake behavior without changing the
-# shared Lib source.
-if(WIN32 AND MINGW AND CMAKE_SIZEOF_VOID_P EQUAL 4)
-    target_link_options(lib-test-kvm-window-win32-kvm_window_capture_contract PRIVATE
-        "-Wl,--stack,4194304")
-endif()

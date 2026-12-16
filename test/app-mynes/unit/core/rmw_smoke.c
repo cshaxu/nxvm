@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/machine_interface.h"
 
@@ -18,27 +18,27 @@ int main(void)
     bytes[0] = 'N'; bytes[1] = 'E'; bytes[2] = 'S'; bytes[3] = 0x1au;
     bytes[4] = 1u; lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
-    assert(core_machine_run(machine, 4u, 20u, &result) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_run(machine, 4u, 20u, &result) == LIB_STATUS_OK);
     {
         core_bus_transfer trace[CORE_MACHINE_TRACE_CAPACITY];
         lib_u32 count = 0u;
-        assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
+        lib_test_assert(core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY,
             &count) == LIB_STATUS_OK);
-        assert(count == 5u);
-        assert(trace[0].kind == CORE_BUS_TRANSFER_READ && trace[0].address == 0x8006u);
-        assert(trace[1].kind == CORE_BUS_TRANSFER_READ && trace[1].address == 0x8007u);
-        assert(trace[2].kind == CORE_BUS_TRANSFER_READ && trace[2].address == 0x0010u &&
+        lib_test_assert(count == 5u);
+        lib_test_assert(trace[0].kind == CORE_BUS_TRANSFER_READ && trace[0].address == 0x8006u);
+        lib_test_assert(trace[1].kind == CORE_BUS_TRANSFER_READ && trace[1].address == 0x8007u);
+        lib_test_assert(trace[2].kind == CORE_BUS_TRANSFER_READ && trace[2].address == 0x0010u &&
             trace[2].value == 0u);
-        assert(trace[3].kind == CORE_BUS_TRANSFER_WRITE && trace[3].address == 0x0010u &&
+        lib_test_assert(trace[3].kind == CORE_BUS_TRANSFER_WRITE && trace[3].address == 0x0010u &&
             trace[3].value == 0u);
-        assert(trace[4].kind == CORE_BUS_TRANSFER_WRITE && trace[4].address == 0x0010u &&
+        lib_test_assert(trace[4].kind == CORE_BUS_TRANSFER_WRITE && trace[4].address == 0x0010u &&
             trace[4].value == 0xffu);
     }
-    assert(core_machine_peek(machine, 0x0010u, 1u, &value) == LIB_STATUS_OK && value == 0xffu);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && (observation.p & 0x80u));
-    assert(core_machine_run(machine, 3u, 20u, &result) == LIB_STATUS_OK);
-    assert(core_machine_peek(machine, 0x0200u, 1u, &value) == LIB_STATUS_OK && value == 0xffu);
+    lib_test_assert(core_machine_peek(machine, 0x0010u, 1u, &value) == LIB_STATUS_OK && value == 0xffu);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && (observation.p & 0x80u));
+    lib_test_assert(core_machine_run(machine, 3u, 20u, &result) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_peek(machine, 0x0200u, 1u, &value) == LIB_STATUS_OK && value == 0xffu);
     core_machine_destroy(machine);
     return 0;
 }

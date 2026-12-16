@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "core/bus.h"
 #include "core/machine.h"
@@ -13,7 +13,7 @@ static core_machine *make_machine(const lib_u8 *program, lib_size size)
     bytes[0] = 'N'; bytes[1] = 'E'; bytes[2] = 'S'; bytes[3] = 0x1au;
     bytes[4] = 1u; lib_memory_copy(bytes + 16u, program, size);
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_create(&machine, bytes, sizeof(bytes), &options) == LIB_STATUS_OK);
     return machine;
 }
 
@@ -31,42 +31,42 @@ int main(void)
     static const lib_u8 nop[] = { 0xeau };
 
     machine = make_machine(ram_and_open_bus, sizeof(ram_and_open_bus));
-    assert(core_machine_run(machine, 3u, 20u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 3u && run.cycles == 10u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0x5au);
-    assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0x5au);
+    lib_test_assert(core_machine_run(machine, 3u, 20u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 3u && run.cycles == 10u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0x5au);
+    lib_test_assert(core_machine_peek(machine, 0u, 1u, &value) == LIB_STATUS_OK && value == 0x5au);
     {
         lib_u8 values[2] = { 0xa5u, 0x5au };
 
-        assert(core_machine_peek(machine, 0x1fffu, 2u, values) == LIB_STATUS_UNSUPPORTED);
-        assert(values[0] == 0xa5u && values[1] == 0x5au);
+        lib_test_assert(core_machine_peek(machine, 0x1fffu, 2u, values) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(values[0] == 0xa5u && values[1] == 0x5au);
     }
-    assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 1u && run.cycles == 4u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0x40u);
+    lib_test_assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 1u && run.cycles == 4u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0x40u);
     core_machine_destroy(machine);
 
     machine = make_machine(ppu_read, sizeof(ppu_read));
-    assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 1u && run.cycles == 4u);
-    assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0u);
+    lib_test_assert(core_machine_run(machine, 1u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 1u && run.cycles == 4u);
+    lib_test_assert(core_machine_observe(machine, &observation) == LIB_STATUS_OK && observation.a == 0u);
     core_machine_destroy(machine);
 
     machine = make_machine(apu_write, sizeof(apu_write));
-    assert(core_machine_run(machine, 2u, 10u, &run) == LIB_STATUS_OK);
-    assert(!run.trap_valid && run.instructions == 2u && machine->apu.registers[23] == 1u);
+    lib_test_assert(core_machine_run(machine, 2u, 10u, &run) == LIB_STATUS_OK);
+    lib_test_assert(!run.trap_valid && run.instructions == 2u && machine->apu.registers[23] == 1u);
     core_machine_destroy(machine);
 
     machine = make_machine(nop, sizeof(nop));
-    assert(core_bus_write(machine, 0u, 0xa5u) == LIB_STATUS_OK);
-    assert(core_bus_read(machine, 0x4000u, &value) == LIB_STATUS_OK && value == 0xa5u);
+    lib_test_assert(core_bus_write(machine, 0u, 0xa5u) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_read(machine, 0x4000u, &value) == LIB_STATUS_OK && value == 0xa5u);
     core_controller_set_buttons(&machine->controller, 1u);
-    assert(core_bus_write(machine, 0x4016u, 1u) == LIB_STATUS_OK);
-    assert(core_bus_write(machine, 0x4016u, 0u) == LIB_STATUS_OK);
-    assert(core_bus_write(machine, 0u, 0xa0u) == LIB_STATUS_OK);
-    assert(core_bus_read(machine, 0x4016u, &value) == LIB_STATUS_OK && value == 0xa1u);
-    assert(core_bus_write(machine, 0u, 0xa0u) == LIB_STATUS_OK);
-    assert(core_bus_read(machine, 0x4017u, &value) == LIB_STATUS_OK && value == 0xa0u);
+    lib_test_assert(core_bus_write(machine, 0x4016u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_write(machine, 0x4016u, 0u) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_write(machine, 0u, 0xa0u) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_read(machine, 0x4016u, &value) == LIB_STATUS_OK && value == 0xa1u);
+    lib_test_assert(core_bus_write(machine, 0u, 0xa0u) == LIB_STATUS_OK);
+    lib_test_assert(core_bus_read(machine, 0x4017u, &value) == LIB_STATUS_OK && value == 0xa0u);
     core_machine_destroy(machine);
     return 0;
 }
