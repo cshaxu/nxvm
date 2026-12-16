@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
@@ -34,7 +34,7 @@ static emulator_product_machine retained_machine;
 
 lib_bool myraidenii_machine_release_inputs(emulator_machine *machine)
 {
-    assert(machine == (emulator_machine *)(lib_uptr)5u);
+    lib_test_assert(machine == (emulator_machine *)(lib_uptr)5u);
     ++release_inputs_count;
     return release_inputs_ok;
 }
@@ -46,9 +46,9 @@ lib_status myraidenii_machine_images_load(const char *directory,
     if (out_images == LIB_NULL || directory == LIB_NULL || paths == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     ++image_load_count;
-    assert(lib_text_compare(directory, "C:\\raiden") == 0);
+    lib_test_assert(lib_text_compare(directory, "C:\\raiden") == 0);
     for (lib_size index = 0u; index < MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
-        assert(paths[index] != LIB_NULL && paths[index][0] != '\0');
+        lib_test_assert(paths[index] != LIB_NULL && paths[index][0] != '\0');
     *out_images = image_status == LIB_STATUS_OK ?
         (myraidenii_machine_images *)(lib_uptr)1u : LIB_NULL;
     return image_status;
@@ -89,7 +89,7 @@ lib_status myraidenii_core_board_release_machine(myraidenii_core_board *board)
 
 lib_status myraidenii_core_board_destroy(myraidenii_core_board *board)
 {
-    assert(!executor_live);
+    lib_test_assert(!executor_live);
     if (board != LIB_NULL) ++board_destroy_count;
     return LIB_STATUS_OK;
 }
@@ -98,8 +98,8 @@ lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *optio
     lib_audio_pcm_stream **out_stream)
 {
     if (options == LIB_NULL || out_stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    assert(options->sample_rate == MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE);
-    assert(options->channel_count == MYRAIDENII_CORE_AUDIO_PCM_CHANNELS);
+    lib_test_assert(options->sample_rate == MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE);
+    lib_test_assert(options->channel_count == MYRAIDENII_CORE_AUDIO_PCM_CHANNELS);
     *out_stream = stream_status == LIB_STATUS_OK ?
         (lib_audio_pcm_stream *)(lib_uptr)3u : LIB_NULL;
     return stream_status;
@@ -129,7 +129,7 @@ lib_status myraidenii_machine_create(myraidenii_core_board *board, lib_audio_pcm
 lib_status myraidenii_machine_destroy(myraidenii_machine **machine)
 {
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    assert(!executor_live);
+    lib_test_assert(!executor_live);
     if (destroy_fails) return LIB_STATUS_IO_ERROR;
     if (*machine != LIB_NULL) {
         ++machine_destroy_count;
@@ -153,7 +153,7 @@ lib_status emulator_product_monitor_format_window_titles(const char *name,
     if (name == LIB_NULL || running == LIB_NULL || paused == LIB_NULL ||
         running_capacity == 0u || paused_capacity == 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
-    assert(lib_text_compare(name, MYRAIDENII_PRODUCT_NAME) == 0);
+    lib_test_assert(lib_text_compare(name, MYRAIDENII_PRODUCT_NAME) == 0);
     running[0] = '\0';
     paused[0] = '\0';
     return LIB_STATUS_OK;
@@ -163,9 +163,9 @@ lib_status emulator_product_monitor_format_window_status(const char *name,
     emulator_product_help_map hotkeys, char *text, lib_size capacity)
 {
     if (name == LIB_NULL || text == LIB_NULL || capacity == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    assert(hotkeys.count == 8u && hotkeys.rows != LIB_NULL);
-    assert(lib_text_compare(hotkeys.rows[2].key, "W / A / S / D") == 0);
-    assert(lib_text_compare(hotkeys.rows[3].key, "J / K") == 0);
+    lib_test_assert(hotkeys.count == 8u && hotkeys.rows != LIB_NULL);
+    lib_test_assert(lib_text_compare(hotkeys.rows[2].key, "W / A / S / D") == 0);
+    lib_test_assert(lib_text_compare(hotkeys.rows[3].key, "J / K") == 0);
     text[0] = '\0';
     return LIB_STATUS_OK;
 }
@@ -206,7 +206,7 @@ void emulator_product_monitor_provider_note_runtime(void *context,
 
 void kvm_hotkey_registry_initialize(kvm_hotkey_registry *registry)
 {
-    assert(registry != LIB_NULL);
+    lib_test_assert(registry != LIB_NULL);
     *registry = (kvm_hotkey_registry){0};
 }
 
@@ -235,8 +235,8 @@ lib_bool emulator_product_monitor_request_lifecycle(
     emulator_session_command_result *out_result)
 {
     if (provider == LIB_NULL || out_result == LIB_NULL) return LIB_FALSE;
-    assert(provider == expected_hotkey_provider);
-    assert((state == EMULATOR_SESSION_MACHINE_RUNNING &&
+    lib_test_assert(provider == expected_hotkey_provider);
+    lib_test_assert((state == EMULATOR_SESSION_MACHINE_RUNNING &&
             command == EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE) ||
         (state == EMULATOR_SESSION_MACHINE_PAUSED &&
             command == EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME));
@@ -252,11 +252,11 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     emulator_ui_options ui = {0};
 
     hotkey_count = 0;
-    assert(definition != LIB_NULL);
-    assert(lib_text_compare(definition->banner, MYRAIDENII_PRODUCT_BANNER) == 0);
-    assert(definition->machine.machine != LIB_NULL && definition->machine.bind != LIB_NULL &&
+    lib_test_assert(definition != LIB_NULL);
+    lib_test_assert(lib_text_compare(definition->banner, MYRAIDENII_PRODUCT_BANNER) == 0);
+    lib_test_assert(definition->machine.machine != LIB_NULL && definition->machine.bind != LIB_NULL &&
         definition->machine.destroy != LIB_NULL);
-    assert(definition->machine.bind(definition->machine.machine,
+    lib_test_assert(definition->machine.bind(definition->machine.machine,
         (emulator_machine *)(lib_uptr)5u) == LIB_STATUS_OK);
     ++bind_count;
     if (leave_bound) {
@@ -265,23 +265,23 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     }
     if (definition->configure_control(definition->context,
             (emulator_machine *)(lib_uptr)5u, &control) != LIB_STATUS_OK) {
-        assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
+        lib_test_assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
         ++bind_count;
-        assert(definition->machine.destroy(definition->machine.machine) == LIB_STATUS_OK);
+        lib_test_assert(definition->machine.destroy(definition->machine.machine) == LIB_STATUS_OK);
         return 1;
     }
-    assert(control.display == EMULATOR_SESSION_DISPLAY_WINDOW &&
+    lib_test_assert(control.display == EMULATOR_SESSION_DISPLAY_WINDOW &&
         control.command.open == emulator_product_monitor_provider_open &&
         control.command.submit_line == emulator_product_monitor_provider_submit_line &&
         control.command.handle_hotkey != LIB_NULL);
     expected_hotkey_provider = control.command.context;
     {
         emulator_session_command_result result = {0};
-        assert(control.command.handle_hotkey(control.command.context,
+        lib_test_assert(control.command.handle_hotkey(control.command.context,
             EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)"pause-toggle",
             &result) == LIB_TRUE && hotkey_count == 1 &&
             result.request == EMULATOR_SESSION_REQUEST_PAUSE);
-        assert(control.command.handle_hotkey(control.command.context,
+        lib_test_assert(control.command.handle_hotkey(control.command.context,
             EMULATOR_SESSION_MACHINE_PAUSED, (const lib_u8 *)"pause-toggle",
             &result) == LIB_TRUE && hotkey_count == 2 &&
             result.request == EMULATOR_SESSION_REQUEST_RESUME);
@@ -291,27 +291,27 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         release_inputs_count = 0u;
         control.command.note_runtime(control.command.context, EMULATOR_SESSION_MACHINE_STOPPED,
             EMULATOR_SESSION_MACHINE_RUNNING, &result);
-        assert(release_inputs_count == 0u);
+        lib_test_assert(release_inputs_count == 0u);
         control.command.note_runtime(control.command.context, EMULATOR_SESSION_MACHINE_PAUSED,
             EMULATOR_SESSION_MACHINE_RUNNING, &result);
-        assert(release_inputs_count == 1u && result.request == EMULATOR_SESSION_REQUEST_NONE);
+        lib_test_assert(release_inputs_count == 1u && result.request == EMULATOR_SESSION_REQUEST_NONE);
         release_inputs_ok = LIB_FALSE;
         control.command.note_runtime(control.command.context, EMULATOR_SESSION_MACHINE_PAUSED,
             EMULATOR_SESSION_MACHINE_RUNNING, &result);
-        assert(release_inputs_count == 2u && result.request == EMULATOR_SESSION_REQUEST_STOP &&
+        lib_test_assert(release_inputs_count == 2u && result.request == EMULATOR_SESSION_REQUEST_STOP &&
             lib_text_compare(result.text, "Input reset failed; stopping machine.\r\n") == 0);
         release_inputs_ok = LIB_TRUE;
     }
-    assert(definition->configure_ui(definition->context, &ui) == LIB_STATUS_OK &&
+    lib_test_assert(definition->configure_ui(definition->context, &ui) == LIB_STATUS_OK &&
         ui.hotkeys.count == 1u);
-    assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
+    lib_test_assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
     ++bind_count;
     if (destroy_fails || release_fails) {
         retained_machine = definition->machine;
-        assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_IO_ERROR);
         return 1;
     }
-    assert(definition->machine.destroy(definition->machine.machine) == LIB_STATUS_OK);
+    lib_test_assert(definition->machine.destroy(definition->machine.machine) == LIB_STATUS_OK);
     return 0;
 }
 
@@ -332,58 +332,58 @@ int main(void)
 {
     myraidenii_product_config config = composition_config();
 
-    assert(myraidenii_product_run(&config) == 0);
-    assert(image_destroy_count == 1 && machine_destroy_count == 1 &&
+    lib_test_assert(myraidenii_product_run(&config) == 0);
+    lib_test_assert(image_destroy_count == 1 && machine_destroy_count == 1 &&
         board_destroy_count == 1 && bind_count == 2);
     image_status = LIB_STATUS_IO_ERROR;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(image_destroy_count == 1 && machine_destroy_count == 1 && board_destroy_count == 1);
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(image_destroy_count == 1 && machine_destroy_count == 1 && board_destroy_count == 1);
     image_status = LIB_STATUS_OK;
     machine_status = LIB_STATUS_NO_MEMORY;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(image_destroy_count == 2 && stream_destroy_count == 1 && board_destroy_count == 2);
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(image_destroy_count == 2 && stream_destroy_count == 1 && board_destroy_count == 2);
     machine_status = LIB_STATUS_OK;
     stream_status = LIB_STATUS_IO_ERROR;
-    assert(myraidenii_product_run(&config) == 0);
-    assert(image_destroy_count == 3 && machine_destroy_count == 2 && board_destroy_count == 3);
+    lib_test_assert(myraidenii_product_run(&config) == 0);
+    lib_test_assert(image_destroy_count == 3 && machine_destroy_count == 2 && board_destroy_count == 3);
     stream_status = LIB_STATUS_UNSUPPORTED;
-    assert(myraidenii_product_run(&config) == 0);
-    assert(image_destroy_count == 4 && machine_destroy_count == 3 && board_destroy_count == 4);
+    lib_test_assert(myraidenii_product_run(&config) == 0);
+    lib_test_assert(image_destroy_count == 4 && machine_destroy_count == 3 && board_destroy_count == 4);
     stream_status = LIB_STATUS_NO_MEMORY;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(image_destroy_count == 5 && machine_destroy_count == 3 && board_destroy_count == 5);
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(image_destroy_count == 5 && machine_destroy_count == 3 && board_destroy_count == 5);
     stream_status = LIB_STATUS_OK;
     driver_status = LIB_STATUS_INTERNAL_ERROR;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(image_destroy_count == 6 && machine_destroy_count == 4 && board_destroy_count == 6);
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(image_destroy_count == 6 && machine_destroy_count == 4 && board_destroy_count == 6);
     driver_status = LIB_STATUS_OK;
     leave_bound = LIB_TRUE;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(image_destroy_count == 7 && machine_destroy_count == 4 && board_destroy_count == 6);
-    assert(retained_machine.bind(retained_machine.machine, LIB_NULL) == LIB_STATUS_OK);
-    assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(image_destroy_count == 7 && machine_destroy_count == 4 && board_destroy_count == 6);
+    lib_test_assert(retained_machine.bind(retained_machine.machine, LIB_NULL) == LIB_STATUS_OK);
+    lib_test_assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
     lib_release(retained_machine.machine);
     leave_bound = LIB_FALSE;
     destroy_fails = LIB_TRUE;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(image_destroy_count == 8 && machine_destroy_count == 5 && board_destroy_count == 7);
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(image_destroy_count == 8 && machine_destroy_count == 5 && board_destroy_count == 7);
     destroy_fails = LIB_FALSE;
-    assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
+    lib_test_assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
     lib_release(retained_machine.machine);
     config.display = EMULATOR_SESSION_DISPLAY_CONSOLE;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(image_load_count == 9 && image_destroy_count == 8 &&
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(image_load_count == 9 && image_destroy_count == 8 &&
         machine_destroy_count == 6 && board_destroy_count == 8);
-    assert(executor_releases == 8);
+    lib_test_assert(executor_releases == 8);
     config.display = EMULATOR_SESSION_DISPLAY_WINDOW;
     release_fails = LIB_TRUE;
-    assert(myraidenii_product_run(&config) == 1);
-    assert(executor_live && machine_destroy_count == 6 && board_destroy_count == 8);
+    lib_test_assert(myraidenii_product_run(&config) == 1);
+    lib_test_assert(executor_live && machine_destroy_count == 6 && board_destroy_count == 8);
     release_fails = LIB_FALSE;
-    assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
-    assert(executor_releases == 9 && machine_destroy_count == 7 && board_destroy_count == 9);
+    lib_test_assert(retained_machine.destroy(retained_machine.machine) == LIB_STATUS_OK);
+    lib_test_assert(executor_releases == 9 && machine_destroy_count == 7 && board_destroy_count == 9);
     lib_release(retained_machine.machine);
-    assert(myraidenii_product_run(&config) == 0);
-    assert(executor_releases == 10 && machine_destroy_count == 8 && board_destroy_count == 10);
+    lib_test_assert(myraidenii_product_run(&config) == 0);
+    lib_test_assert(executor_releases == 10 && machine_destroy_count == 8 && board_destroy_count == 10);
     return 0;
 }

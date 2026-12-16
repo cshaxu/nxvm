@@ -3,7 +3,7 @@
 
 #include "lib/types/types_interface.h"
 #include "app-myraidenii/core/audio_interface.h"
-#include "app-myraidenii/core/cop.h"
+#include "app-myraidenii/core/cop_observation_interface.h"
 #include "app-myraidenii/core/graphics_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 

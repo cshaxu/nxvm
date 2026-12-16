@@ -1,8 +1,7 @@
 #include "lib/types/file.h"
 #include "lib/base/input_interface.h"
 #include "app-myraidenii/core/board_interface.h"
-#include "app-myraidenii/core/sound.h"
-#include "app-myraidenii/core/video.h"
+#include "lib/audio/pcm/stream_interface.h"
 #include "app-myraidenii/machine/configuration_interface.h"
 #include "app-myraidenii/machine/driver_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
@@ -146,8 +145,8 @@ static lib_status myraidenii_startup_frame_sample_capture(
 static void myraidenii_startup_pcm_observe(const lib_i16 *samples, lib_u32 frame_count,
     lib_u64 *out_digest, lib_u64 *out_nonzero)
 {
-    lib_u64 digest = 1469598103934665603ull;
-    lib_u64 nonzero = 0u;
+    lib_u64 digest = *out_digest;
+    lib_u64 nonzero = *out_nonzero;
 
     for (lib_u32 index = 0u; index < frame_count; ++index) {
         const lib_u16 left = (lib_u16)samples[index *
@@ -175,7 +174,6 @@ int main(int argument_count, char **arguments)
     emulator_machine_driver driver = {0};
     x86_core_machine *machine;
     lib_u32 *pixels = LIB_NULL;
-    lib_i16 *pcm_samples = LIB_NULL;
     lib_u64 instruction_budget;
     lib_u64 remaining;
     lib_u64 next_frame_sample;
@@ -184,7 +182,7 @@ int main(int argument_count, char **arguments)
     lib_bool terminal_fault = LIB_FALSE;
     lib_u64 frame_digest = 0u;
     lib_u64 nonblack_pixels = 0u;
-    lib_u64 pcm_digest = 0u;
+    lib_u64 pcm_digest = 1469598103934665603ull;
     lib_u64 nonzero_pcm_frames = 0u;
     lib_u64 dropped_pcm_frames = 0u;
     lib_u32 pcm_frames = 0u;
@@ -353,35 +351,39 @@ int main(int argument_count, char **arguments)
             nonblack_pixels = frame_samples[frame_sample_count - 1u].nonblack;
     }
     if (status == LIB_STATUS_OK || terminal_fault) {
-        pcm_samples = lib_allocate(MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY *
-            MYRAIDENII_CORE_AUDIO_PCM_CHANNELS * sizeof(*pcm_samples));
-        if (pcm_samples == LIB_NULL) status = LIB_STATUS_NO_MEMORY;
-        if (status == LIB_STATUS_OK || terminal_fault) {
-            status = myraidenii_core_board_pcm_copy(board, pcm_samples,
-                MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY, &pcm_frames,
-                &dropped_pcm_frames);
-            if (status == LIB_STATUS_OK)
-                myraidenii_startup_pcm_observe(pcm_samples, pcm_frames, &pcm_digest,
-                    &nonzero_pcm_frames);
-            if (status == LIB_STATUS_OK)
-                status = myraidenii_core_board_sound_observation_get(board,
-                    &sound_observation);
-            if (status == LIB_STATUS_OK)
-                status = myraidenii_core_board_input_observation_get(board,
-                    &input_observation);
-            if (status == LIB_STATUS_OK)
-                status = myraidenii_core_board_video_observation_get(board,
-                    &video_observation);
-            if (status == LIB_STATUS_OK)
-                status = myraidenii_core_board_sprite_protection_observation_get(board,
-                    &sprite_protection_observation);
-            if (status == LIB_STATUS_OK)
-                status = myraidenii_core_board_provider_failure_get(board,
-                    &board_provider_failure);
-            if (status == LIB_STATUS_OK)
-                status = myraidenii_core_board_cop_provider_failure_get(board,
-                    &cop_provider_failure);
-        }
+        lib_i16 samples[LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION *
+            MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+        lib_u32 frames;
+        lib_u64 dropped;
+
+        /* The board is quiescent. Read the complete pending audio without
+         * depending on the sound device's private queue capacity. */
+        do {
+            status = myraidenii_core_board_pcm_copy(board, samples,
+                LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION, &frames, &dropped);
+            if (status != LIB_STATUS_OK) break;
+            myraidenii_startup_pcm_observe(samples, frames, &pcm_digest, &nonzero_pcm_frames);
+            pcm_frames += frames;
+            dropped_pcm_frames += dropped;
+        } while (frames == LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION);
+        if (status == LIB_STATUS_OK)
+            status = myraidenii_core_board_sound_observation_get(board,
+                &sound_observation);
+        if (status == LIB_STATUS_OK)
+            status = myraidenii_core_board_input_observation_get(board,
+                &input_observation);
+        if (status == LIB_STATUS_OK)
+            status = myraidenii_core_board_video_observation_get(board,
+                &video_observation);
+        if (status == LIB_STATUS_OK)
+            status = myraidenii_core_board_sprite_protection_observation_get(board,
+                &sprite_protection_observation);
+        if (status == LIB_STATUS_OK)
+            status = myraidenii_core_board_provider_failure_get(board,
+                &board_provider_failure);
+        if (status == LIB_STATUS_OK)
+            status = myraidenii_core_board_cop_provider_failure_get(board,
+                &cop_provider_failure);
     }
     if (status == LIB_STATUS_OK || terminal_fault) {
         for (lib_u8 index = 1u; index < frame_sample_count; ++index) {
@@ -510,7 +512,6 @@ int main(int argument_count, char **arguments)
         lib_c_printf("MYRAIDENII:STARTUP-PROBE:FAIL status=%u\n", (lib_u32)status);
     }
     lib_release(pixels);
-    lib_release(pcm_samples);
     if (myraidenii_core_board_release_machine(board) != LIB_STATUS_OK ||
         myraidenii_machine_destroy(&machine_adapter) != LIB_STATUS_OK ||
         myraidenii_core_board_destroy(board) != LIB_STATUS_OK)

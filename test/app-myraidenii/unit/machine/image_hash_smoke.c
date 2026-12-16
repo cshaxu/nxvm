@@ -1,4 +1,4 @@
-#include <assert.h>
+#include "lib/types/test.h"
 #include "app-myraidenii/machine/image_hash.h"
 
 int main(void)
@@ -11,8 +11,8 @@ int main(void)
         0xb0,0x03,0x61,0xa3,0x96,0x17,0x7a,0x9c,0xb4,0x10,0xff,0x61,0xf2,0x00,0x15,0xad};
     lib_u8 digest[MYRAIDENII_MACHINE_IMAGE_SHA256_BYTES];
     myraidenii_machine_image_sha256(LIB_NULL,0u,digest);
-    assert(lib_memory_compare(digest,empty,sizeof(digest))==0);
+    lib_test_assert(lib_memory_compare(digest,empty,sizeof(digest))==0);
     myraidenii_machine_image_sha256((const lib_u8 *)"abc",3u,digest);
-    assert(lib_memory_compare(digest,abc,sizeof(digest))==0);
+    lib_test_assert(lib_memory_compare(digest,abc,sizeof(digest))==0);
     return 0;
 }

@@ -11,6 +11,7 @@ static lib_u32 accepted_script[4u];
 static lib_u32 accepted_index;
 static lib_i16 submitted[3u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
 static lib_u32 submitted_count;
+static lib_status enqueue_status;
 static lib_status clear_status = LIB_STATUS_OK;
 
 lib_status myraidenii_core_board_pcm_copy(myraidenii_core_board *board,
@@ -48,6 +49,7 @@ lib_status lib_audio_pcm_stream_enqueue(lib_audio_pcm_stream *stream,
         samples, (lib_size)accepted * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS * sizeof(*samples));
     submitted_count += accepted;
     *out_accepted = accepted;
+    if (enqueue_status != LIB_STATUS_OK) return enqueue_status;
     return accepted == frames ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
 }
 
@@ -64,11 +66,12 @@ static void reset_fixture(void)
     accepted_index = 0u;
     submitted_count = 0u;
     clear_status = LIB_STATUS_OK;
+    enqueue_status = LIB_STATUS_OK;
     lib_memory_set(accepted_script, 0u, sizeof(accepted_script));
     lib_memory_set(submitted, 0u, sizeof(submitted));
 }
 
-static lib_i32 audio_retains_partial_prefix_suffix(void)
+static lib_i32 audio_retains_partial_prefix_suffix(lib_status first_status)
 {
     myraidenii_machine_audio *audio = LIB_NULL;
     const myraidenii_core_board *board = (const myraidenii_core_board *)(lib_uptr)1u;
@@ -76,12 +79,14 @@ static lib_i32 audio_retains_partial_prefix_suffix(void)
     lib_i32 failed = 1;
 
     reset_fixture();
+    enqueue_status = first_status;
     accepted_script[0u] = 1u;
     accepted_script[1u] = 2u;
     if (myraidenii_machine_audio_create((myraidenii_core_board *)board,
             (lib_audio_pcm_stream *)stream, &audio) != LIB_STATUS_OK ||
-        myraidenii_machine_audio_drain(audio) != LIB_STATUS_LIMIT_EXCEEDED)
+        myraidenii_machine_audio_drain(audio) != first_status)
         goto done;
+    enqueue_status = LIB_STATUS_OK;
     if (source_read != 3u || submitted_count != 1u || submitted[0u] != 1 ||
         submitted[1u] != -1 || myraidenii_machine_audio_drain(audio) != LIB_STATUS_OK ||
         submitted_count != 3u || lib_memory_compare(submitted, source, sizeof(source)) != 0)
@@ -180,12 +185,10 @@ done:
 
 int main(void)
 {
-    lib_i32 result;
-
     if (myraidenii_machine_audio_create(LIB_NULL, LIB_NULL, LIB_NULL) !=
         LIB_STATUS_INVALID_ARGUMENT) return 1;
-    result = audio_retains_partial_prefix_suffix();
-    if (result != 0) return result;
+    if (audio_retains_partial_prefix_suffix(LIB_STATUS_LIMIT_EXCEEDED) != 0 ||
+        audio_retains_partial_prefix_suffix(LIB_STATUS_IO_ERROR) != 0) return 1;
     if (audio_retains_staging_when_clear_fails() != 0) return 1;
     return audio_reports_irrecoverable_board_loss() != 0 ||
         audio_discards_without_host_stream() != 0 ||

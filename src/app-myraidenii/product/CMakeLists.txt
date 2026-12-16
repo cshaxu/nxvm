@@ -18,5 +18,7 @@ elseif(MSVC)
     target_compile_options(myraidenii-0-0-0007 PRIVATE /W4 /WX)
 endif()
 
-repository_publish_product(myraidenii myraidenii-0-0-0007
-    "$<TARGET_FILE_BASE_NAME:myraidenii-0-0-0007>_${PROJECT_ARTIFACT_ARCHITECTURE}.exe")
+if(COMMAND repository_publish_product)
+    repository_publish_product(myraidenii myraidenii-0-0-0007
+        "$<TARGET_FILE_BASE_NAME:myraidenii-0-0-0007>_${PROJECT_ARTIFACT_ARCHITECTURE}.exe")
+endif()

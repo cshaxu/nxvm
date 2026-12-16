@@ -2,7 +2,6 @@
 
 #include "lib/storage/file_interface.h"
 #include "app-myraidenii/core/board_interface.h"
-#include "app-myraidenii/core/sound.h"
 #include "app-myraidenii/machine/image_hash.h"
 
 typedef struct myraidenii_machine_image_identity {
@@ -32,21 +31,22 @@ struct myraidenii_machine_images {
 
 static lib_bool myraidenii_machine_path_absolute(const char *path)
 {
-    return path[0] == '/' || path[0] == '\\' || (path[0] != '\0' && path[1] == ':');
+    return path[0] == '/' || path[0] == '\\' || path[1] == ':';
 }
 
 static lib_status myraidenii_machine_image_path(const char *base, const char *path,
     char output[1024])
 {
     lib_size base_length, path_length;
-    if (base == LIB_NULL || path == LIB_NULL || path[0] == '\0')
+    if (path == LIB_NULL || path[0] == '\0')
         return LIB_STATUS_INVALID_ARGUMENT;
+    path_length = lib_text_length(path);
     if (myraidenii_machine_path_absolute(path)) {
-        if (lib_text_length(path) >= 1024u) return LIB_STATUS_LIMIT_EXCEEDED;
-        lib_memory_copy(output, path, lib_text_length(path) + 1u);
+        if (path_length >= 1024u) return LIB_STATUS_LIMIT_EXCEEDED;
+        lib_memory_copy(output, path, path_length + 1u);
         return LIB_STATUS_OK;
     }
-    base_length=lib_text_length(base); path_length=lib_text_length(path);
+    base_length = lib_text_length(base);
     if (base_length == 0u || base_length + path_length + 2u > 1024u)
         return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_copy(output, base, base_length);
@@ -128,10 +128,10 @@ lib_status myraidenii_machine_images_board_config(const myraidenii_machine_image
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES,
         .graphics_images = &images->graphics,
         .sound_program = images->bytes[MYRAIDENII_MACHINE_IMAGE_SOUND_PROGRAM],
-        .sound_program_bytes = MYRAIDENII_CORE_SOUND_PROGRAM_BYTES,
+        .sound_program_bytes = myraidenii_machine_image_identities[MYRAIDENII_MACHINE_IMAGE_SOUND_PROGRAM].bytes,
         .sound_samples_1 = images->bytes[MYRAIDENII_MACHINE_IMAGE_SAMPLES_1],
-        .sound_samples_1_bytes = MYRAIDENII_CORE_SOUND_SAMPLE_BYTES,
+        .sound_samples_1_bytes = myraidenii_machine_image_identities[MYRAIDENII_MACHINE_IMAGE_SAMPLES_1].bytes,
         .sound_samples_2 = images->bytes[MYRAIDENII_MACHINE_IMAGE_SAMPLES_2],
-        .sound_samples_2_bytes = MYRAIDENII_CORE_SOUND_SAMPLE_BYTES};
+        .sound_samples_2_bytes = myraidenii_machine_image_identities[MYRAIDENII_MACHINE_IMAGE_SAMPLES_2].bytes};
     return LIB_STATUS_OK;
 }

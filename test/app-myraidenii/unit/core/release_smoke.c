@@ -1,6 +1,6 @@
 #include "app-myraidenii/core/board_interface.h"
 
-#include <assert.h>
+#include "lib/types/test.h"
 
 static lib_u8 even_lane[MYRAIDENII_CORE_PROGRAM_LANE_BYTES];
 static lib_u8 odd_lane[MYRAIDENII_CORE_PROGRAM_LANE_BYTES];
@@ -35,19 +35,19 @@ int main(void)
     x86_core_machine *borrowed;
 
     fail_reset = fail_release = LIB_TRUE;
-    assert(myraidenii_core_board_create(&config, &board) == LIB_STATUS_IO_ERROR);
-    assert(board != LIB_NULL && myraidenii_core_board_machine_get(board) != LIB_NULL);
+    lib_test_assert(myraidenii_core_board_create(&config, &board) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(board != LIB_NULL && myraidenii_core_board_machine_get(board) != LIB_NULL);
     fail_reset = fail_release = LIB_FALSE;
-    assert(myraidenii_core_board_destroy(board) == LIB_STATUS_OK && releases == 1u);
+    lib_test_assert(myraidenii_core_board_destroy(board) == LIB_STATUS_OK && releases == 1u);
 
-    assert(myraidenii_core_board_create(&config, &board) == LIB_STATUS_OK);
+    lib_test_assert(myraidenii_core_board_create(&config, &board) == LIB_STATUS_OK);
     borrowed = myraidenii_core_board_machine_get(board);
     fail_release = LIB_TRUE;
-    assert(myraidenii_core_board_destroy(board) == LIB_STATUS_IO_ERROR);
-    assert(myraidenii_core_board_machine_get(board) == borrowed && releases == 1u);
+    lib_test_assert(myraidenii_core_board_destroy(board) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(myraidenii_core_board_machine_get(board) == borrowed && releases == 1u);
     fail_release = LIB_FALSE;
-    assert(myraidenii_core_board_release_machine(board) == LIB_STATUS_OK);
-    assert(myraidenii_core_board_machine_get(board) == LIB_NULL);
-    assert(myraidenii_core_board_destroy(board) == LIB_STATUS_OK && releases == 2u);
+    lib_test_assert(myraidenii_core_board_release_machine(board) == LIB_STATUS_OK);
+    lib_test_assert(myraidenii_core_board_machine_get(board) == LIB_NULL);
+    lib_test_assert(myraidenii_core_board_destroy(board) == LIB_STATUS_OK && releases == 2u);
     return 0;
 }
