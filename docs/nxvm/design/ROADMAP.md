@@ -103,3 +103,5 @@ identifier here. Retain the three WHP products and eight Soft pairs.
 [Memory mapping](../history/M5-T596-memory-mapping-proposal.md) tests page ownership,
 local remaps and display equivalence before extending direct access.
 Retain routed effects and independent DMA. No new product scope.
+
+[Memory transaction correctness](../history/M5-T597-memory-routing.md) follows mapping qualification. Require consistent preflight, decline and backing effects before the next WHP I/O study.

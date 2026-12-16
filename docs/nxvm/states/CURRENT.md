@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
+M5 T597 S1 active. [Queue](QUEUE.md) lists the ordered product candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -12,3 +12,25 @@ No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
 | T596 | Closed through [S5](../history/M5-T596-memory-mapping.md#s5-final-qualification). PC 0596 delivered. [Local GPA transitions](../etc/evidence/t596-s4.md) and [19-file qualification](../etc/evidence/t596-s5.md) accepted. Retain routed historical video, Soft timing, P57 and [remaining limits](TODO.md). |
 | M5 Td S190 | Owner withdrew [former product entries 1, 2, 3 and 5](QUEUE.md#withdrawn-product-candidates) on 2026-12-15. At that point only x87 remained pending. Reviewed the list at 16a337fe1, proposal links, roadmap and historical budget. Governance, LF and P57 passed. No numeric admission or release change. |
 | M5 Td S191 | Owner queued [three Shared candidates](QUEUE.md#pending-m5-product-work) ahead of independent x87 on 2026-12-15. Reviewed S190, transferred scoped debt and checked proposal links, governance, LF and P57. No numeric admission or release change. |
+| T597 S1 | [Memory routing](../history/M5-T597-memory-routing.md) baseline. |
+
+## S brief
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M5 T597 S1 after T596 S5 P2 and Td S191 P1. |
+| Admission And Approval | Owner authorized continuous T597 delivery 2026-12-15. No exceptions. |
+| Objective | Reproduce S39 on current Base. Establish A through D baseline and repair boundary. |
+| Non-goals | No product, ABI, frozen tree, guest or timing edits. |
+| Reference Baseline | 0bdfa6568 and [S39](../etc/evidence/t582-s39-execution-convergence.md). |
+| Candidate Proposal | [Coverage ledger](../proposals/m5-memory-routing-correctness.md#convergence-ledger). |
+| Files And ABI Surface | NXVM proposal, queue, Current, history and evidence. Ignored diagnostic only. |
+| Applicable Rules | Guide, contributing, execution, documentation, roadmap, architecture, coding and source policy. |
+| Verification | Probe actual backing, reads, provider order and callbacks. Both full unit suites, deployed audit, P57, LF and governance. |
+| Expected Markers | Identify reproducible placement or callback deviations. Zero unit failures or skips. |
+| Asset Needs | Coordinator owns build/t597, cached Release trees, 8 GiB, 2 h per command. Inspect after 300 s without progress. No recorder. |
+| Reporting Requirements | Report observed routes, remaining assumptions and handoff. |
+| Original Owner Request | Admit and complete T597 with dynamic S planning. |
+| Similar-Issue Sweep | Check raw, decoded, alias, priority, direct, reset, DMA, observe, errors and bounds. |
+| Stop Conditions | Unresolved semantics, unproved direct access, failed gates or frozen drift block delivery. |
+| Exit Criteria | Baseline dispositions reviewed, evidence pushed with next scoped brief. |

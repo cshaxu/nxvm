@@ -26,3 +26,10 @@ Stop on ambiguous transaction semantics or unproved direct access.
 Hand verified routes to the WHP I/O study.
 
 Apply the [shared candidate gates](../states/QUEUE.md#pending-m5-product-work).
+
+## Convergence ledger
+
+Rows A through D correspond to items 1 through 4 above. Record route,
+initiator, operation, addresses, outcome, regression owner and proof in
+[history](../history/M5-T597-memory-routing.md). Each row requires direct
+proof or justified inapplicability. Unresolved defects block closure.
