@@ -338,20 +338,21 @@ static void myob300_board_advance(void *owner, lib_u64 ticks, lib_u64 due_tick)
     myob300_board_receive_mouse(board, 0, 0, board->mouse.buttons);
 }
 
-lib_status myob300_board_capture_display(void *context, x86_video_snapshot *out_snapshot)
+lib_status myob300_board_capture_display(void *owner, x86_video_snapshot *out_snapshot)
 {
-    myob300_board *board = context;
+    const myob300_board_setup *setup = owner;
     lib_u64 ticks;
     lib_u64 vsync;
     lib_status status;
 
-    if (board == LIB_NULL || out_snapshot == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_core_machine_get_elapsed_ticks(board->chipset.core, &ticks);
+    if (setup == LIB_NULL || out_snapshot == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (setup->profile == LIB_NULL) return LIB_STATUS_INVALID_STATE;
+    status = x86_core_machine_get_elapsed_ticks(setup->profile->chipset.core, &ticks);
     if (status != LIB_STATUS_OK) return status;
     /* L2 nominal panel rate on the existing guest time axis. */
     vsync = (ticks / MYOB300_CPU_CLOCK_HZ) * MYOB300_PANEL_DEFAULT_VSYNC_HZ +
         (ticks % MYOB300_CPU_CLOCK_HZ) * MYOB300_PANEL_DEFAULT_VSYNC_HZ / MYOB300_CPU_CLOCK_HZ;
-    return x86_ct_vga_capture_snapshot(board->display, vsync, out_snapshot);
+    return x86_ct_vga_capture_snapshot(setup->profile->display, vsync, out_snapshot);
 }
 
 static void myob300_board_finalize(void *owner)
@@ -393,28 +394,15 @@ static lib_status myob300_board_bind(
     }
     if (status == LIB_STATUS_OK) status = x86_ct_vga_create(X86_CT_VGA_65510, &board->display);
     if (status == LIB_STATUS_OK) status = myob300_chipset_install(&board->chipset, services);
-    if (status == LIB_STATUS_OK) {
-        status = myob300_mouse_install(&board->mouse, services);
-        if (status == LIB_STATUS_OK)
-            status = x86_core_machine_install_port_routes(services->core, &parallel, 1u);
-        if (status == LIB_STATUS_OK)
-            status = myob300_card_install(&board->chipset.card, services->core);
-        if (status == LIB_STATUS_OK) {
-            status = myob300_display_install(services->core, board->display);
-            if (status != LIB_STATUS_OK)
-                myob300_card_uninstall(&board->chipset.card, services->core);
-        }
-        if (status != LIB_STATUS_OK) {
-            (void)x86_core_machine_remove_port_routes(services->core, &board->mouse);
-            (void)x86_core_machine_remove_port_routes(services->core, board);
-            (void)x86_core_machine_remove_memory_device_routes(services->core, &board->chipset);
-            (void)x86_core_machine_remove_port_routes(services->core, &board->chipset);
-        }
-    }
-    if (status != LIB_STATUS_OK) {
-        myob300_board_finalize(board);
-        return status;
-    }
+    if (status != LIB_STATUS_OK) goto release;
+    status = myob300_mouse_install(&board->mouse, services);
+    if (status != LIB_STATUS_OK) goto remove_chipset;
+    status = x86_core_machine_install_port_routes(services->core, &parallel, 1u);
+    if (status != LIB_STATUS_OK) goto remove_mouse;
+    status = myob300_card_install(&board->chipset.card, services->core);
+    if (status != LIB_STATUS_OK) goto remove_parallel;
+    status = myob300_display_install(services->core, board->display);
+    if (status != LIB_STATUS_OK) goto remove_card;
     *out_binding = (x86_nxvm_board_profile_binding){
         .context = board,
         .reset = myob300_board_reset,
@@ -432,6 +420,19 @@ static lib_status myob300_board_bind(
     };
     setup->profile = board;
     return LIB_STATUS_OK;
+
+remove_card:
+    myob300_card_uninstall(&board->chipset.card, services->core);
+remove_parallel:
+    (void)x86_core_machine_remove_port_routes(services->core, board);
+remove_mouse:
+    (void)x86_core_machine_remove_port_routes(services->core, &board->mouse);
+remove_chipset:
+    (void)x86_core_machine_remove_memory_device_routes(services->core, &board->chipset);
+    (void)x86_core_machine_remove_port_routes(services->core, &board->chipset);
+release:
+    myob300_board_finalize(board);
+    return status;
 }
 
 const x86_nxvm_board_plan_topology myob300_board_topology = {

@@ -1,6 +1,7 @@
 #ifndef MYOB300_BOARD_INTERFACE_H
 #define MYOB300_BOARD_INTERFACE_H
 
+#include "app-myob300/ob300_card_image.h"
 #include "lib/kvm-base/event_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
@@ -8,14 +9,7 @@ extern const x86_nxvm_board_config myob300_board_configuration;
 extern const x86_nxvm_board_plan_topology myob300_board_topology;
 extern const x86_core_machine_firmware_provider myob300_board_firmware;
 
-#define MYOB300_CARD_BOOT_BYTES 0x800000u
-
 typedef struct myob300_board myob300_board;
-
-typedef struct myob300_card_image {
-    const lib_u8 *data;
-    lib_size bytes;
-} myob300_card_image;
 
 /* The plan borrows this setup through construction. The resulting Core
  * machine owns the profile and borrows the immutable card images for
@@ -28,7 +22,8 @@ typedef struct myob300_board_setup {
 } myob300_board_setup;
 
 lib_status myob300_board_configure(void *owner, x86_nxvm_board_plan *plan);
-lib_status myob300_board_capture_display(void *context, x86_video_snapshot *out_snapshot);
+/* Display provider takes the same setup as the firmware callbacks. */
+lib_status myob300_board_capture_display(void *owner, x86_video_snapshot *out_snapshot);
 lib_status myob300_board_set_matrix_key(myob300_board *board, lib_u8 row,
     lib_u8 column, lib_bool pressed);
 void myob300_board_set_power_key(myob300_board *board, lib_bool pressed);

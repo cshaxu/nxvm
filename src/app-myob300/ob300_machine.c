@@ -1,5 +1,5 @@
 #include "app-myob300/ob300_machine_interface.h"
-#include "app-myob300/ob300_card.h"
+#include "app-myob300/ob300_board_interface.h"
 #include "lib/storage/medium_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 #include "x86-nxvm/machine/media/media_interface.h"
@@ -32,14 +32,6 @@ static lib_status myob300_machine_configure(void *owner, x86_nxvm_board_plan *pl
         X86_NXVM_BOARD_MEDIA_ID_INVALID, &ata);
 }
 
-static lib_status myob300_machine_capture_display(void *owner,
-    x86_video_snapshot *out_snapshot)
-{
-    const myob300_board_setup *setup = owner;
-
-    return myob300_board_capture_display(setup->profile, out_snapshot);
-}
-
 static lib_bool myob300_machine_handle_input(void *owner, const kvm_input_event *event)
 {
     const myob300_board_setup *setup = owner;
@@ -58,9 +50,9 @@ typedef struct myob300_machine_setup {
 
 static void myob300_machine_release(void *owner)
 {
-    myob300_board_setup *setup = owner;
+    myob300_machine_setup *setup = owner;
 
-    lib_release(((myob300_machine_setup *)setup)->allocation);
+    lib_release(setup->allocation);
     lib_release(setup);
 }
 
@@ -101,7 +93,7 @@ lib_status myob300_machine_prepare(const x86_nxvm_machine_config *config,
         .topology = myob300_board_topology,
         .fixed_disk_slot_count = 1u,
         .hdc_present = LIB_TRUE,
-        .display_snapshot_provider = myob300_machine_capture_display,
+        .display_snapshot_provider = myob300_board_capture_display,
         .display_snapshot_context = setup,
         .firmware_provider = &myob300_board_firmware,
         .firmware_context = setup,

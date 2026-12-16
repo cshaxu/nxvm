@@ -83,3 +83,7 @@ clean before recording acceptance. No later batch authorized.
 Review the 21 MyOB300 source and test files for Board, Card, chipset and Product ownership.
 MyOB300 production and tests including native probes. Three MyOB300 assets. No Shared API edits.
 Large Windows MyOB300 dual width plus WHP, board units and native desktop probes. Compare x64 O3 untrained App objects over identical libraries with synthetic planar 640x480. One warmup pair and five alternating pairs of 256 captures, eight warmups per sample, equal pixels and geometry. Investigate over five percent beyond spread. Limit each sample to 120 seconds.
+
+## S5 implementation
+
+[Review](../etc/evidence/t600-s5.md) and [receipts](../etc/evidence/t600-s5.json). P1 Board and Card boundaries, staged registration failure unwind, matching tests and three verified MyOB300 releases.

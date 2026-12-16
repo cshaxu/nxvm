@@ -433,9 +433,10 @@ static const struct {
     {0x3c8u, 1u}, {0x3c9u, 63u}, {0x3c9u, 63u}, {0x3c9u, 63u}
 };
 
-static void test_display(x86_core_machine *core, myob300_board *board)
+static void test_display(x86_core_machine *core, myob300_board_setup *setup)
 {
     static x86_video_snapshot snapshot;
+    myob300_board_setup unbound = {0};
     /* Exercise the firmware's word access to the extension index/data pair. */
     const lib_u8 program[] = {
         0xbau, 0xd6u, 0x03u, 0xb8u, 0x10u, 0x20u, 0xefu, 0xedu, 0xf4u
@@ -464,7 +465,8 @@ static void test_display(x86_core_machine *core, myob300_board *board)
 
     write_port(core, 0x3d6u, 0u);
     expect_port(core, 0x3d7u, 0x90u);
-    lib_test_assert(myob300_board_capture_display(board, &snapshot) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(myob300_board_capture_display(&unbound, &snapshot) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_UNSUPPORTED);
 
     /* Enable 640x480 planar scanout and write a pixel via the guest aperture. */
     for (lib_size i = 0u; i < sizeof(planar_mode_writes) / sizeof(planar_mode_writes[0]); ++i)
@@ -474,7 +476,7 @@ static void test_display(x86_core_machine *core, myob300_board *board)
         route == X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER);
     lib_test_assert(x86_core_machine_memory_write(core, 0xa0000u, &pixel,
         sizeof(pixel)) == LIB_STATUS_OK);
-    lib_test_assert(myob300_board_capture_display(board, &snapshot) == LIB_STATUS_OK &&
+    lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixel_width == 640u && snapshot.pixel_height == 480u &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
     write_indexed(core, 0x3d6u, 0x3d7u, 0x0bu, 0x10u);
@@ -484,7 +486,7 @@ static void test_display(x86_core_machine *core, myob300_board *board)
     lib_test_assert(x86_core_machine_memory_write(core, 0xa0000u, &hidden_write,
         sizeof(hidden_write)) == LIB_STATUS_OK);
     write_port(core, 0x3d7u, 0u);
-    lib_test_assert(myob300_board_capture_display(board, &snapshot) == LIB_STATUS_OK &&
+    lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
 }
 
@@ -913,7 +915,7 @@ int main(void)
     test_support_devices(core, board);
     test_refresh_and_ram(core);
     test_ab_shadow(core);
-    test_display(core, setup.profile);
+    test_display(core, &setup);
     test_input(core, board, setup.profile);
     test_card(core);
     test_management_memory(core, setup.profile, 0xa0u);

@@ -1,5 +1,5 @@
 #include "app-myob300/ob300_card_identity.h"
-#include "app-myob300/ob300_machine_interface.h"
+#include "app-myob300/ob300_card_image.h"
 
 enum { MYOB300_CARD_SHA256_BYTES = 32u };
 

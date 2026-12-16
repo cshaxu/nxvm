@@ -2,6 +2,7 @@
 #define MYOB300_CHIPSET_H
 
 #include "app-myob300/ob300_card.h"
+#include "x86-nxvm/board-base/board_profile_interface.h"
 
 #define MYOB300_CHIPSET_REGISTER_SPAN 0x49u
 #define MYOB300_KEYBOARD_ROWS 8u

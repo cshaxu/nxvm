@@ -1,0 +1,469 @@
+{
+  "releases": [
+    {
+      "path": "assets/myob300/myob300_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "2ffc1c30ed51e3410d34d8130f9cd75cd77abeed59859e6674430b90ed19098d",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "3685a9dd48efbbe74250f9be6ffd1d5be3e54299e61cdc4a4bfd5069422ad1aa",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "5582fff8e1c2c255d1e25c160e48d1fbb4546a0e09e76277dc0978933357138f",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "planar",
+      "side": "old",
+      "i": 0,
+      "ms": 20.7352,
+      "cpu": 31.25,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "new",
+      "i": 0,
+      "ms": 20.0629,
+      "cpu": 31.25,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "new",
+      "i": 1,
+      "ms": 19.0866,
+      "cpu": 15.625,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "old",
+      "i": 1,
+      "ms": 19.3207,
+      "cpu": 15.625,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "old",
+      "i": 2,
+      "ms": 18.8221,
+      "cpu": 15.625,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "new",
+      "i": 2,
+      "ms": 18.3525,
+      "cpu": 31.25,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "new",
+      "i": 3,
+      "ms": 20.5214,
+      "cpu": 31.25,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "old",
+      "i": 3,
+      "ms": 19.9104,
+      "cpu": 31.25,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "old",
+      "i": 4,
+      "ms": 19.9964,
+      "cpu": 31.25,
+      "total": 81101064
+    },
+    {
+      "variant": "planar",
+      "side": "new",
+      "i": 4,
+      "ms": 17.9283,
+      "cpu": 31.25,
+      "total": 81101064
+    }
+  ],
+  "suites": {
+    "x64-contract": {
+      "count": 1,
+      "unique_sha256": "00f31531bb15a451e2b5707f52d5ad820959a9bccf67653d2c42bd71ea1640dd",
+      "slowest_seconds": [
+        [
+          "x86-core-soft.links/x86-core-soft-machine-contract",
+          0.413703
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 2,
+      "unique_sha256": "a190457588b8dd7ff0db75b30cfae6870fc65d238f4ea7acc5ba068952d95095",
+      "slowest_seconds": [
+        [
+          "myob300.unit/board",
+          0.793545
+        ],
+        [
+          "repository.myob300-desktop-data",
+          0.726887
+        ]
+      ]
+    },
+    "x86-contract": {
+      "count": 1,
+      "unique_sha256": "00f31531bb15a451e2b5707f52d5ad820959a9bccf67653d2c42bd71ea1640dd",
+      "slowest_seconds": [
+        [
+          "x86-core-soft.links/x86-core-soft-machine-contract",
+          0.447053
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 2,
+      "unique_sha256": "a190457588b8dd7ff0db75b30cfae6870fc65d238f4ea7acc5ba068952d95095",
+      "slowest_seconds": [
+        [
+          "myob300.unit/board",
+          0.166842
+        ],
+        [
+          "repository.myob300-desktop-data",
+          0.144927
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "x86-configure",
+      "sec": 9.126,
+      "status": 0,
+      "hash": "fd23f0b20f1223d2fdf63d2d91ccc29cbb073e5dd956a07436a98e2638894bd4"
+    },
+    {
+      "key": "x86-build",
+      "sec": 38.271,
+      "status": 0,
+      "hash": "c1e085653322e92c7b4c071e6d7c675d953f17ba3d45f71b4093da9b34c94ba2"
+    },
+    {
+      "key": "x86-links",
+      "sec": 0.585,
+      "status": 1,
+      "hash": "02214993fa6560b050c58b661b052be8bd195d75cdd322662d200593fbfcf3a4"
+    },
+    {
+      "key": "x86-build",
+      "sec": 33.336,
+      "status": 0,
+      "hash": "84bf8b8fa9a89f8f6c386336ec4d1653a775a606c306bc7d5b83928046a4c6d0"
+    },
+    {
+      "key": "x86-soft-graph",
+      "sec": 0.188,
+      "status": 0,
+      "hash": "2b5096318979e866062e7233f77ba9afd804210de0b40257a8510c0d0d5919ab"
+    },
+    {
+      "key": "x86-imports",
+      "sec": 0.188,
+      "status": 0,
+      "hash": "d539b1b6c9b0133e4da0c6f2792006b0530c7088def5ccf90f610dec324719fa"
+    },
+    {
+      "key": "x86-contract-plan",
+      "sec": 0.443,
+      "status": 0,
+      "hash": "16291d7e6c16334d442a780ba081933c3f4ef254fd3d054b825d4efa71d0f461"
+    },
+    {
+      "key": "x86-contract",
+      "sec": 0.598,
+      "status": 0,
+      "hash": "ec2b4a61665b5abd78507365397ce2e624e139c15bb8205d398594f7cfdaf6a2"
+    },
+    {
+      "key": "x86-stage",
+      "sec": 0.31,
+      "status": 0,
+      "hash": "b7a5a727907524b27c512c5904fe3ae6a03ccf13ee6affeb3ea3a228fc367482"
+    },
+    {
+      "key": "x64-configure",
+      "sec": 8.635,
+      "status": 0,
+      "hash": "eebbe35e5a4abc3163bf30ab5c14f1a39ba66fc677f4809cf3ee3d06d8acd596"
+    },
+    {
+      "key": "x64-build",
+      "sec": 35.435,
+      "status": 0,
+      "hash": "eb5d7461eb027a8013e66be8a1176e2d28d2071af8821237fbcc48af9aa92975"
+    },
+    {
+      "key": "whp-links",
+      "sec": 0.469,
+      "status": 0,
+      "hash": "281ac949e62c6ec65902fe934ff6cad75dfbaa4e0cdae8c9fa911c75f25c2135"
+    },
+    {
+      "key": "whp-stage",
+      "sec": 0.383,
+      "status": 0,
+      "hash": "8cc28178fd78c65618e64396eb8b46a5e28beb126095862dabbbdb015c4d59de"
+    },
+    {
+      "key": "x64-soft-graph",
+      "sec": 0.184,
+      "status": 0,
+      "hash": "f21fa36a453ffd9a4b7d68bb7965cb99282c7316377c841c794cdf0df312c730"
+    },
+    {
+      "key": "x64-imports",
+      "sec": 0.129,
+      "status": 0,
+      "hash": "66fcb78f2855e14cf5b11e649126395ec68dbd21715e7275aaf0ab36f10e8cd3"
+    },
+    {
+      "key": "x64-contract-plan",
+      "sec": 0.414,
+      "status": 0,
+      "hash": "f9b4d4e60c67160eba13ad85586a28fb6ec9f13191d8fa65340dcb7d2dcbda3e"
+    },
+    {
+      "key": "x64-contract",
+      "sec": 0.583,
+      "status": 0,
+      "hash": "6c6869ecf18a4247561dae2eaa7ea40744fc6e877b883a002f73de14c92322ba"
+    },
+    {
+      "key": "x64-stage",
+      "sec": 0.402,
+      "status": 0,
+      "hash": "9758af60a57a44e33a5fc9bc252cad4f8b9caca35358ffcc68c564aa807e82f5"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.152,
+      "status": 0,
+      "hash": "ec508cccb43b4c3f3ed543eeb0c29ece18f0164c900e3036b0d790dc2b869dad"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 0.336,
+      "status": 0,
+      "hash": "b0613673d3d7ac0ba93e4e261e6a277b7601919a322004fd6f0b9dcbeddbc4d1"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 0.144,
+      "status": 0,
+      "hash": "fb70dd247451eb4062072f70c08a8752d20361ad9b6aef9b08dc76275689a880"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 0.969,
+      "status": 0,
+      "hash": "c3ab2733d9f22f90fa17cba2102763c4c283b5bb398550ad1f783583808cad3d"
+    },
+    {
+      "key": "whp-publish",
+      "sec": 0.374,
+      "status": 0,
+      "hash": "dd1be64bf239a11692d18c756a576e44039e716730ec1f2616094e445a068716"
+    },
+    {
+      "key": "x64-publish",
+      "sec": 0.437,
+      "status": 0,
+      "hash": "f7b2101ca51781b50240f1f85a4a57051515ee4f487837236c1482dcb6c2d350"
+    },
+    {
+      "key": "x86-publish",
+      "sec": 0.312,
+      "status": 0,
+      "hash": "69fa018de170d90999e0ec5137191e0e292f618bd5a5827712ca003a1d15b15c"
+    }
+  ],
+  "changedFunctions": {
+    "totals": {
+      "src/app-myob300": {
+        "lines": [
+          54,
+          53
+        ],
+        "decisions": [
+          26,
+          25
+        ],
+        "peak": [
+          13,
+          12
+        ]
+      },
+      "test/app-myob300": {
+        "lines": [
+          56,
+          52
+        ],
+        "decisions": [
+          122,
+          122
+        ],
+        "peak": [
+          36,
+          36
+        ]
+      }
+    },
+    "map": {
+      "src/app-myob300/ob300_board.c#myob300_board_capture_display": [
+        4,
+        5
+      ],
+      "src/app-myob300/ob300_board.c#myob300_board_bind": [
+        13,
+        11
+      ],
+      "src/app-myob300/ob300_machine.c#myob300_machine_capture_display": [
+        1,
+        null
+      ],
+      "src/app-myob300/ob300_machine.c#myob300_machine_release": [
+        1,
+        1
+      ],
+      "src/app-myob300/ob300_machine.c#myob300_machine_prepare": [
+        12,
+        12
+      ],
+      "test/app-myob300/integration/desktop_native.c#json_text": [
+        8,
+        8
+      ],
+      "test/app-myob300/integration/desktop_native.c#find_window": [
+        2,
+        2
+      ],
+      "test/app-myob300/integration/desktop_native.c#counters": [
+        3,
+        3
+      ],
+      "test/app-myob300/integration/desktop_native.c#send_power_key": [
+        5,
+        5
+      ],
+      "test/app-myob300/integration/desktop_native.c#command": [
+        8,
+        8
+      ],
+      "test/app-myob300/integration/desktop_native.c#capture": [
+        28,
+        28
+      ],
+      "test/app-myob300/integration/desktop_native.c#select_thread": [
+        11,
+        11
+      ],
+      "test/app-myob300/integration/desktop_native.c#sample_thread": [
+        9,
+        9
+      ],
+      "test/app-myob300/integration/desktop_native.c#start": [
+        9,
+        9
+      ],
+      "test/app-myob300/integration/desktop_native.c#wmain": [
+        36,
+        36
+      ],
+      "test/app-myob300/unit/board_smoke.c#test_display": [
+        11,
+        11
+      ],
+      "test/app-myob300/unit/board_smoke.c#main": [
+        4,
+        4
+      ]
+    }
+  },
+  "native": [
+    {
+      "product": "myob300",
+      "arch": "x64",
+      "backend": "software",
+      "exe": "3685a9dd48efbbe74250f9be6ffd1d5be3e54299e61cdc4a4bfd5069422ad1aa",
+      "ms": 200712,
+      "cpu": 197687.5,
+      "sha": "1a7da89522a6fd1e9d8674e37d77cd233624d625b4e63eaca6d2f53e2754d4d8",
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "302f07c5",
+      "frames": 3,
+      "inputs": true,
+      "exit": true
+    },
+    {
+      "product": "myob300",
+      "arch": "x64",
+      "backend": "WHP",
+      "exe": "2ffc1c30ed51e3410d34d8130f9cd75cd77abeed59859e6674430b90ed19098d",
+      "ms": 108094,
+      "cpu": 107515.625,
+      "sha": "8f05646c89c290d33b6eee065f08214f656072af8be15edbd95941ec1a3b9e42",
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "302f07c5",
+      "frames": 3,
+      "inputs": true,
+      "exit": true
+    }
+  ]
+}
