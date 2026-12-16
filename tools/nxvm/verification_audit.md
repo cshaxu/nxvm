@@ -448,3 +448,23 @@ The overlapping selftests use mutable fixtures and locks, and the S1
 higher-job run had timeouts. No isolated concurrency comparison or
 performance claim is made. These changes leave CURRENT, product
 binaries and the frozen trees untouched.
+
+## Static script batch (M5 Td S189 P8)
+
+Run `cmake -P tools/nxvm/verification_static.cmake` for the 27 reviewed
+source-only checks. It includes each original NXVM verifier in a fresh
+function and policy scope and stops on the first fatal error. Keep the
+original target for isolated failure investigation. No generated path,
+media, probe, tool invocation or directory scan belongs in this group.
+
+On 2026-12-15 the owner requested the remaining efficiency phases.
+At db2c41afb during S4, the two Release graphs pointed at the same
+CMake, explicit source root and scripts. The 27 individual invocations
+and batch in each working directory had identical stdout and stderr
+after adding the begin and passed markers to the reference and
+normalizing line endings. Observed x64 9.024 s versus 0.777 s and x86
+8.560 s versus 0.435 s. Single observations include host load.
+
+This separate entry does not alter the live S4 graphs, mandatory suites,
+frozen trees, product or delivery. No source import. Do not add an
+extra precheck to a run that already invokes the aggregate.
