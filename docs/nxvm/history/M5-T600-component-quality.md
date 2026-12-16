@@ -71,3 +71,15 @@ Large MyNES Windows build and tests on both widths, x64 integrations and ROM dia
 ## S4 implementation
 
 [Review](../etc/evidence/t600-s4.md) and [receipts](../etc/evidence/t600-s4.json). P1 MyNES sources, tests, registration and 0044 pair. P2 NXVM records actual diagnostics and qualification.
+
+## S4 acceptance
+
+P3 accepts implementation through 12b6c160f. MyNES bd88a7a80 and evidence 12b6c160f. Both 0044 releases, 44 units per width, 12 x64 integrations, four ROM diagnostics and the independent x86 stack case passed.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S5 admission
+
+Review the 21 MyOB300 source and test files for Board, Card, chipset and Product ownership.
+MyOB300 production and tests including native probes. Three MyOB300 assets. No Shared API edits.
+Large Windows MyOB300 dual width plus WHP, board units and native desktop probes. Compare x64 O3 untrained App objects over identical libraries with synthetic planar 640x480. One warmup pair and five alternating pairs of 256 captures, eight warmups per sample, equal pixels and geometry. Investigate over five percent beyond spread. Limit each sample to 120 seconds.
