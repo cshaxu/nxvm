@@ -147,3 +147,7 @@ clean before recording acceptance. No later batch authorized.
 Review all six RunOS files including the colocated source placeholder and actual governance test registration.
 runos App CMake, test registration and governance command only. NXVM evidence. No runtime or Shared edits.
 Large RunOS governance scope. Check opt-in and disabled graphs, execute the registered case and LF, test missing and directory inputs. Compare direct checks on copies, warm up then alternate five pairs, 60 s per process, investigate over five percent outside spread.
+
+## S9 implementation
+
+[Review](../etc/evidence/t600-s9.md) and [receipts](../etc/evidence/t600-s9.json). P1 runos local governance registration and input checks. P2 NXVM verification. No release executable exists for this owner.
