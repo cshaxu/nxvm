@@ -1,6 +1,6 @@
 'use strict';
 
-// Read completed CTest receipts only. Never runs a gate or authorizes reuse.
+// No CTest execution or reuse. Review mode also runs governance checks.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -237,11 +237,13 @@ function overlap(dir, countWork = false) {
 
 function main(args) {
     const [mode, before, after, packages] = args;
+    if (mode === 'review' && args.length === 3)
+        return require('./verification_review.js')(underBuild(before), after, readStep);
     if (mode === 'overlap' && args.length === 2) return overlap(before);
     if (mode === 'work' && args.length === 2) return overlap(before, true);
     check(['full', 'units'].includes(mode) && after && args.length <= 4 &&
         (!packages || mode === 'full'),
-        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE] or overlap|work DIR');
+        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE] or overlap|work DIR or review DIR EVIDENCE');
     const runs = [before, after].map(dir => {
         const prefix = path.basename(path.resolve(dir)) + '-';
         const steps = mode === 'units' ? units : full;

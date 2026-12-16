@@ -1,9 +1,10 @@
 # NXVM verification audit
 
 Use [verification_audit.js](verification_audit.js) from the repository root
-to compare **completed** local CTest runs. It only reads files and emits
-JSON to stdout. It never configures, builds, tests, publishes, writes
-receipts or grants permission to skip a gate. Follow the
+to compare **completed** local CTest runs. The [review mode](#serial-review-after-paired-units-m5-td-s189-p7)
+also runs the read-only governance checks. All modes emit JSON to stdout.
+None configures, builds, runs CTest, publishes, writes receipts or
+grants permission to skip a gate. Follow the
 [execution rules](../../docs/rules/EXECUTION.md#command-and-automation-tools).
 Node handles structured records, checksums and joins between named cases.
 
@@ -399,3 +400,51 @@ also rejected duplicate rows and strict-as-deferred and accepted a
 genuine deferred row. All 23 controls passed. The three temporary files
 were removed with the shared cleanup tool after exit. No new third-party
 inputs, product behavior, deployment or release credit.
+
+## Serial review after paired units (M5 Td S189 P7)
+
+For unchanged-release work, run this once after both unit receipts and
+the documents are final. Replace both arguments with the approved
+completed run and committed release evidence for that task.
+
+```cmd
+node tools/nxvm/verification_audit.js review build/t596/s2 docs/nxvm/etc/evidence/t595-s13.json
+```
+
+Use the repository root and an idle checkout. This mode actually runs
+the NXVM documentation, LF and P57 checks. Do not immediately repeat
+them on the same snapshot. It never starts CTest or writes a build
+tree. It expects x64-pair-unit and x86-pair-unit log, XML and receipt
+sets from the current Release trees. The XML must be digest-covered.
+The reader compares case names between log and XML, compares totals
+against the two release gates and reports the sorted name digests.
+A compact receipt does not attest command, exit code, input freshness
+or exact historical case identity. Preserve the original commands,
+return codes, failed attempts and task-specific review.
+
+The release inventory is read from the starting HEAD. The tool checks
+eight software pairs and three WHP variants. It reads each of 19 EXEs
+and eight INIs once, comparing the same bytes with evidence SHA256
+and committed Git blob identity. Each of the 16 package manifests
+receives the P5 membership, LF and digest pass once. No separate
+preflight is needed for this manifest inventory. The registered tests
+remain mandatory. This mode cannot qualify a new release or substitute
+for a live hardware, import, provenance or ABI review.
+
+Any failure returns nonzero. Inspect error, completed steps, duration,
+arguments, exit statuses and output digests. Do not use partial results
+for approval. Resolve changes to HEAD, inputs, roster or evidence before
+running the affected checks again. A clean exit is scoped to these
+checks and cannot attest an otherwise dirty or changing checkout.
+
+The owner requested complete delivery with workload reduction first.
+T596 S1 and S2 receipts each reported 736 and 730 successful cases,
+27 deployed files and 1,061 members. Incorrect evidence and traversal
+were rejected. Six in-memory controls rejected a missing row, bad
+digest, conflicting INI, invalid path, wrong machine and duplicate row.
+The S1 earlier failed run was retained. No validation waiver, result
+cache or scheduling change was introduced. Retain serial width execution.
+The overlapping selftests use mutable fixtures and locks, and the S1
+higher-job run had timeouts. No isolated concurrency comparison or
+performance claim is made. These changes leave CURRENT, product
+binaries and the frozen trees untouched.

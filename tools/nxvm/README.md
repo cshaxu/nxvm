@@ -83,6 +83,10 @@ For an optional [current-tree preflight](verification_audit.md#current-tree-pref
 run `node tools/nxvm/verification_preflight.js`. Use `--manifests` alone
 for a narrower check. Neither command replaces registered tests.
 
+After paired Release units on an unchanged deployment, use the
+[combined review](verification_audit.md#serial-review-after-paired-units-m5-td-s189-p7)
+for receipt, deployment, manifest, frozen-tree, documentation and LF checks.
+
 Run the timing manifest checker with an explicit CPU profile:
 `node tools/nxvm/verify_later_cpu_timing_manifest.js 8086` (or `80186`, `80286`, or `80386DX`) from the repository root.
 An optional second argument selects another manifest.
