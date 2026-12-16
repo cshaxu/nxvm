@@ -1,4 +1,12 @@
-# Implementation history
+# RunOS history
 
-No numeric task has been admitted. Standalone governance is recorded in
-commit subjects and [Current](../states/CURRENT.md).
+Td S1–S3 introduced and renamed the App and selected firmware boot from
+a single fixed VHD. Direct Loader was superseded. The six original
+commits through 6d8ec8d37 were replayed on NXVM 21c9cc6b9 as d74012182
+through 7771c484a. The integrated tree matched the three-way merge and
+both product roots matched runnt exactly before the planning revision.
+
+Td S4 consolidated on master. After remote verification the clean runnt
+checkout was retired. Its ignored build outputs were generated Ninja trees.
+The local and remote branch tips were retained. See [Current](../states/CURRENT.md)
+and the [reconciled evidence](../etc/components.md).

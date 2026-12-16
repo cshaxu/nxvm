@@ -6,7 +6,7 @@ interfaces. The repository owns shared implementations and their tests.
 | Planned path | Product responsibility |
 | --- | --- |
 | src/product | CLI, instance validation, errors, equipment selection and shutdown |
-| src/machine | Compose the shared PC driver with Emulator, including wake and frame handling |
+| src/machine | Compose public Machine and Board services with Emulator, including wake and frame handling |
 | src/board | Declare the runos equipment, memory and port layout, CMOS and IRQ choices |
 | src/firmware | Verify and map approved firmware and option ROM inputs |
 | src/storage | Select bounded VHD media and, later, host device policy |
@@ -19,4 +19,4 @@ WHP backend, second clock or device copies. Keep platform types private.
 The current root options REPOSITORY_BUILD_RUNOS and REPOSITORY_BUILD_WHP
 are independent. Enabling a check does not produce runos.exe.
 
-[Shared review](../etc/components.md) · [Proposed changes](../proposals/shared-reuse.md)
+[Shared review](../etc/components.md) · [Candidate packages](../proposals/shared-reuse.md)

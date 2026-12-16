@@ -1,11 +1,13 @@
 # Unplanned debt
 
-- Quantify clock drift, late wakeups, timer callback cost and PIO exit counts
-  before considering batching. Check against the [performance plan](../design/PERFORMANCE.md).
-- Determine firmware redistribution terms and which video ROM can be paired
-  with the selected VGA model. Capture exact input hashes before qualification.
-- Resolve legacy CPU identification and memory reporting limits. Validate
-  later ACPI, APIC and x64 requirements with actual media.
-- Evaluate host projection capacity, long names, consistent reads, deletion
-  and crash recovery. Keep raw host volumes outside the guest write path.
-- Consider persistent differencing disks only after fixed-image interoperability.
+[Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
+
+- **Mapped display.** If a real driver needs direct stores, compare stopped
+  snapshots and a separately reviewed production dirty handoff. Preserve
+  full-frame equivalence and measure commit cost. [Diagnostic limits](../../nxvm/etc/evidence/t599-s1.md).
+- **PIO and idle.** Use measured firmware and guest traces to decide whether
+  to revisit service precision, scalar exit costs or PCI IDE DMA. Preserve
+  exact transfer effects and interrupt order. [Residual costs](../../nxvm/etc/evidence/t598-s2.md).
+- **Storage extensions.** Consider persistent differencing disks only after
+  fixed-image interoperability. Evaluate writable projection, long names,
+  deletion, host concurrency and crash recovery independently.

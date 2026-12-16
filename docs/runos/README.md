@@ -1,5 +1,9 @@
 # runos documentation guide
 
+Develop in the NXVM main worktree on master. RunOS retains its own
+M/T/S/P sequence and [product plan](states/QUEUE.md). The original
+runnt branch is historical.
+
 ## Task Reading Set
 
 Read [Current](states/CURRENT.md), the active brief if present,

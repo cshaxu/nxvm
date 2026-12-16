@@ -2,7 +2,7 @@
 
 Launch a bootable, detached fixed VHD on x64 Windows with one command.
 
-```powershell
+```cmd
 runos.exe system.vhd
 ```
 

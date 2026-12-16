@@ -33,9 +33,22 @@ runos composition
 | Board and chips | Board wires addresses, interrupts and clocks. Each chip owns its registers and protocol state. |
 | Media | One provider owns logical capacity and the backing lease. The controller consumes bounded sectors. |
 
-This is the target composition. The [dependency review](../etc/components.md)
-identifies the missing production WHP Machine binding. Do not duplicate
-the WHP executor or link a shadow software processor to fill the gap.
+The [Machine provider](../../../cmake/MachineProvider.cmake) already resolves
+WHP at executable link time. Select x86-core-whp explicitly, require
+HOST_SERVICE and check capability and final symbols. Do not rely on
+the default Soft provider. The [dependency review](../etc/components.md)
+distinguishes that proven mechanism from the new Board profile. Reject
+unavailable hardware execution before opening a writable disk. Keep
+historical CPU/FPU identities, precision waits and repeated-poll accounting
+out of this profile. A bounded service interval remains necessary.
+
+[Linear qualification](../../nxvm/etc/evidence/t599-s1.md) demonstrated
+mapped storage with one diagnostic binding. For a later linear device,
+merge VP and non-VP damage while execution is quiescent. Track pending
+updates per exchange slot and invalidate on mode changes. Keep a full
+reference and a stopped snapshot option. Never borrow the test interception
+of WHP calls in production. The initial VGA and option ROM path remains
+routed. Firmware POST does not depend on a new display API.
 
 ## Boot and reset
 

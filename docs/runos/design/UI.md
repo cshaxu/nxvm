@@ -9,3 +9,7 @@ In graphics mode publish pixels to Window and show status in Console. Offer
 Ctrl+Alt+F for switching presentation without resetting or reloading the guest.
 A text-looking installer can draw pixels. Route by actual adapter mode and
 verify the displayed output and keyboard response on original Setup.
+
+Confirm guest pixels in the visible client after asynchronous consumption.
+[Window ACK](../../nxvm/etc/evidence/t599-s1.md) alone does not establish paint.
+Test delayed consumption, mode changes and retirement during shutdown.

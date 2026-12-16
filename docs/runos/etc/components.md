@@ -1,111 +1,45 @@
-# Shared component review for runos and the NXVM family
+# Mainline dependency review
 
-## Decision
+Baseline 21c9cc6b9 plus product discovery at 7771c484a. The earlier
+archive counts and temporary receiver analysis remain in runnt 6d8ec8d37.
+Use the [product design](../design/ARCHITECTURE.md) for policy.
 
-Reuse the existing chip implementations, Base maps, clock arithmetic, WHP
-executor and Emulator presentation. The first impediment to whole-board
-reuse is the software Machine binding. The cheapest independent improvement
-is to decouple media and frame conversion from the full Board link. Neither
-requires a second implementation of the chips or an App-local WHP backend.
+## Established paths
 
-This is a review of runos 850bbd3ea (NXVM 34de67692) against committed
-NXVM 94b95ed95. It does not change Shared ownership or admit implementation.
-The [shared proposal](../proposals/shared-reuse.md) orders the follow-up.
-The [design](../design/ARCHITECTURE.md) owns runos policy.
+| Evidence | Reuse decision | Still to prove |
+| --- | --- | --- |
+| [T594](../../nxvm/etc/evidence/t594-s173-audit.md) | Default NXVM, MyOB300 and MyPC110 DSTN ship WHP. Eight Soft pairs remain. | Independent RunOS consumer, neutral Board composition, lifecycle and final link. |
+| [T595](../../nxvm/etc/evidence/t595-s13.md) | Keep Machine time ownership, measured executor service and synchronized cancellation. | Active-time accounting across external waits, idle CPU and late IRQ handling. |
+| [T596](../../nxvm/etc/evidence/t596-s4.md) | Reuse direct eligible pages and tracked mapping revisions. | 128 MiB topology, A20, ROM aliases and affected-page invalidation. |
+| [T597](../../nxvm/etc/evidence/t597-s2.md) | Use Base preflight for spans, provider decline, aliases and DMA. | Replay-free transfers at actual Board boundaries, including disk buffers. |
+| [T598](../../nxvm/etc/evidence/t598-s2.md) | Keep the real-mode read shortcut in WHP. | Count real firmware polls, HLT occupancy and status transitions separately. |
+| [T599](../../nxvm/etc/evidence/t599-s1.md) | Reuse Emulator exchange and the verified linear ownership model. | A real guest driver and production damage acquisition. VGA remains routed. |
 
-## Build evidence
+## Link and lifecycle checks
 
-Windows x64 GCC Release, Ninja, WHP and runos checks enabled, NXVM, MyNES
-and MyRaidenII product builds disabled. Shared packages remain configured.
-Build the four targets below and inspect their static archives with GNU
-`nm -u`. Deduplicate undefined names within each archive and intersect them
-with external text symbols from `nm -g --defined-only` on the Base and
-software Machine archives. Use exact case. The columns count distinct names.
+[Root provider](../../../cmake/MachineProvider.cmake) defers the Machine
+choice to the executable. [Board targets](../../../src/x86-nxvm/CMakeLists.txt)
+use x86-core-machine-api. Standalone builds may supply a Soft alias.
+The media leaf links types and storage. Conversion links types, kvm-base,
+kvm-window and kvm-console. Neither needs the previously proposed Board
+link removal. A configured Soft package does not establish final linkage.
 
-| Target | Undefined names | Defined by x86-core-base | Defined by x86-core-machine |
-| --- | ---: | ---: | ---: |
-| x86-nxvm-machine-media | 13 | 0 | 0 |
-| x86-nxvm-machine-conversion | 4 | 0 | 0 |
-| x86-nxvm-board-base | 262 | 5 | 26 |
-| x86-nxvm-machine | 157 | 0 | 30 |
+Inspect the [PC composition](../../../cmake/nxvm/NxvmProduct.cmake) and
+reuse its provider mechanism without its historical equipment request.
+Run the [link check](../../../test/verify_machine_links.cmake) on the new
+executable. Check both normal and observable configurations. Keep the
+same consumer object linkable to either implementation. A different
+execution capability can reject a configuration. Do not install a Soft
+fallback. A successful archive build cannot prove a usable machine.
 
-These are archive member references, including internal cross-object calls.
-Counts depend on build flags and do not measure runtime cost or final linked
-objects. Media referenced CRT and Storage only. Conversion referenced CRT
-only. Their source still consumes Board declarations. Confirm with clean
-standalone, Debug and observable builds before removing any build edge.
+The [current WHP Machine](../../../src/x86-core-whp/machine.c) owns
+service accounting. Leave service_poll_ticks zero. Test the [executor](../../../src/x86-core-whp/executor.c)
+with port effects, cancellation, partial creation, repeated reset and
+failed teardown. Retain one guest-time owner. Reuse public attachments,
+chip endpoints and Emulator controls. Require a concrete failed consumer
+before adding a Shared API.
 
-The [Board targets](../../../src/x86-nxvm/CMakeLists.txt) link both leaf
-libraries publicly to board-base. board-base links x86-core-machine, which
-[selects software CPU and FPU](../../../src/x86-core-soft/CMakeLists.txt).
-The observable variant follows the same pattern. Even standalone chip
-configuration currently adds the software package if the Machine target
-is missing. Separate configuration, target build and executable linkage in
-all acceptance reports. A static archive build alone proves no final closure.
-
-To repeat, set the CMake options REPOSITORY_BUILD_WHP and
-REPOSITORY_BUILD_RUNOS to ON, build the four named archives, then inspect
-them under the build tree's src/x86-nxvm directory. For the matching
-targeted suite, run CTest from that tree with this filter.
-
-```powershell
-ctest --output-on-failure --no-tests=error -R '^(x86-core-base\.|lib\.storage/|x86-nxvm\.chips/(hdc|pic8259|pit825x|kbc8042|rtc146818|ps2mouse|dma8237|video)/|x86-nxvm\.board-at/|x86-core-whp\.|runos\.|repository\.line-endings)'
-```
-
-Build the selected test executables first. This sample includes an AT
-test that builds Soft. It cannot certify a WHP-only product link.
-
-## Findings by owner
-
-### 1. Board creation and shared routing
-
-[Machine construction](../../../src/x86-nxvm/board-base/machine_board.c)
-calls x86_core_machine_neutral_create before attachment. Despite its name
-the implementation is in Soft. The 26 references include creation, teardown,
-route registration, reset, NMI, address mask, ROM and DMA. Changing just the
-linked CPU library leaves real calls unresolved. The five Base references
-are all clock operations.
-
-Reuse the [port map](../../../src/x86-core-base/machine/port_map_interface.h)
-and [physical map](../../../src/x86-core-base/machine/memory_map_interface.h)
-for both consumers. Bind the same device descriptors and rollback path.
-Keep the transfer latch and operand completion in one place. An accepted
-REP operand must complete before the next one. A port write can change A20,
-bank selection or the IRQ state before the next guest entry.
-
-Board should own peripherals and their wiring. The selected Machine should
-own construction of execution state, route lifetime, device arbitration
-and destruction. Audit existing board_attach_machine failure paths before
-moving ownership. A half-installed route cannot survive a failed attach.
-Keep physical refresh, HOLD and historical DMA timing in qualified profiles.
-Do not make WHP pretend to retire software instruction cycles.
-
-### 2. Runtime and time
-
-The [runner](../../../src/x86-nxvm/machine/runner.c) sets instruction and
-tick budgets, consults breakpoints and invokes x86_core_machine_run.
-[Waiting](../../../src/x86-nxvm/machine/waiting.c) advances historical
-deadlines. The 30 software references include debug register and watchpoint
-operations. The [WHP executor](../../../src/x86-core-whp/executor.c) instead
-returns a reason and service ticks. Both reviewed revisions have only a
-declaration and a definition of x86_core_executor_run in src. The
-[MyOB300 preview](../../nxvm/etc/evidence/t594-s169-clock.md) used temporary
-assembly. Its desktop evidence does not establish a supported production link.
-
-Retain [Board deadline selection](../../../src/x86-nxvm/board-base/board_deadline.c)
-and [device advancement](../../../src/x86-nxvm/board-base/board_advance.c).
-The missing piece is a production Machine path satisfying their ordering
-for WHP. Keep one Emulator executor and one clock owner. Separate software
-debug and pacing policy from control, input, frame publication and shutdown.
-A backend without historical tracing must explicitly decline the feature.
-
-The current WHP fast path already skips rebuilding an unchanged map and
-avoids register queries when neither IRQ nor NMI is pending. In contrast,
-each VP entry arms, disarms and drains a threadpool timer. Measure the cost
-under repeated PIO, MMIO and idle wake before changing it. The drain keeps
-late callbacks away from a recreated VP. No bypass or unqualified batching.
-
-### 3. Chips, media and display
+### Chips, media and display
 
 Reuse AT wiring, PIC, PIT, RTC, 8237, 8042, keyboard, PS/2 and VGA chip
 contracts where supported. No evidence calls for replacing them. Separate
@@ -146,17 +80,4 @@ close. Preserve banked VGA, CT display and legacy text behavior while
 evaluating a separately proven linear aperture. Do not assume that an
 ordinary RAM write observer sees every directly mapped guest write.
 
-### 4. Upstream delta and coordination
-
-At 94b95ed95, WHP, HDC and the default firmware match the reviewed base.
-Emulator internals, the PC runner and product extensions have moved. Recheck
-consumer call sites after the next rebase. A separate uncommitted main-tree
-experiment observed during review narrows memory write observation by range.
-Treat it as volatile. Reconcile watch overlap, aliases, DMA writes and direct
-page eligibility with that owner before any framebuffer optimization.
-
-Follow [T594 shared work](../../nxvm/proposals/m5-x86-execution-latency.md)
-on hardware binding and historical qualification. The first runos consumer
-should reuse its accepted path. Do not import a scratch MyOB300 adapter or
-fork historical scheduling. The [hardware notes](hardware.md) cover remaining
-firmware and OS uncertainties.
+See [hardware notes](hardware.md) and [candidate packages](../proposals/shared-reuse.md).

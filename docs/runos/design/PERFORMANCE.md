@@ -53,4 +53,23 @@ and unrestricted throughput in one ranking.
 
 A faster result with lost IRQs, drift, incorrect pixels, lost input or
 different persisted bytes fails. Set numeric budgets after obtaining a
-repeatable baseline. The existing WHP preview is not a runos benchmark.
+repeatable baseline. Keep separate baselines for RunOS and
+[historical products](../../nxvm/etc/evidence/t598-s2.md).
+
+## Evidence carried into M0
+
+- [Timer lifetime](../../nxvm/etc/evidence/t595-s10.md) permits reuse
+  across exits. Test expiry and cancellation through VP recreation.
+  A 1 ms control cap does not imply 1 ms delivery precision.
+- [T598](../../nxvm/etc/evidence/t598-s2.md) measured a 35.73% paired
+  median reduction for 40000 checked real-mode text reads. The gain
+  removed redundant translations. There were still 4096 exits for
+  4096 device reads in the Board probe. Scalar polls and HLT remain
+  risks. HLT consumed 93.94% of one logical CPU in that product test.
+  Measure idle and busy control response before committing to firmware.
+- [T599](../../nxvm/etc/evidence/t599-s1.md) verified visible 640x480x32
+  guest pixels and nine host-side mode combinations. The mapped pass
+  avoided all 4096 store exits. At 1080p a cursor update converted
+  1024 pixels but commit still cost about 1.05 ms. Full redraw conversion
+  rose 1.1%. Queue-to-Window ACK p95 fell from 1.444 to 0.900 ms.
+  Measure actual paint separately. None of these figures is a RunOS SLA.

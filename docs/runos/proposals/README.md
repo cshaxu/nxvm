@@ -1,4 +1,4 @@
 # Proposals
 
-- [Shared PC reuse](shared-reuse.md) is open for shared-owner review.
-  No common implementation changes have been admitted.
+[RunOS packages](shared-reuse.md) define candidate stages and consumer checks.
+[Queue](../states/QUEUE.md) owns admission order. No Shared change is admitted.
