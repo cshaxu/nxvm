@@ -12,3 +12,8 @@ port, DMA, IRQ and mapping controls. No product delta.
 P2 NXVM accepted f8518d726 after reviewing the traces, workload,
 unchanged matrix and promotion rule. Both widths passed. Transfer the
 comparison and all controls to S2. Display proposal remains pending.
+
+## S2 production qualification
+
+P1 Shared 0e239b068, P2 MyNES 7e5b8d5cc, P3 MyRaidenII 53ac2d66d,
+P4 NXVM 1833d25ed delivered atomically. P5 NXVM [A-D results](../etc/evidence/t598-s2.md).
