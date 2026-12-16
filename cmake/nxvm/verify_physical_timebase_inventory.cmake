@@ -14,6 +14,10 @@ foreach(path IN ITEMS "${machine}" "${board_advance}" "${machine_model}" "${mach
     endif()
 endforeach()
 file(READ "${machine}" machine_text)
+file(READ "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/support/deterministic_time.h" fixture_text)
+if(machine_text MATCHES "x86_core_machine_advance_time" OR NOT fixture_text MATCHES "test_x86_core_machine_advance_time")
+    message(FATAL_ERROR "Deterministic advancement belongs to the Soft test fixture")
+endif()
 file(READ "${board_advance}" board_advance_text)
 file(READ "${machine_model}" machine_model_text)
 file(READ "${machine_scheduler}" machine_scheduler_text)
@@ -31,7 +35,7 @@ function(physical_timing_require text token)
 endfunction()
 foreach(token IN ITEMS
     "x86_core_cpu_timing_select" "x86_core_machine_publish_elapsed_ticks"
-    "x86_core_machine_advance_time" "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS"
+    "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS"
     "x86_core_cpu_8086_source_instruction_cost"
     "x86_core_cpu_80186_source_instruction_cost"
     "x86_core_cpu_80286_source_instruction_cost"

@@ -12,6 +12,7 @@ foreach(path IN ITEMS "${machine}" "${interface}" "${smoke}" "${evidence}")
     endif()
 endforeach()
 file(READ "${machine}" machine_text)
+file(READ "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/support/deterministic_time.h" fixture_text)
 file(READ "${machine_model}" machine_model_text)
 set(machine_text "${machine_text}${machine_model_text}")
 file(READ "${interface}" interface_text)
@@ -23,12 +24,14 @@ function(physical_timing_require text token)
         message(FATAL_ERROR "Physical-eligibility drift: ${token}")
     endif()
 endfunction()
+physical_timing_require("${fixture_text}" "test_x86_core_machine_advance_time")
+physical_timing_require("${fixture_text}" "X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL")
+physical_timing_require("${evidence_text}" "core_machine_advance_time")
 foreach(symbol_pair IN ITEMS
     "x86_core_cpu_source_timing_mark_unallocated|core_machine_source_timing_mark_unallocated"
     "source_timing_unallocated|source_timing_unallocated"
     "X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL|CORE_MACHINE_RETIREMENT_TIME_PHYSICAL"
-    "x86_core_machine_publish_elapsed_ticks|core_machine_publish_elapsed_ticks"
-    "x86_core_machine_advance_time|core_machine_advance_time")
+    "x86_core_machine_publish_elapsed_ticks|core_machine_publish_elapsed_ticks")
     string(REPLACE "|" ";" symbol_names "${symbol_pair}")
     list(GET symbol_names 0 token)
     list(GET symbol_names 1 historical_token)

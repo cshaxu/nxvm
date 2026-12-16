@@ -1,0 +1,2995 @@
+{
+  "releases": [
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "722c784160efc8d931ffd418d38bc9ca3018c17abfe510ac0b2113982234a0c7",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "7c750b77aa7b3ec526070ee9683bbd9a26152319ddf3b8f8a8f42ee46ea60de8",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "e0bfb03d3e35f267b06f404c773b8aa2e2f0e9ec1e7c1f8ad10992da3f647eb3",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "994bdeb20b3ce0a562f88ff7577f63c5bb74aa18a6ed15980419bf1d2d49c2b7",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "db8afa9b9607bdf006667d933c38cebc25f434b3fc8fa894e7c32db8f50c769e",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "717b064aee397451f7718585c706a7b769c1d02267d34c16d1796c3cf8cc395b",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "aae351a76cfb3397f99a537a7b73f373501a0e489048dc6e6be4d68a9c7ea29e",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "f962c1f46f9798a49e55f080e22aefe9632737980566c70dd90c30ccf2d18527",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "cfbecfbf7b385da0a1d633598673d99bf2c4e6c84dcaf197a0bbf6ce4042169d",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "033e255d971eb8b8662d737fa432e1dd57c2a23f0d9b4dd5ac092190d2ca466f",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "32a812ed7bf7012d7aa7433fee75253b35a406f159553b95c4029d260e27d50e",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "40f2e95898ebc59f32152bff1726e05033df372ac48d24518708b553be2c6e5b",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "b440a445d5c079e73081e50c161fcbe7d9e407b16cae30cc09b56bc6b70aaeea",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "c17c946f253652b25178290df961fa30ae64de3240c940c6855130b13ca6b3b4",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "c95654f3ae25caa1f27e9c469e92e120e4e7e67c6fe4ae62cf8807f10e559828",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "134021ad581200a15acec428713c1efa6a3c88d2f87b349ac0de48c6676ef79d",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "3ad9985ec77e23fbbc60104ffa9543a5d2998167be7b8a63fa3d9260d738e3e8",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "a79599b591b261fde075537920abab16154763308379db3efe0e82cf6be6edae",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "7e78ffd9d22068129b2a1883678821256483a5ada2cd0edc8a25343eac2f40bd",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": [
+    "040000 tree 1d157a99aef522f52b7c78da70b0867582e053fa\tsrc/emulator",
+    "040000 tree fe64a59bc7547e44234a5556addaf4fa93375699\tsrc/lib",
+    "040000 tree dc572ac78e209e7d9e767455e9981dd951a79908\tsrc/x86-debug",
+    "040000 tree 084375dd5745c85b46dacfcf80f677bf1543ada7\tsrc/x86-ibmpc",
+    "040000 tree ebec995ffbe5e9219aacd6342a48054f04f7ddf3\ttest/emulator",
+    "040000 tree 92e5421597f7db0b4c2c9cd35f36475811ee564f\ttest/lib",
+    "040000 tree 4731f4adc7db450e657866c102f18b68c8b4b1fb\ttest/x86-debug",
+    "040000 tree 444e9766781c1d7966945698f2e76efb54de2c19\ttest/x86-ibmpc"
+  ],
+  "samples": [
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 0,
+      "ms": 582.1861,
+      "cpu": 578.125,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 0,
+      "ms": 533.2102,
+      "cpu": 515.625,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 1,
+      "ms": 587.9026,
+      "cpu": 578.125,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 1,
+      "ms": 597.5423,
+      "cpu": 562.5,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 2,
+      "ms": 546.6508,
+      "cpu": 515.625,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 2,
+      "ms": 559.0711,
+      "cpu": 562.5,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 3,
+      "ms": 589.9228,
+      "cpu": 562.5,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 3,
+      "ms": 610.0887,
+      "cpu": 609.375,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "old",
+      "i": 4,
+      "ms": 552.2305,
+      "cpu": 531.25,
+      "total": 43499432176896
+    },
+    {
+      "variant": "default",
+      "side": "new",
+      "i": 4,
+      "ms": 593.1081,
+      "cpu": 578.125,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 0,
+      "ms": 611.467,
+      "cpu": 609.375,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 0,
+      "ms": 609.9904,
+      "cpu": 593.75,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 1,
+      "ms": 575.019,
+      "cpu": 562.5,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 1,
+      "ms": 604.0252,
+      "cpu": 593.75,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 2,
+      "ms": 622.7844,
+      "cpu": 578.125,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 2,
+      "ms": 571.1417,
+      "cpu": 546.875,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 3,
+      "ms": 559.1933,
+      "cpu": 562.5,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 3,
+      "ms": 575.3221,
+      "cpu": 546.875,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "old",
+      "i": 4,
+      "ms": 594.7254,
+      "cpu": 593.75,
+      "total": 43499432176896
+    },
+    {
+      "variant": "options",
+      "side": "new",
+      "i": 4,
+      "ms": 553.2383,
+      "cpu": 546.875,
+      "total": 43499432176896
+    },
+    {
+      "variant": "registers",
+      "side": "old",
+      "i": 0,
+      "ms": 614.317,
+      "cpu": 531.25,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "new",
+      "i": 0,
+      "ms": 528.1938,
+      "cpu": 515.625,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "new",
+      "i": 1,
+      "ms": 538.1356,
+      "cpu": 546.875,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "old",
+      "i": 1,
+      "ms": 566.1756,
+      "cpu": 546.875,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "old",
+      "i": 2,
+      "ms": 543.3749,
+      "cpu": 546.875,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "new",
+      "i": 2,
+      "ms": 534.8892,
+      "cpu": 531.25,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "new",
+      "i": 3,
+      "ms": 542.1647,
+      "cpu": 531.25,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "old",
+      "i": 3,
+      "ms": 540.2811,
+      "cpu": 515.625,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "old",
+      "i": 4,
+      "ms": 551.6352,
+      "cpu": 484.375,
+      "total": 43499432055360
+    },
+    {
+      "variant": "registers",
+      "side": "new",
+      "i": 4,
+      "ms": 533.6815,
+      "cpu": 515.625,
+      "total": 43499432055360
+    }
+  ],
+  "suites": {
+    "x64-integration": {
+      "count": 65,
+      "unique_sha256": "12ab8d10bdfbe9d88ff2c85da552c304b2e4e5f2753d6163fa142e93cb60cfc3",
+      "slowest_seconds": [
+        [
+          "mypc110.integration/real-firmware-resume-boot-handoff",
+          26.8959
+        ],
+        [
+          "mypc110.integration/real-firmware-cold-boot-handoff",
+          21.3828
+        ],
+        [
+          "integration.vm-control-lifecycle-smoke",
+          15.1589
+        ]
+      ]
+    },
+    "x64-unit": {
+      "count": 734,
+      "unique_sha256": "a30c499971e9df982527573ff4941a946f15f7648e6440f2a0718e7e6a0e0ab1",
+      "slowest_seconds": [
+        [
+          "lib.types-layout-selftest",
+          95.4678
+        ],
+        [
+          "lib.test-boundaries-selftest",
+          29.13
+        ],
+        [
+          "emulator.verifier-negative",
+          28.8126
+        ]
+      ]
+    },
+    "x64-xt": {
+      "count": 3,
+      "unique_sha256": "287b91a6489277569b375f410408b0f383320dae564e5db909d5e9e3f16a6446",
+      "slowest_seconds": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini",
+          11.4364
+        ],
+        [
+          "integration.pc-product-ini-identity-smoke",
+          0.780299
+        ],
+        [
+          "integration.session-ini-status-smoke",
+          0.108383
+        ]
+      ]
+    },
+    "x86-unit": {
+      "count": 728,
+      "unique_sha256": "3b6cea33a23ec0384869e4827538acb3cd5f9beb9a9cf9d442150c2b87ba5dfa",
+      "slowest_seconds": [
+        [
+          "lib.types-layout-selftest",
+          94.4657
+        ],
+        [
+          "lib.test-boundaries-selftest",
+          42.982
+        ],
+        [
+          "x86-core-soft.cpu/cpu_v30_block_transfer",
+          31.8451
+        ]
+      ]
+    }
+  },
+  "runs": [
+    {
+      "key": "x64-clear-profile",
+      "sec": 15.365,
+      "status": 0,
+      "hash": "dde019db2bc6fd2c19b9abefae2a5772a5d351c7dfeaffdb2d28da70d45ba759"
+    },
+    {
+      "key": "x86-clear-profile",
+      "sec": 16.192,
+      "status": 0,
+      "hash": "33ac13e7a99982e0137313e17fe2855c881cf809cf00092ff8c3514db043e2ee"
+    },
+    {
+      "key": "x64-train-profile",
+      "sec": 108.734,
+      "status": 0,
+      "hash": "eb4e742b81a10c92fdcb1d3067d1b44297825b899f746922b67c792d3221c017"
+    },
+    {
+      "key": "x86-train-profile",
+      "sec": 116.085,
+      "status": 0,
+      "hash": "424d959bf65dbf0a8375a099155bead168f1059d2a5f55bd3819485629661a6e"
+    },
+    {
+      "key": "x64-use-profile",
+      "sec": 12.604,
+      "status": 0,
+      "hash": "87c9c083fe56d51bc026147e474e1f34b4fd78185f8b45034a2b975d0c719796"
+    },
+    {
+      "key": "x86-use-profile",
+      "sec": 12.753,
+      "status": 0,
+      "hash": "fbc4269d57582d785fee4103f6e638e03754c46a5cef02d64c7e56429f7a48ab"
+    },
+    {
+      "key": "stage-x64-my5160-configure",
+      "sec": 10.08,
+      "status": 0,
+      "hash": "d95733fa46f4026aa8fe9bb00b8d46583bd58d9ef5898f9c0358210baac9a6cc"
+    },
+    {
+      "key": "stage-x64-my5160-build",
+      "sec": 54.056,
+      "status": 0,
+      "hash": "ce4e991fb1fc8120fc0d68bc67f25765d12cdc154df552e3585226f08f58970d"
+    },
+    {
+      "key": "stage-my5160_0_5_0600_x64",
+      "sec": 0.482,
+      "status": 0,
+      "hash": "6a0b360fae9565b4376f57275bbf4587827edcc5b7bbe6e3483cfe59c093e0bb"
+    },
+    {
+      "key": "stage-x64-my5170-configure",
+      "sec": 9.357,
+      "status": 0,
+      "hash": "ea5039a126dc81643aca7f8ed5257156d358c3de72a4781385e04401bbd0a9e4"
+    },
+    {
+      "key": "stage-x64-my5170-build",
+      "sec": 35.219,
+      "status": 0,
+      "hash": "07d2b34d00454f3d73333f3fb32c12c8d76d1232a78bd77cec8e5020df9522fb"
+    },
+    {
+      "key": "stage-my5170_0_5_0600_x64",
+      "sec": 0.497,
+      "status": 0,
+      "hash": "e3bdb5e83755d8ef73477a1cb6570f72f0db255ee848697b604b561092883191"
+    },
+    {
+      "key": "stage-x64-mydeskpro386-configure",
+      "sec": 9.558,
+      "status": 0,
+      "hash": "7c2be75d0840fd94d62b333633cadc220feaf016988c4a50909090d2ce69cd38"
+    },
+    {
+      "key": "stage-x64-mydeskpro386-build",
+      "sec": 35.303,
+      "status": 0,
+      "hash": "07d2b34d00454f3d73333f3fb32c12c8d76d1232a78bd77cec8e5020df9522fb"
+    },
+    {
+      "key": "stage-mydeskpro386_0_5_0600_x64",
+      "sec": 0.403,
+      "status": 0,
+      "hash": "f4dfc258cdfeebd6ac5bb9cf52f3029edd597c6ecca0cabb2795f9006981a55c"
+    },
+    {
+      "key": "stage-x64-nxvm-configure",
+      "sec": 9.169,
+      "status": 0,
+      "hash": "7f74b2277861d5d9cdad889630aed19a474491e8956c760134812a08917185d3"
+    },
+    {
+      "key": "stage-x64-nxvm-build",
+      "sec": 37.009,
+      "status": 0,
+      "hash": "03df66cd2684477ed33cbc0077f5ad76a40672ff1b83b43d1d5b391ba2c2767a"
+    },
+    {
+      "key": "stage-nxvm_0_5_0600_whp-links",
+      "sec": 0.572,
+      "status": 0,
+      "hash": "09a5f3f9408b3fe1847e59619fc575a3f6deec00dd395969f72f68cc1da61b62"
+    },
+    {
+      "key": "stage-nxvm_0_5_0600_whp",
+      "sec": 0.409,
+      "status": 0,
+      "hash": "a0989939e03b48264abb6f3262254803369c67bc32c606b58c13415e731dbc0d"
+    },
+    {
+      "key": "stage-nxvm_0_5_0600_x64",
+      "sec": 0.434,
+      "status": 0,
+      "hash": "aa683c6e4cff7e0001876d0fa92f66a4d61fc34ebf901f98b98f38b35bfece2f"
+    },
+    {
+      "key": "stage-mypc110_whp-links",
+      "sec": 0.688,
+      "status": 0,
+      "hash": "985020c3f176e3d19f273b1eb1aebea3ac406223ce3956c36c18e56e6cd5c1d5"
+    },
+    {
+      "key": "stage-mypc110_whp",
+      "sec": 0.488,
+      "status": 0,
+      "hash": "7f8f95a96b859371843e9c5fc1165a23bd5d4af95840732e62cdff3e9965ae9f"
+    },
+    {
+      "key": "stage-mypc110_x64",
+      "sec": 0.568,
+      "status": 0,
+      "hash": "0296133ab32d71421db0fe1cefdc74b23be832a046dbf096e80659357d228514"
+    },
+    {
+      "key": "stage-myob300_0_5_0600_whp-links",
+      "sec": 0.546,
+      "status": 0,
+      "hash": "5f10168dd60312f24df6a10d52c030f4853c09529d577af517b64921b25c8453"
+    },
+    {
+      "key": "stage-myob300_0_5_0600_whp",
+      "sec": 0.434,
+      "status": 0,
+      "hash": "ba6aae55ae352c7234e4ba1130485fa0889d97b95b8c6bf5a3e87144bad83a26"
+    },
+    {
+      "key": "stage-myob300_0_5_0600_x64",
+      "sec": 0.718,
+      "status": 0,
+      "hash": "2e4d85ff80819cb8c734406412c629291ceff3b769c6a3dc981fb4c2ec46a51a"
+    },
+    {
+      "key": "stage-mynes_0_0_0044_x64",
+      "sec": 0.528,
+      "status": 0,
+      "hash": "2db44db3ed4c6e351301f0a72352faf88b58c6da1e9473be3b0320ae03abfcbf"
+    },
+    {
+      "key": "stage-myraidenii_0_0_0007_x64",
+      "sec": 0.508,
+      "status": 0,
+      "hash": "16503c9fd4cc019bc753ae9fb3302150b954fe7b3b07cdd60c0f6cfe400aaf49"
+    },
+    {
+      "key": "stage-x86-my5160-configure",
+      "sec": 11.346,
+      "status": 0,
+      "hash": "820e24ffbc7e04fb367faf5479bd9e43d4464679f4e9a20991131e2c3fa6df8e"
+    },
+    {
+      "key": "stage-x86-my5160-build",
+      "sec": 66.095,
+      "status": 0,
+      "hash": "c265d912766f02d7f9f91d14b876c4b8b2b7d149e137593c560b008c08544418"
+    },
+    {
+      "key": "stage-my5160_0_5_0600_x86",
+      "sec": 0.517,
+      "status": 0,
+      "hash": "7dd0578294d1ed43fd48c1438c3a4d20a986bfc5fdd1c0a3f56854e947d61f8d"
+    },
+    {
+      "key": "stage-x86-my5170-configure",
+      "sec": 13.959,
+      "status": 0,
+      "hash": "85e65d2fc2961853e97f9f913a217272bebec18f37c13445ab2a05779171b994"
+    },
+    {
+      "key": "stage-x86-my5170-build",
+      "sec": 40.066,
+      "status": 0,
+      "hash": "fa16625981c910e0c71ae853cf619edac2a86513d399d5a65190f567685ae60e"
+    },
+    {
+      "key": "stage-my5170_0_5_0600_x86",
+      "sec": 0.423,
+      "status": 0,
+      "hash": "83a983bbc8d2d7a925f2b3667eb1f00403b1909dc553e9c971fc6ffa1ab7d505"
+    },
+    {
+      "key": "stage-x86-mydeskpro386-configure",
+      "sec": 9.956,
+      "status": 0,
+      "hash": "ccfc1de982d37c884bd77d5dc5ffd26631088bddb62c129dfe8f30654c528f8e"
+    },
+    {
+      "key": "stage-x86-mydeskpro386-build",
+      "sec": 40.504,
+      "status": 0,
+      "hash": "fa16625981c910e0c71ae853cf619edac2a86513d399d5a65190f567685ae60e"
+    },
+    {
+      "key": "stage-mydeskpro386_0_5_0600_x86",
+      "sec": 1.059,
+      "status": 0,
+      "hash": "715b01d339e29521c1ab60344ddaeb3717b1fb980c463e641658f421ec9b3eba"
+    },
+    {
+      "key": "stage-x86-nxvm-configure",
+      "sec": 12.715,
+      "status": 0,
+      "hash": "d6516e206f7a021b750da0f37a5ab9492c6bc973596351f8bf41bae1f708666b"
+    },
+    {
+      "key": "stage-x86-nxvm-build",
+      "sec": 43.189,
+      "status": 0,
+      "hash": "a8644f41b78c499950261db61132b3856297e36da98c4193bfd5049ad4f2194d"
+    },
+    {
+      "key": "stage-nxvm_0_5_0600_x86",
+      "sec": 0.32,
+      "status": 0,
+      "hash": "d89d8174784fb91455528a451f4f6303444e3c66ae319c655a06122b22e9c0e5"
+    },
+    {
+      "key": "stage-mypc110_x86",
+      "sec": 0.477,
+      "status": 0,
+      "hash": "160287d75b4a5c4b7211456b6b02740a4088db692144ad94fdca95e0ce109c43"
+    },
+    {
+      "key": "stage-myob300_0_5_0600_x86",
+      "sec": 0.647,
+      "status": 0,
+      "hash": "a3e897dff4abf724b59c22bbb888dbcbccc561c58e03f82b4c3e54292bff198b"
+    },
+    {
+      "key": "stage-mynes_0_0_0044_x86",
+      "sec": 0.402,
+      "status": 0,
+      "hash": "fb32b6ebda39a945766bc36788aaf3d302231493b6963ed665d7e7a58685cde4"
+    },
+    {
+      "key": "stage-myraidenii_0_0_0007_x86",
+      "sec": 0.555,
+      "status": 0,
+      "hash": "35c662e28954be70e1f49cb06914bf4b8f6419bf947e81990d42e11db889851b"
+    },
+    {
+      "key": "deploy-my5160_0_5_0600_x64",
+      "sec": 0.59,
+      "status": 0,
+      "hash": "2a9cb72c522a2abf8ca739a15d7b3ffe7e0a6430b029bdd0791ac67938a4880a"
+    },
+    {
+      "key": "deploy-my5170_0_5_0600_x64",
+      "sec": 0.617,
+      "status": 0,
+      "hash": "d5d165d710e8ca88eb33fab48ae6acaa229bfd4134e1d7a22fa00063b165ac9b"
+    },
+    {
+      "key": "deploy-mydeskpro386_0_5_0600_x64",
+      "sec": 0.489,
+      "status": 0,
+      "hash": "93a5c08cecd6ebdbac2d9922f50a0083d12148dd94d5b843025f8815e228f877"
+    },
+    {
+      "key": "deploy-nxvm_0_5_0600_whp",
+      "sec": 0.7,
+      "status": 0,
+      "hash": "7610b513cf1a8df940f0a9de9bc3e9288f81396fd450538660d715aef3aae176"
+    },
+    {
+      "key": "deploy-nxvm_0_5_0600_x64",
+      "sec": 0.635,
+      "status": 0,
+      "hash": "7801f8271f518954d6d82589e3ec57245b0cf16001a1b72a726374003827ab74"
+    },
+    {
+      "key": "deploy-mypc110_whp",
+      "sec": 0.559,
+      "status": 0,
+      "hash": "6176a1f044e5b2a620fc3a90c2adee5af5a6c8bbf19d89fa4e073eda4ccdd443"
+    },
+    {
+      "key": "deploy-mypc110_x64",
+      "sec": 0.6,
+      "status": 0,
+      "hash": "9057b18b9dea0f8542f8814c2efd080555bdd94b71ee9637d8cc916ff91b4d1e"
+    },
+    {
+      "key": "deploy-myob300_0_5_0600_whp",
+      "sec": 0.471,
+      "status": 0,
+      "hash": "0c5134f6f6a026eb44dc3c83e55a64b4fcce8d1525a3388f3381496f4ea847c6"
+    },
+    {
+      "key": "deploy-myob300_0_5_0600_x64",
+      "sec": 0.715,
+      "status": 0,
+      "hash": "e6452c53fe5e5c6a03dd7d40e6478882b7aefdaf7d1c79a8bd234b02552f8af0"
+    },
+    {
+      "key": "deploy-mynes_0_0_0044_x64",
+      "sec": 0.574,
+      "status": 0,
+      "hash": "3aa7e06c5401ec7cb0a654fc262be695293c009f309e4b2c206d64c4f11f03ea"
+    },
+    {
+      "key": "deploy-myraidenii_0_0_0007_x64",
+      "sec": 0.658,
+      "status": 0,
+      "hash": "8233dc125db22da7429f83be73b7eeef807a717508f429f0dbf732cf51261d58"
+    },
+    {
+      "key": "deploy-my5160_0_5_0600_x86",
+      "sec": 0.508,
+      "status": 0,
+      "hash": "2b3bcf0430d9fd36a89dc99e8d9c4fafc537306cb6cc005dd359130ef4f16280"
+    },
+    {
+      "key": "deploy-my5170_0_5_0600_x86",
+      "sec": 0.474,
+      "status": 0,
+      "hash": "7756bc9dfbf54b78e07e668c3008f0071118dfb71c84f75a7c4906dcd03ef467"
+    },
+    {
+      "key": "deploy-mydeskpro386_0_5_0600_x86",
+      "sec": 0.478,
+      "status": 0,
+      "hash": "b64a39b40d5528a05269b35bc0ef80c6851d27f1cabc0b963e5cfa7177894815"
+    },
+    {
+      "key": "deploy-nxvm_0_5_0600_x86",
+      "sec": 0.586,
+      "status": 0,
+      "hash": "06155e9cef6b88aa805845e64f450bc07146505c4a02f931e744c17bc4ce22c6"
+    },
+    {
+      "key": "deploy-mypc110_x86",
+      "sec": 0.398,
+      "status": 0,
+      "hash": "ac03ae50b691eab66d7fe38ce846b59e4d92eeb3da8f374b47d8c6a105fddf93"
+    },
+    {
+      "key": "deploy-myob300_0_5_0600_x86",
+      "sec": 0.488,
+      "status": 0,
+      "hash": "9cabbcec6f818ffa48e8b121e084353f6b61d8b4fb7bdc63efa1a5add4f0903d"
+    },
+    {
+      "key": "deploy-mynes_0_0_0044_x86",
+      "sec": 0.59,
+      "status": 0,
+      "hash": "271e30879ea2599b018b069be7705e6a215f1511e53719de12a8969dc4a343e9"
+    },
+    {
+      "key": "deploy-myraidenii_0_0_0007_x86",
+      "sec": 0.456,
+      "status": 0,
+      "hash": "0389225f53d680ca898e6c106973a5a920101976418173269541de076328b11f"
+    },
+    {
+      "key": "deploy-verify",
+      "sec": 1.147,
+      "status": 0,
+      "hash": "c61ea711584f4b3a9c2e97a4530a0ea75cfb2c280d67c26eefb2a4ef759a69ca"
+    },
+    {
+      "key": "runos",
+      "sec": 0.449,
+      "status": 0,
+      "hash": "2a1b87a835511516e767c89a902ffbb2cbeada77ddba0daa92bbe0e31110da36"
+    },
+    {
+      "key": "x64-build",
+      "sec": 338.377,
+      "status": 0,
+      "hash": "7a20c2564dc53f1d7daeb712dfb1751d624fd97d8a6a0a9f2d1de12b7829d44d"
+    },
+    {
+      "key": "x86-build",
+      "sec": 314.474,
+      "status": 0,
+      "hash": "4e5386ff0bb9bc7427ce46d546f997849ac497ee79e547db6f24319ffd395a89"
+    },
+    {
+      "key": "x64-unit-plan",
+      "sec": 1.026,
+      "status": 0,
+      "hash": "6bb966b307f8731726c4e0ab44332ccd367aa0e93f2a5381a101cbd0a3b35fee"
+    },
+    {
+      "key": "x64-unit",
+      "sec": 445.603,
+      "status": 0,
+      "hash": "1246d3855e1732e6a240d42912b0ec08e1c86db2a81ab688c997036999abea21"
+    },
+    {
+      "key": "x86-unit-plan",
+      "sec": 0.785,
+      "status": 0,
+      "hash": "d34cbeeef4ce760ac2456a488e4ceb346b92e8ec10e4533f75527ce8d9bfe78c"
+    },
+    {
+      "key": "x86-unit",
+      "sec": 329.294,
+      "status": 0,
+      "hash": "843a880b221de54b2d54ed74e4573aa5ad38e57823c75e03559fab28b67eecd5"
+    },
+    {
+      "key": "x64-integration-plan",
+      "sec": 0.268,
+      "status": 0,
+      "hash": "0d66027b395ebd6fa4b0d35a9e0a2a68e272302a1a67e9ba94c5880a6222d12a"
+    },
+    {
+      "key": "x64-integration",
+      "sec": 189.839,
+      "status": 0,
+      "hash": "c4c730b8754a478d3e1bc6641c011e674097ce42216489814053b29e524b1213"
+    },
+    {
+      "key": "xt-config",
+      "sec": 8.873,
+      "status": 0,
+      "hash": "6870da9234de0efcb020940de860a7f07125d3809fe4ef13b76ecec0c6f52b04"
+    },
+    {
+      "key": "xt-build",
+      "sec": 36.486,
+      "status": 0,
+      "hash": "f1b481e38d4d632b7358538c4606b3c6ac679aa44eb1e9d58b8dea6fbe9d883b"
+    },
+    {
+      "key": "x64-xt-plan",
+      "sec": 0.619,
+      "status": 0,
+      "hash": "ce8d6f895eb4feff5d3d4eaf7b3f933d9f0f51778bd9e5f77f45ae9ed350394e"
+    },
+    {
+      "key": "x64-xt",
+      "sec": 12.508,
+      "status": 0,
+      "hash": "9bb37d7d0689930cc01d8dc1dc0d541ec8bfdb17f577a2bd5e5efdad5730a658"
+    },
+    {
+      "key": "restore",
+      "sec": 8.748,
+      "status": 0,
+      "hash": "437daf60a94b4478e4dc4c85cc7a1bd4f2e637c4bb08a93bd474269d2374a461"
+    },
+    {
+      "key": "pcs",
+      "sec": 120.259,
+      "status": 0,
+      "hash": "9eb734a7503508b0cc74699b64082b9f0208887944897ff4e20ed306c3d58892"
+    },
+    {
+      "key": "raid",
+      "sec": 66.984,
+      "status": 0,
+      "hash": "8368a44bf17d67d79d17be3140c70c350c8808120ce68b691138477d283eedf5"
+    },
+    {
+      "key": "mobile",
+      "sec": 415.436,
+      "status": 1,
+      "hash": "1f95c76c2fcc47cb8abc836c2c65fbd7fe372cbb2b6d2e94dba20d1e24a4cc92"
+    }
+  ],
+  "products": {
+    "release-nxvm-0-whp": {
+      "ms": 1422,
+      "sha": "5bb0febe894961951dddaa6adb1e8f4998fdf7d73fc7a1da9f31658e116ea658",
+      "exe": "994bdeb20b3ce0a562f88ff7577f63c5bb74aa18a6ed15980419bf1d2d49c2b7"
+    },
+    "fresh-mypc110-0-whp": {
+      "ms": 49995,
+      "sha": "a159e2b7df08092bfb43005ea2a18ca715d6d8a6b0961266e90372d8e57c9b44",
+      "exe": "717b064aee397451f7718585c706a7b769c1d02267d34c16d1796c3cf8cc395b"
+    },
+    "cycle-myob300-0-whp": {
+      "ms": 113892,
+      "sha": "80990b05ca52cf7e93c8964e8edc42fa3e52ba25d4e24d1dc95b865f176b9c5a",
+      "exe": "f962c1f46f9798a49e55f080e22aefe9632737980566c70dd90c30ccf2d18527"
+    },
+    "cycle-mypc110-0-whp": {
+      "ms": 84208,
+      "sha": "c723f311d65093b1be5aeb215f6bb0b69d3853fd2f0bf6d04bb66680db09ef5f",
+      "exe": "717b064aee397451f7718585c706a7b769c1d02267d34c16d1796c3cf8cc395b"
+    }
+  },
+  "probes": {
+    "pcs.log": "9eb734a7503508b0cc74699b64082b9f0208887944897ff4e20ed306c3d58892",
+    "mobile.log": "5728ac1b640b6caaf889fad9b2276e84c2db6fd8edec4efe16492df9c51a198a",
+    "raid3-x64-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+    "raid3-x64-extra.log": "aecd9278fa0a876d50176924655bede4b4f39a0db27b6da77987c48e82fe6e32",
+    "raid3-x64-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+    "raid3-x86-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+    "raid3-x86-extra.log": "aecd9278fa0a876d50176924655bede4b4f39a0db27b6da77987c48e82fe6e32",
+    "raid3-x86-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+  },
+  "changedFunctions": {
+    "totals": {
+      "cmake/nxvm": {
+        "lines": [
+          13,
+          14
+        ],
+        "decisions": [
+          0,
+          0
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "src/x86-core-soft": {
+        "lines": [
+          96,
+          229
+        ],
+        "decisions": [
+          500,
+          492
+        ],
+        "peak": [
+          104,
+          102
+        ]
+      },
+      "test/x86-core-soft": {
+        "lines": [
+          1230,
+          1596
+        ],
+        "decisions": [
+          6290,
+          6196
+        ],
+        "peak": [
+          93,
+          93
+        ]
+      },
+      "test/x86-nxvm": {
+        "lines": [
+          0,
+          82
+        ],
+        "decisions": [
+          22,
+          3
+        ],
+        "peak": [
+          11,
+          4
+        ]
+      }
+    },
+    "map": {
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kma_linear_logical": [
+        55,
+        55
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kma_read_logical": [
+        3,
+        3
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kma_write_logical": [
+        3,
+        3
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kma_test_logical": [
+        2,
+        2
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kma_test_access": [
+        2,
+        2
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_m_test_logical": [
+        1,
+        1
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_read_ds": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_read_fs": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_read_gs": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_write_idt": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_write_cs": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_write_ds": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_write_fs": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_write_gs": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_test_tss": [
+        1,
+        1
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_test_cs": [
+        1,
+        1
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_test_ss_push": [
+        9,
+        9
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_test_ss_pop": [
+        3,
+        3
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_load_ss": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_load_ds": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_load_es": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_load_fs": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_load_gs": [
+        1,
+        null
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_d_moffs": [
+        3,
+        3
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kec_call_far": [
+        5,
+        5
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kec_jmp_far": [
+        4,
+        4
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_kec_ret_far": [
+        6,
+        6
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_call_far_call_gate_32": [
+        18,
+        18
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_call_far_call_gate": [
+        20,
+        20
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_int_protected_16": [
+        23,
+        23
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_int_protected_32_outer": [
+        26,
+        26
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_int_protected_32_same": [
+        14,
+        14
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_ret_far_outer": [
+        13,
+        13
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_jmp_far_call_gate": [
+        14,
+        14
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_s_task_validate_code_selector": [
+        10,
+        10
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_iret_protected_outer": [
+        19,
+        19
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_ser_iret_protected_same": [
+        16,
+        16
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_e_iret": [
+        27,
+        27
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#_m_test_string": [
+        2,
+        2
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#MOV_AL_MOFFS8": [
+        1,
+        1
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#MOV_EAX_MOFFS32": [
+        4,
+        4
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#MOV_MOFFS8_AL": [
+        1,
+        1
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#MOV_MOFFS32_EAX": [
+        4,
+        4
+      ],
+      "src/x86-core-soft/cpu/cpu_instructions.c#ExecIns": [
+        61,
+        65
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_retirement_time_is_qualified": [
+        5,
+        4
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_resolve_ticks_per_instruction": [
+        2,
+        null
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_resolve_instruction_timing": [
+        2,
+        null
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_retirement_qualification_contains": [
+        21,
+        20
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_neutral_create_with_test_allocation": [
+        25,
+        null
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_neutral_create": [
+        1,
+        24
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_processor_reset": [
+        3,
+        3
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_execute_budget": [
+        104,
+        102
+      ],
+      "src/x86-core-soft/machine/machine.c#x86_core_machine_advance_time": [
+        6,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_bswap_smoke.c#bswap_register": [
+        8,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_bswap_smoke.c#bswap_forms": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_cmpxchg_smoke.c#cmpxchg_register": [
+        8,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_cmpxchg_smoke.c#cmpxchg_operand": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_cmpxchg_smoke.c#cmpxchg_set_operand": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_cmpxchg_smoke.c#cmpxchg_register_forms": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_enter_protected": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_state_equal": [
+        9,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_clts": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_msw": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_msw_attributes": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_protected_state": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_privilege_and_rollback": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_mov_cr": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_leave_protected_mode": [
+        21,
+        21
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_hlt_privilege_storage": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_486_paged_tables": [
+        28,
+        28
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_486_split_descriptor": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_486_page_permissions": [
+        37,
+        37
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_486_split_pages": [
+        37,
+        37
+      ],
+      "test/x86-core-soft/cpu/cpu_control_state_smoke.c#control_test_486_alignment": [
+        46,
+        46
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_branch_smoke.c#control_transfer_run": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_branch_smoke.c#control_transfer_test_short_jcc": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_branch_smoke.c#control_transfer_test_zero_displacement_timing": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_branch_smoke.c#control_transfer_test_jumps": [
+        4,
+        4
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_branch_smoke.c#control_transfer_test_loop_and_jcxz": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_far_smoke.c#far_steps": [
+        4,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_far_smoke.c#far_test_real_near_control": [
+        34,
+        34
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_near_smoke.c#near_run": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_near_smoke.c#near_run_steps": [
+        4,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_near_smoke.c#near_test_call_and_return_forms": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_near_smoke.c#near_test_return_immediate": [
+        4,
+        4
+      ],
+      "test/x86-core-soft/cpu/cpu_control_transfer_near_smoke.c#near_test_indirect_and_fault_boundaries": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/cpu/cpu_debug_state_smoke.c#debug_state_enter_protected": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_debug_state_smoke.c#debug_state_test_mov_dr": [
+        24,
+        24
+      ],
+      "test/x86-core-soft/cpu/cpu_debug_state_smoke.c#debug_state_test_rf_images": [
+        41,
+        41
+      ],
+      "test/x86-core-soft/cpu/cpu_descriptor_table_register_smoke.c#dttr_expect_ud": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_descriptor_table_register_smoke.c#dttr_test_rejections": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_direct_flags_smoke.c#direct_flags_run": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_direct_flags_smoke.c#direct_flags_test_default": [
+        7,
+        7
+      ],
+      "test/x86-core-soft/cpu/cpu_direct_flags_smoke.c#direct_flags_test_386_attributes": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/cpu/cpu_direct_flags_smoke.c#direct_flags_test_vm86": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_double_shift_smoke.c#shift_parity": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_double_shift_smoke.c#shift_flags": [
+        9,
+        9
+      ],
+      "test/x86-core-soft/cpu/cpu_enter_leave_smoke.c#enter_leave_cpu_same": [
+        11,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_enter_leave_smoke.c#enter_leave_test_protected_faults": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/cpu/cpu_enter_leave_smoke.c#enter_leave_test_ordered_failure": [
+        41,
+        41
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_seed": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_cpu_same": [
+        11,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_push_registers": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_pop_esp_address": [
+        9,
+        9
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_pop_registers": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_rm_forms": [
+        33,
+        33
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_expect_ud": [
+        9,
+        9
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_attributes": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_protected_fault": [
+        24,
+        24
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_early_wrap": [
+        9,
+        9
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_push_shutdown": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_push_shutdown_receiver": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_alias_failure_matrix": [
+        40,
+        40
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_early_frame_callers": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/cpu/cpu_gpr_push_pop_smoke.c#gpr_push_pop_test_real_stack_range": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_run": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_run_xlat_es": [
+        2,
+        2
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_or_rm_reg_forms": [
+        34,
+        34
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_or_immediate_forms": [
+        31,
+        31
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_or_attribute_profile_fault": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_and_forms": [
+        33,
+        33
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_and_immediate": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_and_attribute_profile_fault": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_and_zero_flags": [
+        9,
+        9
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_sub_forms": [
+        48,
+        48
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_sub_boundaries": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_sub_attribute_profile_fault": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_xor_forms": [
+        30,
+        30
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_xor_immediates": [
+        25,
+        25
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_xor_attribute_profile_fault": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_cmp_forms": [
+        48,
+        48
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_cmp_boundaries": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_cmp_attribute_profile_fault": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_decimal_adjust": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_xlat": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_final_group_smoke.c#inc_dec_test_group1_profile_matrix": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_run": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_register_forms": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_rm_forms": [
+        28,
+        28
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_address_and_profile": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_not_neg_forms": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_not_neg_address_and_profile": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_test_forms": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_accumulator_profiles": [
+        21,
+        21
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_test_address_and_profile": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_mul_imul_forms": [
+        33,
+        33
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_imul_sign_extension_profiles": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_mul_imul_address_and_profile": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_div_idiv_forms": [
+        32,
+        32
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_div_idiv_attribute_and_profile": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_first_group_smoke.c#inc_dec_test_word_dividend_capture": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_run": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_test_rm_reg_forms": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_test_rm_reg_attribute_and_profile": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_add_rm_reg_forms": [
+        32,
+        32
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_add_immediate_forms": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_add_signed_overflow": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_add_attribute_and_profile": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_adc_forms": [
+        44,
+        44
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_adc_signed_overflow": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_adc_attribute_profile_fault": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_sbb_forms": [
+        48,
+        48
+      ],
+      "test/x86-core-soft/cpu/cpu_inc_dec_second_group_smoke.c#inc_dec_test_sbb_boundaries": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/cpu/cpu_iret_state_smoke.c#iret_write": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_iret_state_smoke.c#iret_read": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_iret_state_smoke.c#iret_real_case": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_iret_state_smoke.c#iret_test_80286_stack_boundary": [
+        3,
+        3
+      ],
+      "test/x86-core-soft/cpu/cpu_iret_state_smoke.c#iret_expect_ud": [
+        3,
+        3
+      ],
+      "test/x86-core-soft/cpu/cpu_lahf_sahf_smoke.c#lahf_sahf_nonparticipants_same": [
+        7,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_lahf_sahf_smoke.c#lahf_sahf_run": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_lahf_sahf_smoke.c#lahf_sahf_test_default": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_lahf_sahf_smoke.c#lahf_sahf_test_386_attributes": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/cpu/cpu_lahf_sahf_smoke.c#lahf_sahf_test_vm86": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_gprs_same_except_esp": [
+        7,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_defaults": [
+        35,
+        35
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_attributes": [
+        42,
+        42
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_pop": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_null": [
+        18,
+        18
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_ss_null": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_stack_limits": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_fs_gs": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_irq": [
+        27,
+        27
+      ],
+      "test/x86-core-soft/cpu/cpu_les_lds_profile_matrix_smoke.c#les_lds_gprs_same_except_eax": [
+        7,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_les_lds_profile_matrix_smoke.c#les_lds_real_case": [
+        44,
+        44
+      ],
+      "test/x86-core-soft/cpu/cpu_les_lds_profile_matrix_smoke.c#les_lds_protected_case": [
+        63,
+        63
+      ],
+      "test/x86-core-soft/cpu/cpu_les_lds_profile_matrix_smoke.c#les_lds_test_limit": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_lgdt_lidt_smoke.c#lgdt_lidt_run": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_lgdt_lidt_smoke.c#lgdt_lidt_case": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/cpu/cpu_lgdt_lidt_smoke.c#lgdt_lidt_expect_ud": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_lgdt_lidt_smoke.c#lgdt_lidt_test_rejections": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_operand_address_smoke.c#oas_read": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_operand_address_smoke.c#oas_test_memory_strings": [
+        33,
+        33
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_conforming_returns": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_nonconforming_dpl_rejection": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_iret_success": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_retf_success": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_retf_immediate": [
+        5,
+        5
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_ldt_returns": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_int_ldt_target": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_iret_nonpresent_stack": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_error_delivery": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_outer_return_smoke.c#cpu_outer_call_gate_stack": [
+        29,
+        29
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_read": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_attributes_and_lock": [
+        92,
+        92
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_lock_group_legality": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_lock_group_writes": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_fixed_segment_and_register": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_rep_movs": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_rep_edges": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_repne_movs": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/cpu/cpu_prefix_attributes_smoke.c#prefix_attributes_test_mixed_repeat_last_wins": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_protected_data_access_smoke.c#pda_step": [
+        1,
+        1
+      ],
+      "test/x86-core-soft/cpu/cpu_protected_far_smoke.c#pft_run_forms": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/cpu/cpu_protected_far_smoke.c#pft_run_extended_forms": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_protected_far_smoke.c#pft_descriptor_and_rollback": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_protected_far_smoke.c#pft_fault_vectors": [
+        27,
+        27
+      ],
+      "test/x86-core-soft/cpu/cpu_protected_iret_state_smoke.c#iret_read": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_protected_iret_state_smoke.c#iret_test_failure": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/cpu/cpu_push_immediate_smoke.c#push_immediate_seed": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_push_immediate_smoke.c#push_immediate_gprs_same": [
+        7,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_push_immediate_smoke.c#push_immediate_test_success": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/cpu/cpu_push_immediate_smoke.c#push_immediate_expect_ud": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_push_immediate_smoke.c#push_immediate_test_protected": [
+        25,
+        25
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_seed": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_cpu_same": [
+        11,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_test_pusha_success": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_test_popa_success": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_test_reject_case": [
+        7,
+        7
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_test_protected_pusha_limit": [
+        21,
+        21
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_test_protected_popa_limit": [
+        21,
+        21
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_test_ordered_failure": [
+        28,
+        28
+      ],
+      "test/x86-core-soft/cpu/cpu_pusha_popa_smoke.c#pusha_popa_test_initial_sp": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/cpu/cpu_pushf_popf_smoke.c#pushf_step": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_pushf_popf_smoke.c#pushf_gprs_same": [
+        7,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_pushf_popf_smoke.c#pushf_test_defaults": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/cpu/cpu_pushf_popf_smoke.c#pushf_test_attributes": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_pushf_popf_smoke.c#pushf_test_legacy_forms": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_pushf_popf_smoke.c#pushf_test_286_real_preservation": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/cpu/cpu_pushf_popf_smoke.c#pushf_test_protected_privilege_matrix": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/cpu/cpu_rotate_smoke.c#shift_parity": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_rotate_smoke.c#rotate_test_shift_forms": [
+        47,
+        47
+      ],
+      "test/x86-core-soft/cpu/cpu_rotate_smoke.c#rotate_test_shift_boundaries": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_rotate_smoke.c#rotate_test_sar_extremes": [
+        44,
+        44
+      ],
+      "test/x86-core-soft/cpu/cpu_sgdt_sidt_smoke.c#sgdt_sidt_run": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_sgdt_sidt_smoke.c#sgdt_sidt_case": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_sgdt_sidt_smoke.c#sgdt_sidt_expect_ud": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_sgdt_sidt_smoke.c#sgdt_sidt_test_rejections": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/cpu_sgdt_sidt_smoke.c#sgdt_sidt_test_segments_and_vm86": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_alu_smoke.c#v30_alu_word": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_alu_smoke.c#v30_alu_get": [
+        4,
+        4
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_alu_smoke.c#v30_alu_set": [
+        5,
+        5
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_alu_smoke.c#v30_alu_prepare": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_control_flow_smoke.c#v30_control_word": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_control_flow_smoke.c#v30_control_prepare": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_control_flow_smoke.c#v30_control_check": [
+        82,
+        82
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_flags_smoke.c#v30_flags_bits": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_flags_smoke.c#v30_flags_debug_entry": [
+        33,
+        33
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_flags_smoke.c#main": [
+        18,
+        18
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_word": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_clear": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_prepare": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_case_check": [
+        66,
+        66
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_wake": [
+        9,
+        9
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_refusals": [
+        64,
+        64
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_arrivals": [
+        55,
+        55
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_interrupt_smoke.c#v30_interrupt_loaded_brk": [
+        41,
+        41
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_mode_transition_smoke.c#v30_mode_store": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_mode_transition_smoke.c#v30_mode_prepare": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_mode_transition_smoke.c#v30_mode_round_trip": [
+        53,
+        53
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_multiply_divide_smoke.c#v30_multiply_word": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_multiply_divide_smoke.c#v30_multiply_register": [
+        4,
+        4
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_multiply_divide_smoke.c#v30_multiply_prepare": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_multiply_divide_smoke.c#v30_multiply_expected": [
+        24,
+        24
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_shift_rotate_smoke.c#v30_shift_register": [
+        8,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_shift_rotate_smoke.c#v30_shift_case": [
+        62,
+        62
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_arbitration_smoke.c#v30_software_word": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_arbitration_smoke.c#v30_software_clear": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_arbitration_smoke.c#v30_software_prepare": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_arbitration_smoke.c#v30_software_check": [
+        41,
+        41
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_arbitration_smoke.c#v30_software_refusals": [
+        49,
+        49
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_entry_smoke.c#v30_entry_register": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_entry_smoke.c#v30_entry_flags": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_entry_smoke.c#v30_entry_store": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_entry_smoke.c#v30_entry_prepare": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_software_entry_smoke.c#main": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_stack_smoke.c#v30_stack_register": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_v30_stack_smoke.c#v30_stack_expect": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_delivery_state_smoke.c#vm86_state_write": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_delivery_state_smoke.c#vm86_delivery_invalid_gate": [
+        3,
+        3
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_delivery_state_smoke.c#vm86_delivery_bad_gate_access": [
+        3,
+        3
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_delivery_state_smoke.c#vm86_delivery_invalid_ss0": [
+        3,
+        3
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_delivery_state_smoke.c#vm86_delivery_bad_ss0": [
+        5,
+        5
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_delivery_state_smoke.c#vm86_delivery_short_stack": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_iret_state_smoke.c#vm86_iret_write": [
+        3,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_iret_state_smoke.c#vm86_iret_write_u32": [
+        1,
+        1
+      ],
+      "test/x86-core-soft/cpu/cpu_vm86_iret_state_smoke.c#vm86_iret_prepare": [
+        4,
+        4
+      ],
+      "test/x86-core-soft/cpu/cpu_vme_smoke.c#vme_gpr": [
+        8,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_vme_smoke.c#vme_control": [
+        34,
+        34
+      ],
+      "test/x86-core-soft/cpu/cpu_vme_smoke.c#vme_expect_fault": [
+        29,
+        29
+      ],
+      "test/x86-core-soft/cpu/cpu_vme_smoke.c#vme_control_rejections": [
+        18,
+        18
+      ],
+      "test/x86-core-soft/cpu/cpu_vme_smoke.c#vme_int_paging": [
+        56,
+        56
+      ],
+      "test/x86-core-soft/cpu/cpu_vme_smoke.c#vme_iret_enters_vm86": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/cpu/cpu_xadd_smoke.c#xadd_register": [
+        8,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_xadd_smoke.c#xadd_operand": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_xadd_smoke.c#xadd_set_operand": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_xadd_smoke.c#xadd_register_forms": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/cpu/cpu_xchg_smoke.c#xchg_acc_gpr_flags_equal": [
+        9,
+        null
+      ],
+      "test/x86-core-soft/cpu/cpu_xchg_smoke.c#xchg_acc_nonparticipants_equal": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_read": [
+        3,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_write": [
+        3,
+        2
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_memory_write": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_memory_read": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_gpr": [
+        null,
+        8
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_enter_protected": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_gprs_flags_same": [
+        null,
+        9
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_run_from_zero": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_run_steps": [
+        null,
+        4
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_expect_ud": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_parity_flag": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_seed_stack": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_inc_dec_run": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_gprs_except_eax_same": [
+        null,
+        7
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_gprs_except_esp_same": [
+        null,
+        7
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_run_to_end": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_read_data": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_set_interrupt_gate": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_instruction_fixture.h#cpu_instruction_protected_step": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/cpu/support/cpu_outer_return_fixture.h#cpu_outer_set_gate": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/support/cpu_outer_return_fixture.h#cpu_outer_return_configure": [
+        1,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_outer_return_fixture.h#cpu_outer_return_step": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/support/cpu_protected_fixture.h#cpu_protected_step": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/cpu/support/cpu_protected_fixture.h#cpu_protected_shutdown": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/cpu/support/cpu_stack_probe_fixture.h#cpu_instruction_stack_state_same": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/support/cpu_task_switch16_fixture.h#cpu_task16_set_gate": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/cpu/support/cpu_task_switch16_fixture.h#cpu_task16_configure": [
+        59,
+        59
+      ],
+      "test/x86-core-soft/cpu/support/cpu_v30_memory_fixture.h#v30_memory_gpr": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_v30_memory_fixture.h#v30_memory_flags_bits": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/support/cpu_v30_memory_fixture.h#v30_memory_store_word": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_v30_memory_fixture.h#v30_memory_clear_interrupt_trace": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/cpu/support/cpu_v30_memory_fixture.h#v30_memory_gpr16": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_write_u32": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_install_tables": [
+        4,
+        4
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_test_cr3_directory_reload": [
+        27,
+        27
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_test_cached_translation": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_permission_prepare": [
+        38,
+        38
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_cross_prepare": [
+        2,
+        2
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_test_cross_stack": [
+        38,
+        38
+      ],
+      "test/x86-core-soft/machine/80386_paging_smoke.c#paging_test_cross_fetch": [
+        18,
+        18
+      ],
+      "test/x86-core-soft/machine/debug_fixture.h#test_x86_core_machine_fixture_write_u32": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/machine/debug_fixture.h#test_x86_core_machine_fixture_patch_register": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/machine/debug_fixture.h#test_x86_core_machine_fixture_register_matches": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/machine/debug_fixture.h#test_x86_core_machine_fixture_capture_cpu": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/machine/debug_fixture.h#test_x86_core_machine_fixture_write_bytes": [
+        null,
+        1
+      ],
+      "test/x86-core-soft/machine/executor_run_smoke.c#executor_dma_hold": [
+        64,
+        64
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_patch_register": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_register_matches": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_lea": [
+        4,
+        4
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_pointer_loads": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_bound": [
+        5,
+        5
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_alu_matrix": [
+        14,
+        14
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_cmp_test_matrix": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_adjustment_matrix": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_group2_matrix": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_l2_arithmetic_matrix": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_div_matrix": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_stack_frame": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_memory": [
+        27,
+        27
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_control_ports": [
+        39,
+        39
+      ],
+      "test/x86-core-soft/machine/machine_80186_instruction_timing_ledger_smoke.c#timing_80186_boundaries": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_patch_register": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_register_matches": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_xlat": [
+        8,
+        8
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_lahf_sahf": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_sreg_store": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_sreg_load": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_sreg_load_protected": [
+        28,
+        28
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_les_lds": [
+        58,
+        58
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_sreg_stack": [
+        44,
+        44
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_bound": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_arpl": [
+        27,
+        27
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_verr_verw": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_lar": [
+        31,
+        31
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_lsl": [
+        31,
+        31
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_smsw": [
+        36,
+        36
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_sldt_str": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_lmsw": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_table_control": [
+        23,
+        23
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_ldt_task_registers": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_memory": [
+        43,
+        43
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_control_ports": [
+        40,
+        40
+      ],
+      "test/x86-core-soft/machine/machine_80286_instruction_timing_ledger_smoke.c#timing_80286_boundaries": [
+        71,
+        71
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_patch_register": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_register_matches": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_test_memory": [
+        31,
+        31
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_test_segment_and_pointer_transfers": [
+        17,
+        17
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_test_group3_operand_model": [
+        27,
+        27
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_test_group2_forms": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_test_control_repeat_and_ports": [
+        41,
+        41
+      ],
+      "test/x86-core-soft/machine/machine_8086_instruction_timing_ledger_smoke.c#timing_8086_test_fallback_fault_budget_and_overflow": [
+        42,
+        42
+      ],
+      "test/x86-core-soft/machine/machine_attachment_phases_smoke.c#verify_explicit_time_contract": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/machine/machine_configuration_smoke.c#machine_allocation_contract": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/machine/machine_configuration_smoke.c#configuration_map_create": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/machine/machine_external_time_trace_smoke.c#main": [
+        10,
+        10
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_capture": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_run": [
+        5,
+        5
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_success": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_mf": [
+        26,
+        26
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_reject": [
+        9,
+        9
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_handoff": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_80286_esc_restart": [
+        21,
+        21
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_wait_interrupt": [
+        22,
+        22
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_80186_escape_trap": [
+        18,
+        18
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_incompatible": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_nm_delivery": [
+        12,
+        12
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_vm86": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/machine/machine_fpu_interface_smoke.c#fpu_interface_protected_nm": [
+        33,
+        33
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c#timing_ledger_patch_register": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c#timing_ledger_register_matches": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c#timing_ledger_physical_far_jmp_memory": [
+        19,
+        19
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c#timing_ledger_test_memory": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c#timing_ledger_test_ports": [
+        15,
+        15
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c#timing_ledger_test_jcc_and_repeat": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_ledger_smoke.c#timing_ledger_test_budget_overflow_and_reset": [
+        28,
+        28
+      ],
+      "test/x86-core-soft/machine/machine_instruction_timing_smoke.c#timing_test_physical_contract": [
+        37,
+        37
+      ],
+      "test/x86-core-soft/machine/machine_prefetch_locality_smoke.c#invalidation_cycle_contract": [
+        18,
+        18
+      ],
+      "test/x86-core-soft/machine/machine_prefetch_locality_smoke.c#prefetch_grant_contract": [
+        34,
+        34
+      ],
+      "test/x86-core-soft/machine/machine_protected_iret_smoke.c#iret_capture": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_protected_iret_smoke.c#iret_prepare": [
+        38,
+        38
+      ],
+      "test/x86-core-soft/machine/machine_protected_iret_smoke.c#iret_run": [
+        6,
+        6
+      ],
+      "test/x86-core-soft/machine/machine_protected_iret_smoke.c#iret_test_failure": [
+        16,
+        16
+      ],
+      "test/x86-core-soft/machine/machine_protected_iret_smoke.c#iret_test_user_flags": [
+        11,
+        11
+      ],
+      "test/x86-core-soft/machine/machine_task_switch_cross_width_smoke.c#write_bytes": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_task_switch_cross_width_smoke.c#task_switch_install": [
+        38,
+        38
+      ],
+      "test/x86-core-soft/machine/machine_task_switch_cross_width_smoke.c#task_switch_expect_cross_width_16_to_32": [
+        50,
+        50
+      ],
+      "test/x86-core-soft/machine/machine_task_switch_cross_width_smoke.c#task_switch_expect_cross_width_32_to_16": [
+        43,
+        43
+      ],
+      "test/x86-core-soft/machine/machine_transaction_smoke.c#dma_cycle_failing_read": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_transaction_smoke.c#main": [
+        31,
+        31
+      ],
+      "test/x86-core-soft/machine/machine_tss_iomap_port_authorization_smoke.c#write_bytes": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_tss_iomap_port_authorization_smoke.c#iomap_install": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/machine/machine_v30_time_smoke.c#v30_time_poll_receiver": [
+        66,
+        66
+      ],
+      "test/x86-core-soft/machine/machine_vm86_iret_smoke.c#vm86_iret_capture": [
+        2,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_vm86_iret_smoke.c#vm86_iret_write_u32": [
+        1,
+        null
+      ],
+      "test/x86-core-soft/machine/machine_vm86_iret_smoke.c#vm86_iret_prepare": [
+        20,
+        20
+      ],
+      "test/x86-core-soft/machine/machine_vm86_iret_smoke.c#vm86_iret_success": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/machine/machine_vm86_iret_smoke.c#vm86_iret_stack_atomic": [
+        2,
+        2
+      ],
+      "test/x86-core-soft/machine/machine_vm86_iret_smoke.c#vm86_iret_paging_success": [
+        13,
+        13
+      ],
+      "test/x86-core-soft/machine/neutral_link.c#neutral_time_publication": [
+        70,
+        70
+      ],
+      "test/x86-core-soft/machine/system_power_smoke.c#power_run": [
+        93,
+        93
+      ],
+      "test/x86-nxvm/board-base/composition/cpu_fpu_profile_closure_smoke.c#valid_cpu_profile": [
+        3,
+        null
+      ],
+      "test/x86-nxvm/board-base/composition/cpu_fpu_profile_closure_smoke.c#valid_fpu_profile": [
+        2,
+        null
+      ],
+      "test/x86-nxvm/board-base/composition/cpu_fpu_profile_closure_smoke.c#verify_metadata": [
+        2,
+        null
+      ],
+      "test/x86-nxvm/board-base/composition/cpu_fpu_profile_closure_smoke.c#main": [
+        11,
+        null
+      ],
+      "test/x86-nxvm/board-base/composition/cpu_fpu_profile_smoke.c#main": [
+        9,
+        4
+      ],
+      "test/x86-core-soft/cpu/cpu_fpu_profile_closure_smoke.c#valid_cpu_profile": [
+        null,
+        3
+      ],
+      "test/x86-core-soft/cpu/cpu_fpu_profile_closure_smoke.c#valid_fpu_profile": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/cpu/cpu_fpu_profile_closure_smoke.c#verify_metadata": [
+        null,
+        2
+      ],
+      "test/x86-core-soft/cpu/cpu_fpu_profile_closure_smoke.c#verify_minimum_profiles": [
+        null,
+        6
+      ],
+      "test/x86-core-soft/cpu/cpu_fpu_profile_closure_smoke.c#main": [
+        null,
+        11
+      ],
+      "test/x86-core-soft/machine/support/deterministic_time.h#test_x86_core_machine_advance_time": [
+        null,
+        6
+      ]
+    }
+  }
+}

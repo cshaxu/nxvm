@@ -998,10 +998,6 @@ add_executable(vm-runner-error-propagation-smoke
     test/x86-nxvm/machine/support/runner_error_propagation_checks.c
     test/x86-nxvm/machine/support/runner_failure_fixture.c)
 target_link_libraries(vm-runner-error-propagation-smoke PRIVATE vm-profile-tests)
-add_executable(core-machine-cpu-fpu-profile-smoke
-    test/x86-nxvm/board-base/composition/cpu_fpu_profile_smoke.c)
-target_link_libraries(core-machine-cpu-fpu-profile-smoke PRIVATE
-    x86-nxvm-board-base x86-core-machine)
 add_executable(machine-fpu-escape-smoke
     test/x86-nxvm/board-base/composition/machine_fpu_escape_smoke.c)
 target_link_libraries(machine-fpu-escape-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
@@ -1026,14 +1022,10 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(core-machine-real-ud-delivery-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
-add_executable(core-machine-cpu-fpu-profile-closure-smoke
-    test/x86-nxvm/board-base/composition/cpu_fpu_profile_closure_smoke.c)
-target_link_libraries(core-machine-cpu-fpu-profile-closure-smoke PRIVATE
-    x86-nxvm-board-base x86-core-machine)
 add_custom_target(core-machine-cpu-fpu-static-closure
     COMMAND ${CMAKE_COMMAND} -DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P ${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_cpu_fpu_closure.cmake
-    DEPENDS core-machine-cpu-fpu-profile-closure-smoke)
+    DEPENDS x86-core-soft-test-cpu-cpu_fpu_profile_closure)
 add_custom_target(core-machine-lifecycle-ownership-closure
     COMMAND ${CMAKE_COMMAND} -DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P ${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_core_lifecycle_ownership.cmake)
@@ -1408,9 +1400,9 @@ list(APPEND PROJECT_UNIT_TEST_TARGETS
     x86-core-soft-machine-debug-smoke
     x86-core-soft-test-cpu-cpu_execution_fault_event
     vm-fdc-authority-smoke
-    core-machine-cpu-fpu-profile-smoke
+    x86-nxvm-test-board-base-composition-cpu_fpu_profile
     x86-core-soft-test-cpu-cpu_execution_context
-    core-machine-cpu-fpu-profile-closure-smoke)
+    x86-core-soft-test-cpu-cpu_fpu_profile_closure)
 
 # A real-mode #UD owner must not rely on an all-zero IVT entry.  The terminal
 # class is discovered from the shared preflight or guest-LIDT marker;

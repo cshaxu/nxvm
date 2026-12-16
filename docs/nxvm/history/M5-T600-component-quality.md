@@ -179,3 +179,7 @@ clean before recording acceptance. No later batch authorized.
 Audit the 231 Soft source and test inputs, including CPU, FPU, instruction boundaries, timing, allocator injection and profile registration.
 Shared x86-core-soft and corresponding tests, move profile closure to the correct test owner and update x86-nxvm tests. NXVM physical checks and test registration. Refresh all Windows products.
 Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Compare x64 pre-PGO Soft reset at 2 and 16 MiB and a million fixed guest operations over both revisions. Warmup, alternate five pairs, identical results. Investigate over five percent outside spread.
+
+## S11 implementation
+
+[Review](../etc/evidence/t600-s11.md) and [receipts](../etc/evidence/t600-s11.json). P1 Shared removes duplicate test hooks, warning exceptions and duplicate registrations. P2 MyNES, P3 MyRaidenII and P4 NXVM deliver 19 artifacts and record the verification including one MyPC110 exact-frame miss and isolated pass.

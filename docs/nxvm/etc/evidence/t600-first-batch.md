@@ -162,3 +162,19 @@ Entry 3cce383cb. [Review](t600-s10.md) and [verification](t600-s10.json).
 - test/x86-core-base +62/-32
 
 All code, test and build inputs +93/-120, net -27. Excludes releases and governance records.
+
+## S11 x86-core-soft
+
+Entry efb8e72bd. [Review](t600-s11.md) and [verification](t600-s11.json).
+
+| Scope | Files | Lines | Functions | Returns | Decisions | Peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| src | 24 → 24 | 28943 → 28810 | 899 → 882 | 1389 → 1383 | 7930 → 7922 | 377 → 377 |
+| test | 207 → 209 | 87414 → 87050 | 2338 → 2296 | 5714 → 5647 | 31658 → 31564 | 173 → 173 |
+
+- cmake/nxvm +13/-14
+- src/x86-core-soft +101/-234
+- test/x86-core-soft +1306/-1670
+- test/x86-nxvm +2/-85
+
+All code, test and build inputs +1422/-2003, net -581. Excludes releases and governance records.
