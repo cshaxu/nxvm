@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S8 is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S9 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S8 active after S7. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
+| Identifier Mode | M5 T600 S9 active after S8. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
 | Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
-| Objective | Review all 102 default NXVM production and test inputs, AT assembly, generated BIOS, display, diagnostics and restart. |
+| Objective | Review all six RunOS files including the colocated source placeholder and actual governance test registration. |
 | Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
-| Reference Baseline | dccfebf84 and the original directory inventory at 242e3b256. |
+| Reference Baseline | 692167efb and the original directory inventory at 242e3b256. |
 | Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | Shared x86-nxvm test support and manifest. NXVM production, tests, root PC registration and three default releases. Preserve S6 consumers. |
+| Files And ABI Surface | runos App CMake, test registration and governance command only. NXVM evidence. No runtime or Shared edits. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large Windows default NXVM and affected profiles. Dual-width App units, gates, x64 integration, CMOS seeds and Soft and WHP product diagnostics. Compare default and 32 MiB plan materialization with x64 O3 before PGO using identical inputs and synthetic BIOS hash. Investigate over five percent beyond spread. |
-| Expected Markers | Both firmware paths, error and lifecycle checks, manifests, profile consumers and releases verify. No changed ROM bytes for equal inputs. |
-| Asset Needs | Existing external test media in isolation. Three 0600 NXVM releases. |
-| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s8, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
+| Verification | Large RunOS governance scope. Check opt-in and disabled graphs, execute the registered case and LF, test missing and directory inputs. Compare direct checks on copies, warm up then alternate five pairs, 60 s per process, investigate over five percent outside spread. |
+| Expected Markers | Only one enabled case with both labels and the existing budget, zero when disabled. Valid files pass and invalid fixtures fail. |
+| Asset Needs | No product executable or user media. |
+| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s9, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
 | Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | Resolve the complete S8 row on final inputs, verify pushed commits and clean state before advancing. |
+| Exit Criteria | Resolve the complete S9 row on final inputs, verify pushed commits and clean state before advancing. |
 | Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Check BIOS allocation, validation, Machine test fixture ownership, stopped state and integration dependencies across reboot paths. |
+| Similar-Issue Sweep | Check App and documentation inputs, unique command ownership, test registration and disabled graph isolation. |

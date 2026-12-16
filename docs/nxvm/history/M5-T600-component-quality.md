@@ -135,3 +135,15 @@ Large Windows default NXVM and affected profiles. Dual-width App units, gates, x
 ## S8 implementation
 
 [Review](../etc/evidence/t600-s8.md) and [receipts](../etc/evidence/t600-s8.json). P1 Shared test helpers and manifest. P2 NXVM firmware bounds, plan creation, owning fixture links and three default releases.
+
+## S8 acceptance
+
+P3 accepts implementation through 692167efb. Shared 5f5b02dd4 and NXVM 692167efb. Both widths passed 36 units, owner gates and contract. Passed 25 x64 integrations, four combinations, two seed checks, specialized gates and both Standard probes.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S9 admission
+
+Review all six RunOS files including the colocated source placeholder and actual governance test registration.
+runos App CMake, test registration and governance command only. NXVM evidence. No runtime or Shared edits.
+Large RunOS governance scope. Check opt-in and disabled graphs, execute the registered case and LF, test missing and directory inputs. Compare direct checks on copies, warm up then alternate five pairs, 60 s per process, investigate over five percent outside spread.
