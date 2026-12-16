@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S5 is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S6 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S5 active after S4. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
+| Identifier Mode | M5 T600 S6 active after S5. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
 | Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
-| Objective | Review the 21 MyOB300 source and test files for Board, Card, chipset and Product ownership. |
+| Objective | Review all 59 MyPC110 production and test files, including chipset configuration, power controls, media and POST ownership. |
 | Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
-| Reference Baseline | 12b6c160f and the original directory inventory at 242e3b256. |
+| Reference Baseline | f98d9c552 and the original directory inventory at 242e3b256. |
 | Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | MyOB300 production and tests including native probes. Three MyOB300 assets. No Shared API edits. |
+| Files And ABI Surface | Shared test/x86-nxvm stopped session fixture and manifest. NXVM MyPC110 production, test and three assets. No Shared production changes. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large Windows MyOB300 dual width plus WHP, board units and native desktop probes. Compare x64 O3 untrained App objects over identical libraries with synthetic planar 640x480. One warmup pair and five alternating pairs of 256 captures, eight warmups per sample, equal pixels and geometry. Investigate over five percent beyond spread. Limit each sample to 120 seconds. |
-| Expected Markers | Board and identity cases pass, rollback preserves prior owners, Soft and WHP reach desktop and complete the cycle. |
-| Asset Needs | External System Card and media in existing isolated probes. Three 0600 releases. |
-| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s5, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
+| Verification | Large Windows MyPC110 x86 and x64 unit and owner checks, x64 integration, fresh and lifecycle desktop runs for Soft and WHP. Compare x64 O3 untrained config owner with identical libraries, 8192000 writes, 2048 warmups, five alternating pairs each for unrelated and unchanged selections. Check checksum and pending state, 120 s per child. Investigate above five percent beyond spread. |
+| Expected Markers | Real firmware, FDC, sleep and resume, unlock and register change checks pass. Preserve timing and backend choice. |
+| Asset Needs | Existing ROMs, isolated test copies of PC110 cards and disks. Two software releases plus WHP. |
+| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s6, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
 | Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | Resolve the complete S5 row on final inputs, verify pushed commits and clean state before advancing. |
+| Exit Criteria | Resolve the complete S6 row on final inputs, verify pushed commits and clean state before advancing. |
 | Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Check all registration unwind paths, Card to Board edges, CMOS and native probe ownership. |
+| Similar-Issue Sweep | Review partial construction, Block 2 effects, SCAMP alias, owner-side session access, unchanged configuration writes and teardown. |

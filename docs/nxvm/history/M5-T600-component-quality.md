@@ -87,3 +87,15 @@ Large Windows MyOB300 dual width plus WHP, board units and native desktop probes
 ## S5 implementation
 
 [Review](../etc/evidence/t600-s5.md) and [receipts](../etc/evidence/t600-s5.json). P1 Board and Card boundaries, staged registration failure unwind, matching tests and three verified MyOB300 releases.
+
+## S5 acceptance
+
+P2 accepts implementation through f98d9c552. MyOB300 f98d9c552. Verified three releases, both board and data units plus Soft linkage on both widths and Standard x64 Soft and WHP desktop cycles.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S6 admission
+
+Review all 59 MyPC110 production and test files, including chipset configuration, power controls, media and POST ownership.
+Shared test/x86-nxvm stopped session fixture and manifest. NXVM MyPC110 production, test and three assets. No Shared production changes.
+Large Windows MyPC110 x86 and x64 unit and owner checks, x64 integration, fresh and lifecycle desktop runs for Soft and WHP. Compare x64 O3 untrained config owner with identical libraries, 8192000 writes, 2048 warmups, five alternating pairs each for unrelated and unchanged selections. Check checksum and pending state, 120 s per child. Investigate above five percent beyond spread.
