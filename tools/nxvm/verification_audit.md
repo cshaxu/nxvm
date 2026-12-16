@@ -355,3 +355,47 @@ Injected nonzero, empty and duplicate child results all failed the CLI.
 The owner requested continuous completion within the independent tooling
 exception. All required suites, frozen paths and active T596 records
 remain under their original owners.
+
+## Registered compilation checks (M5 Td S189 P6)
+
+On 2026-12-15 the owner extended the work to completion beyond the
+standalone preflight. This change affects the NXVM verification scripts
+used by the existing verify-strict-cpu-smoke-coverage and
+verify-direct-compilation-matrix targets. No graph edits, registration
+removals, new build steps, parallel runs or cross-run caches. The active
+T596 packet and its unit work remain independent.
+
+Each invocation queries Ninja once for its own validated target set.
+The shared CMake helper indexes compile lines by object owner and
+repository-relative source, including generated sources. It requires the
+current GCC/Ninja -o CMakeFiles owner and -c path shape. Missing or
+ambiguous matches fail. The flags must be separate tokens. The strict
+inventory still requires 44 distinct targets and sources. The direct
+matrix still classifies each row separately. A second gate, width or
+checkout always gets a fresh snapshot. No previous log grants credit.
+
+The same generated Release script commands were run directly before
+and after the edit at b7006d2e0, with their own build directory, tools
+and inventory. Both widths returned identical success markers.
+
+| Gate | Width | Rows | Before (s) | After (s) |
+| --- | --- | ---: | ---: | ---: |
+| Strict CPU | x64 | 44 | 8.310 | 1.286 |
+| Direct | x64 | 544 | 15.958 | 1.898 |
+| Strict CPU | x86 | 44 | 8.938 | 1.154 |
+| Direct | x86 | 519 | 15.565 | 1.848 |
+
+Both direct matrices were entirely retained strict. Per width the two
+checks now use two Ninja processes instead of 45. These are individual
+serial observations with uncontrolled host load, not full suite timings.
+All 84 specialized actions per graph remain. Neither build tree was rebuilt.
+
+The temporary td-s189-p6 fixture used real Ninja phony targets with
+distinct owners and identical source basenames in separate directories.
+Both gates accepted valid rows and rejected wrong owner, wrong directory,
+noncompile output, duplicate compile mapping, absent target and each of
+four missing flags replaced by a suffixed lookalike. The direct gate
+also rejected duplicate rows and strict-as-deferred and accepted a
+genuine deferred row. All 23 controls passed. The three temporary files
+were removed with the shared cleanup tool after exit. No new third-party
+inputs, product behavior, deployment or release credit.
