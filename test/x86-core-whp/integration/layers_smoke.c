@@ -7,7 +7,7 @@
 
 /* Each program starts at 0000:0100 with CLI, CLD and ends in HLT.
  * No firmware, external input or wall-time assertion. */
-enum workload { INTEGER, SEQUENTIAL, RANDOM_RAM, PAGED, LINEAR, PORTS, STRINGS, MMIO, REMAP, IRQ };
+enum workload { INTEGER, SEQUENTIAL, RANDOM_RAM, PAGED, LINEAR, PORTS, STRINGS, MMIO, REMAP, IRQ, LOAD_WORDS };
 enum layer { RAW, EXECUTOR, MACHINE, BOARD };
 
 typedef struct sample {
@@ -61,6 +61,14 @@ static void prepare(lib_u8 *ram, enum workload work)
     /* B through D boot into masked HLT. NMI vector 2 enters the workload. */
     ram[9] = 1u;
     ram[0x80] = 0xf4u;
+    if (work == LOAD_WORDS) {
+        /* LODSW from two overlay pages. Keep a guest copy of every value. */
+        const lib_u8 read_words[] = {
+            0xfa,0xfc,0xbe,0,0x40,0xbf,0,0x10,0xb9,0,16,0xad,0xab,0xe2,0xfc,0xf4
+        };
+        lib_memory_copy(ram + 0x100u, read_words, sizeof(read_words));
+        return;
+    }
     if (work == IRQ) {
         /* STI, HLT, jump back to HLT. Vector 30h increments a byte and returns. */
         const lib_u8 wait[] = {0xfb,0xf4,0xeb,0xfd};
@@ -89,6 +97,13 @@ static void verify(const sample *s, enum workload work, const lib_u8 *ram)
         lib_test_assert(result == (work == INTEGER ? 7u * 0x800000u : 0x100000u));
     } else if (work == PORTS || work == STRINGS) {
         lib_test_assert(s->reads == 2048u && s->writes == 2048u);
+    } else if (work == LOAD_WORDS) {
+        lib_test_assert(s->reads == 4096u && s->stores == 0u);
+        for (lib_u32 i = 0u; i < s->reads; ++i) {
+            lib_u16 value;
+            lib_memory_copy(&value, ram + 0x1000u + 2u * i, 2u);
+            lib_test_assert(value == i);
+        }
     } else if (work == MMIO) {
         lib_test_assert(s->stores == 4096u);
     } else {
@@ -141,19 +156,20 @@ static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
     (void)owner;
     (void)address;
     (void)bytes;
-    return access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ?
+    return access == X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
+        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ?
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_status read_device(void *owner, lib_u32 address, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
-    (void)owner;
-    (void)address;
-    (void)destination;
-    (void)bytes;
-    (void)observe_only;
-    return LIB_STATUS_UNSUPPORTED;
+    sample *s = owner;
+    lib_test_assert(!observe_only && bytes == 2u && address == 0x4000u + 2u * s->reads);
+    const lib_u16 value = (lib_u16)s->reads;
+    lib_memory_copy(lib_uptr_to_pointer(destination), &value, 2u);
+    ++s->reads;
+    return LIB_STATUS_OK;
 }
 
 static lib_status store(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
@@ -297,7 +313,7 @@ static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8
     if (work == PORTS || work == STRINGS)
         lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
             &ports, s) == LIB_STATUS_OK);
-    if (work == MMIO || work == REMAP)
+    if (work == MMIO || work == LOAD_WORDS || work == REMAP)
         lib_test_assert(x86_core_machine_install_memory_device_routes(machine, &overlay,
             1u, LIB_NULL, LIB_NULL, s) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
@@ -337,7 +353,9 @@ static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8
         }
     }
     const lib_u64 elapsed = counter() - start;
-    if (work != MMIO)
+    if (work == LOAD_WORDS)
+        lib_test_assert(x86_core_machine_memory_read(machine, 0u, ram, 0x3000u) == LIB_STATUS_OK);
+    else if (work != MMIO)
         lib_test_assert(x86_core_machine_memory_read(machine, 0u, ram, 0x8000u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && s->released == board);
     return elapsed;
@@ -352,7 +370,7 @@ static void measure(enum layer layer, enum workload work)
         s.map = x86_core_memory_map_create(sizeof(image),
             (x86_core_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
         lib_test_assert(s.map != LIB_NULL);
-        if (work == MMIO)
+        if (work == MMIO || work == LOAD_WORDS)
             lib_test_assert(x86_core_memory_map_install(s.map, &overlay, 1u,
                 LIB_NULL, LIB_NULL, &s) == LIB_STATUS_OK);
         x86_core_machine_memory_freeze_mappings(s.map);
@@ -373,7 +391,7 @@ int main(void)
     lib_test_assert(lib_win32_query_performance_frequency(&frequency));
     lib_c_printf("frequency,%llu\n", (lib_u64)frequency.QuadPart);
     for (lib_u32 block = 0u; block < 5u; ++block) {
-        for (lib_u32 work = INTEGER; work <= IRQ; ++work) {
+        for (lib_u32 work = INTEGER; work <= LOAD_WORDS; ++work) {
             for (lib_u32 i = RAW; i <= BOARD; ++i) {
                 const lib_u32 layer = block % 2u == 0u ? i : BOARD - i;
                 if ((layer == RAW && work > LINEAR) || (work == REMAP && layer < MACHINE) ||

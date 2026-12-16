@@ -378,15 +378,17 @@ static HRESULT CALLBACK whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS ad
             call->segment_pages[index] == LIB_UINT32_MAX) return E_FAIL;
         address = call->segment_pages[index] + offset;
     }
-    /* Real mode has no page walk. The exit identifies the write page,
+    /* Real mode has no page walk. The exit identifies the data page,
      * but the SDK can also ask for code, other pages or remapped data.
      * Keep those translations native and dispatch every device access. */
     const WHV_RUN_VP_EXIT_CONTEXT *event = call->event;
     if (call->io == LIB_NULL && !event->VpContext.ExecutionState.Cr0Pe &&
         call->segment_pages == LIB_NULL && address == (event->MemoryAccess.Gpa & ~(lib_u64)0xfffu) &&
-        event->MemoryAccess.AccessInfo.AccessType == WHvMemoryAccessWrite &&
-        flags == (WHvTranslateGvaFlagValidateRead | WHvTranslateGvaFlagValidateWrite |
-            WHvTranslateGvaFlagSetPageTableBits)) {
+        ((event->MemoryAccess.AccessInfo.AccessType == WHvMemoryAccessRead &&
+            flags == (WHvTranslateGvaFlagValidateRead | WHvTranslateGvaFlagSetPageTableBits)) ||
+         (event->MemoryAccess.AccessInfo.AccessType == WHvMemoryAccessWrite &&
+            flags == (WHvTranslateGvaFlagValidateRead | WHvTranslateGvaFlagValidateWrite |
+                WHvTranslateGvaFlagSetPageTableBits)))) {
         *physical = address;
         *code = WHvTranslateGvaResultSuccess;
         return S_OK;
