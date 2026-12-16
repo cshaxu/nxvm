@@ -135,20 +135,39 @@ function underBuild(directory) {
     return resolved;
 }
 
-function overlap(dir) {
+function overlap(dir, countWork = false) {
     const groups = {};
     const rows = [];
     const scripts = new Map();
     const aggregates = new Map();
     const executables = new Map();
+    const native = { files: 0, bytes: 0, hashed: 0, bytesHashed: 0 };
     function recordScript(row, id, suite, seconds) {
         const key = sha(JSON.stringify([id, row.exe, row.args, row.properties]));
-        if (!scripts.has(key)) scripts.set(key, { id, commandAndProperties: key, observations: [] });
+        if (!scripts.has(key)) scripts.set(key, { id, commandAndProperties: key,
+            args: countWork ? row.args : undefined, observations: [] });
         scripts.get(key).observations.push({ suite, seconds });
     }
-    function fingerprint(exe) {
-        if (!executables.has(exe)) executables.set(exe, sha(fs.readFileSync(underBuild(exe))));
+    function executable(exe) {
+        if (!executables.has(exe)) {
+            const file = underBuild(exe);
+            const stat = fs.statSync(file);
+            check(stat.isFile() && stat.size > 0, 'invalid executable ' + exe);
+            executables.set(exe, { file, size: stat.size });
+            native.files++;
+            native.bytes += stat.size;
+        }
         return executables.get(exe);
+    }
+    function fingerprint(entry) {
+        if (!entry.hash) {
+            const data = fs.readFileSync(entry.file);
+            check(data.length === entry.size, 'executable changed during scan');
+            entry.hash = sha(data);
+            native.hashed++;
+            native.bytesHashed += data.length;
+        }
+        return entry.hash;
     }
     for (const name of [...units, 'x64-integration', ...standalone]) {
         const step = readStep(dir, name, '');
@@ -184,11 +203,13 @@ function overlap(dir) {
             if (cmake(a.exe)) {
                 recordScript(a, id, name, seconds);
                 recordScript(b, id, other.suite, other.time);
-            }
+            } else if (countWork) continue;
             let group;
             if (!sameProperties) group = 'properties-differ';
             else if (!cmake(a.exe)) {
-                group = fingerprint(a.exe) === fingerprint(b.exe) ? 'native-same' : 'native-different';
+                const left = executable(a.exe), right = executable(b.exe);
+                const same = left.size === right.size && fingerprint(left) === fingerprint(right);
+                group = same ? 'native-same' : 'native-different';
             } else if (!sameArguments) group = 'script-arguments-differ';
             else if (!sameCommand) group = 'script-launcher-differs';
             else group = sameDirectory ? 'same-script-and-cwd' : 'same-script-other-cwd';
@@ -205,16 +226,22 @@ function overlap(dir) {
         totals.aggregateSeconds = Number(totals.aggregateSeconds.toFixed(3));
     }
     const repeatedScripts = [...scripts.values()].filter(s => s.observations.length > 1);
-    console.log(JSON.stringify({ diagnosticOnly: true, pairs: rows.length, groups,
+    if (countWork) {
+        const inventory = require('./verification_work.js');
+        console.log(JSON.stringify(inventory(repeatedScripts), null, 2));
+        return;
+    }
+    console.log(JSON.stringify({ diagnosticOnly: true, pairs: rows.length, groups, native,
         repeatedScripts, rows }, null, 2));
 }
 
 function main(args) {
     const [mode, before, after, packages] = args;
     if (mode === 'overlap' && args.length === 2) return overlap(before);
+    if (mode === 'work' && args.length === 2) return overlap(before, true);
     check(['full', 'units'].includes(mode) && after && args.length <= 4 &&
         (!packages || mode === 'full'),
-        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE] or overlap DIR');
+        'usage: node tools/nxvm/verification_audit.js full|units BEFORE AFTER [STANDALONE] or overlap|work DIR');
     const runs = [before, after].map(dir => {
         const prefix = path.basename(path.resolve(dir)) + '-';
         const steps = mode === 'units' ? units : full;

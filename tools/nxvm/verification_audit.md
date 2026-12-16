@@ -252,3 +252,49 @@ The long Lib layout and boundary selftests do not appear in the seven
 independent suites. Their work directories and recursive fixtures need
 separate analysis. No removal, schedule change, frozen edit or change
 to the required verification matrix occurred in this review.
+
+## Phase 4 (M5 Td S189 P4) — count repeated work before scheduling
+
+Run on an idle checkout with the registrations described above.
+
+```cmd
+node tools/nxvm/verification_audit.js work build/t595-whp/s13
+```
+
+The overlap audit now compares lengths before hashing equal-length
+executables. Replaying S13 against P3 produced identical classifications
+and timings from the logs for all 859 pairs. Of 804 native pairs, 797
+differed in size and seven required hashing. Instrumented EXE reads fell
+from 1,608 (1,066,131,998 bytes) to 14 (2,398,456 bytes). These are
+application reads, not physical disk traffic or elapsed time. The native
+summary counts distinct executable paths and the subset hashed.
+
+The work command skips native binaries and lists each package root once.
+It models the reviewed CMake scripts using current files and registrations,
+without executing tests. Recheck the model when scripts or options change.
+The second column applies observed multiplicities to successful runs.
+The last column assumes one call per P3 signature solely for comparison.
+
+| Selected operation | S13 shape | Once per signature |
+| --- | ---: | ---: |
+| Script launches | 62 | 19 |
+| Recursive globs | 57 | 17 |
+| READ | 7,362 | 2,039 |
+| STRINGS | 3,921 | 1,105 |
+| SHA256 | 2,730 | 752 |
+
+The six source and test roots cover 758 distinct inputs including six
+manifests. An independent raw-byte SHA256 and CR check passed for all
+752 listed members. Counts omit script parsing, metadata and nested
+include lookups. STRINGS counts once regardless of bytes consumed.
+Host exclusions still allow scalar checks in the types script.
+
+For a future approved pilot, share one immutable listing per root and
+raw-byte digest per member within a run. Preserve independent membership,
+CR, ownership, type and corpus decisions and their diagnostics. Text reads
+can normalize line endings, so a text digest cannot replace a file digest.
+Require identical inputs, working-directory semantics, tool and environment
+before combining invocations. Keep mutable negative fixtures separate.
+For example, types_layout_selftest changes the fixture between subprocesses
+and checks distinct rejections. No CTest registration, release gate or
+parallelism setting changed here.
