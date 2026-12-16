@@ -468,3 +468,34 @@ normalizing line endings. Observed x64 9.024 s versus 0.777 s and x86
 This separate entry does not alter the live S4 graphs, mandatory suites,
 frozen trees, product or delivery. No source import. Do not add an
 extra precheck to a run that already invokes the aggregate.
+
+## Paired static review (M5 Td S189 P9)
+
+From the repository root with both generated Release trees idle, run
+`node tools/nxvm/verification_pair.js`. This single diagnostic includes
+the P8 batch. Do not run a separate inventory or P8 as prerequisites.
+
+A fresh Ninja traversal must match both generated command lines,
+the CMake selected on PATH and the pinned 27-script cohort. Check the
+driver and each script against the reviewed bytes. Every named file
+must resolve locally. Verify both build.ninja files, CMake, the
+driver, scripts and 59 distinct direct inputs before and after the batch.
+Only an ordered set of 27 begin/pass pairs and a zero exit permits the
+two-width summary. No success is persisted. The process fingerprints
+the environment without printing its values. The identity describes
+this observation only. It cannot authorize a future skip. Snapshot
+checks cannot detect a transient edit restored between observations.
+
+Pin changes require renewed working-directory and output comparisons,
+inspection of every read and of any environment or side-effect dependency.
+If a check stops qualifying, run the registered targets independently.
+Never extend reuse to compiler, SDK, generated, media, fixture or live
+tests using these source-only assumptions. The tool is separate from
+the mandatory aggregate and makes no changes to unit coverage.
+
+`node tools/nxvm/verification_pair_test.js` checks positive membership
+and marker ordering, changed launcher, cohort, target, path, script,
+command and input, failed or interrupted child and missing, repeated
+or reversed markers. These controls and a live pair passed on 2026-12-15.
+The owner requested reuse after reducing the work. No cross-run cache,
+new concurrency or frozen changes.

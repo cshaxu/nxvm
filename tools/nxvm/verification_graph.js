@@ -107,7 +107,7 @@ function inspect(command) {
     return { ...row, group: 'literal-review', inputs };
 }
 
-function inventory() {
+function inventory(forPair = false) {
     const a = graph('x64'), b = graph('x86');
     const rows = [], counts = {}, files = new Map();
     for (const name of [...new Set([...a.keys(), ...b.keys()])].sort()) {
@@ -119,6 +119,7 @@ function inventory() {
         else if (left.command !== right.command) row.group = 'different-command';
         else if (left.dependent || right.dependent) row.group = 'dependent';
         else Object.assign(row, inspect(left.command));
+        if (forPair && row.group === 'literal-review') row.command = left.command;
         for (const input of row.inputs || []) {
             if (!files.has(input)) files.set(input, digest(fs.readFileSync(path.join(root, input))));
         }
@@ -128,9 +129,12 @@ function inventory() {
     return { diagnosticOnly: true, gate, counts, inputHashes: Object.fromEntries(files), rows };
 }
 
-try {
-    console.log(JSON.stringify(inventory(), null, 2));
-} catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+module.exports = inventory;
+if (require.main === module) {
+    try {
+        console.log(JSON.stringify(inventory(), null, 2));
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
 }
