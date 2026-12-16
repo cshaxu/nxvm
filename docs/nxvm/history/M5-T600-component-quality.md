@@ -151,3 +151,15 @@ Large RunOS governance scope. Check opt-in and disabled graphs, execute the regi
 ## S9 implementation
 
 [Review](../etc/evidence/t600-s9.md) and [receipts](../etc/evidence/t600-s9.json). P1 runos local governance registration and input checks. P2 NXVM verification. No release executable exists for this owner.
+
+## S9 acceptance
+
+P3 accepts implementation through 5d36d5e1b. runos acfb88645 and evidence 5d36d5e1b. Enabled and disabled inventories, registered governance, LF and both negative inputs verified.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S10 admission
+
+Review the x86-core-base source and test pair for mapping batches, allocation failures, port ownership and shared contracts.
+Shared x86-core-base and matching tests, manifests. Receiving releases across products. No ABI change.
+Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Untrained x64 O3 500000 map, port and release cycles. Warm up 128 plus one pair then five alternating pairs. Require 3000000 and investigate regression over five percent beyond spread. Limit 120 seconds per process.
