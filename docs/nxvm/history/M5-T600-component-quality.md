@@ -163,3 +163,7 @@ clean before recording acceptance. No later batch authorized.
 Review the x86-core-base source and test pair for mapping batches, allocation failures, port ownership and shared contracts.
 Shared x86-core-base and matching tests, manifests. Receiving releases across products. No ABI change.
 Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Untrained x64 O3 500000 map, port and release cycles. Warm up 128 plus one pair then five alternating pairs. Require 3000000 and investigate regression over five percent beyond spread. Limit 120 seconds per process.
+
+## S10 implementation
+
+[Review](../etc/evidence/t600-s10.md) and [receipts](../etc/evidence/t600-s10.json). P1 Shared Base changes and tests. P2 MyNES, P3 MyRaidenII and P4 NXVM releases. [Per-S entry and exit](../etc/evidence/t600-first-batch.md) includes cross-directory totals.
