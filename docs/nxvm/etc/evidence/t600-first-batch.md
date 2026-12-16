@@ -178,3 +178,17 @@ Entry efb8e72bd. [Review](t600-s11.md) and [verification](t600-s11.json).
 - test/x86-nxvm +2/-85
 
 All code, test and build inputs +1422/-2003, net -581. Excludes releases and governance records.
+
+## S12 x86-core-whp
+
+Entry f35593f5b. [Review](t600-s12.md) and [verification](t600-s12.json).
+
+| Scope | Files | Lines | Functions | Returns | Decisions | Peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| src | 8 → 8 | 1777 → 1776 | 68 → 69 | 214 → 220 | 449 → 441 | 42 → 30 |
+| test | 10 → 10 | 2658 → 2662 | 105 → 105 | 110 → 110 | 490 → 489 | 64 → 64 |
+
+- src/x86-core-whp +37/-38
+- test/x86-core-whp +7/-3
+
+All code, test and build inputs +44/-41, net +3. Excludes releases and governance records.

@@ -195,3 +195,7 @@ clean before recording acceptance. No later batch authorized.
 Review all 18 WHP production and test inputs, VP service loop, GPA edits, budget and failure order.
 Shared x86-core-whp and tests, manifest. Refresh all Windows releases.
 Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Real VP non-PGO poll comparisons using five alternating pairs. Check guest assertions and investigate over five percent outside spread.
+
+## S12 implementation
+
+[Review](../etc/evidence/t600-s12.md) and [receipts](../etc/evidence/t600-s12.json). P1 Shared centralizes budget accounting and separates the poll fixture host guard from simulated ticks. P2 MyNES, P3 MyRaidenII and P4 NXVM deliver 19 artifacts. Original-order MyPC110 resume misses remain documented alongside the complete split-suite pass.
