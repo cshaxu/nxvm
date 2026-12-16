@@ -23,6 +23,15 @@ runos composition
                          ATA -> bounded VHD -> Storage
 ```
 
+The diagram shows runtime data flow. For source dependencies, product
+startup selects the profile and invokes the Machine composition root.
+That root binds Board, firmware and storage through their contracts.
+These providers never import the composition root or each other's
+internals. Shared services never import App code. Inside each owner,
+entry points depend on private mechanisms and those mechanisms depend
+on narrower primitives. Return events through the declared contract.
+Check these directions in the [round review](CODING.md#seven-review-gates).
+
 | Owner | Responsibility |
 | --- | --- |
 | runos | Parse arguments, validate the instance, choose a stable equipment profile, compose public contracts and order shutdown. |

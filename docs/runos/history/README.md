@@ -13,3 +13,6 @@ and the [reconciled evidence](../etc/components.md).
 
 Td S5 separated the M0–M2 gates, brought single-VHD Setup into M2 and
 retained optional optical installation in M6. No numeric task was admitted.
+
+Td S6 added seven product review gates, including per-round measurement
+and bounded, non-overlapping verification. No numeric task was admitted.

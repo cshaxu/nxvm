@@ -13,11 +13,12 @@ before changes. Use [Documentation](../rules/DOCUMENT.md) for governance,
 and [TODO](states/TODO.md) for unplanned debt.
 
 For product work read [Goal](design/GOAL.md), [Architecture](design/ARCHITECTURE.md),
-[Layout](design/CODING.md), [UI](design/UI.md), [shared architecture](../rules/ARCHITECTURE.md)
+[Code quality and layout](design/CODING.md), [UI](design/UI.md), [shared architecture](../rules/ARCHITECTURE.md)
 and [coding rules](../rules/CODING.md). Read the [source policy](etc/operations/policy/source-policy.md)
 before research, media or imports.
 
-Read the [performance plan](design/PERFORMANCE.md) for timing work. Review
+Read the [seven review gates](design/CODING.md#seven-review-gates) and
+[performance plan](design/PERFORMANCE.md) for every round. Review
 [hardware research](etc/hardware.md), [shared dependencies](etc/components.md)
 and the [reuse proposal](proposals/shared-reuse.md) before selecting a Board.
 

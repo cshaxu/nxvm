@@ -35,6 +35,32 @@ an explicit policy for waits outside the call. Only Machine advances devices.
 4. Measure display conversion and presentation independently. A linear
    framebuffer helps only when the active guest driver actually uses it.
 
+## Round measurements
+
+Apply the [seven review gates](CODING.md#seven-review-gates) from the first
+executable change. Before each round select the smallest repeatable
+workload that exercises the change, its correctness marker, work count,
+baseline revision and limits. Repeat for each implementation P and each
+experimental revision used for a decision. Never defer this to M1 or M2.
+
+- Start with launch through the verified RAM signature and HLT. Measure
+  wall time and process CPU time per completed run. Add an affected-path
+  metric such as exits per operand, bytes per second, idle CPU, wake
+  latency or frame time as soon as the path exists.
+- Use the comparison controls below. Record host, build, commands, inputs,
+  units, sample counts, failures, median, spread, absolute and relative
+  change where defined, and tail latency for responsive paths. Link raw
+  samples. Keep diagnostic counters separate from release timings.
+- The first working path establishes a measured baseline. For a changed
+  workload remeasure the common subset and label incomparable results.
+  Never assign zero cost to missing data. Investigate regressions, retain
+  failed samples and repeat noisy comparisons within the declared budget.
+  Missing measurements, unexplained regressions or inconclusive required
+  comparisons block acceptance.
+- For documentation, tools or build-only rounds time the relevant check,
+  tool or build and record its scope and result. Explain why guest timing
+  does not apply. When runtime behavior is affected, measure it as well.
+
 ## Evidence at every milestone
 
 Use the same host, build settings, guest inputs, firmware hashes and
