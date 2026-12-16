@@ -612,3 +612,76 @@ precede default integration. S4 adds the mapping test in standalone
 WHP and aggregate integration. The previous partial S4 receipt is
 superseded by the complete replay. Neither sum measures this edit.
 No product, frozen tree, release input or test registration changed.
+
+## Native unit scheduling pilot (M5 Td S189 P12)
+
+The owner requested parallel work after P11. This experiment tests
+whether a single four-slot CTest queue shortens the tail left when the
+two Release widths run one after another with four slots each. The
+process cap is unchanged between arms. This is a separate diagnostic,
+never a replacement for the registered suites.
+
+```cmd
+node tools/nxvm/verification_parallel.js build/t596/s4
+node tools/nxvm/verification_parallel.js build/t596/s4 --pool
+node tools/nxvm/verification_parallel.js build/t596/s4 --pilot
+```
+
+The first command is a read-only estimate. It validates prior unit
+logs, XML and receipts, reads both registration files, checks executable
+widths and hashes, then estimates completion by assigning longer cases
+first to the earliest available slot. Estimates exclude contention and
+launch overhead. Use --pool for one shared queue or --pilot for the comparison.
+Both include planning. Run only on
+an idle host with no build, performance measurement or GUI work.
+
+Only eight reviewed V30 cases per width qualify. A changed path,
+argument, property, timeout outside 30 or 90 seconds, serial flag, lock,
+fixture, processor request or environment override rejects the trial.
+Keep Lib layout, Emulator and X86-NXVM verifier negatives exclusive.
+Never pool compilation, reconfiguration, publishers, host devices, GUI,
+media, WHP, timing probes, or unidentified work. No change to public
+components, release settings or default job counts.
+
+The pilot copies the 16 binaries once to a fresh build/parallel-*
+directory. Each measurement gets its own test directory, CTest history
+and per-case working directories. One CTest process at a time owns all
+four slots. The original case names carry width prefixes. Preserve
+timeouts and compare every output with the recorded unit output.
+Record the command, return code, elapsed time, hashes, observed case
+seconds and maximum duration. Case seconds sum elapsed test times,
+not processor time. Abort on failure without retry. Keep the attempt
+for diagnosis. After reviewing the results use the shared cleanup tool
+with the reported build-relative name. Do not combine previous trials.
+
+### Pilot results on 2026-12-15
+
+Used completed S4 unit evidence after the product measurements. Selected
+control flow, mode transition, flags, transfer, nominal transfer,
+segment, bit field and escape on both architectures. The estimate was
+8.580 versus 7.149 seconds. The first preparation stopped before CTest
+because a slash in a case name was used as a file separator. The fixed
+version keeps the original CTest names and uses separate safe filenames.
+
+One warmup followed by three alternating pairs. Seconds include the
+CTest processes and exclude copying, planning and receipt validation.
+The last two columns show separate / pooled values.
+
+| Order | Separate | Pooled | Sum of case seconds | Slowest case |
+| --- | ---: | ---: | ---: | ---: |
+| Warmup, separate first | 13.783 | 7.802 | 38.868 / 30.046 | 5.712 / 5.041 |
+| Pooled first | 9.788 | 8.279 | 30.014 / 31.010 | 5.092 / 5.262 |
+| Separate first | 9.704 | 7.792 | 30.556 / 29.820 | 4.884 / 5.020 |
+| Pooled first | 9.710 | 7.966 | 30.078 / 30.395 | 5.277 / 5.127 |
+
+Median 9.710 versus 7.966 seconds (18.0% lower). All 128 observations
+matched output hashes, with no skips, failed tests or retries. Peak
+four verified on all 12 logs. Cross-width overlap occurred in every
+pooled run and no separate run. The sum of measured case durations
+rose from 90.648 to 91.225 seconds. The benefit is reduced idle time
+and one fewer CTest launch, not cheaper individual CPU operations.
+A separate --pool smoke run took 12.539 seconds with peak four and
+overlap. Do not extrapolate to host loads or the complete unit suite.
+Eight registration exclusions and five malformed concurrency traces
+were rejected. Keep default scheduling unchanged outside this opt-in
+diagnostic. No registered test has been removed or rescheduled.

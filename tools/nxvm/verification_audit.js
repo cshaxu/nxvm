@@ -46,7 +46,7 @@ function readCases(xml, log) {
     return times;
 }
 
-function readStep(dir, name, prefix, requireMarkers = false) {
+function readStep(dir, name, prefix, { requireMarkers = false, includeXml = false } = {}) {
     const base = path.join(dir, prefix + name);
     const log = fs.readFileSync(base + '.log');
     const xml = name.endsWith('-build') ? null : fs.readFileSync(base + '.xml');
@@ -88,7 +88,7 @@ function readStep(dir, name, prefix, requireMarkers = false) {
         command = null;
     }
     check(Number.isFinite(elapsed) && elapsed >= 0, 'invalid elapsed seconds');
-    return { name, elapsed, hashes, covered, command, cases,
+    return { name, elapsed, hashes, covered, command, cases, xml: includeXml ? xml : undefined,
         tree: output.match(/^Test project (.+)$/m)?.[1] };
 }
 
@@ -96,7 +96,7 @@ function audit(dir, names, prefix = '', requireMarkers = false) {
     const results = [];
     for (const name of names) {
         try {
-            const { cases, tree, ...step } = readStep(dir, name, prefix, requireMarkers);
+            const { cases, tree, ...step } = readStep(dir, name, prefix, { requireMarkers });
             const sorted = [...cases.keys()].sort();
             results.push({ ...step, count: cases.size, names: sorted,
                 slowest: [...cases].sort((a, b) => b[1] - a[1]).slice(0, 3) });
@@ -304,9 +304,12 @@ function summarize(runs) {
     console.log(JSON.stringify({ diagnosticOnly: true, runs, changes }, null, 2));
 }
 
-try {
-    main(process.argv.slice(2));
-} catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
+module.exports = { readCases, readStep, registrations, underBuild };
+if (require.main === module) {
+    try {
+        main(process.argv.slice(2));
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
 }
