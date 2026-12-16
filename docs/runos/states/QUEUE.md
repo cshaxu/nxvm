@@ -6,7 +6,8 @@ depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
 for later work and the policy for a demonstrated prerequisite.
 
 Every candidate requires the [seven review gates](../design/CODING.md#seven-review-gates)
-at admission and per round, in addition to its functional exit.
+at admission and per round, in addition to its functional exit. Close each S with
+[Large verification and self-audit](../design/CODING.md#verification-tiers).
 
 1. [App and Machine](../proposals/shared-reuse.md#app-and-machine) — M0. Build a minimal executable with one WHP VP.
 2. [Execution and lifecycle](../proposals/shared-reuse.md#execution-and-lifecycle) — M0. Prove full-speed control and guest time.

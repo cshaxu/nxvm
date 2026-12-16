@@ -70,6 +70,54 @@ inapplicable check with the actual change surface. Missing applicable
 evidence or an unresolved violation blocks acceptance. Recheck the
 affected paths after corrections. Milestone qualification remains required.
 
+## Verification tiers
+
+The executor chooses the least costly tier that covers the risk each round.
+Record the tier, reason, affected consumers, expected checks, time budget
+and escalation triggers in the active packet. Use the five Windows lanes
+below. The columns describe coverage, not three successive runs.
+
+| Lane | Small | Medium | Large |
+| --- | --- | --- | --- |
+| x86 Release build | Changed targets if applicable | Affected targets and dependents | Complete required x86 build |
+| x64 Release build | Changed targets | Affected targets and dependents including WHP | Complete required x64 build including WHP |
+| x86 unit | Direct cases for affected portable code | Affected component suites | Complete repository unit suite |
+| x64 unit | Direct cases | Affected component and consumer suites | Complete repository unit suite |
+| x64 integration | Shortest affected scenario | All affected scenarios and lifecycle paths | Complete required integration suite including applicable media and hardware checks |
+
+- **Small** for isolated edits with known callers and a local proof.
+- **Medium** for interactions across modules, device behavior or a hot
+  path with a bounded impact. Escalate when a failure escapes that scope.
+- **Large** for shared contracts, broad build changes, uncertain reach
+  or a gate that requires full coverage. **Every numbered S ends with
+  Large**, including intermediate S within a T. Run it on the final
+  implementation inputs before acceptance. A focused pass cannot close S.
+
+Use x86 for repository coverage. RunOS WHP remains x64 only. Verify that
+the selected build trees actually include the required targets and tests.
+An empty selection, missing required guest media or unavailable WHP blocks that
+claim. Preserve all additional packet, release and T-level requirements.
+For standalone documentation Td, [Execution](../../rules/EXECUTION.md)
+limits Large to the complete applicable governance checks and review.
+Record why each runtime lane is inapplicable. Apply the same self-audit.
+
+Measure the affected workload at every tier. Go directly to Large when
+ready to close. Use one deduplicated final execution for coincident S and
+T obligations. Keep focused filters only in the active packet. Retain
+scope, counts, timings and outcomes without a permanent focused list.
+Apply the [test plan](#test-ownership-and-execution) when inputs change.
+
+### Large self-audit
+
+Review the complete S diff against its starting revision, including tests,
+build wiring and all rounds. In the existing evidence record give each
+of the [seven gates](#seven-review-gates) its own verdict, evidence
+location, finding and correction or justified inapplicability. Reconcile
+planned and executed counts, failed or skipped cases, timing and remaining
+risk. A blanket pass, missing evidence or unresolved violation blocks
+closure. After a correction re-establish Large coverage on final inputs
+and update the audit. Self-review complements coordinator review.
+
 ## Test ownership and execution
 
 Within app-runos, mirror each `src/<owner>/<subpath>` in `test/<owner>/<subpath>`

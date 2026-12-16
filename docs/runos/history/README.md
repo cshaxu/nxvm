@@ -16,3 +16,6 @@ retained optional optical installation in M6. No numeric task was admitted.
 
 Td S6 added seven product review gates, including per-round measurement
 and bounded, non-overlapping verification. No numeric task was admitted.
+
+Td S7 defined three verification tiers and required Large coverage and
+seven individual self-audit findings at every S exit.

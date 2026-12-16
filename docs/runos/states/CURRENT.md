@@ -2,36 +2,43 @@
 
 ## Current work
 
-M0 Td S6 complete on master. No active packet. No numeric task, executable or guest result.
+M0 Td S7 complete on master. No active packet. No numeric task, executable or guest result.
 See [Queue](QUEUE.md) and [Roadmap](../design/ROADMAP.md).
 
 ## Review result
 
-Reviewed the eight-document change against Td S5 and all thirteen
-candidates. The seven gates apply throughout M0–M7. No runnable code
-or guest performance claim. Await owner confirmation before T1.
-CTest inventory and the registration chain identify one governance
-test covering both nested checks. Run it once with a 60 s timeout,
-no automatic retry and a five-minute overall budget. Record elapsed
-time in the delivery report. No other product or Shared changes.
+Reviewed all thirteen candidate exits and the delta from Td S6. No T1 admission.
+Large documentation scope applies. Both build lanes, both unit lanes
+and x64 integration are inapplicable under shared test closure because
+only product planning text changed. No release or guest claim.
+
+| Gate | Self-audit |
+| --- | --- |
+| 1 | No executable guards or rejection paths changed. |
+| 2 | Guide, queue and proposal reference the product coding plan. Shared rules remain upstream. |
+| 3 | One tier table reuses existing performance and test controls. No new harness. |
+| 4 | No functions changed. Cyclomatic comparison inapplicable. |
+| 5 | Reviewed tier triggers, x64-only product scope and exit conditions against the shared rules. |
+| 6 | Time the registered governance case in the delivery report. No runnable change. |
+| 7 | One registered case includes App and shared checks. Run once and report actual count and time. |
 
 ## Reviewed packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Governance, M0 Td S6 P1, runos only. |
-| Admission And Approval | Owner requested seven RunOS quality gates after e2405a1f3. No exceptions. |
-| Objective | Make each quality criterion observable for each implementation round. |
-| Non-goals | No numeric admission, Shared rules, tooling, code, ABI or artifact changes. |
-| Reference Baseline | Td S5 at e2405a1f3. No runnable product. |
+| Identifier Mode | Governance, M0 Td S7 P1, runos only. |
+| Admission And Approval | Owner requested tier selection and full S closure after 4344e86f4. No exceptions. |
+| Objective | Select efficient round coverage and require full verification plus seven self-audit findings at each S exit. |
+| Non-goals | No numeric admission, code, tools, shared rules, release or ABI change. |
+| Reference Baseline | Td S6, shared test closure rules and T599 S1 Windows evidence. |
 | Candidate Proposal | [Candidate contracts](../proposals/shared-reuse.md). |
-| Files And ABI Surface | RunOS guide, design, proposals, states and history only. |
+| Files And ABI Surface | RunOS guide, coding plan, queue, proposal, history and status only. |
 | Applicable Rules | Guide, execution, contributing, documentation, architecture and coding. |
-| Verification | Review actual diff, gates and all queue entries. Check links, governance, LF, P57, CTest and remote. |
-| Expected Markers | Seven criteria at admission, implementation and review across M0–M7. |
-| Asset Needs | No media. Reuse local link checker and RunOS CTest tree, 5 min, inspect after 60 s idle. |
-| Reporting Requirements | Record gate coverage and governance time separately from runtime. |
-| Stop Conditions | Ownership conflict, missing proof or failed checks. |
-| Exit Criteria | Verify product-local rules, unchanged scope and pushed commit. |
-| Original Owner Request | Ban defensive and redundant code, layer dependencies within and across components, minimize cyclomatic complexity, maximize readability and analyzability, measure performance every round, mirror source ownership and bound each unique test run. |
-| Similar-Issue Sweep | Trace reading set, queue, proposal and milestone checks for gaps or conflicting timing guidance. |
+| Verification | Large Td scope. Inspect actual diff, gates, queue, nested registration, links, LF, P57, governance and remote. |
+| Expected Markers | Three tiers, five lanes, seven findings and no duplicate run. |
+| Asset Needs | No media. Reuse link checker and CTest tree, 60 s case and idle limits, 5 min overall, no blind retries. |
+| Reporting Requirements | Report selection, exclusions, self-audit, elapsed time and result. |
+| Stop Conditions | Conflict, missing proof, timeout or failed check. |
+| Exit Criteria | Reconcile all candidates and shared requirements. Verify pushed commit. |
+| Original Owner Request | Choose small, medium or large efficiently every round. Always finish each S with large and self-audit all seven gates. |
+| Similar-Issue Sweep | Review reading set, candidate exits, focused selection lifetime and duplicate execution. |
