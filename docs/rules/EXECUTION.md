@@ -6,7 +6,9 @@ identifiers, evidence, artifact, and milestone gates. The public
 is supplementary reusable guidance, not a prerequisite. One subtask is active
 at a time **per product**. Between accepted subtasks, the latest open numeric task may retain
 only its compact progress and has no active packet. Follow the local
-requirement packet and closure audit defined here. Before implementation, the
+requirement packet and closure audit defined here. For every App and
+Shared task read the [seven review gates](CODING.md#seven-review-gates)
+and [verification tiers](#verification-tiers). Before implementation, the
 coordinator creates the one active subtask packet
 in the selected product's `docs/<product>/states/CURRENT.md` as the fixed
 two-column `Field | Required record` table;
@@ -457,10 +459,9 @@ milestone summary; Git history remains the detailed evidence source.
 
 **Test closure.** A focused selection is transient: it is named only by the
 active S packet, changes with that S, and is never a fixed manifest, source
-list or retained task evidence. Every numbered S closes only after the complete
-repository-only unit suite passes. Every numbered T closes only after that unit
-suite and its owner-managed external-ROM/disk integration suite pass; an S may
-include either relevant suite in its transient focused selection. Standalone
+list or retained task evidence. Every numbered S requires Large
+and the seven-gate self-audit below. Every numbered T also requires
+its complete owner-managed external-ROM/disk integration suite. Standalone
 documentation work runs only its applicable governance checks.
 
 **Long-running build and test execution.** Run a complete build, unit suite,
@@ -694,3 +695,94 @@ deliverable.
 Escalate to the owner if a license choice, protected asset, incompatible source
 license, undocumented Windows mechanism, or change to the direct-launch product
 boundary becomes necessary.
+
+## Verification tiers
+
+The executor chooses the least costly tier that covers the risk each round.
+Record the tier, reason, affected consumers, expected checks, time budget
+and escalation triggers in the active packet. Use the five Windows lanes
+below. The columns describe coverage, not three successive runs.
+
+| Lane | Small | Medium | Large |
+| --- | --- | --- | --- |
+| x86 Release build | Changed targets if applicable | Affected targets and dependents | Complete required x86 build |
+| x64 Release build | Changed targets | Affected targets and dependents including WHP | Complete required x64 build including WHP |
+| x86 unit | Direct cases for affected portable code | Affected component suites | Complete repository unit suite |
+| x64 unit | Direct cases | Affected component and consumer suites | Complete repository unit suite |
+| x64 integration | Shortest affected scenario | All affected scenarios and lifecycle paths | Complete repository x64 integration suite, including required media and hardware checks |
+
+- **Small** for isolated edits with known callers and a local proof.
+- **Medium** for interactions across modules, device behavior or a hot
+  path with a bounded impact. Escalate when a failure escapes that scope.
+- **Large** for shared contracts, broad build changes, uncertain reach
+  or a gate that requires full coverage. **Every numbered S ends with
+  Large**, including intermediate S within a T. Run it on the final
+  implementation inputs before acceptance. A focused pass cannot close S.
+
+Both widths cover the repository. Respect each target's supported
+architectures and backends. WHP remains x64 only. Verify that
+the selected build trees actually include the required targets and tests.
+An empty selection, missing required guest media or unavailable WHP blocks that
+claim. Preserve all additional packet, release and T-level requirements.
+For standalone documentation Td, the test closure rule limits Large to
+the complete applicable governance checks and review.
+Record why each runtime lane is inapplicable. Apply the same self-audit.
+
+Measure the affected workload at every tier. Go directly to Large when
+ready to close. Use one deduplicated final execution for coincident S and
+T obligations. Keep focused filters only in the active packet. Retain
+scope, counts, timings and outcomes without a permanent focused list.
+Apply the [test plan](#test-ownership-and-execution) when inputs change.
+
+### Large self-audit
+
+Review the complete S diff against its starting revision, including tests,
+build wiring and all rounds. In the existing evidence record give each
+of the [seven gates](CODING.md#seven-review-gates) its own verdict, evidence
+location, finding and correction or justified inapplicability. Reconcile
+planned and executed counts, failed or skipped cases, timing and remaining
+risk. A blanket pass, missing evidence or unresolved violation blocks
+closure. After a correction re-establish Large coverage on final inputs
+and update the audit. Self-review complements coordinator review.
+
+## Test ownership and execution
+
+Before running, expand CTest selections with -N -V and inspect nested
+scripts, fixtures and build dependencies. Map each required check to one
+invocation. Combine overlapping selections and remove duplicate registrations
+or direct calls already included by a wrapper.
+
+Execute each case once per required evidence set. Match source and dependency
+inputs, toolchain, configuration, architecture, backend, binary, test inputs,
+environment and required checkpoint before sharing one result across gates.
+A changed input invalidates affected results. Preserve mandatory matrices,
+fresh release checks and predeclared performance repetitions. Record why
+each repeat is necessary. Never substitute a past pass for required execution.
+
+Set finite per-case and total time limits, an idle-progress threshold and
+a retry limit before launch. Schedule cheap checks first, isolate competing
+fixtures and reserve exclusive time for performance runs. At a limit, stop
+the owned run, preserve logs and identify the last progress marker. Do not
+blindly retry, extend timeouts or mark missing coverage as passed. Diagnose
+before a bounded rerun and report unresolved coverage as blocked. Record
+planned and actual unique counts, duplicate calls avoided, elapsed time,
+slowest cases, failures and retries. Compare like-for-like coverage and
+elapsed time before claiming a faster gate.
+
+## Round measurements
+
+For each implementation P and experimental revision used for a decision,
+measure the smallest repeatable workload that exercises the changed path.
+Declare the baseline, correctness marker, work units, repeat count, noise
+rule, time budget and regression limits first. Use identical inputs and
+host settings, warm up, alternate order and run serially without competing
+builds or tests. Separate instrumented diagnostics from release timings.
+
+Record configuration, wall and host CPU time, a path-specific metric,
+sample count, failures, median, spread, relevant tail latency and change
+from baseline. Keep raw evidence. A first working path establishes its
+baseline. Label incomparable work explicitly. For non-runtime changes
+measure the affected build, tool or check and explain the exclusion.
+Never treat missing data as zero. Preserve product-specific requirements.
+Incorrect results, unexplained regressions or inconclusive required
+comparisons block acceptance.

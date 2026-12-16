@@ -9,6 +9,55 @@ boundaries, also use the public
 The concrete source tree and naming map belongs to the selected product's
 `docs/<product>/design/CODING.md`.
 
+## Seven review gates
+
+For every App and shared component, apply these checks to production,
+tests and tools. For every S, name the affected paths, owners, baseline
+and checks in the existing packet. Review each implementation P and each
+experimental revision used for a decision. Record the following evidence
+against the actual diff before accepting the round.
+
+1. **No defensive programming.** Identify the owner of each precondition.
+   Validate external input and guest-controlled ranges at the responsible
+   boundary. Handle real allocation, I/O and host failures there. Remove
+   speculative guards, repeated validation of established invariants,
+   impossible-state rejection tests and silent defaults. Preserve required
+   negative tests, capability errors and partial initialization cleanup.
+2. **One-way layers.** Trace changed includes, calls, link dependencies and
+   callbacks against the product composition map and
+   [shared architecture](ARCHITECTURE.md). Check both
+   module edges inside each component and public edges between components.
+   Record added and removed edges and the state owner. Reject cycles,
+   private imports and indirect back edges.
+3. **No redundancy.** Search production, tests and existing shared owners
+   for the same operation. Identify the surviving path and removed code,
+   report size deltas and justify any distinct semantics. Reject duplicate
+   routing, mirrored state, pass-through helpers and unused scaffolding.
+4. **Minimize cyclomatic complexity.** Report before and after per changed
+   function, including extracted helpers, the affected path's decision
+   count and the highest function score. Fix the counting method and build
+   configuration across both revisions. For manual C review count one plus
+   each if, loop condition, non-default case, conditional operator and
+   short-circuit operator. Mark additions and removals explicitly. Remove
+   avoidable decisions and explain each increase by required behavior.
+   Do not move branches into macros, tables or trivial helpers to lower a score.
+5. **Maximize readability and analyzability.** Trace the normal path and
+   each real failure or teardown path from caller to owner. Check names,
+   units, lifetime, state transitions and observable side effects. Cite
+   relevant tests and required compiler and static analysis results.
+   Resolve ambiguous ownership, hidden mutations and unexplained diagnostics.
+6. **Measure performance every round.** Attach the
+   [round measurements](EXECUTION.md#round-measurements) to the same review.
+7. **Match tests to source and run each case once.** Use the
+   [test plan](EXECUTION.md#test-ownership-and-execution) to prove coverage, unique
+   execution, elapsed time and stop conditions.
+
+Use the existing S evidence record. Index each round by revision and
+link its measurements, findings, corrections and verdict. Explain any
+inapplicable check with the actual change surface. Missing applicable
+evidence or an unresolved violation blocks acceptance. Recheck the
+affected paths after corrections. Milestone qualification remains required.
+
 ## Source Discipline
 
 - Use C11 and narrowly scoped, documented platform APIs. Keep repository source
@@ -66,11 +115,19 @@ The concrete source tree and naming map belongs to the selected product's
 - Tests prove an owned behavior or declared boundary. Test setup may exercise
   a same-module implementation when necessary, but must not create mirror
   state, a test-only public contract, or product-visible behavior.
-- All test code is under the repository-root `test/` tree. Repository-only
-  modules follow their `src/` owner; external-ROM, disk, firmware, media, or
-  other owner-managed scenarios are only under the selected product's
-  declared integration tree: existing Apps use `test/app-<product>/integration/`;
-  MyRaidenII uses `test/app-myraidenii/integration/`. Neither is a shared unit corpus.
+- Mirror source ownership in the matching test tree. Map each unit to its
+  source component and subpath using the product's declared unit layout.
+  Map each integration scenario to the App entry point and participating
+  modules. Record source, test path, registered case and distinct behavior.
+  Test a contract at its owner. Integration checks cover interactions.
+- Repository components and Apps under src/ use matching roots under
+  test/. RunOS uses its declared app-runos/src and app-runos/test pair.
+  Keep owner-managed ROM, disk, firmware and media scenarios in the
+  owning App's integration tree, outside repository-only units. Use
+  test/app-<product>/integration/ for Apps under src/ and
+  app-runos/test/integration/ for RunOS.
+- Follow the [test plan](EXECUTION.md#test-ownership-and-execution) for
+  selection, deduplication and budgets.
 
 Product-specific migration records remain in the selected product's supporting
 documentation.
