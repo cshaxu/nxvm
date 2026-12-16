@@ -1,4 +1,5 @@
 #include "boot_fixture.h"
+#include "x86-nxvm/board-base/vadp.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "x86-nxvm/board-base/fdc.h"
 #include "../../board-at/support/boot_fixture.h"
@@ -83,4 +84,17 @@ lib_bool test_board_boot_refresh_request(x86_nxvm_board_state *board,
     lib_u8 *address)
 {
     return x86_nxvm_board_refresh_request(board, address);
+}
+
+lib_u32 test_board_boot_raster_phase(const x86_nxvm_board_state *board)
+{
+    return board != LIB_NULL && board->shared_vadp != LIB_NULL ?
+        test_video_raster_phase(board->shared_vadp->chip) : 0u;
+}
+
+lib_bool test_board_boot_capture_registers(const x86_nxvm_board_state *board,
+    test_video_registers *registers)
+{
+    return board != LIB_NULL && board->shared_vadp != LIB_NULL &&
+        test_video_capture_registers(board->shared_vadp->chip, registers);
 }

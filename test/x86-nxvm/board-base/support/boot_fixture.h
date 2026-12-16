@@ -2,6 +2,7 @@
 #define TEST_BOARD_BOOT_FIXTURE_H
 #include "controller_fixture.h"
 #include "composition_fixture.h"
+#include "../../chips/video/support/register_fixture.h"
 #include "x86-nxvm/board-base/vadp_interface.h"
 #include "x86-nxvm/chips/ppi8255/ppi8255_interface.h"
 
@@ -30,4 +31,9 @@ lib_bool test_board_boot_refresh_request(x86_nxvm_board_state *board,
     lib_u8 *address);
 x86_nxvm_board_controller_timing_rule test_board_boot_pit_rule(
     const x86_nxvm_board_state *board);
+
+lib_u32 test_board_boot_raster_phase(const x86_nxvm_board_state *board);
+lib_bool test_board_boot_capture_registers(const x86_nxvm_board_state *board,
+    test_video_registers *registers);
+
 #endif
