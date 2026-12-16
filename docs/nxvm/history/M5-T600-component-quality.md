@@ -240,3 +240,11 @@ P1 aligns the NXVM vocabulary inventory with authorized launcher types.
 P2 owns the Shared CMD menu, cleanup tool and repository checks.
 See [scope, seven gates and timings](../etc/evidence/t600-s14.md).
 No product delivery or admission of the next batch.
+
+## S14 acceptance
+
+P3 accepts NXVM 9507e31ac and Shared f7b82ab6a. Reviewed the published
+diff, remote hashes and clean checkout. Repository tests passed 11/11
+on x64 and 9/9 on x86. Four documentation checks, LF and frozen identity
+passed. Cleanup preview and apply agreed on 17 task files, 25,483 bytes.
+No unrelated archive or cache removed. Pause T600 pending S15 approval.

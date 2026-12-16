@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 has admitted S14 for Windows automation. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 is paused after S14. No S is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,7 +54,7 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S14 active. Batch one closed through S13 P5. |
+| Identifier Mode | M5 T600 S14 closed through P3. Await owner review before S15. |
 | Admission And Approval | Owner inserted S14 on 2026-12-16. Former S14–S18 move to S15–S19. Pause before S15. |
 | Objective | Audit Windows automation, simplify cleanup and enforce the approved tool order. |
 | Non-goals | No changes to products, eight frozen trees or unrelated work. Retain stable caches. |
@@ -67,6 +67,6 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 | Asset Needs | None. Tooling only. |
 | Reporting Requirements | Entry and exit counts, decisions, diff, verification and limits. Coordinator owns build/t600-s14, 128 MiB, 15 minutes per suite, inspect after 120 seconds idle. Archive evidence then retire scratch. |
 | Stop Conditions | Product impact, frozen edits, unsafe deletion or ambiguous ownership. |
-| Exit Criteria | Verified Windows graphs, recorded evidence, clean published commits. |
+| Exit Criteria | [Automation evidence](../etc/evidence/t600-s14.md) accepted. Both Windows repository suites passed, P1 and P2 matched remote master. |
 | Original Owner Request | Prefer CMD, CMake, Node then necessary native tools. Review sibling practice read-only. |
 | Similar-Issue Sweep | Automation files, tool entry points, generated build and test commands, native probes. |
