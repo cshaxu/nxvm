@@ -73,3 +73,24 @@ repeatable baseline. Keep separate baselines for RunOS and
   1024 pixels but commit still cost about 1.05 ms. Full redraw conversion
   rose 1.1%. Queue-to-Window ACK p95 fell from 1.444 to 0.900 ms.
   Measure actual paint separately. None of these figures is a RunOS SLA.
+
+## Qualification gates
+
+In M0 collect synthetic compute, sequential and random RAM, time drift,
+busy stop, masked halt, IRQ and NMI wake baselines. Add POST and reset
+markers with firmware. Record the host, power policy and loaded profile.
+Set repeat count, noise rule, useful improvement, regression thresholds
+and response limits before comparing candidates.
+
+In M1 repeat the controls on the complete DOS machine before NT work.
+Add scalar polling, REP INS/OUTS, IDE PIO command, sector and flush
+counts, VGA text and graphics, candidate LFB, frame consumption and
+actual paint. Record wall and CPU time, throughput, exits by reason,
+idle occupancy and median, p95 and maximum response. Compare identical
+guest work serially, alternate order after warmup and retain failures.
+Report absent LFB support explicitly. VGA remains required.
+
+In M2 repeat against each Windows installation and its own baseline.
+Separate driver takeover, sustained workload, application response,
+clock drift, persistence and shutdown. An unexplained regression or
+inconclusive comparison cannot establish acceptance.

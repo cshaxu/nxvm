@@ -68,6 +68,20 @@ routed. Firmware POST does not depend on a new display API.
    Release the VP and its borrowed mappings before backing memory. Surface
    write and close failures. Keep resources alive if teardown requires retry.
 
+## Profile acceptance before Board implementation
+
+Freeze a versioned table with one owner per range and signal. Include
+RAM, aliases, MMIO, VGA and ROM extents, I/O decode, IRQ trigger and
+routing, DMA channels, CPUID exposure, CMOS fields and reset defaults.
+Check overlaps, gaps and absent resources against the selected firmware.
+The synthetic reset probe precedes this decision and cannot define the
+shipped profile. Recheck IDE discovery if PCI enumeration changes.
+
+Keep the legacy VGA and optional linear paths separate from the first
+display contract. Use the same Emulator exchange for both. M1 measures
+feasibility. M4 requires a driver, a production dirty handoff, verified
+mode transitions and coherent DMA and host writes before enabling LFB.
+
 ## One evolving hardware profile
 
 Prefer interfaces recognized by original drivers across the NT generations.
@@ -102,7 +116,15 @@ Preserve the footer across writes, reset and reopen. Verify the last valid
 sector, one past it, and offline Windows mounting with disposable media.
 A stream flush alone does not establish power-loss durability.
 
-Later, discover host optical and floppy devices only when available. No
+## Guest installation and host devices
+
+For M2 use a disposable bootable VHD with locally staged Setup files.
+Keep the source readable through formatting and reboots. Launch Setup
+only inside the guest. Validate the layout on original media before
+documenting it as supported. Never infer installation from booting
+a prepared system or ask the host to mount an active guest disk.
+
+In M6 discover host optical and floppy devices only when available. No
 fixed secondary-master assignment or bundled ISO mounter. A mounted optical
 drive still requires sector reads, ATAPI and firmware boot support. Keep a
 stable guest topology on media changes. For host directories and volume

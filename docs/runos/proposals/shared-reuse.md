@@ -1,63 +1,144 @@
-# RunOS candidate packages
+# RunOS candidate contracts
 
-[Queue](../states/QUEUE.md) controls order. These are proposed task and
-stage boundaries. Assign numbers only at admission. Use the [mainline
-audit](../etc/components.md), [design](../design/ARCHITECTURE.md) and
-[measurement protocol](../design/PERFORMANCE.md). Each stage has its
-own regression, evidence and closure. Do not defer failed gates to POST.
+[Queue](../states/QUEUE.md) owns the order. These are unadmitted proposals.
+The [dependency review](../etc/components.md) distinguishes verified
+components from product work. The [roadmap](../design/ROADMAP.md) owns
+milestone exits.
 
-## Machine link and lifecycle
+For each package use the previous acceptance as entry evidence. Start
+with the Td S4 graph for the first package. The two paragraphs below
+each heading describe proposed stages and their combined exit. Scope
+each implementation delivery to a tested change and its evidence.
+Run each stage's required gates before advancing. Keep review and
+closure separate under [Execution](../../rules/EXECUTION.md).
 
-Start on Windows x64 with the current root graph and a deterministic
-in-memory guest. No external ROM, disk, Setup or host device access.
+RunOS owns App wiring and product tests. Stop at a reproducible caller
+before proposing any shared change. Declare affected targets separately.
+Preserve the P57 eight-tree freeze, Soft timing, Machine contract parity
+and all 19 existing release artifacts. Use the [source policy](../etc/operations/policy/source-policy.md)
+before firmware or media work. No protected content belongs in Git.
 
-| Candidate stage | RunOS delivery and proof | Block or handoff |
-| --- | --- | --- |
-| Composition | App-local CMake target and same-object link probe. Select one provider. Record final link map, capabilities and clean unavailable-host diagnostic. | Stop on private includes, dual CPU/FPU implementations or silent fallback. |
-| Reset and execution | Bind 128 MiB, reset alias and synthetic ROM. Check a guest-written RAM signature, HLT, repeated reset, partial creation failure, cleanup retry and re-creation. | No stale mapping, callback or second executor. Hand a tested composition to control work. |
-| Full-speed control | Drive busy loop, masked HLT, IRQ, NMI, pause/resume, stop and destroy via Emulator. Measure elapsed active time, deadline density, idle CPU, drift and tail latency. | Require exact event counts, no pause catch-up, no lost wake and bounded control. Set budgets from baseline before optimizing. |
+## App and Machine
 
-Plan each implementation P around one complete tested delivery with its
-evidence. Follow the required review and closure P sequence. For new
-Shared work stop at a reproducible caller, declare the affected consumers
-and qualify the shared change separately. Preserve the P57 eight-tree
-freeze, Soft timing, Machine parity and the 19-artifact release matrix.
+Use the existing root provider and an App-local Windows x64 target. Check link
+maps, capability failure before acquiring media and the same consumer object
+against both Machine providers. Production must exclude the Soft CPU and FPU.
 
-## Board and POST
+Bind 128 MiB, a reset alias and a synthetic ROM. Verify a guest-written
+signature, HLT, a second reset, partial creation failure and cleanup retry. No
+external firmware or disk.
 
-After Machine proof, assemble the PIC cascade, PIT, RTC/CMOS, ISA DMA,
-8042, A20 and PS/2 around one address and IRQ plan. Validate timer edges,
-DMA and input first. Then qualify approved SeaBIOS and video ROM builds
-with reproducible hashes, serial trace, VGA text, graphics and reset.
-Require 128 MiB reporting, keyboard response and the expected no-disk
-endpoint. No FDC, optical drive or pretend PCI device. Pin the firmware
-path and video interface before accepting the equipment profile.
+## Execution and lifecycle
 
-## Disk and first boot
+Use the synthetic guest for busy execution, masked HLT, IRQ, NMI, pause,
+resume and stop. Distinguish host wake requests, measured service and guest
+time. Leave historical poll compensation and CPU-rate matching disabled.
 
-After POST, validate a detached fixed VHD with disposable fixtures.
-Test exclusive lease, malformed images, overflow, footer exclusion,
-last-sector access and closure errors. Then connect ATA PIO and prove
-guest MBR execution, DOS prompt, writes, reset, reopen and offline host
-round trip. Keep the lease across reset. Stop on a footer change, media
-substitution or disagreement between BIOS and device capacity.
+Measure drift, idle CPU and cancellation tails through Emulator. Check exact
+effects, frozen pause time, VP recreation and no stale callback. Block on
+spinning idle, lost wake or unbounded stop.
+
+## Hardware profile
+
+Review the address map, port ranges, IRQ/DMA assignments, reset ordering,
+CPUID exposure, CMOS, BIOS discovery, VGA and disk resource reservations.
+Check the selected firmware requirements before freezing the layout.
+
+Produce one versioned resource table and conflict tests for overlaps, aliases
+and absent devices. Reserve expansion space for PCI BARs, LFB, ACPI and APIC.
+Do not enumerate unimplemented hardware.
+
+## PC Board
+
+Compose existing chip owners through public Board and Machine routes. Verify
+PIC cascade, PIT edges, RTC reporting, ISA DMA arbitration, 8042, A20 and PS/2
+delivery with synthetic probes.
+
+Compare traces with the frozen table across resets. Require ordered memory
+effects and interrupts. Leave the FDC and optical drive absent.
+
+## Firmware and VGA
+
+Qualify system and VGA ROM provenance, build inputs, hashes, reset mapping and
+option ROM discovery. Check serial progress, ordered VGA access and keyboard
+interaction.
+
+Require correct memory reporting, the expected no-boot-device outcome, reset
+back to POST and clean stop. An unidentified ROM or a silent hang blocks M0.
+
+## Fixed VHD
+
+Exercise an exclusive lease and validated fixed extent on disposable images.
+Cover malformed footers, 512-byte sector limits, capacity overflow,
+conflicting opens, write errors, flush and close.
+
+Verify first and last sectors, rejection past the end, unchanged footer and an
+offline Windows mount after release. Preserve existing raw callers. Never use
+a raw fallback.
+
+## IDE and DOS
+
+Wire legacy ATA with LBA28 and coherent CHS, CMOS and BIOS reporting. Trace
+status, data transfers, IRQ, failure and reset between sectors.
+
+Boot a DOS VHD through the original MBR to a prompt. Write a marker, reboot,
+exit, reopen and verify both marker and footer. Hold the disk lease through
+reset.
+
+## Display and input
+
+Exercise VGA text and graphics, Console and Window, keyboard and mouse, focus
+changes and reset. Compare actual client pixels and recorded input at matched
+generations.
+
+Evaluate VBE and a linear aperture against the routed path. Document the
+driver, dirty-handoff and lifetime requirements or a concrete limitation. No
+direct access to planar, banked or latched VRAM.
+
+## Machine performance
+
+Run the [performance matrix](../design/PERFORMANCE.md#qualification-gates) after functional acceptance. Compare matched work against recorded early baselines.
+
+Publish distributions, raw samples, host configuration and correctness
+evidence. Resolve unexplained regressions and failed control or persistence
+checks before NT boot.
+
+## Windows boot
+
+Use an identified, compatible preinstalled SP4 x86 VHD. Record BIOS disk
+reads, NTLDR, kernel and HAL progress and handoff to the installed IDE driver.
+
+Prove system-volume access after driver takeover and repeat cold boot with
+stable device identity. A boot logo alone is insufficient.
 
 ## Windows desktop
 
-After DOS persistence, use a separately identified preinstalled Windows
-2000 Professional SP4 x86 fixed image. Verify original boot loader,
-driver takeover, keyboard, mouse, desktop pixels, persistence, restart
-and clean stop. Capture comparable disk, display, IRQ and idle costs.
-A boot logo alone fails. PCI IDE DMA or a production LFB needs measured
-demand and an actual driver. Neither is a prerequisite for VGA proof.
+Check rendered desktop content, keyboard, mouse, file writes and reads.
+Exercise pause, resume, guest restart, shutdown and a new process.
 
-## Subsequent guests and devices
+Verify persistent guest state and intact disk bounds. Record HAL, service pack
+and drivers. Keep this preinstalled result distinct from Setup.
 
-After the isolated desktop, qualify optional real host devices, original
-Setup inside the VM, read-only projection and the [guest matrix](../etc/hardware.md)
-in [roadmap](../design/ROADMAP.md) order. Separate each guest's HAL,
-firmware, storage driver and ACPI/APIC evidence. Record unsupported
-combinations. No fixed optical slot, raw host writes or bundled installer.
+## Windows Setup
+
+On a disposable bootable VHD, stage authorized local installation files
+separately from the destination. Verify a supported in-guest launch method and
+source accessibility across partition selection and every reboot.
+
+Observe original Setup phases through first desktop and an independent cold
+boot. No host Setup process, second disk or optical dependency. If the source
+cannot survive installation, record the exact blocker and revisit the layout
+before acceptance.
+
+## Windows qualification
+
+Compare preinstalled and newly installed systems separately. Define duration,
+repeat count and limits before running application, sustained-load, idle and
+restart trials.
+
+Require matched application results, responsive input, bounded shutdown,
+correct guest time and durable writes. Preserve failures and reconcile the M1
+controls before closing M2.
 
 ## Consumer regression matrix
 

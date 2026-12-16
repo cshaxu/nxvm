@@ -10,3 +10,6 @@ Td S4 consolidated on master. After remote verification the clean runnt
 checkout was retired. Its ignored build outputs were generated Ninja trees.
 The local and remote branch tips were retained. See [Current](../states/CURRENT.md)
 and the [reconciled evidence](../etc/components.md).
+
+Td S5 separated the M0–M2 gates, brought single-VHD Setup into M2 and
+retained optional optical installation in M6. No numeric task was admitted.

@@ -1,18 +1,26 @@
-# Outcome roadmap
+# RunOS outcome roadmap
 
-| Milestone | Acceptance observation |
+The [queue](../states/QUEUE.md) orders the first three milestones.
+[Candidate contracts](../proposals/shared-reuse.md) define their checks.
+All rows are goals. No RunOS executable or guest has qualified yet.
+
+| Milestone | Required outcome |
 | --- | --- |
-| M0 | First qualify a synthetic reset and HLT guest. Then one WHP machine reaches SeaBIOS POST with VGA, input, controlled reset and clean stop. Record timing and exit baselines. |
-| M1 | One fixed VHD boots DOS. Write, reboot, reopen and verify guest data, intact footer and offline host mount. |
-| M2 | A preinstalled compatible Windows 2000 SP4 x86 image reaches a responsive desktop and restarts. No external drives required. |
-| M3 | Enumerate host optical and floppy devices only when present. Exercise insertion, removal, access denial and absent hardware. |
-| M4 | Boot host optical media, complete original Windows 2000 Setup in the guest and reopen the installed system. |
-| M5 | Project selected host directories and volume roots as compatible guest data volumes without raw host writes. |
-| M6 | Qualify the NT 3.1 through 6.1 matrix and additional guest families separately. |
+| M0 — Diskless PC | One full-speed WHP machine with bounded controls and a reviewed hardware profile reaches SeaBIOS POST. Verify VGA, keyboard, no-disk outcome, reset and shutdown. |
+| M1 — Usable DOS machine | Boot one fixed VHD through IDE. Verify DOS persistence, Window and Console, input, offline mount and the complete pre-NT performance matrix. |
+| M2 — Windows 2000 | First verify a preinstalled SP4 x86 desktop. Then complete guest Setup from the same single-disk topology and qualify sustained operation, shutdown and cold restart. |
+| M3 — Earlier NT and XP | Qualify NT 3.1, 3.5, 3.51, 4.0 and XP separately by edition, service pack, HAL, storage and drivers. Record incompatible combinations explicitly. |
+| M4 — PCI and throughput | Qualify chipset enumeration, legacy IDE handoff, bus-master DMA and driver-backed linear graphics. Retain working PIO and VGA paths. |
+| M5 — Later NT | Match ACPI tables, power transitions, local APIC and I/O APIC to actual hardware before qualifying Vista and Windows 7. Validate x64 separately. |
+| M6 — Host integration | Discover optical and floppy devices only when present. Verify access denial, insertion, removal and guest optical Setup independently. Project selected host directories and volume roots read-only first. |
+| M7 — Product delivery | Verify first launch, errors, recovery, performance, documentation and packaging across the qualified guest matrix. Publish limits alongside measured results. |
 
-Use [performance checks](PERFORMANCE.md) from M0. Freeze the equipment
-profile with each fixture. Audit evidence and outstanding debt at closure.
+Freeze each accepted profile with the guest fixture. If a guest requires
+a later feature earlier, record the failing probe and admit the smallest
+prerequisite through the queue. Recheck affected profiles without silently
+changing the installed HAL. A blocked single-disk install still blocks
+M2. Optical Setup remains a separate test.
 
-Use the [ordered queue](../states/QUEUE.md) and [stage criteria](../proposals/shared-reuse.md).
-A VBE linear mode is optional. Qualify its driver and owner-visible dirty
-tracking before enabling it. Keep routed VGA available for initial boot.
+The former optional host devices and projection work moves to M6.
+The former guest matrix is split across M2, M3 and M5. Keep Win9x,
+Linux and Server editions as separate follow-up qualifications.

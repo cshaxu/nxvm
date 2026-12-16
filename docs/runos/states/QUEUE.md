@@ -1,9 +1,20 @@
 # RunOS candidates on master
 
-No numeric task is active. Review in order against the [roadmap](../design/ROADMAP.md).
+Review with the owner before admitting the first package. List positions
+express order only. Allocate numeric identifiers at admission. Each item
+depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
+for later work and the policy for a demonstrated prerequisite.
 
-1. [Machine link and lifecycle](../proposals/shared-reuse.md#machine-link-and-lifecycle) — M0. One WHP VP, synthetic guest and bounded controls.
-2. [Board and POST](../proposals/shared-reuse.md#board-and-post) — M0. Qualify the AT profile and SeaBIOS with VGA and input.
-3. [Disk and first boot](../proposals/shared-reuse.md#disk-and-first-boot) — M1. Isolated fixed VHD, ATA PIO and DOS persistence.
-4. [Windows desktop](../proposals/shared-reuse.md#windows-desktop) — M2. Preinstalled Windows 2000 SP4 x86.
-5. [Subsequent guests and devices](../proposals/shared-reuse.md#subsequent-guests-and-devices) — M3–M6. Refine each package after the prior milestone.
+1. [App and Machine](../proposals/shared-reuse.md#app-and-machine) — M0. Build a minimal executable with one WHP VP.
+2. [Execution and lifecycle](../proposals/shared-reuse.md#execution-and-lifecycle) — M0. Prove full-speed control and guest time.
+3. [Hardware profile](../proposals/shared-reuse.md#hardware-profile) — M0. Freeze the initial equipment contract.
+4. [PC Board](../proposals/shared-reuse.md#pc-board) — M0. Wire the AT devices.
+5. [Firmware and VGA](../proposals/shared-reuse.md#firmware-and-vga) — M0. Reach repeatable diskless SeaBIOS POST.
+6. [Fixed VHD](../proposals/shared-reuse.md#fixed-vhd) — M1. Bound the writable disk.
+7. [IDE and DOS](../proposals/shared-reuse.md#ide-and-dos) — M1. Boot and persist through ATA PIO.
+8. [Display and input](../proposals/shared-reuse.md#display-and-input) — M1. Verify presentation and controls.
+9. [Machine performance](../proposals/shared-reuse.md#machine-performance) — M1. Qualify the complete DOS machine.
+10. [Windows boot](../proposals/shared-reuse.md#windows-boot) — M2. Trace Windows 2000 driver takeover.
+11. [Windows desktop](../proposals/shared-reuse.md#windows-desktop) — M2. Reach a responsive Windows 2000 desktop.
+12. [Windows Setup](../proposals/shared-reuse.md#windows-setup) — M2. Install inside a single VHD.
+13. [Windows qualification](../proposals/shared-reuse.md#windows-qualification) — M2. Qualify repeatability and sustained use.
