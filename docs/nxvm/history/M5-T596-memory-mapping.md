@@ -11,3 +11,12 @@ includes the three initial timeouts and complete 736/730 passes,
 19 unchanged deployments, manifests, P57, LF and governance. No
 production, ABI, license or revision change. B takes the suffix cost
 and dirty boundaries. C takes both device families.
+
+## S2 Native mapping controls
+
+Accepted 8154b3b4e after reviewing the two evidence files (+298).
+B open to measured. [Results](../etc/evidence/t596-s2.md) qualify
+local withdrawal for D, retain separate DMA accounting and limit the
+linear claim to identical storage work. C must prove real effects.
+Units 736/730, releases, manifests, P57, LF and governance passed.
+No product, ABI or version change. Concurrent Td tools remain separate.
