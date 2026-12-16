@@ -1,7 +1,7 @@
 # M5 T596 Physical memory and device mapping
 
 Owner approved continuous delivery on 2026-12-15 after T595 closed at 6bd94f4b1.
-See the [proposal](../proposals/m5-memory-mapping.md) for coverage.
+See the [proposal](M5-T596-memory-mapping-proposal.md) for coverage.
 
 ## S1 Physical view audit
 
@@ -40,3 +40,22 @@ failure. Test +133 and registration +3 verify live transitions and retry.
 Revision and preset edits are size neutral. No public change. Full gates
 passed, including 736/730 units, 63 integrations and P57. No claimed
 general speedup. E takes final independent measurement and review.
+
+## S5 Final qualification
+
+Reviewed 0106f2494, four NXVM files (+2939/-3) including fresh
+[receipts](../etc/evidence/t596-s5.json). E open to qualified.
+[Final review](../etc/evidence/t596-s5.md) reconciles A through E,
+the two Standard comparisons, mixed echo and window observations,
+all 19 unchanged deployments, 736/730 units, 63 integrations,
+standalone, strict, manifest and frozen checks. No new runtime change.
+
+## Task closure
+
+Closed on 2026-12-15 after five stages. PC revision 0596, MyNES 0044,
+MyRaidenII 0007. The owner approved autonomous sequencing, with no
+exception to release or compatibility requirements. Reviewed the actual
+Shared, product and document diffs and retained the original proposal.
+P57 unchanged. Local GPA updates qualified. Legacy display and port
+costs, timing limits and future linear consumers remain bounded in
+[TODO](../states/TODO.md). No next numeric admission.
