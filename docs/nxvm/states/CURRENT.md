@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S2 is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S3 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S2 active after S1. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
+| Identifier Mode | M5 T600 S3 active after S2. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
 | Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
-| Objective | Audit all 17 My5170 source and test files. Unify AT memory materialization, validate 640 KiB CMOS and preserve real Setup and board checks. |
+| Objective | Review the 58 DeskPro 386 files, D4 selection, parity, attachment lifetime, failure handling and Model 40 boot. |
 | Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
-| Reference Baseline | bb1e28c77 and the original directory inventory at 242e3b256. |
+| Reference Baseline | 519eae7ce and the original directory inventory at 242e3b256. |
 | Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | Shared test/x86-nxvm Machine fixture and manifest. NXVM owns src and test app-my5170, cmake/nxvm registration and My5170 pair. No new production API. No other build consumer of new fixture yet. |
+| Files And ABI Surface | Shared test/x86-nxvm Machine and video fixtures and manifest. NXVM DeskPro production, tests, CMake including D4 and consumers, both releases. No new production API. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | GCC x64 O3 unprofiled plan construction, 512 and 1536 KiB, 128 warmups, discarded pair then five alternating pairs of 150000, 120 s per child. Check CMOS, topology and checksum. Investigate median regression above 5% outside baseline spread. Verify 640 separately. Large both Release widths and all My5170 units, x64 registered AT integrations, manifest, boundaries, strict links and deployed identity. |
-| Expected Markers | Six unit cases per width and five AT integrations, including real IBM Setup, status, CMOS seed, INI identity and console lifecycle. No skip. |
-| Asset Needs | Existing external IBM firmware and media. Republish verified 0600 My5170 pair only. Other deployed inputs unchanged. |
-| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s2, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
+| Verification | Large Windows DeskPro both widths including D4 and Board composition consumers, console, firmware, Setup and diagnostics. Compare x64 O3 App source before PGO with identical archives, 64 create/destroy and 1048576 reads, warmup and five alternating pairs. Require 925 cylinders and byte 0x8f. Review median regression over 5% beyond spread, 120 s per process. |
+| Expected Markers | Model 40, D4, Board and fixture cases pass, complete x64 profile integrations including frame start. No hidden attachment or sibling dependencies. |
+| Asset Needs | Existing Compaq firmware and external overlay media, two 0600 executables. |
+| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s3, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
 | Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | Resolve the complete S2 row on final inputs, verify pushed commits and clean state before advancing. |
+| Exit Criteria | Resolve the complete S3 row on final inputs, verify pushed commits and clean state before advancing. |
 | Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Review stopped-session fixture ownership and AT descriptor callers for DeskPro and default AT. Record horizontal candidates separately. |
+| Similar-Issue Sweep | Check AT and default consumers of the new stopped-session support and composition targets. Record multi-App needs for later batches. |

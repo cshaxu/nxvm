@@ -39,3 +39,15 @@ GCC x64 O3 unprofiled plan construction, 512 and 1536 KiB, 128 warmups, discarde
 ## S2 implementation
 
 [My5170 seven gates and release checks](../etc/evidence/t600-s2.md).
+
+## S2 acceptance
+
+P3 accepts implementation through 519eae7ce. Shared 92608cf2f and NXVM 519eae7ce passed six AT units and five fixture gates on both widths plus all five x64 AT integrations. Both releases verified.
+The frozen eight trees match 242e3b256. Origin agreed and the tree was
+clean before recording acceptance. No later batch authorized.
+
+## S3 admission
+
+Review the 58 DeskPro 386 files, D4 selection, parity, attachment lifetime, failure handling and Model 40 boot.
+Shared test/x86-nxvm Machine and video fixtures and manifest. NXVM DeskPro production, tests, CMake including D4 and consumers, both releases. No new production API.
+Large Windows DeskPro both widths including D4 and Board composition consumers, console, firmware, Setup and diagnostics. Compare x64 O3 App source before PGO with identical archives, 64 create/destroy and 1048576 reads, warmup and five alternating pairs. Require 925 cylinders and byte 0x8f. Review median regression over 5% beyond spread, 120 s per process.
