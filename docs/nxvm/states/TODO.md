@@ -6,8 +6,9 @@ The public-component entries were transferred to the open
 direction; transfer is not a repair or a claim of implementation.
 
 [T597](../history/M5-T597-memory-routing.md) resolved the masked memory
-transaction entry. The [M5 queue](QUEUE.md#pending-m5-product-work)
-owns linear display qualification.
+transaction entry. [T599](../etc/evidence/t599-s1.md) qualified the linear
+display prototype. Before production adoption, qualify an owner-visible
+dirty handoff with a real App. Diagnostic link observation stays test-only.
 
 - [ ] **WHP idle and scalar cost (`TODO(High)`).** After [T598](../etc/evidence/t598-s2.md)
   the confirmed real-mode MMIO read path avoids redundant translation.

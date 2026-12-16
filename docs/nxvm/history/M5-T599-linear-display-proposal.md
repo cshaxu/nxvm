@@ -62,4 +62,4 @@ Apply the [shared candidate gates](../states/QUEUE.md#pending-m5-product-work).
 
 Rows A-D correspond to coverage items 1-4. NXVM owns the test device,
 WHP diagnostic binding and window checks. Record each disposition in
-[history](../history/M5-T599-linear-display.md).
+[history](M5-T599-linear-display.md).

@@ -126,11 +126,11 @@ Completed [memory routing](../history/M5-T597-memory-routing.md).
 
 Completed [WHP I/O](../history/M5-T598-whp-io.md).
 
-Admitted [linear display](../history/M5-T599-linear-display.md).
+Completed [linear display](../history/M5-T599-linear-display.md).
 
 1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
-Linear display follows T598. Plan S
+Plan S
 batches from evidence at admission. Keep a coverage ledger per proposal
 with context, owner, evidence and disposition for every row. Resolve
 blockers before claiming coverage. Preserve P57, Soft timing, Machine
