@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S12 is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S13 is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S12 active after S11. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
+| Identifier Mode | M5 T600 S13 active after S12. Coordinator admits and reviews each P. Isolated candidates only for later first-batch rows. |
 | Admission And Approval | Owner delegated batch one through S13 on 2026-12-16. Stop there for review. |
-| Objective | Review all 18 WHP production and test inputs, VP service loop, GPA edits, budget and failure order. |
+| Objective | Review 488 production and test paths in x86-nxvm and reconcile vertical production, test, configuration, link and runtime ownership for batch one. |
 | Non-goals | No new features, guest timing changes or edits under src or test for lib, emulator, x86-debug and x86-ibmpc. |
-| Reference Baseline | 1b51afd08 and the original directory inventory at 242e3b256. |
+| Reference Baseline | e294a01d2 and the original directory inventory at 242e3b256. |
 | Candidate Proposal | [Batch one](../proposals/m5-component-quality.md) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | Shared x86-core-whp and tests, manifest. Refresh all Windows releases. |
+| Files And ABI Surface | Shared x86-nxvm and tests, My5170 test consumer and NXVM root checks and wiring. Refresh all Windows releases. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Real VP non-PGO poll comparisons using five alternating pairs. Check guest assertions and investigate over five percent outside spread. |
+| Verification | Large cached Windows release and regression. Verify 19 artifacts, both unit graphs and x64 integrations plus selected profiles, both arcade starts, native WHP and RunOS separately. Compare x64 pre-PGO chips, board and Machine with alternate pairs. Investigate over five percent outside spread. Check final graph for every provider and owner. |
 | Expected Markers | Stable guest results, all required cases pass, manifests, links, package boundaries and frozen hashes match. |
 | Asset Needs | Six PC pairs at 0600 or product naming, three WHP and two independent App pairs. Existing external media only, isolated probes. |
-| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s12, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
+| Reporting Requirements | Seven gate decisions, affected functions and edges, owner inputs, actual diff, timing and results. Coordinator owns build/t600/s13, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Archive receipts then retire scratch. |
 | Stop Conditions | Frozen edit, new contract, missing required input, changed guest behavior, unexplained regression or unbounded impact requires review before proceeding. |
-| Exit Criteria | Resolve the complete S12 row on final inputs, verify pushed commits and clean state before advancing. |
+| Exit Criteria | Resolve the complete S13 row on final inputs, verify pushed commits and clean state before advancing. |
 | Original Owner Request | Govern every component outside the eight frozen trees by directory, then layer from outside in, then across the project. |
-| Similar-Issue Sweep | Capture, polling, reset and grant order, deadline and mapping failure cases, publication and cleanup. |
+| Similar-Issue Sweep | Chip resets, device deadlines, interrupt delivery, rollback, disk and input semantics, test fixture ownership and consumer checks. Pause after S13. |
