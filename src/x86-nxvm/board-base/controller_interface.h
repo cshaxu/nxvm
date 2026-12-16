@@ -103,6 +103,31 @@ typedef struct x86_nxvm_board_hdc_task_file_config {
     lib_u8 ata_power_on_cylinder_low, ata_power_on_cylinder_high;
 } x86_nxvm_board_hdc_task_file_config;
 
+/* Primary task-file addresses only. Each board selects its own protocol,
+ * optional drive address, timing and power-on register values. */
+#define X86_NXVM_BOARD_HDC_PRIMARY_PORTS \
+    .data_port = 0x01f0u, .error_features_port = 0x01f1u, \
+    .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u, \
+    .cylinder_low_port = 0x01f4u, .cylinder_high_port = 0x01f5u, \
+    .drive_head_port = 0x01f6u, .status_command_port = 0x01f7u, \
+    .alternate_status_device_control_port = 0x03f6u
+
+static inline lib_bool x86_nxvm_board_hdc_has_primary_ports(
+    const x86_nxvm_board_hdc_task_file_config *ports)
+{
+    const x86_nxvm_board_hdc_task_file_config primary = {X86_NXVM_BOARD_HDC_PRIMARY_PORTS};
+
+    return ports->data_port == primary.data_port &&
+        ports->error_features_port == primary.error_features_port &&
+        ports->sector_count_port == primary.sector_count_port &&
+        ports->sector_number_port == primary.sector_number_port &&
+        ports->cylinder_low_port == primary.cylinder_low_port &&
+        ports->cylinder_high_port == primary.cylinder_high_port &&
+        ports->drive_head_port == primary.drive_head_port &&
+        ports->status_command_port == primary.status_command_port &&
+        ports->alternate_status_device_control_port == primary.alternate_status_device_control_port;
+}
+
 /* This is an immutable adapter/drive pairing selected by a profile at
  * construction. It is not a runtime media choice; the media provider remains
  * the sole owner of inserted bytes and current media state. */

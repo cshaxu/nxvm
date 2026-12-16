@@ -388,6 +388,11 @@ lib_i32 main(void)
     lib_u32 reads_before;
     lib_i32 failed = 0;
 
+    x86_nxvm_board_hdc_task_file_config secondary = hdc_config;
+    secondary.alternate_status_device_control_port = 0x0376u;
+    if (!x86_nxvm_board_hdc_has_primary_ports(&hdc_config) ||
+        x86_nxvm_board_hdc_has_primary_ports(&secondary)) return 1;
+
     media.sector[0][0] = 0x34u;
     media.sector[0][1] = 0x12u;
     slave.sector[0][0] = 0x78u;

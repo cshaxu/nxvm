@@ -13,7 +13,6 @@ static lib_status prepare_at_candidate(const x86_nxvm_machine_config *config,
 {
     ++at_prepare_calls;
     lib_test_assert(config != LIB_NULL && profile != LIB_NULL && construction->profile.release != LIB_NULL);
-    construction->floppy_slot_count = 1u;
     construction->floppy_kind = construction->media_kind = X86_NXVM_BOARD_FLOPPY_35_1440K;
     if (at_prepare_status != LIB_STATUS_OK) return at_prepare_status;
     const x86_nxvm_board_pc_at_descriptor descriptor = {
@@ -30,10 +29,6 @@ static lib_status prepare_at_candidate(const x86_nxvm_machine_config *config,
         X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE, &profile->values);
     if (status == LIB_STATUS_OK) status = x86_nxvm_board_pc_at_snapshot_copy(profile, &descriptor,
         descriptor.identity, 0x40u);
-    if (status == LIB_STATUS_OK) {
-        construction->core_config = profile->values.core.configuration;
-        construction->topology = profile->topology;
-    }
     return status;
 }
 
@@ -56,6 +51,10 @@ static void pc_at_preparation_contract(void)
         candidate.profile.context == LIB_NULL);
     assets.bios[0].bytes = sizeof(bios);
     lib_test_assert(x86_nxvm_machine_pc_at_construction_create(&single, &assets, prepare_at_candidate, &candidate) == LIB_STATUS_OK);
+    lib_test_assert(candidate.core_config.memory_bytes == 2u * 1024u * 1024u &&
+        candidate.memory_reconfigurable && candidate.floppy_slot_count == 1u &&
+        candidate.floppy_kind == X86_NXVM_BOARD_FLOPPY_35_1440K &&
+        !candidate.hdc_present && candidate.fixed_disk_slot_count == 0u);
     const x86_nxvm_board_external_pc_at_rom_context *rom = candidate.firmware_context;
     lib_test_assert(rom != LIB_NULL && rom->image != bios && lib_memory_compare(rom->image, bios, sizeof(bios)) == 0);
     bios[17] ^= 0xffu;

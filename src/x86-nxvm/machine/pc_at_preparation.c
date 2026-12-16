@@ -20,8 +20,7 @@ typedef struct x86_nxvm_machine_pc_at_machine_plan {
 static lib_status x86_nxvm_machine_plan_pc_at_rom(x86_nxvm_machine_pc_at_machine_plan *plan,
     const x86_nxvm_machine_config *config, const x86_nxvm_machine_assets *assets)
 {
-    if (plan == LIB_NULL || config == LIB_NULL || assets == LIB_NULL ||
-        config->bios_count == 0u || config->bios_count > 2u) {
+    if (config->bios_count == 0u || config->bios_count > 2u) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     if (config->bios_count == 1u) {
@@ -52,9 +51,9 @@ static lib_status x86_nxvm_machine_plan_pc_at_rom(x86_nxvm_machine_pc_at_machine
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_nxvm_machine_plan_materialize_pc_at(
-    const x86_nxvm_machine_pc_at_machine_plan *plan, x86_nxvm_board_plan *core_plan)
+static lib_status x86_nxvm_machine_pc_at_configure(void *context, x86_nxvm_board_plan *core_plan)
 {
+    const x86_nxvm_machine_pc_at_machine_plan *plan = context;
     const x86_nxvm_board_pc_at_descriptor *profile;
     x86_nxvm_board_fdc_drive_bindings drives = {
         {X86_NXVM_BOARD_MEDIA_FDD_MEDIA_ID, X86_NXVM_BOARD_MEDIA_ID_INVALID,
@@ -98,16 +97,6 @@ static lib_status x86_nxvm_machine_plan_materialize_pc_at(
         X86_NXVM_BOARD_MEDIA_ID_INVALID, &profile->hdc);
 }
 
-static lib_status x86_nxvm_machine_pc_at_configure(void *context, x86_nxvm_board_plan *plan)
-{
-    return x86_nxvm_machine_plan_materialize_pc_at(context, plan);
-}
-
-static void x86_nxvm_machine_pc_at_release(void *context)
-{
-    lib_release(context);
-}
-
 lib_status x86_nxvm_machine_pc_at_construction_create(const x86_nxvm_machine_config *config,
     const x86_nxvm_machine_assets *assets, x86_nxvm_machine_pc_at_profile_prepare prepare,
     x86_nxvm_machine_construction *out_construction)
@@ -122,9 +111,17 @@ lib_status x86_nxvm_machine_pc_at_construction_create(const x86_nxvm_machine_con
     plan->construction.profile = (x86_nxvm_machine_profile_binding) {
         .context = plan,
         .configure = x86_nxvm_machine_pc_at_configure,
-        .release = x86_nxvm_machine_pc_at_release};
+        .release = lib_release};
     status = prepare(config, &plan->profile, &plan->construction);
-    if (status == LIB_STATUS_OK)
+    if (status == LIB_STATUS_OK) {
+        plan->construction.core_config = plan->profile.values.core.configuration;
+        plan->construction.timing_rules = plan->profile.values.core.controller_timing_rules;
+        plan->construction.topology = plan->profile.topology;
+        plan->construction.floppy_slot_count = 1u;
+        plan->construction.fixed_disk_slot_count = plan->profile.descriptor.hdc_present ? 1u : 0u;
+        plan->construction.hdc_present = plan->profile.descriptor.hdc_present;
+        plan->construction.memory_reconfigurable = LIB_TRUE;
         status = x86_nxvm_machine_plan_pc_at_rom(plan, config, assets);
+    }
     return x86_nxvm_machine_construction_finish(&plan->construction, config, assets, status, out_construction);
 }
