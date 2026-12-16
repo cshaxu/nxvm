@@ -241,3 +241,6 @@ Stop after two hours per command or seven measured pairs, whichever comes
 first. Insufficient coverage or ambiguous results retain serial scheduling.
 This pilot budget does not replace product acceptance or bound mandatory
 failure investigation.
+
+The owner advanced [physical memory and device mapping](../proposals/m5-memory-mapping.md)
+after WHP performance qualification. Prior candidate order is unchanged.

@@ -100,3 +100,7 @@ boundary and measures native execution independently from PC firmware.
 Keep future native Apps independent of historical timing conversion.
 RunOS, wide physical addressing and new devices receive no implementation
 identifier here. Retain the three WHP products and eight Soft pairs.
+
+[Memory mapping](../proposals/m5-memory-mapping.md) tests page ownership,
+local remaps and display equivalence before extending direct access.
+Retain routed effects and independent DMA. No new product scope.
