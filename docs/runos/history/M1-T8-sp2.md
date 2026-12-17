@@ -146,3 +146,5 @@ matched the initial copy. Preserve local work.vhd SHA-256
 3b98cc0e2c67e7888f22282f26ba7131a674ca532ab913275c02be43aadc621f.
 No media in Git. App Large 17/17 in 15.66 s, both links, PE, WHP
 import and unchanged S4 preview verified.
+
+S5 accepted 4a1064beb. Diagnose the post-copy boot independently.
