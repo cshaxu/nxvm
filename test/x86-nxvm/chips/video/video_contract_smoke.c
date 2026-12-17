@@ -1032,8 +1032,8 @@ lib_i32 main(void)
             X86_VIDEO_REGISTER_GRAPHICS_DATA, X86_VIDEO_REGISTER_ATTRIBUTE_DATA
         };
         static const lib_u8 vga_values[2][6] = {
-            { 0xa5u, 2u, 5u, 6u, 5u, 0x2du },
-            { 0xa5u, 0u, 3u, 0u, 0u, 0u }
+            { 0x31u, 2u, 5u, 6u, 5u, 0x2du },
+            { 0x20u, 0u, 3u, 0u, 0u, 0u }
         };
         const x86_video_ega_sequencer_config sequencer = {
             X86_VIDEO_EGA_APERTURE_BASE, X86_VIDEO_EGA_APERTURE_BYTES,
@@ -1063,8 +1063,7 @@ lib_i32 main(void)
                     lib_u8 value = 0xa5u;
                     lib_status status = x86_video_register_read(video, registers[index], &value);
 
-                    failed |= status != (kind != 2u ? LIB_STATUS_UNSUPPORTED :
-                        index == 0u ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK) ||
+                    failed |= status != (kind != 2u ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_OK) ||
                         value != (kind == 2u ? vga_values[pass][index] : 0xa5u) ||
                         lib_memory_compare(&before, &video->data, sizeof(before)) != 0;
                 }

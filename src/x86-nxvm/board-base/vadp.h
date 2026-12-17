@@ -30,6 +30,7 @@
 #define X86_NXVM_BOARD_VADP_PORT_COLOR 0x03d9u
 #define X86_NXVM_BOARD_VADP_PORT_STATUS 0x03dau
 #define X86_NXVM_BOARD_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT 0x03c2u
+#define X86_NXVM_BOARD_VADP_PORT_VGA_MISC_READ 0x03ccu
 #define X86_NXVM_BOARD_VADP_PORT_VGA_DAC_MASK 0x03c6u
 #define X86_NXVM_BOARD_VADP_PORT_VGA_DAC_READ_INDEX 0x03c7u
 #define X86_NXVM_BOARD_VADP_PORT_VGA_DAC_WRITE_INDEX 0x03c8u
@@ -54,6 +55,7 @@ struct t_vadp {
     x86_video *chip;
     x86_core_machine *machine;
     lib_bool configured;
+    lib_bool vga_present;
     x86_nxvm_board_pic_irq_source *irq_source; /* Borrowed; PIC outlives VADP. */
 };
 

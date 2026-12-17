@@ -104,6 +104,8 @@ static const video_port_route generic_ports[] = {
 };
 
 static const video_port_route vga_ports[] = {
+    { X86_NXVM_BOARD_VADP_PORT_VGA_MISC_READ, LIB_FALSE },
+    { X86_NXVM_BOARD_VADP_PORT_ATTRIBUTE, LIB_FALSE },
     { X86_NXVM_BOARD_VADP_PORT_ATTRIBUTE_DATA_READ, LIB_FALSE },
     { X86_NXVM_BOARD_VADP_PORT_GRAPHICS_INDEX, LIB_FALSE },
     { X86_NXVM_BOARD_VADP_PORT_GRAPHICS_DATA, LIB_FALSE },
@@ -153,6 +155,7 @@ static x86_video_register video_register(lib_u16 address)
     case 0x03c7u: return X86_VIDEO_REGISTER_DAC_READ_INDEX;
     case 0x03c8u: return X86_VIDEO_REGISTER_DAC_WRITE_INDEX;
     case 0x03c9u: return X86_VIDEO_REGISTER_DAC_DATA;
+    case 0x03ccu: return X86_VIDEO_REGISTER_VGA_MISC_READ;
     case 0x03ceu: return X86_VIDEO_REGISTER_GRAPHICS_INDEX;
     case 0x03cfu: return X86_VIDEO_REGISTER_GRAPHICS_DATA;
     case 0x03d4u: return X86_VIDEO_REGISTER_COLOR_CRTC_INDEX;
@@ -186,10 +189,16 @@ static lib_status video_write(void *context, lib_u16 address,
     lib_u8 access_bytes, lib_u32 value)
 {
     t_vadp *adapter = context;
-    const lib_status status = x86_video_register_write(adapter->chip,
+    lib_status status = x86_video_register_write(adapter->chip,
         video_register(address), (lib_u8)value);
 
-    (void)access_bytes;
+    /* VGA BIOS OUTW selects the CRTC register and supplies its data.
+     * The color route already exists before the board selects VGA. */
+    if (status == LIB_STATUS_OK && access_bytes == 2u && adapter->vga_present &&
+        (address == X86_NXVM_BOARD_VADP_PORT_CRTC_INDEX ||
+         address == X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX))
+        status = x86_video_register_write(adapter->chip,
+            video_register(address + 1u), (lib_u8)(value >> 8u));
     if (status == LIB_STATUS_OK) video_refresh_interrupt(adapter);
     return status;
 }
@@ -377,9 +386,10 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
                 sizeof(generic_ports) / sizeof(generic_ports[0]), adapter);
         }
     }
-    if (status == LIB_STATUS_OK && config->vga_present)
+    if (status == LIB_STATUS_OK && config->vga_present) {
         route_count = append_ports(routes, route_count, vga_ports,
             sizeof(vga_ports) / sizeof(vga_ports[0]), adapter);
+    }
     /* Graphics register 6 selects a window within the full CPU decode. */
     static const x86_core_machine_memory_watch video_writes = {
         X86_NXVM_BOARD_VADP_EGA_APERTURE_BASE,
@@ -398,6 +408,7 @@ lib_status x86_nxvm_board_vadp_configure(t_vadp *adapter,
     }
     x86_video_destroy(adapter->chip);
     adapter->chip = candidate;
+    adapter->vga_present = config->vga_present;
     adapter->configured = LIB_TRUE;
     return LIB_STATUS_OK;
 }

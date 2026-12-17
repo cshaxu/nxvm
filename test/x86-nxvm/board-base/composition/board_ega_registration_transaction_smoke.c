@@ -124,7 +124,7 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
         0x41u, 0x00u, 0x30u, 0x01u, LIB_TRUE, LIB_FALSE, LIB_TRUE,
         0x06u, 0x01u, LIB_FALSE, LIB_FALSE, LIB_FALSE
     };
-    static const lib_size port_counts[] = {15u, 27u, 22u};
+    static const lib_size port_counts[] = {15u, 29u, 22u};
     x86_core_machine *machine = LIB_NULL;
     lib_u32 writes = 0u;
     lib_i32 failed = create_machine(&machine, &writes);

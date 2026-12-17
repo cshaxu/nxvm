@@ -1731,6 +1731,16 @@ lib_status x86_video_register_read(x86_video *adapter,
     case X86_VIDEO_REGISTER_MONO_STATUS:
         x86_video_read_status(&value, port_id, adapter);
         break;
+    case X86_VIDEO_REGISTER_VGA_MISC_READ:
+        if (!adapter->data.vga_configured) return LIB_STATUS_INVALID_ARGUMENT;
+        value = adapter->data.ega_miscellaneous_output;
+        break;
+    case X86_VIDEO_REGISTER_ATTRIBUTE:
+        /* VGA address readback preserves the index/data flip-flop. */
+        if (!adapter->data.vga_configured) return LIB_STATUS_INVALID_ARGUMENT;
+        value = adapter->data.attribute_index |
+            (adapter->data.attribute_display_enabled ? 0x20u : 0u);
+        break;
     case X86_VIDEO_REGISTER_ATTRIBUTE_DATA:
         x86_video_read_attribute_data(&value, port_id, adapter);
         break;

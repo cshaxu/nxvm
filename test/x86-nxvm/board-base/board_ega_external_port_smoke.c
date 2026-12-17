@@ -56,12 +56,24 @@ lib_i32 main(void)
         (test_video_port_read(machine,
         X86_NXVM_BOARD_VADP_PORT_EGA_INPUT_STATUS_0) & 0x7fu) != 0u;
 
+    failed |= test_video_port_read(machine, 0x03ccu) != 0u;
+    /* Save, blank for a palette update, then restore as a VGA BIOS does. */
+    const lib_u8 saved = test_video_port_read(machine, 0x03c0u);
+    failed |= saved != 0x20u;
+    test_video_port_write(machine, 0x03c0u, 0x03u);
+    failed |= test_video_port_read(machine, 0x03c0u) != 0x03u;
+    test_video_port_write(machine, 0x03c0u, 0x15u);
+    failed |= test_video_port_read(machine, 0x03c1u) != 0x15u;
+    test_video_port_write(machine, 0x03c0u, saved);
+    failed |= test_video_port_read(machine, 0x03c0u) != saved;
+
     ega_write_crtc(machine, X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX, 0x0eu, 0x12u);
     failed |= ega_read_crtc(machine, X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX, 0x0eu) !=
         0x12u || ega_read_crtc(machine, X86_NXVM_BOARD_VADP_PORT_CRTC_INDEX, 0x0eu) !=
         0x0eu;
     test_video_port_write(machine, X86_NXVM_BOARD_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT,
         0x01u);
+    failed |= test_video_port_read(machine, 0x03ccu) != 0x01u;
     ega_write_crtc(machine, X86_NXVM_BOARD_VADP_PORT_CRTC_INDEX, 0x0eu, 0x34u);
     failed |= ega_read_crtc(machine, X86_NXVM_BOARD_VADP_PORT_CRTC_INDEX, 0x0eu) !=
         0x34u || ega_read_crtc(machine, X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX,

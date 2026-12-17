@@ -44,6 +44,7 @@ typedef enum x86_video_register {
     X86_VIDEO_REGISTER_ENVIRONMENT,
     X86_VIDEO_REGISTER_DISPLAY_TYPE,
     X86_VIDEO_REGISTER_INITIAL_MODE,
+    X86_VIDEO_REGISTER_VGA_MISC_READ,
 } x86_video_register;
 
 typedef enum x86_video_memory_region {
