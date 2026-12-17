@@ -1,7 +1,7 @@
 #include "controls.h"
-#include "../machine/driver.h"
+#include "../machine/driver_interface.h"
 #include "emulator/product/monitor_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-ibmpc/product/keyboard_interface.h"
 
 static const emulator_product_help_row hotkeys[] = {

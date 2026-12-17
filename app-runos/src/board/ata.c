@@ -1,5 +1,5 @@
 #include "ata.h"
-#include "resources.h"
+#include "resources_interface.h"
 
 x86_nxvm_board_media_geometry runos_ata_geometry(lib_u32 sectors)
 {

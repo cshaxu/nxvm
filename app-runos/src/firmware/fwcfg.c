@@ -1,4 +1,4 @@
-#include "fwcfg.h"
+#include "fwcfg_interface.h"
 
 enum {
     FW_SIGNATURE = 0,

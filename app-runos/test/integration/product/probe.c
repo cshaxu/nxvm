@@ -1,6 +1,6 @@
-#include "lib/types/file.h"
-#include "machine/probe.h"
-#include "board/profile.h"
+#include "lib/types/file_interface.h"
+#include "machine/probe_interface.h"
+#include "board/profile_interface.h"
 
 lib_i32 main(lib_i32 argc, char **argv)
 {

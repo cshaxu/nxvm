@@ -1,7 +1,7 @@
-#include "pc.h"
+#include "pc_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 #include "ata.h"
-#include "profile.h"
+#include "profile_interface.h"
 #include "video.h"
 
 #define RTC_HZ 32768u

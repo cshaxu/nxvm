@@ -1,5 +1,5 @@
-#include "lib/types/file.h"
-#include "probe.h"
+#include "lib/types/file_interface.h"
+#include "probe_interface.h"
 
 #define PROBE_ROM_ADDRESS 0xff000u
 #define PROBE_MARKER_ADDRESS 0x500u

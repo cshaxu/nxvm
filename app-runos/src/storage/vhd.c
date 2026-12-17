@@ -1,4 +1,4 @@
-#include "vhd.h"
+#include "vhd_interface.h"
 
 #define LBA28_SECTORS (1u << 28)
 #define CHECKSUM_OFFSET 64u

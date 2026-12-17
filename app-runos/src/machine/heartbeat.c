@@ -1,5 +1,5 @@
-#include "driver.h"
-#include "lib/types/win32/clock.h"
+#include "driver_interface.h"
+#include "lib/types/win32/clock_interface.h"
 
 #define TICKS_PER_SECOND 1000000000u
 #define TICKS_PER_MS 1000000u

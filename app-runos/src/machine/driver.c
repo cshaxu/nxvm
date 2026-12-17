@@ -1,5 +1,5 @@
-#include "lib/types/file.h"
-#include "driver.h"
+#include "lib/types/file_interface.h"
+#include "driver_interface.h"
 
 static lib_bool reset(void *context)
 {

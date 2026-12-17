@@ -1,7 +1,7 @@
-#include "lib/types/file.h"
-#include "machine/probe.h"
-#include "board/boot.h"
-#include "firmware/firmware.h"
+#include "lib/types/file_interface.h"
+#include "machine/probe_interface.h"
+#include "board/boot_interface.h"
+#include "firmware/firmware_interface.h"
 
 lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace)
 {

@@ -1,5 +1,5 @@
-#include "board/resources.h"
-#include "lib/types/test.h"
+#include "board/resources_interface.h"
+#include "lib/types/test_interface.h"
 
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 

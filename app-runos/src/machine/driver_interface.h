@@ -1,7 +1,7 @@
 #ifndef RUNOS_MACHINE_DRIVER_H
 #define RUNOS_MACHINE_DRIVER_H
 
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "x86-core-base/machine/machine_interface.h"

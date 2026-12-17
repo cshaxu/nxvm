@@ -1,9 +1,9 @@
 #include "config.h"
 
 #include "lib/base/text_interface.h"
-#include "lib/types/win32/file.h"
-#include "lib/types/win32/process.h"
-#include "lib/types/win32/text.h"
+#include "lib/types/win32/file_interface.h"
+#include "lib/types/win32/process_interface.h"
+#include "lib/types/win32/text_interface.h"
 
 #define CONFIG_LIMIT (64u * 1024u)
 

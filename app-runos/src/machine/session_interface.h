@@ -1,9 +1,9 @@
 #ifndef RUNOS_MACHINE_SESSION_H
 #define RUNOS_MACHINE_SESSION_H
 
-#include "../board/pc.h"
+#include "../board/pc_interface.h"
 
-#include "driver.h"
+#include "driver_interface.h"
 
 typedef lib_status (*runos_presenter)(runos_engine *engine, emulator_machine_driver driver);
 

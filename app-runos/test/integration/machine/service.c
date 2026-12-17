@@ -1,6 +1,6 @@
-#include "lib/types/test.h"
-#include "board/profile.h"
-#include "machine/probe.h"
+#include "lib/types/test_interface.h"
+#include "board/profile_interface.h"
+#include "machine/probe_interface.h"
 
 void runos_check_busy(x86_core_machine *machine);
 void runos_check_wake(x86_core_machine *machine);

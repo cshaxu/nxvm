@@ -1,11 +1,11 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "config.h"
 #include "controls.h"
-#include "lib/types/win32/console.h"
-#include "../board/media.h"
-#include "../board/pc.h"
-#include "../machine/probe.h"
-#include "../machine/session.h"
+#include "lib/types/win32/console_interface.h"
+#include "../board/media_interface.h"
+#include "../board/pc_interface.h"
+#include "../machine/probe_interface.h"
+#include "../machine/session_interface.h"
 
 static lib_status bind_host(void *context, emulator_machine *host)
 {

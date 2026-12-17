@@ -1,7 +1,7 @@
 #ifndef RUNOS_BOARD_PROFILE_H
 #define RUNOS_BOARD_PROFILE_H
 
-#include "resources.h"
+#include "resources_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
 static const x86_core_machine_executor_config runos_profile = {

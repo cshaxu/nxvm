@@ -1,4 +1,4 @@
-#include "input.h"
+#include "input_interface.h"
 #include "x86-nxvm/machine/keyboard_mapper_interface.h"
 #include "x86-nxvm/machine/mouse_mapper_interface.h"
 

@@ -1,6 +1,6 @@
-#include "driver.h"
-#include "../firmware/firmware.h"
-#include "lib/types/file.h"
+#include "driver_interface.h"
+#include "../firmware/firmware_interface.h"
+#include "lib/types/file_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/machine/frame_interface.h"
 

@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
 void runos_check_busy(x86_core_machine *machine)

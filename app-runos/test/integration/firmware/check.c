@@ -1,7 +1,7 @@
-#include "board/pc.h"
-#include "firmware/firmware.h"
-#include "firmware/fwcfg.h"
-#include "lib/types/test.h"
+#include "board/pc_interface.h"
+#include "firmware/firmware_interface.h"
+#include "firmware/fwcfg_interface.h"
+#include "lib/types/test_interface.h"
 #include "serial.h"
 #include "memory_rom.h"
 

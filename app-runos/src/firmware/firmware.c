@@ -1,8 +1,8 @@
-#include "firmware.h"
-#include "fwcfg.h"
-#include "../board/resources.h"
-#include "lib/types/file.h"
-#include "lib/types/win32/process.h"
+#include "firmware_interface.h"
+#include "fwcfg_interface.h"
+#include "../board/resources_interface.h"
+#include "lib/types/file_interface.h"
+#include "lib/types/win32/process_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
 #include <bcrypt.h>
 

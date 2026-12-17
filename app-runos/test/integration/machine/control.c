@@ -1,9 +1,9 @@
-#include "lib/types/file.h"
-#include "lib/types/test.h"
-#include "lib/types/win32/clock.h"
-#include "machine/driver.h"
-#include "board/profile.h"
-#include "machine/probe.h"
+#include "lib/types/file_interface.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/win32/clock_interface.h"
+#include "machine/driver_interface.h"
+#include "board/profile_interface.h"
+#include "machine/probe_interface.h"
 
 #define HEARTBEAT_TICKS 10000000u
 

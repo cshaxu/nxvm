@@ -19,7 +19,7 @@ closure separate under [Execution](../../rules/EXECUTION.md).
 
 RunOS owns App wiring and product tests. Stop at a reproducible caller
 before proposing any shared change. Declare affected targets separately.
-Preserve the P57 eight-tree freeze, Soft timing, Machine contract parity
+Preserve the [T600 S21 eight-tree freeze](../../../tools/nxvm/shared_baseline.json), Soft timing, Machine contract parity
 and all 19 existing release artifacts. Use the [source policy](../etc/operations/policy/source-policy.md)
 before firmware or media work. No protected content belongs in Git.
 

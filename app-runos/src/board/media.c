@@ -1,5 +1,5 @@
 #include "ata.h"
-#include "media.h"
+#include "media_interface.h"
 
 static x86_nxvm_board_media_result query(void *context, x86_nxvm_board_media_info *info)
 {

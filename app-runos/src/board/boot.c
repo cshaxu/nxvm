@@ -1,4 +1,4 @@
-#include "boot.h"
+#include "boot_interface.h"
 
 /* Real-mode instruction bytes. OUT uses an immediate 8-bit port. */
 #define OUT_BYTE(port, value) 0xb0, (value), 0xe6, (port)

@@ -1,9 +1,9 @@
-#include "session.h"
-#include "driver.h"
-#include "../board/pc.h"
-#include "../firmware/firmware.h"
-#include "../board/input.h"
-#include "lib/types/file.h"
+#include "session_interface.h"
+#include "driver_interface.h"
+#include "../board/pc_interface.h"
+#include "../firmware/firmware_interface.h"
+#include "../board/input_interface.h"
+#include "lib/types/file_interface.h"
 
 static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulator_machine_state wanted)
 {

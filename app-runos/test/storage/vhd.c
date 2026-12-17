@@ -1,8 +1,8 @@
-#include "storage/vhd.h"
-#include "lib/types/test.h"
+#include "storage/vhd_interface.h"
+#include "lib/types/test_interface.h"
 
 #ifdef RUNOS_STORAGE_FAULTS
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static enum { NONE, WRITE_FAILURE, FLUSH_FAILURE, CLOSE_FAILURE } fault;
 
