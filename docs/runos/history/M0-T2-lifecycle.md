@@ -5,7 +5,7 @@
 | Stage | Required proof | Status |
 | --- | --- | --- |
 | S1 | Busy execution, masked HLT, IRQ and NMI | Accepted e53d0c024 |
-| Candidate S2 | Emulator control, idle wait, elapsed time publication and pause | Pending |
+| S2 | Emulator control, idle wait, elapsed time publication and pause | Active |
 | Candidate S3 | Drift, idle CPU, control tails, reset and stale wake checks | Pending |
 
 ## S1 hardware service
@@ -40,3 +40,30 @@
 7. Large RunOS x64 Release 10/10 in 6.69 s including one serial service
    case in 1.75 s. No conflict, retry or skipped case. App-only graph.
    No x86 target, media, shared code or release change.
+
+## S2 Emulator pilot
+
+1. Only real control, wait and timing outcomes. No fake frames or input
+   devices. Test-only headless composition, not a shipping Board.
+2. One Emulator executor runs Core. The stop edge and auto-reset event
+   cross threads. The core publishes time to a 10 ms test attachment.
+   Host QPC spans exclude pause and target absolute guest time. At most
+   eight overdue beats per pass. Waits capped at 10 ms for control.
+3. A wrote the driver, B heartbeat. C identified a shadow elapsed field
+   removed at integration. One CPU sampler and one test registration helper.
+   C, headers and build +348/-20 net +328 for control and its test.
+4. Driver run CC 9, remaining callbacks 1. Heartbeat sample 3, enable 6,
+   settle 8, wait 3, deadline 1, advance 2 and next beat 1. Test control
+   uses direct assertions. No added decisions in existing busy probe.
+5. Strict GCC Release with test assertions enabled. Initial control pass
+   strengthened to require exact beat count and no lead at stop. Fixed
+   missing Types include found when sharing the CPU sampler.
+6. At 10 MHz QPC, halted guest paused at 720000000 ns and stopped at
+   940000000 ns over 9436207 active counts. Busy paused at 716493400 and
+   stopped at 923220900 over 9233864 counts. Both unchanged across 100 ms
+   pause. CPU over a 500 ms interval after 200 ms settling was below
+   accounting resolution for idle vs 484.375 ms busy. Single exploratory
+   pair. Repeated controls and tails belong to S3.
+7. Large x64 RunOS 11/11 in 7.81 s. Two changed cases 2/2 in 5.53 s
+   after sampler and assertion changes. No other inputs changed. No x86
+   variant or Shared changes. No conflicting writers.

@@ -1,15 +1,6 @@
 #include "lib/types/file.h"
-#include "lib/types/test.h"
-#include "lib/types/win32/clock.h"
+#include "measure.h"
 #include "x86-core-base/machine/machine_interface.h"
-
-static lib_u64 process_time_100ns(void)
-{
-    FILETIME created, exited, kernel, user;
-    lib_test_assert(GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user));
-    return (((lib_u64)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime) +
-        (((lib_u64)user.dwHighDateTime << 32) | user.dwLowDateTime);
-}
 
 static void load_busy_guest(x86_core_machine *machine)
 {
