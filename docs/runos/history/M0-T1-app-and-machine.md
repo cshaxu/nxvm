@@ -5,7 +5,7 @@
 | Stage | Required proof | Status |
 | --- | --- | --- |
 | S1 | x64 provider selection, actual Machine creation and destruction | Accepted 8b924d66b |
-| S2 | 128 MiB, reset alias, synthetic signature and HLT twice | Active |
+| S2 | 128 MiB, reset alias, synthetic signature and HLT twice | Accepted acd450c10 |
 | Candidate S3 | Partial creation, cleanup retry, repeatability and performance | Pending |
 
 ## S1 integrated evidence
@@ -56,3 +56,5 @@ Coordinator reviewed the complete diff and isolated Soft relink. S2 owns VP exec
    Median 144.401/140.625. New workload includes two VP reset passes.
 7. Large x64 App Release 6/6 in 3.70 s, no skip, failure, duplicate,
    rework or write conflict. No x86 variant or Shared production change.
+
+S2 reviewed against 456f895d6 and accepted. S3 owns cleanup retry and final qualification.
