@@ -41,3 +41,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T7](M1-T7-interactive-dos.md) — Interactive DOS and the pre-NT performance matrix accepted.
 
 [M1 T8](M1-T8-sp2.md) — SP2 OEM Standard PC desktop, persistence, guest restart and performance baseline accepted.
+
+[M1 T9](M1-T9-execution.md) — Active WHP execution and device scheduling.

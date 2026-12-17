@@ -1,49 +1,28 @@
 # RunOS status
 
-No active packet. Owner pause after T8. No next task admitted.
-[Manual preview](../../../assets/runos/runos.exe) · [Instructions](../../../app-runos/README.md#windows-2000-professional-sp2-oem-preview).
-
-## Reviewed packet
+## Active packet
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation runos M1 T8 S21 P1 after 8d4a49ae9. |
-| Admission And Approval | Owner approved continuous M1 and supplied SP2 OEM instead of SP4. Standing owner approval for non-frozen Shared changes. |
-| Objective | Audit cumulative T8, measure controls, verify boot reads and close for owner pause. |
-| Non-goals | No product or master image change, no independent installation. |
-| Reference Baseline | 8d4a49ae9 and SoftPC 0ff23afa frozen trees. |
-| Candidate Proposal | [SP2 desktop](../proposals/m1-preinstalled.md) and [coverage](../history/M1-T8-sp2.md). |
-| Files And ABI Surface | RunOS evidence and local scratch, no ABI change. |
-| Applicable Rules | Guide reading set, source policy, shared architecture, coding, execution and documentation rules. |
-| Verification | App Large x64 WHP, both links, registered RunOS tests, PE, firmware and disk hashes, isolated preview and diagnostic comparison. Frozen trees, governance and Git. |
-| Expected Markers | BIOS and IDE reads, bounded controls, matched workloads and seven findings. |
-| Asset Needs | Main owns build/t8s21, 15 GiB, 5 min without activity, 30 min per trial. Disposable VHD only. Preserve private media. |
-| Reporting Requirements | Main owns integration, preview and push. Brief each S. Seven gates and performance at T closure. |
-| Stop Conditions | Media mismatch, unresolved ownership or frozen drift. |
-| Exit Criteria | Reconcile Large, verify release and close T8. |
-| Original Owner Request | Finish T8 and pause before the next task. |
-| Similar-Issue Sweep | Check input, display, RTC, capacity and media errors including post-Setup logs. |
+| Identifier Mode | New runos M1 T9 S1 P1 after T8 closure 7f02647ab. |
+| Admission And Approval | Owner explicitly admits T9 and prioritizes performance. Prior approval covers non-frozen Shared under separate attribution. |
+| Objective | Attribute the SP2 preparation wait through logon and select the first measurable execution or scheduling fix. |
+| Non-goals | No guest changes, new hardware, replacement drivers, parallel backend or relaxation of timing and input checks. |
+| Reference Baseline | [T8 S20 and S21](../history/M1-T8-sp2.md#s20-guest-restart), 0.1.0012, S19 cc0036107c38 and SoftPC 0ff23afa. |
+| Candidate Proposal | [WHP execution and scheduling](../history/M1-T9-execution.md). |
+| Files And ABI Surface | S1 local diagnostic link, release comparison and RunOS evidence only. No shipped ABI change. |
+| Applicable Rules | RunOS reading set, shared architecture, coding, documentation, source policy and execution rules. |
+| Verification | Serial isolated WHP x64 Overlay trial, release control, App Large both links, preview and image hashes, frozen trees, governance and remote Git. |
+| Expected Markers | Menu, network preparation, logon. Separate VP exits, host CPU, guest clock and capture cost. |
+| Asset Needs | Main owns build/t9s1, 12 GiB, 10 minutes per run, stop after 5 minutes without activity. Independent private copies only. |
+| Reporting Requirements | Brief each S, report milestones and publish a manual preview at each exit. Seven gates at T closure. |
+| Stop Conditions | Unexplained time loss, missed IRQs, unbounded stop, changed base, frozen drift or unstable evidence blocks optimization. |
+| Exit Criteria | Identify a discriminating next experiment with evidence. Do not infer release gains from diagnostics. |
+| Original Owner Request | Admit T9. Performance is the most serious issue. |
+| Similar-Issue Sweep | Compare boot, preparation, logon idle and shutdown. Check timer, device, input and display work before moving ownership. |
 
 | Task | Accepted result |
 | --- | --- |
 | T6 | [Writable DOS boot](../history/M1-T6-dos-boot.md), closed ebcf79ba2. |
 | T7 | [Interactive DOS](../history/M1-T7-interactive-dos.md) through S4 P1 735784835. |
 | T8 | [Preinstalled Windows 2000 SP2 OEM desktop](../history/M1-T8-sp2.md) through S21 P2 ed41b24b0. |
-
-At T closure compare 27be1b077 and the final preview serially on the
-same host. Warm pair then five alternating pairs on T7 DOS qualify and
-mode 13h graphics. Use original guest assertions. Median, range, maximum
-and nearest-rank p95. Flag range above 25% of median, adverse median
-above both 15% and 10 ms. One confirmation block for flagged comparisons,
-retain failures and explain noise. Keep 10 s guest work and 1 s control
-limits, 90 s per harness. Separate trials cover different workloads.
-
-First working SP2 path. One warm then three identical cold Overlay trials
-to the network dialog on the S19 image with automatic menu selection,
-wall and CPU from Enter, 120 s limit each. Allow one confirmation for
-range above 25%. Keep S20 Direct restart, first-login and DOS markers
-separate. No speedup claim. Trace BIOS reads and VP exits on a separate
-instrumented launch. No firmware edits. Windows controls covering both
-installation routes remain reserved for the queued installation task.
-Reconcile cumulative Shared and App Large against S10, S17 and final inputs.
-Stop after T8 closure. No new task admission.
