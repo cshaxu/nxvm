@@ -282,3 +282,11 @@ Next authorized layer is S17.
 From cc793c857. Reconcile Soft and WHP ownership. Keep backend selection at link time.
 P1 Shared, P2 MyNES, P3 MyRaidenII, P4 NXVM.
 [Seven gates](../etc/evidence/t600-s17.md) and [receipts](../etc/evidence/t600-s17.json).
+
+## S17 acceptance
+
+P5 accepts 3a5015658, c38276103, fb19aa17f, 7f95f2d81.
+Reviewed the published changes, verified each remote revision and clean checkout.
+Windows 735 x64-unit, 729 x86-unit, 65 x64-integration, 14 additional profile cases,
+RunOS governance and 19 release identities checked. The controlled repeat did not reproduce the initial Soft timing regression.
+Next authorized layer is S18.
