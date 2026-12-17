@@ -4,21 +4,21 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation runos M1 T8 S19 P1 after 6b6912087. |
+| Identifier Mode | Continuation runos M1 T8 S20 P1 after e29de9aee. |
 | Admission And Approval | Owner approved continuous M1 and supplied SP2 OEM instead of SP4. Standing owner approval for non-frozen Shared changes. |
-| Objective | Qualify cold desktop input, pause and resume, file write and read in a fresh process. |
+| Objective | Verify guest restart in one process on a copy of the S19 marker disk. |
 | Non-goals | No product or master image change. No Setup or performance verdict. |
-| Reference Baseline | 6b6912087 and SoftPC 0ff23afa frozen trees. |
+| Reference Baseline | e29de9aee and SoftPC 0ff23afa frozen trees. |
 | Candidate Proposal | [SP2 desktop](../proposals/m1-preinstalled.md) and [coverage](../history/M1-T8-sp2.md). |
 | Files And ABI Surface | RunOS evidence and local scratch, no ABI change. |
 | Applicable Rules | Guide reading set, source policy, shared architecture, coding, execution and documentation rules. |
 | Verification | App Large x64 WHP, both links, registered RunOS tests, PE, firmware and disk hashes, isolated preview and diagnostic comparison. Frozen trees, governance and Git. |
-| Expected Markers | Guest mouse response, keyboard, file marker, monitor and clean disk bounds. |
-| Asset Needs | Main owns build/t8s19, 15 GiB, 5 min without activity, 30 min per trial. Disposable VHD only. Preserve private media. |
+| Expected Markers | Login, Restart, NTLDR, login again, safe shutdown and matching marker. |
+| Asset Needs | Main owns build/t8s20, 15 GiB, 5 min without activity, 30 min per trial. Disposable VHD only. Preserve private media. |
 | Reporting Requirements | Main owns integration, preview and push. Brief each S. Seven gates and performance at T closure. |
 | Stop Conditions | Media mismatch, unresolved ownership or frozen drift. |
-| Exit Criteria | Record interactive checks and persistence on a second launch. Verify the preview. |
-| Original Owner Request | Use the available SP2 source and finish M1 with hand-testable releases. |
+| Exit Criteria | Prove reset continuity and disk integrity, verify preview. |
+| Original Owner Request | Finish T8 and pause before the next task. |
 | Similar-Issue Sweep | Check input, display, RTC, capacity and media errors including post-Setup logs. |
 
 | Task | Accepted result |

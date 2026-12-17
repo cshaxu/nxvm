@@ -569,3 +569,5 @@ Both trials retained matching FAT copies, S5 partition and footer and
 6135 source files. Button response does not measure raw motion.
 Windows App Large both links, 17/17 in 17.62 s. Published S17 executable,
 firmware and receiver seal reverified. Guest restart and timed work remain.
+
+S19 accepted e29de9aee. S20 owns restart. S21 audits T8 and pauses before the next admission.
