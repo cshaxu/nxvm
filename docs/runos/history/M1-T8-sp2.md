@@ -71,3 +71,5 @@ App Large 17/17 in 13.84 s. Both links, release PE, WHP import, original
 S1 manual preview SHA-256 and unchanged checkpoint verified. No
 production or frozen tree change. The manual release still exhibits
 the original startup stops.
+
+S2 accepted 3a6b0be95. Isolate keyboard discovery before choosing the production PCI topology.
