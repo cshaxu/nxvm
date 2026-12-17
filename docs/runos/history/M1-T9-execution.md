@@ -70,3 +70,41 @@ App Large Windows x64 17/17 in 16.09 s including both links. Registered
 commands identical to T8. Deployed and manual WHP PE 0.1.0012 SHA-256
 2ed074f15022675af66a1402c66ff95a09f0f832f89ec549aa2e853d27324cf9.
 S10 receiver seal rechecked. No changes to production, tests or assets.
+
+## S2 Operand and deadline attribution
+
+Repeat S1 on a private copy in build/t9s2/trace. Same release objects,
+wrap WHvEmulatorTryMmioEmulation with QPC and count first instruction
+bytes and direction. For every 256th successful next-output query,
+compare all three channel distances (ties count separately). These are
+queries, not pin transitions. No extra VP entries. See trace.c one
+directory up and calc.cjs, extra.csv and sample.csv together.
+
+At host seconds 70–230, 160.118 wall, 129.954 Machine, 164.859 process
+CPU. All 4,990,041 memory exits were VGA. All 4,641,747 writes started
+with AA (unprefixed STOSB). Native memory emulation 57.198 s, VP 68.086,
+capture 17.217 for 9,195 produced frames, settlement 0.128. Ports 463,125,
+IDE 36,289. PIT hits 86/67,306/0. Peak active debt 41.591 s. At 250–265
+the guest advanced 42.294 s across 8,312,106 settlements to within
+11 ms of the active target. Retain this transient debt in the comparison.
+Do not ascribe the whole network interval to networking, IDE or HLT.
+
+Steady 270–285: 15.107 wall and guest, 5.234 CPU, VP 0.091, capture
+1.401 for 29 produced frames, settlement 1.718 and 2,975,047 calls.
+PIT hits 9/7,824/0. Do not omit channel 1. Board refresh can use
+HOLD and complete a row. WHP service_slice checks the bus first,
+then executor_run checks management, mappings, NMI and IRQ. A halted
+no-wake returns zero service but execute_budget still requests CS, RIP
+and flags every time. Planar capture also recalculates blank intervals
+for each dot even with unchanged content. Reduce those costs while
+retaining every edge and complete frame. Leave paged writes with the
+SDK (translation, page-table side effects and exact completion).
+
+Shutdown seconds 305–355: 1,591,685 VGA, 1,480,538 AA, 2,722 IDE,
+18.176 s native emulation and 5.485 s capture. Frames 1/8/21/31/123/
+127/147/154/191 menu, loader, GUI, preparation, settings, login,
+shutdown choice, shutdown and safe. Exit zero. Overlay SHA unchanged.
+App Large 17/17, identical case inventory, both links. Reverified
+0.1.0012 SHA 2ed074f15022 including hand-test copy and unchanged 19
+receiver seals, frozen trees and production inputs since S1. No rebuild
+of deployed files required.
