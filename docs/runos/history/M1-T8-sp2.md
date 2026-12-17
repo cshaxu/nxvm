@@ -462,3 +462,26 @@ does not establish loaded driver identity. BOOT.INI retains /NOGUIBOOT
 and a 30 s menu. No desktop, shutdown or independent Setup credit yet.
 
 S15 accepted 4a440bfe7. Continue on a copy after the first restart.
+
+## S16 First installed session
+
+Fresh Direct copy of S15 under 0.1.0011 with the boot timeout elapsed
+went black at frame 26 through 180. Monitor pause and quit succeeded
+after 349 active seconds. Do not qualify automatic startup on that run.
+Separate Overlay diagnostic with early Enter reached Network Identification
+(trace frames 28, 53, 139 and 152). Repeated with the actual preview and
+another independent Direct copy, manually selecting Professional.
+
+Local build/t8s16/enter client frames: 28 startup, 57 network preparation,
+143 wizard, 168 require explicit logon, 178 Finish, 191 logon, 226 and
+251 personal settings. Owner-approved local Administrator sign-in worked.
+276 Invalid System Time. Track RTC initialization before cold qualification.
+286 Getting Started and desktop, 299 after Alt+F4, 309 Start via Ctrl+Esc.
+323 shutdown dialog, 335 save, 373 shutting down, 410 safe to power off.
+Monitor quit returned 0. Preserve this clean Direct disk, SHA-256
+7d4a9860bc6d4c02aed39492f3cf5a9fe029789835e579c7436aff66e2c225ce.
+Both FATs equal. Partition, footer and 6135 EWIN2K files match S5.
+Local preview uses an independent matching copy in Overlay. App Large
+both links, 17/17 in 21.76 s and unchanged S14 executable and receiver
+seal. No automated logon or credential in the repository. Mouse, file
+persistence, repeatability, RTC and automatic boot remain open.
