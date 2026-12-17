@@ -1,6 +1,6 @@
 # Firmware and VGA
 
-M0 candidate under the [common contracts](shared-reuse.md).
+Archived T5 proposal under the [common contracts](../proposals/shared-reuse.md).
 
 **Entry** — Verified Board routes and approved firmware inputs.
 

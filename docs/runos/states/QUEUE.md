@@ -18,7 +18,7 @@ admission and archival. Follow the accepted exits in this order.
 
 [Hardware profile](../history/M0-T3-hardware-profile.md) closed as T3.
 [PC Board](../history/M0-T4-pc-board.md) closed as T4.
-[Firmware and VGA](../history/M0-T5-firmware-and-vga.md) admitted as T5.
+[Firmware and VGA](../history/M0-T5-firmware-and-vga.md) closed as T5.
 
 ### Scheduling boundaries
 

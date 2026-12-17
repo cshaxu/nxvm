@@ -27,3 +27,5 @@ seven individual self-audit findings at every S exit.
 [M0 T3](M0-T3-hardware-profile.md) — Profile v1 checked. The interactive preview remains diskless.
 
 [M0 T4](M0-T4-pc-board.md) — Diskless AT timer, DMA, keyboard and mouse verified. Firmware qualification next.
+
+[M0 T5](M0-T5-firmware-and-vga.md) — M0 complete. WHP cold and reset POST, VGA text, keyboard, memory and shutdown accepted.

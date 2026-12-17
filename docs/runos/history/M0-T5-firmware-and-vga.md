@@ -1,12 +1,12 @@
 # M0 T5 Firmware and VGA
 
-[Proposal](../proposals/m0-firmware-and-vga.md)
+[Proposal](M0-T5-firmware-and-vga-proposal.md)
 
 | Stage | Result |
 | --- | --- |
 | S1 | Accepted 4e9eca1d1 |
 | S2 | Accepted cc72d28f2 |
-| S3 | Active |
+| S3 | Accepted 94579071b |
 
 ## Firmware provenance
 
@@ -130,3 +130,5 @@ Machine consumer, T3 profile, T4 devices and T5 real cold/reset keyboard
 and POST results. Reviewed the packet, P history, proposal and Queue against
 execution, coding, architecture and media rules. [Open debt](../states/TODO.md)
 covers idle, mapped display and storage extensions. No M1 admission.
+
+S3 and T5 accepted at 94579071b. M0 complete. WHP cold and reset POST, VGA text, keyboard, memory and shutdown accepted.
