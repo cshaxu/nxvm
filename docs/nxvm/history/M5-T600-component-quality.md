@@ -1,6 +1,6 @@
 # M5 T600 Component quality
 
-[Proposal and coverage rows](../proposals/m5-component-quality.md) · [Current](../states/CURRENT.md)
+[Proposal and coverage rows](M5-T600-component-quality-proposal.md) · [Current](../states/CURRENT.md)
 
 ## S1 admission
 
@@ -331,3 +331,61 @@ S19 Large input identity against c10b11cca. Keep all eight frozen
 trees. Reconcile release hashes, actual links, registrations, residual
 limits, documentation, remote master and workspace. No planned code
 or asset delta. Requalify if those inputs change.
+
+## S20 final review and T600 acceptance
+
+Entry 10a96c218. Admission 4e6d547cc. The owner requested completion of
+both integrated stages. No new code, test, build or release input in S20.
+1,730 files at entry and exit, no changed function, entry or exit point.
+The [archived plan](M5-T600-component-quality-proposal.md) covers every
+row above. S1–S13 reviewed paired sources, tests and RunOS. S14 covered
+automation. S15–S18 reconciled layers. S19 checked the combined graph.
+
+Compared with 242e3b256 the source, test, tools, cmake, app-runos
+and root build inventory grows from 1,700 to 1,730 files. Excluding the
+302 frozen files, 1,398 become 1,428. Final counts are 439 src, 822 test,
+40 tools, 120 cmake, five app-runos and two root files. Git recognizes
+the PE verifier move. Across these roots 492 files changed, +9,856
+and -11,780, net -1,924. Restricted to src alone +1,422/-2,399 and
+test alone +8,027/-8,787. Do not add path-restricted totals because
+the move crosses roots. The only changed assets are the 19 releases.
+
+1. **Accepted, preconditions.** S1–S13 owner reviews and S15–S19
+   negative and lifecycle checks preserve actual host, input, guest and
+   partial construction failures. Common admission and publication now
+   reject missing mandatory inputs at their owner. No fallback backend.
+2. **Accepted, direction.** All eight initial tree IDs match. S19
+   [graph and PE receipts](../etc/evidence/t600-s19.json) trace both
+   final Windows graphs. Keep Base neutral and select Soft or WHP at
+   link time. Host matrices are tests. No sibling product dependency.
+3. **Accepted, reuse.** S15 AT and CMOS work, S16 board media and
+   instruction fixtures, S17 CPU lifetime and S18 route indexing each
+   have one owner. S19 removed 40 duplicate executions across widths.
+   Keep the trace pair. The [digest question](../etc/evidence/t600-s15.md)
+   is a possible future frozen Lib capability, with no compatible inner
+   implementation to call today. Do not introduce an App dependency.
+4. **Accepted, complexity.** Use individual round deltas, since the same
+   functions recur across layers. S17 production decisions 134 to 119,
+   S18 198 to 169. S19 test decisions 851 to 844. Peak 68 remains in
+   the touched test set. No general claim that every function shrank.
+5. **Accepted, clarity.** S14 kept a single automation order. S19
+   resolved the S18 handoff items, including guard and setup ownership,
+   profile identities, strict inventories, aggregate reachability and
+   publication checks. Review scope includes tools and diagnostic paths.
+6. **Accepted, measurements.** S20 compares committed file and release
+   identities, with no new runtime work to time. Keep individual
+   implementation comparisons and raw samples rather than summing
+   unrelated workloads. The [S19 checker results](../etc/evidence/t600-s19.md)
+   show a lower median despite wider coverage. No emulator speed claim.
+7. **Accepted, cumulative Large.** Compared every non-document input
+   with c10b11cca. Verified committed bytes and deployed SHA-256 for
+   all eight software pairs and three x64 WHP products. The combined
+   run covers 715 and 709 units, 65 plus 14 x64 integrations, RunOS,
+   two diagnostic self-checks and 14 receiving probes. No missing
+   cases. The automation index failure and single pass after staging
+   remain recorded. Retain historical MyPC110 timing and POST observations
+   in S11, S12 and S15. Passing endpoints do not establish absence of
+   intermittency. No Linux or new hardware qualification.
+
+Close T600 at S20. Preserve the queue and existing TODO limits.
+No subsequent task admitted.

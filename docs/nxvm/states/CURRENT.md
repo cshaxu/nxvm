@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S20 active. [Queue](QUEUE.md) retains the independent candidates.
+No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -15,6 +15,7 @@ M5 T600 S20 active. [Queue](QUEUE.md) retains the independent candidates.
 | T597 | Closed through [S2](../history/M5-T597-memory-routing.md#s2-common-transaction-qualification). PC 0597 and [19 releases](../etc/evidence/t597-s2.md) verified. Shared routing and DMA preflight accepted. Preserve Soft timing, P57 and the [queued performance controls](QUEUE.md#pending-m5-product-work). |
 | T598 | [WHP exits and scheduling](../history/M5-T598-whp-io.md) closed through S2. PC 0598 [qualification](../etc/evidence/t598-s2.md) complete. Preserve scalar and idle limitations. |
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
+| T600 | [Component quality](../history/M5-T600-component-quality.md) closed through S20. [Windows qualification](../etc/evidence/t600-s19.md) accepted for 19 releases. Eight frozen trees unchanged. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 
 ### Td S192 review
@@ -49,24 +50,3 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 | 5 | Reviewed RunOS, MyPC110, multiple Apps, WHP, Core Base, unknown reach, cumulative closure and full release cases. Retained the 19-file requirement. |
 | 6 | Governance timing in delivery report. Both build and unit widths and x64 integration inapplicable to standalone text. |
 | 7 | One governance invocation per product, RunOS via CTest. Separate LF, P57 and diff checks. |
-
-## S brief
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | M5 T600 S20 active. |
-| Admission And Approval | Owner authorized S19, S20 and task closure after verification. |
-| Objective | Verify the cumulative T600 union and reconcile delivered releases and remaining findings. |
-| Non-goals | No frozen src/test changes for lib, emulator, x86-debug or x86-ibmpc. No UX, timing, media, third-party or ABI changes. |
-| Reference Baseline | 10a96c218 and frozen trees at 242e3b256. |
-| Candidate Proposal | [Integrated review](../proposals/m5-component-quality.md#batch-three-integrated-review) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | Root configuration, tools, component sources, tests, App consumers, RunOS and release inputs. No public ABI change. |
-| Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | One Large Windows qualification for S19 and S20 on identical final inputs. Cached units both widths, x64 integrations, profile switches, native products, RunOS, publication, graph, LF and freeze. Requalify changed inputs. |
-| Expected Markers | 735/729 units before deduplication, estimated 715/709 after, 65 x64 integrations plus 14 profile cases. Preserve distinct failure and trace contracts. |
-| Asset Needs | Only existing authorized inputs. Verify all 19 Windows releases. No Linux build. |
-| Reporting Requirements | Entry, exit, actual change, measurements and seven gates. Coordinator owns build/t600/s19 through final audit. 8 GiB, two hours per suite, inspect 300 seconds idle, one diagnosed rerun. |
-| Stop Conditions | Freeze, external input, behavior, inconclusive timing or unknown ownership requires review before accepting that change. |
-| Exit Criteria | All affected lanes green, audited evidence and remote commits, clean tracked checkout. |
-| Original Owner Request | Execute the final integrated review and close T600. No frozen tree changes. |
-| Similar-Issue Sweep | Trace each peer, production and test imports, fixtures, configuration, selected links, runtime dispatch, errors and cleanup. |

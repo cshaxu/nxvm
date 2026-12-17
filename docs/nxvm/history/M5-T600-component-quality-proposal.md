@@ -18,7 +18,7 @@ owner review. No outer copy, bypass or weaker check.
 
 Baseline 242e3b25656c87b87b6e39046f6c680d083a4416. Each row below is a
 proposed S and a regression responsibility. Start each row open. Record
-its disposition and proof in the [task history](../history/M5-T600-component-quality.md)
+its disposition and proof in the [task history](M5-T600-component-quality.md)
 under the same ID. Only [Current](../states/CURRENT.md) admits execution.
 Review new, moved and removed files against this inventory at every handoff.
 Record scope changes and revisit affected earlier rows before proceeding.
