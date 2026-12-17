@@ -108,3 +108,5 @@ release, rechecked SHA-256 14180423556993fb54db9adf6d9a1d1ce530d5a58c5b9e1a8ec4a
 Large App x64 build and 17/17 in 14.37 s plus native text and graphics.
 Local t7s3-shift, t7s3-graphics and t7s3-tests logs. No receiver inputs
 or frozen interfaces changed.
+
+S3 accepted c4b2c0074. No change to the published product bytes.
