@@ -1,6 +1,6 @@
 # RunOS candidates on master
 
-Review with the owner before admitting the first package. List positions
+[App and Machine](../history/M0-T1-app-and-machine.md) admitted as M0 T1. List positions
 express order only. Allocate numeric identifiers at admission. Each item
 depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
 for later work and the policy for a demonstrated prerequisite.
@@ -11,10 +11,9 @@ at admission and per round, in addition to its functional exit. Close each S wit
 
 ## M0 diskless PC
 
-Each of these five candidates has its own proposal for independent
+Each remaining M0 candidate has its own proposal for independent
 admission and archival. Follow the accepted exits in this order.
 
-1. [App and Machine](../proposals/m0-app-and-machine.md) — M0. Build a minimal executable with one WHP VP.
 2. [Execution and lifecycle](../proposals/m0-execution-and-lifecycle.md) — M0. Prove full-speed control and guest time.
 3. [Hardware profile](../proposals/m0-hardware-profile.md) — M0. Freeze the initial equipment contract.
 4. [PC Board](../proposals/m0-pc-board.md) — M0. Wire the AT devices.
