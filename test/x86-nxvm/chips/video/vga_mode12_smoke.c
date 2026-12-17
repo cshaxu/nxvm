@@ -1,0 +1,71 @@
+/* Copyright 2012-2026 Neko. */
+#include "video_test.h"
+#include "lib/types/test_interface.h"
+
+static void set_crtc(x86_video *video, lib_u8 index, lib_u8 value)
+{
+    video_test_write(video, X86_VIDEO_REGISTER_COLOR_CRTC_INDEX, index);
+    video_test_write(video, X86_VIDEO_REGISTER_COLOR_CRTC_DATA, value);
+}
+
+static void check_compare(x86_video *video)
+{
+    const lib_u32 base = X86_VIDEO_EGA_APERTURE_BASE;
+    lib_u8 value;
+    /* Write mode 2 expands the low nibble under a single pixel mask.
+     * Read mode 1 with no participating planes must still load latches. */
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x0au);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 8u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x40u);
+    lib_test_assert(video_test_planar_read(video, base, &value) && value == 0xffu);
+    lib_test_assert(video_test_planar_write(video, base, 2u));
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 7u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 2u);
+    /* Plane 1 includes the retained first pixel and newly set second pixel. */
+    lib_test_assert(video_test_planar_read(video, base, &value) && value == 0x3fu);
+}
+
+lib_i32 main(void)
+{
+    const x86_video_ega_sequencer_config sequencer = {
+        X86_VIDEO_EGA_APERTURE_BASE, X86_VIDEO_EGA_APERTURE_BYTES,
+        3u, 1u, 15u, 6u, LIB_TRUE
+    };
+    const x86_video_ega_controller_config controllers = {
+        { [6] = 5u, [8] = 0xffu },
+        { [15] = 0x3fu, [16] = 1u, [18] = 15u }
+    };
+    static x86_video_snapshot snapshot;
+    x86_video *video;
+    lib_test_assert(x86_video_create(&video) == LIB_STATUS_OK);
+    lib_test_assert(x86_video_configure_ega_sequencer(video, &sequencer) == LIB_STATUS_OK);
+    lib_test_assert(x86_video_configure_ega_controllers(video, &controllers) == LIB_STATUS_OK);
+    lib_test_assert(x86_video_configure_vga(video) == LIB_STATUS_OK);
+    video_test_write(video, X86_VIDEO_REGISTER_EXTERNAL_CONTROL, 3u);
+    set_crtc(video, 1u, 0x4fu);
+    set_crtc(video, 7u, 0x3eu);
+    set_crtc(video, 9u, 0x40u);
+    set_crtc(video, 0x12u, 0xdfu);
+    set_crtc(video, 0x13u, 40u);
+    set_crtc(video, 0x17u, 0xe3u);
+    set_crtc(video, 0x18u, 0xffu);
+    video_test_write(video, X86_VIDEO_REGISTER_DAC_WRITE_INDEX, 0x3fu);
+    video_test_write(video, X86_VIDEO_REGISTER_DAC_DATA, 63u);
+    video_test_write(video, X86_VIDEO_REGISTER_DAC_DATA, 0u);
+    video_test_write(video, X86_VIDEO_REGISTER_DAC_DATA, 21u);
+    lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE, 0x80u));
+    lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE +
+        480u * 80u - 1u, 1u));
+    check_compare(video);
+    lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
+    lib_test_assert(snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 && snapshot.buffer_changed);
+    lib_test_assert(snapshot.pixel_width == 640u && snapshot.pixel_height == 480u);
+    lib_test_assert(snapshot.pixels[0] == 15u && snapshot.pixels[1] == 2u);
+    lib_test_assert(snapshot.pixels[640u * 480u - 1u] == 15u);
+    lib_test_assert(snapshot.palette_rgb[15] == 0xff0055u);
+    lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
+    lib_test_assert(!snapshot.buffer_changed);
+    x86_video_destroy(video);
+    return 0;
+}
