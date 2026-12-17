@@ -11,6 +11,9 @@ typedef struct runos_heartbeat {
     lib_u64 anchor;
     lib_u64 active_counts;
     lib_u64 target_ticks;
+    lib_u64 cpu_anchor;
+    lib_u64 cpu_active;
+    lib_bool cpu_unavailable;
     lib_u32 wait_ms;
     lib_bool enabled;
     lib_status status;
@@ -29,6 +32,7 @@ typedef struct runos_engine {
     runos_heartbeat clock;
 } runos_engine;
 
+lib_u64 runos_process_time_100ns(void);
 void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled);
 lib_status runos_settle(runos_engine *engine);
 emulator_machine_driver runos_driver(runos_engine *engine);

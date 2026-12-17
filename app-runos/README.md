@@ -18,6 +18,8 @@ Pause or stop after at least 100 ms to see average guest seconds per
 unpaused host second since reset. PIT and RTC rates count delivered
 interrupts per guest second. HOST_SERVICE does not expose an instruction
 retirement guarantee. Clock speed is not instruction throughput.
+Host CPU is active process time as a percentage of one logical processor.
+DMA=6655 TC=1 confirms transfer through cascaded 8237 channels.
 
 From the repository root on Windows x64 with MinGW GCC, run
 

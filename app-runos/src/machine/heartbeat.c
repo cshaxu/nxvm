@@ -23,6 +23,15 @@ static lib_status sample_host(runos_heartbeat *clock)
     return LIB_STATUS_OK;
 }
 
+lib_u64 runos_process_time_100ns(void)
+{
+    FILETIME created, exited, kernel, user;
+    if (!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
+        return LIB_UINT64_MAX;
+    return (((lib_u64)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime) +
+        (((lib_u64)user.dwHighDateTime << 32) | user.dwLowDateTime);
+}
+
 void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled)
 {
     if (clock->status != LIB_STATUS_OK || enabled == clock->enabled) return;
@@ -39,6 +48,11 @@ void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled)
         }
     }
     clock->status = sample_host(clock);
+    /* Sample accounting only on transitions, never on a VM exit. */
+    const lib_u64 cpu = runos_process_time_100ns();
+    if (cpu == LIB_UINT64_MAX) clock->cpu_unavailable = LIB_TRUE;
+    else if (enabled) clock->cpu_anchor = cpu;
+    else if (!clock->cpu_unavailable) clock->cpu_active += cpu - clock->cpu_anchor;
     clock->enabled = enabled;
 }
 

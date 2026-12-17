@@ -24,7 +24,7 @@ static lib_status report(runos_engine *engine, const char *label)
     x86_core_machine *core = engine->core;
     x86_core_cpu_state cpu;
     lib_u64 ticks;
-    lib_u32 counters[8];
+    lib_u32 counters[9];
     lib_status status = x86_core_machine_get_cpu_state(core, &cpu);
     if (status == LIB_STATUS_OK) status = x86_core_machine_get_elapsed_ticks(core, &ticks);
     if (status == LIB_STATUS_OK)
@@ -42,6 +42,10 @@ static lib_status report(runos_engine *engine, const char *label)
         lib_c_printf("Guest %.3f s | Active host %.3f s | Speed %.3fx | PIT %.1f Hz | RTC %.1f Hz\n",
             ticks / 1e9, active / 1e9, (double)ticks / active,
             counters[0] * 1e9 / ticks, counters[2] * 1e9 / ticks);
+    lib_c_printf("DMA=%04X TC=%u\n", counters[8] & 0xffffu, (counters[8] >> 17) & 1u);
+    if (active >= 100000000u && !engine->clock.cpu_unavailable)
+        lib_c_printf("Host CPU %.1f%% of one logical processor\n",
+            engine->clock.cpu_active * 10000.0 / active);
     return LIB_STATUS_OK;
 }
 

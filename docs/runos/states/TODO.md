@@ -11,3 +11,5 @@
 - **Storage extensions.** Consider persistent differencing disks only after
   fixed-image interoperability. Evaluate writable projection, long names,
   deletion, host concurrency and crash recovery independently.
+
+- **AT refresh.** [T4](../history/M0-T4-pc-board.md) measured 14.8% median process CPU per logical processor at the interrupt monitor. Isolate PIT1 vs polling and other wake costs before changing port 61 or deadline handling.

@@ -13,6 +13,9 @@
 #define RUNOS_BOOT_KEYS 0x518u  /* last four translated bytes, newest low */
 #define RUNOS_BOOT_MOUSE 0x51cu /* last four auxiliary bytes, newest low */
 
+#define RUNOS_BOOT_DMA 0x520u   /* word, channel 1 destination */
+#define RUNOS_BOOT_DMA_STATUS 0x522u /* byte, primary terminal counts */
+
 extern const lib_u8 runos_boot[4096];
 
 #endif

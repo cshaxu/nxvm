@@ -1,5 +1,6 @@
 #include "lib/types/file.h"
-#include "measure.h"
+#include "lib/types/test.h"
+#include "lib/types/win32/clock.h"
 #include "machine/driver.h"
 #include "board/profile.h"
 #include "machine/probe.h"
@@ -91,9 +92,12 @@ static void controls(emulator_machine *host, runos_engine *engine, lib_bool halt
     transition(host, emulator_machine_resume, EMULATOR_MACHINE_RUNNING);
 
     const lib_u64 start = counter();
-    const lib_u64 cpu_start = process_time_100ns();
+    const lib_u64 cpu_start = runos_process_time_100ns();
+    lib_test_assert(cpu_start != LIB_UINT64_MAX);
     base_sync_sleep_milliseconds(audit ? 300u : 30u);
-    const lib_u64 cpu = process_time_100ns() - cpu_start;
+    const lib_u64 cpu_end = runos_process_time_100ns();
+    lib_test_assert(cpu_end != LIB_UINT64_MAX);
+    const lib_u64 cpu = cpu_end - cpu_start;
     const lib_u64 span = counter() - start;
     const lib_u64 pause = transition(host, emulator_machine_pause, EMULATOR_MACHINE_PAUSED);
     const lib_u64 frozen = check_time(engine);
