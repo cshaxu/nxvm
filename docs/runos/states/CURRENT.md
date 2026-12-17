@@ -4,19 +4,19 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New runos M0 T3 S1. |
-| Admission And Approval | Owner approved queued M0 after T2. |
-| Objective | Publish an interactive diskless WHP ROM console with the first versioned memory profile. Complete the resource conflict suite in S2. |
-| Non-goals | No device registration, guest, shared edits or firmware import. |
-| Reference Baseline | ced2caa46 |
+| Identifier Mode | Continuation runos M0 T3 S2. |
+| Admission And Approval | Approved M0 hardware profile after bf9afcbfd. |
+| Objective | Verify profile v1 against public AT wiring and firmware discovery. |
+| Non-goals | No device registration, ROM import, configuration parser or disk. |
+| Reference Baseline | bf9afcbfd. T baseline ced2caa46. |
 | Candidate Proposal | [Profile](../proposals/m0-hardware-profile.md). |
-| Files And ABI Surface | App internal only. Main owns product entry, profile, assets/runos preview, build, docs, publication and Git. A owns app-runos/src/machine/session.c and session.h. B owns app-runos/test/integration/product/console.cmake. C independently reviews integration read-only. |
-| Applicable Rules | RunOS guide, architecture, source policy, shared execution, documentation, coding and contributing. |
-| Verification | Large x64 Release scoped suite. At T closure record resource check duration and seven gates. |
-| Expected Markers | Launch without arguments with fixed firmware. No INI or path parser in M0. Pause, resume, reset, stop from published binary. |
-| Asset Needs | Main owns build/.ninja/runos. Serial, 60 s cases, 5 min idle and 20 min total. No blind retries. |
-| Reporting Requirements | Join reviews, document firmware assumptions, test result and push. |
-| Stop Conditions | Conflict, missing prerequisite, frozen change or unsupported discovery. |
-| Exit Criteria | Publish stripped x64 WHP preview and hand off to S2. |
-| Original Owner Request | Publish a usable product every implementation round, audit at T close. |
-| Similar-Issue Sweep | Compare CPU decode, AT routes, reserved windows and firmware needs. |
+| Files And ABI Surface | App test/board, test build and RunOS docs only. Main integrates A and B findings from S1. Independent read-only review before acceptance. No ABI change. |
+| Applicable Rules | Guide, shared execution, architecture, coding, documentation, source policy and contributing. |
+| Verification | Large scoped x64 Release including conflict and alias tests. T closure seven gates and check duration. Verify preview hash. |
+| Expected Markers | No collisions with reserved ranges. FDC and ATA absent. |
+| Asset Needs | Main owns build/.ninja/runos. Serial tests, 60 s cases, 5 min idle, 20 min total. |
+| Reporting Requirements | Report assumptions, measurements, limits and delivery. |
+| Stop Conditions | Overlap, incorrect alias or device, unverified discovery assumption presented as fact. |
+| Exit Criteria | Versioned layout, T audit, verify preview and archive. |
+| Original Owner Request | Use no arguments or paths, publish each implementation round. |
+| Similar-Issue Sweep | Check sparse AT ports, IRQ and DMA exclusions, ROM holes. |

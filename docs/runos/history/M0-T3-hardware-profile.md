@@ -4,7 +4,8 @@
 
 | Stage | Result |
 | --- | --- |
-| S1 interactive preview | Active |
+| S1 interactive preview | Accepted bf9afcbfd |
+| S2 resource checks | Active |
 
 ## S1 delivery
 
