@@ -11,7 +11,7 @@ int main(lib_i32 argc, char **argv)
         "Machine started.", "Machine paused.", "Machine resumed.",
         "Machine stopped.", ""};
 
-    if (argc != 3 || !emulator_console_process_run(argv[1], argv[2], commands, markers,
+    if (argc != 3 || !test_console_process_run(argv[1], argv[2], commands, markers,
             sizeof(commands) / sizeof(commands[0]))) return 1;
     lib_c_printf("MYRAIDENII:SELECTED-SET-PRODUCT-CONSOLE:OK\n");
     return 0;
