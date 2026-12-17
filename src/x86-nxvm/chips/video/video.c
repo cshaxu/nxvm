@@ -336,7 +336,7 @@ static lib_u8 x86_video_ega_write_source(const x86_video *adapter,
 
     if (mode == 1u) return adapter->data.ega_latches[plane];
     if (mode == 2u) return (input & (1u << plane)) != 0u ? 0xffu : 0u;
-    return (adapter->data.graphics[1] & (1u << plane)) != 0u ?
+    return mode == 3u || (adapter->data.graphics[1] & (1u << plane)) != 0u ?
         (adapter->data.graphics[0] & (1u << plane)) != 0u ? 0xffu : 0u :
         x86_video_rotate_right(input, adapter->data.graphics[3]);
 }
@@ -449,7 +449,7 @@ static lib_status x86_video_ega_planar_write(x86_video *adapter,
     if (!x86_video_ega_cpu_aperture_contains(adapter, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    if ((adapter->data.graphics[5] & 0x03u) == 0x03u) {
+    if (!adapter->data.vga_configured && (adapter->data.graphics[5] & 0x03u) == 3u) {
         return LIB_STATUS_UNSUPPORTED;
     }
     for (index = 0u; index < bytes; ++index) {
@@ -458,7 +458,12 @@ static lib_status x86_video_ega_planar_write(x86_video *adapter,
             x86_video_ega_planar_offset(adapter, address) >> 2u :
             x86_video_ega_planar_offset(adapter, address);
         lib_u8 write_mask = adapter->data.sequencer[2];
+        lib_u8 bit_mask = adapter->data.graphics[8];
         lib_u8 plane;
+
+        /* VGA mode 3 uses the rotated host byte as a stencil for Set/Reset. */
+        if ((adapter->data.graphics[5] & 0x03u) == 3u)
+            bit_mask &= x86_video_rotate_right(source[index], adapter->data.graphics[3]);
 
         if (x86_video_vga_chain4_active(adapter)) write_mask &= (lib_u8)(1u << (address & 3u));
         else if (!adapter->data.vga_configured && (adapter->data.sequencer[4] & 4u) == 0u)
@@ -475,9 +480,9 @@ static lib_status x86_video_ega_planar_write(x86_video *adapter,
             if ((write_mask & (1u << plane)) != 0u) {
                 *target = (adapter->data.graphics[5] & 0x03u) == 1u ?
                     adapter->data.ega_latches[plane] :
-                    (lib_u8)((merged & adapter->data.graphics[8]) |
+                    (lib_u8)((merged & bit_mask) |
                     (adapter->data.ega_latches[plane] &
-                    (lib_u8)~adapter->data.graphics[8]));
+                    (lib_u8)~bit_mask));
             }
         }
     }

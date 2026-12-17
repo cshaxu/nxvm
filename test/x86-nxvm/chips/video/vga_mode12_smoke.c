@@ -26,6 +26,23 @@ static void check_compare(x86_video *video)
     lib_test_assert(video_test_planar_read(video, base, &value) && value == 0x3fu);
 }
 
+static void check_stencil(x86_video *video)
+{
+    /* The comparison read left colors F,2 in the first two latched pixels.
+     * Rotate 63h right once, then mask B1h to 30h. Enable Set/Reset is off. */
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 0u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 10u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 1u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 3u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 1u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 5u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x0bu);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_INDEX, 8u);
+    video_test_write(video, X86_VIDEO_REGISTER_GRAPHICS_DATA, 0x30u);
+    lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE, 0x63u));
+}
+
 lib_i32 main(void)
 {
     const x86_video_ega_sequencer_config sequencer = {
@@ -58,10 +75,13 @@ lib_i32 main(void)
     lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE +
         480u * 80u - 1u, 1u));
     check_compare(video);
+    check_stencil(video);
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
     lib_test_assert(snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 && snapshot.buffer_changed);
     lib_test_assert(snapshot.pixel_width == 640u && snapshot.pixel_height == 480u);
     lib_test_assert(snapshot.pixels[0] == 15u && snapshot.pixels[1] == 2u);
+    lib_test_assert(snapshot.pixels[2] == 10u && snapshot.pixels[3] == 10u);
+    lib_test_assert(snapshot.pixels[4] == 0u && snapshot.pixels[7] == 0u);
     lib_test_assert(snapshot.pixels[640u * 480u - 1u] == 15u);
     lib_test_assert(snapshot.palette_rgb[15] == 0xff0055u);
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
