@@ -30,7 +30,7 @@ These providers never import the composition root or each other's
 internals. Shared services never import App code. Inside each owner,
 entry points depend on private mechanisms and those mechanisms depend
 on narrower primitives. Return events through the declared contract.
-Check these directions in the [round review](../../rules/CODING.md#seven-review-gates).
+Check these directions in the [task audit](../../rules/CODING.md#seven-review-gates).
 
 | Owner | Responsibility |
 | --- | --- |

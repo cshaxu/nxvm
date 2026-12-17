@@ -9,9 +9,9 @@ For each package use the previous acceptance as entry evidence. Start
 with the Td S4 graph for the first package. Each M0 proposal owns its stages and exit. Later candidates remain
 outlined below. Scope
 each implementation delivery to a tested change and its evidence.
-Apply the [seven review gates](../../rules/CODING.md#seven-review-gates)
-to every stage. Select a [verification tier](../../rules/EXECUTION.md#verification-tiers)
-per round and finish every S with Large and a seven-gate self-audit.
+Select the [verification tier](../../rules/EXECUTION.md#verification-tiers)
+for the change. Close each S with Large functional checks. At T closure
+audit the cumulative result under the [seven gates](../../rules/CODING.md#seven-review-gates).
 Specify the workload, source-to-test map, non-overlapping
 commands and time limits before execution.
 Run each stage's required gates before advancing. Keep review and

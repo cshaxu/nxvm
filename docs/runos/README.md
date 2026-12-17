@@ -19,7 +19,7 @@ before research, media or imports.
 
 Read the [seven review gates](../rules/CODING.md#seven-review-gates),
 [verification tiers](../rules/EXECUTION.md#verification-tiers) and
-[performance plan](design/PERFORMANCE.md) for every round. Review
+[performance plan](design/PERFORMANCE.md) for task acceptance. Review
 [hardware research](etc/hardware.md), [shared dependencies](etc/components.md)
 and the [reuse proposal](proposals/shared-reuse.md) before selecting a Board.
 

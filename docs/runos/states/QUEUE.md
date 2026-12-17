@@ -5,9 +5,9 @@ express order only. Allocate numeric identifiers at admission. Each item
 depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
 for later work and the policy for a demonstrated prerequisite.
 
-Every candidate requires the [seven review gates](../../rules/CODING.md#seven-review-gates)
-at admission and per round, in addition to its functional exit. Close each S with
-[Large verification and self-audit](../../rules/EXECUTION.md#verification-tiers).
+Each S requires [Large functional verification](../../rules/EXECUTION.md#verification-tiers)
+over its impact. At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
+once to the cumulative result, including performance.
 
 ## M0 diskless PC
 

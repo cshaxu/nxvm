@@ -35,12 +35,12 @@ an explicit policy for waits outside the call. Only Machine advances devices.
 4. Measure display conversion and presentation independently. A linear
    framebuffer helps only when the active guest driver actually uses it.
 
-## Round measurements
+## Task measurements
 
-Use the [shared measurements](../../rules/EXECUTION.md#round-measurements)
-from the first executable change. Start with launch through the verified
+Use the [shared measurements](../../rules/EXECUTION.md#task-performance)
+at numbered T closure. Start with launch through the verified
 RAM signature and HLT. Add exits per operand, bytes per second, idle CPU,
-wake latency or frame time as soon as the affected path exists.
+wake latency or frame time for the implemented paths.
 For changed workloads remeasure the common subset. Repeat noisy
 comparisons only within the declared budget. Keep diagnostic counters
 separate from release timings.
