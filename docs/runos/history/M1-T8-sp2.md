@@ -290,3 +290,55 @@ release digests unchanged. Final log filter missed the summary, confirmed
 from tests.log and repeated the production diff. Retain x64 WHP 0.1.0009.
 
 S9 accepted aff65c4db. S10 owns generic VGA write mode 3 and receiver verification.
+
+## S10 VGA write mode 3
+
+Use rotated input AND bit mask for VGA only. Expand Set/Reset independently
+of Enable Set/Reset and retain the existing plane selection, latch and
+logical operation paths. See IBM VGA/XGA Technical Reference, May 1992,
+Graphics Mode Register, write mode 3. EGA still rejects the reserved mode.
+The mode 12h test now checks the stencil and retained latch pixels.
+
+On the S9 Overlay base the stripped 0.1.0010 release renders a full initial
+fill, Please wait dialog, complete readable welcome page and after Enter
+the Installing Devices page. Local build/t8s10/release/build/shots frames
+12, 20, 37, 43 and 64. No further progress claimed. No firmware, disk
+default or loader policy change. Preview SHA-256
+97b7dbfb0f7a57bd6c44d79a859971a0e201b6c434aaa5e4a4b89d4a6ded36ec.
+
+Shared Large Windows builds and specialized checks passed. First x86
+unit run passed 708. Updated both missing manifest hashes and reran the
+two checks and lib.test-boundaries-selftest serially, 3/3. The latter
+timed out at 60.37 s then passed in 40.25 s with unchanged limit.
+Inventory verified 711 unique x86, 717 x64 and 65 x64 integration
+passes. Standalone x86-nxvm 221 each width. App Large both links,
+17/17 in 15.05 s and DOS, graphics and native controls passed.
+
+All 19 receiver hashes, PE, backend, versions and configurations verified.
+NXVM WHP controls, MyOB300 cycle and MyPC110 DSTN fresh passed.
+First PC110 cycle probe failed cleanup (3221225786) with incomplete JSON
+and the reader stopped. Retained cycle-mypc110-0-whp. Only that cycle
+reran, passing three desktop frames in cycle-mypc110-10-whp with identical
+input and probe digests. No change to deadlines or acceptance markers.
+
+| Artifact | Backend | Revision | SHA-256 |
+| --- | --- | --- | --- |
+| assets/my5160/my5160_0_5_0600_x64.exe | software | 0.5.0600 | bd01ce106d1797900fc270bfe52a43d7e8abaadfba92b1c9b6acb2b0d6620b23 |
+| assets/my5170/my5170_0_5_0600_x64.exe | software | 0.5.0600 | 72958c1808a81674738811b036c7da6f08b414c0091bf0a71cdfcf0925fe2f02 |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe | software | 0.5.0600 | c85312cabec67613b7af1be5054ce974e49cec20028903e00d3646710bb2c3e0 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | WHP | 0.5.0600 | 9badc4b8658d35dc7ed862539c166392328ab21fe1fb5331b6c6f17f14420d2b |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | software | 0.5.0600 | bad93adab49b89fa389286c1064f42ae52de6fcc2de1b44852d3fe49bd283d4e |
+| assets/mypc110/mypc110_whp.exe | WHP | 0.5.0600 | 793f9288dfc37ebdff6904f776a901c53ee8a8b41b27532ac61a12043b8bc674 |
+| assets/mypc110/mypc110_x64.exe | software | 0.5.0600 | 146382a586b00143283bae6443e23412e6e318ec07212cbfaa700aa27dc008e1 |
+| assets/myob300/myob300_0_5_0600_whp.exe | WHP | 0.5.0600 | cb6a42649907bbd958588e748f115ce7882897b83deb31b15f37857ae5575ebf |
+| assets/myob300/myob300_0_5_0600_x64.exe | software | 0.5.0600 | 52e7a6f397df987344c4597a15f51baa3ae70a4444b72a2c32086ea53d998b14 |
+| assets/mynes/mynes_0_0_0044_x64.exe | software | 0.0.0044 | ada87a6d22d45b8330e8fc2d2777b64698659211d0790dc8b2522fa9cf1fa080 |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | software | 0.0.0007 | 671989ce007d7e0d9425758fd6f9e8abecde1959ed2e7bdc1c37a535a64a196d |
+| assets/my5160/my5160_0_5_0600_x86.exe | software | 0.5.0600 | 891335f1c222fcd52ff643a762d679480d3ed642fce26ea375f713f1f909d773 |
+| assets/my5170/my5170_0_5_0600_x86.exe | software | 0.5.0600 | 29d977db83602e0ea77d040f7042ba1b0016503e65afe956ef64068ee28e95ec |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe | software | 0.5.0600 | b3f9b8f34876eb637cc44fc92da8fac067f1bdb866b3cf55516fd46cad82922c |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | software | 0.5.0600 | 1eeaaa852fe6401f72310f6b93b1a9a81a5301001bd6328cf85237b6636d0e18 |
+| assets/mypc110/mypc110_x86.exe | software | 0.5.0600 | 68370a968481d942cb906d1c687e1e0d88dcd55f07d14916f905b9c99366c5af |
+| assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | 1eccaaafbb50a1ad6a64d5f5449475aa392ad090dae16f2d01b1cf1764c33484 |
+| assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | aeb00b15107c08fa0949f22a3dba2ad6e91b0206ef90891182a0d5d99fbe26f3 |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | ea0edac9b94626c859b6ff7f1895f23156f170db7446691f99f094bdda857f6c |
