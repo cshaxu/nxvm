@@ -77,11 +77,11 @@ if(TARGET runos)
     target_include_directories(runos-monitor-check PRIVATE ../src)
     target_compile_options(runos-monitor-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-monitor-check x86-core-whp)
-    target_link_libraries(runos-monitor-check PRIVATE x86-core-machine-api emulator-machine
+    target_link_libraries(runos-monitor-check PRIVATE storage x86-core-machine-api emulator-machine
         x86-nxvm-board-base x86-nxvm-machine-conversion)
     add_executable(runos-soft-check $<TARGET_OBJECTS:runos-object> $<TARGET_OBJECTS:runos-firmware>)
     x86_core_select_machine(runos-soft-check x86-core-machine)
-    target_link_libraries(runos-soft-check PRIVATE bcrypt x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
+    target_link_libraries(runos-soft-check PRIVATE storage bcrypt x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(runos-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")
@@ -90,6 +90,21 @@ if(TARGET runos)
     shared_register_machine_link_check(x86-core-soft runos-soft-check)
 
     find_program(runos_node node REQUIRED)
+    add_executable(runos-vhd-check storage/vhd.c ../src/storage/vhd.c)
+    target_include_directories(runos-vhd-check PRIVATE ../src)
+    target_link_libraries(runos-vhd-check PRIVATE storage)
+    target_compile_options(runos-vhd-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
+        "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
+    if(TARGET build-unit-tests)
+        add_dependencies(build-unit-tests runos-vhd-check)
+    endif()
+    add_test(NAME runos.vhd COMMAND "${runos_node}"
+        "${CMAKE_CURRENT_LIST_DIR}/storage/fixed.cjs" "$<TARGET_FILE:runos-vhd-check>")
+    set_tests_properties(runos.vhd PROPERTIES LABELS "runos;unit" TIMEOUT 60)
+    add_test(NAME runos.lease COMMAND "${runos_node}"
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:runos>")
+    set_tests_properties(runos.lease PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
+
     add_test(NAME runos.console COMMAND "${runos_node}"
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:runos-monitor-check>" monitor)
     set_tests_properties(runos.console PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)

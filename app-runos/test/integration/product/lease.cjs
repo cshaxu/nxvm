@@ -1,0 +1,71 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const { spawn, spawnSync } = require('node:child_process')
+const { once } = require('node:events')
+const { createInterface } = require('node:readline')
+const { footer, checksum } = require('../../storage/fixed.cjs')
+
+const source = path.resolve(process.argv[2])
+const dir = fs.mkdtempSync(path.resolve('lease-'))
+const exe = path.join(dir, 'runos.exe')
+const ini = path.join(dir, 'runos.ini')
+const disk = path.join(dir, 'test disk.vhd')
+const payload = Buffer.alloc(10080 * 512)
+const options = { windowsHide: true, timeout: 10000 }
+function reject(pattern) {
+    const result = spawnSync(exe, [], { ...options, encoding: 'utf8', input: 'q\n' })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, pattern)
+}
+
+async function exercise() {
+    fs.copyFileSync(source, exe)
+    for (const file of ['bios.bin', 'vgabios-isavga.bin'])
+        fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
+    fs.writeFileSync(ini, '[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
+    reject(/runos.ini/)
+    fs.writeFileSync(ini, '\ufeff[media]\r\nfixed_disk0 = test disk.vhd\r\n')
+    const end = footer(payload.length)
+    for (const change of [
+        f => f[64] ^= 1,
+        f => { f[63] = 3; checksum(f) },
+        f => { f[48] = 1; checksum(f) },
+        f => { f[16] = 0; checksum(f) }
+    ]) {
+        const bad = Buffer.from(end)
+        change(bad)
+        fs.writeFileSync(disk, Buffer.concat([payload, bad]))
+        reject(/exclusive fixed VHD/)
+    }
+    const image = Buffer.concat([payload, end])
+    fs.writeFileSync(disk, image)
+    const vm = spawn(exe, [], options)
+    const exit = once(vm, 'exit')
+    vm.stderr.pipe(process.stderr)
+    try {
+        let leased = false
+        for await (const line of createInterface({ input: vm.stdout })) {
+            if (line.includes('Exclusive VHD: 10080 sectors')) leased = true
+            if (line === 'Running') {
+                assert.ok(leased)
+                reject(/exclusive fixed VHD/)
+                vm.stdin.end('q\n')
+                break
+            }
+        }
+        assert.ok(leased)
+        assert.equal((await exit)[0], 0)
+        assert.ok(fs.readFileSync(disk).equals(image))
+    } finally {
+        if (vm.exitCode === null) vm.kill()
+    }
+    for (const file of [disk, ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
+        fs.unlinkSync(file)
+    fs.rmdirSync(dir)
+}
+
+exercise().catch(error => {
+    console.error(error)
+    process.exitCode = 1
+})

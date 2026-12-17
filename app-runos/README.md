@@ -3,7 +3,7 @@
 [Product guide](../docs/runos/README.md) · [Design](../docs/runos/design/ARCHITECTURE.md)
 
 Run [runos.exe](../assets/runos/runos.exe) directly on Windows x64 with WHP.
-No arguments or INI. The local preview includes two pinned firmware files.
+No arguments. The local preview includes two pinned firmware files.
 On a new checkout run this from the repository root once before launching or testing:
 
 ```cmd
@@ -13,6 +13,11 @@ cmake -P app-runos/tools/firmware.cmake
 The helper stages verified, unchanged [Debian SeaBIOS](https://packages.debian.org/trixie/all/seabios/download)
 files beside the preview and default build. Never commit or substitute ROMs.
 See [firmware provenance](../docs/runos/history/M0-T5-firmware-and-vga.md).
+
+In adjacent runos.ini leave [media] fixed_disk0= empty for diskless startup,
+or supply the unquoted UTF-8 path of a detached, disposable writable fixed VHD
+(relative to runos.exe or absolute). Only this setting is supported. S1 reports
+exclusive capacity and holds the disk until exit. Guest attachment follows in S2.
 
 Wait for the [VGA] No bootable device line. Type **a** and press Enter
 to send a key. Type **p** to pause and inspect the BIOS keyboard buffer
@@ -26,7 +31,7 @@ From the repository root on Windows x64 with MinGW GCC, NASM and Node.js for the
 
 ```cmd
 cmake -S . -B build/.ninja/runos -G Ninja -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_BUILD_RUNOS=ON -DREPOSITORY_BUILD_WHP=ON -DREPOSITORY_BUILD_NXVM=OFF -DREPOSITORY_BUILD_MYNES=OFF -DREPOSITORY_BUILD_MYRAIDENII=OFF
-cmake --build build/.ninja/runos --target runos runos-soft-check runos-cleanup-check runos-service-check runos-control-check runos-probe-check runos-resources-check runos-monitor-check runos-memory-check
+cmake --build build/.ninja/runos --target runos runos-soft-check runos-cleanup-check runos-service-check runos-control-check runos-probe-check runos-resources-check runos-monitor-check runos-memory-check runos-vhd-check
 ctest --test-dir build/.ninja/runos -R runos --no-tests=error --output-on-failure
 ```
 

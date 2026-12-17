@@ -1,0 +1,94 @@
+#include "config.h"
+
+#include "lib/base/text_interface.h"
+#include "lib/types/win32/file.h"
+#include "lib/types/win32/process.h"
+#include "lib/types/win32/text.h"
+
+#define CONFIG_LIMIT (64u * 1024u)
+
+static char *trim(char *text)
+{
+    while (*text == ' ' || *text == '\t') ++text;
+    char *end = text + lib_text_length(text);
+    while (end != text && (end[-1] == ' ' || end[-1] == '\t')) --end;
+    *end = '\0';
+    return text;
+}
+
+/* The diskless/one-disk contract does not use the PC path|mode grammar. */
+static const char *disk_value(char *document)
+{
+    if (lib_text_compare_n(document, "\xef\xbb\xbf", 3u) == 0) document += 3;
+    lib_bool media = LIB_FALSE;
+    const char *disk = LIB_NULL;
+    for (char *row = lib_text_token(document, "\r\n"); row; row = lib_text_token(LIB_NULL, "\r\n")) {
+        char *line = trim(row);
+        if (!*line || *line == ';' || *line == '#') continue;
+        if (!media) {
+            if (lib_text_compare(line, "[media]")) return LIB_NULL;
+            media = LIB_TRUE;
+            continue;
+        }
+        char *equal = lib_text_find_character(line, '=');
+        if (!equal || disk) return LIB_NULL;
+        *equal = '\0';
+        if (lib_text_compare(trim(line), "fixed_disk0")) return LIB_NULL;
+        disk = trim(equal + 1);
+    }
+    return disk;
+}
+
+static lib_status resolve_disk(char *path, lib_size capacity,
+    const lib_win32_wchar *directory, const char *value)
+{
+    lib_size prefix = 0u;
+    if (*value == '/' || *value == '\\') {
+        if (value[1] != *value) return LIB_STATUS_INVALID_ARGUMENT;
+    } else if (value[1] == ':') {
+        if (value[2] != '/' && value[2] != '\\') return LIB_STATUS_INVALID_ARGUMENT;
+    } else {
+        const lib_i32 bytes = lib_win32_wide_char_to_multi_byte(LIB_WIN32_CP_UTF8,
+            LIB_WIN32_WC_ERR_INVALID_CHARS, directory, -1, path, (lib_i32)capacity, LIB_NULL, LIB_NULL);
+        if (!bytes) return LIB_STATUS_LIMIT_EXCEEDED;
+        prefix = (lib_size)bytes - 1u;
+    }
+    const lib_size length = lib_text_length(value);
+    if (length >= capacity - prefix) return LIB_STATUS_LIMIT_EXCEEDED;
+    lib_memory_copy(path + prefix, value, length + 1u);
+    return LIB_STATUS_OK;
+}
+
+lib_status runos_config_disk(char *path, lib_size capacity)
+{
+    lib_win32_wchar name[32768];
+    const lib_win32_dword count = lib_win32_get_module_file_name_w(LIB_NULL, name, 32768);
+    if (!count) return LIB_STATUS_IO_ERROR;
+    if (count == 32768u) return LIB_STATUS_LIMIT_EXCEEDED;
+    lib_win32_wchar *leaf = wcsrchr(name, L'\\');
+    if (!leaf) return LIB_STATUS_IO_ERROR;
+    ++leaf;
+    if ((lib_size)(leaf - name) + sizeof(L"runos.ini") / sizeof(*leaf) > 32768u) return LIB_STATUS_LIMIT_EXCEEDED;
+    lib_memory_copy(leaf, L"runos.ini", sizeof(L"runos.ini"));
+
+    /* Storage collapses missing files and I/O failure. Only a missing INI is optional. */
+    path[0] = '\0';
+    lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,
+        LIB_NULL, LIB_WIN32_OPEN_EXISTING, LIB_WIN32_FILE_ATTRIBUTE_NORMAL, LIB_NULL);
+    if (file == LIB_WIN32_INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_FILE_NOT_FOUND ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
+
+    char document[CONFIG_LIMIT + 1u];
+    lib_win32_dword size;
+    const lib_win32_bool read_ok = ReadFile(file, document, sizeof(document), &size, LIB_NULL);
+    if (!CloseHandle(file) || !read_ok) return LIB_STATUS_IO_ERROR;
+    if (size > CONFIG_LIMIT) return LIB_STATUS_LIMIT_EXCEEDED;
+    if (lib_memory_find(document, 0, size) || !base_text_utf8_valid_bytes(document, size))
+        return LIB_STATUS_INVALID_ARGUMENT;
+    document[size] = '\0';
+    const char *disk = disk_value(document);
+    if (!disk) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!*disk) return LIB_STATUS_OK;
+    *leaf = L'\0';
+    return resolve_disk(path, capacity, name, disk);
+}

@@ -1,0 +1,47 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const { spawnSync } = require('node:child_process')
+
+function checksum(f) {
+    f.writeUInt32BE(0, 64)
+    f.writeUInt32BE(~f.reduce((a, b) => a + b, 0) >>> 0, 64)
+}
+
+// Fixtures use complete 16-head cylinders with 63 sectors per track.
+function footer(bytes) {
+    const f = Buffer.alloc(512)
+    f.write('conectix')
+    f.writeUInt32BE(2, 8)
+    f.writeUInt32BE(0x10000, 12)
+    f.fill(255, 16, 24)
+    f.write('Rnos', 28)
+    f.writeUInt32BE(0x10000, 32)
+    f.write('Wi2k', 36)
+    f.writeBigUInt64BE(BigInt(bytes), 40)
+    f.writeBigUInt64BE(BigInt(bytes), 48)
+    f.writeUInt16BE(bytes / (512 * 16 * 63), 56)
+    f[58] = 16
+    f[59] = 63
+    f.writeUInt32BE(2, 60)
+    f.write('a4184c645690447c8e85d39bcacb8872', 68, 'hex')
+    checksum(f)
+    return f
+}
+
+module.exports = { footer, checksum }
+
+if (require.main === module) {
+    const cwd = fs.mkdtempSync(path.resolve('extent-'))
+    const file = path.join(cwd, 'fixed.vhd')
+    const payload = Buffer.alloc(10080 * 512)
+    const end = footer(payload.length)
+    fs.writeFileSync(file, Buffer.concat([payload, end]))
+    const result = spawnSync(process.argv[2], [], { cwd, timeout: 5000, stdio: 'inherit' })
+    assert.equal(result.status, 0)
+    payload[0] = payload[payload.length - 512] = 0x55
+    payload[payload.length - 1] = 0xaa
+    assert.deepEqual(fs.readFileSync(file), Buffer.concat([payload, end]))
+    fs.unlinkSync(file)
+    fs.rmdirSync(cwd)
+}
