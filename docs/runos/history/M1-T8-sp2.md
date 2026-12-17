@@ -116,3 +116,33 @@ No license acceptance, partition change, installed desktop or
 automatic HAL success in this evidence.
 
 S4 accepted ee9e11406. T8 remains open. Preserve the license decision for the owner.
+
+## S5 Text Setup and first restart
+
+With owner authorization, used F8 in the guest on a new Direct copy
+of the S1 checkpoint. Release and firmware hashes matched S4 and S1.
+Local isolated desktop captures under build/t8s5/build/shots, w69 indices:
+
+| Frame | Observation |
+| --- | --- |
+| 31 | 2015 MB atapi disk 0, existing FAT C partition 2014 MB with 1279 MB free |
+| 40 | Leave current file system intact, selected with Enter |
+| 53, 63, 109, 154 | Disk check, file copy at 12, 56 and 99 percent |
+| 158 | Text Setup successful with automatic restart countdown |
+| 169 | Microsoft Windows 2000 Professional selected above MS-DOS |
+| 170–200 | Black client after loader selection, no GUI acceptance |
+
+The process still used one CPU. Transfer counters stayed at 1594100849
+read and 303507096 written across samples about 36 CPU seconds apart.
+Stopped via host pause and quit. This checkpoint is not a clean guest
+shutdown. First cold boot investigation follows separately.
+
+Offline verification found WINNT. Both FAT copies agreed, partition
+entries and MBR signature, length and footer matched the initial disk.
+The EWIN2K FAT16 traversal still yielded 6135 files and 379632022 bytes.
+SHA-256 of recursively visited short names and logical file bytes
+78e4c468ca427b8a7e6489232a611bb9c3468b83b32ae577fadb9b220967d2fc
+matched the initial copy. Preserve local work.vhd SHA-256
+3b98cc0e2c67e7888f22282f26ba7131a674ca532ab913275c02be43aadc621f.
+No media in Git. App Large 17/17 in 15.66 s, both links, PE, WHP
+import and unchanged S4 preview verified.
