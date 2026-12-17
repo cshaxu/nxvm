@@ -1,13 +1,35 @@
 #include "pc_interface.h"
 #include "x86-core-base/machine/port_interface.h"
+#include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
 #include "ata.h"
 #include "profile_interface.h"
 #include "video.h"
 
 #define RTC_HZ 32768u
 
+static lib_u8 packed_bcd(lib_u16 value)
+{
+    return (lib_u8)((value / 10u) * 16u + value % 10u);
+}
+
+static lib_status seed_clock(x86_nxvm_board_state *board, const runos_calendar *local)
+{
+    /* Preserve alarms and the power-on 24-hour BCD control registers. */
+    lib_u8 rtc[X86_RTC_REG_D + 1u];
+    lib_status status = x86_nxvm_board_capture_rtc(board, rtc, sizeof(rtc));
+    if (status != LIB_STATUS_OK) return status;
+    rtc[X86_RTC_SECOND] = packed_bcd(local->second);
+    rtc[X86_RTC_MINUTE] = packed_bcd(local->minute);
+    rtc[X86_RTC_HOUR] = packed_bcd(local->hour);
+    rtc[X86_RTC_DAY_WEEK] = packed_bcd(local->weekday);
+    rtc[X86_RTC_DAY_MONTH] = packed_bcd(local->day);
+    rtc[X86_RTC_MONTH] = packed_bcd(local->month);
+    rtc[X86_RTC_YEAR] = packed_bcd(local->year % 100u);
+    return x86_nxvm_board_restore_rtc(board, rtc, sizeof(rtc));
+}
+
 lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
-    x86_nxvm_board_media_registry *media, lib_u32 sectors)
+    x86_nxvm_board_media_registry *media, lib_u32 sectors, const runos_calendar *local)
 {
     /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
@@ -37,10 +59,11 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
                 {X86_NXVM_BOARD_RTC_EXTMEM_LSB, 0xffu},
                 {X86_NXVM_BOARD_RTC_EXTMEM_MSB, 0xffu},
                 {0x30u, 0xffu}, {0x31u, 0xffu},
+                {0x32u, packed_bcd(local->year / 100u)},
                 {0x34u, (lib_u8)RUNOS_CMOS_ABOVE_16M},
                 {0x35u, (lib_u8)(RUNOS_CMOS_ABOVE_16M >> 8)}
             },
-            .default_count = 8u,
+            .default_count = 9u,
             .derive_configuration_checksum = LIB_TRUE
         }
     };
@@ -78,6 +101,7 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     if (status == LIB_STATUS_OK && media) status = runos_ata_attach(plan, media);
     if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, board);
     x86_nxvm_board_plan_destroy(plan);
+    if (status == LIB_STATUS_OK) status = seed_clock(*board, local);
     return status;
 }
 

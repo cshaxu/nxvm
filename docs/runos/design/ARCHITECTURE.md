@@ -29,6 +29,11 @@ exhausted the SP2 Setup volume with log files in [T8](../history/M1-T8-sp2.md).
 Command delay stays zero. Keep this policy out of Core and the shared HDC.
 Measure read and write costs separately before narrowing the interval.
 
+At power-on the Windows product reads local civil time once. The RunOS
+board seeds the RTC calendar in 24-hour packed BCD with Sunday as day 1
+and places the century in CMOS 32h. The guest clock then follows Machine
+time, including across warm reset. No host clock polling or VHD clock file.
+
 The diagram shows runtime data flow. For source dependencies, product
 startup selects the profile and invokes the Machine composition root.
 That root binds Board, firmware and storage through their contracts.

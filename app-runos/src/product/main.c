@@ -24,7 +24,7 @@ static lib_status release_host(void *context)
 static lib_status interactive(runos_engine *engine, emulator_machine_driver driver)
 {
     const emulator_product_definition product = {
-        .banner = "RunOS 0.1.0011 | WHP x64 | Ctrl+Alt+P pauses",
+        .banner = "RunOS 0.1.0012 | WHP x64 | Ctrl+Alt+P pauses",
         .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host},
         .context = engine,
         .configure_control = runos_configure_control,
@@ -63,16 +63,22 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
     x86_core_machine *machine;
     x86_nxvm_board_state *board;
     const lib_u32 planned = disk.sectors;
-    status = runos_pc_create(&machine, &board, media, planned);
-    if (status == LIB_STATUS_OK) {
-        if (media) {
+    SYSTEMTIME now;
+    GetLocalTime(&now);
+    const runos_calendar local = {
+        now.wYear, now.wMonth, now.wDay, (lib_u16)(now.wDayOfWeek + 1u),
+        now.wHour, now.wMinute, now.wSecond
+    };
+    status = runos_pc_create(&machine, &board, media, planned, &local);
+    if (machine) {
+        if (status == LIB_STATUS_OK && media) {
             /* Revalidate the actual lease before any guest instruction. */
             status = runos_vhd_open(path, mode, &disk);
             if (status == LIB_STATUS_OK && disk.sectors != planned) status = LIB_STATUS_INVALID_STATE;
             if (status != LIB_STATUS_OK) disk_failure(path, status);
         }
         if (status == LIB_STATUS_OK) {
-            if (!native) lib_c_printf("RunOS 0.1.0011 | WHP x64 preview | 128 MiB | Console\n");
+            if (!native) lib_c_printf("RunOS 0.1.0012 | WHP x64 preview | 128 MiB | Console\n");
             if (media)
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",

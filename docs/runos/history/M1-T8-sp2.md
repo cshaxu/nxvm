@@ -487,3 +487,23 @@ seal. No automated logon or credential in the repository. Mouse, file
 persistence, repeatability, RTC and automatic boot remain open.
 
 S16 accepted 5cdbc8f2a. Keep the cold-boot checks independent.
+
+## S17 Local RTC at power-on
+
+Single host sample before Machine creation. Board RTC capture and restore
+preserve controls and alarms. CMOS 32h supplies the century. Integration
+asserts 2024-02-29 Thursday 17:36:48 BCD before both firmware boots.
+App Large on Windows x64, both links, 17/17 in 16.42 s, DOS, graphics and
+native input passed. Published WHP PE 0.1.0012 SHA-256
+2ed074f15022675af66a1402c66ff95a09f0f832f89ec549aa2e853d27324cf9.
+Receiver seal unchanged. Independent Overlay preview uses S16 disk hash.
+
+Direct copy of the same S16 hash, build/t8s17 frames 5 countdown, 19 loader,
+30 startup, 43 network, 136 logon, 168 personal settings after manual login,
+173 desktop without Invalid System Time, 180 Start, 191 Run, 227 shutdown,
+240 saving, 272 shutting down, 311 safe power-off. Monitor quit returned 0.
+SYSTEM and scheduler log FAT writes dated 2026-12-17 12:38:44 local.
+Older invalid installation timestamps remain untouched. Equal FATs, S5
+partition, footer and 6135 source files intact. This run used a configured
+profile. It does not establish the cause of S16 first-run black screen or
+replace repeated independent qualification.
