@@ -1,12 +1,12 @@
 # M0 T4 PC Board
 
-[Proposal](../proposals/m0-pc-board.md)
+[Proposal](M0-T4-pc-board-proposal.md)
 
 | Stage | Result |
 | --- | --- |
 | S1 | Accepted 4c2430f09 |
 | S2 | Accepted dd307ee63 |
-| S3 | Active |
+| S3 | Accepted ff39e291f |
 
 ## S1
 
@@ -86,3 +86,5 @@ and three serial samples. No other builds or tests scheduled.
    is a suspect, not an attributed cost. Keep [follow-up](../states/TODO.md).
 7. Product scenario covers Board integration. Link tests and neutral
    lifecycle cases remain separate. P57 unchanged.
+
+S3 and T4 accepted at ff39e291f. Diskless AT timer, DMA, keyboard and mouse verified. Firmware qualification next.

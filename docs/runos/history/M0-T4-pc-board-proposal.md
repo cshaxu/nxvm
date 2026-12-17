@@ -1,6 +1,6 @@
 # PC Board
 
-M0 candidate under the [common contracts](shared-reuse.md).
+Archived T4 proposal under the [common contracts](../proposals/shared-reuse.md).
 
 **Entry** — Frozen hardware profile and qualified lifecycle.
 

@@ -25,3 +25,5 @@ seven individual self-audit findings at every S exit.
 [M0 T2](M0-T2-lifecycle.md) — Headless controls qualified. Serialize requests through reset completion.
 
 [M0 T3](M0-T3-hardware-profile.md) — Profile v1 checked. The interactive preview remains diskless.
+
+[M0 T4](M0-T4-pc-board.md) — Diskless AT timer, DMA, keyboard and mouse verified. Firmware qualification next.
