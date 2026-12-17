@@ -509,3 +509,37 @@ profile. It does not establish the cause of S16 first-run black screen or
 replace repeated independent qualification.
 
 S17 accepted 0a3ccb6a1. Verify loaded drivers on a separate boot copy.
+
+## S18 Installed driver identity
+
+Independent S16 Direct clone with matching hash, no NTBTLOG.TXT before
+the trial. Add /BOOTLOG only to the clone's existing /fastdetect
+/NOGUIBOOT entry. Released 0.1.0012, automatic timeout, local build/t8s18
+frames 1 menu, 21 loader, 29 graphical startup, 42 network, 136 logon,
+164 expanded options, 172 shutdown confirmation without signing in,
+180 shutting down, 224 safe power-off. Host quit returned 0. Equal FATs
+and unchanged S5 partition, footer and 6135 source files after exit.
+
+Fresh NTBTLOG.TXT Loaded driver records matched to installed PE
+VS_FIXEDFILEINFO versions (5.0 prefix) and first 12 SHA-256 digits.
+Standard PC selection agrees with repair SETUP.LOG hal.dll source.
+
+| Image | Version suffix | SHA-256 prefix |
+| --- | --- | --- |
+| ntoskrnl.exe | 2195.2951 | 46517edd7667 |
+| hal.dll | 2168.1 | ad863d1b51d6 |
+| pciide.sys | 2195.2104 | 90b56ae04179 |
+| pciidex.sys | 2195.2104 | 35769f584496 |
+| atapi.sys | 2195.2247 | 2fa85e90de72 |
+| disk.sys | 2195.2735 | db3f70c113ad |
+| fastfat.sys | 2195.2817 | b52b7cf437a1 |
+| i8042prt.sys | 2195.2936 | 2db824fff816 |
+| kbdclass.sys | 2164.1 | 08717275e3f9 |
+| mouclass.sys | 2139.1 | a4a1c8e63dfb |
+| vga.sys | 2134.1 | 313724b279b7 |
+
+The persistent boot log establishes system-volume writes. Module loading
+alone cannot identify the bound controller, prove bus-master DMA, or
+qualify pointer input. Flpydisk did not load. RunOS exposes no floppy.
+Keep unmodified cold trials separate. Windows x64 App Large both links,
+17/17 in 14.91 s. Revalidated S17 published preview and S10 receiver seal.
