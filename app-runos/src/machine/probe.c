@@ -60,12 +60,16 @@ lib_status runos_probe(x86_core_machine *machine)
 
 /* Failed teardown keeps the Machine and backing alive. Retry once while
  * the process still owns both and report even a recovered failure. */
-lib_status runos_finish_machine(x86_core_machine *machine)
+lib_status runos_finish_machine(x86_core_machine **machine)
 {
-    const lib_status first = x86_core_machine_destroy(machine);
-    if (first == LIB_STATUS_OK) return first;
+    const lib_status first = x86_core_machine_destroy(*machine);
+    if (first == LIB_STATUS_OK) {
+        *machine = LIB_NULL;
+        return first;
+    }
 
-    const lib_status retry = x86_core_machine_destroy(machine);
+    const lib_status retry = x86_core_machine_destroy(*machine);
+    if (retry == LIB_STATUS_OK) *machine = LIB_NULL;
     lib_c_fprintf(lib_c_stderr, "runos: teardown failed (%d), retry status %d\n",
         (lib_i32)first, (lib_i32)retry);
     return first;

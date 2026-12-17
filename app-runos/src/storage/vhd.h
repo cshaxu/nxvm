@@ -10,6 +10,9 @@ typedef struct runos_vhd {
     lib_u32 sectors;
 } runos_vhd;
 
+/* Read-only geometry probe before creating the Machine. */
+lib_status runos_vhd_size(const char *path, lib_u32 *sectors);
+
 /* One serialized owner. Pass a zero-initialized or closed disk and a UTF-8
  * path. A failed open leaves no lease. Close consumes it even on error. */
 lib_status runos_vhd_open(const char *path, runos_vhd *disk);

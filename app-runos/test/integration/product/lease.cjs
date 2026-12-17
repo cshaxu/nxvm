@@ -11,7 +11,7 @@ const dir = fs.mkdtempSync(path.resolve('lease-'))
 const exe = path.join(dir, 'runos.exe')
 const ini = path.join(dir, 'runos.ini')
 const disk = path.join(dir, 'test disk.vhd')
-const payload = Buffer.alloc(10080 * 512)
+const payload = Buffer.alloc(100800 * 512)
 const options = { windowsHide: true, timeout: 10000 }
 function reject(pattern) {
     const result = spawnSync(exe, [], { ...options, encoding: 'utf8', input: 'q\n' })
@@ -38,23 +38,31 @@ async function exercise() {
         fs.writeFileSync(disk, Buffer.concat([payload, bad]))
         reject(/exclusive fixed VHD/)
     }
+    const mbr = path.join(dir, 'ata.bin')
+    const probe = path.resolve(__dirname, '../firmware/ata.asm')
+    const assembly = spawnSync(process.argv[3], ['-f', 'bin', probe, '-o', mbr], options)
+    assert.equal(assembly.status, 0)
+    assert.equal(fs.readFileSync(mbr).copy(payload), 512)
+    fs.unlinkSync(mbr)
     const image = Buffer.concat([payload, end])
     fs.writeFileSync(disk, image)
     const vm = spawn(exe, [], options)
     const exit = once(vm, 'exit')
     vm.stderr.pipe(process.stderr)
     try {
-        let leased = false
+        const observed = []
         for await (const line of createInterface({ input: vm.stdout })) {
-            if (line.includes('Exclusive VHD: 10080 sectors')) leased = true
+            if (line.includes('Exclusive VHD: 100800 sectors')) observed.push('LEASE')
+            if (line.startsWith('ATA ')) observed.push(line.slice(4))
             if (line === 'Running') {
-                assert.ok(leased)
                 reject(/exclusive fixed VHD/)
+            }
+            if (line === 'ATA PASS' || line === 'ATA FAIL') {
                 vm.stdin.end('q\n')
                 break
             }
         }
-        assert.ok(leased)
+        assert.deepEqual(observed, ['LEASE', 'EDD', 'CHS', 'CMOS', 'ID', 'IRQ', 'RESET', 'PASS'])
         assert.equal((await exit)[0], 0)
         assert.ok(fs.readFileSync(disk).equals(image))
     } finally {

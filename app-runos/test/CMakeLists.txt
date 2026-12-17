@@ -61,7 +61,7 @@ if(TARGET runos)
         COMMAND "${CMAKE_COMMAND}" "-DROM=memory.rom" "-DHEADER=${header}" -P "${probe_dir}/pack.cmake"
         DEPENDS "${probe_dir}/memory.asm" "${probe_dir}/pack.cmake" VERBATIM)
     add_executable(runos-memory-check integration/firmware/check.c integration/firmware/serial.c
-        ../src/board/pc.c ../src/board/video.c "${header}" $<TARGET_OBJECTS:runos-firmware>)
+        ../src/board/pc.c ../src/board/ata.c ../src/board/video.c "${header}" $<TARGET_OBJECTS:runos-firmware>)
     set_target_properties(runos-memory-check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/..")
     target_include_directories(runos-memory-check PRIVATE ../src "${CMAKE_CURRENT_BINARY_DIR}")
     target_compile_options(runos-memory-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
@@ -102,7 +102,7 @@ if(TARGET runos)
         "${CMAKE_CURRENT_LIST_DIR}/storage/fixed.cjs" "$<TARGET_FILE:runos-vhd-check>")
     set_tests_properties(runos.vhd PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     add_test(NAME runos.lease COMMAND "${runos_node}"
-        "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:runos>")
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:runos>" "${runos_nasm}")
     set_tests_properties(runos.lease PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
     add_test(NAME runos.console COMMAND "${runos_node}"

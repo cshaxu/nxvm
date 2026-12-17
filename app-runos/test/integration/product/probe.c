@@ -13,7 +13,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (status == LIB_STATUS_OK) {
         if (probe) status = runos_probe(machine);
-        const lib_status cleanup = runos_finish_machine(machine);
+        const lib_status cleanup = runos_finish_machine(&machine);
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
     if (status != LIB_STATUS_OK) {

@@ -16,10 +16,12 @@ See [firmware provenance](../docs/runos/history/M0-T5-firmware-and-vga.md).
 
 In adjacent runos.ini leave [media] fixed_disk0= empty for diskless startup,
 or supply the unquoted UTF-8 path of a detached, disposable writable fixed VHD
-(relative to runos.exe or absolute). Only this setting is supported. S1 reports
-exclusive capacity and holds the disk until exit. Guest attachment follows in S2.
+(relative to runos.exe or absolute). Only this setting is supported. Primary IDE PIO exposes
+all payload sectors to the guest for **direct writes**. Never select an original
+image. Use a disposable copy. Verify the reported sector count and wait for
+Booting from Hard Disk. Quit before mounting the disk in Windows.
 
-Wait for the [VGA] No bootable device line. Type **a** and press Enter
+With no disk wait for the [VGA] No bootable device line. Type **a** and press Enter
 to send a key. Type **p** to pause and inspect the BIOS keyboard buffer
 (1E61 for a), CPU, guest seconds per active host second and process CPU usage
 as a percentage of one logical processor. **r** resumes, **b** reboots from

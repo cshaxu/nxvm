@@ -1,14 +1,16 @@
 #include "pc.h"
+#include "ata.h"
 #include "profile.h"
 #include "video.h"
 
 #define RTC_HZ 32768u
 
-lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board)
+lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
+    x86_nxvm_board_media_registry *media, lib_u32 sectors)
 {
-    /* No media controllers. CMOS advertises 640 KiB conventional RAM, the
+    /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
-    const x86_nxvm_board_plan_topology topology = {
+    x86_nxvm_board_plan_topology topology = {
         .display_present = LIB_TRUE,
         .display = runos_video,
         /* One legacy PIC CPU. No local APIC device backs the reserved page. */
@@ -41,6 +43,7 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board)
             .derive_configuration_checksum = LIB_TRUE
         }
     };
+    if (media) runos_ata_configure(&topology, sectors);
     const lib_u32 hz = (lib_u32)runos_profile.time_axis.ticks_per_second;
     const x86_nxvm_board_config config = {
         .memory_bytes = runos_profile.memory_bytes,
@@ -71,6 +74,7 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board)
     lib_status status = x86_nxvm_board_plan_create(&config, &plan);
     if (status != LIB_STATUS_OK) return status;
     status = x86_nxvm_board_plan_set_topology(plan, &topology);
+    if (status == LIB_STATUS_OK && media) status = runos_ata_attach(plan, media);
     if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, board);
     x86_nxvm_board_plan_destroy(plan);
     return status;
