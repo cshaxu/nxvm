@@ -108,3 +108,28 @@ App Large 17/17, identical case inventory, both links. Reverified
 0.1.0012 SHA 2ed074f15022 including hand-test copy and unchanged 19
 receiver seals, frozen trees and production inputs since S1. No rebuild
 of deployed files required.
+
+## S3 Promotion protocol
+
+One Shared qualification for two private costs with independent checks.
+Keep WHP halt state only when supplied by an actual hardware HLT exit,
+discard on reset or any VP re-entry including management. Compare with
+register reads. Factor independent CRTC axes out of planar pixels,
+retain every output pixel, blank, split, pan, latch and dirty contract.
+No mapping, timer, retirement, clock or ABI changes. P1 admission, P2
+Shared sources and tests, receiver commits by owner for changed files,
+RunOS preview, evidence and acceptance. Stage only after verification.
+
+Serial, same host and power plan. Warm each side then alternate order
+for three release pairs from the same S19 Overlay image. Match menu,
+preparation (exclude animation stripe), logon (either caret phase) and
+ten further ~2 s sampling periods after four settling periods. Compare
+median wall and process CPU. Require idle CPU down at least 10%, no
+median boot regression over 5% or two frames, whichever is larger.
+Compare the same animation interval in diagnostic links (at least 20%
+less capture time per frame), verify unchanged halted register values
+and wake. Check shutdown separately. Five measured DOS pairs after
+warmup. Flag median regressions over 10% and 10 ms. Retain failures.
+For disputed results or range above 15% of median on a deciding metric
+add up to two pairs and withhold disputed claims if still inconclusive.
+No claim of general throughput from an idle or capture improvement.
