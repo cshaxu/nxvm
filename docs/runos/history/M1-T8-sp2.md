@@ -230,3 +230,5 @@ passed on first attempts.
 | assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | ac335cdbe65bac544386f88bb568d77cb3a65123e85529743d264d74633c996f |
 | assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | efe6ae89c6c01c3e67ec0461546cdd11046428b941d631f7d604a1357ec95292 |
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 80e0399eba8f697ff82f198ebfa8a21dc549c0b42e4882d45ddd9064bd7f7a27 |
+
+S7 accepted. Verified Shared 2eab13cd7, NXVM 4772e26d4, MyNES 7e1d892a4, MyRaidenII 2f85beb14 and runos 148965818 on master.
