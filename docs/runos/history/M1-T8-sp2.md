@@ -263,3 +263,5 @@ production inputs since 148965818. Retain the S7 x64 WHP preview
 Local post-run disk SHA-256 for /SOS and /NOGUIBOOT respectively:
 508525295c93c736568247b754c0fc0ee6f4f3a10bb92be6228d76bcbf0abb67
 and c42f2b333a1aefdcc1d201aeefa40e0c2b49ba1313e50edffa19cd5419e45652.
+
+S8 accepted a235c1c1b. Carry the incomplete wizard into S9.
