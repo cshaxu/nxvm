@@ -90,3 +90,5 @@ Admit the host, primary legacy IDE and ISA as one board topology.
 No real chipset or DMA claim. Retain the Standard PC selection. App
 Large 17/17 in 14.40 s, both links. Verified S1 release and disposable
 checkpoint hashes unchanged. Diagnostic binary is local only.
+
+S3 accepted 2dd6c1c2b. Implement the three functions together.

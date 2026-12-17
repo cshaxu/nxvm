@@ -4,20 +4,20 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation runos M1 T8 S3 P1 after 3a6b0be95. |
+| Identifier Mode | Continuation runos M1 T8 S4 P1 after 2dd6c1c2b. |
 | Admission And Approval | Owner approved continuous M1 and supplied SP2 OEM instead of SP4. Prepare the disk inside RunOS. |
-| Objective | Compare ISA bridge discovery and keyboard traffic with the S2 IDE fixture. |
-| Non-goals | No guest patches, firmware changes, production fixes or installation acceptance in S3. |
+| Objective | Install fixed legacy PCI configuration on RunOS Board for SP2 Standard PC. |
+| Non-goals | No guest patches, firmware changes, DMA, APIC or installation acceptance in S4. |
 | Reference Baseline | 27be1b077 and SoftPC 0ff23afa frozen trees. |
 | Candidate Proposal | [SP2 desktop](../proposals/m1-preinstalled.md) and [coverage](../history/M1-T8-sp2.md). |
-| Files And ABI Surface | runos documentation and local diagnostic probes only. No ABI or release input change. |
+| Files And ABI Surface | runos App board, session, driver, revision, build, tests, preview and docs. No Shared ABI change. |
 | Applicable Rules | Guide reading set, source policy, shared architecture, coding, execution and documentation rules. |
 | Verification | App Large x64 WHP, both links, registered RunOS tests, PE, firmware and disk hashes, isolated preview and diagnostic comparison. Frozen trees, governance and Git. |
-| Expected Markers | BIOS disk boot, F5 selection, ISA bridge identity, KBC transactions and next guest prompt. |
-| Asset Needs | Main owns build/nt8preview, build/t8s3, 8 GiB, 90 s per boot, 5 min idle, 30 min total. Overlay on checkpoint clone. Preserve private media. |
+| Expected Markers | BIOS disk boot, F5 selection, Host, IDE and ISA config readback, reset, original DOS, F5 Standard PC Welcome and Enter. |
+| Asset Needs | Main owns build/nt8preview, build/t8s4, 8 GiB, 90 s per boot, 5 min idle, 30 min total. Overlay on checkpoint clone. Preserve private media. |
 | Reporting Requirements | Main owns integration, preview and push. Brief each S. Seven gates and performance at T closure. |
 | Stop Conditions | Media mismatch, unresolved ownership or frozen drift. |
-| Exit Criteria | Separate ISA enumeration from KBC responses and identify the minimal board topology. Verify the preview and scope production work. |
+| Exit Criteria | Verified executable reaches interactive Setup. Preserve disk and keyboard behavior on DOS. |
 | Original Owner Request | Use the available SP2 source and finish M1 with hand-testable releases. |
 | Similar-Issue Sweep | Compare both HAL paths, distinguish keyboard, display and machine halt. |
 
