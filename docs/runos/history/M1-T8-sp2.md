@@ -43,3 +43,5 @@ PE and matching manual preview and isolated release SHA-256
 Firmware hashes 4ee65f3d02c5e37c3c358618334de65c5b161fac6504aaacd39675eb4ecb80ca
 and 812a1ba3b1f5867089d90da22cff3253926cfe915f7c7cf58e267969cb512e47.
 No production, protected media or frozen tree changes.
+
+S1 accepted e82846fdc. Proceed with isolated PCI discovery comparison.
