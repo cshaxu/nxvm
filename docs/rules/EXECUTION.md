@@ -148,8 +148,8 @@ continues.
 mechanism, not merely the fewest edited lines. A local patch is insufficient
 when it leaves duplicate production paths, mirrored state, an obsolete owner,
 or a reversed dependency that the admitted work can correctly retire. A
-code-changing S records its counted tracked source/test paths, excluding
-documentation and generated/artifact paths. At closure, report added, removed
+code-changing T records its counted tracked source/test paths, excluding
+documentation and generated/artifact paths. At T closure, report added, removed
 and net lines with the method, identify the retained production path and state
 owner, and explain any material positive increase. Non-positive net code is a
 design goal, not an admission or closure gate: a broader cohesive replacement
@@ -225,7 +225,7 @@ read-only review by a helper outside the changed path before acceptance.
 Record each assignment in the packet with allowed writes, read contracts,
 output directory, limits, dependencies and join point. Assign each file
 and mutable fixture to one writer. Helpers confirm scope or raise objections,
-report progress and blockers, perform the seven checks on their own delta
+report progress and blockers, check their implementation and its effects
 and return paths, proof and open issues. They may inspect Git read-only.
 Stop on overlapping writes or contract changes. The main session revises
 the assignment before handoff and verifies that the prior writer stopped.
@@ -238,8 +238,7 @@ budget and disjoint test outputs. Combine equivalent test requests. Reserve
 performance runs exclusively. At the join stop all edits, inspect the actual
 combined diff for ownership, duplicates and cross-module failures and verify
 the final inputs under the [verification tiers](#verification-tiers).
-Invalidate affected results after edits. Record wall, wait and verification
-time, rework and conflicts. No partial commits or relaxed review gates.
+Invalidate affected results after edits. Retain conflicts and rework affecting scope or proof. No partial commits or relaxed review gates.
 
 **Executor completion goal.** An executor creates one durable goal for its
 entire executor session: **Complete the coordinator's assignment fully.** It
@@ -490,7 +489,7 @@ milestone summary; Git history remains the detailed evidence source.
 **Test closure.** A focused selection is transient: it is named only by the
 active S packet, changes with that S, and is never a fixed manifest, source
 list or retained task evidence. Apply [Large verification](#verification-tiers)
-and the seven-gate self-audit to the S impact at every numbered S exit
+to the functional impact at every numbered S exit
 and the cumulative T impact at T exit. Include the complete owner-managed
 external-ROM/disk integration suite for the affected products at T exit. Standalone
 documentation work runs only its applicable governance checks.
@@ -733,6 +732,23 @@ boundary becomes necessary.
 
 ## Verification tiers
 
+### Delivery cadence
+
+- **P implements.** Follow the coding and architecture standards throughout.
+  Inspect the change, fix known defects immediately and select the smallest
+  sufficient checks. Preserve the complete delivery and independent review
+  requirements. No routine benchmark, complexity report or seven-item
+  checklist per P, helper or development round.
+- **S verifies functionality.** Demonstrate the stage outcome, correctness
+  and integration with Large over the affected scope. Record failures,
+  fixes and residual obligations. Do not require a separate quality or
+  performance audit. Timing needed to prove a feature such as a bounded
+  stop, or to diagnose a concrete failure, remains part of that proof.
+- **T audits the result.** Once the required behavior exists, perform one
+  [task audit](#task-audit) on the cumulative scope, including performance.
+  Combine final S and T checks on identical inputs. Revalidate affected
+  evidence after any fixes. Preserve functional, release and milestone gates.
+
 Choose depth and scope independently for every round. Depth determines
 how much of each selected target to exercise. Scope determines which
 targets and consumers must be covered. Record both in the existing packet,
@@ -780,7 +796,7 @@ required tier without running preceding tiers first.
 
 Use Small for isolated edits, Medium for bounded interactions or hot
 paths and Large for shared contracts, broad changes or uncertain reach.
-Escalate when a failure escapes the planned coverage. Measure every round.
+Escalate when a failure escapes the planned coverage. Keep routine functional checks separate from benchmark campaigns.
 
 - **S closure** requires Large for the entire S impact across all P commits
   on the final inputs. A focused subset within an affected App cannot close S.
@@ -793,8 +809,8 @@ Escalate when a failure escapes the planned coverage. Measure every round.
   19-file Shared production check even for a narrower regression scope.
   Artifact verification alone neither certifies suites nor adds unrelated
   suites to a scoped change.
-- **Standalone Td** uses the documentation scope above and the same
-  seven-gate self-audit.
+- **Standalone Td** requires applicable governance checks and actual-change
+  review only. It does not create a performance or seven-gate audit.
 
 Verify expected targets and registered cases against actual results per
 lane. Justify unsupported lanes from the product configuration. WHP is
@@ -804,9 +820,9 @@ S, T and release obligations into one final run per equivalent evidence
 set under the [test plan](#test-ownership-and-execution). Keep focused
 filters transient. Retain scope decisions, counts, timings and outcomes.
 
-### Large self-audit
+### Task audit
 
-Review the complete S or T diff against its starting revision, including tests,
+At numbered T closure review the complete T diff against its starting revision, including tests,
 build wiring and all rounds. In the existing evidence record give each
 of the [seven gates](CODING.md#seven-review-gates) its own verdict, evidence
 location, finding and correction or justified inapplicability. Reconcile
@@ -839,10 +855,13 @@ planned and actual unique counts, duplicate calls avoided, elapsed time,
 slowest cases, failures and retries. Compare like-for-like coverage and
 elapsed time before claiming a faster gate.
 
-## Round measurements
+## Task performance
 
-For each implementation P and experimental revision used for a decision,
-measure the smallest repeatable workload that exercises the changed path.
+At T closure measure the smallest repeatable workload exercising each
+affected performance-sensitive path on the integrated result. Reuse valid
+measurements from required functional work. Run dedicated benchmarks
+only when needed by the T outcome or an observed issue. Do not add
+speculative infrastructure before the behavior exists.
 Declare the baseline, correctness marker, work units, repeat count, noise
 rule, time budget and regression limits first. Use identical inputs and
 host settings, warm up, alternate order and run serially without competing

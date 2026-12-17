@@ -11,11 +11,11 @@ The concrete source tree and naming map belongs to the selected product's
 
 ## Seven review gates
 
-For every App and shared component, apply these checks to production,
-tests and tools. For every S, name the affected paths, owners, baseline
-and checks in the existing packet. Review each implementation P and each
-experimental revision used for a decision. Record the following evidence
-against the actual diff before accepting the round.
+Apply these standards to all Apps, components, tests and tools throughout
+development. Fix defects when found. Record the seven findings once at
+[task closure](EXECUTION.md#task-audit) against the cumulative numbered
+T diff, including all contributors. P and S reviews focus on delivering
+and verifying the admitted functionality.
 
 1. **No defensive programming.** Identify the owner of each precondition.
    Validate external input and guest-controlled ranges at the responsible
@@ -46,13 +46,13 @@ against the actual diff before accepting the round.
    units, lifetime, state transitions and observable side effects. Cite
    relevant tests and required compiler and static analysis results.
    Resolve ambiguous ownership, hidden mutations and unexplained diagnostics.
-6. **Measure performance every round.** Attach the
-   [round measurements](EXECUTION.md#round-measurements) to the same review.
+6. **Measure integrated task performance.** Attach the
+   [task measurements](EXECUTION.md#task-performance) to the same review.
 7. **Match tests to source and run each case once.** Use the
    [test plan](EXECUTION.md#test-ownership-and-execution) to prove coverage, unique
    execution, elapsed time and stop conditions.
 
-Use the existing S evidence record. Index each round by revision and
+Use the existing T evidence record. Identify baseline and final revision and
 link its measurements, findings, corrections and verdict. Explain any
 inapplicable check with the actual change surface. Missing applicable
 evidence or an unresolved violation blocks acceptance. Recheck the
