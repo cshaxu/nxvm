@@ -131,6 +131,8 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board)
     if (status != LIB_STATUS_OK) return status;
     emulator_machine_driver driver = runos_driver(&engine);
     driver.deliver_input = deliver;
+    driver.copy_frame = runos_capture;
+    driver.frame_published = runos_print_frame;
     emulator_machine *host;
     status = emulator_machine_create(&host, &driver);
     if (status == LIB_STATUS_OK) {

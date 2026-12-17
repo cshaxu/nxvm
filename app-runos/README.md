@@ -14,14 +14,15 @@ The helper stages verified, unchanged [Debian SeaBIOS](https://packages.debian.o
 files beside the preview and default build. Never commit or substitute ROMs.
 See [firmware provenance](../docs/runos/history/M0-T5-firmware-and-vga.md).
 
-Allow a few seconds for POST. Enter **p** to pause and inspect the VGA text
-screen, CPU, guest seconds per active host second and process CPU usage
+Wait for the [VGA] No bootable device line. Type **a** and press Enter
+to send a key. Type **p** to pause and inspect the BIOS keyboard buffer
+(1E61 for a), CPU, guest seconds per active host second and process CPU usage
 as a percentage of one logical processor. **r** resumes, **b** reboots from
 running into pause, **q** stops. Commands take Enter. Expect No bootable
 device with no disk attached. Clock speed does not measure instructions
 per second. The separate integration monitor retains T4 device counters.
 
-From the repository root on Windows x64 with MinGW GCC, run
+From the repository root on Windows x64 with MinGW GCC and Node.js for the interaction test, run
 
 ```cmd
 cmake -S . -B build/.ninja/runos -G Ninja -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_BUILD_RUNOS=ON -DREPOSITORY_BUILD_WHP=ON -DREPOSITORY_BUILD_NXVM=OFF -DREPOSITORY_BUILD_MYNES=OFF -DREPOSITORY_BUILD_MYRAIDENII=OFF

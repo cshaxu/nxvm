@@ -70,8 +70,9 @@ if(TARGET runos)
     shared_register_machine_link_check(x86-core-whp runos)
     shared_register_machine_link_check(x86-core-soft runos-soft-check)
 
-    add_test(NAME runos.console COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:runos-monitor-check>"
-        -P "${CMAKE_CURRENT_LIST_DIR}/integration/product/console.cmake")
+    find_program(runos_node node REQUIRED)
+    add_test(NAME runos.console COMMAND "${runos_node}"
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:runos-monitor-check>" monitor)
     set_tests_properties(runos.console PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
     add_executable(runos-probe-check integration/product/probe.c ../src/machine/probe.c)
@@ -79,8 +80,8 @@ if(TARGET runos)
     target_compile_options(runos-probe-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-probe-check x86-core-whp)
     target_link_libraries(runos-probe-check PRIVATE x86-core-machine-api)
-    add_test(NAME runos.post COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:runos>"
-        -P "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cmake")
+    add_test(NAME runos.post COMMAND "${runos_node}"
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:runos>")
     set_tests_properties(runos.post PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME runos.machine COMMAND runos-probe-check --check-machine)
     set_tests_properties(runos.machine PROPERTIES LABELS "runos;integration" TIMEOUT 60)

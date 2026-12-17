@@ -106,18 +106,15 @@ lib_status runos_firmware_install(x86_core_machine *core)
 lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
 {
     (void)ticks;
-    lib_u8 text[4000];
-    lib_status status = x86_core_machine_memory_read(core, 0xb8000u, text, sizeof(text));
+    /* Observe the BIOS Data Area after the worker has parked. */
+    lib_u16 keyboard[18];
+    lib_status status = x86_core_machine_memory_read(core, 0x41au, keyboard, sizeof(keyboard));
     if (status != LIB_STATUS_OK) return status;
-    for (lib_u32 i = 0; i < 25u; ++i) {
-        char line[81] = {0};
-        for (lib_u32 j = 0; j < 80u; ++j) {
-            const lib_u8 value = text[160u * i + 2u * j];
-            line[j] = value >= 32 && value < 127 ? (char)value : ' ';
-        }
-        for (lib_u32 j = 80; j && line[j - 1] == ' '; --j) line[j - 1] = 0;
-        if (line[0]) lib_c_printf("%s\n", line);
-    }
+    const lib_u16 head = keyboard[0], tail = keyboard[1];
+    lib_c_printf("BIOS keyboard head=%04X tail=%04X", head, tail);
+    if (head != tail && head >= 0x1eu && head < 0x3eu)
+        lib_c_printf(" key=%04X", keyboard[(head - 0x1au) / 2u]);
+    lib_c_printf("\n");
     lib_c_printf("VGA ROM bytes delivered: %u\n", runos_fwcfg_vga_bytes());
     return LIB_STATUS_OK;
 }

@@ -11,6 +11,7 @@ typedef struct runos_heartbeat {
     lib_u64 anchor;
     lib_u64 active_counts;
     lib_u64 target_ticks;
+    lib_u64 next_video;
     lib_u64 cpu_anchor;
     lib_u64 cpu_active;
     lib_bool cpu_unavailable;
@@ -36,5 +37,9 @@ lib_u64 runos_process_time_100ns(void);
 void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled);
 lib_status runos_settle(runos_engine *engine);
 emulator_machine_driver runos_driver(runos_engine *engine);
+
+lib_status runos_capture(void *context, kvm_window_frame_storage *window,
+    kvm_console_text_frame *console, lib_bool *produced);
+void runos_print_frame(void *context, const kvm_window_frame *frame);
 
 #endif

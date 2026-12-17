@@ -38,3 +38,23 @@ d5fe802ac548888ec8b0dd08a0aad9ef5135cb49fbc6777d42f8b4f52f1d9772.
 Deployed S1 reached mode 3, delivered 38912 bytes, reported SeaBIOS
 1.16.3 and no bootable device on stop. 402h is debug output, not COM1.
 S2 must qualify automatic display and keyboard. P57 unchanged.
+
+## S2
+
+Emulator publishes snapshots converted from the Board through the shared
+frame adapter. Print changed ASCII text rows from published mode 3 frames
+with a VGA prefix, independently of port 402. No graphical paint claim.
+The first A produced BIOS word 1E61 but zero-delay serial delivery left
+an immediate event at HLT. Time stalled at 3.424 s over 7.946 active
+seconds. With 1000 controller ticks between bytes, 5.403/5.409 s.
+The event-driven test now requires progress after a second key, and,
+following review, an empty BIOS keyboard ring before each first key.
+
+Scoped x64 Large covered all 14 cases. The monitor CMake subprocess chain
+hit its 20 s bound. Replaced fixed per-command subprocesses with one Node
+controller synchronized to real output. Both revised scenarios passed
+(2.99 and 2.41 s). The control test also rematched the targeted filter.
+Deployed AMD64 0.0.0005 WHP SHA-256
+089370e9ea91cfe1bdfdadc46d9e1a5222bfc3f2bcdd22eaef97b1708c825c25.
+Cold and reset POST delivered mode 3, 38912 bytes, no boot device, and
+BIOS tail 001E to 0020 to 0022 on both passes. P57 unchanged.

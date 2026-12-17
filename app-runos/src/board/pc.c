@@ -56,6 +56,8 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board)
         },
         .pic_topology = X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED,
         .dma_controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
+        /* Space consecutive scan bytes on the 1 MHz controller clock. */
+        .kbc_serial_delivery_ticks = 1000u,
         .keyboard_topology = X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_8042,
         .display_topology = X86_NXVM_BOARD_DISPLAY_TOPOLOGY_VADP,
         /* The App supplies the reset alias when mapping its firmware. */
