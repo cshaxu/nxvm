@@ -265,3 +265,26 @@ Local post-run disk SHA-256 for /SOS and /NOGUIBOOT respectively:
 and c42f2b333a1aefdcc1d201aeefa40e0c2b49ba1313e50edffa19cd5419e45652.
 
 S8 accepted a235c1c1b. Carry the incomplete wizard into S9.
+
+## S9 Matched wizard drawing
+
+The unmodified preview and a diagnostic link wrapping x86_video_memory_write
+used the identical /NOGUIBOOT Overlay base from S8, sequentially. Digest
+unchanged. Both reached the pointer and Professional background. Both show
+the wizard artwork and button labels without its body at frame 41 in
+build/t8s9/{release,diag}/build/shots. Neither trial chose a button.
+
+In diag/draw.log the first rejected planar write is A0000h, width 2,
+first byte FFh, GC 00–08 = 06 0F 00 00 03 0B 05 00 FF. Both full and
+partial input masks occur, including A350Dh with 01h. The sample at
+399190968 shows 134464 failures in 134464 mode 3 calls. At 399239406
+the count reaches 196983 of 196983, mode 0 succeeds 239595 times and
+modes 1 and 2 have no samples. Mode 3 also occurs with GC01 zero.
+The planar query admits the range but x86_video_ega_planar_write
+returns unsupported before writing. Test VGA rotation, set/reset,
+bit mask, latches and plane selection. Preserve EGA. Verify by rendering
+the same page before attributing all missing pixels to this path.
+
+App Large 17/17 in 14.49 s, both links, receiver seal, firmware and
+release digests unchanged. Final log filter missed the summary, confirmed
+from tests.log and repeated the production diff. Retain x64 WHP 0.1.0009.
