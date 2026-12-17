@@ -11,10 +11,11 @@ at admission and per round, in addition to its functional exit. Close each S wit
 
 ## M0 diskless PC
 
+[Execution and lifecycle](../history/M0-T2-lifecycle.md) admitted as T2.
+
 Each remaining M0 candidate has its own proposal for independent
 admission and archival. Follow the accepted exits in this order.
 
-2. [Execution and lifecycle](../proposals/m0-execution-and-lifecycle.md) — M0. Prove full-speed control and guest time.
 3. [Hardware profile](../proposals/m0-hardware-profile.md) — M0. Freeze the initial equipment contract.
 4. [PC Board](../proposals/m0-pc-board.md) — M0. Wire the AT devices.
 5. [Firmware and VGA](../proposals/m0-firmware-and-vga.md) — M0. Reach repeatable diskless SeaBIOS POST.

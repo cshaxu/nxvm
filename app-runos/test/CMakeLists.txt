@@ -24,6 +24,16 @@ add_test(NAME runos.governance
 set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
 
 if(TARGET runos)
+    add_executable(runos-service-check integration/machine/service.c
+        integration/machine/busy.c integration/machine/wake.c ../src/machine/probe.c)
+    target_include_directories(runos-service-check PRIVATE ../src)
+    x86_core_select_machine(runos-service-check x86-core-whp)
+    target_link_libraries(runos-service-check PRIVATE x86-core-machine-api base)
+    target_compile_options(runos-service-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
+        "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
+    add_test(NAME runos.service COMMAND runos-service-check)
+    set_tests_properties(runos.service PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
+
     add_executable(runos-soft-check $<TARGET_OBJECTS:runos-object>)
     x86_core_select_machine(runos-soft-check x86-core-machine)
     target_link_libraries(runos-soft-check PRIVATE x86-core-machine-api)
@@ -59,6 +69,6 @@ if(TARGET runos)
         # Keep root test-only link flags off the production binary.
         add_custom_target(runos-check-binaries DEPENDS runos runos-soft-check)
         add_dependencies(build-unit-tests runos-check-binaries)
-        add_dependencies(build-integration-tests runos runos-soft-check)
+        add_dependencies(build-integration-tests runos runos-soft-check runos-service-check)
     endif()
 endif()

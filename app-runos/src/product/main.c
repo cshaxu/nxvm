@@ -1,5 +1,6 @@
 #include "lib/types/file.h"
 #include "../machine/probe.h"
+#include "../machine/profile.h"
 
 /* Failed teardown keeps the Machine and backing alive. Retry once while
  * the process still owns both and report even a recovered failure. */
@@ -23,17 +24,8 @@ lib_i32 main(lib_i32 argc, char **argv)
         return 1;
     }
 
-    const x86_core_machine_executor_config config = {
-        .memory_bytes = 128u * 1024u * 1024u,
-        .address_decode = {0u, LIB_UINT32_MAX, 0u},
-        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
-        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE,
-        .service_reset = X86_CORE_MACHINE_SERVICE_RESET_32,
-        .protected_data_reload_policy = X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT,
-        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 1000000000u}
-    };
     x86_core_machine *machine;
-    lib_status status = x86_core_machine_neutral_create(&config, &machine);
+    lib_status status = x86_core_machine_neutral_create(&runos_profile, &machine);
     if (status == LIB_STATUS_UNSUPPORTED) {
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
         return 2;

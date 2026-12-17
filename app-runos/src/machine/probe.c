@@ -32,13 +32,18 @@ static lib_status run_reset_pass(x86_core_machine *machine)
     return marker == 0x534f524eu ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-lib_status runos_probe(x86_core_machine *machine)
+lib_status runos_map_probe(x86_core_machine *machine, const lib_u8 image[4096])
 {
     lib_status status = x86_core_machine_register_immutable_rom_mapping(machine,
-        PROBE_ROM_ADDRESS, probe_rom, sizeof(probe_rom));
+        PROBE_ROM_ADDRESS, image, sizeof(probe_rom));
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_register_immutable_rom_mapping_reset_alias(machine,
+    return x86_core_machine_register_immutable_rom_mapping_reset_alias(machine,
         PROBE_ROM_ADDRESS, 0xfffff000u, sizeof(probe_rom));
+}
+
+lib_status runos_probe(x86_core_machine *machine)
+{
+    lib_status status = runos_map_probe(machine, probe_rom);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_machine_freeze_execution_providers(machine);
     if (status != LIB_STATUS_OK) return status;
