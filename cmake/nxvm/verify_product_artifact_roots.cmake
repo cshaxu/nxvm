@@ -29,7 +29,7 @@ function(verify_product app stem)
         if(variant STREQUAL "whp")
             set(PROJECT_ARTIFACT_ARCHITECTURE x64)
         endif()
-        include("${PROJECT_SOURCE_DIR}/src/x86-nxvm/product/verify_artifact_architecture.cmake")
+        include("${PROJECT_SOURCE_DIR}/cmake/verify_artifact_architecture.cmake")
         file(STRINGS "${PROJECT_ARTIFACT_PATH}" entries REGEX "WHvRunVirtualProcessor" LIMIT_COUNT 1)
         if((variant STREQUAL "whp" AND NOT entries) OR
            (NOT variant STREQUAL "whp" AND entries))

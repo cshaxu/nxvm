@@ -98,6 +98,7 @@ backend selection through the composition root and the actual link graph.
 | S | Scope | Exit proof |
 | --- | --- | --- |
 | S19 | Whole repository within the frozen boundary | Reconcile all preceding rows against final source, tests, shared setup, root registration, CMake, tools, presets, manifests, documentation and release inputs. Repair remaining cross-component violations and recheck consumers. |
+| S20 | Final reconciliation | Audit the cumulative union, verify identical final inputs against Large results, resolve any exceptions and close T600 after publication and remote review. |
 
 Include test/setup, test/tools, root test helpers and product-specific
 tooling. Trace each shared mechanism once across the final graph, including
@@ -113,7 +114,7 @@ peak complexity under one counting method. Record actual size changes,
 removed and retained paths, correctness markers, timings and regressions.
 Preserve negative cases and real integration coverage. Reuse equivalent
 evidence once. Require Large across the final S impact at each S exit and
-the cumulative T union at S19. Reconcile supported Windows lanes with the
+the cumulative T union at S20. Reconcile supported Windows lanes with the
 [release matrix](../../rules/EXECUTION.md#required-release-variants),
 including the 19-file check for Shared production changes. Keep RunOS
 checks separate. Require final seven-gate judgments, graph and file

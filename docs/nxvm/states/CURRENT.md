@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 paused after S18. No S is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S19 active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,19 +54,19 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S18 closed through P5. Pause before S19 for owner review. |
-| Admission And Approval | Owner authorized the second batch on 2026-12-16. Complete S15–S18 in order and pause before S19. |
-| Objective | Reconcile neutral execution helpers and build the provider index once per route batch. Preserve invalid-input and rollback behavior. |
+| Identifier Mode | M5 T600 S19 active. |
+| Admission And Approval | Owner authorized S19, S20 and task closure after verification. |
+| Objective | Integrate test ownership, deduplicate registrations, complete build dependencies and validate publication. |
 | Non-goals | No frozen src/test changes for lib, emulator, x86-debug or x86-ibmpc. No UX, timing, media, third-party or ABI changes. |
-| Reference Baseline | d006faff0 and [batch one](../etc/evidence/t600-first-batch.md). |
-| Candidate Proposal | [Layer reviews](../proposals/m5-component-quality.md#batch-two-outer-to-inner) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | 43 source and 10 test inputs of Core Base. Both selected consumers. No public header expansion. |
+| Reference Baseline | e2e7ac2be and frozen trees at 242e3b256. |
+| Candidate Proposal | [Integrated review](../proposals/m5-component-quality.md#batch-three-integrated-review) and [ledger](../history/M5-T600-component-quality.md). |
+| Files And ABI Surface | Root configuration, tools, component sources, tests, App consumers, RunOS and release inputs. No public ABI change. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large across final affected scope. Cached Windows release, unit, x64 integrations, native products, RunOS, graph, governance, manifest and freeze. Reconcile selections before running. Widen on new edges. |
-| Expected Markers | 735 x64 units, 729 x86 units, 65 x64 integrations and profile checks. Preserve assertions, failure order and frozen identity. |
-| Asset Needs | Existing approved local inputs only. Shared production requires 19 verified releases. No product refresh on test-only changes. |
-| Reporting Requirements | Report entry and exit, graph edges, complexity, timing, diff and seven gates. Coordinator owns build/t600/s18, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Retain evidence then clean. |
+| Verification | One Large Windows qualification for S19 and S20 on identical final inputs. Cached units both widths, x64 integrations, profile switches, native products, RunOS, publication, graph, LF and freeze. Requalify changed inputs. |
+| Expected Markers | 735/729 units before deduplication, estimated 715/709 after, 65 x64 integrations plus 14 profile cases. Preserve distinct failure and trace contracts. |
+| Asset Needs | Only existing authorized inputs. Verify all 19 Windows releases. No Linux build. |
+| Reporting Requirements | Entry, exit, actual change, measurements and seven gates. Coordinator owns build/t600/s19 through final audit. 8 GiB, two hours per suite, inspect 300 seconds idle, one diagnosed rerun. |
 | Stop Conditions | Freeze, external input, behavior, inconclusive timing or unknown ownership requires review before accepting that change. |
 | Exit Criteria | All affected lanes green, audited evidence and remote commits, clean tracked checkout. |
-| Original Owner Request | Govern horizontal dependencies from Apps inward, including all corresponding tests. Pause after batch two. |
+| Original Owner Request | Execute the final integrated review and close T600. No frozen tree changes. |
 | Similar-Issue Sweep | Trace each peer, production and test imports, fixtures, configuration, selected links, runtime dispatch, errors and cleanup. |

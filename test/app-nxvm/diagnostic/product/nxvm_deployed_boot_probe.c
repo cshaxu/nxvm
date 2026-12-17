@@ -205,7 +205,7 @@ static lib_bool boot_wait_paused(HANDLE input, HANDLE *output, FILE *log)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    emulator_console_child child;
+    test_console_child child;
     char text[8192] = {0};
     char previous[8192] = {0};
     DWORD begin, code = STILL_ACTIVE;
@@ -239,7 +239,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         lib_text_compare(argv[7], "post-hold")) return 2;
     log = fopen(argv[4], "wb");
     if (!log) return 2;
-    lib_bool opened = emulator_console_open(&child, argv[1], argv[2]);
+    lib_bool opened = test_console_open(&child, argv[1], argv[2]);
     if (!opened) goto done;
     window.process = child.process.dwProcessId;
     begin = GetTickCount();
@@ -359,6 +359,6 @@ done:
     fprintf(log, "OBSERVATION_ONLY start=%d exit=%lu last_native_error=%lu\n", started,
         (unsigned long)code, (unsigned long)GetLastError());
     fclose(log);
-    if (opened && !emulator_console_close(&child)) return 1;
+    if (opened && !test_console_close(&child)) return 1;
     return result;
 }

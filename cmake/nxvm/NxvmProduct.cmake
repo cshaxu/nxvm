@@ -189,6 +189,11 @@ add_executable(pc-product-ini-identity-smoke
 target_include_directories(pc-product-ini-identity-smoke PRIVATE
     "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
 target_link_libraries(pc-product-ini-identity-smoke PRIVATE x86-nxvm-product)
+target_compile_definitions(pc-product-ini-identity-smoke PRIVATE
+    PC_TEST_INI_5160="my5160.ini"
+    PC_TEST_INI_5170="my5170.ini"
+    PC_TEST_INI_DESKPRO386="mydeskpro386.ini"
+    PC_TEST_INI_NXVM="nxvm.ini")
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(pc-product-ini-identity-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -372,26 +377,6 @@ if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 
-
-add_executable(core-machine-operand-address-smoke
-    test/x86-nxvm/board-base/composition/board_operand_address_smoke.c)
-target_link_libraries(core-machine-operand-address-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-add_executable(core-machine-legacy-lock-smoke
-    test/x86-nxvm/board-base/composition/board_legacy_lock_smoke.c)
-target_link_libraries(core-machine-legacy-lock-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(core-machine-legacy-lock-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(core-machine-movx-smoke test/x86-nxvm/board-base/composition/board_movx_smoke.c)
-target_link_libraries(core-machine-movx-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-add_executable(core-machine-legacy-alu-smoke
-    test/x86-nxvm/board-base/composition/board_legacy_alu_smoke.c)
-target_link_libraries(core-machine-legacy-alu-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(core-machine-legacy-alu-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(x86-nxvm-board-direct-flags-board-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -400,98 +385,10 @@ if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(x86-nxvm-board-pushf-popf-board-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
 endif()
-add_executable(core-machine-fs-gs-stack-smoke test/x86-nxvm/board-base/composition/board_fs_gs_stack_smoke.c)
-target_link_libraries(core-machine-fs-gs-stack-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-
-add_executable(core-machine-protected-16-gate-smoke
-    test/x86-nxvm/board-base/composition/board_protected_16_gate_board_smoke.c)
-target_link_libraries(core-machine-protected-16-gate-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(core-machine-protected-16-gate-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(core-machine-protected-16-external-smoke
-    test/x86-nxvm/board-base/composition/board_protected_16_external_board_smoke.c)
-target_link_libraries(core-machine-protected-16-external-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(core-machine-protected-16-external-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(core-machine-protected-16-outer-smoke
-    test/x86-nxvm/board-base/composition/board_protected_16_outer_board_smoke.c)
-target_link_libraries(core-machine-protected-16-outer-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(core-machine-protected-16-outer-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(core-machine-protected-16-outer-iret-smoke
-    test/x86-nxvm/board-base/composition/board_protected_16_outer_iret_board_smoke.c)
-target_link_libraries(core-machine-protected-16-outer-iret-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(core-machine-protected-16-outer-iret-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(core-machine-protected-16-call-gate-smoke
-    test/x86-nxvm/board-base/composition/board_protected_16_call_gate_board_smoke.c)
-target_link_libraries(core-machine-protected-16-call-gate-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
-    target_compile_options(core-machine-protected-16-call-gate-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-
-
-
-
-add_executable(core-machine-80286-protected-mode-smoke
-    test/x86-nxvm/board-base/composition/board_80286_protected_mode_smoke.c)
-target_link_libraries(core-machine-80286-protected-mode-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-
-
-add_executable(core-machine-segment-selector-smoke
-    test/x86-nxvm/board-base/composition/board_segment_selector_smoke.c)
-target_link_libraries(core-machine-segment-selector-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-
-
-add_executable(machine-protected-privilege-board-smoke
-    test/x86-nxvm/board-base/composition/machine_protected_privilege_board_smoke.c)
-target_link_libraries(machine-protected-privilege-board-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-
-
-add_executable(core-machine-call-gate-privilege-entry-smoke
-    test/x86-nxvm/board-base/composition/board_call_gate_privilege_entry_board_smoke.c)
-target_link_libraries(core-machine-call-gate-privilege-entry-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-
-
-add_executable(machine-task-switch32-paging-smoke
-    test/x86-nxvm/board-base/composition/machine_task_switch32_paging_smoke.c)
-target_link_libraries(machine-task-switch32-paging-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(x86-core-soft-machine-task-switch-cross-width-smoke PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(machine-task-switch32-paging-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
 endif()
-# These established corpus owners assert handler-visible results.  the handler-result migration
-# keeps fault delivery and handler retirement as two public runs; compile the
-# owners against the fixture adapter so their retained assertions observe the
-# latter only after the zero-retirement delivery boundary.
-foreach(target IN ITEMS
-    x86-core-soft-machine-string-io-timing-smoke
-    machine-protected-privilege-board-smoke
-    core-machine-call-gate-privilege-entry-smoke
-    x86-core-soft-machine-tss-iomap-port-authorization-smoke
-    x86-core-soft-machine-task-switch-cross-width-smoke)
-    target_compile_definitions(${target} PRIVATE
-        CORE_MACHINE_TEST_CONTINUE_DELIVERED_FAULT=1)
-endforeach()
-
-
-
-
-
-
-
-
 
 # Qualify the smoke sources directly. Linked libraries do not establish strict compilation.
 function(project_configure_strict_cpu_smokes)
@@ -513,7 +410,7 @@ set(PROJECT_STRICT_CPU_SMOKE_INVENTORY
     "x86-core-soft-test-cpu-cpu_eflags_local|test/x86-core-soft/cpu/cpu_eflags_local_smoke.c"
     "x86-nxvm-board-enter-leave-smoke|test/x86-nxvm/board-base/board_enter_leave_smoke.c"
     "x86-core-soft-machine-fpu-interface-smoke|test/x86-core-soft/machine/machine_fpu_interface_smoke.c"
-    "core-machine-fs-gs-stack-smoke|test/x86-nxvm/board-base/composition/board_fs_gs_stack_smoke.c"
+    "x86-nxvm-test-board-base-composition-board_fs_gs_stack|test/x86-nxvm/board-base/composition/board_fs_gs_stack_smoke.c"
     "x86-nxvm-board-gpr-mov-smoke|test/x86-nxvm/board-base/board_gpr_mov_smoke.c"
     "x86-nxvm-board-gpr-push-pop-smoke|test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c"
     "x86-nxvm-board-hlt-smoke|test/x86-nxvm/board-base/board_hlt_profiles_smoke.c"
@@ -955,30 +852,6 @@ add_executable(vm-runner-error-propagation-smoke
     test/x86-nxvm/machine/support/runner_error_propagation_checks.c
     test/x86-nxvm/machine/support/runner_failure_fixture.c)
 target_link_libraries(vm-runner-error-propagation-smoke PRIVATE nxvm-test-session nxvm-machine)
-add_executable(machine-fpu-escape-smoke
-    test/x86-nxvm/board-base/composition/machine_fpu_escape_smoke.c)
-target_link_libraries(machine-fpu-escape-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-add_executable(core-machine-real-exception-final-smoke
-    test/x86-nxvm/board-base/composition/board_real_exception_final_smoke.c)
-target_link_libraries(core-machine-real-exception-final-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(core-machine-real-exception-final-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(core-machine-protected-ud-delivery-smoke
-    test/x86-nxvm/board-base/composition/board_protected_ud_delivery_smoke.c)
-target_link_libraries(core-machine-protected-ud-delivery-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(core-machine-protected-ud-delivery-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
-add_executable(core-machine-real-ud-delivery-smoke
-    test/x86-nxvm/board-base/composition/board_real_ud_delivery_smoke.c)
-target_link_libraries(core-machine-real-ud-delivery-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(core-machine-real-ud-delivery-smoke PRIVATE
-        -Wall -Wextra -Wpedantic -Werror)
-endif()
 add_custom_target(core-machine-cpu-fpu-static-closure
     COMMAND ${CMAKE_COMMAND} -DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P ${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_cpu_fpu_closure.cmake
@@ -1082,13 +955,13 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-core-soft-machine-80386-protected-io-timing-smoke
     x86-core-soft-machine-real-mode-corpus-smoke
     x86-core-soft-machine-real-mode-386-address-smoke
-    core-machine-operand-address-smoke
+    x86-nxvm-test-board-base-composition-board_operand_address
     x86-nxvm-board-prefix-attributes-smoke
-    core-machine-legacy-lock-smoke
+    x86-nxvm-test-board-base-composition-board_legacy_lock
     x86-core-soft-test-cpu-cpu_legacy_lock
     x86-nxvm-board-setcc-smoke
     x86-core-soft-test-cpu-cpu_setcc
-    core-machine-movx-smoke
+    x86-nxvm-test-board-base-composition-board_movx
     x86-core-soft-test-cpu-cpu_movx
     x86-core-soft-test-cpu-cpu_lea
     x86-core-soft-test-cpu-cpu_prefix_attributes
@@ -1101,7 +974,7 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-nxvm-board-inc-dec-first-group-board-smoke
     x86-nxvm-board-inc-dec-second-group-board-smoke
     x86-nxvm-board-inc-dec-final-group-board-smoke
-    core-machine-legacy-alu-smoke
+    x86-nxvm-test-board-base-composition-board_legacy_alu
     x86-nxvm-board-rotate-smoke
     x86-core-soft-test-cpu-cpu_eflags_local
     x86-nxvm-board-direct-flags-board-smoke
@@ -1118,7 +991,7 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-core-soft-test-cpu-cpu_task_switch32_decode
     x86-core-soft-test-cpu-cpu_task_switch32_state
     machine-task-switch16-pic-board-smoke
-    core-machine-fs-gs-stack-smoke
+    x86-nxvm-test-board-base-composition-board_fs_gs_stack
     x86-nxvm-board-lss-lfs-lgs-smoke
     x86-nxvm-board-les-lds-smoke
     x86-nxvm-board-les-lds-board-smoke
@@ -1161,17 +1034,17 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-core-soft-test-cpu-cpu_protected_data_access
     machine-protected-far-pic-board-smoke
     machine-protected-data-pic-board-smoke
-    core-machine-protected-16-gate-smoke
-    core-machine-protected-16-external-smoke
-    core-machine-protected-16-outer-smoke
-    core-machine-protected-16-outer-iret-smoke
-    core-machine-protected-16-call-gate-smoke
+    x86-nxvm-test-board-base-composition-board_protected_16_gate_board
+    x86-nxvm-test-board-base-composition-board_protected_16_external_board
+    x86-nxvm-test-board-base-composition-board_protected_16_outer_board
+    x86-nxvm-test-board-base-composition-board_protected_16_outer_iret_board
+    x86-nxvm-test-board-base-composition-board_protected_16_call_gate_board
     x86-core-soft-machine-descriptor-system-smoke
     machine-vm86-delivery-smoke
     x86-core-soft-machine-vm86-iret-smoke
     machine-interrupt-entry-smoke
     x86-core-soft-machine-real-mode-386-rep-cmps-smoke
-    core-machine-80286-protected-mode-smoke
+    x86-nxvm-test-board-base-composition-board_80286_protected_mode
     x86-core-soft-test-cpu-cpu_arpl
     machine-arpl-board-smoke
     x86-core-soft-test-cpu-cpu_bound
@@ -1183,22 +1056,22 @@ set(PROJECT_UNIT_TEST_TARGETS
     x86-core-soft-test-cpu-cpu_sgdt_sidt
     machine-table-register-board-smoke
     machine-bound-board-smoke
-    core-machine-segment-selector-smoke
+    x86-nxvm-test-board-base-composition-board_segment_selector
     x86-core-soft-machine-cpu-profile-gate-smoke
-    machine-protected-privilege-board-smoke
+    x86-nxvm-test-board-base-composition-machine_protected_privilege_board
     x86-core-soft-machine-protected-iret-smoke
     x86-core-soft-machine-call-gate-smoke
-    core-machine-call-gate-privilege-entry-smoke
+    x86-nxvm-test-board-base-composition-board_call_gate_privilege_entry_board
     x86-core-soft-machine-tss-iomap-port-authorization-smoke
     x86-core-soft-machine-task-switch-cross-width-smoke
-    machine-task-switch32-paging-smoke
+    x86-nxvm-test-board-base-composition-machine_task_switch32_paging
     x86-core-soft-machine-80386-paging-smoke
-    machine-fpu-escape-smoke
+    x86-nxvm-test-board-base-composition-machine_fpu_escape
     x86-core-soft-machine-fpu-interface-smoke
     x86-core-soft-machine-fpu-8087-smoke
-    core-machine-real-exception-final-smoke
-    core-machine-protected-ud-delivery-smoke
-    core-machine-real-ud-delivery-smoke
+    x86-nxvm-test-board-base-composition-board_real_exception_final
+    x86-nxvm-test-board-base-composition-board_protected_ud_delivery
+    x86-nxvm-test-board-base-composition-board_real_ud_delivery
     machine-hardware-delivery-smoke
     x86-nxvm-board-interrupt-return-composition-smoke
     machine-vm86-lgdt-lidt-smoke
@@ -1268,7 +1141,6 @@ set(PROJECT_UNIT_TEST_TARGETS
     emulator-session-smoke
     emulator-ui-smoke
     emulator-adapter-conformance
-    vm-machine-frame-smoke
     vm-profile-contract-smoke
     x86-nxvm-board-contract
     host-smoke
@@ -1351,22 +1223,21 @@ list(APPEND PROJECT_UNIT_TEST_TARGETS
 set(PROJECT_UNDEFINED_OPCODE_REAL_DELIVERY_TARGETS
     machine-debug-state-board-smoke
     x86-core-soft-machine-real-mode-corpus-smoke
-    core-machine-real-ud-delivery-smoke
+    x86-nxvm-test-board-base-composition-board_real_ud_delivery
     )
 set(PROJECT_UNDEFINED_OPCODE_NO_REAL_NEGATIVE_TARGETS
     x86-core-soft-test-cpu-cpu_execution_fault_event
     x86-core-soft-test-cpu-cpu_descriptor_system
     x86-core-soft-test-cpu-cpu_lar_lsl
     x86-core-soft-test-cpu-cpu_verr_verw
-    machine-fpu-escape-smoke
+    x86-nxvm-test-board-base-composition-machine_fpu_escape
     x86-core-soft-test-cpu-cpu_control_state
     x86-core-soft-test-cpu-cpu_control_transfer_branch
     x86-core-soft-test-cpu-cpu_control_transfer_far
     x86-core-soft-test-cpu-cpu_debug_state
-    core-machine-protected-16-gate-smoke
     x86-core-soft-test-cpu-cpu_protected_data_access
     x86-core-soft-test-cpu-cpu_protected_far
-    core-machine-protected-ud-delivery-smoke
+    x86-nxvm-test-board-base-composition-board_protected_ud_delivery
     x86-core-soft-machine-task-switch-cross-width-smoke
     machine-vm86-delivery-smoke)
 
@@ -1664,7 +1535,8 @@ function(project_test_app_label target out_label)
             list(APPEND project_test_labels app-my5170)
         elseif(project_test_relative_path MATCHES "^test/app-mydeskpro386/")
             list(APPEND project_test_labels app-mydeskpro386)
-        elseif(project_test_relative_path MATCHES "^test/x86-nxvm/(integration|diagnostic)/")
+        elseif(project_test_relative_path MATCHES "^test/x86-nxvm/(integration|diagnostic)/" OR
+               project_test_relative_path MATCHES "^test/x86-nxvm/board-base/composition/[^/]+_smoke[.]c$")
             list(APPEND project_test_labels x86-nxvm)
         elseif(project_test_relative_path MATCHES "^test/x86-nxvm/machine/qualification/")
             list(APPEND project_test_labels pc-qualification)
@@ -1738,7 +1610,7 @@ function(project_add_ini_boot_case session_file)
             "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}" "${project_ini_boot_session_path}"
             ${project_ini_boot_arguments})
     set_tests_properties("${project_ini_boot_test}" PROPERTIES
-        LABELS integration
+        LABELS "integration;x86-nxvm"
         SKIP_RETURN_CODE 77
         TIMEOUT ${project_ini_boot_timeout}
         RUN_SERIAL TRUE
@@ -2030,7 +1902,8 @@ add_dependencies(build-unit-tests
     nxvm-firmware-build)
 
 add_custom_target(build-integration-tests)
-add_dependencies(build-integration-tests ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS} ${diagnostic_display_tests})
+add_dependencies(build-integration-tests
+    ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS} ${diagnostic_display_tests} shared-lib-tests)
 
 if(WIN32)
     add_custom_target(run-unit-tests

@@ -17,37 +17,23 @@ foreach(source IN LISTS integration_sources)
         message(FATAL_ERROR
             "integration must use the INI-declared VM media overlay, not copied media: ${source}")
     endif()
-    # This is the one integration provider that resolves the production INI.
-    # into the immutable request used to create the test machine. Every other
-    # integration source is a consumer and must not construct a machine.
-    if(source MATCHES "/support/session_ini\\.c$" OR
-       source MATCHES "\\\\support\\\\session_ini\\.c$")
-        continue()
-    endif()
+    # The session owner lives outside the App integration trees.
     if(text MATCHES "x86_nxvm_machine_create[ \t\r\n]*\\(")
         message(FATAL_ERROR "integration must open only through the INI session owner: ${source}")
     endif()
     if(text MATCHES "x86_nxvm_machine_config[ \t\r\n]")
         message(FATAL_ERROR "integration must not construct a session config: ${source}")
     endif()
-    if(source MATCHES "/support/.*\\.c$" OR source MATCHES "\\\\support\\\\.*\\.c$")
-        continue()
-    endif()
-    # The deployed-product probe starts the real EXE beside its owner's INI;
-    # it must not link or construct an in-process machine/session fixture.
-    if(source MATCHES "/product/nxvm_deployed_boot_probe\\.c$")
-        if(NOT text MATCHES "CreateProcessA\\(argv\\[1\\]" OR
-           NOT text MATCHES "NULL, argv\\[2\\], &startup, &process" OR
-           text MATCHES "x86_nxvm_board_create[ \t\r\n]*\\(")
-            message(FATAL_ERROR "Deployed probe must launch the real product: ${source}")
-        endif()
-        continue()
-    endif()
     if(source MATCHES "\\.c$" AND NOT text MATCHES
-        "integration_ini_session_|x86_nxvm_product_ini_load|emulator_console_process_run")
+        "integration_ini_session_|x86_nxvm_product_ini_load|test_console_process_run")
         message(FATAL_ERROR "integration lacks an INI session consumer: ${source}")
     endif()
 endforeach()
+file(READ "${PROJECT_SOURCE_DIR}/test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
+if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" OR
+   probe MATCHES "x86_nxvm_(board|machine)_create[ \t\r\n]*\\(|integration_ini_session_")
+    message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")
+endif()
 file(GLOB_RECURSE unit_sources
     "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/*.c"
     "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/*.h"

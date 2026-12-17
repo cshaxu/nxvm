@@ -304,3 +304,12 @@ Reviewed the published changes, verified each remote revision and clean checkout
 Windows 735 x64-unit, 729 x86-unit, 65 x64-integration, 14 additional profile cases,
 RunOS governance and 19 release identities checked. The x86 Lib self-test passed in isolation after the recorded timeout. All 14 native probes passed.
 Pause before S19 for owner review.
+
+## S19 admission and implementation
+
+Owner resumed the final batch at e2e7ac2be. Reconcile all earlier rows,
+the root aggregates and the release boundary. See the [seven decisions](../etc/evidence/t600-s19.md)
+and [receipts](../etc/evidence/t600-s19.json). P1 Shared fixture and
+publication contracts, P2 MyNES pair, P3 MyRaidenII Console caller and
+pair, P4 NXVM registrations, receiving callers and fifteen PC files.
+One Large run covers the identical executable inputs for S20.

@@ -63,7 +63,7 @@ int main(int argc, char **argv)
         write_bytes(protected_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
         !CopyFileA(argv[1], executable, TRUE) ||
         write_bytes(ini_path, ini, sizeof(ini) - 1u) != LIB_STATUS_OK) goto done;
-    if (!emulator_console_process_run(executable, directory, commands, markers, 2u) ||
+    if (!test_console_process_run(executable, directory, commands, markers, 2u) ||
         lib_storage_file_read_owned(cmos_path, 128u, &bytes, &count) != LIB_STATUS_OK ||
         count != 128u) goto done;
     /* Legacy files have only configuration RAM; their clock bytes are zero. */
@@ -72,7 +72,7 @@ int main(int argc, char **argv)
     if (write_bytes(cmos_path, bytes, count) != LIB_STATUS_OK) goto done;
     lib_release(bytes);
     bytes = LIB_NULL;
-    if (!emulator_console_process_run(executable, directory, commands, markers, 2u) ||
+    if (!test_console_process_run(executable, directory, commands, markers, 2u) ||
         lib_storage_file_read_owned(cmos_path, 128u, &bytes, &count) != LIB_STATUS_OK ||
         count != 128u || ((lib_u8 *)bytes)[0x09u] != 0u ||
         ((lib_u8 *)bytes)[0x0du] != 0x80u || ((lib_u8 *)bytes)[0x3bu] != 0x5au)
@@ -85,17 +85,17 @@ int main(int argc, char **argv)
     if (write_bytes(cmos_path, bytes, count) != LIB_STATUS_OK) goto done;
     lib_release(bytes);
     bytes = LIB_NULL;
-    if (!emulator_console_process_run(executable, directory, commands, markers, 2u) ||
+    if (!test_console_process_run(executable, directory, commands, markers, 2u) ||
         lib_storage_file_read_owned(cmos_path, 128u, &bytes, &count) != LIB_STATUS_OK ||
         count != 128u || ((lib_u8 *)bytes)[0x0du] != 0x80u ||
         ((lib_u8 *)bytes)[0x09u] != 0x24u ||
         ((lib_u8 *)bytes)[0x3bu] != 0x5au) goto done;
-    if (!emulator_console_process_run(executable, directory, lifecycle_commands,
+    if (!test_console_process_run(executable, directory, lifecycle_commands,
             lifecycle_markers, sizeof(lifecycle_commands) / sizeof(lifecycle_commands[0])))
         goto done;
-    if (!emulator_console_process_run(executable, directory, set_rtc_commands,
+    if (!test_console_process_run(executable, directory, set_rtc_commands,
             set_rtc_markers, sizeof(set_rtc_commands) / sizeof(set_rtc_commands[0])) ||
-        !emulator_console_process_run(executable, directory, read_rtc_commands,
+        !test_console_process_run(executable, directory, read_rtc_commands,
             read_rtc_markers, sizeof(read_rtc_commands) / sizeof(read_rtc_commands[0])))
         goto done;
     lib_release(bytes);
