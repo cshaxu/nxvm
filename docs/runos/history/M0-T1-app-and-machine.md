@@ -4,7 +4,7 @@
 
 | Stage | Required proof | Status |
 | --- | --- | --- |
-| S1 | x64 provider selection, actual Machine creation and destruction | Active |
+| S1 | x64 provider selection, actual Machine creation and destruction | Accepted 8b924d66b |
 | Candidate S2 | 128 MiB, reset alias, synthetic signature and HLT twice | Pending |
 | Candidate S3 | Partial creation, cleanup retry, repeatability and performance | Pending |
 
@@ -33,3 +33,6 @@ shared input changed.
 7. RunOS Large covers governance, two unit link checks and two integration
    checks. Initial CTest 8.88 s, affected reruns 1.26 and 1.90 s.
    Single build owner, one relink correction, no write conflicts.
+
+S1 accepted on final inputs. Helpers joined without write conflicts.
+Coordinator reviewed the complete diff and isolated Soft relink. S2 owns VP execution.
