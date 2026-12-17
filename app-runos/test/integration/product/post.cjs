@@ -52,7 +52,13 @@ async function exercise(program, scenario) {
                 send('r')
                 continue
             }
-            await expect(/^Start SeaVGABIOS/)
+            // The monitor writes Running as one line. Firmware emits one byte
+            // per port write and the monitor can split its first line.
+            const banner = await expect(/^(?:Start SeaVGABIOS|(.+)Running$)/)
+            if (banner[1]) {
+                const continuation = await expect(/^.*/)
+                assert.match(banner[1] + continuation[0], /^Start SeaVGABIOS/)
+            }
             await expect(/^set VGA mode 3/)
             await expect(/^\[VGA\] SeaBIOS \(version 1\.16\.3/)
             await expect(/^\[VGA\] No bootable device\./)
