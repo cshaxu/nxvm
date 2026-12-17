@@ -23,3 +23,5 @@ seven individual self-audit findings at every S exit.
 [M0 T1](M0-T1-app-and-machine.md) qualified the synthetic reset path.
 
 [M0 T2](M0-T2-lifecycle.md) — Headless controls qualified. Serialize requests through reset completion.
+
+[M0 T3](M0-T3-hardware-profile.md) — Profile v1 checked. The interactive preview remains diskless.

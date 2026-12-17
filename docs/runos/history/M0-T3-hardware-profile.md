@@ -1,11 +1,11 @@
 # M0 T3 hardware profile
 
-[Proposal](../proposals/m0-hardware-profile.md) after ced2caa46.
+[Proposal](M0-T3-hardware-profile-proposal.md) after ced2caa46.
 
 | Stage | Result |
 | --- | --- |
 | S1 interactive preview | Accepted bf9afcbfd |
-| S2 resource checks | Active |
+| S2 resource checks | Accepted a39c1525f |
 
 ## S1 delivery
 
@@ -73,3 +73,5 @@ shadow, timer calibration and actual discovery before claiming POST.
   and checksum bytes differ (136,137,216,217). SHA-256
   6405ae1683742c18883b0ba760736177e41c7882050626123cac65c738034517.
   Deployed 0.0.0003 passed p/r/b/r/q at FF00:000A, halted after reset.
+
+S2 and T3 accepted at a39c1525f. Profile v1 checked. The interactive preview remains diskless.

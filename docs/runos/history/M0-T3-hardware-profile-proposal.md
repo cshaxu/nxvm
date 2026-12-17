@@ -1,6 +1,6 @@
 # Hardware profile
 
-M0 candidate under the [common contracts](shared-reuse.md).
+Archived T3 proposal under the [common contracts](../proposals/shared-reuse.md).
 
 **Entry** — Accepted control and time contract plus the measured Machine map.
 
