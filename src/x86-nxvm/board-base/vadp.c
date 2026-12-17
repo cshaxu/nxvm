@@ -192,11 +192,13 @@ static lib_status video_write(void *context, lib_u16 address,
     lib_status status = x86_video_register_write(adapter->chip,
         video_register(address), (lib_u8)value);
 
-    /* VGA BIOS OUTW selects the CRTC register and supplies its data.
+    /* VGA BIOS OUTW selects an indexed register and supplies its data.
      * The color route already exists before the board selects VGA. */
     if (status == LIB_STATUS_OK && access_bytes == 2u && adapter->vga_present &&
         (address == X86_NXVM_BOARD_VADP_PORT_CRTC_INDEX ||
-         address == X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX))
+         address == X86_NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX ||
+         address == X86_NXVM_BOARD_VADP_PORT_SEQUENCER_INDEX ||
+         address == X86_NXVM_BOARD_VADP_PORT_GRAPHICS_INDEX))
         status = x86_video_register_write(adapter->chip,
             video_register(address + 1u), (lib_u8)(value >> 8u));
     if (status == LIB_STATUS_OK) video_refresh_interrupt(adapter);
