@@ -1,3 +1,12 @@
+if(CMAKE_SCRIPT_MODE_FILE AND DEFINED ROM_CHECK)
+    execute_process(COMMAND "${ROM_CHECK}" --check-rom OUTPUT_VARIABLE output
+        COMMAND_ERROR_IS_FATAL ANY)
+    if(NOT output STREQUAL "runos: ROM signature 534F524E and HLT verified twice\n")
+        message(FATAL_ERROR "Unexpected ROM result: ${output}")
+    endif()
+    return()
+endif()
+
 if(CMAKE_SCRIPT_MODE_FILE)
     execute_process(COMMAND "${SOFT_CHECK}" --check-machine RESULT_VARIABLE status)
     if(NOT status STREQUAL "2")
@@ -24,7 +33,9 @@ if(TARGET runos)
     add_test(NAME runos.machine COMMAND runos --check-machine)
     add_test(NAME runos.soft COMMAND "${CMAKE_COMMAND}"
         "-DSOFT_CHECK=$<TARGET_FILE:runos-soft-check>" -P "${CMAKE_CURRENT_LIST_FILE}")
-    set_tests_properties(runos.machine runos.soft PROPERTIES LABELS "runos;integration" TIMEOUT 60)
+    add_test(NAME runos.rom COMMAND "${CMAKE_COMMAND}"
+        "-DROM_CHECK=$<TARGET_FILE:runos>" -P "${CMAKE_CURRENT_LIST_FILE}")
+    set_tests_properties(runos.machine runos.soft runos.rom PROPERTIES LABELS "runos;integration" TIMEOUT 60)
     if(TARGET build-unit-tests)
         # Keep root test-only link flags off the production binary.
         add_custom_target(runos-check-binaries DEPENDS runos runos-soft-check)

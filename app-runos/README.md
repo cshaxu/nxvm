@@ -6,7 +6,9 @@ The planned command is `runos.exe system.vhd`. See the [performance plan](../doc
 
 The current x64 engineering target supports `runos.exe --check-machine`.
 It checks Machine admission and destruction without starting a VP.
-It does not open disks. With WHP disabled only governance is registered.
+Use `runos.exe --check-rom` to execute a built-in test ROM twice through
+the hardware VP. Each reset must produce a fresh RAM signature and halt.
+Neither check opens a disk. With WHP disabled only governance is registered.
 From the repository root on Windows, run
 
 ```cmd

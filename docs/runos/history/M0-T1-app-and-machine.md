@@ -5,7 +5,7 @@
 | Stage | Required proof | Status |
 | --- | --- | --- |
 | S1 | x64 provider selection, actual Machine creation and destruction | Accepted 8b924d66b |
-| Candidate S2 | 128 MiB, reset alias, synthetic signature and HLT twice | Pending |
+| S2 | 128 MiB, reset alias, synthetic signature and HLT twice | Active |
 | Candidate S3 | Partial creation, cleanup retry, repeatability and performance | Pending |
 
 ## S1 integrated evidence
@@ -36,3 +36,23 @@ shared input changed.
 
 S1 accepted on final inputs. Helpers joined without write conflicts.
 Coordinator reviewed the complete diff and isolated Soft relink. S2 owns VP execution.
+
+## S2 reset execution
+
+1. Each pass clears the marker after reset. A guest write and interrupt
+   wait are both required. Unexpected status fails within the tick budget.
+2. A wrote the ROM probe, B registered the scenario, main integrated
+   the CLI and C traced the bytes and destruction independently.
+3. One page shared by the high reset alias and low ROM. C, headers and
+   build definitions +81/-7, net +74 for guest execution and its test.
+4. Manual CC main 6 to 10 for CLI dispatch and cleanup status. New
+   run_reset_pass 7 and runos_probe 5 including all fallible operations.
+5. GCC strict Release. Configured 128 MiB. Far jump from FFFFFFF0
+   to FF00:0000. RAM at 0500 contained 534F524E after HLT on both passes.
+   No claim about all RAM addresses, firmware or disk boot.
+6. Same timing method as S1 for --check-rom. Warmup 149.092/125.000.
+   Wall/CPU ms 144.401/140.625, 134.108/109.375, 154.454/125,
+   138.006/156.250, 136.213/125, 147.189/140.625, 153.405/140.625.
+   Median 144.401/140.625. New workload includes two VP reset passes.
+7. Large x64 App Release 6/6 in 3.70 s, no skip, failure, duplicate,
+   rework or write conflict. No x86 variant or Shared production change.

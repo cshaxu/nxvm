@@ -1,10 +1,12 @@
 #include "lib/types/file.h"
-#include "x86-core-base/machine/machine_interface.h"
+#include "../machine/probe.h"
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    if (argc != 2 || lib_text_compare(argv[1], "--check-machine") != 0) {
-        lib_c_fprintf(lib_c_stderr, "Usage: runos --check-machine\n");
+    const char *option = argc == 2 ? argv[1] : "";
+    const lib_bool probe = lib_text_compare(option, "--check-rom") == 0;
+    if (!probe && lib_text_compare(option, "--check-machine") != 0) {
+        lib_c_fprintf(lib_c_stderr, "Usage: runos --check-machine | --check-rom\n");
         return 1;
     }
 
@@ -23,11 +25,16 @@ lib_i32 main(lib_i32 argc, char **argv)
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
         return 2;
     }
-    if (status == LIB_STATUS_OK) status = x86_core_machine_destroy(machine);
+    if (status == LIB_STATUS_OK) {
+        if (probe) status = runos_probe(machine);
+        const lib_status cleanup = x86_core_machine_destroy(machine);
+        if (cleanup != LIB_STATUS_OK) status = cleanup;
+    }
     if (status != LIB_STATUS_OK) {
         lib_c_fprintf(lib_c_stderr, "runos: machine check failed (%d)\n", (lib_i32)status);
         return 1;
     }
-    lib_c_printf("runos: machine created and destroyed\n");
+    lib_c_printf("%s\n", probe ? "runos: ROM signature 534F524E and HLT verified twice" :
+        "runos: machine created and destroyed");
     return 0;
 }

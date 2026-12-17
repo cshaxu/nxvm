@@ -1,5 +1,5 @@
 if(REPOSITORY_BUILD_WHP)
-    add_library(runos-object OBJECT src/product/main.c)
+    add_library(runos-object OBJECT src/product/main.c src/machine/probe.c)
     target_link_libraries(runos-object PRIVATE x86-core-base)
     if(MSVC)
         target_compile_options(runos-object PRIVATE /W4 /WX)
