@@ -288,3 +288,5 @@ the same page before attributing all missing pixels to this path.
 App Large 17/17 in 14.49 s, both links, receiver seal, firmware and
 release digests unchanged. Final log filter missed the summary, confirmed
 from tests.log and repeated the production diff. Retain x64 WHP 0.1.0009.
+
+S9 accepted aff65c4db. S10 owns generic VGA write mode 3 and receiver verification.
