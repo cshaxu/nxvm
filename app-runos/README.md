@@ -10,7 +10,14 @@ Use one command per line. Press **p** to pause and inspect CS, EIP, halt
 state and elapsed guest ticks. Press **r** to resume. From running, press
 **b** to reset into pause, then **r** to execute the bootstrap again.
 Press **q** to stop. Wait two seconds before pausing. Look for IRQ0 (about 100 per second),
-IRQ8 (about two per second) and CMOS=0700. Reset restarts the counters.
+IRQ8 (about two per second) and CMOS=0700. Reset restarts the counters. Use **a** for A make/break (1E 9E) and **m**
+for a rightward PS/2 packet (08 05 00). A20=A55A confirms distinct
+memory above 1 MiB after enabling A20.
+
+Pause or stop after at least 100 ms to see average guest seconds per
+unpaused host second since reset. PIT and RTC rates count delivered
+interrupts per guest second. HOST_SERVICE does not expose an instruction
+retirement guarantee. Clock speed is not instruction throughput.
 
 From the repository root on Windows x64 with MinGW GCC, run
 

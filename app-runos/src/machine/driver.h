@@ -19,6 +19,7 @@ typedef struct runos_heartbeat {
 /* Private driver state. Only stop, boot status and the wake event cross executor ownership. */
 typedef struct runos_engine {
     x86_core_machine *core;
+    struct x86_nxvm_board_state *board;
     base_sync_event *wake;
     lib_atomic_i32 stop;
     lib_atomic_i32 boot_halted;

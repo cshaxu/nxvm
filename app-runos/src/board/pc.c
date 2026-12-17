@@ -1,12 +1,14 @@
 #include "pc.h"
 #include "profile.h"
-#include "x86-nxvm/board-base/machine_board_interface.h"
 
 #define RTC_HZ 32768u
 
 /* No media controllers. CMOS advertises 640 KiB conventional RAM, the
  * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
 static const x86_nxvm_board_plan_topology topology = {
+    /* Port B and PIT/speaker wiring only, without RAM parity monitoring. */
+    .planar_parity_present = LIB_TRUE,
+    .planar_parity = {.port = X86_NXVM_BOARD_PC_AT_PORT_B},
     .dma_present = LIB_TRUE,
     .dma = {
         .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
@@ -32,7 +34,7 @@ static const x86_nxvm_board_plan_topology topology = {
     }
 };
 
-lib_status runos_pc_create(x86_core_machine **out)
+lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board)
 {
     const lib_u32 hz = (lib_u32)runos_profile.time_axis.ticks_per_second;
     const x86_nxvm_board_config config = {
@@ -56,12 +58,12 @@ lib_status runos_pc_create(x86_core_machine **out)
         .a20_wrap_policy = X86_NXVM_BOARD_A20_WRAP_FIRST_TO_SECOND_MIB
     };
     x86_nxvm_board_plan *plan;
-    x86_nxvm_board_state *board;
+    *board = LIB_NULL;
     *out = LIB_NULL;
     lib_status status = x86_nxvm_board_plan_create(&config, &plan);
     if (status != LIB_STATUS_OK) return status;
     status = x86_nxvm_board_plan_set_topology(plan, &topology);
-    if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, &board);
+    if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, board);
     x86_nxvm_board_plan_destroy(plan);
     return status;
 }

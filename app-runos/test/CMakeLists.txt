@@ -55,7 +55,7 @@ if(TARGET runos)
 
     add_executable(runos-soft-check $<TARGET_OBJECTS:runos-object>)
     x86_core_select_machine(runos-soft-check x86-core-machine)
-    target_link_libraries(runos-soft-check PRIVATE x86-core-machine-api emulator-machine x86-nxvm-board-base)
+    target_link_libraries(runos-soft-check PRIVATE x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(runos-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")

@@ -6,14 +6,15 @@
 lib_i32 main(void)
 {
     x86_core_machine *machine;
-    lib_status status = runos_pc_create(&machine);
+    x86_nxvm_board_state *board;
+    lib_status status = runos_pc_create(&machine, &board);
     if (status == LIB_STATUS_UNSUPPORTED) {
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
         return 2;
     }
     if (status == LIB_STATUS_OK) {
         lib_c_printf("RunOS 0.0.0004 | WHP x64 preview | 128 MiB | Diskless console\n");
-        status = runos_session(&machine);
+        status = runos_session(&machine, board);
         if (machine) {
             const lib_status cleanup = runos_finish_machine(machine);
             if (cleanup != LIB_STATUS_OK) status = cleanup;
