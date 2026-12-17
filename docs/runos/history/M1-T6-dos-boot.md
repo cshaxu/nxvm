@@ -6,7 +6,8 @@
 | --- | --- |
 | S1 | Accepted 3a8c8c555 |
 | S2 | Accepted 1475cb59f |
-| S3 | Active |
+| S3 | Accepted 8ff98109a |
+| S4 | Active |
 
 ## Coverage ledger at entry
 
