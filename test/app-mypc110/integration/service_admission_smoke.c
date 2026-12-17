@@ -1,10 +1,10 @@
 #include "app-mypc110/product_binding_interface.h"
-#include "app-mypc110/product_context.h"
+#include "../unit/product_fixture_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
-#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_clock_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"
-#include "lib/types/file.h"
-#include "lib/types/test.h"
+#include "lib/types/file_interface.h"
+#include "lib/types/test_interface.h"
 
 static mypc110_firmware *firmware;
 static lib_bool resume_boot;
@@ -112,11 +112,10 @@ int main(int argc, char **argv)
     }
     lib_test_assert((x86_core_machine_execution_capabilities() & required) == required);
     const x86_nxvm_product_request request = {.display = "console", .memory_bytes = 20u << 20};
-    mypc110_product_context product = {0};
+    mypc110_product_context *product = test_product_initialize();
     x86_nxvm_product_machine machine = {0};
     x86_nxvm_product_information info = {0};
-    mypc110_product_cards_initialize(&product.cards);
-    binding.context = &product;
+    binding.context = product;
     releases = 0u;
     lib_test_assert(x86_nxvm_product_compose_machine(&binding, &request, &machine) ==
         LIB_STATUS_OK && releases == 0u);
@@ -124,8 +123,8 @@ int main(int argc, char **argv)
         LIB_STATUS_OK && info.host_service && info.strict_data_reload &&
         info.service_poll_ticks == MYPC110_REFRESH_SOURCE_TICKS);
     if (resume_boot) verify_resume(&machine.composition.driver);
-    lib_test_assert(mypc110_machine_close_audio(&product) == LIB_STATUS_OK);
-    lib_test_assert(mypc110_machine_release_cards(&product) == LIB_STATUS_OK);
+    lib_test_assert(mypc110_machine_close_audio(product) == LIB_STATUS_OK);
+    lib_test_assert(mypc110_machine_release_cards(product) == LIB_STATUS_OK);
     lib_test_assert(machine.composition.destroy(machine.composition.machine) ==
         LIB_STATUS_OK && releases == 1u);
     return 0;

@@ -1,14 +1,14 @@
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "../../x86-nxvm/board-base/composition/composition_fixture.h"
-#include "../../x86-nxvm/board-base/support/composition_fixture.h"
-#include "../../x86-nxvm/board-base/support/kbc_state_fixture.h"
-#include "lib/types/file.h"
+#include "../../x86-nxvm/board-base/composition/composition_fixture_interface.h"
+#include "../../x86-nxvm/board-base/support/composition_fixture_interface.h"
+#include "../../x86-nxvm/board-base/support/kbc_state_fixture_interface.h"
+#include "lib/types/file_interface.h"
 
 #include "app-nxvm/machine_config_interface.h"
 
-#include "../support/rom/session_assets.h"
+#include "../support/rom/session_assets_interface.h"
 
 static lib_i32 pcat_topology_registry_matches_profile(
     const x86_nxvm_board_pc_at_descriptor *profile)

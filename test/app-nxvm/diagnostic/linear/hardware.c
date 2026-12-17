@@ -1,5 +1,5 @@
 #include "probe.h"
-#include "lib/types/win32/clock.h"
+#include "lib/types/win32/clock_interface.h"
 #include <winhvplatform.h>
 
 /* Diagnostic link only. Tag precisely the display loan. Never replace

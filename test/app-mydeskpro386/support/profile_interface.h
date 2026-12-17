@@ -2,9 +2,9 @@
 #define TEST_MYDESKPRO386_PROFILE_H
 
 #include "app-mydeskpro386/machine_plan_interface.h"
-#include "app-mydeskpro386/machine_config.h"
+#include "app-mydeskpro386/machine_config_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 
 static inline const x86_nxvm_machine_construction *vm_test_profile_construction(
     const x86_nxvm_machine *machine)

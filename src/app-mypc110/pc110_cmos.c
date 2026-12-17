@@ -1,4 +1,4 @@
-#include "app-mypc110/pc110_cmos.h"
+#include "app-mypc110/pc110_cmos_interface.h"
 #include "lib/storage/file_interface.h"
 
 lib_status mypc110_cmos_load(const char *path, lib_u8 *image, lib_bool *present)

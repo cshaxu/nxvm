@@ -1,10 +1,10 @@
-#include "../support/d4_platform.h"
+#include "../support/d4_platform_interface.h"
 #include "app-mydeskpro386/d4_platform.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "../../x86-nxvm/board-base/composition/composition_fixture.h"
-#include "../../x86-nxvm/board-base/board_board_fixture.h"
+#include "../../x86-nxvm/board-base/composition/composition_fixture_interface.h"
+#include "../../x86-nxvm/board-base/board_board_fixture_interface.h"
 #include "d4_refresh_fixture.h"
 
 lib_i32 main(void)

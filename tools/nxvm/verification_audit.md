@@ -412,7 +412,7 @@ node tools/nxvm/verification_audit.js review build/t596/s2 docs/nxvm/etc/evidenc
 ```
 
 Use the repository root and an idle checkout. This mode actually runs
-the NXVM documentation, LF and P57 checks. Do not immediately repeat
+the NXVM documentation, LF and pinned eight-tree checks. Do not immediately repeat
 them on the same snapshot. It never starts CTest or writes a build
 tree. It expects x64-pair-unit and x86-pair-unit log, XML and receipt
 sets from the current Release trees. The XML must be digest-covered.

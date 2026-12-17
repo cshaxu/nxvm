@@ -1,4 +1,4 @@
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
@@ -6,7 +6,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
-#include "../support/rom/session_assets.h"
+#include "../support/rom/session_assets_interface.h"
 
 static lib_bool fdc_result_is_local(x86_core_machine *machine, x86_core_machine *other)
 {

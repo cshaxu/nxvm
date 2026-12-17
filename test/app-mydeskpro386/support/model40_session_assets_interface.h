@@ -6,7 +6,7 @@
 
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "app-mydeskpro386/machine_config.h"
+#include "app-mydeskpro386/machine_config_interface.h"
 #include "app-mydeskpro386/machine_plan_interface.h"
 
 static inline lib_status vm_model40_fixture_machine_create_from_assets(

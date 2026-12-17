@@ -1,17 +1,17 @@
 /* External, embedded-BIOS qualification; earlier observation modes remain
  * available for manual investigation through this same execution harness. */
 #include "app-mypc110/pc110_plan_interface.h"
-#include "app-mypc110/pc110_cmos.h"
+#include "app-mypc110/pc110_cmos_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"
 #include "app-mypc110/product_binding_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "lib/base/clock_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/retirement_observation_interface.h"
 #include "x86-core-base/machine/trace_interface.h"
 #include "x86-nxvm/chips/ct-vga/ct_vga_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 
 #define MYPC110_POST_DIAGNOSTIC_INSTRUCTIONS 8000000u
 #define MYPC110_POST_DIAGNOSTIC_C000_INSTRUCTIONS 12000000u

@@ -1,5 +1,5 @@
 #include "app-mypc110/pc110_pcic_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 static lib_bool write_register(x86_core_machine *machine, lib_u8 index, lib_u8 value)
 {

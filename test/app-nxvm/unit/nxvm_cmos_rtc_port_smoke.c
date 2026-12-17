@@ -1,5 +1,5 @@
-#include "../../x86-nxvm/machine/support/session_checks.h"
-#include "../support/profile.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../support/profile_interface.h"
 #include "x86-nxvm/board-base/pc_at_rom_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
@@ -7,10 +7,10 @@
 #include <stdio.h>
 
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "../../x86-nxvm/board-base/composition/bus_fixture.h"
-#include "../../x86-nxvm/board-base/support/cmos_fixture.h"
+#include "../../x86-nxvm/board-base/composition/bus_fixture_interface.h"
+#include "../../x86-nxvm/board-base/support/cmos_fixture_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
-#include "../support/rom/session_assets.h"
+#include "../support/rom/session_assets_interface.h"
 
 static void cmos_write(x86_core_machine *core, lib_u8 reg, lib_u8 value)
 {

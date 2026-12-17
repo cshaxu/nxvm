@@ -2,7 +2,7 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 
 static lib_i32 debug_trace_one(integration_ini_session *session)
 {

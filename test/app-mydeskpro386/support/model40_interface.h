@@ -1,7 +1,7 @@
 #ifndef TEST_MYDESKPRO386_MODEL40_H
 #define TEST_MYDESKPRO386_MODEL40_H
 
-#include "profile.h"
+#include "profile_interface.h"
 #include "app-mydeskpro386/machine_observation_interface.h"
 
 static inline lib_status vm_test_model40_d4_observe(const x86_nxvm_machine *machine,

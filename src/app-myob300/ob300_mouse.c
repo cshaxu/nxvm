@@ -1,6 +1,6 @@
 #include "app-myob300/ob300_mouse.h"
 #include "lib/base/input_interface.h"
-#include "lib/types/math.h"
+#include <math.h>
 
 /* OEM arm geometry. The host plane uses four working units per panel
  * pixel. These bounds include the travel needed by all sensitivity profiles.
@@ -105,7 +105,7 @@ lib_bool myob300_mouse_receive(myob300_mouse *mouse, lib_i32 dx, lib_i32 dy, lib
     /* Invert the small-angle projection. Extension counts run backwards. */
     const lib_i32 x = MYOB300_MOUSE_REST_RADIUS + mouse->arm_x * MYOB300_MOUSE_UNITS_PER_PIXEL;
     const lib_i32 y = mouse->arm_y * MYOB300_MOUSE_UNITS_PER_PIXEL;
-    const lib_i32 radius = (lib_i32)(lib_c_sqrt(x * x + y * y) + 0.5);
+    const lib_i32 radius = (lib_i32)(sqrt(x * x + y * y) + 0.5);
     const lib_i32 angle = (MYOB300_MOUSE_ANGLE_SCALE * y +
         (y < 0 ? -radius / 2 : radius / 2)) / radius;
     const lib_i32 radial = MYOB300_MOUSE_REST_RADIUS - radius - mouse->x;

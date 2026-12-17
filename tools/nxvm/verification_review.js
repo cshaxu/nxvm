@@ -89,7 +89,13 @@ module.exports = function review(dir, evidence, readStep) {
         report.release = releases(git, evidence, report.head, report.units);
         const frozen = ['lib', 'emulator', 'x86-debug', 'x86-ibmpc'];
         const paths = pkg => ['src/' + pkg, 'test/' + pkg];
-        git('diff', '--exit-code', '0a3df3fc1', '--', ...frozen.flatMap(paths));
+        const baseline = require('./shared_baseline.json');
+        for (const dir of frozen.flatMap(paths)) {
+            const tree = baseline.trees[dir];
+            if (!tree || git('rev-parse', 'HEAD:' + dir).trim() !== tree)
+                throw new Error('Unexpected shared tree: ' + dir);
+        }
+        git('diff', '--exit-code', 'HEAD', '--', ...frozen.flatMap(paths));
         for (const pkg of [...frozen, 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm']) {
             for (const directory of paths(pkg)) {
                 const result = verify(sources(directory), name => fs.readFileSync(path.join(root, directory, name)));

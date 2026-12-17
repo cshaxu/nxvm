@@ -1,7 +1,7 @@
 #include "x86-nxvm/machine/preparation_interface.h"
 #include "app-mydeskpro386/machine_plan_interface.h"
 #include "app-mydeskpro386/machine_construction_interface.h"
-#include "app-mydeskpro386/machine_config.h"
+#include "app-mydeskpro386/machine_config_interface.h"
 #include "app-mydeskpro386/machine_observation_interface.h"
 
 typedef struct mydeskpro386_machine_plan {

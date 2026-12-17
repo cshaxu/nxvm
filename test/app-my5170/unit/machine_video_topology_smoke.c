@@ -1,12 +1,12 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "../../x86-nxvm/board-base/composition/bus_fixture.h"
-#include "../../x86-nxvm/support/video_topology_fixture.h"
-#include "../../x86-nxvm/board-base/support/video_topology_fixture.h"
-#include "../support/session_assets.h"
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/board-base/composition/bus_fixture_interface.h"
+#include "../../x86-nxvm/support/video_topology_fixture_interface.h"
+#include "../../x86-nxvm/board-base/support/video_topology_fixture_interface.h"
+#include "../support/session_assets_interface.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 
 lib_i32 main(void)
 {

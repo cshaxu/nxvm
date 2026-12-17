@@ -1,7 +1,7 @@
 #ifndef TEST_APP_NXVM_ROM_SESSION_ASSETS_H
 #define TEST_APP_NXVM_ROM_SESSION_ASSETS_H
 
-#include "../profile.h"
+#include "../profile_interface.h"
 #include "x86-nxvm/board-base/pc_at_rom_interface.h"
 
 static inline void vm_test_default_pc_at_assets(x86_nxvm_machine_assets *assets,

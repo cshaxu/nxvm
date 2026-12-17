@@ -1,13 +1,13 @@
 #include "emulator/machine/machine_interface.h"
-#include "../../../x86-nxvm/machine/support/session_checks.h"
+#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../../x86-nxvm/board-base/support/controller_fixture.h"
+#include "../../../x86-nxvm/board-base/support/controller_fixture_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 
 #define VM_HDC_HDD_BOOT_ADDRESS 0x00007c00u
 #define VM_HDC_HDD_BOOT_BYTES 512u

@@ -1,13 +1,13 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "../../x86-nxvm/board-base/support/composition_fixture.h"
-#include "../../x86-nxvm/board-base/support/kbc_state_fixture.h"
+#include "../../x86-nxvm/board-base/support/composition_fixture_interface.h"
+#include "../../x86-nxvm/board-base/support/kbc_state_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "app-my5170/machine_config_interface.h"
-#include "../support/session_assets.h"
+#include "../support/session_assets_interface.h"
 
 static lib_i32 vm_model_339_clock_contract_is_selected(void)
 {

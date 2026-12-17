@@ -1,10 +1,10 @@
+#include "lib/audio/pcm/stream_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"
 #include "app-mypc110/product_binding_interface.h"
-#include "app-mypc110/product_context.h"
+#include "../unit/product_fixture_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
-#include "app-mypc110/pc110_audio.h"
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/base/sync_interface.h"
 #include "x86-debug/product/protocol_interface.h"
@@ -320,28 +320,6 @@ static void uart_guest_loopback(emulator_machine *machine,
     emulator_machine_set_state_sink(machine, card_state, event);
 }
 
-static void audio_native_delivery(void)
-{
-    mypc110_es488 device = {0};
-    mypc110_audio audio;
-    mypc110_opl2 opl2 = {0};
-    lib_audio_pcm_progress progress = {0};
-    device.samples[0] = 0x40u;
-    device.sample_periods[0] = 3300u;
-    device.sample_count = 1u;
-    lib_test_assert(mypc110_audio_open(&audio, &device, &opl2) == LIB_STATUS_OK);
-    if (audio.stream != LIB_NULL) {
-        lib_test_assert(mypc110_audio_pump(&audio, 3300u) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_flush(audio.stream) == LIB_STATUS_OK);
-        lib_test_assert(lib_audio_pcm_stream_progress(audio.stream, &progress) == LIB_STATUS_OK);
-        lib_test_assert(progress.accepted_frames == 4u && progress.submitted_frames == 4u);
-        lib_c_printf("PC110:AUDIO-NATIVE-SUBMISSION:OK\n");
-    } else {
-        lib_c_printf("PC110:AUDIO-NATIVE-SUBMISSION:UNAVAILABLE\n");
-    }
-    lib_test_assert(mypc110_audio_close(&audio) == LIB_STATUS_OK);
-}
-
 int main(void)
 {
     lib_u8 document[] = "[machine]\n"
@@ -354,21 +332,20 @@ int main(void)
     x86_nxvm_product_machine machine = {0};
     x86_nxvm_product_information information = {0};
     x86_nxvm_product_machine_binding binding = vm_app_machine;
-    mypc110_product_context product = {0};
+    mypc110_product_context *product = test_product_initialize();
     static const lib_u8 zeroes[4096u];
     lib_storage_file_writer *writer = LIB_NULL;
     lib_storage_medium *second = LIB_NULL;
     int failed = 0;
 
-    audio_native_delivery();
+    test_audio_native_delivery();
     lib_test_assert(lib_storage_file_writer_open("pc110-dstn-direct.img",
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     for (lib_size i = 0u; i < 984u; ++i)
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
 
-    mypc110_product_cards_initialize(&product.cards);
-    binding.context = &product;
+    binding.context = product;
 
     /* This integration owns no executable-adjacent user state. The process
      * Product integration tests exercise the actual file-backed binding. */
@@ -438,19 +415,19 @@ int main(void)
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
             "pccard insert a overlay \"pc110 card common.img\" \"pc110 card attribute.img\"", &result);
-        lib_test_assert(product.cards.slot[0].pending_common != LIB_NULL);
+        lib_test_assert(test_card_pending(0u) != LIB_NULL);
         {
-            lib_storage_medium *pending = product.cards.slot[0].pending_common;
+            const void *pending = test_card_pending(0u);
             provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
                 "pccard insert a overlay old.img|old.attr", &result);
             lib_test_assert(lib_text_find_substring(result.text, "Usage:") != LIB_NULL &&
-                product.cards.slot[0].pending_common == pending);
+                test_card_pending(0u) == pending);
         }
 
         lib_test_assert(emulator_machine_reset(executor));
         lib_test_assert(base_sync_event_wait(paused, 30000u) == BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_PAUSED);
-        lib_test_assert(product.cards.slot[0].active_common != LIB_NULL);
+        lib_test_assert(test_card_active(0u));
         lib_test_assert(emulator_machine_debug_acquire(executor, &lease) == LIB_STATUS_OK);
         audio_guest_transfer(executor, &lease, paused, LIB_FALSE);
         audio_guest_transfer(executor, &lease, paused, LIB_TRUE);
@@ -475,25 +452,25 @@ int main(void)
         }
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_PAUSED, "pccard eject a", &result);
-        lib_test_assert(product.cards.slot[0].pending_common == LIB_NULL);
+        lib_test_assert(test_card_pending(0u) == LIB_NULL);
         lib_test_assert(emulator_machine_stop(executor));
         lib_test_assert(base_sync_event_wait(paused, 30000u) == BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_STOPPED);
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
             "pccard insert b readonly missing-card.img \"pc110 card attribute.img\"", &result);
-        lib_test_assert(product.cards.slot[1].pending_common == LIB_NULL);
-        lib_test_assert(product.cards.slot[0].active_common != LIB_NULL);
+        lib_test_assert(test_card_pending(1u) == LIB_NULL);
+        lib_test_assert(test_card_active(0u));
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
             "pccard insert b direct pc110-card-direct.img \"pc110 card attribute.img\"", &result);
-        lib_test_assert(product.cards.slot[1].pending_common != LIB_NULL);
+        lib_test_assert(test_card_pending(1u) != LIB_NULL);
         {
-            lib_storage_medium *pending = product.cards.slot[1].pending_common;
+            const void *pending = test_card_pending(1u);
             provider.submit_line(provider.context,
                 EMULATOR_SESSION_MACHINE_STOPPED,
                 "pccard insert b overlay \"pc110 card common.img\" missing-attribute.img", &result);
-            lib_test_assert(product.cards.slot[1].pending_common == pending);
+            lib_test_assert(test_card_pending(1u) == pending);
         }
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
@@ -506,8 +483,8 @@ int main(void)
         lib_test_assert(emulator_machine_reset(executor));
         lib_test_assert(base_sync_event_wait(paused, 30000u) == BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_PAUSED);
-        lib_test_assert(product.cards.slot[0].active_common == LIB_NULL);
-        lib_test_assert(product.cards.slot[1].active_common != LIB_NULL);
+        lib_test_assert(!test_card_active(0u));
+        lib_test_assert(test_card_active(1u));
         lib_test_assert(emulator_machine_debug_acquire(executor, &lease) == LIB_STATUS_OK);
         card_register(executor, &lease, 0x50u, 0xc0u);
         card_register(executor, &lease, 0x51u, 0u);
@@ -521,7 +498,7 @@ int main(void)
         lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
         x86_ibmpc_product_command_dispose(&command);
         lib_test_assert(machine.composition.bind(machine.composition.machine, LIB_NULL) == LIB_STATUS_OK);
-        lib_test_assert(mypc110_machine_release_cards(&product) == LIB_STATUS_OK);
+        lib_test_assert(mypc110_machine_release_cards(product) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
         base_sync_event_destroy(paused);
         lib_test_assert(lib_storage_medium_open("pc110 card attribute.img",
@@ -536,8 +513,8 @@ int main(void)
         lib_test_assert(lib_c_remove("pc110 card attribute.img") == 0);
         lib_test_assert(lib_c_remove("pc110-card-direct.img") == 0);
     }
-    lib_test_assert(mypc110_machine_release_cards(&product) == LIB_STATUS_OK);
-    lib_test_assert(mypc110_product_cards_close_pending(&product.cards) == LIB_STATUS_OK);
+    lib_test_assert(mypc110_machine_release_cards(product) == LIB_STATUS_OK);
+    test_close_pending();
     if (machine.composition.destroy(machine.composition.machine) != LIB_STATUS_OK)
         failed = 3;
     lib_test_assert(lib_storage_medium_open("pc110-dstn-direct.img",

@@ -1,7 +1,7 @@
-#include "../../../x86-nxvm/machine/support/session_checks.h"
-#include "../../support/profile.h"
+#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../../support/profile_interface.h"
 #include "app-nxvm/product_binding_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"

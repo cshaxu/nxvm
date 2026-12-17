@@ -1,11 +1,11 @@
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../x86-nxvm/board-base/support/controller_fixture.h"
+#include "../../x86-nxvm/board-base/support/controller_fixture_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "x86-nxvm/machine/media/hdd_interface.h"
-#include "../support/model40_session_assets.h"
+#include "../support/model40_session_assets_interface.h"
 
 #define MODEL40_HDC_BYTES (925u * 5u * 17u * 512u)
 

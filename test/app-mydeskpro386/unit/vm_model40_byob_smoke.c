@@ -1,14 +1,14 @@
 #include "app-mydeskpro386/machine_observation_interface.h"
-#include "../support/profile.h"
+#include "../support/profile_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../x86-nxvm/board-base/support/composition_fixture.h"
+#include "../../x86-nxvm/board-base/support/composition_fixture_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks.h"
-#include "app-mydeskpro386/machine_config.h"
-#include "../support/model40_session_assets.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "app-mydeskpro386/machine_config_interface.h"
+#include "../support/model40_session_assets_interface.h"
 
 static lib_bool refresh_count_matches(x86_core_machine *machine, lib_u16 expected)
 {

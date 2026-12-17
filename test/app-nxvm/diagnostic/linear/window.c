@@ -1,7 +1,7 @@
 #include "probe.h"
 #include "emulator/machine/machine_interface.h"
 #include "lib/kvm-window/window_interface.h"
-#include "lib/types/win32/clock.h"
+#include "lib/types/win32/clock_interface.h"
 
 typedef struct session {
     linear_surface *surface;

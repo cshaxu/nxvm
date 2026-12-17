@@ -1,6 +1,6 @@
 #include "app-mypc110/product_binding_interface.h"
 #include "app-mypc110/product_context.h"
-#include "app-mypc110/pc110_cmos.h"
+#include "app-mypc110/pc110_cmos_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "x86-nxvm/product/startup_interface.h"
 

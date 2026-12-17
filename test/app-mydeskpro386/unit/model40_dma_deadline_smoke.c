@@ -1,5 +1,5 @@
-#include "app-mydeskpro386/machine_config.h"
-#include "../../x86-nxvm/machine/support/dma_deadline_fixture.h"
+#include "app-mydeskpro386/machine_config_interface.h"
+#include "../../x86-nxvm/machine/support/dma_deadline_fixture_interface.h"
 
 static lib_i32 configure(x86_nxvm_board_config *out_configuration)
 {

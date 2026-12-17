@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <tlhelp32.h>
 #include <psapi.h>
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include <wchar.h>
 
 #include "lib/types/types_interface.h"

@@ -1,5 +1,5 @@
 #include "app-mypc110/pc110_es488.h"
-#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_clock_interface.h"
 
 /* L1 default address; the real machine's software configures the audio base. */
 #define MYPC110_ES488_RESET_PORT 0x0226u

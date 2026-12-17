@@ -1,5 +1,5 @@
 #include "app-mypc110/pc110_uart.h"
-#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_clock_interface.h"
 
 #define MYPC110_UART_BASE 0x03f8u
 #define MYPC110_UART_INPUT_CLOCK_HZ 1843200u

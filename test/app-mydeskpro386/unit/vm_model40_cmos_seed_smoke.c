@@ -1,12 +1,12 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "../../x86-nxvm/board-base/composition/composition_fixture.h"
+#include "../../x86-nxvm/board-base/composition/composition_fixture_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks.h"
-#include "../support/model40_session_assets.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../support/model40_session_assets_interface.h"
 
 static lib_u8 vm_model40_cmos_read(x86_nxvm_machine *session,
     lib_u8 index)

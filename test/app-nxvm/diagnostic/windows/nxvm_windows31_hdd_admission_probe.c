@@ -1,8 +1,8 @@
 #include "x86-nxvm/machine/media/media_interface.h"
-#include "../../../x86-nxvm/machine/support/session_checks.h"
-#include "../../support/profile.h"
+#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../../support/profile_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../../x86-nxvm/board-base/support/controller_fixture.h"
+#include "../../../x86-nxvm/board-base/support/controller_fixture_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
@@ -10,7 +10,7 @@
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 
 #define VM_WINDOWS31_HDD_ADMISSION_PROBE_FDD_BYTES (1440u * 1024u)
 #define VM_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET 500000u

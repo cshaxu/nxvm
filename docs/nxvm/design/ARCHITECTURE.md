@@ -329,7 +329,7 @@ from an unimplemented hook. Never maintain a shadow interpreter.
 ### Execution policy and growth boundaries
 
 Use the [four-component review](../etc/evidence/t595-s6.md) for the
-current implementation. Preserve the P57 baseline 0a3df3fc1 for both
+current implementation. Preserve the [T600 S21 baseline](../../../tools/nxvm/shared_baseline.json) for both
 src and test under lib, emulator, x86-debug and x86-ibmpc, including
 build inputs and manifests. Neither copying these mechanisms nor
 redirecting generated code is an extension point. If a public seam

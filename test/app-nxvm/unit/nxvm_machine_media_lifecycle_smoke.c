@@ -1,11 +1,11 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "lib/storage/file_interface.h"
 
-#include "../../x86-nxvm/machine/support/emulator_machine_fixture.h"
-#include "../support/rom/session_assets.h"
+#include "../../x86-nxvm/machine/support/emulator_machine_fixture_interface.h"
+#include "../support/rom/session_assets_interface.h"
 
 static lib_i32 vm_machine_media_create_floppy(const char *path)
 {

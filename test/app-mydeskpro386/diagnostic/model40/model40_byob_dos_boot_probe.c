@@ -1,7 +1,7 @@
-#include "test/x86-nxvm/machine/support/guest_input.h"
+#include "test/x86-nxvm/machine/support/guest_input_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../support/model40.h"
-#include "test/x86-nxvm/board-base/support/boot_fixture.h"
+#include "../../support/model40_interface.h"
+#include "test/x86-nxvm/board-base/support/boot_fixture_interface.h"
 #include "lib/types/types_interface.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -13,12 +13,12 @@
 #endif
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "test/x86-nxvm/board-base/composition/composition_fixture.h"
+#include "test/x86-nxvm/board-base/composition/composition_fixture_interface.h"
 #include "x86-core-base/machine/retirement_observation_interface.h"
 #include "x86-core-base/machine/trace_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "test/x86-nxvm/machine/support/session_checks.h"
+#include "test/x86-nxvm/machine/support/session_checks_interface.h"
 
 #define VM_BYOB_BOOT_WALL_LIMIT_MILLISECONDS 300000u
 #define VM_BYOB_BOOT_NO_PROGRESS_LIMIT_MILLISECONDS 15000u

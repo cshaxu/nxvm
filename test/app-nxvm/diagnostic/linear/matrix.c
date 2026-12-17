@@ -1,5 +1,5 @@
 #include "probe.h"
-#include "lib/types/win32/clock.h"
+#include "lib/types/win32/clock_interface.h"
 
 enum pattern { IDLE, CURSOR, SCROLL, DRAG, PARTIAL, REDRAW };
 

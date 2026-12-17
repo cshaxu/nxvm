@@ -2,7 +2,7 @@
 #include "app-myob300/ob300_card_identity.h"
 #include "app-myob300/ob300_machine_interface.h"
 #include "lib/storage/file_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-nxvm/product/startup_interface.h"
 
 #define MYOB300_SYSTEM_CARD_PATH "../../../nxvm-assets/media-nxvm/ob300/system10-aba-common.bin"

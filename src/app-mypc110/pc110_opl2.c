@@ -1,5 +1,5 @@
 #include "app-mypc110/pc110_opl2.h"
-#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_clock_interface.h"
 
 /* L2 nominal OPL2 timer quanta: 80 us and 320 us, as in 86Box. */
 static lib_u64 mypc110_opl2_period(const mypc110_opl2 *device, lib_u8 timer)

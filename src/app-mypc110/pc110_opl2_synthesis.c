@@ -1,6 +1,6 @@
 #include "app-mypc110/pc110_opl2.h"
-#include "app-mypc110/pc110_clock.h"
-#include "lib/types/math.h"
+#include "app-mypc110/pc110_clock_interface.h"
+#include <math.h>
 
 /* L1 continuous approximation: not the chip's quantized envelope/phase ROMs.
  * Register layout and two-operator routing follow Yamaha LSI-2138123. */
@@ -89,7 +89,7 @@ static double mypc110_opl2_operator(mypc110_opl2 *device, lib_u8 channel,
     double step = frequency * multiples[properties & 15u] / MYPC110_AUDIO_SAMPLE_RATE;
     while (step >= 1.0) step -= 1.0;
     device->phase[channel][op] += (lib_u32)(step * 4294967296.0);
-    wave = lib_c_sin((double)device->phase[channel][op] *
+    wave = sin((double)device->phase[channel][op] *
         (6.283185307179586 / 4294967296.0) + modulation);
     if ((device->registers[1u] & 0x20u) != 0u) {
         switch (slot[0xe0u] & 3u) {

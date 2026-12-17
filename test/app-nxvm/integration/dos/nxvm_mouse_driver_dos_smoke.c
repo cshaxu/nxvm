@@ -1,6 +1,6 @@
 #include "x86-nxvm/machine/media/media_interface.h"
-#include "../../../x86-nxvm/machine/support/session_checks.h"
-#include "../../../x86-nxvm/machine/support/guest_input.h"
+#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../../../x86-nxvm/machine/support/guest_input_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <ctype.h>
@@ -9,7 +9,7 @@
 #include <windows.h>
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 
 #define VM_MOUSE_DOS_BOOT_BUDGET 6000000u
 #define VM_MOUSE_DOS_RUN_BUDGET 400000u

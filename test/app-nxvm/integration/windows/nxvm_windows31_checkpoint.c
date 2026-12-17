@@ -1,5 +1,5 @@
-#include "../../../x86-nxvm/machine/support/session_checks.h"
-#include "../../../x86-nxvm/machine/support/guest_input.h"
+#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../../../x86-nxvm/machine/support/guest_input_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
@@ -8,8 +8,8 @@
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/machine/support/nxvm_presentation_capture_interface.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 
 #define VM_WINDOWS31_CHECKPOINT_TEXT_CELLS (80u * 25u)
 #define VM_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS 60000u

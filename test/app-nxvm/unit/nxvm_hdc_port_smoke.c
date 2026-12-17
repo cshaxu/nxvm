@@ -1,12 +1,12 @@
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "../../x86-nxvm/board-base/support/controller_fixture.h"
+#include "../../x86-nxvm/board-base/support/controller_fixture_interface.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "app-nxvm/machine_config_interface.h"
-#include "../support/rom/session_assets.h"
+#include "../support/rom/session_assets_interface.h"
 
 #define HDC_DATA_PORT 0x01f0u
 #define HDC_ERROR_PORT 0x01f1u

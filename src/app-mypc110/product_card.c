@@ -1,5 +1,5 @@
 #include "app-mypc110/product_card.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 void mypc110_product_cards_initialize(mypc110_product_cards *cards)
 {

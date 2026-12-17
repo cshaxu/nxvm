@@ -1,11 +1,11 @@
 #include "x86-nxvm/machine/media/media_interface.h"
-#include "../../../x86-nxvm/machine/support/session_checks.h"
+#include "../../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 
 #define VM_CGA254_BOOT_BUDGET 500000u
 

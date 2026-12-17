@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
-#include "test/setup/console_process.h"
+#include "test/setup/console_process_interface.h"
 
 lib_i32 main(lib_i32 argc, char **argv)
 {

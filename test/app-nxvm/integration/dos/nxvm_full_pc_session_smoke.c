@@ -2,7 +2,7 @@
 #include <stdio.h>
 
 #include "x86-core-base/machine/machine_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 
 lib_i32 main(lib_i32 argc, char **argv)
 {

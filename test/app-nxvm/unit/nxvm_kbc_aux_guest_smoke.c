@@ -1,12 +1,12 @@
-#include "../../x86-nxvm/machine/support/session_checks.h"
-#include "../../x86-nxvm/machine/support/guest_input.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../../x86-nxvm/machine/support/guest_input_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/entry_plan_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "../support/rom/session_assets.h"
+#include "../support/rom/session_assets_interface.h"
 
 #define VM_KBC_AUX_BOOT_BUDGET 500000u
 #define VM_KBC_AUX_COUNT_ADDRESS 0x0500u

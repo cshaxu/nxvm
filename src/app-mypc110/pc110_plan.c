@@ -1,6 +1,7 @@
+#include "app-mypc110/product_context.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "x86-nxvm/machine/preparation_interface.h"
-#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_clock_interface.h"
 #include "app-mypc110/pc110_audio.h"
 
 #include "app-mypc110/pc110_config_interface.h"

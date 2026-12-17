@@ -2,8 +2,8 @@
 #define NXVM_LINEAR_PROBE_H
 
 #include "surface.h"
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 
 x86_core_machine_executor_config probe_config(void);
 void probe_collect(linear_surface *surface, lib_bool mapped);

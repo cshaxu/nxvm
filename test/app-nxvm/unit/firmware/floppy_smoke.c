@@ -1,10 +1,10 @@
-#include "../../support/profile.h"
+#include "../../support/profile_interface.h"
 #include "app-nxvm/product_binding_interface.h"
 /* Repository guest firmware and synthetic media only; no external asset files. */
 #include "x86-nxvm/machine/input_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct disk {
     lib_u8 bytes[80u * 2u * 18u * 512u];

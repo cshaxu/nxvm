@@ -1,5 +1,5 @@
-#include "../support/rom/session_assets.h"
-#include "../../x86-nxvm/machine/support/session_cases.h"
+#include "../support/rom/session_assets_interface.h"
+#include "../../x86-nxvm/machine/support/session_cases_interface.h"
 
 lib_i32 main(void)
 {

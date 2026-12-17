@@ -1,15 +1,15 @@
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../support/model40.h"
+#include "../../support/model40_interface.h"
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
-#include "test/x86-nxvm/board-base/composition/composition_fixture.h"
-#include "test/x86-nxvm/board-base/support/cmos_fixture.h"
+#include "test/x86-nxvm/board-base/composition/composition_fixture_interface.h"
+#include "test/x86-nxvm/board-base/support/cmos_fixture_interface.h"
 #include "x86-core-base/machine/retirement_observation_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
-#include "test/x86-nxvm/machine/support/session_checks.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "test/x86-nxvm/machine/support/session_checks_interface.h"
 
 #define MODEL40_CAPTURE_FORM_LIMIT 128u
 /* DeskPro firmware performs a complete multi-pass RAM verification before its

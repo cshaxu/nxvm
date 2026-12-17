@@ -1,5 +1,5 @@
-#include "app-mypc110/pc110_cmos.h"
-#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_cmos_interface.h"
+#include "app-mypc110/pc110_clock_interface.h"
 #include "x86-nxvm/product/factory_interface.h"
 
 const x86_nxvm_product_execution x86_nxvm_product_execution_request = {

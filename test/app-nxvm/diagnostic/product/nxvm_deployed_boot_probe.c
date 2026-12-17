@@ -3,7 +3,7 @@
 #include "lib/types/types_interface.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "test/setup/console_process.h"
+#include "test/setup/console_process_interface.h"
 
 typedef struct boot_window {
     DWORD process;

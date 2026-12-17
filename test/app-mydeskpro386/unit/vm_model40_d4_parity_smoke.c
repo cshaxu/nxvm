@@ -1,12 +1,12 @@
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../support/model40.h"
+#include "../support/model40_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-core-base/machine/memory_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "../../x86-nxvm/machine/support/session_checks.h"
-#include "../support/model40_session_assets.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
+#include "../support/model40_session_assets_interface.h"
 
 static x86_core_machine_memory_parity_config registered_parity;
 static void *registered_owner;

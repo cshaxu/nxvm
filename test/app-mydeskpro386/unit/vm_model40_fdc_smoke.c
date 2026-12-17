@@ -1,15 +1,15 @@
 #include "app-mydeskpro386/machine_observation_interface.h"
-#include "../support/profile.h"
+#include "../support/profile_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../support/model40.h"
-#include "../../x86-nxvm/board-base/support/controller_fixture.h"
-#include "../../x86-nxvm/board-base/support/composition_fixture.h"
+#include "../support/model40_interface.h"
+#include "../../x86-nxvm/board-base/support/controller_fixture_interface.h"
+#include "../../x86-nxvm/board-base/support/composition_fixture_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "../../x86-nxvm/machine/support/session_checks.h"
+#include "../../x86-nxvm/machine/support/session_checks_interface.h"
 #include "x86-nxvm/machine/media/fdd_interface.h"
-#include "../support/model40_session_assets.h"
+#include "../support/model40_session_assets_interface.h"
 
 #define MODEL40_FDC_BYTES (80u * 2u * 15u * 512u)
 static lib_i32 floppy_channel_matrix(void)

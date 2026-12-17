@@ -1,5 +1,5 @@
 #include "app-mypc110/pc110_audio.h"
-#include "app-mypc110/pc110_clock.h"
+#include "app-mypc110/pc110_clock_interface.h"
 
 static void mypc110_audio_step(mypc110_audio *audio)
 {
