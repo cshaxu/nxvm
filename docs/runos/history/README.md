@@ -35,3 +35,5 @@ four pairs. Each M1 proposal references both original contracts. M2 and M3
 remain roadmap-only. Checked the firmware handoff, pre-NT comparison,
 distinct Windows installation paths and deferred host devices. The
 documentation scope does not change or requalify the T5 executable.
+
+[M1 T6](M1-T6-dos-boot.md) — Writable fixed VHD boot accepted. Direct and Overlay, DOS marker, native controls and Windows read-only mount verified.

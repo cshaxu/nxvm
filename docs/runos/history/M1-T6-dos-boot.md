@@ -7,7 +7,7 @@
 | S1 | Accepted 3a8c8c555 |
 | S2 | Accepted 1475cb59f |
 | S3 | Accepted 8ff98109a |
-| S4 | Active |
+| S4 | Accepted ca10773a1 after Shared and receiver delivery |
 
 ## Coverage ledger at entry
 
@@ -16,7 +16,7 @@
 | S1 storage | Generated fixed and damaged images, conflicting opens | First/last/past, size overflow, footer, exclusive lease, close, launch and config | S1 below |
 | S2 Board | Disposable image and ATA task file | CHS, CMOS, LBA28, IDENTIFY, IRQ, BIOS size, reset mid-transfer | S2 below. Between sectors passed S3 |
 | S3 machine | Local DOS clone, guest commands and failure injection | Original MBR, prompt, errors, flush and reset while leased | S3 below |
-| S4 product | Same disposable boot clone and offline Windows mount | Marker across reboot and relaunch, bounds and intact footer, timing and quality | Native attach pending |
+| S4 product | Same disposable boot clone and offline Windows mount | Marker across reboot and relaunch, bounds and intact footer, timing and quality | Verified in S4 final evidence |
 
 ## S1 — Lease and payload
 
@@ -67,14 +67,14 @@ selection and disk out of Git. Deployed preview reported Booting from Hard
 Disk, accepted Enter twice via KVM, printed version 5.00 and C>. Quit
 released the clone. All bytes, including original MBR and footer, matched.
 
-## S4 — Persistence qualification in progress
+## S4 — Persistence qualification
 
 Preview 0.1.0006 x64 WHP SHA-256
 ea9abca6c04c0d2dbd2471f8bf233c8830aed7f117faccda8fb18064ce002223.
 Same imports. [Manual checks](../../../app-runos/README.md). The private
 DOS 5.00 clone remains selectable without a command line.
 
-### T6 review against b2221f203
+### Interim review against b2221f203
 
 1. Input validation is limited to INI syntax, lease and format, controller
    bounds, keyboard repertoire and real fallible calls. The pre-open checks
@@ -487,3 +487,18 @@ published binaries and do not establish a change in failure frequency.
 | assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | cf3fffe29fe69aacbf21611034416bc66d2ed79aaa7c42e5279ed1bf28912549 |
 | assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | c6e005e4cfe2c82d6c7d3d12ede2382fe81764cb6c0d7685e9704538e2e102a8 |
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 44d4f2a59bbbc66a463194b3043979c53d14874814cb223e29de9e0c86a220c1 |
+
+## Acceptance
+
+M1 T6 S4 and T6 closed. Reviewed against the delivered tree and verified
+each fast-forward against origin/master. P1 Shared 6c28c469e supplies the
+VGA and ownership checks. Receiver builds use those shared sources.
+P2 NXVM 457730332, P3 MyNES f4120e379 and P4 MyRaidenII e9afac8e5
+publish 15, 2 and 2 binaries. P5 runos ca10773a1 publishes the separate
+manual preview, App changes and evidence. P6 records acceptance only.
+
+The offline attach and authority check blockers recorded earlier are
+resolved. Retain the MyPC110 timing observation. Transfer interactive
+DOS and busy polling to [the queued DOS task](../proposals/m1-dos-interaction.md).
+The Windows 2000 HAL halt remains an [installation investigation](../proposals/m1-install.md).
+No NT acceptance, next admission or frozen component import in this delivery.

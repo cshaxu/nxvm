@@ -1,6 +1,14 @@
 # RunOS status
 
-## Active packet
+No active packet. M1 remains open. Pause for the approved main worktree
+handoff. [Interactive DOS](../proposals/m1-dos-interaction.md) remains
+queued, next new identifier M1 T7 S1 P1. No admission here.
+
+| Task | Accepted result |
+| --- | --- |
+| T6 | [Writable DOS boot](../history/M1-T6-dos-boot.md) through S4 P5 ca10773a1. Preview [runos.exe](../../../assets/runos/runos.exe). |
+
+## Reviewed packet
 
 | Field | Required record |
 | --- | --- |
