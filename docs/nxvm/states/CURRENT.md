@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S18 active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 paused after S18. No S is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,7 +54,7 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S18 active. No concurrent product admissions. |
+| Identifier Mode | M5 T600 S18 closed through P5. Pause before S19 for owner review. |
 | Admission And Approval | Owner authorized the second batch on 2026-12-16. Complete S15–S18 in order and pause before S19. |
 | Objective | Reconcile neutral execution helpers and build the provider index once per route batch. Preserve invalid-input and rollback behavior. |
 | Non-goals | No frozen src/test changes for lib, emulator, x86-debug or x86-ibmpc. No UX, timing, media, third-party or ABI changes. |
