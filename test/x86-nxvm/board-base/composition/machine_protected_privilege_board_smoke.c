@@ -1,10 +1,10 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "lib/types/types_interface.h"
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
-#include "../board_board_fixture.h"
+#include "../board_board_fixture_interface.h"
 
 #define GDT_PTR 0x0100u
 #define IDT_PTR 0x0110u

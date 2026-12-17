@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: unsupported Group-2 forms are CPU-owned. */

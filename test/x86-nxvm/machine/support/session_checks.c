@@ -1,4 +1,4 @@
-#include "session_checks.h"
+#include "session_checks_interface.h"
 #include "media.h"
 #include "x86-nxvm/machine/media/media_interface.h"
 #include "x86-nxvm/machine/display.h"

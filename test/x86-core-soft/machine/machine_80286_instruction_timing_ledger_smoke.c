@@ -2,7 +2,7 @@
 #include "lib/types/types_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-soft/machine/machine.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"

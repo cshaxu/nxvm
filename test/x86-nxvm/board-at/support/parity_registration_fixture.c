@@ -1,4 +1,4 @@
-#include "parity_registration_fixture.h"
+#include "parity_registration_fixture_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 
 static lib_bool reject_ports;

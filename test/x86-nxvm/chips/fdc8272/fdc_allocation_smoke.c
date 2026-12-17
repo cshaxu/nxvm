@@ -1,5 +1,5 @@
 #include "fixture.h"
-#include "../support/allocation.h"
+#include "../support/allocation_interface.h"
 
 /* Owner-local failure injection, no allocator seam in the product contract. */
 #define lib_allocate_zero chip_test_allocate

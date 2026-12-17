@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_i32 debug_state_same(const t_cpu *before, const t_cpu *after)
 {

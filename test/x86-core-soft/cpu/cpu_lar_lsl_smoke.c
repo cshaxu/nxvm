@@ -1,5 +1,5 @@
 #include "support/cpu_descriptor_query_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_i32 lar_lsl_run_case(x86_core_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u16 selector, lib_u32 eax,

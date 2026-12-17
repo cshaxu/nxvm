@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "emulator/session/presentation_plan.h"
 
 int main(void)

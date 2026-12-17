@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/chips/rtc146818/rtc146818_interface.h"
 
 typedef struct output_probe {

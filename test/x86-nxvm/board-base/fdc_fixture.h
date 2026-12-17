@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #ifndef TEST_X86_NXVM_EMULATOR_FDC_FIXTURE_H
 #define TEST_X86_NXVM_EMULATOR_FDC_FIXTURE_H
 #include "x86-nxvm/board-base/fdc.h"

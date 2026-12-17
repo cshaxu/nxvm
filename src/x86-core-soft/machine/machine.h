@@ -5,7 +5,7 @@
 #include "x86-core-soft/cpu/cpu_interface.h"
 #include "x86-core-soft/fpu/fpu_interface.h"
 
-#include "x86-core-base/machine/runtime.h"
+#include "x86-core-base/machine/runtime_interface.h"
 
 lib_bool x86_core_machine_retirement_time_is_qualified(const x86_core_machine *machine);
 void x86_core_machine_retirement_observation_capture_instruction(x86_core_machine *machine,

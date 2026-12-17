@@ -1,5 +1,5 @@
 #include "support/cpu_protected_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* Segment access rules and atomicity live with CPU cached descriptors. */
 static lib_bool pda_same(const t_cpu *before, const t_cpu *after,

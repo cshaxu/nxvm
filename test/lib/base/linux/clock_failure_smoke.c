@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/types/types_interface.h"
 
 /* Run the Linux owner with a controlled native counter, on either build host. */

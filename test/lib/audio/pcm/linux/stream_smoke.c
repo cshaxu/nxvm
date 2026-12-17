@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/audio/pcm/stream.c"
 #include "lib/audio/pcm/linux/stream.c"
 

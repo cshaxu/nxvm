@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "emulator/session/control.h"
 
 /* These stubs keep the test at the application control boundary while making

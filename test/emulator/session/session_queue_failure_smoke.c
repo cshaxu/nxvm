@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "emulator/session/control.h"
 
 static lib_i32 fail_allocation, fail_mutex, fail_event, fail_signal;

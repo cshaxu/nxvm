@@ -1,14 +1,14 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-nxvm/machine/control.h"
 #include "x86-nxvm/machine/display.h"
 #include "x86-nxvm/machine/lifecycle.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-debug/product/protocol_interface.h"
-#include "emulator_machine_fixture.h"
-#include "session_cases.h"
+#include "emulator_machine_fixture_interface.h"
+#include "session_cases_interface.h"
 
 static void vm_runner_completed_state(void *context,
     emulator_machine_state state, lib_u32 run_generation)

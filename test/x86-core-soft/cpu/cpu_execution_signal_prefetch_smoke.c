@@ -1,5 +1,5 @@
 #include "support/cpu_bus_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_i32 retirement_observation_retention_case(void)
 {

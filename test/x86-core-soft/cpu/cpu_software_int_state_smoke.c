@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct software_int_form {
     lib_u8 vector;

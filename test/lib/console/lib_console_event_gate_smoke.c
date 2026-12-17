@@ -1,10 +1,11 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/console/console_interface.h"
 #include "lib/console/binding_interface.h"
 
 
 #ifdef _WIN32
-#include "lib/types/win32/test.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
 
 typedef struct gate_probe {
     lib_console *console;

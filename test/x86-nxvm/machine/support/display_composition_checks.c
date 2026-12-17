@@ -1,14 +1,14 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-nxvm/board-base/vadp_interface.h"
-#include "../../board-base/composition/bus_fixture.h"
+#include "../../board-base/composition/bus_fixture_interface.h"
 #include "x86-nxvm/machine/display.h"
 #include "x86-nxvm/machine/lifecycle.h"
-#include "nxvm_presentation_capture.h"
-#include "session_cases.h"
+#include "nxvm_presentation_capture_interface.h"
+#include "session_cases_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 
 static void vm_display_composition_port_write(x86_nxvm_machine *session, lib_u16 port,

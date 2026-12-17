@@ -1,6 +1,6 @@
 #include "lib/audio/pcm/stream.h"
-#include "lib/types/win32/audio.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/audio_interface.h"
+#include "lib/types/win32/sync_interface.h"
 
 struct audio_pcm_stream_platform {
     lib_win32_audio_client *client;

@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #ifndef TEST_X86_NXVM_MACHINE_BUS_FIXTURE_H
 #define TEST_X86_NXVM_MACHINE_BUS_FIXTURE_H
 #include "x86-core-base/machine/port_interface.h"

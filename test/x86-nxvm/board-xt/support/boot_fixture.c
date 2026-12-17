@@ -1,4 +1,4 @@
-#include "boot_fixture.h"
+#include "boot_fixture_interface.h"
 #include "x86-nxvm/board-xt/xt_ppi_keyboard.h"
 
 lib_status test_xt_boot_ppi_output(const x86_nxvm_board_xt_ppi_keyboard *keyboard,

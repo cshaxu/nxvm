@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/chips/ppi8255/ppi8255_interface.h"
 
 int main(void)

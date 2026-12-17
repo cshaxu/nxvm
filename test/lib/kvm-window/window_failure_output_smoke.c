@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/kvm-window/window_interface.h"
 int main(void)
 {

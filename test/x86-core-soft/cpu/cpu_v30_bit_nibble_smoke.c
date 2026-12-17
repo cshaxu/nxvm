@@ -1,6 +1,6 @@
 #include "support/cpu_bus_fixture.h"
 #include "support/cpu_v30_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 _Static_assert(X86_CORE_CPU_INSTRUCTION_PRIMARY == 0 &&
     X86_CORE_CPU_INSTRUCTION_0F == 1 && X86_CORE_CPU_INSTRUCTION_FPU_ESCAPE == 2 &&

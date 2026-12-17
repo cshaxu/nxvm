@@ -1,6 +1,6 @@
 #include "lib/console/binding_interface.h"
 
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/base/text_interface.h"
 

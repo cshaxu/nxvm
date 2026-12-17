@@ -1,6 +1,6 @@
 #include "x86-core-whp/management.h"
 #include "x86-core-whp/observation.h"
-#include "x86-core-base/machine/runtime.h"
+#include "x86-core-base/machine/runtime_interface.h"
 
 /* The VP owns its instruction clock. Only service intervals advance devices. */
 const x86_core_processor_clock x86_core_machine_processor_clock = {0};

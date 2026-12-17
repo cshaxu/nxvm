@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "../setup/session_ini.h"
+#include "../setup/session_ini_interface.h"
 
 static lib_status session_ini_reject_transform(integration_ini_session *session,
     void *opaque)

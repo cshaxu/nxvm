@@ -3,7 +3,7 @@
 
 #include "cpu_bus_fixture.h"
 #include "cpu_v30_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define CPU_V30_MEMORY_RECORD_CAPACITY 2048u
 

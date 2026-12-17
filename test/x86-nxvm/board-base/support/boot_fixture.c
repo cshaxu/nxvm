@@ -1,9 +1,9 @@
-#include "boot_fixture.h"
+#include "boot_fixture_interface.h"
 #include "x86-nxvm/board-base/vadp.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "x86-nxvm/board-base/fdc.h"
-#include "../../board-at/support/boot_fixture.h"
-#include "../../board-xt/support/boot_fixture.h"
+#include "../../board-at/support/boot_fixture_interface.h"
+#include "../../board-xt/support/boot_fixture_interface.h"
 
 lib_status test_board_boot_video(const x86_nxvm_board_state *board,
     x86_video_bus_observation *observation)

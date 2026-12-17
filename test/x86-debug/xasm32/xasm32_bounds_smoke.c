@@ -1,12 +1,13 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #if defined(__linux__)
 #define _DEFAULT_SOURCE
 #endif
 #include "x86-debug/xasm32/xasm32_interface.h"
 #ifdef _WIN32
-#include "lib/types/win32/test.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/memory_interface.h"
 #else
-#include "lib/types/linux/test.h"
+#include "lib/types/linux/memory_interface.h"
 #endif
 
 static void check_decode(lib_u8 *code, lib_bool flag32, lib_bool valid)

@@ -1,5 +1,5 @@
 #include "support/cpu_task_switch16_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_bool cpu_task32_expect_decode(x86_core_cpu_profile profile,
     cpu_task16_case test_case, lib_u16 expected_saved_ip)

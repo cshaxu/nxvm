@@ -1,5 +1,5 @@
 #include "support/cpu_port_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: rejected string ports stay CPU-owned. */
 
 static void port_strings_seed(cpu_port_instruction_fixture *state)

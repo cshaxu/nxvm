@@ -1,5 +1,5 @@
-#include "lib/types/test.h"
-#include "lib/types/win32/clock.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/win32/clock_interface.h"
 #include "x86-core-base/executor_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include <winhvplatform.h>

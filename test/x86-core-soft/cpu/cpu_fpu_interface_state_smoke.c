@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* Full CPU storage rollback remains with the CPU, not a Core receiver. */
 static lib_i32 fpu_state_reject(const lib_u8 *code, lib_u8 bytes,

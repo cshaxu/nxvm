@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/chips/xtkeyboard/xtkeyboard_interface.h"
 
 typedef struct receiver {

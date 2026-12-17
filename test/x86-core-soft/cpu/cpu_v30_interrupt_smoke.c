@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef enum v30_interrupt_operation {
     V30_INTERRUPT_NOP, V30_INTERRUPT_ADD, V30_INTERRUPT_DI, V30_INTERRUPT_EI,

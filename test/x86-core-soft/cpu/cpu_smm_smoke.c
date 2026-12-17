@@ -1,6 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct smm_fixture {
     cpu_instruction_fixture instruction;

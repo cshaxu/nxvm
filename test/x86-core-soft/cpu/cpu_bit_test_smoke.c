@@ -1,5 +1,5 @@
 #include "support/cpu_operand_probe_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_i32 bit_test_register_forms(x86_core_cpu_profile profile)
 {

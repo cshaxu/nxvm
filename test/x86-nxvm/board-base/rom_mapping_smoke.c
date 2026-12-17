@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/board-base/rom_mapping_interface.h"
 
 struct x86_core_machine_firmware_context {

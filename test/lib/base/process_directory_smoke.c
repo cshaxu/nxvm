@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/base/process_interface.h"
 
 static const char *fixture_path;
@@ -26,8 +26,8 @@ static lib_linux_ssize_t process_readlink(const char *name, char *output, lib_si
 #undef base_process_platform_executable_directory
 
 #ifdef _WIN32
-#include "lib/types/win32/process.h"
-#include "lib/types/win32/text.h"
+#include "lib/types/win32/process_interface.h"
+#include "lib/types/win32/text_interface.h"
 _Static_assert(sizeof(lib_win32_wchar)==2u, "Windows path allocation uses two-byte units");
 static lib_bool malformed_native;
 static lib_win32_dword process_module_path(lib_win32_hinstance instance,

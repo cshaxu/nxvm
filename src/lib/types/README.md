@@ -25,7 +25,7 @@ The layout has one rule:
   audio declaration groups. `linux/` contains the used POSIX file, clock and
   sync declaration groups. Platform sources explicitly include the matching
   group; no common header selects one and no platform header dispatches again.
-- `atomic.h` may select MSVC intrinsics versus C atomics by `_MSC_VER`.
+- `atomic_interface.h` may select MSVC intrinsics versus C atomics by `_MSC_VER`.
   This compiler-only exception does not select component behavior.
 
 Platform headers preserve SDK/POSIX signatures. Windows groups include the
@@ -34,7 +34,7 @@ not create implementations or independent types. The groups name usage, not
 a promise that windows.h hides unrelated SDK declarations.
 
 Consumers use the `lib_win32_*`, `lib_linux_*` and `lib_c_*` aliases rather
-than raw external identifiers. `win32/scalar.h` owns shared SDK scalar and
+than raw external identifiers. `win32/scalar_interface.h` owns shared SDK scalar and
 handle aliases; purpose headers own the corresponding SDK operations and
 records. Aliases preserve the original calling convention, return value and
 error behavior. They do not add component semantics. The layout gate derives
@@ -46,8 +46,8 @@ mapping, storage open policy and worker state belong to their components.
 `lib_text_length` has the same non-null precondition as `strlen`; nullable
 input is validated by its consumer, not silently reinterpreted here.
 
-`file.h` contains common C stream declarations. `win32/file.h` and
-`linux/file.h` add their platform declarations. File operations and ownership
+`file_interface.h` contains common C stream declarations. `win32/file_interface.h` and
+`linux/file_interface.h` add their platform declarations. File operations and ownership
 remain in storage. Counter validation/composition belongs to base; input
 definitions and native normalization belong to base; KVM owns policy and
 delivery, and Window key-state queries belong to kvm-window.
@@ -73,7 +73,7 @@ these outcomes; a stale asynchronous delivery is a successful no-op, not a
 public product-specific status.
 
 `types_interface.h` owns memory, text, allocation, and character-class
-vocabulary. `file.h` owns ISO C streams and formatted-output vocabulary.
+vocabulary. `file_interface.h` owns ISO C streams and formatted-output vocabulary.
 These wrappers preserve C runtime behavior, including the unsigned-character
 precondition for character classification; they do not add validation or
 ownership rules.

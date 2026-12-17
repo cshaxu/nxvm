@@ -1,9 +1,9 @@
-#include "composition_fixture.h"
+#include "composition_fixture_interface.h"
 /* This fixture also belongs to root-registered Release tests. */
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 x86_core_machine *test_x86_nxvm_port_owner_create(void)
 {

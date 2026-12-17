@@ -4,7 +4,7 @@
 #include "lib/kvm-base/component_interface.h"
 #include "lib/kvm-base/mailbox_interface.h"
 
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 
 /* Every return guarantees worker/callback quiescence, including cleanup errors. */
 typedef lib_status (*kvm_component_join_fn)(kvm_component *component);

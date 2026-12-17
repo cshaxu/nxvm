@@ -1,6 +1,6 @@
 #include "lib/audio/midi/output.h"
-#include "lib/types/win32/audio.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/audio_interface.h"
+#include "lib/types/win32/sync_interface.h"
 
 typedef struct audio_midi_slot {
     lib_win32_midi_header header;

@@ -1,5 +1,5 @@
-#include "controller_fixture.h"
-#include "lib/types/file.h"
+#include "controller_fixture_interface.h"
+#include "lib/types/file_interface.h"
 
 lib_i32 main(void)
 {

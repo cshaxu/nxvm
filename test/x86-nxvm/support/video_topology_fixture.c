@@ -1,5 +1,5 @@
-#include "video_topology_fixture.h"
-#include "../board-base/composition/composition_fixture.h"
+#include "video_topology_fixture_interface.h"
+#include "../board-base/composition/composition_fixture_interface.h"
 
 lib_bool test_video_missing_write_port(x86_core_machine *machine, lib_u16 port)
 {

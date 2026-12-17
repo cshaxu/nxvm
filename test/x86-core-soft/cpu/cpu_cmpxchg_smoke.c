@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_u32 cmpxchg_operand(t_cpu *cpu, lib_u8 index, lib_u8 width)
 {

@@ -2,7 +2,7 @@
 #define X86_NXVM_TEST_CHIPS_ALLOCATION_H
 
 #include "lib/types/types_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 static lib_bool fail_allocation;
 static lib_u32 attempts, live_allocations;

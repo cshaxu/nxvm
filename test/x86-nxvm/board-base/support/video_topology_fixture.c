@@ -1,4 +1,4 @@
-#include "video_topology_fixture.h"
+#include "video_topology_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "x86-nxvm/board-base/vadp.h"
 

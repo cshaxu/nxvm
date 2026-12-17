@@ -1,6 +1,6 @@
 #include "video_test.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 
 static void ega_write_crtc(x86_video *video, x86_video_register index_register,

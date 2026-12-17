@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-debug/product/debug_interface.h"
 
 static lib_bool fail_allocation;

@@ -1,6 +1,6 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/audio/pcm/stream.h"
-#include "../../fixtures/lifetime.h"
+#include "../../fixtures/lifetime_interface.h"
 
 
 struct audio_pcm_stream_platform {

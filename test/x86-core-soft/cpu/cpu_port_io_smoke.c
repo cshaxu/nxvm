@@ -1,5 +1,5 @@
 #include "support/cpu_port_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: scalar port prefixes are CPU-owned. */
 
 static void port_io_seed(t_cpu *cpu)

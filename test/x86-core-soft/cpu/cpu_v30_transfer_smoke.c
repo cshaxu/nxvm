@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef enum v30_transfer_operation {
     V30_TRANSFER_REGISTER, V30_TRANSFER_LOAD, V30_TRANSFER_STORE,

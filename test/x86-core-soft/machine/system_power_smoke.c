@@ -1,5 +1,5 @@
 #include "support/deterministic_time.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-base/machine/attachment_interface.h"
 #include "x86-core-base/machine/debug_interface.h"

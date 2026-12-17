@@ -1,16 +1,16 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/win32/file.h"
-#include "lib/types/win32/input.h"
-#include "lib/types/win32/scalar.h"
-#include "lib/types/win32/sync.h"
-#include "lib/types/win32/window.h"
+#include "lib/types/win32/file_interface.h"
+#include "lib/types/win32/input_interface.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
+#include "lib/types/win32/window_interface.h"
 #include "lib/console/binding_interface.h"
 #include "lib/console-broker/console_backend.h"
 #include "lib/base/sync_interface.h"
 #include "lib/base/input_adapter_interface.h"
 
-#include "lib/types/win32/console.h"
-#include "lib/types/win32/text.h"
+#include "lib/types/win32/console_interface.h"
+#include "lib/types/win32/text_interface.h"
 
 struct console_broker_backend {
     lib_win32_handle input;

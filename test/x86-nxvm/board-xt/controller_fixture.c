@@ -1,4 +1,4 @@
-#include "controller_fixture.h"
+#include "controller_fixture_interface.h"
 #include "x86-nxvm/board-xt/xt_ppi_keyboard.h"
 #include "x86-core-base/machine/machine_interface.h"
 

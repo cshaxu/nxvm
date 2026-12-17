@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 _Static_assert(X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE==15 &&
     X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2==16,

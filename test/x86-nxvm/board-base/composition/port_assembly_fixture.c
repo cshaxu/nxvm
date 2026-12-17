@@ -1,13 +1,13 @@
-#include "lib/types/file.h"
-#include "port_assembly_fixture.h"
-#include "bus_fixture.h"
+#include "lib/types/file_interface.h"
+#include "port_assembly_fixture_interface.h"
+#include "bus_fixture_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 #include "x86-nxvm/board-base/pit_bus_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "../port_assembly_board_fixture.h"
-#include "../board_binding_fixture.h"
-#include "../../board-at/support/parity_registration_fixture.h"
+#include "../board_binding_fixture_interface.h"
+#include "../../board-at/support/parity_registration_fixture_interface.h"
 
 static lib_status test_at_parity_try(x86_nxvm_board_state *board,
     const x86_nxvm_board_planar_parity_config *config, lib_bool reject)

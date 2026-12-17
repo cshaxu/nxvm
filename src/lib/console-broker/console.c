@@ -2,7 +2,7 @@
 #include "lib/console-broker/console_interface.h"
 #include "lib/console-broker/console_backend.h"
 
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 
 struct console_broker {
     console_broker_backend *backend;

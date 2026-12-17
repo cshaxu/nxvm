@@ -1,7 +1,7 @@
 #ifndef TEST_X86_NXVM_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
 #define TEST_X86_NXVM_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
 
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 

@@ -1,4 +1,4 @@
-#include "controller_fixture.h"
+#include "controller_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "../fdc_fixture.h"
 #include "../hdc_fixture.h"

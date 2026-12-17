@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/chips/pit825x/pit825x_interface.h"
 
 typedef struct {

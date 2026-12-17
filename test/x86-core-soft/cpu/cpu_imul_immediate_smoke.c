@@ -1,6 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: unsupported IMUL encodings are CPU-owned. */
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static void imul_seed(t_cpu *cpu)
 {

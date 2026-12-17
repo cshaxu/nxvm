@@ -1,5 +1,5 @@
 #include "support/cpu_bus_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_i32 cpu_completion_wake(x86_core_cpu_profile profile, lib_bool nmi, lib_u8 failure)
 {

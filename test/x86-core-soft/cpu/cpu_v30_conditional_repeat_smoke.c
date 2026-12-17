@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/cpu_v30_string_timing.h"
 
 static lib_bool v30_repeat_condition(lib_u8 prefix, lib_u16 left, lib_u16 right)

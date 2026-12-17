@@ -1,6 +1,6 @@
 /* Copyright 2012-2026 Neko. */
 #include "video_test.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_bool write_crtc(x86_video *video, lib_u8 index, lib_u8 value)
 {

@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid LGDT/LIDT stops at the CPU. */
 static void lgdt_lidt_image(lib_u8 image[6], lib_u16 limit, lib_u32 base)

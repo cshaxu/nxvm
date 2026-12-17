@@ -1,5 +1,5 @@
-#include "lib/types/win32/scalar.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
 #include "lib/kvm-window/win32/geometry.h"
 
 static lib_bool kvm_win32_window_decoration(lib_win32_hwnd window, lib_i32 *width, lib_i32 *height)

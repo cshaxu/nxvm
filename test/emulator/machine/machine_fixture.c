@@ -1,5 +1,5 @@
-#include "lib/types/test.h"
-#include "lib/types/atomic.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/atomic_interface.h"
 #include "machine_fixture.h"
 
 /* C11 thread-local identity verifies executor affinity without an OS thread ID. */

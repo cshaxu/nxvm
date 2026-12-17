@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #ifndef TEST_SHARED_DMA_FIXTURE_H
 #define TEST_SHARED_DMA_FIXTURE_H
 #include "x86-nxvm/board-base/dma_bus_interface.h"

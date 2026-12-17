@@ -4,7 +4,7 @@
 #include <fcntl.h>
 #include <io.h>
 #include <windows.h>
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define lib_win32_create_file_a CreateFileA
 #define lib_win32_create_file_w CreateFileW

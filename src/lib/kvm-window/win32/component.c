@@ -1,5 +1,5 @@
-#include "lib/types/win32/scalar.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
 #include "lib/types/types_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/kvm-window/render.h"
@@ -10,8 +10,8 @@
 #include "lib/kvm-base/mailbox_interface.h"
 #include "lib/kvm-window/win32/mouse.h"
 
-#include "lib/types/win32/window.h"
-#include "lib/types/win32/text.h"
+#include "lib/types/win32/window_interface.h"
+#include "lib/types/win32/text_interface.h"
 
 static lib_bool kvm_window_apply_title(lib_win32_hwnd window, const char *title)
 {

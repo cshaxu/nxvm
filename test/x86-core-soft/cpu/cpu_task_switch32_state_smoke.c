@@ -1,6 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define TASK32_GDT_BASE 0x0300u
 #define TASK32_IDT_BASE 0x0400u

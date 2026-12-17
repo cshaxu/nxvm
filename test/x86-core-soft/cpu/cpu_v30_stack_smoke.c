@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define V30_STACK_WORD_CAPACITY 512u
 

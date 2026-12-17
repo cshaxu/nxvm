@@ -1,9 +1,9 @@
-#include "lib/types/test.h"
-#include "lib/types/win32/test.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/win32/scalar_interface.h"
 #include "lib/base/input_adapter_interface.h"
 
 #ifdef _WIN32
-#include "lib/types/win32/input.h"
+#include "lib/types/win32/input_interface.h"
 static lib_win32_uint fixture_scan(lib_win32_uint key, lib_win32_uint kind)
 {
     (void)kind;

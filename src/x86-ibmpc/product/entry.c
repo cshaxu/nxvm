@@ -1,5 +1,5 @@
 /* Copyright 2012-2026 Neko. */
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-ibmpc/product/entry_interface.h"
 #include "x86-ibmpc/product/command_provider_interface.h"

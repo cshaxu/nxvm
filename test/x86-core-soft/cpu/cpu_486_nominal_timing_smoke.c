@@ -1,6 +1,6 @@
 #include "support/cpu_port_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct nominal_case {
     const char *name;

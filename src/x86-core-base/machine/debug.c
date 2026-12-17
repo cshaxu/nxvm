@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
 
 #include "x86-core-base/machine/debug_interface.h"
-#include "x86-core-base/machine/runtime.h"
+#include "x86-core-base/machine/runtime_interface.h"
 
 static const x86_core_processor_operations *const processor = &x86_core_machine_processor;
 

@@ -1,5 +1,5 @@
-#include "lib/types/test.h"
-#include "lib/types/atomic.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/atomic_interface.h"
 #include "machine_fixture.h"
 #include "lib/base/sync_interface.h"
 

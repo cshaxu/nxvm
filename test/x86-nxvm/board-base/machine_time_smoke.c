@@ -1,9 +1,9 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
-#include "composition/composition_fixture.h"
+#include "composition/composition_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "board_board_fixture.h"
+#include "board_board_fixture_interface.h"
 
 static lib_i32 machine_time_rejects(const x86_nxvm_board_config *config)
 {

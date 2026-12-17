@@ -1,10 +1,10 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/win32/scalar.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
 #include "lib/kvm-console/console.h"
 #include "lib/base/sync_interface.h"
 
-#include "lib/types/win32/console.h"
+#include "lib/types/win32/console_interface.h"
 
 typedef struct kvm_console_win32_state {
     lib_win32_handle worker;

@@ -1,5 +1,5 @@
-#include "lib/types/file.h"
-#include "port_assembly_fixture.h"
+#include "lib/types/file_interface.h"
+#include "port_assembly_fixture_interface.h"
 lib_i32 main(void)
 {
     if (port_assembly_dma_byte_lanes() ||

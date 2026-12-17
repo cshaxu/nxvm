@@ -1,6 +1,6 @@
 #include "lib/base/input.h"
-#include "lib/types/win32/input.h"
-#include "lib/types/win32/scalar.h"
+#include "lib/types/win32/input_interface.h"
+#include "lib/types/win32/scalar_interface.h"
 
 static lib_u16 base_keyboard_resolve_scan(lib_u16 virtual_key)
 {

@@ -1,6 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define GDT_POINTER 0x0100u
 #define GDT_BASE 0x0300u

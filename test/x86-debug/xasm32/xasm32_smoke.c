@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-debug/xasm32/xasm32_interface.h"
 
 /* Golden digest captured before the dispatch-table relocation. Hash bytes and

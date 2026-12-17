@@ -1,5 +1,5 @@
-#include "lib/types/file.h"
-#include "cmos_fixture.h"
+#include "lib/types/file_interface.h"
+#include "cmos_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
 void test_board_cmos_advance(x86_nxvm_board_state *board, lib_u64 ticks)

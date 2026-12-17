@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 
 int main(void)

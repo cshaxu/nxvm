@@ -1,6 +1,6 @@
-#include "../fixtures/window_frame.h"
+#include "../fixtures/window_frame_interface.h"
 static kvm_frame_exchange *frames;
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/kvm-window/motion.h"
 #include "lib/kvm-window/geometry.h"

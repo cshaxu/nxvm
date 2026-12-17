@@ -1,6 +1,6 @@
 #include "support/cpu_operand_probe_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: unsupported-profile #UD is CPU-owned. */
 static lib_i32 scan_test_forms(x86_core_cpu_profile profile)

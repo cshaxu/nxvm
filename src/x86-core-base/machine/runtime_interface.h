@@ -9,7 +9,7 @@
 #include "x86-core-base/machine/clock_interface.h"
 #include "x86-core-base/machine/firmware_bus_interface.h"
 
-#include "x86-core-base/machine/transaction.h"
+#include "x86-core-base/machine/transaction_interface.h"
 
 #include "x86-core-base/machine/memory_map_interface.h"
 

@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define DESCRIPTOR_GDT_ADDRESS 0x0300u
 #define DESCRIPTOR_LOAD_ADDRESS 0x0240u

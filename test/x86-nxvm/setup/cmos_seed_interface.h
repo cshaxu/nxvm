@@ -1,9 +1,9 @@
 #ifndef TEST_X86_NXVM_SETUP_CMOS_SEED_H
 #define TEST_X86_NXVM_SETUP_CMOS_SEED_H
 
-#include "session_ini.h"
-#include "../machine/support/session_checks.h"
-#include "../board-base/composition/composition_fixture.h"
+#include "session_ini_interface.h"
+#include "../machine/support/session_checks_interface.h"
+#include "../board-base/composition/composition_fixture_interface.h"
 
 static lib_bool integration_ini_session_cmos_matches(const char *directory,
     const char *file_name, lib_u8 index, lib_u8 expected)

@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef enum v30_control_form {
     V30_CONTROL_CONDITIONAL, V30_CONTROL_LOOP, V30_CONTROL_JUMP_BYTE,

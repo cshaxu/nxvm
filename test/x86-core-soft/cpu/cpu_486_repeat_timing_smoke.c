@@ -1,6 +1,6 @@
 #include "support/cpu_port_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_bool repeat_expect(cpu_instruction_fixture *fixture,
     x86_core_cpu_retirement_repeat_phase phase, lib_bool active,

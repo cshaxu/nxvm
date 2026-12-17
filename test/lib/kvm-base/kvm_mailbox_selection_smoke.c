@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/kvm-base/mailbox_interface.h"
 
 static lib_u32 mutex_creates, reject_mutex;

@@ -1,8 +1,8 @@
 #include "lib/types/types_interface.h"
-#include "composition_fixture.h"
+#include "composition_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "../pic_fixture.h"
-#include "../../board-at/support/command_fixture.h"
+#include "../../board-at/support/command_fixture_interface.h"
 
 lib_bool test_board_plan_timing_matches(const x86_nxvm_board_plan *plan,
     const x86_nxvm_board_config *expected,

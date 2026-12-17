@@ -1,6 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_bool cache_run(cpu_instruction_fixture *fixture,
     const lib_u8 *code, lib_u8 bytes)

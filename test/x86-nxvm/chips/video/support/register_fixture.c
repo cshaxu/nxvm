@@ -1,4 +1,4 @@
-#include "register_fixture.h"
+#include "register_fixture_interface.h"
 #include "x86-nxvm/chips/video/video.h"
 
 lib_u32 test_video_raster_phase(const x86_video *chip)

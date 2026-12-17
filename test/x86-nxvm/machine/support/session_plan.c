@@ -1,4 +1,4 @@
-#include "session_checks.h"
+#include "session_checks_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 
 test_board_plan_observation test_x86_nxvm_session_capture_plan(const x86_nxvm_machine *session)

@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/console/console_interface.h"
 #include "lib/console/binding_interface.h"
 #include "lib/console-broker/console_interface.h"
@@ -6,7 +6,8 @@
 
 
 #ifdef _WIN32
-#include "lib/types/win32/test.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
 #endif
 
 struct console_broker_backend {
@@ -206,7 +207,7 @@ static lib_win32_dword LIB_WIN32_WINAPI console_broker_replace_thread(void *opaq
 #endif
 
 #ifdef _WIN32
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 static lib_win32_handle cleanup_entered, cleanup_release, replacement_attempted;
 static lib_console *cleanup_console;
 static lib_win32_long challenger;

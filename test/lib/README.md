@@ -1,8 +1,10 @@
 # Shared Lib tests
 
-Transfer `src/lib`, `test/lib` and the shared CMake tools directly in `test/`.
-This suite needs no other source or test package.
-Transfer the shared CMake tools directly in `test/` with any test package.
+The PCM probe supplies a deterministic worker endpoint for client tests.
+Console Broker display and KVM Window retirement probes live with their
+owners. Their integration drivers link the probes through test interfaces
+and exercise public presentation, switching and retirement operations.
+
 This suite requires only `src/lib`, `test/lib`, those tools, a C11 compiler and system
 libraries. No product target, firmware, INI or media is required.
 

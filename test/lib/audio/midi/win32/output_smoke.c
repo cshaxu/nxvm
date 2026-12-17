@@ -1,6 +1,6 @@
-#include "lib/types/test.h"
-#include "lib/types/win32/audio.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/win32/audio_interface.h"
+#include "lib/types/win32/sync_interface.h"
 #include "lib/audio/midi/output.c"
 
 static lib_u8 handles[3];

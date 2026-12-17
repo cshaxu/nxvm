@@ -1,5 +1,5 @@
 #include "support/cpu_bus_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct decode_fixture {
     cpu_bus_fixture bus;

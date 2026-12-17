@@ -4,7 +4,7 @@
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "composition/debug_fixture.h"
-#include "composition/bus_fixture.h"
+#include "composition/bus_fixture_interface.h"
 
 /* PC qualification supplies a complete RAM-backed reset-fetch window. Keep
  * this Board setup independent of the shared package's unit fixtures. */

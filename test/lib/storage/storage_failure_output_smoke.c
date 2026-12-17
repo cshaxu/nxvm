@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/storage/medium_interface.h"
 int main(void)

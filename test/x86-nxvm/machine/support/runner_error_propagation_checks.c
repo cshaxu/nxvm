@@ -1,12 +1,12 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-nxvm/machine/lifecycle.h"
 #include "x86-nxvm/machine/machine_private.h"
-#include "emulator_machine_fixture.h"
+#include "emulator_machine_fixture_interface.h"
 #include "runner_failure_fixture.h"
-#include "session_cases.h"
+#include "session_cases_interface.h"
 
 static lib_i32 vm_runner_error_wait(const x86_nxvm_machine *machine,
     const vm_test_emulator_machine_state_waiter *waiter)

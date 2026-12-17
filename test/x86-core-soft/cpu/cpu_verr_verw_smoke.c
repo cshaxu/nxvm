@@ -1,5 +1,5 @@
 #include "support/cpu_descriptor_query_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define VERR_VERW_CPU_VERR_MODRM 0xe0u
 #define VERR_VERW_CPU_VERW_MODRM 0xe8u

@@ -4,7 +4,7 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/board-base/media_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "../../board-base/support/composition_fixture.h"
+#include "../../board-base/support/composition_fixture_interface.h"
 
 /* Borrow from a live test session only while stopped or paused. Do not retain across
  * reset, reconfiguration or destroy, and never share with a worker. */

@@ -1,6 +1,6 @@
 #include "pic_fixture.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-nxvm/board-base/pic_bus.h"
 #include "x86-nxvm/board-base/pit_bus_interface.h"

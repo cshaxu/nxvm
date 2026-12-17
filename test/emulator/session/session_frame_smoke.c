@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "emulator/session/session_interface.h"
 
 static kvm_window_frame_storage published;

@@ -1,4 +1,4 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/protected_16_bootstrap_fixture.h"
 #define S47_STACK_POINTER 0x12348000u
 #define S47_USER_STACK 0x4000u

@@ -1,8 +1,8 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "lib/types/types_interface.h"
-#include "../board-at/controller_fixture.h"
+#include "../board-at/controller_fixture_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-#include "../board-at/kbc_fixture.h"
+#include "../board-at/kbc_fixture_interface.h"
 #include "kbc_irq_fixture.h"
 
 static lib_u8 read_port(x86_core_machine *port, lib_u16 id)

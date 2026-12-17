@@ -1,7 +1,7 @@
 #include "support/deterministic_time.h"
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-base/machine/debug_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct v30_time_probe {
     lib_u64 ticks, source_ticks;

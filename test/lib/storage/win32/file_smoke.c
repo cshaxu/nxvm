@@ -1,8 +1,8 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/win32/file.h"
-#include "lib/types/win32/sync.h"
-#include "lib/types/win32/text.h"
+#include "lib/types/win32/file_interface.h"
+#include "lib/types/win32/sync_interface.h"
+#include "lib/types/win32/text_interface.h"
 
 static lib_u32 stage, handle_closes, descriptor_closes, opens;
 static lib_bool writable;

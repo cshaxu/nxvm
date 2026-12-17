@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #ifndef NXVM_TEST_MEDIA_H
 #define NXVM_TEST_MEDIA_H
 

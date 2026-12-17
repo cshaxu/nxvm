@@ -1,5 +1,5 @@
 #include "support/cpu_bus_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/cpu_v30_string_timing.h"
 
 typedef struct v30_port_record {

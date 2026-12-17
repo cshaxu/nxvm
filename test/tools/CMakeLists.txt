@@ -10,6 +10,11 @@ add_test(NAME repository.automation
 set_tests_properties(repository.automation PROPERTIES LABELS "unit;repository" TIMEOUT 60)
 
 find_program(REPOSITORY_TEST_NODE NAMES node REQUIRED)
+add_test(NAME repository.component-headers
+    COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/component_headers.js")
+set_tests_properties(repository.component-headers PROPERTIES
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "unit;repository" TIMEOUT 60)
+
 add_test(NAME repository.decoder-80186-ledger
     COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/decoder_80186_ledger.js")
 set_tests_properties(repository.decoder-80186-ledger PROPERTIES LABELS "unit;repository" TIMEOUT 30)

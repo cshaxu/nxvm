@@ -1,9 +1,8 @@
-#include "lib/types/test.h"
-#include "lib/types/file.h"
 /* Real Linux open-file-description locking; all fixtures are temporary. */
 #define _POSIX_C_SOURCE 200809L
+#include "lib/types/test_interface.h"
+#include "lib/types/linux/file_interface.h"
 #include "lib/storage/file.h"
-#include "lib/types/linux/test.h"
 
 int main(void)
 {

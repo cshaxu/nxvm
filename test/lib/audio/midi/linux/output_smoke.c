@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/audio/midi/output.c"
 #include "lib/audio/midi/linux/output.c"
 

@@ -1,5 +1,5 @@
 #include "emulator/product/monitor_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define EMULATOR_PRODUCT_HELP_DESCRIPTION_COLUMN 17u
 #define EMULATOR_PRODUCT_MONITOR_LINE_CAPACITY 1024u

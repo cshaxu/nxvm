@@ -1,7 +1,7 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/win32/audio.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/audio_interface.h"
+#include "lib/types/win32/sync_interface.h"
 
 /* Exercise the real adapter, replacing only its OS calls. No device, mixer,
  * wall-clock deadline or audible signal participates in this unit test. */

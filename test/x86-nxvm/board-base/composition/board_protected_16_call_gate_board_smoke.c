@@ -1,4 +1,4 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/protected_16_bootstrap_fixture.h"
 #define S47_GATE_SELECTOR 0x0033u
 #define S47_TARGET 0x0320u

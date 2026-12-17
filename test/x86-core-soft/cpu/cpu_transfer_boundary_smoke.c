@@ -1,6 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 _Static_assert(X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY == 11,
     "Existing timing-origin values must remain stable");

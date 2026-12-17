@@ -1,6 +1,6 @@
 #include "x86-core-whp/management.h"
-#include "x86-core-base/machine/transaction.h"
-#include "lib/types/win32/scalar.h"
+#include "x86-core-base/machine/transaction_interface.h"
+#include "lib/types/win32/scalar_interface.h"
 
 /* Only the two management transitions sample the VP. There is no
  * secondary register file during ordinary execution. */

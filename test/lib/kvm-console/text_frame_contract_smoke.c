@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/types/types_interface.h"
 static lib_size allocations, releases, bytes_requested;
 static lib_bool fail_allocation;

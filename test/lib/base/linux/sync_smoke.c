@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "sync_fakes.h"
 static lib_u32 allocations, releases;
 static void *allocate(lib_size count, lib_size size)

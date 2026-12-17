@@ -6,7 +6,7 @@ file(GLOB_RECURSE consumers "${PROJECT_SOURCE_DIR}/src/app-*/*.[ch]"
     "${PROJECT_SOURCE_DIR}/src/x86-nxvm/*.[ch]" "${PROJECT_SOURCE_DIR}/src/x86-ibmpc/*.[ch]")
 foreach(source IN LISTS consumers)
     file(READ "${source}" consumer)
-    if(consumer MATCHES "x86-core-base/machine/(runtime|transaction)[.]h")
+    if(consumer MATCHES "x86-core-base/machine/(runtime|transaction)(_interface)?[.]h")
         message(FATAL_ERROR "Backend route access outside Core: ${source}")
     endif()
 endforeach()
@@ -204,7 +204,7 @@ foreach(forbidden IN ITEMS "const x86_nxvm_board_config *"
         message(FATAL_ERROR "Neutral constructor retains board input: ${forbidden}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.h" private_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime_interface.h" private_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/attachment_interface.h" attachment_contract)
 file(GLOB neutral_policy_sources "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.[ch]"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.[ch]")

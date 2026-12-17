@@ -1,5 +1,5 @@
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 #ifndef SHARED_TEST_CLEANUP_H
 #define SHARED_TEST_CLEANUP_H
 
@@ -8,7 +8,9 @@
  * destroyed: a persistent file handle still fails after the bounded wait. */
 
 #ifdef _WIN32
-#include "lib/types/win32/test.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
+#include "lib/types/win32/window_interface.h"
 static lib_i32 shared_test_remove_file(const char *path)
 {
     lib_win32_dword deadline = lib_win32_get_tick_count() + 1000u;

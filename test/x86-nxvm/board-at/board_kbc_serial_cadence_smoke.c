@@ -1,7 +1,7 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-at/kbc_interface.h"
-#include "kbc_fixture.h"
+#include "kbc_fixture_interface.h"
 
 #define KBC_OUTPUT_BUFFER_FULL 0x01u
 

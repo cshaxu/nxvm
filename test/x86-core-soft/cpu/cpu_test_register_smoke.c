@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* Instruction forms and register fields; cache effects live in cpu_tlb_smoke. */
 static lib_bool test_register_transfers(void)

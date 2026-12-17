@@ -1,5 +1,5 @@
 #include "x86-nxvm/chips/ct-vga/ct_vga_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 static lib_status write_indexed(x86_ct_vga *chip, lib_u16 index_port,
     lib_u16 data_port, lib_u8 index, lib_u8 value)

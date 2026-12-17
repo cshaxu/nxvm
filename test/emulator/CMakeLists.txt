@@ -39,7 +39,7 @@ shared_register_test(emulator machine/machine_wait emulator-machine)
 shared_register_test(emulator session/physical_key_identity emulator-session)
 shared_register_test(emulator session/session_frame emulator-session)
 shared_register_test(emulator session/session_monitor emulator-session)
-shared_register_test(emulator ui/composition emulator-ui)
+shared_register_test(emulator ui/composition emulator-ui base)
 add_executable(emulator-product-composition-smoke product/composition_smoke.c)
 target_link_libraries(emulator-product-composition-smoke PRIVATE types)
 target_compile_definitions(emulator-product-composition-smoke PRIVATE

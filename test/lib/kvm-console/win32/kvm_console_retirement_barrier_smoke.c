@@ -1,12 +1,13 @@
-#include "../../fixtures/console_frame.h"
+#include "../../fixtures/console_frame_interface.h"
 static kvm_frame_exchange *frames;
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/console/binding_interface.h"
 #include "lib/kvm-console/console_interface.h"
 
 
 #ifdef _WIN32
-#include "lib/types/win32/test.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/sync_interface.h"
 #include "lib/kvm-console/console.h"
 
 static lib_win32_long fail_wake;

@@ -1,6 +1,6 @@
 #include "x86-nxvm/chips/kbc8042/kbc8042_interface.h"
 #include "x86-nxvm/chips/kbc8042/controller.h"
-#include "../support/keyboard.h"
+#include "../support/keyboard_interface.h"
 #include "x86-nxvm/chips/ps2mouse/ps2mouse_interface.h"
 
 typedef struct controller_fixture {

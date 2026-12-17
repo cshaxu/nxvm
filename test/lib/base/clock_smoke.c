@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/base/clock_interface.h"
 #define CHECK(expression) do { if (!(expression)) return __LINE__; } while (0)
 int main(void)

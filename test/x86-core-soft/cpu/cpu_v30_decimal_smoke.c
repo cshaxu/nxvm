@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* NEC scalar decimal adjustment and documented radix-ten conversion. */
 typedef struct v30_decimal_adjustment {

@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/product/machine_interface.h"
 
 static x86_nxvm_machine_speed current = X86_NXVM_MACHINE_SPEED_STANDARD;

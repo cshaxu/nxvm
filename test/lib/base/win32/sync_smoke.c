@@ -1,7 +1,8 @@
-#include "lib/types/test.h"
-#include "lib/types/win32/test.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/win32/scalar_interface.h"
+#include "lib/types/win32/window_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/win32/sync_interface.h"
 #include "lib/base/sync_interface.h"
 
 static lib_u32 allocations, releases, joins, allocation_attempts, fail_allocation;

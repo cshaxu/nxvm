@@ -1,4 +1,4 @@
-#include "state_fixture.h"
+#include "state_fixture_interface.h"
 #include "x86-nxvm/board-at/kbc.h"
 
 static lib_status admit_byte(x86_keyboard *keyboard, lib_u8 byte)

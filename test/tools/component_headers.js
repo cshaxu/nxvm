@@ -1,0 +1,153 @@
+// Node resolves the repository include graph and checks each owner pair.
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path').posix;
+const { execFileSync } = require('node:child_process');
+const assert = require('node:assert/strict');
+
+function owner(file) {
+    const [root, layer, part, sub] = file.split('/');
+    if (root === 'app-runos')
+        return 'runos/' + (part === 'integration' ? part + '/' + sub : part);
+    if (root === 'tools') return 'tools';
+    switch (layer) {
+    case 'app-mynes':
+    case 'app-myraidenii':
+        return layer + '/' + (part === 'unit' ? sub : part);
+    case 'x86-nxvm':
+        return layer + '/' + (part === 'chips' ? sub : part);
+    case 'x86-core-soft':
+    case 'emulator':
+    case 'x86-debug':
+    case 'x86-ibmpc':
+        return layer + '/' + part;
+    case 'lib':
+        return layer + '/' + (part === 'audio' ? sub : part);
+    default:
+        return /^app-/.test(layer) && /^(integration|support|diagnostic|firmware)$/.test(part)
+            ? layer + '/' + part : layer;
+    }
+}
+
+function resolve(files, file, name) {
+    const roots = [path.dirname(file), '.', 'src', 'test'];
+    if (file.startsWith('app-runos/')) roots.push('app-runos/src', 'app-runos');
+    else roots.push('src/' + file.split('/')[1], 'src/x86-core-base/machine');
+    for (const root of roots) {
+        const candidate = path.join(root, name);
+        if (files.has(candidate)) return candidate;
+    }
+}
+
+function includes(source) {
+    const flat = source.replace(/\\\r?\n/g, '').replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+        part => part.startsWith('/') ? ' ' : part);
+    return flat.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*(.*)$/gm);
+}
+
+const dependencies = {
+    'app-mynes/product': ['core', 'machine'],
+    'app-mynes/machine': ['core'],
+    'app-myraidenii/product': ['core', 'machine'],
+    'app-myraidenii/machine': ['core'],
+    'runos/product': ['machine', 'board'],
+    'runos/machine': ['board', 'firmware'],
+    'runos/firmware': ['board'],
+    'runos/board': ['storage']
+};
+
+function isTest(file) {
+    return file.startsWith('test/') || file.startsWith('app-runos/test/');
+}
+
+function verify(file, target) {
+    const from = owner(file);
+    const to = owner(target);
+    const test = isTest(target);
+    if (test && !isTest(file)) throw Error('production uses test code');
+    // Owner-local unit probes may compile the implementation with fault injection.
+    if (from === to && file.startsWith('test/') && file.endsWith('.c') &&
+        !file.includes('/integration/') && (target.startsWith('src/') || target.startsWith('test/'))) return;
+    if (!target.endsWith('.h')) throw Error('implementation import');
+    if (from === to) return;
+    if (!target.endsWith('_interface.h')) throw Error('private import');
+    if (from.startsWith('app-') && to.startsWith('app-') &&
+        from.split('/')[0] !== to.split('/')[0]) throw Error('foreign App');
+    if (!from.startsWith('app-') && to.startsWith('app-')) throw Error('upward App import');
+    if (to.startsWith('runos/') && !from.startsWith('runos/')) throw Error('upward RunOS import');
+    if (!test && !isTest(file) && /^(app-my(nes|raidenii)|runos)\//.test(from) &&
+        to.split('/')[0] === from.split('/')[0] &&
+        !dependencies[from]?.includes(to.split('/')[1])) throw Error('upward import');
+    if (target === 'src/x86-core-base/machine/runtime_interface.h' &&
+        !['src/x86-core-soft/machine/machine.h', 'src/x86-core-whp/machine.c'].includes(file))
+        throw Error('runtime access outside backend');
+    if (target === 'src/x86-core-base/machine/transaction_interface.h' &&
+        file !== 'src/x86-core-whp/management.c') throw Error('transaction access outside backend');
+}
+
+function check(files, file, source) {
+    for (const [, raw] of includes(source)) {
+        const match = /^(?:"([^"]+)"|<([^>]+)>)\s*$/.exec(raw);
+        if (raw === 'VM_PRODUCT_BINDING_HEADER' &&
+            ['test/x86-nxvm/setup/session_ini.c', 'test/app-my5170/integration/ini_cmos_seed_smoke.c',
+                'test/app-mydeskpro386/integration/ini_cmos_seed_smoke.c'].includes(file)) {
+            for (const app of ['nxvm', 'my5160', 'my5170', 'mydeskpro386']) {
+                const dir = 'src/app-' + app;
+                const binding = 'app-' + app + '/product_binding_interface.h';
+                assert(fs.readFileSync(dir + '/CMakeLists.txt', 'utf8').includes('set(NXVM_PRODUCT_BINDING_HEADER ' + binding + ')'));
+                assert(files.has('src/' + binding));
+            }
+            continue;
+        }
+        if (!match) throw Error('computed include ' + raw);
+        const name = match[1] || match[2];
+        if (name.includes('\\')) throw Error('backslash include ' + name);
+        const target = resolve(files, file, name);
+        if (!target) {
+            if (match[2] && !name.startsWith('.') && !/^(src|test|app-|lib|emulator|x86-)/.test(name)) continue;
+            if (file === 'app-runos/test/integration/firmware/check.c' && name === 'memory_rom.h') continue;
+            if (/^test\/x86-nxvm\/board-base\/qualification\/machine_(8086|80186|80286|80386)_timing_manifest_runner\.c$/.test(file) &&
+                name === 'cpu_timing_manifest_metadata_catalog.inc') continue;
+            throw Error('unknown include ' + name);
+        }
+        try {
+            verify(file, target);
+        } catch (error) {
+            throw Error(target + ' ' + error.message);
+        }
+    }
+}
+
+const files = new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
+    { encoding: 'utf8', maxBuffer: 16000000 }).split('\0').filter(file => /\.(c|h|c\.in)$/.test(file) && fs.existsSync(file)));
+assert(files.has('src/x86-core-base/machine/runtime_interface.h'));
+for (const file of files) {
+    if (file === 'test/lib/fixtures/forbidden_relative_include.c.in') {
+        assert.throws(() => check(files, file, fs.readFileSync(file, 'utf8')), /unknown include/);
+        continue;
+    }
+    try {
+        check(files, file, fs.readFileSync(file, 'utf8'));
+    } catch (error) {
+        console.error(file, error.message);
+        process.exitCode = 1;
+    }
+}
+
+assert.throws(() => verify('src/x86-nxvm/machine/fake.c',
+    'src/x86-core-base/machine/runtime_interface.h'), /outside backend/);
+assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
+    'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
+
+const probe = 'src/app-mynes/core/probe_interface.h';
+const headers = new Set(['src/app-mynes/machine/driver_interface.h', 'test/setup/console_process_interface.h',
+    'src/app-mynes/machine/driver.h', 'src/app-mynes/machine/driver.c', 'src/lib/types/types_interface.h']);
+check(headers, probe, '#include "lib/types/types_interface.h"');
+for (const [line, expected] of [
+    ['#include "machine/driver.c"', /implementation/],
+    ['#include "machine/driver_interface.h"', /upward/],
+    ['#inc\\\nlude/**/"machine/driver.h"', /private/],
+    ['#include <test/setup/console_process_interface.h>', /production/],
+    ['#include HEADER', /computed/]
+]) assert.throws(() => check(headers, probe, line), expected);

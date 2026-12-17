@@ -1,4 +1,4 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/protected_16_bootstrap_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #define S47_VECTOR 0x30u

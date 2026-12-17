@@ -1,5 +1,5 @@
 #include "support/cpu_stack_probe_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
 static void enter_leave_seed(cpu_instruction_fixture *state)

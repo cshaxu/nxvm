@@ -151,7 +151,7 @@ set(project_fixture_shapes_constructor_sources ${project_fixture_shapes_inventor
     "test/x86-nxvm/board-base/board_controller_authority_smoke.c"
     # S93 video tests share one opaque neutral Core construction.
     "test/x86-nxvm/board-base/video_fixture.h"
-    "test/x86-nxvm/board-at/kbc_fixture.h"
+    "test/x86-nxvm/board-at/kbc_fixture_interface.h"
     "test/x86-nxvm/board-base/board_rtc_smoke.c"
     "test/x86-core-soft/machine/machine_fpu_interface_smoke.c"
     ${project_fixture_shapes_timing_manifest_sources}
@@ -360,7 +360,7 @@ list(APPEND project_fixture_shapes_machine_sources
     "test/x86-nxvm/board-base/video_fixture.h"
     "test/x86-nxvm/board-base/machine_timing_checkpoint_smoke.c"
     "test/x86-nxvm/board-base/board_dma_rtc_authority_smoke.c"
-    "test/x86-nxvm/board-at/kbc_fixture.h"
+    "test/x86-nxvm/board-at/kbc_fixture_interface.h"
     "test/x86-nxvm/board-base/board_kbc_aux_port_smoke.c"
     "test/x86-nxvm/board-at/board_kbc_serial_cadence_smoke.c"
     "test/x86-nxvm/board-base/board_rtc_smoke.c"

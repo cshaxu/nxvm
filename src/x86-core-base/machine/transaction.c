@@ -1,6 +1,6 @@
 #include "lib/types/types_interface.h"
 
-#include "x86-core-base/machine/runtime.h"
+#include "x86-core-base/machine/runtime_interface.h"
 
 void x86_core_machine_transaction_record(
     x86_core_machine_transaction_state *state,

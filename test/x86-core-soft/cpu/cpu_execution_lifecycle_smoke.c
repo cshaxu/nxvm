@@ -1,6 +1,6 @@
 #include "support/cpu_bus_fixture.h"
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct cpu_lifecycle_reset_case {
     x86_core_cpu_profile profile;

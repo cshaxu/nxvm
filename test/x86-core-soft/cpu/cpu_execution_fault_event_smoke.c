@@ -1,7 +1,7 @@
 #include "support/cpu_bus_fixture.h"
 #include "support/cpu_instruction_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* Private pending-event and whole-cache invariants belong to the CPU owner;
  * the board interrupt corpus separately checks PIC, frames and transactions. */

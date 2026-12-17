@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-ibmpc/product/command_interface.h"
 
 static lib_status result_status;

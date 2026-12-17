@@ -1,5 +1,5 @@
-#include "kbc_fixture.h"
-#include "controller_fixture.h"
+#include "kbc_fixture_interface.h"
+#include "controller_fixture_interface.h"
 
 static lib_bool reject_kbc_routes;
 

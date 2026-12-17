@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #ifndef TEST_PIC_FIXTURE_H
 #define TEST_PIC_FIXTURE_H
 #include "x86-nxvm/board-base/pic_bus_interface.h"

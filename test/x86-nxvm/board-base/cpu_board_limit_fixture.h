@@ -1,7 +1,7 @@
 #ifndef TEST_CPU_BOARD_LIMIT_FIXTURE_H
 #define TEST_CPU_BOARD_LIMIT_FIXTURE_H
 
-#include "board_board_fixture.h"
+#include "board_board_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 
 /* Board-owned descriptor loading and fault delivery, not a CPU cache edit. */

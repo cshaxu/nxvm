@@ -1,6 +1,6 @@
 #include "support/cpu_bus_fixture.h"
 #include "support/cpu_v30_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_u32 v30_bcd_source_base(const cpu_bus_fixture *fixture, lib_u8 prefix)
 {

@@ -2,8 +2,8 @@
 
 #include "lib/base/sync.h"
 
-#include "lib/types/linux/sync.h"
-#include "lib/types/linux/clock.h"
+#include "lib/types/linux/sync_interface.h"
+#include "lib/types/linux/clock_interface.h"
 
 struct base_sync_mutex { lib_linux_pthread_mutex_t gate; };
 

@@ -1,7 +1,7 @@
-#include "lib/types/file.h"
-#include "board_board_fixture.h"
+#include "lib/types/file_interface.h"
+#include "board_board_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
-#include "board_board_fixture.h"
+#include "board_board_fixture_interface.h"
 #include "pic_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 typedef struct port_strings_board_probe {

@@ -1,6 +1,6 @@
 #include "lib/base/process.h"
-#include "lib/types/win32/process.h"
-#include "lib/types/win32/text.h"
+#include "lib/types/win32/process_interface.h"
+#include "lib/types/win32/text_interface.h"
 
 static lib_status base_process_directory(char *path)
 {

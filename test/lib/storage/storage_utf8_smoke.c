@@ -1,9 +1,9 @@
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/storage/medium_interface.h"
 #ifdef _WIN32
-#include "lib/types/win32/file.h"
+#include "lib/types/win32/file_interface.h"
 #endif
 
 int main(void)

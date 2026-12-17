@@ -1,6 +1,6 @@
 #include "support/cpu_instruction_fixture.h"
 #include "support/cpu_v30_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct v30_shift_fixture {
     cpu_instruction_fixture instruction;

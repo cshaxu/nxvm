@@ -1,4 +1,4 @@
-#include "session_checks.h"
+#include "session_checks_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 
 lib_status test_x86_nxvm_session_overlay_read(const x86_nxvm_machine *machine,

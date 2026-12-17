@@ -1,8 +1,8 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "../video_registration_fixture.h"
-#include "bus_fixture.h"
+#include "bus_fixture_interface.h"
 
 static lib_status sentinel_read(void *owner, lib_u16 address, lib_u64 tick,
     lib_u32 *out_value)

@@ -1,4 +1,4 @@
-#include "guest_input.h"
+#include "guest_input_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 
 lib_status vm_test_submit_host_input(x86_nxvm_machine *session,

@@ -1,6 +1,6 @@
-#include "../board-at/controller_fixture.h"
+#include "../board-at/controller_fixture_interface.h"
 #include "kbc_controller_fixture.h"
-#include "composition/bus_fixture.h"
+#include "composition/bus_fixture_interface.h"
 #include "pic_fixture.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 

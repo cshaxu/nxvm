@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: rejection and shutdown remain distinct. */
 static lib_i32 sreg_mov_prepare(cpu_instruction_fixture *state,

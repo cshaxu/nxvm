@@ -1,12 +1,12 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-nxvm/machine/control.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/waiting.h"
-#include "session_cases.h"
+#include "session_cases_interface.h"
 
 static lib_i32 verify_ratio_compare(void)
 {

@@ -1,9 +1,9 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-nxvm/product/ini_interface.h"
-#include "lib/types/win32/scalar.h"
+#include "lib/types/win32/scalar_interface.h"
 
-#include "test/setup/console_process.h"
+#include "test/setup/console_process_interface.h"
 
 static lib_bool write_ini(const char *path, const char *text)
 {

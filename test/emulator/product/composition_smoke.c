@@ -1,6 +1,6 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 #include "emulator/product/composition_interface.h"
 
 struct fixture_machine { emulator_machine *bound; lib_bool live; };

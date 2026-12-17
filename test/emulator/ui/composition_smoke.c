@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "emulator/ui/ui_interface.h"
 #include "lib/console-broker/console_interface.h"
 #include "lib/base/sync_interface.h"

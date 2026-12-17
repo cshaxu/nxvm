@@ -1,6 +1,6 @@
 #include "video_test.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 
 static lib_u8 vadp_read_crtc(x86_video *port, lib_u8 index)

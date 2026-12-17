@@ -1,5 +1,5 @@
 #include "support/cpu_outer_return_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
 
 static lib_bool cpu_outer_user_code(const t_cpu_data_sreg *segment)

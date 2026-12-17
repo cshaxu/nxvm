@@ -1,6 +1,6 @@
 #include "plan_core_fixture.h"
-#include "bus_fixture.h"
-#include "../board_binding_fixture.h"
+#include "bus_fixture_interface.h"
+#include "../board_binding_fixture_interface.h"
 
 lib_i32 test_plan_board_device_failures(const x86_nxvm_board_config *configuration)
 {

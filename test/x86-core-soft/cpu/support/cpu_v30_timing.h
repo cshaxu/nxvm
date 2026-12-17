@@ -2,7 +2,7 @@
 #define TEST_CPU_V30_TIMING_H
 
 #include "x86-core-soft/cpu/cpu_instructions.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* Callers supply independent source/L2 nominal rows, keys and outcome inputs.
  * The separately provider-verified fetch observation transports that oracle

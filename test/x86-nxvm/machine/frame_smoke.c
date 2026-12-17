@@ -1,6 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/machine/frame_interface.h"
-#include "support/nxvm_presentation_capture.h"
+#include "support/nxvm_presentation_capture_interface.h"
 
 lib_i32 main(void)
 {

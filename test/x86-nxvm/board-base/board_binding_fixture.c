@@ -1,4 +1,4 @@
-#include "board_binding_fixture.h"
+#include "board_binding_fixture_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 
 static x86_core_machine_attachment *captured_binding;

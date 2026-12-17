@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define OAS_GDT_POINTER 0x0100u
 #define OAS_GDT_ADDRESS 0x0300u

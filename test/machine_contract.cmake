@@ -2,6 +2,10 @@
 # the exact same object when both packages are in the same build.
 get_target_property(root x86-core-base SOURCE_DIR)
 file(GLOB headers CONFIGURE_DEPENDS "${root}/machine/*_interface.h")
+# Runtime storage and transactions bind Base to its backends. They are
+# not operations offered to a portable Machine client.
+list(REMOVE_ITEM headers "${root}/machine/runtime_interface.h"
+    "${root}/machine/transaction_interface.h")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${headers})
 set(source "")
 set(checks "")

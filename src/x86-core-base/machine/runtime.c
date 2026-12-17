@@ -1,4 +1,4 @@
-#include "x86-core-base/machine/runtime.h"
+#include "x86-core-base/machine/runtime_interface.h"
 
 lib_bool x86_core_machine_cpu_bus_interrupt_pending(void *opaque)
 {

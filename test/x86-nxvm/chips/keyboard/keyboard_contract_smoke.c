@@ -1,4 +1,4 @@
-#include "../support/keyboard.h"
+#include "../support/keyboard_interface.h"
 
 typedef struct keyboard_probe {
     x86_keyboard *keyboard;

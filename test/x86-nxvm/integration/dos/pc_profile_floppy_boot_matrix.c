@@ -1,20 +1,20 @@
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../machine/support/session_checks.h"
+#include "../../machine/support/session_checks_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include <ctype.h>
 
 #include <windows.h>
 #undef exception_code
 
-#include "test/x86-nxvm/machine/support/nxvm_presentation_capture.h"
+#include "test/x86-nxvm/machine/support/nxvm_presentation_capture_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/retirement_observation_interface.h"
 #include "x86-nxvm/board-base/floppy_interface.h"
-#include "test/x86-nxvm/setup/session_ini.h"
-#include "test/x86-nxvm/board-base/support/controller_fixture.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
+#include "test/x86-nxvm/board-base/support/controller_fixture_interface.h"
 
 #define BOOT_TIMEOUT 180000u
 #define BOOT_POLL 10u

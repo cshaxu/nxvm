@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid prefixes stop at the CPU owner. */
 #define PREFIX_ATTRIBUTES_CMP_FLAGS (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | \

@@ -1,8 +1,8 @@
 #ifndef TEST_BOARD_BOOT_FIXTURE_H
 #define TEST_BOARD_BOOT_FIXTURE_H
-#include "controller_fixture.h"
-#include "composition_fixture.h"
-#include "../../chips/video/support/register_fixture.h"
+#include "controller_fixture_interface.h"
+#include "composition_fixture_interface.h"
+#include "../../chips/video/support/register_fixture_interface.h"
 #include "x86-nxvm/board-base/vadp_interface.h"
 #include "x86-nxvm/chips/ppi8255/ppi8255_interface.h"
 

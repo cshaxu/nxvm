@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define IDT_GDT_BASE 0x0300u
 #define IDT_IDT_BASE 0x0400u

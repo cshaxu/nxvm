@@ -1,4 +1,4 @@
-#include "emulator_machine_fixture.h"
+#include "emulator_machine_fixture_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "lib/base/clock_interface.h"
 

@@ -1,6 +1,6 @@
-#include "lib/types/file.h"
-#include "lib/types/test.h"
-#include "lib/types/win32/clock.h"
+#include "lib/types/file_interface.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/win32/clock_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include <winhvplatform.h>

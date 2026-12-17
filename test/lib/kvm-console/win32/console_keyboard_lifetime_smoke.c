@@ -1,5 +1,4 @@
-#include "lib/types/test.h"
-#include "lib/types/win32/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/kvm-console/console.h"
 #include "lib/base/input_adapter_interface.h"
 #include "lib/kvm-base/input_interface.h"

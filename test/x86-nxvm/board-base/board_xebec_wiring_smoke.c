@@ -1,4 +1,4 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "pic_fixture.h"
 #include "hdc_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"

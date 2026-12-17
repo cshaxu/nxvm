@@ -1,5 +1,5 @@
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "cleanup.h"
 

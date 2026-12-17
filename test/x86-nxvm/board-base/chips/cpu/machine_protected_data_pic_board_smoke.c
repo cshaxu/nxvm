@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/protected_pic_machine_fixture.h"
 /* PIC delivery after a DS read has no CPU interrupt-shadow side channel. */
 int main(void)

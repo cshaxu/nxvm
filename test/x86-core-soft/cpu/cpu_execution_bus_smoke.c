@@ -1,5 +1,5 @@
 #include "support/cpu_bus_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct cpu_bus_reset_case {
     x86_core_cpu_profile profile;

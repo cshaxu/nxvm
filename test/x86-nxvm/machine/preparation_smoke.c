@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/machine/preparation_interface.h"
 #include "x86-nxvm/machine/pc_at_preparation_interface.h"
 #include "x86-nxvm/board-base/pc_at_rom_interface.h"

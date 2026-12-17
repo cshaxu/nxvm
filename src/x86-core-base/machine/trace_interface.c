@@ -1,7 +1,7 @@
 #include "lib/types/types_interface.h"
 
 #define X86_CORE_MACHINE_TRACE_IMPLEMENTATION 1
-#include "x86-core-base/machine/runtime.h"
+#include "x86-core-base/machine/runtime_interface.h"
 
 static void x86_core_machine_trace_flush(x86_core_machine *machine)
 {

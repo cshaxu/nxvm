@@ -1,6 +1,6 @@
 #include "video_test.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 
 static lib_i32 write(x86_video *video, lib_u8 value)

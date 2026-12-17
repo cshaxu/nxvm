@@ -1,4 +1,4 @@
-#include "nxvm_presentation_capture.h"
+#include "nxvm_presentation_capture_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/display.h"
 

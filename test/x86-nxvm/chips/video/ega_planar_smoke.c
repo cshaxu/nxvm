@@ -1,6 +1,6 @@
 #include "video_test.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 
 static void ega_graphics_write(x86_video *port, lib_u8 index,

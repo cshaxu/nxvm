@@ -1,6 +1,6 @@
 #include "support/cpu_task_switch16_fixture.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_bool cpu_task16_expect_success(x86_core_cpu_profile profile,
     cpu_task16_case test_case)

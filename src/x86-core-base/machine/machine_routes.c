@@ -1,4 +1,4 @@
-#include "x86-core-base/machine/runtime.h"
+#include "x86-core-base/machine/runtime_interface.h"
 
 lib_status x86_core_machine_install_memory_aliases(x86_core_machine *machine,
     const x86_core_machine_memory_alias_config *aliases, lib_size count,

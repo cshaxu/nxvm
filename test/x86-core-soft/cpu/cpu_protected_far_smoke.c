@@ -1,5 +1,5 @@
 #include "support/cpu_protected_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* Far transfer owns descriptor lookup and cached segment state. */
 static lib_u32 pft_target_descriptor_bytes;

@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_i32 control_run(cpu_instruction_fixture *fixture,
     const lib_u8 *code, lib_u8 bytes, t_cpu *after)

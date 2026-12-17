@@ -2,7 +2,7 @@
 #define EMULATOR_TEST_MACHINE_FIXTURE_H
 
 #include "emulator/machine/machine_interface.h"
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 
 typedef struct machine_fake {

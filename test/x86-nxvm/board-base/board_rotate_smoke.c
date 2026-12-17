@@ -1,4 +1,4 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "cpu_board_limit_fixture.h"
 #include "x86-core-base/machine/debug_interface.h"
 static lib_i32 rotate_access_failure(lib_bool shift)

@@ -1,6 +1,6 @@
 #include "emulator/product/monitor_interface.h"
-#include "lib/types/file.h"
-#include "lib/types/test.h"
+#include "lib/types/file_interface.h"
+#include "lib/types/test_interface.h"
 
 static lib_u32 fixed_calls[EMULATOR_PRODUCT_MONITOR_COMMAND_EXIT + 1u];
 static lib_u32 extension_calls;

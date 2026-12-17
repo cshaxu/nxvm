@@ -1,4 +1,4 @@
-#include "boot_fixture.h"
+#include "boot_fixture_interface.h"
 #include "x86-nxvm/board-at/kbc.h"
 
 lib_bool test_at_boot_bat_ready(const t_kbc *kbc)

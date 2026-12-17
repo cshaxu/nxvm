@@ -1,4 +1,4 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
 typedef struct v30_execution_probe {

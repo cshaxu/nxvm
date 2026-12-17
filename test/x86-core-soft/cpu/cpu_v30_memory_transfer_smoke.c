@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_i32 v30_memory_data_records(const v30_memory_fixture *fixture,
     lib_u32 start, lib_u8 bytes, lib_bool write, lib_u32 failed_part)

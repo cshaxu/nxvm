@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 
 static lib_i32 near_test_call_and_return_forms(x86_core_cpu_profile profile)

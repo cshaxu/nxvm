@@ -3,7 +3,7 @@
 
 #include "x86-debug/product/debug_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-debug/xasm32/xasm32_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/storage/medium_interface.h"

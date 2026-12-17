@@ -4,7 +4,7 @@
 #include "x86-nxvm/product/version.h"
 
 #include "lib/base/process_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* The run-scoped NXVM descriptor owns the real machine. The PC shell only
  * borrows it for lifetime callbacks and extension configuration. Driver

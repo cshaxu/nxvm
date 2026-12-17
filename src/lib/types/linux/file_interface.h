@@ -4,7 +4,7 @@
 #include <sys/file.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef off_t lib_linux_off_t;
 #define lib_linux_flock flock

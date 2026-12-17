@@ -1,5 +1,5 @@
 #include "fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-nxvm/chips/fdc8272/fdc.h"
 
 static lib_bool command_grammar(x86_fdc_model model)

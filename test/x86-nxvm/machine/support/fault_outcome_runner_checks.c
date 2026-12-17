@@ -1,6 +1,6 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
@@ -8,7 +8,7 @@
 #include "x86-nxvm/machine/control.h"
 #include "x86-nxvm/machine/fault.h"
 #include "x86-nxvm/machine/lifecycle.h"
-#include "session_cases.h"
+#include "session_cases_interface.h"
 #include "x86-nxvm/machine/machine_private.h"
 
 static lib_i32 vm_fault_outcome_prepare(x86_nxvm_machine *session)

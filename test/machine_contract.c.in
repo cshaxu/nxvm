@@ -1,5 +1,5 @@
 @source@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 typedef struct probe {
     x86_core_machine *machine;

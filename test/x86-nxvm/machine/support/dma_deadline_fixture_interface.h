@@ -2,11 +2,11 @@
 #define TEST_X86_NXVM_MACHINE_DMA_DEADLINE_FIXTURE_H
 
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
-#include "../../board-base/support/composition_fixture.h"
+#include "../../board-base/support/composition_fixture_interface.h"
 
 typedef lib_i32 test_x86_nxvm_dma_deadline_configure(x86_nxvm_board_config *out_configuration);
 

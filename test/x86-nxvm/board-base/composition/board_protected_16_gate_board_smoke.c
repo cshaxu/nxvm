@@ -1,5 +1,5 @@
-#include "lib/types/file.h"
-#include "../board_board_fixture.h"
+#include "lib/types/file_interface.h"
+#include "../board_board_fixture_interface.h"
 #include "support/protected_16_bootstrap_fixture.h"
 #define S47_VECTOR 0x30u
 #define S47_HANDLER 0x0100u

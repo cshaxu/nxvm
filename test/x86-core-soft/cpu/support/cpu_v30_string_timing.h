@@ -1,7 +1,7 @@
 #ifndef TEST_CPU_V30_STRING_TIMING_H
 #define TEST_CPU_V30_STRING_TIMING_H
 
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-core-soft/cpu/cpu.h"
 #include "x86-core-soft/cpu/cpu_instructions.h"
 #include "cpu_v30_timing.h"

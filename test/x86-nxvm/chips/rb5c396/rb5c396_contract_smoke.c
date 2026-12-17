@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/chips/rb5c396/rb5c396_interface.h"
 
 static lib_status select_register(x86_rb5c396 *chip, lib_u8 index)

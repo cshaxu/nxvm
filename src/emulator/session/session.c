@@ -3,7 +3,7 @@
 #include "emulator/session/control.h"
 #include "emulator/session/control_state.h"
 #include "emulator/ui/ui_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 
 struct emulator_session {

@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef enum v30_flags_operation {
     V30_FLAGS_PUSH, V30_FLAGS_POP, V30_FLAGS_FROM_AH, V30_FLAGS_TO_AH,

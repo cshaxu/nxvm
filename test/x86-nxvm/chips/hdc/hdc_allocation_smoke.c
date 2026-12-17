@@ -1,5 +1,5 @@
 #include "lib/types/types_interface.h"
-#include "../support/allocation.h"
+#include "../support/allocation_interface.h"
 #include "x86-nxvm/chips/hdc/hdc_interface.h"
 
 static lib_u32 signals;

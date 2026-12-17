@@ -1,14 +1,14 @@
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #include <windows.h>
 
-#include "test/x86-nxvm/setup/session_ini.h"
+#include "test/x86-nxvm/setup/session_ini_interface.h"
 #include "x86-nxvm/product/factory_interface.h"
 #include VM_PRODUCT_BINDING_HEADER
-#include "../machine/support/emulator_machine_fixture.h"
-#include "../machine/support/session_checks.h"
+#include "../machine/support/emulator_machine_fixture_interface.h"
+#include "../machine/support/session_checks_interface.h"
 #include "lib/base/sync_interface.h"
 
 static lib_i32 integration_ini_session_find(const char *directory,

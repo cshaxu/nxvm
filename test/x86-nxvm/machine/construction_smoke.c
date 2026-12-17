@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 #include "x86-nxvm/machine/lifecycle.h"
 #include "x86-nxvm/machine/media/media_interface.h"
@@ -6,7 +6,7 @@
 #include "x86-nxvm/machine/media/hdd_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 #include "lib/storage/file_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef struct construction_probe {
     x86_nxvm_machine *release_during_reset;

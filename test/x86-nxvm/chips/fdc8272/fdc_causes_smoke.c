@@ -1,7 +1,7 @@
 /* Original READY and seek-cause regressions, now owned by the chip. */
 #include "fixture.h"
 #include "x86-nxvm/chips/fdc8272/fdc.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_bool seek_command(fixture *state, const lib_u8 *bytes, lib_size count)
 {

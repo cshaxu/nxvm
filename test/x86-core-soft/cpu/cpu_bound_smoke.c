@@ -1,5 +1,5 @@
 #include "support/cpu_instruction_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid BOUND stops at the CPU. */
 
 static lib_i32 bound_same_state(const t_cpu *before, const t_cpu *after)

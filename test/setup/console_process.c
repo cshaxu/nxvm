@@ -1,4 +1,4 @@
-#include "test/setup/console_process.h"
+#include "test/setup/console_process_interface.h"
 #include <stdio.h>
 
 #define TEST_CONSOLE_WAIT_MILLISECONDS 5000u

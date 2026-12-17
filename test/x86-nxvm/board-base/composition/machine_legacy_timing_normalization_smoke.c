@@ -1,8 +1,8 @@
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "lib/types/types_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "../board_board_fixture.h"
+#include "../board_board_fixture_interface.h"
 
 #define LEGACY_TIMING_NORMALIZATION_RESET_LINEAR 0xfffffff0u
 #define LEGACY_TIMING_NORMALIZATION_RESET_PHYSICAL 0x000ffff0u

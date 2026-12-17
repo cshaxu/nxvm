@@ -1,6 +1,6 @@
 #include "support/cpu_bus_fixture.h"
 #include "support/cpu_v30_timing.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_u8 *v30_field_register(t_cpu *cpu, lib_u8 reg)
 {

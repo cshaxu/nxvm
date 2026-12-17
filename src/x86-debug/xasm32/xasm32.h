@@ -2,7 +2,7 @@
 #define X86_DEBUG_XASM32_INTERNAL_H
 
 #include "lib/types/types_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define XASM32_TEXT_CAPACITY 0x100u
 

@@ -1,5 +1,5 @@
 #include "support/cpu_v30_memory_fixture.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 typedef enum v30_multiply_operation {
     V30_MULTIPLY_UNSIGNED, V30_MULTIPLY_SIGNED,

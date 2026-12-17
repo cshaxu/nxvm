@@ -1,5 +1,5 @@
 #include "x86-nxvm/board-base/machine_board_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 /* The complete board links without any App, firmware or media inputs. */
 static lib_i32 check_board(x86_nxvm_board_keyboard_topology keyboard,

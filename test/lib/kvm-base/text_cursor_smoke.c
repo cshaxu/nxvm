@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "lib/kvm-base/frame_interface.h"
 #include "lib/kvm-base/event_interface.h"
 
