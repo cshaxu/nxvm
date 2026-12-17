@@ -1,8 +1,32 @@
 #include "lib/types/file.h"
 #include "measure.h"
 #include "machine/driver.h"
-#include "machine/profile.h"
+#include "board/profile.h"
 #include "machine/probe.h"
+
+#define HEARTBEAT_TICKS 10000000u
+
+static lib_u64 beats;
+
+static void reset_clock(void *context)
+{
+    (void)context;
+    beats = 0u;
+}
+
+static void runos_deadline(void *context, lib_u64 now,
+    x86_core_machine_attachment_deadline_observation *out)
+{
+    (void)context;
+    out->source_ticks = HEARTBEAT_TICKS - now % HEARTBEAT_TICKS;
+}
+
+static void runos_advance(void *context, lib_u64 ticks, lib_u64 due)
+{
+    (void)context;
+    (void)ticks;
+    if (due % HEARTBEAT_TICKS == 0u) ++beats;
+}
 
 static void finish(void *context)
 {
@@ -48,7 +72,7 @@ static lib_u64 check_time(runos_engine *engine)
     const lib_u64 elapsed = guest_ticks(engine);
     lib_test_assert(engine->clock.status == LIB_STATUS_OK);
     lib_test_assert(!engine->clock.enabled);
-    lib_test_assert(engine->clock.beats == elapsed / 10000000u);
+    lib_test_assert(beats == elapsed / 10000000u);
     lib_test_assert(elapsed <= engine->clock.target_ticks);
     return elapsed;
 }
@@ -101,7 +125,7 @@ static void exercise(lib_bool halt, lib_bool audit)
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.wake) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_neutral_create(&runos_profile, &engine.core) == LIB_STATUS_OK);
     const x86_core_machine_attachment attachment = {
-        .context = &engine.clock, .finalize_devices = finish,
+        .context = &engine.clock, .reset_clocks = reset_clock, .finalize_devices = finish,
         .deadline = runos_deadline, .after_internal_advance = runos_advance
     };
     lib_test_assert(x86_core_machine_bind_attachment(engine.core, &attachment) == LIB_STATUS_OK);

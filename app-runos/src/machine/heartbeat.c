@@ -3,9 +3,7 @@
 
 #define TICKS_PER_SECOND 1000000000u
 #define TICKS_PER_MS 1000000u
-#define HEARTBEAT_MS 10u
-#define HEARTBEAT_TICKS (HEARTBEAT_MS * TICKS_PER_MS)
-#define HEARTBEATS_PER_SETTLEMENT 8u
+#define MAX_WAIT_MS 10u
 
 /* Measure total unpaused time from one epoch, including fractions across
  * pauses. Service already published by the Machine consumes this same time. */
@@ -44,45 +42,29 @@ void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled)
     clock->enabled = enabled;
 }
 
-void runos_deadline(void *context, lib_u64 now,
-    x86_core_machine_attachment_deadline_observation *out)
+/* Re-enter the VP between due edges so the guest can acknowledge an IRQ
+ * before a second edge arrives. Never advance beyond unpaused host time. */
+lib_status runos_settle(runos_engine *engine)
 {
-    (void)context;
-    out->source_ticks = HEARTBEAT_TICKS - now % HEARTBEAT_TICKS;
-}
-
-void runos_advance(void *context, lib_u64 ticks, lib_u64 due)
-{
-    runos_heartbeat *clock = context;
-    (void)ticks;
-    if (due % HEARTBEAT_TICKS == 0u) ++clock->beats;
-}
-
-static lib_u64 next_beat(const runos_heartbeat *clock)
-{
-    return (clock->beats + 1u) * HEARTBEAT_TICKS;
-}
-
-lib_status runos_settle(runos_heartbeat *clock, x86_core_machine *core)
-{
+    runos_heartbeat *clock = &engine->clock;
     if (clock->status != LIB_STATUS_OK || !clock->enabled) return clock->status;
     clock->status = sample_host(clock);
     if (clock->status != LIB_STATUS_OK) return clock->status;
 
-    /* Bound catch-up after a host stall without losing overdue beats. */
-    for (lib_u32 i = 0; i < HEARTBEATS_PER_SETTLEMENT && next_beat(clock) <= clock->target_ticks; ++i) {
-        lib_u8 advanced;
-        lib_status status = x86_core_machine_advance_to_next_deadline(core, &advanced);
-        if (status != LIB_STATUS_OK) return status;
-        if (!advanced) return LIB_STATUS_INVALID_STATE;
+    x86_core_machine_time_observation time;
+    lib_status status = x86_core_machine_capture_time_observation(engine->core, &time);
+    if (status != LIB_STATUS_OK) return status;
+    clock->wait_ms = MAX_WAIT_MS;
+    if (!time.next_deadline_valid) return LIB_STATUS_OK;
+    if (time.next_deadline_tick > clock->target_ticks) {
+        const lib_u64 delay = time.next_deadline_tick - clock->target_ticks;
+        if (delay < MAX_WAIT_MS * TICKS_PER_MS)
+            clock->wait_ms = (lib_u32)((delay + TICKS_PER_MS - 1u) / TICKS_PER_MS);
+        return LIB_STATUS_OK;
     }
-    return LIB_STATUS_OK;
-}
 
-lib_u32 runos_wait_ms(const runos_heartbeat *clock)
-{
-    const lib_u64 due = next_beat(clock);
-    if (due <= clock->target_ticks) return 1u;
-    const lib_u64 delay = (due - clock->target_ticks + TICKS_PER_MS - 1u) / TICKS_PER_MS;
-    return delay < HEARTBEAT_MS ? (lib_u32)delay : HEARTBEAT_MS;
+    lib_u8 advanced;
+    status = x86_core_machine_advance_to_next_deadline(engine->core, &advanced);
+    if (status == LIB_STATUS_OK && advanced) engine->halted = LIB_FALSE;
+    return status;
 }

@@ -47,7 +47,7 @@ static lib_bool run(void *context)
 
     if (engine->halted) {
         const base_sync_wait_result wait = base_sync_event_wait(engine->wake,
-            runos_wait_ms(&engine->clock));
+            engine->clock.wait_ms);
         if (wait != BASE_SYNC_WAIT_SIGNALED && wait != BASE_SYNC_WAIT_TIMED_OUT)
             return LIB_FALSE;
         engine->halted = LIB_FALSE;
@@ -56,14 +56,15 @@ static lib_bool run(void *context)
         x86_core_machine_run_result result;
         if (x86_core_machine_run(engine->core, slice, &result) != LIB_STATUS_OK)
             return LIB_FALSE;
-        engine->halted = result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        if (!engine->halted && result.reason != X86_CORE_MACHINE_STOP_BUDGET)
+        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+            lib_atomic_i32_store_explicit(&engine->boot_halted, 1, LIB_MEMORY_ORDER_RELEASE);
+            engine->halted = result.ticks == 0u;
+        } else if (result.reason != X86_CORE_MACHINE_STOP_BUDGET) {
             return LIB_FALSE;
+        }
     }
-    if (runos_settle(&engine->clock, engine->core) != LIB_STATUS_OK)
+    if (runos_settle(engine) != LIB_STATUS_OK)
         return LIB_FALSE;
-    if (engine->halted)
-        lib_atomic_i32_store_explicit(&engine->boot_halted, 1, LIB_MEMORY_ORDER_RELEASE);
     engine->callback(engine->callback_context);
     return LIB_TRUE;
 }

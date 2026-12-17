@@ -1,37 +1,8 @@
 #include "session.h"
 #include "driver.h"
 #include "probe.h"
+#include "../board/boot.h"
 #include "lib/types/file.h"
-
-static void release_engine(void *context)
-{
-    runos_engine *engine = context;
-    base_sync_event_destroy(engine->wake);
-    lib_release(engine);
-}
-
-static void advance(void *context, lib_u64 ticks, lib_u64 due)
-{
-    runos_engine *engine = context;
-    runos_advance(&engine->clock, ticks, due);
-}
-
-static lib_status attach(x86_core_machine *core, runos_engine **out)
-{
-    runos_engine *engine = lib_allocate_zero(1u, sizeof(*engine));
-    if (!engine) return LIB_STATUS_NO_MEMORY;
-    engine->core = core;
-    lib_atomic_i32_initialize(&engine->stop, 0);
-    const x86_core_machine_attachment attachment = {
-        .context = engine, .finalize_devices = release_engine,
-        .deadline = runos_deadline, .after_internal_advance = advance
-    };
-    lib_status status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine->wake);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_bind_attachment(core, &attachment);
-    if (status != LIB_STATUS_OK) release_engine(engine);
-    else *out = engine;
-    return status;
-}
 
 static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulator_machine_state wanted)
 {
@@ -51,11 +22,16 @@ static lib_status report(x86_core_machine *core, const char *label)
 {
     x86_core_cpu_state cpu;
     lib_u64 ticks;
+    lib_u32 counters[3];
     lib_status status = x86_core_machine_get_cpu_state(core, &cpu);
     if (status == LIB_STATUS_OK) status = x86_core_machine_get_elapsed_ticks(core, &ticks);
+    if (status == LIB_STATUS_OK)
+        status = x86_core_machine_memory_read(core, RUNOS_BOOT_IRQ0, counters, sizeof(counters));
     if (status != LIB_STATUS_OK) return status;
     lib_c_printf("%s EIP=%08X CS=%04X halted=%u ticks=%llu\n", label,
         (unsigned)cpu.eip, (unsigned)cpu.cs, (unsigned)cpu.halted, ticks);
+    lib_c_printf("IRQ0=%u IRQ8=%u CMOS=%04X\n",
+        counters[0], counters[2], counters[1] & 0xffffu);
     return LIB_STATUS_OK;
 }
 
@@ -105,23 +81,28 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
 
 lib_status runos_session(x86_core_machine **core)
 {
-    runos_engine *engine;
-    lib_status status = attach(*core, &engine);
-    if (status != LIB_STATUS_OK) return status;
-    status = runos_map_boot(*core);
+    /* The one process-owned engine must outlive even a failed join. */
+    static runos_engine engine;
+    engine.core = *core;
+    lib_atomic_i32_initialize(&engine.stop, 0);
+    lib_status status = runos_map_probe(*core, runos_boot);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;
 
-    const emulator_machine_driver driver = runos_driver(engine);
+    status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.wake);
+    if (status != LIB_STATUS_OK) return status;
+    const emulator_machine_driver driver = runos_driver(&engine);
     emulator_machine *host;
     status = emulator_machine_create(&host, &driver);
-    if (status != LIB_STATUS_OK) return status;
-    lib_c_printf("Commands (press Enter): p pause, r resume, b reboot to pause, q quit.\n");
-    status = interact(host, engine);
-    const lib_status joined = emulator_machine_destroy(host);
-    if (joined != LIB_STATUS_OK) {
-        *core = LIB_NULL;
-        return joined;
+    if (status == LIB_STATUS_OK) {
+        lib_c_printf("Commands (press Enter): p pause, r resume, b reboot to pause, q quit.\n");
+        status = interact(host, &engine);
+        const lib_status joined = emulator_machine_destroy(host);
+        if (joined != LIB_STATUS_OK) {
+            *core = LIB_NULL;
+            return joined;
+        }
     }
+    base_sync_event_destroy(engine.wake);
     return status;
 }

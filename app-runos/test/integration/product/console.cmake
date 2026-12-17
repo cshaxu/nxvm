@@ -1,15 +1,26 @@
 cmake_minimum_required(VERSION 3.23)
 
-set(directory "${CMAKE_CURRENT_BINARY_DIR}/console-instance")
-file(MAKE_DIRECTORY "${directory}")
-file(WRITE "${directory}/commands.txt" "p\nr\nb\nr\nq\n")
-execute_process(COMMAND "${PROGRAM}" INPUT_FILE "${directory}/commands.txt"
-    OUTPUT_VARIABLE output TIMEOUT 20 COMMAND_ERROR_IS_FATAL ANY)
-string(REGEX MATCHALL "Running|Paused|Reset|Stopped" states "${output}")
-if(NOT states STREQUAL "Running;Paused;Running;Reset;Running;Stopped" OR
-   NOT output MATCHES "Paused EIP=0000000A CS=FF00 halted=1" OR
-   NOT output MATCHES "Stopped EIP=0000000A CS=FF00 halted=1")
-    message(FATAL_ERROR "Unexpected console transcript:\n${output}")
+if(DEFINED SEND_KEYS)
+    foreach(key IN ITEMS p r b r q)
+        if(key STREQUAL "p" OR key STREQUAL "q")
+            execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 3)
+        endif()
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${key}")
+    endforeach()
+    return()
 endif()
 
-file(REMOVE "${directory}/commands.txt")
+execute_process(
+    COMMAND "${CMAKE_COMMAND}" -DSEND_KEYS=1 -P "${CMAKE_CURRENT_LIST_FILE}"
+    COMMAND "${PROGRAM}"
+    OUTPUT_VARIABLE output TIMEOUT 20 COMMAND_ERROR_IS_FATAL ANY)
+message(STATUS "${output}")
+string(REGEX MATCHALL "Running|Paused|Reset|Stopped" states "${output}")
+if(NOT states STREQUAL "Running;Paused;Running;Reset;Running;Stopped")
+    message(FATAL_ERROR "Unexpected control transitions")
+endif()
+foreach(state IN ITEMS Paused Stopped)
+    if(NOT output MATCHES "${state} [^\n]*\nIRQ0=[1-9][0-9]* IRQ8=[1-9][0-9]* CMOS=0700")
+        message(FATAL_ERROR "Missing guest interrupt or memory observation at ${state}")
+    endif()
+endforeach()

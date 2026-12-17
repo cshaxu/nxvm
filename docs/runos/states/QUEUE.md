@@ -17,7 +17,7 @@ Each remaining M0 candidate has its own proposal for independent
 admission and archival. Follow the accepted exits in this order.
 
 [Hardware profile](../history/M0-T3-hardware-profile.md) closed as T3.
-4. [PC Board](../proposals/m0-pc-board.md) — M0. Wire the AT devices.
+[PC Board](../history/M0-T4-pc-board.md) admitted as T4.
 5. [Firmware and VGA](../proposals/m0-firmware-and-vga.md) — M0. Reach repeatable diskless SeaBIOS POST.
 
 ### Scheduling boundaries

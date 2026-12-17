@@ -4,12 +4,13 @@
 
 Run [runos.exe](../assets/runos/runos.exe) directly on Windows x64 with WHP.
 No arguments, configuration, ROM file or disk are needed. This M0 preview
-boots a fixed internal program to HLT. It has no PC BIOS, VGA or OS yet.
+boots an internal interrupt monitor on a diskless AT board. It has no PC BIOS, VGA or OS yet.
 
 Use one command per line. Press **p** to pause and inspect CS, EIP, halt
 state and elapsed guest ticks. Press **r** to resume. From running, press
 **b** to reset into pause, then **r** to execute the bootstrap again.
-Press **q** to stop. A completed bootstrap shows CS=FF00 and EIP=0000000A.
+Press **q** to stop. Wait two seconds before pausing. Look for IRQ0 (about 100 per second),
+IRQ8 (about two per second) and CMOS=0700. Reset restarts the counters.
 
 From the repository root on Windows x64 with MinGW GCC, run
 

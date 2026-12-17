@@ -1,5 +1,5 @@
 #include "lib/types/test.h"
-#include "machine/profile.h"
+#include "board/profile.h"
 #include "machine/probe.h"
 
 void runos_check_busy(x86_core_machine *machine);

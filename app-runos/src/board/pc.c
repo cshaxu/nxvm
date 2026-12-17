@@ -1,0 +1,67 @@
+#include "pc.h"
+#include "profile.h"
+#include "x86-nxvm/board-base/machine_board_interface.h"
+
+#define RTC_HZ 32768u
+
+/* No media controllers. CMOS advertises 640 KiB conventional RAM, the
+ * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
+static const x86_nxvm_board_plan_topology topology = {
+    .dma_present = LIB_TRUE,
+    .dma = {
+        .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
+        .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
+        .cascade_channel = RUNOS_DMA_CASCADE
+    },
+    .rtc_cmos_present = LIB_TRUE,
+    .rtc_cmos = {
+        .index_port = 0x70u, .data_port = 0x71u, .irq = 8u, .nmi_mask_bit = 0x80u,
+        .ticks_per_second = RTC_HZ,
+        .extended_registers = LIB_TRUE,
+        .defaults = {
+            {X86_NXVM_BOARD_RTC_BASEMEM_LSB, 0x80u},
+            {X86_NXVM_BOARD_RTC_BASEMEM_MSB, 0x02u},
+            {X86_NXVM_BOARD_RTC_EXTMEM_LSB, 0xffu},
+            {X86_NXVM_BOARD_RTC_EXTMEM_MSB, 0xffu},
+            {0x30u, 0xffu}, {0x31u, 0xffu},
+            {0x34u, (lib_u8)RUNOS_CMOS_ABOVE_16M},
+            {0x35u, (lib_u8)(RUNOS_CMOS_ABOVE_16M >> 8)}
+        },
+        .default_count = 8u,
+        .derive_configuration_checksum = LIB_TRUE
+    }
+};
+
+lib_status runos_pc_create(x86_core_machine **out)
+{
+    const lib_u32 hz = (lib_u32)runos_profile.time_axis.ticks_per_second;
+    const x86_nxvm_board_config config = {
+        .memory_bytes = runos_profile.memory_bytes,
+        .retirement_time_contract = runos_profile.retirement_time_contract,
+        .required_capabilities = runos_profile.required_capabilities,
+        .service_reset = runos_profile.service_reset,
+        .protected_data_reload_policy = runos_profile.protected_data_reload_policy,
+        .time_axis = runos_profile.time_axis,
+        .clock_plan = {
+            .pit = {1193182u, hz, 0u}, .rtc = {RTC_HZ, hz, 0u},
+            .dma = {4772728u, hz, 0u}, .kbc = {1000000u, hz, 0u}
+        },
+        .pic_topology = X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED,
+        .dma_controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
+        .keyboard_topology = X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_8042,
+        .display_topology = X86_NXVM_BOARD_DISPLAY_TOPOLOGY_NONE,
+        /* The App supplies the reset alias when mapping its firmware. */
+        .system_facade = X86_NXVM_BOARD_SYSTEM_FACADE_NONE,
+        .system_control_port_present = LIB_TRUE,
+        .a20_wrap_policy = X86_NXVM_BOARD_A20_WRAP_FIRST_TO_SECOND_MIB
+    };
+    x86_nxvm_board_plan *plan;
+    x86_nxvm_board_state *board;
+    *out = LIB_NULL;
+    lib_status status = x86_nxvm_board_plan_create(&config, &plan);
+    if (status != LIB_STATUS_OK) return status;
+    status = x86_nxvm_board_plan_set_topology(plan, &topology);
+    if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, &board);
+    x86_nxvm_board_plan_destroy(plan);
+    return status;
+}
