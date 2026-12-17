@@ -19,7 +19,7 @@
 | Stop Conditions | Media mismatch, unresolved ownership or frozen drift. |
 | Exit Criteria | Visible mode 12h and verified releases. Keep later boot progress separate. |
 | Original Owner Request | Use the available SP2 source and finish M1 with hand-testable releases. |
-| Similar-Issue Sweep | Check full and unchanged snapshots, conversion, legacy EGA and C&T isolation. |
+| Similar-Issue Sweep | Check full and unchanged snapshots, conversion, legacy EGA and C&T isolation. First splash had smeared glyphs. Include generic VGA read-mode 1 compare mask and latch tests in the same video path. |
 
 | Task | Accepted result |
 | --- | --- |

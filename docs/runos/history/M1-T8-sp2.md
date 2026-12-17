@@ -173,3 +173,60 @@ Both links, App Large 17/17 in 13.30 s, deployed PE and S4 SHA-256
 verified. No production, media or frozen tree changes.
 
 S6 accepted 1bb5d2338. Restore visible mode 12h before investigating further startup progress.
+
+## S7 Generic VGA planar startup
+
+Use the existing VGA_PLANAR16 kind, four latches, scanout and frame
+exchange. Detect 80 groups by 480 lines only on VGA. Translate low
+four plane indices via attribute entries and the same DAC conversion
+as mode 13h. Do not index the attribute file with status-select bits.
+The first raster exposed smeared text. The guest selected read mode 1
+with no participating planes for its read-modify-write. Select set bits
+on VGA and retain the previous EGA ignore mask. No change to C&T.
+
+New chips/video/vga_mode12 checks the edge pixels, DAC mapping, latch
+effects and unchanged capture. First expectation BFh missed the first
+pixel preserved by the mask. Plane 1 contains C0h so comparing with
+zero must return 3Fh. Corrected the test and ran full validation.
+
+App Large 17/17 in 14.65 s, both links. Stripped WHP x64 0.1.0009
+SHA-256 0e9957a6822c22829a36e413cc2f0227a7288df3cbc5d24cdcf470eb5ff2d376.
+Native DOS text, mode 13h RGB, pointer, Direct and Overlay passed.
+SP2 Overlay cold boot, S5 disk hash retained. Client captures under
+build/t8s7/build/shots, every 4.5 s for 38 frames. Frame 0 shows
+the loader. The next 37 frames are 640x480. From frame 2 onward
+the blue animation changes on lines 416–425 while the lower progress
+bar remains empty. Last pause at 171.951 active host seconds, 141.274
+guest seconds. Concurrent build, functional evidence only. This fixes
+visibility. GUI Setup has not been demonstrated.
+
+Windows Shared Large, logs under build/t8s7. Frozen trees unchanged
+from f0b55ea33. Independent builds and 221/221 on both widths
+(52.61 s x86 and 121.56 s x64). Specialized gates and strict compilation
+525/550 with zero deferred. Full unique registered inventory x86
+711/711 in 420 s, x64 717/717 in 484 s, x64 integration 65/65 in
+176 s. All 19 PE, revision, INI and release hashes checked. NXVM
+WHP controls, MyOB300 cycle, MyPC110 DSTN fresh and cycle all
+passed on first attempts.
+
+| File | Backend | Revision | SHA-256 |
+| --- | --- | --- | --- |
+| assets/my5160/my5160_0_5_0600_x64.exe | software | 0.5.0600 | f3d05050837f9993bf09b8e5ec09300ae7633ba6b5f4c383ac2cf4911eceb5b4 |
+| assets/my5170/my5170_0_5_0600_x64.exe | software | 0.5.0600 | eb15f64e3cf5fa26415aa64d7e5f4fc84e80593c86afa3bde978e7b838d79a52 |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe | software | 0.5.0600 | d9e28dd4e9f6f6bd16665474a5ffd654708a762f7ec5a70ac17e9a63ca09ce3c |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | WHP | 0.5.0600 | 6fafa14349e73f42a552b5d70693f32e27ca8cfda8cf232dc2b46c5837ee9b9e |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | software | 0.5.0600 | b094bf6d722745aa76f74ddc3fd8ccc4827d191b7eb1827c54025bf366723f97 |
+| assets/mypc110/mypc110_whp.exe | WHP | 0.5.0600 | 5e8e98baf5feedc35f62fc12f63c8b8a6728b0a299c88efa05b114a6e8d2d121 |
+| assets/mypc110/mypc110_x64.exe | software | 0.5.0600 | 72dc2bd69927f281759f88e0bfaaf6c0c032e5708deb83ed4169b5bdfc3354d0 |
+| assets/myob300/myob300_0_5_0600_whp.exe | WHP | 0.5.0600 | 611a49999ea21dd26de1948d454b641f69647ceda56afdfc43d88417b6459d39 |
+| assets/myob300/myob300_0_5_0600_x64.exe | software | 0.5.0600 | eba53c4d6e861de767fd41af08aec149be21e0f3a6bad427cf81519fc0b6da31 |
+| assets/mynes/mynes_0_0_0044_x64.exe | software | 0.0.0044 | 54041a7d76391f8691cae1bacdaa9580dde68019673e817795a4038d968fac73 |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | software | 0.0.0007 | cd5a5f11c99c2585d870ec711a4e6a6f8b839e4f22d30cba3c8cad9c9d183d35 |
+| assets/my5160/my5160_0_5_0600_x86.exe | software | 0.5.0600 | b6a670394c1bec9ed61b55dc0c968990e0d97fc29dc7765dd00e262fc4d16a00 |
+| assets/my5170/my5170_0_5_0600_x86.exe | software | 0.5.0600 | 1458d0f520a681c07c3506fa4f8fafa7886f8976d7f4798c76b886792d5bba55 |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe | software | 0.5.0600 | 66366e03264454e140bf406734b1168719a1b12de6b45b85507ed4f1175988f5 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | software | 0.5.0600 | 15cfcd665689fc05e7c665a84401f82b44f267bd8073b7ec148e1b7fee3c3823 |
+| assets/mypc110/mypc110_x86.exe | software | 0.5.0600 | a50fa83c5a166d414c0c2be028491966fcb94c45ad0db0eb2e7f443d0aed9b9a |
+| assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | ac335cdbe65bac544386f88bb568d77cb3a65123e85529743d264d74633c996f |
+| assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | efe6ae89c6c01c3e67ec0461546cdd11046428b941d631f7d604a1357ec95292 |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 80e0399eba8f697ff82f198ebfa8a21dc549c0b42e4882d45ddd9064bd7f7a27 |
