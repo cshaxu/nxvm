@@ -3,6 +3,7 @@
 static lib_bool reset(void *context)
 {
     runos_engine *engine = context;
+    lib_atomic_i32_store_explicit(&engine->boot_halted, 0, LIB_MEMORY_ORDER_RELEASE);
     engine->clock = (runos_heartbeat){0};
     engine->halted = LIB_FALSE;
     return x86_core_machine_reset(engine->core) == LIB_STATUS_OK;
@@ -61,6 +62,8 @@ static lib_bool run(void *context)
     }
     if (runos_settle(&engine->clock, engine->core) != LIB_STATUS_OK)
         return LIB_FALSE;
+    if (engine->halted)
+        lib_atomic_i32_store_explicit(&engine->boot_halted, 1, LIB_MEMORY_ORDER_RELEASE);
     engine->callback(engine->callback_context);
     return LIB_TRUE;
 }
@@ -84,6 +87,7 @@ static lib_status copy_frame(void *context, kvm_window_frame_storage *frame,
 
 emulator_machine_driver runos_driver(runos_engine *engine)
 {
+    lib_atomic_i32_initialize(&engine->boot_halted, 0);
     return (emulator_machine_driver){
         .context = engine,
         .reset = reset,

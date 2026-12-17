@@ -1,10 +1,11 @@
 #ifndef RUNOS_MACHINE_PROFILE_H
 #define RUNOS_MACHINE_PROFILE_H
 
+#include "../board/resources.h"
 #include "x86-core-base/machine/machine_interface.h"
 
 static const x86_core_machine_executor_config runos_profile = {
-    .memory_bytes = 128u * 1024u * 1024u,
+    .memory_bytes = RUNOS_MEMORY_BYTES,
     .address_decode = {0u, LIB_UINT32_MAX, 0u},
     .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
     .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE,

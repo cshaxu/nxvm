@@ -16,7 +16,7 @@ once to the cumulative result, including performance.
 Each remaining M0 candidate has its own proposal for independent
 admission and archival. Follow the accepted exits in this order.
 
-3. [Hardware profile](../proposals/m0-hardware-profile.md) — M0. Freeze the initial equipment contract.
+[Hardware profile](../history/M0-T3-hardware-profile.md) admitted as T3.
 4. [PC Board](../proposals/m0-pc-board.md) — M0. Wire the AT devices.
 5. [Firmware and VGA](../proposals/m0-firmware-and-vga.md) — M0. Reach repeatable diskless SeaBIOS POST.
 

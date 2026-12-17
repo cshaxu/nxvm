@@ -1,3 +1,4 @@
+#include "lib/types/file.h"
 #include "probe.h"
 
 #define PROBE_ROM_ADDRESS 0xff000u
@@ -41,13 +42,31 @@ lib_status runos_map_probe(x86_core_machine *machine, const lib_u8 image[4096])
         PROBE_ROM_ADDRESS, 0xfffff000u, sizeof(probe_rom));
 }
 
+lib_status runos_map_boot(x86_core_machine *machine)
+{
+    return runos_map_probe(machine, probe_rom);
+}
+
 lib_status runos_probe(x86_core_machine *machine)
 {
-    lib_status status = runos_map_probe(machine, probe_rom);
+    lib_status status = runos_map_boot(machine);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_machine_freeze_execution_providers(machine);
     if (status != LIB_STATUS_OK) return status;
     status = run_reset_pass(machine);
     if (status != LIB_STATUS_OK) return status;
     return run_reset_pass(machine);
+}
+
+/* Failed teardown keeps the Machine and backing alive. Retry once while
+ * the process still owns both and report even a recovered failure. */
+lib_status runos_finish_machine(x86_core_machine *machine)
+{
+    const lib_status first = x86_core_machine_destroy(machine);
+    if (first == LIB_STATUS_OK) return first;
+
+    const lib_status retry = x86_core_machine_destroy(machine);
+    lib_c_fprintf(lib_c_stderr, "runos: teardown failed (%d), retry status %d\n",
+        (lib_i32)first, (lib_i32)retry);
+    return first;
 }

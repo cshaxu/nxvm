@@ -2,18 +2,20 @@
 
 [Product guide](../docs/runos/README.md) · [Design](../docs/runos/design/ARCHITECTURE.md)
 
-The planned command is `runos.exe system.vhd`. See the [performance plan](../docs/runos/design/PERFORMANCE.md).
+Run [runos.exe](../assets/runos/runos.exe) directly on Windows x64 with WHP.
+No arguments, configuration, ROM file or disk are needed. This M0 preview
+boots a fixed internal program to HLT. It has no PC BIOS, VGA or OS yet.
 
-The current x64 engineering target supports `runos.exe --check-machine`.
-It checks Machine admission and destruction without starting a VP.
-Use `runos.exe --check-rom` to execute a built-in test ROM twice through
-the hardware VP. Each reset must produce a fresh RAM signature and halt.
-Neither check opens a disk. With WHP disabled only governance is registered.
+Use one command per line. Press **p** to pause and inspect CS, EIP, halt
+state and elapsed guest ticks. Press **r** to resume. From running, press
+**b** to reset into pause, then **r** to execute the bootstrap again.
+Press **q** to stop. A completed bootstrap shows CS=FF00 and EIP=0000000A.
+
 From the repository root on Windows x64 with MinGW GCC, run
 
 ```cmd
 cmake -S . -B build/.ninja/runos -G Ninja -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_BUILD_RUNOS=ON -DREPOSITORY_BUILD_WHP=ON -DREPOSITORY_BUILD_NXVM=OFF -DREPOSITORY_BUILD_MYNES=OFF -DREPOSITORY_BUILD_MYRAIDENII=OFF
-cmake --build build/.ninja/runos --target runos runos-soft-check runos-cleanup-check runos-service-check runos-control-check
+cmake --build build/.ninja/runos --target runos runos-soft-check runos-cleanup-check runos-service-check runos-control-check runos-probe-check
 ctest --test-dir build/.ninja/runos -R runos --no-tests=error --output-on-failure
 ```
 

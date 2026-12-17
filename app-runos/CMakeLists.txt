@@ -1,6 +1,7 @@
 if(REPOSITORY_BUILD_WHP)
-    add_library(runos-object OBJECT src/product/main.c src/machine/probe.c)
-    target_link_libraries(runos-object PRIVATE x86-core-base)
+    add_library(runos-object OBJECT src/product/main.c
+        src/machine/probe.c src/machine/session.c src/machine/driver.c src/machine/heartbeat.c)
+    target_link_libraries(runos-object PRIVATE x86-core-base emulator-machine)
     if(MSVC)
         target_compile_options(runos-object PRIVATE /W4 /WX)
     else()
@@ -9,7 +10,7 @@ if(REPOSITORY_BUILD_WHP)
 
     add_executable(runos $<TARGET_OBJECTS:runos-object>)
     x86_core_select_machine(runos x86-core-whp)
-    target_link_libraries(runos PRIVATE x86-core-machine-api)
+    target_link_libraries(runos PRIVATE x86-core-machine-api emulator-machine)
 endif()
 
 add_subdirectory(test)

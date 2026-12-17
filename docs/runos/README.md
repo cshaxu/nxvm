@@ -27,3 +27,13 @@ and the [reuse proposal](proposals/shared-reuse.md) before selecting a Board.
 
 [App checks](../../app-runos/README.md) · [Supporting records](etc/README.md) ·
 [Proposals](proposals/README.md) · [History](history/README.md)
+
+## Preview delivery
+
+Every implementation round publishes a directly runnable x64 WHP preview
+at [assets/runos/runos.exe](../../assets/runos/runos.exe) with the current
+[manual steps](../../app-runos/README.md). Verify the deployed binary,
+identity, architecture, dependencies, functionality and SHA-256 before
+acceptance. Track replacements in Git. Record the unchanged verified hash
+if inputs are unchanged. Never substitute a test harness. This preview
+is separate from the 19 formal artifacts. Keep the task audit at T closure.

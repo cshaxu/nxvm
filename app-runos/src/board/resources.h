@@ -1,0 +1,56 @@
+#ifndef RUNOS_BOARD_RESOURCES_H
+#define RUNOS_BOARD_RESOURCES_H
+
+#include "x86-nxvm/board-at/wiring_interface.h"
+
+#define RUNOS_PROFILE_VERSION 1u
+#define RUNOS_MEMORY_BYTES (128u * 1024u * 1024u)
+#define RUNOS_CMOS_ABOVE_16M ((RUNOS_MEMORY_BYTES - 0x1000000u) >> 16)
+#define RUNOS_BIOS_BASE 0xe0000u
+#define RUNOS_BIOS_BYTES 0x20000u
+#define RUNOS_RESET_ALIAS 0xfffe0000u
+
+/* Inclusive reservations, not guest-visible device registrations. */
+typedef struct runos_range {
+    lib_u32 first;
+    lib_u32 last;
+} runos_range;
+
+static const runos_range runos_memory_map[] = {
+    {0u, 0x9ffffu},                              /* conventional */
+    {0xa0000u, 0xbffffu},                       /* VGA */
+    {0xc0000u, 0xdffffu},                       /* option ROM shadow */
+    {RUNOS_BIOS_BASE, RUNOS_BIOS_BASE + RUNOS_BIOS_BYTES - 1u},
+    {0x100000u, RUNOS_MEMORY_BYTES - 1u},
+    {0x80000000u, 0xdfffffffu},                 /* PCI BARs */
+    {0xe0000000u, 0xefffffffu},                 /* linear display */
+    {0xfec00000u, 0xfec00fffu},                 /* IOAPIC */
+    {0xfee00000u, 0xfee00fffu},                 /* local APIC */
+    {RUNOS_RESET_ALIAS, 0xffffffffu}
+};
+
+#define RUNOS_AT_DEVICES ((1u << X86_NXVM_BOARD_AT_DEVICE_PIC) | \
+                          (1u << X86_NXVM_BOARD_AT_DEVICE_PIT) | \
+                          (1u << X86_NXVM_BOARD_AT_DEVICE_DMA) | \
+                          (1u << X86_NXVM_BOARD_AT_DEVICE_CMOS) | \
+                          (1u << X86_NXVM_BOARD_AT_DEVICE_KBC) | \
+                          (1u << X86_NXVM_BOARD_AT_DEVICE_MEMORY_CONTROL) | \
+                          (1u << X86_NXVM_BOARD_AT_DEVICE_BOARD))
+
+static const runos_range runos_reserved_ports[] = {
+    {0x80u, 0x80u},       /* POST */
+    {0x1f0u, 0x1f7u},     /* M1 primary ATA */
+    {0x3f6u, 0x3f6u}, /* primary control */
+    {0x3b0u, 0x3dfu},     /* VGA */
+    {0x3f8u, 0x3ffu},     /* serial trace */
+    {0x402u, 0x402u},     /* firmware debug */
+    {0x510u, 0x511u},     /* fw_cfg PIO */
+    {0xcf8u, 0xcffu},     /* PCI configuration */
+    {0xb000u, 0xb03fu}    /* ACPI PM */
+};
+
+#define RUNOS_PIC_CASCADE 2u
+#define RUNOS_DMA_CASCADE 4u
+#define RUNOS_ATA_IRQ 14u
+
+#endif
