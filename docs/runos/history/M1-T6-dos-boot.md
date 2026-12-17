@@ -4,7 +4,8 @@
 
 | Stage | Result |
 | --- | --- |
-| S1 | Active |
+| S1 | Accepted 3a8c8c555 |
+| S2 | Active |
 
 ## Coverage ledger at entry
 
