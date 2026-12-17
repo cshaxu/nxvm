@@ -1,6 +1,12 @@
 # RunOS status
 
-## Active packet
+No active S. M1 T8 remains open. [S4](../history/M1-T8-sp2.md)
+accepted ee9e11406. [Preview](../../../assets/runos/runos.exe) 0.1.0008.
+Next candidate S5 P1 continues Standard PC text Setup on a fresh
+Direct clone after the owner resolves the license decision.
+Retain independent desktop and installation verification.
+
+## Reviewed packet
 
 | Field | Required record |
 | --- | --- |

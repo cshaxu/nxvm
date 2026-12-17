@@ -114,3 +114,5 @@ Welcome at 25 s. One Window Enter advanced to Windows 2000 Licensing
 Agreement by 30 s. Verified captures w69-11.png and w69-13.png.
 No license acceptance, partition change, installed desktop or
 automatic HAL success in this evidence.
+
+S4 accepted ee9e11406. T8 remains open. Preserve the license decision for the owner.
