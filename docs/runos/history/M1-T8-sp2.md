@@ -232,3 +232,34 @@ passed on first attempts.
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 80e0399eba8f697ff82f198ebfa8a21dc549c0b42e4882d45ddd9064bd7f7a27 |
 
 S7 accepted. Verified Shared 2eab13cd7, NXVM 4772e26d4, MyNES 7e1d892a4, MyRaidenII 2f85beb14 and runos 148965818 on master.
+
+## S8 Loader comparison
+
+Use independent Overlay copies of the S5 disk. Append only the indicated
+switch to the existing BOOT.INI Professional entry before launch. Retain
+the original disk and unmodified firmware. Compare the S7 original logo
+with local build/t8s8 client frames (about 1.94 seconds apart).
+
+- Release /SOS, frames 3–10 show loader, drivers and SP2 build 2195,
+  one processor, 128 MB. Lower bar changed at 12, 21, 78, 112, 135 and
+  139. At 140 Windows reported C: FAT clean and disk check complete.
+  No further visible change except animation for five minutes. Paused
+  at 476.798 guest seconds in 578.980 active host seconds. Exit 0.
+- Diagnostic /NOGUIBOOT with S6 VP sampling relinked against S7,
+  plain/build/shots frames 1–5 loader, 13 pointer, 18 Professional
+  background, 36–41 wizard. See plain/sample.txt for CS 8 kernel I/O
+  to 1F0h, PIC acknowledgments and VGA writes after idle. The wizard
+  artwork appears but the fill and text are incomplete through frame
+  54. Stop without choosing an unreadable option. Exit 0.
+
+These are different builds and switches. Neither relative speed nor a
+single cause follows. No product default changed. Verify the switch on
+the release independently. Trace the missing drawing before continuing
+on Direct. No installed desktop or independent Setup credit.
+
+App Large both links, 17/17 in 15.67 s, receiver seal and unchanged
+production inputs since 148965818. Retain the S7 x64 WHP preview
+0.1.0009 with identical SHA-256 and firmware. S5 digest unchanged.
+Local post-run disk SHA-256 for /SOS and /NOGUIBOOT respectively:
+508525295c93c736568247b754c0fc0ee6f4f3a10bb92be6228d76bcbf0abb67
+and c42f2b333a1aefdcc1d201aeefa40e0c2b49ba1313e50edffa19cd5419e45652.
