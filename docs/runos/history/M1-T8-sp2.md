@@ -73,3 +73,20 @@ production or frozen tree change. The manual release still exhibits
 the original startup stops.
 
 S2 accepted 3a6b0be95. Isolate keyboard discovery before choosing the production PCI topology.
+
+## S3 ISA discovery
+
+Two boots of the same local S2 class probe with a switch for a single
+PCI ISA bridge (060100) at 00:02.0. Same Standard PC selection, disk
+and engine. Log CS 8 kernel reads and writes to 60h/64h and writes to
+1F7h. With no bridge the guest issued IDE commands but no observed
+keyboard access and reported no keyboard. With the bridge it issued
+IDENTIFY, READ and WRITE, enabled the keyboard, received FAh and reached
+Windows 2000 Professional Setup, Welcome to Setup. Captures under
+build/t8s3 and noisa, build/shots/w69-11.png at 25 s. No change to
+KBC, firmware or guest. Do not infer filesystem durability from Overlay.
+
+Admit the host, primary legacy IDE and ISA as one board topology.
+No real chipset or DMA claim. Retain the Standard PC selection. App
+Large 17/17 in 14.40 s, both links. Verified S1 release and disposable
+checkpoint hashes unchanged. Diagnostic binary is local only.
