@@ -11,7 +11,7 @@ once to the cumulative result, including performance.
 
 ## M0 diskless PC
 
-[Execution and lifecycle](../history/M0-T2-lifecycle.md) admitted as T2.
+[Execution and lifecycle](../history/M0-T2-lifecycle.md) closed as T2.
 
 Each remaining M0 candidate has its own proposal for independent
 admission and archival. Follow the accepted exits in this order.

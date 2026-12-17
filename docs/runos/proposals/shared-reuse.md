@@ -25,7 +25,7 @@ before firmware or media work. No protected content belongs in Git.
 
 ## M0 proposals
 
-[App and Machine](../history/M0-T1-app-and-machine.md) · [Execution and lifecycle](m0-execution-and-lifecycle.md) · [Hardware profile](m0-hardware-profile.md) · [PC Board](m0-pc-board.md) · [Firmware and VGA](m0-firmware-and-vga.md)
+[App and Machine](../history/M0-T1-app-and-machine.md) · [Execution and lifecycle](../history/M0-T2-lifecycle.md) · [Hardware profile](m0-hardware-profile.md) · [PC Board](m0-pc-board.md) · [Firmware and VGA](m0-firmware-and-vga.md)
 
 ## Fixed VHD
 

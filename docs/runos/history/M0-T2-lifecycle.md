@@ -1,12 +1,12 @@
 # M0 T2 Execution and lifecycle
 
-[Proposal](../proposals/m0-execution-and-lifecycle.md). Baseline 9a8a82da4.
+[Proposal](M0-T2-lifecycle-proposal.md). Baseline 9a8a82da4.
 
 | Stage | Required proof | Status |
 | --- | --- | --- |
 | S1 | Busy execution, masked HLT, IRQ and NMI | Accepted e53d0c024 |
 | S2 | Emulator control, idle wait, elapsed time publication and pause | Accepted b5a1a12a4 |
-| S3 | Drift, idle CPU, control tails, reset and stale wake checks | Active |
+| S3 | Drift, idle CPU, control tails, reset and stale wake checks | Accepted e12ae115a |
 
 ## S1 hardware service
 
@@ -110,3 +110,5 @@ during reset remains unqualified. No frozen component was changed.
    case repeated after adding final EIP and halt assertions, passed.
    Earlier measured code and inputs unchanged. One functional pair and
    one arithmetic recurrence by default. No x86 variant or new release.
+
+S3 and T2 accepted at e12ae115a. Headless controls qualified. Serialize requests through reset completion.

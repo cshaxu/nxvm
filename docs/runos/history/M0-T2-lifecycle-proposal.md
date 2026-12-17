@@ -1,6 +1,6 @@
 # Execution and lifecycle
 
-M0 candidate under the [common contracts](shared-reuse.md).
+Archived T2 proposal under the [common contracts](../proposals/shared-reuse.md).
 
 **Entry** — Accepted synthetic Machine and reset fixture.
 
