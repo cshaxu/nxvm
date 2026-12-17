@@ -4,22 +4,22 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation runos M1 T8 S6 P1 after 4a1064beb. |
-| Admission And Approval | Owner approved continuous M1 and supplied SP2 OEM instead of SP4. Owner read and accepted the SP2 OEM terms and authorized F8 in this guest. |
-| Objective | Locate the black screen after NTLDR on the post-copy SP2 disk. |
-| Non-goals | No guest patches, firmware changes, DMA, APIC or desktop acceptance in S6. |
-| Reference Baseline | 4a1064beb and SoftPC 0ff23afa frozen trees. |
+| Identifier Mode | Continuation runos M1 T8 S7 P1 after 1bb5d2338. |
+| Admission And Approval | Owner approved continuous M1 and supplied SP2 OEM instead of SP4. Standing owner approval for non-frozen Shared changes. |
+| Objective | Capture and present generic VGA mode 12h on the SP2 post-copy boot. |
+| Non-goals | No guest patches, firmware changes, DMA, APIC or desktop acceptance in S7. |
+| Reference Baseline | 1bb5d2338 and SoftPC 0ff23afa frozen trees. |
 | Candidate Proposal | [SP2 desktop](../proposals/m1-preinstalled.md) and [coverage](../history/M1-T8-sp2.md). |
-| Files And ABI Surface | runos App validation, preview and docs. Local isolated desktop controller. No Shared ABI change. |
+| Files And ABI Surface | Shared x86-nxvm chips/video and tests, manifests. NXVM, MyNES, MyRaidenII receiver releases only. runos preview, version, tests and docs. No Shared ABI change. |
 | Applicable Rules | Guide reading set, source policy, shared architecture, coding, execution and documentation rules. |
-| Verification | App Large x64 WHP, both links, registered RunOS tests, PE, firmware and disk hashes, isolated preview and diagnostic comparison. Frozen trees, governance and Git. |
-| Expected Markers | Professional loader, execution samples, device traffic, guest progress or stop. |
-| Asset Needs | Main owns build/t8s6, 12 GiB, 5 min no progress, 30 min per trial. Overlay on private copy only. Preserve private media. |
+| Verification | Shared Large Windows x86/x64, units, x64 integration, specialized gates, standalone, strict, static, PGO, 19 artifacts and three WHP checks. App Large x64 WHP, both links, registered RunOS tests, PE, firmware and disk hashes, isolated preview and diagnostic comparison. Frozen trees, governance and Git. |
+| Expected Markers | 640x480 pixels, DAC, screen transitions and actual client capture. |
+| Asset Needs | Main owns build/t8s7 and standard Ninja roots, 40 GiB, 5 min idle without activity, 2 h per gate. Overlay on private copy only. Preserve private media. |
 | Reporting Requirements | Main owns integration, preview and push. Brief each S. Seven gates and performance at T closure. |
 | Stop Conditions | Media mismatch, unresolved ownership or frozen drift. |
-| Exit Criteria | Reproduce and localize the first boot blocker, verify release and unchanged checkpoint. |
+| Exit Criteria | Visible mode 12h and verified releases. Keep later boot progress separate. |
 | Original Owner Request | Use the available SP2 source and finish M1 with hand-testable releases. |
-| Similar-Issue Sweep | Compare cold and automatic boot, distinguish missing paint from execution stall. |
+| Similar-Issue Sweep | Check full and unchanged snapshots, conversion, legacy EGA and C&T isolation. |
 
 | Task | Accepted result |
 | --- | --- |

@@ -171,3 +171,5 @@ VGA capture in Shared and recheck progress separately.
 
 Both links, App Large 17/17 in 13.30 s, deployed PE and S4 SHA-256
 verified. No production, media or frozen tree changes.
+
+S6 accepted 1bb5d2338. Restore visible mode 12h before investigating further startup progress.
