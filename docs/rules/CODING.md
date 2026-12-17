@@ -58,6 +58,27 @@ inapplicable check with the actual change surface. Missing applicable
 evidence or an unresolved violation blocks acceptance. Recheck the
 affected paths after corrections. Milestone qualification remains required.
 
+## Component header contracts
+
+Use `_interface.h` for every project header consumed across owners, in
+all Apps, components, tests and tools. Check each direct edge, including
+edges from interface headers. The suffix identifies a contract. It grants
+no access by itself. Respect layer direction, permitted consumers and
+narrower support or backend privileges. No private umbrellas, forwarding
+aliases, copied implementations or foreign implementation includes.
+
+Keep private headers local. Only same-owner white-box unit probes may
+exercise private implementation details. Integration, external unit and
+shared test consumers use approved contracts. Keep observations needing
+private access in an owner-local fixture and expose only the operation or
+result needed. Production cannot depend on test code.
+
+Rename pure contracts in place. Split mixed headers, keeping internal
+state private and documenting any representation required for construction
+or backend binding. Update callers, builds, manifests and checks together.
+Test valid edges, private and implementation imports, and wrong-direction
+interfaces.
+
 ## Source Discipline
 
 - Use C11 and narrowly scoped, documented platform APIs. Keep repository source
