@@ -184,6 +184,16 @@ static DWORD prepare_capture(HANDLE input, DWORD chord)
     return capture_mouse();
 }
 
+/* Measure the first observed client paint separately from the bounded
+ * control loop. GetTickCount64 is too coarse for a single character. */
+static double paint_time_ms(void)
+{
+    LARGE_INTEGER ticks, frequency;
+    QueryPerformanceCounter(&ticks);
+    QueryPerformanceFrequency(&frequency);
+    return ticks.QuadPart * 1000.0 / frequency.QuadPart;
+}
+
 static DWORD window_ver(HDC dc, RECT area, COORD start)
 {
     static const WORD scans[] = {0x2f, 0x12, 0x13};
@@ -195,6 +205,7 @@ static DWORD window_ver(HDC dc, RECT area, COORD start)
             if (error) return error;
             lib_c_printf("Focus loss released capture\n");
         }
+        const double posted = paint_time_ms();
         const LPARAM key = 1 | ((LPARAM)scans[i] << 16);
         const WPARAM letter = (WPARAM)"VER"[i];
         if (!PostMessageW(guest_window, WM_KEYDOWN, letter, key) ||
@@ -203,8 +214,9 @@ static DWORD window_ver(HDC dc, RECT area, COORD start)
         const ULONGLONG until = GetTickCount64() + 2000u;
         while (!painted_letter(dc, area, start.X + i, start.Y)) {
             if (GetTickCount64() >= until) return ERROR_TIMEOUT;
-            Sleep(20u);
+            Sleep(2u);
         }
+        lib_c_printf("Painted letter %d in %.3f ms\n", i, paint_time_ms() - posted);
     }
     return ERROR_SUCCESS;
 }
@@ -299,15 +311,16 @@ static DWORD graphics_test(HANDLE input, HANDLE process)
     if (!error) error = expect(process, moved);
     if (!error) error = pointer_button(input, FROM_LEFT_1ST_BUTTON_PRESSED);
     if (!error) error = expect(process, down);
+    const double released = paint_time_ms();
     if (!error) error = pointer_button(input, 0);
     if (error) return error;
     lib_c_printf("Pointer sequence\n%s", screen);
     const ULONGLONG deadline = GetTickCount64() + 12000u;
     do {
-        Sleep(30);
+        Sleep(2);
         if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
         if (guest_window && painted_bands(guest_window)) {
-            lib_c_printf("Mode 13h RGB verified\n");
+            lib_c_printf("Mode 13h RGB verified in %.3f ms after release\n", paint_time_ms() - released);
             if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
                 !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
                 return GetLastError();
@@ -396,6 +409,7 @@ int wmain(int argc, WCHAR **argv)
     if (!desktop || !SetThreadDesktop(desktop)) return 1;
     startup.lpDesktop = name;
     PROCESS_INFORMATION child;
+    const ULONGLONG launched = GetTickCount64();
     if (!CreateProcessW(argv[1], NULL, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
             NULL, NULL, &startup, &child)) {
         lib_c_fprintf(lib_c_stderr, "CreateProcess failed: %lu\n", GetLastError());
@@ -412,6 +426,12 @@ int wmain(int argc, WCHAR **argv)
     }
     DWORD code;
     if (!GetExitCodeProcess(child.hProcess, &code)) code = STILL_ACTIVE;
+    FILETIME start, finish, kernel, user;
+    if (GetProcessTimes(child.hProcess, &start, &finish, &kernel, &user)) {
+        const ULONGLONG cpu = ((ULONGLONG)kernel.dwHighDateTime << 32) + kernel.dwLowDateTime +
+            ((ULONGLONG)user.dwHighDateTime << 32) + user.dwLowDateTime;
+        lib_c_printf("Client wall %llu ms CPU %llu us\n", GetTickCount64() - launched, cpu / 10);
+    } else if (!error) error = GetLastError();
     CloseHandle(child.hProcess);
     AttachConsole(ATTACH_PARENT_PROCESS);
     if (error || code) {

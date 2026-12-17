@@ -90,3 +90,5 @@ Windows text setup from disk. Copy it before use and set fixed_disk0 to
 the copy. It currently stalls while starting Windows 2000.
 
 For VGA graphics, run Node on test/integration/product/graphics.cjs from a scratch directory with the preview EXE, qualified DOS 5 raw image and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
+
+For pre-NT qualification run Node on test/integration/product/qualify.cjs from a scratch directory with the preview EXE and the same DOS 5 raw image. Use a new clone per sample. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size. Keep the printed clone directory for investigation.
