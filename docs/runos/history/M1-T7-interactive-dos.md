@@ -31,3 +31,5 @@ The actual release copy passed lease checks and imports match the T6
 preview. Local t7s1-native and t7s1-tests logs. No new component, media
 or ABI change. Frozen trees match the import baseline. Graphics, mouse,
 focus and the performance matrix remain open.
+
+S1 accepted 67562be83. Updated the historical resources link after header migration.
