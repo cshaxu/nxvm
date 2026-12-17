@@ -129,6 +129,10 @@ endif()
 
 if(REPOSITORY_BUILD_MYNES)
     include(cmake/mynes/MyNesProduct.cmake)
+    if(TARGET build-unit-tests)
+        add_dependencies(build-unit-tests mynes-unit-test-binaries)
+        add_dependencies(build-integration-tests mynes-integration-test-binaries)
+    endif()
 endif()
 
 if(REPOSITORY_BUILD_RUNOS)

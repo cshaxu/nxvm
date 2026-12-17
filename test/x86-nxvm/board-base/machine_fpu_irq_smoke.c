@@ -4,19 +4,12 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "pic_fixture.h"
 #include "board_board_fixture.h"
+#include "composition/debug_fixture.h"
 
 typedef struct fpu_interface_machine {
     x86_core_machine *machine;
     x86_nxvm_board_state *board;
 } fpu_interface_machine;
-
-static x86_core_cpu_debug_cpu_snapshot fpu_interface_capture(x86_core_machine *machine)
-{
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
-            &snapshot) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
-    return snapshot;
-}
 
 static lib_i32 fpu_interface_prepare(x86_core_cpu_profile profile,
     x86_fpu_profile fpu_profile, fpu_interface_machine *state)
@@ -71,7 +64,7 @@ static lib_i32 fpu_interface_irq(const lib_u8 *instruction,
     if (!failed) {
         test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
             test_x86_nxvm_machine_fixture_read_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS) | X86_CORE_CPU_DEBUG_EFLAGS_IF);
-        before = fpu_interface_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         lib_memory_set(&irq, 0, sizeof(irq));
         test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
@@ -81,7 +74,7 @@ static lib_i32 fpu_interface_irq(const lib_u8 *instruction,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
         x86_nxvm_board_pic_irq_source_deassert(irq);
-        after = fpu_interface_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= after.eip != offset + 1u || frame_ip != 0u ||
             x86_core_machine_memory_read(state.machine,
                 after.ss.base + (lib_u16)after.esp,

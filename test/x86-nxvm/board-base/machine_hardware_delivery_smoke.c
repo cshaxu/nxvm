@@ -78,10 +78,10 @@ static lib_i32 hardware_delivery_real_priority(void)
             &result);
         failed |= status != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            vm86_capture(state.machine).eip != 0x0101u ||
-            vm86_capture(state.machine).esp != 0x00007ffau ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
+            test_board_capture_cpu(state.machine).eip != 0x0101u ||
+            test_board_capture_cpu(state.machine).esp != 0x00007ffau ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
             !(((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
             (((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
             x86_core_machine_memory_read(state.machine,
@@ -188,11 +188,11 @@ static lib_i32 hardware_delivery_vm86_priority(lib_i32 mask_nmi)
             (x86_core_machine_run_budget){ 8u, 0u }, &result);
         failed |= status != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            vm86_capture(state.machine).eip != 0x0101u ||
-            vm86_capture(state.machine).esp != VM86_STACK_TOP - 36u ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
+            test_board_capture_cpu(state.machine).eip != 0x0101u ||
+            test_board_capture_cpu(state.machine).esp != VM86_STACK_TOP - 36u ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
             !hardware_delivery_vm86_pic_matches(&state, mask_nmi) ||
             x86_core_machine_memory_read(state.machine,
                 VM86_STACK_TOP - 36u, (void *)frame,

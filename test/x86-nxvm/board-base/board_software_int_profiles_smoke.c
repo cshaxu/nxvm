@@ -52,7 +52,7 @@ static lib_i32 software_int_run_shutdown(interrupt_entry_machine *state,
 
     if (x86_core_machine_get_cpu_diagnostic(state->machine, out_diagnostic) !=
         LIB_STATUS_OK) return 0;
-    *out_cpu = ie_capture(state->machine);
+    *out_cpu = test_board_capture_cpu(state->machine);
     return test_x86_nxvm_machine_fixture_shutdown_wait(status, &result);
 }
 
@@ -172,10 +172,10 @@ static lib_i32 software_int_real_transfer(x86_core_cpu_profile profile,
 
     if (!failed) {
         software_int_seed(&state, flags);
-        before = cli_sti_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         status = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result);
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
             LIB_STATUS_OK;
         failed |= status != LIB_STATUS_OK;
@@ -228,10 +228,10 @@ static lib_i32 software_int_real_into_clear(x86_core_cpu_profile profile,
     }
     if (!failed) {
         software_int_seed(&state, flags);
-        before = cli_sti_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         status = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result);
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
             LIB_STATUS_OK;
         failed |= status != LIB_STATUS_OK;
@@ -361,7 +361,7 @@ static lib_i32 software_int_test_protected(void)
                 forms[form].bytes);
             test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS, 0x00000302u |
                 (forms[form].requires_overflow ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u));
-            before = cli_sti_capture(
+            before = test_board_capture_cpu(
                 state.machine);
             failed |= !software_int_run_shutdown(&state, &after,
                 &diagnostic);
@@ -388,7 +388,7 @@ static lib_i32 software_int_test_protected_faults_and_vm86(void)
         IE_INTGATE_32);
 
     if (!failed) {
-        before = cli_sti_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed = !software_int_run_shutdown(&state, &after, &diagnostic);
         if (!failed) failed |= diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
@@ -404,7 +404,7 @@ static lib_i32 software_int_test_protected_faults_and_vm86(void)
     if (!failed) {
         failed = !ie_write(&state, IE_GDT_BASE + 13u, &target_access,
             sizeof(target_access));
-        before = cli_sti_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed |= !software_int_run_shutdown(&state, &after, &diagnostic);
         if (!failed) failed |= diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid ||
@@ -424,11 +424,11 @@ static lib_i32 software_int_test_protected_faults_and_vm86(void)
         failed = x86_core_machine_memory_write(vm86.machine, 0u, code, sizeof(code)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(vm86.machine, 0x400u + 13u * 8u,
                 empty_gate, sizeof(empty_gate)) != LIB_STATUS_OK;
-        before = cli_sti_capture(vm86.machine);
+        before = test_board_capture_cpu(vm86.machine);
         x86_core_machine_run_result result;
         const lib_status status = x86_core_machine_run(vm86.machine,
             (x86_core_machine_run_budget){1u,0u}, &result);
-        after = cli_sti_capture(vm86.machine);
+        after = test_board_capture_cpu(vm86.machine);
         failed |= !test_x86_nxvm_machine_fixture_shutdown_wait(status, &result) ||
             x86_core_machine_get_cpu_diagnostic(vm86.machine, &diagnostic) != LIB_STATUS_OK ||
             diagnostic.first_fault.valid ||
@@ -462,7 +462,7 @@ static lib_i32 software_int_test_pic_boundary(void)
         failed = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
         if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= after.eip != 0x0101u;
         failed |= !software_int_is_halted(state.machine);
         failed |= (((after.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u);

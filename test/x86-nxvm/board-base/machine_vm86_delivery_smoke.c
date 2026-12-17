@@ -21,14 +21,6 @@
 typedef struct vm86_delivery_state { x86_core_machine *machine;
     x86_nxvm_board_state *board; } vm86_delivery_state;
 
-static x86_core_cpu_debug_cpu_snapshot vm86_capture(const x86_core_machine *machine)
-{
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
-            &snapshot) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
-    return snapshot;
-}
-
 static lib_i32 vm86_delivery_write_u32(x86_core_machine *machine,
     lib_u32 address, lib_u32 value)
 {
@@ -101,7 +93,7 @@ static lib_i32 vm86_delivery_prepare(vm86_delivery_state *state, lib_u8 vector)
         result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 3u) return 0;
     test_x86_nxvm_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS,
         X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF);
-    snapshot = vm86_capture(state->machine);
+    snapshot = test_board_capture_cpu(state->machine);
     return snapshot.eip == 0u && snapshot.cs.selector == 0x200u &&
         snapshot.ss.selector == 0x300u && snapshot.esp == 0x1234u &&
         (snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_VM) != 0u &&
@@ -115,16 +107,18 @@ static lib_i32 vm86_delivery_fault(lib_u8 vector, const lib_u8 *code,
     vm86_delivery_state state; x86_core_machine_run_result result; x86_core_cpu_diagnostic diagnostic;
     lib_u32 frame[10u] = {0u}; lib_i32 failed = !vm86_delivery_prepare(&state, vector);
     if (!failed && vector == 7u) test_x86_nxvm_machine_fixture_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_CR0, vm86_capture(state.machine).cr0 | 4u);
+        X86_CORE_CPU_DEBUG_CR0, test_board_capture_cpu(state.machine).cr0 | 4u);
     if (!failed) failed |= x86_core_machine_memory_write(state.machine, 0x2000u, code, bytes) != LIB_STATUS_OK ||
         test_x86_nxvm_machine_fixture_run_after_delivery(state.machine, (x86_core_machine_run_budget){8u,0u}, &result) != LIB_STATUS_OK ||
         x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK ||
         diagnostic.last_delivered_exception.exception_mask != (1u << vector) ||
-        (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
-        (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
-        (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
-        vm86_capture(state.machine).cs.selector != 0x0008u || vm86_capture(state.machine).ss.selector != 0x0010u ||
-        vm86_capture(state.machine).eip != 0x101u || vm86_capture(state.machine).esp != VM86_STACK_TOP - (error_frame ? 40u : 36u) ||
+        (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
+        (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
+        (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
+        test_board_capture_cpu(state.machine).cs.selector != 0x0008u ||
+        test_board_capture_cpu(state.machine).ss.selector != 0x0010u ||
+        test_board_capture_cpu(state.machine).eip != 0x101u ||
+        test_board_capture_cpu(state.machine).esp != VM86_STACK_TOP - (error_frame ? 40u : 36u) ||
         x86_core_machine_memory_read(state.machine, VM86_STACK_TOP - (error_frame ? 40u : 36u),
             (void *)frame, sizeof(frame)) != LIB_STATUS_OK || frame[0] != 0u ||
         frame[error_frame ? 1u : 0u] != 0u || frame[error_frame ? 2u : 1u] != 0x0200u ||
@@ -141,15 +135,15 @@ static lib_i32 vm86_delivery_debug_tf(void)
     lib_u32 frame[9u] = {0u}; lib_i32 failed = !vm86_delivery_prepare(&state, 1u);
     if (!failed) {
         test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            vm86_capture(state.machine).eflags | X86_CORE_CPU_DEBUG_EFLAGS_TF);
+            test_board_capture_cpu(state.machine).eflags | X86_CORE_CPU_DEBUG_EFLAGS_TF);
         failed |= x86_core_machine_memory_write(state.machine, 0x2000u,
             (const lib_u8[]){0x90u}, 1u) != LIB_STATUS_OK ||
             test_x86_nxvm_machine_fixture_run_after_delivery(state.machine, (x86_core_machine_run_budget){4u,0u}, &result) != LIB_STATUS_OK ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
-            vm86_capture(state.machine).eip != 0x101u ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
+            test_board_capture_cpu(state.machine).eip != 0x101u ||
             x86_core_machine_memory_read(state.machine, VM86_STACK_TOP - 36u,
                 (void *)frame, sizeof(frame)) != LIB_STATUS_OK || frame[0] != 1u ||
             frame[2u] != (X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_TF);
@@ -168,12 +162,13 @@ static lib_i32 vm86_delivery_irq0(void)
             state.board->shared_pic_slave, 0u); x86_nxvm_board_pic_irq_source_assert(irq);
         failed |= test_x86_nxvm_machine_fixture_run_after_delivery(state.machine, (x86_core_machine_run_budget){4u,0u}, &result) != LIB_STATUS_OK ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK || diagnostic.first_fault.valid ||
-        vm86_capture(state.machine).eip != 0x101u || vm86_capture(state.machine).esp != VM86_STACK_TOP - 36u ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
-            (((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
-            vm86_capture(state.machine).cs.selector != 0x0008u ||
-            vm86_capture(state.machine).ss.selector != 0x0010u ||
+            test_board_capture_cpu(state.machine).eip != 0x101u ||
+            test_board_capture_cpu(state.machine).esp != VM86_STACK_TOP - 36u ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u) ||
+            (((test_board_capture_cpu(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_TF)) != 0u) ||
+            test_board_capture_cpu(state.machine).cs.selector != 0x0008u ||
+            test_board_capture_cpu(state.machine).ss.selector != 0x0010u ||
             !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
             (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
             x86_core_machine_memory_read(state.machine, VM86_STACK_TOP - 36u,
@@ -208,11 +203,11 @@ static lib_i32 vm86_delivery_irq0_iret_round_trip(void)
             result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK ||
             diagnostic.first_fault.valid ||
-            !(((vm86_capture(state.machine).eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_VM)) != 0u) ||
-            vm86_capture(state.machine).eip != 2u ||
-            vm86_capture(state.machine).cs.selector != 0x0200u ||
-            vm86_capture(state.machine).ss.selector != 0x0300u ||
-            vm86_capture(state.machine).esp != 0x00001234u ||
+            (test_board_capture_cpu(state.machine).eflags & X86_CORE_CPU_DEBUG_EFLAGS_VM) == 0u ||
+            test_board_capture_cpu(state.machine).eip != 2u ||
+            test_board_capture_cpu(state.machine).cs.selector != 0x0200u ||
+            test_board_capture_cpu(state.machine).ss.selector != 0x0300u ||
+            test_board_capture_cpu(state.machine).esp != 0x00001234u ||
             !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
             (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
         x86_nxvm_board_pic_irq_source_deassert(irq);
@@ -240,7 +235,7 @@ static lib_i32 vm86_delivery_enable_paging(vm86_delivery_state *state,
             0x9000u | VM86_PAGE_FLAGS))) return 0;
     test_x86_nxvm_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_CR3, VM86_PAGE_DIRECTORY);
     test_x86_nxvm_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_CR0,
-        vm86_capture(state->machine).cr0 | 0x80000000u);
+        test_board_capture_cpu(state->machine).cr0 | 0x80000000u);
     return 1;
 }
 
@@ -263,10 +258,12 @@ static lib_i32 vm86_delivery_paging_composition(void)
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK || diagnostic.first_fault.valid ||
-            !diagnostic.last_delivered_exception.valid || !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_UD)) != 0u) || vm86_capture(state.machine).eip !=
-                0x101u || vm86_capture(state.machine).cr3 !=
-                VM86_PAGE_DIRECTORY || vm86_capture(state.machine).esp !=
-                VM86_STACK_TOP - 36u || x86_core_machine_memory_read(state.machine, VM86_STACK_TOP - 36u,
+            !diagnostic.last_delivered_exception.valid ||
+            (diagnostic.last_delivered_exception.exception_mask & VCPUINS_EXCEPT_UD) == 0u ||
+            test_board_capture_cpu(state.machine).eip != 0x101u ||
+            test_board_capture_cpu(state.machine).cr3 != VM86_PAGE_DIRECTORY ||
+            test_board_capture_cpu(state.machine).esp != VM86_STACK_TOP - 36u ||
+            x86_core_machine_memory_read(state.machine, VM86_STACK_TOP - 36u,
                 (void *)frame, sizeof(frame)) != LIB_STATUS_OK ||
             frame[0] != 0u || frame[1] != 0x0200u || frame[2] !=
                 (X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF | 0x00010000u);
@@ -286,11 +283,11 @@ static lib_i32 vm86_delivery_paging_composition(void)
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK || diagnostic.first_fault.valid ||
             !diagnostic.last_delivered_exception.valid || !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_PF)) != 0u) || diagnostic.last_delivered_exception.
-                exception_code != 4u || vm86_capture(state.machine).cr2 !=
-                0x4000u || vm86_capture(state.machine).eip != 0x101u ||
-            vm86_capture(state.machine).esp != VM86_STACK_TOP - 40u ||
-            vm86_capture(state.machine).cs.selector != 0x0008u ||
-            vm86_capture(state.machine).ss.selector != 0x0010u ||
+                exception_code != 4u || test_board_capture_cpu(state.machine).cr2 !=
+                0x4000u || test_board_capture_cpu(state.machine).eip != 0x101u ||
+            test_board_capture_cpu(state.machine).esp != VM86_STACK_TOP - 40u ||
+            test_board_capture_cpu(state.machine).cs.selector != 0x0008u ||
+            test_board_capture_cpu(state.machine).ss.selector != 0x0010u ||
             x86_core_machine_memory_read(state.machine,
                 VM86_STACK_TOP - 40u, (void *)frame,
                 sizeof(frame)) != LIB_STATUS_OK || frame[0] != 4u ||

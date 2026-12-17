@@ -1,14 +1,10 @@
-#include "lib/types/types_interface.h"
+#include "test/setup/console_process.h"
 #include <stdio.h>
 
-#include <windows.h>
+#define TEST_CONSOLE_WAIT_MILLISECONDS 5000u
 
-#include "test/setup/console_process.h"
-
-#define EMULATOR_CONSOLE_WAIT_MILLISECONDS 5000u
-
-static lib_i32 emulator_console_send_key(HANDLE input, WORD virtual_key,
-    CHAR character, lib_i32 pressed)
+static lib_bool test_console_send_key(HANDLE input, WORD virtual_key,
+    CHAR character, lib_bool pressed)
 {
     INPUT_RECORD record = {0};
     DWORD written = 0u;
@@ -21,22 +17,21 @@ static lib_i32 emulator_console_send_key(HANDLE input, WORD virtual_key,
     return WriteConsoleInputA(input, &record, 1u, &written) && written == 1u;
 }
 
-static lib_i32 emulator_console_send_text(HANDLE input, const char *text)
+static lib_bool test_console_send_text(HANDLE input, const char *text)
 {
     lib_size index;
 
-    if (input == INVALID_HANDLE_VALUE || text == LIB_NULL) return 0;
     for (index = 0u; text[index] != '\0'; ++index) {
         CHAR character = text[index];
         WORD virtual_key = character == '\r' ? VK_RETURN : 0u;
 
-        if (!emulator_console_send_key(input, virtual_key, character, LIB_TRUE) ||
-            !emulator_console_send_key(input, virtual_key, 0, LIB_FALSE)) return 0;
+        if (!test_console_send_key(input, virtual_key, character, LIB_TRUE) ||
+            !test_console_send_key(input, virtual_key, 0, LIB_FALSE)) return LIB_FALSE;
     }
-    return 1;
+    return LIB_TRUE;
 }
 
-static lib_i32 emulator_console_has_text(HANDLE output, const char *text)
+static lib_bool test_console_has_text(HANDLE output, const char *text)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
     char buffer[4096];
@@ -48,11 +43,9 @@ static lib_i32 emulator_console_has_text(HANDLE output, const char *text)
     lib_size index;
     lib_size length;
 
-    if (output == INVALID_HANDLE_VALUE || text == LIB_NULL ||
-        !GetConsoleScreenBufferInfo(output, &info)) return 0;
+    if (!GetConsoleScreenBufferInfo(output, &info)) return LIB_FALSE;
     length = lib_text_length(text);
-    if (length == 0u) return 1;
-    if (length >= sizeof(buffer)) return 0;
+    if (length >= sizeof(buffer)) return LIB_FALSE;
     /* Monitor output may already have scrolled outside the visible viewport. */
     limit = (DWORD)info.dwSize.X * ((DWORD)info.dwCursorPosition.Y + 1u);
     while (offset < limit) {
@@ -60,38 +53,38 @@ static lib_i32 emulator_console_has_text(HANDLE output, const char *text)
         origin.Y = (SHORT)(offset / (DWORD)info.dwSize.X);
         count = limit - offset;
         if (count >= sizeof(buffer)) count = sizeof(buffer) - 1u;
-        if (!ReadConsoleOutputCharacterA(output, buffer, count, origin, &read)) return 0;
+        if (!ReadConsoleOutputCharacterA(output, buffer, count, origin, &read)) return LIB_FALSE;
         for (index = 0u; index + length <= read; ++index) {
-            if (lib_memory_compare(buffer + index, text, length) == 0) return 1;
+            if (lib_memory_compare(buffer + index, text, length) == 0) return LIB_TRUE;
         }
-        if (read < length) return 0;
+        if (read < length) return LIB_FALSE;
         offset += read - (DWORD)length + 1u;
     }
-    return 0;
+    return LIB_FALSE;
 }
 
-static lib_i32 emulator_console_wait_for_text(HANDLE output, const char *text,
+static lib_bool test_console_wait_for_text(HANDLE output, const char *text,
     DWORD timeout)
 {
     DWORD deadline = GetTickCount() + timeout;
 
     do {
-        if (emulator_console_has_text(output, text)) return 1;
+        if (test_console_has_text(output, text)) return LIB_TRUE;
         Sleep(20u);
     } while ((LONG)(GetTickCount() - deadline) < 0);
-    return 0;
+    return LIB_FALSE;
 }
 
 static const DWORD standard_ids[] = {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE};
 
-lib_bool emulator_console_close(emulator_console_child *child)
+lib_bool test_console_close(test_console_child *child)
 {
     lib_bool ok = LIB_TRUE;
     HANDLE process = child->process.hProcess;
 
     if (WaitForSingleObject(process, 0u) != WAIT_OBJECT_0) {
         (void)TerminateProcess(process, 1u);
-        ok = WaitForSingleObject(process, EMULATOR_CONSOLE_WAIT_MILLISECONDS) == WAIT_OBJECT_0;
+        ok = WaitForSingleObject(process, TEST_CONSOLE_WAIT_MILLISECONDS) == WAIT_OBJECT_0;
     }
     if (child->input != INVALID_HANDLE_VALUE) CloseHandle(child->input);
     if (child->output != INVALID_HANDLE_VALUE) CloseHandle(child->output);
@@ -104,7 +97,7 @@ lib_bool emulator_console_close(emulator_console_child *child)
     return ok;
 }
 
-lib_bool emulator_console_open(emulator_console_child *child,
+lib_bool test_console_open(test_console_child *child,
     const char *executable, const char *directory)
 {
     STARTUPINFOA startup = {0};
@@ -126,7 +119,7 @@ lib_bool emulator_console_open(emulator_console_child *child,
     (void)FreeConsole();
     begin = GetTickCount();
     while (!AttachConsole(child->process.dwProcessId)) {
-        if (GetTickCount() - begin >= EMULATOR_CONSOLE_WAIT_MILLISECONDS ||
+        if (GetTickCount() - begin >= TEST_CONSOLE_WAIT_MILLISECONDS ||
                 WaitForSingleObject(child->process.hProcess, 20u) != WAIT_TIMEOUT) goto fail;
     }
     child->input = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
@@ -136,24 +129,43 @@ lib_bool emulator_console_open(emulator_console_child *child,
     if (child->input != INVALID_HANDLE_VALUE && child->output != INVALID_HANDLE_VALUE)
         return LIB_TRUE;
 fail:
-    (void)emulator_console_close(child);
+    (void)test_console_close(child);
     return LIB_FALSE;
 }
 
-lib_i32 emulator_console_process_run(const char *executable,
+static lib_bool test_console_wait_for_exit(HANDLE process)
+{
+    DWORD wait = WaitForSingleObject(process, TEST_CONSOLE_WAIT_MILLISECONDS);
+    DWORD exit_code;
+
+    if (wait == WAIT_TIMEOUT) {
+        fprintf(stderr, "Console process exit timed out.\n");
+    } else if (wait != WAIT_OBJECT_0) {
+        fprintf(stderr, "Console process wait failed (error=%lu).\n", GetLastError());
+    } else if (!GetExitCodeProcess(process, &exit_code)) {
+        fprintf(stderr, "Console process exit query failed (error=%lu).\n", GetLastError());
+    } else if (exit_code != 0u) {
+        fprintf(stderr, "Console process failed (exit=%lu).\n", exit_code);
+    } else {
+        return LIB_TRUE;
+    }
+    return LIB_FALSE;
+}
+
+lib_bool test_console_process_run(const char *executable,
     const char *session_directory,
     const char *const *commands, const char *const *markers,
     lib_size command_count)
 {
-    emulator_console_child child;
+    test_console_child child;
     lib_size index;
-    lib_i32 result = 0;
+    lib_bool result = LIB_FALSE;
     const char *stage;
 
     if (executable == LIB_NULL || session_directory == LIB_NULL ||
-        (command_count != 0u && (commands == LIB_NULL || markers == LIB_NULL))) return 0;
-    if (!emulator_console_open(&child, executable, session_directory)) return 0;
-    if (!emulator_console_wait_for_text(child.output, "> ", EMULATOR_CONSOLE_WAIT_MILLISECONDS)) {
+        (command_count != 0u && (commands == LIB_NULL || markers == LIB_NULL))) return LIB_FALSE;
+    if (!test_console_open(&child, executable, session_directory)) return LIB_FALSE;
+    if (!test_console_wait_for_text(child.output, "> ", TEST_CONSOLE_WAIT_MILLISECONDS)) {
         stage = "monitor prompt";
         goto done;
     }
@@ -169,34 +181,26 @@ lib_i32 emulator_console_process_run(const char *executable,
         count = (DWORD)info.dwSize.X * ((DWORD)info.dwCursorPosition.Y + 1u);
         if (!FillConsoleOutputCharacterA(child.output, ' ', count, (COORD){0}, &cleared) ||
             cleared != count) goto done;
-        if (!emulator_console_send_text(child.input, commands[index])) {
+        if (!test_console_send_text(child.input, commands[index])) {
             stage = "command input";
             goto done;
         }
-        if (markers[index][0] != '\0' && !emulator_console_wait_for_text(child.output,
-                markers[index], EMULATOR_CONSOLE_WAIT_MILLISECONDS)) {
-            fprintf(stderr, "PC Console expected result %zu: %s.\n",
+        if (markers[index][0] != '\0' && !test_console_wait_for_text(child.output,
+                markers[index], TEST_CONSOLE_WAIT_MILLISECONDS)) {
+            fprintf(stderr, "Console expected result %zu: %s.\n",
                 index, markers[index]);
             stage = "command result";
             goto done;
         }
     }
-    result = 1;
+    stage = LIB_NULL;
+    result = command_count == 0u || test_console_wait_for_exit(child.process.hProcess);
 done:
-    if (result && command_count != 0u &&
-        WaitForSingleObject(child.process.hProcess, EMULATOR_CONSOLE_WAIT_MILLISECONDS) !=
-            WAIT_OBJECT_0) result = 0;
-    if (result && command_count != 0u) {
+    if (stage != LIB_NULL) {
         DWORD exit_code;
-        result = GetExitCodeProcess(child.process.hProcess, &exit_code) && exit_code == 0u;
+        fprintf(stderr, "Console integration failed at %s.\n", stage);
+        if (GetExitCodeProcess(child.process.hProcess, &exit_code) && exit_code != STILL_ACTIVE)
+            fprintf(stderr, "Console process exited early (exit=%lu).\n", exit_code);
     }
-    if (!result) {
-        DWORD exit_code = STILL_ACTIVE;
-
-        (void)GetExitCodeProcess(child.process.hProcess, &exit_code);
-        fprintf(stderr, "PC Console integration failed at %s "
-            "(error=%lu exit=%lu).\n", stage, (unsigned long)GetLastError(),
-            (unsigned long)exit_code);
-    }
-    return emulator_console_close(&child) && result;
+    return test_console_close(&child) && result;
 }

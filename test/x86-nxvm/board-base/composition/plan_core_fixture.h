@@ -1,5 +1,5 @@
-#ifndef TEST_X86_CORE_PLAN_CORE_FIXTURE_H
-#define TEST_X86_CORE_PLAN_CORE_FIXTURE_H
+#ifndef TEST_X86_NXVM_BOARD_BASE_COMPOSITION_PLAN_CORE_FIXTURE_H
+#define TEST_X86_NXVM_BOARD_BASE_COMPOSITION_PLAN_CORE_FIXTURE_H
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/dma_bus_interface.h"
 

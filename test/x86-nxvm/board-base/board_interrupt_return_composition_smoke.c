@@ -87,7 +87,7 @@ static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK;
         x86_nxvm_board_pic_irq_source_deassert(irq);
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             diagnostic.first_fault.valid || after.eip != irq_offset + 1u ||
             after.esp != 0x00007ffau ||

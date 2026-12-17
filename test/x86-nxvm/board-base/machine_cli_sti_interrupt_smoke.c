@@ -13,14 +13,6 @@ typedef struct cli_sti_machine {
     x86_nxvm_board_state *board;
 } cli_sti_machine;
 
-static x86_core_cpu_debug_cpu_snapshot cli_sti_capture(x86_core_machine *machine)
-{
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
-            &snapshot) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
-    return snapshot;
-}
-
 static lib_i32 cli_sti_real_entry(x86_core_machine *machine, lib_u32 eip)
 {
     const x86_core_cpu_debug_register_patch entry = {
@@ -64,7 +56,7 @@ static lib_i32 cli_sti_run(cli_sti_machine *state, const lib_u8 *code,
             (x86_core_machine_run_budget){ budget, 0u }, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_MACHINE_STOP_BUDGET)
         return 0;
-    *after = cli_sti_capture(state->machine);
+    *after = test_board_capture_cpu(state->machine);
     return 1;
 }
 
@@ -149,7 +141,7 @@ static lib_i32 cli_sti_test_irq_shadow(void)
                 (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET;
             x86_nxvm_board_pic_irq_source_deassert(source);
-            after = cli_sti_capture(state.machine);
+            after = test_board_capture_cpu(state.machine);
             frame_status = x86_core_machine_memory_read(state.machine,
                 after.ss.base + (lib_u16)after.esp,
                 (void *)&frame_ip, sizeof(frame_ip));
@@ -216,7 +208,7 @@ static lib_i32 cli_sti_test_irq_shadow(void)
             failed |= x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-            after = cli_sti_capture(state.machine);
+            after = test_board_capture_cpu(state.machine);
             failed |= after.eip != 2u ||
                 !(((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(1u))) != 0u) ||
                 (((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(1u))) != 0u);
@@ -402,7 +394,7 @@ static lib_i32 cli_sti_prepare_mode(cli_sti_machine *state, lib_u8 mode,
         x86_core_machine_run(state->machine, (x86_core_machine_run_budget){3u,0u}, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 3u) return 0;
     if (mode == 0u) test_x86_nxvm_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS, flags);
-    snapshot = cli_sti_capture(state->machine);
+    snapshot = test_board_capture_cpu(state->machine);
     return snapshot.eip == 0u && snapshot.cs.base == (mode == 2u ? 0u : 0x2000u) &&
         snapshot.cs.selector == (mode == 0u ? 8u : mode == 1u ? 0x1bu : 0u) &&
         snapshot.cs.dpl == (mode == 0u ? 0u : 3u) &&
@@ -423,7 +415,7 @@ static lib_i32 cli_sti_run_vm86(cli_sti_machine *state, const lib_u8 *code,
         x86_core_machine_memory_write(state->machine, 0u, code, bytes) != LIB_STATUS_OK)
         return 0;
     status = x86_core_machine_run(state->machine, (x86_core_machine_run_budget){1u,0u}, &result);
-    *after = cli_sti_capture(state->machine);
+    *after = test_board_capture_cpu(state->machine);
     return x86_core_machine_get_cpu_diagnostic(state->machine, diagnostic) == LIB_STATUS_OK &&
         status == (fault ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) &&
         result.reason == (fault ? X86_CORE_MACHINE_STOP_FAULT : X86_CORE_MACHINE_STOP_BUDGET);
@@ -454,7 +446,7 @@ static lib_i32 cli_sti_test_protected_success(void)
                 failed |= x86_core_machine_run(state.machine,
                         (x86_core_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
                     result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-                after = cli_sti_capture(state.machine);
+                after = test_board_capture_cpu(state.machine);
                 failed |= after.eip != 1u ||
                     (after.eflags & (X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF |
                         0x3000u)) != expected;
@@ -490,7 +482,7 @@ static lib_i32 cli_sti_test_protected_reject(void)
                 result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
                 x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK;
-            after = cli_sti_capture(state.machine);
+            after = test_board_capture_cpu(state.machine);
             failed |= diagnostic.first_fault.valid ||
                 !diagnostic.last_delivered_exception.valid ||
                 diagnostic.delivered_exception_count != 1u || !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_GP)) != 0u) ||

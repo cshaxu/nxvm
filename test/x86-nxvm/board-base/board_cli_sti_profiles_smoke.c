@@ -41,7 +41,7 @@ static lib_i32 cli_sti_test_80286_defaults(void)
         if (!failed) {
             test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS, preserved |
                 (opcodes[opcode_index] == 0xfau ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u));
-            before = cli_sti_capture(state.machine);
+            before = test_board_capture_cpu(state.machine);
             expected = (before.eflags & ~X86_CORE_CPU_DEBUG_EFLAGS_IF) |
                 (opcodes[opcode_index] == 0xfbu ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u);
             failed = !cli_sti_run(&state, &opcodes[opcode_index], 1u, 1u,
@@ -81,8 +81,8 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
     }
     if (!failed) {
         test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            cli_sti_capture(state.machine).eflags | (X86_CORE_CPU_DEBUG_EFLAGS_IF));
-        before = cli_sti_capture(state.machine);
+            test_board_capture_cpu(state.machine).eflags | (X86_CORE_CPU_DEBUG_EFLAGS_IF));
+        before = test_board_capture_cpu(state.machine);
         lib_memory_set(&source, 0, sizeof(source));
         test_pic_bind_source(&source,
             state.board->shared_pic_master,
@@ -91,7 +91,7 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
         failed = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
         failed |= result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= after.eip != 2u;
         failed |= after.eflags !=
             (before.eflags & ~X86_CORE_CPU_DEBUG_EFLAGS_IF);
@@ -119,8 +119,8 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
     }
     if (!failed) {
         test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            cli_sti_capture(state.machine).eflags & (~X86_CORE_CPU_DEBUG_EFLAGS_IF));
-        before = cli_sti_capture(state.machine);
+            test_board_capture_cpu(state.machine).eflags & (~X86_CORE_CPU_DEBUG_EFLAGS_IF));
+        before = test_board_capture_cpu(state.machine);
         lib_memory_set(&source, 0, sizeof(source));
         test_pic_program_vector(state.board->shared_pic_master, (lib_u8)vector);
         test_pic_bind_source(&source,
@@ -131,7 +131,7 @@ static lib_i32 cli_sti_test_80286_irq_contracts(void)
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
         x86_nxvm_board_pic_irq_source_deassert(source);
         failed |= result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= after.eip != offset;
         failed |= (((after.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_IF)) != 0u);
         failed |= after.eax != before.eax;
@@ -194,13 +194,13 @@ static lib_i32 cli_sti_test_prefixes(void)
                 }
                 if (!failed) {
                     /* REAL_UD_TERMINAL_IVT_REJECT: installed before freeze. */
-                    before = cli_sti_capture(state.machine);
+                    before = test_board_capture_cpu(state.machine);
                     failed |= x86_core_machine_memory_write(state.machine, 0u, code,
                         bytes) != LIB_STATUS_OK;
                     status = x86_core_machine_run(state.machine,
                         (x86_core_machine_run_budget){ 1u, 0u }, &result);
                     failed |= status != LIB_STATUS_INTERNAL_ERROR;
-                    after = cli_sti_capture(state.machine);
+                    after = test_board_capture_cpu(state.machine);
                     failed |= x86_core_machine_get_cpu_diagnostic(state.machine,
                         &diagnostic) != LIB_STATUS_OK;
                     failed |= !diagnostic.first_fault.valid;
@@ -248,7 +248,7 @@ static lib_i32 cli_sti_test_386_prefix_and_lock(void)
                 test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF |
                     X86_CORE_CPU_DEBUG_EFLAGS_DF | X86_CORE_CPU_DEBUG_EFLAGS_OF |
                     (opcode == 0xfau ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u));
-                before = cli_sti_capture(state.machine);
+                before = test_board_capture_cpu(state.machine);
                 expected_flags = (before.eflags & ~X86_CORE_CPU_DEBUG_EFLAGS_IF) |
                     (opcode == 0xfbu ? X86_CORE_CPU_DEBUG_EFLAGS_IF : 0u);
                 failed = !cli_sti_run(&state, code, bytes, 1u, &after);
@@ -290,13 +290,13 @@ static lib_i32 cli_sti_test_386_prefix_and_lock(void)
             }
             if (!failed) {
                 /* REAL_UD_TERMINAL_IVT_REJECT: installed before freeze. */
-                before = cli_sti_capture(state.machine);
+                before = test_board_capture_cpu(state.machine);
                 failed |= x86_core_machine_memory_write(state.machine, 0u, code,
                     bytes) != LIB_STATUS_OK;
                 status = x86_core_machine_run(state.machine,
                     (x86_core_machine_run_budget){ 1u, 0u }, &result);
                 failed |= status != LIB_STATUS_INTERNAL_ERROR;
-                after = cli_sti_capture(state.machine);
+                after = test_board_capture_cpu(state.machine);
                 failed |= x86_core_machine_get_cpu_diagnostic(state.machine,
                     &diagnostic) != LIB_STATUS_OK;
                 failed |= !diagnostic.first_fault.valid;

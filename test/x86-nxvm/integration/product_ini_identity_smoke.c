@@ -42,7 +42,7 @@ static lib_bool rejects_missing_ini(const char *executable, const char *director
 int main(int argc, char **argv)
 {
     static const char *const names[] = {
-        "my5160.ini", "my5170.ini", "mydeskpro386.ini", "nxvm.ini"};
+        PC_TEST_INI_5160, PC_TEST_INI_5170, PC_TEST_INI_DESKPRO386, PC_TEST_INI_NXVM};
     static const char valid[] =
         "[presentation]\ndisplay=window\nconsole_control=1\n[media]\n";
     static const char *const commands[] = {
@@ -90,13 +90,13 @@ int main(int argc, char **argv)
     /* A correct adjacent INI wins despite wrong product files and invalid CWD INI.
      * Renaming the test EXE also proves the name is not inferred from argv[0]. */
     if (!write_ini(cwd_ini, "[invalid]\nkey=value\n") ||
-        !emulator_console_process_run(executable, cwd, commands, markers,
+        !test_console_process_run(executable, cwd, commands, markers,
             sizeof(commands) / sizeof(commands[0]))) goto done;
     if (!DeleteFileA(paths[selected]) || !write_ini(cwd_ini, valid)) goto done;
     for (lib_size i = 0u; i < sizeof(names) / sizeof(names[0]); ++i)
         if (i != selected && !write_ini(paths[i], valid)) goto done;
-    /* Other products, the old NXVM.ini (case-insensitive Windows name), and a
-     * correct name in CWD must not replace a missing executable-adjacent file. */
+    /* A sibling product's INI or the correct name in CWD must not replace
+     * a missing executable-adjacent file. */
     if (!rejects_missing_ini(executable, cwd)) goto done;
     result = 0;
 done:

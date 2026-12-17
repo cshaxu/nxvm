@@ -31,4 +31,4 @@ if(NOT machine STREQUAL expected_machine OR
     message(FATAL_ERROR
         "Artifact PE architecture does not match ${PROJECT_ARTIFACT_ARCHITECTURE}: ${PROJECT_ARTIFACT_PATH}")
 endif()
-message("PC artifact architecture: ${PROJECT_ARTIFACT_ARCHITECTURE}: OK")
+message("Artifact architecture: ${PROJECT_ARTIFACT_ARCHITECTURE}: OK")

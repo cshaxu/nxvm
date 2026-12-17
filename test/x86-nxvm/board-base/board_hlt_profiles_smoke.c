@@ -71,7 +71,7 @@ static lib_i32 hlt_run(cli_sti_machine *state, const lib_u8 *code,
         return 0;
     *status = x86_core_machine_run(state->machine,
         (x86_core_machine_run_budget){ budget, 0u }, result);
-    *after = cli_sti_capture(state->machine);
+    *after = test_board_capture_cpu(state->machine);
     return x86_core_machine_get_cpu_diagnostic(state->machine, diagnostic) ==
         LIB_STATUS_OK;
 }
@@ -99,7 +99,7 @@ static lib_i32 hlt_test_defaults(void)
 
         if (!failed) {
             hlt_seed(&state);
-            before = cli_sti_capture(state.machine);
+            before = test_board_capture_cpu(state.machine);
             failed = !hlt_run(&state, code, sizeof(code), 1u, &status,
                 &result, &after, &diagnostic);
             failed |= status != LIB_STATUS_OK;
@@ -149,7 +149,7 @@ static lib_i32 hlt_test_attributes_and_rejections(void)
         }
         if (!failed) {
             hlt_seed(&state);
-            before = cli_sti_capture(state.machine);
+            before = test_board_capture_cpu(state.machine);
             failed = !hlt_run(&state, code, bytes, 1u, &status, &result,
                 &after, &diagnostic);
             failed |= status != LIB_STATUS_OK;
@@ -187,7 +187,7 @@ static lib_i32 hlt_test_attributes_and_rejections(void)
             if (!failed) {
                 hlt_seed(&state);
                 /* REAL_UD_TERMINAL_IVT_REJECT: installed before freeze. */
-                before = cli_sti_capture(state.machine);
+                before = test_board_capture_cpu(state.machine);
                 failed |= !hlt_run(&state, code, bytes, 1u, &status,
                     &result, &after, &diagnostic);
                 failed |= status != LIB_STATUS_INTERNAL_ERROR;
@@ -223,7 +223,7 @@ static lib_i32 hlt_test_attributes_and_rejections(void)
         if (!failed) {
             hlt_seed(&state);
             /* REAL_UD_TERMINAL_IVT_REJECT: installed before freeze. */
-            before = cli_sti_capture(state.machine);
+            before = test_board_capture_cpu(state.machine);
             failed |= !hlt_run(&state, code, bytes, 1u, &status, &result,
                 &after, &diagnostic);
             failed |= status != LIB_STATUS_INTERNAL_ERROR;
@@ -251,12 +251,12 @@ static lib_i32 hlt_test_protected(void)
 
     if (!failed) {
         hlt_seed(&state);
-        before = cli_sti_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_memory_write(state.machine, 0x2000u, code,
             sizeof(code)) != LIB_STATUS_OK;
         status = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 1u, 0u }, &result);
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
             LIB_STATUS_OK;
         failed |= status != LIB_STATUS_OK;
@@ -278,12 +278,12 @@ static lib_i32 hlt_test_protected(void)
         const lib_u8 absent_gate[8] = {0};
         failed |= x86_core_machine_memory_write(state.machine, 0x0400u + 13u * 8u,
             absent_gate, sizeof(absent_gate)) != LIB_STATUS_OK;
-        before = cli_sti_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_memory_write(state.machine, 0x2000u, code,
             sizeof(code)) != LIB_STATUS_OK;
         status = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 1u, 0u }, &result);
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= !test_x86_nxvm_machine_fixture_shutdown_wait(status, &result);
         failed |= lib_memory_compare(&before, &after, sizeof(before)) != 0;
     }
@@ -313,7 +313,7 @@ static lib_i32 hlt_test_vm86(void)
             X86_CORE_CPU_DEBUG_EFLAGS, flags | 2u);
         status = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 1u, 0u }, &result);
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
             LIB_STATUS_OK;
         failed |= status != LIB_STATUS_OK;
@@ -357,8 +357,8 @@ static lib_i32 hlt_test_irq(void)
     if (!failed) {
         hlt_seed(&state);
         test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            cli_sti_capture(state.machine).eflags | (X86_CORE_CPU_DEBUG_EFLAGS_IF));
-        before = cli_sti_capture(state.machine);
+            test_board_capture_cpu(state.machine).eflags | (X86_CORE_CPU_DEBUG_EFLAGS_IF));
+        before = test_board_capture_cpu(state.machine);
         lib_memory_set(&source, 0, sizeof(source));
         test_pic_program_vector(state.board->shared_pic_master, (lib_u8)vector);
         test_pic_bind_source(&source,
@@ -369,7 +369,7 @@ static lib_i32 hlt_test_irq(void)
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
         x86_nxvm_board_pic_irq_source_deassert(source);
         failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= after.eip != offset + 1u;
         failed |= !hlt_is_halted(state.machine);
         failed |= after.eflags !=
@@ -404,8 +404,8 @@ static lib_i32 hlt_test_irq(void)
     if (!failed) {
         hlt_seed(&state);
         test_x86_nxvm_machine_fixture_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            cli_sti_capture(state.machine).eflags & (~X86_CORE_CPU_DEBUG_EFLAGS_IF));
-        before = cli_sti_capture(state.machine);
+            test_board_capture_cpu(state.machine).eflags & (~X86_CORE_CPU_DEBUG_EFLAGS_IF));
+        before = test_board_capture_cpu(state.machine);
         lib_memory_set(&source, 0, sizeof(source));
         test_pic_bind_source(&source,
             state.board->shared_pic_master,
@@ -414,7 +414,7 @@ static lib_i32 hlt_test_irq(void)
         failed = x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
         failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= after.eip != 1u;
         failed |= !hlt_is_halted(state.machine);
         failed |= after.eflags != before.eflags;

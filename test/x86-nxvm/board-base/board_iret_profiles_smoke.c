@@ -83,7 +83,7 @@ static lib_i32 iret_real_case(x86_core_cpu_profile profile,
         failed |= x86_core_machine_memory_write(state.machine, return_ip, &hlt,
             sizeof(hlt)) != LIB_STATUS_OK;
         if (wrap_stack) {
-            const lib_u32 stack_base = cli_sti_capture(state.machine).ss.base;
+            const lib_u32 stack_base = test_board_capture_cpu(state.machine).ss.base;
 
             failed |= wide || x86_core_machine_memory_write(state.machine,
                 stack_base + 0xfffeu, frame16, sizeof(frame16[0u])) != LIB_STATUS_OK;
@@ -102,10 +102,10 @@ static lib_i32 iret_real_case(x86_core_cpu_profile profile,
     if (!failed) {
         iret_seed(&state, flags);
         if (wrap_stack) test_x86_nxvm_machine_fixture_write_word(state.machine, X86_CORE_CPU_DEBUG_ESP, 0xfffeu);
-        before = cli_sti_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
-        after = cli_sti_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         failed |= x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
             LIB_STATUS_OK;
         if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
@@ -220,7 +220,7 @@ static lib_i32 iret_test_pic(void)
             x86_nxvm_board_pic_irq_source_assert(source);
             failed |= x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK;
-            after = cli_sti_capture(state.machine);
+            after = test_board_capture_cpu(state.machine);
             if (restore_if) {
                 if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
                 failed |= after.eip != offset + 1u;

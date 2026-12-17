@@ -41,14 +41,6 @@ typedef enum interrupt_entry_delivery_failure {
     INTERRUPT_ENTRY_DELIVERY_STACK_LIMIT
 } interrupt_entry_delivery_failure;
 
-static x86_core_cpu_debug_cpu_snapshot ie_capture(const x86_core_machine *machine)
-{
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
-            &snapshot) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
-    return snapshot;
-}
-
 static lib_i32 ie_prepare_user_code(interrupt_entry_machine *state);
 
 static lib_i32 ie_write(interrupt_entry_machine *state, lib_u32 address,
@@ -161,7 +153,7 @@ static lib_i32 ie_prepare(interrupt_entry_machine *state,
         (x86_core_machine_run_budget){10u,0u}, &result);
     if (setup_status != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET)
         return 0;
-    after = ie_capture(state->machine);
+    after = test_board_capture_cpu(state->machine);
     if (after.eip != 0u || after.cs.selector != 8u || after.cs.base != IE_CODE_BASE ||
         after.ss.selector != 0x10u || after.ss.base != 0u ||
         after.esp != (negative == INTERRUPT_ENTRY_NEGATIVE_STACK_LIMIT ? 0u : IE_STACK_BASE) ||
@@ -193,7 +185,7 @@ static lib_i32 ie_run(interrupt_entry_machine *state, lib_i32 expect_shutdown,
     status = test_x86_nxvm_machine_fixture_run_after_delivery(state->machine, budget, &result);
     if (x86_core_machine_get_cpu_diagnostic(state->machine, out_diagnostic) !=
         LIB_STATUS_OK) return 0;
-    *out_cpu = ie_capture(state->machine);
+    *out_cpu = test_board_capture_cpu(state->machine);
     return expect_shutdown ? test_x86_nxvm_machine_fixture_shutdown_wait(status,
         &result) : status == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
@@ -209,7 +201,7 @@ static lib_i32 ie_run_external(interrupt_entry_machine *state, lib_i32 expect_sh
     status = test_x86_nxvm_machine_fixture_run_after_delivery(state->machine, budget, &result);
     if (x86_core_machine_get_cpu_diagnostic(state->machine, out_diagnostic) !=
         LIB_STATUS_OK) return 0;
-    *out_cpu = ie_capture(state->machine);
+    *out_cpu = test_board_capture_cpu(state->machine);
     return expect_shutdown ? test_x86_nxvm_machine_fixture_shutdown_wait(status,
         &result) : status == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_BUDGET;
@@ -278,7 +270,7 @@ static lib_i32 ie_test_failure(interrupt_entry_negative negative)
     lib_i32 failed = !ie_prepare(&state, negative, IE_INTGATE_32);
 
     if (!failed) {
-        before = ie_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed |= !ie_read(&state, IE_GDT_BASE + 13u, &access_before,
             sizeof(access_before)) || !ie_run(&state, 1, &after, &diagnostic) ||
             diagnostic.first_fault.valid || !diagnostic.last_delivered_exception.valid ||
@@ -300,7 +292,7 @@ static lib_i32 ie_prepare_user_code(interrupt_entry_machine *state)
     const lib_u8 selector[] = {0x0bu, 0u};
     const lib_u8 transfer[] = {0xcfu};
     const lib_u32 frame[] = {0u,0x0bu,2u,IE_STACK_BASE,0x13u};
-    const lib_u32 flags = ie_capture(state->machine).eflags;
+    const lib_u32 flags = test_board_capture_cpu(state->machine).eflags;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after = {0};
 
@@ -314,7 +306,7 @@ static lib_i32 ie_prepare_user_code(interrupt_entry_machine *state)
     test_x86_nxvm_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EIP, 0x0600u);
     if (x86_core_machine_run(state->machine, (x86_core_machine_run_budget){1u,0u},
             &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET) return 0;
-    after = ie_capture(state->machine);
+    after = test_board_capture_cpu(state->machine);
     if (after.cs.selector != 0x0bu || after.cs.dpl != 3u || after.ss.selector != 0x13u ||
         after.ss.dpl != 3u || after.esp != IE_STACK_BASE || after.eip != 0u) return 0;
     test_x86_nxvm_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS, flags);
@@ -325,8 +317,8 @@ static lib_i32 ie_set_stack_limit(interrupt_entry_machine *state, lib_u32 limit)
 {
     const lib_u8 descriptor[] = {(lib_u8)limit,(lib_u8)(limit >> 8u),0,0,0,0xf2u,0x40u,0};
     const lib_u8 reload[] = {0x66u,0xb8u,0x13u,0,0x8eu,0xd0u};
-    const lib_u32 flags = ie_capture(state->machine).eflags;
-    const lib_u32 esp = ie_capture(state->machine).esp;
+    const lib_u32 flags = test_board_capture_cpu(state->machine).eflags;
+    const lib_u32 esp = test_board_capture_cpu(state->machine).esp;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after = {0};
 
@@ -339,7 +331,7 @@ static lib_i32 ie_set_stack_limit(interrupt_entry_machine *state, lib_u32 limit)
         (x86_core_machine_run_budget){2u,0u}, &result);
     if (reload_status != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET)
         return 0;
-    after = ie_capture(state->machine);
+    after = test_board_capture_cpu(state->machine);
     if (after.ss.limit != limit || after.ss.selector != 0x13u || after.ss.dpl != 3u)
         return 0;
     test_x86_nxvm_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EIP, 0u);
@@ -438,7 +430,7 @@ static lib_i32 ie_test_external_origin(lib_i32 nmi, lib_i32 reject)
             failed |= !x86_core_machine_signal_nmi(state.machine);
         }
         if (!failed) {
-            before = ie_capture(state.machine);
+            before = test_board_capture_cpu(state.machine);
             failed |= !ie_run_external(&state, reject, &after, &diagnostic);
         }
         if (!nmi && source != LIB_NULL)
@@ -604,7 +596,7 @@ static lib_i32 ie_test_fault_delivery_failure(
             failed |= !ie_set_stack_limit(&state, IE_STACK_BASE - 2u);
     }
     if (!failed) {
-        before = ie_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed |= !ie_read(&state, IE_GDT_BASE + 13u, &access_before,
             sizeof(access_before)) || !ie_read(&state, IE_STACK_BASE - 16u,
             stack_before, sizeof(stack_before)) || !ie_run_budget(&state, 1, &after,

@@ -1,5 +1,5 @@
-#ifndef TEST_VM_EMULATOR_MACHINE_FIXTURE_H
-#define TEST_VM_EMULATOR_MACHINE_FIXTURE_H
+#ifndef TEST_X86_NXVM_MACHINE_SUPPORT_EMULATOR_MACHINE_FIXTURE_H
+#define TEST_X86_NXVM_MACHINE_SUPPORT_EMULATOR_MACHINE_FIXTURE_H
 
 #include "x86-nxvm/machine/machine_interface.h"
 #include "lib/types/types_interface.h"

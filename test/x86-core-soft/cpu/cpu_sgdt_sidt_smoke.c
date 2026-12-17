@@ -185,10 +185,8 @@ static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_cpu_profile profile)
     return 1;
 }
 
-/* Real PC110 firmware loads a 32-bit all-ones descriptor through an ES:BP
- * operand, then reads it back with ordinary SGDT/SIDT and compares all six
- * bytes.  Exercise that mixed-size path directly rather than teaching the
- * machine layer about a firmware-specific self-test. */
+/* Firmware loads a 32-bit all-ones descriptor through ES:BP, then reads
+ * it back with ordinary SGDT/SIDT and compares all six bytes. */
 static lib_i32 sgdt_sidt_test_mixed_size_round_trip(
     x86_core_cpu_profile profile)
 {

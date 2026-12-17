@@ -1,9 +1,18 @@
-#include "lib/types/test.h"
-#ifndef TEST_X86_CORE_DEBUG_FIXTURE_H
-#define TEST_X86_CORE_DEBUG_FIXTURE_H
+#ifndef TEST_X86_NXVM_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
+#define TEST_X86_NXVM_BOARD_BASE_COMPOSITION_DEBUG_FIXTURE_H
 
+#include "lib/types/test.h"
 #include "lib/types/types_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
+
+static inline x86_core_cpu_debug_cpu_snapshot test_board_capture_cpu(
+    const x86_core_machine *machine)
+{
+    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    if (x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+            &snapshot) != LIB_STATUS_OK) lib_test_assert(LIB_FALSE);
+    return snapshot;
+}
 
 static inline lib_u32 test_x86_nxvm_machine_fixture_read_register(
     const x86_core_machine *machine, x86_core_cpu_debug_register register_id)
@@ -38,7 +47,7 @@ static inline lib_status test_x86_nxvm_machine_fixture_run_after_delivery(
 {
     lib_status status = x86_core_machine_run(machine, budget, out_result);
     x86_core_cpu_diagnostic diagnostic;
-    lib_u8 delivered = LIB_FALSE;
+    lib_bool delivered = LIB_FALSE;
 
     if (status == LIB_STATUS_OK && out_result != LIB_NULL &&
         out_result->reason == X86_CORE_MACHINE_STOP_BUDGET &&

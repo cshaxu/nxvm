@@ -26,11 +26,11 @@ static lib_i32 vm86_lgdt_lidt_case(lib_u8 reg)
                 sizeof(code)) != LIB_STATUS_OK ||
             x86_core_machine_memory_write(state.machine, 0x4400u, source,
                 sizeof(source)) != LIB_STATUS_OK;
-        before = vm86_capture(state.machine);
+        before = test_board_capture_cpu(state.machine);
         failed |= test_x86_nxvm_machine_fixture_run_after_delivery(state.machine, (x86_core_machine_run_budget){ 8u, 0u },
                 &result) != LIB_STATUS_OK ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK;
-        after = vm86_capture(state.machine);
+        after = test_board_capture_cpu(state.machine);
         if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             diagnostic.first_fault.valid || !diagnostic.last_delivered_exception.valid ||
             !(((diagnostic.last_delivered_exception.exception_mask) & ((1u << 13u))) != 0u) || diagnostic.last_delivered_exception.exception_code != 0u ||
