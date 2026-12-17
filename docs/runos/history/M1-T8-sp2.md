@@ -545,3 +545,27 @@ Keep unmodified cold trials separate. Windows x64 App Large both links,
 17/17 in 14.91 s. Revalidated S17 published preview and S10 receiver seal.
 
 S18 accepted 6b6912087. Exercise the interactive desktop on an unmodified S16 clone.
+
+## S19 Interactive cold boots and persistence
+
+Unmodified S16 clone, 0.1.0012 Direct, automatic timeout. Local build/t8s19
+frames 22 loader, 28 graphics, 41 network. Synthetic Window key messages
+alone failed to establish pause. Native Console Ctrl+Alt+P returned
+Machine paused. Monitor r resumed animation at 79. The capture helper
+matched only the normal title and missed paused frames. No frame stability
+claim. 145 logon, 178 personal settings, 187 desktop. Closed welcome.
+Window capture and right click opened the desktop menu at 197. 206 New,
+216 text document, 223 Notepad, 230 runoswhp, Ctrl+S, 239 desktop file,
+254 shutdown, 339 safe power-off, monitor quit 0. Exact eight-byte content
+in Desktop RUNOS.TXT on disk. Closed SHA-256
+cc0036107c38b1782f121d8ae6aa3490799ceb23905082cb12f4abe3a0a9ce9e.
+
+Fresh process and matching copy, build/t8s19b. Manual Enter, 9 loader,
+18 startup, 31 network, 122 logon, 159 desktop file. Typing a prefix
+without established desktop focus did not open it. Right-clicked file,
+181 Open, 189 Notepad displayed the exact marker without retyping.
+206 shutdown, 244 safe power-off, quit 0. Marker unchanged offline.
+Both trials retained matching FAT copies, S5 partition and footer and
+6135 source files. Button response does not measure raw motion.
+Windows App Large both links, 17/17 in 17.62 s. Published S17 executable,
+firmware and receiver seal reverified. Guest restart and timed work remain.
