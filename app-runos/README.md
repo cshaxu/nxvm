@@ -19,3 +19,5 @@ ctest --test-dir build/.ninja/runos -R runos --no-tests=error --output-on-failur
 
 For the documentation check alone use
 `cmake -P app-runos/tools/check.cmake`. No compiler or guest media is needed.
+
+For T2 qualification only, run build/.ninja/runos/app-runos/test/runos-control-check.exe --qualify in isolation. Routine tests use one functional pair.

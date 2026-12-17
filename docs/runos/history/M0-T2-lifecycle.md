@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | S1 | Busy execution, masked HLT, IRQ and NMI | Accepted e53d0c024 |
 | S2 | Emulator control, idle wait, elapsed time publication and pause | Accepted b5a1a12a4 |
-| Candidate S3 | Drift, idle CPU, control tails, reset and stale wake checks | Pending |
+| S3 | Drift, idle CPU, control tails, reset and stale wake checks | Active |
 
 ## S1 hardware service
 
@@ -67,3 +67,46 @@
 7. Large x64 RunOS 11/11 in 7.81 s. Two changed cases 2/2 in 5.53 s
    after sampler and assertion changes. No other inputs changed. No x86
    variant or Shared changes. No conflicting writers.
+
+## S3 control and cumulative T2 review
+
+Cold reset during execution advances the Emulator generation and parks
+the new generation paused. Resume, pause and stop complete in order.
+After stop the recreated VP reports FFF2 halted or FFF1 in the busy loop.
+This allows the first slice before reset pause. A control caller must wait
+for reset completion before issuing another command. Concurrent stop
+during reset remains unqualified. No frozen component was changed.
+
+1. No speculative guards. Assertions check public outcomes and timing.
+2. One executor owns Core, one heartbeat publishes through the attachment
+   and one control caller serializes Emulator requests. Driver integration
+   remains headless in the test executable. The CLI still checks ROM only.
+3. Shared profile, mapping and test registration, no parallel CPU.
+   git diff --numstat 9a8a82da4 for app-runos excluding README gives
+   +558/-13 net +545 for service and control fixtures and driver.
+4. Manual source decisions including short circuits. Main stays 10.
+   Probe 5 to 4 plus mapping 2. Driver run 9, other callbacks 1.
+   Clock sample 3, set 6, settle 8, wait 3, advance 2, other functions 1.
+   Test functions are straight-line except halt counters, clock checks,
+   input selection and bounded waits. No production decision added in S3.
+5. Strict Release with assertions enabled. Independent review traced reset,
+   stop and pause. Final CPU check added after the last measured transition.
+6. [Samples](../etc/t2-control.csv) from runos-control-check --qualify.
+   One warmup pair, 20 alternating pairs, exclusive on one Windows x64
+   host. QPC requests through observed state include polling delay.
+   Median/p95/max ms below, nearest-rank p95. CPU uses process time over
+   measured windows of at least 300 ms. No comparison to another product.
+
+| Guest | Reset | Pause | Resume | Stop | Final lag |
+| --- | --- | --- | --- | --- | --- |
+| Halt | 48.03/51.53/61.77 | 16.49/30.92/36.96 | 15.55/16.72/16.88 | 1.55/15.95/15.98 | 5.43/8.72/9.94 |
+| Busy | 61.84/68.79/81.98 | 15.20/16.48/16.82 | 3.34/16.38/16.96 | 7.34/15.84/16.15 | 0.38/0.61/1.23 |
+
+   Median CPU below accounting resolution idle vs 96.1% of one CPU busy.
+   Idle maximum 5.04% or less. All samples within 1 s pause and stop,
+   50 ms final lag and median idle below 10%. Short synthetic scenarios
+   do not qualify long-term clock stability or guest OS behavior.
+7. Combined S and T Large x64 11/11 in 7.00 s. Only the changed control
+   case repeated after adding final EIP and halt assertions, passed.
+   Earlier measured code and inputs unchanged. One functional pair and
+   one arithmetic recurrence by default. No x86 variant or new release.

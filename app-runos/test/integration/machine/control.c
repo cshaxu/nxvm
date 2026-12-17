@@ -27,37 +27,74 @@ static lib_u64 guest_ticks(runos_engine *engine)
     return ticks;
 }
 
-static void controls(emulator_machine *host, runos_engine *engine, lib_bool halt)
+static lib_u64 counter(void)
+{
+    lib_win32_counter value;
+    lib_test_assert(lib_win32_query_performance_counter(&value));
+    return (lib_u64)value.QuadPart;
+}
+
+static lib_u64 transition(emulator_machine *host, lib_bool (*request)(emulator_machine *),
+    emulator_machine_state expected)
+{
+    const lib_u64 start = counter();
+    lib_test_assert(request(host));
+    wait_for(host, expected);
+    return counter() - start;
+}
+
+static lib_u64 check_time(runos_engine *engine)
+{
+    const lib_u64 elapsed = guest_ticks(engine);
+    lib_test_assert(engine->clock.status == LIB_STATUS_OK);
+    lib_test_assert(!engine->clock.enabled);
+    lib_test_assert(engine->clock.beats == elapsed / 10000000u);
+    lib_test_assert(elapsed <= engine->clock.target_ticks);
+    return elapsed;
+}
+
+static void controls(emulator_machine *host, runos_engine *engine, lib_bool halt, lib_bool audit)
 {
     lib_test_assert(emulator_machine_start(host));
     wait_for(host, EMULATOR_MACHINE_RUNNING);
-    base_sync_sleep_milliseconds(200u);
+    base_sync_sleep_milliseconds(80u);
+    const lib_u32 generation = emulator_machine_run_generation(host);
+    const lib_u64 reset = transition(host, emulator_machine_reset, EMULATOR_MACHINE_PAUSED);
+    lib_test_assert(emulator_machine_run_generation(host) == generation + 1u);
+    const lib_u64 initial = check_time(engine);
+    base_sync_sleep_milliseconds(20u);
+    lib_test_assert(guest_ticks(engine) == initial);
+    transition(host, emulator_machine_resume, EMULATOR_MACHINE_RUNNING);
+
+    const lib_u64 start = counter();
     const lib_u64 cpu_start = process_time_100ns();
-    base_sync_sleep_milliseconds(500u);
+    base_sync_sleep_milliseconds(audit ? 300u : 30u);
     const lib_u64 cpu = process_time_100ns() - cpu_start;
-    lib_test_assert(emulator_machine_pause(host));
-    wait_for(host, EMULATOR_MACHINE_PAUSED);
-    const lib_u64 frozen = guest_ticks(engine);
-    lib_test_assert(frozen > 0u && !engine->clock.enabled);
-    base_sync_sleep_milliseconds(100u);
+    const lib_u64 span = counter() - start;
+    const lib_u64 pause = transition(host, emulator_machine_pause, EMULATOR_MACHINE_PAUSED);
+    const lib_u64 frozen = check_time(engine);
+    lib_test_assert(frozen > initial);
+    base_sync_sleep_milliseconds(30u);
     lib_test_assert(guest_ticks(engine) == frozen);
-    lib_test_assert(emulator_machine_resume(host));
-    wait_for(host, EMULATOR_MACHINE_RUNNING);
-    base_sync_sleep_milliseconds(200u);
-    lib_test_assert(emulator_machine_stop(host));
-    wait_for(host, EMULATOR_MACHINE_STOPPED);
-    const lib_u64 elapsed = guest_ticks(engine);
-    lib_test_assert(elapsed > frozen && engine->clock.beats > 0u);
-    lib_test_assert(engine->clock.status == LIB_STATUS_OK);
-    lib_test_assert(engine->clock.beats == elapsed / 10000000u);
-    lib_test_assert(elapsed <= engine->clock.target_ticks);
-    lib_c_printf("cpu_100ns=%llu lag_ns=%llu ", cpu, engine->clock.target_ticks - elapsed);
-    lib_c_printf("halt=%d frozen=%llu elapsed=%llu beats=%llu active=%llu hz=%llu\n",
-        halt, frozen, elapsed, engine->clock.beats,
-        engine->clock.active_counts, engine->clock.frequency);
+    const lib_u64 resume = transition(host, emulator_machine_resume, EMULATOR_MACHINE_RUNNING);
+    base_sync_sleep_milliseconds(40u);
+    const lib_u64 stop = transition(host, emulator_machine_stop, EMULATOR_MACHINE_STOPPED);
+    const lib_u64 elapsed = check_time(engine);
+    lib_test_assert(elapsed > frozen);
+    /* Observe the recreated VP after the final timed transition. */
+    x86_core_cpu_state state;
+    lib_test_assert(x86_core_machine_get_cpu_state(engine->core, &state) == LIB_STATUS_OK);
+    lib_test_assert(state.halted == halt);
+    lib_test_assert(state.eip == (halt ? 0xfff2u : 0xfff1u));
+    if (audit) {
+        lib_c_printf("%u,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu\n",
+            (lib_u32)halt, engine->clock.frequency, span, cpu, reset, pause, resume, stop,
+            elapsed, engine->clock.target_ticks - elapsed);
+        lib_c_fflush(lib_c_stdout);
+    }
 }
 
-static void exercise(lib_bool halt)
+static void exercise(lib_bool halt, lib_bool audit)
 {
     runos_engine engine = {0};
     lib_atomic_i32_initialize(&engine.stop, 0);
@@ -75,15 +112,21 @@ static void exercise(lib_bool halt)
     const emulator_machine_driver driver = runos_driver(&engine);
     emulator_machine *host;
     lib_test_assert(emulator_machine_create(&host, &driver) == LIB_STATUS_OK);
-    controls(host, &engine, halt);
+    controls(host, &engine, halt, audit);
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_destroy(engine.core) == LIB_STATUS_OK);
     base_sync_event_destroy(engine.wake);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
-    exercise(LIB_TRUE);
-    exercise(LIB_FALSE);
+    const lib_bool audit = argc == 2 && lib_text_compare(argv[1], "--qualify") == 0;
+    lib_test_assert(argc == 1 || audit);
+    if (audit) lib_c_printf("halt,hz,span_qpc,cpu_100ns,reset_qpc,pause_qpc,resume_qpc,stop_qpc,elapsed_ns,lag_ns\n");
+    /* One functional pair by default. Qualification adds twenty alternating pairs. */
+    for (lib_u32 i = 0; i < (audit ? 21u : 1u); ++i) {
+        exercise(i % 2u == 0u, audit);
+        exercise(i % 2u != 0u, audit);
+    }
     return 0;
 }
