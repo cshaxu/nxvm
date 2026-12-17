@@ -32,6 +32,7 @@ typedef struct runos_engine {
     void *callback_context;
     lib_atomic_i32 window;
     lib_bool window_presented;
+    lib_u32 pci_address;
     lib_bool halted;
     runos_heartbeat clock;
 } runos_engine;

@@ -93,6 +93,23 @@ display contract. Use the same Emulator exchange for both. M1 measures
 feasibility. M2 requires a driver, a production dirty handoff, verified
 mode transitions and coherent DMA and host writes before enabling LFB.
 
+## Disk-equipped PCI profile
+
+With a fixed disk attached, the App installs a fixed bus-zero host
+bridge, compatibility IDE and ISA bridge at slots 0, 1 and 2. The
+configuration latch belongs to the session and clears on system reset.
+Read CF8–CFF by byte lanes. Only a dword write to CF8 selects a cycle.
+The byte reset command at CF9 remains separate. Disabled, other-bus,
+absent slot and nonzero function reads return all ones.
+
+These are virtual class devices with private IDs (5255h, devices 1–3).
+No physical chipset identity or global vendor assignment is claimed.
+The read-only configuration describes fixed decoding only. IDE command
+bit 0 is strapped on, no programmable BAR, PCI INTx, DMA or second
+channel is provided. Keep 1F0h–1F7h, 3F6h and IRQ14 under the existing
+ATA controller. System firmware needs IDE when a host bridge appears.
+Diskless startup retains its earlier topology.
+
 ## One evolving hardware profile
 
 Prefer interfaces recognized by original drivers across the NT generations.

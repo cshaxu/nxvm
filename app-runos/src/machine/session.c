@@ -1,6 +1,6 @@
 #include "session_interface.h"
 #include "driver_interface.h"
-#include "../board/pc_interface.h"
+#include "../board/pci_interface.h"
 #include "../firmware/firmware_interface.h"
 #include "../board/input_interface.h"
 #include "lib/types/file_interface.h"
@@ -166,7 +166,8 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
     }
 }
 
-lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board, runos_presenter present)
+lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
+    lib_bool has_ide, runos_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
@@ -174,6 +175,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board, r
     engine.board = board;
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
+    if (status == LIB_STATUS_OK && has_ide) status = runos_pci_install(*core, &engine.pci_address);
     if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;

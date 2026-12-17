@@ -6,6 +6,7 @@ static lib_bool reset(void *context)
     runos_engine *engine = context;
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
     engine->clock = (runos_heartbeat){0};
+    engine->pci_address = 0u;
     engine->halted = LIB_FALSE;
     lib_status status = x86_core_machine_reset(engine->core);
     if (status != LIB_STATUS_OK) lib_c_fprintf(lib_c_stderr, "Reset failed (%d)\n", status);

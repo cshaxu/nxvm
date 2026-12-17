@@ -92,3 +92,12 @@ the copy. It currently stalls while starting Windows 2000.
 For VGA graphics, run Node on test/integration/product/graphics.cjs from a scratch directory with the preview EXE, qualified DOS 5 raw image and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
 
 For pre-NT qualification run Node on test/integration/product/qualify.cjs from a scratch directory with the preview EXE and the same DOS 5 raw image. Use a new clone per sample. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size. Keep the printed clone directory for investigation.
+
+### Windows 2000 Professional SP2 OEM preview
+
+Point the local INI at a disposable copy of the completed DOS file-copy
+checkpoint. Choose overlay for a nonpersistent trial. Select Windows
+2000 Installation/Upgrade. When Setup shows the F6 storage prompt,
+press **F5** and choose **Standard PC**. Press Enter at Welcome to Setup
+to inspect the license page. Automatic HAL selection remains unresolved.
+The trial verifies text-mode startup only. No installation media is shipped.

@@ -8,6 +8,7 @@
 typedef lib_status (*runos_presenter)(runos_engine *engine, emulator_machine_driver driver);
 
 /* The caller destroys *core unless a failed worker join clears the handle. */
-lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board, runos_presenter present);
+lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
+    lib_bool has_ide, runos_presenter present);
 
 #endif

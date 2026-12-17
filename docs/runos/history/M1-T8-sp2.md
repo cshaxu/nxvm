@@ -92,3 +92,25 @@ Large 17/17 in 14.40 s, both links. Verified S1 release and disposable
 checkpoint hashes unchanged. Diagnostic binary is local only.
 
 S3 accepted 2dd6c1c2b. Implement the three functions together.
+
+## S4 Fixed PCI topology
+
+Release 0.1.0008, x64 WHP, SHA-256
+ada989dda89a94117851126e5f572090fdd90a8321dba9d9e929bc63a418238c.
+The [board contract](../design/ARCHITECTURE.md#disk-equipped-pci-profile)
+keeps the existing ATA and KBC owners. The translated MBR checks the
+three class codes, an offset word, fixed I/O enable, IRQ14, missing
+function and disabled cycle before its CHS transfer. No DMA advertised.
+
+Large App Release, both links, 17/17 in 15.41 s. Verified AMD64,
+revision, WHvRunVirtualProcessor and matching deployed hash. The
+stripped binary passed DOS Overlay discard, Direct reset and reopen,
+native VER, CLS, capture, focus loss, CAD, CAP, quit and graphics RGB.
+Logs under build/t8s4. Original checkpoint hash unchanged.
+
+From the same checkpoint in Overlay the automatic path still showed
+Setup starting at 20 s. F5 at the F6 prompt, Standard PC, reached
+Welcome at 25 s. One Window Enter advanced to Windows 2000 Licensing
+Agreement by 30 s. Verified captures w69-11.png and w69-13.png.
+No license acceptance, partition change, installed desktop or
+automatic HAL success in this evidence.
