@@ -342,3 +342,5 @@ input and probe digests. No change to deadlines or acceptance markers.
 | assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | 1eccaaafbb50a1ad6a64d5f5449475aa392ad090dae16f2d01b1cf1764c33484 |
 | assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | aeb00b15107c08fa0949f22a3dba2ad6e91b0206ef90891182a0d5d99fbe26f3 |
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | ea0edac9b94626c859b6ff7f1895f23156f170db7446691f99f094bdda857f6c |
+
+S10 accepted. Verified 6c095a20b, 89ab187bf, 0e5c1f336, 177e16a8c and 6db72cfcb on master.
