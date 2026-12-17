@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 active through [S19 acceptance](../history/M5-T600-component-quality.md#s19-acceptance). [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S20 active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,11 +54,11 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S19 closed. No active S. |
+| Identifier Mode | M5 T600 S20 active. |
 | Admission And Approval | Owner authorized S19, S20 and task closure after verification. |
-| Objective | Integrate test ownership, deduplicate registrations, complete build dependencies and validate publication. |
+| Objective | Verify the cumulative T600 union and reconcile delivered releases and remaining findings. |
 | Non-goals | No frozen src/test changes for lib, emulator, x86-debug or x86-ibmpc. No UX, timing, media, third-party or ABI changes. |
-| Reference Baseline | e2e7ac2be and frozen trees at 242e3b256. |
+| Reference Baseline | 10a96c218 and frozen trees at 242e3b256. |
 | Candidate Proposal | [Integrated review](../proposals/m5-component-quality.md#batch-three-integrated-review) and [ledger](../history/M5-T600-component-quality.md). |
 | Files And ABI Surface | Root configuration, tools, component sources, tests, App consumers, RunOS and release inputs. No public ABI change. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |

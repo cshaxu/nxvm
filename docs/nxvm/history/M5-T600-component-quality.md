@@ -322,3 +322,12 @@ the PC delivery. Both unit inventories, 79 integration cases, RunOS,
 diagnostics and 14 receiving probes reconciled. No skipped cases.
 Removed 355 isolated probe files after review. Retain the same graph
 receipts for S20. Frozen identities unchanged.
+
+## S20 admission
+
+Start at 10a96c218 after S19. The owner authorized cumulative review
+and closure. Check all 20 ledger rows against 242e3b256 and verify
+S19 Large input identity against c10b11cca. Keep all eight frozen
+trees. Reconcile release hashes, actual links, registrations, residual
+limits, documentation, remote master and workspace. No planned code
+or asset delta. Requalify if those inputs change.
