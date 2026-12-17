@@ -77,3 +77,12 @@ P2 product references, P3 status. [Delivery cadence](../../rules/EXECUTION.md#de
 preserves immediate fixes, scoped Large functional checks at S closure,
 combined final coverage, individual acceptance and release requirements.
 No product input or numeric task changed. RunOS T2 resumes in its own packet.
+
+### M5 Td S196 review
+
+Governance after S195. The owner requested SoftPC's header convention
+on 2026-12-17 across all products. Reviewed both coding standards,
+four guides and the T600 closure. P1 sets the [cross-owner rule](../../rules/CODING.md#component-header-contracts)
+for Shared and all Apps. P2 records review. Four documentation gates,
+RunOS governance and LF passed. No numeric allocation or build input
+changed in Td. Implementation follows separately.
