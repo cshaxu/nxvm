@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S19 active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 active through [S19 acceptance](../history/M5-T600-component-quality.md#s19-acceptance). [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,7 +54,7 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S19 active. |
+| Identifier Mode | M5 T600 S19 closed. No active S. |
 | Admission And Approval | Owner authorized S19, S20 and task closure after verification. |
 | Objective | Integrate test ownership, deduplicate registrations, complete build dependencies and validate publication. |
 | Non-goals | No frozen src/test changes for lib, emulator, x86-debug or x86-ibmpc. No UX, timing, media, third-party or ABI changes. |

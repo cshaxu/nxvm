@@ -313,3 +313,12 @@ and [receipts](../etc/evidence/t600-s19.json). P1 Shared fixture and
 publication contracts, P2 MyNES pair, P3 MyRaidenII Console caller and
 pair, P4 NXVM registrations, receiving callers and fifteen PC files.
 One Large run covers the identical executable inputs for S20.
+
+## S19 acceptance
+
+Accepted at c10b11cca after remote and clean checkout verification.
+Shared f921e9d1c, MyNES fafd5ab6f and MyRaidenII 3e8537645 precede
+the PC delivery. Both unit inventories, 79 integration cases, RunOS,
+diagnostics and 14 receiving probes reconciled. No skipped cases.
+Removed 355 isolated probe files after review. Retain the same graph
+receipts for S20. Frozen identities unchanged.
