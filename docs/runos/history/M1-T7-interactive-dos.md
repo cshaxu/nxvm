@@ -88,3 +88,5 @@ produced three desktop frames. Prior POST 102 remains open.
 | assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | a0ff6dd998a49ebdd76a56ce98da96e07186935b3a28e417d30adeb77bb8c44c |
 | assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | 0ca7e7bab6015ee377686135dcc0b60444b5b8bdd718a6c5dc5f2b7016e9da2f |
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 551526eb8ae782935144af921f7b1bd461273c4275e5b4584a390346f2f05c0a |
+
+S2 accepted. Shared b07b2a990, NXVM 2356985de, MyNES bfd3f768e, MyRaidenII 2aad23ad6 and runos adc46808c verified on master.
