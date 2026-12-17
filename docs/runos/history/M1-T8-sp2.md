@@ -507,3 +507,5 @@ Older invalid installation timestamps remain untouched. Equal FATs, S5
 partition, footer and 6135 source files intact. This run used a configured
 profile. It does not establish the cause of S16 first-run black screen or
 replace repeated independent qualification.
+
+S17 accepted 0a3ccb6a1. Verify loaded drivers on a separate boot copy.
