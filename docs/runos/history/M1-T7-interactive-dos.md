@@ -90,3 +90,21 @@ produced three desktop frames. Prior POST 102 remains open.
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 551526eb8ae782935144af921f7b1bd461273c4275e5b4584a390346f2f05c0a |
 
 S2 accepted. Shared b07b2a990, NXVM 2356985de, MyNES bfd3f768e, MyRaidenII 2aad23ad6 and runos adc46808c verified on master.
+
+## S3 Focus and transition verification
+
+An isolated desktop delivered click pairs to the running client. Windows
+GetGUIThreadInfo reported that HWND as capture owner and no owner after
+CAM. Recapture succeeded. Holding Shift for V, then delivering WM_KILLFOCUS
+without a Shift release cleared capture. Window typing of e and r then
+restored C>Ver in Console at the expected cursor. DOS accepted the command.
+The uppercase first letter proves the modifier reached DOS before loss.
+This is message-level focus delivery without switching the user's desktop.
+CAD returned to the date prompt, CAP paused and quit completed. The
+mode 13h case returned via Space to text. No claim about physical devices.
+
+Only the test and instructions changed. Keep the hand-testable S2 WHP
+release, rechecked SHA-256 14180423556993fb54db9adf6d9a1d1ce530d5a58c5b9e1a8ec4a6353d26f08b.
+Large App x64 build and 17/17 in 14.37 s plus native text and graphics.
+Local t7s3-shift, t7s3-graphics and t7s3-tests logs. No receiver inputs
+or frozen interfaces changed.

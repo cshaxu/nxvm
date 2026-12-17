@@ -151,10 +151,50 @@ static BOOL painted_letter(HDC dc, RECT area, int column, int row)
     return FALSE;
 }
 
+static DWORD wait_capture(BOOL captured)
+{
+    DWORD thread = GetWindowThreadProcessId(guest_window, NULL);
+    GUITHREADINFO state = {.cbSize = sizeof(state)};
+    const ULONGLONG end = GetTickCount64() + 2000u;
+    do {
+        if (!GetGUIThreadInfo(thread, &state)) return GetLastError();
+        if (state.hwndCapture == (captured ? guest_window : NULL)) return ERROR_SUCCESS;
+        Sleep(20u);
+    } while (GetTickCount64() < end);
+    return ERROR_TIMEOUT;
+}
+
+static DWORD capture_mouse(void)
+{
+    if (!PostMessageW(guest_window, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(30, 30)) ||
+        !PostMessageW(guest_window, WM_LBUTTONUP, 0, MAKELPARAM(30, 30)))
+        return GetLastError();
+    return wait_capture(TRUE);
+}
+
+/* Never switch the user's desktop. Deliver focus loss while Shift is
+ * held. The next DOS echo must be lowercase without a synthetic key-up. */
+static DWORD prepare_capture(HANDLE input, DWORD chord)
+{
+    DWORD error = capture_mouse();
+    if (!error) error = tap(input, 'M', 0x32, 0, chord);
+    if (!error) error = wait_capture(FALSE);
+    if (error) return error;
+    lib_c_printf("CAM released capture\n");
+    return capture_mouse();
+}
+
 static DWORD window_ver(HDC dc, RECT area, COORD start)
 {
     static const WORD scans[] = {0x2f, 0x12, 0x13};
+    if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SHIFT, 0x002a0001)) return GetLastError();
     for (int i = 0; i < 3; ++i) {
+        if (i == 1) {
+            if (!PostMessageW(guest_window, WM_KILLFOCUS, 0, 0)) return GetLastError();
+            DWORD error = wait_capture(FALSE);
+            if (error) return error;
+            lib_c_printf("Focus loss released capture\n");
+        }
         const LPARAM key = 1 | ((LPARAM)scans[i] << 16);
         const WPARAM letter = (WPARAM)"VER"[i];
         if (!PostMessageW(guest_window, WM_KEYDOWN, letter, key) ||
@@ -184,6 +224,8 @@ static DWORD switch_view(HANDLE input, HANDLE process)
         Sleep(25);
     }
     if (!guest_window) return ERROR_TIMEOUT;
+    error = prepare_capture(input, chord);
+    if (error) return error;
     /* Check the painted prompt, not just the creation notification. */
     HDC dc = GetDC(guest_window);
     if (!dc) return ERROR_INVALID_WINDOW_HANDLE;
@@ -211,9 +253,8 @@ static DWORD switch_view(HANDLE input, HANDLE process)
     lib_c_printf("Prompt pixels %d\n", lit);
     if (!lit || pixel == CLR_INVALID || pixel == RGB(0, 0, 0)) return ERROR_INVALID_DATA;
     lib_c_printf("Window active\n%s", screen);
-    error = tap(input, 'M', 0x32, 0, chord);
-    if (!error) error = tap(input, 'F', 0x21, 0, chord);
-    const char *prompt[] = {"C>ver", NULL};
+    error = tap(input, 'F', 0x21, 0, chord);
+    const char *prompt[] = {"C>Ver", NULL};
     if (!error) error = expect(process, prompt);
     if (error) return error;
     const char *first = lib_text_find_substring(screen, "C>");
@@ -293,9 +334,10 @@ static DWORD text_test(HANDLE input, HANDLE process)
     error = scroll_and_clear(input, process);
     if (error) return error;
     lib_c_printf("Native guest after cls\n%s", screen);
+    const char *after_focus[] = {"C>Ver", "Version 5.00", "C>", NULL};
     error = switch_view(input, process);
     if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
-    if (!error) error = expect(process, response);
+    if (!error) error = expect(process, after_focus);
     return error;
 }
 
