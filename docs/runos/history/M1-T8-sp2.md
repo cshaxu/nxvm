@@ -485,3 +485,5 @@ Local preview uses an independent matching copy in Overlay. App Large
 both links, 17/17 in 21.76 s and unchanged S14 executable and receiver
 seal. No automated logon or credential in the repository. Mouse, file
 persistence, repeatability, RTC and automatic boot remain open.
+
+S16 accepted 5cdbc8f2a. Keep the cold-boot checks independent.
