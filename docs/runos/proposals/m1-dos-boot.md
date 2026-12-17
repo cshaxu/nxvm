@@ -8,13 +8,13 @@
 
 ## Candidate S outcomes
 
-1. Select a fixed VHD via adjacent runos.ini and show the validated capacity and exclusive lease on launch.
+1. Select a fixed VHD via adjacent runos.ini and show the validated capacity and access mode on launch.
 2. Expose primary ATA PIO. Match IDENTIFY, CMOS, CHS and BIOS capacity.
 3. Boot through the original MBR to a DOS prompt and exercise failed commands and reset.
 4. Write a marker and verify it after reset, process restart and offline Windows mounting.
 
 Before implementation record the coverage ledger in task history. Map each requirement to a fixture, evidence, owner and remaining gap. Use the [delivery rules](../states/QUEUE.md) and [performance gates](../design/PERFORMANCE.md#qualification-gates).
 
-**Exit** — Guest writes persist within the payload. Verify exclusive ownership, release and intact footer.
+**Exit** — Direct persists writes within the payload. Verify exclusive ownership, release and intact footer. Overlay retains writes across reset, discards them at exit and preserves every base byte.
 
 **Stop** — A lease conflict, raw fallback, extent failure or lost write blocks acceptance.

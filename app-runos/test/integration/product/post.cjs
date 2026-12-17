@@ -4,7 +4,7 @@ const { spawn } = require('node:child_process')
 const { createInterface } = require('node:readline')
 const { setTimeout: delay } = require('node:timers/promises')
 
-async function exercise(program) {
+async function exercise(program, scenario) {
     const start = performance.now()
     const vm = spawn(program, [], { windowsHide: true, timeout: 45000 })
     const exit = new Promise((resolve, reject) => {
@@ -26,6 +26,7 @@ async function exercise(program) {
         vm.stdin.write(key + '\n')
     }
     try {
+        if (scenario) return await scenario({ start, send, expect, exit })
         let epoch = start
         for (let pass = 0; pass < 2; ++pass) {
             if (process.argv[3] === 'monitor') {
@@ -94,7 +95,9 @@ async function exercise(program) {
     }
 }
 
-exercise(process.argv[2]).catch(error => {
+module.exports = exercise
+
+if (require.main === module) exercise(process.argv[2]).catch(error => {
     console.error(error)
     process.exitCode = 1
 })

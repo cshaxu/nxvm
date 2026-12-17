@@ -1,4 +1,5 @@
 #include "pc.h"
+#include "x86-core-base/machine/port_interface.h"
 #include "ata.h"
 #include "profile.h"
 #include "video.h"
@@ -78,4 +79,25 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     if (status == LIB_STATUS_OK) status = x86_nxvm_board_create_from_plan(plan, out, board);
     x86_nxvm_board_plan_destroy(plan);
     return status;
+}
+
+/* The reset control register shares the PCI configuration address range.
+ * Only a byte system-reset command ends the current Machine generation. */
+static lib_status reset_control(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    (void)port;
+    if (bytes != 1u || !(value & 4u)) return LIB_STATUS_OK;
+    if (!(value & 2u)) {
+        x86_core_machine_signal_processor_reset(owner);
+        return LIB_STATUS_OK;
+    }
+    return x86_core_machine_request_stop(owner);
+}
+
+lib_status runos_pc_install_reset_control(x86_core_machine *core)
+{
+    const x86_core_machine_port_route route = {
+        .address = 0xcf9u, .write = reset_control, .owner = core
+    };
+    return x86_core_machine_install_port_routes(core, &route, 1u);
 }

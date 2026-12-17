@@ -1,17 +1,54 @@
 #include "lib/types/file.h"
 #include "config.h"
+#include "controls.h"
+#include "lib/types/win32/console.h"
 #include "../board/media.h"
 #include "../board/pc.h"
 #include "../machine/probe.h"
 #include "../machine/session.h"
 
-static lib_status disk_failure(lib_status status)
+static lib_status bind_host(void *context, emulator_machine *host)
 {
-    lib_c_fprintf(lib_c_stderr, "runos: cannot acquire valid exclusive fixed VHD\n");
+    runos_engine *engine = context;
+    engine->host = host;
+    return LIB_STATUS_OK;
+}
+
+static lib_status release_host(void *context)
+{
+    /* The enclosing session owns the wake event, Board and disk. */
+    runos_engine *engine = context;
+    return engine->host ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
+}
+
+static lib_status interactive(runos_engine *engine, emulator_machine_driver driver)
+{
+    const emulator_product_definition product = {
+        .banner = "RunOS 0.1.0006 | WHP x64 | Ctrl+Alt+P pauses",
+        .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host},
+        .context = engine,
+        .configure_control = runos_configure_control,
+        .configure_ui = runos_configure_ui
+    };
+    return emulator_product_run(&product) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+}
+
+static lib_bool native_console(void)
+{
+    DWORD mode;
+    return GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode) &&
+        GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode);
+}
+
+static lib_status disk_failure(const char *path, lib_status status)
+{
+    lib_c_fprintf(lib_c_stderr, "runos: cannot acquire valid fixed VHD: %s\n", path);
+    if (status == LIB_STATUS_IO_ERROR)
+        lib_c_fprintf(lib_c_stderr, "Check the path, access mode and conflicting opens.\n");
     return status;
 }
 
-static lib_status start(const char *path)
+static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool native)
 {
     /* Keep all borrowed state alive through process exit on a failed join. */
     static runos_vhd disk;
@@ -19,7 +56,7 @@ static lib_status start(const char *path)
     lib_status status;
     if (*path) {
         status = runos_vhd_size(path, &disk.sectors);
-        if (status != LIB_STATUS_OK) return disk_failure(status);
+        if (status != LIB_STATUS_OK) return disk_failure(path, status);
         status = runos_media_create(&disk, &media);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -30,15 +67,17 @@ static lib_status start(const char *path)
     if (status == LIB_STATUS_OK) {
         if (media) {
             /* Revalidate the actual lease before any guest instruction. */
-            status = runos_vhd_open(path, &disk);
+            status = runos_vhd_open(path, mode, &disk);
             if (status == LIB_STATUS_OK && disk.sectors != planned) status = LIB_STATUS_INVALID_STATE;
-            if (status != LIB_STATUS_OK) disk_failure(status);
+            if (status != LIB_STATUS_OK) disk_failure(path, status);
         }
         if (status == LIB_STATUS_OK) {
-            lib_c_printf("RunOS 0.1.0006 | WHP x64 preview | 128 MiB | Console\n");
+            if (!native) lib_c_printf("RunOS 0.1.0006 | WHP x64 preview | 128 MiB | Console\n");
             if (media)
-                lib_c_printf("Exclusive VHD: %u sectors x 512 bytes | Primary IDE PIO\n", disk.sectors);
-            status = runos_session(&machine, board);
+                lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO\n",
+                    mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",
+                    disk.sectors);
+            status = runos_session(&machine, board, native ? interactive : LIB_NULL);
         }
         if (!machine) return status;
         const lib_status cleanup = runos_finish_machine(&machine);
@@ -53,19 +92,32 @@ static lib_status start(const char *path)
     return status;
 }
 
-lib_i32 main(void)
+static lib_i32 launch(lib_bool native)
 {
     if (!(x86_core_machine_execution_capabilities() & X86_CORE_MACHINE_CAP_HOST_SERVICE)) {
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
         return 2;
     }
     char path[4096];
-    lib_status status = runos_config_disk(path, sizeof(path));
+    lib_storage_medium_mode mode;
+    lib_status status = runos_config_disk(path, sizeof(path), &mode);
     if (status != LIB_STATUS_OK)
         lib_c_fprintf(lib_c_stderr, "runos: invalid or unreadable runos.ini\n");
     else
-        status = start(path);
+        status = start(path, mode, native);
     if (status == LIB_STATUS_OK) return 0;
     lib_c_fprintf(lib_c_stderr, "runos: machine failed (%d)\n", (lib_i32)status);
     return 1;
+}
+
+lib_i32 main(void)
+{
+    const lib_bool native = native_console();
+    const lib_i32 code = launch(native);
+    DWORD processes[2];
+    if (code && native && GetConsoleProcessList(processes, 2) == 1) {
+        lib_c_fprintf(lib_c_stderr, "Press Enter to close.\n");
+        (void)getchar();
+    }
+    return code;
 }

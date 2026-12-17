@@ -3,8 +3,9 @@
 #include "board/boot.h"
 #include "firmware/firmware.h"
 
-lib_status runos_firmware_install(x86_core_machine *core)
+lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace)
 {
+    (void)trace;
     return runos_map_probe(core, runos_boot);
 }
 
@@ -21,4 +22,10 @@ lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
     if (ticks) lib_c_printf("PIT %.1f Hz | RTC %.1f Hz\n",
         counters[0] * 1e9 / ticks, counters[2] * 1e9 / ticks);
     return LIB_STATUS_OK;
+}
+
+/* The diskless IRQ probe has no VGA option ROM or display frames. */
+const lib_u8 *runos_vga_font16(void)
+{
+    return LIB_NULL;
 }

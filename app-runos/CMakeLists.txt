@@ -1,8 +1,8 @@
 if(REPOSITORY_BUILD_WHP)
-    add_library(runos-object OBJECT src/product/main.c src/product/config.c src/storage/vhd.c src/board/pc.c
+    add_library(runos-object OBJECT src/product/main.c src/product/config.c src/product/controls.c src/storage/vhd.c src/board/pc.c
         src/board/ata.c src/board/media.c src/board/video.c src/board/input.c
         src/machine/probe.c src/machine/session.c src/machine/console.c src/machine/driver.c src/machine/heartbeat.c)
-    target_link_libraries(runos-object PRIVATE x86-core-base emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
+    target_link_libraries(runos-object PRIVATE x86-core-base emulator-product x86-ibmpc-product-keyboard x86-nxvm-board-base x86-nxvm-machine-conversion)
     if(MSVC)
         target_compile_options(runos-object PRIVATE /W4 /WX)
     else()
@@ -14,7 +14,7 @@ if(REPOSITORY_BUILD_WHP)
     target_compile_options(runos-firmware PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     add_executable(runos $<TARGET_OBJECTS:runos-object> $<TARGET_OBJECTS:runos-firmware>)
     x86_core_select_machine(runos x86-core-whp)
-    target_link_libraries(runos PRIVATE storage bcrypt x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
+    target_link_libraries(runos PRIVATE storage bcrypt x86-core-machine-api emulator-product x86-ibmpc-product-keyboard x86-nxvm-board-base x86-nxvm-machine-conversion)
 endif()
 
 add_subdirectory(test)

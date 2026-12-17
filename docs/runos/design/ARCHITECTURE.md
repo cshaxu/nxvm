@@ -61,7 +61,9 @@ routed. Firmware POST does not depend on a new display API.
 
 ## Boot and reset
 
-1. Acquire an exclusive writable lease on the existing detached image. Fail
+1. Open the detached image using the selected Storage medium. Direct
+   requires an exclusive writable lease. Overlay shares the read-only base
+   and holds modified pages privately until close, including across reset. Fail
    before guest execution on a sharing conflict or unsupported container.
 2. Install RAM, VGA aperture, option ROM and system ROM with its high reset
    alias. Derive CMOS, firmware memory reporting, disk identification and

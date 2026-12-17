@@ -30,7 +30,9 @@ void runos_ata_configure(x86_nxvm_board_plan_topology *topology, lib_u32 sectors
         {0x1bu, low}, {0x1cu, high}, {0x1du, (lib_u8)geometry.heads},
         {0x1eu, 0xffu}, {0x1fu, 0xffu},
         {0x20u, geometry.heads > 8u ? 0xc8u : 0xc0u},
-        {0x21u, low}, {0x22u, high}, {0x23u, (lib_u8)geometry.sectors_per_track}
+        {0x21u, low}, {0x22u, high}, {0x23u, (lib_u8)geometry.sectors_per_track},
+        /* SeaBIOS CMOS translation for the primary master. */
+        {0x39u, geometry.cylinders > 1024u ? 1u : 0u}
     };
     lib_memory_copy(&rtc->defaults[rtc->default_count], defaults, sizeof(defaults));
     rtc->default_count += sizeof(defaults) / sizeof(defaults[0]);

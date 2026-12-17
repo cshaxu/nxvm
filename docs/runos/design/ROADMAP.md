@@ -37,7 +37,14 @@ before queueing later work and allocate identifiers at admission.
 
 1. Qualify NT 3.1, 3.5, 3.51 and 4.0 separately.
 2. Qualify XP and document the supported service packs and drivers.
-3. Verify PCI chipset enumeration, legacy IDE handoff and bus-master DMA.
+3. Extend IDE with LBA48 and PCI IDE bus-master DMA in separate steps.
+   Keep CHS, LBA28 and PIO for older guests. Qualify IDENTIFY, extended
+   task-file writes, flush, the last LBA28 sector and first LBA48 sector
+   through firmware and native drivers before raising the VHD limit.
+   Verify PCI enumeration and legacy-port handoff, descriptor and buffer
+   bounds, DMA direction, IRQ, cancellation, errors and reset with transfers
+   in flight. Compare PIO and DMA on identical data for throughput, exits,
+   CPU and control latency. Do not advertise unverified capabilities.
 4. Qualify driver-backed linear display with coherent frames. Preserve VGA and PIO.
 5. Match ACPI tables, power transitions, local APIC and I/O APIC to actual devices.
 6. Verify Vista and Windows 7 separately on the qualified platform.

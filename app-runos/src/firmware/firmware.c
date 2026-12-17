@@ -82,7 +82,7 @@ static lib_status debug_write(void *context, lib_u16 port, lib_u8 width, lib_u32
     return LIB_STATUS_OK;
 }
 
-lib_status runos_firmware_install(x86_core_machine *core)
+lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace)
 {
     if (!load(L"bios.bin", bios, sizeof(bios), bios_hash) ||
         !load(L"vgabios-isavga.bin", vga, sizeof(vga), vga_hash)) {
@@ -96,7 +96,7 @@ lib_status runos_firmware_install(x86_core_machine *core)
     if (status == LIB_STATUS_OK)
         status = x86_core_machine_register_immutable_rom_mapping_reset_alias(core,
             RUNOS_RESET_ALIAS, RUNOS_RESET_ALIAS, sizeof(bios));
-    if (status == LIB_STATUS_OK)
+    if (status == LIB_STATUS_OK && trace)
         status = x86_core_machine_install_port_provider(core, 0x402u, 0x402u, &debug, bios);
     if (status == LIB_STATUS_OK)
         status = runos_fwcfg_add_file("vgaroms/isavga.bin", vga, sizeof(vga));
@@ -118,4 +118,10 @@ lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
     lib_c_printf("\n");
     lib_c_printf("VGA ROM bytes delivered: %u\n", runos_fwcfg_vga_bytes());
     return LIB_STATUS_OK;
+}
+
+/* The pinned ISA VGA ROM contains 256 packed 8x16 glyphs at 0x7080. */
+const lib_u8 *runos_vga_font16(void)
+{
+    return vga + 0x7080u;
 }

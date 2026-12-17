@@ -16,12 +16,11 @@ static char *trim(char *text)
     return text;
 }
 
-/* The diskless/one-disk contract does not use the PC path|mode grammar. */
-static const char *disk_value(char *document)
+static const char *disk_value(char *document, lib_storage_medium_mode *mode)
 {
     if (lib_text_compare_n(document, "\xef\xbb\xbf", 3u) == 0) document += 3;
     lib_bool media = LIB_FALSE;
-    const char *disk = LIB_NULL;
+    const char *disk = LIB_NULL, *access = LIB_NULL;
     for (char *row = lib_text_token(document, "\r\n"); row; row = lib_text_token(LIB_NULL, "\r\n")) {
         char *line = trim(row);
         if (!*line || *line == ';' || *line == '#') continue;
@@ -31,11 +30,16 @@ static const char *disk_value(char *document)
             continue;
         }
         char *equal = lib_text_find_character(line, '=');
-        if (!equal || disk) return LIB_NULL;
+        if (!equal) return LIB_NULL;
         *equal = '\0';
-        if (lib_text_compare(trim(line), "fixed_disk0")) return LIB_NULL;
-        disk = trim(equal + 1);
+        const char *key = trim(line);
+        const char *value = trim(equal + 1);
+        if (!disk && !lib_text_compare(key, "fixed_disk0")) disk = value;
+        else if (!access && !lib_text_compare(key, "fixed_disk0_mode")) access = value;
+        else return LIB_NULL;
     }
+    if (access && !lib_text_compare(access, "overlay")) *mode = LIB_STORAGE_MEDIUM_OVERLAY;
+    else if (access && lib_text_compare(access, "direct")) return LIB_NULL;
     return disk;
 }
 
@@ -59,7 +63,7 @@ static lib_status resolve_disk(char *path, lib_size capacity,
     return LIB_STATUS_OK;
 }
 
-lib_status runos_config_disk(char *path, lib_size capacity)
+lib_status runos_config_disk(char *path, lib_size capacity, lib_storage_medium_mode *mode)
 {
     lib_win32_wchar name[32768];
     const lib_win32_dword count = lib_win32_get_module_file_name_w(LIB_NULL, name, 32768);
@@ -72,6 +76,7 @@ lib_status runos_config_disk(char *path, lib_size capacity)
     lib_memory_copy(leaf, L"runos.ini", sizeof(L"runos.ini"));
 
     /* Storage collapses missing files and I/O failure. Only a missing INI is optional. */
+    *mode = LIB_STORAGE_MEDIUM_DIRECT;
     path[0] = '\0';
     lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,
         LIB_NULL, LIB_WIN32_OPEN_EXISTING, LIB_WIN32_FILE_ATTRIBUTE_NORMAL, LIB_NULL);
@@ -86,7 +91,7 @@ lib_status runos_config_disk(char *path, lib_size capacity)
     if (lib_memory_find(document, 0, size) || !base_text_utf8_valid_bytes(document, size))
         return LIB_STATUS_INVALID_ARGUMENT;
     document[size] = '\0';
-    const char *disk = disk_value(document);
+    const char *disk = disk_value(document, mode);
     if (!disk) return LIB_STATUS_INVALID_ARGUMENT;
     if (!*disk) return LIB_STATUS_OK;
     *leaf = L'\0';

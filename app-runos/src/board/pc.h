@@ -7,4 +7,6 @@
 lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
     x86_nxvm_board_media_registry *media, lib_u32 sectors);
 
+lib_status runos_pc_install_reset_control(x86_core_machine *core);
+
 #endif

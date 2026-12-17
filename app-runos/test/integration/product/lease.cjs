@@ -26,6 +26,10 @@ async function exercise() {
     fs.writeFileSync(ini, '[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
     reject(/runos.ini/)
     fs.writeFileSync(ini, '\ufeff[media]\r\nfixed_disk0 = test disk.vhd\r\n')
+    const legacyIni = fs.readFileSync(ini)
+    fs.appendFileSync(ini, 'fixed_disk0_mode=overaly\n')
+    reject(/runos.ini/)
+    fs.writeFileSync(ini, legacyIni)
     const end = footer(payload.length)
     for (const change of [
         f => f[64] ^= 1,
@@ -36,41 +40,69 @@ async function exercise() {
         const bad = Buffer.from(end)
         change(bad)
         fs.writeFileSync(disk, Buffer.concat([payload, bad]))
-        reject(/exclusive fixed VHD/)
+        reject(/valid fixed VHD/)
     }
-    const mbr = path.join(dir, 'ata.bin')
-    const probe = path.resolve(__dirname, '../firmware/ata.asm')
-    const assembly = spawnSync(process.argv[3], ['-f', 'bin', probe, '-o', mbr], options)
-    assert.equal(assembly.status, 0)
-    assert.equal(fs.readFileSync(mbr).copy(payload), 512)
-    fs.unlinkSync(mbr)
+    assemble('ata').copy(payload)
     const image = Buffer.concat([payload, end])
     fs.writeFileSync(disk, image)
+    await launch(100800, ['EDD', 'CHS', 'CMOS', 'ID', 'ABRT', 'IRQ', 'NEXT', 'RESET'])
+    assert.ok(fs.readFileSync(disk).equals(image))
+    await translated()
+    for (const file of [disk, ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
+        fs.unlinkSync(file)
+    fs.rmdirSync(dir)
+}
+
+function assemble(name) {
+    const mbr = path.join(dir, 'ata.bin')
+    const probe = path.resolve(__dirname, '../firmware/' + name + '.asm')
+    const assembly = spawnSync(process.argv[3], ['-f', 'bin', probe, '-o', mbr], options)
+    assert.equal(assembly.status, 0)
+    const code = fs.readFileSync(mbr)
+    assert.equal(code.length, 512)
+    fs.unlinkSync(mbr)
+    return code
+}
+
+async function launch(sectors, checkpoints) {
     const vm = spawn(exe, [], options)
     const exit = once(vm, 'exit')
     vm.stderr.pipe(process.stderr)
     try {
         const observed = []
         for await (const line of createInterface({ input: vm.stdout })) {
-            if (line.includes('Exclusive VHD: 100800 sectors')) observed.push('LEASE')
+            if (line.includes('Exclusive VHD: ' + sectors + ' sectors')) observed.push('LEASE')
             if (line.startsWith('ATA ')) observed.push(line.slice(4))
-            if (line === 'Running') {
-                reject(/exclusive fixed VHD/)
+            if (checkpoints.length && line === 'Running') {
+                reject(/valid fixed VHD/)
             }
             if (line === 'ATA PASS' || line === 'ATA FAIL') {
                 vm.stdin.end('q\n')
                 break
             }
         }
-        assert.deepEqual(observed, ['LEASE', 'EDD', 'CHS', 'CMOS', 'ID', 'ABRT', 'IRQ', 'NEXT', 'RESET', 'PASS'])
+        assert.deepEqual(observed, ['LEASE', ...checkpoints, 'PASS'])
         assert.equal((await exit)[0], 0)
-        assert.ok(fs.readFileSync(disk).equals(image))
     } finally {
         if (vm.exitCode === null) vm.kill()
     }
-    for (const file of [disk, ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
-        fs.unlinkSync(file)
-    fs.rmdirSync(dir)
+}
+
+async function translated() {
+    const sectors = 4092 * 16 * 63
+    const end = footer(sectors * 512)
+    const fd = fs.openSync(disk, 'w')
+    fs.writeSync(fd, assemble('translated'))
+    fs.writeSync(fd, end, 0, 512, sectors * 512)
+    fs.closeSync(fd)
+    await launch(sectors, [])
+    const check = fs.openSync(disk, 'r')
+    const block = Buffer.alloc(512)
+    assert.equal(fs.readSync(check, block, 0, 512, 1032192 * 512), 512)
+    assert.deepEqual(block, Buffer.alloc(512, Buffer.from([0x5a, 0xa5])))
+    assert.equal(fs.readSync(check, block, 0, 512, sectors * 512), 512)
+    assert.deepEqual(block, end)
+    fs.closeSync(check)
 }
 
 exercise().catch(error => {

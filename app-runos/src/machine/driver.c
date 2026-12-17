@@ -58,6 +58,13 @@ static lib_bool run(void *context)
         const x86_core_machine_run_budget slice = {.ticks = 1000000u}; /* 1 ms */
         x86_core_machine_run_result result = {0};
         const lib_status status = x86_core_machine_run(engine->core, slice, &result);
+        /* CF9 is the only Machine stop producer here. Core has already
+         * cold-reset the board. Start the new clock without resetting twice. */
+        if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
+            engine->clock = (runos_heartbeat){0};
+            runos_heartbeat_set(&engine->clock, LIB_TRUE);
+            return engine->clock.status == LIB_STATUS_OK;
+        }
         if (status != LIB_STATUS_OK || (result.reason != X86_CORE_MACHINE_STOP_BUDGET &&
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) {
             lib_c_fprintf(lib_c_stderr, "VP stopped (status %d, reason %d)\n",
@@ -93,6 +100,7 @@ static lib_status copy_frame(void *context, kvm_window_frame_storage *frame,
 
 emulator_machine_driver runos_driver(runos_engine *engine)
 {
+    lib_atomic_i32_initialize(&engine->window, 0);
     lib_atomic_i32_initialize(&engine->started, 0);
     return (emulator_machine_driver){
         .context = engine,

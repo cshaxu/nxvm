@@ -26,8 +26,11 @@ lib_status runos_input(x86_nxvm_board_state *board, const kvm_input_event *event
             motion(event->data.mouse.delta_x), motion(event->data.mouse.delta_y),
             (lib_u8)event->data.mouse.buttons, &report);
         if (status != LIB_STATUS_OK) return status;
-        return x86_nxvm_board_mouse_receive_relative(board, report.delta_x, report.delta_y,
+        /* The executor owns a live AT board here. With AUX or PS/2 reporting
+         * disabled, host motion has no guest packet to deliver. */
+        status = x86_nxvm_board_mouse_receive_relative(board, report.delta_x, report.delta_y,
             report.buttons);
+        return status == LIB_STATUS_INVALID_STATE ? LIB_STATUS_OK : status;
     }
     return LIB_STATUS_UNSUPPORTED;
 }

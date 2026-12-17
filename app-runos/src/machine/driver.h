@@ -20,19 +20,23 @@ typedef struct runos_heartbeat {
     lib_status status;
 } runos_heartbeat;
 
-/* Private driver state. Only stop, boot status and the wake event cross executor ownership. */
+/* Private driver state. Stop, boot status, display preference and wake cross executor ownership. */
 typedef struct runos_engine {
     x86_core_machine *core;
+    emulator_machine *host;
     struct x86_nxvm_board_state *board;
     base_sync_event *wake;
     lib_atomic_i32 stop;
     lib_atomic_i32 started;
     emulator_machine_executor_callback callback;
     void *callback_context;
+    lib_atomic_i32 window;
+    lib_bool window_presented;
     lib_bool halted;
     runos_heartbeat clock;
 } runos_engine;
 
+lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity);
 lib_u64 runos_process_time_100ns(void);
 void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled);
 lib_status runos_settle(runos_engine *engine);

@@ -30,7 +30,7 @@ int main(void)
     x86_nxvm_board_state *board;
     lib_test_assert(runos_pc_create(&core, &board, LIB_NULL, 0u) == LIB_STATUS_OK);
     lib_test_assert(runos_serial_install(core) == LIB_STATUS_OK);
-    lib_test_assert(runos_firmware_install(core) == LIB_STATUS_OK);
+    lib_test_assert(runos_firmware_install(core, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(runos_fwcfg_add_file("genroms/memory.bin", memory_rom, sizeof(memory_rom))
         == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);

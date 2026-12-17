@@ -1,10 +1,38 @@
 #include "driver.h"
+#include "../firmware/firmware.h"
 #include "lib/types/file.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/machine/frame_interface.h"
 
-/* One console instance. The snapshot belongs to the executor, no guest
- * references escape into a published frame. Ignore cursor-only changes. */
+/* SeaVGABIOS mode 3 drives nine dots per cell, including the line graphics
+ * extension. Publish the actual 720x400 indexed raster through normal VGA
+ * frame conversion. Console continues to consume the original cells. */
+static void mode3_pixels(x86_video_snapshot *screen)
+{
+    const lib_u8 *font = runos_vga_font16();
+    screen->kind = X86_VIDEO_KIND_TEXT_PIXELS;
+    screen->pixel_width = screen->columns * 9u;
+    screen->pixel_height = screen->rows * 16u;
+    lib_u8 *dot = screen->pixels;
+    for (lib_u32 y = 0; y < screen->pixel_height; ++y) {
+        const lib_u32 scan = y % 16u;
+        const lib_u32 row = y / 16u;
+        const lib_bool cursor = screen->cursor_visible && row == screen->cursor_y &&
+            scan >= screen->cursor_top && scan <= screen->cursor_bottom;
+        for (lib_u32 x = 0; x < screen->columns; ++x) {
+            const lib_u32 cell = row * X86_VIDEO_MAX_COLUMNS + x;
+            const lib_u8 glyph = screen->characters[cell], attr = screen->attributes[cell];
+            const lib_u8 bits = font[glyph * 16u + scan];
+            lib_u32 dots = bits << 1u;
+            if (glyph >= 0xc0u && glyph <= 0xdfu) dots |= bits & 1u;
+            if (cursor && x == screen->cursor_x) dots = 0x1ffu;
+            for (lib_u32 mask = 0x100u; mask; mask >>= 1u)
+                *dot++ = (dots & mask) ? attr & 15u : attr >> 4u;
+        }
+    }
+}
+
+/* The executor owns the snapshot. Native presentation includes cursor changes. */
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     kvm_console_text_frame *console, lib_bool *produced)
 {
@@ -12,12 +40,18 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     runos_engine *engine = context;
     *produced = LIB_FALSE;
     if (engine->clock.target_ticks < engine->clock.next_video) return LIB_STATUS_OK;
-    engine->clock.next_video = engine->clock.target_ticks + 100000000u;
+    engine->clock.next_video = engine->clock.target_ticks + (engine->host ? 16666667u : 100000000u);
     lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
     if (status != LIB_STATUS_OK) return status;
-    if (snapshot.kind != X86_VIDEO_KIND_TEXT || !snapshot.buffer_changed)
+    const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&
+        snapshot.columns == 80u && snapshot.rows == 25u &&
+        lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
+    if (pixels == engine->window_presented && !snapshot.buffer_changed && !(engine->host && snapshot.cursor_changed))
         return LIB_STATUS_OK;
+    if (!engine->host && snapshot.kind != X86_VIDEO_KIND_TEXT) return LIB_STATUS_OK;
+    if (pixels) mode3_pixels(&snapshot);
     status = x86_nxvm_machine_frame_from_display(&snapshot, 0u, window, console);
+    if (status == LIB_STATUS_OK) engine->window_presented = pixels;
     *produced = status == LIB_STATUS_OK;
     return status;
 }

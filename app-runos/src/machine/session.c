@@ -1,5 +1,6 @@
 #include "session.h"
 #include "driver.h"
+#include "../board/pc.h"
 #include "../firmware/firmware.h"
 #include "../board/input.h"
 #include "lib/types/file.h"
@@ -30,24 +31,45 @@ static lib_status report(runos_engine *engine, const char *label)
         (unsigned)cpu.eip, (unsigned)cpu.cs, (unsigned)cpu.halted, ticks);
     status = runos_firmware_report(core, ticks);
     if (status != LIB_STATUS_OK) return status;
-    /* The executor publishes the last unpaused QPC sample before this read. */
+    char text[256];
+    status = runos_speed(engine, text, sizeof(text));
+    if (status == LIB_STATUS_OK) lib_c_printf("%s", text);
+    return status;
+}
+
+lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity)
+{
     const lib_u64 active = engine->clock.target_ticks;
-    if (active >= 100000000u && ticks)
-        lib_c_printf("Guest %.3f s | Active host %.3f s | Speed %.3fx\n",
-            ticks / 1e9, active / 1e9, (double)ticks / active);
-    if (active >= 100000000u && !engine->clock.cpu_unavailable)
-        lib_c_printf("Host CPU %.1f%% of one logical processor\n",
-            engine->clock.cpu_active * 10000.0 / active);
+    text[0] = 0;
+    if (active < 100000000u) return LIB_STATUS_OK;
+    lib_u64 ticks;
+    lib_status status = x86_core_machine_get_elapsed_ticks(engine->core, &ticks);
+    if (status != LIB_STATUS_OK) return status;
+    const int used = lib_c_snprintf(text, capacity,
+        "Guest %.3f s | Active host %.3f s | Speed %.3fx\n",
+        ticks / 1e9, active / 1e9, (double)ticks / active);
+    if (used < 0 || (lib_size)used >= capacity) return LIB_STATUS_LIMIT_EXCEEDED;
+    if (engine->clock.cpu_unavailable) return LIB_STATUS_OK;
+    const int n = lib_c_snprintf(text + used, capacity - used,
+        "Host CPU %.1f%% of one logical processor\n", engine->clock.cpu_active * 10000.0 / active);
+    if (n < 0 || (lib_size)n >= capacity - used) return LIB_STATUS_LIMIT_EXCEEDED;
     return LIB_STATUS_OK;
 }
 
-static lib_i32 read_command(void)
+#define LINE_LIMIT 24u
+
+static lib_i32 read_command(char line[LINE_LIMIT + 1u])
 {
     lib_i32 command = getchar();
     if (command == LIB_C_EOF || command == '\n') return command;
+    lib_size length = 0;
     lib_i32 c;
     while ((c = getchar()) != '\n' && c != LIB_C_EOF)
-        if (c != '\r') command = 0;
+        if (command == ':' && length < LINE_LIMIT && c != 0 &&
+            lib_text_find_character("abcdefghijklmnopqrstuvwxyz0123456789 ./->", c))
+            line[length++] = (char)c;
+        else command = 0;
+    line[length] = 0;
     return command;
 }
 
@@ -58,7 +80,38 @@ static void deliver(void *context, const kvm_input_event *event)
         engine->clock.status = runos_input(engine->board, event);
 }
 
-static lib_status send_input(emulator_machine *host, lib_i32 command)
+static lib_status key_event(emulator_machine *host, base_key key, lib_bool down)
+{
+    const kvm_input_event event = {
+        .type = KVM_EVENT_KEY, .data.key = {.key = key, .pressed = down}
+    };
+    return emulator_machine_enqueue_input(host, &event);
+}
+
+static lib_status tap(emulator_machine *host, base_key key)
+{
+    lib_status status = key_event(host, key, LIB_TRUE);
+    if (status != LIB_STATUS_OK) return status;
+    return key_event(host, key, LIB_FALSE);
+}
+
+static lib_status send_line(emulator_machine *host, const char *text)
+{
+    for (; *text; ++text) {
+        lib_status status;
+        if (*text == '>') {
+            status = key_event(host, BASE_KEY_SHIFT, LIB_TRUE);
+            if (status == LIB_STATUS_OK) status = tap(host, '.');
+            if (status == LIB_STATUS_OK) status = key_event(host, BASE_KEY_SHIFT, LIB_FALSE);
+        } else status = tap(host, (base_key)*text);
+        if (status != LIB_STATUS_OK) return status;
+        /* Space synthetic keystrokes for the finite keyboard serial FIFO. */
+        base_sync_sleep_milliseconds(25u);
+    }
+    return tap(host, BASE_KEY_ENTER);
+}
+
+static lib_status send_input(emulator_machine *host, lib_i32 command, const char *line)
 {
     if (command == 'm') {
         const kvm_input_event motion = {
@@ -66,13 +119,8 @@ static lib_status send_input(emulator_machine *host, lib_i32 command)
         };
         return emulator_machine_enqueue_input(host, &motion);
     }
-    kvm_input_event key = {
-        .type = KVM_EVENT_KEY, .data.key = {.key = command == '\n' ? BASE_KEY_ENTER : 'a', .pressed = LIB_TRUE}
-    };
-    lib_status status = emulator_machine_enqueue_input(host, &key);
-    if (status != LIB_STATUS_OK) return status;
-    key.data.key.pressed = LIB_FALSE;
-    return emulator_machine_enqueue_input(host, &key);
+    if (command == ':') return send_line(host, line);
+    return tap(host, command == 'a' ? 'a' : BASE_KEY_ENTER);
 }
 
 static lib_status interact(emulator_machine *host, runos_engine *engine)
@@ -88,13 +136,15 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
         lib_c_fflush(lib_c_stdout);
         if (status != LIB_STATUS_OK || target == EMULATOR_MACHINE_STOPPED) return status;
 
-        lib_i32 command = read_command();
-        while (command == '\n' || command == 'a' || command == 'm') {
-            status = send_input(host, command);
+        char line[LINE_LIMIT + 1u];
+        lib_i32 command = read_command(line);
+        while ((command == ':' && target == EMULATOR_MACHINE_RUNNING) ||
+            command == '\n' || command == 'a' || command == 'm') {
+            status = send_input(host, command, line);
             if (status != LIB_STATUS_OK) return status;
             lib_c_printf("Queued %s\n", command == 'm' ? "mouse motion" : "key");
             lib_c_fflush(lib_c_stdout);
-            command = read_command();
+            command = read_command(line);
         }
         if (command == LIB_C_EOF || command == 'q') {
             if (!emulator_machine_stop(host)) return LIB_STATUS_INVALID_STATE;
@@ -116,14 +166,15 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
     }
 }
 
-lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board)
+lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board, runos_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
     engine.core = *core;
     engine.board = board;
     lib_atomic_i32_initialize(&engine.stop, 0);
-    lib_status status = runos_firmware_install(*core);
+    lib_status status = runos_pc_install_reset_control(*core);
+    if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;
 
@@ -132,11 +183,17 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board)
     emulator_machine_driver driver = runos_driver(&engine);
     driver.deliver_input = deliver;
     driver.copy_frame = runos_capture;
+    if (present) {
+        status = present(&engine, driver);
+        if (engine.host) *core = LIB_NULL;
+        else base_sync_event_destroy(engine.wake);
+        return status;
+    }
     driver.frame_published = runos_print_frame;
     emulator_machine *host;
     status = emulator_machine_create(&host, &driver);
     if (status == LIB_STATUS_OK) {
-        lib_c_printf("Commands (press Enter): blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
+        lib_c_printf("Commands (press Enter): prefix : for guest line (24 chars), blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
         status = interact(host, &engine);
         const lib_status joined = emulator_machine_destroy(host);
         if (joined != LIB_STATUS_OK) {

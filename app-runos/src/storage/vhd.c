@@ -63,9 +63,9 @@ lib_status runos_vhd_size(const char *path, lib_u32 *sectors)
     return status == LIB_STATUS_OK ? closed : status;
 }
 
-lib_status runos_vhd_open(const char *path, runos_vhd *disk)
+lib_status runos_vhd_open(const char *path, lib_storage_medium_mode mode, runos_vhd *disk)
 {
-    lib_status status = lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_DIRECT, &disk->medium);
+    lib_status status = lib_storage_medium_open(path, mode, &disk->medium);
     if (status != LIB_STATUS_OK) return status;
     status = inspect_disk(disk);
     if (status != LIB_STATUS_OK) (void)runos_vhd_close(disk);

@@ -29,7 +29,7 @@ before firmware or media work. No protected content belongs in Git.
 
 ## Fixed VHD
 
-Exercise an exclusive lease and validated fixed extent on disposable images.
+Exercise a validated fixed extent in both exclusive Direct and volatile Overlay modes on disposable images.
 Cover malformed footers, 512-byte sector limits, capacity overflow,
 conflicting opens, write errors, flush and close.
 

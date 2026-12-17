@@ -77,11 +77,11 @@ if(TARGET runos)
     target_include_directories(runos-monitor-check PRIVATE ../src)
     target_compile_options(runos-monitor-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-monitor-check x86-core-whp)
-    target_link_libraries(runos-monitor-check PRIVATE storage x86-core-machine-api emulator-machine
+    target_link_libraries(runos-monitor-check PRIVATE storage x86-core-machine-api emulator-product x86-ibmpc-product-keyboard
         x86-nxvm-board-base x86-nxvm-machine-conversion)
     add_executable(runos-soft-check $<TARGET_OBJECTS:runos-object> $<TARGET_OBJECTS:runos-firmware>)
     x86_core_select_machine(runos-soft-check x86-core-machine)
-    target_link_libraries(runos-soft-check PRIVATE storage bcrypt x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
+    target_link_libraries(runos-soft-check PRIVATE storage bcrypt x86-core-machine-api emulator-product x86-ibmpc-product-keyboard x86-nxvm-board-base x86-nxvm-machine-conversion)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(runos-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")
@@ -90,6 +90,21 @@ if(TARGET runos)
     shared_register_machine_link_check(x86-core-soft runos-soft-check)
 
     find_program(runos_node node REQUIRED)
+    # Manual offline qualification requires owner media and Windows attach rights.
+    add_executable(runos-native-check EXCLUDE_FROM_ALL integration/product/native.c)
+    target_link_libraries(runos-native-check PRIVATE types user32 gdi32)
+    target_compile_options(runos-native-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>)
+    if(MINGW)
+        target_link_options(runos-native-check PRIVATE -municode)
+    endif()
+
+    add_executable(runos-mount-check EXCLUDE_FROM_ALL integration/storage/mount.c)
+    target_link_libraries(runos-mount-check PRIVATE types virtdisk uuid user32)
+    target_compile_options(runos-mount-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>)
+    if(MINGW)
+        target_link_options(runos-mount-check PRIVATE -municode)
+    endif()
+
     add_executable(runos-vhd-check storage/vhd.c ../src/storage/vhd.c)
     target_include_directories(runos-vhd-check PRIVATE ../src)
     target_link_libraries(runos-vhd-check PRIVATE storage)

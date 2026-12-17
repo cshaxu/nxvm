@@ -1,0 +1,285 @@
+#include "lib/types/file.h"
+#include "lib/types/types_interface.h"
+#include <windows.h>
+#include <wchar.h>
+
+/* Exercise the deployed preview in its own console with a disposable DOS 5 disk. */
+enum { columns = 80, rows = 25 };
+static COORD cursor;
+static CONSOLE_CURSOR_INFO shape;
+static char screen[rows * (columns + 1) + 1];
+
+static DWORD capture(void)
+{
+    CHAR_INFO cells[rows * columns];
+    SMALL_RECT rect = {0, 0, columns - 1, rows - 1};
+    const COORD size = {columns, rows}, origin = {0, 0};
+    /* Raw guest and cooked monitor use separate active screen buffers. */
+    HANDLE output = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+        NULL, OPEN_EXISTING, 0, NULL);
+    if (output == INVALID_HANDLE_VALUE) return GetLastError();
+    DWORD error = ReadConsoleOutputW(output, cells, size, origin, &rect) ? ERROR_SUCCESS : GetLastError();
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if (!error && (!GetConsoleCursorInfo(output, &shape) ||
+        !GetConsoleScreenBufferInfo(output, &info))) error = GetLastError();
+    if (!error) cursor = info.dwCursorPosition;
+    CloseHandle(output);
+    if (error) return error;
+    if (rect.Right != columns - 1 || rect.Bottom != rows - 1) return ERROR_BAD_LENGTH;
+    char *p = screen;
+    for (int row = 0; row < rows; ++row) {
+        for (int col = 0; col < columns; ++col) {
+            const WCHAR c = cells[row * columns + col].Char.UnicodeChar;
+            *p++ = c >= 32 && c < 127 ? (char)c : ' ';
+        }
+        *p++ = '\n';
+    }
+    *p = 0;
+    if (lib_text_find_substring(screen, "[VGA]") || lib_text_find_substring(screen, "Queued"))
+        return ERROR_INVALID_DATA;
+    return ERROR_SUCCESS;
+}
+
+static DWORD expect(HANDLE process, const char *const *sequence)
+{
+    const ULONGLONG deadline = GetTickCount64() + 10000u;
+    do {
+        DWORD error = capture();
+        if (error) return error;
+        const char *match = screen;
+        for (const char *const *p = sequence; *p && match; ++p)
+            match = lib_text_find_substring(match, *p);
+        if (match) return ERROR_SUCCESS;
+        if (WaitForSingleObject(process, 20u) != WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
+    } while (GetTickCount64() < deadline);
+    return ERROR_TIMEOUT;
+}
+
+static DWORD tap(HANDLE input, WORD key, WORD scan, WCHAR text, DWORD modifiers)
+{
+    INPUT_RECORD records[2] = {0};
+    records[0].EventType = KEY_EVENT;
+    KEY_EVENT_RECORD *event = &records[0].Event.KeyEvent;
+    event->bKeyDown = TRUE;
+    event->wRepeatCount = 1;
+    event->wVirtualKeyCode = key;
+    event->wVirtualScanCode = scan;
+    event->uChar.UnicodeChar = text;
+    event->dwControlKeyState = modifiers;
+    records[1] = records[0];
+    records[1].Event.KeyEvent.bKeyDown = FALSE;
+    DWORD written;
+    if (!WriteConsoleInputW(input, records, 2, &written)) return GetLastError();
+    return written == 2 ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+}
+
+/* DOS has not enabled mouse reporting. Movement must leave the VM running. */
+static DWORD move_pointer(HANDLE input)
+{
+    INPUT_RECORD records[2] = {0};
+    for (SHORT i = 0; i < 2; ++i) {
+        records[i].EventType = MOUSE_EVENT;
+        records[i].Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
+        records[i].Event.MouseEvent.dwMousePosition.X = i;
+    }
+    DWORD written;
+    if (!WriteConsoleInputW(input, records, 2, &written)) return GetLastError();
+    return written == 2 ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+}
+
+static DWORD scroll_and_clear(HANDLE input, HANDLE process)
+{
+    /* Scroll the banner off the top. Wait for a fresh prompt on row 25. */
+    for (int i = 0; i < 25; ++i) {
+        DWORD error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+        if (error) return error;
+        Sleep(40u);
+    }
+    const ULONGLONG end = GetTickCount64() + 12000u;
+    do {
+        DWORD error = capture();
+        if (error) return error;
+        if (!lib_text_find_substring(screen, "SeaBIOS") &&
+            lib_text_compare_n(screen + 24 * (columns + 1), "C>", 2) == 0) break;
+        if (GetTickCount64() >= end) return ERROR_TIMEOUT;
+        Sleep(30u);
+    } while (WaitForSingleObject(process, 0) == WAIT_TIMEOUT);
+    lib_c_printf("After scroll\n%s", screen);
+    DWORD error = tap(input, 'C', 0x2e, L'c', 0);
+    if (!error) error = tap(input, 'L', 0x26, L'l', 0);
+    if (!error) error = tap(input, 'S', 0x1f, L's', 0);
+    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (error) return error;
+    for (int i = 0; i < 400; ++i) {
+        Sleep(30u);
+        error = capture();
+        if (error) return error;
+        /* DOS 5 can advance a line after resetting mode 3. */
+        const char *prompt = lib_text_find_substring(screen, "C>");
+        if ((prompt == screen || prompt == screen + columns + 1) &&
+            !lib_text_find_substring(prompt + 2, "C>") && shape.bVisible &&
+            cursor.X == 2 && cursor.Y == (prompt == screen ? 0 : 1)) return ERROR_SUCCESS;
+    }
+    return ERROR_TIMEOUT;
+}
+
+/* Match only this child, even when another user preview is running. */
+static HWND guest_window;
+static BOOL CALLBACK find_guest(HWND window, LPARAM pid)
+{
+    DWORD owner;
+    GetWindowThreadProcessId(window, &owner);
+    if (owner == (DWORD)pid && IsWindowVisible(window)) {
+        WCHAR title[64];
+        if (GetWindowTextW(window, title, 64) && lstrcmpW(title, L"RunOS") == 0) {
+            guest_window = window;
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+static DWORD switch_view(HANDLE input, HANDLE process)
+{
+    const COORD prompt_end = cursor;
+    const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
+    const char *status[] = {"Ctrl+Alt+F", NULL};
+    DWORD error = tap(input, 'F', 0x21, 0, chord);
+    if (!error) error = expect(process, status);
+    if (error) return error;
+
+    const ULONGLONG deadline = GetTickCount64() + 5000u;
+    while (!guest_window && GetTickCount64() < deadline) {
+        EnumWindows(find_guest, GetProcessId(process));
+        Sleep(25);
+    }
+    if (!guest_window) return ERROR_TIMEOUT;
+    /* Check the painted prompt, not just the creation notification. */
+    HDC dc = GetDC(guest_window);
+    if (!dc) return ERROR_INVALID_WINDOW_HANDLE;
+    RECT area;
+    GetClientRect(guest_window, &area);
+    int lit = 0;
+    for (int y = 0; y < area.bottom / 8; ++y)
+        for (int x = 0; x < area.right / 16; ++x) {
+            COLORREF pixel = GetPixel(dc, x, y);
+            if (pixel != CLR_INVALID && pixel != RGB(0, 0, 0)) ++lit;
+        }
+    /* The blank cell following C> must contain the mode 3 underline.
+     * Allow a blink interval and asynchronous presentation. */
+    const int cx = (prompt_end.X * 9 + 4) * area.right / 720;
+    const int cy = (prompt_end.Y * 16 + 14) * area.bottom / 400;
+    COLORREF pixel;
+    do {
+        pixel = GetPixel(dc, cx, cy);
+        if (pixel != CLR_INVALID && pixel != RGB(0, 0, 0)) break;
+        Sleep(25u);
+    } while (GetTickCount64() < deadline);
+    ReleaseDC(guest_window, dc);
+    lib_c_printf("Prompt pixels %d\n", lit);
+    if (!lit || pixel == CLR_INVALID || pixel == RGB(0, 0, 0)) return ERROR_INVALID_DATA;
+    lib_c_printf("Window active\n%s", screen);
+    error = tap(input, 'M', 0x32, 0, chord);
+    if (!error) error = tap(input, 'F', 0x21, 0, chord);
+    const char *prompt[] = {"C>", NULL};
+    if (!error) error = expect(process, prompt);
+    if (error) return error;
+    const char *first = lib_text_find_substring(screen, "C>");
+    if (lib_text_find_substring(first + 2, "C>")) return ERROR_INVALID_DATA;
+    lib_c_printf("Console restored\n%s", screen);
+    return ERROR_SUCCESS;
+}
+
+static DWORD interact(HANDLE input, HANDLE process)
+{
+    const char *prompts[][2] = {{"Enter new date", NULL}, {"Enter new time", NULL}};
+    const char *ready[] = {"C>", NULL};
+    const char *response[] = {"C>ver", "Version 5.00", "C>", NULL};
+    const char *paused[] = {"Machine paused.", NULL};
+    for (int i = 0; i < 2; ++i) {
+        DWORD error = expect(process, prompts[i]);
+        if (error) return error;
+        error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+        if (error) return error;
+    }
+    DWORD error = expect(process, ready);
+    if (!error) error = move_pointer(input);
+    if (!error) error = tap(input, 'V', 0x2f, L'v', 0);
+    if (!error) error = tap(input, 'E', 0x12, L'e', 0);
+    if (!error) error = tap(input, 'R', 0x13, L'r', 0);
+    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (!error) error = expect(process, response);
+    if (error) return error;
+    const char *bios = lib_text_find_substring(screen, "SeaBIOS");
+    if (!bios || lib_text_find_substring(bios + 1, "SeaBIOS")) return ERROR_INVALID_DATA;
+    lib_c_printf("Native guest after ver\n%s", screen);
+    error = scroll_and_clear(input, process);
+    if (error) return error;
+    lib_c_printf("Native guest after cls\n%s", screen);
+    const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
+    error = switch_view(input, process);
+    if (!error) error = tap(input, 'D', 0x20, 0, chord);
+    if (!error) error = expect(process, prompts[0]);
+    if (!error) lib_c_printf("Native guest after CAD\n%s", screen);
+    if (!error) error = tap(input, 'P', 0x19, 0, chord);
+    if (!error) error = expect(process, paused);
+    if (!error) error = tap(input, 'Q', 0x10, L'q', 0);
+    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    return error;
+}
+
+static DWORD console_test(const PROCESS_INFORMATION *child)
+{
+    /* CreateProcess may return before the child has a console. */
+    const ULONGLONG deadline = GetTickCount64() + 5000u;
+    while (!AttachConsole(child->dwProcessId)) {
+        DWORD error = GetLastError();
+        if (error != ERROR_INVALID_HANDLE || GetTickCount64() >= deadline) return error;
+        if (WaitForSingleObject(child->hProcess, 20u) != WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
+    }
+
+    HANDLE input = CreateFileW(L"CONIN$", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+        NULL, OPEN_EXISTING, 0, NULL);
+    if (input == INVALID_HANDLE_VALUE) return GetLastError();
+    DWORD error = interact(input, child->hProcess);
+    CloseHandle(input);
+    return error;
+}
+
+int wmain(int argc, WCHAR **argv)
+{
+    if (argc != 2) return 2;
+    STARTUPINFOW startup = {.cb = sizeof(startup), .dwFlags = STARTF_USESHOWWINDOW,
+        .wShowWindow = SW_SHOWNOACTIVATE};
+    /* Keep real keyboard focus outside the disposable VM. */
+    WCHAR name[64];
+    swprintf(name, 64, L"RunOS-Test-%lu", GetCurrentProcessId());
+    HDESK desktop = CreateDesktopW(name, NULL, NULL, 0, GENERIC_ALL, NULL);
+    if (!desktop || !SetThreadDesktop(desktop)) return 1;
+    startup.lpDesktop = name;
+    PROCESS_INFORMATION child;
+    if (!CreateProcessW(argv[1], NULL, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
+            NULL, NULL, &startup, &child)) {
+        lib_c_fprintf(lib_c_stderr, "CreateProcess failed: %lu\n", GetLastError());
+        return 1;
+    }
+    CloseHandle(child.hThread);
+    FreeConsole();
+    DWORD error = console_test(&child);
+    FreeConsole();
+    if (!error && WaitForSingleObject(child.hProcess, 1000u) != WAIT_OBJECT_0) error = ERROR_TIMEOUT;
+    if (error) {
+        TerminateProcess(child.hProcess, 1);
+        WaitForSingleObject(child.hProcess, 2000u);
+    }
+    DWORD code;
+    if (!GetExitCodeProcess(child.hProcess, &code)) code = STILL_ACTIVE;
+    CloseHandle(child.hProcess);
+    AttachConsole(ATTACH_PARENT_PROCESS);
+    if (error || code) {
+        lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
+        return 1;
+    }
+    lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);
+    return 0;
+}
