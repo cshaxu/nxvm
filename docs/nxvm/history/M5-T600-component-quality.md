@@ -268,3 +268,11 @@ Next authorized layer is S16.
 From 3c1a405c3. Audit the PC layer and consolidate board predicates and instruction setup. Keep provider calls live.
 P1 Shared, P2 MyNES, P3 MyRaidenII, P4 NXVM.
 [Seven gates](../etc/evidence/t600-s16.md) and [receipts](../etc/evidence/t600-s16.json).
+
+## S16 acceptance
+
+P5 accepts 1fc46f346, 3c9acbbaa, 1c4cafec7, 43e200ee4.
+Reviewed the published changes, verified each remote revision and clean checkout.
+Windows 735 x64-unit, 729 x86-unit, 65 x64-integration, 14 additional profile cases,
+RunOS governance and 19 release identities checked. The x64 negative check timed out under load and passed in isolation. See the retained first-run record.
+Next authorized layer is S17.

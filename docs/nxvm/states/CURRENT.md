@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 S16 active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 between S16 and S17. No S is active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,7 +54,7 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S16 active. No concurrent product admissions. |
+| Identifier Mode | M5 T600 S16 closed through P5. Next authorized layer is S17. |
 | Admission And Approval | Owner authorized the second batch on 2026-12-16. Complete S15–S18 in order and pause before S19. |
 | Objective | Remove horizontal PC board duplication. Review chip and machine ownership and instruction fixtures. |
 | Non-goals | No frozen src/test changes for lib, emulator, x86-debug or x86-ibmpc. No UX, timing, media, third-party or ABI changes. |
