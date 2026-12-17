@@ -276,3 +276,9 @@ Reviewed the published changes, verified each remote revision and clean checkout
 Windows 735 x64-unit, 729 x86-unit, 65 x64-integration, 14 additional profile cases,
 RunOS governance and 19 release identities checked. The x64 negative check timed out under load and passed in isolation. See the retained first-run record.
 Next authorized layer is S17.
+
+## S17 admission and implementation
+
+From cc793c857. Reconcile Soft and WHP ownership. Keep backend selection at link time.
+P1 Shared, P2 MyNES, P3 MyRaidenII, P4 NXVM.
+[Seven gates](../etc/evidence/t600-s17.md) and [receipts](../etc/evidence/t600-s17.json).

@@ -3,18 +3,20 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c" core)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.c" runtime)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-whp/machine.c" whp)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c" board)
 file(READ "${PROJECT_SOURCE_DIR}/src/app-mydeskpro386/d4_platform.c" wiring)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board.c" creation)
 foreach(forbidden "machine->shared_pic_master" "machine->shared_pic_slave"
     "machine->board->shared_pic_master" "machine->board->shared_pic_slave"
     "x86_nxvm_board_pic_scan_interrupt(" "x86_nxvm_board_pic_get_interrupt(")
-    string(FIND "${core}" "${forbidden}" position)
+    string(FIND "${core}${runtime}${whp}" "${forbidden}" position)
     if(NOT position LESS 0)
         message(FATAL_ERROR "CPU bus directly owns board PIC: ${forbidden}")
     endif()
 endforeach()
-foreach(required "attachment.interrupt_pending(machine->attachment.context)"
+foreach(required ".interrupt_pending = x86_core_machine_cpu_bus_interrupt_pending"
     "attachment.interrupt_acknowledge(machine->attachment.context)"
     "X86_CORE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE"
     "x86_core_machine_transaction_commit(" "x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle)")

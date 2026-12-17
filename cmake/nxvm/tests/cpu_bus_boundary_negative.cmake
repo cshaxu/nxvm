@@ -9,7 +9,8 @@ set(cpu_files cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
     cpu_timing.c cpu_timing.h cpu_timing_model.c cpu_trace.h)
 set(cpu_negative_files ${cpu_files})
 list(REMOVE_ITEM cpu_negative_files cpu_trace.h)
-set(paths src/x86-nxvm/machine/machine.c src/x86-core-soft/machine/machine.c
+set(paths src/x86-core-base/machine/runtime.c src/x86-core-whp/machine.c
+    src/x86-nxvm/machine/machine.c src/x86-core-soft/machine/machine.c
     src/x86-core-soft/machine/cpu_bus.c src/x86-nxvm/board-base/board_advance.c
     test/x86-nxvm/board-base/board_lea_smoke.c
     test/x86-nxvm/board-base/board_gpr_mov_smoke.c

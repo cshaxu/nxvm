@@ -16,6 +16,8 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.c" core_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c" bus_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.c" runtime_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-whp/machine.c" whp_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/board_advance.c"
     board_source)
 string(FIND "${core_source}"
@@ -23,10 +25,13 @@ string(FIND "${core_source}"
 if(core_cpu_bus_bind EQUAL -1)
     message(FATAL_ERROR "Core board does not bind the CPU bus provider")
 endif()
+if(NOT runtime_source MATCHES "attachment[.]interrupt_pending[(]machine->attachment[.]context[)]" OR
+   NOT whp_source MATCHES "x86_core_machine_cpu_bus_interrupt_pending")
+    message(FATAL_ERROR "Core interrupt query lacks the shared attachment path")
+endif()
 foreach(token IN ITEMS
     ".interrupt_pending = x86_core_machine_cpu_bus_interrupt_pending"
     ".acknowledge_interrupt = x86_core_machine_cpu_bus_acknowledge_interrupt"
-    "attachment.interrupt_pending(machine->attachment.context)"
     "attachment.interrupt_acknowledge(machine->attachment.context)"
     "X86_CORE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE")
     string(FIND "${bus_source}" "${token}" position)
