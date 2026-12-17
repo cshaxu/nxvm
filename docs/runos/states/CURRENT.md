@@ -1,6 +1,9 @@
 # RunOS status
 
-## Active packet
+No active packet. Owner pause after T8. No next task admitted.
+[Manual preview](../../../assets/runos/runos.exe) · [Instructions](../../../app-runos/README.md#windows-2000-professional-sp2-oem-preview).
+
+## Reviewed packet
 
 | Field | Required record |
 | --- | --- |
@@ -25,6 +28,7 @@
 | --- | --- |
 | T6 | [Writable DOS boot](../history/M1-T6-dos-boot.md), closed ebcf79ba2. |
 | T7 | [Interactive DOS](../history/M1-T7-interactive-dos.md) through S4 P1 735784835. |
+| T8 | [Preinstalled Windows 2000 SP2 OEM desktop](../history/M1-T8-sp2.md) through S21 P2 ed41b24b0. |
 
 At T closure compare 27be1b077 and the final preview serially on the
 same host. Warm pair then five alternating pairs on T7 DOS qualify and
