@@ -223,20 +223,64 @@ static DWORD switch_view(HANDLE input, HANDLE process)
     return ERROR_SUCCESS;
 }
 
-static DWORD interact(HANDLE input, HANDLE process)
+static BOOL graphics;
+static DWORD pointer_button(HANDLE input, DWORD buttons)
 {
-    const char *prompts[][2] = {{"Enter new date", NULL}, {"Enter new time", NULL}};
-    const char *ready[] = {"C>", NULL};
-    const char *response[] = {"C>ver", "Version 5.00", "C>", NULL};
-    const char *paused[] = {"Machine paused.", NULL};
-    for (int i = 0; i < 2; ++i) {
-        DWORD error = expect(process, prompts[i]);
-        if (error) return error;
-        error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
-        if (error) return error;
-    }
-    DWORD error = expect(process, ready);
+    INPUT_RECORD event = {.EventType = MOUSE_EVENT};
+    event.Event.MouseEvent.dwMousePosition.X = 1;
+    event.Event.MouseEvent.dwButtonState = buttons;
+    DWORD written;
+    if (!WriteConsoleInputW(input, &event, 1, &written)) return GetLastError();
+    return written == 1 ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+}
+
+static BOOL painted_bands(HWND window)
+{
+    RECT area;
+    if (!GetClientRect(window, &area)) return FALSE;
+    HDC dc = GetDC(window);
+    if (!dc) return FALSE;
+    COLORREF top = GetPixel(dc, area.right / 2, area.bottom / 6);
+    COLORREF mid = GetPixel(dc, area.right / 2, area.bottom / 2);
+    COLORREF low = GetPixel(dc, area.right / 2, area.bottom * 5 / 6);
+    ReleaseDC(window, dc);
+    return top == RGB(170, 0, 0) && mid == RGB(0, 170, 0) && low == RGB(0, 0, 170);
+}
+
+static DWORD graphics_test(HANDLE input, HANDLE process)
+{
+    const char *ready[] = {"AUX READY", NULL}, *moved[] = {"MOVED", NULL};
+    const char *down[] = {"DOWN", NULL}, *done[] = {"AUX RELEASED", "C>", NULL};
+    DWORD error = tap(input, 'G', 0x22, L'g', 0);
+    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (!error) error = expect(process, ready);
     if (!error) error = move_pointer(input);
+    if (!error) error = expect(process, moved);
+    if (!error) error = pointer_button(input, FROM_LEFT_1ST_BUTTON_PRESSED);
+    if (!error) error = expect(process, down);
+    if (!error) error = pointer_button(input, 0);
+    if (error) return error;
+    lib_c_printf("Pointer sequence\n%s", screen);
+    const ULONGLONG deadline = GetTickCount64() + 12000u;
+    do {
+        Sleep(30);
+        if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
+        if (guest_window && painted_bands(guest_window)) {
+            lib_c_printf("Mode 13h RGB verified\n");
+            if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
+                !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
+                return GetLastError();
+            return expect(process, done);
+        }
+    } while (GetTickCount64() < deadline);
+    capture();
+    return ERROR_TIMEOUT;
+}
+
+static DWORD text_test(HANDLE input, HANDLE process)
+{
+    const char *response[] = {"C>ver", "Version 5.00", "C>", NULL};
+    DWORD error = move_pointer(input);
     if (!error) error = tap(input, 'V', 0x2f, L'v', 0);
     if (!error) error = tap(input, 'E', 0x12, L'e', 0);
     if (!error) error = tap(input, 'R', 0x13, L'r', 0);
@@ -249,13 +293,29 @@ static DWORD interact(HANDLE input, HANDLE process)
     error = scroll_and_clear(input, process);
     if (error) return error;
     lib_c_printf("Native guest after cls\n%s", screen);
-    const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
     error = switch_view(input, process);
     if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
     if (!error) error = expect(process, response);
-    if (!error) error = tap(input, 'D', 0x20, 0, chord);
-    if (!error) error = expect(process, prompts[0]);
-    if (!error) lib_c_printf("Native guest after CAD\n%s", screen);
+    return error;
+}
+
+static DWORD interact(HANDLE input, HANDLE process)
+{
+    const char *prompts[][2] = {{"Enter new date", NULL}, {"Enter new time", NULL}};
+    const char *ready[] = {"C>", NULL};
+    const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
+    const char *paused[] = {"Machine paused.", NULL};
+    for (int i = 0; i < 2; ++i) {
+        DWORD error = expect(process, prompts[i]);
+        if (error) return error;
+        error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+        if (error) return error;
+    }
+    DWORD error = expect(process, ready);
+    if (!error) error = graphics ? graphics_test(input, process) : text_test(input, process);
+    if (!error && !graphics) error = tap(input, 'D', 0x20, 0, chord);
+    if (!error && !graphics) error = expect(process, prompts[0]);
+    if (!error && !graphics) lib_c_printf("Native guest after CAD\n%s", screen);
     if (!error) error = tap(input, 'P', 0x19, 0, chord);
     if (!error) error = expect(process, paused);
     if (!error) error = tap(input, 'Q', 0x10, L'q', 0);
@@ -283,7 +343,8 @@ static DWORD console_test(const PROCESS_INFORMATION *child)
 
 int wmain(int argc, WCHAR **argv)
 {
-    if (argc != 2) return 2;
+    graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
+    if (argc != 2 && !graphics) return 2;
     STARTUPINFOW startup = {.cb = sizeof(startup), .dwFlags = STARTF_USESHOWWINDOW,
         .wShowWindow = SW_SHOWNOACTIVATE};
     /* Keep real keyboard focus outside the disposable VM. */
@@ -315,6 +376,7 @@ int wmain(int argc, WCHAR **argv)
         lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
         return 1;
     }
-    lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);
+    if (graphics) lib_c_printf("Native graphics verified\n");
+    else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);
     return 0;
 }
