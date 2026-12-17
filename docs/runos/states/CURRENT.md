@@ -17,7 +17,7 @@
 | Asset Needs | Main owns build/nt8preview, build/t8s2, 8 GiB, 90 s per boot, 5 min idle, 30 min total. Overlay on checkpoint clone. Preserve private media. |
 | Reporting Requirements | Main owns integration, preview and push. Brief each S. Seven gates and performance at T closure. |
 | Stop Conditions | Media mismatch, unresolved ownership or frozen drift. |
-| Exit Criteria | Determine whether empty bus readback restores disk discovery. Verify the preview and scope production work. |
+| Exit Criteria | Determine whether empty bus readback restores disk discovery. If it fails, compare a local legacy IDE class function in the same harness. Verify the preview and scope production work. |
 | Original Owner Request | Use the available SP2 source and finish M1 with hand-testable releases. |
 | Similar-Issue Sweep | Compare both HAL paths, distinguish keyboard, display and machine halt. |
 

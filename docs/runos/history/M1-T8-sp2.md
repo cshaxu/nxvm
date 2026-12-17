@@ -45,3 +45,29 @@ and 812a1ba3b1f5867089d90da22cff3253926cfe915f7c7cf58e267969cb512e47.
 No production, protected media or frozen tree changes.
 
 S1 accepted e82846fdc. Proceed with isolated PCI discovery comparison.
+
+## S2 PCI discovery comparison
+
+Repeat the S1 Standard PC controls on the same disposable Overlay.
+Local build/t8s2 contains probes and client captures. In the instrumented
+runs observe resolved read values and count only the same CS 8 kernel
+port exits as S1 when halted. Boot clients have a 24 s prompt timeout.
+
+| Diagnostic variant | Observation |
+| --- | --- |
+| Original | Initial CFC vendor reads zero. 5280 CF8, 4384 CFC, no primary task file. Same 7B stop. |
+| All ones on CF8–CFF reads | Firmware booted. 20992 CF8, 12192 CFC. Still no kernel primary access. Same 7B. |
+| Synthetic host bridge alone | No HDD boot. SeaBIOS could not read boot disk. F6 wait expired, retained Win32 1460 failure. |
+| Host plus legacy IDE class 010100 | Same PIO task file and IRQ14. Boot and F5 succeeded, task register probes appeared and Windows Setup reported no keyboard. No previous HLT during the 25 s observation. See class/build/shots/w69-11.png. |
+
+The local class probe used temporary identifiers and a minimal config
+space. It cannot establish a production chipset identity, complete
+volume mount, driver correctness or automatic HAL selection. Qualify
+host and IDE together, check empty slots, control register overlap,
+command decode, reset and no DMA claim. Check keyboard detection
+separately including ISA enumeration and actual KBC traffic.
+
+App Large 17/17 in 13.84 s. Both links, release PE, WHP import, original
+S1 manual preview SHA-256 and unchanged checkpoint verified. No
+production or frozen tree change. The manual release still exhibits
+the original startup stops.
