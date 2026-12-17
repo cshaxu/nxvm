@@ -1,12 +1,12 @@
 # M0 T1 App and Machine
 
-[Proposal](../proposals/m0-app-and-machine.md). Baseline 1d8c498de.
+[Proposal](M0-T1-app-and-machine-proposal.md). Baseline 1d8c498de.
 
 | Stage | Required proof | Status |
 | --- | --- | --- |
 | S1 | x64 provider selection, actual Machine creation and destruction | Accepted 8b924d66b |
 | S2 | 128 MiB, reset alias, synthetic signature and HLT twice | Accepted acd450c10 |
-| S3 | Partial creation, cleanup retry, repeatability and performance | Active |
+| S3 | Partial creation, cleanup retry, repeatability and performance | Accepted 415e0a784 |
 
 ## S1 integrated evidence
 
@@ -85,3 +85,7 @@ S2 reviewed against 456f895d6 and accepted. S3 owns cleanup retry and final qual
    assignment correction before build for the first partition release,
    no conflicting writes. P57 unchanged. App only, no x86 target,
    external test media or change to the 19 released variants.
+
+S3 and T1 accepted through 415e0a784. Compared with 1d8c498de, git diff
+--numstat for App source, headers, tests and build files is +222/-1.
+No fallback or outstanding T1 case. T2 owns control, idle and wake.

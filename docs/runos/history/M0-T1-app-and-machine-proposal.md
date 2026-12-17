@@ -1,6 +1,6 @@
 # App and Machine
 
-M0 candidate under the [common contracts](shared-reuse.md).
+Archived T1 proposal under the [common contracts](../proposals/shared-reuse.md).
 
 **Entry** — Td S4 dependency graph rechecked on the admission revision.
 

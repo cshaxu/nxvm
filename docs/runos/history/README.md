@@ -19,3 +19,5 @@ and bounded, non-overlapping verification. No numeric task was admitted.
 
 Td S7 defined three verification tiers and required Large coverage and
 seven individual self-audit findings at every S exit.
+
+[M0 T1](M0-T1-app-and-machine.md) qualified the synthetic reset path.

@@ -1,6 +1,6 @@
 # RunOS candidates on master
 
-[App and Machine](../history/M0-T1-app-and-machine.md) admitted as M0 T1. List positions
+[App and Machine](../history/M0-T1-app-and-machine.md) closed as M0 T1. List positions
 express order only. Allocate numeric identifiers at admission. Each item
 depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
 for later work and the policy for a demonstrated prerequisite.
