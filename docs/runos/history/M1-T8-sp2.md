@@ -419,3 +419,20 @@ App Large 17/17 in 14.01 s, both links, S10 receiver seal, firmware,
 S5/S8 inputs and preview 0.1.0010 verified. Diagnostics stay private.
 
 S13 accepted 6b2c7a9df. Qualify the board policy in S14.
+
+## S14 Production sector service
+
+Use the existing board HDC service field and one board time-axis constant.
+No new switches, Shared changes or model-specific Core paths. Account for
+the shared read/write interval in subsequent I/O measurements.
+
+Release 0.1.0011 SHA-256 8e264063ccd82436c73246ef1ee9594157d66f0fd035d7a5d51d2a8a52663487.
+App Large 17/17 in 16.66 s, both links, DOS storage, graphics, native
+controls and S10 receiver seal passed. Same S8 Direct input. Local
+build/t8s14 frames 35–39 from devices to first progress and 176 regional
+settings. The original Setup passed personalization and local account
+creation to Date and Time Settings (261) without component removal.
+Date initially 1601-01-01, corrected through Setup (294). Time of day
+unverified. Track RTC separately. Network installation 314 and component
+copy 320–329. Continue the live guest. Verify logs offline before accepting
+the installation. No desktop claim.

@@ -11,7 +11,7 @@ static const x86_core_machine_executor_config runos_profile = {
     .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE,
     .service_reset = X86_CORE_MACHINE_SERVICE_RESET_32,
     .protected_data_reload_policy = X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT,
-    .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 1000000000u}
+    .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, RUNOS_TICKS_PER_SECOND}
 };
 
 #endif

@@ -51,6 +51,7 @@ static const runos_range runos_reserved_ports[] = {
 
 #define RUNOS_PIC_CASCADE 2u
 #define RUNOS_DMA_CASCADE 4u
+#define RUNOS_TICKS_PER_SECOND 1000000000u
 #define RUNOS_ATA_IRQ 14u
 
 #endif

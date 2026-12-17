@@ -23,6 +23,12 @@ runos composition
                          ATA -> bounded VHD -> Storage
 ```
 
+The RunOS board requests a 100 microsecond PIO sector service interval
+on the Machine time axis. This affects reads and writes. Immediate service
+exhausted the SP2 Setup volume with log files in [T8](../history/M1-T8-sp2.md).
+Command delay stays zero. Keep this policy out of Core and the shared HDC.
+Measure read and write costs separately before narrowing the interval.
+
 The diagram shows runtime data flow. For source dependencies, product
 startup selects the profile and invokes the Machine composition root.
 That root binds Board, firmware and storage through their contracts.
