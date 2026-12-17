@@ -571,3 +571,27 @@ Windows App Large both links, 17/17 in 17.62 s. Published S17 executable,
 firmware and receiver seal reverified. Guest restart and timed work remain.
 
 S19 accepted e29de9aee. S20 owns restart. S21 audits T8 and pauses before the next admission.
+
+## S20 Guest restart
+
+Direct copy of S19 cc0036107c38, unchanged release. External sampler
+records frame, PID, elapsed, kernel and user ms in build/t8s20/metrics.csv.
+One child handle, PID 7392 throughout. Frames 3 menu, 9 loader, 21 GUI,
+35 network, 126 applying settings, 133 logon. Select Restart at 143,
+confirm after 148, 152 shutdown, 187 NTLDR without host reset, 194 loader,
+207 GUI, 217 network, 313 logon. Set Shut down at 330, confirm after 334,
+374 safe power-off and monitor quit 0. Sampling about every two seconds
+missed the firmware banner. This is a lifecycle trial including manual
+interaction, not a controlled speed comparison.
+
+| Frames | Wall s | Process CPU s |
+| --- | ---: | ---: |
+| 35–126 | 175.320 | 178.046 |
+| 148–187 | 77.123 | 77.984 |
+| 217–310 | 179.877 | 183.453 |
+| 334–374 | 77.686 | 78.109 |
+
+Desktop marker intact, equal FATs, S5 partition, footer and 6135 source
+files unchanged. S18 kernel, HAL and all listed driver version and hash
+prefixes matched after restart. App Large 17/17 in 14.86 s including both
+links. S17 WHP preview and S10 receiver seal reverified.
