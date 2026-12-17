@@ -290,3 +290,9 @@ Reviewed the published changes, verified each remote revision and clean checkout
 Windows 735 x64-unit, 729 x86-unit, 65 x64-integration, 14 additional profile cases,
 RunOS governance and 19 release identities checked. The controlled repeat did not reproduce the initial Soft timing regression.
 Next authorized layer is S18.
+
+## S18 admission and implementation
+
+From d006faff0. Consolidate configuration and state checks. Index the final route set once. Review the failed batch and prior owner.
+P1 Shared, P2 MyNES, P3 MyRaidenII, P4 NXVM.
+[Seven gates](../etc/evidence/t600-s18.md) and [receipts](../etc/evidence/t600-s18.json).
