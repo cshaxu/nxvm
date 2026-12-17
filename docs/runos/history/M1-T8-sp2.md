@@ -372,3 +372,24 @@ both links, firmware, deployment and receiver hashes verified, production
 unchanged since 6db72cfcb. Keep 0.1.0010. No desktop or T9 credit.
 
 S11 accepted 48f7ab1a1. Continue the same guest without resetting it.
+
+## S12 Graphical Setup blocker
+
+On the S11 live Direct copy accept media-default regional settings and
+enter a local test identity. Original Setup accepted the owner-supplied
+media key. Keep all credentials private. After the computer and local
+account page Setup reported insufficient space. Windows Components showed
+30.0 MB required, 1.0 MB available. Preserve defaults and stop. Local
+direct/build/shots frames 348, 390, 408 (blank), 556 and 567.
+
+Offline: two equal FATs, 2012.75 MiB allocated versus 1031.09 MiB on
+the original input. 903 EDB-prefixed entries under WINNT/SECURITY,
+including EDB00366.LOG. SETUPERR.LOG reports system security setup
+failure, SETUPAPI.LOG includes error 1450. Never qualify this copy.
+No log removal or guest binary changes. App Large both links, 17/17
+in 15.87 s. S10 preview, receiver seal and S5/S8 hashes unchanged.
+
+Investigate write completion scheduling. Prior independent observation:
+[IDE write interrupt timing](https://qemu.googlesource.com/qemu/%2B/60ebac16bca3e3bf07c7ae67a69a7730aaa48712/hw/ide/core.c).
+A hypothesis only. Compare existing device deadlines on identical fresh
+copies, measure actual guest behavior and keep historical machines intact.
