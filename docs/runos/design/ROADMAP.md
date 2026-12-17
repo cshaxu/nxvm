@@ -7,7 +7,7 @@ Use task history for acceptance evidence. The rows below state goals.
 | Milestone | Required outcome |
 | --- | --- |
 | M0 — Diskless PC | One full-speed WHP machine with bounded controls and a reviewed hardware profile reaches SeaBIOS POST. Verify VGA, keyboard, no-disk outcome, reset and shutdown. |
-| M1 — DOS and Windows 2000 | Boot one writable fixed VHD, qualify interactive DOS, then prove both a preinstalled Windows 2000 SP4 x86 desktop and an independent in-guest installation. |
+| M1 — DOS and Windows 2000 | Boot one writable fixed VHD, qualify interactive DOS, then prove both a preinstalled Windows 2000 SP2 OEM x86 desktop and an independent in-guest installation. |
 | M2 — NT compatibility and throughput | Qualify NT 3.1 through Windows 7 on documented profiles, including PCI, DMA, linear graphics, ACPI and interrupt delivery. |
 | M3 — Host integration and delivery | Verify host devices, read-only projection, recovery and packaged delivery across qualified guests. |
 
@@ -27,7 +27,7 @@ before queueing later work and allocate identifiers at admission.
    intact VHD bounds and an offline Windows mount.
 2. Verify Window and Console, graphics, keyboard and mouse. Pass the full
    [pre-NT matrix](PERFORMANCE.md#qualification-gates) before Windows work.
-3. Reach the desktop from a prepared Windows 2000 SP4 x86 VHD. Confirm
+3. Reach the desktop from a prepared Windows 2000 SP2 OEM x86 VHD. Confirm
    IDE driver takeover, input, persistence, shutdown and cold restart.
 4. Complete original Setup on one disposable VHD. Compare both installation
    paths separately for sustained operation, restart and durable writes.

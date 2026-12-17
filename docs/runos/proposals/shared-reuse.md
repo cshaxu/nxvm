@@ -66,7 +66,7 @@ checks before NT boot.
 
 ## Windows boot
 
-Use an identified, compatible preinstalled SP4 x86 VHD. Record BIOS disk
+Use an identified, compatible preinstalled SP2 OEM x86 VHD. Record BIOS disk
 reads, NTLDR, kernel and HAL progress and handoff to the installed IDE driver.
 
 Prove system-volume access after driver takeover and repeat cold boot with

@@ -1,0 +1,45 @@
+# M1 T8 Windows 2000 Professional SP2 OEM x86
+
+Owner selected the supplied English SP2 OEM distribution. Use the
+[T6 source and checkpoint](M1-T6-dos-boot.md#large-disk-finding).
+No SP4 result implied. All guest media remain private.
+
+| Outcome | Fixture and owner | Evidence required |
+| --- | --- | --- |
+| S1 startup | App, disposable Setup checkpoint | Default vs F5 selection, client captures and VP boundary |
+| Preparation | App and approved device owners | Original guest install, product and HAL identity, clean shutdown and sealed image |
+| Boot | App, copy of sealed image | BIOS, NTLDR, kernel, IDE and system volume |
+| Desktop | App, same identity | Pixels, keyboard, mouse, files and driver inventory |
+| Lifecycle | App, new process | Pause, resume, restart, shutdown, persistence, disk bounds and performance |
+
+Keep independent Setup qualification on a fresh T9 disk.
+
+## S1 Hardware boundary
+
+On the same 4,124,736-sector private checkpoint, SHA-256
+f24cc8d76592fd590769837fe7666ea5316800a6a92ee5df539b50dd3412ce05
+before and after Overlay boots, press Enter on Installation/Upgrade.
+Release client captures under build/nt8preview/build/shots show
+inspection at 1.35 s and Setup starting. For the second path press F5
+at the F6 prompt, highlight Standard PC and press Enter. Setup starting
+at 2.5 s became black at 5 s and remained black at 25 s.
+
+A separate link probe under build/t8s1 observed successful WHP exits,
+then read translated guest RAM after Machine returned at IF-clear HLT.
+No guest changes. Default 0008:803A408A flags 46, last memory exit
+FEE00030 read at 803ADB7D. The board supplies absent memory there.
+Standard PC 0008:803A6B92 flags 96 after VGA A2C2B and PIC mask writes.
+The saved STOP message reads 0x0000007B (0xF7463848, 0xC0000034, 0, 0)
+with ARC multi(0)disk(0)rdisk(0)partition(1) on the stack.
+
+Second Standard PC probe counted CS 8 EIP at least 80000000h.
+5280 CF8h and 4384 CFCh accesses, zero 1F0h–1F7h or 3F6h.
+These counts exclude loader activity. Investigate enumeration before
+changing PIO transfer logic. No conclusion yet about PCI necessity.
+
+App Large x64, both links and 17/17 in 14.93 s. Verified WHP import,
+PE and matching manual preview and isolated release SHA-256
+14180423556993fb54db9adf6d9a1d1ce530d5a58c5b9e1a8ec4a6353d26f08b.
+Firmware hashes 4ee65f3d02c5e37c3c358618334de65c5b161fac6504aaacd39675eb4ecb80ca
+and 812a1ba3b1f5867089d90da22cff3253926cfe915f7c7cf58e267969cb512e47.
+No production, protected media or frozen tree changes.

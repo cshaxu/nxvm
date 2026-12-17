@@ -1,6 +1,6 @@
 # Single-disk Windows 2000 installation
 
-**Entry** — Accepted preinstalled desktop and authorized installation files on a disposable VHD.
+**Entry** — Accepted preinstalled desktop and the same authorized Professional SP2 OEM x86 source on a fresh DOS VHD. Start before WINNT.EXE, independently of the prepared desktop image.
 
 **Scope** — Retain both contracts in full, [Windows Setup](shared-reuse.md#windows-setup) and [Windows qualification](shared-reuse.md#windows-qualification).
 

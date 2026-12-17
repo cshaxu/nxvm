@@ -13,7 +13,7 @@ guest owns the disk layout, boot code and filesystem. The host can mount
 the image offline after shutdown. No guest additions are required for boot.
 
 Target the NT 3.1 through NT 6.1 family. First demonstrate a DOS boot, then
-a preinstalled Windows 2000 Professional SP4 x86 desktop, then installation
+a preinstalled Windows 2000 Professional SP2 OEM x86 desktop, then installation
 inside the VM from staged files on one VHD. This path still requires
 proof. Test optional host optical Setup separately in M3. Win9x and Linux provide additional
 compatibility targets. Record actual version, architecture and results for

@@ -40,5 +40,5 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 [Interactive DOS](../history/M1-T7-interactive-dos.md) accepted at T7.
 
-8. M1 — [Preinstalled Windows 2000 desktop](../proposals/m1-preinstalled.md). Repeat the interactive desktop with stable hardware identity and intact disk bounds. Record the exact HAL and drivers.
+T8 admitted — [Preinstalled Windows 2000 desktop](../proposals/m1-preinstalled.md). Prepare SP2 OEM in the guest and repeat the interactive desktop with stable hardware identity and intact disk bounds. Record the exact HAL and drivers.
 9. M1 — [Single-disk Windows 2000 installation](../proposals/m1-install.md). Publish separate preinstalled and installed results with measured limits and repeatability.
