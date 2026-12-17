@@ -1,7 +1,7 @@
-#include "machine_fixture.h"
+#include "machine_fixture_interface.h"
 
 #include "core/bus.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 void test_core_bus_write(core_machine *machine, lib_u16 address, lib_u8 value)
 {
@@ -44,4 +44,40 @@ lib_u16 *test_core_begin_frame(core_machine *machine)
 {
     ++machine->ppu.frame_revision;
     return machine->ppu.completed;
+}
+
+test_core_counters test_core_read_counters(const core_machine *machine)
+{
+    return (test_core_counters){
+        .frames = machine->ppu.frame_revision,
+        .samples = machine->apu.sample_count,
+        .dropped = machine->apu.dropped_samples,
+        .captured = machine->controller.captured,
+        .strobe = machine->controller.strobe
+    };
+}
+
+lib_u32 test_core_mapper(const core_machine *machine)
+{
+    return machine->cartridge->mapper;
+}
+
+void test_core_check_visual_rom(const core_machine *machine)
+{
+    lib_test_assert(machine->ppu.palette[1] == 0x21u);
+    lib_test_assert(machine->cartridge->chr[0] == 0xffu);
+    lib_test_assert(machine->ppu.mask == 0x0au);
+}
+
+core_observation test_core_state(const core_machine *machine)
+{
+    core_observation state;
+    lib_test_assert(core_machine_observe(machine, &state) == LIB_STATUS_OK);
+    return state;
+}
+
+void test_core_check_mmc1(const core_machine *machine)
+{
+    lib_test_assert(machine->cartridge->mapper == 1u);
+    lib_test_assert(machine->cartridge->prg_bytes == 32768u && machine->cartridge->chr_bytes == 32768u);
 }

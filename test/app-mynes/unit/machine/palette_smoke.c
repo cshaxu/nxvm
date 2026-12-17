@@ -1,6 +1,6 @@
 #include "machine/driver.h"
-#include "../core/machine_fixture.h"
-#include "lib/types/test.h"
+#include "../core/machine_fixture_interface.h"
+#include "lib/types/test_interface.h"
 
 /* Exact RGB delivery includes scenes which formerly exhausted the indexed
  * palette and entered colour quantization. No second palette is defined. */

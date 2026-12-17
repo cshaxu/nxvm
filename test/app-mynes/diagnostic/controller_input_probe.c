@@ -1,7 +1,6 @@
-#include "machine/driver.h"
-#include "core/machine.h"
+#include "../unit/machine/rom_fixture_interface.h"
 #include "lib/kvm-base/input_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 /* Explicit owner-ROM diagnostic, never an automatic CTest. No native window,
  * pacing, audio endpoint or saved-media mutation is involved. The bounded
@@ -30,12 +29,13 @@ static lib_status probe(const char *path, lib_bool character)
         goto done;
     }
     lib_c_printf("mode=%s\n", character ? "character-pulse" : "held-enter");
+    core_machine *machine = test_driver_core(driver);
+    test_core_counters counters = test_core_read_counters(machine);
     for (lib_u32 step = 0u; step < 10000000u; ++step) {
-        core_machine *machine = driver->machine;
         core_run_result result;
-        lib_bool strobe = machine->controller.strobe;
+        lib_bool strobe = counters.strobe;
 
-        if (!injected && machine->ppu.frame_revision >= 180u) {
+        if (!injected && counters.frames >= 180u) {
             if (character) {
                 base_keyboard_decoder normalizer = {0};
                 const base_keyboard_record record = {
@@ -49,43 +49,49 @@ static lib_status probe(const char *path, lib_bool character)
             } else machine_driver_deliver_input(driver, &key);
             injected = LIB_TRUE;
         }
-        if (!character && !released && machine->ppu.frame_revision >= 190u) {
+        if (!character && !released && counters.frames >= 190u) {
             key.data.key.pressed = LIB_FALSE;
             machine_driver_deliver_input(driver, &key);
             released = LIB_TRUE;
         }
         status = core_machine_run(machine, 1u, 32u, &result);
-        if (status != LIB_STATUS_OK || machine->trap.trap_valid) {
+        if (status != LIB_STATUS_OK || result.trap_valid) {
             if (status == LIB_STATUS_OK) status = LIB_STATUS_UNSUPPORTED;
             goto done;
         }
-        for (lib_u32 i = 0u; i < machine->trace_count; ++i) {
-            const core_bus_transfer *transfer = &machine->trace[i];
+        counters = test_core_read_counters(machine);
+        const core_observation state = test_core_state(machine);
+        core_bus_transfer trace[CORE_MACHINE_TRACE_CAPACITY];
+        lib_u32 trace_count;
+        status = core_machine_trace_copy(machine, trace, CORE_MACHINE_TRACE_CAPACITY, &trace_count);
+        if (status != LIB_STATUS_OK) goto done;
+        for (lib_u32 i = 0u; i < trace_count; ++i) {
+            const core_bus_transfer *transfer = &trace[i];
             if (injected && transfer->kind == CORE_BUS_TRANSFER_READ &&
                 transfer->address == 0x4016u) ++reads;
-            if (reads >= 16u && machine->ppu.frame_revision == 180u &&
+            if (reads >= 16u && counters.frames == 180u &&
                 transfer->kind == CORE_BUS_TRANSFER_WRITE &&
                 transfer->address < 0x100u && writes < 24u) {
                 lib_c_printf("post-poll pc=%04x ram=%02x value=%02x\n",
-                    machine->pc, transfer->address, transfer->value);
+                    state.pc, transfer->address, transfer->value);
                 ++writes;
             }
             if (transfer->kind != CORE_BUS_TRANSFER_WRITE ||
                 transfer->address != 0x4016u) continue;
             if (strobe && (transfer->value & 1u) == 0u && injected) {
-                lib_u64 gap = machine->cycles - previous_cycle;
+                lib_u64 gap = state.cycles - previous_cycle;
                 if (latches != 0u && gap < 1000u) ++close_pairs;
-                if (machine->controller.captured != 0u) ++nonzero;
+                if (counters.captured != 0u) ++nonzero;
                 if (latches < 12u)
                     lib_c_printf("latch=%u frame=%u gap_cycles=%llu buttons=%02x\n",
-                        latches, machine->ppu.frame_revision,
-                        (unsigned long long)gap, machine->controller.captured);
-                previous_cycle = machine->cycles;
+                        latches, counters.frames,
+                        (unsigned long long)gap, counters.captured);
+                previous_cycle = state.cycles;
                 ++latches;
             }
             strobe = (transfer->value & 1u) != 0u;
         }
-        if (machine->ppu.frame_revision >= 200u) {
+        if (counters.frames >= 200u) {
             lib_c_printf("latches=%u nonzero=%u close_pairs=%u\n",
                 latches, nonzero, close_pairs);
             status = latches == 0u ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;

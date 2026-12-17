@@ -1,5 +1,5 @@
 #include "lib/kvm-console/frame_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "video_rom_fixture.h"
 #include "lib/storage/file_interface.h"
@@ -82,10 +82,8 @@ static void prove_window(void)
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     run_frame(driver);
-    lib_test_assert(!driver->machine->trap.trap_valid);
-    lib_test_assert(driver->machine->ppu.palette[1] == 0x21u);
-    lib_test_assert(driver->machine->cartridge->chr[0] == 0xffu);
-    lib_test_assert(driver->machine->ppu.mask == 0x0au);
+    lib_test_assert(!test_core_state(test_driver_core(driver)).trap_valid);
+    test_core_check_visual_rom(test_driver_core(driver));
     lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
     lib_test_assert(frame_produced && frame.frame.graphics);
     lib_test_assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u);

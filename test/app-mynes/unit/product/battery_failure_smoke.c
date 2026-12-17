@@ -1,10 +1,10 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "machine/driver_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "emulator/session/session_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 static lib_status save_status;
 static lib_u32 save_calls, media_calls;

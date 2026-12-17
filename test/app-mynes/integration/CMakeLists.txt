@@ -27,19 +27,19 @@ target_link_libraries(mynes-app-media-commands-smoke PRIVATE mynes-app mynes-mac
 add_test(NAME mynes.integration.app-media-commands-smoke COMMAND mynes-app-media-commands-smoke)
 
 add_executable(mynes-controller-rom-smoke controller_rom_smoke.c)
-target_link_libraries(mynes-controller-rom-smoke PRIVATE mynes-machine-driver storage base)
+target_link_libraries(mynes-controller-rom-smoke PRIVATE mynes-rom-fixture storage base)
 add_test(NAME mynes.integration.controller-rom-smoke COMMAND mynes-controller-rom-smoke)
 
 add_executable(mynes-visual-rom-smoke visual_rom_smoke.c)
-target_link_libraries(mynes-visual-rom-smoke PRIVATE mynes-machine-driver storage base)
+target_link_libraries(mynes-visual-rom-smoke PRIVATE mynes-rom-fixture storage base)
 add_test(NAME mynes.integration.visual-rom-smoke COMMAND mynes-visual-rom-smoke)
 
 add_executable(mynes-motion-rom-smoke motion_rom_smoke.c)
-target_link_libraries(mynes-motion-rom-smoke PRIVATE mynes-machine-driver storage base)
+target_link_libraries(mynes-motion-rom-smoke PRIVATE mynes-rom-fixture storage base)
 add_test(NAME mynes.integration.motion-rom-smoke COMMAND mynes-motion-rom-smoke)
 
 add_executable(mynes-ppu-timing-rom-smoke ppu_timing_rom_smoke.c)
-target_link_libraries(mynes-ppu-timing-rom-smoke PRIVATE mynes-machine-driver storage base)
+target_link_libraries(mynes-ppu-timing-rom-smoke PRIVATE mynes-rom-fixture storage base)
 add_test(NAME mynes.integration.ppu-timing-rom-smoke COMMAND mynes-ppu-timing-rom-smoke)
 
 if(WIN32)

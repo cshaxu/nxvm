@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "core/machine.h"
 #include "core/snapshot_interface.h"

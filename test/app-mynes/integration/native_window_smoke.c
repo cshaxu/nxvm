@@ -1,7 +1,7 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include <windows.h>
 
-#include "product/command.h"
+#include "product/command_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
 #include "emulator/ui/ui_interface.h"

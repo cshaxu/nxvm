@@ -1,9 +1,8 @@
 #ifndef MYNES_VIDEO_ROM_FIXTURE_H
 #define MYNES_VIDEO_ROM_FIXTURE_H
 
-#include "machine/driver.h"
-#include "core/machine.h"
-#include "lib/types/test.h"
+#include "../unit/machine/rom_fixture_interface.h"
+#include "lib/types/test_interface.h"
 
 static inline void emit(lib_u8 *program, lib_u32 *size, lib_u8 value)
 {
@@ -31,11 +30,11 @@ static inline void run_frame(machine_driver *driver)
 
 static inline void run_fresh_frames(machine_driver *driver, lib_u32 count)
 {
-    lib_u32 revision = driver->machine->ppu.frame_revision + count;
+    lib_u32 revision = test_core_read_counters(test_driver_core(driver)).frames + count;
     lib_u32 limit;
-    for (limit = 0u; driver->machine->ppu.frame_revision < revision && limit < 256u; ++limit)
+    for (limit = 0u; test_core_read_counters(test_driver_core(driver)).frames < revision && limit < 256u; ++limit)
         lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(driver->machine->ppu.frame_revision >= revision);
+    lib_test_assert(test_core_read_counters(test_driver_core(driver)).frames >= revision);
 }
 
 static inline lib_u32 rgb_at(const kvm_window_frame_storage *frame, lib_u32 x, lib_u32 y)

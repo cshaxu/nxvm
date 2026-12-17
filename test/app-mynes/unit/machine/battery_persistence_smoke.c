@@ -1,7 +1,7 @@
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 
-#include "../core/machine_fixture.h"
+#include "../core/machine_fixture_interface.h"
 #include "machine/driver.h"
 
 #define IMAGE_BYTES (16u + 131072u + 131072u)

@@ -1,5 +1,5 @@
 #include "core/cartridge.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 static lib_size reference_prg(const core_cartridge *c, lib_u16 address)
 {

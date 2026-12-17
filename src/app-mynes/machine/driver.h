@@ -2,6 +2,7 @@
 #define MACHINE_DRIVER_H
 
 #include "machine/driver_interface.h"
+#include "machine/execution_interface.h"
 #include "core/machine_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
 
@@ -40,22 +41,15 @@ struct machine_driver {
 };
 
 lib_bool machine_driver_reset(void *context);
-lib_bool machine_driver_run(void *context);
 void machine_driver_request_stop(void *context);
 void machine_driver_request_wake(void *context);
-void machine_driver_set_heartbeat(void *context, lib_bool enabled);
 void machine_driver_set_executor_callback(void *context,
     emulator_machine_executor_callback callback, void *callback_context);
-void machine_driver_deliver_input(void *context, const kvm_input_event *event);
-lib_status machine_driver_copy_frame(void *context, kvm_window_frame_storage *out_frame,
-    kvm_console_text_frame *out_console, lib_bool *produced);
 lib_bool machine_driver_take_debug_stop(void *context);
 void machine_driver_cancel_debug(void *context);
 lib_status machine_driver_execute_debug(void *context, const void *request,
     lib_size request_size, void *response, lib_size response_capacity,
     lib_size *response_size);
-lib_bool machine_driver_set_media(void *context, const char *path,
-    lib_storage_medium_mode mode);
 lib_status machine_driver_begin_state_read(void *context,
     const emulator_machine_state_writer *writer);
 lib_bool machine_driver_take_state_read_result(void *context, lib_status *out_status);

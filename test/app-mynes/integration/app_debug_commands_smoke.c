@@ -1,6 +1,6 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
-#include "product/command.h"
+#include "product/command_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "machine/driver_interface.h"
 #include "lib/base/sync_interface.h"

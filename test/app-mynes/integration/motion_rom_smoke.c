@@ -1,5 +1,5 @@
 #include "lib/kvm-console/frame_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "video_rom_fixture.h"
 #include "lib/storage/file_interface.h"
@@ -122,7 +122,7 @@ int main(void)
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     run_fresh_frames(driver, 2u);
-    lib_test_assert(!driver->machine->trap.trap_valid);
+    lib_test_assert(!test_core_state(test_driver_core(driver)).trap_valid);
     lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
     lib_test_assert(rgb_at(&frame, 0u, 1u) == 0x9290ffu);
     lib_test_assert(rgb_at(&frame, 16u, 1u) == 0x388700u);

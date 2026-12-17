@@ -1,7 +1,6 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
-#include "machine/driver.h"
-#include "core/machine_interface.h"
+#include "../unit/machine/rom_fixture_interface.h"
 #include "lib/storage/file_interface.h"
 
 #define FIXTURE_PATH "mynes-controller-rom-fixture.nes"
@@ -46,22 +45,22 @@ int main(void)
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(driver->machine, 0u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_peek(test_driver_core(driver), 0u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 1u);
     input.data.key.pressed = 0u;
     machine_driver_deliver_input(driver, &input);
     for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(driver->machine, 0u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_peek(test_driver_core(driver), 0u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 0u);
     input.data.key.key = BASE_KEY_ENTER; input.data.key.pressed = 1u;
     machine_driver_deliver_input(driver, &input);
     for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(driver->machine, 3u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_peek(test_driver_core(driver), 3u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 1u);
     input.data.key.pressed = 0u;
     machine_driver_deliver_input(driver, &input);
     for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(driver->machine, 3u, 1u, &button) == LIB_STATUS_OK);
+    lib_test_assert(core_machine_peek(test_driver_core(driver), 3u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 0u);
     lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;

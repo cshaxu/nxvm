@@ -1,6 +1,6 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
-#include "product/command.h"
+#include "product/command_interface.h"
 
 static lib_i32 app_command_output_compare(const char *actual, const char *expected)
 {

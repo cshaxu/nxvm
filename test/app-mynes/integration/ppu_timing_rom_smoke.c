@@ -1,5 +1,5 @@
 #include "lib/kvm-console/frame_interface.h"
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "video_rom_fixture.h"
 #include "lib/storage/file_interface.h"

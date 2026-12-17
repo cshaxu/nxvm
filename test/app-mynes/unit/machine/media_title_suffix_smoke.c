@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "machine/driver.h"
 #include "core/machine_interface.h"

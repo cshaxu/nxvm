@@ -1,25 +1,13 @@
 #include "lib/kvm-console/frame_interface.h"
-#include "lib/types/test.h"
-#include "lib/types/file.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include <stdlib.h>
 
-#include "machine/driver.h"
-#include "core/machine.h"
+#include "../unit/machine/rom_fixture_interface.h"
 
 static kvm_console_text_frame console_frame;
 static lib_bool frame_produced;
-
-static lib_u32 probe_audio_queued(const machine_driver *driver)
-{
-    lib_u32 queued;
-    lib_u32 writable;
-
-    lib_test_assert(driver != LIB_NULL);
-    if (driver->audio == LIB_NULL) return 0u;
-    lib_test_assert(lib_audio_pcm_stream_query(driver->audio, &queued, &writable) == LIB_STATUS_OK);
-    return queued;
-}
 
 static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
 {
@@ -37,24 +25,27 @@ static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) {
         .text_output = text_output }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_set_media(driver, path, LIB_STORAGE_MEDIUM_READONLY));
-    lib_test_assert(driver->machine != LIB_NULL && driver->machine->cartridge->mapper == mapper);
+    const core_machine *machine = test_driver_core(driver);
+    lib_test_assert(machine != LIB_NULL && test_core_mapper(machine) == mapper);
     machine_driver_set_heartbeat(driver, LIB_TRUE);
-    for (slice = 0u; slice < limit && !driver->machine->trap.trap_valid; ++slice)
+    for (slice = 0u; slice < limit && !test_core_state(machine).trap_valid; ++slice)
         lib_test_assert(machine_driver_run(driver));
     lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
     lib_test_assert(frame_produced && (frame.frame.graphics != LIB_NULL) == !text_output);
+    const core_observation state = test_core_state(machine);
+    const test_core_counters counters = test_core_read_counters(machine);
     lib_c_printf("mapper=%u frame=%s slices=%u instructions=%llu frames=%u pcm=%u queued=%u dropped=%llu trap=%d reason=%u pc=%04x address=%04x opcode=%02x\n", mapper,
         text_output ? "text" : "graphics",
-        slice, (unsigned long long)driver->machine->instructions,
-        driver->machine->ppu.frame_revision, driver->machine->apu.sample_count,
-        probe_audio_queued(driver),
-        (unsigned long long)driver->machine->apu.dropped_samples,
-        driver->machine->trap.trap_valid, driver->machine->trap.trap_reason,
-        driver->machine->pc, driver->machine->trap.trap_address,
-        driver->machine->trap.trap_opcode);
-    lib_test_assert(!driver->machine->trap.trap_valid);
+        slice, (unsigned long long)state.instructions,
+        counters.frames, counters.samples,
+        test_driver_audio_queued(driver),
+        (unsigned long long)counters.dropped,
+        state.trap_valid, state.trap_reason,
+        state.pc, state.trap_address,
+        state.trap_opcode);
+    lib_test_assert(!state.trap_valid);
     machine_driver_set_heartbeat(driver, LIB_FALSE);
-    lib_test_assert(probe_audio_queued(driver) == 0u);
+    lib_test_assert(test_driver_audio_queued(driver) == 0u);
     lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
 }
 
@@ -69,8 +60,7 @@ static void owner_local_header_load(void)
     if (path == LIB_NULL || path[0] == '\0') return;
     lib_test_assert(lib_storage_file_read_owned(path, 65552u, &bytes, &byte_count) == LIB_STATUS_OK);
     lib_test_assert(core_machine_create(&machine, bytes, byte_count, &options) == LIB_STATUS_OK);
-    lib_test_assert(machine->cartridge->mapper == 1u);
-    lib_test_assert(machine->cartridge->prg_bytes == 32768u && machine->cartridge->chr_bytes == 32768u);
+    test_core_check_mmc1(machine);
     core_machine_destroy(machine);
     lib_release(bytes);
 }

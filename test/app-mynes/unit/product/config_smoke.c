@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "product/config.h"
 #include "lib/base/process_interface.h"

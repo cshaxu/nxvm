@@ -12,4 +12,20 @@ core_machine *test_core_create_video_source(void);
 /* Fill the returned frame before the next synchronous copy. */
 lib_u16 *test_core_begin_frame(core_machine *machine);
 
+
+typedef struct test_core_counters {
+    lib_u32 frames;
+    lib_u32 samples;
+    lib_u64 dropped;
+    lib_u8 captured;
+    lib_bool strobe;
+} test_core_counters;
+
+test_core_counters test_core_read_counters(const core_machine *machine);
+lib_u32 test_core_mapper(const core_machine *machine);
+void test_core_check_mmc1(const core_machine *machine);
+void test_core_check_visual_rom(const core_machine *machine);
+
+core_observation test_core_state(const core_machine *machine);
+
 #endif

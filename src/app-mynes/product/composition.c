@@ -1,6 +1,6 @@
 #include "product/composition.h"
 
-#include "product/command.h"
+#include "product/command_interface.h"
 #include "product/version_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
@@ -10,7 +10,7 @@
 #include "machine/driver_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 #include "lib/storage/medium_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 #define APP_COMPOSITION_WINDOW_TITLE_CAPACITY 256u
 

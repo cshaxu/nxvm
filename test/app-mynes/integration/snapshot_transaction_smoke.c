@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "emulator/machine/machine_interface.h"
 #include "machine/debug_interface.h"

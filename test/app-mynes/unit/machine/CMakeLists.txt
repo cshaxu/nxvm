@@ -18,3 +18,7 @@ target_link_libraries(mynes-machine-palette-smoke PRIVATE mynes-core-machine-fix
 
 get_property(MYNES_MACHINE_UNIT_TESTS DIRECTORY PROPERTY TESTS)
 set_tests_properties(${MYNES_MACHINE_UNIT_TESTS} PROPERTIES LABELS "unit;app-mynes")
+
+add_library(mynes-rom-fixture STATIC rom_fixture.c)
+target_link_libraries(mynes-rom-fixture PUBLIC mynes-machine-driver mynes-core-machine-fixture)
+mynes_enable_strict_warnings(mynes-rom-fixture)
