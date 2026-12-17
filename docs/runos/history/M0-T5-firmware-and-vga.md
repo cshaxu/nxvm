@@ -4,7 +4,8 @@
 
 | Stage | Result |
 | --- | --- |
-| S1 | Active |
+| S1 | Accepted 4e9eca1d1 |
+| S2 | Active |
 
 ## Firmware provenance
 
