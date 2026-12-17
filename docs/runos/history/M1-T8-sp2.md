@@ -438,3 +438,25 @@ copy 320–329. Continue the live guest. Verify logs offline before accepting
 the installation. No desktop claim.
 
 S14 accepted b8ad27005. Continue graphical Setup in S15.
+
+## S15 Graphical completion and first restart
+
+S14 Direct continuation, client frames 370 components, 387 COM+, 393
+Start menu, 433 registration, 499 save, 720 cleanup, 814 Setup success.
+Enter on Finish returned to NTLDR (827). Quit through the monitor before
+the countdown expired (837), exit 0. Standby observer did not take over
+and returned 7 after console exit. S15 App Large 17/17 in 14.48 s,
+both links, S14 preview SHA-256 unchanged, receiver seal verified.
+
+Private fixed disk SHA-256
+6065280207c130ad54c69915123c59e98a29ae94944a33a500600872f7f3b859.
+A separate Overlay preview matches this disk and executable. The two
+FATs agree, 1326 MiB allocated and three EDB entries. Both partition
+and footer match S5. EWIN2K retains 6135 files and the S5 digest.
+SETUPACT.LOG ends with GUI mode Setup finished. SETUPERR.LOG empty.
+SETUPAPI.LOG has 39 FILEOP_ABORT media requests, predominantly language
+components plus mtstocom.exe and wbemperm.exe. No corresponding short
+filenames found outside the source. Check impact before qualification.
+HAL, kernel, ATAPI, PCIIDE, FASTFAT, VGA and i8042prt files exist. This
+does not establish loaded driver identity. BOOT.INI retains /NOGUIBOOT
+and a 30 s menu. No desktop, shutdown or independent Setup credit yet.
