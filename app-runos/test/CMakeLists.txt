@@ -24,6 +24,17 @@ add_test(NAME runos.governance
 set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
 
 if(TARGET runos)
+    add_executable(runos-resources-check board/resources.c)
+    target_include_directories(runos-resources-check PRIVATE ../src)
+    target_link_libraries(runos-resources-check PRIVATE x86-nxvm-board-at)
+    target_compile_options(runos-resources-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
+        "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
+    add_test(NAME runos.resources COMMAND runos-resources-check)
+    set_tests_properties(runos.resources PROPERTIES LABELS "runos;unit" TIMEOUT 60)
+    if(TARGET build-unit-tests)
+        add_dependencies(build-unit-tests runos-resources-check)
+    endif()
+
     function(runos_integration name)
         set(target runos-${name}-check)
         add_executable(${target} integration/machine/${name}.c ../src/machine/probe.c ${ARGN})

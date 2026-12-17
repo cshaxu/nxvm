@@ -1,0 +1,72 @@
+#include "board/resources.h"
+#include "lib/types/test.h"
+
+#define COUNT(a) (sizeof(a) / sizeof((a)[0]))
+
+static void check_memory(void)
+{
+    lib_u64 end = 0;
+    for (lib_size i = 0; i < COUNT(runos_memory_map); ++i) {
+        const runos_range r = runos_memory_map[i];
+        lib_test_assert(r.first <= r.last && r.first >= end);
+        if (i < 5u) lib_test_assert(r.first == end);
+        end = (lib_u64)r.last + 1u;
+    }
+    lib_test_assert(end == (1ull << 32));
+    lib_test_assert(end - RUNOS_RESET_ALIAS == RUNOS_BIOS_BYTES);
+    lib_test_assert(0xfffffff0u - RUNOS_RESET_ALIAS + RUNOS_BIOS_BASE == 0xffff0u);
+    lib_test_assert(RUNOS_CMOS_ABOVE_16M == 0x700u);
+}
+
+static void check_ports(void)
+{
+    static lib_u8 occupied[65536];
+    lib_u32 roles = 0u;
+    for (lib_size i = 0; i < X86_NXVM_BOARD_AT_PORT_LEAF_COUNT; ++i) {
+        const x86_nxvm_board_at_port_leaf leaf = x86_nxvm_board_at_port_leaves[i];
+        const lib_u32 bit = 1u << leaf.device;
+        if (!(RUNOS_AT_DEVICES & bit)) continue;
+        lib_test_assert(!occupied[leaf.port]);
+        occupied[leaf.port] = 1u;
+        roles |= bit;
+    }
+    lib_test_assert(roles == RUNOS_AT_DEVICES);
+    lib_test_assert(!(roles & ((1u << X86_NXVM_BOARD_AT_DEVICE_FDC) |
+        (1u << X86_NXVM_BOARD_AT_DEVICE_HDC))));
+    lib_test_assert(!occupied[0x3f2] && !occupied[0x1f0] && !occupied[0x80]);
+    lib_test_assert(occupied[0x92] && occupied[0x61] && occupied[0x64]);
+    for (lib_size i = 0; i < COUNT(runos_reserved_ports); ++i) {
+        const runos_range r = runos_reserved_ports[i];
+        lib_test_assert(r.first <= r.last && r.last < COUNT(occupied));
+        for (lib_u32 port = r.first; port <= r.last; ++port) {
+            lib_test_assert(!occupied[port]);
+            occupied[port] = 1u;
+        }
+    }
+}
+
+static void check_routes(void)
+{
+    lib_test_assert(RUNOS_PIC_CASCADE == 2u && RUNOS_ATA_IRQ == 14u);
+    lib_u32 used = (1u << RUNOS_PIC_CASCADE) | (1u << RUNOS_ATA_IRQ);
+    const lib_u8 expected[] = {0u, 1u, 12u, 8u};
+    for (lib_size i = 0; i < COUNT(expected); ++i) {
+        const x86_nxvm_board_at_route *route = x86_nxvm_board_at_route_find(
+            x86_nxvm_board_at_routes_with_aux, COUNT(x86_nxvm_board_at_routes_with_aux),
+            (x86_nxvm_board_at_route_source)i);
+        lib_test_assert(route && route->irq == expected[i]);
+        lib_test_assert(route->dma_channel == X86_NXVM_BOARD_AT_NO_DMA_CHANNEL);
+        lib_test_assert(!(used & (1u << route->irq)));
+        used |= 1u << route->irq;
+    }
+    lib_test_assert(!(used & (1u << 6)) && RUNOS_DMA_CASCADE == 4u);
+}
+
+int main(void)
+{
+    lib_test_assert(RUNOS_PROFILE_VERSION == 1u);
+    check_memory();
+    check_ports();
+    check_routes();
+    return 0;
+}
