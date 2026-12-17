@@ -4,7 +4,8 @@
 
 | Stage | Result |
 | --- | --- |
-| S1 | Active |
+| S1 | Accepted 4c2430f09 |
+| S2 | Active |
 
 ## S1
 
