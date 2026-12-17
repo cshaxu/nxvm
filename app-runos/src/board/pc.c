@@ -1,41 +1,46 @@
 #include "pc.h"
 #include "profile.h"
+#include "video.h"
 
 #define RTC_HZ 32768u
 
-/* No media controllers. CMOS advertises 640 KiB conventional RAM, the
- * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
-static const x86_nxvm_board_plan_topology topology = {
-    /* Port B and PIT/speaker wiring only, without RAM parity monitoring. */
-    .planar_parity_present = LIB_TRUE,
-    .planar_parity = {.port = X86_NXVM_BOARD_PC_AT_PORT_B},
-    .dma_present = LIB_TRUE,
-    .dma = {
-        .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
-        .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
-        .cascade_channel = RUNOS_DMA_CASCADE
-    },
-    .rtc_cmos_present = LIB_TRUE,
-    .rtc_cmos = {
-        .index_port = 0x70u, .data_port = 0x71u, .irq = 8u, .nmi_mask_bit = 0x80u,
-        .ticks_per_second = RTC_HZ,
-        .extended_registers = LIB_TRUE,
-        .defaults = {
-            {X86_NXVM_BOARD_RTC_BASEMEM_LSB, 0x80u},
-            {X86_NXVM_BOARD_RTC_BASEMEM_MSB, 0x02u},
-            {X86_NXVM_BOARD_RTC_EXTMEM_LSB, 0xffu},
-            {X86_NXVM_BOARD_RTC_EXTMEM_MSB, 0xffu},
-            {0x30u, 0xffu}, {0x31u, 0xffu},
-            {0x34u, (lib_u8)RUNOS_CMOS_ABOVE_16M},
-            {0x35u, (lib_u8)(RUNOS_CMOS_ABOVE_16M >> 8)}
-        },
-        .default_count = 8u,
-        .derive_configuration_checksum = LIB_TRUE
-    }
-};
-
 lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board)
 {
+    /* No media controllers. CMOS advertises 640 KiB conventional RAM, the
+     * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
+    const x86_nxvm_board_plan_topology topology = {
+        .display_present = LIB_TRUE,
+        .display = runos_video,
+        /* One legacy PIC CPU. No local APIC device backs the reserved page. */
+        .absent_memory_count = 1u,
+        .absent_memory = {{0xfee00000u, 4096u, 0xffu}},
+        /* Port B and PIT/speaker wiring only, without RAM parity monitoring. */
+        .planar_parity_present = LIB_TRUE,
+        .planar_parity = {.port = X86_NXVM_BOARD_PC_AT_PORT_B},
+        .dma_present = LIB_TRUE,
+        .dma = {
+            .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
+            .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
+            .cascade_channel = RUNOS_DMA_CASCADE
+        },
+        .rtc_cmos_present = LIB_TRUE,
+        .rtc_cmos = {
+            .index_port = 0x70u, .data_port = 0x71u, .irq = 8u, .nmi_mask_bit = 0x80u,
+            .ticks_per_second = RTC_HZ,
+            .extended_registers = LIB_TRUE,
+            .defaults = {
+                {X86_NXVM_BOARD_RTC_BASEMEM_LSB, 0x80u},
+                {X86_NXVM_BOARD_RTC_BASEMEM_MSB, 0x02u},
+                {X86_NXVM_BOARD_RTC_EXTMEM_LSB, 0xffu},
+                {X86_NXVM_BOARD_RTC_EXTMEM_MSB, 0xffu},
+                {0x30u, 0xffu}, {0x31u, 0xffu},
+                {0x34u, (lib_u8)RUNOS_CMOS_ABOVE_16M},
+                {0x35u, (lib_u8)(RUNOS_CMOS_ABOVE_16M >> 8)}
+            },
+            .default_count = 8u,
+            .derive_configuration_checksum = LIB_TRUE
+        }
+    };
     const lib_u32 hz = (lib_u32)runos_profile.time_axis.ticks_per_second;
     const x86_nxvm_board_config config = {
         .memory_bytes = runos_profile.memory_bytes,
@@ -45,13 +50,14 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board)
         .protected_data_reload_policy = runos_profile.protected_data_reload_policy,
         .time_axis = runos_profile.time_axis,
         .clock_plan = {
+            .vadp = {RUNOS_VIDEO_DOT_HZ, hz, 0u},
             .pit = {1193182u, hz, 0u}, .rtc = {RTC_HZ, hz, 0u},
             .dma = {4772728u, hz, 0u}, .kbc = {1000000u, hz, 0u}
         },
         .pic_topology = X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED,
         .dma_controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
         .keyboard_topology = X86_NXVM_BOARD_KEYBOARD_TOPOLOGY_8042,
-        .display_topology = X86_NXVM_BOARD_DISPLAY_TOPOLOGY_NONE,
+        .display_topology = X86_NXVM_BOARD_DISPLAY_TOPOLOGY_VADP,
         /* The App supplies the reset alias when mapping its firmware. */
         .system_facade = X86_NXVM_BOARD_SYSTEM_FACADE_NONE,
         .system_control_port_present = LIB_TRUE,

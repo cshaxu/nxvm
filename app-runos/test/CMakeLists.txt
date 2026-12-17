@@ -53,9 +53,16 @@ if(TARGET runos)
     runos_integration(control ../src/machine/driver.c ../src/machine/heartbeat.c)
     target_link_libraries(runos-control-check PRIVATE emulator-machine)
 
-    add_executable(runos-soft-check $<TARGET_OBJECTS:runos-object>)
+    add_executable(runos-monitor-check integration/product/monitor.c ../src/board/boot.c
+        $<TARGET_OBJECTS:runos-object>)
+    target_include_directories(runos-monitor-check PRIVATE ../src)
+    target_compile_options(runos-monitor-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
+    x86_core_select_machine(runos-monitor-check x86-core-whp)
+    target_link_libraries(runos-monitor-check PRIVATE x86-core-machine-api emulator-machine
+        x86-nxvm-board-base x86-nxvm-machine-conversion)
+    add_executable(runos-soft-check $<TARGET_OBJECTS:runos-object> $<TARGET_OBJECTS:runos-firmware>)
     x86_core_select_machine(runos-soft-check x86-core-machine)
-    target_link_libraries(runos-soft-check PRIVATE x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
+    target_link_libraries(runos-soft-check PRIVATE bcrypt x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(runos-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")
@@ -63,7 +70,7 @@ if(TARGET runos)
     shared_register_machine_link_check(x86-core-whp runos)
     shared_register_machine_link_check(x86-core-soft runos-soft-check)
 
-    add_test(NAME runos.console COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:runos>"
+    add_test(NAME runos.console COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:runos-monitor-check>"
         -P "${CMAKE_CURRENT_LIST_DIR}/integration/product/console.cmake")
     set_tests_properties(runos.console PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
@@ -72,6 +79,9 @@ if(TARGET runos)
     target_compile_options(runos-probe-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-probe-check x86-core-whp)
     target_link_libraries(runos-probe-check PRIVATE x86-core-machine-api)
+    add_test(NAME runos.post COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:runos>"
+        -P "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cmake")
+    set_tests_properties(runos.post PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME runos.machine COMMAND runos-probe-check --check-machine)
     set_tests_properties(runos.machine PROPERTIES LABELS "runos;integration" TIMEOUT 60)
     runos_check(soft runos-soft-check --check-machine 2 soft)
@@ -99,6 +109,6 @@ if(TARGET runos)
         # Keep root test-only link flags off the production binary.
         add_custom_target(runos-check-binaries DEPENDS runos runos-soft-check)
         add_dependencies(build-unit-tests runos-check-binaries)
-        add_dependencies(build-integration-tests runos runos-soft-check runos-probe-check)
+        add_dependencies(build-integration-tests runos runos-soft-check runos-probe-check runos-monitor-check)
     endif()
 endif()

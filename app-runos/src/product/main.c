@@ -13,7 +13,7 @@ lib_i32 main(void)
         return 2;
     }
     if (status == LIB_STATUS_OK) {
-        lib_c_printf("RunOS 0.0.0004 | WHP x64 preview | 128 MiB | Diskless console\n");
+        lib_c_printf("RunOS 0.0.0005 | WHP x64 preview | 128 MiB | Diskless console\n");
         status = runos_session(&machine, board);
         if (machine) {
             const lib_status cleanup = runos_finish_machine(machine);

@@ -1,0 +1,8 @@
+#ifndef RUNOS_FIRMWARE_H
+#define RUNOS_FIRMWARE_H
+#include "x86-core-base/machine/machine_interface.h"
+
+lib_status runos_firmware_install(x86_core_machine *core);
+lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks);
+
+#endif

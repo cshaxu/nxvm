@@ -1,5 +1,5 @@
 if(REPOSITORY_BUILD_WHP)
-    add_library(runos-object OBJECT src/product/main.c src/board/pc.c src/board/boot.c src/board/input.c
+    add_library(runos-object OBJECT src/product/main.c src/board/pc.c src/board/video.c src/board/input.c
         src/machine/probe.c src/machine/session.c src/machine/driver.c src/machine/heartbeat.c)
     target_link_libraries(runos-object PRIVATE x86-core-base emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
     if(MSVC)
@@ -8,9 +8,12 @@ if(REPOSITORY_BUILD_WHP)
         target_compile_options(runos-object PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
 
-    add_executable(runos $<TARGET_OBJECTS:runos-object>)
+    add_library(runos-firmware OBJECT src/firmware/firmware.c src/firmware/fwcfg.c)
+    target_link_libraries(runos-firmware PRIVATE x86-core-base)
+    target_compile_options(runos-firmware PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
+    add_executable(runos $<TARGET_OBJECTS:runos-object> $<TARGET_OBJECTS:runos-firmware>)
     x86_core_select_machine(runos x86-core-whp)
-    target_link_libraries(runos PRIVATE x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
+    target_link_libraries(runos PRIVATE bcrypt x86-core-machine-api emulator-machine x86-nxvm-board-base x86-nxvm-machine-conversion)
 endif()
 
 add_subdirectory(test)

@@ -25,7 +25,7 @@ typedef struct runos_engine {
     struct x86_nxvm_board_state *board;
     base_sync_event *wake;
     lib_atomic_i32 stop;
-    lib_atomic_i32 boot_halted;
+    lib_atomic_i32 started;
     emulator_machine_executor_callback callback;
     void *callback_context;
     lib_bool halted;

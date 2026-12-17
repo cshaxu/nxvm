@@ -1,7 +1,6 @@
 #include "session.h"
 #include "driver.h"
-#include "probe.h"
-#include "../board/boot.h"
+#include "../firmware/firmware.h"
 #include "../board/input.h"
 #include "lib/types/file.h"
 
@@ -9,9 +8,9 @@ static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulato
 {
     for (lib_u32 i = 0; i < 2000u; ++i) {
         const emulator_machine_state state = emulator_machine_state_get(host);
-        /* The fixed bootstrap reaches HLT before accepting user input. */
+        /* Wait for actual VP service before accepting commands. */
         if (state == wanted && (wanted != EMULATOR_MACHINE_RUNNING ||
-            lib_atomic_i32_load_explicit(&engine->boot_halted, LIB_MEMORY_ORDER_ACQUIRE)))
+            lib_atomic_i32_load_explicit(&engine->started, LIB_MEMORY_ORDER_ACQUIRE)))
             return LIB_STATUS_OK;
         if (state == EMULATOR_MACHINE_ERROR) return LIB_STATUS_IO_ERROR;
         base_sync_sleep_milliseconds(1u);
@@ -24,25 +23,18 @@ static lib_status report(runos_engine *engine, const char *label)
     x86_core_machine *core = engine->core;
     x86_core_cpu_state cpu;
     lib_u64 ticks;
-    lib_u32 counters[9];
     lib_status status = x86_core_machine_get_cpu_state(core, &cpu);
     if (status == LIB_STATUS_OK) status = x86_core_machine_get_elapsed_ticks(core, &ticks);
-    if (status == LIB_STATUS_OK)
-        status = x86_core_machine_memory_read(core, RUNOS_BOOT_IRQ0, counters, sizeof(counters));
     if (status != LIB_STATUS_OK) return status;
     lib_c_printf("%s EIP=%08X CS=%04X halted=%u ticks=%llu\n", label,
         (unsigned)cpu.eip, (unsigned)cpu.cs, (unsigned)cpu.halted, ticks);
-    lib_c_printf("IRQ0=%u IRQ8=%u CMOS=%04X\n",
-        counters[0], counters[2], counters[1] & 0xffffu);
-    lib_c_printf("A20=%04X IRQ1=%u IRQ12=%u keys=%08X mouse=%08X\n",
-        counters[3] & 0xffffu, counters[4], counters[5], counters[6], counters[7]);
+    status = runos_firmware_report(core, ticks);
+    if (status != LIB_STATUS_OK) return status;
     /* The executor publishes the last unpaused QPC sample before this read. */
     const lib_u64 active = engine->clock.target_ticks;
     if (active >= 100000000u && ticks)
-        lib_c_printf("Guest %.3f s | Active host %.3f s | Speed %.3fx | PIT %.1f Hz | RTC %.1f Hz\n",
-            ticks / 1e9, active / 1e9, (double)ticks / active,
-            counters[0] * 1e9 / ticks, counters[2] * 1e9 / ticks);
-    lib_c_printf("DMA=%04X TC=%u\n", counters[8] & 0xffffu, (counters[8] >> 17) & 1u);
+        lib_c_printf("Guest %.3f s | Active host %.3f s | Speed %.3fx\n",
+            ticks / 1e9, active / 1e9, (double)ticks / active);
     if (active >= 100000000u && !engine->clock.cpu_unavailable)
         lib_c_printf("Host CPU %.1f%% of one logical processor\n",
             engine->clock.cpu_active * 10000.0 / active);
@@ -131,7 +123,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board)
     engine.core = *core;
     engine.board = board;
     lib_atomic_i32_initialize(&engine.stop, 0);
-    lib_status status = runos_map_probe(*core, runos_boot);
+    lib_status status = runos_firmware_install(*core);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;
 

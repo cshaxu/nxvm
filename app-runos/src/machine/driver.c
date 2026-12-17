@@ -1,12 +1,15 @@
+#include "lib/types/file.h"
 #include "driver.h"
 
 static lib_bool reset(void *context)
 {
     runos_engine *engine = context;
-    lib_atomic_i32_store_explicit(&engine->boot_halted, 0, LIB_MEMORY_ORDER_RELEASE);
+    lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
     engine->clock = (runos_heartbeat){0};
     engine->halted = LIB_FALSE;
-    return x86_core_machine_reset(engine->core) == LIB_STATUS_OK;
+    lib_status status = x86_core_machine_reset(engine->core);
+    if (status != LIB_STATUS_OK) lib_c_fprintf(lib_c_stderr, "Reset failed (%d)\n", status);
+    return status == LIB_STATUS_OK;
 }
 
 static void request_wake(void *context)
@@ -53,18 +56,20 @@ static lib_bool run(void *context)
         engine->halted = LIB_FALSE;
     } else {
         const x86_core_machine_run_budget slice = {.ticks = 1000000u}; /* 1 ms */
-        x86_core_machine_run_result result;
-        if (x86_core_machine_run(engine->core, slice, &result) != LIB_STATUS_OK)
-            return LIB_FALSE;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
-            lib_atomic_i32_store_explicit(&engine->boot_halted, 1, LIB_MEMORY_ORDER_RELEASE);
-            engine->halted = result.ticks == 0u;
-        } else if (result.reason != X86_CORE_MACHINE_STOP_BUDGET) {
+        x86_core_machine_run_result result = {0};
+        const lib_status status = x86_core_machine_run(engine->core, slice, &result);
+        if (status != LIB_STATUS_OK || (result.reason != X86_CORE_MACHINE_STOP_BUDGET &&
+            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) {
+            lib_c_fprintf(lib_c_stderr, "VP stopped (status %d, reason %d)\n",
+                status, result.reason);
             return LIB_FALSE;
         }
+        engine->halted = result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+            result.ticks == 0u;
+        if (!lib_atomic_i32_load_explicit(&engine->started, LIB_MEMORY_ORDER_RELAXED))
+            lib_atomic_i32_store_explicit(&engine->started, 1, LIB_MEMORY_ORDER_RELEASE);
     }
-    if (runos_settle(engine) != LIB_STATUS_OK)
-        return LIB_FALSE;
+    if (runos_settle(engine) != LIB_STATUS_OK) return LIB_FALSE;
     engine->callback(engine->callback_context);
     return LIB_TRUE;
 }
@@ -88,7 +93,7 @@ static lib_status copy_frame(void *context, kvm_window_frame_storage *frame,
 
 emulator_machine_driver runos_driver(runos_engine *engine)
 {
-    lib_atomic_i32_initialize(&engine->boot_halted, 0);
+    lib_atomic_i32_initialize(&engine->started, 0);
     return (emulator_machine_driver){
         .context = engine,
         .reset = reset,

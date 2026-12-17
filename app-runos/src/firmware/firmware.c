@@ -1,0 +1,123 @@
+#include "firmware.h"
+#include "fwcfg.h"
+#include "../board/resources.h"
+#include "lib/types/file.h"
+#include "lib/types/win32/process.h"
+#include "x86-core-base/machine/firmware_interface.h"
+#include <bcrypt.h>
+
+/* One immutable pair per process, retained across every cold reset. */
+static lib_u8 bios[RUNOS_BIOS_BYTES];
+static lib_u8 vga[38912];
+static const lib_u8 bios_hash[] = {
+    0x4e, 0xe6, 0x5f, 0x3d, 0x02, 0xc5, 0xe3, 0x7c,
+    0x3c, 0x35, 0x86, 0x18, 0x33, 0x4d, 0xe6, 0x5c,
+    0x5b, 0x16, 0x1f, 0xac, 0x65, 0x04, 0xaa, 0xac,
+    0xd3, 0x96, 0x75, 0xeb, 0x4e, 0xcb, 0x80, 0xca
+};
+static const lib_u8 vga_hash[] = {
+    0x81, 0x2a, 0x1b, 0xa3, 0xb1, 0xf5, 0x86, 0x70,
+    0x89, 0xd9, 0x0d, 0xa2, 0x2c, 0xff, 0x32, 0x53,
+    0x92, 0x6c, 0xfe, 0x91, 0x5f, 0x7c, 0x7c, 0xf5,
+    0x8e, 0x26, 0x79, 0x69, 0xcb, 0x51, 0x2e, 0x47
+};
+
+static lib_bool load(const WCHAR *name, lib_u8 *bytes, lib_u32 size, const lib_u8 *expected)
+{
+    WCHAR path[1024];
+    const DWORD n = lib_win32_get_module_file_name_w(NULL, path, 1024);
+    if (!n || n >= 1024) return LIB_FALSE;
+    WCHAR *leaf = wcsrchr(path, L'\\');
+    if (!leaf || leaf - path + wcslen(name) + 2u > 1024u) return LIB_FALSE;
+    wcscpy(leaf + 1, name);
+    lib_c_file *file = _wfopen(path, L"rb");
+    if (!file) return LIB_FALSE;
+    lib_u8 extra;
+    const lib_bool exact = lib_c_fread(bytes, 1, size, file) == size &&
+        !lib_c_fread(&extra, 1, 1, file) && !lib_c_ferror(file);
+    if (lib_c_fclose(file) || !exact) return LIB_FALSE;
+
+    BCRYPT_ALG_HANDLE sha;
+    if (BCryptOpenAlgorithmProvider(&sha, BCRYPT_SHA256_ALGORITHM, NULL, 0)) return LIB_FALSE;
+    lib_u8 hash[32];
+    BCRYPT_HASH_HANDLE handle;
+    NTSTATUS status = BCryptCreateHash(sha, &handle, NULL, 0, NULL, 0, 0);
+    if (!status) {
+        status = BCryptHashData(handle, bytes, size, 0);
+        if (!status) status = BCryptFinishHash(handle, hash, sizeof(hash), 0);
+        BCryptDestroyHash(handle);
+    }
+    BCryptCloseAlgorithmProvider(sha, 0);
+    return !status && lib_memory_compare(hash, expected, sizeof(hash)) == 0;
+}
+
+static lib_status configure(void *context, x86_core_machine_firmware_context *firmware)
+{
+    return x86_core_machine_firmware_register_immutable_rom(firmware,
+        RUNOS_RESET_ALIAS, context, sizeof(bios));
+}
+
+static lib_status reset(void *context, x86_core_machine_firmware_context *firmware)
+{
+    runos_fwcfg_reset();
+    return x86_core_machine_firmware_memory_write(firmware, RUNOS_BIOS_BASE, context, sizeof(bios));
+}
+
+static lib_status debug_read(void *context, lib_u16 port, lib_u64 tick, lib_u32 *out)
+{
+    (void)context;
+    (void)port;
+    (void)tick;
+    *out = 0xe9u;
+    return LIB_STATUS_OK;
+}
+
+static lib_status debug_write(void *context, lib_u16 port, lib_u8 width, lib_u32 value)
+{
+    (void)context;
+    (void)port;
+    (void)width;
+    lib_c_printf("%c", (int)(value & 255u));
+    if (value == '\n') lib_c_fflush(lib_c_stdout);
+    return LIB_STATUS_OK;
+}
+
+lib_status runos_firmware_install(x86_core_machine *core)
+{
+    if (!load(L"bios.bin", bios, sizeof(bios), bios_hash) ||
+        !load(L"vgabios-isavga.bin", vga, sizeof(vga), vga_hash)) {
+        lib_c_fprintf(lib_c_stderr, "RunOS: expected verified SeaBIOS 1.16.3-2 files beside runos.exe.\n");
+        return LIB_STATUS_IO_ERROR;
+    }
+    static const x86_core_machine_firmware_provider provider = {configure, reset, LIB_NULL};
+    static const x86_core_machine_port_provider debug = {debug_read, debug_write};
+    lib_status status = x86_core_machine_bind_firmware_provider(core, &provider, bios);
+    /* Publish the same high ROM to the raw pre-A20 reset fetch route. */
+    if (status == LIB_STATUS_OK)
+        status = x86_core_machine_register_immutable_rom_mapping_reset_alias(core,
+            RUNOS_RESET_ALIAS, RUNOS_RESET_ALIAS, sizeof(bios));
+    if (status == LIB_STATUS_OK)
+        status = x86_core_machine_install_port_provider(core, 0x402u, 0x402u, &debug, bios);
+    if (status == LIB_STATUS_OK)
+        status = runos_fwcfg_install(core, vga, sizeof(vga));
+    return status;
+}
+
+lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
+{
+    (void)ticks;
+    lib_u8 text[4000];
+    lib_status status = x86_core_machine_memory_read(core, 0xb8000u, text, sizeof(text));
+    if (status != LIB_STATUS_OK) return status;
+    for (lib_u32 i = 0; i < 25u; ++i) {
+        char line[81] = {0};
+        for (lib_u32 j = 0; j < 80u; ++j) {
+            const lib_u8 value = text[160u * i + 2u * j];
+            line[j] = value >= 32 && value < 127 ? (char)value : ' ';
+        }
+        for (lib_u32 j = 80; j && line[j - 1] == ' '; --j) line[j - 1] = 0;
+        if (line[0]) lib_c_printf("%s\n", line);
+    }
+    lib_c_printf("VGA ROM bytes delivered: %u\n", runos_fwcfg_vga_bytes());
+    return LIB_STATUS_OK;
+}

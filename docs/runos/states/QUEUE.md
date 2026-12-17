@@ -18,7 +18,7 @@ admission and archival. Follow the accepted exits in this order.
 
 [Hardware profile](../history/M0-T3-hardware-profile.md) closed as T3.
 [PC Board](../history/M0-T4-pc-board.md) closed as T4.
-5. [Firmware and VGA](../proposals/m0-firmware-and-vga.md) — M0. Reach repeatable diskless SeaBIOS POST.
+[Firmware and VGA](../history/M0-T5-firmware-and-vga.md) admitted as T5.
 
 ### Scheduling boundaries
 
