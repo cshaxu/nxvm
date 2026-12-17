@@ -5,7 +5,7 @@
 | Stage | Required proof | Status |
 | --- | --- | --- |
 | S1 | Busy execution, masked HLT, IRQ and NMI | Accepted e53d0c024 |
-| S2 | Emulator control, idle wait, elapsed time publication and pause | Active |
+| S2 | Emulator control, idle wait, elapsed time publication and pause | Accepted b5a1a12a4 |
 | Candidate S3 | Drift, idle CPU, control tails, reset and stale wake checks | Pending |
 
 ## S1 hardware service
