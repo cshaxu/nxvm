@@ -1,6 +1,27 @@
 # NXVM M5 status
 
-No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
+## Active packet
+
+| Field | Contract |
+| --- | --- |
+| Identifier Mode | Corrective M5 T600 S21 after S20 and Td S196. |
+| Admission And Approval | Owner 2026-12-17 requests the latest T, clean RunOS handoff, exact refresh and repository-wide header compliance. Replace the eight frozen trees once and pin the result. Windows only. |
+| Objective | Repair cross-owner imports and the verification gap across Shared and every consumer. |
+| Non-goals | No new features, version bump, guest changes, firmware edits, Linux builds or SoftPC writes. |
+| Reference Baseline | Clean RunOS handoff ebcf79ba2. SoftPC 0ff23afa1cc0d792d08094c6a888ef5c457e2de2 versus 68afe399. |
+| Candidate Proposal | [Component quality](../history/M5-T600-component-quality-proposal.md) with approved baseline replacement and RunOS coverage. |
+| Files And ABI Surface | Shared src and test trees, checks and setup. NXVM six PC Apps, MyNES, MyRaidenII and runos, their builds, tests, tools, records and releases. Preserve product ABI. Main session sole writer, serial target deliveries. |
+| Applicable Rules | Four product guides, architecture, coding and source policies, [execution](../../rules/EXECUTION.md), [coding](../../rules/CODING.md), architecture and documentation rules. |
+| Verification | Repository Large. Windows Release x86 and x64 with x64 WHP. Baseline 709 and 715 unit plus new gates, 65 default integration plus AT 5, XT 3, Model 40 6 and RunOS x64 suite. Serial integration. 19 published variants plus RunOS. Investigate every count change. |
+| Expected Markers | Eight exact Git trees, closed include graph, static negatives, no failed or skipped tests, WHP guest endpoints, PE identities and SHA-256. |
+| Asset Needs | Existing approved media and caches. Isolate writes in build/t600-s21, 8 GiB scratch, 7200 s per command, inspect after 300 s idle. |
+| Reporting Requirements | Preserve failures, retries, counts, release evidence and exclusions. Report pushed parts and clean handback. |
+| Stop Conditions | Competing writes, source drift, unexplained difference, missing media, failed gate or push blocks acceptance. |
+| Exit Criteria | Review actual diff against this packet, record evidence and restore T closure before returning RunOS. |
+| Original Owner Request | Coordinate pause, import latest eight verbatim, standardize all interfaces, run Large, push and resume RunOS without Linux. |
+| Similar-Issue Sweep | Inspect source, test, tool and template edges, fixtures, umbrella imports, renamed paths and static checks across all owners. |
+
+[Queue](QUEUE.md) lists the ordered product candidates.
 
 | Task | Disposition |
 | --- | --- |
