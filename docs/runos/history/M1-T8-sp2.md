@@ -344,3 +344,29 @@ input and probe digests. No change to deadlines or acceptance markers.
 | assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | ea0edac9b94626c859b6ff7f1895f23156f170db7446691f99f094bdda857f6c |
 
 S10 accepted. Verified 6c095a20b, 89ab187bf, 0e5c1f336, 177e16a8c and 6db72cfcb on master.
+
+## S11 Direct device detection
+
+Independent Direct copies from S8 /NOGUIBOOT input c42f2b33, verified
+S10 preview. First trial exited after five minutes of unchanged device UI.
+Both FATs agree. SETUPERR.LOG empty. SETUPACT.LOG includes encinst exit 1,
+Lodctr exit 0. SETUPAPI.LOG shows device class entries dated 1601-01-01
+and an incomplete tail. This interrupted disk is diagnostic only.
+Allocated file chains grew from 1031 to 1698 MiB, including 585 EDB
+directory entries in WINNT/SECURITY. Check space and errors again
+after shutdown. Do not count GUI progress as proof of install health.
+
+Overlay samples in build/t8s11/probe and io show PIC and ongoing primary
+PIO writes. Decode CHS with 16 heads and 63 sectors per track, count zero
+as 256 sectors. Commands 7500–8999 requested 109035 sectors of writes.
+Cluster attribution from the other copy is indicative only. With an
+initial 2002-01-01 RTC diagnostic, frame 259 showed progress and 337
+Regional Settings. No diagnostic date entered production.
+
+In direct/build/shots the unchanged release went from welcome 38 to
+devices 40, first visible fill around 275, then Regional Settings 348.
+No key injection. Roughly 7.5 minutes before first fill. The original
+five minute visual cutoff was premature. No performance comparison.
+Continue in the live isolated Direct process. App Large 17/17 in 15.04 s,
+both links, firmware, deployment and receiver hashes verified, production
+unchanged since 6db72cfcb. Keep 0.1.0010. No desktop or T9 credit.
