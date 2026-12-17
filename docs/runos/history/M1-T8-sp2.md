@@ -395,3 +395,25 @@ A hypothesis only. Compare existing device deadlines on identical fresh
 copies, measure actual guest behavior and keep historical machines intact.
 
 S12 accepted as blocker evidence 1ffa60529 only. Installation remains open.
+
+## S13 IDE service timing experiment
+
+In build/t8s13 and repeat, diagnostic links change only the board HDC
+service next_sector_ticks from 0 to 100000 on the nanosecond time axis.
+Same S8 input, private Direct copies, no RTC override, no input. The
+service is shared by PIO reads and writes. Do not infer a precise
+interrupt arrival time or attribute the result to writes alone.
+
+First device frame to rendered regional page by capture timestamps:
+S11 direct 40 to 346 about 591 s, trials 37 to 179 and 38 to 178
+about 277 and 272 s. First visible progress within four capture intervals
+both times. These are functional observations, not throughput samples.
+Both trials ended with equal FAT copies, 1138.65625 MiB allocated, three
+EDB-prefixed entries including the checkpoint, SETUPERR.LOG empty and
+a successful MMDRV entry. S12 was measured later on the component page
+with 903 entries and only 1 MB free. Repeat past that page in production.
+Use existing RunOS board policy only. Measure shared read/write pacing
+cost at T closure. No guest changes, log deletion or Core special case.
+
+App Large 17/17 in 14.01 s, both links, S10 receiver seal, firmware,
+S5/S8 inputs and preview 0.1.0010 verified. Diagnostics stay private.
