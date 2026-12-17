@@ -460,3 +460,5 @@ filenames found outside the source. Check impact before qualification.
 HAL, kernel, ATAPI, PCIIDE, FASTFAT, VGA and i8042prt files exist. This
 does not establish loaded driver identity. BOOT.INI retains /NOGUIBOOT
 and a 30 s menu. No desktop, shutdown or independent Setup credit yet.
+
+S15 accepted 4a440bfe7. Continue on a copy after the first restart.
