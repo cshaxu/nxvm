@@ -53,6 +53,25 @@ if(TARGET runos)
     runos_integration(control ../src/machine/driver.c ../src/machine/heartbeat.c)
     target_link_libraries(runos-control-check PRIVATE emulator-machine)
 
+    find_program(runos_nasm nasm REQUIRED)
+    set(probe_dir "${CMAKE_CURRENT_SOURCE_DIR}/integration/firmware")
+    set(header "${CMAKE_CURRENT_BINARY_DIR}/memory_rom.h")
+    add_custom_command(OUTPUT "${header}"
+        COMMAND "${runos_nasm}" -f bin "${probe_dir}/memory.asm" -o memory.rom
+        COMMAND "${CMAKE_COMMAND}" "-DROM=memory.rom" "-DHEADER=${header}" -P "${probe_dir}/pack.cmake"
+        DEPENDS "${probe_dir}/memory.asm" "${probe_dir}/pack.cmake" VERBATIM)
+    add_executable(runos-memory-check integration/firmware/check.c integration/firmware/serial.c
+        ../src/board/pc.c ../src/board/video.c "${header}" $<TARGET_OBJECTS:runos-firmware>)
+    set_target_properties(runos-memory-check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/..")
+    target_include_directories(runos-memory-check PRIVATE ../src "${CMAKE_CURRENT_BINARY_DIR}")
+    target_compile_options(runos-memory-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
+        "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
+    x86_core_select_machine(runos-memory-check x86-core-whp)
+    target_link_libraries(runos-memory-check PRIVATE x86-core-machine-api x86-nxvm-board-base
+        x86-nxvm-chip-uart16550 bcrypt)
+    add_test(NAME runos.memory COMMAND runos-memory-check)
+    set_tests_properties(runos.memory PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
+
     add_executable(runos-monitor-check integration/product/monitor.c ../src/board/boot.c
         $<TARGET_OBJECTS:runos-object>)
     target_include_directories(runos-monitor-check PRIVATE ../src)
@@ -110,6 +129,6 @@ if(TARGET runos)
         # Keep root test-only link flags off the production binary.
         add_custom_target(runos-check-binaries DEPENDS runos runos-soft-check)
         add_dependencies(build-unit-tests runos-check-binaries)
-        add_dependencies(build-integration-tests runos runos-soft-check runos-probe-check runos-monitor-check)
+        add_dependencies(build-integration-tests runos runos-soft-check runos-probe-check runos-monitor-check runos-memory-check)
     endif()
 endif()

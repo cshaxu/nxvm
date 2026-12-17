@@ -99,7 +99,8 @@ lib_status runos_firmware_install(x86_core_machine *core)
     if (status == LIB_STATUS_OK)
         status = x86_core_machine_install_port_provider(core, 0x402u, 0x402u, &debug, bios);
     if (status == LIB_STATUS_OK)
-        status = runos_fwcfg_install(core, vga, sizeof(vga));
+        status = runos_fwcfg_add_file("vgaroms/isavga.bin", vga, sizeof(vga));
+    if (status == LIB_STATUS_OK) status = runos_fwcfg_install(core);
     return status;
 }
 

@@ -22,11 +22,11 @@ running into pause, **q** stops. Commands take Enter. Expect No bootable
 device with no disk attached. Clock speed does not measure instructions
 per second. The separate integration monitor retains T4 device counters.
 
-From the repository root on Windows x64 with MinGW GCC and Node.js for the interaction test, run
+From the repository root on Windows x64 with MinGW GCC, NASM and Node.js for the interaction test, run
 
 ```cmd
 cmake -S . -B build/.ninja/runos -G Ninja -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_BUILD_RUNOS=ON -DREPOSITORY_BUILD_WHP=ON -DREPOSITORY_BUILD_NXVM=OFF -DREPOSITORY_BUILD_MYNES=OFF -DREPOSITORY_BUILD_MYRAIDENII=OFF
-cmake --build build/.ninja/runos --target runos runos-soft-check runos-cleanup-check runos-service-check runos-control-check runos-probe-check runos-resources-check runos-monitor-check
+cmake --build build/.ninja/runos --target runos runos-soft-check runos-cleanup-check runos-service-check runos-control-check runos-probe-check runos-resources-check runos-monitor-check runos-memory-check
 ctest --test-dir build/.ninja/runos -R runos --no-tests=error --output-on-failure
 ```
 
