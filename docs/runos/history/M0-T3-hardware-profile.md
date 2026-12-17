@@ -32,7 +32,7 @@ P57 unchanged. Resource conflict checks remain for S2.
 
 ## S2 profile v1
 
-[Resources](../../../app-runos/src/board/resources.h) owns reservations.
+[Resources](../../../app-runos/src/board/resources_interface.h) owns reservations.
 Use the public AT leaves selected by RUNOS_AT_DEVICES. Do not bind FDC
 IRQ6/DMA2 from the combined table or primary ATA until M1. Keep DMA4 and
 IRQ2 for cascade. DMA page ports are sparse. POST 80 and A20 92 stay

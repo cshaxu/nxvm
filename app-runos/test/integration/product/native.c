@@ -139,6 +139,36 @@ static BOOL CALLBACK find_guest(HWND window, LPARAM pid)
     return TRUE;
 }
 
+/* Look above the underline. A moving cursor alone cannot satisfy this. */
+static BOOL painted_letter(HDC dc, RECT area, int column, int row)
+{
+    for (int y = 3; y < 13; ++y)
+        for (int x = 0; x < 8; ++x) {
+            const COLORREF dot = GetPixel(dc, (column * 9 + x) * area.right / 720,
+                (row * 16 + y) * area.bottom / 400);
+            if (dot != CLR_INVALID && dot != RGB(0, 0, 0)) return TRUE;
+        }
+    return FALSE;
+}
+
+static DWORD window_ver(HDC dc, RECT area, COORD start)
+{
+    static const WORD scans[] = {0x2f, 0x12, 0x13};
+    for (int i = 0; i < 3; ++i) {
+        const LPARAM key = 1 | ((LPARAM)scans[i] << 16);
+        const WPARAM letter = (WPARAM)"VER"[i];
+        if (!PostMessageW(guest_window, WM_KEYDOWN, letter, key) ||
+            !PostMessageW(guest_window, WM_KEYUP, letter, key | 0xc0000000u))
+            return GetLastError();
+        const ULONGLONG until = GetTickCount64() + 2000u;
+        while (!painted_letter(dc, area, start.X + i, start.Y)) {
+            if (GetTickCount64() >= until) return ERROR_TIMEOUT;
+            Sleep(20u);
+        }
+    }
+    return ERROR_SUCCESS;
+}
+
 static DWORD switch_view(HANDLE input, HANDLE process)
 {
     const COORD prompt_end = cursor;
@@ -175,17 +205,20 @@ static DWORD switch_view(HANDLE input, HANDLE process)
         if (pixel != CLR_INVALID && pixel != RGB(0, 0, 0)) break;
         Sleep(25u);
     } while (GetTickCount64() < deadline);
+    error = window_ver(dc, area, prompt_end);
     ReleaseDC(guest_window, dc);
+    if (error) return error;
     lib_c_printf("Prompt pixels %d\n", lit);
     if (!lit || pixel == CLR_INVALID || pixel == RGB(0, 0, 0)) return ERROR_INVALID_DATA;
     lib_c_printf("Window active\n%s", screen);
     error = tap(input, 'M', 0x32, 0, chord);
     if (!error) error = tap(input, 'F', 0x21, 0, chord);
-    const char *prompt[] = {"C>", NULL};
+    const char *prompt[] = {"C>ver", NULL};
     if (!error) error = expect(process, prompt);
     if (error) return error;
     const char *first = lib_text_find_substring(screen, "C>");
-    if (lib_text_find_substring(first + 2, "C>")) return ERROR_INVALID_DATA;
+    if (first != screen + prompt_end.Y * (columns + 1) || first[5] != ' ' ||
+        cursor.X != prompt_end.X + 3 || cursor.Y != prompt_end.Y) return ERROR_INVALID_DATA;
     lib_c_printf("Console restored\n%s", screen);
     return ERROR_SUCCESS;
 }
@@ -218,6 +251,8 @@ static DWORD interact(HANDLE input, HANDLE process)
     lib_c_printf("Native guest after cls\n%s", screen);
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
     error = switch_view(input, process);
+    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (!error) error = expect(process, response);
     if (!error) error = tap(input, 'D', 0x20, 0, chord);
     if (!error) error = expect(process, prompts[0]);
     if (!error) lib_c_printf("Native guest after CAD\n%s", screen);

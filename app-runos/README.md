@@ -69,7 +69,7 @@ For T2 qualification only, run build/.ninja/runos/app-runos/test/runos-control-c
 Stage a preview beside firmware and a disposable DOS 5.00 VHD selected in
 its private INI. Run runos-native-check.exe with the absolute preview path.
 It reads the Windows console after ver, scrolling and cls, checks Window
-pixels and the restored prompt, requests a DOS reboot via Ctrl+Alt+D,
+pixels, types ver in Window, verifies each painted letter and the restored Console line, executes the command, requests a DOS reboot via Ctrl+Alt+D,
 pauses and exits.
  From a scratch build
 directory run Node on test/integration/storage/dos.cjs with the absolute
