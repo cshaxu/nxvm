@@ -1,7 +1,25 @@
 # RunOS status
 
-M1 T9 open. No active packet between S1 and S2.
-[Manual preview](../../../assets/runos/runos.exe) · [T9 transfer](../history/M1-T9-execution.md#transfer).
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation runos M1 T9 S2 P1 after 504ef8f8d. |
+| Admission And Approval | Owner explicitly admits T9 and prioritizes performance. Prior approval covers non-frozen Shared under separate attribution. |
+| Objective | Identify the scheduling edges and trapped operands responsible for S1. Bound conversion work. |
+| Non-goals | No guest changes, new hardware, replacement drivers, parallel backend or relaxation of timing and input checks. |
+| Reference Baseline | [T8 S20 and S21](../history/M1-T8-sp2.md#s20-guest-restart), 0.1.0012, S19 cc0036107c38 and SoftPC 0ff23afa. |
+| Candidate Proposal | [WHP execution and scheduling](../history/M1-T9-execution.md). |
+| Files And ABI Surface | Local diagnostic link and execution evidence, no ABI change. |
+| Applicable Rules | RunOS reading set, shared architecture, coding, documentation, source policy and execution rules. |
+| Verification | Serial isolated WHP x64 Overlay trial, release control, App Large both links, preview and image hashes, frozen trees, governance and remote Git. |
+| Expected Markers | Account for PIT channels, VGA operands, emulation and settle time through logon. |
+| Asset Needs | Main owns build/t9s2, 24 GiB, 10 minutes per guest, 2 hours per build lane, stop after 5 minutes without activity. Independent private copies only. |
+| Reporting Requirements | Brief each S, report milestones and publish a manual preview at each exit. Seven gates at T closure. |
+| Stop Conditions | Unexplained time loss, missed IRQs, unbounded stop, changed base, frozen drift or unstable evidence blocks optimization. |
+| Exit Criteria | Account for PIT channels, VGA operands, emulation and settle time through logon. Verify preview and retain failed observations. |
+| Original Owner Request | Continue through T9, fix demonstrated costs and plan hardware upgrades. |
+| Similar-Issue Sweep | Compare boot, preparation, logon idle and shutdown. Check timer, device, input and display work before moving ownership. |
 
 | Task | Accepted result |
 | --- | --- |
