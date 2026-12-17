@@ -67,7 +67,7 @@ static lib_status send_input(emulator_machine *host, lib_i32 command)
         return emulator_machine_enqueue_input(host, &motion);
     }
     kvm_input_event key = {
-        .type = KVM_EVENT_KEY, .data.key = {.scan_code = 0x1eu, .pressed = LIB_TRUE}
+        .type = KVM_EVENT_KEY, .data.key = {.key = command == '\n' ? BASE_KEY_ENTER : 'a', .pressed = LIB_TRUE}
     };
     lib_status status = emulator_machine_enqueue_input(host, &key);
     if (status != LIB_STATUS_OK) return status;
@@ -89,10 +89,10 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
         if (status != LIB_STATUS_OK || target == EMULATOR_MACHINE_STOPPED) return status;
 
         lib_i32 command = read_command();
-        while (command == 'a' || command == 'm') {
+        while (command == '\n' || command == 'a' || command == 'm') {
             status = send_input(host, command);
             if (status != LIB_STATUS_OK) return status;
-            lib_c_printf("Queued %s\n", command == 'a' ? "A key" : "mouse motion");
+            lib_c_printf("Queued %s\n", command == 'm' ? "mouse motion" : "key");
             lib_c_fflush(lib_c_stdout);
             command = read_command();
         }
@@ -136,7 +136,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board)
     emulator_machine *host;
     status = emulator_machine_create(&host, &driver);
     if (status == LIB_STATUS_OK) {
-        lib_c_printf("Commands (press Enter): a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
+        lib_c_printf("Commands (press Enter): blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
         status = interact(host, &engine);
         const lib_status joined = emulator_machine_destroy(host);
         if (joined != LIB_STATUS_OK) {

@@ -13,8 +13,8 @@
 | Owner | Requirement and fixture | Evidence required | Gap |
 | --- | --- | --- | --- |
 | S1 storage | Generated fixed and damaged images, conflicting opens | First/last/past, size overflow, footer, exclusive lease, close, launch and config | S1 below |
-| S2 Board | Disposable image and ATA task file | CHS, CMOS, LBA28, IDENTIFY, IRQ, BIOS size, reset mid-transfer | S2 below. Between sectors in S3 |
-| S3 machine | Local DOS clone, guest commands and failure injection | Original MBR, prompt, errors, flush and reset while leased | Pending |
+| S2 Board | Disposable image and ATA task file | CHS, CMOS, LBA28, IDENTIFY, IRQ, BIOS size, reset mid-transfer | S2 below. Between sectors passed S3 |
+| S3 machine | Local DOS clone, guest commands and failure injection | Original MBR, prompt, errors, flush and reset while leased | S3 below |
 | S4 product | Same disposable boot clone and offline Windows mount | Marker across reboot and relaunch, bounds and intact footer, timing and quality | Pending |
 
 ## S1 — Lease and payload
@@ -49,3 +49,19 @@ reported 100800 sectors, CMOS and hardware CHS 100/16/63. INT 13h AH=08
 reserves the last cylinder (maximum index 98). IRQ14 arrived on a two-sector
 read. SRST after one word restored DRDY and signature. Full image unchanged.
 No synthetic seek wait, no PCI bus master or DMA speed claim.
+
+## S3 — Original DOS boot
+
+0.1.0006 x64 WHP SHA-256 92593f432058c893942f81b4922a9c79d0ffbb84aa9858d90f473aa502e72a7e.
+App Large Release 17/17, P57 clean, stripped imports unchanged. Deployed
+diskless POST and diagnostic MBR passed. The guest observed ERR and ABRT,
+IRQ14, then reset both mid-block and after one complete sector with the next
+DRQ pending. GNU MinGW test-only injection verified write, flush and close
+errors, consumed lease and successful reopen. Independent review passed.
+
+Local owner MS-DOS 5.00 raw HDD SHA-256
+61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1.
+Appended a fixed footer to a new copy. Shipped a template, kept private
+selection and disk out of Git. Deployed preview reported Booting from Hard
+Disk, accepted Enter twice via KVM, printed version 5.00 and C>. Quit
+released the clone. All bytes, including original MBR and footer, matched.

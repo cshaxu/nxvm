@@ -14,12 +14,16 @@ The helper stages verified, unchanged [Debian SeaBIOS](https://packages.debian.o
 files beside the preview and default build. Never commit or substitute ROMs.
 See [firmware provenance](../docs/runos/history/M0-T5-firmware-and-vga.md).
 
-In adjacent runos.ini leave [media] fixed_disk0= empty for diskless startup,
+Copy runos.example.ini to adjacent runos.ini if needed. In runos.ini leave [media] fixed_disk0= empty for diskless startup,
 or supply the unquoted UTF-8 path of a detached, disposable writable fixed VHD
 (relative to runos.exe or absolute). Only this setting is supported. Primary IDE PIO exposes
 all payload sectors to the guest for **direct writes**. Never select an original
 image. Use a disposable copy. Verify the reported sector count and wait for
 Booting from Hard Disk. Quit before mounting the disk in Windows.
+
+On the local DOS 5.00 preview press Enter at each of the date and time
+prompts. Wait for C>. A blank line sends Enter to the guest. The DOS
+image and private INI stay local. A clean checkout defaults to diskless.
 
 With no disk wait for the [VGA] No bootable device line. Type **a** and press Enter
 to send a key. Type **p** to pause and inspect the BIOS keyboard buffer

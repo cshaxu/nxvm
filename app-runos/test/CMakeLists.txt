@@ -123,6 +123,9 @@ if(TARGET runos)
     runos_check(rom runos-probe-check --check-rom 0 rom)
 
     if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_compile_definitions(runos-vhd-check PRIVATE RUNOS_STORAGE_FAULTS=1)
+        target_link_options(runos-vhd-check PRIVATE
+            LINKER:--wrap=fwrite LINKER:--wrap=fflush LINKER:--wrap=fclose)
         add_executable(runos-cleanup-check integration/machine/cleanup.c
             integration/product/probe.c ../src/machine/probe.c)
         target_include_directories(runos-cleanup-check PRIVATE ../src)

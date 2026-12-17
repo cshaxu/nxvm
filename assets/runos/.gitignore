@@ -1,3 +1,4 @@
 /bios.bin
 /vgabios-isavga.bin
 /*.vhd
+/runos.ini

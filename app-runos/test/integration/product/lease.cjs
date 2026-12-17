@@ -62,7 +62,7 @@ async function exercise() {
                 break
             }
         }
-        assert.deepEqual(observed, ['LEASE', 'EDD', 'CHS', 'CMOS', 'ID', 'IRQ', 'RESET', 'PASS'])
+        assert.deepEqual(observed, ['LEASE', 'EDD', 'CHS', 'CMOS', 'ID', 'ABRT', 'IRQ', 'NEXT', 'RESET', 'PASS'])
         assert.equal((await exit)[0], 0)
         assert.ok(fs.readFileSync(disk).equals(image))
     } finally {
