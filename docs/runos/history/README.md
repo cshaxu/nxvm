@@ -29,3 +29,9 @@ seven individual self-audit findings at every S exit.
 [M0 T4](M0-T4-pc-board.md) — Diskless AT timer, DMA, keyboard and mouse verified. Firmware qualification next.
 
 [M0 T5](M0-T5-firmware-and-vga.md) — M0 complete. WHP cold and reset POST, VGA text, keyboard, memory and shutdown accepted.
+
+Td S9 after M0 consolidated eight former DOS and Windows candidates into
+four pairs. Each M1 proposal references both original contracts. M2 and M3
+remain roadmap-only. Checked the firmware handoff, pre-NT comparison,
+distinct Windows installation paths and deferred host devices. The
+documentation scope does not change or requalify the T5 executable.

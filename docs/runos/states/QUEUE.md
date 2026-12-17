@@ -13,8 +13,7 @@ once to the cumulative result, including performance.
 
 [Execution and lifecycle](../history/M0-T2-lifecycle.md) closed as T2.
 
-Each remaining M0 candidate has its own proposal for independent
-admission and archival. Follow the accepted exits in this order.
+All five M0 exits are recorded in task history.
 
 [Hardware profile](../history/M0-T3-hardware-profile.md) closed as T3.
 [PC Board](../history/M0-T4-pc-board.md) closed as T4.
@@ -24,7 +23,7 @@ admission and archival. Follow the accepted exits in this order.
 
 The synthetic Machine enables lifecycle probes. Control and time behavior
 plus the reviewed resource table constrain Board integration. Board traces
-and qualified ROMs meet at the first firmware boot. M1 waits for repeatable
+and qualified ROMs meet at the first firmware boot. T5 verified repeatable
 diskless POST, keyboard input, reset and clean shutdown.
 
 Keep one active RunOS S. The parallel work named in each proposal is
@@ -33,13 +32,11 @@ or checks when inputs are stable and writes, build outputs and fixtures
 are disjoint. Otherwise serialize. Integrate once before final verification.
 Keep performance samples exclusive. Future candidates remain queued.
 
-## M1 and M2
+## M1 — DOS and Windows 2000
 
-6. [Fixed VHD](../proposals/shared-reuse.md#fixed-vhd) — M1. Bound the writable disk.
-7. [IDE and DOS](../proposals/shared-reuse.md#ide-and-dos) — M1. Boot and persist through ATA PIO.
-8. [Display and input](../proposals/shared-reuse.md#display-and-input) — M1. Verify presentation and controls.
-9. [Machine performance](../proposals/shared-reuse.md#machine-performance) — M1. Qualify the complete DOS machine.
-10. [Windows boot](../proposals/shared-reuse.md#windows-boot) — M2. Trace Windows 2000 driver takeover.
-11. [Windows desktop](../proposals/shared-reuse.md#windows-desktop) — M2. Reach a responsive Windows 2000 desktop.
-12. [Windows Setup](../proposals/shared-reuse.md#windows-setup) — M2. Install inside a single VHD.
-13. [Windows qualification](../proposals/shared-reuse.md#windows-qualification) — M2. Qualify repeatability and sustained use.
+Each row is one candidate T. Brief each S before work and [publish a manual preview](../README.md#preview-delivery) at each S exit. Plan S from evidence. Keep qualification inside the owning T.
+
+6. M1 — [Writable DOS boot](../proposals/m1-dos-boot.md). Guest writes persist within the payload. Verify exclusive ownership, release and intact footer.
+7. M1 — [Interactive DOS machine](../proposals/m1-dos-interaction.md). Match input and frames across transitions. Publish the complete pre-NT DOS performance matrix and persistence results.
+8. M1 — [Preinstalled Windows 2000 desktop](../proposals/m1-preinstalled.md). Repeat the interactive desktop with stable hardware identity and intact disk bounds. Record the exact HAL and drivers.
+9. M1 — [Single-disk Windows 2000 installation](../proposals/m1-install.md). Publish separate preinstalled and installed results with measured limits and repeatability.

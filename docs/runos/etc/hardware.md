@@ -39,7 +39,7 @@ the VGA ROM and supplies tables. Pin a revision before implementation.
 | --- | --- |
 | NT 3.1 and 3.5 | [Prior VirtualBox observations](https://www.os2museum.com/wp/installing-windows-nt-3-x-in-virtualbox/) suggest Setup CPU-family checks. Try a small disk and 32 MiB first. NT 3.1 lacks an in-box ATAPI CD driver. A preinstalled VHD avoids a CD requirement. |
 | NT 3.51 and 4.0 | Verify legacy IDE, CHS translation, accessible boot partition and HAL selection with the exact service pack. |
-| Windows 2000 SP4 x86 | First NT acceptance target. Start with a prepared single-processor legacy IDE disk. M2 tests in-guest Setup on a separate disposable single-VHD fixture. Record source layout, boot environment and reboot continuity. |
+| Windows 2000 SP4 x86 | First NT acceptance target. Start with a prepared single-processor legacy IDE disk. M1 tests in-guest Setup on a separate disposable single-VHD fixture. Record source layout, boot environment and reboot continuity. |
 | XP and Server 2003 | Validate PCI IDE takeover, DMA negotiation, shutdown and timer behavior. |
 | Vista through Windows 7 and corresponding Server releases | Verify [ACPI firmware requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/acpi-bios), APIC topology and boot drivers. Qualify x64 separately, including CPU features and paging. |
 

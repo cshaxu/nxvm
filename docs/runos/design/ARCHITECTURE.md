@@ -88,7 +88,7 @@ shipped profile. Recheck IDE discovery if PCI enumeration changes.
 
 Keep the legacy VGA and optional linear paths separate from the first
 display contract. Use the same Emulator exchange for both. M1 measures
-feasibility. M4 requires a driver, a production dirty handoff, verified
+feasibility. M2 requires a driver, a production dirty handoff, verified
 mode transitions and coherent DMA and host writes before enabling LFB.
 
 ## One evolving hardware profile
@@ -127,13 +127,13 @@ A stream flush alone does not establish power-loss durability.
 
 ## Guest installation and host devices
 
-For M2 use a disposable bootable VHD with locally staged Setup files.
+For M1 use a disposable bootable VHD with locally staged Setup files.
 Keep the source readable through formatting and reboots. Launch Setup
 only inside the guest. Validate the layout on original media before
 documenting it as supported. Never infer installation from booting
 a prepared system or ask the host to mount an active guest disk.
 
-In M6 discover host optical and floppy devices only when available. No
+In M3 discover host optical and floppy devices only when available. No
 fixed secondary-master assignment or bundled ISO mounter. A mounted optical
 drive still requires sector reads, ATAPI and firmware boot support. Keep a
 stable guest topology on media changes. For host directories and volume

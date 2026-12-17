@@ -100,7 +100,8 @@ idle occupancy and median, p95 and maximum response. Compare identical
 guest work serially, alternate order after warmup and retain failures.
 Report absent LFB support explicitly. VGA remains required.
 
-In M2 repeat against each Windows installation and its own baseline.
+In M1 repeat against each Windows 2000 installation and its own baseline.
+Apply the same controls per guest profile in M2 and to packaged builds in M3.
 Separate driver takeover, sustained workload, application response,
 clock drift, persistence and shutdown. An unexplained regression or
 inconclusive comparison cannot establish acceptance.

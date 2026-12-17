@@ -98,8 +98,8 @@ repeat count and limits before running application, sustained-load, idle and
 restart trials.
 
 Require matched application results, responsive input, bounded shutdown,
-correct guest time and durable writes. Preserve failures and reconcile the M1
-controls before closing M2.
+correct guest time and durable writes. Preserve failures and reconcile the pre-NT DOS
+controls before closing M1.
 
 ## Consumer regression matrix
 
