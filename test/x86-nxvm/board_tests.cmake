@@ -284,6 +284,14 @@ foreach(board_case IN ITEMS
     list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${board_target})
 endforeach()
 
+add_library(x86-nxvm-board-instruction-fixture OBJECT board-base/support/instruction_fixture.c)
+target_link_libraries(x86-nxvm-board-instruction-fixture PRIVATE x86-nxvm-board-base x86-core-machine)
+foreach(instruction IN ITEMS cli-sti enter-leave gpr-mov gpr-push-pop hlt imul-immediate
+        iret legacy-sreg-stack les-lds-board les-lds lss-lfs-lgs moffs prefix-attributes
+        push-immediate pusha-popa pushf-popf-board software-int sreg-mov xchg)
+    target_link_libraries(x86-nxvm-board-${instruction}-smoke PRIVATE x86-nxvm-board-instruction-fixture)
+endforeach()
+
 foreach(pic_case IN ITEMS irq-lifecycle command-priority ocw3 lifecycle)
     string(REPLACE "-" "_" pic_file "${pic_case}")
     set(pic_target "x86-nxvm-board-pic-${pic_case}-smoke")
@@ -461,7 +469,7 @@ shared_register_test(x86-nxvm board-base/composition/machine_fpu_escape x86-nxvm
 shared_register_test(x86-nxvm board-base/composition/machine_protected_privilege_board x86-nxvm-board-base x86-core-machine)
 shared_register_test(x86-nxvm board-base/composition/machine_task_switch32_paging x86-nxvm-board-base x86-core-machine)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS ${SHARED_X86_NXVM_TEST_TARGETS})
-foreach(target IN LISTS X86_NXVM_BOARD_TEST_TARGETS)
+foreach(target IN LISTS X86_NXVM_BOARD_TEST_TARGETS ITEMS x86-nxvm-board-instruction-fixture)
     if(MSVC)
         target_compile_options(${target} PRIVATE /UNDEBUG)
     else()

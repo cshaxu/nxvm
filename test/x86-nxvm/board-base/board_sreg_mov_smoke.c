@@ -4,33 +4,9 @@
 #include "x86-nxvm/board-base/machine_board_interface.h"
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
-typedef struct sreg_mov_machine { x86_core_machine *machine;
-    x86_nxvm_board_state *board; } sreg_mov_machine;
+#include "support/instruction_fixture.h"
 
-static lib_i32 sreg_mov_prepare(sreg_mov_machine *state,
-    x86_core_cpu_profile profile)
-{
-    const x86_nxvm_board_config config = {
-        .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = profile,
-        .fpu_profile = X86_FPU_PROFILE_NONE
-    };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
-    };
-
-    lib_memory_set(state, 0, sizeof(*state));
-    return x86_nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
-}
-
-static lib_i32 sreg_mov_patch(sreg_mov_machine *state,
+static lib_i32 sreg_mov_patch(test_board_instruction *state,
     x86_core_cpu_debug_register register_id, lib_u32 value)
 {
     x86_core_cpu_debug_register_patch patch = {0};
@@ -39,7 +15,7 @@ static lib_i32 sreg_mov_patch(sreg_mov_machine *state,
     return x86_core_machine_debug_patch_registers(state->machine, &patch) == LIB_STATUS_OK;
 }
 
-static lib_i32 sreg_mov_capture(sreg_mov_machine *state,
+static lib_i32 sreg_mov_capture(test_board_instruction *state,
     x86_core_cpu_debug_cpu_snapshot *snapshot)
 {
     return x86_core_machine_debug_capture_cpu_snapshot(state->machine,
@@ -58,7 +34,7 @@ static const x86_core_cpu_debug_segment_snapshot *sreg_mov_sreg(
     }
 }
 
-static lib_i32 sreg_mov_boot_protected(sreg_mov_machine *state)
+static lib_i32 sreg_mov_boot_protected(test_board_instruction *state)
 {
     static const lib_u8 pointer[] = {0x3fu, 0, 0, 0x03u, 0, 0};
     static const lib_u8 gdt[] = {
@@ -91,7 +67,7 @@ static lib_i32 sreg_mov_boot_protected(sreg_mov_machine *state)
         result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 9u;
 }
 
-static lib_i32 sreg_mov_expect_fault(sreg_mov_machine *state,
+static lib_i32 sreg_mov_expect_fault(test_board_instruction *state,
     const lib_u8 *code, lib_size size)
 {
     x86_core_cpu_debug_cpu_snapshot before = {0};
@@ -123,10 +99,10 @@ static lib_i32 sreg_mov_test_protected_faults(void)
     lib_u8 form;
 
     for (form = 0u; form != 6u; ++form) {
-        sreg_mov_machine state;
+        test_board_instruction state;
         lib_u16 image = 0xbe5au;
         x86_core_machine_run_result result;
-        lib_i32 passed = sreg_mov_prepare(&state, X86_CORE_CPU_PROFILE_80386) &&
+        lib_i32 passed = test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state) &&
             sreg_mov_boot_protected(&state);
         if (passed && form < 4u) {
             const lib_u8 code[] = {0x8eu, form == 0u ? 0xd0u : 0xd8u};
@@ -170,7 +146,7 @@ static lib_i32 sreg_mov_test_irq_shadow(void)
     lib_u8 form;
 
     for (form = 0u; form != sizeof(modrms); ++form) {
-        sreg_mov_machine state;
+        test_board_instruction state;
         x86_nxvm_board_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot after = {0};
@@ -180,7 +156,7 @@ static lib_i32 sreg_mov_test_irq_shadow(void)
         lib_u8 code[] = {0x8eu, modrms[form], 0x90u};
         lib_u16 expected_ip = form == 0u ? 3u : 2u;
         lib_u8 target = form == 0u ? 2u : form == 1u ? 3u : 4u;
-        lib_i32 failed = !sreg_mov_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
         if (!failed) {
             failed |= x86_core_machine_memory_write(state.machine,

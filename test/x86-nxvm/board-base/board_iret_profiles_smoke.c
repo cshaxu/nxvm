@@ -6,23 +6,9 @@
 
 #define main cli_sti_main
 #include "machine_cli_sti_interrupt_smoke.c"
-#undef main
+#include "support/instruction_fixture.h"
 
-static lib_i32 iret_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->cs, &after->cs,
-            sizeof(before->cs)) == 0 &&
-        lib_memory_compare(&before->es, &after->es,
-            sizeof(before->es)) == 0 &&
-        lib_memory_compare(&before->ss, &after->ss,
-            sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-            sizeof(before->ds)) == 0 &&
-        lib_memory_compare(&before->fs, &after->fs,
-            sizeof(before->fs)) == 0 &&
-        lib_memory_compare(&before->gs, &after->gs,
-            sizeof(before->gs)) == 0;
-}
+#undef main
 
 static void iret_seed(cli_sti_machine *state, lib_u32 flags)
 {
@@ -141,7 +127,7 @@ static lib_i32 iret_real_case(x86_core_cpu_profile profile,
         failed |= after.ebp != before.ebp;
         failed |= after.esi != before.esi;
         failed |= after.edi != before.edi;
-        failed |= !iret_sregs_same(&before, &after);
+        failed |= !test_board_instruction_segments_same(&before, &after);
         failed |= x86_core_machine_memory_read(state.machine, 0x18000u,
             (void *)unselected_after,
             sizeof(unselected_after)) != LIB_STATUS_OK;

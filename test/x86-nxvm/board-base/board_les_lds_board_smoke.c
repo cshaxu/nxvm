@@ -5,30 +5,9 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-typedef struct les_lds_machine { x86_core_machine *machine;
-    x86_nxvm_board_state *board; } les_lds_machine;
+#include "support/instruction_fixture.h"
 
-static lib_i32 les_lds_prepare(x86_core_cpu_profile profile, les_lds_machine *state)
-{
-    const x86_nxvm_board_config config = {
-        .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
-    };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
-    };
-    lib_memory_set(state, 0, sizeof(*state));
-    return x86_nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
-}
-
-static lib_i32 les_lds_seed(les_lds_machine *state)
+static lib_i32 les_lds_seed(test_board_instruction *state)
 {
     return x86_core_machine_debug_patch_registers(state->machine,
                 &(x86_core_cpu_debug_register_patch){
@@ -76,14 +55,14 @@ static lib_i32 les_lds_irq_gprs_same_except_eax(const x86_core_cpu_debug_cpu_sna
         after->edi == before->edi;
 }
 
-static lib_i32 les_lds_read(les_lds_machine *state, lib_u32 physical,
+static lib_i32 les_lds_read(test_board_instruction *state, lib_u32 physical,
     void *data, lib_u8 bytes)
 {
     return x86_core_machine_memory_inspect(state->machine,
         physical, (void *)data, bytes) == LIB_STATUS_OK;
 }
 
-static lib_i32 les_lds_boot_protected(les_lds_machine *state)
+static lib_i32 les_lds_boot_protected(test_board_instruction *state)
 {
     static const lib_u8 pointer[] = {0x3fu,0u,0u,0x03u,0u,0u};
     static const lib_u8 gdt[] = {
@@ -108,7 +87,7 @@ static lib_i32 les_lds_boot_protected(les_lds_machine *state)
 
 static lib_i32 les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
 {
-    les_lds_machine state;
+    test_board_instruction state;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     x86_core_machine_run_result result;
@@ -116,7 +95,7 @@ static lib_i32 les_lds_protected_case(lib_u8 opcode, lib_u16 selector)
     lib_u8 source[4] = {0x44u,0x33u,0,0};
     lib_u8 observed[4] = {0};
     lib_u8 program[4] = {opcode,0x06u,0x10u,0u};
-    lib_i32 failed = !les_lds_prepare(X86_CORE_CPU_PROFILE_80386,
+    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
         &state);
 
     pointer[2] = (lib_u8)selector;
@@ -183,12 +162,12 @@ static lib_i32 les_lds_test_limit(void)
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        les_lds_machine state;
+        test_board_instruction state;
         x86_core_cpu_debug_cpu_snapshot before;
         x86_core_cpu_debug_cpu_snapshot after;
         x86_core_machine_run_result result;
         lib_u8 code[] = {opcodes[opcode],0x06u,0x10u,0u};
-        lib_i32 failed = !les_lds_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)
@@ -236,7 +215,7 @@ static lib_i32 les_lds_test_irq(void)
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        les_lds_machine state;
+        test_board_instruction state;
         x86_nxvm_board_pic_irq_source *irq = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
@@ -245,7 +224,7 @@ static lib_i32 les_lds_test_irq(void)
         lib_u16 segment = 0u;
         lib_u16 frame_ip = 0u;
         lib_u8 code[] = {opcodes[opcode],0x06u,0,0x10u,0x90u};
-        lib_i32 failed = !les_lds_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed) {

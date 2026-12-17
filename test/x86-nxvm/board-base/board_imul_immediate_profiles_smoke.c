@@ -6,6 +6,8 @@
 #include "pic_fixture.h"
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
+#include "support/instruction_fixture.h"
+
 static void imul_seed_patch(x86_core_cpu_debug_register_patch *patch)
 {
     patch->mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
@@ -27,23 +29,6 @@ static void imul_seed_patch(x86_core_cpu_debug_register_patch *patch)
     patch->values[X86_CORE_CPU_DEBUG_EDI] = 0xf6f60000u;
     patch->values[X86_CORE_CPU_DEBUG_EFLAGS] =
         X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_DF | X86_CORE_CPU_DEBUG_EFLAGS_CF;
-}
-
-static lib_i32 imul_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before,
-    const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->es, &after->es,
-            sizeof(before->es)) == 0 &&
-        lib_memory_compare(&before->cs, &after->cs,
-            sizeof(before->cs)) == 0 &&
-        lib_memory_compare(&before->ss, &after->ss,
-            sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-            sizeof(before->ds)) == 0 &&
-        lib_memory_compare(&before->fs, &after->fs,
-            sizeof(before->fs)) == 0 &&
-        lib_memory_compare(&before->gs, &after->gs,
-            sizeof(before->gs)) == 0;
 }
 
 static lib_i32 imul_nonparticipants_same(
@@ -84,7 +69,7 @@ static lib_i32 imul_protected_source_limits(void)
             after.eax != before.eax ||
             !imul_nonparticipants_same(&before, &after) ||
             after.eflags != before.eflags ||
-            !imul_sregs_same(&before, &after);
+            !test_board_instruction_segments_same(&before, &after);
     }
     x86_core_machine_destroy(machine);
     return !failed;
@@ -169,7 +154,7 @@ static lib_i32 imul_irq_no_shadow(void)
                 after.ecx != before.ecx || after.edx != before.edx ||
                 after.ebx != before.ebx || after.ebp != before.ebp ||
                 after.esi != before.esi || after.edi != before.edi ||
-                !imul_sregs_same(&before, &after) ||
+                !test_board_instruction_segments_same(&before, &after) ||
                 frame_ip != instruction_bytes ||
                 (frame_flags & ~(X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_OF |
                     X86_CORE_CPU_DEBUG_EFLAGS_SF | X86_CORE_CPU_DEBUG_EFLAGS_ZF | X86_CORE_CPU_DEBUG_EFLAGS_AF |

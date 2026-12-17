@@ -5,33 +5,9 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-typedef struct enter_leave_machine
-{
-    x86_core_machine *machine;
-    x86_nxvm_board_state *board;
-} enter_leave_machine;
+#include "support/instruction_fixture.h"
 
-static lib_i32 enter_leave_prepare(x86_core_cpu_profile profile, enter_leave_machine *state)
-{
-    const x86_nxvm_board_config config = {
-        .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
-    };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
-    };
-    lib_memory_set(state, 0, sizeof(*state));
-    return x86_nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
-}
-
-static lib_status enter_leave_seed(enter_leave_machine *state, lib_u32 esp, lib_u32 ebp)
+static lib_status enter_leave_seed(test_board_instruction *state, lib_u32 esp, lib_u32 ebp)
 {
     const x86_core_cpu_debug_register_patch registers = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
@@ -55,7 +31,7 @@ static lib_status enter_leave_seed(enter_leave_machine *state, lib_u32 esp, lib_
     return x86_core_machine_debug_patch_registers(state->machine, &registers);
 }
 
-static lib_i32 enter_leave_boot_protected(enter_leave_machine *state, lib_u16 limit, lib_bool expdown)
+static lib_i32 enter_leave_boot_protected(test_board_instruction *state, lib_u16 limit, lib_bool expdown)
 {
     static const lib_u8 pointer[] = {0x1fu, 0u, 0u, 0x03u, 0u, 0u};
     lib_u8 gdt[] = {
@@ -99,18 +75,6 @@ static lib_i32 enter_leave_boot_protected(enter_leave_machine *state, lib_u16 li
         x86_core_machine_debug_patch_registers(state->machine, &segment) == LIB_STATUS_OK;
 }
 
-static lib_i32 enter_leave_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->es, &after->es,
-        sizeof(before->es)) == 0 && lib_memory_compare(&before->cs,
-        &after->cs, sizeof(before->cs)) == 0 && lib_memory_compare(
-        &before->ss, &after->ss, sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-        sizeof(before->ds)) == 0 && lib_memory_compare(&before->fs,
-        &after->fs, sizeof(before->fs)) == 0 && lib_memory_compare(
-        &before->gs, &after->gs, sizeof(before->gs)) == 0;
-}
-
 static lib_i32 enter_leave_cpu_same(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
 {
     return before->eax == after->eax &&
@@ -123,10 +87,10 @@ static lib_i32 enter_leave_cpu_same(const x86_core_cpu_debug_cpu_snapshot *befor
         before->edi == after->edi &&
         before->eip == after->eip &&
         before->eflags == after->eflags &&
-        enter_leave_sregs_same(before, after);
+        test_board_instruction_segments_same(before, after);
 }
 
-static lib_i32 enter_leave_read(enter_leave_machine *state, lib_u32 address,
+static lib_i32 enter_leave_read(test_board_instruction *state, lib_u32 address,
     lib_u8 width, lib_u32 *value)
 {
     *value = 0u;
@@ -134,7 +98,7 @@ static lib_i32 enter_leave_read(enter_leave_machine *state, lib_u32 address,
         address, (void *)lib_pointer_to_uptr(&(*value)), width) == LIB_STATUS_OK;
 }
 
-static lib_i32 enter_leave_expect_image(enter_leave_machine *state,
+static lib_i32 enter_leave_expect_image(test_board_instruction *state,
     lib_u32 address, lib_u8 width, lib_u32 expected)
 {
     lib_u32 observed;
@@ -147,7 +111,7 @@ static lib_i32 enter_leave_test_protected_faults(void)
 {
     static const lib_u8 enter[] = {0xc8u, 0x00u, 0x00u, 0x03u};
     static const lib_u8 leave[] = {0xc9u};
-    enter_leave_machine state;
+    test_board_instruction state;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     x86_core_machine_run_result result;
@@ -156,7 +120,7 @@ static lib_i32 enter_leave_test_protected_faults(void)
         0xeeeeu};
     lib_u16 observed_frame[5];
     lib_u32 value;
-    lib_i32 failed = !enter_leave_prepare(X86_CORE_CPU_PROFILE_80386,
+    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
         &state);
 
     if (!failed)
@@ -190,7 +154,7 @@ static lib_i32 enter_leave_test_protected_faults(void)
 
     if (failed)
         return 0;
-    failed = !enter_leave_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+    failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
     if (!failed)
         failed |= !enter_leave_boot_protected(&state, 0x1fu, LIB_FALSE);
     if (!failed)
@@ -226,7 +190,7 @@ static lib_i32 enter_leave_test_irq_no_shadow(void)
 
     for (form = 0u; form != 2u; ++form)
     {
-        enter_leave_machine state;
+        test_board_instruction state;
         x86_nxvm_board_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
@@ -235,7 +199,7 @@ static lib_i32 enter_leave_test_irq_no_shadow(void)
         lib_u16 segment = 0u;
         lib_u16 frame_ip = 0u;
         lib_u16 old_bp = 0x4567u;
-        lib_i32 failed = !enter_leave_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)

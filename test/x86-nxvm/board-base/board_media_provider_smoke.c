@@ -14,6 +14,7 @@ typedef struct x86_nxvm_test_media_fixture {
     lib_u32 bytes_per_sector;
     lib_u32 reads;
     lib_u32 writes;
+    lib_u32 fail_query_after;
 } x86_nxvm_test_media_fixture;
 
 static x86_nxvm_board_media_result x86_nxvm_test_media_fixture_query(void *context,
@@ -22,6 +23,8 @@ static x86_nxvm_board_media_result x86_nxvm_test_media_fixture_query(void *conte
     x86_nxvm_test_media_fixture *fixture = (x86_nxvm_test_media_fixture *)context;
 
     if (fixture == LIB_NULL || out_info == LIB_NULL) return X86_NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+    if (fixture->fail_query_after != 0u && --fixture->fail_query_after == 0u)
+        return X86_NXVM_BOARD_MEDIA_RESULT_ABSENT;
     out_info->generation = fixture->generation;
     out_info->capabilities = X86_NXVM_BOARD_MEDIA_CAPABILITY_REMOVABLE |
         X86_NXVM_BOARD_MEDIA_CAPABILITY_FLUSHABLE |
@@ -201,6 +204,38 @@ static lib_i32 x86_nxvm_test_media_record_fallback(void)
     return failed;
 }
 
+static lib_bool x86_nxvm_test_media_marks(const x86_nxvm_board_media_registry *registry,
+    x86_nxvm_test_media_fixture *first)
+{
+    x86_nxvm_board_media_address_mark mark = X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA;
+    x86_nxvm_board_media_result result = X86_NXVM_BOARD_MEDIA_RESULT_PERMANENT;
+
+    first->fail_query_after = 2u;
+    if (x86_nxvm_board_media_set_address_mark(registry, 1u, 1u,
+            X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA, &result) != LIB_STATUS_OK ||
+        result != X86_NXVM_BOARD_MEDIA_RESULT_ABSENT ||
+        first->marks[1] != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA) return LIB_FALSE;
+    if (x86_nxvm_board_media_get_address_mark(registry, 1u, 1u,
+            &mark, &result) != LIB_STATUS_OK ||
+        result != X86_NXVM_BOARD_MEDIA_RESULT_OK ||
+        mark != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA ||
+        x86_nxvm_board_media_set_address_mark(registry, 1u, 1u,
+            X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA, &result) != LIB_STATUS_OK ||
+        result != X86_NXVM_BOARD_MEDIA_RESULT_OK || first->generation != 8u ||
+        x86_nxvm_board_media_get_address_mark(registry, 1u, 1u,
+            &mark, &result) != LIB_STATUS_OK ||
+        result != X86_NXVM_BOARD_MEDIA_RESULT_OK ||
+        mark != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA ||
+        x86_nxvm_board_media_get_address_mark(registry, 3u, 0u,
+            &mark, &result) != LIB_STATUS_OK ||
+        result != X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED ||
+        mark != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA ||
+        x86_nxvm_board_media_get_address_mark(registry, 4u, 0u,
+            &mark, &result) != LIB_STATUS_OK ||
+        result != X86_NXVM_BOARD_MEDIA_RESULT_PERMANENT) return LIB_FALSE;
+    return mark == X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA;
+}
+
 lib_i32 main(void)
 {
     static const x86_nxvm_board_media_provider provider = {
@@ -235,7 +270,6 @@ lib_i32 main(void)
     x86_nxvm_test_media_fixture invalid = {.generation = 5u, .present = LIB_TRUE};
     x86_nxvm_board_media_info info;
     x86_nxvm_board_media_result result = X86_NXVM_BOARD_MEDIA_RESULT_PERMANENT;
-    x86_nxvm_board_media_address_mark mark = X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA;
     lib_u8 bytes[4] = {1u, 2u, 3u, 4u};
     lib_u8 readback[4] = {0};
     x86_nxvm_board_media_record record = {.data = {0xabu}, .ecc_present = LIB_TRUE};
@@ -270,23 +304,7 @@ lib_i32 main(void)
             &record, &result) != LIB_STATUS_OK ||
         result != X86_NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE || first.bytes[0] != 0u))
         failed = 1;
-    if (!failed && (x86_nxvm_board_media_get_address_mark(registry, 1u, 1u,
-            &mark, &result) != LIB_STATUS_OK ||
-        result != X86_NXVM_BOARD_MEDIA_RESULT_OK ||
-        mark != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA ||
-        x86_nxvm_board_media_set_address_mark(registry, 1u, 1u,
-            X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA, &result) != LIB_STATUS_OK ||
-        result != X86_NXVM_BOARD_MEDIA_RESULT_OK || first.generation != 8u ||
-        x86_nxvm_board_media_get_address_mark(registry, 1u, 1u,
-            &mark, &result) != LIB_STATUS_OK ||
-        result != X86_NXVM_BOARD_MEDIA_RESULT_OK ||
-        mark != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA ||
-        x86_nxvm_board_media_get_address_mark(registry, 3u, 0u,
-            &mark, &result) != LIB_STATUS_OK ||
-        result != X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED ||
-        x86_nxvm_board_media_get_address_mark(registry, 4u, 0u,
-            &mark, &result) != LIB_STATUS_OK ||
-        result != X86_NXVM_BOARD_MEDIA_RESULT_PERMANENT)) failed = 1;
+    if (!failed && !x86_nxvm_test_media_marks(registry, &first)) failed = 1;
     if (!failed && (x86_nxvm_board_media_write_sectors(registry, 1u, 1u, 1u,
             bytes, &result) != LIB_STATUS_OK || result != X86_NXVM_BOARD_MEDIA_RESULT_OK ||
         x86_nxvm_board_media_read_bytes(registry, 1u, 4u, readback, sizeof(readback),

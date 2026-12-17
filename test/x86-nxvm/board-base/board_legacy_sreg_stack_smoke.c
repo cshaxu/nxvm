@@ -5,30 +5,9 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-typedef struct legacy_sreg_stack_machine { x86_core_machine *machine;
-    x86_nxvm_board_state *board; } legacy_sreg_stack_machine;
+#include "support/instruction_fixture.h"
 
-static lib_i32 legacy_sreg_stack_prepare(x86_core_cpu_profile profile, legacy_sreg_stack_machine *state)
-{
-    const x86_nxvm_board_config config = {
-        .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
-    };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
-    };
-    lib_memory_set(state, 0, sizeof(*state));
-    return x86_nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
-}
-
-static lib_i32 legacy_sreg_stack_boot_protected(legacy_sreg_stack_machine *state)
+static lib_i32 legacy_sreg_stack_boot_protected(test_board_instruction *state)
 {
     static const lib_u8 pointer[] = {0x37u,0u,0u,0x03u,0u,0u};
     static const lib_u8 gdt[] = {0,0,0,0,0,0,0,0,
@@ -49,7 +28,7 @@ static lib_i32 legacy_sreg_stack_boot_protected(legacy_sreg_stack_machine *state
         result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 10u;
 }
 
-static lib_i32 legacy_sreg_stack_limit(legacy_sreg_stack_machine *state,
+static lib_i32 legacy_sreg_stack_limit(test_board_instruction *state,
     lib_u16 limit, lib_bool expdown)
 {
     const lib_u8 encoded_limit[] = {(lib_u8)limit, (lib_u8)(limit >> 8)};
@@ -74,22 +53,6 @@ static lib_i32 legacy_sreg_stack_gprs_same_except_esp(const x86_core_cpu_debug_c
         before->ebp == after->ebp &&
         before->esi == after->esi &&
         before->edi == after->edi;
-}
-
-static lib_i32 legacy_sreg_stack_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->es, &after->es,
-        sizeof(before->es)) == 0 &&
-        lib_memory_compare(&before->cs, &after->cs,
-        sizeof(before->cs)) == 0 &&
-        lib_memory_compare(&before->ss, &after->ss,
-        sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-        sizeof(before->ds)) == 0 &&
-        lib_memory_compare(&before->fs, &after->fs,
-        sizeof(before->fs)) == 0 &&
-        lib_memory_compare(&before->gs, &after->gs,
-        sizeof(before->gs)) == 0;
 }
 
 static const x86_core_cpu_debug_segment_snapshot *legacy_sreg_stack_target(const x86_core_cpu_debug_cpu_snapshot *cpu,
@@ -129,9 +92,9 @@ static lib_i32 legacy_sreg_stack_real_cache(const x86_core_cpu_debug_segment_sna
 
 static lib_i32 legacy_sreg_stack_test_protected_ss_null(void)
 {
-    legacy_sreg_stack_machine state; x86_core_machine_run_result result;
+    test_board_instruction state; x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic; x86_core_cpu_debug_cpu_snapshot before,after;
-    lib_u16 selector=0u; lib_i32 failed=!legacy_sreg_stack_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+    lib_u16 selector=0u; lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
     if(!failed) failed|=!legacy_sreg_stack_boot_protected(&state);
     if(!failed) {
         failed|=x86_core_machine_memory_write(state.machine,0xc000u,&selector,2u)!=LIB_STATUS_OK ||
@@ -145,7 +108,7 @@ static lib_i32 legacy_sreg_stack_test_protected_ss_null(void)
             !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_SHUTDOWN)) != 0u) || after.eip!=0u ||
             after.esp!=before.esp || after.eflags!=before.eflags ||
             !legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
-            !legacy_sreg_stack_sregs_same(&before, &after);
+            !test_board_instruction_segments_same(&before, &after);
     }
     x86_core_machine_destroy(state.machine); return !failed;
 }
@@ -156,10 +119,10 @@ static lib_i32 legacy_sreg_stack_test_protected_rejects(void)
     static const lib_u16 selectors[] = {0x28u,0x23u,0x30u};
     lib_u8 target,kind;
     for(target=0u;target!=3u;++target) for(kind=0u;kind!=3u;++kind) {
-        legacy_sreg_stack_machine state; x86_core_machine_run_result result;
+        test_board_instruction state; x86_core_machine_run_result result;
         x86_core_cpu_diagnostic diagnostic; x86_core_cpu_debug_cpu_snapshot before,after;
         lib_u16 selector=selectors[kind], observed=0u;
-        lib_i32 failed=!legacy_sreg_stack_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+        lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
         if(!failed) failed|=!legacy_sreg_stack_boot_protected(&state);
         if(!failed) {
             failed|=x86_core_machine_memory_write(state.machine,0xc000u,&selector,2u)!=LIB_STATUS_OK ||
@@ -174,7 +137,7 @@ static lib_i32 legacy_sreg_stack_test_protected_rejects(void)
                 after.esp!=before.esp || after.eax!=before.eax || after.ecx!=before.ecx ||
                 after.edx!=before.edx || after.ebx!=before.ebx || after.ebp!=before.ebp ||
                 after.esi!=before.esi || after.edi!=before.edi || after.eflags!=before.eflags ||
-                !legacy_sreg_stack_sregs_same(&before, &after) ||
+                !test_board_instruction_segments_same(&before, &after) ||
                 x86_core_machine_memory_inspect(state.machine,0xc000u,(void *)lib_pointer_to_uptr(&(observed)),2u)!=LIB_STATUS_OK || observed!=selector;
         }
         x86_core_machine_destroy(state.machine);if(failed)return 0;
@@ -186,10 +149,10 @@ static lib_i32 legacy_sreg_stack_test_protected_stack_limits(void)
     static const lib_u8 opcodes[] = {0x06u,0x07u};
     lib_u8 form;
     for(form=0u;form!=2u;++form) {
-        legacy_sreg_stack_machine state; x86_core_machine_run_result result;
+        test_board_instruction state; x86_core_machine_run_result result;
         x86_core_cpu_diagnostic diagnostic; x86_core_cpu_debug_cpu_snapshot before,after;
         lib_u16 image=0xbe5au; lib_u32 candidate=form==0u?0xbffeu:0xc000u;
-        lib_i32 failed=!legacy_sreg_stack_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+        lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
         if(!failed) failed|=!legacy_sreg_stack_boot_protected(&state);
         if(!failed) {
             failed |= !legacy_sreg_stack_limit(&state,
@@ -206,7 +169,7 @@ static lib_i32 legacy_sreg_stack_test_protected_stack_limits(void)
                 after.eip!=0u || after.esp!=before.esp ||
                 after.eflags!=before.eflags || lib_memory_compare(&before.es,&after.es,sizeof(before.es))!=0 ||
                 !legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
-                !legacy_sreg_stack_sregs_same(&before, &after) ||
+                !test_board_instruction_segments_same(&before, &after) ||
                 x86_core_machine_memory_inspect(state.machine,candidate,(void *)lib_pointer_to_uptr(&(image)),2u)!=LIB_STATUS_OK || image!=0xbe5au;
         }
         x86_core_machine_destroy(state.machine);if(failed)return 0;
@@ -220,10 +183,10 @@ static lib_i32 legacy_sreg_stack_test_irq(void)
     static const lib_u8 frame[] = {2u,1u,1u,1u}; static const lib_u8 halt=0xf4u;
     lib_u8 form;
     for(form=0u;form!=4u;++form) {
-        legacy_sreg_stack_machine state; x86_nxvm_board_pic_irq_source *source = LIB_NULL;
+        test_board_instruction state; x86_nxvm_board_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result; x86_core_cpu_debug_cpu_snapshot before,after;
         lib_u16 off=0x100u,seg=0u,ip=0u,sel=0u,image=0u;
-        lib_i32 failed=!legacy_sreg_stack_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+        lib_i32 failed=!test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
         if(!failed) {
             const x86_core_cpu_debug_register_patch registers = {
                 .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
@@ -254,7 +217,7 @@ static lib_i32 legacy_sreg_stack_test_irq(void)
                 (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) ||
                 !legacy_sreg_stack_gprs_same_except_esp(&before, &after) ||
                 (form==3u && (after.esp!=0x7ff8u ||
-                !legacy_sreg_stack_sregs_same(&before, &after) ||
+                !test_board_instruction_segments_same(&before, &after) ||
                 x86_core_machine_memory_read(state.machine,
                 0x7ffeu,(void *)lib_pointer_to_uptr(&(image)),2u)!=LIB_STATUS_OK ||
                 image!=before.es.selector)) ||

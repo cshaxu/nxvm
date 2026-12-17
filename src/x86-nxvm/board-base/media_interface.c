@@ -125,8 +125,10 @@ void x86_nxvm_board_media_registry_destroy(x86_nxvm_board_media_registry *regist
     lib_release(registry);
 }
 
-lib_status x86_nxvm_board_media_query(const x86_nxvm_board_media_registry *registry,
+static lib_status x86_nxvm_board_media_query_binding(
+    const x86_nxvm_board_media_registry *registry,
     x86_nxvm_board_media_id id, x86_nxvm_board_media_info *out_info,
+    const x86_nxvm_board_media_binding **out_binding,
     x86_nxvm_board_media_result *out_result)
 {
     const x86_nxvm_board_media_binding *binding;
@@ -140,7 +142,17 @@ lib_status x86_nxvm_board_media_query(const x86_nxvm_board_media_registry *regis
     x86_nxvm_board_media_set_result(out_result,
         binding->provider->query(binding->context, out_info));
     out_info->id = id;
+    *out_binding = binding;
     return LIB_STATUS_OK;
+}
+
+lib_status x86_nxvm_board_media_query(const x86_nxvm_board_media_registry *registry,
+    x86_nxvm_board_media_id id, x86_nxvm_board_media_info *out_info,
+    x86_nxvm_board_media_result *out_result)
+{
+    const x86_nxvm_board_media_binding *binding;
+
+    return x86_nxvm_board_media_query_binding(registry, id, out_info, &binding, out_result);
 }
 
 lib_status x86_nxvm_board_media_read_bytes(const x86_nxvm_board_media_registry *registry,
@@ -198,7 +210,8 @@ static lib_status x86_nxvm_board_media_get_record_binding(
     x86_nxvm_board_media_result *out_result)
 {
     x86_nxvm_board_media_info info;
-    lib_status status = x86_nxvm_board_media_query(registry, id, &info, out_result);
+    lib_status status = x86_nxvm_board_media_query_binding(registry, id,
+        &info, out_binding, out_result);
 
     if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
         return status;
@@ -207,7 +220,7 @@ static lib_status x86_nxvm_board_media_get_record_binding(
         *out_result = X86_NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
         return LIB_STATUS_OK;
     }
-    return x86_nxvm_board_media_get_binding(registry, id, out_binding, out_result);
+    return LIB_STATUS_OK;
 }
 
 lib_status x86_nxvm_board_media_read_record(const x86_nxvm_board_media_registry *registry,
@@ -273,31 +286,40 @@ lib_status x86_nxvm_board_media_write_sectors(const x86_nxvm_board_media_registr
         out_result);
 }
 
+static lib_status x86_nxvm_board_media_get_capability_binding(
+    const x86_nxvm_board_media_registry *registry, x86_nxvm_board_media_id id,
+    lib_u64 logical_sector, lib_u32 sector_count, lib_u32 capability,
+    const x86_nxvm_board_media_binding **out_binding,
+    x86_nxvm_board_media_result *out_result)
+{
+    x86_nxvm_board_media_info info;
+    lib_u64 offset;
+    lib_u32 byte_count;
+    lib_status status = x86_nxvm_board_media_get_sector_range(registry, id,
+        logical_sector, sector_count, &offset, &byte_count, out_result);
+
+    if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
+        return status;
+    /* The registry is frozen, but the medium can change after range validation. */
+    status = x86_nxvm_board_media_query_binding(registry, id, &info, out_binding, out_result);
+    if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
+        return status;
+    if ((info.capabilities & capability) == 0u)
+        *out_result = X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED;
+    return LIB_STATUS_OK;
+}
+
 lib_status x86_nxvm_board_media_format_sectors(const x86_nxvm_board_media_registry *registry,
     x86_nxvm_board_media_id id, lib_u64 logical_sector, lib_u32 sector_count,
     lib_u8 fill, x86_nxvm_board_media_result *out_result)
 {
     const x86_nxvm_board_media_binding *binding;
-    x86_nxvm_board_media_info info;
     lib_status status;
-    lib_u64 offset;
-    lib_u32 byte_count;
 
-    status = x86_nxvm_board_media_get_sector_range(registry, id, logical_sector,
-        sector_count, &offset, &byte_count, out_result);
-    (void)offset;
-    (void)byte_count;
+    status = x86_nxvm_board_media_get_capability_binding(registry, id, logical_sector,
+        sector_count, X86_NXVM_BOARD_MEDIA_CAPABILITY_FORMATTABLE, &binding, out_result);
     if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
         return status;
-    status = x86_nxvm_board_media_query(registry, id, &info, out_result);
-    if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
-        return status;
-    if ((info.capabilities & X86_NXVM_BOARD_MEDIA_CAPABILITY_FORMATTABLE) == 0u) {
-        x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
-        return LIB_STATUS_OK;
-    }
-    status = x86_nxvm_board_media_get_binding(registry, id, &binding, out_result);
-    if (status != LIB_STATUS_OK) return status;
     if (binding->provider->format_sectors == LIB_NULL) {
         x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
         return LIB_STATUS_OK;
@@ -327,7 +349,7 @@ lib_status x86_nxvm_board_media_format_track(const x86_nxvm_board_media_registry
             return LIB_STATUS_INVALID_ARGUMENT;
         seen[sector] = LIB_TRUE;
     }
-    status = x86_nxvm_board_media_query(registry, id, &info, out_result);
+    status = x86_nxvm_board_media_query_binding(registry, id, &info, &binding, out_result);
     if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
         return status;
     if ((info.capabilities & X86_NXVM_BOARD_MEDIA_CAPABILITY_READ_ONLY) != 0u) {
@@ -345,9 +367,6 @@ lib_status x86_nxvm_board_media_format_track(const x86_nxvm_board_media_registry
         *out_result = X86_NXVM_BOARD_MEDIA_RESULT_INVALID_RANGE;
         return LIB_STATUS_OK;
     }
-    status = x86_nxvm_board_media_get_binding(registry, id, &binding, out_result);
-    if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
-        return status;
     if (binding->provider->format_track == LIB_NULL) {
         *out_result = X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED;
         return LIB_STATUS_OK;
@@ -364,7 +383,7 @@ lib_status x86_nxvm_board_media_flush(const x86_nxvm_board_media_registry *regis
     lib_status status;
 
     if (out_result == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_nxvm_board_media_query(registry, id, &info, out_result);
+    status = x86_nxvm_board_media_query_binding(registry, id, &info, &binding, out_result);
 
     if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
         return status;
@@ -372,8 +391,6 @@ lib_status x86_nxvm_board_media_flush(const x86_nxvm_board_media_registry *regis
         x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
         return LIB_STATUS_OK;
     }
-    status = x86_nxvm_board_media_get_binding(registry, id, &binding, out_result);
-    if (status != LIB_STATUS_OK) return status;
     if (binding->provider->flush == LIB_NULL) {
         x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
         return LIB_STATUS_OK;
@@ -388,28 +405,14 @@ lib_status x86_nxvm_board_media_get_address_mark(const x86_nxvm_board_media_regi
     x86_nxvm_board_media_address_mark *out_mark, x86_nxvm_board_media_result *out_result)
 {
     const x86_nxvm_board_media_binding *binding;
-    x86_nxvm_board_media_info info;
     lib_status status;
-    lib_u64 offset;
-    lib_u32 byte_count;
     x86_nxvm_board_media_address_mark mark;
 
     if (out_mark == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_nxvm_board_media_get_sector_range(registry, id, logical_sector, 1u,
-        &offset, &byte_count, out_result);
-    (void)offset;
-    (void)byte_count;
+    status = x86_nxvm_board_media_get_capability_binding(registry, id, logical_sector,
+        1u, X86_NXVM_BOARD_MEDIA_CAPABILITY_ADDRESS_MARKS, &binding, out_result);
     if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
         return status;
-    status = x86_nxvm_board_media_query(registry, id, &info, out_result);
-    if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
-        return status;
-    if ((info.capabilities & X86_NXVM_BOARD_MEDIA_CAPABILITY_ADDRESS_MARKS) == 0u) {
-        x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
-        return LIB_STATUS_OK;
-    }
-    status = x86_nxvm_board_media_get_binding(registry, id, &binding, out_result);
-    if (status != LIB_STATUS_OK) return status;
     if (binding->provider->get_address_mark == LIB_NULL) {
         x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
         return LIB_STATUS_OK;
@@ -431,29 +434,15 @@ lib_status x86_nxvm_board_media_set_address_mark(const x86_nxvm_board_media_regi
     x86_nxvm_board_media_address_mark mark, x86_nxvm_board_media_result *out_result)
 {
     const x86_nxvm_board_media_binding *binding;
-    x86_nxvm_board_media_info info;
     lib_status status;
-    lib_u64 offset;
-    lib_u32 byte_count;
 
     if (mark != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DATA &&
         mark != X86_NXVM_BOARD_MEDIA_ADDRESS_MARK_DELETED_DATA)
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_nxvm_board_media_get_sector_range(registry, id, logical_sector, 1u,
-        &offset, &byte_count, out_result);
-    (void)offset;
-    (void)byte_count;
+    status = x86_nxvm_board_media_get_capability_binding(registry, id, logical_sector,
+        1u, X86_NXVM_BOARD_MEDIA_CAPABILITY_ADDRESS_MARKS, &binding, out_result);
     if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
         return status;
-    status = x86_nxvm_board_media_query(registry, id, &info, out_result);
-    if (status != LIB_STATUS_OK || *out_result != X86_NXVM_BOARD_MEDIA_RESULT_OK)
-        return status;
-    if ((info.capabilities & X86_NXVM_BOARD_MEDIA_CAPABILITY_ADDRESS_MARKS) == 0u) {
-        x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
-        return LIB_STATUS_OK;
-    }
-    status = x86_nxvm_board_media_get_binding(registry, id, &binding, out_result);
-    if (status != LIB_STATUS_OK) return status;
     if (binding->provider->set_address_mark == LIB_NULL) {
         x86_nxvm_board_media_set_result(out_result, X86_NXVM_BOARD_MEDIA_RESULT_UNSUPPORTED);
         return LIB_STATUS_OK;

@@ -997,21 +997,21 @@ void x86_nxvm_board_refresh_nmi(void *owner)
         board->profile_binding.refresh_nmi(board->profile_binding.context);
 }
 
-
-
-
-
-
+static lib_bool x86_nxvm_board_dma_request_matches(
+    const x86_nxvm_board_dma_request_binding *binding,
+    const x86_nxvm_board_dma_request_binding *expected)
+{
+    return binding != LIB_NULL && binding->core_token == expected->core_token &&
+        binding->channel == expected->channel;
+}
 
 static void x86_nxvm_board_fdc_dma_request_assert(void *owner,
     const x86_nxvm_board_dma_request_binding *binding)
 {
     x86_nxvm_board_state *board = owner;
 
-    if (board == LIB_NULL || binding == LIB_NULL ||
-        binding->core_token != board->fdc_dma_request.core_token ||
-        binding->channel != board->fdc_dma_request.channel) return;
-    x86_nxvm_board_dma_request_assert(board->shared_dma, binding);
+    if (board != LIB_NULL && x86_nxvm_board_dma_request_matches(binding, &board->fdc_dma_request))
+        x86_nxvm_board_dma_request_assert(board->shared_dma, binding);
 }
 
 static void x86_nxvm_board_fdc_dma_request_deassert(void *owner,
@@ -1019,10 +1019,8 @@ static void x86_nxvm_board_fdc_dma_request_deassert(void *owner,
 {
     x86_nxvm_board_state *board = owner;
 
-    if (board == LIB_NULL || binding == LIB_NULL ||
-        binding->core_token != board->fdc_dma_request.core_token ||
-        binding->channel != board->fdc_dma_request.channel) return;
-    x86_nxvm_board_dma_request_deassert(board->shared_dma, binding);
+    if (board != LIB_NULL && x86_nxvm_board_dma_request_matches(binding, &board->fdc_dma_request))
+        x86_nxvm_board_dma_request_deassert(board->shared_dma, binding);
 }
 
 static void x86_nxvm_board_hdc_dma_request_assert(void *owner,
@@ -1030,10 +1028,8 @@ static void x86_nxvm_board_hdc_dma_request_assert(void *owner,
 {
     x86_nxvm_board_state *board = owner;
 
-    if (board == LIB_NULL || binding == LIB_NULL ||
-        binding->core_token != board->hdc_dma_request.core_token ||
-        binding->channel != board->hdc_dma_request.channel) return;
-    x86_nxvm_board_dma_request_assert(board->shared_dma, binding);
+    if (board != LIB_NULL && x86_nxvm_board_dma_request_matches(binding, &board->hdc_dma_request))
+        x86_nxvm_board_dma_request_assert(board->shared_dma, binding);
 }
 
 static void x86_nxvm_board_hdc_dma_request_deassert(void *owner,
@@ -1041,10 +1037,8 @@ static void x86_nxvm_board_hdc_dma_request_deassert(void *owner,
 {
     x86_nxvm_board_state *board = owner;
 
-    if (board == LIB_NULL || binding == LIB_NULL ||
-        binding->core_token != board->hdc_dma_request.core_token ||
-        binding->channel != board->hdc_dma_request.channel) return;
-    x86_nxvm_board_dma_request_deassert(board->shared_dma, binding);
+    if (board != LIB_NULL && x86_nxvm_board_dma_request_matches(binding, &board->hdc_dma_request))
+        x86_nxvm_board_dma_request_deassert(board->shared_dma, binding);
 }
 
 static void x86_nxvm_board_refresh_pit_output(void *owner, lib_u8 asserted)
@@ -1203,24 +1197,7 @@ lib_status x86_nxvm_board_configure_rtc_cmos(x86_nxvm_board_state *board,
     return LIB_STATUS_OK;
 }
 
-lib_status x86_nxvm_board_capture_cmos(x86_nxvm_board_state *board,
-    lib_u8 *bytes, lib_size byte_count)
-{
-    lib_size count;
-
-    if (board == LIB_NULL || bytes == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (!board->rtc_cmos_configured || board->shared_rtc == LIB_NULL)
-        return LIB_STATUS_INVALID_STATE;
-    count = (board->rtc_cmos_config.extended_registers ? X86_RTC_REGISTER_COUNT :
-        X86_RTC_DEFAULT_REGISTER_COUNT) - (X86_RTC_REG_D + 1u);
-    if (byte_count != count) return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_size index = 0u; index < count; ++index)
-        bytes[index] = x86_rtc_read_register(board->shared_rtc,
-            (lib_u8)(X86_RTC_REG_D + 1u + index));
-    return LIB_STATUS_OK;
-}
-
-lib_status x86_nxvm_board_restore_cmos(x86_nxvm_board_state *board,
+static lib_status x86_nxvm_board_validate_cmos_access(const x86_nxvm_board_state *board,
     const lib_u8 *bytes, lib_size byte_count)
 {
     lib_size count;
@@ -1230,8 +1207,28 @@ lib_status x86_nxvm_board_restore_cmos(x86_nxvm_board_state *board,
         return LIB_STATUS_INVALID_STATE;
     count = (board->rtc_cmos_config.extended_registers ? X86_RTC_REGISTER_COUNT :
         X86_RTC_DEFAULT_REGISTER_COUNT) - (X86_RTC_REG_D + 1u);
-    if (byte_count != count) return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_size index = 0u; index < count; ++index)
+    return byte_count == count ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
+}
+
+lib_status x86_nxvm_board_capture_cmos(x86_nxvm_board_state *board,
+    lib_u8 *bytes, lib_size byte_count)
+{
+    lib_status status = x86_nxvm_board_validate_cmos_access(board, bytes, byte_count);
+
+    if (status != LIB_STATUS_OK) return status;
+    for (lib_size index = 0u; index < byte_count; ++index)
+        bytes[index] = x86_rtc_read_register(board->shared_rtc,
+            (lib_u8)(X86_RTC_REG_D + 1u + index));
+    return LIB_STATUS_OK;
+}
+
+lib_status x86_nxvm_board_restore_cmos(x86_nxvm_board_state *board,
+    const lib_u8 *bytes, lib_size byte_count)
+{
+    lib_status status = x86_nxvm_board_validate_cmos_access(board, bytes, byte_count);
+
+    if (status != LIB_STATUS_OK) return status;
+    for (lib_size index = 0u; index < byte_count; ++index)
         x86_rtc_write_register(board->shared_rtc,
             (lib_u8)(X86_RTC_REG_D + 1u + index), bytes[index]);
     return LIB_STATUS_OK;

@@ -4,32 +4,7 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
-typedef struct prefix_attributes_machine {
-    x86_core_machine *machine;
-    x86_nxvm_board_state *board;
-} prefix_attributes_machine;
-
-static lib_i32 prefix_attributes_prepare(prefix_attributes_machine *state)
-{
-    const x86_nxvm_board_config config = {
-        .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
-    };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
-    };
-
-    lib_memory_set(state, 0, sizeof(*state));
-    return x86_nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
-}
+#include "support/instruction_fixture.h"
 
 static lib_i32 prefix_attributes_test_irq_no_shadow(void)
 {
@@ -45,7 +20,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
             [X86_CORE_CPU_DEBUG_EFLAGS] = 0x202u
         }
     };
-    prefix_attributes_machine state;
+    test_board_instruction state;
     x86_nxvm_board_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after = {0};
@@ -53,7 +28,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
     lib_u16 vector_segment = 0u;
     lib_u16 frame_ip = 0u;
     lib_u8 image = 0x6du;
-    lib_i32 failed = !prefix_attributes_prepare(&state);
+    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
     if (!failed) {
         failed |= x86_core_machine_memory_write(state.machine, 0x1000u, &image,

@@ -5,32 +5,9 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-typedef struct xchg_machine {
-    x86_core_machine *machine;
-    x86_nxvm_board_state *board;
-} xchg_machine;
+#include "support/instruction_fixture.h"
 
-static lib_i32 xchg_prepare(x86_core_cpu_profile profile, xchg_machine *state)
-{
-    const x86_nxvm_board_config config = {
-        .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
-    };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
-    };
-    lib_memory_set(state, 0, sizeof(*state));
-    return x86_nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
-}
-
-static lib_status xchg_seed(xchg_machine *state, lib_u32 flags)
+static lib_status xchg_seed(test_board_instruction *state, lib_u32 flags)
 {
     const x86_core_cpu_debug_register_patch registers = {
         .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
@@ -45,7 +22,7 @@ static lib_status xchg_seed(xchg_machine *state, lib_u32 flags)
     return x86_core_machine_debug_patch_registers(state->machine, &registers);
 }
 
-static lib_i32 xchg_prepare_protected(xchg_machine *state, lib_u16 limit, lib_bool writable)
+static lib_i32 xchg_prepare_protected(test_board_instruction *state, lib_u16 limit, lib_bool writable)
 {
     static const lib_u8 pointer[] = { 0x1fu, 0, 0, 0x03u, 0, 0 };
     lib_u8 gdt[] = {
@@ -62,7 +39,7 @@ static lib_i32 xchg_prepare_protected(xchg_machine *state, lib_u16 limit, lib_bo
     gdt[16] = (lib_u8)limit;
     gdt[17] = (lib_u8)(limit >> 8);
     gdt[21] = writable ? 0x92u : 0x90u;
-    return xchg_prepare(X86_CORE_CPU_PROFILE_80386, state) &&
+    return test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, state) &&
         x86_core_machine_memory_write(state->machine,0x0100u,pointer,sizeof(pointer))==LIB_STATUS_OK &&
         x86_core_machine_memory_write(state->machine,0x0300u,gdt,sizeof(gdt))==LIB_STATUS_OK &&
         x86_core_machine_memory_write(state->machine,0u,bootstrap,sizeof(bootstrap))==LIB_STATUS_OK &&
@@ -73,7 +50,7 @@ static lib_i32 xchg_prepare_protected(xchg_machine *state, lib_u16 limit, lib_bo
 static lib_i32 xchg_test_write_fault_atomicity(void)
 {
     static const lib_u8 code[] = { 0x87u,0x06u,0x00u,0x10u };
-    xchg_machine state;
+    test_board_instruction state;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
@@ -109,7 +86,7 @@ static lib_i32 xchg_test_read_fault_atomicity(void)
     lib_u8 form;
     for (form = 0u; form != 2u; ++form)
     {
-        xchg_machine state;
+        test_board_instruction state;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
         x86_core_cpu_debug_cpu_snapshot after;
@@ -142,7 +119,7 @@ static lib_i32 xchg_test_irq_no_shadow(void)
 {
     static const lib_u8 code[] = { 0x87u, 0x06u, 0x00u, 0x10u, 0x90u };
     static const lib_u8 hlt = 0xf4u;
-    xchg_machine state;
+    test_board_instruction state;
     x86_nxvm_board_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after;
@@ -150,7 +127,7 @@ static lib_i32 xchg_test_irq_no_shadow(void)
     lib_u16 segment = 0u;
     lib_u16 frame = 0u;
     lib_u16 memory = 0x7788u;
-    lib_i32 failed = !xchg_prepare(X86_CORE_CPU_PROFILE_80386,&state);
+    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,&state);
     if (!failed)
     {
         failed |= x86_core_machine_memory_write(state.machine,0x1000u,&memory,2u)!=LIB_STATUS_OK ||
@@ -179,7 +156,7 @@ static lib_i32 xchg_test_accumulator_irq(void)
 {
     static const lib_u8 code[] = { 0x91u, 0x90u };
     static const lib_u8 hlt = 0xf4u;
-    xchg_machine state;
+    test_board_instruction state;
     x86_nxvm_board_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after;
@@ -192,7 +169,7 @@ static lib_i32 xchg_test_accumulator_irq(void)
     lib_memory_set(&source, 0, sizeof(source));
     lib_memory_set(&result, 0, sizeof(result));
     lib_memory_set(&after, 0, sizeof(after));
-    failed = !xchg_prepare(X86_CORE_CPU_PROFILE_80386, &state);
+    failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386, &state);
 
     if (!failed)
     {

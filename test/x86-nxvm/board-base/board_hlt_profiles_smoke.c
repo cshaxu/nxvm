@@ -6,6 +6,8 @@
 #include "board_board_fixture.h"
 #define main cli_sti_main
 #include "machine_cli_sti_interrupt_smoke.c"
+#include "support/instruction_fixture.h"
+
 #undef main
 
 static lib_i32 hlt_gprs_preserved(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
@@ -18,23 +20,6 @@ static lib_i32 hlt_gprs_preserved(const x86_core_cpu_debug_cpu_snapshot *before,
         before->ebp == after->ebp &&
         before->esi == after->esi &&
         before->edi == after->edi;
-}
-
-static lib_i32 hlt_sregs_preserved(const x86_core_cpu_debug_cpu_snapshot *before,
-    const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->es, &after->es,
-            sizeof(before->es)) == 0 &&
-        lib_memory_compare(&before->cs, &after->cs,
-            sizeof(before->cs)) == 0 &&
-        lib_memory_compare(&before->ss, &after->ss,
-            sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-            sizeof(before->ds)) == 0 &&
-        lib_memory_compare(&before->fs, &after->fs,
-            sizeof(before->fs)) == 0 &&
-        lib_memory_compare(&before->gs, &after->gs,
-            sizeof(before->gs)) == 0;
 }
 
 static void hlt_seed(cli_sti_machine *state)
@@ -124,7 +109,7 @@ static lib_i32 hlt_test_defaults(void)
             failed |= !hlt_is_halted(state.machine);
             failed |= after.eflags != before.eflags;
             failed |= !hlt_gprs_preserved(&before, &after);
-            failed |= !hlt_sregs_preserved(&before, &after);
+            failed |= !test_board_instruction_segments_same(&before, &after);
         }
         x86_core_machine_destroy(state.machine);
         if (failed) return 0;
@@ -174,7 +159,7 @@ static lib_i32 hlt_test_attributes_and_rejections(void)
             failed |= !hlt_is_halted(state.machine);
             failed |= after.eflags != before.eflags;
             failed |= !hlt_gprs_preserved(&before, &after);
-            failed |= !hlt_sregs_preserved(&before, &after);
+            failed |= !test_board_instruction_segments_same(&before, &after);
         }
         x86_core_machine_destroy(state.machine);
         if (failed) return 0;
@@ -281,7 +266,7 @@ static lib_i32 hlt_test_protected(void)
         failed |= !hlt_is_halted(state.machine);
         failed |= after.eflags != before.eflags;
         failed |= !hlt_gprs_preserved(&before, &after);
-        failed |= !hlt_sregs_preserved(&before, &after);
+        failed |= !test_board_instruction_segments_same(&before, &after);
     }
     x86_core_machine_destroy(state.machine);
     if (failed)
@@ -398,7 +383,7 @@ static lib_i32 hlt_test_irq(void)
         failed |= after.edi != before.edi;
         failed |= after.esp != ((before.esp & 0xffff0000u) |
             (lib_u16)(before.esp - 6u));
-        failed |= !hlt_sregs_preserved(&before, &after);
+        failed |= !test_board_instruction_segments_same(&before, &after);
         failed |= !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u);
         failed |= (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
         failed |= x86_core_machine_memory_read(state.machine,
@@ -434,7 +419,7 @@ static lib_i32 hlt_test_irq(void)
         failed |= !hlt_is_halted(state.machine);
         failed |= after.eflags != before.eflags;
         failed |= !hlt_gprs_preserved(&before, &after);
-        failed |= !hlt_sregs_preserved(&before, &after);
+        failed |= !test_board_instruction_segments_same(&before, &after);
         failed |= !(((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
         failed |= (((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u);
         x86_nxvm_board_pic_irq_source_deassert(source);

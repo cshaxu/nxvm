@@ -5,133 +5,26 @@
 #include "x86-nxvm/board-base/machine_board_state.h"
 #include "board_board_fixture.h"
 #include "x86-nxvm/board-base/pic_bus_interface.h"
-typedef struct gpr_push_pop_machine {
-    x86_core_machine *machine;
-    x86_nxvm_board_state *board;
-} gpr_push_pop_machine;
-
-static lib_i32 gpr_push_pop_prepare(x86_core_cpu_profile profile, gpr_push_pop_machine *state)
-{
-    const x86_nxvm_board_config config = {
-        .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = profile, .fpu_profile = X86_FPU_PROFILE_NONE
-    };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
-    };
-    lib_memory_set(state, 0, sizeof(*state));
-    return x86_nxvm_board_create(&config, &state->machine, &state->board) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(state->machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &entry) == LIB_STATUS_OK;
-}
-
-static lib_status gpr_push_pop_seed(gpr_push_pop_machine *state, lib_u32 esp, lib_u32 eax)
-{
-    const x86_core_cpu_debug_register_patch registers = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ECX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EDX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EBX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EBP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESI) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EDI) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
-        .values = {
-            [X86_CORE_CPU_DEBUG_EAX] = eax, [X86_CORE_CPU_DEBUG_ECX] = 0xb1b25566u,
-            [X86_CORE_CPU_DEBUG_EDX] = 0xc1c27788u, [X86_CORE_CPU_DEBUG_EBX] = 0xd1d299aau,
-            [X86_CORE_CPU_DEBUG_ESP] = esp, [X86_CORE_CPU_DEBUG_EBP] = 0xe1e2bbcdu,
-            [X86_CORE_CPU_DEBUG_ESI] = 0xf1f2ddefu, [X86_CORE_CPU_DEBUG_EDI] = 0x1122a5a5u,
-            [X86_CORE_CPU_DEBUG_EFLAGS] = 0x245u
-        }
-    };
-    return x86_core_machine_debug_patch_registers(state->machine, &registers);
-}
-
-static lib_i32 gpr_push_pop_boot_protected(gpr_push_pop_machine *state, lib_u8 limit_segment,
-    lib_u16 limit, lib_bool expdown)
-{
-    static const lib_u8 pointer[] = {0x1fu, 0u, 0u, 0x03u, 0u, 0u};
-    lib_u8 gdt[] = {
-        0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
-        0xffu, 0xffu, 0u, 0x20u, 0u, 0x9au, 0u, 0u,
-        0xffu, 0xffu, 0u, 0x30u, 0u, 0x92u, 0u, 0u,
-        0xffu, 0xffu, 0u, 0x40u, 0u, 0x92u, 0u, 0u
-    };
-    static const lib_u8 bootstrap[] = {
-        0x0fu, 0x01u, 0x16u, 0x00u, 0x01u, 0xb8u, 0x01u, 0x00u,
-        0x0fu, 0x01u, 0xf0u, 0xb8u, 0x10u, 0x00u, 0x8eu, 0xd8u,
-        0x8eu, 0xc0u, 0xb8u, 0x18u, 0x00u, 0x8eu, 0xd0u, 0xbcu,
-        0x00u, 0x80u, 0xeau, 0x00u, 0x00u, 0x08u, 0x00u
-    };
-    x86_core_machine_run_result result;
-
-    lib_i32 ready = x86_core_machine_memory_write(state->machine, 0x0100u, pointer,
-        sizeof(pointer)) == LIB_STATUS_OK && x86_core_machine_memory_write(
-        state->machine, 0x0300u, gdt, sizeof(gdt)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(state->machine, 0u, bootstrap,
-        sizeof(bootstrap)) == LIB_STATUS_OK &&
-        x86_core_machine_run(state->machine, (x86_core_machine_run_budget){10u, 0u},
-        &result) == LIB_STATUS_OK && result.reason ==
-        X86_CORE_MACHINE_STOP_BUDGET && result.executed == 10u;
-
-    const x86_core_cpu_debug_register reg = limit_segment == 0u ?
-        X86_CORE_CPU_DEBUG_SS : X86_CORE_CPU_DEBUG_DS;
-    const x86_core_cpu_debug_register_patch segment = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(reg),
-        .values = {
-            [X86_CORE_CPU_DEBUG_SS] = 0x18u,
-            [X86_CORE_CPU_DEBUG_DS] = 0x10u
-        }
-    };
-    lib_u8 descriptor = limit_segment == 0u ? 24u : 16u;
-
-    /* Prepare the original invalid-stack precondition at the paused boundary.
-     * Executing MOV SS with that ESP would fault before the tested instruction. */
-    if (!ready) return 0;
-    gdt[descriptor] = (lib_u8)limit;
-    gdt[descriptor + 1u] = (lib_u8)(limit >> 8);
-    if (limit_segment == 0u && expdown) gdt[descriptor + 5u] = 0x96u;
-    return x86_core_machine_memory_write(state->machine, 0x0300u, gdt,
-        sizeof(gdt)) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(state->machine, &segment) == LIB_STATUS_OK;
-}
-
-static lib_i32 gpr_push_pop_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before, const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->es, &after->es,
-        sizeof(before->es)) == 0 && lib_memory_compare(&before->cs,
-        &after->cs, sizeof(before->cs)) == 0 && lib_memory_compare(
-        &before->ss, &after->ss, sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-        sizeof(before->ds)) == 0 && lib_memory_compare(&before->fs,
-        &after->fs, sizeof(before->fs)) == 0 && lib_memory_compare(
-        &before->gs, &after->gs, sizeof(before->gs)) == 0;
-}
+#include "support/instruction_fixture.h"
 
 static lib_i32 gpr_push_pop_protected_fault(const lib_u8 *code, lib_u8 bytes,
     lib_u8 limit_segment, lib_u32 limit, lib_i32 expdown)
 {
-    gpr_push_pop_machine state;
+    test_board_instruction state;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot before;
     x86_core_cpu_debug_cpu_snapshot after;
     lib_status fault_status;
     lib_u32 sentinel = 0xdeadbeefu;
     lib_u32 observed = 0u;
-    lib_i32 failed = !gpr_push_pop_prepare(X86_CORE_CPU_PROFILE_80386,
+    lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
         &state);
 
     if (!failed)
-        failed |= !gpr_push_pop_boot_protected(&state, limit_segment, (lib_u16)limit, expdown);
+        failed |= !test_board_instruction_boot_protected(&state, limit_segment, (lib_u16)limit, expdown);
     if (!failed)
     {
-        failed |= gpr_push_pop_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
+        failed |= test_board_instruction_seed(&state, 0x12348000u, 0xa1a23344u) != LIB_STATUS_OK;
         failed |= x86_core_machine_memory_write(state.machine, 0x3010u, &sentinel,
             sizeof(sentinel)) != LIB_STATUS_OK || x86_core_machine_memory_write(
             state.machine, 0x4010u, &sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
@@ -151,7 +44,7 @@ static lib_i32 gpr_push_pop_protected_fault(const lib_u8 *code, lib_u8 bytes,
             after.ebx != before.ebx || after.esp != before.esp ||
             after.ebp != before.ebp || after.esi != before.esi ||
             after.edi != before.edi || after.eflags !=
-            before.eflags || !gpr_push_pop_sregs_same(&before, &after) ||
+            before.eflags || !test_board_instruction_segments_same(&before, &after) ||
             x86_core_machine_memory_inspect(state.machine, 0x3010u, (void *)lib_pointer_to_uptr(&(observed)),
             sizeof(observed)) != LIB_STATUS_OK || observed != sentinel ||
             x86_core_machine_memory_inspect(state.machine,
@@ -212,7 +105,7 @@ static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form)
     {
-        gpr_push_pop_machine state;
+        test_board_instruction state;
         x86_nxvm_board_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result;
         x86_core_cpu_debug_cpu_snapshot before;
@@ -223,12 +116,12 @@ static lib_i32 gpr_push_pop_test_irq_no_shadow(void)
         lib_u16 image = 0xfaceu;
         lib_u16 source_word = 0x7788u;
         lib_u16 observed = 0u;
-        lib_i32 failed = !gpr_push_pop_prepare(X86_CORE_CPU_PROFILE_80386,
+        lib_i32 failed = !test_board_instruction_prepare(X86_CORE_CPU_PROFILE_80386,
             &state);
 
         if (!failed)
         {
-            failed |= gpr_push_pop_seed(&state, 0x12348000u, form == 2u ? 0xa1a27788u : 0xa1a23344u) != LIB_STATUS_OK;
+            failed |= test_board_instruction_seed(&state, 0x12348000u, form == 2u ? 0xa1a27788u : 0xa1a23344u) != LIB_STATUS_OK;
             if (form == 1u || form == 3u)
                 failed |= x86_core_machine_memory_write(state.machine, 0x8000u,
                     &image, sizeof(image)) != LIB_STATUS_OK;

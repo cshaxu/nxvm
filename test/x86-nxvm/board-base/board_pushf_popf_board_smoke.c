@@ -2,6 +2,7 @@
 #include "lib/types/types_interface.h"
 #include "cpu_board_irq_fixture.h"
 #include "cpu_board_limit_fixture.h"
+#include "support/instruction_fixture.h"
 
 static lib_i32 pushf_board_gprs_same(
     const x86_core_cpu_debug_cpu_snapshot *before,
@@ -11,24 +12,6 @@ static lib_i32 pushf_board_gprs_same(
         before->edx == after->edx && before->ebx == after->ebx &&
         before->ebp == after->ebp && before->esi == after->esi &&
         before->edi == after->edi;
-}
-
-static lib_i32 pushf_board_segments_same(
-    const x86_core_cpu_debug_cpu_snapshot *before,
-    const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->cs, &after->cs,
-            sizeof(before->cs)) == 0 &&
-        lib_memory_compare(&before->ss, &after->ss,
-            sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-            sizeof(before->ds)) == 0 &&
-        lib_memory_compare(&before->es, &after->es,
-            sizeof(before->es)) == 0 &&
-        lib_memory_compare(&before->fs, &after->fs,
-            sizeof(before->fs)) == 0 &&
-        lib_memory_compare(&before->gs, &after->gs,
-            sizeof(before->gs)) == 0;
 }
 
 static lib_i32 pushf_board_irq(void)
@@ -49,7 +32,7 @@ static lib_i32 pushf_board_irq(void)
             (result.isr & VPIC_ISR_IRQ(0u)) == 0u ||
             (result.irr & VPIC_IRR_IRQ(0u)) != 0u ||
             !pushf_board_gprs_same(&result.before, &result.after) ||
-            !pushf_board_segments_same(&result.before, &result.after))
+            !test_board_instruction_segments_same(&result.before, &result.after))
             return 0;
         if (form == 0u) {
             if (result.after.esp != 0x7ff8u ||

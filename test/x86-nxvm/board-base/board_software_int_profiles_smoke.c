@@ -10,6 +10,8 @@
 
 #define main interrupt_entry_main
 #include "machine_interrupt_entry_smoke.c"
+#include "support/instruction_fixture.h"
+
 #undef main
 
 typedef struct software_int_form {
@@ -38,23 +40,6 @@ static lib_i32 software_int_gprs_same(const x86_core_cpu_debug_cpu_snapshot *bef
         before->ebp == after->ebp &&
         before->esi == after->esi &&
         before->edi == after->edi;
-}
-
-static lib_i32 software_int_sregs_same(const x86_core_cpu_debug_cpu_snapshot *before,
-    const x86_core_cpu_debug_cpu_snapshot *after)
-{
-    return lib_memory_compare(&before->es, &after->es,
-            sizeof(before->es)) == 0 &&
-        lib_memory_compare(&before->cs, &after->cs,
-            sizeof(before->cs)) == 0 &&
-        lib_memory_compare(&before->ss, &after->ss,
-            sizeof(before->ss)) == 0 &&
-        lib_memory_compare(&before->ds, &after->ds,
-            sizeof(before->ds)) == 0 &&
-        lib_memory_compare(&before->fs, &after->fs,
-            sizeof(before->fs)) == 0 &&
-        lib_memory_compare(&before->gs, &after->gs,
-            sizeof(before->gs)) == 0;
 }
 
 static lib_i32 software_int_run_shutdown(interrupt_entry_machine *state,
@@ -208,7 +193,7 @@ static lib_i32 software_int_real_transfer(x86_core_cpu_profile profile,
         failed |= after.ebp != before.ebp;
         failed |= after.esi != before.esi;
         failed |= after.edi != before.edi;
-        failed |= !software_int_sregs_same(&before, &after);
+        failed |= !test_board_instruction_segments_same(&before, &after);
         failed |= !software_int_check_real_frame(&state, &before, &after,
             return_ip, width, profile);
     }
@@ -256,7 +241,7 @@ static lib_i32 software_int_real_into_clear(x86_core_cpu_profile profile,
         failed |= !software_int_is_halted(state.machine);
         failed |= !software_int_gprs_same(&before, &after);
         failed |= after.eflags != before.eflags;
-        failed |= !software_int_sregs_same(&before, &after);
+        failed |= !test_board_instruction_segments_same(&before, &after);
     }
     x86_core_machine_destroy(state.machine);
     return !failed;
