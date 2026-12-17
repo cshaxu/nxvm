@@ -1,9 +1,9 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "app-myraidenii/core/audio_interface.h"
 #include "app-myraidenii/machine/configuration_interface.h"
 #include "app-myraidenii/machine/driver_interface.h"

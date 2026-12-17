@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "app-myraidenii/machine/image_hash.h"
 
 int main(void)

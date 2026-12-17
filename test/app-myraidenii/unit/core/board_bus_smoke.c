@@ -2,7 +2,7 @@
 #include "app-myraidenii/core/cop.h"
 #include "app-myraidenii/core/sound.h"
 #include "app-myraidenii/core/video.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
 static lib_u8 program_even[MYRAIDENII_CORE_PROGRAM_LANE_BYTES];

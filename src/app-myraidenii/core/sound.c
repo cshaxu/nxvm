@@ -1,5 +1,5 @@
 #include "app-myraidenii/core/sound.h"
-#include "lib/types/math.h"
+#include <math.h>
 
 enum {
     MYRAIDENII_CORE_SOUND_FIXED_ROM_BYTES = 0x2000u,
@@ -572,7 +572,7 @@ static double myraidenii_core_sound_ym_operator(myraidenii_core_sound_ym *ym,
     ym->output_phase[channel][op] += (lib_u32)(step * 4294967296.0);
     if (channel == 7u && op == 3u && (ym->registers[0x0fu] & 0x80u) != 0u)
         return (ym->noise_state & 1u ? 1.0 : -1.0) * *level * gain;
-    return lib_c_sin((double)ym->output_phase[channel][op] *
+    return sin((double)ym->output_phase[channel][op] *
         (6.283185307179586 / 4294967296.0) + modulation) * *level * gain;
 }
 

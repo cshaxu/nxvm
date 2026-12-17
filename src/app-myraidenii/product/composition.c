@@ -9,7 +9,7 @@
 #include "app-myraidenii/machine/configuration_interface.h"
 #include "app-myraidenii/machine/driver_interface.h"
 #include "app-myraidenii/product/version_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 enum {
     MYRAIDENII_PRODUCT_WINDOW_TITLE_CAPACITY = 256u

@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #include "app-myraidenii/machine/audio_interface.h"
 
 static lib_i16 source[3u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] = {

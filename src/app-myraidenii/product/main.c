@@ -1,6 +1,6 @@
 #include "app-myraidenii/product/composition_interface.h"
 #include "app-myraidenii/product/config_interface.h"
-#include "lib/types/file.h"
+#include "lib/types/file_interface.h"
 
 int main(int argc, char **argv)
 {

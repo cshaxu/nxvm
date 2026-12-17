@@ -1,6 +1,6 @@
 #include "app-myraidenii/core/cop.h"
 #include "app-myraidenii/core/video.h"
-#include "lib/types/math.h"
+#include <math.h>
 #include "x86-core-base/machine/machine_interface.h"
 
 #define MYRAIDENII_CORE_COP_PI 3.14159265358979323846
@@ -657,7 +657,7 @@ static lib_status myraidenii_core_cop_numeric(myraidenii_core_cop *cop)
             result_status |= 0x8000u;
         } else {
             /* Commit to double before integer truncation on x87 as well as SSE. */
-            volatile double units = lib_c_atan((double)x / (double)y) *
+            volatile double units = atan((double)x / (double)y) *
                 128.0 / MYRAIDENII_CORE_COP_PI;
             lib_i32 angle = (lib_i32)units;
 
@@ -678,7 +678,7 @@ static lib_status myraidenii_core_cop_numeric(myraidenii_core_cop *cop)
         const lib_i64 x = myraidenii_core_cop_signed_word(difference[0] >> 16u);
         const lib_i64 y = myraidenii_core_cop_signed_word(difference[1] >> 16u);
 
-        value = (lib_u16)lib_c_sqrt((double)(x * x + y * y));
+        value = (lib_u16)sqrt((double)(x * x + y * y));
         myraidenii_core_cop_store_word(cop, MYRAIDENII_CORE_COP_DISTANCE, (lib_u16)value);
         if ((command & 0x80u) == 0u) return LIB_STATUS_OK;
         return myraidenii_core_cop_memory(cop, base,
@@ -715,7 +715,7 @@ static lib_status myraidenii_core_cop_numeric(myraidenii_core_cop *cop)
 
     /* Reference-derived axial quirks are explicit L2, not sine/cosine identities. */
     if (angle == (sine ? 0xc0u : 0x80u)) magnitude *= 2;
-    volatile double units = magnitude * (sine ? lib_c_sin(radians) : lib_c_cos(radians));
+    volatile double units = magnitude * (sine ? sin(radians) : cos(radians));
     const lib_i32 component = (lib_i32)units;
 
     output = (lib_u32)(component * (1 << scale));

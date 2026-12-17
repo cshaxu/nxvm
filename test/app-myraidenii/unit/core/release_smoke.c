@@ -1,6 +1,6 @@
 #include "app-myraidenii/core/board_interface.h"
 
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 
 static lib_u8 even_lane[MYRAIDENII_CORE_PROGRAM_LANE_BYTES];
 static lib_u8 odd_lane[MYRAIDENII_CORE_PROGRAM_LANE_BYTES];
