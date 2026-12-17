@@ -100,24 +100,17 @@ lib_status x86_core_machine_memory_read(
         return LIB_STATUS_INVALID_ARGUMENT;
     }
 
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) {
+    if (!x86_core_machine_is_stopped_or_paused(machine) || machine->executor_memory == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
-    }
 
-    if (machine->executor_memory == LIB_NULL) {
-        return LIB_STATUS_INVALID_STATE;
-    }
-    {
-        lib_status status = x86_core_machine_memory_read_physical(
-            machine->executor_memory, physical,
-            (lib_uptr)out_data, size, LIB_TRUE);
+    lib_status status = x86_core_machine_memory_read_physical(
+        machine->executor_memory, physical,
+        (lib_uptr)out_data, size, LIB_TRUE);
 
-        x86_core_machine_trace_record((x86_core_machine *)machine,
-            X86_CORE_MACHINE_TRACE_MEMORY_READ, physical, (lib_u32)size,
-            (lib_u32)status);
-        return status;
-    }
+    x86_core_machine_trace_record((x86_core_machine *)machine,
+        X86_CORE_MACHINE_TRACE_MEMORY_READ, physical, (lib_u32)size,
+        (lib_u32)status);
+    return status;
 }
 
 lib_status x86_core_machine_memory_query(
@@ -132,13 +125,8 @@ lib_status x86_core_machine_memory_query(
          access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) {
+    if (!x86_core_machine_is_stopped_or_paused(machine) || machine->executor_memory == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
-    }
-    if (machine->executor_memory == LIB_NULL) {
-        return LIB_STATUS_INVALID_STATE;
-    }
     return x86_core_machine_memory_query_physical(machine->executor_memory, physical,
         size, access, out_route, LIB_TRUE);
 }
@@ -151,8 +139,7 @@ lib_status x86_core_machine_set_address_clear_mask(
         return LIB_STATUS_INVALID_ARGUMENT;
     }
 
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) {
+    if (!x86_core_machine_is_stopped_or_paused(machine)) {
         return LIB_STATUS_INVALID_STATE;
     }
 
@@ -311,25 +298,18 @@ lib_status x86_core_machine_memory_write(
         return LIB_STATUS_INVALID_ARGUMENT;
     }
 
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) {
+    if (!x86_core_machine_is_stopped_or_paused(machine) || machine->executor_memory == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
-    }
 
-    if (machine->executor_memory == LIB_NULL) {
-        return LIB_STATUS_INVALID_STATE;
-    }
-    {
-        lib_status status = x86_core_machine_memory_write_physical(
-            machine->executor_memory, physical, (lib_uptr)data, size, LIB_TRUE);
+    lib_status status = x86_core_machine_memory_write_physical(
+        machine->executor_memory, physical, (lib_uptr)data, size, LIB_TRUE);
 
-        if (status == LIB_STATUS_OK && machine->invalidate_prefetch != LIB_NULL) {
-            machine->invalidate_prefetch(machine->executor_cpu_execution);
-        }
-        x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_MEMORY_WRITE,
-            physical, (lib_u32)size, (lib_u32)status);
-        return status;
+    if (status == LIB_STATUS_OK && machine->invalidate_prefetch != LIB_NULL) {
+        machine->invalidate_prefetch(machine->executor_cpu_execution);
     }
+    x86_core_machine_trace_record(machine, X86_CORE_MACHINE_TRACE_MEMORY_WRITE,
+        physical, (lib_u32)size, (lib_u32)status);
+    return status;
 }
 
 void x86_core_machine_signal_memory_decode_change(x86_core_machine *machine,

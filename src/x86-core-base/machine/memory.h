@@ -118,9 +118,6 @@ void x86_core_machine_memory_release_parity(x86_core_memory_map *ram);
 lib_status x86_core_machine_memory_register_write_observer(x86_core_memory_map *ram,
     const x86_core_machine_memory_watch *watch, void *owner);
 
-lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ram,
-    const x86_core_machine_memory_device_route *route, void *owner);
-
 /* For a span already admitted by immutable ROM geometry. */
 lib_status x86_core_machine_rom_mapping_read(void *owner,
     lib_u32 physical, lib_uptr destination, lib_uptr bytes, lib_bool observe_only);

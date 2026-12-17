@@ -420,8 +420,7 @@ lib_status x86_core_machine_set_retirement_observation_provider(
     const x86_core_machine_retirement_observation_provider *provider)
 {
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) return LIB_STATUS_INVALID_STATE;
+    if (!x86_core_machine_is_stopped_or_paused(machine)) return LIB_STATUS_INVALID_STATE;
     if (provider != LIB_NULL && provider->callback == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }

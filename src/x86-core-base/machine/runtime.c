@@ -378,8 +378,7 @@ lib_status x86_core_machine_run(x86_core_machine *machine,
     };
     lib_status status = LIB_STATUS_INTERNAL_ERROR;
     if (machine->lifecycle != X86_CORE_MACHINE_FAULTED) {
-        if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-            machine->lifecycle != X86_CORE_MACHINE_PAUSED) return LIB_STATUS_INVALID_STATE;
+        if (!x86_core_machine_is_stopped_or_paused(machine)) return LIB_STATUS_INVALID_STATE;
         if (budget.instructions == 0u && budget.ticks == 0u) return LIB_STATUS_INVALID_ARGUMENT;
         if (budget.instructions != 0u &&
             machine->retirement_time_contract == X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)

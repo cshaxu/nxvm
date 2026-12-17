@@ -57,8 +57,7 @@ lib_status x86_core_machine_bus_read(
     if (machine == LIB_NULL || out_value == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) {
+    if (!x86_core_machine_is_stopped_or_paused(machine)) {
         return LIB_STATUS_INVALID_STATE;
     }
 
@@ -79,8 +78,7 @@ lib_status x86_core_machine_bus_write(
     if (machine == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED) {
+    if (!x86_core_machine_is_stopped_or_paused(machine)) {
         return LIB_STATUS_INVALID_STATE;
     }
 

@@ -31,15 +31,15 @@ static lib_status x86_core_machine_memory_reserve_device_provider(x86_core_memor
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ram,
+static lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ram,
     const x86_core_machine_memory_device_route *route, void *owner)
 {
     lib_status status;
     lib_u64 end;
 
-    if (ram == LIB_NULL || route == LIB_NULL || route->bytes == 0u ||
+    if (route->bytes == 0u ||
         route->callbacks.read == LIB_NULL || route->callbacks.write == LIB_NULL ||
-        route->callbacks.query == LIB_NULL || owner == LIB_NULL || ram->connect.mappings_frozen ||
+        route->callbacks.query == LIB_NULL || ram->connect.mappings_frozen ||
         (lib_u32)route->mode > X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY)
         return LIB_STATUS_INVALID_ARGUMENT;
     const lib_bool ram_overlay = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY;
@@ -89,7 +89,6 @@ lib_status x86_core_machine_memory_register_device_route(x86_core_memory_map *ra
         .partial_claim = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
         .fallback = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK,
     };
-    x86_core_machine_memory_order_devices(ram);
     return LIB_STATUS_OK;
 }
 
@@ -176,10 +175,11 @@ lib_status x86_core_memory_map_install(x86_core_memory_map *memory,
         status = x86_core_machine_memory_register_write_observer(memory, observer, owner);
     if (status != LIB_STATUS_OK) {
         memory->connect.device_provider_count = provider_count;
-        x86_core_machine_memory_order_devices(memory);
         memory->connect.write_observer_count = observer_count;
         if (parity != LIB_NULL) x86_core_machine_memory_release_parity(memory);
     }
+    /* No lookup observes the tentative suffix. Index the final set once. */
+    if (count != 0u) x86_core_machine_memory_order_devices(memory);
     return status;
 }
 

@@ -117,9 +117,12 @@ static lib_i32 provider_order(void)
     const lib_u8 input[] = {0x5au, 0x88u};
     lib_u8 output[2] = {0};
     if (x86_core_machine_memory_allocate_for(&map, 4096u) != LIB_STATUS_OK) return 1;
-    lib_i32 failed = x86_core_machine_memory_register_device_route(&map, routes, &raw) != LIB_STATUS_OK ||
-        x86_core_machine_memory_register_device_route(&map, routes + 1, &replacement) != LIB_STATUS_OK ||
-        x86_core_machine_memory_register_device_route(&map, routes + 2, &lower) != LIB_STATUS_OK;
+    lib_i32 failed = x86_core_memory_map_install(&map, routes, 1u,
+            LIB_NULL, LIB_NULL, &raw) != LIB_STATUS_OK ||
+        x86_core_memory_map_install(&map, routes + 1, 1u,
+            LIB_NULL, LIB_NULL, &replacement) != LIB_STATUS_OK ||
+        x86_core_memory_map_install(&map, routes + 2, 1u,
+            LIB_NULL, LIB_NULL, &lower) != LIB_STATUS_OK;
     x86_core_machine_memory_freeze_mappings(&map);
     failed |= x86_core_machine_memory_read_physical(&map, 0u, (lib_uptr)output,
         sizeof(output), LIB_TRUE) != LIB_STATUS_OK || output[0] != 0x6cu || output[1] != 0x6cu ||
@@ -197,8 +200,8 @@ static lib_i32 mixed_tail(void)
     lib_u8 output[2] = {0};
     x86_core_machine_memory_route route;
     if (x86_core_machine_memory_allocate_for(&map, 0x2000u) != LIB_STATUS_OK) return 1;
-    lib_i32 failed = x86_core_machine_memory_register_device_route(&map, &tail, &device) !=
-        LIB_STATUS_OK;
+    lib_i32 failed = x86_core_memory_map_install(&map, &tail, 1u,
+            LIB_NULL, LIB_NULL, &device) != LIB_STATUS_OK;
     x86_core_machine_memory_freeze_mappings(&map);
     failed |= x86_core_machine_memory_query_physical(&map, 0x1fffu, sizeof(input),
         X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route, LIB_FALSE) != LIB_STATUS_OK ||

@@ -88,38 +88,47 @@ static lib_status priority_query(void *owner, lib_u32 physical,
     return provider->decline ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_OK;
 }
 
+static lib_status registration_fill(x86_core_memory_map *memory,
+    lib_size count, lib_u8 *owner)
+{
+    x86_core_machine_memory_device_route routes[X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT];
+
+    for (lib_size index = 0u; index < count; ++index) {
+        routes[index] = (x86_core_machine_memory_device_route){
+            0x1000u + (lib_u32)index * 0x100u, 1u,
+            {overlay_read, overlay_write, overlay_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
+    }
+    return x86_core_memory_map_install(memory, routes, count, LIB_NULL, LIB_NULL, owner);
+}
+
 static lib_i32 registration_growth_and_priority(void)
 {
     x86_core_memory_map memory = {0};
     priority_provider first = {0x3cu, LIB_FALSE};
     priority_provider overlay = {0xa5u, LIB_FALSE};
     lib_u8 filler = 0u;
+    lib_u8 growth = 0u;
+    const x86_core_machine_memory_device_route extra = {0x1c00u, 1u,
+        {overlay_read, overlay_write, overlay_query},
+        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
     lib_u8 value = 0u;
     lib_i32 failed = 0;
 
     if (x86_core_machine_memory_allocate_for(&memory, 16u * 1024u * 1024u) != LIB_STATUS_OK) return 1;
-    for (lib_uptr index = 0u; index <
-            X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY; ++index) {
-        failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x1000u + (lib_u32)(index * 0x100u), 1u,
-                {overlay_read, overlay_write, overlay_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_OK;
-    }
+    failed |= registration_fill(&memory,
+        X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY, &filler) != LIB_STATUS_OK;
     route_fail_on(1u);
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x1c00u, 1u,
-                {overlay_read, overlay_write, overlay_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_NO_MEMORY;
+    failed |= x86_core_memory_map_install(&memory, &extra, 1u,
+        LIB_NULL, LIB_NULL, &growth) != LIB_STATUS_NO_MEMORY;
     failed |= route_attempts != 1u ||
         memory.connect.device_provider_count !=
             X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY ||
         memory.connect.device_provider_capacity !=
             X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY;
     route_fail_on(0u);
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x1c00u, 1u,
-                {overlay_read, overlay_write, overlay_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory, &extra, 1u,
+        LIB_NULL, LIB_NULL, &growth) != LIB_STATUS_OK;
     failed |= memory.connect.device_provider_count !=
         X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_INITIAL_CAPACITY + 1u ||
         memory.connect.device_provider_capacity <=
@@ -127,14 +136,16 @@ static lib_i32 registration_growth_and_priority(void)
     x86_core_machine_memory_finalize(&memory);
 
     if (x86_core_machine_memory_allocate_for(&memory, 0x10000u) != LIB_STATUS_OK) return 1;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x8000u, 1u,
-                {priority_read, overlay_write, priority_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &first) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x8000u, 1u,
-                {priority_read, overlay_write, priority_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL}, &overlay) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x8000u, 1u,
+            {priority_read, overlay_write, priority_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &first) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x8000u, 1u,
+            {priority_read, overlay_write, priority_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &overlay) != LIB_STATUS_OK;
     x86_core_machine_memory_freeze_mappings(&memory);
     failed |= x86_core_machine_memory_read_physical(&memory, 0x8000u,
         (lib_uptr)&value, 1u, LIB_TRUE) != LIB_STATUS_OK || value != first.value;
@@ -142,10 +153,11 @@ static lib_i32 registration_growth_and_priority(void)
     value = 0u;
     failed |= x86_core_machine_memory_read_physical(&memory, 0x8000u,
         (lib_uptr)&value, 1u, LIB_TRUE) != LIB_STATUS_OK || value != overlay.value;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x9000u, 1u,
-                {overlay_read, overlay_write, overlay_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x9000u, 1u,
+            {overlay_read, overlay_write, overlay_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &filler) != LIB_STATUS_INVALID_ARGUMENT;
     failed |= memory.connect.device_provider_count != 2u;
     x86_core_machine_memory_finalize(&memory);
     return failed;
@@ -166,13 +178,8 @@ static lib_i32 registration_standard_transaction(void)
     lib_i32 failed = 0;
 
     if (x86_core_machine_memory_allocate_for(memory, 16u * 1024u * 1024u) != LIB_STATUS_OK) return 1;
-    for (lib_uptr index = 0u; index <
-            X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT - 1u; ++index) {
-        failed |= x86_core_machine_memory_register_device_route(memory,
-            &(const x86_core_machine_memory_device_route){0x1000u + (lib_u32)(index * 0x100u), 1u,
-                {overlay_read, overlay_write, overlay_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_OK;
-    }
+    failed |= registration_fill(memory,
+        X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT - 1u, &filler) != LIB_STATUS_OK;
     failed |= x86_core_memory_map_install(memory, routes, 2u,
         &all_writes, LIB_NULL, &candidate_owner) != LIB_STATUS_NO_MEMORY;
     failed |= memory->connect.write_observer_count != 0u ||
@@ -207,27 +214,32 @@ static lib_i32 registration_mixed_tiers(void)
 
     if (x86_core_machine_memory_allocate_for(&memory, 0x10000u) !=
             LIB_STATUS_OK) return 1;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x8000u, 1u,
-                {priority_read, overlay_write, priority_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK, LIB_NULL}, &fallback) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x8000u, 1u,
-                {priority_read, overlay_write, priority_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL}, &ordinary) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x8000u, 1u,
+            {priority_read, overlay_write, priority_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &fallback) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x8000u, 1u,
+            {priority_read, overlay_write, priority_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &ordinary) != LIB_STATUS_OK;
     failed |= memory.connect.decoded_provider_order[0] != 1u;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x8000u, 1u,
-                {priority_read, overlay_write, priority_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL}, &replacement) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x8000u, 1u,
-                {priority_read, overlay_write, priority_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL}, &raw) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){LIB_UINT32_MAX, 1u,
-                {overlay_read, overlay_write, overlay_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL}, &highest) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x8000u, 1u,
+            {priority_read, overlay_write, priority_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &replacement) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x8000u, 1u,
+            {priority_read, overlay_write, priority_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &raw) != LIB_STATUS_OK;
+    failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){LIB_UINT32_MAX, 1u,
+            {overlay_read, overlay_write, overlay_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &highest) != LIB_STATUS_OK;
     x86_core_machine_memory_freeze_mappings(&memory);
     failed |= x86_core_machine_memory_read_physical(&memory, 0x8000u,
         (lib_uptr)&value, 1u, LIB_TRUE) != LIB_STATUS_OK || value != raw.value;
@@ -262,11 +274,11 @@ static lib_i32 registration_matching_capacity(void)
     for (lib_uptr index = 0u; index < X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT; ++index) {
         providers[index].value = (lib_u8)index;
         providers[index].decline = index + 1u != X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT;
-        failed |= x86_core_machine_memory_register_device_route(&memory,
-            &(const x86_core_machine_memory_device_route){0x8000u, 1u,
-                {priority_read, overlay_write, priority_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL}, &providers[index]) !=
-                LIB_STATUS_OK;
+        failed |= x86_core_memory_map_install(&memory,
+        &(const x86_core_machine_memory_device_route){0x8000u, 1u,
+            {priority_read, overlay_write, priority_query},
+            X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL},
+        1u, LIB_NULL, LIB_NULL, &providers[index]) != LIB_STATUS_OK;
     }
     x86_core_machine_memory_freeze_mappings(&memory);
     failed |= x86_core_machine_memory_read_physical(&memory, 0x8000u,
@@ -311,11 +323,7 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
         const lib_size count = X86_CORE_MACHINE_MEMORY_DEVICE_PROVIDER_LIMIT -
             (mode == 0u ? 0u : 1u);
 
-        for (lib_size index = 0u; index < count; ++index)
-            failed |= x86_core_machine_memory_register_device_route(memory,
-            &(const x86_core_machine_memory_device_route){0x1000u + (lib_u32)index * 0x100u, 1u,
-                {overlay_read, overlay_write, overlay_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, &filler) != LIB_STATUS_OK;
+        failed |= registration_fill(memory, count, &filler) != LIB_STATUS_OK;
     } else if (mode == 2u) {
         failed |= x86_core_machine_memory_enable_parity(memory, 1024u,
             registration_fault, &filler) != LIB_STATUS_OK;
@@ -338,6 +346,14 @@ static lib_i32 registration_atomicity(lib_u32 mode, lib_bool raw)
         memory->connect.parity != parity_before;
 
     if (raw && mode != 2u) failed |= memory->connect.raw_provider_first != LIB_UINT32_MAX;
+    if (mode == 1u && !failed) {
+        const lib_u32 last = 0x1000u + (lib_u32)(providers_before - 1u) * 0x100u;
+        lib_u8 value = 0u;
+
+        filler = 0x5au;
+        failed |= x86_core_machine_memory_read_physical(memory, last,
+            (lib_uptr)&value, 1u, LIB_TRUE) != LIB_STATUS_OK || value != filler;
+    }
     x86_core_machine_memory_unregister_owner(memory, &filler);
     if (mode == 2u) x86_core_machine_memory_release_parity(memory);
     routes[1].mode = route_mode;

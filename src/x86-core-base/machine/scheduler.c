@@ -292,10 +292,8 @@ lib_status x86_core_machine_advance_to_next_deadline(x86_core_machine *machine,
     x86_core_machine_time_observation observation;
     lib_status status;
 
-    if (machine == LIB_NULL || out_advanced == LIB_NULL ||
-        !x86_core_machine_mutable_operation_is_allowed(machine) ||
-        (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED)) {
+    if (out_advanced == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine) ||
+        !x86_core_machine_is_stopped_or_paused(machine)) {
         return LIB_STATUS_INVALID_STATE;
     }
     *out_advanced = LIB_FALSE;
@@ -318,10 +316,8 @@ lib_status x86_core_machine_advance_l1_compatibility(x86_core_machine *machine,
     x86_core_machine_time_observation observation;
     lib_u8 step;
 
-    if (machine == LIB_NULL || out_advanced == LIB_NULL ||
-        !x86_core_machine_mutable_operation_is_allowed(machine) ||
-        (machine->lifecycle != X86_CORE_MACHINE_STOPPED &&
-        machine->lifecycle != X86_CORE_MACHINE_PAUSED)) {
+    if (out_advanced == LIB_NULL || !x86_core_machine_mutable_operation_is_allowed(machine) ||
+        !x86_core_machine_is_stopped_or_paused(machine)) {
         return LIB_STATUS_INVALID_STATE;
     }
     *out_advanced = LIB_FALSE;

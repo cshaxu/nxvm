@@ -155,6 +155,13 @@ struct x86_core_machine {
     } wait_range[X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT + 1];
 };
 
+/* The caller owns argument checks and any stricter mutation policy. */
+static inline lib_bool x86_core_machine_is_stopped_or_paused(const x86_core_machine *machine)
+{
+    return machine->lifecycle == X86_CORE_MACHINE_STOPPED ||
+        machine->lifecycle == X86_CORE_MACHINE_PAUSED;
+}
+
 /* Link-selected local clocks only. The common scheduler alone advances
  * attachments, arbitrates DMA and publishes guest time. No local clocks
  * are scheduled when the execution engine services its own CPU and FPU. */
