@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | S1 | x64 provider selection, actual Machine creation and destruction | Accepted 8b924d66b |
 | S2 | 128 MiB, reset alias, synthetic signature and HLT twice | Accepted acd450c10 |
-| Candidate S3 | Partial creation, cleanup retry, repeatability and performance | Pending |
+| S3 | Partial creation, cleanup retry, repeatability and performance | Active |
 
 ## S1 integrated evidence
 
@@ -58,3 +58,30 @@ Coordinator reviewed the complete diff and isolated Soft relink. S2 owns VP exec
    rework or write conflict. No x86 variant or Shared production change.
 
 S2 reviewed against 456f895d6 and accepted. S3 owns cleanup retry and final qualification.
+
+## S3 and T1 cumulative qualification
+
+1. Real VP construction failure closes its partition. On final teardown
+   Machine keeps ownership for one retry. Even successful recovery reports
+   the first failure. Permanent failure exits the process without claiming
+   release. This does not test combined creation and rollback failure.
+2. A injected at the Windows API link boundary in a separate MinGW test
+   executable. B registered process cases. Main integrated CLI cleanup.
+   C independently reviewed the actual combined inputs.
+3. All cases reuse the consumer objects and one exit/output checker.
+   S3 C and CMake +88/-18 net +70. No production injection or fallback.
+4. Main stays CC 10. finish_machine 2. Test fault selector and VP creation
+   2 each, partition deletion 6 to distinguish reset from final release.
+5. Strict Release compile. Exit 1 with exact ordered markers verified
+   separately for VP creation failure, transient and persistent final
+   deletion failure. The first partition was released on the normal reset.
+6. Same S2 workload and clock method. Warmup 154.492/156.250. Wall/CPU ms
+   146.497/109.375, 150.486/140.625, 157.189/125, 165.025/109.375,
+   149.559/140.625, 163.147/140.625, 150.149/125. Median 150.486/125.
+   Wall +6.085 ms (+4.2%), inside prior spread. Sequential baselines,
+   no causal speed claim.
+7. S3 and T1 Large share x64 Release 9/9 in 4.28 s. Two final link
+   checks, six integrations and governance. No duplicate cases. One
+   assignment correction before build for the first partition release,
+   no conflicting writes. P57 unchanged. App only, no x86 target,
+   external test media or change to the 19 released variants.

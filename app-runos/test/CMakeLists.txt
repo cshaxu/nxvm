@@ -1,19 +1,23 @@
-if(CMAKE_SCRIPT_MODE_FILE AND DEFINED ROM_CHECK)
-    execute_process(COMMAND "${ROM_CHECK}" --check-rom OUTPUT_VARIABLE output
-        COMMAND_ERROR_IS_FATAL ANY)
-    if(NOT output STREQUAL "runos: ROM signature 534F524E and HLT verified twice\n")
-        message(FATAL_ERROR "Unexpected ROM result: ${output}")
+if(CMAKE_SCRIPT_MODE_FILE)
+    set(rom "runos: ROM signature 534F524E and HLT verified twice\n")
+    set(create "cleanup: create failed\ncleanup: released\n")
+    set(once "cleanup: released\ncleanup: retained\ncleanup: released\n")
+    set(always "cleanup: released\ncleanup: retained\ncleanup: retained\n")
+    set(soft "")
+    execute_process(COMMAND "${PROGRAM}" "${OPTION}"
+        RESULT_VARIABLE status OUTPUT_VARIABLE output)
+    if(NOT status STREQUAL "${EXPECTED}" OR NOT output STREQUAL "${${MARKER}}")
+        message(FATAL_ERROR "${MARKER}: expected exit ${EXPECTED}, got ${status}, stdout: ${output}")
     endif()
     return()
 endif()
 
-if(CMAKE_SCRIPT_MODE_FILE)
-    execute_process(COMMAND "${SOFT_CHECK}" --check-machine RESULT_VARIABLE status)
-    if(NOT status STREQUAL "2")
-        message(FATAL_ERROR "Expected unsupported native execution (2), got ${status}")
-    endif()
-    return()
-endif()
+function(runos_check name target option expected marker)
+    add_test(NAME runos.${name} COMMAND "${CMAKE_COMMAND}"
+        "-DPROGRAM=$<TARGET_FILE:${target}>" "-DOPTION=${option}"
+        "-DEXPECTED=${expected}" "-DMARKER=${marker}" -P "${CMAKE_CURRENT_LIST_FILE}")
+    set_tests_properties(runos.${name} PROPERTIES LABELS "runos;integration" TIMEOUT 60)
+endfunction()
 
 add_test(NAME runos.governance
     COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_LIST_DIR}/../tools/check.cmake")
@@ -31,11 +35,26 @@ if(TARGET runos)
     shared_register_machine_link_check(x86-core-soft runos-soft-check)
 
     add_test(NAME runos.machine COMMAND runos --check-machine)
-    add_test(NAME runos.soft COMMAND "${CMAKE_COMMAND}"
-        "-DSOFT_CHECK=$<TARGET_FILE:runos-soft-check>" -P "${CMAKE_CURRENT_LIST_FILE}")
-    add_test(NAME runos.rom COMMAND "${CMAKE_COMMAND}"
-        "-DROM_CHECK=$<TARGET_FILE:runos>" -P "${CMAKE_CURRENT_LIST_FILE}")
-    set_tests_properties(runos.machine runos.soft runos.rom PROPERTIES LABELS "runos;integration" TIMEOUT 60)
+    set_tests_properties(runos.machine PROPERTIES LABELS "runos;integration" TIMEOUT 60)
+    runos_check(soft runos-soft-check --check-machine 2 soft)
+    runos_check(rom runos --check-rom 0 rom)
+
+    if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        add_executable(runos-cleanup-check integration/machine/cleanup.c $<TARGET_OBJECTS:runos-object>)
+        x86_core_select_machine(runos-cleanup-check x86-core-whp)
+        target_link_libraries(runos-cleanup-check PRIVATE x86-core-machine-api)
+        target_compile_options(runos-cleanup-check PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_link_options(runos-cleanup-check PRIVATE
+            LINKER:--wrap=WHvCreateVirtualProcessor LINKER:--wrap=WHvDeletePartition)
+        foreach(fault IN ITEMS create once always)
+            runos_check(cleanup.${fault} runos-cleanup-check --check-rom 1 ${fault})
+            set_tests_properties(runos.cleanup.${fault} PROPERTIES ENVIRONMENT "RUNOS_FAULT=${fault}")
+        endforeach()
+        if(TARGET build-integration-tests)
+            add_dependencies(build-integration-tests runos-cleanup-check)
+        endif()
+    endif()
+
     if(TARGET build-unit-tests)
         # Keep root test-only link flags off the production binary.
         add_custom_target(runos-check-binaries DEPENDS runos runos-soft-check)

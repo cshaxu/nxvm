@@ -1,6 +1,19 @@
 #include "lib/types/file.h"
 #include "../machine/probe.h"
 
+/* Failed teardown keeps the Machine and backing alive. Retry once while
+ * the process still owns both and report even a recovered failure. */
+static lib_status finish_machine(x86_core_machine *machine)
+{
+    const lib_status first = x86_core_machine_destroy(machine);
+    if (first == LIB_STATUS_OK) return first;
+
+    const lib_status retry = x86_core_machine_destroy(machine);
+    lib_c_fprintf(lib_c_stderr, "runos: teardown failed (%d), retry status %d\n",
+        (lib_i32)first, (lib_i32)retry);
+    return first;
+}
+
 lib_i32 main(lib_i32 argc, char **argv)
 {
     const char *option = argc == 2 ? argv[1] : "";
@@ -27,7 +40,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (status == LIB_STATUS_OK) {
         if (probe) status = runos_probe(machine);
-        const lib_status cleanup = x86_core_machine_destroy(machine);
+        const lib_status cleanup = finish_machine(machine);
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
     if (status != LIB_STATUS_OK) {
