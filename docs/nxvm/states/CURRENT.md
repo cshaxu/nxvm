@@ -1,6 +1,6 @@
 # NXVM M5 status
 
-M5 T600 between S15 and S16. No S is active. [Queue](QUEUE.md) retains the independent candidates.
+M5 T600 S16 active. [Queue](QUEUE.md) retains the independent candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -54,18 +54,18 @@ Reviewed all four guides and nine Apps. No numeric admission or release change.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T600 S15 closed through P5. Next authorized layer is S16. |
+| Identifier Mode | M5 T600 S16 active. No concurrent product admissions. |
 | Admission And Approval | Owner authorized the second batch on 2026-12-16. Complete S15–S18 in order and pause before S19. |
-| Objective | Reconcile horizontal sharing across all nine Apps. Check AT and XT preparation, digest ownership and test composition. |
+| Objective | Remove horizontal PC board duplication. Review chip and machine ownership and instruction fixtures. |
 | Non-goals | No frozen src/test changes for lib, emulator, x86-debug or x86-ibmpc. No UX, timing, media, third-party or ABI changes. |
-| Reference Baseline | 917878fe8 and [batch one](../etc/evidence/t600-first-batch.md). |
+| Reference Baseline | 3c1a405c3 and [batch one](../etc/evidence/t600-first-batch.md). |
 | Candidate Proposal | [Layer reviews](../proposals/m5-component-quality.md#batch-two-outer-to-inner) and [ledger](../history/M5-T600-component-quality.md). |
-| Files And ABI Surface | 438 App files including RunOS, NXVM root test wiring, PC test support, x86-nxvm AT preparation and primary HDC port constants and inline comparison. Shared and NXVM code, MyNES and MyRaidenII receiving releases. No ABI expansion. |
+| Files And ABI Surface | 167 production and 328 test inputs in x86-nxvm and two NXVM checks. No ABI changes. |
 | Applicable Rules | [Guide](../README.md), CONTRIBUTING, [Execution](../../rules/EXECUTION.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md), [documentation](../../rules/DOCUMENT.md), NXVM design ARCHITECTURE, CODING, ROADMAP and [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Large across final affected scope. Cached x64 and x86 unit and x64 integration for affected consumers, profile switches, governance, LF, manifests, selected links. RunOS separate. Reconcile selections before running. Widen on new edges. |
-| Expected Markers | Start from 735 x64 and 729 x86 units, 65 x64 integrations plus applicable profile cases. Preserve assertions, failure order and frozen identity. |
+| Verification | Large across final affected scope. Cached Windows release, unit, x64 integrations, native products, RunOS, graph, governance, manifest and freeze. Reconcile selections before running. Widen on new edges. |
+| Expected Markers | 735 x64 units, 729 x86 units, 65 x64 integrations and profile checks. Preserve assertions, failure order and frozen identity. |
 | Asset Needs | Existing approved local inputs only. Shared production requires 19 verified releases. No product refresh on test-only changes. |
-| Reporting Requirements | Report entry and exit, graph edges, complexity, timing, diff and seven gates. Coordinator owns build/t600/s15, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Retain evidence then clean. |
+| Reporting Requirements | Report entry and exit, graph edges, complexity, timing, diff and seven gates. Coordinator owns build/t600/s16, 8 GiB, two hours per suite, inspect after 300 seconds idle, one diagnosed rerun. Retain evidence then clean. |
 | Stop Conditions | Freeze, external input, behavior, inconclusive timing or unknown ownership requires review before accepting that change. |
 | Exit Criteria | All affected lanes green, audited evidence and remote commits, clean tracked checkout. |
 | Original Owner Request | Govern horizontal dependencies from Apps inward, including all corresponding tests. Pause after batch two. |

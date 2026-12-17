@@ -1,0 +1,2838 @@
+{
+  "base": "3c1a405c3",
+  "releases": [
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "ce7753a2af67da0cc12e67ae331ff7f9be5f64758ac87b1174062618313e0a52",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "36a916f5c09a4ac5de7ff0a0cfa2ce6ca18ed8394ed0ae49ba4998e545a50a0b",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "12b9768091bc022a31af2a53216a29ba7cb5b23fcd2b1d450f89be72165bdb75",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "de778a3355837b7961451fd60e491ca85d5029bfb3688f21b3880bbb1cc65283",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "e6f33302102823912dab842ce3bc81e2e4be8a0a20ee181ad60be967d6b8c443",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "168a12bb97714c8b387f1050291f75c2e73147d3ddeab816e8d7822eb5b5fdac",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "eb0ec5c3812dd8f9e83de6e6ec1a2c4f68c4479ba69b88f40d767853f17204f4",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "af3148bf19e4fb1d84ea943237fbdff430c0a19703251861e9ac979ebaed7d26",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "2b304bae39adb78a532375651e508cfc95ede1ad4eed7a422d7bf85fd2cb2835",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "5d67f5a782540d21d9a3bc30cb2ad388ca73bd7ee6ec4336e0bb9b69e99d2305",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "e8bf9a8aa91b294355696f72423408180a217998109514086fcb6857e8fad6c1",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "0e5853747054db48b4f393ee9bac3307e264f650866b38a8d42fcb7c2aecb5b7",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "d9daa65e2f0bf1dea460ca9aa3094c19cd4499cafe81ee40501417f5b1b3cc25",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "0e771129945b1fdadf38e7341289576f6d8ae485cfe501f9f1ab2f6742b9e6e0",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "8aef27d71df0308876b26965123c73c4473605bfb4099e9d108f775f20044cba",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "5b32989279a8260e81cab36487e248d4916402743d6743b756b25b0731ad3c28",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "fbdc5492ca787c8d0f0470ea29c8f778af18b4a207c2224dd25f1a95fd45b0fc",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "9c769e793486bf4a2e3ac112c4a0d03c949bb428950854438b7243154b0f6e3f",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "b24615887e0f8f37491b7e939a6404cb7d1acec566b4859dbb35e2408c96928e",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "frozen": {
+    "src/lib": "fe64a59bc7547e44234a5556addaf4fa93375699",
+    "test/lib": "92e5421597f7db0b4c2c9cd35f36475811ee564f",
+    "src/emulator": "1d157a99aef522f52b7c78da70b0867582e053fa",
+    "test/emulator": "ebec995ffbe5e9219aacd6342a48054f04f7ddf3",
+    "src/x86-debug": "dc572ac78e209e7d9e767455e9981dd951a79908",
+    "test/x86-debug": "4731f4adc7db450e657866c102f18b68c8b4b1fb",
+    "src/x86-ibmpc": "084375dd5745c85b46dacfcf80f677bf1543ada7",
+    "test/x86-ibmpc": "444e9766781c1d7966945698f2e76efb54de2c19"
+  },
+  "links": {
+    "x64 compaq-deskpro-386-model-40-1200k": [
+      696,
+      0,
+      0,
+      2,
+      "e600a3d54310463a91e44e2cb79e2fa23410283f5ec06dd54d3f3487f63b72b7"
+    ],
+    "x64 default-pc-at-80386-1440k-hdd": [
+      719,
+      0,
+      0,
+      2,
+      "9c25f9f1a17359b393241be017cb31339abf34504725a20313465774ab2418e0"
+    ],
+    "x64 ibm-5160-model-268-360k": [
+      692,
+      0,
+      0,
+      2,
+      "5be2d1ddf0c0a6e5c6b244d04001c1d51c877febf8feac6f2af8091a5c72de1f"
+    ],
+    "x64 ibm-5170-model-339-1200k": [
+      693,
+      0,
+      0,
+      2,
+      "f6d2f962570a67851700390a274ed87f6263d6ddf5bfceafa1d8b21136e1d2d7"
+    ],
+    "x86 compaq-deskpro-386-model-40-1200k": [
+      684,
+      0,
+      0,
+      2,
+      "d757168cbee37234c3df23758a12efc411f7f9e32d65b7a519e483c2bb8c8970"
+    ],
+    "x86 default-pc-at-80386-1440k-hdd": [
+      705,
+      0,
+      0,
+      2,
+      "daec890922d56fb6e0f112ca63345d5cea413bf66d590828d6b40d402c5f1304"
+    ],
+    "x86 ibm-5160-model-268-360k": [
+      680,
+      0,
+      0,
+      2,
+      "fb9f4bd22348aca0b8eaee98902d03225213227d6e5152e6a46b0a2ea7717eaa"
+    ],
+    "x86 ibm-5170-model-339-1200k": [
+      681,
+      0,
+      0,
+      2,
+      "1e818c5c1d5753f9f82408256c1d2c133281dcf122104e435b80bfc8728c440d"
+    ]
+  },
+  "diagnostics": [
+    [
+      "MODEL40:M40-C0-CAPTURE:OK",
+      "MODEL40:M40-C1-DIAGNOSTIC:OK",
+      "MODEL40:C1-TRANSITION:OK",
+      "MODEL40:POST-C0-IO:OK",
+      "MODEL40:C0-KEY-MAPPING:OK",
+      "MODEL40:C0A-CAPTURE:OK",
+      "MODEL40:FDC-READ-DATA-CAPTURE:OK",
+      "MODEL40:C1-TRANSFER-CAPTURE:OK"
+    ],
+    [
+      "MODEL40:PAUSED-WRITE-SAMPLE:OK"
+    ]
+  ],
+  "suites": {
+    "x64-unit": {
+      "n": 735,
+      "seconds": 373.82,
+      "plan": "3072ff8b0411db015a3648c16bd514af2323aabe024bb21a326737afbb8675ae",
+      "hash": "b37001ebf9e99d6f3b877f85dc425399cc8ee5029cfee9b81d425ea4fc6bbb2b",
+      "slowest": [
+        [
+          "lib.types-layout-selftest",
+          103.11
+        ],
+        [
+          "lib.test-boundaries-selftest",
+          54.9
+        ]
+      ]
+    },
+    "x86-unit": {
+      "n": 729,
+      "seconds": 357.28,
+      "plan": "7b237391d543fef58052135e4921c27da47a7f373ed089dd0bb55b7b0983d38e",
+      "hash": "27ccf229a1a233fa393b2f888a0ed46ef762a8df8a054d06c2895f97a7888d0a",
+      "slowest": [
+        [
+          "lib.types-layout-selftest",
+          143.65
+        ],
+        [
+          "lib.test-boundaries-selftest",
+          56.34
+        ]
+      ]
+    },
+    "x64-integration": {
+      "n": 65,
+      "seconds": 194.19,
+      "plan": "12ab8d10bdfbe9d88ff2c85da552c304b2e4e5f2753d6163fa142e93cb60cfc3",
+      "hash": "9811ec054c1b308effc6fb6388f8d9a355fa2fc7b00583d0d6d8c24c6b02c03d",
+      "slowest": [
+        [
+          "mypc110.integration/real-firmware-resume-boot-handoff",
+          28.07
+        ],
+        [
+          "mypc110.integration/real-firmware-cold-boot-handoff",
+          23.14
+        ]
+      ]
+    },
+    "runos": {
+      "n": 1,
+      "seconds": 0.29,
+      "plan": "859f59418e110e4fb0fa1ebab5e6c77074c7664f71ec48107f5175568667ab29",
+      "hash": "a7ec6d0fde974f2e6e3fac7c2908794f69fda45ffca6b9e1d3f9833d22619b5c",
+      "slowest": [
+        [
+          "runos.governance",
+          0.26
+        ]
+      ]
+    },
+    "xt-int": {
+      "n": 3,
+      "seconds": 10.78,
+      "plan": "287b91a6489277569b375f410408b0f383320dae564e5db909d5e9e3f16a6446",
+      "hash": "d7706105c9e35b12aee9dcadac3d6bafe85b2410fcbb6f49d1d07869f172713b",
+      "slowest": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini",
+          10.11
+        ],
+        [
+          "integration.pc-product-ini-identity-smoke",
+          0.5
+        ]
+      ]
+    },
+    "at-int": {
+      "n": 5,
+      "seconds": 14.14,
+      "plan": "f457cde3b63014aaeefb19812b0d1380204e6b10672457553eec333be9af47ad",
+      "hash": "2d133adc3bdbf8cc83610b743d8591839d22ab8ecc64db5e85be5af2eb3b098c",
+      "slowest": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.ibm-5170-model-339-1200k.ini",
+          12.73
+        ],
+        [
+          "integration.pc-product-ini-identity-smoke",
+          0.76
+        ]
+      ]
+    },
+    "model-int": {
+      "n": 6,
+      "seconds": 44.59,
+      "plan": "2272c10ae3b9367c5e9120a70ee2970f2d52b98a633f8ae328eeed30765d5f42",
+      "hash": "d2d4ab33333e6860b9bea03a1426efc2c2950e1c4cafd641ae20cedb988aef0a",
+      "slowest": [
+        [
+          "integration.vm-profile-floppy-boot-matrix.compaq-deskpro-386-model-40-1200k.ini",
+          39.51
+        ],
+        [
+          "integration.vm-model40-frame-start-smoke",
+          3.95
+        ]
+      ]
+    }
+  },
+  "isolated": {
+    "name": "x86-debug.corpus-negative",
+    "seconds": 11.15,
+    "hash": "14dc3be34fc222a554eb3973aea4086e9250c5ec0ba6210ffcb82ff15990d46b"
+  },
+  "method": "Raw C/H lexical bodies, comments, literals and directives masked. Conditional arms counted as written. Score 1+if/for/while/case/?:/&&/||. No macro expansion. Review warnings and non-body changes manually. Git paths without rename inference. Lines [+,-], scores [old,new], null absent. Exits [body LOC, return sites, goto sites, explicit termination sites], aggregate prepends affected entries. Includes cover all App C/H and affected shared files, direct quoted paths only, not actual linker or callback edges.",
+  "changedFunctions": {
+    "totals": {
+      "cmake/nxvm": {
+        "lines": [
+          29,
+          7
+        ],
+        "decisions": [
+          0,
+          0
+        ],
+        "peak": [
+          0,
+          0
+        ]
+      },
+      "src/x86-nxvm": {
+        "lines": [
+          77,
+          91
+        ],
+        "decisions": [
+          95,
+          75
+        ],
+        "peak": [
+          23,
+          21
+        ]
+      },
+      "test/x86-nxvm": {
+        "lines": [
+          336,
+          867
+        ],
+        "decisions": [
+          961,
+          849
+        ],
+        "peak": [
+          66,
+          54
+        ]
+      }
+    },
+    "map": {
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_fdc_dma_request_assert": [
+        5,
+        3
+      ],
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_fdc_dma_request_deassert": [
+        5,
+        3
+      ],
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_hdc_dma_request_assert": [
+        5,
+        3
+      ],
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_hdc_dma_request_deassert": [
+        5,
+        3
+      ],
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_capture_cmos": [
+        8,
+        3
+      ],
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_restore_cmos": [
+        8,
+        3
+      ],
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_dma_request_matches": [
+        null,
+        3
+      ],
+      "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_validate_cmos_access": [
+        null,
+        7
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_query": [
+        5,
+        1
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_get_record_binding": [
+        6,
+        6
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_format_sectors": [
+        8,
+        4
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_format_track": [
+        23,
+        21
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_flush": [
+        7,
+        6
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_get_address_mark": [
+        13,
+        9
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_set_address_mark": [
+        10,
+        6
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_query_binding": [
+        null,
+        5
+      ],
+      "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_get_capability_binding": [
+        null,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_sregs_preserved": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_test_80286_defaults": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_test_80286_irq_contracts": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_test_386_prefix_and_lock": [
+        17,
+        17
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_seed": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_boot_protected": [
+        9,
+        9
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_cpu_same": [
+        11,
+        11
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_read": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_expect_image": [
+        3,
+        3
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_test_protected_faults": [
+        16,
+        16
+      ],
+      "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_test_irq_no_shadow": [
+        22,
+        22
+      ],
+      "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_seed": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_test_protected_limit": [
+        23,
+        23
+      ],
+      "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_test_irq_no_shadow": [
+        21,
+        21
+      ],
+      "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_seed": [
+        1,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_boot_protected": [
+        12,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_protected_fault": [
+        23,
+        23
+      ],
+      "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_test_irq_no_shadow": [
+        31,
+        31
+      ],
+      "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_sregs_preserved": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_defaults": [
+        4,
+        4
+      ],
+      "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_attributes_and_rejections": [
+        20,
+        20
+      ],
+      "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_protected": [
+        4,
+        4
+      ],
+      "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_irq": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_imul_immediate_profiles_smoke.c#imul_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_imul_immediate_profiles_smoke.c#imul_protected_source_limits": [
+        10,
+        10
+      ],
+      "test/x86-nxvm/board-base/board_imul_immediate_profiles_smoke.c#imul_irq_no_shadow": [
+        36,
+        36
+      ],
+      "test/x86-nxvm/board-base/board_iret_profiles_smoke.c#iret_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_iret_profiles_smoke.c#iret_real_case": [
+        17,
+        17
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_boot_protected": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_limit": [
+        4,
+        4
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_ss_null": [
+        16,
+        16
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_rejects": [
+        27,
+        27
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_stack_limits": [
+        24,
+        24
+      ],
+      "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_irq": [
+        33,
+        33
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_seed": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_read": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_boot_protected": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_protected_case": [
+        18,
+        18
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_test_limit": [
+        12,
+        12
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_test_irq": [
+        18,
+        18
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_prepare_protected": [
+        7,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_test_source_fault_atomicity": [
+        10,
+        10
+      ],
+      "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_test_irq_no_shadow": [
+        15,
+        15
+      ],
+      "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_prepare_protected": [
+        7,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_test_source_fault_atomicity": [
+        13,
+        13
+      ],
+      "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_test_irq_no_shadow": [
+        17,
+        17
+      ],
+      "test/x86-nxvm/board-base/board_media_provider_smoke.c#x86_nxvm_test_media_fixture_query": [
+        6,
+        8
+      ],
+      "test/x86-nxvm/board-base/board_media_provider_smoke.c#main": [
+        66,
+        54
+      ],
+      "test/x86-nxvm/board-base/board_media_provider_smoke.c#x86_nxvm_test_media_marks": [
+        null,
+        18
+      ],
+      "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_set_registers": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_test_protected_read_limit": [
+        23,
+        23
+      ],
+      "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_test_irq_no_shadow": [
+        21,
+        21
+      ],
+      "test/x86-nxvm/board-base/board_prefix_attributes_smoke.c#prefix_attributes_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_prefix_attributes_smoke.c#prefix_attributes_test_irq_no_shadow": [
+        16,
+        16
+      ],
+      "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_seed": [
+        1,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_boot_protected": [
+        12,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_test_protected": [
+        22,
+        22
+      ],
+      "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_test_irq": [
+        18,
+        18
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_seed": [
+        1,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_boot_protected": [
+        12,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_read_image": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_expect_push_image": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_test_protected_pusha_limit": [
+        18,
+        18
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_test_protected_popa_limit": [
+        18,
+        18
+      ],
+      "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_test_irq_no_shadow": [
+        26,
+        26
+      ],
+      "test/x86-nxvm/board-base/board_pushf_popf_board_smoke.c#pushf_board_segments_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_pushf_popf_board_smoke.c#pushf_board_irq": [
+        15,
+        15
+      ],
+      "test/x86-nxvm/board-base/board_software_int_profiles_smoke.c#software_int_sregs_same": [
+        6,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_software_int_profiles_smoke.c#software_int_real_transfer": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_software_int_profiles_smoke.c#software_int_real_into_clear": [
+        5,
+        5
+      ],
+      "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_patch": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_capture": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_boot_protected": [
+        6,
+        6
+      ],
+      "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_expect_fault": [
+        13,
+        13
+      ],
+      "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_test_protected_faults": [
+        16,
+        16
+      ],
+      "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_test_irq_shadow": [
+        21,
+        21
+      ],
+      "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_prepare": [
+        4,
+        null
+      ],
+      "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_seed": [
+        1,
+        1
+      ],
+      "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_prepare_protected": [
+        8,
+        8
+      ],
+      "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_write_fault_atomicity": [
+        7,
+        7
+      ],
+      "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_read_fault_atomicity": [
+        11,
+        11
+      ],
+      "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_irq_no_shadow": [
+        11,
+        11
+      ],
+      "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_accumulator_irq": [
+        15,
+        15
+      ],
+      "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_prepare": [
+        null,
+        4
+      ],
+      "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_seed": [
+        null,
+        1
+      ],
+      "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_enter_protected": [
+        null,
+        6
+      ],
+      "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_prepare_far_load": [
+        null,
+        2
+      ],
+      "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_boot_protected": [
+        null,
+        7
+      ],
+      "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_segments_same": [
+        null,
+        6
+      ]
+    }
+  },
+  "io": {
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_fdc_dma_request_assert": [
+      [
+        10,
+        1,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_fdc_dma_request_deassert": [
+      [
+        10,
+        1,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_hdc_dma_request_assert": [
+      [
+        10,
+        1,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_hdc_dma_request_deassert": [
+      [
+        10,
+        1,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_capture_cmos": [
+      [
+        16,
+        4,
+        0,
+        0
+      ],
+      [
+        11,
+        2,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_restore_cmos": [
+      [
+        16,
+        4,
+        0,
+        0
+      ],
+      [
+        11,
+        2,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_dma_request_matches": [
+      null,
+      [
+        7,
+        1,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/machine_board.c#x86_nxvm_board_validate_cmos_access": [
+      null,
+      [
+        12,
+        3,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_query": [
+      [
+        17,
+        4,
+        0,
+        0
+      ],
+      [
+        8,
+        1,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_get_record_binding": [
+      [
+        17,
+        3,
+        0,
+        0
+      ],
+      [
+        18,
+        3,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_format_sectors": [
+      [
+        33,
+        6,
+        0,
+        0
+      ],
+      [
+        19,
+        3,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_format_track": [
+      [
+        48,
+        9,
+        0,
+        0
+      ],
+      [
+        45,
+        8,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_flush": [
+      [
+        26,
+        6,
+        0,
+        0
+      ],
+      [
+        24,
+        5,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_get_address_mark": [
+      [
+        42,
+        8,
+        0,
+        0
+      ],
+      [
+        28,
+        5,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_set_address_mark": [
+      [
+        36,
+        7,
+        0,
+        0
+      ],
+      [
+        22,
+        4,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_query_binding": [
+      null,
+      [
+        20,
+        4,
+        0,
+        0
+      ]
+    ],
+    "src/x86-nxvm/board-base/media_interface.c#x86_nxvm_board_media_get_capability_binding": [
+      null,
+      [
+        22,
+        3,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_sregs_preserved": [
+      [
+        16,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_test_80286_defaults": [
+      [
+        36,
+        2,
+        0,
+        0
+      ],
+      [
+        36,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_test_80286_irq_contracts": [
+      [
+        96,
+        2,
+        0,
+        0
+      ],
+      [
+        96,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_cli_sti_profiles_smoke.c#cli_sti_test_386_prefix_and_lock": [
+      [
+        93,
+        3,
+        0,
+        0
+      ],
+      [
+        93,
+        3,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_seed": [
+      [
+        23,
+        1,
+        0,
+        0
+      ],
+      [
+        23,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_boot_protected": [
+      [
+        43,
+        2,
+        0,
+        0
+      ],
+      [
+        43,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_sregs_same": [
+      [
+        11,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_cpu_same": [
+      [
+        14,
+        1,
+        0,
+        0
+      ],
+      [
+        14,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_read": [
+      [
+        7,
+        1,
+        0,
+        0
+      ],
+      [
+        7,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_expect_image": [
+      [
+        8,
+        1,
+        0,
+        0
+      ],
+      [
+        8,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_test_protected_faults": [
+      [
+        70,
+        2,
+        0,
+        0
+      ],
+      [
+        70,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_enter_leave_smoke.c#enter_leave_test_irq_no_shadow": [
+      [
+        79,
+        2,
+        0,
+        0
+      ],
+      [
+        79,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_seed": [
+      [
+        26,
+        1,
+        0,
+        0
+      ],
+      [
+        26,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_test_protected_limit": [
+      [
+        66,
+        2,
+        0,
+        0
+      ],
+      [
+        66,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_gpr_mov_smoke.c#gpr_mov_test_irq_no_shadow": [
+      [
+        60,
+        2,
+        0,
+        0
+      ],
+      [
+        60,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_seed": [
+      [
+        22,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_boot_protected": [
+      [
+        48,
+        2,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_sregs_same": [
+      [
+        11,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_protected_fault": [
+      [
+        50,
+        1,
+        0,
+        0
+      ],
+      [
+        50,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_gpr_push_pop_smoke.c#gpr_push_pop_test_irq_no_shadow": [
+      [
+        93,
+        2,
+        0,
+        0
+      ],
+      [
+        93,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_sregs_preserved": [
+      [
+        16,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_defaults": [
+      [
+        40,
+        2,
+        0,
+        0
+      ],
+      [
+        40,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_attributes_and_rejections": [
+      [
+        120,
+        4,
+        0,
+        0
+      ],
+      [
+        120,
+        4,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_protected": [
+      [
+        52,
+        2,
+        0,
+        0
+      ],
+      [
+        52,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_hlt_profiles_smoke.c#hlt_test_irq": [
+      [
+        98,
+        2,
+        0,
+        0
+      ],
+      [
+        98,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_imul_immediate_profiles_smoke.c#imul_sregs_same": [
+      [
+        16,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_imul_immediate_profiles_smoke.c#imul_protected_source_limits": [
+      [
+        33,
+        1,
+        0,
+        0
+      ],
+      [
+        33,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_imul_immediate_profiles_smoke.c#imul_irq_no_shadow": [
+      [
+        98,
+        2,
+        0,
+        0
+      ],
+      [
+        98,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_iret_profiles_smoke.c#iret_sregs_same": [
+      [
+        15,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_iret_profiles_smoke.c#iret_real_case": [
+      [
+        90,
+        1,
+        0,
+        0
+      ],
+      [
+        90,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_boot_protected": [
+      [
+        20,
+        1,
+        0,
+        0
+      ],
+      [
+        20,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_limit": [
+      [
+        14,
+        1,
+        0,
+        0
+      ],
+      [
+        14,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_sregs_same": [
+      [
+        15,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_ss_null": [
+      [
+        22,
+        1,
+        0,
+        0
+      ],
+      [
+        22,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_rejects": [
+      [
+        30,
+        2,
+        0,
+        0
+      ],
+      [
+        30,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_protected_stack_limits": [
+      [
+        32,
+        2,
+        0,
+        0
+      ],
+      [
+        32,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_legacy_sreg_stack_smoke.c#legacy_sreg_stack_test_irq": [
+      [
+        54,
+        2,
+        0,
+        0
+      ],
+      [
+        54,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_seed": [
+      [
+        24,
+        1,
+        0,
+        0
+      ],
+      [
+        24,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_read": [
+      [
+        6,
+        1,
+        0,
+        0
+      ],
+      [
+        6,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_boot_protected": [
+      [
+        22,
+        1,
+        0,
+        0
+      ],
+      [
+        22,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_protected_case": [
+      [
+        56,
+        1,
+        0,
+        0
+      ],
+      [
+        56,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_test_limit": [
+      [
+        50,
+        2,
+        0,
+        0
+      ],
+      [
+        50,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_board_smoke.c#les_lds_test_irq": [
+      [
+        65,
+        2,
+        0,
+        0
+      ],
+      [
+        65,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_prepare_protected": [
+      [
+        24,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_test_source_fault_atomicity": [
+      [
+        51,
+        2,
+        0,
+        0
+      ],
+      [
+        51,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_les_lds_smoke.c#lld_test_irq_no_shadow": [
+      [
+        62,
+        2,
+        0,
+        0
+      ],
+      [
+        62,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_prepare_protected": [
+      [
+        24,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_test_source_fault_atomicity": [
+      [
+        59,
+        2,
+        0,
+        0
+      ],
+      [
+        59,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_lss_lfs_lgs_smoke.c#lfg_test_irq_no_shadow": [
+      [
+        64,
+        2,
+        0,
+        0
+      ],
+      [
+        64,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_media_provider_smoke.c#x86_nxvm_test_media_fixture_query": [
+      [
+        23,
+        2,
+        0,
+        0
+      ],
+      [
+        25,
+        3,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_media_provider_smoke.c#main": [
+      [
+        119,
+        2,
+        0,
+        0
+      ],
+      [
+        102,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_media_provider_smoke.c#x86_nxvm_test_media_marks": [
+      null,
+      [
+        31,
+        3,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_set_registers": [
+      [
+        26,
+        1,
+        0,
+        0
+      ],
+      [
+        26,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_test_protected_read_limit": [
+      [
+        71,
+        2,
+        0,
+        0
+      ],
+      [
+        71,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_moffs_smoke.c#moffs_test_irq_no_shadow": [
+      [
+        67,
+        2,
+        0,
+        0
+      ],
+      [
+        67,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_prefix_attributes_smoke.c#prefix_attributes_prepare": [
+      [
+        21,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_prefix_attributes_smoke.c#prefix_attributes_test_irq_no_shadow": [
+      [
+        62,
+        1,
+        0,
+        0
+      ],
+      [
+        62,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_seed": [
+      [
+        22,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_boot_protected": [
+      [
+        47,
+        2,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_sregs_same": [
+      [
+        9,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_test_protected": [
+      [
+        53,
+        2,
+        0,
+        0
+      ],
+      [
+        53,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_push_immediate_smoke.c#push_immediate_test_irq": [
+      [
+        60,
+        2,
+        0,
+        0
+      ],
+      [
+        60,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_seed": [
+      [
+        22,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_boot_protected": [
+      [
+        47,
+        2,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_sregs_same": [
+      [
+        11,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_read_image": [
+      [
+        7,
+        1,
+        0,
+        0
+      ],
+      [
+        7,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_expect_push_image": [
+      [
+        20,
+        2,
+        0,
+        0
+      ],
+      [
+        20,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_test_protected_pusha_limit": [
+      [
+        43,
+        1,
+        0,
+        0
+      ],
+      [
+        43,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_test_protected_popa_limit": [
+      [
+        45,
+        1,
+        0,
+        0
+      ],
+      [
+        45,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_pusha_popa_smoke.c#pusha_popa_test_irq_no_shadow": [
+      [
+        76,
+        2,
+        0,
+        0
+      ],
+      [
+        76,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_pushf_popf_board_smoke.c#pushf_board_segments_same": [
+      [
+        17,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_pushf_popf_board_smoke.c#pushf_board_irq": [
+      [
+        31,
+        4,
+        0,
+        0
+      ],
+      [
+        31,
+        4,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_software_int_profiles_smoke.c#software_int_sregs_same": [
+      [
+        16,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_software_int_profiles_smoke.c#software_int_real_transfer": [
+      [
+        46,
+        1,
+        0,
+        0
+      ],
+      [
+        46,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_software_int_profiles_smoke.c#software_int_real_into_clear": [
+      [
+        45,
+        1,
+        0,
+        0
+      ],
+      [
+        45,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_prepare": [
+      [
+        22,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_patch": [
+      [
+        8,
+        1,
+        0,
+        0
+      ],
+      [
+        8,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_capture": [
+      [
+        6,
+        1,
+        0,
+        0
+      ],
+      [
+        6,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_boot_protected": [
+      [
+        32,
+        1,
+        0,
+        0
+      ],
+      [
+        32,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_expect_fault": [
+      [
+        23,
+        2,
+        0,
+        0
+      ],
+      [
+        23,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_test_protected_faults": [
+      [
+        47,
+        2,
+        0,
+        0
+      ],
+      [
+        47,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_sreg_mov_smoke.c#sreg_mov_test_irq_shadow": [
+      [
+        91,
+        2,
+        0,
+        0
+      ],
+      [
+        91,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_prepare": [
+      [
+        19,
+        1,
+        0,
+        0
+      ],
+      null
+    ],
+    "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_seed": [
+      [
+        14,
+        1,
+        0,
+        0
+      ],
+      [
+        14,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_prepare_protected": [
+      [
+        24,
+        1,
+        0,
+        0
+      ],
+      [
+        24,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_write_fault_atomicity": [
+      [
+        31,
+        1,
+        0,
+        0
+      ],
+      [
+        31,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_read_fault_atomicity": [
+      [
+        35,
+        2,
+        0,
+        0
+      ],
+      [
+        35,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_irq_no_shadow": [
+      [
+        36,
+        1,
+        0,
+        0
+      ],
+      [
+        36,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/board_xchg_smoke.c#xchg_test_accumulator_irq": [
+      [
+        64,
+        1,
+        0,
+        0
+      ],
+      [
+        64,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_prepare": [
+      null,
+      [
+        20,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_seed": [
+      null,
+      [
+        23,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_enter_protected": [
+      null,
+      [
+        21,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_prepare_far_load": [
+      null,
+      [
+        12,
+        1,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_boot_protected": [
+      null,
+      [
+        32,
+        2,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm/board-base/support/instruction_fixture.c#test_board_instruction_segments_same": [
+      null,
+      [
+        11,
+        1,
+        0,
+        0
+      ]
+    ]
+  },
+  "entryExit": {
+    "src/x86-nxvm": [
+      [
+        13,
+        291,
+        55,
+        0,
+        0
+      ],
+      [
+        17,
+        279,
+        44,
+        0,
+        0
+      ]
+    ],
+    "test/x86-nxvm": [
+      [
+        98,
+        3792,
+        142,
+        0,
+        0
+      ],
+      [
+        73,
+        3266,
+        118,
+        0,
+        0
+      ]
+    ]
+  },
+  "manifest": {
+    "src/x86-nxvm/MANIFEST.sha256": [
+      2,
+      2
+    ],
+    "test/x86-nxvm/MANIFEST.sha256": [
+      23,
+      21
+    ]
+  },
+  "includes": {
+    "edges": {
+      "test/x86-nxvm -> src/lib": [
+        43,
+        44
+      ],
+      "test/x86-nxvm -> src/x86-core-base": [
+        1,
+        2
+      ],
+      "test/x86-nxvm -> src/x86-nxvm": [
+        45,
+        46
+      ]
+    },
+    "peer": [
+      [],
+      []
+    ],
+    "dynamic": [
+      [
+        "test/app-my5170/integration/ini_cmos_seed_smoke.c -> VM_PRODUCT_BINDING_HEADER",
+        "test/app-mydeskpro386/integration/ini_cmos_seed_smoke.c -> VM_PRODUCT_BINDING_HEADER"
+      ],
+      [
+        "test/app-my5170/integration/ini_cmos_seed_smoke.c -> VM_PRODUCT_BINDING_HEADER",
+        "test/app-mydeskpro386/integration/ini_cmos_seed_smoke.c -> VM_PRODUCT_BINDING_HEADER"
+      ]
+    ],
+    "unresolved": [
+      [],
+      []
+    ]
+  },
+  "warnings": [],
+  "noBody": [
+    "test/x86-nxvm/board-base/support/instruction_fixture.h"
+  ],
+  "logs": {
+    "at-build.log": "eedb5538f70941376f11cc73f3920e70bb03e21a8e825b69fadbb43292084e57",
+    "at-config.log": "22e871502e38ea3f7c7c2d4e838af9705c98a1480c73e95da9b7d680db1b35cb",
+    "model-build.log": "d5f26c11e0a8b9d82802795654037ebd0d60ee54b46dbaa3b2d59789acca2c42",
+    "model-config.log": "c484657074d97b9a68792869d83a5f8ae362c0240b22a16804a5c69197805a4f",
+    "x64-build.log": "caad9682df4fea5f8341453a54f364205ae8cf4fdbaad5ef6281a08135975168",
+    "x64-config.log": "1297bc9f4ccf7d2d0430438dc4be4508f3564f30091ba62521f69f16a4bc32fc",
+    "x86-build.log": "723b18169aae0eb6c7a534d0b38c9f2b73fbdf5cdfb6628902d6b679601d63a7",
+    "x86-config.log": "1d3392dfd10ba910e719bb86a7309cc09e3bec0390649dfd06e5b891a4fcf3f3",
+    "x86-my5160-build.log": "aceafd2cf5488449d80cf3a793f4228befb9bd6baa8ee44a0863c4d23658492f",
+    "x86-my5160-config.log": "6f38016b2ae9cf490adf43274fb6515e6fa4ff60eaaac2882d698b63f3d24b3a",
+    "x86-my5170-build.log": "7f0e5d76b1953cbb7f9c93319cbd909621f995d3354a7b2a9f79cfbc260e3027",
+    "x86-my5170-config.log": "a45eaaf11e7e106247255d882c733bd5b8360599cf87b3a34239e8db200afde8",
+    "x86-mydeskpro386-build.log": "5b111162dca6448c0838eedea3e5c186f0d5560d9965442de88724f67dafb856",
+    "x86-mydeskpro386-config.log": "3ec0a1c57b2b051f60df6ba3d4763020e71d422696a71aa8baec714fb4f04a96",
+    "xt-build.log": "d2092fa7c1ed8e75687e1862290fc2f4dc4f87628377e94ce46f3a4c7d7f706c",
+    "xt-config.log": "447471504a551f7ca9a73b883d0bc4b7020302959a6d4cd99b9e1dcf7897ac5b"
+  },
+  "native": {
+    "products": {
+      "release-nxvm-0-whp": {
+        "exe": "de778a3355837b7961451fd60e491ca85d5029bfb3688f21b3880bbb1cc65283",
+        "sha": "90dfeaa6d92f9db4ee8b933085d79ab7afe0c4a21f31d70e02f1b0c6a4f68857",
+        "inputs": {
+          "console.exe": "702a9429bfb59e68ad13056464101765fcdb0302e5e417b26fa76c36066c2e36",
+          "nxvm_0_5_0600_whp.exe": "de778a3355837b7961451fd60e491ca85d5029bfb3688f21b3880bbb1cc65283",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "ms": 1297
+      },
+      "my5160-soft": {
+        "exe": "ce7753a2af67da0cc12e67ae331ff7f9be5f64758ac87b1174062618313e0a52",
+        "sha": "69c049d70a592a9d40d005fb1df935655020da58544eea0827f55eb6f0a6143f",
+        "inputs": {
+          "fullsetup.exe": "662c94e4fe20fb0881dc94bd580b825318cd4134a32103b730e9c42f8e938c3e",
+          "my5160_0_5_0600_x64.exe": "ce7753a2af67da0cc12e67ae331ff7f9be5f64758ac87b1174062618313e0a52",
+          "my5160.ini": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+          "fdd_360k_msdos_500.img": "de271368874209c07a2fc25c81c17529d4bdd7718b2731b86c49a2da923a256e"
+        }
+      },
+      "my5170-soft": {
+        "exe": "36a916f5c09a4ac5de7ff0a0cfa2ce6ca18ed8394ed0ae49ba4998e545a50a0b",
+        "sha": "004b4d70cba7e3d7f44adb9c48cf20bc2602fbd7770341c72eaf93aa6c2459e6",
+        "inputs": {
+          "fullsetup.exe": "662c94e4fe20fb0881dc94bd580b825318cd4134a32103b730e9c42f8e938c3e",
+          "my5170_0_5_0600_x64.exe": "36a916f5c09a4ac5de7ff0a0cfa2ce6ca18ed8394ed0ae49ba4998e545a50a0b",
+          "my5170.ini": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+          "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde"
+        }
+      },
+      "mydeskpro386-soft": {
+        "exe": "12b9768091bc022a31af2a53216a29ba7cb5b23fcd2b1d450f89be72165bdb75",
+        "sha": "6a9991463313ab0e1f2f02f1ad6f4272dc21049b2c68cfc231423c028e9a9889",
+        "inputs": {
+          "fullsetup.exe": "662c94e4fe20fb0881dc94bd580b825318cd4134a32103b730e9c42f8e938c3e",
+          "mydeskpro386_0_5_0600_x64.exe": "12b9768091bc022a31af2a53216a29ba7cb5b23fcd2b1d450f89be72165bdb75",
+          "mydeskpro386.ini": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+          "fdd_1200k_msdos_500a_01.img": "0f51d92b482253fc468a2b470ffab82db43898d1c8b44e504808b7a3ef3d4bde",
+          "hdd_40m_deskpro_386_blank.img": "2bbc68e612a72290a5181e070494a7580cbece1f528f92f009a269dc05819e73"
+        }
+      },
+      "window2-x86": {
+        "exe": "8aef27d71df0308876b26965123c73c4473605bfb4099e9d108f775f20044cba",
+        "sha": "7ed7f5d57107ae97e4fdd79f740e937426fbdfc925f57b7391ea593160de5e41",
+        "inputs": {
+          "window.exe": "986348aa4382abff2d6787f03bfebfbc0cc9b2c7d420a112cd5cf99006241b9e",
+          "nxvm_0_5_0600_x86.exe": "8aef27d71df0308876b26965123c73c4473605bfb4099e9d108f775f20044cba",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "bmp": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+      },
+      "window2-x64": {
+        "exe": "e6f33302102823912dab842ce3bc81e2e4be8a0a20ee181ad60be967d6b8c443",
+        "sha": "7ed7f5d57107ae97e4fdd79f740e937426fbdfc925f57b7391ea593160de5e41",
+        "inputs": {
+          "window.exe": "986348aa4382abff2d6787f03bfebfbc0cc9b2c7d420a112cd5cf99006241b9e",
+          "nxvm_0_5_0600_x64.exe": "e6f33302102823912dab842ce3bc81e2e4be8a0a20ee181ad60be967d6b8c443",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "bmp": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+      },
+      "window2-whp": {
+        "exe": "de778a3355837b7961451fd60e491ca85d5029bfb3688f21b3880bbb1cc65283",
+        "sha": "2ed8ca66fc683a824e36b792ac363c10537c8df53fde9cf5eaf055dde1534a94",
+        "inputs": {
+          "window.exe": "986348aa4382abff2d6787f03bfebfbc0cc9b2c7d420a112cd5cf99006241b9e",
+          "nxvm_0_5_0600_whp.exe": "de778a3355837b7961451fd60e491ca85d5029bfb3688f21b3880bbb1cc65283",
+          "nxvm.ini": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+          "fdd_1440k_msdos_500.img": "fadeb3a27c6a0e1cf582dde0b9aecb7e5d30678f2f967f2f4562f167cc0cb1d5",
+          "hdd_50m_win31.img": "61e5cdc0b76151cc65b73eb44094738b9de86052b1b07f20fc03205984cd77e1"
+        },
+        "bmp": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+      },
+      "myraidenii-x86": {
+        "exe": "b24615887e0f8f37491b7e939a6404cb7d1acec566b4859dbb35e2408c96928e",
+        "inputs": {
+          "t1-s1-rom-inventory.json": "16365f30ab8897e6e66ba4035c0fcba76010b5037fe0ebb81d4b755a09d050ae",
+          "raiden2.zip": "9fedc8ddac2208408c3b05201316e3f2db43bdfb104551ba17337bb55db13d71",
+          "myraidenii-selected-set-startup-probe.exe": "8a6544f10bc9d4f6b579416d24efeccee29f0800741013b1b7a1b3d139703a4e",
+          "myraidenii-selected-set-product-console-smoke.exe": "53dc4ec3b029d221c701346528480bde270697adc5c846d2f9bad22fa3b5bbac",
+          "myraidenii_0_0_0007_x86.exe": "b24615887e0f8f37491b7e939a6404cb7d1acec566b4859dbb35e2408c96928e"
+        }
+      },
+      "myraidenii-x64": {
+        "exe": "e8bf9a8aa91b294355696f72423408180a217998109514086fcb6857e8fad6c1",
+        "inputs": {
+          "t1-s1-rom-inventory.json": "16365f30ab8897e6e66ba4035c0fcba76010b5037fe0ebb81d4b755a09d050ae",
+          "raiden2.zip": "9fedc8ddac2208408c3b05201316e3f2db43bdfb104551ba17337bb55db13d71",
+          "myraidenii-selected-set-startup-probe.exe": "7c4b9bc7b11cbe4df8ad321c8ce51924ed98d932d4100362728b6b51844b905c",
+          "myraidenii-selected-set-product-console-smoke.exe": "d9f1d6acf8143cf7b5d9a036f450a42570924725905247f3f1c4175ce4c93236",
+          "myraidenii_0_0_0007_x64.exe": "e8bf9a8aa91b294355696f72423408180a217998109514086fcb6857e8fad6c1"
+        }
+      },
+      "fresh-mypc110-0-whp": {
+        "exe": "168a12bb97714c8b387f1050291f75c2e73147d3ddeab816e8d7822eb5b5fdac",
+        "ms": 47086,
+        "cpu": 47265.625,
+        "sha": "2f2109550aa8483efa8c26694c2700015ffe29ea8f995b8e1ccb419d6d325fd7",
+        "crc": "68a22286",
+        "probe": "601a2f7cfc6e8c704543ff0abc3fa0ee39b3f364811cef14e46d305c5790ed24",
+        "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0"
+      },
+      "cycle-myob300-0-whp": {
+        "exe": "af3148bf19e4fb1d84ea943237fbdff430c0a19703251861e9ac979ebaed7d26",
+        "ms": 103607,
+        "cpu": 100796.875,
+        "sha": "e2c811c76f5d4818893ac76c2d6af18a9baa054c83b53e590f293d2199faa7b4",
+        "crc": "302f07c5",
+        "probe": "a44ab9cd0b41ae78a85b9a96571f0b9f6c64cbcd54782af679262a1cf24bdc0f",
+        "native": "9e6ec78a3ffc5d5889a07f462677a9bb8f573ba3fed5ba33b426cf170cc4a1f0"
+      },
+      "cycle-mypc110-0-whp": {
+        "exe": "168a12bb97714c8b387f1050291f75c2e73147d3ddeab816e8d7822eb5b5fdac",
+        "ms": 86123,
+        "cpu": 86078.125,
+        "sha": "e018625c109f99066152f922170dfb61151a73ea9b86d60f0fc16f988a981021",
+        "crc": "68a22286",
+        "probe": "601a2f7cfc6e8c704543ff0abc3fa0ee39b3f364811cef14e46d305c5790ed24",
+        "native": "957a008cdb50fd949cceaab3f7d632076fa6217afe3c7beaf212e73b55eac5a0"
+      }
+    },
+    "logs": {
+      "release-nxvm-0-whp.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "my5160-soft.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "my5170-soft.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mydeskpro386-soft.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "window2-x86.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "window2-x64.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "window2-whp.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raid3-x86-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+      "raid3-x86-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+      "raid3-x64-startup.log": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0",
+      "raid3-x64-console.log": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5",
+      "fresh-mypc110-0-whp.log": "5827359275fdf5aceb67ab70ed130329fa6f7cfafdac8fd8ae47edb0b896e424",
+      "cycle-myob300-0-whp.log": "81d21f4ffccd99bd7150f0eda69f63c1cc79a3b68ff98fc712e3514a71ba4840",
+      "cycle-mypc110-0-whp.log": "0696c475a936a909b13bc238b9507a77e7c4efc8095a5147d5991877d259d627"
+    },
+    "runs": [
+      {
+        "name": "release-nxvm-0-whp",
+        "sec": 4.304,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "my5160-soft",
+        "sec": 39.177,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "my5170-soft",
+        "sec": 22.776,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "mydeskpro386-soft",
+        "sec": 57.987,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "window2-x86",
+        "sec": 8.754,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "window2-x64",
+        "sec": 8.027,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "window2-whp",
+        "sec": 8.601,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "raid3-x86-startup",
+        "sec": 3.059,
+        "status": 0,
+        "hash": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+      },
+      {
+        "name": "raid3-x86-console",
+        "sec": 2.867,
+        "status": 0,
+        "hash": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5"
+      },
+      {
+        "name": "raid3-x64-startup",
+        "sec": 2.534,
+        "status": 0,
+        "hash": "93c227871443ea25173ae18d2563fbe0290888adfdc61f19e413c0c12d3564d0"
+      },
+      {
+        "name": "raid3-x64-console",
+        "sec": 2.855,
+        "status": 0,
+        "hash": "cfb32958610899ce0ecdceb463bdaad56c39a58cc620c8dd47e8ef08f488b9b5"
+      },
+      {
+        "name": "fresh-mypc110-0-whp",
+        "sec": 50.721,
+        "status": 0,
+        "hash": "5827359275fdf5aceb67ab70ed130329fa6f7cfafdac8fd8ae47edb0b896e424"
+      },
+      {
+        "name": "cycle-myob300-0-whp",
+        "sec": 105.78,
+        "status": 0,
+        "hash": "81d21f4ffccd99bd7150f0eda69f63c1cc79a3b68ff98fc712e3514a71ba4840"
+      },
+      {
+        "name": "cycle-mypc110-0-whp",
+        "sec": 90.865,
+        "status": 0,
+        "hash": "0696c475a936a909b13bc238b9507a77e7c4efc8095a5147d5991877d259d627"
+      }
+    ]
+  },
+  "bench": {
+    "base": "3c1a405c3",
+    "checksum": "4068326144 20000000 4000000 4000000",
+    "results": {
+      "before": [
+        204,
+        219,
+        222,
+        210,
+        198
+      ],
+      "after": [
+        225,
+        204,
+        215,
+        201,
+        212
+      ]
+    },
+    "medians": [
+      210,
+      212
+    ]
+  }
+}

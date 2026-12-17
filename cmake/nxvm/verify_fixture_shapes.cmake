@@ -112,7 +112,7 @@ set(project_fixture_shapes_inventory ${project_fixture_shapes_migrated_sources}
     ${project_fixture_shapes_retained_sources})
 list(LENGTH project_fixture_shapes_inventory project_fixture_shapes_inventory_count)
 if(NOT project_fixture_shapes_inventory_count EQUAL 101)
-    message(FATAL_ERROR "Fixture-shape fixture-shape inventory must contain 101 direct constructors.")
+    message(FATAL_ERROR "Fixture-shape inventory must contain 101 historical identities.")
 endif()
 list(REMOVE_DUPLICATES project_fixture_shapes_inventory)
 list(LENGTH project_fixture_shapes_inventory project_fixture_shapes_unique_count)
@@ -193,13 +193,27 @@ set(project_fixture_shapes_constructor_sources ${project_fixture_shapes_inventor
     "test/x86-core-soft/machine/machine_protected_iret_smoke.c"
     "test/x86-nxvm/board-base/composition/dma_route_rollback_smoke.c"
     "test/x86-nxvm/board-base/composition/machine_firmware_capability_smoke.c")
+foreach(instruction IN ITEMS enter_leave gpr_mov gpr_push_pop legacy_sreg_stack
+        les_lds_board les_lds lss_lfs_lgs moffs prefix_attributes push_immediate
+        pusha_popa sreg_mov xchg)
+    set(receiver "test/x86-nxvm/board-base/board_${instruction}_smoke.c")
+    file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${receiver}" content)
+    if(NOT content MATCHES "support/instruction_fixture[.]h" OR
+       NOT content MATCHES "test_board_instruction_prepare[ \t\r\n]*\\(" OR
+       content MATCHES "x86_nxvm_board_create[ \t\r\n]*\\(")
+        message(FATAL_ERROR "Board instruction fixture no longer shared: ${receiver}")
+    endif()
+    list(REMOVE_ITEM project_fixture_shapes_constructor_sources "${receiver}")
+endforeach()
+list(APPEND project_fixture_shapes_constructor_sources
+    "test/x86-nxvm/board-base/support/instruction_fixture.c")
 list(LENGTH project_fixture_shapes_constructor_sources project_fixture_shapes_constructor_count)
-if(NOT project_fixture_shapes_constructor_count EQUAL 141)
-    message(FATAL_ERROR "Fixture-shape constructor-source classification must contain 141 entries.")
+if(NOT project_fixture_shapes_constructor_count EQUAL 129)
+    message(FATAL_ERROR "Fixture-shape constructor-source classification must contain 129 entries.")
 endif()
 list(REMOVE_DUPLICATES project_fixture_shapes_constructor_sources)
 list(LENGTH project_fixture_shapes_constructor_sources project_fixture_shapes_constructor_unique_count)
-if(NOT project_fixture_shapes_constructor_unique_count EQUAL 141)
+if(NOT project_fixture_shapes_constructor_unique_count EQUAL 129)
     message(FATAL_ERROR "Fixture-shape constructor-source classification contains a duplicate source.")
 endif()
 
@@ -365,6 +379,7 @@ list(APPEND project_fixture_shapes_machine_sources
 )
 list(REMOVE_DUPLICATES project_fixture_shapes_machine_sources)
 list(APPEND project_fixture_shapes_machine_sources
+    "test/x86-nxvm/board-base/support/instruction_fixture.c"
     "test/x86-nxvm/board-base/chips/cpu/support/protected_pic_machine_fixture.h")
 set(project_fixture_shapes_direct_sources)
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_machine_sources)
@@ -382,8 +397,8 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_direct_sou
         message(FATAL_ERROR "Fixture-shape direct constructor is unclassified: ${project_fixture_shapes_source}")
     endif()
 endforeach()
-if(NOT project_fixture_shapes_direct_count EQUAL 141)
-    message(FATAL_ERROR "Fixture-shape expected 141 classified direct machine constructors, found ${project_fixture_shapes_direct_count}.")
+if(NOT project_fixture_shapes_direct_count EQUAL 129)
+    message(FATAL_ERROR "Fixture-shape expected 129 classified direct machine constructors, found ${project_fixture_shapes_direct_count}.")
 endif()
 
 # These six tests share one public board setup rather than copying a
@@ -453,4 +468,4 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_core_owner
     endif()
 endforeach()
 
-message(STATUS "Fixture-shape contracts passed: 141 classified direct constructors, including the retained 101 historical identities and the separate Model40 prefetch/refresh, neutral FPU, shared video, KBC, RTC, board timing, attachment phases, controller authority, DMA competition, Core port rollback, parity, CPU identity, public port-owner, neutral port-registration, public video-rollback, public PIC Machine and independent qualification recipe receivers.")
+message(STATUS "Fixture-shape contracts passed: 129 classified direct constructors, retaining 101 historical identities (13 share one board instruction fixture) and the separate Model40 prefetch/refresh, neutral FPU, shared video, KBC, RTC, board timing, attachment phases, controller authority, DMA competition, Core port rollback, parity, CPU identity, public port-owner, neutral port-registration, public video-rollback, public PIC Machine and independent qualification recipe receivers.")
