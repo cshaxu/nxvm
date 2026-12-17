@@ -81,14 +81,13 @@ const x86_core_processor_operations x86_core_machine_processor = {
 static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data);
 
-static lib_bool supports_service(const x86_core_machine_executor_config *config)
+lib_bool x86_core_machine_supports_execution(const x86_core_machine_executor_config *config)
 {
     const x86_core_cpu_instruction_timing *cost = &config->instruction_timing;
     const x86_core_machine_transaction_contract *bus = &config->transaction_contract;
     for (lib_size i = 0; i < X86_CORE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY; ++i)
         if (bus->external_access_wait_windows[i].wait_ticks != 0u) return LIB_FALSE;
-    return (config->required_capabilities & ~x86_core_machine_execution_capabilities()) == 0u &&
-        (config->required_capabilities & X86_CORE_MACHINE_CAP_HOST_SERVICE) != 0u &&
+    return (config->required_capabilities & X86_CORE_MACHINE_CAP_HOST_SERVICE) != 0u &&
         (!(config->required_capabilities & X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI) ||
             config->service_reset == X86_CORE_MACHINE_SERVICE_RESET_32) &&
         (!(config->required_capabilities & X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI) ||
@@ -104,45 +103,16 @@ static lib_bool supports_service(const x86_core_machine_executor_config *config)
         !bus->cpu_prefetch_reservation_enabled && bus->external_cycle_timing.page_bytes == 0u;
 }
 
-lib_status x86_core_machine_neutral_create(const x86_core_machine_executor_config *config,
-    x86_core_machine **out_machine)
+lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
+    const x86_core_machine_executor_config *config)
 {
-    if (out_machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_machine = LIB_NULL;
-    if (!x86_core_machine_neutral_config_is_valid(config)) return LIB_STATUS_INVALID_ARGUMENT;
-    if (!supports_service(config)) return LIB_STATUS_UNSUPPORTED;
-    x86_core_machine *machine = lib_allocate_zero(1u, sizeof(*machine));
-    if (machine == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    machine->lifecycle = X86_CORE_MACHINE_INITIALIZED;
-    machine->retirement_time_contract = config->retirement_time_contract;
-    machine->transaction_contract = config->transaction_contract;
-    machine->time_axis = config->time_axis;
-    machine->l1_compatibility_policy = config->l1_compatibility_policy;
-    machine->dma_cycle_bus_ready = LIB_TRUE;
-    machine->cpu_cycle_bus_ready = LIB_TRUE;
-    if (x86_core_machine_clock_domain_initialize(&machine->provider_clock,
-            &config->provider_clock) != LIB_STATUS_OK) {
-        lib_release(machine);
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    lib_atomic_i32_initialize(&machine->stop_requested, 0);
-    lib_atomic_i32_initialize(&machine->destroy_pending, 0);
-    x86_core_machine_trace_initialize(machine);
-    x86_core_machine_transaction_initialize(&machine->transaction);
-#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
-    x86_core_machine_transaction_bind_trace(&machine->transaction,
-        x86_core_machine_transaction_trace, machine);
-#endif
     machine->executor_cpu_execution = lib_allocate_zero(1u, sizeof(*machine->executor_cpu_execution));
+    if (machine->executor_cpu_execution == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     machine->executor_port = x86_core_port_map_create();
+    if (machine->executor_port == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     machine->executor_memory = x86_core_memory_map_create(config->memory_bytes,
         config->address_decode, LIB_NULL, LIB_NULL);
-    if (machine->executor_cpu_execution == LIB_NULL || machine->executor_port == LIB_NULL ||
-        machine->executor_memory == LIB_NULL) {
-        /* No partition exists before the first run. */
-        x86_core_machine_destroy(machine);
-        return LIB_STATUS_NO_MEMORY;
-    }
+    if (machine->executor_memory == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     machine->executor_cpu_execution->service_reset = config->service_reset;
     machine->executor_cpu_execution->service_poll_ticks = config->service_poll_ticks;
     machine->executor_cpu_execution->stop_enabled =
@@ -153,7 +123,6 @@ lib_status x86_core_machine_neutral_create(const x86_core_machine_executor_confi
             .attachment = &machine->attachment, .transaction = &machine->transaction,
             .owner = machine, .physical = sx ? memory_transfer : LIB_NULL
         };
-    *out_machine = machine;
     return LIB_STATUS_OK;
 }
 
@@ -193,12 +162,6 @@ lib_status x86_core_machine_reset_processor(x86_core_machine *machine)
         .state = {0xf000u, base, 0xfff0u, 2u, LIB_FALSE}
     };
     return LIB_STATUS_OK;
-}
-
-void x86_core_machine_reset_observers(x86_core_machine *machine)
-{
-    machine->cpu_diagnostic = (x86_core_machine_cpu_diagnostic_state){0};
-    machine->retirement_observation.pending = LIB_FALSE;
 }
 
 lib_u32 x86_core_machine_linear_pc(const x86_core_machine *machine)
@@ -241,9 +204,7 @@ static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
             (lib_uptr)data, bytes, LIB_TRUE) :
         x86_core_machine_memory_read_physical(machine->executor_memory, address,
             (lib_uptr)data, bytes, LIB_TRUE);
-    if (status == LIB_STATUS_OK) x86_core_machine_transaction_commit(&machine->transaction);
-    else x86_core_machine_transaction_cancel(&machine->transaction);
-    return status;
+    return x86_core_machine_transaction_finish(&machine->transaction, status);
 }
 
 static lib_status port_transfer(void *owner, lib_u16 port, lib_u8 bytes,
@@ -282,13 +243,6 @@ static void port_complete(void *owner, lib_u16 port, lib_u8 bytes, lib_bool writ
         X86_CORE_MACHINE_TRACE_PORT_READ, port, machine->port_value, bytes);
 }
 
-static lib_bool interrupt_pending(void *owner)
-{
-    x86_core_machine *machine = owner;
-    return machine->attachment.interrupt_pending != LIB_NULL &&
-        machine->attachment.interrupt_pending(machine->attachment.context);
-}
-
 static lib_status interrupt_acknowledge(void *owner, lib_u8 *vector)
 {
     x86_core_machine *machine = owner;
@@ -308,7 +262,7 @@ static lib_status start_processor(x86_core_machine *machine)
         .cs = cpu->state.cs, .ip = (lib_u16)cpu->state.eip, .cs_base = cpu->state.cs_base,
         .ticks_per_second = (lib_u32)machine->time_axis.ticks_per_second,
         .ports = {port_transfer, port_complete},
-        .devices = {memory_transfer, interrupt_pending, interrupt_acknowledge}
+        .devices = {memory_transfer, x86_core_machine_cpu_bus_interrupt_pending, interrupt_acknowledge}
     };
     lib_status status = x86_core_executor_create(&plan, &cpu->vp);
     if (status != LIB_STATUS_OK && cpu->vp != LIB_NULL)

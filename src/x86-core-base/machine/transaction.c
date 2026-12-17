@@ -19,13 +19,6 @@ void x86_core_machine_transaction_record(
     }
 }
 
-void x86_core_machine_transaction_initialize(x86_core_machine_transaction_state *state)
-{
-    if (state != LIB_NULL) {
-        lib_memory_set(state, 0, sizeof(*state));
-    }
-}
-
 void x86_core_machine_transaction_reset(x86_core_machine_transaction_state *state)
 {
     x86_core_machine_transaction_trace_callback trace;

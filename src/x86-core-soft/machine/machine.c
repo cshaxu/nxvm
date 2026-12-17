@@ -96,39 +96,19 @@ lib_u32 x86_core_machine_execution_capabilities(void)
         X86_CORE_MACHINE_CAP_RETIREMENT_OBSERVATION | X86_CORE_MACHINE_CAP_STOP_CLOCK;
 }
 
-lib_status x86_core_machine_neutral_create(
-    const x86_core_machine_executor_config *config,
-    x86_core_machine **out_machine)
+lib_bool x86_core_machine_supports_execution(const x86_core_machine_executor_config *config)
 {
-    x86_core_machine *machine;
-    x86_core_cpu_instruction_timing instruction_timing;
-    lib_size memory_bytes;
+    return !(config->required_capabilities & X86_CORE_MACHINE_CAP_STOP_CLOCK) ||
+        config->cpu_profile == X86_CORE_CPU_PROFILE_80486SX;
+}
 
-    if (out_machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_machine = LIB_NULL;
-    if (!x86_core_machine_neutral_config_is_valid(config))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    if ((config->required_capabilities & ~x86_core_machine_execution_capabilities()) != 0u ||
-        ((config->required_capabilities & X86_CORE_MACHINE_CAP_STOP_CLOCK) &&
-            config->cpu_profile != X86_CORE_CPU_PROFILE_80486SX))
-        return LIB_STATUS_UNSUPPORTED;
-    memory_bytes = config->memory_bytes;
+lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
+    const x86_core_machine_executor_config *config)
+{
+    x86_core_cpu_instruction_timing instruction_timing = config->instruction_timing;
 
-    machine = (x86_core_machine *)lib_allocate_zero(1u, sizeof(*machine));
-    if (machine == LIB_NULL) {
-        return LIB_STATUS_NO_MEMORY;
-    }
-
-    machine->lifecycle = X86_CORE_MACHINE_INITIALIZED;
     machine->invalidate_view = x86_core_cpu_execution_invalidate_memory_view;
     machine->invalidate_prefetch = x86_core_cpu_execution_invalidate_prefetch;
-    machine->cpu_profile = config->cpu_profile;
-    machine->retirement_time_contract = config->retirement_time_contract;
-    machine->transaction_contract = config->transaction_contract;
-    machine->time_axis = config->time_axis;
-    machine->l1_compatibility_policy = config->l1_compatibility_policy;
-    machine->dma_cycle_bus_ready = LIB_TRUE;
-    machine->cpu_cycle_bus_ready = LIB_TRUE;
     if (config->retirement_qualification != LIB_NULL) {
         machine->retirement_qualification_count =
             config->retirement_qualification->entry_count;
@@ -140,45 +120,16 @@ lib_status x86_core_machine_neutral_create(
     machine->cpu_80386_cr_mov_ignores_mod =
         config->cpu_80386_cr_mov_ignores_mod;
     machine->protected_data_reload_policy = config->protected_data_reload_policy;
-    instruction_timing = config->instruction_timing;
     if (instruction_timing.base_ticks == 0u)
         instruction_timing.base_ticks = config->ticks_per_instruction == 0u ?
             1u : config->ticks_per_instruction;
     machine->maximum_instruction_ticks = x86_core_cpu_timing_maximum_ticks(
         machine->cpu_profile, &instruction_timing);
-    if (x86_core_machine_clock_domain_initialize(&machine->provider_clock,
-            &config->provider_clock) != LIB_STATUS_OK) {
-        lib_release(machine);
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    {
-        lib_status status = x86_fpu_create(config->fpu_profile, &machine->fpu);
-        if (status != LIB_STATUS_OK) {
-            lib_release(machine);
-            return status;
-        }
-    }
-    lib_atomic_i32_initialize(&machine->stop_requested, 0);
-    lib_atomic_i32_initialize(&machine->destroy_pending, 0);
-    x86_core_machine_trace_initialize(machine);
-    x86_core_machine_transaction_initialize(&machine->transaction);
-#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
-    x86_core_machine_transaction_bind_trace(&machine->transaction,
-        x86_core_machine_transaction_trace, machine);
-#endif
-    x86_core_machine_cpu_diagnostic_initialize(machine);
-    x86_core_machine_retirement_observation_initialize(machine);
-
-    {
-        lib_status status = x86_core_cpu_create(&x86_core_machine_cpu_bus,
-            machine, &machine->executor_cpu_execution);
-
-        if (status != LIB_STATUS_OK) {
-            x86_fpu_destroy(machine->fpu);
-            lib_release(machine);
-            return status;
-        }
-    }
+    lib_status status = x86_fpu_create(config->fpu_profile, &machine->fpu);
+    if (status != LIB_STATUS_OK) return status;
+    status = x86_core_cpu_create(&x86_core_machine_cpu_bus, machine,
+        &machine->executor_cpu_execution);
+    if (status != LIB_STATUS_OK) return status;
     x86_core_cpu_execution_context_bind_profiles(
         machine->executor_cpu_execution, machine->cpu_profile,
         x86_fpu_get_profile(machine->fpu), machine->cpu_80386_cr_mov_ignores_mod,
@@ -215,18 +166,10 @@ lib_status x86_core_machine_neutral_create(
         machine);
     x86_core_cpu_state_initialize(machine->executor_cpu_execution);
     machine->executor_port = x86_core_port_map_create();
-    if (machine->executor_port == LIB_NULL) {
-        x86_core_machine_destroy(machine);
-        return LIB_STATUS_NO_MEMORY;
-    }
-    machine->executor_memory = x86_core_memory_map_create(memory_bytes,
+    if (machine->executor_port == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    machine->executor_memory = x86_core_memory_map_create(config->memory_bytes,
         config->address_decode, x86_core_machine_cpu_bus_snoop_write, machine);
-    if (machine->executor_memory == LIB_NULL) {
-        x86_core_machine_destroy(machine);
-        return LIB_STATUS_NO_MEMORY;
-    }
-    *out_machine = machine;
-    return LIB_STATUS_OK;
+    return machine->executor_memory == LIB_NULL ? LIB_STATUS_NO_MEMORY : LIB_STATUS_OK;
 }
 
 /* An 8042 reset pulse resets the processor only.  Preserve RAM, board state
@@ -624,12 +567,6 @@ lib_status x86_core_machine_reset_processor(x86_core_machine *machine)
     x86_core_cpu_state_reset(machine->executor_cpu_execution);
     x86_fpu_reset(machine->fpu);
     return LIB_STATUS_OK;
-}
-
-void x86_core_machine_reset_observers(x86_core_machine *machine)
-{
-    x86_core_machine_cpu_diagnostic_reset(machine);
-    x86_core_machine_retirement_observation_reset(machine);
 }
 
 lib_status x86_core_machine_quiesce_processor(x86_core_machine *machine)

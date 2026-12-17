@@ -3,21 +3,6 @@
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
-void x86_core_machine_retirement_observation_initialize(x86_core_machine *machine)
-{
-    if (machine != LIB_NULL) {
-        lib_memory_set(&machine->retirement_observation, 0,
-            sizeof(machine->retirement_observation));
-    }
-}
-
-void x86_core_machine_retirement_observation_reset(x86_core_machine *machine)
-{
-    if (machine != LIB_NULL) {
-        machine->retirement_observation.pending = LIB_FALSE;
-    }
-}
-
 static lib_u8 x86_core_machine_retirement_observation_prefix_count(
     const x86_core_cpu_instruction_observation *data, x86_core_cpu_profile profile)
 {

@@ -234,7 +234,7 @@ lib_i32 main(void)
     transaction_probe probe = {{{0}}, 0u, 0u};
     lib_u8 data = 0x3cu;
     x86_core_machine dma_machine = {0};
-    x86_core_machine_transaction_state transaction;
+    x86_core_machine_transaction_state transaction = {0};
     transaction_state_probe state_probe = {0};
     dma_cycle_probe dma_probe = {0};
     lib_u16 cycle_value = 0u;
@@ -300,7 +300,6 @@ lib_i32 main(void)
     failed |= transaction_count_external_cycles(&probe,
         X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN,
         X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 1u;
-    x86_core_machine_transaction_initialize(&transaction);
     x86_core_machine_transaction_bind_trace(&transaction, transaction_state_trace,
         &state_probe);
     failed |= x86_core_machine_transaction_begin(&transaction,
@@ -319,7 +318,6 @@ lib_i32 main(void)
     dma_machine.executor_memory = x86_core_memory_map_create(2u * 1024u * 1024u,
         (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
     if (dma_machine.executor_memory == LIB_NULL) return 1;
-    x86_core_machine_transaction_initialize(&dma_machine.transaction);
     lib_memory_set(&state_probe, 0, sizeof(state_probe));
     state_probe.state = &dma_machine.transaction;
     dma_machine.transaction.bus_invalidation_seen = LIB_TRUE;

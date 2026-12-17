@@ -137,15 +137,3 @@ void x86_core_machine_cpu_diagnostic_capture(const x86_core_machine *machine,
             out_diagnostic);
     }
 }
-
-void x86_core_machine_cpu_diagnostic_initialize(x86_core_machine *machine)
-{
-    if (machine != LIB_NULL) {
-        lib_memory_set(&machine->cpu_diagnostic, 0, sizeof(machine->cpu_diagnostic));
-    }
-}
-
-void x86_core_machine_cpu_diagnostic_reset(x86_core_machine *machine)
-{
-    x86_core_machine_cpu_diagnostic_initialize(machine);
-}

@@ -84,11 +84,8 @@ static lib_status x86_core_machine_cpu_bus_read_memory(void *opaque,
                 address, (lib_uptr)destination, bytes, LIB_TRUE);
         }
     }
-    if (!locked && !observe_only) {
-        if (status == LIB_STATUS_OK) x86_core_machine_transaction_commit(&machine->transaction);
-        else x86_core_machine_transaction_cancel(&machine->transaction);
-    }
-    return status;
+    if (locked || observe_only) return status;
+    return x86_core_machine_transaction_finish(&machine->transaction, status);
 }
 
 static lib_status x86_core_machine_cpu_bus_write_memory(void *opaque,
@@ -138,11 +135,9 @@ static lib_status x86_core_machine_cpu_bus_write_memory(void *opaque,
     if (locked) {
         machine->transaction.address = lock_address;
         machine->transaction.value = 0u;
-    } else {
-        if (status == LIB_STATUS_OK) x86_core_machine_transaction_commit(&machine->transaction);
-        else x86_core_machine_transaction_cancel(&machine->transaction);
+        return status;
     }
-    return status;
+    return x86_core_machine_transaction_finish(&machine->transaction, status);
 }
 
 void x86_core_machine_cpu_bus_snoop_write(void *opaque, lib_u32 physical,
@@ -219,14 +214,6 @@ static void x86_core_machine_cpu_bus_complete_port(void *opaque,
     (void)port;
     (void)bytes;
     (void)write;
-}
-
-static lib_bool x86_core_machine_cpu_bus_interrupt_pending(void *opaque)
-{
-    x86_core_machine *machine = (x86_core_machine *)opaque;
-
-    return machine->attachment.interrupt_pending != LIB_NULL ?
-        machine->attachment.interrupt_pending(machine->attachment.context) : LIB_FALSE;
 }
 
 static lib_bool x86_core_machine_cpu_bus_wait_test_asserted(void *opaque)
@@ -311,9 +298,7 @@ static lib_status x86_core_machine_cpu_bus_cache_operation(void *opaque,
     status = machine->attachment.cache_operation != LIB_NULL ?
         machine->attachment.cache_operation(machine->attachment.context, operation) :
         LIB_STATUS_OK;
-    if (status == LIB_STATUS_OK) x86_core_machine_transaction_commit(&machine->transaction);
-    else x86_core_machine_transaction_cancel(&machine->transaction);
-    return status;
+    return x86_core_machine_transaction_finish(&machine->transaction, status);
 }
 
 static lib_status x86_core_machine_cpu_bus_begin_memory_lock(void *opaque)

@@ -155,14 +155,6 @@ struct x86_core_machine {
     } wait_range[X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT + 1];
 };
 
-#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED || defined(X86_CORE_MACHINE_TRACE_IMPLEMENTATION)
-void x86_core_machine_trace_initialize(x86_core_machine *machine);
-void x86_core_machine_trace_finalize(x86_core_machine *machine);
-#else
-#define x86_core_machine_trace_initialize(machine) ((void)(machine))
-#define x86_core_machine_trace_finalize(machine) ((void)(machine))
-#endif
-
 /* Link-selected local clocks only. The common scheduler alone advances
  * attachments, arbitrates DMA and publishes guest time. No local clocks
  * are scheduled when the execution engine services its own CPU and FPU. */
@@ -203,11 +195,17 @@ void x86_core_machine_transaction_trace(void *opaque,
     x86_core_machine_transaction_phase phase, lib_u32 address,
     lib_u32 value, lib_u32 detail);
 #endif
+lib_bool x86_core_machine_cpu_bus_interrupt_pending(void *opaque);
 /* A pending special cycle retains CPU ownership across polls. */
 lib_status x86_core_machine_cpu_bus_special_cycle(void *opaque,
     x86_core_cpu_special_cycle cycle, lib_bool *acknowledged);
 void x86_core_machine_cpu_bus_cancel_special_cycle(void *opaque,
     x86_core_cpu_special_cycle cycle);
+/* The selected processor admits capabilities before allocation. Machine
+ * owns any partial initialization and publishes only a complete instance. */
+lib_bool x86_core_machine_supports_execution(const x86_core_machine_executor_config *config);
+lib_status x86_core_machine_initialize_processor(x86_core_machine *machine,
+    const x86_core_machine_executor_config *config);
 /* Private link-selected execution after common run admission. */
 lib_status x86_core_machine_execute_budget(x86_core_machine *machine,
     x86_core_machine_run_budget budget, x86_core_machine_run_result *result);
@@ -219,7 +217,6 @@ lib_status x86_core_machine_cold_reset(x86_core_machine *machine);
 /* Reset must relinquish any mappings before the Machine can reuse RAM.
  * Quiescence is retryable. Release follows device finalization exactly once. */
 lib_status x86_core_machine_reset_processor(x86_core_machine *machine);
-void x86_core_machine_reset_observers(x86_core_machine *machine);
 lib_status x86_core_machine_quiesce_processor(x86_core_machine *machine);
 void x86_core_machine_release_processor(x86_core_machine *machine);
 lib_u32 x86_core_machine_linear_pc(const x86_core_machine *machine);

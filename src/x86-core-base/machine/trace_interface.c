@@ -3,8 +3,6 @@
 #define X86_CORE_MACHINE_TRACE_IMPLEMENTATION 1
 #include "x86-core-base/machine/runtime.h"
 
-
-
 static void x86_core_machine_trace_flush(x86_core_machine *machine)
 {
     x86_core_machine_trace_state *trace = &machine->trace;
@@ -21,20 +19,6 @@ static void x86_core_machine_trace_flush(x86_core_machine *machine)
     }
     trace->count = 0u;
     trace->flushing = 0;
-}
-
-void x86_core_machine_trace_initialize(x86_core_machine *machine)
-{
-    if (machine != LIB_NULL) {
-        lib_memory_set(&machine->trace, 0, sizeof(machine->trace));
-    }
-}
-
-void x86_core_machine_trace_finalize(x86_core_machine *machine)
-{
-    if (machine != LIB_NULL) {
-        lib_memory_set(&machine->trace, 0, sizeof(machine->trace));
-    }
 }
 
 lib_status x86_core_machine_set_trace_provider(

@@ -8,8 +8,6 @@
 #include "x86-core-base/machine/runtime.h"
 
 lib_bool x86_core_machine_retirement_time_is_qualified(const x86_core_machine *machine);
-void x86_core_machine_retirement_observation_initialize(x86_core_machine *machine);
-void x86_core_machine_retirement_observation_reset(x86_core_machine *machine);
 void x86_core_machine_retirement_observation_capture_instruction(x86_core_machine *machine,
     const x86_core_cpu_instruction_observation *observation);
 void x86_core_machine_retirement_observation_capture_eligibility_key(
@@ -26,8 +24,6 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
     x86_core_cpu_memory_access_provenance provenance);
 void x86_core_machine_cpu_diagnostic_capture(const x86_core_machine *machine,
     x86_core_cpu_diagnostic *out_diagnostic);
-void x86_core_machine_cpu_diagnostic_initialize(x86_core_machine *machine);
-void x86_core_machine_cpu_diagnostic_reset(x86_core_machine *machine);
 extern const x86_core_cpu_execution_diagnostic_provider
     x86_core_machine_cpu_diagnostic_provider;
 /* Production always retains fault and delivered-exception snapshots for the

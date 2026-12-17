@@ -61,7 +61,6 @@ static inline void x86_core_machine_external_cycle_invalidate(
     cycle->overlap_valid = LIB_FALSE;
 }
 
-void x86_core_machine_transaction_initialize(x86_core_machine_transaction_state *state);
 void x86_core_machine_transaction_reset(x86_core_machine_transaction_state *state);
 void x86_core_machine_transaction_bind_trace(x86_core_machine_transaction_state *state,
     x86_core_machine_transaction_trace_callback callback, void *context);
@@ -117,6 +116,13 @@ static inline void x86_core_machine_transaction_commit(x86_core_machine_transact
     state->owner = X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
 }
 void x86_core_machine_transaction_cancel(x86_core_machine_transaction_state *state);
+static inline lib_status x86_core_machine_transaction_finish(
+    x86_core_machine_transaction_state *state, lib_status status)
+{
+    if (status == LIB_STATUS_OK) x86_core_machine_transaction_commit(state);
+    else x86_core_machine_transaction_cancel(state);
+    return status;
+}
 lib_status x86_core_machine_transaction_hold_request(
     x86_core_machine_transaction_state *state, x86_core_machine_transaction_owner owner,
     lib_u32 detail);

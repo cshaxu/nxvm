@@ -1,5 +1,13 @@
 #include "x86-core-base/machine/runtime.h"
 
+lib_bool x86_core_machine_cpu_bus_interrupt_pending(void *opaque)
+{
+    const x86_core_machine *machine = opaque;
+
+    return machine->attachment.interrupt_pending != LIB_NULL &&
+        machine->attachment.interrupt_pending(machine->attachment.context);
+}
+
 lib_status x86_core_machine_cpu_bus_special_cycle(void *opaque,
     x86_core_cpu_special_cycle cycle, lib_bool *acknowledged)
 {
@@ -46,6 +54,46 @@ void x86_core_machine_cpu_bus_cancel_special_cycle(void *opaque,
     if (machine->attachment.complete_special_cycle != LIB_NULL)
         machine->attachment.complete_special_cycle(machine->attachment.context, cycle, LIB_FALSE);
     x86_core_machine_transaction_cancel(&machine->transaction);
+}
+
+lib_status x86_core_machine_neutral_create(const x86_core_machine_executor_config *config,
+    x86_core_machine **out_machine)
+{
+    if (out_machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    *out_machine = LIB_NULL;
+    if (!x86_core_machine_neutral_config_is_valid(config)) return LIB_STATUS_INVALID_ARGUMENT;
+    if ((config->required_capabilities & ~x86_core_machine_execution_capabilities()) != 0u ||
+        !x86_core_machine_supports_execution(config)) return LIB_STATUS_UNSUPPORTED;
+
+    x86_core_machine *machine = lib_allocate_zero(1u, sizeof(*machine));
+    if (machine == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    machine->lifecycle = X86_CORE_MACHINE_INITIALIZED;
+    machine->cpu_profile = config->cpu_profile;
+    machine->retirement_time_contract = config->retirement_time_contract;
+    machine->transaction_contract = config->transaction_contract;
+    machine->time_axis = config->time_axis;
+    machine->l1_compatibility_policy = config->l1_compatibility_policy;
+    machine->dma_cycle_bus_ready = LIB_TRUE;
+    machine->cpu_cycle_bus_ready = LIB_TRUE;
+    if (x86_core_machine_clock_domain_initialize(&machine->provider_clock,
+            &config->provider_clock) != LIB_STATUS_OK) {
+        lib_release(machine);
+        return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    lib_atomic_i32_initialize(&machine->stop_requested, 0);
+    lib_atomic_i32_initialize(&machine->destroy_pending, 0);
+#if X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED
+    x86_core_machine_transaction_bind_trace(&machine->transaction,
+        x86_core_machine_transaction_trace, machine);
+#endif
+    lib_status status = x86_core_machine_initialize_processor(machine, config);
+    if (status != LIB_STATUS_OK) {
+        /* Construction has not bound firmware or devices, or started execution. */
+        x86_core_machine_destroy(machine);
+        return status;
+    }
+    *out_machine = machine;
+    return LIB_STATUS_OK;
 }
 
 lib_i32 x86_core_machine_configuration_is_open(const x86_core_machine *machine)
@@ -234,7 +282,8 @@ lib_status x86_core_machine_cold_reset(x86_core_machine *machine)
     }
     x86_core_machine_clock_domain_reset(&machine->provider_clock);
     machine->entry_plan_applied = LIB_FALSE;
-    x86_core_machine_reset_observers(machine);
+    machine->cpu_diagnostic = (x86_core_machine_cpu_diagnostic_state){0};
+    machine->retirement_observation.pending = LIB_FALSE;
     if (machine->execution_provider != LIB_NULL &&
         machine->execution_provider->reset != LIB_NULL) {
         machine->execution_provider->reset(machine->execution_provider_context);
@@ -311,7 +360,6 @@ lib_status x86_core_machine_destroy(x86_core_machine *machine)
         x86_core_port_map_destroy(machine->executor_port);
         x86_core_memory_map_destroy(machine->executor_memory);
     }
-    x86_core_machine_trace_finalize(machine);
     lib_release(machine);
     return LIB_STATUS_OK;
 }
