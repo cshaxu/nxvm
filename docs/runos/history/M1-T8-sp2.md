@@ -543,3 +543,5 @@ alone cannot identify the bound controller, prove bus-master DMA, or
 qualify pointer input. Flpydisk did not load. RunOS exposes no floppy.
 Keep unmodified cold trials separate. Windows x64 App Large both links,
 17/17 in 14.91 s. Revalidated S17 published preview and S10 receiver seal.
+
+S18 accepted 6b6912087. Exercise the interactive desktop on an unmodified S16 clone.
