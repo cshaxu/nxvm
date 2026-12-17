@@ -393,3 +393,5 @@ Investigate write completion scheduling. Prior independent observation:
 [IDE write interrupt timing](https://qemu.googlesource.com/qemu/%2B/60ebac16bca3e3bf07c7ae67a69a7730aaa48712/hw/ide/core.c).
 A hypothesis only. Compare existing device deadlines on identical fresh
 copies, measure actual guest behavior and keep historical machines intact.
+
+S12 accepted as blocker evidence 1ffa60529 only. Installation remains open.
