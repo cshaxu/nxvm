@@ -251,3 +251,5 @@ or a future VBE device. Keep scalar port and idle costs visible.
    adc46808c. Verified receiver hashes, 19 releases and RunOS x64
    WHP import and S2 hash again. No duplicate suite for unchanged
    inputs. Repetitions above serve the measurement protocol.
+
+S4 accepted 735784835. T7 closed with the unchanged S2 manual preview.

@@ -38,6 +38,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 [Writable DOS boot](../history/M1-T6-dos-boot.md) accepted at T6.
 
-T7 admitted — [Interactive DOS machine](../proposals/m1-dos-interaction.md). Match input and frames across transitions. Publish the complete pre-NT DOS performance matrix and persistence results.
+[Interactive DOS](../history/M1-T7-interactive-dos.md) accepted at T7.
+
 8. M1 — [Preinstalled Windows 2000 desktop](../proposals/m1-preinstalled.md). Repeat the interactive desktop with stable hardware identity and intact disk bounds. Record the exact HAL and drivers.
 9. M1 — [Single-disk Windows 2000 installation](../proposals/m1-install.md). Publish separate preinstalled and installed results with measured limits and repeatability.

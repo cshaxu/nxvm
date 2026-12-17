@@ -37,3 +37,5 @@ distinct Windows installation paths and deferred host devices. The
 documentation scope does not change or requalify the T5 executable.
 
 [M1 T6](M1-T6-dos-boot.md) — Writable fixed VHD boot accepted. Direct and Overlay, DOS marker, native controls and Windows read-only mount verified.
+
+[M1 T7](M1-T7-interactive-dos.md) — Interactive DOS and the pre-NT performance matrix accepted.

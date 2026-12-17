@@ -1,6 +1,11 @@
 # RunOS status
 
-## Active packet
+No active packet. M1 open. [Windows desktop](../proposals/m1-preinstalled.md)
+requires a qualified SP4 disk. Available SP2 OEM Setup on disposable
+media is preparation only. No preinstalled or Setup acceptance yet.
+Next candidate M1 T8 S1 P1. [Manual preview](../../../assets/runos/runos.exe).
+
+## Reviewed packet
 
 | Field | Required record |
 | --- | --- |
@@ -24,7 +29,7 @@
 | Task | Accepted result |
 | --- | --- |
 | T6 | [Writable DOS boot](../history/M1-T6-dos-boot.md), closed ebcf79ba2. |
-| T7 S4 | S3 accepted c4b2c0074. S4 active. |
+| T7 | [Interactive DOS](../history/M1-T7-interactive-dos.md) through S4 P1 735784835. |
 
 Compare f0b55ea33 and S2 release serially. One warm pair then five
 alternating pairs per comparable workload, retain all failures. Median,
