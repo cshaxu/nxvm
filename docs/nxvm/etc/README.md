@@ -1,5 +1,7 @@
 # Supporting Documentation Index
 
+[T600 S21 receipts](evidence/t600-s21.json) cover the [exact refresh](../history/M5-T600-component-quality.md#s21-corrective-admission-and-t600-reacceptance), Windows checks and receivers.
+
 T594 S19: [RTC periodic arithmetic](evidence/t594-s19-rtc-periodic-release.md)
 and its [release receipt](evidence/t594-s19-rtc-periodic-release.json) record
 the selected shift implementation, dual-width full qualification and sixteen

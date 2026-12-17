@@ -389,3 +389,88 @@ the move crosses roots. The only changed assets are the 19 releases.
 
 Close T600 at S20. Preserve the queue and existing TODO limits.
 No subsequent task admitted.
+
+## S21 corrective admission and T600 reacceptance
+
+On 2026-12-17 the owner authorized one replacement of the eight frozen
+trees, interface naming in all components and Windows-only Large after
+RunOS T6 S4 paused at ebcf79ba2. No new product behavior or version.
+Reviewed the guides, source policies, S20, queue, shared rules and this
+correction. Td S196 set the rule. S21 P1 69a8706d6 admitted the work.
+P2 8246784ab Shared, P3 21695865c PC family, P4 9c01f7dba MyNES,
+P5 f4bbfcee4 MyRaidenII and P6 bd9e60bb4 runos form one receiving
+set. Use the combined revision for builds. Each push was checked against
+remote master. The coordinator reviewed the actual changes in a separate
+pass in the same session. See [S21 receipts](../etc/evidence/t600-s21.json)
+and the [pinned trees](../../../tools/nxvm/shared_baseline.json).
+
+1. **Preconditions.** Kept existing guest ranges, allocation, storage
+   errors and teardown. New probes exercise actual failures or invalid
+   dependencies. No change to guest execution or native platform selection.
+2. **Direction.** Replaced the P57 freeze with exact SoftPC 0ff23afa
+   trees, including tests and manifests. Compared 306 file blobs and all
+   eight Git tree IDs. Checked 1,448 C files, headers and input templates.
+   Renamed 80 headers across the refresh and consumers. A suffix never
+   grants backend access. The portable Machine test excludes the two
+   representation contracts that bind Base to Soft and WHP. Only the
+   owning unit fixture inspects PC110 card and audio internals or MyNES
+   cartridge, controller and rendering state. Production uses no fixture.
+3. **Redundancy.** Production src and RunOS src changed by +263/-280
+   lines. Combined src, test, tools, cmake and RunOS changed by +3550/-3003,
+   including manifests and imported tests. No forwarding headers or
+   duplicate math facade. Upstream Types math.h is optional and still
+   lacks the suffix. Four implementation files use the exact ISO C
+   functions that its macros name. The new Node check resolves Git paths,
+   comments, continuations and consumer identity across package roots.
+   Existing package gates retain responsibility for provider policy.
+4. **Decisions.** Against the handoff, all 77 changed production C
+   translation units have identical bodies after removing includes and
+   expanding the four math aliases. No changed production branches.
+   The receipt gives changed test functions before and after, null for
+   absent functions, using lexical C decisions including short circuit
+   operators and one entry per function. Changed test bodies have 301 to
+   316 decisions. Peak 36 to 37 in the controller diagnostic. Its one
+   new branch propagates trace-copy errors. The performance diagnostic
+   adds one audio read status check. Counts include relocated upstream
+   probes, fixture operations and assertions, without macro expansion.
+5. **Failure review.** Initial PC110 fixture compilation lacked file and
+   PCM declarations. A concurrent MyNES fixture edit left a stale object.
+   The Machine glob also collected a trace-only backend symbol. Fixed
+   direct includes and portable selection and rebuilt both widths. The
+   deliberate duplicate-source rejection inside the specialized gates
+   is expected. Two boundary selftests timed out during parallel builds.
+   An empty diagnostic selection was discarded. Idle rerun passed in
+   28.70 and 15.72 s before both complete suites passed unchanged.
+6. **Measurement.** Retain S20 cumulative findings. No changed runtime
+   algorithm to benchmark. For the new whole-tree gate, one warmup and
+   five serial checks on the Windows host, identical inputs, no discarded
+   samples, 60 s CTest limit, zero violations and all rejection probes
+   required. First baseline median 404.38 ms wall (373.03–423.33),
+   266 ms Node CPU median excluding child Git. Raw pairs in the receipt.
+   MyNES text and graphics conversion checks also passed.
+7. **Coverage.** Matched distinct CTest plans, logs and XML. Release
+   x86 710/710 and x64 716/716 units, default x64 integration 65/65,
+   Model 40 6/6, AT 5/5, XT 3/3, both Model 40 diagnostics and RunOS
+   15/15 plus two link checks. No skips. Each width added one graph
+   check. MyNES six owner ROMs in both modes on both widths and both
+   input modes passed. Verified 19 published PE identities, backends,
+   revisions, INIs and hashes plus stripped RunOS 0.1.0006 with unchanged
+   import libraries. DOS overlay, direct persistence, restart and native
+   interaction passed on disposable media. Preserved original inputs.
+
+All 14 receiving probes passed after correcting two harness mistakes.
+Legacy PC installers need the Setup prompt instead of a DOS shell.
+MyRaidenII uses Window with Console control. Both widths passed startup
+and interaction. NXVM passed three Window checks and WHP Console.
+MyOB300 WHP reached 302f07c5. MyPC110 WHP fresh boot passed. Two
+lifecycle attempts stopped at a1363b2c at the 235 s observation limit.
+Equal input digests and unchanged criteria yielded 68a22286 on frames
+23, 44 and 66 of the third run. Preserve both misses and the
+[known variation](../etc/evidence/t600-s11.md). No claim of a fix.
+No Linux build, physical hardware or new elevated VHD mount qualification.
+The initial read-only inventory used the default PowerShell host before
+the CMD rule was identified. Subsequent work used CMD, CMake and Node.
+
+Four documentation gates, RunOS governance, LF, indexed links and Git
+allocation checked. Close S21 and T600 again. Queue and TODO unchanged.
+Return the clean worktree to RunOS for its own next admission.
