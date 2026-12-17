@@ -436,3 +436,5 @@ Date initially 1601-01-01, corrected through Setup (294). Time of day
 unverified. Track RTC separately. Network installation 314 and component
 copy 320–329. Continue the live guest. Verify logs offline before accepting
 the installation. No desktop claim.
+
+S14 accepted b8ad27005. Continue graphical Setup in S15.
