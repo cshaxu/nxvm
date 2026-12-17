@@ -211,6 +211,36 @@ the accepted implementation P, verification conclusion, closed S or T,
 transferred or deferred items, and every remaining owner decision. A Td
 completion report instead names its complete Td P and governance result.
 
+### Parallel work inside one S
+
+In a shared main worktree the main session may take the integration
+executor role with up to three helpers. Keep T and S serial within the
+product. Use one packet, one implementation delivery per assigned target
+and the existing P sequence. No helper owns a P or a separate admission.
+The main session alone changes task state, the Git index, refs and remote.
+It integrates and immediately pushes each complete scoped delivery as
+executor, then switches to coordinator review. Include an independent
+read-only review by a helper outside the changed path before acceptance.
+
+Record each assignment in the packet with allowed writes, read contracts,
+output directory, limits, dependencies and join point. Assign each file
+and mutable fixture to one writer. Helpers confirm scope or raise objections,
+report progress and blockers, perform the seven checks on their own delta
+and return paths, proof and open issues. They may inspect Git read-only.
+Stop on overlapping writes or contract changes. The main session revises
+the assignment before handoff and verifies that the prior writer stopped.
+Apply the five-minute stop check to each helper. On timeout or interruption
+preserve work, reconcile the diff and affected evidence before takeover.
+Do not reset another writer's work.
+
+The main session schedules one writer per build tree, a total concurrency
+budget and disjoint test outputs. Combine equivalent test requests. Reserve
+performance runs exclusively. At the join stop all edits, inspect the actual
+combined diff for ownership, duplicates and cross-module failures and verify
+the final inputs under the [verification tiers](#verification-tiers).
+Invalidate affected results after edits. Record wall, wait and verification
+time, rework and conflicts. No partial commits or relaxed review gates.
+
 **Executor completion goal.** An executor creates one durable goal for its
 entire executor session: **Complete the coordinator's assignment fully.** It
 does not create, replace, reactivate, or update that goal for an S, corrective
