@@ -148,3 +148,26 @@ No media in Git. App Large 17/17 in 15.66 s, both links, PE, WHP
 import and unchanged S4 preview verified.
 
 S5 accepted 4a1064beb. Diagnose the post-copy boot independently.
+
+## S6 Post-copy cold boot
+
+On a separate Overlay copy of S5, identical hash after use, release
+0.1.0008 selected Professional and printed set VGA mode 12. Pauses
+at 11 and 19 s observed CS 8 EIP F7410AE9 and F741118F, halted=0.
+A separate diagnostic boot sampled VP exits for 120 s and reached
+109.58 guest seconds. Later samples show repeated reads/writes
+in A8200–A851F (ten 80-byte scanlines from row 416), VGA sequencer
+and graphics controller ports, PIC acknowledgments and no renewed
+IDE transfers. No IF-clear HLT. Do not equate animation with setup
+progress. See local build/t8s6 release.log, long.log and sample.txt.
+
+A register trace on another cold boot recorded CRTC 01=4F, 07=3E,
+12=DF and 17=E3 (80 groups, 480 lines). Board snapshots after the
+mode change were still kind 0, 80x25, zero pixel extent and blank
+characters. Generic video.c x86_video_ega_display_kind accepts heights
+200 and 350 only. The existing VGA_PLANAR16 kind, snapshot capacity
+and Machine conversion already support this extent. Address generic
+VGA capture in Shared and recheck progress separately.
+
+Both links, App Large 17/17 in 13.30 s, deployed PE and S4 SHA-256
+verified. No production, media or frozen tree changes.
