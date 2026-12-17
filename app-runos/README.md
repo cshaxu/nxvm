@@ -95,9 +95,29 @@ For pre-NT qualification run Node on test/integration/product/qualify.cjs from a
 
 ### Windows 2000 Professional SP2 OEM preview
 
-Point the local INI at a disposable copy of the completed DOS file-copy
-checkpoint. Choose overlay for a nonpersistent trial. Select Windows
-2000 Installation/Upgrade. When Setup shows the F6 storage prompt,
-press **F5** and choose **Standard PC**. Press Enter at Welcome to Setup
-to inspect the license page. Automatic HAL selection remains unresolved.
-The trial verifies text-mode startup only. No installation media is shipped.
+For the preinstalled desktop, use a private fixed VHD copy from the
+Standard PC installation. Put it beside runos.exe and the two pinned
+firmware files. In the adjacent runos.ini use
+
+```ini
+[media]
+fixed_disk0=installed.vhd
+fixed_disk0_mode=overlay
+```
+
+Launch without arguments. Use Ctrl+Alt+F for Window, then Enter at
+Microsoft Windows 2000 Professional or let the menu expire. The tested
+entry uses /fastdetect /NOGUIBOOT. A blank interval precedes graphics.
+Preparing network connections took about three minutes even without
+a configured NIC. Sign in with the local account set during Setup.
+Ctrl+Alt+P pauses. Resume from the monitor with r and Enter.
+Use Shut down and wait for the safe power-off page before quitting
+through the monitor with q and Enter. Only use direct on a disposable
+writable copy when changes must survive process exit.
+
+For the earlier text-mode checkpoint, point the INI at a separate copy
+of the completed DOS file-copy disk. Select Windows 2000
+Installation/Upgrade. At the F6 storage prompt press **F5** and choose
+**Standard PC**. Automatic HAL selection remains unresolved. See the
+[desktop evidence](../docs/runos/history/M1-T8-sp2.md) for limitations.
+No Windows disk, installation source or credentials ship with the preview.

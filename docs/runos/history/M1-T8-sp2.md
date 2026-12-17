@@ -597,3 +597,194 @@ prefixes matched after restart. App Large 17/17 in 14.86 s including both
 links. S17 WHP preview and S10 receiver seal reverified.
 
 S20 accepted 8d4a49ae9. Proceed only to T8 audit and closure.
+
+## S21 Preinstalled acceptance
+
+### Boot chain and performance
+
+Windows x64 WHP, AMD64 family 26 model 36 stepping 0, Balanced, one VP,
+128 MiB, Standard PC PIC and compatibility IDE PIO. Same host, serial,
+no concurrent builds or tests. External sampling, no production probes.
+Local build/t8s21 has the harnesses, sample logs, frame sequences and
+metrics.csv files. See S20 for in-process restart and S19 for persistent
+writes. Use [manual steps](../../../app-runos/README.md#windows-2000-professional-sp2-oem-preview)
+on private copies only.
+
+Trace-only link wraps successful sector calls and WHP returns on the
+S19 image. No writes to the base. Correlate the first LBA of each file
+from its FAT entry with the 1-based read ordinal in io/io.csv. This
+establishes reads, not instruction execution by each file. S18 supplies
+independent loaded module evidence.
+
+| First read | LBA | Object |
+| ---: | ---: | --- |
+| 1 | 0 | MBR |
+| 2 | 63 | partition boot |
+| 6 | 1636448 | NTLDR |
+| 729 | 1401824 | BOOT.INI |
+| 1046 | 1504480 | HAL.DLL |
+| 1143 | 1066976 | NTOSKRNL.EXE |
+| 9047 | 1067168 | PCIIDE.SYS |
+| 9923 | 1077280 | ATAPI.SYS |
+| 10116 | 1096992 | DISK.SYS |
+| 10292 | 1125024 | FASTFAT.SYS |
+
+F000:B113 at those transfers. First CS 8 read at ordinal 11298, LBA 0,
+IP 800694F0. Kernel also reads LBA 63 at 18031 and ATAPI at 21523.
+Last read at 8:F70EECD0. Trace to the network page including stop:
+56502 sectors read, 364 overlay writes, 1012940 memory, 615104 port,
+43002 halt and 1916 other VP exits. No claim of device DMA, direct
+linear framebuffer support, or a breakdown of the long network wait
+from this earlier interval.
+
+First supported SP2 reference. On separate matching cc0036107c38
+Overlay clones, Enter at first sampled NTLDR menu to first matching
+network preparation client pixels excluding the animation strip.
+Process times from GetProcessTimes, about 1.94 s sampling. No login
+or shutdown time in this metric. Four exits 0, 120 s per run limit.
+Warm wall/CPU seconds 46.796/43.531. Measured 46.559/42.516,
+48.976/45.233 and 48.715/44.733. Wall median 48.715, range 2.417,
+p95/max 48.976. CPU median 44.733, range 2.717, p95/max 45.233.
+No equivalent T7 Windows path. No speed comparison to DOS or Setup.
+
+T7 control comparison against 27be1b077. Same DOS 5 source and firmware,
+new clones. One warm pair then five alternating pairs per block on
+qualify.cjs and graphics.cjs. All 48 including warmups passed. Median /
+min / max, nearest-rank p95 equals max. Milliseconds except host and guest
+seconds and CPU percentages. CPU row is graphics client process time in ms.
+The short idle estimate subtracts rounded CPU counters and can be slightly
+negative. Do not interpret it as a physical CPU rate.
+
+| Metric | 0.1.0007 | 0.1.0012 | Median delta |
+| --- | --- | --- | --- |
+| prompt | 1841.15 / 1805.18 / 2403.49 | 1846.66 / 1773.46 / 1994.02 | 5.51 |
+| work | 212.43 / 199.96 / 214.93 | 211.32 / 200.62 / 214.30 | -1.11 |
+| pauseBusy | 15.49 / 15.19 / 15.98 | 15.75 / 15.12 / 31.53 | 0.26 |
+| resume | 15.01 / 14.72 / 15.68 | 15.10 / 14.80 / 15.89 | 0.09 |
+| key | 124.36 / 117.11 / 125.23 | 123.92 / 87.60 / 127.80 | -0.44 |
+| pauseMasked | 15.31 / 11.16 / 15.73 | 15.43 / 14.91 / 15.57 | 0.12 |
+| pauseIdle | 15.77 / 14.62 / 16.05 | 15.87 / 2.07 / 16.21 | 0.10 |
+| idlePercent | 36.66 / -0.04 / 42.93 | 3.12 / -0.03 / 30.46 | -33.54 |
+| reset | 46.70 / 34.19 / 47.74 | 47.02 / 46.70 / 47.46 | 0.32 |
+| reboot | 466.65 / 460.35 / 478.89 | 475.82 / 461.61 / 480.24 | 9.17 |
+| readback | 539.19 / 534.46 / 556.85 | 539.08 / 533.84 / 542.22 | -0.11 |
+| quit | 53.92 / 52.29 / 64.58 | 54.27 / 52.38 / 56.20 | 0.35 |
+| runningCPU | 99.00 / 95.10 / 99.70 | 96.50 / 86.90 / 97.30 | -2.50 |
+| host | 1.18 / 1.17 / 1.19 | 1.18 / 1.16 / 1.35 | 0.00 |
+| guest | 1.10 / 1.08 / 1.10 | 1.10 / 1.09 / 1.12 | 0.00 |
+| paint | 189.17 / 172.74 / 233.70 | 205.34 / 188.23 / 209.22 | 16.17 |
+| wall | 2922.00 / 2890.00 / 3093.00 | 2953.00 / 2922.00 / 3109.00 | 31.00 |
+| cpu | 1031.25 / 1031.25 / 1109.38 | 1187.50 / 1078.13 / 1203.13 | 156.25 |
+
+Confirmation after spread above 25% and graphics CPU median above both
+10 ms and 15%. All observations retained including warmups locally.
+
+| Metric | 0.1.0007 | 0.1.0012 | Median delta |
+| --- | --- | --- | --- |
+| prompt | 1842.33 / 1787.41 / 1871.30 | 1813.41 / 1765.01 / 1934.72 | -28.92 |
+| work | 212.33 / 200.78 / 215.54 | 214.64 / 200.81 / 216.09 | 2.30 |
+| pauseBusy | 15.72 / 13.16 / 16.12 | 15.54 / 15.24 / 15.89 | -0.18 |
+| resume | 14.73 / 3.19 / 15.74 | 15.12 / 14.99 / 15.35 | 0.39 |
+| key | 125.08 / 35.42 / 125.99 | 125.84 / 124.48 / 127.17 | 0.76 |
+| pauseMasked | 14.79 / 7.06 / 15.70 | 14.76 / 14.70 / 15.04 | -0.03 |
+| pauseIdle | 15.60 / 9.37 / 16.29 | 15.78 / 15.40 / 16.63 | 0.18 |
+| idlePercent | 27.58 / 1.58 / 47.65 | 22.82 / 0.04 / 47.44 | -4.75 |
+| reset | 47.08 / 46.00 / 51.13 | 46.76 / 46.06 / 48.01 | -0.33 |
+| reboot | 474.70 / 371.79 / 475.57 | 477.41 / 476.50 / 494.01 | 2.71 |
+| readback | 543.02 / 534.06 / 546.32 | 537.61 / 535.86 / 542.05 | -5.41 |
+| quit | 55.84 / 41.79 / 56.92 | 54.35 / 53.05 / 65.53 | -1.49 |
+| runningCPU | 96.90 / 91.50 / 98.50 | 96.00 / 95.70 / 97.10 | -0.90 |
+| host | 1.17 / 1.16 / 1.19 | 1.18 / 1.18 / 1.22 | 0.00 |
+| guest | 1.09 / 1.09 / 1.10 | 1.10 / 1.09 / 1.10 | 0.01 |
+| paint | 219.02 / 218.19 / 235.29 | 207.30 / 194.57 / 235.37 | -11.72 |
+| wall | 2984.00 / 2812.00 / 3031.00 | 3047.00 / 2844.00 / 3578.00 | 63.00 |
+| cpu | 968.75 / 796.88 / 1015.63 | 1015.63 / 906.25 / 1078.13 | 46.88 |
+
+The first graphics CPU flag (+15.15%) did not recur (+4.84%). Both CPU
+medians increased. Keep this cost visible. No consistent above-limit
+regression and no speedup claim. Paint direction changed. High variance
+in short waits relative to the host timer step precludes small-effect
+claims. The idle estimator cannot establish an improvement. All direct
+controls stayed below 1 s and guest work below 10 s. These DOS controls
+do not characterize the cost of 640x480 planar Windows painting.
+
+### Cumulative review from 27be1b077
+
+1. **Pass, checks at the owning boundary.** PCI enable, bus, function and
+   slot checks encode config-space absence. The FEE00000 hole and fixed
+   compatibility decode are deliberate non-APIC hardware behavior. Clock
+   seeding propagates Board status and preserves alarms. No new CPU
+   fallback, unsupported opcode bypass or repeated VHD validation.
+2. **Pass, ownership.** Product samples civil time, Board encodes it.
+   Machine session owns the PCI address latch and clears it on reset.
+   The Board installs routes on the public port API only with IDE present.
+   Fixed IDs and pacing are App decisions. Generic VGA owns latch logic,
+   DAC lookup and geometry. No reverse dependency or new shared ABI.
+3. **Pass, reuse.** Keep one ATA service interval for reads and writes,
+   one DAC expansion for both graphics paths and one planar-height rule
+   for blank and visible snapshots. No second RAM or PCI routing framework.
+   The two consumers of runos_pc_create share calendar setup. Production C and headers +178/-31. C and ASM checks +141/-1. No test
+   fixture or instrumentation linked into the preview.
+4. **Pass, decisions.** Windows x64 source before and after, excluding
+   comments and literals. One plus if, loop, non-default case, conditional
+   and short-circuit operators. Changed functions 13 to 25, decisions
+   96 to 130, maximum 20 to 21. Added PCI decisions select the register,
+   slot, byte lane and write width, and install routes. The session checks
+   IDE presence and setup success. Calendar changes sequence seed and
+   failure cleanup. VGA changes distinguish EGA and VGA compare, write
+   mode, mask and height. Test increases assert register and pixel values.
+
+| File | Function and score |
+| --- | --- |
+| app-runos/src/board/ata.c | runos_ata_attach 2→2 |
+| app-runos/src/board/pc.c | runos_pc_create 6→7, packed_bcd new→1, seed_clock new→2 |
+| app-runos/src/board/pci.c | configuration new→7, read_lane new→2, select_address new→2, runos_pci_install new→3 |
+| app-runos/src/machine/driver.c | reset 2→2 |
+| app-runos/src/machine/session.c | runos_session 9→11 |
+| app-runos/src/product/main.c | start 20→21 |
+| app-runos/test/integration/firmware/check.c | main 1→6 |
+| src/x86-nxvm/chips/video/video.c | x86_video_ega_color_compare 5→5, x86_video_ega_write_source 6→7, x86_video_ega_planar_write 15→17, x86_video_ega_display_kind 9→12, x86_video_capture_ega_planar_snapshot 18→18, x86_video_capture_vga_mode13_snapshot 8→8, x86_video_capture_blank_ega_snapshot 8→7, x86_video_dac_color new→1, x86_video_planar_height new→3 |
+| test/x86-nxvm/chips/video/vga_mode12_smoke.c | set_crtc new→1, check_compare new→3, check_stencil new→1, main new→6 |
+
+Integration JS exercise 9→10 excluding nested functions. The sole new
+branch rejoins a split firmware banner only at a monitor Running line.
+The firmware still has to emit the complete prefix. No stream change
+for DOS scenarios or the monitor check.
+
+5. **Pass, traceability.** Product start handles the partially created
+   Machine before releasing the media registry and disk. Engine reset
+   clears PCI selection before Core reset. ATA pacing uses one shared
+   nanosecond interval through Board configuration. The VGA owner uses
+   the same height for active and blank output. See S7/S10 strict builds,
+   manifests, S17 RTC assertions and S20 actual reset and teardown.
+6. **Pass within the declared limits.** See S21 paired controls and boot
+   trace above. Repeatable network delay, host CPU use and slow planar
+   redraws remain limitations. S20 shows the wait repeated after reset.
+   No claim of fast Windows graphics, full device fidelity or Setup
+   repeatability. Preserve manual HAL choice, old timestamps, first-run
+   stall and S15 optional file request findings with this specific image.
+7. **Pass after correction.** Translated boot code exercises PCI identity
+   and real disk I/O. Firmware check owns calendar assertions. Shared
+   video test mirrors chips/video. S10 Shared inventory rechecked against
+   registered cases: x86 711 (540.80 s plus 41.51 s retry), x64 717
+   (504.76 s), x64 integration 65 (171.84 s), standalone 221 each
+   (36.77/119.76 s). See S10 for failures, specialized checks and three
+   WHP products. No subsequent changes to shared src, test, cmake, tools,
+   rules or root build graph. Reverified 19 receivers and their configs.
+   The App delta was rebuilt separately. S17 DOS, graphics and native
+   controls apply to the identical S21 release. No x86 WHP product.
+
+   Final Windows x64 App Large both links. 17 registered, 16 passed on
+   first run (57.16 s). runos.post missed the second banner after the
+   monitor inserted Running between Start Se and aVGABIOS. Logs show
+   full mode 3 and BIOS output. Preserved failure. Replayed the captured
+   split, every byte position and a missing byte. Only this POST branch
+   changed. Its rerun took 2.24 s with the original limits. Registered
+   list equals 17 distinct passes, no skips. No second execution of
+   unaffected tests. S17 preview 0.1.0012 in both deployment and manual
+   folder SHA-256 2ed074f15022675af66a1402c66ff95a09f0f832f89ec549aa2e853d27324cf9.
+   Diagnostic and all four release Overlay disks retained S19 SHA-256.
+   No guest disk, credentials, private captures or firmware added to Git.
+
+Preinstalled SP2 OEM Standard PC accepted within the stated boundaries.
+Pause after T8. No independent installation qualification claimed.
