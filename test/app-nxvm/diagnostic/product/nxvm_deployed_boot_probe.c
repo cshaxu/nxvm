@@ -248,8 +248,18 @@ static lib_bool qualify_guest(test_console_child *child, const char *mode, const
         if (!boot_send_text(child->input, "x", 0u) ||
             !expect_console(child, "A:\\>x", 4000u, log)) return LIB_FALSE;
     }
-    return boot_request_pause(child->input, window.window) &&
-        boot_wait_paused(child->input, &child->output, log) &&
+    if (!boot_request_pause(child->input, window.window) ||
+        !expect_console(child, "Machine paused.", 5000u, log) ||
+        !expect_console(child, LIB_NULL, 5000u, log)) return LIB_FALSE;
+    /* Scrolling can replace one Device Info with another at constant
+     * count. Clear only the private monitor history above its prompt. */
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    DWORD filled;
+    if (!GetConsoleScreenBufferInfo(child->output, &info)) return LIB_FALSE;
+    DWORD count = (DWORD)info.dwSize.X * (DWORD)info.dwCursorPosition.Y;
+    if (count && (!FillConsoleOutputCharacterA(child->output, ' ', count,
+        (COORD){0}, &filled) || filled != count)) return LIB_FALSE;
+    return boot_wait_paused(child->input, &child->output, log) &&
         boot_send_text(child->input, "exit\r", 0u);
 }
 
