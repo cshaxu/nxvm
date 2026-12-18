@@ -17,6 +17,13 @@ static lib_u8 *pixel_address(runos_display *display, lib_u32 address)
     return (lib_u8 *)display->pixels + (address & (RUNOS_DISPLAY_BYTES - 1u));
 }
 
+static const lib_u8 *pixel_span(void *owner, lib_u32 address, lib_size bytes)
+{
+    if (pixels_query(owner, address, bytes, X86_CORE_MACHINE_MEMORY_ACCESS_READ)
+        != LIB_STATUS_OK) return LIB_NULL;
+    return pixel_address(owner, address);
+}
+
 static lib_status pixels_read(void *owner, lib_u32 address, lib_uptr dest,
     lib_uptr bytes, lib_bool observe)
 {
@@ -60,11 +67,11 @@ static lib_status control_write(void *owner, lib_u32 address, lib_uptr source, l
 }
 
 static lib_status install_bar(x86_core_machine *core, const runos_pci_bar *bar,
-    x86_core_machine_memory_device_callbacks callbacks)
+    x86_core_machine_memory_device_callbacks callbacks, x86_core_machine_memory_provider_mode mode)
 {
     const x86_core_machine_memory_device_route route = {
         .physical_start = RUNOS_PCI_FIRST, .bytes = bar->bytes,
-        .callbacks = callbacks, .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY
+        .callbacks = callbacks, .mode = mode
     };
     const lib_status status = x86_core_machine_install_memory_device_routes(core,
         &route, 1u, LIB_NULL, LIB_NULL, bar->owner);
@@ -85,9 +92,13 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
     };
     const x86_core_machine_memory_device_callbacks memory = {pixels_read, pixels_write, pixels_query};
     const x86_core_machine_memory_device_callbacks registers = {control_read, control_write, control_query};
-    lib_status status = install_bar(core, &display->pci.bars[0], memory);
+    lib_status status = install_bar(core, &display->pci.bars[0], memory,
+        X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY);
     if (status != LIB_STATUS_OK) return status;
-    status = install_bar(core, &display->pci.bars[1], registers);
+    status = x86_core_machine_set_memory_read_span(core, display, pixel_span);
+    if (status != LIB_STATUS_OK) return status;
+    status = install_bar(core, &display->pci.bars[1], registers,
+        X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY);
     if (status == LIB_STATUS_OK) bus->slots[3] = &display->pci;
     return status;
 }

@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.23)
 file(READ "${ROM}" data HEX)
-if(RAW)
+if(PAYLOAD)
     string(REGEX REPLACE "(..)" "0x\\1," bytes "${data}")
-    file(WRITE "${HEADER}" "static const lib_u8 ${RAW}[] = {${bytes}};\n")
+    file(WRITE "${PAYLOAD}" "#include \"bar_payload.h\"\n"
+        "const lib_u8 bar_code[] = {${bytes}};\n"
+        "const lib_size bar_code_bytes = sizeof(bar_code);\n")
     return()
 endif()
 string(LENGTH "${data}" length)

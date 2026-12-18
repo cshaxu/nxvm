@@ -2,7 +2,39 @@
 #include "board/profile_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
-#include "bar_code.h"
+#include "bar_payload.h"
+
+#ifdef __MINGW32__
+#include <winhvplatform.h>
+#include <winerror.h>
+
+/* Observe the actual VP result, not a software path counter. */
+static lib_u32 control_exits, pixel_exits;
+static lib_u64 revoked;
+HRESULT WINAPI __real_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE, UINT32, void *, UINT32);
+HRESULT WINAPI __wrap_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE vm, UINT32 index,
+    void *buffer, UINT32 bytes)
+{
+    const HRESULT status = __real_WHvRunVirtualProcessor(vm, index, buffer, bytes);
+    const WHV_RUN_VP_EXIT_CONTEXT *exit = buffer;
+    if (SUCCEEDED(status) && exit->ExitReason == WHvRunVpExitReasonMemoryAccess) {
+        const UINT64 page = exit->MemoryAccess.Gpa >> 22u;
+        if (page == (0xe5000000u >> 22u)) ++control_exits;
+        if (page == (0xe4000000u >> 22u) || page == (0xe8000000u >> 22u)) ++pixel_exits;
+    }
+    return status;
+}
+
+HRESULT WINAPI __real_WHvUnmapGpaRange(WHV_PARTITION_HANDLE, WHV_GUEST_PHYSICAL_ADDRESS, UINT64);
+HRESULT WINAPI __wrap_WHvUnmapGpaRange(WHV_PARTITION_HANDLE vm,
+    WHV_GUEST_PHYSICAL_ADDRESS address, UINT64 bytes)
+{
+    const HRESULT status = __real_WHvUnmapGpaRange(vm, address, bytes);
+    if (SUCCEEDED(status) && (address == 0xe4000000u || address == 0xe8000000u))
+        revoked += bytes;
+    return status;
+}
+#endif
 
 static lib_status read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
@@ -121,7 +153,7 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(runos_pci_install(core, &bus) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x1000u, bar_code, sizeof(bar_code)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(core, 0x1000u, bar_code, bar_code_bytes) == LIB_STATUS_OK);
     const x86_core_machine_run_budget limit = {.ticks = 1000000000u};
     x86_core_machine_run_result result;
     lib_test_assert(x86_core_machine_run(core, limit, &result) == LIB_STATUS_OK);
@@ -134,6 +166,10 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(runos_display_active(&display));
     lib_test_assert(pixels[0] == 0xff123456u);
     lib_test_assert(pixels[RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT - 1u] == 0xabcdefu);
+#ifdef __MINGW32__
+    lib_test_assert(control_exits >= 3u && pixel_exits == 0u);
+    lib_test_assert(revoked == 2u * RUNOS_DISPLAY_BYTES);
+#endif
     check_transfer(&bus, &device, master, slave);
     lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);
     lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(device.interrupt));

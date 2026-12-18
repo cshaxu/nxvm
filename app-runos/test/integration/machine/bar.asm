@@ -39,7 +39,12 @@ flat:
     cmp dword [0xe5000000], 0x31534f52
     jne failed
     mov dword [0xe4000000], 0xff123456
-    mov dword [0xe4000000 + 800*600*4 - 4], 0xabcdef
+    config 0x10, 0xe8000000
+    cmp dword [0xe8000000], 0xff123456
+    jne failed
+    config 4, 0
+    config 4, 2
+    mov dword [0xe8000000 + 800*600*4 - 4], 0xabcdef
     mov dword [0xe5000004], 1
     cmp dword [0xe5000004], 1
     jne failed

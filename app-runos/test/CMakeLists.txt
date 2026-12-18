@@ -57,17 +57,21 @@ if(TARGET runos)
     find_program(runos_nasm nasm REQUIRED)
     set(probe_dir "${CMAKE_CURRENT_SOURCE_DIR}/integration/firmware")
     set(bar_source "${CMAKE_CURRENT_SOURCE_DIR}/integration/machine/bar.asm")
-    set(bar_header "${CMAKE_CURRENT_BINARY_DIR}/bar_code.h")
-    add_custom_command(OUTPUT "${bar_header}"
+    set(bar_payload "${CMAKE_CURRENT_BINARY_DIR}/bar_code.c")
+    add_custom_command(OUTPUT "${bar_payload}"
         COMMAND "${runos_nasm}" -f bin "${bar_source}" -o bar.bin
-        COMMAND "${CMAKE_COMMAND}" "-DROM=bar.bin" "-DHEADER=${bar_header}" -DRAW=bar_code
+        COMMAND "${CMAKE_COMMAND}" "-DROM=bar.bin" "-DPAYLOAD=${bar_payload}"
             -P "${probe_dir}/pack.cmake"
         DEPENDS "${bar_source}" "${probe_dir}/pack.cmake" VERBATIM)
     target_sources(runos-service-check PRIVATE integration/machine/bar.c ../src/board/pci.c ../src/board/transfer.c ../src/board/display.c
-        ../src/board/bar.c "${bar_header}")
+        ../src/board/bar.c "${bar_payload}")
     add_test(NAME runos.bar COMMAND runos-service-check bar)
     set_tests_properties(runos.bar PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
-    target_include_directories(runos-service-check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    if(MINGW)
+        target_link_options(runos-service-check PRIVATE LINKER:--wrap=WHvRunVirtualProcessor
+            LINKER:--wrap=WHvUnmapGpaRange)
+    endif()
+    target_include_directories(runos-service-check PRIVATE integration/machine)
     set(header "${CMAKE_CURRENT_BINARY_DIR}/memory_rom.h")
     add_custom_command(OUTPUT "${header}"
         COMMAND "${runos_nasm}" -f bin "${probe_dir}/memory.asm" -o memory.rom
