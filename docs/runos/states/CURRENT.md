@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T12 S6 after S5 bea9486ee and Td S2 11dfe3e5e. |
+| Admission And Approval | Owner approved layout migration before LBA48 through T12 closure at 11dfe3e5e. No exceptions. |
+| Objective | Migrate the sole RunOS tree and preserve test discovery, versioning and scoped delivery. |
+| Non-goals | No disk behavior, ABI, firmware or frozen tree changes. |
+| Reference Baseline | 11dfe3e5e. T12 S5 login and 27 tests. |
+| Candidate Proposal | [Layout](QUEUE.md#app-layout-migration), [delivery](../history/M1-T12-ide.md#s6-layout). |
+| Files And ABI Surface | runos moves App, tests, tools and guide. Shared owns root CMake, docs, impact, headers and candidate lookup. NXVM 15, MyNES 2, MyRaidenII 2 and runos preview as verified. |
+| Applicable Rules | Task reading set, S2 ownership, Windows shared scope and hygiene. |
+| Verification | Full cached Windows, independent components, all registered integrations, all releases, real SP2 Overlay and P57. |
+| Expected Markers | No legacy root, matching source and test trees, isolated private edits and full shared coverage. |
+| Asset Needs | Coordinator build/t12s6 and build/run-* up to 12 GiB, 290 GB free. Two hours, 25 min stall. Preserve receipts and caches, clear spent files. |
+| Reporting Requirements | Report scope, tests, manual preview, disposition and remote. |
+| Stop Conditions | Missing tests, stale active paths, wrong scope, media drift, unexplained output. |
+| Exit Criteria | Complete delivered graph, checked artifacts, docs and cleanup. |
+| Original Owner Request | Align RunOS with repository Apps, then finish extended addressing and T12. |
+| Similar-Issue Sweep | Check relative paths, generated headers, guest build, firmware, links, root selectors and rename detection. |
+
 ## Status
 
 M1 Td S1 closed after 00660c09c. Reviewed tracked template removal,

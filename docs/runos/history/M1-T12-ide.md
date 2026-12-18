@@ -244,3 +244,12 @@ receipts, T11 reference, approved evidence and actual build caches.
 Owner backlog sweep removed 3763 spent files (507443521 bytes),
 including byte-matched source and firmware copies. Coordinator removes
 build/t12s5 after push. S6 and S7 retain original obligations.
+
+## S6 layout
+
+P1 admission. Coordinate root wiring and private tree relocation as one
+qualified change with separate Shared and runos commits. Reconcile each
+changed receiver by target. Close with scope and link proof. Preserve
+original S5 EXT requirements in S7 and S6 final review in S8. The empty
+old cmake directory has no module to move. Keep product registration
+beside its sources and tools under tools/runos.
