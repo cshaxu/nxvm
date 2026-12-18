@@ -40,7 +40,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     runos_engine *engine = context;
     *produced = LIB_FALSE;
     if (engine->clock.target_ticks < engine->clock.next_video) return LIB_STATUS_OK;
-    engine->clock.next_video = engine->clock.target_ticks + (engine->host ? 16666667u : 100000000u);
+    engine->clock.next_video = engine->clock.target_ticks + 16666667u;
     lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
     if (status != LIB_STATUS_OK) return status;
     const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&

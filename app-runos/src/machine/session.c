@@ -5,6 +5,14 @@
 #include "../board/input_interface.h"
 #include "lib/types/file_interface.h"
 
+static void notify_transition(void *context, emulator_machine_state state, lib_u32 generation)
+{
+    (void)state;
+    (void)generation;
+    /* State is authoritative. A lost notification costs one timed wait. */
+    (void)base_sync_event_signal(context);
+}
+
 static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulator_machine_state wanted)
 {
     for (lib_u32 i = 0; i < 2000u; ++i) {
@@ -14,7 +22,9 @@ static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulato
             lib_atomic_i32_load_explicit(&engine->started, LIB_MEMORY_ORDER_ACQUIRE)))
             return LIB_STATUS_OK;
         if (state == EMULATOR_MACHINE_ERROR) return LIB_STATUS_IO_ERROR;
-        base_sync_sleep_milliseconds(1u);
+        /* RUNNING can precede the first service. Recheck even without a new edge. */
+        if (base_sync_event_wait(engine->transition, 1u) == BASE_SYNC_WAIT_FAULT)
+            return LIB_STATUS_IO_ERROR;
     }
     return LIB_STATUS_LIMIT_EXCEEDED;
 }
@@ -193,8 +203,10 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     }
     driver.frame_published = runos_print_frame;
     emulator_machine *host;
-    status = emulator_machine_create(&host, &driver);
+    status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.transition);
+    if (status == LIB_STATUS_OK) status = emulator_machine_create(&host, &driver);
     if (status == LIB_STATUS_OK) {
+        emulator_machine_set_state_sink(host, notify_transition, engine.transition);
         lib_c_printf("Commands (press Enter): prefix : for guest line (24 chars), blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
         status = interact(host, &engine);
         const lib_status joined = emulator_machine_destroy(host);
@@ -203,6 +215,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
             return joined;
         }
     }
+    base_sync_event_destroy(engine.transition);
     base_sync_event_destroy(engine.wake);
     return status;
 }
