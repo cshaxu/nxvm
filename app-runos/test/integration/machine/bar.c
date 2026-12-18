@@ -85,6 +85,47 @@ static void check_unmapped(x86_core_machine *core, lib_u32 address)
     lib_test_assert(status != LIB_STATUS_OK || byte != 0x63u);
 }
 
+static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
+{
+    const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
+    const x86_core_machine_memory_access write = X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
+    const lib_u32 table = 0x20000u;
+    static lib_u8 data[65536u + 512u], copy[sizeof(data)];
+    for (lib_size i = 0; i < sizeof(data); ++i) data[i] = (lib_u8)(i ^ (i >> 8));
+
+    lib_u32 entries[] = {0x30000u, 0u, 0x4fe00u, 0x80000200u};
+    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_OK);
+    lib_test_assert(runos_pci_transfer(bus, device, 0x4fe00u, copy, 512u, read) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(copy, data + 65536u, 512u));
+    lib_test_assert(runos_ide_transfer(bus, device, table, copy, sizeof(copy), read) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(copy, data, sizeof(data)));
+
+    /* A bad tail must leave the first span intact. */
+    entries[2] = 0xa0000u;
+    data[0] = 0xffu;
+    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(runos_pci_transfer(bus, device, 0x30000u, copy, 1u, read) == LIB_STATUS_OK);
+    lib_test_assert(copy[0] == 0u);
+
+    entries[2] = 0x4ff00u;
+    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), read) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(runos_pci_transfer(bus, device, 0x2fff8u, entries, 8u, write) == LIB_STATUS_OK);
+    lib_test_assert(runos_ide_transfer(bus, device, 0x2fff8u, data, sizeof(data), read) == LIB_STATUS_INVALID_ARGUMENT);
+
+    /* Scattering over the PRD list must not change the second destination. */
+    entries[0] = table;
+    entries[1] = 256u;
+    entries[2] = 0x40000u;
+    entries[3] = 0x80000100u;
+    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(runos_ide_transfer(bus, device, table, data, 512u, write) == LIB_STATUS_OK);
+    lib_test_assert(runos_pci_transfer(bus, device, 0x40000u, copy, 256u, read) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(copy, data + 256u, 256u));
+}
+
 static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
     x86_nxvm_board_pic_bus *master, x86_nxvm_board_pic_bus *slave)
 {
@@ -170,6 +211,7 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(control_exits >= 3u && pixel_exits == 0u);
     lib_test_assert(revoked == 2u * RUNOS_DISPLAY_BYTES);
 #endif
+    check_prd(&bus, &device);
     check_transfer(&bus, &device, master, slave);
     lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);
     lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(device.interrupt));

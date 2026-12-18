@@ -45,6 +45,10 @@ typedef struct runos_pci_bus {
 lib_status runos_pci_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
     lib_u32 address, void *buffer, lib_size bytes, x86_core_machine_memory_access access);
 
+/* Access is relative to guest memory. The table must describe exactly bytes. */
+lib_status runos_ide_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
+    lib_u32 table, lib_u8 *buffer, lib_u32 bytes, x86_core_machine_memory_access access);
+
 lib_status runos_pci_ports(runos_pci_bus *bus);
 lib_status runos_pci_move(runos_pci_bus *bus, runos_pci_bar *bar, lib_u32 value,
     lib_u8 command);

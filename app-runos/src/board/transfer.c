@@ -4,8 +4,8 @@
 /* RunOS has two identity RAM extents. Exclude the whole VGA/shadow/ROM
  * hole even if an inactive device would let CPU accesses reach RAM.
  * A masked CPU view cannot prove an identity DMA transaction. */
-lib_status runos_pci_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
-    lib_u32 address, void *buffer, lib_size bytes, x86_core_machine_memory_access access)
+static lib_status authorize(const runos_pci_bus *bus, const runos_pci_function *device,
+    lib_u32 address, lib_size bytes, x86_core_machine_memory_access access)
 {
     if (!(device->command & 4u)) return LIB_STATUS_INVALID_STATE;
     if (address >= RUNOS_MEMORY_BYTES || bytes > RUNOS_MEMORY_BYTES - address)
@@ -22,7 +22,73 @@ lib_status runos_pci_transfer(const runos_pci_bus *bus, const runos_pci_function
     status = x86_core_machine_memory_query(bus->core, address, bytes, access, &route);
     if (status != LIB_STATUS_OK) return status;
     if (route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM) return LIB_STATUS_UNSUPPORTED;
+    return LIB_STATUS_OK;
+}
+
+static lib_status copy_ram(const runos_pci_bus *bus, lib_u32 address, void *buffer,
+    lib_size bytes, x86_core_machine_memory_access access)
+{
     if (access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE)
         return x86_core_machine_memory_write(bus->core, address, buffer, bytes);
     return x86_core_machine_memory_read(bus->core, address, buffer, bytes);
+}
+
+lib_status runos_pci_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
+    lib_u32 address, void *buffer, lib_size bytes, x86_core_machine_memory_access access)
+{
+    lib_status status = authorize(bus, device, address, bytes, access);
+    if (status != LIB_STATUS_OK) return status;
+    return copy_ram(bus, address, buffer, bytes, access);
+}
+
+typedef struct runos_prd {
+    lib_u32 address, bytes;
+} runos_prd;
+
+/* Caller keeps the machine stopped through preflight and copy. Snapshot
+ * every entry before touching a destination that might alias the table. */
+static lib_status describe(const runos_pci_bus *bus, const runos_pci_function *device,
+    lib_u32 table, lib_u32 remaining, x86_core_machine_memory_access access,
+    runos_prd *spans)
+{
+    lib_u32 room = 0x10000u - (table & 0xffffu);
+    if (table & 3u) return LIB_STATUS_INVALID_ARGUMENT;
+    while (room >= 8u) {
+        lib_u32 entry[2];
+        lib_status status = runos_pci_transfer(bus, device, table, entry, sizeof(entry),
+            X86_CORE_MACHINE_MEMORY_ACCESS_READ);
+        if (status != LIB_STATUS_OK) return status;
+
+        const lib_u32 count = entry[1] & 0xffffu;
+        const lib_u32 bytes = count ? count : 0x10000u;
+        if ((entry[0] & 3u) || (entry[1] & 0x7fff0001u) ||
+            (entry[0] & 0xffffu) + bytes > 0x10000u || bytes > remaining)
+            return LIB_STATUS_INVALID_ARGUMENT;
+        status = authorize(bus, device, entry[0], bytes, access);
+        if (status != LIB_STATUS_OK) return status;
+        *spans++ = (runos_prd){entry[0], bytes};
+        remaining -= bytes;
+        if (entry[1] & 0x80000000u)
+            return remaining ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK;
+        if (!remaining) break;
+        table += 8u;
+        room -= 8u;
+    }
+    return LIB_STATUS_INVALID_ARGUMENT;
+}
+
+lib_status runos_ide_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
+    lib_u32 table, lib_u8 *buffer, lib_u32 bytes, x86_core_machine_memory_access access)
+{
+    runos_prd spans[0x10000u / 8u];
+    lib_status status = describe(bus, device, table, bytes, access, spans);
+    if (status != LIB_STATUS_OK) return status;
+    for (lib_size i = 0; bytes; ++i) {
+        const runos_prd span = spans[i];
+        status = copy_ram(bus, span.address, buffer, span.bytes, access);
+        if (status != LIB_STATUS_OK) return status;
+        buffer += span.bytes;
+        bytes -= span.bytes;
+    }
+    return LIB_STATUS_OK;
 }
