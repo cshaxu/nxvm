@@ -160,6 +160,13 @@ if(TARGET runos)
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:runos>" "${runos_nasm}")
     set_tests_properties(runos.lease PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
+    # Keep interrupted disk tests outside the Ninja cache.
+    set(disk_work "${REPOSITORY_QUALIFICATION_DIR}")
+    if(NOT disk_work)
+        set(disk_work "${CMAKE_SOURCE_DIR}/build")
+    endif()
+    set_tests_properties(runos.vhd runos.lease PROPERTIES WORKING_DIRECTORY "${disk_work}")
+
     add_test(NAME runos.console COMMAND "${runos_node}"
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:runos-monitor-check>" monitor)
     set_tests_properties(runos.console PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
