@@ -12,7 +12,7 @@
 | Non-goals | No runtime, ABI, guest, frozen tree, flags, coverage or release policy changes. |
 | Reference Baseline | dece68989 and the unmodified Windows S4 receipt at 26ca149a7. |
 | Candidate Proposal | [Cached linking](../proposals/m5-verification-throughput.md#cached-windows-linking). |
-| Files And ABI Surface | NXVM packet, queue and history. Shared build composition only if the pilot passes. Separate receivers by owner. |
+| Files And ABI Surface | NXVM packet, queue and history. Shared root CMake GCC LTO cache for PC products and integration targets only. Verify full Windows and deliver NXVM 15, MyNES 2, MyRaidenII 2 and runos 1 separately under Shared scope. No unrelated source changes. |
 | Applicable Rules | Execution, documentation, architecture and coding. Windows entry ownership, strict links, no validation substitution. |
 | Verification | Trace Ninja inputs and timings. Compare no-op, test and chip edits. Require full Windows delivery for any retained build change. Check eight trees and owner gates. |
 | Expected Markers | Action counts, elapsed and CPU, tails, unchanged dependency coverage and registration identities. |

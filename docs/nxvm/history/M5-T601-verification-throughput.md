@@ -460,3 +460,57 @@ receiver delivery and acceptance. Reject a failed pilot before rollout.
 Keep the [study criteria](../proposals/m5-verification-throughput.md#cached-windows-linking)
 and report unmeasured lanes. No proof of the ten-minute goal from a
 partial build. Hand the tree back for RunOS S5 after S2.
+
+### S2 attribution and rollout decision
+
+S4 build run-3c668775-6f90-4e10-9464-1fdcb0ecd62c. Matched qualified
+link actions backwards by tree and output to .ninja_log before the pilot.
+Read ordinary Ninja input edges before order-only dependencies. Summed
+edge durations include concurrent work. They do not measure wall time.
+
+| Graph | Actions | Unique outputs within graph | HDC input | Over 10 s |
+| --- | ---: | ---: | ---: | ---: |
+| x64 default | 309 | 301 | 291 | 34 |
+| x86 default | 299 | 294 | 281 | 34 |
+| x64 XT, AT, model | 20 | 17 | 20 | 17 |
+| x86 XT, AT, model | 6 | 3 | 6 | 6 |
+| RunOS | 6 | 5 | 6 | 0 |
+| Standalone x86-nxvm x64, x86 | 326 | 326 | 326 | 0 |
+| Standalone Emulator and IBM PC | 6 | 6 | 0 | 0 |
+
+942 of 972 links have the chip archive as a normal input. Board Base
+links the HDC with the other controllers. Edges alone do not establish
+which archive members the linker uses. Keep package closure. The second
+candidate pass refreshes the composition stamp, recompiles its object
+and updates the Emulator product archive. Keep both passes. A dry Ninja
+explain stopped at VerifyGlobs, so used actual logs and link lines.
+Slowest x86 CGA link 50.635 s. No inferred savings from action counts.
+
+Local scratch build/t601s2. Replay the Ninja GCC command into isolated
+outputs, one serial link at a time. A ordinary, B GCC 16.1 incremental
+LTO with a private cache per target. Preserve fat objects and PGO.
+Unmodified x86 CGA 46.508 s vs 42.772 cold and 1.818 warm. WinLibs
+warns that file locking is unavailable. Never share directories across
+parallel links. No compiler warning suppression. Use one tree writer.
+
+x64 link-only pairs, wall/process tree CPU ms from monotonic clock and
+a Windows job. Each row lists A then B. Alternate AB warmup, BA, AB, BA.
+The HDC trial alternates old 26ca149a7 and new archives. The test trial
+alternates a changed CGA success literal on a scratch TU and original.
+Product uses fixed objects. Check SHA-256 after masking PE timestamp
+and checksum in memory only. Every A/B pair matched, both edited inputs
+changed the result independently, and reverting recovered original bytes.
+
+| Case | Warmup | BA | AB | BA |
+| --- | --- | --- | --- | --- |
+| HDC | 35975/32984 32791/31375 | 31241/29843 1361/1125 | 33694/32234 1318/1125 | 32155/29906 1378/1109 |
+| Test | 34257/32375 33875/32187 | 35331/33671 1579/1093 | 36949/34796 1613/1265 | 34654/32734 1358/1078 |
+| Product | 35806/33468 34756/32546 | 35353/33578 1541/1109 | 32983/31421 1411/1109 | 34726/33000 1603/1312 |
+
+Initial scratch script syntax, process argument and product pre-link
+parser failures preceded timing. Retained locally. No release inference
+from these link-only probes. Next compare tools/build.cmd nxvm --no-pause
+in both widths with real stamp work. Require three alternating warm pairs,
+a median wall gain over 10 percent and at least two wins. Keep cold
+transition costs separate. Accept only with complete Windows verification.
+P3 Shared root policy, P4 through P7 separate receivers, P8 evidence.
