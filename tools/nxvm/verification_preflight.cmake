@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 # Read-only diagnostic batch. Each original checker gets fresh variable scope.
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 

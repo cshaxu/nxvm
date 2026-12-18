@@ -38,3 +38,113 @@ asset, provenance, license or distribution change. Review the packet
 against the prior allocation, candidate, owner request, seven gates,
 measurement controls and documentation checks. Keep x87 next in
 the pending product order.
+
+## S1 implementation review
+
+The owner selected 4.4.1 for all Windows entries. P2 Shared owns
+configuration, publication, paired selection and governance. P3 MyNES
+owns independent verification and measurement. P4 MyRaidenII owns startup.
+P5 runos checks the pair before firmware preparation. P6 NXVM owns the
+PC tools, verification entry, tests and receipts. No firmware retrieval,
+global PATH edit, Linux build or product source change.
+
+### Tool boundaries
+
+Searched `git ls-files "*.cmd" "*.bat" "*.yml" "*.yaml" "*Presets.json"`
+and `rg -ni "cmake|ctest|project[(]" -g "*.js" -g "*.cmake" -g CMakeLists.txt`.
+The single preset file declares 4.4.1. Windows configuration and the
+repository's command entry points require exact versions for both programs.
+MyNES now uses CMake's own CTest. Raw upstream projects stay independent.
+Use [the documented hook](../../../tools/README.md#windows-root-verification)
+for standalone packages. An arbitrary external invocation of a package
+without the hook, a stale pre-generated build, or a direct external CTest
+binary is outside launcher control.
+
+Checked both executable paths in 16 active caches and enumerated presets.
+WinLibs 4.3.3 failed at 12 script paths, eight configuration probes
+through the hook, CMD and direct Node. An invalid explicit pair must fail
+before a new result directory is created. No fallback to a different
+installation on an explicit selection. All eight imported tree IDs and
+the [19 deployments plus RunOS](../etc/evidence/t600-s22.json) retained
+their hashes. Checked PE identity, adjacent INIs and WHP imports.
+No publication or release timing for this tooling change.
+
+### Measured work
+
+See [S1 receipts](../etc/evidence/t601-s1.json). All times in seconds.
+The first layout sample per tool and the first worker sample per job
+count are warmups. Three alternating pairs of the same Types check gave
+WinLibs 85.138 / 83.145 / 77.342 versus Kitware 19.743 / 19.471 / 19.205.
+Median reduction 76.6% for this check alone. The 27 V30 cases with
+four workers took 31.404 / 31.285 / 31.799, with eight 27.585 / 27.917 /
+27.967. Host CPU samples include unrelated processes. Eight jobs stay
+within a single width. No simultaneous width writers or GUI lanes.
+
+Used the SoftPC T106 S27 tool comparison and ntvdm64 T498 S12 batching
+approach as read-only references. The 27 static checks retain their
+individual markers. Reviewed changes to WHP/runtime inputs, interrupt
+assertions and the guest input fixture before renewing the cohort digest.
+Tested stale inputs, changed commands, exit failure, missing, duplicate
+and reordered markers. Both widths still execute the gates. The graph
+comparison is diagnostic. No cross-run or cross-width result reuse.
+
+The first two root runs took 1261.465 and 1084.831. The latter included
+37.513 and 250.207 in verbose unit discovery. A direct pipe reproduced
+the same 241712 bytes in 0.491 / 0.372 / 0.419. Only list mode now
+uses a bounded direct pipe with a timeout. Preserve the verbose plan,
+JUnit, logs and hashes. Builds and real tests retain process supervision.
+Reject empty, duplicate, missing or inconsistent names, nonzero failure,
+skip and disabled counts. Tested both CTest summary formats and both
+registration encodings including wrong CPU, duplicate and missing routes.
+
+Each width built five packages independently. Of 346 names per width,
+342 match units and four Lib native names match x64 integration.
+The first 125 names span Lib, Emulator, Debug and IBM PC. No separate
+execution credit for standalone lists. Other runs passed 6/5/3 profile
+cases, two Model 40 checks, 17 RunOS cases, DOS, graphics and native
+checks. MyNES passed 24 mapper/display observations without traps and
+both controller probes. Verified legacy consoles, NXVM windows and
+MyRaidenII startup and control. NXVM WHP took 1.406, MyOB300 115.136,
+MyPC110 fresh 51.342 and cycle 90.712. Preserved the dependent order.
+
+### Failures and limits
+
+Discarded an incorrect path probe. A host interruption stopped x64 at
+1719/1956. Checked for remaining processes before resuming. The original
+reader rejected the shortened CTest summary. Rechecked saved XML and logs
+after updating the parser. A trial including repository policy directly
+in independent projects failed seven x86 manifest and ownership checks.
+Removed those includes without changing manifests or exemptions. All
+seven passed on replay. Retained the failed run separately.
+
+The build stamp in the imported Emulator package refreshes compilation
+time on each build. The second root run linked 49/38 executables. No
+change to that contract, strict compilation, Release LTO or link coverage.
+Remaining work includes scheduling isolated expensive checks, measuring
+link cost under a shared CPU budget and proving full matched runs. No
+matched incremental, shared rebuild or complete delivery series, process
+tree CPU or peak memory result. The partial runs cannot establish the
+600 second goal. Keep T601 S1 open.
+
+### Final root attempt
+
+Configuration 23.166 / 11.908 and builds 198.497 / 201.196 (x64/x86).
+All 550/525 strict rows passed. x86 715 in 112.891 and x64 721 in
+106.913. Two additional controls per width. Sorted name hashes match
+all three runs. Unit discovery took 1.499 / 1.209 (x86/x64). Seven
+subsequent x64 probes returned identical 241686-byte output. Direct
+pipe 507 / 468 / 435 ms, file 437 / 409 ms, supervised 532 / 531 ms.
+Neither disk nor the supervisor explains the earlier stalls in isolation.
+Retain bounded capture for review and instrument any recurrence.
+
+The 845.099 second attempt failed integration after 183.927 seconds.
+64/65 passed. MyPC110 service-resume stopped at 000f699a instead of
+00039333. The same executable passed one isolated repeat and failed
+the next at 0003e537 instead of 000fdd11 on resume. The two earlier
+complete runs passed. Reproduction outside discovery rules out a
+requirement for list capture to trigger the failure. The underlying
+cause remains open. No altered firmware, assertion, deadline or test
+selection. The complete serial integration replay passed 65/65 in
+191.712 seconds including service-resume in 8.30 seconds. This separate
+replay does not convert the failed root attempt into a clean timing.
+Keep the intermittent failure open for product investigation.

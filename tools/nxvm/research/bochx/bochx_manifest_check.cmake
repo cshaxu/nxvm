@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../../../cmake/WindowsToolchainVersion.cmake")
 if(NOT DEFINED MANIFEST OR NOT EXISTS "${MANIFEST}" OR IS_DIRECTORY "${MANIFEST}")
     message(FATAL_ERROR "A readable local MANIFEST is required")
 endif()

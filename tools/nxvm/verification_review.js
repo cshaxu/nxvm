@@ -102,8 +102,8 @@ module.exports = function review(dir, evidence, readStep) {
                 report.manifests.push({ directory, ...result });
             }
         }
-        run('cmake', '-DREPOSITORY_ROOT=.', '-DPRODUCT=nxvm', '-P', 'tools/shared/verify_documentation_governance.cmake');
-        run('cmake', '-DREPOSITORY_ROOT=.', '-P', 'test/tools/verify_line_endings.cmake');
+        run(require('../shared/cmake.js').cmake, '-DREPOSITORY_ROOT=.', '-DPRODUCT=nxvm', '-P', 'tools/shared/verify_documentation_governance.cmake');
+        run(require('../shared/cmake.js').cmake, '-DREPOSITORY_ROOT=.', '-P', 'test/tools/verify_line_endings.cmake');
         if (head() !== report.head) throw new Error('HEAD changed during review');
     } catch (error) {
         report.error = error.message;

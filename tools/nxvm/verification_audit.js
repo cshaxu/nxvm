@@ -27,7 +27,8 @@ function readCases(xml, log) {
     }
     const total = Number(header.match(/\btests="(\d+)"/)?.[1]);
     check(total > 0 && !/<(?:failure|skipped|error)\b/.test(text), 'empty or failed suite');
-    const summaries = [...log.matchAll(/^100% tests passed, 0 tests failed out of (\d+)\s*$/gm)];
+    // CTest 4.4 omits the zero-failure clause. Still require all names and JUnit counts.
+    const summaries = [...log.matchAll(/^100% tests passed(?:, 0 tests failed)? out of (\d+)\s*$/gm)];
     check(summaries.length === 1 && Number(summaries[0][1]) === total, 'log count mismatch');
     const times = new Map();
     for (const [tag] of text.matchAll(/<testcase\s[^>]*>/g)) {

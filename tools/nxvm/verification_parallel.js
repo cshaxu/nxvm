@@ -123,11 +123,11 @@ function trial(folder, rows, label, jobs) {
     const args = ['--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
         '--output-junit', 'result.xml'];
     const t = performance.now();
-    const p = spawnSync('ctest', args, { cwd, timeout: 7200000, windowsHide: true });
+    const p = spawnSync(require('../shared/cmake.js').ctest, args, { cwd, timeout: 7200000, windowsHide: true });
     const ms = Math.round(performance.now() - t);
     const log = Buffer.concat([p.stdout || Buffer.alloc(0), p.stderr || Buffer.alloc(0)]);
     fs.writeFileSync(path.join(cwd, 'output.log'), log);
-    const receipt = { label, command: ['ctest', ...args], ms, status: p.status,
+    const receipt = { label, command: [require('../shared/cmake.js').ctest, ...args], ms, status: p.status,
         signal: p.signal, log: sha(log) };
     try {
         if (p.error || p.status !== 0) throw p.error || new Error('CTest exit ' + p.status);

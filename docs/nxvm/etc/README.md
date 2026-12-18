@@ -1,5 +1,7 @@
 # Supporting Documentation Index
 
+[T601 S1 receipts](evidence/t601-s1.json) record [Windows verification trials](../history/M5-T601-verification-throughput.md#s1-implementation-review), root timings and supplemental checks.
+
 [T600 S22 receipts](evidence/t600-s22.json) record the [SoftPC refresh](../history/M5-T600-component-quality.md#s22-softpc-refresh), Windows suites, retries and deployments.
 
 [T600 S21 receipts](evidence/t600-s21.json) cover the [exact refresh](../history/M5-T600-component-quality.md#s21-corrective-admission-and-t600-reacceptance), Windows checks and receivers.

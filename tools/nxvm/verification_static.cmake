@@ -2,6 +2,7 @@
 # scopes and let the original FATAL_ERROR terminate the complete batch.
 if(CMAKE_SCRIPT_MODE_FILE)
     cmake_minimum_required(VERSION 3.23)
+    include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
     get_filename_component(PROJECT_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 else()
     add_custom_target(verify-static-source-checks

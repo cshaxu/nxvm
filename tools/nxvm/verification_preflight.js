@@ -52,7 +52,7 @@ function run(args, report) {
         }
     }
     if (args.length) return;
-    const command = ['cmake', '-P', 'tools/nxvm/verification_preflight.cmake'];
+    const command = [require('../shared/cmake.js').cmake, '-P', 'tools/nxvm/verification_preflight.cmake'];
     const start = performance.now();
     const child = spawnSync(command[0], command.slice(1),
         { cwd: root, encoding: 'utf8', timeout: 120000, windowsHide: true });

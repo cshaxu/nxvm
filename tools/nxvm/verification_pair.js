@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { execFileSync, spawnSync } = require('node:child_process');
+const { spawnSync } = require('node:child_process');
 const inventory = require('./verification_graph.js');
 const root = path.resolve(__dirname, '../..');
 const driver = 'tools/nxvm/verification_static.cmake';
@@ -17,7 +17,7 @@ const graphs = ['x64', 'x86'].map(width => 'build/.ninja/gcc-' + width + '-relea
 function plan(snapshot, cmake) {
     const rows = snapshot.rows.filter(r => r.group === 'literal-review');
     const signature = rows.map(r => [r.target, r.file, r.scriptSha256]);
-    if (sha(JSON.stringify(signature)) !== '137ac54ab272a0a2352c0c175e56b1c345ea3bd0969968e171177a5b7c09f77d')
+    if (sha(JSON.stringify(signature)) !== '1483cecaef683891aae709a8793ec73f0a0cba9e4c8516ce73ca1076b2db1cb6')
         throw new Error('Static cohort changed. Review scripts and run individual gates.');
     const base = root.replaceAll('\\', '/');
     const batch = snapshot.rows.find(r => r.target === 'verify-static-source-checks');
@@ -48,10 +48,10 @@ function accept(result, rows) {
 }
 
 function run(report) {
-    const cmake = execFileSync('where.exe', ['cmake.exe'], { encoding: 'utf8' }).split(/\r?\n/)[0];
+    const { cmake } = require('../shared/cmake.js');
     const files = new Map(graphs.map(file => [file, hash(path.join(root, file))]));
     files.set(cmake, hash(cmake));
-    files.set(driver, 'c1e6a69914100c9afa9b000a293fba4cf3154caffb94bf16b5632c678690598e');
+    files.set(driver, '3797ec9fc5f96276727f3f88fec472487ac0ce525841244ae65db6f02d2d8bdf');
     const snapshot = inventory(true);
     const rows = plan(snapshot, cmake);
     for (const row of rows) files.set(row.file, row.scriptSha256);
@@ -61,7 +61,7 @@ function run(report) {
     report.targets = rows.map(row => row.target);
     report.identity = sha(JSON.stringify([root, process.platform, process.arch, [...files],
         rows.map(r => [r.x64, r.x86]), Object.entries(process.env).sort()]));
-    report.command = ['cmake', '-P', driver];
+    report.command = [cmake, '-P', driver];
     const t = performance.now();
     const result = spawnSync(cmake, report.command.slice(1), {
         cwd: root, encoding: 'utf8', windowsHide: true, timeout: 120000

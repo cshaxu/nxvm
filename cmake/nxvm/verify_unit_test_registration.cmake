@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.23)
 foreach(required IN ITEMS PROJECT_UNIT_TEST_CURRENT_TARGETS_FILE
         PROJECT_UNIT_TEST_AUXILIARY_TESTS_FILE PROJECT_UNIT_TEST_CTEST_FILE)
     if(NOT DEFINED ${required} OR NOT EXISTS "${${required}}")
@@ -14,9 +15,12 @@ file(STRINGS "${test_build_root}/test/x86-core-soft/CTestTestfile.cmake" cpu_cte
 list(APPEND ctest_lines ${core_ctest_lines} ${cpu_ctest_lines})
 set(registered)
 foreach(line IN LISTS ctest_lines)
+    # CMake 4.4 quotes names. Normalize just the name before checking
+    # both direct targets and the CPU-specific decoder inventory runner.
+    if(line MATCHES "^add_test\\(\"([^\"]+)\" (.*)$")
+        set(line "add_test([=[${CMAKE_MATCH_1}]=] ${CMAKE_MATCH_2}")
+    endif()
     if(line MATCHES "^add_test\\(\\[=\\[(unit|integration)\\.([^]]+)\\]=\\]")
-        list(APPEND registered "${CMAKE_MATCH_2}")
-    elseif(line MATCHES "^add_test\\(\\\"(unit|integration)\\.([^\\\"]+)\\\"")
         list(APPEND registered "${CMAKE_MATCH_2}")
     elseif(line MATCHES "^add_test\\(\\[=\\[(x86-core-soft|x86-nxvm)\\.[^]]+\\]=\\] \"([^\"]+)\"")
         # Component-owned registrations retain their component-relative names.

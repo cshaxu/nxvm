@@ -1,10 +1,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
 const inventory = require('./verification_graph.js');
 const { plan, verifyFiles, accept } = require('./verification_pair.js');
-const cmake = execFileSync('where.exe', ['cmake.exe'], { encoding: 'utf8' }).split(/\r?\n/)[0];
+const { cmake } = require('../shared/cmake.js');
 const snapshot = inventory(true);
 const rows = plan(snapshot, cmake);
 const mixed = structuredClone(snapshot);

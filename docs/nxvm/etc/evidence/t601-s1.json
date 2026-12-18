@@ -1,0 +1,463 @@
+{
+  "windows": "CMake and CTest 4.4.1",
+  "scope": "Development runs on P1 plus working changes. No complete Large clock.",
+  "layout": [
+    {
+      "i": 0,
+      "k": "A",
+      "ms": 99960,
+      "exit": 0
+    },
+    {
+      "i": 1,
+      "k": "B",
+      "ms": 22608,
+      "exit": 0
+    },
+    {
+      "i": 2,
+      "k": "A",
+      "ms": 85138,
+      "exit": 0
+    },
+    {
+      "i": 3,
+      "k": "B",
+      "ms": 19743,
+      "exit": 0
+    },
+    {
+      "i": 4,
+      "k": "B",
+      "ms": 19471,
+      "exit": 0
+    },
+    {
+      "i": 5,
+      "k": "A",
+      "ms": 83145,
+      "exit": 0
+    },
+    {
+      "i": 6,
+      "k": "A",
+      "ms": 77342,
+      "exit": 0
+    },
+    {
+      "i": 7,
+      "k": "B",
+      "ms": 19205,
+      "exit": 0
+    }
+  ],
+  "workers": [
+    {
+      "id": "pilot1",
+      "j": "8",
+      "count": 27,
+      "ms": 27954,
+      "hostcpu": 382777
+    },
+    {
+      "id": "pilot2",
+      "j": "8",
+      "count": 27,
+      "ms": 27585,
+      "hostcpu": 318850
+    },
+    {
+      "id": "pilot3",
+      "j": "4",
+      "count": 27,
+      "ms": 31404,
+      "hostcpu": 360393
+    },
+    {
+      "id": "pilot4",
+      "j": "4",
+      "count": 27,
+      "ms": 31285,
+      "hostcpu": 348938
+    },
+    {
+      "id": "pilot5",
+      "j": "8",
+      "count": 27,
+      "ms": 27917,
+      "hostcpu": 341354
+    },
+    {
+      "id": "pilot6",
+      "j": "8",
+      "count": 27,
+      "ms": 27967,
+      "hostcpu": 391704
+    },
+    {
+      "id": "pilot7",
+      "j": "4",
+      "count": 27,
+      "ms": 31799,
+      "hostcpu": 407097
+    }
+  ],
+  "roots": [
+    {
+      "id": "root",
+      "head": "dc316df9797e031924724d5d663fd449b988c4b5",
+      "rootGatesOnly": true,
+      "passed": true,
+      "elapsed": 1261.465,
+      "stages": {
+        "x64-configure": {
+          "seconds": 11.864,
+          "log": "7821fbed9feac2876a23c8e66992a9a6761b35f74521b0106977e9dcbce85ef5"
+        },
+        "x64-build": {
+          "seconds": 164.413,
+          "log": "499895a90302bd76de2666982d020209a9a93f4c149470a0385b5046e2b2003e",
+          "strict": 550,
+          "executableLinks": 49
+        },
+        "x86-configure": {
+          "seconds": 10.551,
+          "log": "9e3275d765d439dad3124d6604eacc664081e12abd40b4d817f3b4dc1de0941a"
+        },
+        "x86-build": {
+          "seconds": 162.509,
+          "log": "0e7af3b2f27837424a394b9a9d90da141bc33e2704d518888749542c5d7ce40d",
+          "strict": 525,
+          "executableLinks": 38
+        },
+        "x86-unit-list": {
+          "seconds": 5.453,
+          "log": "af1999d4604f137581f62f55fbe455faa691b76d990a881e45d80a922ddad3e1"
+        },
+        "x86-unit": {
+          "seconds": 127.715,
+          "log": "327b88c33f0a8b01a341c907e875f469ec6f31d0f01d7e348e0d21a2d1bb815d",
+          "count": 715,
+          "names": "b833521c797449930459711d3eafae442706d899091b675f74881fa1891892b1",
+          "junit": "5af994acf965fece6d6482ebf9d017d855c4731625a33ea88ec7d22d97e40102"
+        },
+        "x64-unit-list": {
+          "seconds": 226.321,
+          "log": "03bfa61fdae1fb697485b173d120f8dc0b5a07dae1921607002c9a3644d7c7a1"
+        },
+        "x64-unit": {
+          "seconds": 344.916,
+          "log": "ad92d37df2c1945aac91ca1564a396b195a2b119d316fa4810387b5e1f1b0dd2",
+          "count": 721,
+          "names": "acdaa99f420050c1f2c7aeb5d942afe28462cbae05465c2e30b6949a0eaedc44",
+          "junit": "b305eb9000a6c45937bf3651dce9d415689aff4ccd0894ab037114345208c2e1"
+        },
+        "x64-integration-list": {
+          "seconds": 0.186,
+          "log": "8c981899a0e10869713a212ccd03b44b886b8210eed797cc4034211e7d7c6196"
+        },
+        "x64-integration": {
+          "seconds": 206.441,
+          "log": "afd3068c17bbfcf41b91f3c49b7bb44cfe529f9abb59b96132021cbcb21cb23d",
+          "count": 65,
+          "names": "e9734e9d3b0164e4eb49ebd97b259d745f4f566113845c620282f8e63079f21f",
+          "junit": "accbbcb55626067fe8bc8458908890f7bc2519388acc9909dd73ee1ac3dc2dc5"
+        }
+      }
+    },
+    {
+      "id": "final",
+      "head": "dc316df9797e031924724d5d663fd449b988c4b5",
+      "rootGatesOnly": true,
+      "passed": true,
+      "elapsed": 1084.831,
+      "stages": {
+        "x64-configure": {
+          "seconds": 24.717,
+          "log": "e67f733d168f8064553d747b9b183ac8e00c3d576215973ae3c44cdd84b36ac0"
+        },
+        "x64-build": {
+          "seconds": 180.907,
+          "log": "384d17b37cad1d9a228d8f9a4459beb7e0dca374f84ff7b32cbbbe1150e111f4",
+          "strict": 550,
+          "executableLinks": 49
+        },
+        "x86-configure": {
+          "seconds": 16.191,
+          "log": "a0c15ea11f24738099f7d7a31956c2ce5e2881bb7dcd05b6fda2257bf441c9aa"
+        },
+        "x86-build": {
+          "seconds": 166.043,
+          "log": "fe1dc555dfa21b34180f09213313d194ef900177cb4f1ace35d3dabf91ba4003",
+          "strict": 525,
+          "executableLinks": 38
+        },
+        "x86-unit-list": {
+          "seconds": 37.513,
+          "log": "af1999d4604f137581f62f55fbe455faa691b76d990a881e45d80a922ddad3e1"
+        },
+        "x86-unit": {
+          "seconds": 107.854,
+          "log": "2265b44acb5a2696eeb86439a42ef92d9ebb1a4b147e07aa0f71f68478e3aefc",
+          "count": 715,
+          "names": "b833521c797449930459711d3eafae442706d899091b675f74881fa1891892b1",
+          "junit": "0860b1a17ff21c3aaae6361e6d009238d5113c7beb079121b614cdb8b361eca0"
+        },
+        "x64-unit-list": {
+          "seconds": 250.207,
+          "log": "03bfa61fdae1fb697485b173d120f8dc0b5a07dae1921607002c9a3644d7c7a1"
+        },
+        "x64-unit": {
+          "seconds": 117.069,
+          "log": "23e4f238acd083565fb79946d626303c94c79f0cfc82eee1f898ef0eff491ae7",
+          "count": 721,
+          "names": "acdaa99f420050c1f2c7aeb5d942afe28462cbae05465c2e30b6949a0eaedc44",
+          "junit": "7cd45ef340a64ac86f99791ca4b4aecb5eefc8645adfe3d0077eec0e7b9ee84f"
+        },
+        "x64-integration-list": {
+          "seconds": 0.274,
+          "log": "8c981899a0e10869713a212ccd03b44b886b8210eed797cc4034211e7d7c6196"
+        },
+        "x64-integration": {
+          "seconds": 183.017,
+          "log": "b74459c687418c62cf97df25a6ebaee996558dd5fc21b4d9f8930aedb002046a",
+          "count": 65,
+          "names": "e9734e9d3b0164e4eb49ebd97b259d745f4f566113845c620282f8e63079f21f",
+          "junit": "f1521ee1430922610e5b3668dfa1d388ee1b43dbdab97fbe32f42a6bdd0543fc"
+        }
+      }
+    },
+    {
+      "id": "checked",
+      "head": "dc316df9797e031924724d5d663fd449b988c4b5",
+      "rootGatesOnly": true,
+      "elapsed": 845.099,
+      "passed": false,
+      "stages": {
+        "x64-configure": {
+          "seconds": 23.166,
+          "log": "b2b81bccea0e243b55e9dc470669ac5799d7708af19fb5964a2afc1a7a9337db"
+        },
+        "x64-build": {
+          "seconds": 198.497,
+          "log": "0d5e240725289204bf8a49cb5b9de3b8c26fa02dc6ef3e2af9d6e12d142ad2c8",
+          "strict": 550,
+          "executableLinks": 49
+        },
+        "x86-configure": {
+          "seconds": 11.908,
+          "log": "d332a7656074561ec4deeb274ca95d371f0469177c213a6d6ba00da4712879b2"
+        },
+        "x86-build": {
+          "seconds": 201.196,
+          "log": "c35f35b57fc49ef3dbb16ba97fcf4f86e194e434c93752f18c4b90ded13c0aaf",
+          "strict": 525,
+          "executableLinks": 38
+        },
+        "x86-unit-list": {
+          "seconds": 1.499,
+          "log": "52cacd93d73fa90120f9c3537555545cfb390f3d8cc46ab1e430335b225696cf"
+        },
+        "x86-unit": {
+          "seconds": 112.891,
+          "log": "766642a00bd2d32d0c99c189ddefcdca3ba9ff84dfc194e656944969f582a075",
+          "count": 715,
+          "names": "b833521c797449930459711d3eafae442706d899091b675f74881fa1891892b1",
+          "junit": "e9281e718fa33818d527ab38a7b6d85f33628c21ca7c662fb2ef2a096fedeaa9"
+        },
+        "x64-unit-list": {
+          "seconds": 1.209,
+          "log": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+        },
+        "x64-unit": {
+          "seconds": 106.913,
+          "log": "1d58939b775244678de9473ac5e6c4d0323930a83158664fcce52099d62f9fe6",
+          "count": 721,
+          "names": "acdaa99f420050c1f2c7aeb5d942afe28462cbae05465c2e30b6949a0eaedc44",
+          "junit": "84661fc727157ff3210e6d7992a9aef3ec97c2439c875ea096d85a1d55fdf18d"
+        },
+        "x64-integration-list": {
+          "seconds": 0.221,
+          "log": "6089f68a59f41108ab6c0be8e98813917a29b2fdb8707d57a33de8953cda33dc"
+        },
+        "x64-integration": {
+          "seconds": 183.927,
+          "log": "ce8c67d27505ffeb5d353cdff1d2d0593773457420ad383a0fc5d8927e4ecc63",
+          "names": "e9734e9d3b0164e4eb49ebd97b259d745f4f566113845c620282f8e63079f21f",
+          "rc": 8,
+          "failed": "mypc110.integration/service-resume",
+          "junit": "e1782235a2c3f8974c68c598abbd8348f4d983d7c31a4b1c7169c1f37faf5ba4"
+        }
+      }
+    }
+  ],
+  "suites": {
+    "model": {
+      "seconds": 64.314,
+      "log": "6ef5a6b9e08f34339672abc27847c3fbff3fee70a99b22f19d9077521c8c8c11",
+      "count": 6,
+      "names": "c7e5b31d828ce0a2bb010b9e3ee8295a9de5548e80614a875b2bd88b0770973b",
+      "junit": "d335622eb0bcc1bd6b4f562b75f6a8a219ea9b677a74548c70e8af43c10b5d70"
+    },
+    "at": {
+      "seconds": 18.583,
+      "log": "61c45b5bc7f7608798b682663c782e98f5d932ee8d7c2496480a747d782aa5e6",
+      "count": 5,
+      "names": "0a1f429ee7b25794ff946371e4dcc17f7f7378f097d1614821f7b4906df6bfe2",
+      "junit": "1d9adb5fcf6c5803c98dfc39ca1bca2dadb38fce1fd5dc179ca08874c6a7437f"
+    },
+    "xt": {
+      "seconds": 16.499,
+      "log": "cc308b458cc26202a3bbd8427af32141db7ba21482461dd54486e8b7f27f19f4",
+      "count": 3,
+      "names": "f8cedfd6d26568f2d4db1de9df6e9b8adca49f9fcc26e52dec0041d51af56bef",
+      "junit": "d4be83aeb54ed59feab830ed9a0da52a556d08b070207d932f43bb9527b743bc"
+    },
+    "runos": {
+      "seconds": 14.842,
+      "log": "783e61f2ca967f2bad17821ef3d3195905a78eae4586067a869cbe92355bf391",
+      "count": 17,
+      "names": "239f382af942b3aace9f39fb6a5ce4bec530ed17b551ccca6ecad33308028215",
+      "junit": "58558124193b2a0729517059f045c001700768093f4d1ecaceaaaadbbcb36c16"
+    }
+  },
+  "independent": {
+    "x86": {
+      "lib": {
+        "unit": 76,
+        "integrationNames": [
+          "lib.integration/native_midi_output",
+          "lib.integration/kvm_window_retirement",
+          "lib.integration/kvm_window_modal",
+          "lib.integration/console_broker_display"
+        ]
+      },
+      "emulator": {
+        "unit": 23,
+        "integrationNames": []
+      },
+      "x86-debug": {
+        "unit": 12,
+        "integrationNames": []
+      },
+      "x86-ibmpc": {
+        "unit": 10,
+        "integrationNames": []
+      },
+      "x86-nxvm": {
+        "unit": 221,
+        "integrationNames": []
+      }
+    },
+    "x64": {
+      "lib": {
+        "unit": 76,
+        "integrationNames": [
+          "lib.integration/native_midi_output",
+          "lib.integration/kvm_window_retirement",
+          "lib.integration/kvm_window_modal",
+          "lib.integration/console_broker_display"
+        ]
+      },
+      "emulator": {
+        "unit": 23,
+        "integrationNames": []
+      },
+      "x86-debug": {
+        "unit": 12,
+        "integrationNames": []
+      },
+      "x86-ibmpc": {
+        "unit": 10,
+        "integrationNames": []
+      },
+      "x86-nxvm": {
+        "unit": 221,
+        "integrationNames": []
+      }
+    }
+  },
+  "extra": {
+    "more": "21fa1ef69169feabbde15d159739fcab6dea7b5f9bcbd384585289e6537acb48",
+    "legacy": "c1f74955b5956438c3918b6e0c4cf2ab53c9cb2f8104d6786e4c6ee51c25ae09",
+    "nes": "4edf37cff693be2dccf8d3fd3e5146940fa3881b68f119584ed36fc5e2f0291c",
+    "dos": "2c64dabbe4a673b8b71f145e3920f0e1c62ef4acc5127c651dbf5c640ee12bb2",
+    "whp": "4a41da8821d5da684d7e4c655e8777ca3b5f3cb6d3c6b37662520c1c06e1bb73",
+    "native": "314b67dc008c9f4ba26f6396692de5d602847a03b82f5d0d1e0a6ec7e6a363ea"
+  },
+  "whp": {
+    "release-nxvm-0-whp": 0,
+    "cycle-myob300-0-whp": 0,
+    "fresh-mypc110-0-whp": 0,
+    "cycle-mypc110-0-whp": 0
+  },
+  "repeat": {
+    "seconds": 191.712,
+    "total": 65,
+    "rc": 0,
+    "log": "92e3921c98bda892481799dee7a0a0e07b58d38c1b5d43dcda86d874f9181b06",
+    "junit": "460f112198ee8fe3a7ebb033a747b5c5ac55f41256908f68f71b296db4cb3ba5"
+  },
+  "discovery": [
+    {
+      "k": "pipe",
+      "ms": 507,
+      "len": 241686,
+      "rc": 0,
+      "match": true,
+      "hash": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    },
+    {
+      "k": "file",
+      "ms": 437,
+      "len": 241686,
+      "rc": 0,
+      "match": true,
+      "hash": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    },
+    {
+      "k": "supervised",
+      "ms": 532,
+      "len": 241686,
+      "rc": 0,
+      "match": true,
+      "hash": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    },
+    {
+      "k": "pipe",
+      "ms": 468,
+      "len": 241686,
+      "rc": 0,
+      "match": true,
+      "hash": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    },
+    {
+      "k": "supervised",
+      "ms": 531,
+      "len": 241686,
+      "rc": 0,
+      "match": true,
+      "hash": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    },
+    {
+      "k": "file",
+      "ms": 409,
+      "len": 241686,
+      "rc": 0,
+      "match": true,
+      "hash": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    },
+    {
+      "k": "pipe",
+      "ms": 435,
+      "len": 241686,
+      "rc": 0,
+      "match": true,
+      "hash": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    }
+  ],
+  "failureLogs": {
+    "pin/x86-unit": "cf217a98927bed1f81ba3395fac1792da7afa0139963b2aaa0e3e511af5bbf63",
+    "checked/x64-integration": "ce8c67d27505ffeb5d353cdff1d2d0593773457420ad383a0fc5d8927e4ecc63"
+  }
+}

@@ -1,3 +1,12 @@
+if(WIN32)
+    add_test(NAME repository.windows-receipts
+        COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_SOURCE_DIR}/test/tools/verify_windows.js")
+    add_test(NAME repository.registration-formats
+        COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/tests/verify_registration_formats.cmake")
+    set_tests_properties(repository.windows-receipts repository.registration-formats
+        PROPERTIES LABELS "unit;repository" TIMEOUT 30)
+endif()
+
 add_test(NAME x86-nxvm.cpu-bus-boundary-negative COMMAND "${CMAKE_COMMAND}"
     "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/cpu-bus-boundary-negative"
