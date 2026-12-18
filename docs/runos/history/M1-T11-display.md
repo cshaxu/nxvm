@@ -69,3 +69,14 @@ Frozen diff empty, reviewed tree and actual remote verified. WHP x64
 0.1.0016 SHA-256 cd71e629d5e94afa325a8ec39d2bd5d7e9016893b88648a1a6b986778b1394a3.
 Deployed RGB window and CF9 verified, SP2 preparation on Overlay in
 44.180 s wall, 39.484 s CPU. Local captures in build/t11s2.
+
+## S3 mapping admission
+
+Advance mapping ahead of miniport installation. S2 exposed a failing
+unreal-mode diagnostic on trapped accesses. Isolate native access with
+a known 32-bit program first. S4 retains actual driver qualification,
+S5 retains dirty handoff and acceptance. P1 admission, P2 overlay and
+test proof, P3 receipt. Only pixel RAM is side-effect free. Keep MMIO
+controls trapped. Verify ordinary write callback counts by test-only
+observation, relocation, decode removal and reset. Compare matched DOS
+linear launches, no Windows speed extrapolation.
