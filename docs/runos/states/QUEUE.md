@@ -25,6 +25,11 @@ with all RunOS integrations and required real guest checks.
 3. Documentation alone requires governance and actual-change review.
   Preserve failure evidence, attributed commits, push and remote checks.
 
+For T12 from S6 the owner explicitly limits integration runs to
+all RunOS integrations even for shared changes. Keep Windows shared
+builds, delivery, units and mandatory checks. Do not claim other
+products' integration coverage.
+
 At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
 once to the cumulative result, including performance.
 
@@ -51,7 +56,7 @@ or checks when inputs are stable and writes, build outputs and fixtures
 are disjoint. Otherwise serialize. Integrate once before final verification.
 Keep performance samples exclusive. Future candidates remain queued.
 
-## M1 — DOS and Windows 2000
+## M1 — DOS, Windows 2000 and XP
 
 Each row is one candidate T. Brief each S before work and [publish a manual preview](../README.md#preview-delivery) at each S exit. Plan S from evidence. Keep qualification inside the owning T.
 
@@ -66,7 +71,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 [PCI resources](../history/M1-T10-pci.md) accepted at T10.
 [Linear display](../history/M1-T11-display.md) accepted at T11.
 
-## Next approved M1 packages
+## Current M1 implementation
 
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
@@ -79,22 +84,31 @@ T12 acceptance in that order after the layout migration.
 
 ### App layout migration
 
-M1 Td S2 sets the ownership rules. Queue the technical change before
-LBA48. Allocate the next implementation S only at admission. Preserve
-the complete EXT and final review obligations from T12 S5.
+[T12 S6](../history/M1-T12-ide.md#s6-acceptance) completed the
+[destination table](../design/CODING.md) migration. Pause implementation
+for the repository validation efficiency project, then resume S7 EXT
+and S8 combined review with all existing obligations.
 
-1. Move the private trees once using the [destination table](../design/CODING.md).
-   Merge App instructions into the product guide. Preserve assets, history,
-   guest and host behavior, public contracts and the frozen eight.
-2. Coordinate separate runos and Shared commits. Update root CMake,
-   the structural check, header boundaries, firmware generation, live links,
-   preview revision reader and impact tests together. Retire the old root.
-3. Prove private source, test, tool and CMake edits select only RunOS.
-   Exercise both sides of moves and shared or unknown changes. Apply the
-   full Windows gate to the shared cutover, including 19 formal artifacts,
-   the RunOS preview, all 27 existing RunOS cases and real Overlay login.
-   Keep the build cache and remove spent fixtures. Block on missing tests,
-   stale active paths, scope errors or changes to guest behavior.
+### M1 candidates after T12
+
+Continue T12 through LBA48 and combined acceptance.
+Stop at T12 closure. The owner must manually admit **each** subsequent
+T, including the final review. Approval of this order does not admit any
+of them. Allocate numbers only at entry and stop after each T.
+
+Follow the [five proposals and exit checks](../design/ROADMAP.md#m1-after-t12)
+in dependency order.
+Each candidate includes its [performance acceptance and challenge targets](../design/PERFORMANCE.md#m1-performance-acceptance-after-t12).
+Capture the relevant baseline and deltas in its own T before handoff.
+
+1. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
+2. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
+3. Windows XP — complete in-guest installation, driver takeover and desktop.
+4. Windows 2000 and XP — paired performance trials and measured fixes.
+5. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+
+Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
+These milestones remain roadmap work.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
 Keep the proposal for historical context.

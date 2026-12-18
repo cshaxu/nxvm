@@ -1,28 +1,14 @@
 # RunOS status
 
-## Active packet
-
-| Field | Governance RunOS M1 Td S3 after S2 and T12 S6. |
-| --- | Owner approved roadmap and challenge goals at the S6 boundary. RunOS only. |
-| Identifier Mode | Reconcile the saved roadmap with T12 and manual admissions. |
-| Admission And Approval | No runtime, ABI, acceptance reduction or numeric task allocation. |
-| Objective | 691e4ff58, approved draft c09643fa and performance supplement. |
-| Non-goals | P1 admission, P2 reviewed roadmap and closure. |
-| Reference Baseline | RunOS design, Queue and Current only. No ABI. |
-| Candidate Proposal | RunOS reading set, documentation and execution rules. |
-| Files And ABI Surface | Four documentation gates, structure, anchors, scope and remote. |
-| Applicable Rules | Manual admissions, traceable goals and preserved T12 obligations. |
-| Verification | Coordinator build/m1tds3 under 1 MiB, 15 min, 2 min stall. Remove on delivery. |
-| Expected Markers | Report scope, conflicts and final tip. |
-| Asset Needs | Lost obligations, broken links or unrelated drafts. |
-| Reporting Requirements | Reconcile all five files, verify and push. |
-| Stop Conditions | Audit and deliver the approved side-session roadmap separately. |
-| Exit Criteria | Check milestone ordering, disk scope, displays, timing and missing evidence. |
-| Original Owner Request | undefined |
-| Similar-Issue Sweep | undefined |
-
-
 ## Status
+
+M1 Td S3 closed. After P1 a7c5232a6 reviewed the five files in
+c09643fa and the approved performance supplement against S6, DMA,
+milestone order and manual admission. Updated the [queue](QUEUE.md)
+and corrected the obsolete fixed IDE description. Four documentation
+gates, structure, link and scope checks. No runtime or artifact edits.
+Coordinator retires draft copies and build/m1tds3 after remote proof.
+
 
 M1 Td S1 closed after 00660c09c. Reviewed tracked template removal,
 guide, queue, [three roles](../etc/operations/policy/source-policy.md#local-test-disks)

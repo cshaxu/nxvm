@@ -7,9 +7,10 @@ Use task history for acceptance evidence. The rows below state goals.
 | Milestone | Required outcome |
 | --- | --- |
 | M0 — Diskless PC | One full-speed WHP machine with bounded controls and a reviewed hardware profile reaches SeaBIOS POST. Verify VGA, keyboard, no-disk outcome, reset and shutdown. |
-| M1 — DOS and Windows 2000 | Boot one writable fixed VHD, qualify interactive DOS, prove the installed Windows 2000 SP2 OEM x86 desktop, then qualify PCI, linear display and IDE upgrades. |
-| M2 — NT compatibility and throughput | Qualify NT 3.1 through Windows 7 on documented profiles, including PCI, DMA, linear graphics, ACPI and interrupt delivery. |
-| M3 — Host integration and delivery | Verify host devices, read-only projection, recovery and packaged delivery across qualified guests. |
+| M1 — DOS, Windows 2000 and XP | Boot one writable fixed VHD, qualify interactive DOS, prove the installed Windows 2000 SP2 OEM x86 desktop, qualify PCI, display, storage, interrupts and power management, then install XP and measure both Windows guests. |
+| M2 — Vista and Windows 7 | Qualify each NT 6.x guest separately on the M1 platform. |
+| M3 — Early NT | Qualify NT 3.1, 3.5, 3.51 and 4.0 separately on documented legacy profiles. |
+| M4 — Host integration and delivery | Verify host devices, read-only projection, recovery and packaged delivery across qualified guests. |
 
 ## Task boundaries
 
@@ -33,13 +34,7 @@ before queueing later work and allocate identifiers at admission.
 5. Establish PCI resources, interrupts and physical DMA boundaries.
 6. Verify driver takeover, direct linear graphics and dirty presentation.
 7. Verify PCI IDE DMA and LBA48 separately. Recheck the storage and
-   graphics contracts below on later guests. Optical Setup belongs to M3.
-
-## M2 — Eight planned outcomes
-
-1. Qualify NT 3.1, 3.5, 3.51 and 4.0 separately.
-2. Qualify XP and document the supported service packs and drivers.
-3. Extend IDE with LBA48 and PCI IDE bus-master DMA in separate steps.
+   graphics contracts below on later guests. Optical Setup belongs to M4.
    Keep CHS, LBA28 and PIO for older guests. Qualify IDENTIFY, extended
    task-file writes, flush, the last LBA28 sector and first LBA48 sector
    through firmware and native drivers before raising the VHD limit.
@@ -47,19 +42,57 @@ before queueing later work and allocate identifiers at admission.
    bounds, DMA direction, IRQ, cancellation, errors and reset with transfers
    in flight. Compare PIO and DMA on identical data for throughput, exits,
    CPU and control latency. Do not advertise unverified capabilities.
-4. Qualify driver-backed linear display with coherent frames. Preserve VGA and PIO.
-5. Match ACPI tables, power transitions, local APIC and I/O APIC to actual devices.
-6. Verify Vista and Windows 7 separately on the qualified platform.
-7. Validate x64 boot, drivers and applications independently of x86.
-8. Recheck the guest matrix including Windows 2000. Publish compatibility
-   and performance by edition, service pack, HAL, storage and driver set.
-   List incompatible and untested combinations explicitly.
+   Keep driver-backed linear frames coherent and retain VGA and PIO.
+
+### M1 after T12
+
+Each proposal below needs separate manual owner admission. T12 closure
+does not close M1. Retain the frozen eight and shared Machine contract.
+Apply the [per-task performance checks](PERFORMANCE.md#m1-performance-acceptance-after-t12)
+at each exit, including legacy timer cost, idle CPU and device scheduling.
+
+1. **Interrupts and timers.** Verify local APIC, I/O APIC, PIC handoff,
+   IRQ routing, masking, EOI and timer delivery across idle and reset.
+   Preserve the DOS and Windows 2000 Standard PC paths.
+2. **ACPI and power.** Match tables and AML to the implemented devices.
+   Check PM timer progression, SCI delivery and acknowledgement, idle
+   wake, S5 shutdown and reset. Require real OS takeover evidence in XP.
+3. **Windows XP.** Record edition, architecture, service pack and drivers.
+   Run [Setup in the guest](../proposals/shared-reuse.md#windows-setup)
+   on a disposable single VHD. Verify HAL selection, APIC and ACPI use,
+   IDE DMA, LBA48, linear display, keyboard, mouse, desktop applications,
+   persistence, shutdown, restart and an independent cold boot. Record
+   actual driver activity and limits separately from controller tests.
+4. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
+   per guest for CPU, RAM, storage, display, idle and interaction.
+   Isolate bottlenecks, remeasure fixes and publish remaining limits.
+5. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
+   timekeeping, controls, disk integrity and recovery. Reconcile evidence
+   and all seven review gates, verify the manual preview and document gaps.
+   Block closure on missing required guest checks or unexplained regressions.
+
+## M2 — Vista and Windows 7
+
+Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
+delivery, storage, graphics, input and power transitions under each guest.
+Validate x64 boot, drivers and applications independently of x86.
+Repeat the M1 regressions and publish per-profile performance.
+
+## M3 — Early NT
+
+Qualify NT 3.1, 3.5, 3.51 and 4.0 independently. Verify setup, boot,
+HAL, desktop, drivers, disk integrity, controls and shutdown with the
+required legacy PIC, VGA and IDE paths. Recheck M1 and M2 profiles.
+
+For each milestone publish compatibility and performance by edition,
+service pack, architecture, HAL, storage and driver set. Identify
+incompatible and untested combinations explicitly.
 
 Freeze each accepted profile with its fixture. When a guest requires a later
 feature, document the failing probe, admit the smallest prerequisite through
 the queue and recheck affected profiles without silently changing the HAL.
 
-## M3 — Five planned outcomes
+## M4 — Host integration and delivery
 
 1. Discover optical and floppy devices only when present. Verify denied
    access, insertion, removal and guest optical Setup independently.

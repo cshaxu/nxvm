@@ -102,7 +102,7 @@ shipped profile. Recheck IDE discovery if PCI enumeration changes.
 
 Keep the legacy VGA and optional linear paths separate from the first
 display contract. Use the same Emulator exchange for both. M1 qualifies one optional
-SP2 driver. M2 must verify each new mode, mapping and guest driver
+SP2 driver. Starting with XP in M1, verify each new mode, mapping and guest driver
 including coherence before enabling DMA access to display memory.
 
 ## Disk-equipped PCI profile
@@ -116,10 +116,11 @@ absent slot and nonzero function reads return all ones.
 
 These are virtual class devices with private IDs (5255h, devices 1–3).
 No physical chipset identity or global vendor assignment is claimed.
-The read-only configuration describes fixed decoding only. IDE command
-bit 0 is strapped on, no programmable BAR, PCI INTx, DMA or second
-channel is provided. Keep 1F0h–1F7h, 3F6h and IRQ14 under the existing
-ATA controller. System firmware needs IDE when a host bridge appears.
+The primary IDE function uses compatibility ports 1F0h–1F7h,
+3F6h and IRQ14. [T12](../history/M1-T12-ide.md) enables bus
+mastering via BAR4 with PCI command gating. The App owns descriptor
+access and RAM authorization. The ATA controller owns transfers and
+completion. Retain the PIO path. System firmware needs IDE when a host bridge appears.
 Diskless startup retains its earlier topology.
 
 ## One evolving hardware profile
@@ -134,8 +135,8 @@ launches. Changes affecting the installed HAL require explicit migration.
 | --- | --- | --- |
 | Processor | One WHP VP at host execution speed. Consider restricted CPUID exposure for early NT. | Verify Setup and later boots with consistent feature reporting. Do not promise historical silicon behavior. |
 | Platform | Legacy AT decode first. Aim for i440FX-style PCI and PIIX3-style ISA and IDE functions. | Verify PCI configuration, BARs, command bits, reset and routing against actual driver probes before advertising identities. |
-| Disk | Legacy task file, LBA28 and 512-byte sectors. Retain PIO with PCI IDE compatibility mode. Add bus-master DMA for throughput. | BIOS and driver see the same capacity and disk. Advertise DMA only after descriptor bounds, direction, completion, IRQ, reset and error tests pass. |
-| Interrupts and power | Dual 8259A for the first single-CPU target. Plan ACPI PM, local APIC and I/O APIC for later NT. | Match firmware tables to implemented devices, PIC handoff, IRQ routing, timer and shutdown. ACPI is required for Vista and Windows 7 coverage. |
+| Disk | Legacy task file, LBA28 and 512-byte sectors. Retain PIO with PCI IDE compatibility mode. Use bus-master DMA for throughput. Qualify LBA48 separately. | BIOS and driver see the same capacity and disk. Advertise DMA only after descriptor bounds, direction, completion, IRQ, reset and error tests pass. |
+| Interrupts and power | Dual 8259A for the first single-CPU target. Qualify ACPI PM, local APIC and I/O APIC in M1 with XP. | Match firmware tables to implemented devices, PIC handoff, IRQ routing, timer and shutdown. ACPI is required for Vista and Windows 7 coverage. |
 | Display | Standard VGA and text cells first. Optional PCI 800x600 XRGB for SP2. | Preserve planar and latch semantics. Direct mapping needs proven linear mode, coherent frame capture and a matching guest driver. |
 | Input | Reuse i8042, keyboard and PS/2 mouse. | Validate A20, reset, keyboard input and mouse IRQs through guest code. |
 
@@ -164,7 +165,7 @@ only inside the guest. Validate the layout on original media before
 documenting it as supported. Never infer installation from booting
 a prepared system or ask the host to mount an active guest disk.
 
-In M3 discover host optical and floppy devices only when available. No
+In M4 discover host optical and floppy devices only when available. No
 fixed secondary-master assignment or bundled ISO mounter. A mounted optical
 drive still requires sector reads, ATAPI and firmware boot support. Keep a
 stable guest topology on media changes. For host directories and volume

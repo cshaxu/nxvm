@@ -100,8 +100,90 @@ idle occupancy and median, p95 and maximum response. Compare identical
 guest work serially, alternate order after warmup and retain failures.
 Report absent LFB support explicitly. VGA remains required.
 
-In M1 repeat against each Windows 2000 installation and its own baseline.
-Apply the same controls per guest profile in M2 and to packaged builds in M3.
+In M1 measure Windows 2000 and XP separately against each installation's
+own baseline. Verify complete XP installation and desktop operation before
+the paired performance study. Apply the same controls per guest profile
+in M2 and M3 and to packaged builds in M4.
 Separate driver takeover, sustained workload, application response,
 clock drift, persistence and shutdown. An unexplained regression or
 inconclusive comparison cannot establish acceptance.
+
+## M1 performance acceptance after T12
+
+Apply the following checks to the five [M1 candidates](ROADMAP.md#m1-after-t12)
+in queue order. Reuse valid functional measurements at each T exit. Establish
+a baseline on the first working path and compare each subsequent hardware
+change before moving on. Keep the cumulative audit at T closure. The owner
+admits each T separately.
+
+### Per-task evidence
+
+1. **Interrupts and timers.** Profile the retained PIC path first. Separate
+   PIT channel 0 and IRQ0, PIT channel 1 and DRAM refresh, port 61h reads,
+   RTC, APIC timer and device deadlines. Count internal events, VP entries,
+   exits by reason, HLT wakeups, delivered and acknowledged interrupts per
+   active second. Attribute CPU to deadline scans, overdue work, timer
+   arm/cancel/drain and VP service. Compare idle and busy operation under
+   the same HAL where possible. Verify masking, EOI, IRQ ordering, NMI,
+   drift, input and reset tails. Record legacy and APIC results separately.
+2. **ACPI and power.** Trace HLT to the actual wake source. Measure blocked
+   time, unnecessary wakes, SCI and PM timer traffic, host CPU and control
+   latency before and after power changes. Test idle, sustained load,
+   masked HLT, pause/resume, reset and S5. Confirm bounded wake and no
+   spin, stale callback or double accounting after cancellation. Carry
+   XP-specific HAL verification forward explicitly until XP runs.
+3. **XP installation and desktop.** Verify Setup, cold boot, HAL, ACPI,
+   interrupt routing, real DMA and display driver takeover first. Record
+   first usable desktop, steady idle, input, sustained I/O and shutdown
+   baselines. Rerun the existing Windows 2000 controls. Separate elapsed
+   time in guest services from VP, device and host waits. Keep unlike
+   HALs, driver sets and guest workloads in separate series.
+4. **Windows 2000 and XP optimization.** Rank measured costs per guest.
+   Include register synchronization and GPA checks, port/MMIO exits,
+   VHD transfers, copies and flushes, dirty detection, frame exchange
+   and paint. Change one cause at a time. Retain a change only after
+   matched release trials show useful gains and pass correctness and
+   regression gates. Record failed candidates and unresolved costs.
+5. **M1 acceptance.** Reconcile the complete scorecard on the delivered
+   profiles with DOS, Windows 2000 and XP controls. Recheck stability,
+   clock drift, suspend or scheduling gaps, resets, shutdown and disk
+   persistence. Report before/after results, known limits and remaining
+   work with the seven-gate review.
+
+### Timing and scheduling constraints
+
+Distinguish internal refresh or counter transitions from externally visible
+deadlines. Only evaluate computing state on demand if reads, latch edges,
+DMA arbitration, interrupt delivery and ordering remain equivalent.
+Attribute waits to the actual blocking path. Measure clock debt and wake
+lateness under delayed host scheduling. Preserve bounded control service.
+Never skip guest instructions, suppress observable events, cache side-effecting
+reads or advance guest time while paused. Keep RunOS policy out of generic
+Core and preserve historical Soft timing and all frozen trees.
+
+### Challenge scorecard
+
+These are optimization targets. Measurement and disposition are required.
+Record each applicable target as met, missed or inconclusive with the
+workload, evidence and next action. A miss alone does not redefine the
+functional gate. Missing or inconclusive required evidence, incorrect
+behavior and unexplained regressions still block acceptance.
+
+| Measure | Target and measurement boundary |
+| --- | --- |
+| Windows 2000 boot | Median at most 8 s, stretch 5 s, first captured frame to matched login on the T12 profile. Also report launch to login, sampling uncertainty and login to usable desktop separately. |
+| Idle CPU | At most 2% of one logical CPU per Windows profile. Measure stable login and signed-in desktop separately. Use 100 times process user plus kernel CPU delta divided by unpaused wall time. Record wake sources and visible activity. |
+| Interactive input | Keyboard and pointer p95 at most 30 ms each from host input to the first correct visible paint. Separate injection, guest handling and presentation. |
+| Controls | Pause and resume p95 at most 20 ms each from request to confirmed state under idle and load. Check guest progress and time continuity independently. |
+| Display | Zero unchanged frame submissions after settling. Demonstrate 60 distinct painted frames/s on a declared 60 Hz capable dynamic workload. Record mode, changed pixels, dropped frames and frame-time tails. |
+| Compute and RAM | Approach a minimal native WHP reference on identical checked integer and sequential/random RAM work. Report throughput ratios and set a numeric tolerance before trials. |
+| Sustained operation | No sustained resource growth or accumulating guest clock drift. Declare duration, sample cadence, drift tolerance and memory/handle bounds in advance. |
+
+Use the [shared protocol](../../rules/EXECUTION.md#task-performance).
+Predeclare warmup, independent samples, tail sample counts, timing precision,
+noise, regression thresholds and a finite retry budget. Require adequate
+resolution for each latency claim. Keep diagnostic counters separate from
+release measurements. The [T11 login idle](../history/M1-T11-display.md)
+17.08% and [T12 boot](../history/M1-T12-ide.md) 15.538 s medians are
+historical observations on different builds. Remeasure both on the current
+profile before attributing gains. Do not infer desktop or XP speed from them.
