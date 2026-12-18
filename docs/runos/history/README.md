@@ -43,3 +43,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T8](M1-T8-sp2.md) — SP2 OEM Standard PC desktop, persistence, guest restart and performance baseline accepted.
 
 [M1 T9](M1-T9-execution.md) — WHP execution and device scheduling accepted through S5.
+
+[M1 T10](M1-T10-pci.md) — PCI configuration, resources and transfer foundation.

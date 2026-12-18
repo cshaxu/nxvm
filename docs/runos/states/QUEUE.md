@@ -63,14 +63,15 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 [WHP execution and scheduling](../history/M1-T9-execution.md) accepted at T9.
 
+[PCI resources](../history/M1-T10-pci.md) accepted at T10.
+
 ## Next approved M1 packages
 
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
 
-1. [T10 active](../history/M1-T10-pci.md) — PCI configuration, BARs, resource ownership, interrupt routing and checked DMA access.
-2. Driver-backed linear display with direct mapping and dirty updates. Preserve VGA boot.
-3. PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
+1. Driver-backed linear display with direct mapping and dirty updates. Preserve VGA boot.
+2. PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
 Keep the proposal for historical context.
