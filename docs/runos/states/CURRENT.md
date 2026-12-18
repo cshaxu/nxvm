@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance, RunOS M1 Td S2 after 3ab8ec569. T12 S5 remains accepted. |
+| Admission And Approval | Owner approved a separate directory governance step at bea9486ee. Targets runos and Shared. No exceptions. |
+| Objective | Align the RunOS source, test, CMake and tool ownership with repository App layout. |
+| Non-goals | No physical moves, executable edits, release refresh or numeric allocation in Td. |
+| Reference Baseline | bea9486ee, eight peer Apps and current root CMake entry. |
+| Candidate Proposal | P1 runos admission, P2 Shared layout and ownership, P3 runos layout and queued implementation. |
+| Files And ABI Surface | Shared DOCUMENT, EXECUTION and CODING apply to NXVM, MyNES, MyRaidenII and RunOS. RunOS design and states only. No ABI. |
+| Applicable Rules | Guide reading set, documentation authority, matching tests, execution scope and separate targets. |
+| Verification | Four product governance checks, RunOS structure and links, actual diff, frozen trees and remote tip. |
+| Expected Markers | One destination per owner. Preserve working paths until cutover. |
+| Asset Needs | No assets. Coordinator build/m1tds2 under 1 MiB, 10 min, 2 min stall, remove at exit. |
+| Reporting Requirements | Brief, rule changes, review evidence and handoff before LBA48. |
+| Stop Conditions | Broken live links, ownership gaps, code or artifact changes. |
+| Exit Criteria | Remove permanent special case, retain T12 and queue a verified technical cutover. |
+| Original Owner Request | Admit independent Td governance for the isolated app-runos root. |
+| Similar-Issue Sweep | Check product guide, root registration, test layout, impact selection, candidates, header checks and release references. |
+
 ## Status
 
 M1 Td S1 closed after 00660c09c. Reviewed tracked template removal,
