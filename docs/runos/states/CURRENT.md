@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation runos M1 T9 S4 P1 after a73dfd127. |
+| Identifier Mode | Continuation runos M1 T9 S4 P2 resumed on 2db7f0c3b. |
 | Admission And Approval | Owner explicitly admits T9 and prioritizes performance. Prior approval covers non-frozen Shared under separate attribution. |
 | Objective | Recheck the refreshed Windows preview, qualify controls and audit cumulative T9. |
 | Non-goals | No guest changes, new hardware, replacement drivers, parallel backend or relaxation of timing and input checks. |
@@ -12,12 +12,12 @@
 | Candidate Proposal | [WHP execution and scheduling](../history/M1-T9-execution.md). |
 | Files And ABI Surface | App evidence, history and states only. No production or ABI change. |
 | Applicable Rules | RunOS reading set, shared architecture, coding, documentation, source policy and execution rules. |
-| Verification | Serial isolated WHP x64 Overlay trial, release control, App Large both links, preview and image hashes, frozen trees, governance and remote Git. |
-| Expected Markers | App Large, SP2 Overlay logon and shutdown, DOS control tails, pin, receiver hashes and seven gates. |
+| Verification | Serial isolated WHP x64 Overlay trial, release control, RunOS Medium both links and only RunOS integration, preview and image hashes, frozen trees, governance and remote Git. |
+| Expected Markers | RunOS Medium, SP2 Overlay logon and shutdown, DOS control tails, pin, receiver hashes and seven gates. |
 | Asset Needs | Main owns build/t9s4, 24 GiB, 10 minutes per guest, 2 hours per build lane, stop after 5 minutes without activity. Independent private copies only. |
 | Reporting Requirements | Brief each S, report milestones and publish a manual preview at each exit. Seven gates at T closure. |
 | Stop Conditions | Unexplained time loss, missed IRQs, unbounded stop, changed base, frozen drift or unstable evidence blocks optimization. |
-| Exit Criteria | App Large, SP2 Overlay logon and shutdown, DOS control tails, pin, receiver hashes and seven gates. Verify preview and retain failed observations. |
+| Exit Criteria | RunOS Medium, SP2 Overlay logon and shutdown, DOS control tails, pin, receiver hashes and seven gates. Verify preview and retain failed observations. |
 | Original Owner Request | Continue through T9, fix demonstrated costs and plan hardware upgrades. |
 | Similar-Issue Sweep | Compare boot, preparation, logon idle and shutdown. Check timer, device, input and display work before moving ownership. |
 

@@ -5,8 +5,8 @@ express order only. Allocate numeric identifiers at admission. Each item
 depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
 for later work and the policy for a demonstrated prerequisite.
 
-Each S requires [Large functional verification](../../rules/EXECUTION.md#verification-tiers)
-over its impact. At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
+By owner direction from T9 S4 P2 onward, RunOS uses only [Medium verification](../../rules/EXECUTION.md#verification-tiers)
+over its impact on Windows. Limit integration to RunOS. Retain real guest checks, failure records, preview publication and per-owner delivery. Do not invoke the repository-wide Large suite. At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
 once to the cumulative result, including performance.
 
 ## M0 diskless PC

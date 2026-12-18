@@ -305,3 +305,15 @@ clock and disk controls. Require identical checkpoints, no lost input,
 no stuck stop and no unexplained regression. A single SP2 run cannot
 rank versions. Preserve all earlier trial results. Review T9 by owner
 excluding the intervening [S22 import](../../nxvm/history/M5-T600-component-quality.md#s22-softpc-refresh).
+
+### Resumed scope and follow-up
+
+Owner directed Windows Medium only for RunOS from P2, integration
+limited to RunOS. Keep native checks, failures, releases and T review.
+T601 through 2db7f0c3b changed the firmware toolchain include but no
+RunOS runtime inputs or deployed hash. Recheck the App build and tests.
+In the first S4 DOS comparison the keyboard and quit medians exceeded
+both thresholds. Repeat qualify alone on the same verified A/B releases,
+one warmup and five alternating pairs, 90 s per launch, stop on failure.
+Separate pause resume and key to VGA observation, and quit to Stopped
+and process exit if needed. Keep the same limits and report both blocks.
