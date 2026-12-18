@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Resume M5 T601 S1 P14 after P13 and Td S197. No new T. |
+| Identifier Mode | Resume M5 T601 S1 P32 after P31 and Td S198. No new T. |
 | Admission And Approval | Owner authorized direct main-tree governance and implementation at b523c5564. Preserve RunOS T9 work, no Linux, no sibling writes. |
 | Objective | Implement unified Windows build, test and delivery with integration-only tier selection. |
 | Non-goals | No production component, guest, ABI or firmware changes. Do not change another session's inputs, index or evidence. |
@@ -25,7 +25,9 @@
 
 T601 S1 resumed after [P13](../history/M5-T601-verification-throughput.md#p13-handoff).
 P12 passed in 1189.870 s. The ten-minute objective remains unmet.
-Respect the concurrent RunOS T9 S5 handoff and its existing launchers.
+RunOS closed T9 separately. Preserve T10 work. Prove private RunOS
+selection with unchanged unrelated receivers and full repository delivery
+for these shared entry changes.
 
 | Task | Disposition |
 | --- | --- |
@@ -102,6 +104,20 @@ P2 product references, P3 status. [Delivery cadence](../../rules/EXECUTION.md#de
 preserves immediate fixes, scoped Large functional checks at S closure,
 combined final coverage, individual acceptance and release requirements.
 No product input or numeric task changed. RunOS T2 resumes in its own packet.
+
+### M5 Td S198 review
+
+Owner requested affected-consumer delivery at 6c3480d1f during T601 S1.
+Standalone governance follows S197. Shared P1 updates scope and depth,
+NXVM P2 reconciles the change in this packet. Review direct and indirect
+consumers, private RunOS input, mixed changes, cumulative task baselines,
+fallbacks and unchanged release protection. Apply four documentation gates,
+RunOS governance, LF and diff. No runtime, version or artifact admission.
+P1 a9efce176 and this P2 close governance. The documentation gates for
+all four products, RunOS check, LF and diff passed. The [scope rule](../../rules/EXECUTION.md#verification-scope)
+keeps complete affected variants and exempts unrelated Apps. Uncertain
+dependencies expand to the whole repository. Resume T601 S1 at P32.
+The in-flight pre-change build cannot be delivered after this baseline change.
 
 ### M5 Td S197 review
 
