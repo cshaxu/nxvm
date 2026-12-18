@@ -180,10 +180,13 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
 {
     /* The one process-owned engine must outlive even a failed join. */
     static runos_engine engine;
+    static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = runos_pc_install_reset_control(*core);
+    if (status == LIB_STATUS_OK && has_ide)
+        status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
     if (status == LIB_STATUS_OK && has_ide) status = runos_pci_install(*core, &engine.pci);
     if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);

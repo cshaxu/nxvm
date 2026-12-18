@@ -63,7 +63,7 @@ if(TARGET runos)
         COMMAND "${CMAKE_COMMAND}" "-DROM=bar.bin" "-DHEADER=${bar_header}" -DRAW=bar_code
             -P "${probe_dir}/pack.cmake"
         DEPENDS "${bar_source}" "${probe_dir}/pack.cmake" VERBATIM)
-    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../src/board/pci.c ../src/board/transfer.c
+    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../src/board/pci.c ../src/board/transfer.c ../src/board/display.c
         ../src/board/bar.c "${bar_header}")
     add_test(NAME runos.bar COMMAND runos-service-check bar)
     set_tests_properties(runos.bar PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
@@ -107,7 +107,7 @@ if(TARGET runos)
     add_executable(runos-native-check EXCLUDE_FROM_ALL integration/product/native.c)
     target_link_libraries(runos-native-check PRIVATE types user32 gdi32 bcrypt)
     if(REPOSITORY_QUALIFICATION_DIR)
-        foreach(kind IN ITEMS dos graphics qualify pci native sp2)
+        foreach(kind IN ITEMS dos graphics qualify pci linear native sp2)
             add_test(NAME runos.guest-${kind}
                 COMMAND "${runos_node}" "${CMAKE_CURRENT_SOURCE_DIR}/integration/product/windows.cjs"
                     "${kind}" "$<TARGET_FILE:runos>" "$<TARGET_FILE:runos-native-check>"

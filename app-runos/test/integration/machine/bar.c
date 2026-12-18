@@ -1,4 +1,4 @@
-#include "board/pci_interface.h"
+#include "board/display_interface.h"
 #include "board/profile_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
@@ -93,14 +93,14 @@ void runos_check_bar(x86_core_machine *core)
 {
     lib_u8 latch = 0, other = 0;
     runos_pci_function device = {
-        .identity = 0x00045255u, .master_capable = LIB_TRUE, .wired_irq = 11u,
+        .identity = 0x00055255u, .master_capable = LIB_TRUE, .wired_irq = 11u,
         .bars = {
             {.bytes = 4096u, .prefetch = LIB_TRUE, .owner = &latch},
             {.bytes = 16u, .io = LIB_TRUE, .owner = &latch, .ports = {read_io, write_io}},
             {.bytes = 16u, .io = LIB_TRUE, .owner = &other, .ports = {read_io, write_io}}
         }
     };
-    runos_pci_bus bus = {.slots = {[3] = &device}};
+    runos_pci_bus bus = {.slots = {[4] = &device}};
     const x86_core_machine_memory_device_route memory = {
         .physical_start = RUNOS_PCI_FIRST, .bytes = 4096u,
         .callbacks = {read_memory, write_memory, query},
@@ -114,6 +114,10 @@ void runos_check_bar(x86_core_machine *core)
         X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&device.interrupt, master, slave,
         device.wired_irq) == LIB_STATUS_OK);
+    static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
+    runos_display display = {0};
+    lib_test_assert(runos_display_install(core, &bus, &display, pixels) == LIB_STATUS_OK);
+    lib_test_assert(!runos_display_active(&display));
     lib_test_assert(runos_pci_install(core, &bus) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
@@ -127,9 +131,13 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(marker == 1u && latch == 0x63u);
     lib_test_assert(!device.bars[2].enabled);
     check_unmapped(core, 0xe0000000u);
+    lib_test_assert(runos_display_active(&display));
+    lib_test_assert(pixels[0] == 0xff123456u);
+    lib_test_assert(pixels[RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT - 1u] == 0xabcdefu);
     check_transfer(&bus, &device, master, slave);
     lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);
     lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(device.interrupt));
+    lib_test_assert(!runos_display_active(&display));
     x86_nxvm_board_pic_finalize(master, slave);
     check_unmapped(core, 0xe1000000u);
     lib_test_assert(!device.command && !device.bars[1].enabled);

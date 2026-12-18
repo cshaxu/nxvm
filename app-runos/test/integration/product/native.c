@@ -277,7 +277,7 @@ static DWORD switch_view(HANDLE input, HANDLE process)
     return ERROR_SUCCESS;
 }
 
-static BOOL graphics;
+static BOOL graphics, linear;
 static DWORD pointer_button(HANDLE input, DWORD buttons)
 {
     INPUT_RECORD event = {.EventType = MOUSE_EVENT};
@@ -307,6 +307,21 @@ static DWORD graphics_test(HANDLE input, HANDLE process)
     const char *down[] = {"DOWN", NULL}, *done[] = {"AUX RELEASED", "C>", NULL};
     DWORD error = tap(input, 'G', 0x22, L'g', 0);
     if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (linear) {
+        if (error) return error;
+        const ULONGLONG until = GetTickCount64() + 30000u;
+        do {
+            Sleep(20);
+            if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
+            if (!guest_window || !painted_bands(guest_window)) continue;
+            if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
+                !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
+                return GetLastError();
+            const char *restart[] = {"Enter new date", NULL};
+            return expect(process, restart);
+        } while (GetTickCount64() < until);
+        return ERROR_TIMEOUT;
+    }
     if (!error) error = expect(process, ready);
     if (!error) error = move_pointer(input);
     if (!error) error = expect(process, moved);
@@ -438,10 +453,10 @@ static DWORD interact(HANDLE input, HANDLE process)
         if (error) return error;
     }
     DWORD error = expect(process, ready);
-    if (!error) error = graphics ? graphics_test(input, process) : text_test(input, process);
-    if (!error && !graphics) error = tap(input, 'D', 0x20, 0, chord);
-    if (!error && !graphics) error = expect(process, prompts[0]);
-    if (!error && !graphics) lib_c_printf("Native guest after CAD\n%s", screen);
+    if (!error) error = (graphics || linear) ? graphics_test(input, process) : text_test(input, process);
+    if (!error && !graphics && !linear) error = tap(input, 'D', 0x20, 0, chord);
+    if (!error && !graphics && !linear) error = expect(process, prompts[0]);
+    if (!error && !graphics && !linear) lib_c_printf("Native guest after CAD\n%s", screen);
     if (!error) error = tap(input, 'P', 0x19, 0, chord);
     if (!error) error = expect(process, paused);
     if (!error) error = tap(input, 'Q', 0x10, L'q', 0);
@@ -469,9 +484,10 @@ static DWORD console_test(const PROCESS_INFORMATION *child)
 
 int wmain(int argc, WCHAR **argv)
 {
+    linear = argc == 3 && lstrcmpW(argv[2], L"linear") == 0;
     graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
     sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
-    if (argc != 2 && !graphics && !sp2) return 2;
+    if (argc != 2 && !graphics && !linear && !sp2) return 2;
     STARTUPINFOW startup = {.cb = sizeof(startup), .dwFlags = STARTF_USESHOWWINDOW,
         .wShowWindow = SW_SHOWNOACTIVATE};
     /* Keep real keyboard focus outside the disposable VM. */
@@ -511,6 +527,7 @@ int wmain(int argc, WCHAR **argv)
         return 1;
     }
     if (sp2) lib_c_printf("SP2 preparation raster verified\n");
+    else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
     else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);
     return 0;

@@ -16,7 +16,7 @@ gdtr:
 bits 32
 %macro config 2
     mov dx, 0xcf8
-    mov eax, 0x80001800 + %1
+    mov eax, slot + %1
     out dx, eax
     mov dx, 0xcfc
     mov eax, %2
@@ -30,6 +30,20 @@ bits 32
 flat:
     mov ax, 16
     mov ds, ax
+%define slot 0x80001800
+    config 0x10, -1
+    check 0xffc00008
+    config 0x10, 0xe4000000
+    config 0x14, 0xe5000000
+    config 4, 2
+    cmp dword [0xe5000000], 0x31534f52
+    jne failed
+    mov dword [0xe4000000], 0xff123456
+    mov dword [0xe4000000 + 800*600*4 - 4], 0xabcdef
+    mov dword [0xe5000004], 1
+    cmp dword [0xe5000004], 1
+    jne failed
+%define slot 0x80002000
     config 0x10, -1
     check 0xfffff008
     config 0x14, -1

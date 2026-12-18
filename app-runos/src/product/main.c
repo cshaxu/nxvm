@@ -24,7 +24,7 @@ static lib_status release_host(void *context)
 static lib_status interactive(runos_engine *engine, emulator_machine_driver driver)
 {
     const emulator_product_definition product = {
-        .banner = "RunOS 0.1.0015 | WHP x64 | Ctrl+Alt+P pauses",
+        .banner = "RunOS 0.1.0016 | WHP x64 | Ctrl+Alt+P pauses",
         .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host},
         .context = engine,
         .configure_control = runos_configure_control,
@@ -78,7 +78,7 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, lib_bool
             if (status != LIB_STATUS_OK) disk_failure(path, status);
         }
         if (status == LIB_STATUS_OK) {
-            if (!native) lib_c_printf("RunOS 0.1.0015 | WHP x64 preview | 128 MiB | Console\n");
+            if (!native) lib_c_printf("RunOS 0.1.0016 | WHP x64 preview | 128 MiB | Console\n");
             if (media)
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",
