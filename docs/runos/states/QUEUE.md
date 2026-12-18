@@ -73,5 +73,10 @@ Allocate each number only at entry.
 
 1. [T12 active](../history/M1-T12-ide.md) — PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
 
+After T12 S4 acceptance, publication and clean handoff, pause T12 for
+the [NXVM T601 cached linking S](../../nxvm/proposals/m5-verification-throughput.md#cached-windows-linking).
+Resume T12 with LBA48 only after that S closes and returns the tree.
+Keep the DMA evidence and remaining T12 acceptance unchanged.
+
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
 Keep the proposal for historical context.
