@@ -103,6 +103,18 @@ preserves immediate fixes, scoped Large functional checks at S closure,
 combined final coverage, individual acceptance and release requirements.
 No product input or numeric task changed. RunOS T2 resumes in its own packet.
 
+### M5 Td S197 review
+
+Owner authorized governance and implementation at b523c5564. Shared P1
+ce1aaaab5 sets [scope](../../rules/EXECUTION.md#verification-tiers),
+[entry ownership](../../rules/ARCHITECTURE.md#windows-entry-ownership)
+and [coverage](../../rules/CODING.md#windows-qualification). NXVM P2
+records review and the [implementation plan](../proposals/m5-delivery.md).
+Checked S196 allocation, links, all four guides, RunOS T9 S5, the 19
+formal receivers and separate preview. All four governance checks,
+RunOS governance, LF and diff passed. No runtime or version change in Td.
+T601 S1 resumes at P14. RunOS retains its own packet and active builds.
+
 ### M5 Td S196 review
 
 Governance after S195. The owner requested SoftPC's header convention
