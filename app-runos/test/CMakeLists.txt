@@ -62,7 +62,7 @@ if(TARGET runos)
         endif()
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
-    runos_integration(control ../src/board/pci.c ../src/board/bar.c ../src/machine/driver.c ../src/machine/heartbeat.c)
+    runos_integration(control ../src/board/ide.c ../src/board/transfer.c ../src/board/pci.c ../src/board/bar.c ../src/machine/driver.c ../src/machine/heartbeat.c)
     target_link_libraries(runos-control-check PRIVATE emulator-machine x86-nxvm-board-base)
     target_link_libraries(runos-service-check PRIVATE x86-nxvm-board-base)
 

@@ -75,7 +75,7 @@ static lib_status write_data(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
         return runos_pci_move(bus, bar, merged, device->command);
     }
     if (lane) return LIB_STATUS_OK;
-    if (offset == 0x04u && device != bus->slots[1]) return set_command(bus, device, (lib_u8)value);
+    if (offset == 0x04u && (device != bus->slots[1] || device->master_capable)) return set_command(bus, device, (lib_u8)value);
     if (offset == 0x0cu) device->cache_line = (lib_u8)value;
     if (offset == 0x3cu && device->wired_irq) device->line = (lib_u8)value;
     return LIB_STATUS_OK;
@@ -119,7 +119,7 @@ lib_status runos_pci_install(x86_core_machine *core, runos_pci_bus *bus)
     bus->fixed[0].class_revision = 0x06000001u;
     bus->fixed[1].wired_irq = RUNOS_ATA_IRQ;
     bus->fixed[1].identity = 0x00025255u;
-    bus->fixed[1].class_revision = 0x01010001u;
+    bus->fixed[1].class_revision = bus->fixed[1].master_capable ? 0x01018001u : 0x01010001u;
     bus->fixed[2].identity = 0x00035255u;
     bus->fixed[2].class_revision = 0x06010001u;
     for (lib_u32 i = 0; i < 3u; ++i) bus->slots[i] = &bus->fixed[i];

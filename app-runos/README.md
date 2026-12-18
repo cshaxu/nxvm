@@ -30,7 +30,10 @@ fixed_disk0_mode=overlay
   Use a disposable copy in this mode to keep an installation across launches.
   This is the default when the mode key is omitted in an existing INI.
 
-Primary IDE PIO exposes the same payload in both modes. Quit before
+Primary IDE exposes the same payload in both modes. PIO remains available.
+PCI bus-master transfers require guest driver support. Pause to check actual
+DMA bus bytes and fault count. A controller listing alone cannot confirm DMA.
+Quit before
 mounting the disk in Windows.
 
 In a Windows console, type directly into the guest. On DOS 5.00 press Enter

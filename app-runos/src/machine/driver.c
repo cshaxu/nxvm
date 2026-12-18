@@ -7,6 +7,7 @@ static lib_bool reset(void *context)
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
     engine->clock = (runos_heartbeat){0};
     engine->display.mode = 0u;
+    runos_ide_reset(&engine->ide);
     if (runos_pci_reset(&engine->pci) != LIB_STATUS_OK) return LIB_FALSE;
     engine->halted = LIB_FALSE;
     lib_status status = x86_core_machine_reset(engine->core);
@@ -64,6 +65,7 @@ static lib_bool run(void *context)
          * cold-reset the board. Start the new clock without resetting twice. */
         if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
             engine->display.mode = 0u;
+            runos_ide_reset(&engine->ide);
             if (runos_pci_reset(&engine->pci) != LIB_STATUS_OK) return LIB_FALSE;
             engine->clock = (runos_heartbeat){0};
             runos_heartbeat_set(&engine->clock, LIB_TRUE);
@@ -81,6 +83,7 @@ static lib_bool run(void *context)
             lib_atomic_i32_store_explicit(&engine->started, 1, LIB_MEMORY_ORDER_RELEASE);
     }
     if (runos_settle(engine) != LIB_STATUS_OK) return LIB_FALSE;
+    if (runos_ide_service(&engine->ide, engine->board)) engine->halted = LIB_FALSE;
     engine->callback(engine->callback_context);
     return LIB_TRUE;
 }

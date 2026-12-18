@@ -1,0 +1,101 @@
+#include "ide_interface.h"
+
+enum {
+    IDE_START = 1u, IDE_TO_MEMORY = 8u,
+    IDE_ACTIVE = 1u, IDE_ERROR = 2u, IDE_INTERRUPT = 4u, IDE_MASTER = 32u
+};
+
+/* Legacy primary task file and IRQ14 stay on Board. BAR4 owns only
+ * the bus-master registers. No secondary device is wired. */
+static lib_status read_register(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+{
+    (void)tick;
+    const runos_ide *ide = owner;
+    const lib_u32 offset = port & 15u;
+    const lib_u32 control = ide->command | ((lib_u32)ide->status << 16u);
+    const lib_u32 reg = offset < 4u ? control : offset < 8u ? ide->table : 0u;
+    *value = reg >> ((offset & 3u) * 8u);
+    return LIB_STATUS_OK;
+}
+
+static void set_command(runos_ide *ide, lib_u8 value)
+{
+    const lib_bool start = (value & IDE_START) != 0u;
+    if (start && !(ide->command & IDE_START)) ide->status |= IDE_ACTIVE;
+    if (!start && (ide->status & IDE_ACTIVE)) {
+        ide->status &= ~IDE_ACTIVE;
+        ide->cancel = LIB_TRUE;
+    }
+    ide->command = value & (IDE_START | IDE_TO_MEMORY);
+}
+
+static lib_status write_register(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    runos_ide *ide = owner;
+    for (lib_u32 i = 0; i < bytes; ++i, value >>= 8u) {
+        const lib_u32 offset = (port & 15u) + i;
+        const lib_u8 lane = (lib_u8)value;
+        if (offset == 0u) set_command(ide, lane);
+        if (offset == 2u) {
+            ide->status &= ~(IDE_MASTER | (lane & (IDE_ERROR | IDE_INTERRUPT)));
+            ide->status |= lane & IDE_MASTER;
+        }
+        if (offset >= 4u && offset < 8u) {
+            const lib_u32 shift = (offset - 4u) * 8u;
+            ide->table = ((ide->table & ~(0xffu << shift)) | ((lib_u32)lane << shift)) & ~3u;
+        }
+    }
+    return LIB_STATUS_OK;
+}
+
+void runos_ide_attach(runos_pci_bus *bus, runos_ide *ide)
+{
+    ide->bus = bus;
+    runos_ide_reset(ide);
+    runos_pci_function *controller = &bus->fixed[1];
+    controller->master_capable = LIB_TRUE;
+    controller->bars[4] = (runos_pci_bar){
+        .bytes = 16u, .io = LIB_TRUE, .owner = ide,
+        .ports = {.read = read_register, .write = write_register}
+    };
+}
+
+void runos_ide_reset(runos_ide *ide)
+{
+    *ide = (runos_ide){.bus = ide->bus, .status = IDE_MASTER};
+}
+
+static lib_status transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes)
+{
+    runos_ide *ide = context;
+    const runos_pci_function *controller = &ide->bus->fixed[1];
+    if (ide->cancel || !controller->bars[4].enabled ||
+        to_memory != ((ide->command & IDE_TO_MEMORY) != 0u))
+        return LIB_STATUS_INVALID_STATE;
+    const lib_status status = runos_ide_transfer(ide->bus, controller, ide->table,
+        data, bytes, to_memory ? X86_CORE_MACHINE_MEMORY_ACCESS_WRITE :
+        X86_CORE_MACHINE_MEMORY_ACCESS_READ);
+    if (status == LIB_STATUS_OK) {
+        if (to_memory) ide->read_bytes += bytes;
+        else ide->written_bytes += bytes;
+    }
+    return status;
+}
+
+lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
+{
+    /* One executor per process, at most 256 sectors per ATA28 command. */
+    static lib_u8 staging[256u * 512u];
+    if (!(ide->status & IDE_ACTIVE) && !ide->cancel) return LIB_FALSE;
+    lib_bool serviced = LIB_FALSE;
+    const lib_status status = x86_nxvm_board_service_ata_dma(board, staging,
+        sizeof(staging), transfer, ide, &serviced);
+    ide->cancel = LIB_FALSE;
+    if (!serviced) return LIB_FALSE;
+    ide->status = (ide->status & ~IDE_ACTIVE) | IDE_INTERRUPT;
+    if (status != LIB_STATUS_OK) {
+        ide->status |= IDE_ERROR;
+        ++ide->faults;
+    }
+    return LIB_TRUE;
+}

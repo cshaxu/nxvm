@@ -12,7 +12,7 @@ org 0x7c00
     jne fail
     mov eax, 0x80000808
     call config
-    cmp eax, 0x01010001
+    cmp eax, 0x01018001
     jne fail
     add dx, 2
     in ax, dx

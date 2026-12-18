@@ -1,0 +1,20 @@
+#ifndef RUNOS_BOARD_IDE_H
+#define RUNOS_BOARD_IDE_H
+
+#include "pci_interface.h"
+#include "x86-nxvm/board-base/machine_board_interface.h"
+
+typedef struct runos_ide {
+    runos_pci_bus *bus;
+    lib_u32 table;
+    lib_u8 command, status;
+    lib_bool cancel;
+    lib_u64 read_bytes, written_bytes;
+    lib_u32 faults;
+} runos_ide;
+
+void runos_ide_attach(runos_pci_bus *bus, runos_ide *ide);
+void runos_ide_reset(runos_ide *ide);
+lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board);
+
+#endif

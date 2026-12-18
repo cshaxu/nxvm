@@ -60,7 +60,9 @@ lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity
     if (used < 0 || (lib_size)used >= capacity) return LIB_STATUS_LIMIT_EXCEEDED;
     if (engine->clock.cpu_unavailable) return LIB_STATUS_OK;
     const int n = lib_c_snprintf(text + used, capacity - used,
-        "Host CPU %.1f%% of one logical processor\n", engine->clock.cpu_active * 10000.0 / active);
+        "Host CPU %.1f%% of one logical processor\nIDE DMA read %llu written %llu bytes, faults %u\n",
+        engine->clock.cpu_active * 10000.0 / active, engine->ide.read_bytes,
+        engine->ide.written_bytes, engine->ide.faults);
     if (n < 0 || (lib_size)n >= capacity - used) return LIB_STATUS_LIMIT_EXCEEDED;
     return LIB_STATUS_OK;
 }
@@ -187,7 +189,10 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     lib_status status = runos_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK && has_ide)
         status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
-    if (status == LIB_STATUS_OK && has_ide) status = runos_pci_install(*core, &engine.pci);
+    if (status == LIB_STATUS_OK && has_ide) {
+        runos_ide_attach(&engine.pci, &engine.ide);
+        status = runos_pci_install(*core, &engine.pci);
+    }
     if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
     if (status != LIB_STATUS_OK) return status;

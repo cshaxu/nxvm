@@ -31,11 +31,11 @@ org 100h
     check 0x80010000, -1
     check 0x00000800, -1
 
-    check 0x80000804, 1
+    select 0x80000804
     mov ax, 7
     out dx, ax
     in ax, dx
-    cmp ax, 1
+    cmp ax, 5
     jne failed
     check 0x8000080c, 0
     mov eax, 0xffff0010
@@ -54,6 +54,61 @@ org 100h
     out dx, al
     check 0x8000083c, 11
 
+    check 0x80000808, 0x01018001
+    select 0x80000820
+    mov eax, 0xc401
+    out dx,eax
+    check 0x80000820, 0xc401
+    mov dx, 0xc402
+    in al, dx
+    test al, 7
+    jnz failed
+
+    ; A20 on, one 512-byte descriptor inside this DOS process.
+    in al, 0x92
+    and al, 0xfe
+    or al, 2
+    out 0x92, al
+    xor eax, eax
+    mov ax, ds
+    shl eax, 4
+    add eax, prd
+    mov dx, 0xc404
+    out dx, eax
+    add eax, buffer - prd
+    mov [prd], eax
+
+    ; Exercise unused pre-partition LBA 1 on the disposable test copy.
+    cld
+    mov di, buffer
+    mov cx, 256
+.fill:
+    mov ax, cx
+    stosw
+    loop .fill
+    mov bx, 0x01ca
+    call issue
+    mov di, buffer
+    mov cx, 256
+    xor ax, ax
+    rep stosw
+    mov bx, 0x09c8
+    call issue
+    mov si, buffer
+    mov cx, 256
+.verify:
+    lodsw
+    cmp ax, cx
+    jne failed
+    loop .verify
+    ; Wrong direction aborts before scatter. Acknowledge both latches.
+    mov bx, 0x01c8
+    call issue
+    ; Leave Start armed without a task. CF9 and host reset must clear it.
+    mov dx, 0xc400
+    mov al, 1
+    out dx, al
+
     mov dx, success
     mov ah, 9
     int 0x21
@@ -70,3 +125,56 @@ failed:
     int 0x21
 success db 'PCI CHECKED',13,10,'$'
 failure db 'PCI FAILED',13,10,'$'
+
+issue:
+    mov dx, 0x1f6
+    mov al, 0xe0
+    out dx, al
+    mov dx, 0x1f2
+    mov al, 1
+    out dx, al
+    inc dx
+    out dx, al
+    xor al, al
+    inc dx
+    out dx, al
+    inc dx
+    out dx, al
+    mov dx, 0x1f7
+    mov al, bl
+    out dx, al
+    mov dx, 0xc400
+    mov al, bh
+    out dx, al
+    add dx, 2
+    xor cx, cx
+.wait:
+    in al, dx
+    test al, 1
+    loopnz .wait
+    and al, 7
+    mov ah, 4
+    cmp bx, 0x01c8
+    jne .check
+    mov ah, 6
+.check:
+    cmp al, ah
+    jne failed
+    out dx, al
+    in al, dx
+    test al, 7
+    jnz failed
+    sub dx, 2
+    xor al, al
+    out dx, al
+    mov dx, 0x1f7
+    in al, dx
+    and al, 0x89
+    shr ah, 1
+    and ah, 1
+    cmp al, ah
+    jne failed
+    ret
+align 4
+prd dd 0, 0x80000200
+buffer times 512 db 0

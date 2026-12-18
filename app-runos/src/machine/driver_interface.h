@@ -2,6 +2,7 @@
 #define RUNOS_MACHINE_DRIVER_H
 
 #include "../board/display_interface.h"
+#include "../board/ide_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 #include "emulator/machine/machine_interface.h"
@@ -35,6 +36,7 @@ typedef struct runos_engine {
     lib_atomic_i32 window;
     lib_bool window_presented;
     runos_pci_bus pci;
+    runos_ide ide;
     runos_display display;
     lib_bool linear_presented;
     lib_bool halted;
