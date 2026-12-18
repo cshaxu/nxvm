@@ -3,7 +3,7 @@
 // Enumerate each graph once. An exact names file avoids CTest regex expansion.
 const fs = require('node:fs');
 const path = require('node:path');
-const { cmake, ctest } = require('./cmake.js');
+const { Worker, workerData, isMainThread } = require('node:worker_threads');
 const { execute, inventory, select } = require('./coverage.js');
 const { hash } = require('./publication.js');
 
@@ -23,13 +23,32 @@ function graphs(dir, rows) {
     return result;
 }
 
-function discover(dir, rows, build) {
+// Discovery only reads registrations. Limit parallelism across independent
+// trees and drain every worker even when one plan fails.
+if (!isMainThread && require.main === module) {
+    const { dir, id, tree, ctest } = workerData;
+    execute(dir, id + '-list', [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
+}
+
+async function discover(dir, rows, build) {
+    const { ctest } = require('./cmake.js');
     const plans = new Map();
     const trees = graphs(build, rows);
-    for (const [id, { tree, applies, required }] of trees) {
-        const raw = execute(dir, id + '-list', [ctest, '--test-dir', tree, '--show-only=json-v1'],
-            undefined, 180000);
-        const plan = inventory(raw, applies);
+    const queue = [...trees];
+    async function worker() {
+        while (queue.length) {
+            const [id, { tree }] = queue.shift();
+            await new Promise((resolve, reject) => {
+                const child = new Worker(__filename, { workerData: { dir, id, tree, ctest } });
+                child.once('error', reject);
+                child.once('exit', code => code ? reject(new Error('Discovery failed: ' + id)) : resolve());
+            });
+        }
+    }
+    const results = await Promise.allSettled(Array.from({ length: 4 }, worker));
+    for (const result of results) if (result.status === 'rejected') throw result.reason;
+    for (const [id, { applies, required }] of trees) {
+        const plan = inventory(fs.readFileSync(path.join(dir, id + '-list.log')), applies);
         const groups = new Set(plan.values());
         for (const group of required)
             if (!groups.has(group)) throw new Error(id + ' missing ' + group);
@@ -61,8 +80,8 @@ function discover(dir, rows, build) {
     return { plans, trees };
 }
 
-function validate(dir, state, scope) {
-    const { plans, trees } = discover(dir, state.rows, state.build);
+async function validate(dir, state, scope) {
+    const { plans, trees } = await discover(dir, state.rows, state.build);
     const chosen = select(plans, scope.name, scope.names);
     if (scope.name === 'medium' && scope.names.some(name => name.startsWith('runos.'))) {
         for (const [name, group] of plans.get('x64-runos'))
@@ -72,8 +91,8 @@ function validate(dir, state, scope) {
     return { chosen, trees };
 }
 
-function prove(dir, supervisor, state, scope, names, plan) {
-    const { chosen, trees } = plan || validate(dir, state, { name: scope, names });
+function prove(dir, supervisor, { chosen, trees }) {
+    const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
     const run = (name, seconds, args, expected) => execute(dir, name,
         [supervisor, '--tray=false', '--timeout', seconds + 's', '--', ...args], expected);
@@ -103,7 +122,7 @@ function prove(dir, supervisor, state, scope, names, plan) {
                 '--output-junit', path.join(dir, task + '.xml')], expected);
         }
     }
-    return { scope, names, selection: hash(path.join(dir, 'selection.json')), total: chosen.length };
+    return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length };
 }
 
 module.exports = { prove, validate };

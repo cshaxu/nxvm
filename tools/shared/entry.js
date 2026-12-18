@@ -104,7 +104,7 @@ function acquire() {
     fs.mkdirSync(lock);
 }
 
-function main() {
+async function main() {
     if (!['test', 'delivery'].includes(entry)) throw new Error('Expected test or delivery');
     const { cmake, ctest } = require('./cmake.js');
     receipt.tools = { cmake, ctest, version: '4.4.1', node: process.version };
@@ -127,7 +127,7 @@ function main() {
     if (action === 'build') return state;
     if (staged) check(state);
     const qualification = require('./qualification.js');
-    const plan = scope && qualification.validate(dir, state, scope);
+    const plan = scope && await qualification.validate(dir, state, scope);
     check(state);
     if (delivery && action !== 'test') {
         const transaction = path.join(dir, 'release');
@@ -136,31 +136,34 @@ function main() {
         check(state);
         if (action === 'publish') return state;
     }
-    state.results = qualification.prove(dir, supervisor, state, scope.name, scope.names, plan);
+    state.results = qualification.prove(dir, supervisor, plan);
     state.phase = 'tested';
     check(state);
     return state;
 }
 
-fs.mkdirSync(dir);
-console.log('Evidence', path.basename(dir));
-let owned = false;
-try {
-    acquire();
-    owned = true;
-    save(path.join(lock, 'owner.json'), { pid: process.pid, dir });
-    receipt.state = main();
-    receipt.rc = 0;
-} catch (error) {
-    receipt.error = error.stack;
-    console.error(error);
-    process.exitCode = 1;
-} finally {
-    receipt.seconds = (Date.now() - started) / 1000;
-    save(path.join(dir, 'receipt.json'), receipt);
-    const release = path.join(dir, 'release');
-    if (owned && (!fs.existsSync(path.join(release, 'journal.json')) ||
-        ['complete', 'rolled-back'].some(file => fs.existsSync(path.join(release, file)))))
-        fs.rmSync(lock, { recursive: true });
-    console.log('Exit', receipt.rc, 'after', receipt.seconds, 'seconds');
+async function start() {
+    fs.mkdirSync(dir, { recursive: true });
+    console.log('Evidence', path.basename(dir));
+    let owned = false;
+    try {
+        acquire();
+        owned = true;
+        save(path.join(lock, 'owner.json'), { pid: process.pid, dir });
+        receipt.state = await main();
+        receipt.rc = 0;
+    } catch (error) {
+        receipt.error = error.stack;
+        console.error(error);
+        process.exitCode = 1;
+    } finally {
+        receipt.seconds = (Date.now() - started) / 1000;
+        save(path.join(dir, 'receipt.json'), receipt);
+        const release = path.join(dir, 'release');
+        if (owned && (!fs.existsSync(path.join(release, 'journal.json')) ||
+            ['complete', 'rolled-back'].some(file => fs.existsSync(path.join(release, file)))))
+            fs.rmSync(lock, { recursive: true });
+        console.log('Exit', receipt.rc, 'after', receipt.seconds, 'seconds');
+    }
 }
+start().catch(error => { console.error(error); process.exitCode = 1; });
