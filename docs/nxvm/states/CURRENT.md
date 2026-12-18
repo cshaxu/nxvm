@@ -1,8 +1,27 @@
 # NXVM M5 status
 
-## Status
+## Active packet
 
-No active implementation. T601 remains open after [S2](../history/M5-T601-verification-throughput.md#s2-p8-acceptance).
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S3 from S2 P8 e99b50a74. |
+| Admission And Approval | Owner requires removal of old test media inside cache trees, preserving actual caches. |
+| Objective | Enable exact test-output cleanup and route new RunOS disk tests out of persistent build directories. |
+| Non-goals | No cache purge, broad recursion, guest, ABI or runtime change. |
+| Reference Baseline | 3ab8ec569 and S200 hygiene. |
+| Candidate Proposal | [Scope](../history/M5-T601-verification-throughput.md#s3-test-output-hygiene). |
+| Files And ABI Surface | Shared cleanup owner and test, root instructions. runos test working directories. NXVM records. Root qualification includes NXVM 15, MyNES 2, MyRaidenII 2, runos 1. |
+| Applicable Rules | Build hygiene, execution and coding, explicit paths, existing preflight and two-step cleanup. |
+| Verification | Tool positives and negatives. Windows full, all receivers, independent packages and freeze diff. Verify real residue by source and digest. |
+| Expected Markers | No disk under caches. Keep actual builds and required receipts. |
+| Asset Needs | Coordinator build/t601s2 for legacy inventory and build/t601s3 scripts under 128 MiB. Unique build/run-* records plus fixtures up to 12 GiB, 250 GiB free. Two hours per stage. Inspect 300 s inactivity. |
+| Reporting Requirements | Brief, cleanup counts and exceptions, evidence and pushes by owner. |
+| Stop Conditions | Unclear producer, alias, hash drift, active writer or missing test. |
+| Exit Criteria | Remove verified fixtures with tool, no cache loss. Reconcile scratch at exit. |
+| Original Owner Request | Remove non-cache test output, preserve Ninja and ccache. |
+| Similar-Issue Sweep | Inspect RunOS temporary media, console fixtures, generated firmware tests and CTest outputs. |
+
+T601 remains open after [S2](../history/M5-T601-verification-throughput.md#s2-p8-acceptance).
 
 [Queue](QUEUE.md) lists the remaining candidates.
 

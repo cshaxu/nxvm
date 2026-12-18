@@ -561,3 +561,13 @@ and the expired S3 delivery (162 files, 7294956234 bytes). Keep run IDs
 and publication receipts as evidence. Transfer build/t601s2 records,
 the owner's pending hygiene patch and cleanup inventory to the immediately
 following governance and cleanup work. Remove scratch on reconciliation.
+
+## S3 test output hygiene
+
+Owner directed cleanup after the S2 rollout and Td S200. P1 admission,
+P2 restrict explicit test-output cleanup and exercise real tool boundaries.
+P3 to P6 qualify receivers by target including RunOS scratch routing.
+P7 reconcile the backlog and close this step. Keep build state protected.
+Verify both direct and normal entry paths. Keep test coverage and names.
+This S addresses the cost of accumulating disk copies. It cannot establish
+the time goal. Continue to record whole Windows gates.
