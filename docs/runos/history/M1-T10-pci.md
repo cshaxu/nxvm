@@ -44,3 +44,12 @@ committed via CMD and pushed with remote ID verified. Deployed x64 WHP
 Overlay manual copy reached the SP2 preparation raster in 46.139 s
 from boot menu. Single smoke observation only. Actual diff and packet
 reviewed. S2 owns BARs and decoding.
+
+## S2 resource admission
+
+P1 admits private Board resource management after S1. P2 implements
+BAR state and a test-only endpoint through Machine ports and memory.
+P3 records deployed functional evidence. Keep the fixed legacy devices.
+Use construction-time I/O window registration and live memory range
+changes on the executor. Check stale routes, aliases, overlap, reset,
+command gates and partial writes. No DMA or real display yet.
