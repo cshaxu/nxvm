@@ -50,11 +50,23 @@ if(TARGET runos)
         endif()
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
-    runos_integration(control ../src/board/pci.c ../src/machine/driver.c ../src/machine/heartbeat.c)
+    runos_integration(control ../src/board/pci.c ../src/board/bar.c ../src/machine/driver.c ../src/machine/heartbeat.c)
     target_link_libraries(runos-control-check PRIVATE emulator-machine)
 
     find_program(runos_nasm nasm REQUIRED)
     set(probe_dir "${CMAKE_CURRENT_SOURCE_DIR}/integration/firmware")
+    set(bar_source "${CMAKE_CURRENT_SOURCE_DIR}/integration/machine/bar.asm")
+    set(bar_header "${CMAKE_CURRENT_BINARY_DIR}/bar_code.h")
+    add_custom_command(OUTPUT "${bar_header}"
+        COMMAND "${runos_nasm}" -f bin "${bar_source}" -o bar.bin
+        COMMAND "${CMAKE_COMMAND}" "-DROM=bar.bin" "-DHEADER=${bar_header}" -DRAW=bar_code
+            -P "${probe_dir}/pack.cmake"
+        DEPENDS "${bar_source}" "${probe_dir}/pack.cmake" VERBATIM)
+    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../src/board/pci.c
+        ../src/board/bar.c "${bar_header}")
+    add_test(NAME runos.bar COMMAND runos-service-check bar)
+    set_tests_properties(runos.bar PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
+    target_include_directories(runos-service-check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
     set(header "${CMAKE_CURRENT_BINARY_DIR}/memory_rom.h")
     add_custom_command(OUTPUT "${header}"
         COMMAND "${runos_nasm}" -f bin "${probe_dir}/memory.asm" -o memory.rom

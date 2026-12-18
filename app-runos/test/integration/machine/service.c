@@ -2,6 +2,7 @@
 #include "board/profile_interface.h"
 #include "machine/probe_interface.h"
 
+void runos_check_bar(x86_core_machine *machine);
 void runos_check_busy(x86_core_machine *machine);
 void runos_check_wake(x86_core_machine *machine);
 
@@ -16,8 +17,13 @@ static void check_service(void (*check)(x86_core_machine *))
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    (void)argv;
+    if (argc == 2) {
+        check_service(runos_check_bar);
+        return 0;
+    }
     check_service(runos_check_wake);
     check_service(runos_check_busy);
     return 0;

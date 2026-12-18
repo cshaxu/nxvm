@@ -2,15 +2,43 @@
 #define RUNOS_BOARD_PCI_H
 
 #include "x86-core-base/machine/machine_interface.h"
+#include "x86-core-base/machine/port_interface.h"
 
-/* Configuration state belongs to the executor, including across CF9. */
+/* Type 0, 32-bit BARs. Each populated BAR has a power-of-two extent.
+ * Memory owners install one disabled movable Core route before execution. */
+typedef struct runos_pci_bar {
+    struct runos_pci_bar *next;
+    lib_u32 bytes;
+    lib_u32 base;
+    lib_bool enabled;
+    lib_bool io;
+    lib_bool prefetch;
+    void *owner;
+    x86_core_machine_port_provider ports;
+} runos_pci_bar;
+
+typedef struct runos_pci_function {
+    lib_u32 identity;
+    lib_u32 class_revision;
+    lib_u8 command;
+    lib_u8 cache_line;
+    lib_u8 line;
+    runos_pci_bar bars[6];
+} runos_pci_function;
+
+/* Bus zero, one function per slot. Endpoints live through Core teardown. */
 typedef struct runos_pci_bus {
+    x86_core_machine *core;
     lib_u32 address;
-    lib_u8 cache_line[3];
-    lib_u8 ide_line;
+    runos_pci_bar *resources;
+    runos_pci_function fixed[3];
+    runos_pci_function *slots[32];
 } runos_pci_bus;
 
-void runos_pci_reset(runos_pci_bus *bus);
+lib_status runos_pci_ports(runos_pci_bus *bus);
+lib_status runos_pci_move(runos_pci_bus *bus, runos_pci_bar *bar, lib_u32 value,
+    lib_u8 command);
+lib_status runos_pci_reset(runos_pci_bus *bus);
 lib_status runos_pci_install(x86_core_machine *core, runos_pci_bus *bus);
 
 #endif

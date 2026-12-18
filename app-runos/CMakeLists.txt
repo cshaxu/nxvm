@@ -1,6 +1,6 @@
 if(REPOSITORY_BUILD_WHP)
     add_library(runos-object OBJECT src/product/main.c src/product/config.c src/product/controls.c src/storage/vhd.c src/board/pc.c
-        src/board/pci.c src/board/ata.c src/board/media.c src/board/video.c src/board/input.c
+        src/board/pci.c src/board/bar.c src/board/ata.c src/board/media.c src/board/video.c src/board/input.c
         src/machine/probe.c src/machine/session.c src/machine/console.c src/machine/driver.c src/machine/heartbeat.c)
     target_link_libraries(runos-object PRIVATE x86-core-base emulator-product x86-ibmpc-product-keyboard x86-nxvm-board-base x86-nxvm-machine-conversion)
     if(MSVC)
