@@ -571,3 +571,31 @@ P7 reconcile the backlog and close this step. Keep build state protected.
 Verify both direct and normal entry paths. Keep test coverage and names.
 This S addresses the cost of accumulating disk copies. It cannot establish
 the time goal. Continue to record whole Windows gates.
+
+### S3 P7 acceptance
+
+Shared 982db787d, NXVM fa3301da1, MyNES 8a3f0aa33, MyRaidenII
+faabb81d5 and RunOS 420bb2e08 pushed separately. Windows full from
+3ab8ec569, build run-39ee819b-4adf-4401-8089-cf0d347d0e32
+409.302 s, publish run-36e0f165-ba70-40ea-ad12-f4f836e2ad41
+20.512 s. MyPC110 and MyOB300 desktop cleanup exited 3221225786
+in run-a8d155f5-6f5a-4a18-95a8-e97a77c8bc0f. Same inputs without
+concurrent cleanup passed 2734 in run-4419c608-c1b2-4d68-8dbe-3c802c85fe6e
+(1825.043 s). Keep both receipts. Cause unresolved. No time goal claim.
+Verified all 19 and RunOS, frozen eight unchanged from a73dfd127.
+
+Preflight blocked a changed MyNES snapshot. Reviewed again after exit.
+Removed two abandoned lease sets (10 files, 4225417972 bytes), two
+rounds of generated fixtures (92 each, 1937478 bytes per round) and
+temporary CTest logs (146 then 21). No cache disk remains. Reconciled
+553 copies (1759210592 bytes), 4107 expired probes and compiler files
+(1655757190), 54 RunOS temporary files (2431652330), 12 matched PC
+media copies and expired signed DOS comparison. Retired the old preview
+hard link after pointing local Overlay previews at the same assets file.
+No physical savings for the alias. Directory scan 9923947914 bytes
+before retry. Preserve build state, verified receipts and test inputs.
+
+Coordinator retires t601s2 and t601s3 scripts at delivery. RunOS owns
+t8s19/trial.vhd (2111865344 bytes) until the owner's replacement login
+test passes. Direct substitution into the old raster test timed out at
+123437 ms. Its temporary guest directory (843754 bytes) was removed.

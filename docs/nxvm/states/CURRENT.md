@@ -1,27 +1,8 @@
 # NXVM M5 status
 
-## Active packet
+## Status
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T601 S3 from S2 P8 e99b50a74. |
-| Admission And Approval | Owner requires removal of old test media inside cache trees, preserving actual caches. |
-| Objective | Enable exact test-output cleanup and route new RunOS disk tests out of persistent build directories. |
-| Non-goals | No cache purge, broad recursion, guest, ABI or runtime change. |
-| Reference Baseline | 3ab8ec569 and S200 hygiene. |
-| Candidate Proposal | [Scope](../history/M5-T601-verification-throughput.md#s3-test-output-hygiene). |
-| Files And ABI Surface | Shared cleanup owner and test, root instructions. runos test working directories. NXVM records. Root qualification includes NXVM 15, MyNES 2, MyRaidenII 2, runos 1. |
-| Applicable Rules | Build hygiene, execution and coding, explicit paths, existing preflight and two-step cleanup. |
-| Verification | Tool positives and negatives. Windows full, all receivers, independent packages and freeze diff. Verify real residue by source and digest. |
-| Expected Markers | No disk under caches. Keep actual builds and required receipts. |
-| Asset Needs | Coordinator build/t601s2 for legacy inventory and build/t601s3 scripts under 128 MiB. Unique build/run-* records plus fixtures up to 12 GiB, 250 GiB free. Two hours per stage. Inspect 300 s inactivity. |
-| Reporting Requirements | Brief, cleanup counts and exceptions, evidence and pushes by owner. |
-| Stop Conditions | Unclear producer, alias, hash drift, active writer or missing test. |
-| Exit Criteria | Remove verified fixtures with tool, no cache loss. Reconcile scratch at exit. |
-| Original Owner Request | Remove non-cache test output, preserve Ninja and ccache. |
-| Similar-Issue Sweep | Inspect RunOS temporary media, console fixtures, generated firmware tests and CTest outputs. |
-
-T601 remains open after [S2](../history/M5-T601-verification-throughput.md#s2-p8-acceptance).
+T601 remains open after [S3](../history/M5-T601-verification-throughput.md#s3-p7-acceptance).
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -46,6 +27,7 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
+| T601 S3 | [Test output hygiene](../history/M5-T601-verification-throughput.md#s3-p7-acceptance), Windows 2734 passed. |
 | T601 S2 | [Cached PC linking](../history/M5-T601-verification-throughput.md#s2-p8-acceptance) through 44275b82b. Ten-minute target open. |
 
 ### M5 Td S200 governance
