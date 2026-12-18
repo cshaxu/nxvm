@@ -5,8 +5,13 @@ express order only. Allocate numeric identifiers at admission. Each item
 depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
 for later work and the policy for a demonstrated prerequisite.
 
-By owner direction from T9 S4 P2 onward, RunOS uses only [Medium verification](../../rules/EXECUTION.md#verification-tiers)
-over its impact on Windows. Limit integration to RunOS. Retain real guest checks, failure records, preview publication and per-owner delivery. Do not invoke the repository-wide Large suite. At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
+Owner clarification at T9 S5 P2 defines RunOS Medium on Windows.
+Use full cached repository builds, full publication, all Apps' x86 and x64
+unit suites, attributed commits and push. Only integration is narrowed,
+to all RunOS cases. Keep real guest checks, failure records and preview
+delivery. This differs from the [shared tiers](../../rules/EXECUTION.md#verification-tiers).
+Build, unit and release breadth follow the full matrix. No Linux lane.
+At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
 once to the cumulative result, including performance.
 
 ## M0 diskless PC

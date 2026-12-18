@@ -363,3 +363,11 @@ and SP2 Overlay startup against the S4 marker. Stop at 90 s per DOS
 trial, 120 s to preparation and one diagnostic repeat per failed group.
 Keep release, diagnostics and the earlier black-screen incident distinct.
 RunOS Medium only, Windows. No Shared change.
+
+P2 correction. The subject of 8d13bf0d5 mistakenly repeated S4 P1.
+Its packet and changes admit S5 P1 after 4f529ae16. Keep history
+immutable. Owner clarification supersedes the earlier narrow reading
+of Medium. Follow the [RunOS scope](../states/QUEUE.md) for the whole
+delivery, including all cached Windows builds, all units and full
+release. Only integration is product-specific. S4 local tests are
+intermediate evidence. Separate receiver Ps, then App preview and audit.

@@ -4,15 +4,15 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation runos M1 T9 S5 P1 after S4 P3 4f529ae16. |
+| Identifier Mode | Continuation runos M1 T9 S5 P2 after 8d13bf0d5. |
 | Admission And Approval | Owner explicitly admits T9 and prioritizes performance. Prior approval covers non-frozen Shared under separate attribution. |
 | Objective | Remove avoidable redirected console latency and audit T9. |
 | Non-goals | No guest changes, new hardware, replacement drivers, parallel backend or relaxation of timing and input checks. |
 | Reference Baseline | [T8 S20 and S21](../history/M1-T8-sp2.md#s20-guest-restart), T9 S3 and S22 0.1.0013, S19 cc0036107c38 and SoftPC 05ced949. |
 | Candidate Proposal | [WHP execution and scheduling](../history/M1-T9-execution.md). |
-| Files And ABI Surface | RunOS machine session and capture, product banner and preview, mirrored tests and evidence. No shared ABI change. |
+| Files And ABI Surface | RunOS machine session and capture, product banner and preview, mirrored tests, full receiver releases by owner and evidence. No shared ABI change. |
 | Applicable Rules | RunOS reading set, shared architecture, coding, documentation, source policy and execution rules. |
-| Verification | Serial isolated WHP x64 Overlay trial, release control, RunOS Medium both links and only RunOS integration, preview and image hashes, frozen trees, governance and remote Git. |
+| Verification | Windows full cached builds, full publication, all unit suites both widths, all RunOS integration only, native and guest checks, pin, per-owner Git and remote. |
 | Expected Markers | RunOS Medium, SP2 Overlay boot and native controls, DOS control tails, pin, receiver hashes and seven gates. |
 | Asset Needs | Main owns build/t9s5, 24 GiB, 10 minutes per guest, 2 hours per build lane, stop after 5 minutes without activity. Independent private copies only. |
 | Reporting Requirements | Brief each S, report milestones and publish a manual preview at each exit. Seven gates at T closure. |
