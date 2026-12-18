@@ -4,20 +4,20 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T11 S3 accepted at P8. S4 pending. |
+| Identifier Mode | runos M1 T11 S4 P1 after 6dc353514. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
-| Objective | Prove a writable high-GPA display overlay, relocation, revocation and fallback. |
-| Non-goals | No external drivers, DMA, accelerated commands or takeover claim. |
-| Reference Baseline | S2 d3333cab7, 0.1.0016, SP2 S19, SoftPC 05ced949. |
+| Objective | Build an original optional SP2 x86 miniport and qualify real mode takeover on a disposable guest. |
+| Non-goals | No external driver source, host install, signing bypass, acceleration or disk controller change. |
+| Reference Baseline | S3 6dc353514, 0.1.0016, SP2 S19, SoftPC 05ced949. |
 | Candidate Proposal | [Linear display](../history/M1-T11-display.md). |
-| Files And ABI Surface | Shared x86-core-base memory route movement and tests, RunOS Board and tests, NXVM, MyRaidenII, MyNES and RunOS receivers per shared graph. No ABI change. |
+| Files And ABI Surface | RunOS guest source, matched tests, build and host display contract. No public Core ABI changes. |
 | Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | Windows full Shared matrix including independent components, x86/x64, NXVM six PCs, MyRaidenII, MyNES, RunOS, required links, all integrations and 19+1 releases. Frozen diff, Git by target and remote. |
-| Expected Markers | Direct stores, trapped control, relocation and revocation, pixels and VGA fallback, DOS and SP2. |
-| Asset Needs | Local build/t11s3, isolated Overlay clone, 12 GiB, two hours per lane, 120 s per boot, five minutes without progress. |
+| Verification | Private Windows RunOS impact, cached build, preview, all units, links, governance and integrations, real guest verification, frozen and Git checks. |
+| Expected Markers | Device binding, loaded miniport, 800x600 guest frame, reset and VGA fallback. |
+| Asset Needs | Local build/t11s4, isolated Overlay clone, 12 GiB, two hours per lane, 120 s per boot, five minutes without progress. |
 | Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |
 | Stop Conditions | Changed boot binding, unsupported capability advertised, lost IRQ, stale mapping or frozen drift. |
-| Exit Criteria | Exercise real BARs with WHP guest writes and check frames, reset and deployed preview. |
+| Exit Criteria | Prove the actual driver handoff and recovery or preserve the blocker without claiming support. |
 | Original Owner Request | Complete PCI, then high performance display, then bus master IDE and LBA48. |
 | Similar-Issue Sweep | Check boot VGA, palette, linear ownership, address width and driver binding. |
 

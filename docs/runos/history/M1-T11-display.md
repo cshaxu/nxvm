@@ -129,3 +129,13 @@ measured pairs after attempted warmup, S2 vs S3 wall median [range]
 [828.125–1312.5] vs 1171.875 [1109.375–1250] ms. Boot and reset dominate,
 incomplete original block precludes a speedup claim. Repeat end-to-end
 at T exit with driver and presentation. No Windows takeover yet.
+
+## S4 guest admission
+
+P1 permits an original optional guest-only miniport for the installed
+SP2 target with its own INF, cross-compiled using local MinGW headers
+and import library. P2 prove load and mode selection on a disposable
+private copy. Separate guest packaging, host fixes and acceptance
+when needed. Keep default VGA boot, do not install on host. No copying
+of Microsoft components to the repository. No machine-local config,
+media, credentials or guest state in Git.
