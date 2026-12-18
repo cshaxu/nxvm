@@ -294,3 +294,14 @@ A bounded due-deadline operation could avoid the second Machine
 observation in runos_settle. Require a measured gain over the existing
 Board projection, equal public links, single-edge delivery, pending
 IRQ and cancellation tests before extending that API.
+
+## S4 Requalification after Shared handoff
+
+Keep 303367481 as the T9 implementation boundary. Check the received
+a73dfd127 binary against S3 with the same DOS warmup and five alternating
+pairs and thresholds. Run a release SP2 lifecycle on the received build
+including keyboard, shutdown and immutable base, plus the existing
+clock and disk controls. Require identical checkpoints, no lost input,
+no stuck stop and no unexplained regression. A single SP2 run cannot
+rank versions. Preserve all earlier trial results. Review T9 by owner
+excluding the intervening [S22 import](../../nxvm/history/M5-T600-component-quality.md#s22-softpc-refresh).
