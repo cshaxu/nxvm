@@ -2687,12 +2687,20 @@ file(GENERATE
     CONTENT "${project_direct_compilation_matrix_contents}\n")
 
 if(CMAKE_GENERATOR MATCHES "Ninja")
+    set(matrix_dependencies ${PROJECT_STRICT_DIRECT_TARGETS})
+    if(REPOSITORY_QUALIFICATION_DIR)
+        # Complete the strict graph before freezing product hashes. The later
+        # command audit reads Ninja metadata and must never relink a receiver.
+        add_custom_target(build-strict-matrix DEPENDS ${matrix_dependencies})
+        add_dependencies(build-integration-tests build-strict-matrix)
+        set(matrix_dependencies)
+    endif()
     add_custom_target(verify-direct-compilation-matrix
         COMMAND "${CMAKE_COMMAND}"
             -DPROJECT_DIRECT_COMPILATION_MATRIX_FILE:FILEPATH=${CMAKE_BINARY_DIR}/direct-compilation-matrix.txt
             -DPROJECT_DIRECT_COMPILATION_NINJA:FILEPATH=${CMAKE_MAKE_PROGRAM}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_direct_compilation_matrix.cmake"
-        DEPENDS ${PROJECT_STRICT_DIRECT_TARGETS}
+        DEPENDS ${matrix_dependencies}
         COMMENT "Verifying direct strict-compilation matrix"
         VERBATIM)
     add_dependencies(verify-current-specialized-gates
