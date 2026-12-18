@@ -32,3 +32,28 @@ if(REPOSITORY_USE_CCACHE)
 else()
     set(CMAKE_C_COMPILER_LAUNCHER "" CACHE STRING "Compiler cache disabled" FORCE)
 endif()
+
+# WinLibs does not lock its LTRANS cache. Keep each linker in its own
+# directory within a single-writer Ninja tree. Unit links stay native.
+function(repository_cache_lto)
+    if(NOT REPOSITORY_USE_CCACHE OR NOT CMAKE_GENERATOR STREQUAL "Ninja" OR
+       NOT CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_C_COMPILER_VERSION VERSION_LESS 16)
+        return()
+    endif()
+    set(root "${CMAKE_BINARY_DIR}/ltrans")
+    set(version "${root}/${CMAKE_C_COMPILER_VERSION}")
+    list(REMOVE_DUPLICATES ARGN)
+    foreach(target IN LISTS ARGN)
+        get_target_property(kind ${target} TYPE)
+        if(NOT kind STREQUAL "EXECUTABLE")
+            continue()
+        endif()
+        set(cache "${version}/${target}")
+        if(IS_SYMLINK "${root}" OR IS_SYMLINK "${version}" OR IS_SYMLINK "${cache}")
+            message(FATAL_ERROR "LTO cache directories must not be links.")
+        endif()
+        file(MAKE_DIRECTORY "${cache}")
+        target_link_options(${target} PRIVATE "-flto-incremental=${cache}"
+            -flto-incremental-cache-size=32)
+    endforeach()
+endfunction()
