@@ -15,7 +15,7 @@
 and [copyright](https://metadata.ftp-master.debian.org/changelogs/main/s/seabios/seabios_1.16.3-2_copyright).
 LGPLv3 firmware with file-specific terms in the package notice. No source
 copied or modified. Local execution only. Keep both images out of Git.
-[Preparation](../../../app-runos/tools/firmware.cmake) pins these SHA-256 values.
+[Preparation](../../../tools/runos/firmware.cmake) pins these SHA-256 values.
 
 | Input | Digest |
 | --- | --- |
@@ -106,7 +106,7 @@ ticks at 10 MHz, first block warm. Integer 45139, 43533, 43182, 43785,
 
 1. Verify size and SHA-256 at the external boundary. No alternate firmware
    or software fallback. Published location and staging are in the
-   [App guide](../../../app-runos/README.md).
+   [App guide](../README.md).
 2. Product starts the Machine. Board composes VGA with AT. Firmware owns
    high reset ROM, low shadow and PIO discovery. Frame callback observes
    published snapshots. No backend-private or frozen edits.

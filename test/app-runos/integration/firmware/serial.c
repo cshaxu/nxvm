@@ -1,5 +1,5 @@
 #include "serial.h"
-#include "../../../src/board/profile_interface.h"
+#include "board/profile_interface.h"
 #include "lib/types/file_interface.h"
 #include "x86-nxvm/chips/uart16550/uart16550_interface.h"
 

@@ -21,7 +21,7 @@
 ## S1 — Lease and payload
 
 0.1.0006 x64 WHP preview SHA-256 ea291bd285a90608dd67dac7916d613d32a617ac7653b885dd41205bd1b06add.
-[Manual check](../../../app-runos/README.md). No guest attachment yet.
+[Manual check](../README.md). No guest attachment yet.
 App Large Release passed all 17 cases including both Machine links and
 unchanged diskless POST. Rechecked stripped PE and imports (bcrypt, kernel32,
 msvcrt and both WHP libraries), POST and lease. No Shared or frozen changes.
@@ -71,7 +71,7 @@ released the clone. All bytes, including original MBR and footer, matched.
 
 Preview 0.1.0006 x64 WHP SHA-256
 ea9abca6c04c0d2dbd2471f8bf233c8830aed7f117faccda8fb18064ce002223.
-Same imports. [Manual checks](../../../app-runos/README.md). The private
+Same imports. [Manual checks](../README.md). The private
 DOS 5.00 clone remains selectable without a command line.
 
 ### Interim review against b2221f203

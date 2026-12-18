@@ -607,7 +607,7 @@ Windows x64 WHP, AMD64 family 26 model 36 stepping 0, Balanced, one VP,
 no concurrent builds or tests. External sampling, no production probes.
 Local build/t8s21 has the harnesses, sample logs, frame sequences and
 metrics.csv files. See S20 for in-process restart and S19 for persistent
-writes. Use [manual steps](../../../app-runos/README.md#windows-2000-professional-sp2-oem-preview)
+writes. Use [manual steps](../README.md#windows-2000-professional-sp2-oem-preview)
 on private copies only.
 
 Trace-only link wraps successful sector calls and WHP returns on the

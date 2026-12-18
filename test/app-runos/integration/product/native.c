@@ -310,10 +310,22 @@ static DWORD graphics_test(HANDLE input, HANDLE process)
     if (linear) {
         if (error) return error;
         const ULONGLONG until = GetTickCount64() + 30000u;
+        BOOL exposed = FALSE;
         do {
             Sleep(20);
             if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
-            if (!guest_window || !painted_bands(guest_window)) continue;
+            if (!guest_window) continue;
+            if (!exposed) {
+                /* The private desktop can expose the initial console-sized
+                 * client before the 800x600 surface has replaced it. */
+                RECT area;
+                if (!GetClientRect(guest_window, &area)) return GetLastError();
+                if (area.right != 800 || area.bottom != 600) continue;
+                if (!RedrawWindow(guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW))
+                    return GetLastError();
+                exposed = TRUE;
+            }
+            if (!painted_bands(guest_window)) continue;
             if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
                 !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
                 return GetLastError();

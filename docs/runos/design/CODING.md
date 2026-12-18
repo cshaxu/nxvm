@@ -4,8 +4,7 @@ Use C11. The App selects hardware and connects public
 interfaces. The repository owns shared implementations and their tests.
 
 Use the [repository App roots](../../rules/DOCUMENT.md#authority-boundaries).
-The table gives destinations. During the [migration](../states/QUEUE.md#app-layout-migration)
-the existing app-runos tree remains the sole working copy.
+Keep build registration with the owning source and test trees.
 
 | Destination | Product responsibility |
 | --- | --- |

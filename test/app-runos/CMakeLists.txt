@@ -20,7 +20,7 @@ function(runos_check name target option expected marker)
 endfunction()
 
 add_test(NAME runos.governance
-    COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_LIST_DIR}/../tools/check.cmake")
+    COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/tools/runos/check.cmake")
 set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
 
 if(TARGET runos)
@@ -28,8 +28,8 @@ if(TARGET runos)
         add_test(NAME runos.runvid COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_SOURCE_DIR}/guest/package.cmake")
         set_tests_properties(runos.runvid PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     endif()
-    add_executable(runos-scanout-check machine/scanout.c ../src/machine/scanout.c)
-    target_include_directories(runos-scanout-check PRIVATE ../src)
+    add_executable(runos-scanout-check machine/scanout.c ../../src/app-runos/machine/scanout.c)
+    target_include_directories(runos-scanout-check PRIVATE ../../src/app-runos)
     target_link_libraries(runos-scanout-check PRIVATE emulator-machine x86-core-base)
     target_compile_options(runos-scanout-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
@@ -37,7 +37,7 @@ if(TARGET runos)
     set_tests_properties(runos.scanout PROPERTIES LABELS "runos;unit" TIMEOUT 60)
 
     add_executable(runos-resources-check board/resources.c)
-    target_include_directories(runos-resources-check PRIVATE ../src)
+    target_include_directories(runos-resources-check PRIVATE ../../src/app-runos)
     target_link_libraries(runos-resources-check PRIVATE x86-nxvm-board-at)
     target_compile_options(runos-resources-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
@@ -49,8 +49,8 @@ if(TARGET runos)
 
     function(runos_integration name)
         set(target runos-${name}-check)
-        add_executable(${target} integration/machine/${name}.c ../src/machine/probe.c ${ARGN})
-        target_include_directories(${target} PRIVATE ../src)
+        add_executable(${target} integration/machine/${name}.c ../../src/app-runos/machine/probe.c ${ARGN})
+        target_include_directories(${target} PRIVATE ../../src/app-runos)
         x86_core_select_machine(${target} x86-core-whp)
         target_link_libraries(${target} PRIVATE x86-core-machine-api base)
         target_compile_options(${target} PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
@@ -62,7 +62,7 @@ if(TARGET runos)
         endif()
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
-    runos_integration(control ../src/board/ide.c ../src/board/transfer.c ../src/board/pci.c ../src/board/bar.c ../src/machine/driver.c ../src/machine/heartbeat.c)
+    runos_integration(control ../../src/app-runos/board/ide.c ../../src/app-runos/board/transfer.c ../../src/app-runos/board/pci.c ../../src/app-runos/board/bar.c ../../src/app-runos/machine/driver.c ../../src/app-runos/machine/heartbeat.c)
     target_link_libraries(runos-control-check PRIVATE emulator-machine x86-nxvm-board-base)
     target_link_libraries(runos-service-check PRIVATE x86-nxvm-board-base)
 
@@ -75,8 +75,8 @@ if(TARGET runos)
         COMMAND "${CMAKE_COMMAND}" "-DROM=bar.bin" "-DPAYLOAD=${bar_payload}"
             -P "${probe_dir}/pack.cmake"
         DEPENDS "${bar_source}" "${probe_dir}/pack.cmake" VERBATIM)
-    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../src/board/pci.c ../src/board/transfer.c ../src/board/display.c
-        ../src/board/bar.c "${bar_payload}")
+    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../../src/app-runos/board/pci.c ../../src/app-runos/board/transfer.c ../../src/app-runos/board/display.c
+        ../../src/app-runos/board/bar.c "${bar_payload}")
     add_test(NAME runos.bar COMMAND runos-service-check bar)
     set_tests_properties(runos.bar PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
     if(MINGW)
@@ -90,9 +90,9 @@ if(TARGET runos)
         COMMAND "${CMAKE_COMMAND}" "-DROM=memory.rom" "-DHEADER=${header}" -P "${probe_dir}/pack.cmake"
         DEPENDS "${probe_dir}/memory.asm" "${probe_dir}/pack.cmake" VERBATIM)
     add_executable(runos-memory-check integration/firmware/check.c integration/firmware/serial.c
-        ../src/board/pc.c ../src/board/ata.c ../src/board/video.c "${header}" $<TARGET_OBJECTS:runos-firmware>)
-    set_target_properties(runos-memory-check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/..")
-    target_include_directories(runos-memory-check PRIVATE ../src "${CMAKE_CURRENT_BINARY_DIR}")
+        ../../src/app-runos/board/pc.c ../../src/app-runos/board/ata.c ../../src/app-runos/board/video.c "${header}" $<TARGET_OBJECTS:runos-firmware>)
+    set_target_properties(runos-memory-check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/src/app-runos")
+    target_include_directories(runos-memory-check PRIVATE ../../src/app-runos "${CMAKE_CURRENT_BINARY_DIR}")
     target_compile_options(runos-memory-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
     x86_core_select_machine(runos-memory-check x86-core-whp)
@@ -101,9 +101,9 @@ if(TARGET runos)
     add_test(NAME runos.memory COMMAND runos-memory-check)
     set_tests_properties(runos.memory PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
-    add_executable(runos-monitor-check integration/product/monitor.c ../src/board/boot.c
+    add_executable(runos-monitor-check integration/product/monitor.c ../../src/app-runos/board/boot.c
         $<TARGET_OBJECTS:runos-object>)
-    target_include_directories(runos-monitor-check PRIVATE ../src)
+    target_include_directories(runos-monitor-check PRIVATE ../../src/app-runos)
     target_compile_options(runos-monitor-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-monitor-check x86-core-whp)
     target_link_libraries(runos-monitor-check PRIVATE storage x86-core-machine-api emulator-product x86-ibmpc-product-keyboard
@@ -145,8 +145,8 @@ if(TARGET runos)
         target_link_options(runos-mount-check PRIVATE -municode)
     endif()
 
-    add_executable(runos-vhd-check storage/vhd.c ../src/storage/vhd.c)
-    target_include_directories(runos-vhd-check PRIVATE ../src)
+    add_executable(runos-vhd-check storage/vhd.c ../../src/app-runos/storage/vhd.c)
+    target_include_directories(runos-vhd-check PRIVATE ../../src/app-runos)
     target_link_libraries(runos-vhd-check PRIVATE storage)
     target_compile_options(runos-vhd-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
@@ -171,8 +171,8 @@ if(TARGET runos)
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:runos-monitor-check>" monitor)
     set_tests_properties(runos.console PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
-    add_executable(runos-probe-check integration/product/probe.c ../src/machine/probe.c)
-    target_include_directories(runos-probe-check PRIVATE ../src)
+    add_executable(runos-probe-check integration/product/probe.c ../../src/app-runos/machine/probe.c)
+    target_include_directories(runos-probe-check PRIVATE ../../src/app-runos)
     target_compile_options(runos-probe-check PRIVATE "$<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-probe-check x86-core-whp)
     target_link_libraries(runos-probe-check PRIVATE x86-core-machine-api)
@@ -189,8 +189,8 @@ if(TARGET runos)
         target_link_options(runos-vhd-check PRIVATE
             LINKER:--wrap=fwrite LINKER:--wrap=fflush LINKER:--wrap=fclose)
         add_executable(runos-cleanup-check integration/machine/cleanup.c
-            integration/product/probe.c ../src/machine/probe.c)
-        target_include_directories(runos-cleanup-check PRIVATE ../src)
+            integration/product/probe.c ../../src/app-runos/machine/probe.c)
+        target_include_directories(runos-cleanup-check PRIVATE ../../src/app-runos)
         x86_core_select_machine(runos-cleanup-check x86-core-whp)
         target_link_libraries(runos-cleanup-check PRIVATE x86-core-machine-api)
         target_compile_options(runos-cleanup-check PRIVATE -Wall -Wextra -Wpedantic -Werror)

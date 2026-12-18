@@ -1,4 +1,4 @@
-include("${CMAKE_CURRENT_LIST_DIR}/../../tools/runvid.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../../tools/runos/runvid.cmake")
 find_program(DUMP objdump REQUIRED)
 execute_process(COMMAND "${DUMP}" -p "${out}/runvid.sys"
     OUTPUT_VARIABLE headers COMMAND_ERROR_IS_FATAL ANY)

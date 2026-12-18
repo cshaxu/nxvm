@@ -4,7 +4,7 @@ find_program(CC32 i686-w64-mingw32-gcc REQUIRED)
 execute_process(COMMAND "${CC32}" -print-file-name=libvideoprt.a
     OUTPUT_VARIABLE port OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 get_filename_component(lib "${port}" DIRECTORY)
-set(src "${CMAKE_CURRENT_LIST_DIR}/../src/guest")
+set(src "${CMAKE_CURRENT_LIST_DIR}/../../src/app-runos/guest")
 set(out "${CMAKE_CURRENT_BINARY_DIR}/runvid")
 file(MAKE_DIRECTORY "${out}")
 execute_process(COMMAND "${CC32}" -isystem "${lib}/../include/ddk"
