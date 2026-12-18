@@ -92,7 +92,18 @@ if(TARGET runos)
     find_program(runos_node node REQUIRED)
     # Manual offline qualification requires owner media and Windows attach rights.
     add_executable(runos-native-check EXCLUDE_FROM_ALL integration/product/native.c)
-    target_link_libraries(runos-native-check PRIVATE types user32 gdi32)
+    target_link_libraries(runos-native-check PRIVATE types user32 gdi32 bcrypt)
+    if(REPOSITORY_QUALIFICATION_DIR)
+        foreach(kind IN ITEMS dos graphics qualify native sp2)
+            add_test(NAME runos.guest-${kind}
+                COMMAND "${runos_node}" "${CMAKE_CURRENT_SOURCE_DIR}/integration/product/windows.cjs"
+                    "${kind}" "$<TARGET_FILE:runos>" "$<TARGET_FILE:runos-native-check>"
+                    "${REPOSITORY_QUALIFICATION_DIR}/runos-${kind}")
+            set_tests_properties(runos.guest-${kind} PROPERTIES
+                LABELS "runos;integration;desktop" WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+                TIMEOUT 190 RUN_SERIAL TRUE)
+        endforeach()
+    endif()
     target_compile_options(runos-native-check PRIVATE $<TARGET_PROPERTY:runos-object,COMPILE_OPTIONS>)
     if(MINGW)
         target_link_options(runos-native-check PRIVATE -municode)

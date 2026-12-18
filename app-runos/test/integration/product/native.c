@@ -1,6 +1,7 @@
 #include "lib/types/file_interface.h"
 #include "lib/types/types_interface.h"
 #include <windows.h>
+#include <bcrypt.h>
 #include <wchar.h>
 
 /* Exercise the deployed preview in its own console with a disposable DOS 5 disk. */
@@ -354,12 +355,82 @@ static DWORD text_test(HANDLE input, HANDLE process)
     return error;
 }
 
+static BOOL sp2;
+
+/* T8 S21 checkpoint, excluding only the variable eight scanlines. */
+static BOOL prepared(HDC dc)
+{
+    static const BYTE reference[] = {
+        0x67,0x52,0x81,0x06,0xb2,0x76,0xab,0x62,0xc3,0x94,0x9d,0x73,0x11,0x75,0x87,0x3a,
+        0xc7,0x3b,0x56,0x41,0x9c,0xc4,0xc8,0xbf,0x70,0xad,0x5a,0x89,0x26,0x5b,0x4a,0x96
+    };
+    DWORD size[] = {640, 480};
+    BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = 640,
+        .biHeight = -480, .biPlanes = 1, .biBitCount = 32}};
+    void *pixels = NULL;
+    HBITMAP image = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, NULL, 0);
+    HDC copy = CreateCompatibleDC(dc);
+    BOOL matched = FALSE;
+    if (image && copy) {
+        HGDIOBJ old = SelectObject(copy, image);
+        BCRYPT_ALG_HANDLE algorithm = NULL;
+        BCRYPT_HASH_HANDLE hash = NULL;
+        BYTE digest[32];
+        if (BitBlt(copy, 0, 0, 640, 480, dc, 0, 0, SRCCOPY) && GdiFlush() &&
+            !BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0) &&
+            !BCryptCreateHash(algorithm, &hash, NULL, 0, NULL, 0, 0) &&
+            !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
+            !BCryptHashData(hash, pixels, 205 * 640 * 4, 0) &&
+            !BCryptHashData(hash, (BYTE *)pixels + 213 * 640 * 4, (480 - 213) * 640 * 4, 0) &&
+            !BCryptFinishHash(hash, digest, sizeof(digest), 0))
+            matched = !memcmp(digest, reference, sizeof(reference));
+        if (hash) BCryptDestroyHash(hash);
+        if (algorithm) BCryptCloseAlgorithmProvider(algorithm, 0);
+        SelectObject(copy, old);
+    }
+    if (copy) DeleteDC(copy);
+    if (image) DeleteObject(image);
+    return matched;
+}
+
+static DWORD boot_sp2(HANDLE input, HANDLE process)
+{
+    const char *menu[] = {"Microsoft Windows 2000 Professional", NULL};
+    DWORD error = expect(process, menu);
+    if (error) return error;
+    error = tap(input, 'F', 0x21, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
+    if (error) return error;
+    ULONGLONG deadline = GetTickCount64() + 120000;
+    while (GetTickCount64() < deadline && WaitForSingleObject(process, 200) == WAIT_TIMEOUT) {
+        if (!guest_window) {
+            EnumWindows(find_guest, GetProcessId(process));
+            if (guest_window && (!PostMessageW(guest_window, WM_KEYDOWN, VK_RETURN, 0x1c0001) ||
+                !PostMessageW(guest_window, WM_KEYUP, VK_RETURN, 0xc01c0001u))) return ERROR_WRITE_FAULT;
+            continue;
+        }
+        HDC dc = GetDC(guest_window);
+        if (!dc) return ERROR_INVALID_HANDLE;
+        BOOL matched = prepared(dc);
+        ReleaseDC(guest_window, dc);
+        if (matched) return ERROR_SUCCESS;
+        Sleep(800);
+    }
+    return ERROR_TIMEOUT;
+}
+
 static DWORD interact(HANDLE input, HANDLE process)
 {
     const char *prompts[][2] = {{"Enter new date", NULL}, {"Enter new time", NULL}};
     const char *ready[] = {"C>", NULL};
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
     const char *paused[] = {"Machine paused.", NULL};
+    if (sp2) {
+        DWORD error = boot_sp2(input, process);
+        if (!error) error = tap(input, 'P', 0x19, 0, chord);
+        if (!error) error = expect(process, paused);
+        if (!error) error = tap(input, 'Q', 0x10, L'q', 0);
+        return error ? error : tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    }
     for (int i = 0; i < 2; ++i) {
         DWORD error = expect(process, prompts[i]);
         if (error) return error;
@@ -399,7 +470,8 @@ static DWORD console_test(const PROCESS_INFORMATION *child)
 int wmain(int argc, WCHAR **argv)
 {
     graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
-    if (argc != 2 && !graphics) return 2;
+    sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
+    if (argc != 2 && !graphics && !sp2) return 2;
     STARTUPINFOW startup = {.cb = sizeof(startup), .dwFlags = STARTF_USESHOWWINDOW,
         .wShowWindow = SW_SHOWNOACTIVATE};
     /* Keep real keyboard focus outside the disposable VM. */
@@ -438,7 +510,8 @@ int wmain(int argc, WCHAR **argv)
         lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
         return 1;
     }
-    if (graphics) lib_c_printf("Native graphics verified\n");
+    if (sp2) lib_c_printf("SP2 preparation raster verified\n");
+    else if (graphics) lib_c_printf("Native graphics verified\n");
     else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);
     return 0;
 }
