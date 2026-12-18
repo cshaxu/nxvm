@@ -3,7 +3,12 @@
 set(X86_NXVM_TEST_REPOSITORY_ROOT "${PROJECT_SOURCE_DIR}")
 set(X86_NXVM_TEST_ROOT "${PROJECT_SOURCE_DIR}/test/x86-nxvm")
 set(X86_NXVM_X86_TEST_TARGETS)
-find_program(PROJECT_NODE_EXECUTABLE NAMES node REQUIRED)
+if(REPOSITORY_PRODUCTS_ONLY)
+    # Node is only invoked by unselected timing test targets.
+    set(PROJECT_NODE_EXECUTABLE node)
+else()
+    find_program(PROJECT_NODE_EXECUTABLE NAMES node REQUIRED)
+endif()
 if(NOT TARGET cpu-timing-manifest-catalog)
     set(X86_NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG
         "${CMAKE_BINARY_DIR}/generated/cpu_timing_manifest_metadata_catalog.inc")

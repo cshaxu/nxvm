@@ -8,7 +8,9 @@ endif()
 
 include("${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/build.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/NxvmTimingTests.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/NxvmRepositoryTests.cmake")
+if(NOT REPOSITORY_PRODUCTS_ONLY)
+    include("${CMAKE_CURRENT_LIST_DIR}/NxvmRepositoryTests.cmake")
+endif()
 
 add_executable(nxvm-firmware-build EXCLUDE_FROM_ALL
     src/app-nxvm/firmware/build.c)
@@ -1802,9 +1804,25 @@ function(project_add_console_integration_test target)
     set(project_console_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/integration.${target}")
     get_filename_component(project_console_runtime_directory
         "${PROJECT_CURRENT_VM_RUNTIME_PATH}" DIRECTORY)
+    set(runtime "${PROJECT_CURRENT_VM_RUNTIME_PATH}")
+    if(REPOSITORY_TEST_CANDIDATES)
+        if(NOT REPOSITORY_TEST_CANDIDATES MATCHES "^run-[a-z0-9-]+$")
+            message(FATAL_ERROR "Expected an isolated run name")
+        endif()
+        # Keep the same depth as assets/<app> for relative external media.
+        set(project_console_runtime_directory "${CMAKE_SOURCE_DIR}/build/${REPOSITORY_TEST_CANDIDATES}-${NXVM_PRODUCT_ARTIFACT_NAME}")
+        get_filename_component(filename "${runtime}" NAME)
+        set(runtime "${project_console_runtime_directory}/${filename}")
+        add_custom_target(stage-${target}
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "${project_console_runtime_directory}"
+            COMMAND "${CMAKE_COMMAND}" -E copy "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>" "${runtime}"
+            COMMAND "${CMAKE_COMMAND}" -E copy "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}/${NXVM_PRODUCT_INI_NAME}"
+                "${project_console_runtime_directory}"
+            DEPENDS ${PROJECT_CURRENT_VM_ARTIFACT_TARGET} VERBATIM)
+        add_dependencies(${target} stage-${target})
+    endif()
     file(MAKE_DIRECTORY "${project_console_workspace}")
-    project_add_test(${target} integration "${project_console_runtime_directory}"
-        "${PROJECT_CURRENT_VM_RUNTIME_PATH}")
+    project_add_test(${target} integration "${project_console_runtime_directory}" "${runtime}")
     set_tests_properties("integration.${target}" PROPERTIES
         SKIP_RETURN_CODE 77
         WORKING_DIRECTORY "${project_console_workspace}")
@@ -2355,6 +2373,10 @@ set(PROJECT_CURRENT_SPECIALIZED_VERIFIER_CANDIDATES
     verify-core-display-authority
     verify-core-dma-rtc-authority
     verify-core-controller-authority)
+if(REPOSITORY_TEST_CANDIDATES)
+    # Independent test runs validate the complete staged matrix separately.
+    list(REMOVE_ITEM PROJECT_CURRENT_SPECIALIZED_VERIFIER_CANDIDATES verify-product-artifact-roots)
+endif()
 set(PROJECT_CURRENT_SPECIALIZED_VERIFIER_TARGETS)
 foreach(target IN LISTS PROJECT_CURRENT_SPECIALIZED_VERIFIER_CANDIDATES)
     if(TARGET ${target})

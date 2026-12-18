@@ -139,7 +139,7 @@ static lib_bool boot_monitor_prompt(HANDLE output)
     DWORD count;
 
     if (!GetConsoleScreenBufferInfo(output, &info) ||
-        info.dwCursorPosition.X <= 0 || info.dwCursorPosition.X >= sizeof(line))
+        info.dwCursorPosition.X <= 0 || (lib_size)info.dwCursorPosition.X >= sizeof(line))
         return LIB_FALSE;
     origin.Y = info.dwCursorPosition.Y;
     if (!ReadConsoleOutputCharacterA(output, line, info.dwCursorPosition.X,
@@ -203,8 +203,78 @@ static lib_bool boot_wait_paused(HANDLE input, HANDLE *output, FILE *log)
     return LIB_FALSE;
 }
 
+static lib_bool expect_console(test_console_child *child, const char *needle, DWORD limit, FILE *log)
+{
+    char text[8192] = {0};
+    DWORD start = GetTickCount();
+    do {
+        boot_refresh_output(&child->output);
+        if (boot_read_console(child->output, text, sizeof(text)) &&
+            (needle ? strstr(text, needle) != LIB_NULL : boot_monitor_prompt(child->output))) {
+            fprintf(log, "%s\n", text);
+            return LIB_TRUE;
+        }
+        Sleep(20);
+    } while (GetTickCount() - start < limit);
+    fprintf(log, "Timeout waiting for %s\n%s\n", needle ? needle : "prompt", text);
+    return LIB_FALSE;
+}
+
+static lib_bool qualify_guest(test_console_child *child, const char *mode, const char *image, FILE *log)
+{
+    boot_window window = {child->process.dwProcessId, LIB_NULL};
+    if (!expect_console(child, LIB_NULL, 8000u, log) ||
+        !boot_send_text(child->input, "speed standard\r", 0u) ||
+        !expect_console(child, "Speed: standard", 4000u, log) ||
+        !boot_send_text(child->input, "info\r", 0u) ||
+        !expect_console(child, "Running: No", 4000u, log) ||
+        !boot_send_text(child->input, "start\r", 0u)) return LIB_FALSE;
+    if (!lib_text_compare(mode, "window")) {
+        for (int i = 0; i < 200 && !window.window; ++i) {
+            EnumWindows(boot_find_window, (LPARAM)&window);
+            Sleep(30);
+        }
+        if (!window.window) return LIB_FALSE;
+        Sleep(6500);
+        if (!boot_capture_window(window.window, image, LIB_TRUE)) return LIB_FALSE;
+    } else if (!lib_text_compare(mode, "setup")) {
+        if (!expect_console(child, "To continue Setup, press ENTER.", 155000u, log)) return LIB_FALSE;
+        Sleep(750);
+        if (!boot_send_text(child->input, "\r", 0u) ||
+            !expect_console(child, "Setup has determined", 15000u, log)) return LIB_FALSE;
+    } else {
+        if (!expect_console(child, "A:\\>", 30000u, log)) return LIB_FALSE;
+        Sleep(1100);
+        if (!boot_send_text(child->input, "x", 0u) ||
+            !expect_console(child, "A:\\>x", 4000u, log)) return LIB_FALSE;
+    }
+    return boot_request_pause(child->input, window.window) &&
+        boot_wait_paused(child->input, &child->output, log) &&
+        boot_send_text(child->input, "exit\r", 0u);
+}
+
+static int qualification(char **argv)
+{
+    test_console_child child;
+    DWORD status = 1;
+    FILE *log = fopen(argv[4], "wb");
+    if (!log) return 2;
+    if (test_console_open(&child, argv[1], argv[2])) {
+        if (qualify_guest(&child, argv[3], argv[5], log) &&
+            WaitForSingleObject(child.process.hProcess, 7000u) == WAIT_OBJECT_0)
+            GetExitCodeProcess(child.process.hProcess, &status);
+        if (!test_console_close(&child)) status = 1;
+    }
+    fprintf(log, "exit=%lu\n", status);
+    fclose(log);
+    return status ? 1 : 0;
+}
+
 lib_i32 main(lib_i32 argc, char **argv)
 {
+    if (argc == 6 && (!lib_text_compare(argv[3], "setup") ||
+        !lib_text_compare(argv[3], "window") || !lib_text_compare(argv[3], "dos")))
+        return qualification(argv);
     test_console_child child;
     char text[8192] = {0};
     char previous[8192] = {0};
