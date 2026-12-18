@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S3 P1 after 86270af73. |
+| Identifier Mode | runos M1 T12 S3 accepted at P3. S4 pending. |
 | Admission And Approval | Owner authorized Shared outside the eight and IDE DMA. Only actual consumers, Windows only. |
 | Objective | Connect BAR4, PCI bus master and deferred ATA service to the private RunOS machine. |
 | Non-goals | No new controller identity, no LBA48 or guest driver assumptions. |

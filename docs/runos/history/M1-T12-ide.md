@@ -100,3 +100,30 @@ stopped service and a checked real guest. P3 record original guest
 binding and any driver limitations. Preserve SP2 and DOS, no fake PCI
 identity. Only a real start and completed data operation proves DMA.
 S4 retains throughput, persistence, tails and guest driver qualification.
+
+### S3 P2 b04d9799b and P3 acceptance
+
+Enabled the existing PCI function and primary task file. PI 80h,
+BAR4 at C000h on SP2, compatibility IRQ14, command 01h after BIOS
+and 05h in Windows. A 128 KiB executor scratch area serves a complete
+ATA28 command. No pending pointers after return. Status W1C and ATA
+interrupt acknowledgement are independent. CAP reports successful
+bus bytes and failed commands, not durable media throughput.
+
+Real DOS program on an isolated prepared image performed WRITE DMA
+then READ DMA, compared every word, rejected wrong direction, cleared
+error/interrupt and left Start armed across CF9 and host resets.
+Initial run-8dc54c3d-9b1a-4e0c-94f9-e8bf8fedc4d3 failed runos.lease
+in translated.asm because it required the old PCI class dword. A probe
+expecting command 05h at BIOS also failed. Preserved exact 01h and
+changed only PI. Full run-ad3bd6de-8d4b-4f49-94a6-3c03fa5539dc from
+86270af73 selected only RunOS, passed 1 governance, 6 unit/link and
+20 integrations in 142.639 s. Frozen eight unchanged. 0.1.0017
+8d9333228d6b6b12a842e099e8d0b140e6d7e07cc1f5371a70fd6053eb4a9c8d
+in build/t12s3/preview, SP2 login final-boot frame 14.
+
+S4 blocker retained. SP2 inspect frames 88/99/108 showed Standard Dual
+Channel PCI IDE Controller, healthy primary channel, DMA if available,
+current PIO Mode. Probe bcap with BM status 20h also transferred zero
+DMA bytes. Final preview confirms zero reads, writes and faults at login.
+No Windows DMA or throughput claim.
