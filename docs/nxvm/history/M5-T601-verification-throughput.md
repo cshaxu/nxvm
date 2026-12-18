@@ -599,3 +599,60 @@ Coordinator retires t601s2 and t601s3 scripts at delivery. RunOS owns
 t8s19/trial.vhd (2111865344 bytes) until the owner's replacement login
 test passes. Direct substitution into the old raster test timed out at
 123437 ms. Its temporary guest directory (843754 bytes) was removed.
+
+## S4 acceptance
+
+Owner admission 4b342e111 through 91f1faa84. Compared the thin entry,
+single discovery, exact CTest/JUnit and separate stamped delivery in
+SoftPC 53b0781e. No imports. P4 Shared and P5 NXVM partitioned builds,
+tests and PC support. P6–P9 deployed 19 Windows variants plus RunOS.
+No guest, ABI, media, deadline, frozen tree or Linux change.
+
+Accepted base 32455a03e. Windows four-job build run-d75e26ee-7e0e-48f4-9eb8-a729289537f6
+353.749 s, publication run-3cc3fcf1-3aef-436f-a7f4-ce3e4c50cc48
+18.809 s, test run-327968f1-794a-4a4d-aa0b-037085c2a50b
+1680.408 s. Total 2052.966 s before Git. All 2516 units, 186
+integrations and 34 checks passed plus both specialized gates and
+Model 40 self-tests. Exact identity diff against run-4419c608-c1b2-4d68-8dbe-3c802c85fe6e
+retained 2734 and added repository.application on both widths.
+
+Seconds below. Build is a separate cached candidate measurement with
+test support, not a share of formal build time. Other columns sum test
+durations from this formal run. Overlap prevents addition as wall time.
+Shared rows split aggregate and independent units. Integrations include
+both. XT, AT and Model 40 add profile boot coverage.
+
+| Owner | Build | Aggregate units | Independent units | Integration |
+| --- | ---: | ---: | ---: | ---: |
+| lib | — | 114.83 | 107.04 | 30.91 |
+| emulator | — | 23.72 | 25.31 | — |
+| x86-debug | — | 25.36 | 20.16 | — |
+| x86-ibmpc | — | 8.15 | 7.07 | — |
+| x86-core-base | — | 2.46 | 1.40 | — |
+| x86-core-soft | — | 337.55 | 209.81 | — |
+| x86-core-whp | — | 0.68 | 0.37 | 16.30 |
+| x86-nxvm | — | 144.09 | 62.27 | 0.11 |
+| Repository | — | 2.62 | — | — |
+| NXVM | 24.30 | 16.88 | — | 153.78 |
+| My5160 | 24.95 | 0.32 | — | 49.70 |
+| My5170 | 33.49 | 0.95 | — | 47.54 |
+| MyDeskPro386 | 47.29 | 4.80 | — | 125.65 |
+| MyPC110 | 22.99 | 1.74 | — | 311.09 |
+| MyOB300 | 24.44 | 0.30 | — | 108.83 |
+| MyNES | 17.56 | 65.85 | — | 227.47 |
+| MyRaidenII | 81.05 | 12.40 | — | 7.33 |
+| RunOS | 15.45 | 2.02 | — | 66.49 |
+
+Public run-75747bdf-4c0e-43bc-a2e8-03eb08fe62a7 took 619.943 s
+including 47.233 s build. No App targets. 2228 units and 31 checks.
+RunOS run-8a390b2b-11ec-4c89-a52e-39311ef5f1cc took 121.587 s
+incremental. Stack My5160 run-c5396fac-e952-43d2-9a82-8c538a64fe7f
+took 682.896 s. Moved long CPU packages first after 68 s queue delay.
+Retained failed common guest requirement and PC110 missing fixture
+diagnostics. Corrected scope and shared PC session linkage.
+All nine candidate inventories checked. No serial nine-stack timing
+or repeatable target pass. Do not credit same names across distinct
+links. Next address outward-only qualification and composition stamp
+ownership with the upstream maintainer. Removed spent generated test
+media and copies after exit. Retained logs, screenshots and receipts
+for T601 review with the NXVM owner. Unrelated RunOS drafts excluded.

@@ -1,30 +1,8 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T601 S4 after S3. |
-| Admission And Approval | Owner requires structural separation for every App using applicable SoftPC conventions. Read-only design reference 53b0781e. No import. |
-| Objective | Separate public and App build/test ownership end to end in one Windows graph change. |
-| Non-goals | Diagnostic runs never publish. No dropped cases, product behavior or media changes. |
-| Reference Baseline | 32455a03e, S3 and RunOS T12 S6 Windows graphs. |
-| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md). P1 admission, P2 isolation, P3 coordinated delivery plan. Shared graph and tools, product-owned wiring, separate receivers and evidence. S5 scheduling and S6 continuation remain separate. |
-| Files And ABI Surface | Shared CMake and Windows entries, NXVM PC support and tests. NXVM, MyNES, MyRaidenII and runos receivers only through delivery. NXVM records. No ABI. |
-| Applicable Rules | Guide reading set, execution, ownership, hygiene and seven gates. |
-| Verification | Windows cached builds, exact CTest plans and outcomes, partition tests, compare with full inventory. Check P57 and remote. |
-| Expected Markers | Public 60 s, each App inclusive 120 s, nine separate 1080 s, combined 600 s and four lanes 180 to 240 s. Report misses. |
-| Asset Needs | Coordinator build/t601s4 and run evidence, 12 GiB of 298 GB free. Two hours per suite, existing case limits, 30 min stall, no automatic retry. Clean spent fixtures after exit. |
-| Reporting Requirements | Report timings, missing coverage and bottlenecks. |
-| Stop Conditions | Coverage mismatch, unsafe fixture sharing, changed deployed files or stale outputs. |
-| Exit Criteria | Public graph, per-App build and test composition and complete matrix parity. Use one final Large on integrated inputs. |
-| Original Owner Request | Build and test shared components once and layer each App over that baseline. |
-| Similar-Issue Sweep | Review width, backend, legacy profiles, links, private desktops and common cases. |
-
-
 ## Status
 
-T601 remains open after [S3](../history/M5-T601-verification-throughput.md#s3-p7-acceptance).
+T601 remains open after [S4](../history/M5-T601-verification-throughput.md#s4-acceptance).
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -49,6 +27,7 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
+| T601 S4 | [Public and nine App layers](../history/M5-T601-verification-throughput.md#s4-acceptance), Windows 2736 passed. |
 | T601 S3 | [Test output hygiene](../history/M5-T601-verification-throughput.md#s3-p7-acceptance), Windows 2734 passed. |
 | T601 S2 | [Cached PC linking](../history/M5-T601-verification-throughput.md#s2-p8-acceptance) through 44275b82b. Ten-minute target open. |
 
