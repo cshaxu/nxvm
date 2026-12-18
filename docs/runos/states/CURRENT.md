@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T11 S2 P1 after 1b3366f9a. |
+| Identifier Mode | runos M1 T11 S2 accepted at P3. S3 pending. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Expose a private display function, prove guest-selected scanout and VGA recovery. |
 | Non-goals | No external drivers, DMA, accelerated commands or takeover claim. |

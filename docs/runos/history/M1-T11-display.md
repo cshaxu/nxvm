@@ -47,3 +47,25 @@ reviews deployment. S3 now owns the guest miniport and actual takeover,
 S4 direct mapping proof, S5 dirty frame and acceptance. Keep all original
 gates. Preserve routed VGA until an explicit mode request. No new Core
 interfaces. The display is a distinct function on bus zero.
+
+### S2 accepted
+
+68b7005b5 after 69a2f3316. Private 5255:0004, class 0380, slot 3.
+Initial native timeout revealed SeaBIOS actually chose FE400000 and
+FEBFF000 beyond the previous limit. Extended PCI memory to FEBFFFFF
+below IOAPIC. Unreal-mode diagnostic stopped with status 3, reason 7.
+Use flat protected data for this 32-bit test. CAD did not wake CLI/HLT,
+so the test waits for the physical space scancode after the host verifies
+three bands, restores mode zero and issues CF9. Kept 30 s timeout.
+No claim of unreal-mode support or NT driver takeover. VGA fallback,
+first and last pixels, X-byte mask and reset checked. Control dwords at
+0 and 4 return 31534F52 and mode. Mode 1 is 800x600 XRGB, stride 3200.
+Still routed with full frame publication.
+
+RunOS build run-c56d0d07-1a94-473a-b091-44d303f23d09, publish
+run-0fc50ad5-dfe5-4f82-be43-c37cfe897b4e, full test run-bb48e9de-ec73-4c86-8076-54433060445a.
+Governance 1/1, units including link checks 4/4, integration 20/20.
+Frozen diff empty, reviewed tree and actual remote verified. WHP x64
+0.1.0016 SHA-256 cd71e629d5e94afa325a8ec39d2bd5d7e9016893b88648a1a6b986778b1394a3.
+Deployed RGB window and CF9 verified, SP2 preparation on Overlay in
+44.180 s wall, 39.484 s CPU. Local captures in build/t11s2.
