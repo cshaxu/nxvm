@@ -169,3 +169,12 @@ in preview with local Overlay. Final-boot frame 14 matched the 800x600
 login outside the input band and was inspected. 25.045 s from first
 sample is a functional observation only. S5 retains dirty update and
 paired measurements.
+
+## S5 admission
+
+P1 plan, P2 compare private scanout changes and exercise returning to
+VGA. Preserve frame ownership, no retained host slot and no bypass of
+the Emulator frame exchange. P3 audit and close only after private
+delivery, real preview and paired repeatable timing. Distinguish local
+copy work from backend exits and whole guest throughput. Retain
+unfavorable samples and avoid introducing damage APIs without a consumer.
