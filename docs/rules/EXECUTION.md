@@ -596,12 +596,11 @@ missing platform capabilities or incompatible guest semantics explicitly.
 An engineering preview must be identified as such and does not satisfy
 release acceptance.
 
-Every Shared component source/build import or change requires a cached
-full Release build, verification and publication of every runnable
-product's complete set, including otherwise unaffected receivers. The current
-set contains 19 EXEs, two software builds for each of eight products and
-three additional x64 WHP builds. Reject unexpected hardware variants.
-A successful software-only build cannot certify complete publication.
+For Shared imports and changes, follow [verification scope](#verification-scope)
+through every direct and indirect consumer. The full matrix contains 19 EXEs
+for eight products plus the independently versioned x64 RunOS preview.
+Reject unexpected hardware variants. Software alone cannot certify a WHP
+receiver.
 
 All variants share the product's current revision, banner identity and
 adjacent INI. Preserve product-specific version ownership. The four-digit
@@ -760,11 +759,31 @@ package, firmware, real guest, storage, ROM, native desktop, input, audio,
 MIDI and hardware requirements. Document unsupported combinations with
 configuration evidence. A missing prerequisite blocks that run.
 
+Use the actual change since the accepted baseline, including staged,
+unstaged, untracked, deleted and renamed inputs. Use the cumulative diff
+for S and T closure. Record the baseline and affected set in the evidence.
+When every changed input is private to one App, build its complete cached
+graph, publish only its required variants, and run its full units and
+mandatory checks. For example, private app-runos changes select only the
+RunOS x64 WHP preview, RunOS units, link and governance checks, and the
+tier's RunOS integrations. Keep unrelated Apps' releases byte-identical.
+Never refresh unrelated timestamps or stage their receivers.
+
+For a shared change take the union of all transitive consumers and the
+changed packages' independent tests. Include all Apps if all consume the
+change. For mixed work use the union across paths. Repository-wide tools,
+unknown reach, missing baseline or explicit whole-repository acceptance
+require the complete matrix. Do not infer narrower coverage from the last
+commit, clean status, product name or a requested integration subset.
+Extend the scope before acceptance if an additional consumer appears.
+Unrelated concurrent changes must stay out of the delivery and its Git
+allowlist. Stop on overlapping ownership.
+
 ### Verification depth
 
-A five-step Windows delivery covers the complete supported repository.
-Only the integration selection varies. Local diagnostic subsets never count
-as a delivery. The [entry owners](ARCHITECTURE.md#windows-entry-ownership)
+Fix the affected set before choosing a tier. For this same set only the
+integration selection varies. Local diagnostic subsets never count as a
+delivery. The [entry owners](ARCHITECTURE.md#windows-entry-ownership)
 and [test contract](CODING.md#windows-qualification) apply to every tier.
 
 | Delivery | Integration selection |
@@ -773,22 +792,22 @@ and [test contract](CODING.md#windows-qualification) apply to every tier.
 | Medium | Executor records the reason and exact registered integration names for the affected paths. Reject empty sets, duplicates, unknown or non-integration names. Include every applicable occurrence across trees. RunOS Medium includes all RunOS integration paths. |
 | Large (full, default) | Every supported integration, including owner-managed media and hardware checks. |
 
-1. Build the complete cached Release graph for all products, widths,
+1. Build the complete cached Release graph for affected products, widths,
    backends, profiles, independent components, tests and helpers. Reuse
    Ninja and repository ccache. One writer per tree, eight total slots.
    Never touch sources or flush caches to force freshness. For timestamped
    products prove two unchanged cached builds refresh the owning object,
    reuse ordinary objects and advance the embedded identity. Record the
    final candidate hash, revision, PE, backend, banner and timestamp.
-2. Publish the [entire receiver matrix](#required-release-variants)
-   and the independently versioned x64 RunOS preview. Preflight the whole
+2. Publish [every required variant](#required-release-variants) of each
+   affected product, including RunOS when selected. Preflight the whole
    set, allowlisted paths and verified inputs before writing. Stage and
    journal replacements with recoverable originals. Preserve other writers,
    INIs, firmware, media and snapshots. Restore missing receivers. Report
    completed and pending destinations, rollback and recovery limits.
    Recheck installed SHA-256 and embedded identity against each candidate.
    No rebuild between publication and tests.
-3. Run all units for all Apps and components, all mandatory checks and the
+3. Run all units for affected Apps and components, all applicable checks and the
    selected integrations. Match actual passes to the plan. Preserve partial
    results, failures, retries and unresolved publication state. Any failure
    blocks later stages. Standalone testing does not authorize publication.
@@ -830,7 +849,7 @@ correspondence and task execution efficiency in that same review.
 
 ## Test ownership and execution
 
-Before running, expand CTest selections with -N -V and inspect nested
+Before running, expand CTest selections with --show-only=json-v1 and inspect nested
 scripts, fixtures and build dependencies. Map each required check to one
 invocation. Combine overlapping selections and remove duplicate registrations
 or direct calls already included by a wrapper.

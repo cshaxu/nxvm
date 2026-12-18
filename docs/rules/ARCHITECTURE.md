@@ -43,7 +43,9 @@ of each build, classification, execution, reconciliation and publication path.
   preserve the installed tree and never write Git state.
 - `tools/delivery.cmd` alone coordinates [delivery](EXECUTION.md#verification-tiers).
   Build, publish and test stages share the same implementation as continuous
-  qualification. Review, commit and push require explicit separate actions.
+  qualification. Bind the [affected set](EXECUTION.md#verification-scope)
+  to every stage. Do not configure or deploy unrelated products for a
+  private App delivery. Review, commit and push require explicit separate actions.
 
 ## Source And Research Admission
 
