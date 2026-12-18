@@ -10,7 +10,8 @@ with the Td S4 graph for the first package. Each M0 proposal owns its stages and
 outlined below. Scope
 each implementation delivery to a tested change and its evidence.
 Select the [verification tier](../../rules/EXECUTION.md#verification-tiers)
-for the change. Close each S with Large functional checks. At T closure
+for the affected consumers. Apply the [RunOS exit scope](../states/QUEUE.md)
+and preserve the required functional checks for other consumers. At T closure
 audit the cumulative result under the [seven gates](../../rules/CODING.md#seven-review-gates).
 Specify the workload, source-to-test map, non-overlapping
 commands and time limits before execution.

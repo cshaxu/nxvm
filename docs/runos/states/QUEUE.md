@@ -5,12 +5,26 @@ express order only. Allocate numeric identifiers at admission. Each item
 depends on the preceding exit. See the [milestones](../design/ROADMAP.md)
 for later work and the policy for a demonstrated prerequisite.
 
-Owner clarification at T9 S5 P2 defines RunOS Medium on Windows.
-Use full cached repository builds, full publication, all Apps' x86 and x64
-unit suites, attributed commits and push. Only integration is narrowed,
-to all RunOS cases. Keep real guest checks, failure records and preview
-delivery. This differs from the [shared tiers](../../rules/EXECUTION.md#verification-tiers).
-Build, unit and release breadth follow the full matrix. No Linux lane.
+From T10 S1 P2 the owner replaces the T9 S5 P2 whole-repository
+requirement for RunOS. Apply [verification scope](../../rules/EXECUTION.md#verification-scope)
+before [depth](../../rules/EXECUTION.md#verification-depth). Record the
+baseline, cumulative changes, affected consumers and exclusions at each
+S and T exit. Windows only. Keep the owner-approved RunOS Medium exit
+with all RunOS integrations and required real guest checks.
+
+1. Private RunOS implementation changes select only the complete cached
+  RunOS graph, x64 WHP preview, all RunOS units, link, governance and
+  integration checks. Verify the deployed preview. Leave other Apps'
+  builds, tests and receivers untouched.
+2. Shared or mixed changes add affected packages' independent checks and
+  every direct and indirect consumer's builds, release variants, units,
+  applicable integrations and mandatory gates. The RunOS exception does
+  not narrow another consumer's acceptance. Expand before delivery when
+  the actual diff grows. Apply the full matrix for unknown impact,
+  missing baseline, repository-wide inputs or an explicit full gate.
+3. Documentation alone requires governance and actual-change review.
+  Preserve failure evidence, attributed commits, push and remote checks.
+
 At T closure apply the [seven gates](../../rules/CODING.md#seven-review-gates)
 once to the cumulative result, including performance.
 

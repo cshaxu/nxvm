@@ -16,7 +16,10 @@ SeaBIOS and the installed Standard PC HAL. No change to frozen packages.
 | S4 acceptance | Recheck installed boot binding, timing and reset. Reconcile the gates and transfer to display. Combine with S3 if the same verification covers both. |
 
 Separate implementation, receivers and evidence by owner. Keep each
-integrated preview bootable without a command line. Full Windows publication
-and units at each exit, RunOS integration. Compare T9 using its serial DOS
+integrated preview bootable without a command line. S1 P2 supersedes the initial full Windows
+publication and unit requirement by owner direction. Follow the
+[impact-based queue](../states/QUEUE.md) at every exit. S1 currently
+affects RunOS alone. Reassess before any shared change. P2 changes only
+the acceptance records and requires no executable replacement. Compare T9 using its serial DOS
 controls, timing limits and SP2 preparation marker at T closure. Stop on
 a new unexplained regression. No claim of a driver or a faster disk.

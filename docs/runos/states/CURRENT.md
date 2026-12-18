@@ -4,15 +4,15 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New runos M1 T10 S1 P1 after 5acf38393. |
-| Admission And Approval | Owner approved PCI before display and IDE. Windows only, no frozen edits. |
+| Identifier Mode | New runos M1 T10 S1 P1 after 5acf38393. P2 revises acceptance from b58e16d1e. |
+| Admission And Approval | Owner approved PCI before display and IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Give bus zero one configuration owner with tested register access and reset. |
 | Non-goals | No guest driver, new exposed function, DMA advertisement, bridges to other buses or move of fixed ATA ports. |
 | Reference Baseline | T9 5acf38393, 0.1.0014, SP2 S19, SoftPC 05ced949. |
 | Candidate Proposal | [PCI and resources](../history/M1-T10-pci.md). |
 | Files And ABI Surface | App Board, Session, driver, mirrored tests, preview and release receivers by owner. No public Core ABI change. |
 | Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | Windows Medium per queue. Full cached builds, full publication, all units, RunOS integration only, live DOS and SP2, frozen IDs, Git and remote. |
+| Verification | Windows Medium per queue. Private implementation selects RunOS cached build, x64 WHP preview, all RunOS units and integrations, link and governance checks, live DOS and SP2, frozen IDs, Git and remote. Reconcile cumulative impact before exit and expand per queue. |
 | Expected Markers | Configuration address, lane writes, absent cycles, reset, unchanged boot identity, native keys and SP2 preparation. |
 | Asset Needs | Local build/t10s1, isolated Overlay clone, 12 GiB, two hours per lane, 120 s per boot, five minutes without progress. |
 | Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |
