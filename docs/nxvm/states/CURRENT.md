@@ -1,26 +1,5 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | M5 Td S200 governance after S199. No numeric admission. |
-| Admission And Approval | Owner authorized separate execution policy delivery across Apps and Shared. |
-| Objective | Reconcile scratch after every round and separate test leftovers from compiler caches. |
-| Non-goals | No tool implementation, ABI, binaries or validation exceptions. |
-| Reference Baseline | e99b50a74 after T601 S2. |
-| Candidate Proposal | [Build tree hygiene](../../rules/EXECUTION.md#build-tree-hygiene). |
-| Files And ABI Surface | NXVM P1 and P3 status. Shared P2 execution rules. |
-| Applicable Rules | Execution packet, documentation authority, protected trees, explicit targets and four guides. |
-| Verification | Review all outcomes, tool contract and ownership. Four structural gates, links, LF and diff. |
-| Expected Markers | Exact target separation and remote hashes. |
-| Asset Needs | Existing build/t601s2 scratch, coordinator owns under 128 MiB, 15 min for documentation. |
-| Reporting Requirements | Report commits and remaining operational work. |
-| Stop Conditions | Overlap, missing proof or broad removal. |
-| Exit Criteria | Document retention, cleanup, recheck and handoff. |
-| Original Owner Request | Make cleanup mandatory and remove test media outside genuine cache data. |
-| Similar-Issue Sweep | Review success, failure, interruption, retry and stale run directories. |
-
 ## Status
 
 No active implementation. T601 remains open after [S2](../history/M5-T601-verification-throughput.md#s2-p8-acceptance).
@@ -49,6 +28,18 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 | T601 S2 | [Cached PC linking](../history/M5-T601-verification-throughput.md#s2-p8-acceptance) through 44275b82b. Ten-minute target open. |
+
+### M5 Td S200 governance
+
+After S199 the owner required cleanup at every outcome. Reviewed packet
+be561a6a3 and Shared acc4360a1 against actual clear_build preflight,
+all Apps, source protection and cache ownership. [Build hygiene](../../rules/EXECUTION.md#build-tree-hygiene)
+applies immediately. Four governance gates, links, LF and diff passed.
+No change to product, ABI, numeric allocation or release. The cleanup
+coordinator retains build/t601s2 (under 6 MiB at review) through residue
+reconciliation for its manifests, counts and owner's media decision.
+The existing tool rejects even proven test disks under .ninja. Keep
+that safeguard until a separately tested selective operation exists.
 
 ### M5 Td S199 governance
 
