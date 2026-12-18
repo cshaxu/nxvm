@@ -6,7 +6,7 @@ static lib_bool reset(void *context)
     runos_engine *engine = context;
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
     engine->clock = (runos_heartbeat){0};
-    engine->pci_address = 0u;
+    runos_pci_reset(&engine->pci);
     engine->halted = LIB_FALSE;
     lib_status status = x86_core_machine_reset(engine->core);
     if (status != LIB_STATUS_OK) lib_c_fprintf(lib_c_stderr, "Reset failed (%d)\n", status);
@@ -62,6 +62,7 @@ static lib_bool run(void *context)
         /* CF9 is the only Machine stop producer here. Core has already
          * cold-reset the board. Start the new clock without resetting twice. */
         if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
+            runos_pci_reset(&engine->pci);
             engine->clock = (runos_heartbeat){0};
             runos_heartbeat_set(&engine->clock, LIB_TRUE);
             return engine->clock.status == LIB_STATUS_OK;

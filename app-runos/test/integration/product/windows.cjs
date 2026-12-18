@@ -17,7 +17,7 @@ async function main() {
     fs.copyFileSync(binary, guest);
     for (const file of ['bios.bin', 'vgabios-isavga.bin'])
         fs.copyFileSync(path.join('assets/runos', file), path.join(work, file));
-    if (['dos', 'graphics', 'qualify'].includes(kind)) {
+    if (['dos', 'graphics', 'qualify', 'pci'].includes(kind)) {
         const script = kind === 'dos' ? '../storage/dos.cjs' : kind + '.cjs';
         return run(process.execPath, path.resolve(__dirname, script), guest, disk, native);
     }

@@ -1,6 +1,7 @@
 #ifndef RUNOS_MACHINE_DRIVER_H
 #define RUNOS_MACHINE_DRIVER_H
 
+#include "../board/pci_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 #include "emulator/machine/machine_interface.h"
@@ -33,7 +34,7 @@ typedef struct runos_engine {
     void *callback_context;
     lib_atomic_i32 window;
     lib_bool window_presented;
-    lib_u32 pci_address;
+    runos_pci_bus pci;
     lib_bool halted;
     runos_heartbeat clock;
 } runos_engine;

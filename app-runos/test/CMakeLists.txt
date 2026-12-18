@@ -50,7 +50,7 @@ if(TARGET runos)
         endif()
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
-    runos_integration(control ../src/machine/driver.c ../src/machine/heartbeat.c)
+    runos_integration(control ../src/board/pci.c ../src/machine/driver.c ../src/machine/heartbeat.c)
     target_link_libraries(runos-control-check PRIVATE emulator-machine)
 
     find_program(runos_nasm nasm REQUIRED)
@@ -94,7 +94,7 @@ if(TARGET runos)
     add_executable(runos-native-check EXCLUDE_FROM_ALL integration/product/native.c)
     target_link_libraries(runos-native-check PRIVATE types user32 gdi32 bcrypt)
     if(REPOSITORY_QUALIFICATION_DIR)
-        foreach(kind IN ITEMS dos graphics qualify native sp2)
+        foreach(kind IN ITEMS dos graphics qualify pci native sp2)
             add_test(NAME runos.guest-${kind}
                 COMMAND "${runos_node}" "${CMAKE_CURRENT_SOURCE_DIR}/integration/product/windows.cjs"
                     "${kind}" "$<TARGET_FILE:runos>" "$<TARGET_FILE:runos-native-check>"
