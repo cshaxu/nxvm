@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S1 P1 after 2906f53ae. |
+| Identifier Mode | runos M1 T12 S1 accepted at P3. S2 pending. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Prove PCI IDE descriptor preflight and transfer on stopped guest RAM. |
 | Non-goals | No guest feature announcement, disk changes or Shared edits. |
