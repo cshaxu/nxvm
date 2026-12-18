@@ -350,7 +350,8 @@ int wmain(int argc, wchar_t **argv)
             DWORD code;
             success = WaitForSingleObject(probe.child.hProcess, 10000u) == WAIT_OBJECT_0 && GetExitCodeProcess(probe.child.hProcess, &code);
             if (success) lib_c_printf("{\"exit_code\":%lu}\n", (unsigned long)code);
-        } else if (lib_text_compare(request, "speed standard") == 0 ||
+        } else if (lib_text_compare(request, "info") == 0 ||
+                lib_text_compare(request, "speed standard") == 0 ||
                 lib_text_compare(request, "reset") == 0 || lib_text_compare(request, "stop") == 0 ||
                 lib_text_compare(request, "start") == 0 || lib_text_compare(request, "pause") == 0 ||
                 lib_text_compare(request, "resume") == 0 || lib_text_compare(request, "exit") == 0) success = command(&probe, request);

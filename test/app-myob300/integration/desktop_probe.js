@@ -72,7 +72,7 @@ function stagedIni(text) {
 }
 
 function options(argv) {
-    const flags = new Set(['sample-rip', 'launch-selected', 'standard', 'power-key', 'lifecycle']);
+    const flags = new Set(['sample-rip', 'launch-selected', 'standard', 'power-key', 'lifecycle', 'pc110', 'fresh']);
     const fields = new Set(['exe','ini','card','disk','cmos','work','seconds','complete-crc','native-probe']);
     const result = {seconds:180};
     const seen = new Set();
@@ -166,6 +166,16 @@ async function observe(args, executable, native, supervisor) {
             result.speed = 'standard';
         }
         const initial = await client.request('counters'), start = performance.now();
+        if (args.pc110) {
+            await client.request('info');
+            await wait(async () => {
+                const {text} = await client.request('console');
+                return text.includes('498 ticks per poll, up to 3 ms deferred') &&
+                    text.includes('Strict reload (no zero-descriptor substitution)') &&
+                    text.includes('Host ISA + x87');
+            }, 'PC110 service disclosure');
+            result.enterFrames = [];
+        }
         await client.request('start');
         await wait(async () => (await client.request('status')).window !== '0', 'guest Window');
         let original = (await client.request('status')).window;
@@ -191,7 +201,7 @@ async function observe(args, executable, native, supervisor) {
                 check(frame.window === original, 'Guest Window unexpectedly replaced during capture');
                 const bytes = fs.readFileSync(framePath), {width, height} = frame;
                 check(bytes.length === 8 + width * height * 4 && bytes.readUInt32LE() === width && bytes.readUInt32LE(4) === height, 'Invalid native capture data');
-                const pixels = bytes.subarray(8), region = pixels.subarray(80 * width * 4, Math.min(height, 440) * width * 4);
+                const pixels = bytes.subarray(8), region = args.pc110 ? pixels : pixels.subarray(80 * width * 4, Math.min(height, 440) * width * 4);
                 const crc = crc32(region).toString(16).padStart(8, '0');
                 const identity = `${width}/${height}/${crc}`;
                 if (identity !== previousCrc) {
@@ -206,7 +216,11 @@ async function observe(args, executable, native, supervisor) {
                     fs.writeFileSync(path.join(args.work, `frame-${String(rows.length).padStart(4, '0')}.png`), png(width, height, pixels));
                     console.log(JSON.stringify(row)); previousCrc = identity;
                 }
-                if (width === 640 && height === 480 && crc === args['complete-crc'] && launchTime == null) {
+                if (args.pc110 && args.fresh && crc === ['76f61bdb', 'fe711aac'][result.enterFrames.length]) {
+                    result.enterFrames.push(crc);
+                    await client.request('enter');
+                }
+                if (width === 640 && height === (args.pc110 ? 475 : 480) && crc === args['complete-crc'] && launchTime == null) {
                     if (args.lifecycle && fresh) {
                         result.desktop_frames.push(rows.length);
                         if (result.desktop_frames.length === 3) {
@@ -272,26 +286,34 @@ async function run(args) {
             image.readUInt16LE(image.readUInt32LE(60) + 4) === 0x8664, '--sample-rip requires an AMD64 executable');
     }
     check(!fs.existsSync(args.work), '--work must not already exist');
-    check(fs.statSync(sources.card).size === 16777216 && fs.statSync(sources.cmos).size === 128, 'System Card must be 16 MiB and CMOS seed 128 bytes');
+    if (args.pc110) check(fs.statSync(sources.card).size === 4194304 &&
+        fs.statSync(sources.disk).size === 4030464, 'Unexpected PC110 media sizes');
+    else check(fs.statSync(sources.card).size === 16777216 && fs.statSync(sources.cmos).size === 128, 'System Card must be 16 MiB and CMOS seed 128 bytes');
     const lookup = spawnSync('cmake', ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', path.join(root, 'tools/shared/headless_run.cmake')],
         {encoding:'utf8', windowsHide:true, timeout:30000});
     check(lookup.status === 0, lookup.error?.message || lookup.stderr || 'Verified headless-run lookup failed');
     const before = Object.fromEntries(names.map(name => [name, sha(sources[name])]));
-    const config = stagedIni(fs.readFileSync(sources.ini, 'utf8'));
+    const ini = fs.readFileSync(sources.ini, 'utf8');
+    const config = args.pc110 ? ini : stagedIni(ini);
+    const product = args.pc110 ? 'mypc110' : 'myob300';
     fs.mkdirSync(path.dirname(args.work), {recursive:true});
     fs.mkdirSync(args.work);
-    const app = path.join(args.work, 'product/assets/myob300');
-    const media = path.join(args.work, 'nxvm-assets/media-nxvm/ob300');
+    const app = path.join(args.work, 'product/assets', product);
+    const media = path.join(args.work, 'nxvm-assets/media-nxvm', product.slice(2));
     fs.mkdirSync(app, {recursive:true}); fs.mkdirSync(media, {recursive:true});
     const executable = path.join(app, path.basename(sources.exe));
-    for (const [source, destination] of [[sources.exe, executable], [sources.cmos, path.join(app, 'myob300.cmos')],
-        [sources.card, path.join(media, 'system10-aba-common.bin')], [sources.disk, path.join(media, 'ob300-c.img')]]) {
+    for (const [source, destination] of [[sources.exe, executable], [sources.cmos, path.join(app, args.pc110 ? 'mypc110-dstn.cmos' : 'myob300.cmos')],
+        [sources.card, path.join(media, args.pc110 ? 'pc110-personaware-slave.img' : 'system10-aba-common.bin')], [sources.disk, path.join(media, args.pc110 ? 'pc110-personaware-master-derived.img' : 'ob300-c.img')]]) {
         fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
     }
-    fs.writeFileSync(path.join(app, 'myob300.ini'), config, {flag:'wx'});
-    const result = {input_sha256:before, probe_sha256:sha(__filename), native_probe_sha256:sha(native), region:[0,80,640,440], poll_seconds:0.3};
+    if (args.pc110 && !args.fresh)
+        fs.copyFileSync(sources.cmos, path.join(app, 'mypc110-host-dstn.cmos'), fs.constants.COPYFILE_EXCL);
+    fs.writeFileSync(path.join(app, product + '.ini'), config, {flag:'wx'});
+    const result = {input_sha256:before, probe_sha256:sha(__filename), native_probe_sha256:sha(native), region:args.pc110 ? [0,0,640,475] : [0,80,640,440], poll_seconds:0.3};
     try { Object.assign(result, await observe(args, executable, native, lookup.stdout.trim())); }
     finally {
+        if (args.pc110) result.isolated = sha(path.join(app, 'mypc110-dstn.cmos')) === before.cmos &&
+            !fs.readdirSync(app).some(file => file.includes('tft'));
         result.inputs_unchanged = names.every(name => sha(sources[name]) === before[name]);
         fs.writeFileSync(path.join(args.work, 'result.json'), JSON.stringify(result, null, 2) + '\n');
     }
