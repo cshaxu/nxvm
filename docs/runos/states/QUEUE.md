@@ -70,7 +70,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
 
-1. Driver-backed linear display with direct mapping and dirty updates. Preserve VGA boot.
+1. [T11 active](../history/M1-T11-display.md) — Driver-backed linear display with direct mapping and dirty updates. Preserve VGA boot.
 2. PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
