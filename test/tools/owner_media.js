@@ -7,7 +7,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { hash } = require('../../tools/shared/publication.js');
-const [app, mode, work, binary, probe, helper] = process.argv.slice(2);
+const [app, mode, prefix, binary, probe, helper] = process.argv.slice(2);
+const work = fs.mkdtempSync(prefix + '-');
 const media = path.resolve('../nxvm-assets');
 const owner = app.replace(/-whp$/, '');
 const base = 'assets/' + owner + '/' + owner;
@@ -86,7 +87,6 @@ function guest() {
     assert.equal(fs.readFileSync(config, 'utf8'), ini);
 }
 
-fs.mkdirSync(work);
 if (app === 'mynes') nes();
 else if (mode === 'desktop') desktop();
 else guest();

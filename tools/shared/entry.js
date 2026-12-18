@@ -1,0 +1,166 @@
+'use strict';
+
+// One evidence chain for test, delivery and explicit Git handoff.
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const { git, head, branch, inputs, handoff } = require('./handoff.js');
+const { hash, verify, publish, rollback } = require('./publication.js');
+const { matrix } = require('./candidates.js');
+const { execute } = require('./coverage.js');
+const [entry, action = 'full', ...rest] = process.argv.slice(2);
+const delivery = entry === 'delivery';
+const dir = path.resolve('build', 'run-' + randomUUID());
+const lock = path.resolve('build/.qualification-lock');
+const started = Date.now();
+const receipt = { entry, action, rest, started, rc: 1 };
+const read = file => JSON.parse(fs.readFileSync(file));
+const save = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2), { flag: 'wx' });
+
+function prior(id, phases) {
+    if (!/^run-[a-f0-9-]{36}$/.test(id)) throw new Error('Expected run ID');
+    const previous = read(path.resolve('build', id, 'receipt.json'));
+    if (previous.rc || previous.entry !== 'delivery' || !phases.includes(previous.state?.phase))
+        throw new Error('Unsuccessful or inapplicable predecessor');
+    return previous.state;
+}
+
+function check(state) {
+    if (head() !== state.head || branch() !== state.ref || inputs(state.outputs) !== state.inputs)
+        throw new Error('Git baseline or build inputs changed');
+    verify(state.rows, state.phase !== 'build' && delivery);
+    for (const [file, digest] of Object.entries(state.graph))
+        if (hash(file) !== digest) throw new Error('Build graph changed: ' + file);
+}
+
+function graphFiles(root, rows) {
+    const files = [path.join(root, 'packages.txt'), path.join(root, 'final.txt')];
+    const trees = new Set(rows.map(row => row.tree));
+    for (const line of fs.readFileSync(files[0], 'utf8').trim().split(/\r?\n/)) trees.add(line.split('|')[1]);
+    for (const tree of trees)
+        for (const file of ['build.ninja', 'CMakeCache.txt', 'CTestTestfile.cmake'])
+            files.push(path.join(tree, file));
+    return Object.fromEntries(files.map(file => [file, hash(file)]));
+}
+
+function build(cmake, supervisor) {
+    const outputs = git('ls-files', '-z').split('\0').filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
+    const state = { phase: 'build', build: dir, outputs, head: head(), ref: branch(), inputs: inputs(outputs) };
+    if (!outputs.length) throw new Error('Missing receiver inventory');
+    receipt.baseline = state.head;
+    execute(dir, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake,
+        '-DPRODUCT=all', '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
+        '-DRECEIPT=' + dir.replaceAll('\\', '/'), '-P', 'cmake/BuildProducts.cmake']);
+    state.rows = matrix(dir, delivery, outputs);
+    state.graph = graphFiles(dir, state.rows);
+    for (const row of state.rows.filter(row => row.whp)) {
+        const cache = fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8');
+        const tool = key => cache.match(new RegExp('^CMAKE_' + key + ':FILEPATH=(.+)$', 'm'))[1];
+        execute(dir, row.app + '-links', [cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
+            '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
+    }
+    check(state);
+    return state;
+}
+
+function scopeOf([name = 'full', ...names]) {
+    if (!delivery && name === 'unit') name = 'small';
+    const valid = delivery ? ['small', 'medium', 'full'] : ['small', 'integration', 'full'];
+    if (!valid.includes(name) || (name === 'medium') !== Boolean(names.length) ||
+        new Set(names).size !== names.length || names.some(n => !/^\S+$/.test(n)))
+        throw new Error('Invalid scope or integration names');
+    const reason = process.env.NXVM_SELECTION_REASON || (name === 'medium' &&
+        names.every(n => n.startsWith('runos.')) ? 'RunOS owner integration coverage' : undefined);
+    if (name === 'medium' && !reason?.trim()) throw new Error('Set NXVM_SELECTION_REASON for medium');
+    return { name, names, reason };
+}
+
+function recover(id) {
+    if (!/^run-[a-f0-9-]{36}$/.test(id)) throw new Error('Expected interrupted run ID');
+    const transaction = path.resolve('build', id, 'release');
+    if (['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file))))
+        throw new Error('Transaction already settled');
+    const targets = git('ls-files', '-z').split('\0').filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
+    rollback(transaction, targets);
+    return { phase: 'recovered', id };
+}
+
+function acquire() {
+    if (fs.existsSync(lock)) {
+        const owner = read(path.join(lock, 'owner.json'));
+        try {
+            process.kill(owner.pid, 0);
+            throw new Error('Active qualification: ' + owner.dir);
+        } catch (error) {
+            if (error.code !== 'ESRCH') throw error;
+        }
+        const transaction = path.join(owner.dir, 'release');
+        if (fs.existsSync(path.join(transaction, 'journal.json')) &&
+            !['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file))) &&
+            !(delivery && action === 'recover' && rest[0] === path.basename(owner.dir)))
+            throw new Error('Run delivery.cmd recover ' + path.basename(owner.dir));
+        fs.renameSync(lock, path.join(dir, 'previous-lock'));
+    }
+    fs.mkdirSync(lock);
+}
+
+function main() {
+    if (!['test', 'delivery'].includes(entry)) throw new Error('Expected test or delivery');
+    const { cmake, ctest } = require('./cmake.js');
+    receipt.tools = { cmake, ctest, version: '4.4.1', node: process.version };
+    const [id, ...args] = rest;
+    if (delivery && action === 'recover' && !args.length) return recover(id);
+    if (delivery && ['review', 'commit', 'push'].includes(action)) {
+        const state = prior(id, ['tested']);
+        check(state);
+        return handoff(state, action, args);
+    }
+    const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
+        '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
+    const staged = delivery && ['build', 'publish', 'test'].includes(action);
+    if (staged && (action === 'build' && rest.length || action === 'publish' && args.length))
+        throw new Error('Unexpected arguments');
+    const scope = staged && action !== 'test' ? null : scopeOf(staged ? args : [action, ...rest]);
+    receipt.scope = scope;
+    const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
+        build(cmake, supervisor);
+    if (action === 'build') return state;
+    if (staged) check(state);
+    const qualification = require('./qualification.js');
+    const plan = scope && qualification.validate(dir, state, scope);
+    check(state);
+    if (delivery && action !== 'test') {
+        const transaction = path.join(dir, 'release');
+        publish(transaction, state.rows);
+        state.phase = 'publish';
+        check(state);
+        if (action === 'publish') return state;
+    }
+    state.results = qualification.prove(dir, supervisor, state, scope.name, scope.names, plan);
+    state.phase = 'tested';
+    check(state);
+    return state;
+}
+
+fs.mkdirSync(dir);
+console.log('Evidence', path.basename(dir));
+let owned = false;
+try {
+    acquire();
+    owned = true;
+    save(path.join(lock, 'owner.json'), { pid: process.pid, dir });
+    receipt.state = main();
+    receipt.rc = 0;
+} catch (error) {
+    receipt.error = error.stack;
+    console.error(error);
+    process.exitCode = 1;
+} finally {
+    receipt.seconds = (Date.now() - started) / 1000;
+    save(path.join(dir, 'receipt.json'), receipt);
+    const release = path.join(dir, 'release');
+    if (owned && (!fs.existsSync(path.join(release, 'journal.json')) ||
+        ['complete', 'rolled-back'].some(file => fs.existsSync(path.join(release, file)))))
+        fs.rmSync(lock, { recursive: true });
+    console.log('Exit', receipt.rc, 'after', receipt.seconds, 'seconds');
+}
