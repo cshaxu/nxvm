@@ -163,8 +163,9 @@ lib_status x86_core_machine_install_memory_device_routes(x86_core_machine *machi
     const x86_core_machine_memory_device_route *routes, lib_size count,
     const x86_core_machine_memory_watch *observer,
     const x86_core_machine_memory_parity_config *parity, void *owner);
-/* Owning execution thread: move or disable an owner's single non-raw overlay
- * route. Zero bytes disables it; old and new CPU memory views are invalidated. */
+/* Owning execution thread: move or disable an owner's single decoded
+ * overlay or CPU_RAM_OVERLAY. The latter must stay page aligned. Zero
+ * bytes disables it. Both old and new CPU memory views are invalidated. */
 lib_status x86_core_machine_set_memory_device_range(x86_core_machine *machine,
     const void *owner, lib_u32 physical_start, lib_size bytes);
 /* Owning execution thread: reindex the extent of one existing decoded overlay

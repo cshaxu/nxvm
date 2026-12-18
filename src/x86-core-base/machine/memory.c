@@ -503,7 +503,7 @@ void x86_core_machine_memory_order_devices(x86_core_memory_map *ram)
         for (lib_uptr index = 0u; index < ram->connect.device_provider_count; ++index) {
             const x86_core_machine_memory_device_provider *provider =
                 &ram->connect.device_providers[index];
-            if (tier == 0u && provider->raw_decode) {
+            if (tier == 0u && provider->raw_decode && provider->bytes != 0u) {
                 ram->connect.raw_provider_mask |= (lib_u64)1u << index;
                 if (provider->physical_start < ram->connect.raw_provider_first)
                     ram->connect.raw_provider_first = provider->physical_start;

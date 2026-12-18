@@ -196,19 +196,25 @@ lib_status x86_core_memory_map_move(x86_core_memory_map *memory,
         x86_core_machine_memory_device_provider *provider =
             &memory->connect.device_providers[index];
         if (provider->owner != owner) continue;
-        if (selected != LIB_NULL || !provider->overlay || provider->raw_decode)
+        if (selected != LIB_NULL || !provider->overlay ||
+            (provider->raw_decode && !provider->ram_overlay))
             return LIB_STATUS_INVALID_STATE;
         selected = provider;
     }
     if (selected == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (bytes == 0u) physical_start = 0u;
+    if (selected->ram_overlay && ((physical_start | bytes) % X86_CORE_MACHINE_MEMORY_PAGE_BYTES))
+        return LIB_STATUS_INVALID_ARGUMENT;
     *old_start = selected->physical_start;
     *old_bytes = selected->bytes;
     if (selected->physical_start == physical_start && selected->bytes == bytes)
         return LIB_STATUS_OK;
     selected->physical_start = physical_start;
     selected->bytes = bytes;
-    memory->data.route_pages[0].key = memory->data.route_pages[1].key = 0u;
+    /* A moved CPU window changes the raw lookup floor. Disabled windows
+     * must not pull every low RAM access through the raw provider path. */
+    if (selected->ram_overlay) x86_core_machine_memory_order_devices(memory);
+    else memory->data.route_pages[0].key = memory->data.route_pages[1].key = 0u;
     x86_core_machine_memory_clear_page_routes(memory);
     return LIB_STATUS_OK;
 }

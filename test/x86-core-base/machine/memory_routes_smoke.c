@@ -622,6 +622,15 @@ static lib_i32 registration_cpu_pages(lib_bool ram)
     if (active.writable) {
         *(lib_u8 *)lib_uptr_to_pointer(active.backing + 1u) = 77u;
         failed |= data[1] != 77u || data[0x2001u] != 0u;
+        lib_u32 old;
+        lib_size bytes;
+        failed |= x86_core_memory_map_move(map, data, 0x1000u, 4096u, &old, &bytes)
+                != LIB_STATUS_OK || old != 0x2000u || bytes != window.bytes ||
+            x86_core_memory_map_page(map, 0x1000u).backing != storage.backing ||
+            x86_core_memory_map_page(map, 0x2000u).backing != plain.backing;
+        failed |= x86_core_memory_map_move(map, data, 0u, 0u, &old, &bytes)
+                != LIB_STATUS_OK || old != 0x1000u || bytes != 4096u ||
+            x86_core_memory_map_page(map, 0x1000u).backing != storage.backing + 0x1000u;
     }
     data[0] = 0u;
     x86_core_machine_memory_clear_page_routes(map);
