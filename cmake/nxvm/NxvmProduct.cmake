@@ -6,12 +6,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clan
     endif()
 endif()
 
-include("${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/build.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/NxvmTimingTests.cmake")
-if(NOT REPOSITORY_PRODUCTS_ONLY)
-    include("${CMAKE_CURRENT_LIST_DIR}/NxvmRepositoryTests.cmake")
-endif()
-
 add_executable(nxvm-firmware-build EXCLUDE_FROM_ALL
     src/app-nxvm/firmware/build.c)
 target_link_libraries(nxvm-firmware-build PRIVATE x86-debug-xasm32 storage)
@@ -63,17 +57,6 @@ add_custom_command(OUTPUT "${nxvm_default_firmware_rom}"
     COMMENT "Assembling project-owned default BIOS with selected BYOB font" VERBATIM)
 
 set(PROJECT_PROBE_DIR "${CMAKE_BINARY_DIR}/probes")
-set(PROJECT_SHARED_CORPUS_TEST_TARGETS
-    shared-lib-tests
-    shared-emulator-tests
-    shared-x86-debug-tests
-    shared-x86-ibmpc-tests
-    shared-x86-nxvm-tests
-    x86-nxvm-product-tests
-    x86-nxvm-timing-tests
-    x86-core-soft-tests
-    x86-nxvm-board-tests)
-
 # Release artifacts omit development trace observation. A small set of unit
 # tests verifies that trace contract itself, so those tests link the same
 # Core sources in an observable test-only library rather than changing the
@@ -96,19 +79,6 @@ target_link_libraries(vm-pcat-topology-smoke PRIVATE nxvm-test-session nxvm-mach
 add_executable(vm-pcat-composition-smoke
     test/app-nxvm/unit/nxvm_pcat_composition_smoke.c)
 target_link_libraries(vm-pcat-composition-smoke PRIVATE nxvm-test-session nxvm-machine)
-add_library(nxvm-test-session STATIC
-    test/x86-nxvm/machine/support/emulator_machine_fixture.c
-    test/x86-nxvm/machine/support/guest_input.c
-    test/x86-nxvm/machine/support/nxvm_presentation_capture.c
-    test/x86-nxvm/machine/support/session_overlay.c
-    test/x86-nxvm/machine/support/session_checks.c
-    test/x86-nxvm/machine/support/session_plan.c)
-target_link_libraries(nxvm-test-session PUBLIC x86-nxvm-machine)
-if(MSVC)
-    target_compile_options(nxvm-test-session PRIVATE /UNDEBUG)
-else()
-    target_compile_options(nxvm-test-session PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
-endif()
 add_executable(vm-ibm-5170-model-339-composition-smoke
     test/app-my5170/unit/machine_composition_smoke.c)
 target_link_libraries(vm-ibm-5170-model-339-composition-smoke PRIVATE nxvm-test-session my5170-machine)
@@ -622,32 +592,8 @@ target_link_libraries(vm-app PUBLIC
     storage
     base)
 
-function(nxvm_product_request target)
-    target_link_libraries(${target} INTERFACE
-        "$<IF:$<BOOL:$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>>,$<TARGET_PROPERTY:X86_NXVM_EXECUTION_REQUEST>,x86-nxvm-product-exact>")
-endfunction()
-
-function(nxvm_select_service target policy source)
-    add_library(${policy} STATIC "${source}")
-    target_link_libraries(${policy} PRIVATE types)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(${policy} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    endif()
-    x86_core_select_machine(${target} x86-core-whp)
-    set_target_properties(${target} PROPERTIES
-        X86_NXVM_EXECUTION_REQUEST ${policy}
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/whp")
-endfunction()
-
 nxvm_product_request(vm-app)
 
-
-add_executable(core-machine-cpu-fault-diagnostic-smoke
-    test/x86-nxvm/board-base/composition/cpu_fault_diagnostic_smoke.c
-)
-target_link_libraries(core-machine-cpu-fault-diagnostic-smoke PRIVATE
-    x86-nxvm-board-base-observable
-)
 
 add_executable(core-machine-d4-platform-smoke
     test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c
@@ -1665,7 +1611,12 @@ get_directory_property(shared_core_board_test_targets
     DEFINITION X86_NXVM_BOARD_TEST_TARGETS)
 list(APPEND shared_core_test_targets
     ${shared_core_x86_test_targets} ${shared_core_board_test_targets} ${shared_cpu_test_targets})
+add_custom_target(build-${NXVM_PRODUCT_ARTIFACT_NAME}-units)
 foreach(target IN LISTS PROJECT_UNIT_TEST_TARGETS)
+    project_test_app_label(${target} unit_owner)
+    if(unit_owner STREQUAL "app-${NXVM_PRODUCT_ARTIFACT_NAME}")
+        add_dependencies(build-${NXVM_PRODUCT_ARTIFACT_NAME}-units ${target})
+    endif()
     # Canonical component cases already own these executables. Do not also
     # register a product unit.* alias for the identical command.
     if(target IN_LIST shared_core_test_targets AND
@@ -1783,12 +1734,6 @@ function(add_current_vm_artifact target version)
     endif()
 endfunction()
 
-set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/version.h")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${pc_product_version_header}")
-file(STRINGS "${pc_product_version_header}" pc_product_version_declaration
-    REGEX "^#define X86_NXVM_PRODUCT_VERSION ")
-string(REGEX REPLACE "^#define X86_NXVM_PRODUCT_VERSION \"([^\"]+)\"$" "\\1"
-    NXVM_PC_PRODUCT_VERSION "${pc_product_version_declaration}")
 string(REPLACE "." "-" pc_product_target_version "${NXVM_PC_PRODUCT_VERSION}")
 set(PROJECT_CURRENT_VM_ARTIFACT_TARGET "vm-${pc_product_target_version}")
 add_current_vm_artifact("${PROJECT_CURRENT_VM_ARTIFACT_TARGET}" "${NXVM_PC_PRODUCT_VERSION}")
@@ -1932,9 +1877,14 @@ add_custom_target(verify-product-artifact-roots
 
 add_custom_target(build-unit-tests)
 add_dependencies(build-unit-tests
-    ${PROJECT_UNIT_TEST_TARGETS} ${PROJECT_SHARED_CORPUS_TEST_TARGETS}
+    ${PROJECT_UNIT_TEST_TARGETS}
     nxvm-firmware-build)
 
+if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
+    add_dependencies(build-nxvm-units nxvm-firmware-build)
+    add_custom_target(build-nxvm-integrations DEPENDS
+        ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS} ${diagnostic_display_tests})
+endif()
 add_custom_target(build-integration-tests)
 add_dependencies(build-integration-tests
     ${PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS} ${diagnostic_display_tests} shared-lib-tests)
