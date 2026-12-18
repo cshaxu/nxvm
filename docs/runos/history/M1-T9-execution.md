@@ -371,3 +371,134 @@ of Medium. Follow the [RunOS scope](../states/QUEUE.md) for the whole
 delivery, including all cached Windows builds, all units and full
 release. Only integration is product-specific. S4 local tests are
 intermediate evidence. Separate receiver Ps, then App preview and audit.
+
+### S5 release and cumulative T9 audit
+
+Scope 7f02647ab through 3498c11eb, RunOS T9 owner commits only.
+S22 replaced the shared pin during handoff. T601 and Td S197 own
+interleaved verification changes, including test-only configuration
+at 6d2e27a34. No changes to our runtime inputs there. Used the
+[ongoing-work transition](../../nxvm/proposals/m5-delivery.md)
+and the owner's full Windows scope with RunOS integration only.
+P3 1fde3edc6 PC, P4 d912fd3e2 MyNES, P5 47d873f7d MyRaidenII and
+P6 3498c11eb RunOS. Verified the parent, reviewed trees, push and
+remote per owner. No other writer's paths in these changes.
+
+1. **Preconditions passed.** Executor readiness guards live reads.
+   Only a hardware HLT supplies saved fields. Keep SDK faults and
+   interrupt eligibility. Planar capture retains validated widths,
+   modes and byte bounds. Session creates the transition event only
+   for redirected operation. Machine state and first real service
+   determine command acceptance even on late or coalesced signals.
+   No added rejection tests or speculative validation.
+2. **Direction passed.** No new include or link edges. Executor owns
+   stopped state. Video owns plane decoding. Session subscribes to
+   Emulator state through its public sink and wakes only its own
+   waiter. No device logic or backend branch in App. Soft link and
+   05ced949 tree IDs verified.
+3. **Redundancy passed.** C and header changes +58/-29 production,
+   +12 tests excluding manifest digests. One plane expansion serves
+   diagnostic and snapshot. One 60 Hz capture gate replaces distinct
+   console polling intervals. Transition and executor wake have opposite
+   consumers, so sharing an auto-reset event would steal a signal.
+4. **Complexity passed.** Lexical C on both Release sources, one plus
+   branches, loops, cases, conditional and short-circuit operators.
+   Changed production decisions 131 to 134, peak 21 both. Extra
+   decisions cover valid halted state, full unblanked groups, event
+   allocation and wait fault. Tests add byte and dot coverage plus
+   interrupt return assertions. Per-function scores below.
+5. **Analysis passed.** See S2–S4 for state invalidation, failed
+   observations and native comparisons. Reset clears the saved halt,
+   failed service faults normally. Session checks state after a timed
+   wait, reports a real wait fault and destroys the event after join.
+   Failed join retains process-owned resources. Strict checks x86
+   525 and x64 550, zero deferred. Specialized and header gates passed.
+6. **Performance passed for measured paths.** S3 reduced capture
+   work and login idle CPU. S5 improved redirected key response
+   117.87 to 40.15 ms. Median idle increased 1.58 points within
+   the five-point limit. No claim for native input, stable NT boot
+   speed or eliminated MMIO exits. Keep the S4 black screen open.
+7. **Test correspondence passed.** S3 mirrored executor and Mode 12
+   checks. Existing RunOS console, lifecycle and qualification cases
+   already drive S5 reset, pause, resume, text and cleanup. No duplicate
+   registrations. S5 full.cjs used the repository cached build workers,
+   both unit suites and one RunOS selection. Plan and results matched
+   715/715 x86 and 721/721 x64 (111.01/105.50 s including controller),
+   RunOS 17/17 (12.98 s). Slowest V30 block transfer 34.28, Types
+   layout 27.30 and console 3.08 s. No skips or failures in this set.
+   S4 plan preflight and interrupted and black-screen trials retained.
+   No Linux, non-RunOS integrations or x86 RunOS binary.
+
+| Changed function | Before | After |
+| --- | ---: | ---: |
+| console.c runos_capture | 16 | 15 |
+| session.c wait_for | 6 | 7 |
+| session.c runos_session | 11 | 12 |
+| session.c notify_transition | - | 1 |
+| main.c interactive | 2 | 2 |
+| main.c start | 21 | 21 |
+| executor.c x86_core_executor_reset | 7 | 7 |
+| executor.c x86_core_executor_capture_state | 5 | 6 |
+| executor.c whp_complete_exit | 14 | 14 |
+| executor.c x86_core_executor_run | 21 | 21 |
+| video.c x86_video_ega_plane_pixel | 3 | - |
+| video.c x86_video_ega_diagnostic | 19 | 18 |
+| video.c x86_video_capture_ega_planar_snapshot | 18 | 21 |
+| video.c x86_video_ega_plane_pixels | - | 2 |
+| executor_smoke.c main | 43 | 46 |
+| vga_mode12_smoke.c main | 6 | 10 |
+
+Local build/t9s5. Same host, GCC Release, serial A/B after one warmup
+pair per workload. A = S22, B = 146ff47ee8415e56404d5496c54b29592442546dcca17722ef1e01a6ca22870d.
+All 24 launches passed. Same units as S3, median / minimum / maximum
+(p95). Host and guest fields are elapsed checkpoints, not throughput.
+Final re-link changed six bytes (PE stamp, checksum and build time).
+Rechecked final 0.1.0014 via DOS storage, native input, graphics and
+SP2 Overlay raster, 46.635 wall and 42.390 CPU seconds to preparation
+vs 48.351/42.640 for the timing candidate. No speed inference from
+these two checks. VHD digest unchanged. Local preview/runos.exe is
+ready for manual testing. Firmware, INIs and media remain private.
+
+| Metric | A | B | Median delta |
+| --- | --- | --- | --- |
+| prompt | 1645.81 / 1554.83 / 1689.13 | 1447.25 / 1403.04 / 1663.53 | -198.56 |
+| work | 207.04 / 200.36 / 215.28 | 147.52 / 141.66 / 172.86 | -59.51 |
+| pauseBusy | 17.12 / 2.00 / 20.63 | 0.90 / 0.86 / 2.78 | -16.21 |
+| resume | 11.58 / 3.88 / 15.01 | 0.58 / 0.40 / 0.69 | -11.01 |
+| key | 117.87 / 100.67 / 129.07 | 40.15 / 17.22 / 51.34 | -77.72 |
+| pauseMasked | 14.60 / 5.64 / 24.28 | 0.71 / 0.43 / 16.38 | -13.89 |
+| pauseIdle | 15.32 / 3.22 / 16.90 | 0.55 / 0.46 / 2.72 | -14.78 |
+| idlePercent | 13.91 / 12.31 / 18.38 | 15.50 / 9.35 / 21.74 | 1.58 |
+| reset | 42.63 / 37.85 / 50.52 | 33.18 / 31.12 / 34.85 | -9.46 |
+| reboot | 470.04 / 451.38 / 478.36 | 250.64 / 233.34 / 270.23 | -219.40 |
+| readback | 533.19 / 516.95 / 541.05 | 462.44 / 455.34 / 509.78 | -70.75 |
+| quit | 54.61 / 24.44 / 57.09 | 27.00 / 23.84 / 34.37 | -27.60 |
+| runningCPU | 99.00 / 98.90 / 101.30 | 97.20 / 91.40 / 99.30 | -1.80 |
+| host | 1.17 / 1.15 / 1.18 | 0.92 / 0.90 / 0.95 | -0.25 |
+| guest | 1.11 / 1.11 / 1.14 | 0.86 / 0.84 / 0.89 | -0.25 |
+| paint | 383.50 / 341.77 / 403.93 | 399.59 / 368.37 / 436.52 | 16.08 |
+| wall | 3656.00 / 3438.00 / 4313.00 | 3625.00 / 3266.00 / 4484.00 | -31.00 |
+| cpu | 921.88 / 875.00 / 1015.63 | 984.38 / 937.50 / 1046.88 | 62.50 |
+
+| Receiver | Backend | Version | SHA-256 |
+| --- | --- | --- | --- |
+| assets/my5160/my5160_0_5_0600_x64.exe | software | 0.5.0600 | b1d5e0bc9574c9a0de99ccad8702bb7bc8bdca3e608c99e6cd09416fde069268 |
+| assets/my5170/my5170_0_5_0600_x64.exe | software | 0.5.0600 | 4fed39a67a585c1e6a1ce69265758eba6e174f2ccf0653bb1e0711cf3c7ad444 |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe | software | 0.5.0600 | b9f506fdbc2fc9e2f061a6c47a4af906daf618c280c90887311edcf7aaa013b4 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | WHP | 0.5.0600 | 2f57f35cc27b684e121bb6cf393a42cf2e18b97fa35e03ecdfe00775eaa0694f |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | software | 0.5.0600 | 4d2e476f7d9cb20a2d4f8a3602049946f6f2235a3afbf98c1fa699a15b14dd17 |
+| assets/mypc110/mypc110_whp.exe | WHP | 0.5.0600 | 8c7c3cd6878f7dcbff944ac5c43324cf4ec06afa5fab9631375d5082c43aa466 |
+| assets/mypc110/mypc110_x64.exe | software | 0.5.0600 | 4ffd29735ea815a5fb7144ba257e28246d4b87cdd85d7608ec877cdb2aac003f |
+| assets/myob300/myob300_0_5_0600_whp.exe | WHP | 0.5.0600 | fa393736b5e3f507edf1f9a847a3023778d514d7a248e73967cb7291be5a8bc6 |
+| assets/myob300/myob300_0_5_0600_x64.exe | software | 0.5.0600 | 3e8eabd2947a990e67c4a7b35c0e97b3cd155b3d924498aa4150eccf481ee626 |
+| assets/mynes/mynes_0_0_0044_x64.exe | software | 0.0.0044 | 9e6e8d0f14c1c12a5e174f646147a797c38064d773bcf386b271c78b14ecf6e1 |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | software | 0.0.0007 | d3b9d5118b2d0302702311c2603aadce31335d52ea38489f0bb15f8f976993ce |
+| assets/my5160/my5160_0_5_0600_x86.exe | software | 0.5.0600 | cf9a8ee3e88fc5c7aa5ef92deeefcfbbf63363f659048006dd838b7be581a6a1 |
+| assets/my5170/my5170_0_5_0600_x86.exe | software | 0.5.0600 | d00cdc16a201b85e79efac8b1bfd27c4645462e735366fd78916c45599ec76a7 |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe | software | 0.5.0600 | bbb651db7a0923b56e0a3a972d9ff06f2bbbaf5463ccb7e0fbca17816c9ba788 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | software | 0.5.0600 | 2cd8421566ae550b4f8fbe5d86a07ccde9d0bcefd509d6567df61db4f7165f31 |
+| assets/mypc110/mypc110_x86.exe | software | 0.5.0600 | 16c983d44e97631f122373db2c58aaae1f0804673204a4e122a2c47a8899d622 |
+| assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | 146338944c7224c9acc0a036fc92f1535c9f20208003bfcd13d6ac643d5cdcce |
+| assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | 584f04011b4b6d15a63292df15dc40779e81d7489a2eaf54572a5be561113f8b |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 492cb4010e60323a7279f7f678f0571444aa837f4d5a534e13bb856851239b78 |
+| assets/runos/runos.exe | WHP | 0.1.0014 | 961586436759056919eb7cc180ac3f76d571296822e17f905fe441515e3f5a26 |
