@@ -260,6 +260,20 @@ static lib_status fixture_transfer(void *context, lib_bool to_memory, lib_u8 *da
     return LIB_STATUS_OK;
 }
 
+static lib_i32 fixture_dma_identify(x86_hdc *hdc, lib_u32 mode)
+{
+    lib_i32 failed = 0;
+    fixture_command(hdc, 0xecu);
+    for (lib_u32 i = 0; i < 256u; ++i) {
+        lib_u32 word;
+        fixture_read(hdc, X86_HDC_REGISTER_DATA, &word);
+        if (i == 49u) failed |= (word & 0x100u) == 0u;
+        if (i == 63u) failed |= word != mode;
+    }
+    hdc_service(hdc);
+    return failed;
+}
+
 static lib_i32 fixture_dma(void)
 {
     const x86_hdc_config config = {.protocol = X86_HDC_PROTOCOL_ATA_PIO,
@@ -274,19 +288,13 @@ static lib_i32 fixture_dma(void)
     lib_u64 due;
     lib_i32 failed = 0;
     if (x86_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;
+    failed |= fixture_dma_identify(hdc, 0x0407u);
     fixture_write(hdc, X86_HDC_REGISTER_ERROR_FEATURES, 3u);
-    fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 0x22u);
+    fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 0x21u);
     fixture_command(hdc, 0xefu);
     fixture_read(hdc, X86_HDC_REGISTER_STATUS_COMMAND, &status);
     failed |= (status & X86_HDC_STATUS_ERR) != 0u;
-    fixture_command(hdc, 0xecu);
-    for (lib_u32 i = 0; i < 256u; ++i) {
-        lib_u32 word;
-        fixture_read(hdc, X86_HDC_REGISTER_DATA, &word);
-        if (i == 49u) failed |= (word & 0x100u) == 0u;
-        if (i == 63u) failed |= word != 0x0407u;
-    }
-    hdc_service(hdc);
+    failed |= fixture_dma_identify(hdc, 0x0207u);
     data[0] = 5u;
     data[1023] = 7u;
     for (lib_u32 n = 0; n < 2u; ++n) {
@@ -316,6 +324,8 @@ static lib_i32 fixture_dma(void)
     failed |= x86_hdc_service_ata_dma(hdc, staging, sizeof(staging),
         fixture_transfer, data, &serviced) != LIB_STATUS_OK || serviced;
     failed |= x86_hdc_irq_pending(hdc);
+    fixture_write(hdc, X86_HDC_REGISTER_CONTROL, 0u);
+    failed |= fixture_dma_identify(hdc, 0x0407u);
     x86_hdc_destroy(hdc);
     return failed;
 }

@@ -1696,6 +1696,9 @@ static void x86_hdc_reset_controller(x86_hdc *hdc)
     now = hdc->data.elapsed_ticks;
     lib_memory_set(&hdc->data, 0, sizeof(hdc->data));
     hdc->data.elapsed_ticks = now;
+    /* The DMA-equipped drive defaults to multiword mode 2 at power-on
+     * and on SRST. PIO-only profiles retain zero in IDENTIFY word 63. */
+    if (hdc->config.ata_dma) hdc->data.multiword_dma = 4u;
     if (x86_hdc_is_xebec_xt(hdc)) x86_xebec_reset(hdc);
     x86_hdc_clear_irq(hdc);
     hdc->data.error = X86_HDC_ERROR_DIAGNOSTIC_OK;
