@@ -311,7 +311,12 @@ Git commit have exactly one declared target.
   artifacts and media declarations. `MyNES` owns the corresponding MyNES
   surface. `MyRaidenII` owns src/app-myraidenii, test/app-myraidenii,
   assets/myraidenii, docs/myraidenii and its own future tools/configuration.
-- `runos` owns `app-runos/` and `docs/runos/` with an independent MTSP sequence.
+- `runos` owns `src/app-runos/`, `test/app-runos/`, `cmake/runos/`,
+  `tools/runos/`, `assets/runos/` and `docs/runos/` with an independent
+  MTSP sequence. Until the layout migration lands, the existing
+  `app-runos/` sources, matching tests and private build files retain
+  that ownership. Move each once and retire the old root at cutover.
+  Root registration and shared selection or publication logic remain Shared.
 - `Shared` owns shared component source and tests, including `x86-core-*`,
   shared configuration and shared governance documents.
 
@@ -792,7 +797,7 @@ unstaged, untracked, deleted and renamed inputs. Use the cumulative diff
 for S and T closure. Record the baseline and affected set in the evidence.
 When every changed input is private to one App, build its complete cached
 graph, publish only its required variants, and run its full units and
-mandatory checks. For example, private app-runos changes select only the
+mandatory checks. For example, private RunOS changes select only the
 RunOS x64 WHP preview, RunOS units, link and governance checks, and the
 tier's RunOS integrations. Keep unrelated Apps' releases byte-identical.
 Never refresh unrelated timestamps or stage their receivers.

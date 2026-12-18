@@ -12,10 +12,10 @@ shared rules instead of duplicating an authority.
 | `docs/rules/` | Repository | Shared architecture, coding, documentation, and execution rules. |
 | `docs/nxvm/` | NXVM | NXVM design, task state, proposals, history, evidence, and source policy. |
 | `docs/mynes/` | MyNES | MyNES design, task state, proposals, history, evidence, and source policy. |
-| `docs/runos/` and `app-runos/` | runos | Independent product governance and colocated src, test, cmake and tools. |
+| `docs/runos/` | runos | Independent product governance, design, task records and source policy. |
 | `docs/myraidenii/` | MyRaidenII | Independent design, task state, queue, history, evidence and source policy; shared rules are linked, not copied. |
 | `src/{lib,emulator,x86-debug,x86-core-base,x86-core-soft,x86-core-whp,x86-ibmpc,x86-nxvm}` and matching `test/` roots | Repository | Shared implementation and tests, subject to each package's documented scope. |
-| `src/app-<product>` and matching `test/`, `tools/`, `assets/<product>` roots | Product | Product implementation, tests, tools, and versioned artifacts. |
+| `src/app-<product>/`, `test/app-<product>/`, `cmake/<product>/`, `tools/<product>/` and `assets/<product>/` | Product | Product implementation, tests, tools, and versioned artifacts. |
 | `src/app-myraidenii`, `test/app-myraidenii`, `assets/myraidenii` | MyRaidenII | Product-owned App roots; they are not shared component packages. |
 
 There is one active packet per product, in

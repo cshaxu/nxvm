@@ -165,11 +165,10 @@ Use disposable receivers and local remotes under build for destructive cases.
   modules. Record source, test path, registered case and distinct behavior.
   Test a contract at its owner. Integration checks cover interactions.
 - Repository components and Apps under src/ use matching roots under
-  test/. RunOS uses its declared app-runos/src and app-runos/test pair.
+  test/. Mirror `src/app-<product>/` in `test/app-<product>/`.
   Keep owner-managed ROM, disk, firmware and media scenarios in the
   owning App's integration tree, outside repository-only units. Use
-  test/app-<product>/integration/ for Apps under src/ and
-  app-runos/test/integration/ for RunOS.
+  `test/app-<product>/integration/` for App scenarios.
 - Follow the [test plan](EXECUTION.md#test-ownership-and-execution) for
   selection, deduplication and budgets.
 
