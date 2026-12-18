@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T11 S5 P1 after def0b57f3. |
+| Identifier Mode | runos M1 T11 S5 accepted at P3. T11 closed. IDE pending. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Qualify linear frame damage, transfer cost and final T11 delivery. |
 | Non-goals | No external driver source, host install, signing bypass, acceleration or disk controller change. |
@@ -28,3 +28,4 @@
 | T8 | [Preinstalled Windows 2000 SP2 OEM desktop](../history/M1-T8-sp2.md) through S21 P2 ed41b24b0. |
 | T9 | [Execution and scheduling](../history/M1-T9-execution.md) through S5 P7 4cf9261f8. Preview 0.1.0014. |
 | T10 | [PCI resources](../history/M1-T10-pci.md) through S3 P3 ec94926e2. Preview 0.1.0015. |
+| T11 | [Linear display](../history/M1-T11-display.md) through S5 P2 c5c948f10. Preview 0.1.0016. |

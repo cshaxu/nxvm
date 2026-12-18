@@ -63,10 +63,11 @@ historical CPU/FPU identities, precision waits and repeated-poll accounting
 out of this profile. A bounded service interval remains necessary.
 
 [Linear qualification](../../nxvm/etc/evidence/t599-s1.md) demonstrated
-mapped storage with one diagnostic binding. For a later linear device,
-merge VP and non-VP damage while execution is quiescent. Track pending
-updates per exchange slot and invalidate on mode changes. Keep a full
-reference and a stopped snapshot option. Never borrow the test interception
+mapped storage with one diagnostic binding. [T11](../history/M1-T11-display.md)
+samples the owned XRGB buffer while execution is stopped and compares
+visible bits against the protected latest publication. Window derives
+damage from complete frames. No slot pointer survives observation.
+Never borrow the test interception
 of WHP calls in production. The initial VGA and option ROM path remains
 routed. Firmware POST does not depend on a new display API.
 
@@ -100,9 +101,9 @@ The synthetic reset probe precedes this decision and cannot define the
 shipped profile. Recheck IDE discovery if PCI enumeration changes.
 
 Keep the legacy VGA and optional linear paths separate from the first
-display contract. Use the same Emulator exchange for both. M1 measures
-feasibility. M2 requires a driver, a production dirty handoff, verified
-mode transitions and coherent DMA and host writes before enabling LFB.
+display contract. Use the same Emulator exchange for both. M1 qualifies one optional
+SP2 driver. M2 must verify each new mode, mapping and guest driver
+including coherence before enabling DMA access to display memory.
 
 ## Disk-equipped PCI profile
 
@@ -135,7 +136,7 @@ launches. Changes affecting the installed HAL require explicit migration.
 | Platform | Legacy AT decode first. Aim for i440FX-style PCI and PIIX3-style ISA and IDE functions. | Verify PCI configuration, BARs, command bits, reset and routing against actual driver probes before advertising identities. |
 | Disk | Legacy task file, LBA28 and 512-byte sectors. Retain PIO with PCI IDE compatibility mode. Add bus-master DMA for throughput. | BIOS and driver see the same capacity and disk. Advertise DMA only after descriptor bounds, direction, completion, IRQ, reset and error tests pass. |
 | Interrupts and power | Dual 8259A for the first single-CPU target. Plan ACPI PM, local APIC and I/O APIC for later NT. | Match firmware tables to implemented devices, PIC handoff, IRQ routing, timer and shutdown. ACPI is required for Vista and Windows 7 coverage. |
-| Display | Standard VGA and text cells first. Evaluate VBE and PCI linear video memory later. | Preserve planar and latch semantics. Direct mapping needs proven linear mode, coherent frame capture and a matching guest driver. |
+| Display | Standard VGA and text cells first. Optional PCI 800x600 XRGB for SP2. | Preserve planar and latch semantics. Direct mapping needs proven linear mode, coherent frame capture and a matching guest driver. |
 | Input | Reuse i8042, keyboard and PS/2 mouse. | Validate A20, reset, keyboard input and mouse IRQs through guest code. |
 
 SeaBIOS is the preferred firmware for qualification. Verify its platform

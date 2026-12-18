@@ -2,9 +2,11 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
-- **Mapped display.** If a real driver needs direct stores, compare stopped
-  snapshots and a separately reviewed production dirty handoff. Preserve
-  full-frame equivalence and measure commit cost. [Diagnostic limits](../../nxvm/etc/evidence/t599-s1.md).
+- **Window transition.** [T11](../history/M1-T11-display.md) exploratory
+  S4 baseline a1 frame 42 had black x720..799 y0..114 at 800x600 login.
+  Repeat and release pairs passed. On recurrence compare guest pixels,
+  accepted frame and native client before and after ordinary repaint.
+  No attribution to the frozen Window without those observations.
 - **PIO and idle.** Use measured firmware and guest traces to decide whether
   to revisit service precision, scalar exit costs or PCI IDE DMA. Preserve
   exact transfer effects and interrupt order. [Residual costs](../../nxvm/etc/evidence/t598-s2.md).

@@ -178,3 +178,90 @@ the Emulator frame exchange. P3 audit and close only after private
 delivery, real preview and paired repeatable timing. Distinguish local
 copy work from backend exits and whole guest throughput. Retain
 unfavorable samples and avoid introducing damage APIs without a consumer.
+
+### S5 P2 c5c948f10, P3 acceptance and seven checks
+
+1. Check only owned boundaries. PCI resources, guest IOCTL buffer sizes,
+   control signature and enabled mode determine validity. Compare complete
+   RGB values with the actual publication. Ignored X never affects RGB.
+2. Session owns aligned memory. Board owns decode. Core owns overlays.
+   Guest code calls VideoPort. Machine samples stopped storage, observes
+   the protected latest publication and retains no pointer. A changed
+   frame is prepared in the writer. Allocation failure leaves the previous
+   publication unchanged. No publication or invalidation forces a full copy.
+   A producer never edits held slots. VGA return bypasses stale text flags.
+3. Reuse the existing Window damage comparison (lib/kvm-window/render.c)
+   and dirty rectangle invalidation. No private frame cache, page fault
+   hooks or second window. Discarded per-row repair of recycled writers.
+   Numstat since 69a2f3316, RunOS src +405/-8 including 53 INF lines,
+   Core source +12/-5, excluding manifests. New cost owns a PCI function,
+   guest miniport, scanout and overlay movement.
+4. Release C decision audit against 69a2f3316, local scores.cjs plus
+   manual review. Peak touched production 21 to 21, tests 26 to 33.
+   Additions use +. No removed C functions. Direct capture through
+   observe and copy adds 14 decisions including the four at capture,
+   two at same_row, five at compare_latest and three at runos_scanout.
+   Costs cover format, RGB comparison, fallback and ownership. Guest
+   dispatch decisions select IOCTL and validate buffer sizes.
+
+| Area | Before/after or additions |
+| --- | --- |
+| Board | pixels_query +2, pixel_address +1, pixels_read +1, pixels_write +1, control_query +3, control_read +3, control_write +3, install_bar +2, runos_display_install +4, runos_display_active +3 |
+| Guest | find_adapter +9, initialize +1, reset +1, map_pixels +4, dispatch +13, start_io +1, power +2, child +1, DriverEntry +1 |
+| Machine and product | runos_capture 15/19, reset 3/3, run 14/14, runos_session 12/14, interactive 2/2, start 21/21, same_row +3, compare_latest +6, runos_scanout +4 |
+| Core | x86_core_machine_memory_order_devices 9/10, x86_core_memory_map_move 15/19 |
+| Tests | check_memory 4/4, runos_check_bar 3/4, graphics_test 15/23, interact 21/25, wmain 19/22, registration_cpu_pages 26/33, capture +3, main +2 |
+
+5. Single stopped comparison, full writer and normal exchange transfer.
+   Revoked decoding never publishes mapped content. Tests trace first,
+   last and held pixels, invalidation, ignored high byte and full update.
+   True color has no palette. Cursor pixels are ordinary data. DMA access
+   to the aperture remains disallowed by the RAM-only transfer contract.
+6. See measurements below. Accept suppression at idle, no general speed
+   claim for animation, user input, shutdown or Windows startup.
+7. Matched machine test, guest package check and existing integrations.
+   Shared S3 already delivered independently. S5 full from def0b57f3
+   run-ece653ce-669c-47c5-91a3-14915c15a2cc selected only RunOS.
+   Governance 1, units and links 6, integration 20 all passed, 143.018 s.
+   Frozen eight unchanged from a73dfd127. Preview 0.1.0016 SHA-256
+   745b7a65b8c325b3fbf42dbb27f23b95a885471f0bef5c3f70ef832b313e6a8b.
+
+### Measurement boundary
+
+Local build/t11s5. Serial same host. bench.c with GCC -O3,
+8 initial frames, 200 counted frames per workload, warm pair then
+7 alternating pairs. Real exchange, no drawing, identical stores.
+Microseconds per frame, median [min, max] from v3.csv.
+
+| Producer work | Old | Candidate |
+| --- | --- | --- |
+| Static | 84 [75,103] | 103 [95,114] |
+| One pixel | 85 [80,100] | 151 [131,162] |
+| Whole frame | 168 [143,179] | 157 [141,195] |
+
+Zero static publications vs 200. Changing frames still publish 200.
+The discarded row repair raised full cost from 149 to 255 us.
+The second variant retained two passes. The accepted static check
+holds the exchange during comparison. It increases producer work by
+up to 66 us at these medians. Do not extrapolate to other resolutions.
+
+Exploration pair.log and resume.log. Old a1 missed the image deadline
+after 61 frames (black upper right at login), a1repeat passed. Keep
+the failure separate. Release confirmation predeclared in criteria.txt,
+release.cjs and release.log. S4 and S5 uninstrumented binaries,
+same local S4 installed disk in Overlay. Login match outside rows
+250 to 339, then eight intervals. First number is ms to login from
+first capture, then boot CPU ms, idle wall ms and idle CPU ms.
+
+| Pair order | S4 | S5 |
+| --- | --- | --- |
+| Warm AB | 25091 20407 15498 2952 | 24995 19829 15478 2531 |
+| BA | 23143 18672 15559 4219 | 25167 20610 15534 2781 |
+| AB | 25132 20110 15505 2578 | 25004 19626 15553 2656 |
+| BA | 25038 19641 15536 3750 | 25087 20187 15510 2641 |
+
+All eight matched. Median idle CPU/wall 24.14% [16.63,27.12] to
+17.08% [17.03,17.90] of one core. Two wins, one loss. Met 5% useful
+reduction and two wins, producer penalty below 150 us, startup median
+25038 to 25087 within 5%. Sampling interval about 1.94 s. No boot
+speed claim. No change to routing or timings of the original VGA.
