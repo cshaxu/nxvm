@@ -174,6 +174,9 @@ if(repository_core_ipo)
 endif()
 
 if(REPOSITORY_BUILD_NXVM)
+    if(REPOSITORY_QUALIFICATION_DIR)
+        include(cmake/OwnerMedia.cmake)
+    endif()
     get_filename_component(pc_filename "${PROJECT_CURRENT_VM_RUNTIME_PATH}" NAME)
     repository_publish_product(${NXVM_PRODUCT_ARTIFACT_NAME}
         ${PROJECT_CURRENT_VM_ARTIFACT_TARGET} "${pc_filename}")

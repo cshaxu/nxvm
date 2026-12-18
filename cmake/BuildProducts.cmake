@@ -72,7 +72,9 @@ function(build_graph arch key)
     foreach(app IN LISTS apps)
         list(APPEND targets candidate-${app})
     endforeach()
+    set(qualification "")
     if(QUALIFY)
+        set(qualification "${RECEIPT}")
         set(only OFF)
         include("${root}/cmake/QualificationTargets.cmake")
     endif()
@@ -89,6 +91,7 @@ function(build_graph arch key)
         -DREPOSITORY_USE_CCACHE=ON "-DREPOSITORY_BUILD_NXVM=${pc}"
         "-DREPOSITORY_BUILD_MYNES=${mynes}" "-DREPOSITORY_BUILD_MYRAIDENII=${myraidenii}"
         "-DREPOSITORY_BUILD_RUNOS=${preview}" "-DREPOSITORY_BUILD_WHP=${hardware}"
+        "-DREPOSITORY_QUALIFICATION_DIR=${qualification}"
         "-DREPOSITORY_TEST_CANDIDATES=${staging}" "-DREPOSITORY_PRODUCTS_ONLY=${only}" "-DPROJECT_VERIFY_DEPENDENCY_DAG=${QUALIFY}"
         "-DNXVM_PRODUCT_PROFILE=${${key}_profile}" COMMAND_ERROR_IS_FATAL ANY)
     set(passes final)
