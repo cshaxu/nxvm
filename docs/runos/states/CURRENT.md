@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T11 S4 P1 after 6dc353514. |
+| Identifier Mode | runos M1 T11 S4 accepted at P3. S5 pending. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Build an original optional SP2 x86 miniport and qualify real mode takeover on a disposable guest. |
 | Non-goals | No external driver source, host install, signing bypass, acceleration or disk controller change. |

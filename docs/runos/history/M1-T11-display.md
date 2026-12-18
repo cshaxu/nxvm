@@ -139,3 +139,33 @@ private copy. Separate guest packaging, host fixes and acceptance
 when needed. Keep default VGA boot, do not install on host. No copying
 of Microsoft components to the repository. No machine-local config,
 media, credentials or guest state in Git.
+
+### S4 P2 781720be5 and P3 acceptance
+
+Build the optional guest package from a disposable output directory with
+`cmake -P <repo>/app-runos/tools/runvid.cmake` using i686-w64-mingw32-gcc
+and its DDK headers and videoprt library. Copy both files under runvid
+to the guest. Only in a disposable Windows 2000 SP2 x86 guest, direct
+Found New Hardware to that directory and review the unsigned driver
+warning. No policy changes or host installation. Use Direct on the
+copy to persist installation, shut down safely, then boot in Overlay.
+The miniport uses the existing FRAMEBUF.DLL. Only 800x600 X8R8G8B8
+at 60 Hz is advertised. No accelerated drawing or sleep qualification.
+
+Local build/t11s4 evidence, untracked. S19 clone a reached the wizard
+at frame 175. SetupAPI recorded successful PCI VEN_5255 DEV_0004 install.
+The file in System32/Drivers matched the supplied image. Safe shutdown
+at frame 324. Overlay b displayed GUI startup at 28, login 45, desktop
+68, Display Properties 98 (RunOS Linear Display, True Color 32 bit,
+800 by 600), Restart 108, VGA boot 120 and linear login 151. The
+reproducible package has identical INF and differs from the tested SYS
+only at PE timestamp and checksum. No signature or WHQL claim.
+
+Private full run-da65baf3-1ba4-4b57-8999-b149b1504f4e from 6dc353514,
+RunOS only. Governance 1, unit and links 5 including package ABI,
+integration 20 including DOS, linear, SP2 and lease. Frozen eight
+unchanged from a73dfd127. Release fd12ccfa505d6547d408e3a04a21509b8c1d66562866b535d608caeb5f47e6d7
+in preview with local Overlay. Final-boot frame 14 matched the 800x600
+login outside the input band and was inspected. 25.045 s from first
+sample is a functional observation only. S5 retains dirty update and
+paired measurements.
