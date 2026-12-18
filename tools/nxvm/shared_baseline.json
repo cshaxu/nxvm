@@ -1,13 +1,13 @@
 {
-  "upstream": "0ff23afa1cc0d792d08094c6a888ef5c457e2de2",
+  "upstream": "05ced949070637c52b8d02d5f2c9e76be4703412",
   "trees": {
-    "src/lib": "652fdc87cf29ab41230b98d401585aa361aed9af",
-    "src/emulator": "4c6035df1e3b15779e06a7c0a91d1989049128c0",
-    "src/x86-debug": "746c5a029afc748a0c6087ef4f52bf357d6f3ab8",
-    "src/x86-ibmpc": "e1a4d698183eac35f60491dea1dd433b1922450e",
-    "test/lib": "c9582e536217f0480c047cd3fabec94f21870a03",
-    "test/emulator": "4446ec3800248f9db2370ce62b02ced0bae8c23f",
-    "test/x86-debug": "d80809cf3eb5e6f9fd3a873ab95dc86d7d666a70",
+    "src/lib": "705aaedb23c700c51c7f954f7190efc6070a356b",
+    "src/emulator": "c5e390f8eee7b2f1662cc55172cef3322a05ad37",
+    "src/x86-debug": "a625a3a621514f170f408ebb5c4cb98263bf76b3",
+    "src/x86-ibmpc": "8637d694c49221d70128180c1314da3eef4bd9db",
+    "test/lib": "fa5ad87461f0fdd8942b138b2b3b9400d0fb7ce2",
+    "test/emulator": "95d0dcecbd1bd3f0aae5a526486eff5c1cfee227",
+    "test/x86-debug": "e54e4d141347b12a170e3147a2da89a37189613b",
     "test/x86-ibmpc": "46c289d090a258044bf35d2ffc923552f94a205b"
   }
 }

@@ -1,0 +1,1630 @@
+{
+  "handoff": "303367481a5b43f9a1b05036a20ab0d331589588",
+  "upstream": "05ced949070637c52b8d02d5f2c9e76be4703412",
+  "trees": {
+    "src/lib": "705aaedb23c700c51c7f954f7190efc6070a356b",
+    "src/emulator": "c5e390f8eee7b2f1662cc55172cef3322a05ad37",
+    "src/x86-debug": "a625a3a621514f170f408ebb5c4cb98263bf76b3",
+    "src/x86-ibmpc": "8637d694c49221d70128180c1314da3eef4bd9db",
+    "test/lib": "fa5ad87461f0fdd8942b138b2b3b9400d0fb7ce2",
+    "test/emulator": "95d0dcecbd1bd3f0aae5a526486eff5c1cfee227",
+    "test/x86-debug": "e54e4d141347b12a170e3147a2da89a37189613b",
+    "test/x86-ibmpc": "46c289d090a258044bf35d2ffc923552f94a205b"
+  },
+  "platform": "Windows GCC Release x86 and x64, WHP x64 only",
+  "suites": {
+    "x86-unit": {
+      "planned": 713,
+      "ran": 713,
+      "passed": 713,
+      "skipped": 0,
+      "failed": [],
+      "seconds": 278.77,
+      "slowest": [
+        "lib.types-layout-selftest",
+        75.5563
+      ],
+      "namesSHA256": "75c844ca541dd963aa1db1cec6373e3b2d77a54a1a288fe4f8f72d227615e84b",
+      "xmlSHA256": "16f51b1dd52d93230b20d94891d16c7c3d7ce725376622152b43216b7430ef3b"
+    },
+    "x64-unit": {
+      "planned": 719,
+      "ran": 719,
+      "passed": 718,
+      "skipped": 0,
+      "failed": [
+        [
+          "lib.test-boundaries-selftest",
+          60.0071,
+          "fail"
+        ]
+      ],
+      "seconds": 304.59,
+      "slowest": [
+        "lib.types-layout-selftest",
+        76.3076
+      ],
+      "namesSHA256": "1bfe4b901dc211c3ef7630be983a5fc0357d16b066e53defc81d7fbd1ca39193",
+      "xmlSHA256": "2851473992fe8d29d1553b412cba654020982caeb93081d1c27482fd8f04be31"
+    },
+    "recheck": {
+      "planned": 1,
+      "ran": 1,
+      "passed": 1,
+      "skipped": 0,
+      "failed": [],
+      "seconds": 31.4,
+      "slowest": [
+        "lib.test-boundaries-selftest",
+        31.3485
+      ],
+      "namesSHA256": "5b31d27a626fd683d4131ffe3d7f20908fc8e2c0ba3305764e30d2e1d00d253e",
+      "xmlSHA256": "78e107729e147616b713b193830e639739e9d27b0bc366ba0e211adac15a7ae4"
+    },
+    "x64-integration": {
+      "planned": 65,
+      "ran": 65,
+      "passed": 65,
+      "skipped": 0,
+      "failed": [],
+      "seconds": 208.36,
+      "slowest": [
+        "mypc110.integration/real-firmware-resume-boot-handoff",
+        28.7872
+      ],
+      "namesSHA256": "12ab8d10bdfbe9d88ff2c85da552c304b2e4e5f2753d6163fa142e93cb60cfc3",
+      "xmlSHA256": "c70f8c339f6b66fec01e317cd12c130b5ca874f88716158d028c338eef730411"
+    },
+    "runos": {
+      "planned": 17,
+      "ran": 17,
+      "passed": 17,
+      "skipped": 0,
+      "failed": [],
+      "seconds": 16.81,
+      "slowest": [
+        "runos.lease",
+        3.28956
+      ],
+      "namesSHA256": "4955cdf3b097be28ef59894daa51f6842842f5f06a1d636d045f5ce2e4d58b50",
+      "xmlSHA256": "c13b474e64069cad0ac54c002657662ab0c4e650409d00a908c17e9a7135f626"
+    },
+    "model-int": {
+      "planned": 6,
+      "ran": 6,
+      "passed": 6,
+      "skipped": 0,
+      "failed": [],
+      "seconds": 48.2,
+      "slowest": [
+        "integration.vm-profile-floppy-boot-matrix.compaq-deskpro-386-model-40-1200k.ini",
+        41.8691
+      ],
+      "namesSHA256": "2272c10ae3b9367c5e9120a70ee2970f2d52b98a633f8ae328eeed30765d5f42",
+      "xmlSHA256": "22734e4ffb6eaf56cfb6964730fa177447bc779e920d61c421deb7848dcf6b24"
+    },
+    "at-int": {
+      "planned": 5,
+      "ran": 5,
+      "passed": 5,
+      "skipped": 0,
+      "failed": [],
+      "seconds": 13.72,
+      "slowest": [
+        "integration.vm-profile-floppy-boot-matrix.ibm-5170-model-339-1200k.ini",
+        12.5573
+      ],
+      "namesSHA256": "f457cde3b63014aaeefb19812b0d1380204e6b10672457553eec333be9af47ad",
+      "xmlSHA256": "b6946b756270af9c90e09f1879a6be874140c870dd7bc99ba4c5163a1e20072e"
+    },
+    "xt-int": {
+      "planned": 3,
+      "ran": 3,
+      "passed": 3,
+      "skipped": 0,
+      "failed": [],
+      "seconds": 10.2,
+      "slowest": [
+        "integration.vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini",
+        9.57425
+      ],
+      "namesSHA256": "287b91a6489277569b375f410408b0f383320dae564e5db909d5e9e3f16a6446",
+      "xmlSHA256": "550410ed62b31d89b703c598f9db6b48105ca8d83109949e5c8a2b0fea06995d"
+    }
+  },
+  "mapping": {
+    "description": "One warmup then five x64 Release runs pinned to CPU 2. Wall including launcher and leaf CPU in ms. 30 s each. VM-X86-DEBUG-MAPPING:OK required.",
+    "samples": [
+      [
+        346.31,
+        31.25
+      ],
+      [
+        223.61,
+        31.25
+      ],
+      [
+        261.09,
+        31.25
+      ],
+      [
+        230.95,
+        15.625
+      ],
+      [
+        238.7,
+        15.625
+      ],
+      [
+        224.47,
+        31.25
+      ]
+    ]
+  },
+  "complexity": {
+    "peak": [
+      76,
+      73
+    ],
+    "total": [
+      1219,
+      1193
+    ],
+    "scores": {
+      "src/emulator/machine/input_queue.c": {
+        "emulator_machine_input_queue_initialize": [
+          2,
+          1
+        ],
+        "emulator_machine_input_queue_dispose": [
+          2,
+          1
+        ],
+        "emulator_machine_input_queue_push": [
+          5,
+          3
+        ],
+        "emulator_machine_input_queue_pop": [
+          4,
+          2
+        ],
+        "emulator_machine_input_queue_pending": [
+          2,
+          1
+        ],
+        "emulator_machine_input_queue_clear": [
+          2,
+          1
+        ]
+      },
+      "src/emulator/machine/machine.c": {
+        "emulator_machine_notify_state": [
+          3,
+          2
+        ],
+        "emulator_machine_debug_invalidate": [
+          2,
+          1
+        ],
+        "emulator_machine_invalidate_published_frame": [
+          2,
+          1
+        ],
+        "emulator_machine_publish": [
+          17,
+          16
+        ],
+        "emulator_machine_service_media": [
+          5,
+          3
+        ],
+        "emulator_machine_service_state_read": [
+          11,
+          10
+        ],
+        "emulator_machine_complete_state_read": [
+          3,
+          2
+        ],
+        "emulator_machine_service_state_write": [
+          6,
+          5
+        ],
+        "emulator_machine_set_console_status_source": [
+          2,
+          2
+        ]
+      },
+      "src/emulator/product/composition.c": {
+        "emulator_product_machine_state_completed": [
+          3,
+          2
+        ],
+        "emulator_product_machine_frame_published": [
+          3,
+          2
+        ],
+        "emulator_product_destroy": [
+          6,
+          5
+        ],
+        "emulator_product_compose_machine": [
+          4,
+          4
+        ],
+        "emulator_product_compose_ui": [
+          4,
+          4
+        ]
+      },
+      "src/emulator/product/monitor.c": {
+        "emulator_product_monitor_append": [
+          6,
+          2
+        ],
+        "emulator_product_monitor_append_spaces": [
+          5,
+          2
+        ],
+        "emulator_product_monitor_append_rows": [
+          16,
+          15
+        ],
+        "emulator_product_monitor_format_window_status": [
+          7,
+          7
+        ]
+      },
+      "src/emulator/session/control.c": {
+        "emulator_session_queue_latch_failure": [
+          3,
+          2
+        ],
+        "emulator_session_queue_push_required": [
+          3,
+          2
+        ],
+        "emulator_session_queue_push": [
+          9,
+          7
+        ],
+        "emulator_session_queue_initialize": [
+          5,
+          4
+        ],
+        "emulator_session_queue_dispose": [
+          2,
+          1
+        ],
+        "emulator_session_queue_push_kvm_for_run": [
+          3,
+          2
+        ],
+        "emulator_session_queue_push_monitor_line": [
+          2,
+          1
+        ],
+        "emulator_session_queue_take": [
+          10,
+          8
+        ],
+        "emulator_session_accept_kvm_event": [
+          12,
+          11
+        ],
+        "emulator_session_dispatch_input": [
+          15,
+          10
+        ]
+      },
+      "src/emulator/session/control_state.c": {
+        "emulator_session_state_initialize": [
+          2,
+          1
+        ],
+        "emulator_session_state_note_window_close": [
+          2,
+          1
+        ],
+        "emulator_session_state_note_runtime": [
+          12,
+          11
+        ],
+        "emulator_session_state_note_frame": [
+          3,
+          2
+        ],
+        "emulator_session_state_note_window": [
+          4,
+          3
+        ],
+        "emulator_session_state_note_vm_console": [
+          4,
+          3
+        ],
+        "emulator_session_state_note_current_console": [
+          5,
+          4
+        ],
+        "emulator_session_state_take_action": [
+          3,
+          2
+        ],
+        "emulator_session_state_monitor_is_current": [
+          4,
+          3
+        ],
+        "emulator_session_state_monitor_is_running_graphics_surface": [
+          6,
+          5
+        ],
+        "emulator_session_state_frame_targets_ready": [
+          8,
+          7
+        ],
+        "emulator_session_state_desired": [
+          4,
+          3
+        ],
+        "emulator_session_state_next_action": [
+          13,
+          12
+        ]
+      },
+      "src/emulator/session/session.c": {
+        "emulator_session_clear_result": [
+          2,
+          1
+        ],
+        "emulator_session_dispatch_request": [
+          9,
+          7
+        ],
+        "emulator_session_append_pending_text": [
+          6,
+          5
+        ],
+        "emulator_session_result_gap": [
+          6,
+          5
+        ],
+        "emulator_session_note_prompt": [
+          5,
+          3
+        ],
+        "emulator_session_arm_if_ready": [
+          15,
+          14
+        ],
+        "emulator_session_drive": [
+          12,
+          9
+        ],
+        "emulator_session_handle_kvm_input": [
+          9,
+          7
+        ]
+      },
+      "src/emulator/ui/ui.c": {
+        "emulator_ui_emit": [
+          3,
+          1
+        ],
+        "emulator_ui_delivery_failed": [
+          2,
+          1
+        ],
+        "emulator_ui_input": [
+          7,
+          5
+        ],
+        "emulator_ui_monitor_receive": [
+          6,
+          5
+        ],
+        "emulator_ui_create_window": [
+          4,
+          3
+        ],
+        "emulator_ui_create_console": [
+          4,
+          3
+        ]
+      },
+      "src/lib/audio/pcm/stream.c": {
+        "audio_pcm_stream_copy_head": [
+          2,
+          null
+        ],
+        "audio_pcm_stream_worker": [
+          39,
+          39
+        ],
+        "lib_audio_pcm_stream_enqueue": [
+          16,
+          15
+        ],
+        "audio_pcm_stream_control_request": [
+          13,
+          12
+        ],
+        "lib_audio_pcm_stream_clear": [
+          1,
+          2
+        ],
+        "lib_audio_pcm_stream_flush": [
+          11,
+          10
+        ],
+        "audio_pcm_stream_copy": [
+          null,
+          4
+        ]
+      },
+      "src/lib/console-broker/console.c": {
+        "console_broker_write_bound": [
+          2,
+          1
+        ],
+        "console_broker_write_text_frame_bound": [
+          2,
+          1
+        ],
+        "console_broker_output_binding_create": [
+          5,
+          2
+        ]
+      },
+      "src/lib/kvm-base/component.c": {
+        "kvm_component_report_failure": [
+          5,
+          4
+        ],
+        "kvm_component_request_stop": [
+          2,
+          1
+        ]
+      },
+      "src/lib/kvm-base/hotkey.c": {
+        "kvm_hotkey_registry_match": [
+          5,
+          4
+        ],
+        "kvm_hotkey_registry_has_modifier": [
+          5,
+          3
+        ]
+      },
+      "src/lib/kvm-console/console.c": {
+        "kvm_console_component_dispose": [
+          3,
+          1
+        ],
+        "kvm_console_publish_frame": [
+          3,
+          2
+        ]
+      },
+      "src/lib/kvm-console/worker.c": {
+        "kvm_console_emit_normalized": [
+          2,
+          1
+        ],
+        "kvm_console_publish_text_frame": [
+          24,
+          20
+        ]
+      },
+      "src/lib/kvm-window/frame_interface.h": {
+        "kvm_window_frame_validate": [
+          12,
+          12
+        ]
+      },
+      "src/lib/kvm-window/win32/geometry.c": {
+        "kvm_win32_window_decoration": [
+          7,
+          5
+        ]
+      },
+      "src/lib/kvm-window/window.c": {
+        "kvm_window_publish_frame": [
+          3,
+          2
+        ]
+      },
+      "src/lib/storage/file.c": {
+        "lib_storage_file_close": [
+          4,
+          3
+        ],
+        "lib_storage_file_read_exact": [
+          6,
+          5
+        ],
+        "lib_storage_file_flush": [
+          3,
+          2
+        ],
+        "lib_storage_file_seek_absolute": [
+          3,
+          2
+        ],
+        "lib_storage_file_byte_count": [
+          7,
+          5
+        ]
+      },
+      "src/lib/storage/medium.c": {
+        "lib_storage_medium_set_size": [
+          5,
+          4
+        ],
+        "lib_storage_medium_page_for_write": [
+          6,
+          7
+        ],
+        "lib_storage_medium_read_at": [
+          7,
+          10
+        ],
+        "lib_storage_medium_write": [
+          8,
+          null
+        ],
+        "lib_storage_medium_write_at": [
+          3,
+          5
+        ],
+        "lib_storage_medium_fill_at": [
+          8,
+          9
+        ],
+        "visit_changes": [
+          null,
+          6
+        ],
+        "lib_storage_medium_base_sha256": [
+          null,
+          12
+        ],
+        "write_direct": [
+          null,
+          2
+        ],
+        "write_overlay": [
+          null,
+          5
+        ]
+      },
+      "src/x86-debug/product/command.c": {
+        "command_text_lower": [
+          5,
+          4
+        ],
+        "command_format_append": [
+          7,
+          4
+        ],
+        "command_printf": [
+          15,
+          13
+        ],
+        "command_read_line": [
+          10,
+          7
+        ],
+        "command_execute": [
+          9,
+          6
+        ],
+        "command_read_register": [
+          3,
+          null
+        ],
+        "command_write_register": [
+          1,
+          null
+        ],
+        "command_access_memory": [
+          10,
+          9
+        ],
+        "command_get_watch": [
+          4,
+          3
+        ],
+        "command_is_paused": [
+          2,
+          1
+        ],
+        "command_resume": [
+          3,
+          1
+        ],
+        "command_set_break": [
+          3,
+          2
+        ],
+        "command_clear_break": [
+          2,
+          1
+        ],
+        "command_set_trace": [
+          3,
+          1
+        ],
+        "command_get_execution_result": [
+          4,
+          3
+        ],
+        "command_begin_trace": [
+          5,
+          4
+        ],
+        "command_begin_break": [
+          2,
+          1
+        ],
+        "command_append_text_checked": [
+          6,
+          3
+        ],
+        "debug_register": [
+          1,
+          2
+        ],
+        "debug_set_register": [
+          1,
+          1
+        ],
+        "command_capture_cpu": [
+          3,
+          2
+        ],
+        "seterr": [
+          1,
+          1
+        ],
+        "aconsole": [
+          10,
+          10
+        ],
+        "g": [
+          12,
+          12
+        ],
+        "command_edit_register": [
+          19,
+          17
+        ],
+        "t": [
+          10,
+          10
+        ],
+        "xaconsole": [
+          13,
+          13
+        ],
+        "xc": [
+          12,
+          null
+        ],
+        "xdprint": [
+          21,
+          18
+        ],
+        "xe": [
+          15,
+          13
+        ],
+        "xf": [
+          6,
+          7
+        ],
+        "xm": [
+          12,
+          null
+        ],
+        "xs": [
+          10,
+          13
+        ],
+        "x": [
+          18,
+          18
+        ],
+        "parse": [
+          19,
+          18
+        ],
+        "exec": [
+          24,
+          22
+        ],
+        "command_prompt": [
+          3,
+          2
+        ],
+        "command_prepare_continuation": [
+          16,
+          14
+        ],
+        "command_needs_machine": [
+          10,
+          5
+        ],
+        "command_prepare_machine": [
+          3,
+          3
+        ],
+        "x86_debug_submit_line": [
+          26,
+          27
+        ],
+        "x86_debug_observe_machine": [
+          26,
+          26
+        ],
+        "transfer_size": [
+          null,
+          2
+        ],
+        "xpair": [
+          null,
+          16
+        ]
+      },
+      "src/x86-debug/xasm32/aasm32.c": {
+        "aasm32x_execute": [
+          76,
+          73
+        ]
+      },
+      "src/x86-ibmpc/product/command.c": {
+        "x86_ibmpc_product_command_submit_extension": [
+          3,
+          2
+        ],
+        "x86_ibmpc_product_command_submit_fixed": [
+          8,
+          6
+        ]
+      },
+      "src/x86-ibmpc/product/entry.c": {
+        "x86_ibmpc_product_configure_control": [
+          7,
+          4
+        ],
+        "x86_ibmpc_product_configure_ui": [
+          5,
+          3
+        ]
+      },
+      "src/x86-nxvm/machine/debug_adapter.c": {
+        "x86_nxvm_machine_debug_execute_request": [
+          46,
+          54
+        ],
+        "debug_search_linear": [
+          null,
+          7
+        ],
+        "debug_transfer_linear": [
+          null,
+          14
+        ]
+      },
+      "test/emulator/machine/input_queue_ownership_smoke.c": {
+        "main": [
+          2,
+          2
+        ]
+      },
+      "test/emulator/machine/machine_wait_smoke.c": {
+        "produce_status": [
+          2,
+          2
+        ],
+        "check_publication": [
+          20,
+          23
+        ]
+      },
+      "test/emulator/product/composition_smoke.c": {
+        "emulator_machine_set_console_status_source": [
+          2,
+          3
+        ]
+      },
+      "test/emulator/session/session_queue_failure_smoke.c": {
+        "main": [
+          16,
+          16
+        ]
+      },
+      "test/lib/audio/pcm/stream_smoke.c": {
+        "main": [
+          47,
+          47
+        ],
+        "check_ring_wrap": [
+          null,
+          3
+        ]
+      },
+      "test/lib/kvm-window/kvm_frame_copy_smoke.c": {
+        "check_copy": [
+          8,
+          9
+        ]
+      },
+      "test/lib/storage/storage_failure_output_smoke.c": {
+        "main": [
+          5,
+          6
+        ]
+      },
+      "test/lib/storage/storage_file_writer_binary_smoke.c": {
+        "overlay_index": [
+          14,
+          15
+        ]
+      },
+      "test/lib/storage/storage_position_smoke.c": {
+        "main": [
+          6,
+          6
+        ]
+      },
+      "test/x86-debug/product/linear_smoke.c": {
+        "acquire": [
+          1,
+          3
+        ],
+        "execute_x86": [
+          15,
+          28
+        ],
+        "submit": [
+          1,
+          1
+        ],
+        "main": [
+          43,
+          61
+        ]
+      },
+      "test/x86-debug/product/machine_smoke.c": {
+        "fake_execute_x86": [
+          20,
+          22
+        ],
+        "original_cli": [
+          18,
+          18
+        ]
+      },
+      "test/x86-nxvm/machine/support/x86_debug_mapping_checks.c": {
+        "test_x86_nxvm_check_x86_debug_mapping": [
+          58,
+          60
+        ],
+        "check_linear_batches": [
+          null,
+          16
+        ],
+        "check_batch_bounds": [
+          null,
+          4
+        ]
+      },
+      "src/lib/base/linux/sha256.c": {
+        "rotate": [
+          null,
+          1
+        ],
+        "hash_block": [
+          null,
+          4
+        ],
+        "base_sha256_create": [
+          null,
+          2
+        ],
+        "base_sha256_update": [
+          null,
+          4
+        ],
+        "hash_end": [
+          null,
+          4
+        ],
+        "base_sha256_finish": [
+          null,
+          2
+        ]
+      },
+      "src/lib/base/win32/sha256.c": {
+        "base_sha256_create": [
+          null,
+          4
+        ],
+        "base_sha256_update": [
+          null,
+          4
+        ],
+        "base_sha256_finish": [
+          null,
+          3
+        ]
+      },
+      "test/lib/base/sha256_smoke.c": {
+        "main": [
+          null,
+          2
+        ]
+      },
+      "test/lib/storage/storage_read_smoke.c": {
+        "counted_read": [
+          null,
+          1
+        ],
+        "changed": [
+          null,
+          3
+        ],
+        "main": [
+          null,
+          6
+        ]
+      }
+    }
+  },
+  "componentTiming": {
+    "audio": [
+      [
+        920.61,
+        109.375
+      ],
+      [
+        1069.42,
+        109.375
+      ],
+      [
+        594.82,
+        78.125
+      ],
+      [
+        672.78,
+        78.125
+      ],
+      [
+        639.72,
+        109.375
+      ],
+      [
+        621.33,
+        78.125
+      ]
+    ],
+    "lib-test-base-sha256": [
+      [
+        215.08,
+        31.25
+      ],
+      [
+        209,
+        15.625
+      ],
+      [
+        210,
+        31.25
+      ],
+      [
+        208.68,
+        31.25
+      ],
+      [
+        202.35,
+        15.625
+      ],
+      [
+        236.76,
+        31.25
+      ]
+    ],
+    "lib-test-storage-storage_read": [
+      [
+        209.98,
+        15.625
+      ],
+      [
+        201.86,
+        31.25
+      ],
+      [
+        210.54,
+        15.625
+      ],
+      [
+        226.54,
+        15.625
+      ],
+      [
+        200.52,
+        15.625
+      ],
+      [
+        212.65,
+        31.25
+      ]
+    ],
+    "lib-test-kvm-window-kvm_frame_copy": [
+      [
+        226.27,
+        15.625
+      ],
+      [
+        198.57,
+        0
+      ],
+      [
+        210.65,
+        31.25
+      ],
+      [
+        216.9,
+        46.875
+      ],
+      [
+        211.32,
+        15.625
+      ],
+      [
+        196.55,
+        15.625
+      ]
+    ],
+    "x86-debug-test-product-linear": [
+      [
+        234.1,
+        46.875
+      ],
+      [
+        230.49,
+        31.25
+      ],
+      [
+        223.85,
+        31.25
+      ],
+      [
+        225.45,
+        31.25
+      ],
+      [
+        222.46,
+        31.25
+      ],
+      [
+        249.48,
+        31.25
+      ]
+    ]
+  },
+  "elapsedSeconds": {
+    "at-build": 44,
+    "at-int": 14,
+    "at-list": 0,
+    "default-x64-config": 8,
+    "default-x86-config": 8,
+    "focus-build": 10,
+    "focus-list": 1,
+    "focus": 1,
+    "model-build": 69,
+    "model-int": 48,
+    "model-list": 1,
+    "recheck": 31,
+    "runos-build": 12,
+    "runos-list": 1,
+    "runos": 17,
+    "stand-x64-emulator-build": 20,
+    "stand-x64-emulator-config": 2,
+    "stand-x64-emulator-list": 1,
+    "stand-x64-lib-build": 39,
+    "stand-x64-lib-config": 2,
+    "stand-x64-lib-list": 1,
+    "stand-x64-x86-debug-build": 24,
+    "stand-x64-x86-debug-config": 7,
+    "stand-x64-x86-debug-list": 1,
+    "stand-x64-x86-ibmpc-build": 22,
+    "stand-x64-x86-ibmpc-config": 7,
+    "stand-x64-x86-ibmpc-list": 1,
+    "stand-x64-x86-nxvm-build": 28,
+    "stand-x64-x86-nxvm-config": 3,
+    "stand-x64-x86-nxvm-list": 1,
+    "stand-x86-emulator-build": 17,
+    "stand-x86-emulator-config": 2,
+    "stand-x86-emulator-list": 1,
+    "stand-x86-lib-build": 38,
+    "stand-x86-lib-config": 2,
+    "stand-x86-lib-list": 1,
+    "stand-x86-x86-debug-build": 25,
+    "stand-x86-x86-debug-config": 8,
+    "stand-x86-x86-debug-list": 0,
+    "stand-x86-x86-ibmpc-build": 24,
+    "stand-x86-x86-ibmpc-config": 6,
+    "stand-x86-x86-ibmpc-list": 0,
+    "stand-x86-x86-nxvm-build": 28,
+    "stand-x86-x86-nxvm-config": 4,
+    "stand-x86-x86-nxvm-list": 0,
+    "vm-model40-byob-dos-boot-probe": 0,
+    "vm-model40-byob-retirement-capture": 1,
+    "x64-at-config": 8,
+    "x64-build": 390,
+    "x64-integration-list": 1,
+    "x64-integration": 208,
+    "x64-model-config": 9,
+    "x64-publish": 42,
+    "x64-unit-list": 1,
+    "x64-unit": 305,
+    "x64-xt-config": 7,
+    "x86-at-config": 8,
+    "x86-at-publish": 36,
+    "x86-model-config": 10,
+    "x86-model-publish": 39,
+    "x86-publish": 46,
+    "x86-special": 349,
+    "x86-unit-list": 1,
+    "x86-unit": 279,
+    "x86-xt-config": 8,
+    "x86-xt-publish": 35,
+    "xt-build": 41,
+    "xt-int": 10,
+    "xt-list": 1
+  },
+  "checkLogs": {
+    "at-build": "da6fc2f8000018060efc12ce034b6aeb52c7254e634a26252ed410996a1d4ef8",
+    "at-int": "f41df42dc1d795259c0bf1c2baf431ae7db0089e4d1d270596e2ff421f10d855",
+    "at-list": "eef460062fed5c8ad45d1410bbc1ff5fa5f4e1177699be92b15e726d6db61488",
+    "default-x64-config": "87f6475a0873beea882091551cbd66ac21592630d8db5321bfc59f6c2bed34eb",
+    "default-x86-config": "37e89d4e81e4e5800ebbd1eddb0af0008be5213ed9a29de35f7c60188a150e3d",
+    "focus-build": "75ddfaab070c96fb14cf7004eaa88fabee11599c8c64aa37ab120007b099d35e",
+    "focus-list": "d792df346f13ee1728e01f8b095c2f934536cd8fa1360890b0db3b3c6b03dae0",
+    "focus": "bc3dae4e6087c06e652f1500862222c7dd7fb983d0c4d121de0b1a7d4b79ffe5",
+    "model-build": "a6f2f2c6e9caf1538d7759c75369be0c35b95801e063fc1dc9f05db5e44a0b45",
+    "model-int": "f07553cbae3e35e5fe60c0c62ce96189f53b874c52db37951b48bfcffc0f8f32",
+    "model-list": "c8666edb1271a28766f36a95a95861422b35751272685aede74c535653f455a2",
+    "recheck": "89d85e3ea6a88dbdb4d472af2aa8eadc9c60bcf4044ff03695b4f55751fc0826",
+    "runos-build": "d9dd7e66f663c0472c1c0284334061f4062fd5d002a80f938aec845e7b469dee",
+    "runos-list": "ab01ceb12b5c0f57cdfe625a4af886f32315774f9d83d32f0835a8396f5a50f4",
+    "runos": "8be66e7247398502be0157cd970e92002c734dd6df5be8cdc53e8a158cb1fad1",
+    "stand-x64-emulator-build": "7eb8906c0cee62be6b5216e367f8a693471a336509feab507d4cf68f2a668447",
+    "stand-x64-emulator-config": "44d2e8cbebf94d4ed6bb0de6b1eb3a7adfba01f57fffeaf93ecedc3ee57de684",
+    "stand-x64-emulator-list": "1342709ef628dc2c21ffd989029cb1e242c49a1b1593a33f8f185e214e8ebf57",
+    "stand-x64-lib-build": "725bfc8e8960f9870f049802d45a12fbb3d21ebe844b0699a2361d2a100ff3a9",
+    "stand-x64-lib-config": "b572869e7ad929ca87c6f91ab90d86da5f7bec2fe7db931301df9a938a285fdc",
+    "stand-x64-lib-list": "af6b46abb1268b00cbccf3a1fd98b9e771a414e4499baf70c89d80674fd9c94f",
+    "stand-x64-x86-debug-build": "071038ba9c30980c7e1ba0916ad6f4db2b1f5ce8180533345bc2b8e686bc8ab0",
+    "stand-x64-x86-debug-config": "d9aafd795e1107a30e27a361244a75679e36e9cd8d550ed423307bc673a51882",
+    "stand-x64-x86-debug-list": "f3a17567ebc123b8385cb0ec3468df63f8983d252992b2abd127f1b74fe874e2",
+    "stand-x64-x86-ibmpc-build": "7125f8b8d808bb46d4ba4a057606ffd12ba767f67c777aef330bdba8c105ab1a",
+    "stand-x64-x86-ibmpc-config": "97347b10b739118db3415a3513059e8156b416ff95b8474413df982ff20ec62e",
+    "stand-x64-x86-ibmpc-list": "1cf5d0c0148cbc2983db6e7633c15271f37882f556f3fb7ab9abd5986247d734",
+    "stand-x64-x86-nxvm-build": "a7228a8aa885e8fc737a62f534c724cd18aac6448cf4f2654050b105ac680083",
+    "stand-x64-x86-nxvm-config": "ace52adeda2c2a7369ce1169227c3f99cf04d7597a750227b9d4427bc78b53e3",
+    "stand-x64-x86-nxvm-list": "62dce9ff4e2b32bfafc4d8229ac00e6bd0f108f4d52a46718fc1e5eb5dc75b07",
+    "stand-x86-emulator-build": "340322c9f2be3745c2af36953dfcf2cf3a927e395452147bcf2725e126c04049",
+    "stand-x86-emulator-config": "0571200d91cf9a91a57d64291b3926fff139d895ffa0aef152d702c915c233cd",
+    "stand-x86-emulator-list": "fdec900cf55856427a4fecdcb49dc801755cb8e9ab7f9e91eb608bc2c9eea847",
+    "stand-x86-lib-build": "6a65d940c710998d924332fce2aaf3f50612976639cd702cd102e55105edbb6e",
+    "stand-x86-lib-config": "2883fae2462712205b26786a1c1a05c25d02d4fd55ee18771d648f9b108a16ed",
+    "stand-x86-lib-list": "9ef80a0d3185fc516654a168079a14d8bfdd2b66fe799d7f2a31d07afd63cff0",
+    "stand-x86-x86-debug-build": "a5e2dc89bc37fb4368d2776fe71409c0fb82eca38b4b738fd3c95018efbc6c2b",
+    "stand-x86-x86-debug-config": "98b64e01d623d38d0ca1459b2f60f935c788dc24a5a8297abdc4b65ccafa38cc",
+    "stand-x86-x86-debug-list": "599e07d48cd9baa91ffcc31cdba65f7e4b97bffe222eba9b67eced53b6bf4fa9",
+    "stand-x86-x86-ibmpc-build": "8c25de65b208e35f6f6860a8f6be1a4fe7e0c2b32383ed3c2993059458efa5ea",
+    "stand-x86-x86-ibmpc-config": "52a80e75f7460d3ed7040a1195f67c537679db3f2211cbd85821c42d122c099b",
+    "stand-x86-x86-ibmpc-list": "47839ad890c70ff1a1c18928d7accf7df042718ce0b68ccc6601b29225829e1a",
+    "stand-x86-x86-nxvm-build": "b8edc5a4a300795cc50f65feb2044c8de7bb38e17289a66a5456b1dc352b4a62",
+    "stand-x86-x86-nxvm-config": "d22475c0ee4d6bf741b17df2b03247704645a45de0167b6cd4c00a5553766f07",
+    "stand-x86-x86-nxvm-list": "f78c5bfdd6ba1484b0dee984a4288307e3026cd96529ef2f66688c79913928f3",
+    "vm-model40-byob-dos-boot-probe": "f52001bda3abf5616ca8566604637370d930255f364a34da8c98a0175b3a65e1",
+    "vm-model40-byob-retirement-capture": "7896ccbac81d8260870eb915ba5d77490d22b75719d86527c1e9f072f955f48d",
+    "x64-at-config": "89415663e89a8a8510144e574d771dc80fef581f8347375e126d5efbbc62b957",
+    "x64-build": "4622bad4f74e90a6fb9c41a8e578a47e0693bb059b60bb2fdc438099c32a0089",
+    "x64-integration-list": "2ce1380b59f8adac87ea7b2d9febc6c9ec8aa32ba1ce5df30ec9b432df054be1",
+    "x64-integration": "74ac16911103cb192f286cc10c677f348209e28c690ae1d274c9d977f2228d5f",
+    "x64-model-config": "d4431b7dc43df45bed55a737c38b9b63efaae700e272d6b4d874488efec725ff",
+    "x64-publish": "136911c855cc730a2424ecaa4905917a46125a82d0b90a457189687155c4cb74",
+    "x64-unit-list": "9fd1551b3c7f59bb46aca7aa7ca9cdbb3bcb862aff71213077eada5b2112c89b",
+    "x64-unit": "054558e81734e16d679449e84ab32e084a9184e288901b299f23a650da30b836",
+    "x64-xt-config": "3a3535a4ca37d7acae52165b3b4e56381d963c2645b9996a1428b7d03790e5b1",
+    "x86-at-config": "7c8047ca0612e763b4d4f7a8e1c265312879068c449cc59bed3150235555c31f",
+    "x86-at-publish": "fc39a56433a361377be040a5e52ef6e1c9bc05e91141580a67cdcc4b978712dd",
+    "x86-model-config": "b6f475ee742c9a223f5f7f049e55bf15360424ee0ff983e60f07576704e97d71",
+    "x86-model-publish": "c8742830a9421cce27786ac881556ea9452e5e2c329e1a79425bcfbe8a317779",
+    "x86-publish": "20e81cd08b922e6f48badbd0a17fc2f4d9ce83be480aa3d0c5ed171a8eb681c1",
+    "x86-special": "29c6c908a68cd76b4d6a5ccd7337ded977d7ec6a41cd5b3e3e64e8519706d7cb",
+    "x86-unit-list": "3e7fb81ca150406f9f5c32500aeb0012f13285aabe858df067a8d0fe8ca4663c",
+    "x86-unit": "c26f0e9a5d5a04a99ccf075618d6aa6765009f51ba2cce3b5ab485c392b7d81d",
+    "x86-xt-config": "599b3fd4ff687f16ec7a13d44ec024cb1145c515b11a0ffdf4b6c148c753a2db",
+    "x86-xt-publish": "a94c10e2061f3f7110a0a8705ce835ecea1c03243a649435f0e78eefd987ce7f",
+    "xt-build": "97d4a36c007eb8282c057320b0d0ee31ec47ad6006a94a4ff1399c35373aef79",
+    "xt-int": "e89d357707edaedc55896d109a61c28f6344c87565b3d16b5eacf9c2522f934f",
+    "xt-list": "21adbfc8d61e5ad5ba68669cc3771c015ed07b72a092ea46d7b6901babfd3029"
+  },
+  "releases": [
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "13135c083f5ec2f4d7437042b9cd3b96bc0b3f1934126cb9e61c90588ca6a8a2",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "497ba0c43ff9b9a3d23c6487b5397d841d80a3852d3cb08e06610b0c72f42a2a",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "5dcaa9db7c9410576f9edd35f09fd5eecb319ddf858a85c098b7389fc83c47ae",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "087ae8e428642735ae5f6941e3ea3918e109e2317d2d5ec5b7da4da2e7705706",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "cd2d23a6547483ffa1d0eddfe47646d235532b1b760f4a7383f1682b4dcf258e",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "da724392aa7b80d7aca45ee062356f84972359b951850ed77b338a7c9b21cd63",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "b576c2a664ecb105fc2559e5d852aaf81dc41f9841673de065b2cc37ac2f5913",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_whp.exe",
+      "machine": 34404,
+      "backend": "WHP",
+      "sha256": "39d3ae08e58778ce86dac7c176ac76b2ee4721b7e906ee1baa9dc13b2b4eaf84",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "634e40a3c0597d65bcf8b81b3d2f24aeceddbc9d0a41caf71b744c664db96795",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "86bb5f575a6b8f67c8a3670c7824ed7dc952d986e39fe353f510eb1c40320b5a",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x64.exe",
+      "machine": 34404,
+      "backend": "software",
+      "sha256": "c0652d72cca010e2ce4c5ae3e9b60658e5b3347e06048fc2a94d3cd52da53b6c",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x64",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5160/my5160_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "e5857169e53ffc813af6dc62ea622ad4f3bd30dcf875cfbc22bfb2ca6dc792de",
+      "revision": "0.5.0600",
+      "banner": "My5160",
+      "ini": "my5160.ini",
+      "ini_sha256": "c960f4085633999360e45c0edbd47eaa787294745dee24ce5eb7110125224924",
+      "product": "my5160",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/my5170/my5170_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "ca406cb2b4c83987c0f888ab201ce87743bc932b5d115d496acb39a0d15a58cc",
+      "revision": "0.5.0600",
+      "banner": "My5170",
+      "ini": "my5170.ini",
+      "ini_sha256": "cef6300135aa38e410e50e1efd536940323a63ecb7441b40b879d9635b7a460a",
+      "product": "my5170",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "9c0a9f766f5b01b8bb0aa87dcf7ae5029e1eebae8543024e18ee5415983e8b76",
+      "revision": "0.5.0600",
+      "banner": "MyDeskPro386",
+      "ini": "mydeskpro386.ini",
+      "ini_sha256": "09fe28cb8ff4251bf9d8dddd98a60cd8ac334a84c26bfb70bd5f9487d3f57a68",
+      "product": "mydeskpro386",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/nxvm/nxvm_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "ac3681b2e36fdec13a8b50c17b149552b49d778d514ff13abe9a1d78b7fb88c5",
+      "revision": "0.5.0600",
+      "banner": "Neko's x86 Virtual Machine",
+      "ini": "nxvm.ini",
+      "ini_sha256": "feefdf82f40a8c7c1cd96c130bbec4b5c41e099e194fa955ad42b99f35e8fc4f",
+      "product": "nxvm",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mypc110/mypc110_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "d4c4d1144a852621c17e68e33098cdb79bc054881f279fde1830c843d2571365",
+      "revision": "0.5.0600",
+      "banner": "MyPC110",
+      "ini": "mypc110.ini",
+      "ini_sha256": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+      "product": "mypc110",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myob300/myob300_0_5_0600_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "7a4eb8dcbf112485fa66941d9bbf528d8f4955cb6033e16be8568cb1a2736563",
+      "revision": "0.5.0600",
+      "banner": "MyOB300",
+      "ini": "myob300.ini",
+      "ini_sha256": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+      "product": "myob300",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/mynes/mynes_0_0_0044_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "c120d3181cbcf3cb684d6e2980ce0ffa56b91ae69e7f889772e411d632a62de6",
+      "revision": "0.0.0044",
+      "banner": "MyNES",
+      "ini": "mynes.ini",
+      "ini_sha256": "30128fed601567505f6fe0e4756a21604f7ab107780b97f03a0918d45e4b77f8",
+      "product": "mynes",
+      "arch": "x86",
+      "pe_subsystem": 3
+    },
+    {
+      "path": "assets/myraidenii/myraidenii_0_0_0007_x86.exe",
+      "machine": 332,
+      "backend": "software",
+      "sha256": "52f9ec3e372e4c6a1671337ee6ec2a2808d1a419faecc11664aa9b3fb27a123d",
+      "revision": "0.0.0007",
+      "banner": "MyRaidenII",
+      "ini": "myraidenii.ini",
+      "ini_sha256": "71fba1c4d0905ae7d709af708dbdd8c31fc51427c884e1ced0837ea4eeea0858",
+      "product": "myraidenii",
+      "arch": "x86",
+      "pe_subsystem": 3
+    }
+  ],
+  "runos": {
+    "release": "0.1.0013",
+    "sha256": "4083cef4f58cea717b3767e05d63c41aaff779168f67f4514d17552e93d665cc"
+  },
+  "whp": {
+    "release-nxvm-0-whp": {
+      "ms": 1109,
+      "cpu": 1140.625,
+      "cycles": 2203149078,
+      "echo": 62,
+      "sha": "a79205c1b5a4f902bc32c0324b935afb86ae75460d7ab6c5b7f3c01c650e6390"
+    },
+    "cycle-myob300-0-whp": {
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "302f07c5",
+      "ms": 99594,
+      "cpu": 98093.75,
+      "desktopFrames": [
+        50,
+        101,
+        154
+      ],
+      "inputs": {
+        "exe": "39d3ae08e58778ce86dac7c176ac76b2ee4721b7e906ee1baa9dc13b2b4eaf84",
+        "ini": "5611c02b40c8f058db89a886f38a782af09a33cf08feadd4dfd874096b75b84a",
+        "card": "b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099",
+        "disk": "1b146fb6d17c3025a571699217715f21d80dcd4e23005319595ef5cb76d2b325",
+        "cmos": "f766d7469a53415a03a751bd15a4380ba6487e2cfb7c18aec1b494047b873116"
+      },
+      "unchanged": true,
+      "pauseResumeExit": true,
+      "sha": "0179aec819141ddc7407c40548b3be99fdf595d9d16ce7c63d556f5d9c9d06df"
+    },
+    "fresh-mypc110-0-whp": {
+      "endpoint": "observation_limit",
+      "crc": "7c4464e6",
+      "ms": 16763,
+      "cpu": 16953.125,
+      "inputs": {
+        "exe": "da724392aa7b80d7aca45ee062356f84972359b951850ed77b338a7c9b21cd63",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f"
+      },
+      "enterFrames": [],
+      "isolated": true,
+      "unchanged": true,
+      "pauseResumeExit": true,
+      "sha": "c8bb60c6549e035b4e4a8be8d742f2fe8bec6cc977fd05a1f75debb1fe21ee88"
+    },
+    "fresh-mypc110-10-whp": {
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "68a22286",
+      "ms": 47083,
+      "cpu": 47125,
+      "inputs": {
+        "exe": "da724392aa7b80d7aca45ee062356f84972359b951850ed77b338a7c9b21cd63",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "10d211f12954bfb9b1b3650bba6a908480e39c96c680f4240f7db99836b49e9f"
+      },
+      "enterFrames": [
+        [
+          18,
+          "76f61bdb",
+          16458
+        ],
+        [
+          24,
+          "fe711aac",
+          18715
+        ]
+      ],
+      "isolated": true,
+      "unchanged": true,
+      "pauseResumeExit": true,
+      "sha": "9ab565fe05fb67d13a0d13e7dcb39a4da591d8690398f899590661bf6fea03e8"
+    },
+    "cycle-mypc110-0-whp": {
+      "endpoint": "requested_pixel_checkpoint",
+      "crc": "68a22286",
+      "ms": 82530,
+      "cpu": 82531.25,
+      "desktopFrames": [
+        28,
+        52,
+        74
+      ],
+      "inputs": {
+        "exe": "da724392aa7b80d7aca45ee062356f84972359b951850ed77b338a7c9b21cd63",
+        "ini": "60180dc3333f01a6d35cd4925d115439ff7b574ea5f1e3cc1c74c060ff0ebd95",
+        "card": "5149db391d13cfeab330016fcf0edbe6b0d379cbb66a3aed91dbf7684142d52e",
+        "disk": "3cd463cc5d05d17f4709da98f9e18f457bf7cce279a78bdacc12abc2da49598a",
+        "cmos": "92637c3e4ae8526f5ed3549f2dd3a4ca695ad20b31a1b3084280b6375ecf4f23"
+      },
+      "enterFrames": [],
+      "isolated": true,
+      "unchanged": true,
+      "pauseResumeExit": true,
+      "sha": "a0c1c4f728f338965fbe148a0111889941f404fa7c2e6e389e733a559aac0a81"
+    }
+  },
+  "secondsMainThroughMedia": 3013,
+  "native": {
+    "my5160-x64-console": 0,
+    "my5170-x64-console": 0,
+    "mydeskpro386-x64-console": 0,
+    "nxvm-x86-window": 0,
+    "nxvm-x64-window": 0,
+    "nxvm-whp-window": 0,
+    "myraidenii-x86-startup": 0,
+    "myraidenii-x86-window": 0,
+    "myraidenii-x64-startup": 0,
+    "myraidenii-x64-window": 0
+  },
+  "probes": {
+    "nes": "0b0b9a95827303454baa2a1a1759fc983f6303d84b83f3ce437f89286af87a62",
+    "dos": "47cb4a53ca23e994d05aeb8f99eab467333cdbcbbf69e6548f10f73ca0b0e6a2",
+    "gfx": "31837d00af862be9a572d267e568c20ac977c9de4f5a738c27a10d157c5d2f35",
+    "native": "f15796d9c1c0740117b32ed76e3288b8909bb72f3e215ff0aa80ab382d61b027"
+  }
+}
