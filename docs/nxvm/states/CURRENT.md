@@ -2,6 +2,18 @@
 
 ## Active packet
 
+### M5 Td S199 governance
+
+After S198 and RunOS S4 P8 82ac2bf69, the owner assigned the three
+planning drafts to this coordinator. P1 NXVM records the [cached link
+study](../proposals/m5-verification-throughput.md#cached-windows-linking)
+and ordering. P2 RunOS records the pause and return. Check queue order,
+links, Windows receipt and action counts, four documentation gates,
+RunOS checks and diff. Stop on concurrent changes or source drift.
+No rule, tool, ABI, release or numeric allocation. Keep both T tasks open.
+
+### Retained T601 S1 packet
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M5 T601 S1 closed at P38. T601 remains open. No active implementation. |
@@ -26,8 +38,8 @@
 [T601 S1 acceptance](../history/M5-T601-verification-throughput.md#p14-through-p38-windows-delivery)
 covers the unified Windows entries, RunOS isolation and complete published
 matrix. The ten-minute goal remains unmet. Retain the intermittent ATA
-observation and broader impact analysis for follow-up. RunOS T10 remains
-independent.
+observation and broader impact analysis for follow-up. RunOS T12 retains its own
+[acceptance](../../runos/history/M1-T12-ide.md#p3-through-p8-acceptance).
 
 | Task | Disposition |
 | --- | --- |

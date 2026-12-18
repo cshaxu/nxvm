@@ -21,6 +21,37 @@ the eight imported trees untouched. Label toolchain transition costs.
 The target applies to warm runs. Always report incremental and delivery
 times alongside it. Never infer the result from summed test durations.
 
+## Cached Windows linking
+
+Next T601 continuation after RunOS T12 S4 hands off the clean tree.
+Prioritize the linking part of item 4 below. Shared owns build graph
+and delivery tools. Keep product code, ABI, frozen trees and guest
+behavior unchanged. Return the tree to RunOS before T12 LBA48.
+
+At 26ca149a7 the cached Windows run
+`run-3c668775-6f90-4e10-9464-1fdcb0ecd62c` reported 1138.221 s in
+the build stage, 42 C object actions and 972 executable link actions.
+The stage includes configuration and checks. Count actions separately
+from unique targets. Serial LTRANS warnings alone do not establish cost.
+
+Candidate commits, subject to evidence and target ownership:
+
+1. Attribute relinks with Ninja explanations, graph edges and timings
+   by width, profile, root and standalone tree. Separate configuration,
+   archive changes, LTO and critical path from summed parallel work.
+2. Isolate one cause at a time. Trial narrower proven dependencies and
+   measure test link costs separately. Preserve Release LTO, PGO, strict
+   flags, standalone closure, freshness checks and required links.
+3. Compare warm no-op, test-only and matched HDC implementation edits
+   on baseline and candidate. Alternate repeated runs on one idle host
+   with identical caches at entry and the same concurrency budget.
+   Report elapsed and CPU time, action counts, tails and failures.
+4. Retain only repeatable end-to-end gains with matching test inventories,
+   complete Windows verification and publication under the clocks above.
+   Block adoption on missing coverage, stale output or regressions.
+   Otherwise close an inconclusive experiment with the candidate reverted,
+   measurements and remaining costs recorded. Do not waive the T goal.
+
 ## Investment order
 
 Use the following order within one S. After each experiment rank remaining
