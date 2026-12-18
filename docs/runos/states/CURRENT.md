@@ -4,15 +4,15 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T11 S3 P1 after d3333cab7. |
+| Identifier Mode | runos M1 T11 S3 P1 after d3333cab7. P2 expands scope under standing non-frozen Shared authorization. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Prove a writable high-GPA display overlay, relocation, revocation and fallback. |
 | Non-goals | No external drivers, DMA, accelerated commands or takeover claim. |
 | Reference Baseline | S2 d3333cab7, 0.1.0016, SP2 S19, SoftPC 05ced949. |
 | Candidate Proposal | [Linear display](../history/M1-T11-display.md). |
-| Files And ABI Surface | RunOS Board, Machine, capture, tests and x64 receiver only. No ABI change. |
+| Files And ABI Surface | Shared x86-core-base memory route movement and tests, RunOS Board and tests, NXVM, MyRaidenII, MyNES and RunOS receivers per shared graph. No ABI change. |
 | Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | Windows Medium per queue. Private implementation selects RunOS cached build, x64 WHP preview, all RunOS units and integrations, link and governance checks, live DOS and SP2, frozen IDs, Git and remote. Reconcile cumulative impact before exit and expand per queue. |
+| Verification | Windows full Shared matrix including independent components, x86/x64, NXVM six PCs, MyRaidenII, MyNES, RunOS, required links, all integrations and 19+1 releases. Frozen diff, Git by target and remote. |
 | Expected Markers | Direct stores, trapped control, relocation and revocation, pixels and VGA fallback, DOS and SP2. |
 | Asset Needs | Local build/t11s3, isolated Overlay clone, 12 GiB, two hours per lane, 120 s per boot, five minutes without progress. |
 | Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |

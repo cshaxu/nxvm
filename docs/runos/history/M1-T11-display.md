@@ -80,3 +80,17 @@ test proof, P3 receipt. Only pixel RAM is side-effect free. Keep MMIO
 controls trapped. Verify ordinary write callback counts by test-only
 observation, relocation, decode removal and reset. Compare matched DOS
 linear launches, no Windows speed extrapolation.
+
+### S3 P2 Shared revision
+
+Private probe failed at display installation on run-b861f7ff-286f-4ef7-aac9-29bdd1a3072a.
+CPU_RAM_OVERLAY sets raw_decode and the shared move operation rejects
+all raw providers. No App workaround or hardware-specific API. Under
+standing owner approval extend only the notifying range move for page
+aligned mutable RAM overlays. Refresh raw priority metadata, old and
+new page proofs. Retain reset and generic CPU overlay restrictions.
+S3 now includes Shared Core Base implementation, corresponding tests
+and manifests, all target receiver commits by owner and RunOS probe.
+Windows delivery selects all for mixed changes at d3333cab7 including
+MyNES via repository policy, not a claim of direct x86 execution.
+Shared frozen pin unchanged. No Linux.
