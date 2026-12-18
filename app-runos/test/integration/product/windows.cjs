@@ -6,14 +6,14 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const [kind, binary, native, work] = process.argv.slice(2);
+const [kind, binary, native, prefix] = process.argv.slice(2);
+const work = fs.mkdtempSync(prefix + '-');
 const disk = path.resolve('../nxvm-assets/media-nxvm/hdd_50m_win31.img');
 const guest = path.join(work, 'runos.exe');
 const run = (cmd, ...args) => execFileSync(cmd, args, { cwd: work, stdio: 'inherit',
     timeout: 160000, windowsHide: true });
 
 async function main() {
-    fs.mkdirSync(work);
     fs.copyFileSync(binary, guest);
     for (const file of ['bios.bin', 'vgabios-isavga.bin'])
         fs.copyFileSync(path.join('assets/runos', file), path.join(work, file));
