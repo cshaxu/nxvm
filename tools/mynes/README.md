@@ -2,7 +2,7 @@
 
 These tools are owned by the MyNES product. They may use the root shared
 Lib/Emulator corpus, but must not introduce a second copy of its behavior.
-Install CMake >= 3.23, Ninja and the appropriate MinGW compiler. No local
+Install CMake and CTest 4.4.1, Ninja and the appropriate MinGW compiler. No local
 toolchain paths or game ROM bytes are stored in this repository.
 
 Before running each architecture, prepend its compiler directory to the process

@@ -94,7 +94,7 @@ function measure(values) {
     const processProbe = values['process-probe'] ? withinBuild(fs.realpathSync(values['process-probe'])) :
         path.join(build, 'test-app-mynes-diagnostic/mynes-performance-process.exe');
     check(fs.statSync(executable).isFile() && fs.statSync(processProbe).isFile(), 'Build the performance diagnostic targets first');
-    const lookup = spawnSync('cmake', ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', path.join(root, 'tools/shared/headless_run.cmake')],
+    const lookup = spawnSync(require('../shared/cmake.js').cmake, ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', path.join(root, 'tools/shared/headless_run.cmake')],
         {encoding:'utf8', windowsHide:true, timeout:30000});
     check(lookup.status === 0, lookup.error?.message || lookup.stderr || 'Verified headless-run lookup failed');
     const supervisor = lookup.stdout.trim();
