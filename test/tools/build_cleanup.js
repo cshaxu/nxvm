@@ -23,6 +23,27 @@ function run(args, expected) {
 }
 
 try {
+    const tree = path.join(build, '.ninja', name);
+    const testDir = path.join(tree, 'test-app-example-unit');
+    const sample = '.ninja/' + name + '/test-app-example-unit/fixture.nes';
+    fs.mkdirSync(testDir, { recursive: true });
+    try {
+        fs.writeFileSync(path.join(build, sample), 'fixture');
+        const digest = crypto.createHash('sha256').update('fixture').digest('hex');
+        const proof = ['--reviewed', digest + '=' + sample];
+        run([sample, ...proof], 'persistent cache');
+        run(['--test-output', sample], 'Unreviewed');
+        run(['--test-output', sample + '.obj'], 'persistent cache');
+        run(['--test-output', path.posix.dirname(sample)], 'persistent cache');
+        run(['--test-output', '.ccache/stats'], 'persistent cache');
+        const selected = ['--test-output', sample, ...proof];
+        assert.equal(run(selected)[0].Deleted, false);
+        assert.equal(run([...selected, '--apply', '--tasks-exited'])[0].Deleted, true);
+    } finally {
+        fs.rmSync(path.join(build, sample), { force: true });
+        fs.rmdirSync(testDir);
+        fs.rmdirSync(tree);
+    }
     fs.writeFileSync(ordinary, 'owned disposable fixture');
     assert.equal(run([`${name}/ordinary.txt`])[0].Deleted, false);
     assert.ok(fs.existsSync(ordinary));

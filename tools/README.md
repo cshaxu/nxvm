@@ -65,3 +65,13 @@ bind tools, inspect PE bytes, reconcile graph-specific plans and JUnit,
 journal publication, and bind Git review to a tree. Owner test drivers
 coordinate real input, screen and process evidence. Historical timing
 reports are diagnostic only. Follow [build hygiene](../docs/rules/EXECUTION.md#build-tree-hygiene).
+
+## Test residue
+
+Use [build hygiene](../docs/rules/EXECUTION.md#build-tree-hygiene) after
+each round. For misplaced legacy test output under .ninja, select only
+recognized individual files. Pass --test-output and --reviewed SHA256=path
+for each build-relative path to node tools/shared/clear_build.js. Preview
+first. Add --tasks-exited --apply only after verifying every producer and
+consumer has exited. Preserve configuration, build outputs, CTest cost
+data, Git, receipts, compiler cache and all other persistent content.

@@ -18,12 +18,14 @@ function exists(file) { return fs.lstatSync(file, { throwIfNoEntry: false }) !==
 function argumentsFrom(args) {
     const targets = [];
     const reviewed = new Map();
+    let testOutput = false;
     let apply = false;
     let tasksExited = false;
     let requireClean = false;
     for (let i = 0; i < args.length; i++) {
         const arg = args[i];
         if (arg === '--apply') apply = true;
+        else if (arg === '--test-output') testOutput = true;
         else if (arg === '--tasks-exited') tasksExited = true;
         else if (arg === '--require-clean') requireClean = true;
         else if (arg === '--reviewed') {
@@ -36,7 +38,7 @@ function argumentsFrom(args) {
     }
     if (!targets.length) reject('Select at least one build-relative target');
     if (apply && !tasksExited) reject('Apply requires verification of task exit and --tasks-exited acknowledgement');
-    return { targets, reviewed, apply, requireClean };
+    return { targets, reviewed, apply, requireClean, testOutput };
 }
 
 function checkLink(file, item, checked) {
@@ -55,13 +57,24 @@ function checkLink(file, item, checked) {
         .filter(entry => entry.isSymbolicLink()).length;
     if (listed !== ordinary) reject(`Refusing link/junction: ${file}`);
 }
-function inspect(file, reviewed, checked) {
+// Legacy test leftovers only. Never authorize a tree or an arbitrary
+// build output by digest. Every selected file also needs byte review.
+function runtimeFile(name) {
+    const file = name.replace(/^\.ninja\/[^/]+\//, '');
+    return /^test-app-[\w-]+\/[\w-]+\.(nes|mns)$/.test(file) ||
+        /^app-[\w-]+\/test\/lease-[\da-zA-Z]{6}\/(test disk\.vhd|[\w-]+\.(bin|ini|exe))$/.test(file) ||
+        /^test\/[\w-]+-firmware-(build|embedding)\/(invalid\/[\w-]+\.asm|[\w-]+\.(rom|c))$/.test(file) ||
+        /^(?:[\w.-]+\/)*Testing\/Temporary\/LastTests?(Failed)?\.log(?:\.tmp[\da-f]+)?$/.test(file);
+}
+
+function inspect(file, reviewed, checked, runtime = false) {
     const item = fs.lstatSync(file);
     checkLink(file, item, checked);
     if (['.git', '.gitmodules', '.gitconfig'].includes(lower(path.basename(file))) ||
         (item.isDirectory() && exists(path.join(file, 'HEAD')) && exists(path.join(file, 'objects')))) {
         reject(`Refusing Git data: ${file}`);
     }
+    if (runtime && (!item.isFile() || item.nlink !== 1)) reject('Expected a single test file');
     if (item.isDirectory()) {
         let bytes = 0;
         let files = 0;
@@ -72,7 +85,7 @@ function inspect(file, reviewed, checked) {
         }
         return { bytes, files };
     }
-    if (sensitive.test(path.extname(file))) {
+    if (runtime || sensitive.test(path.extname(file))) {
         const key = path.relative(build, file).split(path.sep).join('/');
         const expected = reviewed.get(lower(key));
         if (!expected || crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== expected) {
@@ -84,7 +97,7 @@ function inspect(file, reviewed, checked) {
 
 function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
     const checked = new Set();
-    const { targets, reviewed, apply, requireClean } = argumentsFrom(args);
+    const { targets, reviewed, apply, requireClean, testOutput } = argumentsFrom(args);
     checkLink(repository, fs.lstatSync(repository), checked);
     const buildItem = fs.lstatSync(build);
     checkLink(build, buildItem, checked);
@@ -98,14 +111,15 @@ function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
         const parts = target.split(/[\\/]/);
         if (!target.trim() || path.isAbsolute(target) || /[:*?~]/.test(target) ||
             parts.some(part => !part || /[. ]$/.test(part) || reservedDevice.test(part))) reject(`Refusing nonliteral build-relative target: ${target}`);
-        if (persistent.has(lower(parts[0]))) reject(`Refusing persistent cache: ${target}`);
+        const runtime = testOutput && parts[0] === '.ninja' && runtimeFile(parts.join('/'));
+        if (persistent.has(lower(parts[0])) && !runtime) reject(`Refusing persistent cache: ${target}`);
         const file = path.join(build, ...parts);
         for (let ancestor = path.dirname(file); ancestor !== build; ancestor = path.dirname(ancestor)) {
             checkLink(ancestor, fs.lstatSync(ancestor), checked);
         }
         const key = lower(file);
         if (plans.has(key)) reject(`Overlapping targets: ${target}`);
-        plans.set(key, { file, target: parts.join('/'), size: inspect(file, reviewed, checked) });
+        plans.set(key, { file, target: parts.join('/'), size: inspect(file, reviewed, checked, runtime) });
     }
     for (const plan of plans.values()) {
         for (let ancestor = path.dirname(plan.file); ancestor !== build; ancestor = path.dirname(ancestor)) {
