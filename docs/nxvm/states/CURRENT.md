@@ -2,36 +2,26 @@
 
 ## Active packet
 
-### M5 Td S199 governance
-
-After S198 and RunOS S4 P8 82ac2bf69, the owner assigned the three
-planning drafts to this coordinator. P1 NXVM records the [cached link
-study](../proposals/m5-verification-throughput.md#cached-windows-linking)
-and ordering. P2 RunOS records the pause and return. Check queue order,
-links, Windows receipt and action counts, four documentation gates,
-RunOS checks and diff. Stop on concurrent changes or source drift.
-No rule, tool, ABI, release or numeric allocation. Keep both T tasks open.
-
-### Retained T601 S1 packet
+[Brief](../history/M5-T601-verification-throughput.md#s2-cached-windows-linking) and [queue](QUEUE.md#verification-throughput-study).
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | M5 T601 S1 closed at P38. T601 remains open. No active implementation. |
-| Admission And Approval | Owner authorized direct main-tree governance and implementation at b523c5564. Preserve RunOS T9 work, no Linux, no sibling writes. |
-| Objective | Implement unified Windows build, test and delivery with integration-only tier selection. |
-| Non-goals | No production component, guest, ABI or firmware changes. Do not change another session's inputs, index or evidence. |
-| Reference Baseline | b523c5564 and [T601 S1](../history/M5-T601-verification-throughput.md). SoftPC 97f45030, cca49e63 and 53b0781e are read-only design references. |
-| Candidate Proposal | [Windows entry ownership](../proposals/m5-delivery.md). |
-| Files And ABI Surface | Shared owns repository entries, CMake assembly and tool checks. NXVM owns PC profile adapters and evidence. MyNES, MyRaidenII and runos own their adapter changes and receivers. Keep independent component ownership. |
-| Applicable Rules | [Execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [documentation](../../rules/DOCUMENT.md) and each affected App guide. |
-| Verification | Exercise fresh and warm production, test and delivery candidates, isolated failure fixtures, exact CTest plans, native, WHP, RunOS and media evidence, Git handoff on a disposable local remote. |
-| Expected Markers | Four governance passes, RunOS governance, LF and reviewed diff. Preserve independent components, supported widths, PC profiles and native checks. |
-| Asset Needs | Existing installed tools only. Keep stable caches and RunOS files intact. |
-| Reporting Requirements | Actual changes, failures, unrun lanes, ownership, evidence and remote proof. |
-| Stop Conditions | Concurrent writer, changed inputs, ambiguous scope, missing coverage or failed proof. Two hours per command, inspect after 300 s idle. |
-| Exit Criteria | Use new full delivery on the final candidate, review actual changes per owner, verify remote, record timing and retain all failures. |
-| Original Owner Request | Unify Small, Medium and Large with integration as the only difference. Deliver separate build, test and delivery commands without interrupting RunOS. |
-| Similar-Issue Sweep | Check CLI consumers, CMake targets, presets, CI, package tests, publication writers, staged handoff and implicit coverage changes. |
+| Identifier Mode | Continuation M5 T601 S2 P1 after S1 P38 33ae58c3a. T601 remains open. |
+| Admission And Approval | Owner assigned cached linking after M5 Td S199. RunOS T12 S4 paused at 82ac2bf69. |
+| Objective | Identify the cause and elapsed cost of HDC relinks. Measure a bounded candidate. |
+| Non-goals | No runtime, ABI, guest, frozen tree, flags, coverage or release policy changes. |
+| Reference Baseline | dece68989 and the unmodified Windows S4 receipt at 26ca149a7. |
+| Candidate Proposal | [Cached linking](../proposals/m5-verification-throughput.md#cached-windows-linking). |
+| Files And ABI Surface | NXVM packet, queue and history. Shared build composition only if the pilot passes. Separate receivers by owner. |
+| Applicable Rules | Execution, documentation, architecture and coding. Windows entry ownership, strict links, no validation substitution. |
+| Verification | Trace Ninja inputs and timings. Compare no-op, test and chip edits. Require full Windows delivery for any retained build change. Check eight trees and owner gates. |
+| Expected Markers | Action counts, elapsed and CPU, tails, unchanged dependency coverage and registration identities. |
+| Asset Needs | Local Windows Ninja caches, eight total workers, isolated scratch build/t601s2. No Linux. |
+| Reporting Requirements | Keep failures and costs, distinguish baseline from measured comparisons, hand back after closure. |
+| Stop Conditions | Concurrent writes, missing dependency or changed inputs, coverage loss, regressions or unproven gain. |
+| Exit Criteria | Retain only matched, fully verified gains. Otherwise discard trial and document limits. Keep T601 target. |
+| Original Owner Request | Take over the queued build efficiency work before LBA48. |
+| Similar-Issue Sweep | Compare both widths, root, profiles and standalone graphs including test-only edges. |
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -56,6 +46,11 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
+| T601 S1 | Through P38. Open for cached linking. |
+
+### M5 Td S199 governance
+
+P1 ffc7d79e8 and [P2](../../runos/states/CURRENT.md#m5-td-s199-closure) dece68989 closed both queues after DMA.
 
 ### Td S192 review
 

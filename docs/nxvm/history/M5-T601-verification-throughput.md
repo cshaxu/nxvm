@@ -450,3 +450,13 @@ No exhaustive cold-cache CLI or missing-tool fault sweep claimed.
 | my5160_0_5_0600_x86.exe | `cf42d8e704c31b17ec029e772d81854b5f517f18cd8fbd22a4dff0ba562f34e3` |
 | my5170_0_5_0600_x86.exe | `e4225a40f3742f436b6378373f2858e9a1481f98ca50d5a41880cb7348dce31a` |
 | mydeskpro386_0_5_0600_x86.exe | `e6ba8b25b2bdf0524ea9fdb55069135d3cacf09f0bbdca2c648b65e3aa966122` |
+
+## S2 cached Windows linking
+
+P1 admission after S199. Inspect the actual HDC build and query Ninja
+edges. P2 record attribution and a controlled link experiment. Only a
+repeatable candidate may proceed to Shared implementation, separate
+receiver delivery and acceptance. Reject a failed pilot before rollout.
+Keep the [study criteria](../proposals/m5-verification-throughput.md#cached-windows-linking)
+and report unmeasured lanes. No proof of the ten-minute goal from a
+partial build. Hand the tree back for RunOS S5 after S2.
