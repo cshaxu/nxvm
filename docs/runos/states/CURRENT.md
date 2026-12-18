@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T11 S1 P1 after 69a2f3316. |
+| Identifier Mode | runos M1 T11 S1 accepted at P2. S2 pending. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Identify a viable SP2 driver and interface on the actual installation before device work. |
 | Non-goals | No driver installation, third-party import, product change or hardware claim in S1. |
