@@ -67,3 +67,28 @@ the chip. No callback into a running Core. Hold no buffer after the
 synchronous operation. Reset cancels an unserviced request. No pending
 deadline while waiting on the bus master. See [ATA command set](https://read.seas.harvard.edu/cs161/2019/pdf/ata-atapi-8.pdf)
 for transfer mode selection and IDENTIFY word 63.
+
+### S2 acceptance
+
+P2 Shared 29930f2db adds explicit opt-in to the existing ATA profile.
+READ/WRITE DMA wait for stopped service without a timer. IDENTIFY and
+SET FEATURES report multiword modes only for this option. Existing
+media and IRQ owners remain authoritative. Reset drops a waiting
+request. Board and chip checks include slave routing, two-sector
+round trip, failed gather with no write, IRQ and cancellation.
+No production profile has enabled the switch yet.
+
+Full Windows verification from fa500b346. Six PCs and RunOS use the
+Board. The root delivery tool selects all for Shared. MyNES and
+MyRaidenII do not link this HDC but their receivers also refreshed
+under that complete matrix. No Linux. Initial run-9320ccd3-d01d-472b-806d-f3562c3c50aa
+stopped after one failure in 77 default x64 integrations. MyPC110 WHP
+desktop POST 102, cycle frame 324, pause/resume/exit still passed.
+Retain the failure. No timing edits. Rebuilt run-f4ae284c-f651-466a-8426-531c19ecd861,
+published run-498a04ed-d925-4c32-8278-a2e20bcca777 and passed 2734
+in run-4ab84aed-ccc1-48f7-b428-82f1db72682a including desktop 145.16 s,
+RunOS 20 integrations, both widths and standalone packages.
+P3 through P6 8cd9685c8, bf42c2883, 850573494 and ee9224b43.
+Frozen eight match a73dfd127. RunOS
+89d9c24d4fa1bd18724dddb29d8d21f7e80dd0e66a902328742d27f9d3529224
+reached SP2 login via PIO, local build/t12s2/final-boot frame 13.

@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S2 P1 after fa500b346. |
+| Identifier Mode | runos M1 T12 S2 accepted at P7. S3 pending. |
 | Admission And Approval | Owner authorized Shared outside the eight and IDE DMA. Only actual consumers, Windows only. |
 | Objective | Add opt-in ATA DMA command sequencing and a stopped Board operation. |
 | Non-goals | No RunOS DMA announcement, PCI BAR4 or LBA48 in this S. No changes to original PIO timings. |
