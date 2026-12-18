@@ -4,20 +4,20 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S3 accepted at P3. S4 pending. |
+| Identifier Mode | runos M1 T12 S4 P1 after 8b97f5293. |
 | Admission And Approval | Owner authorized Shared outside the eight and IDE DMA. Only actual consumers, Windows only. |
-| Objective | Connect BAR4, PCI bus master and deferred ATA service to the private RunOS machine. |
-| Non-goals | No new controller identity, no LBA48 or guest driver assumptions. |
-| Reference Baseline | T12 S2 86270af73, SP2 S19, SoftPC 05ced949. |
+| Objective | Trace real SP2 selection and qualify equal sector PIO/DMA, persistence, Overlay and response. |
+| Non-goals | No impersonation, firmware replacements, edits to installed original or LBA48 claims. |
+| Reference Baseline | T12 S3 8b97f5293, SP2 linear Overlay and fixed DOS fixture, SoftPC 05ced949. |
 | Candidate Proposal | [PCI IDE](../history/M1-T12-ide.md). |
-| Files And ABI Surface | RunOS board, machine, private test, product and CMake only. |
+| Files And ABI Surface | Private App tests and IDE. Local diagnostic builds under build/t12s4. Separate packet for production Shared changes. |
 | Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | Full private RunOS delivery, native WHP, DOS, SP2 and frozen checks. |
-| Expected Markers | Real BAR4 transfers, direction, status, reset, unchanged PIO boot, identify driver selection. |
-| Asset Needs | build/t12s3, disposable media and Overlay, 120 s per boot. |
+| Verification | Private delivery using accepted base. Same DOS and SP2 copies, serial and alternating samples, controls, frozen and Git. |
+| Expected Markers | Observed OS commands and count, payload and cold reopen checks, relative wall/CPU and exit counts. |
+| Asset Needs | build/t12s4, temporary test images, Overlay, 120 s per boot. |
 | Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |
 | Stop Conditions | Changed boot binding, unsupported capability advertised, lost IRQ, stale mapping or frozen drift. |
-| Exit Criteria | Real DMA data and lifecycle evidence, PIO fallback, publish one RunOS receiver. |
+| Exit Criteria | Report actual driver behavior, retain blockers, publish verified preview. Separate shared capability fixes. |
 | Original Owner Request | Complete PCI, then high performance display, then bus master IDE and LBA48. |
 | Similar-Issue Sweep | Check masked and device ranges, direction, table wrap, aliases and incomplete transfers. |
 

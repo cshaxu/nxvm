@@ -127,3 +127,14 @@ Channel PCI IDE Controller, healthy primary channel, DMA if available,
 current PIO Mode. Probe bcap with BM status 20h also transferred zero
 DMA bytes. Final preview confirms zero reads, writes and faults at login.
 No Windows DMA or throughput claim.
+
+## S4 admission
+
+P1 qualification. P2 real guest data path and diagnostic probes. P3
+delivery and transfer of any further shared requirements. Test only
+on owned copies. No changes to running legacy configurations. Keep
+release measurements separate from command tracing. Compare matched
+payload and operations, alternate order after a warm pair for at least
+three pairs. Require equal data, fewer data exits and a wall median
+gain above 5% with at least two wins before claiming acceleration.
+Do not infer an SP2 gain from DOS.
