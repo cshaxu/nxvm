@@ -25,9 +25,11 @@ add_test(NAME repository.cpu-timing-manifest
     COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/cpu_timing_manifest.js"
         "${CMAKE_CURRENT_BINARY_DIR}")
 set_tests_properties(repository.cpu-timing-manifest PROPERTIES LABELS "checks;repository" TIMEOUT 30)
-add_test(NAME repository.myob300-desktop-data
-    COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/myob300_desktop_data.js")
-set_tests_properties(repository.myob300-desktop-data PROPERTIES LABELS "checks;repository" TIMEOUT 30)
+if(REPOSITORY_BUILD_MYOB300)
+    add_test(NAME repository.myob300-desktop-data
+        COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/myob300_desktop_data.js")
+    set_tests_properties(repository.myob300-desktop-data PROPERTIES LABELS "checks;repository" TIMEOUT 30)
+endif()
 
 if(WIN32)
     add_test(NAME repository.build-cleanup
@@ -74,7 +76,7 @@ if(WIN32 AND REPOSITORY_ENABLE_HEADLESS_RUN_TESTS)
 endif()
 
 if(WIN32)
-    foreach(gate IN ITEMS coverage publication handoff impact)
+    foreach(gate IN ITEMS coverage publication handoff impact application)
         add_test(NAME repository.${gate} COMMAND "${REPOSITORY_TEST_NODE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/${gate}.js")
         set_tests_properties(repository.${gate} PROPERTIES LABELS "checks;repository" TIMEOUT 90)

@@ -66,6 +66,65 @@ journal publication, and bind Git review to a tree. Owner test drivers
 coordinate real input, screen and process evidence. Historical timing
 reports are diagnostic only. Follow [build hygiene](../docs/rules/EXECUTION.md#build-tree-hygiene).
 
+## Shared and App layers
+
+For a warm Windows measurement use CMD in a quiet workspace.
+
+```cmd
+set NXVM_JOBS=4
+tools\build.cmd common --no-pause
+tools\test.cmd common
+tools\test.cmd app runos
+```
+
+These are independent commands. The build command compiles public
+libraries without a product, test execution or publication. The common
+test command builds the public graph, runs public units and repository
+checks, and includes the standalone package matrix. It never configures
+an App target. Use `tools\test.cmd common full` to add public integrations.
+The App command builds its candidate and test support and runs that App's
+whole unit and integration inventory. It does not claim a public pass.
+
+For **one App including the baseline**, run just one stack command.
+For **all nine**, use the union once. Do not chain the examples together
+or run nine stack commands to time a combined acceptance.
+
+```cmd
+tools\test.cmd stack my5160
+tools\test.cmd full
+```
+
+| App name for build, app or stack | Additional scope |
+| --- | --- |
+| nxvm | Default PC, x86 and x64, including x64 WHP |
+| my5160 | XT and its profile boot |
+| my5170 | AT and its profile boot |
+| mydeskpro386 | Model 40 and both self-test probes |
+| mypc110 | DSTN, Soft and x64 WHP |
+| myob300 | Soft and x64 WHP |
+| mynes | Console, window and owner cartridges |
+| myraidenii | Board and owner ROM set |
+| runos | x64 guest and link checks |
+
+The PC family shares CMake fixture declarations. Only selected targets and
+their dependencies are requested. App units run on both supported widths.
+XT, AT and Model 40 add profile integrations on x64. In the union, their
+units belong to the default aggregate, while each profile adds its own
+boot tests. A standalone graph and an aggregate link are distinct builds.
+A matching CTest name in two different builds does not prove equivalence.
+
+`NXVM_JOBS` accepts 1 through 8. Tests default to four slots, build and
+delivery to eight. Use 1 for a serial timing. Discovery and independent
+component work use up to four disjoint trees. The aggregate uses the
+requested unit slots. Guest and desktop integrations remain serial.
+This limits scheduled jobs, not children inside one compiler invocation.
+
+Keep the run ID. Read receipt.json for total time and status, selection.json
+for graph, name and class, and each stage JSON, log and JUnit for elapsed
+time and exact coverage. A stack has a separate common subdirectory.
+A partial or failed run earns no combined pass. These test commands do not
+publish or grant release credit. Use delivery for formal gates and Git.
+
 ## Test residue
 
 Use [build hygiene](../docs/rules/EXECUTION.md#build-tree-hygiene) after

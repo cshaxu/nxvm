@@ -38,7 +38,7 @@ function check(state) {
 function graphFiles(root, rows) {
     const files = [path.join(root, 'final.txt')];
     const trees = new Set(rows.map(row => row.tree));
-    if (rows.some(row => row.app !== 'runos')) {
+    if (fs.existsSync(path.join(root, 'packages.txt'))) {
         const packages = path.join(root, 'packages.txt');
         files.push(packages);
         for (const line of fs.readFileSync(packages, 'utf8').trim().split(/\r?\n/))
@@ -50,17 +50,36 @@ function graphFiles(root, rows) {
     return Object.fromEntries(files.map(file => [file, hash(file)]));
 }
 
-function build(cmake, supervisor) {
+function assemble(cmake, supervisor, product, output = dir) {
+    execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake,
+        '-DPRODUCT=' + product, '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
+        '-DRECEIPT=' + output.replaceAll('\\', '/'), '-P', 'cmake/BuildProducts.cmake']);
+}
+
+async function common(dir, cmake, supervisor, scope) {
+    assemble(cmake, supervisor, 'common', dir);
+    const q = require('./qualification.js');
+    const rows = fs.readFileSync(path.join(dir, 'common.txt'), 'utf8').trim().split(/\r?\n/).map(line => {
+        const [id, tree] = line.split('|');
+        return { id, tree };
+    });
+    const plan = await q.validate(dir, { rows, build: dir }, scope);
+    return q.prove(dir, supervisor, plan, receipt.jobs);
+}
+
+function build(cmake, supervisor, app) {
     const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery);
+    if (app) {
+        scope.product = app;
+        scope.outputs = scope.outputs.filter(f => f.startsWith('assets/' + app + '/'));
+    }
     const { outputs, product } = scope;
-    const state = { phase: 'build', build: dir, ...scope, head: head(), ref: branch(), inputs: inputs(outputs) };
+    const state = { phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: inputs(outputs) };
     console.log('Affected products', product, 'base', scope.baseline);
     receipt.impact = scope;
     if (!outputs.length) throw new Error('Missing receiver inventory');
     receipt.baseline = state.head;
-    execute(dir, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake,
-        '-DPRODUCT=' + product, '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
-        '-DRECEIPT=' + dir.replaceAll('\\', '/'), '-P', 'cmake/BuildProducts.cmake']);
+    assemble(cmake, supervisor, product);
     state.rows = matrix(dir, delivery, outputs);
     state.graph = graphFiles(dir, state.rows);
     for (const row of state.rows.filter(row => row.whp)) {
@@ -69,7 +88,7 @@ function build(cmake, supervisor) {
         execute(dir, row.app + '-links', [cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
     }
-    check(state);
+    if (delivery) check(state);
     return state;
 }
 
@@ -117,6 +136,10 @@ function acquire() {
 async function main() {
     if (!['test', 'delivery'].includes(entry)) throw new Error('Expected test or delivery');
     const { cmake, ctest } = require('./cmake.js');
+    const jobs = process.env.NXVM_JOBS || (delivery ? '8' : '4');
+    if (!/^[1-8]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 8');
+    process.env.NXVM_JOBS = jobs;
+    receipt.jobs = Number(jobs);
     receipt.tools = { cmake, ctest, version: '4.4.1', node: process.version };
     const [id, ...args] = rest;
     if (delivery && action === 'recover' && !args.length) return recover(id);
@@ -127,13 +150,25 @@ async function main() {
     }
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
+    if (!delivery && action === 'common')
+        return common(dir, cmake, supervisor, scopeOf(rest.length ? rest : ['unit']));
+    const app = !delivery && ['app', 'stack'].includes(action) ? id : undefined;
+    if (['app', 'stack'].includes(action) && (!app || args.length))
+        throw Error('Expected test.cmd app NAME or test.cmd stack NAME');
+    if (action === 'stack') {
+        if (!git('ls-files', '--', 'assets/' + app).split('\n').some(file => file.endsWith('.exe')))
+            throw Error('Unknown App: ' + app);
+        const layer = path.join(dir, 'common');
+        fs.mkdirSync(layer);
+        receipt.common = await common(layer, cmake, supervisor, scopeOf(['unit']));
+    }
     const staged = delivery && ['build', 'publish', 'test'].includes(action);
     if (staged && (action === 'build' && rest.length || action === 'publish' && args.length))
         throw new Error('Unexpected arguments');
-    const scope = staged && action !== 'test' ? null : scopeOf(staged ? args : [action, ...rest]);
+    const scope = staged && action !== 'test' ? null : scopeOf(app ? [] : staged ? args : [action, ...rest]);
     receipt.scope = scope;
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
-        build(cmake, supervisor);
+        build(cmake, supervisor, app);
     if (action === 'build') return state;
     if (staged) check(state);
     const qualification = require('./qualification.js');
@@ -146,7 +181,7 @@ async function main() {
         check(state);
         if (action === 'publish') return state;
     }
-    state.results = qualification.prove(dir, supervisor, plan);
+    state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, app);
     state.phase = 'tested';
     check(state);
     return state;

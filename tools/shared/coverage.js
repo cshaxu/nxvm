@@ -96,7 +96,7 @@ function inventory(json, applies = () => true) {
     check(kind === 'ctestInfo' && version.major === 1, 'Expected CTest JSON v1');
     const plan = new Map();
     for (const { name, properties, command } of tests) {
-        if (!applies(name)) continue;
+        if (!applies(name, properties)) continue;
         check(/^\S+$/.test(name) && !plan.has(name), 'Invalid or duplicate test ' + name);
         const { DISABLED, LABELS = [] } = Object.fromEntries(properties.map(p => [p.name, p.value]));
         const classes = LABELS.filter(label => ['unit', 'integration', 'checks', 'governance'].includes(label));
