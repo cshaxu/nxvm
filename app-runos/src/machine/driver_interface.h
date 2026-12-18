@@ -47,6 +47,8 @@ void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled);
 lib_status runos_settle(runos_engine *engine);
 emulator_machine_driver runos_driver(runos_engine *engine);
 
+lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
+    const lib_u32 *pixels, lib_bool *produced);
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     kvm_console_text_frame *console, lib_bool *produced);
 void runos_print_frame(void *context, const kvm_window_frame *frame);

@@ -1,0 +1,46 @@
+#include "machine/driver_interface.h"
+#include "lib/types/test_interface.h"
+
+static lib_u32 pixels[RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT];
+
+static void capture(kvm_frame_exchange *frames, lib_bool expected)
+{
+    lib_bool produced;
+    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(runos_scanout(frames, writer, pixels, &produced) == LIB_STATUS_OK);
+    lib_test_assert(produced == expected);
+    if (!produced) return;
+    lib_test_assert(kvm_window_frame_validate(&writer->frame) == LIB_STATUS_OK);
+    for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
+        lib_test_assert(writer->frame.graphics->pixels[i] == (pixels[i] & 0xffffffu));
+    kvm_frame_exchange_publish(frames);
+}
+
+int main(void)
+{
+    kvm_frame_exchange *frames;
+    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire) == LIB_STATUS_OK);
+    capture(frames, LIB_TRUE);
+    capture(frames, LIB_FALSE);
+    pixels[0] = 0xff000000u;
+    capture(frames, LIB_FALSE);
+    const kvm_window_frame_storage *held = kvm_frame_exchange_take(frames, LIB_NULL);
+    lib_test_assert(held);
+    pixels[0] = 0xff123456u;
+    capture(frames, LIB_TRUE);
+    pixels[RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT - 1] = 1u;
+    capture(frames, LIB_TRUE);
+    pixels[RUNOS_DISPLAY_WIDTH] = 0x80ff00u;
+    capture(frames, LIB_TRUE);
+    lib_test_assert(held->frame.graphics->pixels[0] == 0u);
+    kvm_frame_exchange_finish(frames, LIB_TRUE);
+    capture(frames, LIB_FALSE);
+    kvm_frame_exchange_invalidate(frames);
+    capture(frames, LIB_TRUE);
+    for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
+        pixels[i] = 0xffffffu;
+    capture(frames, LIB_TRUE);
+    kvm_frame_exchange_destroy(frames);
+    return 0;
+}

@@ -1,0 +1,49 @@
+#include "driver_interface.h"
+
+typedef struct comparison {
+    const lib_u32 *pixels;
+    lib_bool same;
+} comparison;
+
+/* The guest owns X in X8R8G8B8. Window frames always have zero high bytes. */
+static lib_bool same_row(const lib_u32 *source, const lib_u32 *row)
+{
+    if ((source[0] ^ row[0]) & 0xffffffu) return LIB_FALSE;
+    lib_u32 difference = 0;
+    for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH; ++i)
+        difference |= source[i] ^ row[i];
+    return !(difference & 0xffffffu);
+}
+
+static void compare_latest(void *context, const void *published)
+{
+    comparison *check = context;
+    const kvm_window_frame_storage *slot = published;
+    const kvm_window_graphics_frame *image = slot->frame.graphics;
+    if (!image || image->width != RUNOS_DISPLAY_WIDTH || image->height != RUNOS_DISPLAY_HEIGHT)
+        return;
+    for (lib_size y = 0; y < RUNOS_DISPLAY_HEIGHT; ++y)
+        if (!same_row(check->pixels + y * RUNOS_DISPLAY_WIDTH, image->pixels + y * image->stride))
+            return;
+    check->same = LIB_TRUE;
+}
+
+lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
+    const lib_u32 *pixels, lib_bool *produced)
+{
+    comparison check = {pixels, LIB_FALSE};
+    kvm_frame_exchange_observe_latest(frames, compare_latest, &check);
+    *produced = LIB_FALSE;
+    if (check.same) return LIB_STATUS_OK;
+
+    lib_status status = kvm_window_frame_prepare_graphics(writer,
+        RUNOS_DISPLAY_WIDTH, RUNOS_DISPLAY_HEIGHT, RUNOS_DISPLAY_WIDTH);
+    if (status != LIB_STATUS_OK) return status;
+
+    /* A recycled writer can trail by several publications. Window derives
+     * damage from complete frames and its own displayed predecessor. */
+    for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
+        writer->data.graphics->pixels[i] = pixels[i] & 0xffffffu;
+    *produced = LIB_TRUE;
+    return LIB_STATUS_OK;
+}

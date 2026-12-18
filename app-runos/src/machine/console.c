@@ -42,14 +42,10 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     if (engine->clock.target_ticks < engine->clock.next_video) return LIB_STATUS_OK;
     engine->clock.next_video = engine->clock.target_ticks + 16666667u;
     if (engine->host && runos_display_active(&engine->display)) {
-        const lib_status status = kvm_window_frame_prepare_graphics(window,
-            RUNOS_DISPLAY_WIDTH, RUNOS_DISPLAY_HEIGHT, RUNOS_DISPLAY_WIDTH);
-        if (status != LIB_STATUS_OK) return status;
-        for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
-            window->data.graphics->pixels[i] = engine->display.pixels[i] & 0xffffffu;
-        engine->linear_presented = LIB_TRUE;
-        *produced = LIB_TRUE;
-        return LIB_STATUS_OK;
+        lib_status status = runos_scanout(emulator_machine_frame_exchange(engine->host),
+            window, engine->display.pixels, produced);
+        if (status == LIB_STATUS_OK) engine->linear_presented = LIB_TRUE;
+        return status;
     }
     lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
     if (status != LIB_STATUS_OK) return status;
