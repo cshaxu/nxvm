@@ -154,3 +154,60 @@ boundaries. Preserve PIO and explicit SET FEATURES choices until reset.
 Test IDENTIFY after mode change and SRST. No injected guest command,
 PCI impersonation, firmware change or edits to the eight. Separate
 receiver Ps and an App test P, then acceptance. Keep LBA48 in its own S.
+
+### P3 through P8 acceptance
+
+Opt-in DMA reset 066f92faf. Receiver commits f2504e9bc, 3a72473c8, c4a4f6e18, a6e49b774 in
+NXVM, MyNES, MyRaidenII, RunOS order. No change to historical task files
+or frozen trees (diff against a73dfd127). Windows Shared verification
+from 8b97f5293 at 26ca149a7, run-3c668775-6f90-4e10-9464-1fdcb0ecd62c
+build 1138.221 s, run-c28b5a3c-df13-41f0-aebc-11c13143deaa publication,
+run-5fdd5ed8-9ad9-493c-9cce-1672bf7201f3 full 2734 passed including 20
+RunOS integration cases. Root Shared scope includes the two non-HDC
+product pairs. Initial review run-155f75bf-664f-4626-b31b-90251dbde639
+blocked after three concurrent proposal/queue edits. Preserved the
+patch separately and restored the exact checked inputs for review.
+No qualification bypass. Deliver 0.1.0017 in build/t12s4/preview,
+SHA-256 b1eaa7d5617fa985d2c5496e0e5bfe7bced642c3998e21f5a205bd74abbc9d24.
+The optional local INI uses the installed S4 display clone in Overlay.
+No media or local driver install checked in.
+
+Serial release.cjs, T11 S5 capture method with S3 PIO vs S4 DMA. All
+eight matched. Wall from first frame and corresponding process CPU ms.
+
+| Order | PIO wall / CPU | DMA wall / CPU |
+| --- | ---: | ---: |
+| Warm AB | 32824 / 28485 | 15551 / 10640 |
+| BA | 32735 / 28953 | 15557 / 10187 |
+| AB | 32862 / 29219 | 15494 / 10015 |
+| BA | 32708 / 28672 | 15538 / 11016 |
+
+Median 32735 to 15538 ms, process CPU 28953 to 10187 ms. Including
+initial capture delay, 35060 to 17785 ms to observed login. Sampling
+about 1.94 s. No credentials or desktop start in this measurement.
+Each B read 32804352 and wrote 322560 DMA bytes with zero faults.
+Each A recorded zero. Exit including controller at most 618/604 ms
+after warmup. No idle gain claimed. Results depend on this disk and
+host. Earlier individual launches had different write counts.
+
+Local measure.cjs, sync.inc and syncperf.log. DOS COM, 64 reads of
+64 sectors starting at zero, fill, compare every word to first block
+and verify rotating XOR against source. Poll final BSY and DRQ before
+reuse. Early short diagnostic failed checksums (exits through exits4).
+The first bad word FFF8 in exits10–14 matched the FAT at sector 64.
+The probe could issue the next task file before final PIO service could
+retire. Short runs with completion polling passed three pairs. Exclude
+the premature protocol timings even where the release happened to pass.
+
+Command to checked marker including DOS launch, polling and validation,
+ms PIO/DMA warm 908/165 then BA 926/167, AB 838/168, BA 887/167.
+Three wins, median 886.59 to 167.44 ms. Separate WHP exit counter over
+entire boots in sync.log and sub/cwd/counts.txt, same checked workload.
+VP exits 27780/11285, I/O 27194/10720, data 4368/272, task 10382/1827,
+bus master 2/4299. The 4096 data exit difference matches the sectors.
+No raw media rate or guest instruction equivalence inferred.
+Pause response at most 18.14 ms and quit 36.42 ms after warmup.
+reset.log on DOS clones, CF9 to date 228/200 ms, host reset ack 59/63
+ms, through resumed date 204/219 ms. Direct reopened with the exact
+sector pattern, boot and footer intact. Overlay file unchanged in full.
+Retain S5 extended addressing and S6 combined review.

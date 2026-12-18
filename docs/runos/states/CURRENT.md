@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S4 P2 after diagnostic intervention. |
+| Identifier Mode | runos M1 T12 S4 closed through P8. T12 retained for LBA48 after handoff. |
 | Admission And Approval | Owner authorized Shared outside the eight and IDE DMA. Only actual consumers, Windows only. |
 | Objective | Qualify default transfer mode on the DMA-equipped profile and perform matched guest measurements. |
 | Non-goals | No impersonation, firmware replacements, edits to installed original or LBA48 claims. |
@@ -12,7 +12,7 @@
 | Candidate Proposal | [PCI IDE](../history/M1-T12-ide.md). |
 | Files And ABI Surface | Shared x86-nxvm ATA reset and chip test, manifests. RunOS persistence checks. Full Windows receivers by owner. No Core ABI change. |
 | Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | Shared full from S3, independent packages, legacy profiles, DOS and SP2 pairs, frozen checks. Six PC Apps and RunOS use the Board. Root also publishes MyNES and MyRaidenII. |
+| Verification | [S4 acceptance](../history/M1-T12-ide.md#p3-through-p8-acceptance). Windows 2734 passed. Frozen eight unchanged. |
 | Expected Markers | Observed OS commands and count, payload and cold reopen checks, relative wall/CPU and exit counts. |
 | Asset Needs | build/t12s4, 10 GiB, Overlay, 120 s per boot. Two hours per Windows lane. |
 | Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |
@@ -29,3 +29,4 @@
 | T9 | [Execution and scheduling](../history/M1-T9-execution.md) through S5 P7 4cf9261f8. Preview 0.1.0014. |
 | T10 | [PCI resources](../history/M1-T10-pci.md) through S3 P3 ec94926e2. Preview 0.1.0015. |
 | T11 | [Linear display](../history/M1-T11-display.md) through S5 P2 c5c948f10. Preview 0.1.0016. |
+| T12 S4 | [PCI IDE DMA](../history/M1-T12-ide.md#p3-through-p8-acceptance) through a6e49b774, preview 0.1.0017. Extended addressing and T review pending. |
