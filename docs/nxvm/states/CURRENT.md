@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Resume M5 T601 S1 P32 after P31 and Td S198. No new T. |
+| Identifier Mode | M5 T601 S1 closed at P38. T601 remains open. No active implementation. |
 | Admission And Approval | Owner authorized direct main-tree governance and implementation at b523c5564. Preserve RunOS T9 work, no Linux, no sibling writes. |
 | Objective | Implement unified Windows build, test and delivery with integration-only tier selection. |
 | Non-goals | No production component, guest, ABI or firmware changes. Do not change another session's inputs, index or evidence. |
@@ -23,11 +23,11 @@
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
-T601 S1 resumed after [P13](../history/M5-T601-verification-throughput.md#p13-handoff).
-P12 passed in 1189.870 s. The ten-minute objective remains unmet.
-RunOS closed T9 separately. Preserve T10 work. Prove private RunOS
-selection with unchanged unrelated receivers and full repository delivery
-for these shared entry changes.
+[T601 S1 acceptance](../history/M5-T601-verification-throughput.md#p14-through-p38-windows-delivery)
+covers the unified Windows entries, RunOS isolation and complete published
+matrix. The ten-minute goal remains unmet. Retain the intermittent ATA
+observation and broader impact analysis for follow-up. RunOS T10 remains
+independent.
 
 | Task | Disposition |
 | --- | --- |

@@ -356,3 +356,97 @@ identical command and working directory across widths. Kept both.
 Each width has four RUN_SERIAL units including isolated negative probes.
 The legacy floppy matrix also declares RUN_SERIAL. No dual unit or
 integration scheduling trial or additional Large after the stop request.
+
+### P14 through P38 Windows delivery
+
+2026-12-18. S1 entry acceptance on master. Keep T601 open. See the
+[proposal](../proposals/m5-delivery.md) and [commands](../../../tools/README.md).
+Td S197 and S198 govern depth and impact. No sibling code or Linux build.
+P15–P33 separate production, qualification and delivery. Replace verify.cmd,
+verify_windows.js, verify_profiles.js and verify_standalone.js with test.cmd
+and shared graph discovery. Keep verification_audit.js for prior timings.
+CMake declares candidates. Node handles PE inspection, structured CTest
+and Git evidence, exclusive placement and journal recovery. Placement is
+per file with rollback. Readers may see partial progress.
+
+**Acceptance.** At bbb0fd194, delivery.cmd build (run-be68ec3e-907a-4f54-87b6-15f416532358)
+808.309 s including two stamp passes, publish (run-4f05f76d-a5de-4d7e-b385-27f8004edc3a)
+20.641 s, test full (run-f9a8a7b9-42f4-4b37-b28c-528a49a9292a)
+1580.450 s. Kitware pair 4.4.1, headless-run v2.0.0, Release, eight slots.
+No product rebuild between publication and tests. SHA-256 of selection
+`0a822a77e10e7c60b083a0308ebb12edd867fc224737e6e4ca676c63882628d1`.
+JUnit reconciled 2514 unit, 183 integration, 32 checks. Both strict
+gates and two Model 40 probes passed outside JUnit. Default x64/x86,
+XT, AT and Model 40 x64 integration, x64 RunOS, 15 standalone graphs.
+Includes WHP, Soft, real DOS, graphics, SP2, ROMs, native desktop,
+audio and MIDI. Legacy x86 receivers built and checked for identity,
+without a second x86 execution of x64-only profile scenarios.
+Review, commit and push with full tree and remote comparisons per owner
+gave NXVM efaafa0fe, MyNES 0dabc7d7b, MyRaidenII e738bd3bf and
+runos c23738d84. Only the 20 EXEs changed in these four commits.
+
+**Failures.** First full attempt stopped on CTest enumeration at 180 s.
+Four readers with independent deadlines passed. A superseded build
+failed on baseline change before publication. First published test
+(run-d07b2f07-0f58-4f8a-8d07-92db0aace981, 1565.120 s) lacked ATA ID
+in runos.lease despite PASS. Sandbox diagnostic stopped VP with status 5.
+Five successive real-host repeats and the full rerun on the identical
+publication passed. Intermittent missing marker remains unexplained.
+No retry waiver. Isolated gates exercise bad medium selections, malformed
+results, PE width and freshness, partial failure, conflicts, changed
+inputs, path and tree mismatch, local remote and ownership moves.
+No exhaustive cold-cache CLI or missing-tool fault sweep claimed.
+
+**Seven observations.**
+
+1. Performance. Private P33 fixture change selected one x64 receiver in
+   41.299 s including 22.227 s cached assembly. Verified unchanged
+   digests for all 19 other EXEs. Full RunOS plan 4 units, 1 check and
+   17 integrations took 85.598 s during repository acceptance. No separate
+   private publish or end-to-end private time claimed.
+2. Complexity. Changed JS function AST decisions including logical and
+   optional branches at b523c5564 and bbb0fd194. Tool sum 234 to 481,
+   peak 22 to 25 (entry main). Test sum 148 to 227, peak 38 to 44
+   (desktop observe). Additional validation and desktop paths increased
+   complexity. Revisit branching before adding further modes.
+3. Boundaries. Shared orchestration uses owner probes and CMake profiles.
+   RunOS scope is automatic for private app-runos diffs. Other Apps and
+   partial shared dependency sets still expand to all. No general minimal
+   dependency resolver yet. Use an accepted cumulative base across commits.
+4. Size. Git numstat excluding Markdown and binary receivers in tool,
+   build and test paths gives tools +1007/-436 and tests +534/-77.
+   No production source change by this task. Separate RunOS T9 work excluded.
+5. Dependencies. Product-only configuration omits verification drivers.
+   Supervisor and Git stay outside product runtime. Frozen trees checked.
+6. Correspondence. Cross-check standalone registrations against aggregate,
+   reconcile by graph and name. Isolate repeated guest runs in fresh folders.
+   Compare staged paths and actual release hashes for each owner.
+7. Execution. Successful technical path 2409.400 s excluding Git and retries.
+   Coverage exceeds the P12 sample. Default integration alone cost 536.767 s
+   x64 and 248.360 s x86. Ten minutes remains unmet. Avoid these graphs
+   on private RunOS work. Preserve evidence of serial execution costs.
+
+#### Published SHA-256
+
+| File | Candidate and installed digest |
+| --- | --- |
+| nxvm_0_5_0600_x64.exe | `0a9753da9a9a5f17d751e6f31b5a86c08223247705993156f01924c4a421e881` |
+| nxvm_0_5_0600_whp.exe | `1d4203f50ff2a30c605ca09bd4d125b026cce5af5e51ce4ecb6f7addeb2f1978` |
+| mypc110_x64.exe | `ac50959e215d715acbb578fe52e2689b08bcfe39e3483e3e5951307be8254d57` |
+| mypc110_whp.exe | `5663e8b512abadcee7cd760f08494209818e41aa27aafe47897bc3e5bbac98e0` |
+| myob300_0_5_0600_x64.exe | `4e14acf1e1f202d2d7734067b806e5361e9aa7fe7ddd26e60dc8a393b44dd2fe` |
+| myob300_0_5_0600_whp.exe | `c24b218e1a9103e5c6d0b3dba9cd168853ab63b4a7e535fa4e82f44fb947fbca` |
+| mynes_0_0_0044_x64.exe | `7a748b66e8e5d246d7352ffeb6bfb566d202f02d825ec26300112a6980a745ed` |
+| myraidenii_0_0_0007_x64.exe | `5b90615c1f592980ffb1db6dc328052dc47200a5aabdfc3610d15cca0a379be9` |
+| my5160_0_5_0600_x64.exe | `3a6fa2829691a6b85335ca2e3081ab1e92d4f311a44440bcbff584baed53ce26` |
+| my5170_0_5_0600_x64.exe | `ab18f174ec77ede38013e129a9cb26116f1d35025b922b8e9bdc21a3d65731cd` |
+| mydeskpro386_0_5_0600_x64.exe | `e7e131d132c706b9811b0425f8ec3669746e09513cc902268c9ccd2257f6b767` |
+| runos.exe | `eee1e3a5e8758e625647eda888e47ca9570a79f36e097997a64fedfa155cacdd` |
+| nxvm_0_5_0600_x86.exe | `8dacd12445f8402dc1378ed7dbaa1bd5cda74152fd9fcbc7b9ae7826dcf345e1` |
+| mypc110_x86.exe | `790c4a193f6734cc3fdace42faa1a919ed5422de00a8e31ad4ecec77278dc596` |
+| myob300_0_5_0600_x86.exe | `e2abe5af7a16977367b516cf2b1f13e4c5fb115df76125f4d0934036916e12d9` |
+| mynes_0_0_0044_x86.exe | `a03f3a8bc5ff17708fcc3eef80882843985d2ba210bd8a62e092de197e19ee63` |
+| myraidenii_0_0_0007_x86.exe | `0b4dd5c80856dd8617989b9e6520c104b7d8d3344caa4901d25fa5d4a0ce5680` |
+| my5160_0_5_0600_x86.exe | `cf42d8e704c31b17ec029e772d81854b5f517f18cd8fbd22a4dff0ba562f34e3` |
+| my5170_0_5_0600_x86.exe | `e4225a40f3742f436b6378373f2858e9a1481f98ca50d5a41880cb7348dce31a` |
+| mydeskpro386_0_5_0600_x86.exe | `e6ba8b25b2bdf0524ea9fdb55069135d3cacf09f0bbdca2c648b65e3aa966122` |
