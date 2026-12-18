@@ -199,3 +199,61 @@ x64 12.533/59.354, x86 12.843/44.304. Passed 715/721 units in
 124.098/123.308 and 65 integrations in 173.432. The small build time
 also reflects a warm graph after P7. Keep the pilot separate from the
 transition. Additional acceptance is outside this root clock.
+
+### P9 legacy profiles and additional acceptance
+
+Run `tools\verify.cmd new-directory --profiles` from CMD in the
+[Windows environment](../../../tools/README.md#windows-root-verification).
+Append `--serial` to serialize build workers. Default root coverage stays
+unchanged. Node schedules three isolated trees with two jobs each after
+root verification, drains the workers, runs both Model 40 probe self-tests
+and verifies Model 40, AT and XT sequentially with the existing CTest
+limits. Each suite reconciles inventory, console and JUnit. No parallel
+guest input. Keep the default profile intact.
+
+[Receipts](../etc/evidence/t601-s1-p7-p9.json) cover P7 through P9.
+The two P9 measurements used 5fba92a1d plus the same runner changes.
+Times are elapsed seconds. Nested stages overlap.
+
+| Stage | Transition | Warm attempt |
+| --- | --- | --- |
+| Through dual build | 70.520 | 97.710 |
+| Through 715/721 units and 65 integration cases | 436.771 | 478.636 |
+| Through additional 6/5/3 integration cases | 594.309 | 611.599 |
+| Concurrent MyNES lane | 110.788 | 109.542 |
+| RunOS including 17 cases and separate DOS probes | 37.657 + 17.647 | 26.426 + 17.377 on continuation |
+| WHP | 252.778 | 6.882 failed, 267.462 replay |
+| Native console and window checks | 146.301 | 130.994 on replay |
+| Complete continuous wall | 1292.065 passed | Interrupted at 723.648 |
+
+The outer clock used a task-local driver and existing local native probes.
+These extra stages remain separate from the CMD entry. Checked 19 deployed
+PE identities and INIs, RunOS and the eight source trees before and after.
+Configured and built lib, emulator, x86-debug, x86-ibmpc and x86-nxvm
+independently for both widths, three jobs per width alongside two MyNES
+workers. Verified each standalone plan against prior names and aggregate
+coverage. Both x86-nxvm trees switched to ccache in the transition
+(189.137/209.866 s x64/x86). All ten verbose plans matched byte for byte
+between runs. Both widths passed controller checks and 24 total ROM frame
+checks with zero traps. Kept RunOS, DOS, WHP and native desktop ownership
+exclusive. Checked NXVM console, MyOB300 cycle 302f07c5, MyPC110 fresh
+then cycle 68a22286 with retained CMOS, three legacy consoles, three NXVM
+windows and both MyRaidenII startup and control paths.
+
+The warm x64 standalone x86-nxvm verbose list hit the driver limit of
+60 s even without supervisor forwarding. Its isolated file capture passed
+at the same limit (221 names, 35.986 s including setup). During continuation
+the WHP console saw extra keyboard input before x (probe 45). Exclude this
+from product defects. Replayed the entire WHP group in fresh directories
+with unchanged checks. The two continuations took 86.681 and 400.859 s.
+Keep both failures. No continuous warm result or inferred savings.
+All executed CTest suites passed without skips. The earlier P6 service
+resume failure did not recur.
+
+S1 remains open. The 600 s target was missed. The successful run alone
+spent 399.079 s on WHP and native probes. Investigate standalone inventory
+latency and exclusive probe waits before adding concurrency. Host available
+memory dipped to 592 MB sampled at one second. Host CPU and memory samples
+do not establish process peaks or rule out paging. No matched Large series,
+incremental or cold rebuild series, deployment or Linux build. No product
+input changed. Publication and Git delivery are outside these clocks.

@@ -23,6 +23,10 @@
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
+T601 S1 remains open after P9. [Timing and failures](../history/M5-T601-verification-throughput.md#p9-legacy-profiles-and-additional-acceptance)
+record one complete Windows pass in 1292.065 s and an interrupted warm
+attempt. The 600 s objective remains unmet.
+
 | Task | Disposition |
 | --- | --- |
 | M5 Td S187 | Governance. On 2026-12-14 the owner limited WHP to default NXVM, MyOB300 and MyPC110. The [release matrix](../../rules/EXECUTION.md#required-release-variants) supersedes all older 23-file and six-pair targets. Keep eight Soft pairs with prescribed timing, three WHP builds and three comparisons. No numeric task, code, ABI or release change. Reviewed allocation after Td S186, all eight products and the 18-file baseline at 0bf1e7d46. Scope changed during S171. |

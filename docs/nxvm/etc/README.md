@@ -1,5 +1,7 @@
 # Supporting Documentation Index
 
+[T601 S1 P7–P9 receipts](evidence/t601-s1-p7-p9.json) cover the dual-width pilot, profile verification and [additional acceptance](../history/M5-T601-verification-throughput.md#p9-legacy-profiles-and-additional-acceptance).
+
 [T601 S1 receipts](evidence/t601-s1.json) record [Windows verification trials](../history/M5-T601-verification-throughput.md#s1-implementation-review), root timings and supplemental checks.
 
 [T600 S22 receipts](evidence/t600-s22.json) record the [SoftPC refresh](../history/M5-T600-component-quality.md#s22-softpc-refresh), Windows suites, retries and deployments.

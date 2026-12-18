@@ -103,36 +103,37 @@ function build(dir, supervisor, width, jobs) {
     readStep(dir, width + '-build', '', { requireMarkers: true });
 }
 
-function buildWorker(args) {
+function buildWorker(args, file = __filename) {
     return new Promise((resolve, reject) => {
-        const worker = new Worker(__filename, { workerData: args });
+        const worker = new Worker(file, { workerData: args });
         worker.once('error', reject);
         worker.once('exit', code => code ? reject(new Error('Build worker exited ' + code)) : resolve());
     });
 }
 
-async function buildWidths(dir, supervisor, serial, launch = buildWorker) {
-    const widths = ['x64', 'x86'];
+async function buildGroup(dir, supervisor, serial, tasks, launch = buildWorker) {
     if (serial) {
-        for (const width of widths) await launch([dir, supervisor, width, 8]);
+        for (const task of tasks) await launch([dir, supervisor, task, 8]);
         return;
     }
-    // Drain both writers even if one fails. Neither tree may enter CTest early.
-    const results = await Promise.allSettled(widths.map(width => launch([dir, supervisor, width, 4])));
+    // Drain all writers even if one fails. No tree may enter CTest early.
+    const jobs = Math.floor(8 / tasks.length);
+    const results = await Promise.allSettled(tasks.map(task => launch([dir, supervisor, task, jobs])));
     for (const result of results) if (result.status === 'rejected') throw result.reason;
 }
 
 async function main(args) {
     const start = performance.now();
-    const serial = args[1] === '--serial';
-    if (args.length !== (serial ? 2 : 1) || !/^[a-z][a-z0-9-]*$/.test(args[0]))
-        throw new Error('Usage: tools\\verify.cmd new-build-subdirectory [--serial]');
+    const serial = args.includes('--serial');
+    const profiles = args.includes('--profiles');
+    if (args.length !== 1 + Number(serial) + Number(profiles) || !/^[a-z][a-z0-9-]*$/.test(args[0]))
+        throw new Error('Usage: tools\\verify.cmd new-build-subdirectory [--serial] [--profiles]');
     const dir = path.resolve('build', args[0]);
     const supervisor = capture(require('../shared/cmake.js').cmake, ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', 'tools/shared/headless_run.cmake']);
     fs.mkdirSync(dir);
-    const report = { head: capture('git', ['rev-parse', 'HEAD']), rootGatesOnly: true, serial };
+    const report = { head: capture('git', ['rev-parse', 'HEAD']), rootGatesOnly: !profiles, serial };
     try {
-        await buildWidths(dir, supervisor, serial);
+        await buildGroup(dir, supervisor, serial, ['x64', 'x86']);
         report.buildElapsed = seconds(start);
         for (const width of ['x86', 'x64']) {
             const tree = releaseTree(width);
@@ -142,6 +143,8 @@ async function main(args) {
             if (width === 'x64')
                 suite(dir, supervisor, tree, 'x64-integration', ['-L', '^integration$'], 1, deadline);
         }
+        report.rootElapsed = seconds(start);
+        if (profiles) await require('./verify_profiles.js')(dir, supervisor, serial);
         if (capture('git', ['rev-parse', 'HEAD']) !== report.head) throw new Error('HEAD changed');
         report.passed = true;
     } finally {
@@ -150,7 +153,7 @@ async function main(args) {
     }
 }
 
-module.exports = { inventory, reconcile, suite, buildWidths };
+module.exports = { inventory, reconcile, suite, execute, buildGroup, buildWorker };
 if (require.main === module) {
     if (isMainThread) main(process.argv.slice(2)).catch(error => {
         console.error(error);

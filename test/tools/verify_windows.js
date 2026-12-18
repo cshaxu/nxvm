@@ -2,7 +2,7 @@
 
 // The CLI accepts only the same JUnit and console names it discovered.
 const assert = require('node:assert/strict');
-const { inventory, reconcile, buildWidths } = require('../../tools/nxvm/verify_windows.js');
+const { inventory, reconcile, buildGroup } = require('../../tools/nxvm/verify_windows.js');
 const list = '  Test #1: lib.a\n  Test #2: lib.b\n\nTotal Tests: 2\n';
 const names = inventory(list);
 const xml = '<testsuite tests="2" failures="0" disabled="0" skipped="0" time="1">' +
@@ -23,7 +23,7 @@ for (const field of ['failures', 'disabled', 'skipped'])
 async function schedule() {
     for (const serial of [true, false]) {
         const events = [];
-        await buildWidths('dir', 'supervisor', serial, async ([, , width, jobs]) => {
+        await buildGroup('dir', 'supervisor', serial, ['x64', 'x86'], async ([, , width, jobs]) => {
             events.push(width + '/' + jobs);
             await Promise.resolve();
             events.push(width);
@@ -31,9 +31,13 @@ async function schedule() {
         assert.deepEqual(events, serial ? ['x64/8', 'x64', 'x86/8', 'x86'] :
             ['x64/4', 'x86/4', 'x64', 'x86']);
     }
+    const slots = [];
+    await buildGroup('dir', 'supervisor', false, ['model', 'at', 'xt'],
+        async ([, , profile, jobs]) => slots.push([profile, jobs]));
+    assert.deepEqual(slots, [['model', 2], ['at', 2], ['xt', 2]]);
     for (const bad of ['x86', 'x64']) {
         let finished = false;
-        await assert.rejects(buildWidths('dir', 'supervisor', false, async ([, , width]) => {
+        await assert.rejects(buildGroup('dir', 'supervisor', false, ['x64', 'x86'], async ([, , width]) => {
             if (width === bad) throw new Error('build failed');
             await new Promise(resolve => setImmediate(resolve));
             finished = true;
