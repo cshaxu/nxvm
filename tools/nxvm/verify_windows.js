@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
+const { Worker, isMainThread, workerData } = require('node:worker_threads');
 const { readCases, readStep } = require('./verification_audit.js');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => fs.readFileSync(file, 'utf8');
@@ -79,8 +80,10 @@ function suite(dir, supervisor, tree, name, selection, jobs, deadline) {
         '--output-junit', path.join(dir, name + '.xml')], plan);
 }
 
-function build(dir, supervisor, width) {
-    const tree = 'build/.ninja/gcc-' + width + '-release';
+const releaseTree = width => 'build/.ninja/gcc-' + width + '-release';
+
+function build(dir, supervisor, width, jobs) {
+    const tree = releaseTree(width);
     const whp = width === 'x64';
     const compiler = whp ? 'gcc' : process.env.NXVM_I686_GCC || 'i686-w64-mingw32-gcc';
     const cc = path.isAbsolute(compiler) ? compiler : capture('where.exe', [compiler]).split(/\r?\n/)[0];
@@ -96,23 +99,43 @@ function build(dir, supervisor, width) {
         'mynes-machine-owner-rom-probe', 'mynes-controller-input-probe', 'mynes-performance-probe'];
     if (whp) targets.push('build-integration-tests', 'myob300-desktop-native');
     execute(dir, width + '-build', [supervisor, '--tray=false', '--timeout', '7200s', '--',
-        require('../shared/cmake.js').cmake, '--build', tree, '--parallel', '8', '--target', ...targets]);
+        require('../shared/cmake.js').cmake, '--build', tree, '--parallel', String(jobs), '--target', ...targets]);
     readStep(dir, width + '-build', '', { requireMarkers: true });
-    return tree;
 }
 
-function main(args) {
+function buildWorker(args) {
+    return new Promise((resolve, reject) => {
+        const worker = new Worker(__filename, { workerData: args });
+        worker.once('error', reject);
+        worker.once('exit', code => code ? reject(new Error('Build worker exited ' + code)) : resolve());
+    });
+}
+
+async function buildWidths(dir, supervisor, serial, launch = buildWorker) {
+    const widths = ['x64', 'x86'];
+    if (serial) {
+        for (const width of widths) await launch([dir, supervisor, width, 8]);
+        return;
+    }
+    // Drain both writers even if one fails. Neither tree may enter CTest early.
+    const results = await Promise.allSettled(widths.map(width => launch([dir, supervisor, width, 4])));
+    for (const result of results) if (result.status === 'rejected') throw result.reason;
+}
+
+async function main(args) {
     const start = performance.now();
-    if (args.length !== 1 || !/^[a-z][a-z0-9-]*$/.test(args[0]))
-        throw new Error('Usage: tools\\verify.cmd new-build-subdirectory');
+    const serial = args[1] === '--serial';
+    if (args.length !== (serial ? 2 : 1) || !/^[a-z][a-z0-9-]*$/.test(args[0]))
+        throw new Error('Usage: tools\\verify.cmd new-build-subdirectory [--serial]');
     const dir = path.resolve('build', args[0]);
     const supervisor = capture(require('../shared/cmake.js').cmake, ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P', 'tools/shared/headless_run.cmake']);
     fs.mkdirSync(dir);
-    const report = { head: capture('git', ['rev-parse', 'HEAD']), rootGatesOnly: true };
+    const report = { head: capture('git', ['rev-parse', 'HEAD']), rootGatesOnly: true, serial };
     try {
-        const x64 = build(dir, supervisor, 'x64');
-        const x86 = build(dir, supervisor, 'x86');
-        for (const [width, tree] of [['x86', x86], ['x64', x64]]) {
+        await buildWidths(dir, supervisor, serial);
+        report.buildElapsed = seconds(start);
+        for (const width of ['x86', 'x64']) {
+            const tree = releaseTree(width);
             const cache = read(tree + '/CMakeCache.txt');
             const deadline = cache.match(/^PROJECT_UNIT_TEST_DEADLINE_SECONDS:STRING=([1-9]\d*)\r?$/m)[1];
             suite(dir, supervisor, tree, width + '-unit', ['-L', '^unit$'], 8, deadline);
@@ -127,5 +150,11 @@ function main(args) {
     }
 }
 
-module.exports = { inventory, reconcile, suite };
-if (require.main === module) main(process.argv.slice(2));
+module.exports = { inventory, reconcile, suite, buildWidths };
+if (require.main === module) {
+    if (isMainThread) main(process.argv.slice(2)).catch(error => {
+        console.error(error);
+        process.exitCode = 1;
+    });
+    else build(...workerData);
+}

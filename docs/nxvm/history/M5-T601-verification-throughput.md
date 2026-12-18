@@ -184,3 +184,18 @@ CPU is whole-host busy milliseconds. Free memory sampled every 750 ms.
 Median 82.919 to 52.603 seconds. All three comparisons favor B.
 One writer per tree, shared ccache, unchanged flags, targets and limits.
 This comparison covers warm builds only. No Large or closure claim.
+
+### P8 dual-width build
+
+Use `tools\verify.cmd new-directory` for two isolated configure/build
+workers, or append `--serial` to run one width at a time. Each worker
+uses the pinned pair and the verified supervisor. Unit and integration
+order remains unchanged. Injected failure on each side and verified
+both workers finish before rejection. Checked serial ordering, parallel
+slots and a rejected unknown option. P7 and P8 verbose plans were identical
+byte for byte. At 3f520ec12 plus the runner change, wall through the last
+build was 75.405 s, through root verification 499.218 s. Configure/build
+x64 12.533/59.354, x86 12.843/44.304. Passed 715/721 units in
+124.098/123.308 and 65 integrations in 173.432. The small build time
+also reflects a warm graph after P7. Keep the pilot separate from the
+transition. Additional acceptance is outside this root clock.
