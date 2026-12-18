@@ -1,6 +1,6 @@
 'use strict';
 
-// Real guest inputs remain local. Only private copies are attached.
+// Real guest inputs remain local. Direct tests use private copies. SP2 uses Overlay.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -12,6 +12,12 @@ const disk = path.resolve('../nxvm-assets/media-nxvm/hdd_50m_win31.img');
 const guest = path.join(work, 'runos.exe');
 const run = (cmd, ...args) => execFileSync(cmd, args, { cwd: work, stdio: 'inherit',
     timeout: 160000, windowsHide: true });
+
+async function verifyDisk(file, expected) {
+    const digest = createHash('sha256');
+    for await (const chunk of fs.createReadStream(file)) digest.update(chunk);
+    assert.equal(digest.digest('hex'), expected);
+}
 
 async function main() {
     fs.copyFileSync(binary, guest);
@@ -27,18 +33,24 @@ async function main() {
         return run(process.execPath, path.resolve(__dirname, script), guest, disk, native);
     }
     assert(['sp2', 'native'].includes(kind));
-    const sp2 = kind === 'sp2';
-    const source = sp2 ? process.env.RUNOS_SP2_VHD || 'assets/runos/installed.vhd' : 'assets/runos/dos.vhd';
+    if (kind === 'sp2') {
+        const source = path.resolve(process.env.RUNOS_SP2_VHD || 'assets/runos/installed.vhd');
+        const installed = 'dc76fd2f82efe94eb0aa2e1ff95e2f3f6ed25cb645eaa5ec5e861315b74f4231';
+        await verifyDisk(source, installed);
+        fs.writeFileSync(path.join(work, 'runos.ini'),
+            '[media]\nfixed_disk0=' + source + '\nfixed_disk0_mode=overlay\n');
+        try {
+            run(native, guest, 'sp2');
+        } finally {
+            await verifyDisk(source, installed);
+        }
+        return;
+    }
     const copy = path.join(work, 'disk.vhd');
-    fs.copyFileSync(source, copy, fs.constants.COPYFILE_EXCL);
-    const digest = createHash('sha256');
-    for await (const chunk of fs.createReadStream(copy)) digest.update(chunk);
-    assert.equal(digest.digest('hex'), sp2 ?
-        'cc0036107c38b1782f121d8ae6aa3490799ceb23905082cb12f4abe3a0a9ce9e' :
-        '4d3560511f9a3b9bf53867d675364dcc620715f962e50f845f32a664d953767b');
-    fs.writeFileSync(path.join(work, 'runos.ini'), '[media]\nfixed_disk0=disk.vhd\n' +
-        (sp2 ? 'fixed_disk0_mode=overlay\n' : ''));
-    run(native, guest, ...(sp2 ? ['sp2'] : []));
+    fs.copyFileSync('assets/runos/dos.vhd', copy, fs.constants.COPYFILE_EXCL);
+    await verifyDisk(copy, '4d3560511f9a3b9bf53867d675364dcc620715f962e50f845f32a664d953767b');
+    fs.writeFileSync(path.join(work, 'runos.ini'), '[media]\nfixed_disk0=disk.vhd\n');
+    run(native, guest);
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

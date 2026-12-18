@@ -372,16 +372,18 @@ static DWORD text_test(HANDLE input, HANDLE process)
 
 static BOOL sp2;
 
-/* T8 S21 checkpoint, excluding only the variable eight scanlines. */
-static BOOL prepared(HDC dc)
+static BOOL login_visible(HDC dc)
 {
     static const BYTE reference[] = {
-        0x67,0x52,0x81,0x06,0xb2,0x76,0xab,0x62,0xc3,0x94,0x9d,0x73,0x11,0x75,0x87,0x3a,
-        0xc7,0x3b,0x56,0x41,0x9c,0xc4,0xc8,0xbf,0x70,0xad,0x5a,0x89,0x26,0x5b,0x4a,0x96
+        0x5d,0x97,0xb9,0x3d,0xbc,0xfb,0xa5,0xec,0x6b,0xec,0x38,0xc5,0xcd,0x71,0xcd,0x6b,
+        0xcd,0x9a,0xc4,0x5c,0x98,0x82,0xd1,0x2a,0xde,0x7f,0x4f,0x76,0x04,0x5c,0x9b,0x2a
     };
-    DWORD size[] = {640, 480};
-    BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = 640,
-        .biHeight = -480, .biPlanes = 1, .biBitCount = 32}};
+    /* Match T11 S5 outside the changing login band, rows 250 through 339. */
+    RECT client;
+    if (!GetClientRect(guest_window, &client) || client.right != 800 || client.bottom != 600) return FALSE;
+    DWORD size[] = {800, 600};
+    BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = 800,
+        .biHeight = -600, .biPlanes = 1, .biBitCount = 32}};
     void *pixels = NULL;
     HBITMAP image = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, NULL, 0);
     HDC copy = CreateCompatibleDC(dc);
@@ -391,12 +393,12 @@ static BOOL prepared(HDC dc)
         BCRYPT_ALG_HANDLE algorithm = NULL;
         BCRYPT_HASH_HANDLE hash = NULL;
         BYTE digest[32];
-        if (BitBlt(copy, 0, 0, 640, 480, dc, 0, 0, SRCCOPY) && GdiFlush() &&
+        if (BitBlt(copy, 0, 0, 800, 600, dc, 0, 0, SRCCOPY) && GdiFlush() &&
             !BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0) &&
             !BCryptCreateHash(algorithm, &hash, NULL, 0, NULL, 0, 0) &&
             !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
-            !BCryptHashData(hash, pixels, 205 * 640 * 4, 0) &&
-            !BCryptHashData(hash, (BYTE *)pixels + 213 * 640 * 4, (480 - 213) * 640 * 4, 0) &&
+            !BCryptHashData(hash, pixels, 250 * 800 * 4, 0) &&
+            !BCryptHashData(hash, (BYTE *)pixels + 340 * 800 * 4, (600 - 340) * 800 * 4, 0) &&
             !BCryptFinishHash(hash, digest, sizeof(digest), 0))
             matched = !memcmp(digest, reference, sizeof(reference));
         if (hash) BCryptDestroyHash(hash);
@@ -425,7 +427,7 @@ static DWORD boot_sp2(HANDLE input, HANDLE process)
         }
         HDC dc = GetDC(guest_window);
         if (!dc) return ERROR_INVALID_HANDLE;
-        BOOL matched = prepared(dc);
+        BOOL matched = login_visible(dc);
         ReleaseDC(guest_window, dc);
         if (matched) return ERROR_SUCCESS;
         Sleep(800);
@@ -526,7 +528,7 @@ int wmain(int argc, WCHAR **argv)
         lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
         return 1;
     }
-    if (sp2) lib_c_printf("SP2 preparation raster verified\n");
+    if (sp2) lib_c_printf("SP2 800x600 login verified\n");
     else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
     else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAF, CAD, CAP and quit\n%s", screen);
