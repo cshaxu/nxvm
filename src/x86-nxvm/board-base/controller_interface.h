@@ -101,6 +101,7 @@ typedef struct x86_nxvm_board_hdc_task_file_config {
      * step-rate selector, never a host clock or HDC-owned time axis. */
     lib_u32 clock_ticks_per_second;
     lib_u8 ata_power_on_cylinder_low, ata_power_on_cylinder_high;
+    lib_bool ata_dma;
 } x86_nxvm_board_hdc_task_file_config;
 
 /* Primary task-file addresses only. Each board selects its own protocol,

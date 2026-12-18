@@ -293,6 +293,7 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
     if (board->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT) {
         config.xebec_geometry = hdc_geometry(board->bus.xebec.expected_media_geometry);
     } else {
+        config.ata_dma = board->bus.task_file.ata_dma;
         config.lba28_supported = board->bus.task_file.lba28_supported;
         config.ata_power_on_cylinder_low = board->bus.task_file.ata_power_on_cylinder_low;
         config.ata_power_on_cylinder_high = board->bus.task_file.ata_power_on_cylinder_high;
@@ -314,6 +315,15 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
         board->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_COMPAQ_WD_40MB)
         status = x86_hdc_create(&config, &connection, &hdc->chips[1]);
     return status;
+}
+
+lib_status x86_nxvm_board_hdc_service_ata_dma(x86_nxvm_board_hdc *hdc, lib_u8 *staging, lib_size capacity,
+    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
+    void *context, lib_bool *serviced)
+{
+    if (!hdc || hdc->connect.config.protocol != X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO ||
+        !hdc->connect.config.bus.task_file.ata_dma) return LIB_STATUS_INVALID_STATE;
+    return x86_hdc_service_ata_dma(hdc->chips[0], staging, capacity, transfer, context, serviced);
 }
 
 void x86_nxvm_board_hdc_reset(x86_nxvm_board_hdc *hdc)

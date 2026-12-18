@@ -346,6 +346,13 @@ static lib_i32 x86_nxvm_test_hdc_test_ibm_wd1003(void)
     return failed;
 }
 
+static lib_status dma_sink(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes)
+{
+    if (!to_memory || bytes != 512u) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_memory_copy(context, data, bytes);
+    return LIB_STATUS_OK;
+}
+
 lib_i32 main(void)
 {
     const x86_nxvm_board_config config = {
@@ -360,7 +367,7 @@ lib_i32 main(void)
             .cylinder_low_port = 0x01f4u, .cylinder_high_port = 0x01f5u,
             .drive_head_port = 0x01f6u, .status_command_port = 0x01f7u,
             .alternate_status_device_control_port = 0x03f6u,
-            .lba28_supported = LIB_TRUE
+            .lba28_supported = LIB_TRUE, .ata_dma = LIB_TRUE
     };
     const x86_nxvm_board_hdc_config hdc_plan = {
         .protocol = X86_NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
@@ -521,6 +528,15 @@ lib_i32 main(void)
                     !x86_nxvm_test_hdc_command(machine, board, &hdc_config, 0xecu) ||
                     !x86_nxvm_test_hdc_drain(machine, board, &hdc_config, &word) || word != 0x0040u ||
                     slave.read_count != 2u) failed |= 0x20000;
+                lib_u8 scratch[512], received[512];
+                lib_bool serviced;
+                if (!x86_nxvm_test_hdc_program_chs(machine, &hdc_config) ||
+                    !x86_nxvm_test_hdc_write(machine, hdc_config.drive_head_port, 0xb0u) ||
+                    !x86_nxvm_test_hdc_command(machine, board, &hdc_config, 0xc8u) ||
+                    x86_nxvm_board_service_ata_dma(board, scratch, sizeof(scratch),
+                        dma_sink, received, &serviced) != LIB_STATUS_OK || !serviced ||
+                    lib_memory_compare(received, slave.sector[0], sizeof(received)) ||
+                    slave.read_count != 3u) failed |= 0x40000;
             }
         }
     }

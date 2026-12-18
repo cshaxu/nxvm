@@ -252,6 +252,74 @@ static lib_i32 fixture_identify_capability(lib_bool lba)
 }
 
 
+static lib_status fixture_transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes)
+{
+    if (bytes != 1024u) return LIB_STATUS_INVALID_ARGUMENT;
+    if (to_memory) lib_memory_copy(context, data, bytes);
+    else lib_memory_copy(data, context, bytes);
+    return LIB_STATUS_OK;
+}
+
+static lib_i32 fixture_dma(void)
+{
+    const x86_hdc_config config = {.protocol = X86_HDC_PROTOCOL_ATA_PIO,
+        .command_ticks = 3u, .ata_dma = LIB_TRUE};
+    fixture_media media = {.present = LIB_TRUE};
+    const x86_hdc_connection connection = {.context = &media, .query = fixture_query,
+        .read = fixture_read_record, .write = fixture_write_record};
+    x86_hdc *hdc;
+    lib_u8 staging[1024], data[1024] = {0};
+    lib_u32 status;
+    lib_bool serviced;
+    lib_u64 due;
+    lib_i32 failed = 0;
+    if (x86_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;
+    fixture_write(hdc, X86_HDC_REGISTER_ERROR_FEATURES, 3u);
+    fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 0x22u);
+    fixture_command(hdc, 0xefu);
+    fixture_read(hdc, X86_HDC_REGISTER_STATUS_COMMAND, &status);
+    failed |= (status & X86_HDC_STATUS_ERR) != 0u;
+    fixture_command(hdc, 0xecu);
+    for (lib_u32 i = 0; i < 256u; ++i) {
+        lib_u32 word;
+        fixture_read(hdc, X86_HDC_REGISTER_DATA, &word);
+        if (i == 49u) failed |= (word & 0x100u) == 0u;
+        if (i == 63u) failed |= word != 0x0407u;
+    }
+    hdc_service(hdc);
+    data[0] = 5u;
+    data[1023] = 7u;
+    for (lib_u32 n = 0; n < 2u; ++n) {
+        fixture_program_chs(hdc);
+        fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, 2u);
+        fixture_command(hdc, n ? 0xc8u : 0xcau);
+        failed |= x86_hdc_irq_pending(hdc);
+        failed |= x86_hdc_next_due_tick(hdc, &due) == LIB_STATUS_OK;
+        failed |= x86_hdc_service_ata_dma(hdc, staging, sizeof(staging),
+            fixture_transfer, data, &serviced) != LIB_STATUS_OK || !serviced;
+        failed |= !x86_hdc_irq_pending(hdc);
+        fixture_read(hdc, X86_HDC_REGISTER_STATUS_COMMAND, &status);
+        failed |= (status & X86_HDC_STATUS_ERR) != 0u;
+        failed |= data[0] != 5u || data[1023] != 7u;
+        lib_memory_set(data, 0, sizeof(data));
+    }
+    failed |= media.read_count != 2u || media.write_count != 2u;
+    fixture_program_chs(hdc);
+    fixture_command(hdc, 0xcau);
+    failed |= x86_hdc_service_ata_dma(hdc, staging, sizeof(staging),
+        fixture_transfer, data, &serviced) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= hdc_observe(hdc).error != X86_HDC_ERROR_ABORT || media.write_count != 2u;
+
+    fixture_program_chs(hdc);
+    fixture_command(hdc, 0xc8u);
+    fixture_write(hdc, X86_HDC_REGISTER_CONTROL, X86_HDC_DEVICE_CONTROL_SRST);
+    failed |= x86_hdc_service_ata_dma(hdc, staging, sizeof(staging),
+        fixture_transfer, data, &serviced) != LIB_STATUS_OK || serviced;
+    failed |= x86_hdc_irq_pending(hdc);
+    x86_hdc_destroy(hdc);
+    return failed;
+}
+
 lib_i32 main(void)
 {
     const x86_hdc_config config = {.protocol = X86_HDC_PROTOCOL_ATA_PIO,
@@ -530,6 +598,7 @@ lib_i32 main(void)
         failed |= fixture_pio_interrupts(X86_HDC_PROTOCOL_IBM_WD1003_ST506, (lib_bool)write);
         failed |= fixture_pio_interrupts(X86_HDC_PROTOCOL_COMPAQ_WD_40MB, (lib_bool)write);
     }
+    failed |= fixture_dma();
     failed |= fixture_identify_capability(LIB_FALSE);
     failed |= fixture_identify_capability(LIB_TRUE);
     if (failed) lib_c_fprintf(lib_c_stderr,

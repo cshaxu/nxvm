@@ -1636,3 +1636,12 @@ lib_status x86_nxvm_board_configure_hdc(x86_nxvm_board_state *board,
     board->hdc_configured = LIB_TRUE;
     return LIB_STATUS_OK;
 }
+
+lib_status x86_nxvm_board_service_ata_dma(x86_nxvm_board_state *board, lib_u8 *staging, lib_size capacity,
+    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
+    void *context, lib_bool *serviced)
+{
+    if (!board || !board->hdc_configured) return LIB_STATUS_INVALID_STATE;
+    return x86_nxvm_board_hdc_service_ata_dma(board->hdc, staging, capacity,
+        transfer, context, serviced);
+}

@@ -7,6 +7,8 @@
 #define X86_HDC_COMMAND_FORMAT_TRACK 0x50u
 #define X86_HDC_COMMAND_INITIALIZE_DRIVE_PARAMETERS 0x91u
 #define X86_HDC_COMMAND_EXECUTE_DIAGNOSTICS 0x90u
+#define X86_HDC_COMMAND_READ_DMA 0xc8u
+#define X86_HDC_COMMAND_WRITE_DMA 0xcau
 #define X86_HDC_COMMAND_IDENTIFY_DEVICE 0xecu
 #define X86_HDC_COMMAND_RECALIBRATE_MASK 0xf0u
 #define X86_HDC_COMMAND_RECALIBRATE_VALUE 0x10u
@@ -465,6 +467,11 @@ static void x86_hdc_identify(x86_hdc *hdc)
         lib_memory_copy(&hdc->data.record.data[116], &word, sizeof(word));
     }
     word = hdc->config.lba28_supported ? 0x0200u : 0u;
+    if (hdc->config.ata_dma) {
+        word |= 0x0100u;
+        hdc->data.record.data[126] = 0x07u;
+        hdc->data.record.data[127] = hdc->data.multiword_dma;
+    }
     lib_memory_copy(&hdc->data.record.data[98], &word, sizeof(word));
     word = (lib_u16)x86_hdc_sector_capacity(&info);
     lib_memory_copy(&hdc->data.record.data[120], &word, sizeof(word));
@@ -735,6 +742,60 @@ static void x86_hdc_format_track(x86_hdc *hdc)
     x86_hdc_complete(hdc, LIB_TRUE);
 }
 
+static lib_status x86_hdc_dma_media(x86_hdc *hdc, lib_u8 *data, lib_bool read)
+{
+    const lib_size size = sizeof(hdc->data.record.data);
+    while (hdc->data.sectors_remaining) {
+        if (read) {
+            if (!x86_hdc_load_sector(hdc)) return LIB_STATUS_IO_ERROR;
+            lib_memory_copy(data, hdc->data.record.data, size);
+        } else {
+            lib_memory_copy(hdc->data.record.data, data, size);
+            if (!x86_hdc_store_sector(hdc)) return LIB_STATUS_IO_ERROR;
+        }
+        data += size;
+        x86_hdc_complete_data_sector(hdc);
+        if (hdc->data.sectors_remaining && !x86_hdc_advance_sector(hdc))
+            return LIB_STATUS_IO_ERROR;
+    }
+    return LIB_STATUS_OK;
+}
+
+lib_status x86_hdc_service_ata_dma(x86_hdc *hdc, lib_u8 *staging, lib_size capacity,
+    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
+    void *context, lib_bool *serviced)
+{
+    if (!hdc || !staging || !transfer || !serviced) return LIB_STATUS_INVALID_ARGUMENT;
+    *serviced = hdc->data.phase == X86_HDC_PHASE_ATA_DMA;
+    if (!*serviced) return LIB_STATUS_OK;
+
+    const lib_bool read = hdc->data.last_command == X86_HDC_COMMAND_READ_DMA;
+    const lib_u32 bytes = (lib_u32)hdc->data.sectors_remaining * 512u;
+    lib_status status = bytes <= capacity ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
+    if (status == LIB_STATUS_OK && !read)
+        status = transfer(context, LIB_FALSE, staging, bytes);
+    if (status == LIB_STATUS_OK) {
+        status = x86_hdc_dma_media(hdc, staging, read);
+        if (status != LIB_STATUS_OK) return status; /* Media failure already raised IRQ. */
+        if (read) status = transfer(context, LIB_TRUE, staging, bytes);
+    }
+    if (status == LIB_STATUS_OK) x86_hdc_complete(hdc, LIB_TRUE);
+    else x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
+    return status;
+}
+
+static void x86_hdc_transfer_mode(x86_hdc *hdc)
+{
+    const lib_u8 mode = hdc->data.sector_count;
+    if (hdc->data.features != 3u || !(mode <= 1u ||
+            (mode >= 8u && mode <= 12u) || (mode >= 0x20u && mode <= 0x22u))) {
+        x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
+        return;
+    }
+    hdc->data.multiword_dma = mode >= 0x20u ? (lib_u8)(1u << (mode - 0x20u)) : 0u;
+    x86_hdc_complete(hdc, LIB_TRUE);
+}
+
 static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
 {
     lib_u16 cylinder;
@@ -760,6 +821,17 @@ static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
             !hdc->config.lba28_supported)) {
         x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
         return;
+    }
+    if (hdc->config.ata_dma) {
+        if (command == 0xefu) {
+            x86_hdc_transfer_mode(hdc);
+            return;
+        }
+        if (command == X86_HDC_COMMAND_READ_DMA || command == X86_HDC_COMMAND_WRITE_DMA) {
+            hdc->data.sectors_remaining = hdc->data.sector_count ? hdc->data.sector_count : 256u;
+            hdc->data.phase = X86_HDC_PHASE_ATA_DMA;
+            return;
+        }
     }
     if (x86_hdc_command_is_read(hdc, command)) {
         x86_hdc_begin_read(hdc);
@@ -1604,6 +1676,7 @@ lib_status x86_hdc_create(const x86_hdc_config *config,
     if (out_hdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_hdc = LIB_NULL;
     if (config == LIB_NULL || connection == LIB_NULL ||
+        (config->ata_dma && config->protocol != X86_HDC_PROTOCOL_ATA_PIO) ||
         (lib_u32)config->protocol > X86_HDC_PROTOCOL_XEBEC_XT)
         return LIB_STATUS_INVALID_ARGUMENT;
     hdc = lib_allocate_zero(1u, sizeof(*hdc));

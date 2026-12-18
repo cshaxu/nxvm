@@ -31,6 +31,9 @@ void x86_nxvm_board_hdc_bind_dma_request(x86_nxvm_board_hdc *hdc,
         const x86_nxvm_board_dma_request_binding *binding), void *owner);
 const x86_core_machine_port_provider *x86_nxvm_board_hdc_port_provider(void);
 const x86_nxvm_board_dma_channel_provider *x86_nxvm_board_hdc_dma_provider(void);
+lib_status x86_nxvm_board_hdc_service_ata_dma(x86_nxvm_board_hdc *hdc, lib_u8 *staging, lib_size capacity,
+    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
+    void *context, lib_bool *serviced);
 void x86_nxvm_board_hdc_reset(x86_nxvm_board_hdc *hdc);
 void x86_nxvm_board_hdc_advance_at(x86_nxvm_board_hdc *hdc, lib_u64 tick);
 lib_status x86_nxvm_board_hdc_next_due_tick(const x86_nxvm_board_hdc *hdc,

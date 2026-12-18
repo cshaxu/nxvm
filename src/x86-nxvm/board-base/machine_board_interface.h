@@ -342,6 +342,15 @@ lib_status x86_nxvm_board_set_xt_ppi_fault_input(x86_nxvm_board_state *board,
 lib_status x86_nxvm_board_mouse_receive_relative(x86_nxvm_board_state *board,
     lib_i16 delta_x, lib_i16 delta_y, lib_u8 buttons);
 
+/* Executor-only after leaving the CPU. An enabled controller with a
+ * pending READ/WRITE DMA borrows the supplied staging area synchronously.
+ * The transfer callback publishes to memory after reads or gathers before
+ * writes. Never re-enter the controller or retain staging. No request
+ * returns OK with serviced false. A claimed request always ends with
+ * ATA status and one interrupt request, including a failed bus transfer. */
+lib_status x86_nxvm_board_service_ata_dma(x86_nxvm_board_state *board, lib_u8 *staging, lib_size capacity,
+    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
+    void *context, lib_bool *serviced);
 lib_status x86_nxvm_board_capture_display_snapshot(const x86_nxvm_board_state *board,
     x86_video_snapshot *out_snapshot);
 lib_status x86_nxvm_board_observe_display_snapshot(const x86_nxvm_board_state *board,

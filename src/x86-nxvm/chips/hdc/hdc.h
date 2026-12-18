@@ -23,6 +23,7 @@ typedef struct x86_xebec_data {
 } x86_xebec_data;
 
 typedef struct x86_hdc_data {
+    lib_u8 multiword_dma;
     lib_u8 features;
     lib_u8 error;
     lib_u8 sector_count;

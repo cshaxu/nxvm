@@ -23,7 +23,8 @@ typedef enum x86_hdc_phase {
     X86_HDC_PHASE_DATA_READ,
     X86_HDC_PHASE_DATA_WRITE,
     X86_HDC_PHASE_PENDING_READ_SECTOR,
-    X86_HDC_PHASE_PENDING_WRITE_SECTOR
+    X86_HDC_PHASE_PENDING_WRITE_SECTOR,
+    X86_HDC_PHASE_ATA_DMA
 } x86_hdc_phase;
 
 typedef enum x86_xebec_phase {
@@ -103,6 +104,7 @@ typedef struct x86_hdc_config {
     x86_hdc_geometry xebec_geometry;
     /* Initial ATA cylinder latch values on hardware reset. SRST uses zero. */
     lib_u8 ata_power_on_cylinder_low, ata_power_on_cylinder_high;
+    lib_bool ata_dma;
 } x86_hdc_config;
 
 /* Unit is the controller's drive selection, not a registry or file identity.
@@ -144,6 +146,15 @@ void x86_hdc_destroy(x86_hdc *hdc);
 void x86_hdc_reset(x86_hdc *hdc);
 lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg, lib_u32 *out_value);
 lib_status x86_hdc_write(x86_hdc *hdc, x86_hdc_register reg, lib_u32 value);
+/* Executor-only after leaving the CPU. An enabled controller with a
+ * pending READ/WRITE DMA borrows the supplied staging area synchronously.
+ * The transfer callback publishes to memory after reads or gathers before
+ * writes. Never re-enter the controller or retain staging. No request
+ * returns OK with serviced false. A claimed request always ends with
+ * ATA status and one interrupt request, including a failed bus transfer. */
+lib_status x86_hdc_service_ata_dma(x86_hdc *hdc, lib_u8 *staging, lib_size capacity,
+    lib_status (*transfer)(void *context, lib_bool to_memory, lib_u8 *data, lib_u32 bytes),
+    void *context, lib_bool *serviced);
 /* An unavailable DMA read preserves the caller's byte. */
 void x86_hdc_dma_read(x86_hdc *hdc, lib_u8 *io_byte);
 void x86_hdc_dma_write(x86_hdc *hdc, lib_u8 byte);
