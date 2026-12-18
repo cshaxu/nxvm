@@ -74,8 +74,27 @@ Allocate each number only at entry.
 1. [T12 active](../history/M1-T12-ide.md) — PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
 
 [Cached linking](../../nxvm/history/M5-T601-verification-throughput.md#s2-p8-acceptance)
-closed after S4. Cleanup accepted. S5 installed Overlay accepted. Retain S6 extended addressing and S7 combined acceptance.
-Retain T12 combined acceptance.
+closed after S4. Cleanup accepted. S5 installed Overlay accepted. Retain extended addressing and combined
+T12 acceptance in that order after the layout migration.
+
+### App layout migration
+
+M1 Td S2 sets the ownership rules. Queue the technical change before
+LBA48. Allocate the next implementation S only at admission. Preserve
+the complete EXT and final review obligations from T12 S5.
+
+1. Move the private trees once using the [destination table](../design/CODING.md).
+   Merge App instructions into the product guide. Preserve assets, history,
+   guest and host behavior, public contracts and the frozen eight.
+2. Coordinate separate runos and Shared commits. Update root CMake,
+   the structural check, header boundaries, firmware generation, live links,
+   preview revision reader and impact tests together. Retire the old root.
+3. Prove private source, test, tool and CMake edits select only RunOS.
+   Exercise both sides of moves and shared or unknown changes. Apply the
+   full Windows gate to the shared cutover, including 19 formal artifacts,
+   the RunOS preview, all 27 existing RunOS cases and real Overlay login.
+   Keep the build cache and remove spent fixtures. Block on missing tests,
+   stale active paths, scope errors or changes to guest behavior.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
 Keep the proposal for historical context.
