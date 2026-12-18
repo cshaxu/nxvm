@@ -58,7 +58,8 @@ static BOOL CALLBACK visit_window(HWND window, LPARAM context)
     GetWindowThreadProcessId(window, &pid);
     if (pid != probe->child.dwProcessId || !IsWindowVisible(window)) return TRUE;
     GetWindowTextW(window, title, 256);
-    if (wcsncmp(title, L"MyOB300 (", 9u) != 0) return TRUE;
+    if (wcsncmp(title, L"MyOB300 (", 9u) != 0 &&
+        wcsncmp(title, L"MyPC110 (", 9u) != 0) return TRUE;
     if (!probe->window) {
         probe->window = window;
         lib_memory_copy(probe->title, title, sizeof(title));
