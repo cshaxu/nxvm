@@ -6,6 +6,7 @@
   S4 baseline a1 frame 42 had black x720..799 y0..114 at 800x600 login.
   Repeat and release pairs passed. On recurrence compare guest pixels,
   accepted frame and native client before and after ordinary repaint.
+  [S6](../history/M1-T12-ide.md#s6-acceptance) verifies requested repaint only.
   No attribution to the frozen Window without those observations.
 - **PIO and idle.** Use measured firmware and guest traces to decide whether
   to revisit service precision, scalar exit costs or PCI IDE DMA. Preserve

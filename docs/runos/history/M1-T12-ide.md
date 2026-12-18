@@ -253,3 +253,40 @@ changed receiver by target. Close with scope and link proof. Preserve
 original S5 EXT requirements in S7 and S6 final review in S8. The empty
 old cmake directory has no module to move. Keep product registration
 beside its sources and tools under tools/runos.
+
+## S6 acceptance
+
+Correction of record. P1 967e9943d admitted S6. The delivery script
+mistook a rerun suffix for the step number. Titles S6f P2 through P5
+belong to S6. Shared P2 2c327a6f3 routes the App through root build,
+qualification and ownership checks. RunOS P3 cbb3ab796 moves sources,
+tests, tools and guide and delivers the preview. Neither implements EXT.
+NXVM P4 cba3584e5 and MyNES P5 9288f9a31 reconcile 15 and two Windows
+receivers. Stopped before the last commit. Preserve published history.
+MyRaidenII P6 9deeaefcc reconciles the final pair under the corrected title.
+
+Owner narrowed integration to RunOS after P1. Cached Windows build
+run-c8909de7-ca55-4367-a0c4-8705a4c75bca (318.404 s), publication
+run-2f90abda-051f-4b61-b4a9-01aca96e9619 (35.581 s) and test
+run-2f4c74c9-0881-4727-a411-b87ff08fa7ea (641.882 s) cover 19 receivers
+and the RunOS preview, 2516 units, 32 checks and 20 RunOS integrations
+(63.251 s). No other product integration claim. Installed SP2 Overlay
+login and pause/exit passed. No P57 tree changes against a73dfd127.
+
+Earlier test receipts retained by prefix. 8c7ba66a exposed obsolete
+Node cache paths, refreshed in nine trees. 1844dc10 discovery cancelled
+on scope change. d98d751a exposed missing scanout registration, now
+explicit. 80770f56 saw old tracked paths until the move was staged.
+2c61a772 hit 300 s at 705/709 x64 default units. Original limits passed.
+96488586 and 2c749268 failed only guest-linear after 730.650 and
+582.398 s. Three single and four headless runs passed, one of two
+group repeats failed. A stale client stayed flat 0x0c0c0c for 154 polls.
+An ordinary invalidation recovered exact RGB in 30/30 trials including
+six requiring repaint. The test now waits for 800 by 600 and requests
+one synchronous repaint before RGB, Space and CF9 checks. Ten isolated
+runs and the group passed within unchanged limits. This does not prove
+automatic first paint. Track that separately in [TODO](../states/TODO.md).
+
+Keep receipts and persistent caches. Coordinator removes spent guest
+fixtures and retires build/t12s6 after delivery. S7 EXT and S8 combined
+review wait for the repository validation efficiency work.

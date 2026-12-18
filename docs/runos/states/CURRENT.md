@@ -1,26 +1,5 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M1 T12 S6 after S5 bea9486ee and Td S2 11dfe3e5e. |
-| Admission And Approval | Owner approved layout migration before LBA48 through T12 closure at 11dfe3e5e. No exceptions. |
-| Objective | Migrate the sole RunOS tree and preserve test discovery, versioning and scoped delivery. |
-| Non-goals | No disk behavior, ABI, firmware or frozen tree changes. |
-| Reference Baseline | 11dfe3e5e. T12 S5 login and 27 tests. |
-| Candidate Proposal | [Layout](QUEUE.md#app-layout-migration), [delivery](../history/M1-T12-ide.md#s6-layout). |
-| Files And ABI Surface | runos moves App, tests, tools and guide. Shared owns root CMake, docs, impact, headers and candidate lookup. NXVM 15, MyNES 2, MyRaidenII 2 and runos preview as verified. |
-| Applicable Rules | Task reading set, S2 ownership, Windows shared scope and hygiene. |
-| Verification | Full cached Windows, independent components, all registered integrations, all releases, real SP2 Overlay and P57. |
-| Expected Markers | No legacy root, matching source and test trees, isolated private edits and full shared coverage. |
-| Asset Needs | Coordinator build/t12s6 and build/run-* up to 12 GiB, 290 GB free. Two hours, 25 min stall. Preserve receipts and caches, clear spent files. |
-| Reporting Requirements | Report scope, tests, manual preview, disposition and remote. |
-| Stop Conditions | Missing tests, stale active paths, wrong scope, media drift, unexplained output. |
-| Exit Criteria | Complete delivered graph, checked artifacts, docs and cleanup. |
-| Original Owner Request | Align RunOS with repository Apps, then finish extended addressing and T12. |
-| Similar-Issue Sweep | Check relative paths, generated headers, guest build, firmware, links, root selectors and rename detection. |
-
 ## Status
 
 M1 Td S1 closed after 00660c09c. Reviewed tracked template removal,
@@ -28,7 +7,7 @@ guide, queue, [three roles](../etc/operations/policy/source-policy.md#local-test
 and actual ignored files. Read-only inventory confirmed three VHDs,
 local installed Overlay and no tracked disks. All four documentation
 gates, RunOS links and diff passed. No runtime, media or release edits.
-T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. See [layout handoff](QUEUE.md#app-layout-migration) before extended addressing.
+T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. T12 pauses for repository validation efficiency before S7.
 
 | Task | Accepted result |
 | --- | --- |
@@ -38,6 +17,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. See [layout handof
 | T9 | [Execution and scheduling](../history/M1-T9-execution.md) through S5 P7 4cf9261f8. Preview 0.1.0014. |
 | T10 | [PCI resources](../history/M1-T10-pci.md) through S3 P3 ec94926e2. Preview 0.1.0015. |
 | T11 | [Linear display](../history/M1-T11-display.md) through S5 P2 c5c948f10. Preview 0.1.0016. |
+| T12 S6 | [Layout and title correction](../history/M1-T12-ide.md#s6-acceptance) through 9deeaefcc. |
 | T12 S5 | [Installed Overlay](../history/M1-T12-ide.md#s5-p3-acceptance) at bf8d87b8d, same 0.1.0017 preview. |
 | T12 S4 | [PCI IDE DMA](../history/M1-T12-ide.md#p3-through-p8-acceptance) through a6e49b774, preview 0.1.0017. Extended addressing and T review pending. |
 
