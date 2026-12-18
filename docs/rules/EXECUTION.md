@@ -665,8 +665,36 @@ Other content below `build/` is disposable task output.
 Each active packet names its temporary directory, owner, time/size/no-progress
 budgets and cleanup. Do not hide task logs, probes, screenshots, copied media
 or research in any of these directories. Reusable tooling belongs in tracked tools/test.
-Before task/phase cleanup, stop and wait for owned background work, retain
-necessary results/hashes in task records and then remove obsolete output.
+
+Every build, test, diagnostic or delivery round owns its temporary files
+across all Apps and Shared. Before starting, identify the exact scratch
+paths, owner and byte budget. Check free space against peak simultaneous
+copies and other active reservations. Reuse an approved read-only source
+only when the test contract allows it. Keep required isolation and Direct
+write tests on private copies.
+
+On success, failure, timeout or cancellation, stop and wait for owned
+children and close handles. Capture results, hashes and necessary failure
+evidence first. Use the cleanup owner below to remove this round's spent
+fixture copies, generated disks, probes, captures and temporary scripts
+before retry, handoff or completion. After interruption reconcile leftovers
+before restarting. Never sweep another run, a shared input, user media,
+published artifacts, required receipts or persistent caches.
+
+Recheck owned paths and record removed counts, bytes and remaining paths
+in the round result. For each necessary carryover record its owner, size,
+reason and cleanup trigger. Recheck at that trigger and reconcile at S exit.
+Report cleanup failures alongside the original result. Unexplained residue
+blocks round closure. Scope checks to owned paths in a shared workspace.
+
+Keep generated test disks, captures and runtime copies outside persistent
+cache directories. Preserve compiler and Ninja state. A misplaced runtime
+file remains disposable only after proving its producer, exact location and
+lack of build or test consumers. Require a scoped cleanup-tool operation
+and reviewed bytes before removing such files. If the tool cannot safely
+select them, record the blocker and fix that boundary separately. Never
+clear a cache to clean up a test.
+
 Never kill unrelated work for cleanup or delete the entire build root.
 
 `node tools/shared/clear_build.js` is the one cleanup safety owner: explicit
