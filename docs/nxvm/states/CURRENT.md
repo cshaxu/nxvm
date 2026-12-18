@@ -5,19 +5,19 @@
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation M5 T601 S4 after S3. |
-| Admission And Approval | Owner requires structural build and test separation after 4b342e111. A label-only benchmark is insufficient. |
-| Objective | Separate the no-App build graph and complete public units from product configuration. |
-| Non-goals | No publication, timing shortcuts, cross-run test credit or product changes. |
+| Admission And Approval | Owner requires structural separation for every App using applicable SoftPC conventions. Read-only design reference 53b0781e. No import. |
+| Objective | Separate public and App build/test ownership end to end in one Windows graph change. |
+| Non-goals | Diagnostic runs never publish. No dropped cases, product behavior or media changes. |
 | Reference Baseline | 32455a03e, S3 and RunOS T12 S6 Windows graphs. |
-| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md). P1 admission, P2 owner amendment, P3 Shared common entry and tests, P4 evidence. S5 product graphs, S6 composition and parity. |
-| Files And ABI Surface | Shared CMake, Windows entries, matching tests and usage. NXVM records. No ABI. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md). P1 admission, P2 isolation, P3 coordinated delivery plan. Shared graph and tools, product-owned wiring, separate receivers and evidence. S5 scheduling and S6 continuation remain separate. |
+| Files And ABI Surface | Shared CMake and Windows entries, NXVM PC support and tests. NXVM, MyNES, MyRaidenII and runos receivers only through delivery. NXVM records. No ABI. |
 | Applicable Rules | Guide reading set, execution, ownership, hygiene and seven gates. |
 | Verification | Windows cached builds, exact CTest plans and outcomes, partition tests, compare with full inventory. Check P57 and remote. |
 | Expected Markers | Public 60 s, each App inclusive 120 s, nine separate 1080 s, combined 600 s and four lanes 180 to 240 s. Report misses. |
 | Asset Needs | Coordinator build/t601s4 and run evidence, 12 GiB of 298 GB free. Two hours per suite, existing case limits, 30 min stall, no automatic retry. Clean spent fixtures after exit. |
 | Reporting Requirements | Report timings, missing coverage and bottlenecks. |
 | Stop Conditions | Coverage mismatch, unsafe fixture sharing, changed deployed files or stale outputs. |
-| Exit Criteria | Standalone public entry and full unit parity. Compare the prior aggregate filter and independent configuration. |
+| Exit Criteria | Public graph, per-App build and test composition and complete matrix parity. Use one final Large on integrated inputs. |
 | Original Owner Request | Build and test shared components once and layer each App over that baseline. |
 | Similar-Issue Sweep | Review width, backend, legacy profiles, links, private desktops and common cases. |
 
