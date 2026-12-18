@@ -1,27 +1,8 @@
 # NXVM M5 status
 
-## Active packet
+## Status
 
-[Brief](../history/M5-T601-verification-throughput.md#s2-cached-windows-linking) and [queue](QUEUE.md#verification-throughput-study).
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T601 S2 P1 after S1 P38 33ae58c3a. T601 remains open. |
-| Admission And Approval | Owner assigned cached linking after M5 Td S199. RunOS T12 S4 paused at 82ac2bf69. |
-| Objective | Identify the cause and elapsed cost of HDC relinks. Measure a bounded candidate. |
-| Non-goals | No runtime, ABI, guest, frozen tree, flags, coverage or release policy changes. |
-| Reference Baseline | dece68989 and the unmodified Windows S4 receipt at 26ca149a7. |
-| Candidate Proposal | [Cached linking](../proposals/m5-verification-throughput.md#cached-windows-linking). |
-| Files And ABI Surface | NXVM packet, queue and history. Shared root CMake GCC LTO cache for PC products and integration targets only. Verify full Windows and deliver NXVM 15, MyNES 2, MyRaidenII 2 and runos 1 separately under Shared scope. No unrelated source changes. |
-| Applicable Rules | Execution, documentation, architecture and coding. Windows entry ownership, strict links, no validation substitution. |
-| Verification | Trace Ninja inputs and timings. Compare no-op, test and chip edits. Require full Windows delivery for any retained build change. Check eight trees and owner gates. |
-| Expected Markers | Action counts, elapsed and CPU, tails, unchanged dependency coverage and registration identities. |
-| Asset Needs | Local Windows Ninja caches, eight total workers, isolated scratch build/t601s2. No Linux. |
-| Reporting Requirements | Keep failures and costs, distinguish baseline from measured comparisons, hand back after closure. |
-| Stop Conditions | Concurrent writes, missing dependency or changed inputs, coverage loss, regressions or unproven gain. |
-| Exit Criteria | Retain only matched, fully verified gains. Otherwise discard trial and document limits. Keep T601 target. |
-| Original Owner Request | Take over the queued build efficiency work before LBA48. |
-| Similar-Issue Sweep | Compare both widths, root, profiles and standalone graphs including test-only edges. |
+No active implementation. T601 remains open after [S2](../history/M5-T601-verification-throughput.md#s2-p8-acceptance).
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -46,7 +27,7 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
-| T601 S1 | Through P38. Open for cached linking. |
+| T601 S2 | [Cached PC linking](../history/M5-T601-verification-throughput.md#s2-p8-acceptance) through 44275b82b. Ten-minute target open. |
 
 ### M5 Td S199 governance
 

@@ -214,9 +214,9 @@ and [guest budgets](../etc/evidence/t591-s4-ob300-dos-baseline.md).
 
 The owner promoted this [proposal](../proposals/m5-verification-throughput.md)
 to [T601 S1](../history/M5-T601-verification-throughput.md) before x87.
-Schedule [cached Windows linking](../proposals/m5-verification-throughput.md#cached-windows-linking)
-as the next T601 continuation immediately after [RunOS T12 S4](../../runos/history/M1-T12-ide.md#s4-admission)
-and before T12 LBA48. Allocate the S at admission.
+[Cached linking S2](../history/M5-T601-verification-throughput.md#s2-p8-acceptance)
+closed after RunOS T12 S4. Retain the full study target. The owner
+requested cleanup governance before returning to T12 extended addressing.
 
 Retain these study controls. No validation substitution is approved.
 The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10.

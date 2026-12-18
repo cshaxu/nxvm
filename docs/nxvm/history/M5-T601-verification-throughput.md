@@ -478,7 +478,7 @@ edge durations include concurrent work. They do not measure wall time.
 | Standalone x86-nxvm x64, x86 | 326 | 326 | 326 | 0 |
 | Standalone Emulator and IBM PC | 6 | 6 | 0 | 0 |
 
-942 of 972 links have the chip archive as a normal input. Board Base
+930 of 972 links have the chip archive as a normal input. Board Base
 links the HDC with the other controllers. Edges alone do not establish
 which archive members the linker uses. Keep package closure. The second
 candidate pass refreshes the composition stamp, recompiles its object
@@ -514,3 +514,50 @@ in both widths with real stamp work. Require three alternating warm pairs,
 a median wall gain over 10 percent and at least two wins. Keep cold
 transition costs separate. Accept only with complete Windows verification.
 P3 Shared root policy, P4 through P7 separate receivers, P8 evidence.
+
+### S2 P8 acceptance
+
+GCC 16.1, Kitware 4.4.1, default NXVM product command above with
+x64 Soft and WHP then x86 Soft. Eight successive complete invocations
+under the same eight-slot ceiling, A ordinary, B private LTRANS,
+changing only the link policy. All linked three outputs and refreshed
+both stamp objects. Process tree CPU from Windows job accounting.
+Warmup includes the product-only configuration transition and first
+fill. Elapsed and CPU in ms.
+
+| Order | Ordinary | Incremental |
+| --- | ---: | ---: |
+| Warm AB | 106013 / 91781 | 113397 / 104203 |
+| BA | 114631 / 105046 | 35362 / 30406 |
+| AB | 104235 / 98218 | 27971 / 25750 |
+| BA | 91410 / 86765 | 27610 / 25187 |
+
+Three wins, warm wall median down 73.2 percent. Configuration reported
+the unused headless switch in the initial product-only lane. The GCC
+serial and no-lock notices remain visible. Isolate by Ninja tree, GCC
+version and executable, with 32 entries requested per cache. Final graph
+audit found 145 distinct paths, no native-only overlap, no RunOS cache,
+74 populated and 294109641 bytes. No independent graph or source change.
+No dependency, compiler, LTO, PGO or receipt checks removed.
+
+Shared 0b0dfb8a4. NXVM 3fd692c99, MyNES c8adbcff7, MyRaidenII
+f5cfba445, runos 44275b82b. Checked each exact remote parent and push.
+From dece68989, Windows build run-568b8232-c0f9-4800-b64a-997321e21606
+867.447 s including 843.872 s assembly with 175 links and 26 compiles.
+Mixed first fills, different inputs from the HDC baseline. Publication
+run-0081e3bb-6997-4b93-8193-dcc8ba49d47e 24.898 s, all 19 and preview.
+First full run-ea62715a-4a9a-4b79-9201-5bb30979062f failed final input
+check at 1881.582 s. Concurrent governance draft set aside and missing
+tracked sample restored for qualification only. Confirmed the exact
+published input digest before rerunning, no rebuild or republication.
+Full run-b7b6eb0f-fefa-4515-8df2-ff9b58d3f369 1784.786 s, all 2734
+passed. Eight trees unchanged from a73dfd127. No Linux. Test time
+alone exceeds 600 s. No matching full series or repository speed claim.
+Keep the T open for the remaining integration and unit costs.
+
+Cleanup owner S2 removed 161 temporary probe files (21159221 bytes)
+and verified the RunOS fixture pass across the two current attempts
+and the expired S3 delivery (162 files, 7294956234 bytes). Keep run IDs
+and publication receipts as evidence. Transfer build/t601s2 records,
+the owner's pending hygiene patch and cleanup inventory to the immediately
+following governance and cleanup work. Remove scratch on reconciliation.
