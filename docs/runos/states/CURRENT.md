@@ -1,25 +1,13 @@
 # RunOS status
 
-## Active packet
+## Status
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | RunOS M1 Td S1 governance after the M0 Td series. |
-| Admission And Approval | Owner requested three private VHD roles and withdrawal of the example file. |
-| Objective | One live INI with at most three local samples across assets. |
-| Non-goals | No media, credentials, runtime, firmware or ABI change. |
-| Reference Baseline | 3b1bfd0b7 following M5 Td S200. |
-| Candidate Proposal | [Media policy](../etc/operations/policy/source-policy.md). |
-| Files And ABI Surface | runos guide, policy, tracked example removal and status only. |
-| Applicable Rules | Source policy, build hygiene, documentation and owner boundaries. |
-| Verification | Check all assets, ignored samples and INI, no tracked disks, four governance checks. |
-| Expected Markers | Pure DOS, clean Setup source, installed OS. No obsolete reference. |
-| Asset Needs | Read-only inventory. Coordinator scratch build/t601s2 under 128 MiB through cleanup. |
-| Reporting Requirements | Report disposition and Git tip. |
-| Stop Conditions | Tracked media, local INI changes, conflicting samples. |
-| Exit Criteria | Only local user settings remain. Preserve T12. |
-| Original Owner Request | Use the existing INI as example and limit VHD tests under assets. |
-| Similar-Issue Sweep | Check instructions, tests, setup and installed usage. |
+M1 Td S1 closed after 00660c09c. Reviewed tracked template removal,
+guide, queue, [three roles](../etc/operations/policy/source-policy.md#local-test-disks)
+and actual ignored files. Read-only inventory confirmed three VHDs,
+local installed Overlay and no tracked disks. All four documentation
+gates, RunOS links and diff passed. No runtime, media or release edits.
+T12 S4 accepted at 82ac2bf69. S5 waits for workspace cleanup.
 
 | Task | Accepted result |
 | --- | --- |

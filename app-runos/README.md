@@ -14,13 +14,13 @@ The helper stages verified, unchanged [Debian SeaBIOS](https://packages.debian.o
 files beside the preview and default build. Never commit or substitute ROMs.
 See [firmware provenance](../docs/runos/history/M0-T5-firmware-and-vga.md).
 
-Copy runos.example.ini to runos.ini beside the executable. An empty
-fixed_disk0 or missing INI boots without a disk. Choose a detached fixed
+Edit or create runos.ini beside the executable. An empty
+fixed_disk0 or missing INI boots without a disk. For the [local samples](../docs/runos/etc/operations/policy/source-policy.md#local-test-disks), select dos.vhd, setup.vhd or installed.vhd. Choose a detached fixed
 VHD using an unquoted UTF-8 path, absolute or relative to runos.exe.
 
 ```ini
 [media]
-fixed_disk0=dos.vhd
+fixed_disk0=installed.vhd
 fixed_disk0_mode=overlay
 ```
 
