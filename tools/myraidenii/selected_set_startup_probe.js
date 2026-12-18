@@ -53,7 +53,7 @@ function options(args) {
 }
 
 function supervisor() {
-    const check = spawnSync('cmake', ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P',
+    const check = spawnSync(require('../shared/cmake.js').cmake, ['-DHEADLESS_RUN_PRINT_PATH=ON', '-P',
         path.join(root, 'tools/shared/headless_run.cmake')], { encoding: 'utf8', windowsHide: true });
     if (check.error) throw check.error;
     if (check.status !== 0) throw new Error(check.stderr.trim());
