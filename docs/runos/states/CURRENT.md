@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T12 S5 from S4 82ac2bf69 after NXVM ff22eee36. |
+| Admission And Approval | Owner approved replacing the old raster with installed Overlay login and retiring the old disk only after proof. |
+| Objective | One installed disk for hand and automated tests without full copies. |
+| Non-goals | No guest, driver, Direct semantics, LBA or Shared edits. |
+| Reference Baseline | T11 S5 login and T12 S4 DMA. |
+| Candidate Proposal | [S5](../history/M1-T12-ide.md#s5-installed-overlay). |
+| Files And ABI Surface | RunOS product integration, records and preview. No ABI. |
+| Applicable Rules | Execution, source policy, test matching, owner scope and build hygiene. |
+| Verification | RunOS full impact, original T11 digest, pause and exit, before and after disk hashes, freeze comparison. |
+| Expected Markers | 800x600 login, Overlay, clean exit and no private SP2 copy. |
+| Asset Needs | Main session build/t12s5 and unique receipts, 2 GiB, 290 GB free, 30 min and 5 min stall. |
+| Reporting Requirements | Brief, test counts, preview, disk accounting and push. |
+| Stop Conditions | Digest change, missing raster, broader impact or process leak. |
+| Exit Criteria | Gate passes, then remove verified retired media and spent scratch. |
+| Original Owner Request | Keep three assets and reuse installed.vhd through Overlay. |
+| Similar-Issue Sweep | Keep writable DOS tests isolated. Check prior paths and local INI. |
+
 ## Status
 
 M1 Td S1 closed after 00660c09c. Reviewed tracked template removal,
@@ -7,7 +28,7 @@ guide, queue, [three roles](../etc/operations/policy/source-policy.md#local-test
 and actual ignored files. Read-only inventory confirmed three VHDs,
 local installed Overlay and no tracked disks. All four documentation
 gates, RunOS links and diff passed. No runtime, media or release edits.
-T12 S4 accepted at 82ac2bf69. S5 waits for workspace cleanup.
+T12 S4 accepted at 82ac2bf69. S5 owns media consolidation.
 
 | Task | Accepted result |
 | --- | --- |

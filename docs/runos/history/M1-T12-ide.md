@@ -211,3 +211,12 @@ reset.log on DOS clones, CF9 to date 228/200 ms, host reset ack 59/63
 ms, through resumed date 204/219 ms. Direct reopened with the exact
 sector pattern, boot and footer intact. Overlay file unchanged in full.
 Retain S5 extended addressing and S6 combined review.
+
+## S5 installed Overlay
+
+Owner revision after ff22eee36. P1 admission, P2 test and preview,
+P3 proof and retirement. S6 receives all original S5 EXT requirements.
+S7 receives the complete original S6 review. Preserve historical results.
+Replace preparation with T11 login outside rows 250 through 339, pause
+and exit. The two local images differ in 428 blocks of 4096 bytes.
+Keep the old reference until the new installed baseline passes.
