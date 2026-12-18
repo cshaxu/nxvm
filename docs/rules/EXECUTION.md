@@ -812,6 +812,34 @@ Extend the scope before acceptance if an additional consumer appears.
 Unrelated concurrent changes must stay out of the delivery and its Git
 allowlist. Stop on overlapping ownership.
 
+### Outward deployment
+
+For each App and Shared task start at the changed owners. Follow actual
+build, link, data and test edges toward consumers, never recursively
+qualify a dependency just because a consumer links it. Use the
+[Windows entries](../../tools/README.md#shared-and-app-layers) and record
+the baseline, selected components, consumers, variants and exclusions.
+Separate production build, test support, unit, integration and release
+targets. A focused component or App command is not proof for omitted
+consumers. A stack or whole matrix is for an explicit baseline, changed
+global inputs or unresolved reach.
+
+Reuse valid inner artifacts in place. Do not recompile, relink, execute
+their tests, refresh their stamps or publish their binaries for an outer
+change. Do not force a fresh configure tree or regenerate changing inputs
+to achieve isolation. Missing or incompatible objects require only the
+necessary prerequisite build. Changed headers, generated data, compile
+definitions, flags, tools, host width, backend or test fixtures invalidate
+the affected identities. Record why the scope grew. A missing object alone
+does not require testing an unchanged owner. Failure recovery retains
+original evidence and coverage constraints.
+
+Release time belongs to the outer product. Pass it into composition,
+refresh only the requested products and verify the installed stamps.
+If a frozen dependency forces a rebuild, record the blocker and obtain
+a coordinated upstream update. Never mask it with object edits, stale
+timestamps, local forks or changes to frozen files.
+
 ### Verification depth
 
 Fix the affected set before choosing a tier. For this same set only the
