@@ -74,3 +74,13 @@ links 4/4, integrations 19/19. Frozen diff empty. Reviewed cumulative
 scope and verified remote push. Deployed WHP x64 0.1.0015 SHA-256
 514f32d773bd3bb6aefd13b2e16d508865280ad0373a8ca3e150e809f95133d0.
 Overlay preparation raster at 46.236 s from menu, smoke only.
+
+## S3 bus master and interrupt admission
+
+P1 admits private Board transactions at stopped/paused Machine boundaries,
+using public memory query and copy operations and the existing PIC leases.
+P2 adds implementation and a bounded test function. P3 reconciles deployment.
+No host worker, active IDE mastering, PRD engine, or change to historical
+PIC modes. Check both directions, permission revocation, address masks,
+reserved ranges, fault atomicity, completion before IRQ, acknowledgement
+and reset. Stop if an unchecked alias or a stale completion is possible.
