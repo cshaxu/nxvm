@@ -350,3 +350,16 @@ Default 4.3.3 rejected, selected paired CMake/CTest 4.4.1. The old
 inventory comparison stopped on tool path differences. Verified identical
 inventory after substituting only that executable. Rechecked both links,
 pin, 19 S22 hashes and preview, no binary change. No x86 RunOS product.
+
+## S5 Redirected control and closure
+
+P1 admission, P2 measured App changes and preview if qualified, then
+task audit and closure. Compare received 4083cef4f58c against the
+candidate. Same S4 serial DOS protocol, prewarm, five measured pairs,
+same regression rule. Require key to VGA at least 20% faster, no lost
+controls, no stuck cleanup or median DOS idle growth above 5 percentage
+points. Inspect split timings if disputed. Check native input, graphics
+and SP2 Overlay startup against the S4 marker. Stop at 90 s per DOS
+trial, 120 s to preparation and one diagnostic repeat per failed group.
+Keep release, diagnostics and the earlier black-screen incident distinct.
+RunOS Medium only, Windows. No Shared change.
