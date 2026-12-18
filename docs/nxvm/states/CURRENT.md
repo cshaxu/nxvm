@@ -1,5 +1,26 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | M5 Td S200 governance after S199. No numeric admission. |
+| Admission And Approval | Owner authorized separate execution policy delivery across Apps and Shared. |
+| Objective | Reconcile scratch after every round and separate test leftovers from compiler caches. |
+| Non-goals | No tool implementation, ABI, binaries or validation exceptions. |
+| Reference Baseline | e99b50a74 after T601 S2. |
+| Candidate Proposal | [Build tree hygiene](../../rules/EXECUTION.md#build-tree-hygiene). |
+| Files And ABI Surface | NXVM P1 and P3 status. Shared P2 execution rules. |
+| Applicable Rules | Execution packet, documentation authority, protected trees, explicit targets and four guides. |
+| Verification | Review all outcomes, tool contract and ownership. Four structural gates, links, LF and diff. |
+| Expected Markers | Exact target separation and remote hashes. |
+| Asset Needs | Existing build/t601s2 scratch, coordinator owns under 128 MiB, 15 min for documentation. |
+| Reporting Requirements | Report commits and remaining operational work. |
+| Stop Conditions | Overlap, missing proof or broad removal. |
+| Exit Criteria | Document retention, cleanup, recheck and handoff. |
+| Original Owner Request | Make cleanup mandatory and remove test media outside genuine cache data. |
+| Similar-Issue Sweep | Review success, failure, interruption, retry and stale run directories. |
+
 ## Status
 
 No active implementation. T601 remains open after [S2](../history/M5-T601-verification-throughput.md#s2-p8-acceptance).
