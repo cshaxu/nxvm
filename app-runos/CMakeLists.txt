@@ -17,4 +17,6 @@ if(REPOSITORY_BUILD_WHP)
     target_link_libraries(runos PRIVATE storage bcrypt x86-core-machine-api emulator-product x86-ibmpc-product-keyboard x86-nxvm-board-base x86-nxvm-machine-conversion)
 endif()
 
-add_subdirectory(test)
+if(NOT REPOSITORY_PRODUCTS_ONLY)
+    add_subdirectory(test)
+endif()
