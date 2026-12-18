@@ -11,7 +11,7 @@ const banners = { nxvm: "Neko's x86 Virtual Machine", mydeskpro386: 'MyDeskPro38
 function identity(app) {
     const banner = banners[app] || 'My' + app.slice(2);
     if (app === 'runos')
-        return { banner, revision: read('app-runos/src/product/main.c').match(/\.banner = "RunOS ([\d.]+)/)[1] };
+        return { banner, revision: read('src/app-runos/product/main.c').match(/\.banner = "RunOS ([\d.]+)/)[1] };
     const header = ['mynes', 'myraidenii'].includes(app) ?
         'src/app-' + app + '/product/version_interface.h' : 'src/x86-nxvm/product/version.h';
     return { banner, revision: read(header).match(/_PRODUCT_VERSION "([\d.]+)"/)[1] };

@@ -8,8 +8,8 @@ const assert = require('node:assert/strict');
 
 function owner(file) {
     const [root, layer, part, sub] = file.split('/');
-    if (root === 'app-runos')
-        return 'runos/' + (part === 'integration' ? part + '/' + sub : part);
+    if (layer === 'app-runos')
+        return 'app-runos/' + (part === 'integration' ? part + '/' + sub : part);
     if (root === 'tools') return 'tools';
     switch (layer) {
     case 'app-mynes':
@@ -32,8 +32,7 @@ function owner(file) {
 
 function resolve(files, file, name) {
     const roots = [path.dirname(file), '.', 'src', 'test'];
-    if (file.startsWith('app-runos/')) roots.push('app-runos/src', 'app-runos');
-    else roots.push('src/' + file.split('/')[1], 'src/x86-core-base/machine');
+    roots.push('src/' + file.split('/')[1], 'src/x86-core-base/machine');
     for (const root of roots) {
         const candidate = path.join(root, name);
         if (files.has(candidate)) return candidate;
@@ -51,14 +50,14 @@ const dependencies = {
     'app-mynes/machine': ['core'],
     'app-myraidenii/product': ['core', 'machine'],
     'app-myraidenii/machine': ['core'],
-    'runos/product': ['machine', 'board'],
-    'runos/machine': ['board', 'firmware'],
-    'runos/firmware': ['board'],
-    'runos/board': ['storage']
+    'app-runos/product': ['machine', 'board'],
+    'app-runos/machine': ['board', 'firmware'],
+    'app-runos/firmware': ['board'],
+    'app-runos/board': ['storage']
 };
 
 function isTest(file) {
-    return file.startsWith('test/') || file.startsWith('app-runos/test/');
+    return file.startsWith('test/');
 }
 
 function verify(file, target) {
@@ -75,8 +74,7 @@ function verify(file, target) {
     if (from.startsWith('app-') && to.startsWith('app-') &&
         from.split('/')[0] !== to.split('/')[0]) throw Error('foreign App');
     if (!from.startsWith('app-') && to.startsWith('app-')) throw Error('upward App import');
-    if (to.startsWith('runos/') && !from.startsWith('runos/')) throw Error('upward RunOS import');
-    if (!test && !isTest(file) && /^(app-my(nes|raidenii)|runos)\//.test(from) &&
+    if (!test && !isTest(file) && /^(app-my(nes|raidenii)|app-runos)\//.test(from) &&
         to.split('/')[0] === from.split('/')[0] &&
         !dependencies[from]?.includes(to.split('/')[1])) throw Error('upward import');
     if (target === 'src/x86-core-base/machine/runtime_interface.h' &&
@@ -106,7 +104,7 @@ function check(files, file, source) {
         const target = resolve(files, file, name);
         if (!target) {
             if (match[2] && !name.startsWith('.') && !/^(src|test|app-|lib|emulator|x86-)/.test(name)) continue;
-            if (file === 'app-runos/test/integration/firmware/check.c' && name === 'memory_rom.h') continue;
+            if (file === 'test/app-runos/integration/firmware/check.c' && name === 'memory_rom.h') continue;
             if (/^test\/x86-nxvm\/board-base\/qualification\/machine_(8086|80186|80286|80386)_timing_manifest_runner\.c$/.test(file) &&
                 name === 'cpu_timing_manifest_metadata_catalog.inc') continue;
             throw Error('unknown include ' + name);

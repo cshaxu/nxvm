@@ -12,7 +12,7 @@ supported; the former NXVDM plan is withdrawn.
 ## runos
 
 [runos](docs/runos/README.md) is an independent Windows x64 App under
-[app-runos](app-runos/README.md). It targets full-speed firmware boot from a
+[RunOS](docs/runos/README.md#app-checks). It targets full-speed firmware boot from a
 single fixed VHD. The current scaffold provides design and governance only.
 
 ## Introduction

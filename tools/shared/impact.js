@@ -17,8 +17,9 @@ function impact(base, delivery) {
         ...split(git('diff', '--no-renames', '--name-only', '--cached', '-z', baseline)),
         ...split(git('ls-files', '--others', '--exclude-standard', '-z'))
     ])].sort();
-    const local = changed.some(f => f.startsWith('app-runos/')) &&
-        changed.every(f => /^(app-runos|docs\/runos|assets\/runos)\//.test(f));
+    const privateInput = /^(?:(?:src|test)\/app-runos|(?:cmake|tools)\/runos)\//;
+    const local = changed.some(f => privateInput.test(f)) &&
+        changed.every(f => privateInput.test(f) || /^(docs|assets)\/runos\//.test(f));
     const product = delivery && local ? 'runos' : 'all';
     if (product === 'runos') {
         const frozen = JSON.parse(fs.readFileSync('tools/nxvm/shared_baseline.json'));

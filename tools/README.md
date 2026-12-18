@@ -25,7 +25,7 @@ Get the names from the qualification selection or CTest JSON receipts.
 Delivery compares the index, working tree and new files with the accepted
 base. Set `NXVM_ACCEPTED_BASE` to its full commit ID for cumulative work.
 Use the default HEAD only for a new round on an accepted tip. Private
-app-runos changes, optionally with RunOS docs or assets, select the x64
+RunOS changes under src/app-runos, test/app-runos, tools/runos or cmake/runos, optionally with RunOS docs or assets, select the x64
 RunOS graph and receiver alone. Other receivers are checked for changes.
 Shared, mixed, unknown or empty differences use the complete matrix.
 Independent test and ordinary build defaults remain repository-wide.
@@ -37,7 +37,7 @@ Retain the approved profile archive and local assets. The standalone hook
 is `-DCMAKE_PROJECT_INCLUDE_BEFORE=%CD%/cmake/BuildEnvironment.cmake`.
 Testing needs Node, Git, NASM, WHP, native audio, desktop, owner ROMs and
 [verified headless-run](nxvm/README.md). Use RUNOS_SP2_VHD for the approved
-[T8 disk](../docs/runos/history/M1-T8-sp2.md) if outside assets/runos/installed.vhd.
+[installed disk](../docs/runos/history/M1-T12-ide.md#s5-p3-acceptance) if outside assets/runos/installed.vhd.
 No guest assets are downloaded.
 
 For staged delivery run the following commands with the ID printed by the
