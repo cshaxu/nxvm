@@ -40,7 +40,7 @@ cmake "-DHEADLESS_RUN_OFFLINE=<path-to-headless-run.exe>" -P tools/shared/headle
 ```
 
 Set `NXVM_HEADLESS_RUN` to use a checked local executable directly. Product
-publication runs through `tools\build.cmd` or an explicit `publish-<app>` target.
+publication uses [the delivery entry](../README.md#windows-root-verification).
 
 The four PC Apps deploy directly in `assets/my5160/`, `assets/my5170/`,
 `assets/mydeskpro386/` and `assets/nxvm/`, without profile subdirectories.

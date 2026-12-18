@@ -1,7 +1,7 @@
 # MyOB300 external inputs
 
-Build and publish the software pair with `tools/build.cmd myob300`.
-The x64 WHP engineering preview `myob300_0_5_0594_whp.exe` uses the
+Build candidates with `tools/build.cmd myob300`. Use `tools/delivery.cmd` for publication.
+The x64 WHP engineering preview uses the
 same adjacent configuration, external System Card and disk. It requires
 Windows Hypervisor Platform. Start, pause, resume and exit were exercised
 through Windows 3.1 Program Manager. Debug and Ctrl+Alt+O are unavailable.

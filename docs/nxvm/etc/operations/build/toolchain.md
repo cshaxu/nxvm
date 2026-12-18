@@ -62,7 +62,8 @@ cmake -S . -B build/.ninja/gcc-x86-release "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH
 tools\build.cmd all --no-pause
 ```
 
-The build menu reuses the configured trees and their selected profile directories.
+The [build entry](../../../../../tools/README.md#windows-root-verification)
+reuses the configured trees and their selected profile directories.
 Set `REPOSITORY_CORE_PGO_DIRECTORY` to an empty value for ordinary Release.
 Refresh counters after a compiler or Core input change by configuring ordinary
 Release and training into a fresh directory in the same tree. The training tool
