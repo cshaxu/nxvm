@@ -138,3 +138,19 @@ payload and operations, alternate order after a warm pair for at least
 three pairs. Require equal data, fewer data exits and a wall median
 gain above 5% with at least two wins before claiming acceleration.
 Do not infer an SP2 gain from DOS.
+
+### P2 Shared admission after experiment
+
+The owner permits non-frozen Shared repairs. P1 local linker trace on the
+S3 release graph counted one SRST, 4361 READ SECTORS, 151 WRITE SECTORS
+and zero DMA in bplain. bmode selecting MWDMA2 via the chip task file
+at cold boot had the same outcome. bsrst performing that selection
+on SRST release led to 1646 C8h and 139 CAh, 32804352 read and 302080
+written bus bytes, no fault. All matched SP2 login. These diagnostic
+runs are not production timing or a firmware implementation.
+
+P3 make MWDMA2 the real default for the opt-in controller at both reset
+boundaries. Preserve PIO and explicit SET FEATURES choices until reset.
+Test IDENTIFY after mode change and SRST. No injected guest command,
+PCI impersonation, firmware change or edits to the eight. Separate
+receiver Ps and an App test P, then acceptance. Keep LBA48 in its own S.

@@ -4,17 +4,17 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S4 P1 after 8b97f5293. |
+| Identifier Mode | runos M1 T12 S4 P2 after diagnostic intervention. |
 | Admission And Approval | Owner authorized Shared outside the eight and IDE DMA. Only actual consumers, Windows only. |
-| Objective | Trace real SP2 selection and qualify equal sector PIO/DMA, persistence, Overlay and response. |
+| Objective | Qualify default transfer mode on the DMA-equipped profile and perform matched guest measurements. |
 | Non-goals | No impersonation, firmware replacements, edits to installed original or LBA48 claims. |
 | Reference Baseline | T12 S3 8b97f5293, SP2 linear Overlay and fixed DOS fixture, SoftPC 05ced949. |
 | Candidate Proposal | [PCI IDE](../history/M1-T12-ide.md). |
-| Files And ABI Surface | Private App tests and IDE. Local diagnostic builds under build/t12s4. Separate packet for production Shared changes. |
+| Files And ABI Surface | Shared x86-nxvm ATA reset and chip test, manifests. RunOS persistence checks. Full Windows receivers by owner. No Core ABI change. |
 | Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | Private delivery using accepted base. Same DOS and SP2 copies, serial and alternating samples, controls, frozen and Git. |
+| Verification | Shared full from S3, independent packages, legacy profiles, DOS and SP2 pairs, frozen checks. Six PC Apps and RunOS use the Board. Root also publishes MyNES and MyRaidenII. |
 | Expected Markers | Observed OS commands and count, payload and cold reopen checks, relative wall/CPU and exit counts. |
-| Asset Needs | build/t12s4, temporary test images, Overlay, 120 s per boot. |
+| Asset Needs | build/t12s4, 10 GiB, Overlay, 120 s per boot. Two hours per Windows lane. |
 | Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |
 | Stop Conditions | Changed boot binding, unsupported capability advertised, lost IRQ, stale mapping or frozen drift. |
 | Exit Criteria | Report actual driver behavior, retain blockers, publish verified preview. Separate shared capability fixes. |
