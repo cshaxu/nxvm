@@ -29,8 +29,14 @@ combined Ninja build and its specialized gates. It runs the complete unit
 labels at eight jobs per width in sequence, then x64 integration serially.
 Inspect root.json and the [audit commands](nxvm/verification_audit.md).
 A missing summary or a nonzero exit means incomplete evidence. Preserve
-the failed directory for review. This command does not publish, execute
-other profile trees, or replace independent builds, RunOS, owner media
+the failed directory for review.
+
+The default builds x64 and x86 concurrently with four jobs each.
+Append `--profiles` to also build the three isolated legacy trees with
+two jobs each after root verification. The [profile runner](nxvm/verify_profiles.js)
+runs two Model 40 self-tests and serial Model 40, AT and XT integrations.
+Use `--serial` with either mode to build one tree at a time with eight jobs.
+Neither mode publishes or replaces independent builds, RunOS, owner media
 and deployed product checks required by the selected task.
 
 ## Build and publish on Windows
