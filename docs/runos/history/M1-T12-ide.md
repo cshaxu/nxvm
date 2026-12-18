@@ -92,3 +92,11 @@ P3 through P6 8cd9685c8, bf42c2883, 850573494 and ee9224b43.
 Frozen eight match a73dfd127. RunOS
 89d9c24d4fa1bd18724dddb29d8d21f7e80dd0e66a902328742d27f9d3529224
 reached SP2 login via PIO, local build/t12s2/final-boot frame 13.
+
+## S3 admission
+
+P1 packet. P2 enable the primary compatibility controller, BAR4,
+stopped service and a checked real guest. P3 record original guest
+binding and any driver limitations. Preserve SP2 and DOS, no fake PCI
+identity. Only a real start and completed data operation proves DMA.
+S4 retains throughput, persistence, tails and guest driver qualification.
