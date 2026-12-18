@@ -4,28 +4,28 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New NXVM M5 T601 S1 after T600 S22 closure. |
-| Admission And Approval | Owner request on 2026-12-17 promotes the verification throughput candidate ahead of x87. No exceptions. RunOS T9 S4 paused at P1. |
-| Objective | Reduce Windows repository Large elapsed time in measured return order. Aim for repeatable warm runs under 600 s with full coverage. |
-| Non-goals | No Linux builds, guest changes, eight-tree edits, lowered gates, machine-wide tool changes, sibling writes or RunOS product development. |
-| Reference Baseline | f25839838. [S1 observations](../history/M5-T601-verification-throughput.md) distinguish the S22 shared rebuild from a matched warm baseline. |
-| Candidate Proposal | [Verification throughput](../proposals/m5-verification-throughput.md) defines clocks, ordered trials and proof. |
-| Files And ABI Surface | Owner requires 4.4.1 at every Windows entry. Shared owns the pair selector, repository gates, presets and standalone configuration. MyNES owns independent checks and measurement, MyRaidenII startup, runos firmware tooling, NXVM PC configuration, runner and evidence. Verify rejection and matching tools for all consumers. No product code, public API, firmware, binary contract or release identity change. |
-| Applicable Rules | [Execution](../../rules/EXECUTION.md), [documentation](../../rules/DOCUMENT.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md). Apply each affected guide and its build and source policies before changing that surface. |
-| Verification | Freeze verbose plans and nested commands. Measure matched serial and candidate runs under [pilot controls](QUEUE.md#verification-throughput-study). Verify fail propagation, missing cases, stale inputs, collisions and fallback. Final Windows Large includes both Release widths, complete units, x64 integration, independent builds and applicable release checks. |
-| Expected Markers | 713/719 units plus receipt and registration controls give 715/721. Keep 65 default plus 6/5/3 profile integrations and 17 RunOS cases. Zero failed or skipped final cases. Verify 19 receivers, three WHP guest checkpoints, RunOS, owner media, hashes and lifecycle evidence. |
-| Asset Needs | Existing approved local tools and media with isolated copies. Preserve stable caches and RunOS scratch. Reserve build/t601-s1 for owned evidence. Check space before cache experiments. |
-| Reporting Requirements | Per-stage and end-to-end wall and CPU, peak memory, matched inputs and coverage, failures and retries, artifact hashes, measured return and separate warm, incremental, rebuild and delivery results. |
-| Stop Conditions | Stop on drift, contention, missing proof, failed controls or budget exhaustion. Two hours per command maximum, inspect after 300 s idle, retain shorter case limits. Ambiguous comparisons keep serial scheduling. |
-| Exit Criteria | Reconcile the final diff, seven gates, paired proof, actual Large and publication obligations, clean handoff and remote commits. Record misses for owner disposition. No inferred speedup or closure on partial coverage. |
-| Original Owner Request | Admit one dedicated S, prioritize test performance improvements by return and aim to bring Large below ten minutes without lowering acceptance. |
-| Similar-Issue Sweep | Trace duplicate wrappers, CTest registrations, source gates, link dependencies, profile reconfiguration, stale caches, fixture writers and native resource conflicts across every consumer. |
+| Identifier Mode | Resume M5 T601 S1 P14 after P13 and Td S197. No new T. |
+| Admission And Approval | Owner authorized direct main-tree governance and implementation at b523c5564. Preserve RunOS T9 work, no Linux, no sibling writes. |
+| Objective | Implement unified Windows build, test and delivery with integration-only tier selection. |
+| Non-goals | No production component, guest, ABI or firmware changes. Do not change another session's inputs, index or evidence. |
+| Reference Baseline | b523c5564 and [T601 S1](../history/M5-T601-verification-throughput.md). SoftPC 97f45030, cca49e63 and 53b0781e are read-only design references. |
+| Candidate Proposal | [Windows entry ownership](../proposals/m5-delivery.md). |
+| Files And ABI Surface | Shared owns repository entries, CMake assembly and tool checks. NXVM owns PC profile adapters and evidence. MyNES, MyRaidenII and runos own their adapter changes and receivers. Keep independent component ownership. |
+| Applicable Rules | [Execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [documentation](../../rules/DOCUMENT.md) and each affected App guide. |
+| Verification | Exercise fresh and warm production, test and delivery candidates, isolated failure fixtures, exact CTest plans, native, WHP, RunOS and media evidence, Git handoff on a disposable local remote. |
+| Expected Markers | Four governance passes, RunOS governance, LF and reviewed diff. Preserve independent components, supported widths, PC profiles and native checks. |
+| Asset Needs | Existing installed tools only. Keep stable caches and RunOS files intact. |
+| Reporting Requirements | Actual changes, failures, unrun lanes, ownership, evidence and remote proof. |
+| Stop Conditions | Concurrent writer, changed inputs, ambiguous scope, missing coverage or failed proof. Two hours per command, inspect after 300 s idle. |
+| Exit Criteria | Use new full delivery on the final candidate, review actual changes per owner, verify remote, record timing and retain all failures. |
+| Original Owner Request | Unify Small, Medium and Large with integration as the only difference. Deliver separate build, test and delivery commands without interrupting RunOS. |
+| Similar-Issue Sweep | Check CLI consumers, CMake targets, presets, CI, package tests, publication writers, staged handoff and implicit coverage changes. |
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
-T601 S1 paused at [P13 handoff](../history/M5-T601-verification-throughput.md#p13-handoff).
+T601 S1 resumed after [P13](../history/M5-T601-verification-throughput.md#p13-handoff).
 P12 passed in 1189.870 s. The ten-minute objective remains unmet.
-Release the main tree to RunOS T9 S4 P2.
+Respect the concurrent RunOS T9 S5 handoff and its existing launchers.
 
 | Task | Disposition |
 | --- | --- |
