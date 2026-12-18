@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T10 S2 P1 after 15c106248. |
+| Identifier Mode | runos M1 T10 S2 accepted at P3. S3 pending. |
 | Admission And Approval | Owner approved PCI before display and IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Implement I/O and 32-bit memory BAR ownership, probing, decode, relocation and reset on bus zero. |
 | Non-goals | No guest driver, new exposed function, DMA advertisement, bridges to other buses or move of fixed ATA ports. |

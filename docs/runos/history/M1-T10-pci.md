@@ -53,3 +53,24 @@ P3 records deployed functional evidence. Keep the fixed legacy devices.
 Use construction-time I/O window registration and live memory range
 changes on the executor. Check stale routes, aliases, overlap, reset,
 command gates and partial writes. No DMA or real display yet.
+
+### S2 accepted
+
+616668648 on 15c106248. Private Board, test wiring and RunOS preview
+only. A registered standalone test initially had no binary in the root
+target set. Reused the service fixture with a separate CTest registration
+and verified execution. No shared changes. 32-bit flat WHP code exercised
+size and type masks, alignment, a high-word relocation, I/O ownership
+conflict, out-of-window legacy port, command gates, and a shared byte via
+I/O and routed MMIO. Checked old mapping removal and PCI reset. A blocked
+BAR remains readable and inactive until reprogrammed. No direct LFB yet.
+I/O aperture C000–CFFF is registered only for populated I/O endpoints.
+Production still has only the three original functions.
+
+Build run-cde1db22-70fa-427a-beee-fbf6993c2880, publish
+run-277944a5-1976-4a1a-8820-32afca580e19, full RunOS test
+run-75c07cb7-de20-45cb-bba5-52c00ad82404. Governance 1/1, units and
+links 4/4, integrations 19/19. Frozen diff empty. Reviewed cumulative
+scope and verified remote push. Deployed WHP x64 0.1.0015 SHA-256
+514f32d773bd3bb6aefd13b2e16d508865280ad0373a8ca3e150e809f95133d0.
+Overlay preparation raster at 46.236 s from menu, smoke only.
