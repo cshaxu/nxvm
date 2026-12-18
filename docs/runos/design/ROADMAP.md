@@ -7,7 +7,7 @@ Use task history for acceptance evidence. The rows below state goals.
 | Milestone | Required outcome |
 | --- | --- |
 | M0 — Diskless PC | One full-speed WHP machine with bounded controls and a reviewed hardware profile reaches SeaBIOS POST. Verify VGA, keyboard, no-disk outcome, reset and shutdown. |
-| M1 — DOS and Windows 2000 | Boot one writable fixed VHD, qualify interactive DOS, then prove both a preinstalled Windows 2000 SP2 OEM x86 desktop and an independent in-guest installation. |
+| M1 — DOS and Windows 2000 | Boot one writable fixed VHD, qualify interactive DOS, prove the installed Windows 2000 SP2 OEM x86 desktop, then qualify PCI, linear display and IDE upgrades. |
 | M2 — NT compatibility and throughput | Qualify NT 3.1 through Windows 7 on documented profiles, including PCI, DMA, linear graphics, ACPI and interrupt delivery. |
 | M3 — Host integration and delivery | Verify host devices, read-only projection, recovery and packaged delivery across qualified guests. |
 
@@ -21,7 +21,7 @@ Keep functional checks at S exit and the cumulative quality and performance
 audit at T closure. Only the queue owns admission order. Prepare proposals
 before queueing later work and allocate identifiers at admission.
 
-## M1 — Four queued outcomes
+## M1 — Execution and hardware
 
 1. Boot DOS through ATA PIO. Verify writes across resets, exclusive ownership,
    intact VHD bounds and an offline Windows mount.
@@ -29,9 +29,11 @@ before queueing later work and allocate identifiers at admission.
    [pre-NT matrix](PERFORMANCE.md#qualification-gates) before Windows work.
 3. Reach the desktop from a prepared Windows 2000 SP2 OEM x86 VHD. Confirm
    IDE driver takeover, input, persistence, shutdown and cold restart.
-4. Complete original Setup on one disposable VHD. Compare both installation
-   paths separately for sustained operation, restart and durable writes.
-   A blocked single-disk installation blocks M1. Optical Setup belongs to M3.
+4. Qualify execution and redirected controls on the installed image and DOS.
+5. Establish PCI resources, interrupts and physical DMA boundaries.
+6. Verify driver takeover, direct linear graphics and dirty presentation.
+7. Verify PCI IDE DMA and LBA48 separately. Recheck the storage and
+   graphics contracts below on later guests. Optical Setup belongs to M3.
 
 ## M2 — Eight planned outcomes
 

@@ -47,6 +47,16 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 
 [Preinstalled Windows 2000 desktop](../history/M1-T8-sp2.md) accepted at T8.
 
-T9 admitted — [WHP execution and device scheduling](../history/M1-T9-execution.md). Prioritize the SP2 preparation wait, CPU occupancy and response.
+[WHP execution and scheduling](../history/M1-T9-execution.md) accepted at T9.
 
-[Independent Setup](../proposals/m1-install.md) is outside T9 and has no admission.
+## Next approved M1 packages
+
+Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
+Allocate each number only at entry.
+
+1. PCI configuration, BARs, resource ownership, interrupt routing and checked DMA access.
+2. Driver-backed linear display with direct mapping and dirty updates. Preserve VGA boot.
+3. PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
+
+The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
+Keep the proposal for historical context.
