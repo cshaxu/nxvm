@@ -35,7 +35,10 @@ if(DEFINED PROJECT_ARTIFACT_ARCHITECTURE AND
 endif()
 set(PROJECT_ARTIFACT_ARCHITECTURE "${project_artifact_architecture}")
 
-add_subdirectory(test/tools)
+option(REPOSITORY_PRODUCTS_ONLY "Configure without test-only tool discovery" OFF)
+if(NOT REPOSITORY_PRODUCTS_ONLY)
+    add_subdirectory(test/tools)
+endif()
 if(NOT WIN32)
     # Match the empty feature macro in the xasm32 bounds fixture.
     add_compile_definitions(_POSIX_C_SOURCE=200809L _DEFAULT_SOURCE=)
@@ -137,11 +140,16 @@ endif()
 
 if(REPOSITORY_BUILD_RUNOS)
     add_subdirectory(app-runos)
+    if(TARGET runos)
+        repository_publish_product(runos runos runos.exe)
+    endif()
 endif()
 
 if(REPOSITORY_BUILD_MYRAIDENII)
     add_subdirectory(src/app-myraidenii)
-    add_subdirectory(test/app-myraidenii)
+    if(NOT REPOSITORY_PRODUCTS_ONLY)
+        add_subdirectory(test/app-myraidenii)
+    endif()
 endif()
 
 # The unit graph can link the native code already present in the Core

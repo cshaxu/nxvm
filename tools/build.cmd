@@ -1,37 +1,17 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-set "build_result=1"
-set "build_pause=1"
-set "build_app=%~1"
-if /i "%~2"=="--no-pause" set "build_pause=0"
-if not "%~2"=="" if /i not "%~2"=="--no-pause" goto usage
-if not "%~3"=="" goto usage
-if not "%build_app%"=="" goto run
-
-echo Select a product to build and publish for x86 and x64:
-echo   1. NXVM
-echo   2. My5160
-echo   3. My5170
-echo   4. MyDeskPro386
-echo   5. MyPC110
-echo   6. MyNES
-echo   7. MyRaidenII
-echo   8. MyOB300
-echo   9. All products
-echo   0. Exit
-choice /c 1234567890 /n /m "Product: "
-if errorlevel 255 goto finish
-if errorlevel 10 exit /b 0
-if not errorlevel 1 goto finish
-for /f "tokens=%errorlevel%" %%A in ("nxvm my5160 my5170 mydeskpro386 mypc110 mynes myraidenii myob300 all") do set "build_app=%%A"
-:run
-call "%~dp0shared\cmake.cmd" || goto finish
-"%NXVM_CMAKE_BIN%\cmake.exe" "-DPRODUCT=%build_app%" -P "%~dp0..\cmake\BuildProducts.cmake"
-set "build_result=%errorlevel%"
-if not "%build_result%"=="0" echo Build failed. Some products or architectures may not be updated.
-goto finish
-:usage
-echo Usage: build.cmd [nxvm^|my5160^|my5170^|mydeskpro386^|mypc110^|mynes^|myraidenii^|myob300^|all] [--no-pause]
-:finish
-if "%build_pause%"=="1" pause
-exit /b %build_result%
+set "product=%~1"
+set "wait=1"
+if /i "%product%"=="--no-pause" (
+    set "product=all"
+    set "wait=0"
+)
+if not defined product set "product=all"
+if /i "%~2"=="--no-pause" set "wait=0"
+if not "%~2"=="" if /i not "%~2"=="--no-pause" exit /b 2
+if not "%~3"=="" exit /b 2
+call "%~dp0shared\cmake.cmd" || exit /b 1
+"%NXVM_CMAKE_BIN%\cmake.exe" "-DPRODUCT=%product%" -P "%~dp0..\cmake\BuildProducts.cmake"
+set "result=%errorlevel%"
+if "%wait%"=="1" pause
+exit /b %result%
