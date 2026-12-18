@@ -74,6 +74,9 @@ lib_i32 main(void)
     lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE, 0x80u));
     lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE +
         480u * 80u - 1u, 1u));
+    for (lib_u32 byte = 0u; byte < 256u; ++byte)
+        lib_test_assert(video_test_planar_write(video, X86_VIDEO_EGA_APERTURE_BASE +
+            1u + byte, (lib_u8)byte));
     check_compare(video);
     check_stencil(video);
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
@@ -83,6 +86,10 @@ lib_i32 main(void)
     lib_test_assert(snapshot.pixels[2] == 10u && snapshot.pixels[3] == 10u);
     lib_test_assert(snapshot.pixels[4] == 0u && snapshot.pixels[7] == 0u);
     lib_test_assert(snapshot.pixels[640u * 480u - 1u] == 15u);
+    for (lib_u32 byte = 0u; byte < 256u; ++byte)
+        for (lib_u32 dot = 0u; dot < 8u; ++dot)
+            lib_test_assert(snapshot.pixels[8u + byte * 8u + dot] ==
+                ((byte & (0x80u >> dot)) ? 15u : 0u));
     lib_test_assert(snapshot.palette_rgb[15] == 0xff0055u);
     lib_test_assert(x86_video_capture_snapshot_from(video, LIB_NULL, &snapshot) == LIB_STATUS_OK);
     lib_test_assert(!snapshot.buffer_changed);

@@ -2808,13 +2808,20 @@ static lib_status x86_video_capture_text_pixels(x86_video *adapter,
     return LIB_STATUS_OK;
 }
 
-static lib_u8 x86_video_ega_plane_pixel(const lib_u8 samples[X86_VIDEO_EGA_PLANES], lib_u8 bit)
+/* Eight palette indices in scan order, low byte first. Multiplication
+ * repeats the input every nine bits, placing bit 7 at position 7,
+ * bit 6 at 15, ... and bit 0 at 63. Extract one bit per byte. */
+static lib_u64 x86_video_ega_plane_pixels(const x86_video *adapter, lib_u32 offset)
 {
-    lib_u8 pixel = 0u;
+    lib_u64 indices = 0u;
 
-    for (lib_u8 plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane)
-        if ((samples[plane] & bit) != 0u) pixel |= (lib_u8)(1u << plane);
-    return pixel;
+    for (lib_u8 plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
+        const lib_u8 sample = adapter->data.ega_planar_vram[
+            (lib_size)plane * X86_VIDEO_EGA_PLANE_BYTES + offset];
+        const lib_u64 spread = (sample * 0x8040201008040201ull) >> 7u;
+        indices |= (spread & 0x0101010101010101ull) << plane;
+    }
+    return indices;
 }
 
 static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
@@ -2829,7 +2836,7 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
     const lib_u32 horizontal = adapter->data.ega_line_dots;
     const lib_u32 period = adapter->data.ega_field_dots;
     lib_u32 phase, x, y, offset;
-    lib_u8 samples[X86_VIDEO_EGA_PLANES], color, bit;
+    lib_u8 color;
     x86_video_kind kind;
 
     const lib_bool graphics = (adapter->data.graphics[6] & 1u) != 0u;
@@ -2851,11 +2858,8 @@ static lib_u8 x86_video_ega_diagnostic(const x86_video *adapter)
     y = phase / horizontal;
     if (graphics) {
         offset = x86_video_ega_graphics_offset(adapter, (lib_u16)x, (lib_u16)y);
-        bit = (lib_u8)(0x80u >> ((x + adapter->data.attribute[19]) & 7u));
-        for (lib_u8 plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane)
-            samples[plane] = adapter->data.ega_planar_vram[(lib_size)plane *
-                X86_VIDEO_EGA_PLANE_BYTES + offset];
-        color = x86_video_ega_plane_pixel(samples, bit);
+        const lib_u32 dot = (x + adapter->data.attribute[19]) & 7u;
+        color = (lib_u8)(x86_video_ega_plane_pixels(adapter, offset) >> (8u * dot));
     } else {
         color = x86_video_ega_text_pixel(adapter, (lib_u16)x, (lib_u16)y);
     }
@@ -2918,21 +2922,20 @@ static lib_status x86_video_capture_ega_planar_snapshot(x86_video *adapter,
     for (y = 0u; y < height; ++y) {
         for (x = 0u; x < width;) {
             const lib_u32 offset = x86_video_ega_graphics_offset(adapter, x, y);
-            lib_u8 bit = (lib_u8)(0x80u >> ((x + adapter->data.attribute[19]) & 7u));
-            lib_u8 samples[X86_VIDEO_EGA_PLANES];
+            const lib_u32 dot = (x + adapter->data.attribute[19]) & 7u;
+            const lib_u64 indices = x86_video_ega_plane_pixels(adapter, offset);
+            lib_u8 *pixels = out_snapshot->pixels + (lib_u32)y * width + x;
 
-            for (lib_u8 plane = 0u; plane < X86_VIDEO_EGA_PLANES; ++plane) {
-                const lib_u8 *source = adapter->data.ega_planar_vram +
-                    (lib_size)plane * X86_VIDEO_EGA_PLANE_BYTES;
-                samples[plane] = source[offset];
+            if (!adapter->data.ega_field_dots && !dot && width - x >= 8) {
+                for (lib_u8 i = 0u; i < 8u; ++i)
+                    pixels[i] = (lib_u8)(indices >> (8u * i));
+                x += 8u;
+                continue;
             }
-            while (bit != 0u && x < width) {
-                out_snapshot->pixels[(lib_u32)y * width + x] = x86_video_ega_blank_at(adapter,
+            for (lib_u32 i = dot; i < 8u && x < width; ++i, ++x)
+                *pixels++ = x86_video_ega_blank_at(adapter,
                     x + x86_video_ega_display_skew_pixels(adapter), y) ?
-                    X86_VIDEO_EGA_BLANK_PIXEL : x86_video_ega_plane_pixel(samples, bit);
-                ++x;
-                bit >>= 1u;
-            }
+                    X86_VIDEO_EGA_BLANK_PIXEL : (lib_u8)(indices >> (8u * i));
         }
     }
     adapter->data.captured = LIB_TRUE;

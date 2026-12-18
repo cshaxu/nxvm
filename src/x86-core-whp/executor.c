@@ -52,6 +52,7 @@ struct x86_core_executor {
     lib_size capacity;
     lib_bool created;
     whp_readiness readiness;
+    x86_core_cpu_state halt;
     whp_management management;
 };
 
@@ -242,6 +243,7 @@ lib_status x86_core_executor_reset(x86_core_executor *executor)
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
     executor->created = LIB_TRUE;
+    executor->halt.halted = LIB_FALSE;
     executor->window_requested = LIB_FALSE;
     executor->previous_input = LIB_FALSE;
     x86_core_machine_clock_domain_reset(&executor->service_clock);
@@ -573,6 +575,10 @@ lib_status x86_core_executor_capture_state(const x86_core_executor *executor,
 
     if (executor == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (executor->readiness == WHP_UNAVAILABLE) return LIB_STATUS_INVALID_STATE;
+    if (executor->halt.halted) {
+        *out = executor->halt;
+        return LIB_STATUS_OK;
+    }
     if (FAILED(WHvGetVirtualProcessorRegisters(executor->partition, 0u, names, 3u, values)))
         return LIB_STATUS_IO_ERROR;
     *out = (x86_core_cpu_state){values[0].Segment.Selector, (lib_u32)values[0].Segment.Base,
@@ -697,6 +703,11 @@ static lib_status whp_complete_exit(x86_core_executor *executor,
         *reason = X86_CORE_EXIT_INTERRUPT_WINDOW;
         break;
     case WHvRunVpExitReasonX64Halt:
+        /* No register changes between this exit and the next VP entry.
+         * A management return to halt still needs a live register read. */
+        executor->halt = (x86_core_cpu_state){event->VpContext.Cs.Selector,
+            (lib_u32)event->VpContext.Cs.Base, (lib_u32)event->VpContext.Rip,
+            (lib_u32)event->VpContext.Rflags, LIB_TRUE};
         *reason = (event->VpContext.Rflags & 0x200u) != 0u ?
             X86_CORE_EXIT_HALT : X86_CORE_EXIT_HALT_MASKED;
         break;
@@ -760,6 +771,7 @@ lib_status x86_core_executor_run(x86_core_executor *executor,
     }
     executor->readiness = WHP_UNAVAILABLE;
     if (status != LIB_STATUS_OK) return status;
+    executor->halt.halted = LIB_FALSE;
     status = whp_enter(executor, budget_us, &event);
     if (status == LIB_STATUS_OK) status = whp_complete_exit(executor, &event, &reason);
     if (status != LIB_STATUS_OK) return status;

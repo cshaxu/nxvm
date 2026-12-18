@@ -614,6 +614,9 @@ int main(void)
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
     reason = run_once(test.executor);
     lib_test_assert(reason == X86_CORE_EXIT_HALT && ram[0x400] == 0u);
+    x86_core_cpu_state halted;
+    lib_test_assert(x86_core_executor_capture_state(test.executor, &halted) == LIB_STATUS_OK);
+    lib_test_assert(halted.halted && halted.eip == 6u && (halted.eflags & 0x200u));
     const lib_u8 device_byte = 0xabu;
     lib_test_assert(x86_core_machine_memory_write_physical(map, 0x401u,
         lib_pointer_to_uptr(&device_byte), 1u, LIB_FALSE) == LIB_STATUS_OK);
@@ -624,6 +627,8 @@ int main(void)
     reason = run_once(test.executor);
     lib_test_assert(reason == X86_CORE_EXIT_HALT && test.acknowledgements == 2u);
     lib_test_assert(ram[0x400] == 0x56u && ram[0x402] == device_byte);
+    lib_test_assert(x86_core_executor_capture_state(test.executor, &halted) == LIB_STATUS_OK);
+    lib_test_assert(halted.halted && halted.eip == sizeof(sleep));
 
     lib_memory_copy(ram, alias, sizeof(alias));
     ram[0x500] = 0x5au;
