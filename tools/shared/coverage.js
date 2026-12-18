@@ -1,0 +1,134 @@
+'use strict';
+
+// Use CTest metadata and the same JUnit proof for every Windows graph.
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const read = file => fs.readFileSync(file, 'utf8');
+const seconds = start => Math.round(performance.now() - start) / 1000;
+
+function check(condition, message) {
+    if (!condition) throw new Error(message);
+}
+
+// Limited to the project's CTest JUnit dialect. Ignore escaped program output.
+function readCases(xml, log) {
+    const text = xml.toString('utf8');
+    const header = text.match(/^\s*(?:<\?xml[^>]*>\s*)?<testsuite\s[^>]*>/)?.[0];
+    check(header && /<\/testsuite>\s*$/.test(text), 'incomplete CTest suite');
+    for (const field of ['failures', 'disabled', 'skipped']) {
+        check(header.split(/\s+/).includes(field + '="0"'), 'nonzero or missing ' + field);
+    }
+    const total = Number(header.match(/\btests="(\d+)"/)?.[1]);
+    check(total > 0 && !/<(?:failure|skipped|error)\b/.test(text), 'empty or failed suite');
+    // CTest 4.4 omits the zero-failure clause. Still require all names and JUnit counts.
+    const summaries = [...log.matchAll(/^100% tests passed(?:, 0 tests failed)? out of (\d+)\s*$/gm)];
+    check(summaries.length === 1 && Number(summaries[0][1]) === total, 'log count mismatch');
+    const times = new Map();
+    for (const [tag] of text.matchAll(/<testcase\s[^>]*>/g)) {
+        const name = tag.match(/\sname="([^"]+)"/)?.[1];
+        const seconds = Number(tag.match(/\stime="([\d.eE+-]+)"/)?.[1]);
+        check(name && !times.has(name) && /\sstatus="run"/.test(tag) &&
+            Number.isFinite(seconds) && seconds >= 0, 'duplicate or invalid case ' + name);
+        times.set(name, seconds);
+    }
+    check(times.size === total && text.split('</testcase>').length === total + 1,
+        'incomplete case list');
+    const passed = [...log.matchAll(/^\s*\d+\/\d+ Test\s+#\d+: (\S+)\s+\.*\s+Passed\s+[\d.]+ sec\s*$/gm)]
+        .map(match => match[1]);
+    check(passed.length === total && new Set(passed).size === total &&
+        passed.every(name => times.has(name)), 'log and XML case names disagree');
+    return times;
+}
+
+function reconcile(names, xml, log) {
+    const results = readCases(xml, log);
+    if (results.size !== names.length || names.some(n => !results.has(n)))
+        throw new Error('CTest selection changed during execution');
+    return [...results].sort((a, b) => b[1] - a[1])[0];
+}
+
+function execute(dir, name, args, testNames, timeout) {
+    const file = path.join(dir, name);
+    const start = performance.now();
+    const discovery = timeout !== undefined;
+    const fd = fs.openSync(file + '.log', 'wx');
+    let child;
+    try {
+        // CTest flushes thousands of small writes during verbose discovery.
+        // Bound the captured plan. Long builds and tests stream their progress.
+        child = spawnSync(args[0], args.slice(1), { windowsHide: true, timeout,
+            maxBuffer: 16 * 1024 * 1024, stdio: discovery ? 'pipe' : ['ignore', fd, fd] });
+        if (discovery) {
+            if (child.stdout) fs.writeFileSync(fd, child.stdout);
+            if (child.stderr) fs.writeFileSync(fd, child.stderr);
+        }
+    } finally {
+        fs.closeSync(fd);
+    }
+    const log = read(file + '.log');
+    const row = { name, args, elapsed: seconds(start), rc: child.status,
+        sha256: sha(fs.readFileSync(file + '.log')) };
+    try {
+        if (child.error) throw child.error;
+        if (child.status !== 0) throw new Error(name + ' exited ' + child.status);
+        if (testNames) {
+            const xml = fs.readFileSync(file + '.xml');
+            row.junit = sha(xml);
+            row.total = testNames.length;
+            row.bad = [];
+            row.slowest = reconcile(testNames, xml, log);
+        }
+        return log;
+    } catch (error) {
+        row.error = error.message;
+        throw error;
+    } finally {
+        fs.writeFileSync(file + '.json', JSON.stringify(row, null, 2));
+        console.log(name, row.elapsed, 's', row.error || 'OK');
+    }
+}
+
+function inventory(json, applies = () => true) {
+    const { kind, version, tests } = JSON.parse(json);
+    check(kind === 'ctestInfo' && version.major === 1, 'Expected CTest JSON v1');
+    const plan = new Map();
+    for (const { name, properties, command } of tests) {
+        if (!applies(name)) continue;
+        check(/^\S+$/.test(name) && !plan.has(name), 'Invalid or duplicate test ' + name);
+        const { DISABLED, LABELS = [] } = Object.fromEntries(properties.map(p => [p.name, p.value]));
+        const classes = LABELS.filter(label => ['unit', 'integration', 'checks', 'governance'].includes(label));
+        check(classes.length === 1, 'Invalid execution class ' + name);
+        check(!DISABLED && command?.length && fs.statSync(command[0]).isFile(), 'Unavailable test ' + name);
+        const group = classes[0] === 'governance' ? 'checks' : classes[0];
+        check(!/^(unit|integration)\./.test(name) || name.startsWith(group + '.'), 'Incorrect class ' + name);
+        plan.set(name, group);
+    }
+    check(plan.size, 'Empty CTest plan');
+    return plan;
+}
+
+function select(graphs, scope, requested) {
+    const names = new Set(requested);
+    check(['small', 'medium', 'integration', 'full'].includes(scope), 'Invalid scope');
+    check(names.size === requested.length && (scope === 'medium') === Boolean(names.size),
+        'Expected distinct integration names only for medium');
+    const missing = new Set(names);
+    const selected = [];
+    for (const [id, plan] of graphs) {
+        for (const [name, group] of plan) {
+            if (group === 'integration') {
+                if (scope === 'small' || (scope === 'medium' && !names.has(name))) continue;
+                missing.delete(name);
+            } else if (group === 'unit' && scope === 'integration') continue;
+            selected.push({ id, name, group });
+        }
+    }
+    check(!missing.size, 'Unknown integration: ' + [...missing].join(', '));
+    check(selected.length, 'Empty selection');
+    return selected;
+}
+
+module.exports = { inventory, select, execute, readCases, reconcile };
