@@ -340,12 +340,8 @@ void emulator_product_monitor_provider_note_runtime(void *opaque,
 static lib_status emulator_product_monitor_append(char *out_text, lib_size capacity,
     lib_size *used, const char *text)
 {
-    lib_size length;
-
-    if (out_text == LIB_NULL || used == LIB_NULL || text == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    length = lib_text_length(text);
-    if (*used >= capacity || length >= capacity - *used)
+    lib_size length = lib_text_length(text);
+    if (length >= capacity - *used)
         return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_copy(out_text + *used, text, length + 1u);
     *used += length;
@@ -355,8 +351,7 @@ static lib_status emulator_product_monitor_append(char *out_text, lib_size capac
 static lib_status emulator_product_monitor_append_spaces(char *out_text, lib_size capacity,
     lib_size *used, lib_size count)
 {
-    if (out_text == LIB_NULL || used == LIB_NULL || *used >= capacity ||
-        count >= capacity - *used)
+    if (count >= capacity - *used)
         return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_set(out_text + *used, ' ', count);
     *used += count;
@@ -390,8 +385,6 @@ static lib_status emulator_product_monitor_append_rows(emulator_product_help_map
 {
     lib_size index;
 
-    if (emulator_product_monitor_validate_rows(rows) != LIB_STATUS_OK)
-        return LIB_STATUS_INVALID_ARGUMENT;
     for (index = 0u; index < rows.count; ++index) {
         const emulator_product_help_row *row = &rows.rows[index];
         const char *description = row->description;
@@ -494,6 +487,6 @@ lib_status emulator_product_monitor_format_window_status(const char *name,
             name);
     if (written < 0 || (lib_size)written >= capacity)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    used = lib_text_length(out_text);
+    used = (lib_size)written;
     return emulator_product_monitor_append_rows(hotkeys, out_text, capacity, &used);
 }

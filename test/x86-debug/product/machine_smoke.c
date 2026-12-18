@@ -123,12 +123,15 @@ static lib_status fake_execute_x86(void *opaque,
     *result = (x86_debug_response) { .value = request->address };
     if (fake->memory_fixture && (request->operation == X86_DEBUG_READ_REAL ||
         request->operation == X86_DEBUG_WRITE_REAL ||
+        request->operation == X86_DEBUG_DUMP_LINEAR ||
         request->operation == X86_DEBUG_READ_LINEAR ||
         request->operation == X86_DEBUG_WRITE_LINEAR)) {
         lib_u32 address = request->operation == X86_DEBUG_READ_REAL ||
             request->operation == X86_DEBUG_WRITE_REAL ?
             ((lib_u32)request->segment << 4) + request->offset : request->address;
         lib_test_assert(address + request->bytes <= sizeof(fake->memory));
+        if (request->operation == X86_DEBUG_DUMP_LINEAR) ++fake->linear_reads;
+        result->bytes = request->bytes;
         if (request->operation == X86_DEBUG_WRITE_REAL ||
             request->operation == X86_DEBUG_WRITE_LINEAR)
             lib_memory_copy(fake->memory + address, request->data, request->bytes);
@@ -363,7 +366,9 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     /* Original dump formatting, all 256 rows, including its backspace dash.
      * This exceeds both old copied buffers; no prefix/tail may disappear. */
     lib_memory_set(fake->memory, 'A', sizeof(fake->memory));
+    fake->linear_reads = 0u;
     lib_test_assert(x86_debug_submit_line(debug, "xd 0 1000", &result) == LIB_STATUS_OK);
+    lib_test_assert(fake->linear_reads == 256u);
     const char *cursor = result.text;
     for (lib_u32 address = 0; address < 0x1000; address += 16) {
         char row[128];

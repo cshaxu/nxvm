@@ -29,7 +29,7 @@ static void emulator_product_machine_state_completed(void *context,
 {
     emulator_product *product = context;
 
-    if (product == LIB_NULL || product->session == LIB_NULL)
+    if (product->session == LIB_NULL)
         return;
     (void)emulator_session_enqueue_runtime_completed(product->session,
         emulator_product_machine_state(product, state), run_generation);
@@ -42,7 +42,7 @@ static void emulator_product_machine_frame_published(void *context, lib_u32 sequ
     (void)sequence;
     (void)graphics;
 
-    if (product == LIB_NULL || product->session == LIB_NULL)
+    if (product->session == LIB_NULL)
         return;
     (void)emulator_session_enqueue_frame_completed(product->session, run_generation);
 }
@@ -65,7 +65,6 @@ static lib_status emulator_product_destroy(emulator_product *product)
     lib_status shutdown_status;
     lib_status ui_status;
 
-    if (product == LIB_NULL) return LIB_STATUS_OK;
     shutdown_status = emulator_machine_shutdown(product->emulator_machine);
     if (shutdown_status != LIB_STATUS_OK)
         return shutdown_status;
@@ -89,17 +88,10 @@ static lib_status emulator_product_destroy(emulator_product *product)
 
 static lib_status emulator_product_compose_machine(emulator_product *product)
 {
-    emulator_machine_driver driver;
-    void *machine = LIB_NULL;
-    emulator_machine *emulator_machine = LIB_NULL;
-    lib_status status;
-
-    machine = product->machine.machine;
-    driver = product->machine.driver;
-    status = emulator_machine_create(&emulator_machine, &driver);
-    if (status == LIB_STATUS_OK) {
-        status = product->machine.bind(machine, emulator_machine);
-    }
+    emulator_machine *emulator_machine;
+    lib_status status = emulator_machine_create(&emulator_machine, &product->machine.driver);
+    if (status != LIB_STATUS_OK) return status;
+    status = product->machine.bind(product->machine.machine, emulator_machine);
     if (status != LIB_STATUS_OK) {
         lib_status cleanup_status = emulator_machine_destroy(emulator_machine);
 
@@ -150,7 +142,7 @@ static lib_status emulator_product_compose_ui(emulator_product *product,
         return status;
     }
     emulator_machine_set_console_status_source(product->emulator_machine,
-        emulator_ui_produce_console_status, ui);
+        emulator_ui_produce_console_status, ui, LIB_TRUE);
     return LIB_STATUS_OK;
 }
 

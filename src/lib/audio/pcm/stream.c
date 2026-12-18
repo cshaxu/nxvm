@@ -55,16 +55,19 @@ static void audio_pcm_stream_observe_progress(lib_audio_pcm_stream *stream, lib_
     base_sync_mutex_unlock(stream->lock);
 }
 
-static void audio_pcm_stream_copy_head(const lib_audio_pcm_stream *stream,
-    lib_i16 *destination, lib_u32 frame_count)
+/* One side is linear at frame zero. Only the FIFO side can wrap. */
+static void audio_pcm_stream_copy(lib_i16 *to, lib_u32 dst,
+    const lib_i16 *from, lib_u32 src, lib_u32 frames, lib_u32 channels)
 {
-    lib_u32 index;
-
-    for (index = 0u; index < frame_count; ++index)
-        lib_memory_copy(&destination[index * stream->channel_count],
-            &stream->samples[((stream->head + index) %
-                AUDIO_PCM_STREAM_QUEUE_CAPACITY) * stream->channel_count],
-            (lib_size)stream->channel_count * sizeof(*destination));
+    while (frames != 0u) {
+        lib_u32 span = AUDIO_PCM_STREAM_QUEUE_CAPACITY - (dst > src ? dst : src);
+        if (span > frames) span = frames;
+        lib_memory_copy(to + dst * channels, from + src * channels,
+            (lib_size)span * channels * sizeof(*to));
+        frames -= span;
+        dst = (dst + span) % AUDIO_PCM_STREAM_QUEUE_CAPACITY;
+        src = (src + span) % AUDIO_PCM_STREAM_QUEUE_CAPACITY;
+    }
 }
 
 /* The worker is the only live task that calls the platform stream.  It keeps
@@ -105,7 +108,8 @@ static void audio_pcm_stream_worker(void *context, const base_sync_task *task)
             stream->count != 0u) {
             batch_count = stream->count < AUDIO_PCM_STREAM_PLAY_BATCH ?
                 stream->count : AUDIO_PCM_STREAM_PLAY_BATCH;
-            audio_pcm_stream_copy_head(stream, batch, batch_count);
+            audio_pcm_stream_copy(batch, 0u, stream->samples, stream->head,
+                batch_count, stream->channel_count);
         }
         base_sync_mutex_unlock(stream->lock);
 
@@ -237,7 +241,6 @@ lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *optio
 lib_status lib_audio_pcm_stream_enqueue(lib_audio_pcm_stream *stream,
     const lib_i16 *samples, lib_u32 frame_count, lib_u32 *out_accepted_frames)
 {
-    lib_u32 index;
     lib_status status;
     lib_bool pending_output;
 
@@ -263,11 +266,9 @@ lib_status lib_audio_pcm_stream_enqueue(lib_audio_pcm_stream *stream,
         base_sync_mutex_unlock(stream->lock);
         return LIB_STATUS_LIMIT_EXCEEDED;
     }
-    for (index = 0u; index < *out_accepted_frames; ++index)
-        lib_memory_copy(&stream->samples[((stream->head + stream->count + index) %
-                AUDIO_PCM_STREAM_QUEUE_CAPACITY) * stream->channel_count],
-            &samples[index * stream->channel_count],
-            (lib_size)stream->channel_count * sizeof(*samples));
+    lib_u32 tail = (stream->head + stream->count) % AUDIO_PCM_STREAM_QUEUE_CAPACITY;
+    audio_pcm_stream_copy(stream->samples, tail, samples, 0u,
+        *out_accepted_frames, stream->channel_count);
     stream->count += *out_accepted_frames;
     stream->progress.accepted_frames += *out_accepted_frames;
     pending_output = stream->progress.submitted_frames > stream->progress.consumed_frames;
@@ -377,7 +378,6 @@ static lib_status audio_pcm_stream_control_request(lib_audio_pcm_stream *stream,
     base_sync_wait_result result;
     lib_status status;
 
-    if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(stream->lock);
     if (stream->failure != LIB_STATUS_OK) {
         status = stream->failure;
@@ -425,6 +425,7 @@ static lib_status audio_pcm_stream_control_request(lib_audio_pcm_stream *stream,
 
 lib_status lib_audio_pcm_stream_clear(lib_audio_pcm_stream *stream)
 {
+    if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return audio_pcm_stream_control_request(stream,
         AUDIO_PCM_STREAM_CONTROL_CLEAR, LIB_NULL);
 }
@@ -445,10 +446,11 @@ lib_status lib_audio_pcm_stream_flush(lib_audio_pcm_stream *stream)
     if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(stream->lock);
     status = stream->failure;
-    if (status != LIB_STATUS_OK || stream->active == LIB_FALSE || stream->count == 0u) {
+    if (status == LIB_STATUS_OK && stream->active == LIB_FALSE)
+        status = LIB_STATUS_INVALID_STATE;
+    if (status != LIB_STATUS_OK || stream->count == 0u) {
         base_sync_mutex_unlock(stream->lock);
-        return status == LIB_STATUS_OK && stream->active == LIB_FALSE ?
-            LIB_STATUS_INVALID_STATE : status;
+        return status;
     }
     if (base_sync_event_reset(stream->control_done) != LIB_STATUS_OK) {
         base_sync_mutex_unlock(stream->lock);

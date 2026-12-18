@@ -9371,9 +9371,6 @@ static lib_status aasm32x_execute(aasm32_context *aasmContext,
     lib_size statement_bytes;
     char imm[0x100];
     t_aasm_instr *instr;
-    if (stmt == LIB_NULL || rcode == LIB_NULL || out_code_bytes == LIB_NULL) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
     statement_bytes = lib_text_length(stmt);
     if (statement_bytes > 0x7fffffffu) return LIB_STATUS_INVALID_ARGUMENT;
     count = 1;

@@ -27,7 +27,6 @@ int main(void)
     emulator_machine_input_queue queue = { 0 };
     kvm_input_event input = { 0 }, output;
     lib_u32 i;
-    lib_test_assert(emulator_machine_input_queue_initialize(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     fail_mutex = LIB_TRUE;
     lib_test_assert(emulator_machine_input_queue_initialize(&queue) == LIB_STATUS_NO_MEMORY);
     emulator_machine_input_queue_dispose(&queue);

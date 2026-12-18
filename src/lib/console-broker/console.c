@@ -28,7 +28,6 @@ static lib_status console_broker_write_bound(void *context, const char *text,
     lib_size length)
 {
     console_broker_output_binding *binding = (console_broker_output_binding *)context;
-    if (binding == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return console_broker_backend_write_bound(binding->backend,
         binding->console, binding->generation, text, length);
 }
@@ -37,7 +36,6 @@ static lib_status console_broker_write_text_frame_bound(void *context,
     const lib_console_text_frame *frame)
 {
     console_broker_output_binding *binding = (console_broker_output_binding *)context;
-    if (binding == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return console_broker_backend_write_text_frame_bound(binding->backend,
         binding->console, binding->generation, frame);
 }
@@ -46,9 +44,7 @@ static console_broker_output_binding *console_broker_output_binding_create(
     console_broker *broker, lib_console *console, lib_u32 generation)
 {
     console_broker_output_binding *binding;
-    if (broker == LIB_NULL || console == LIB_NULL || generation == 0u)
-        return LIB_NULL;
-    binding = lib_allocate_zero(1u, sizeof(*binding));
+    binding = lib_allocate(sizeof(*binding));
     if (binding != LIB_NULL) {
         binding->backend = broker->backend;
         binding->console = console;

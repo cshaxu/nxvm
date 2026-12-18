@@ -75,6 +75,14 @@ static void check_copy(void)
     lib_test_assert(copy.data.graphics->pixels != source.data.graphics->pixels &&
         lib_memory_compare(copy.data.graphics->pixels, source.data.graphics->pixels, 35*sizeof(lib_u32)) == 0);
     lib_test_assert(kvm_window_frame_copy(&source, &source.frame));
+    /* Only columns 0..2 of the seven-pixel stride are visible. */
+    source.data.graphics->pixels[3] = 0xff000000u;
+    for (lib_size i = 0; i <= 30; i += 15) {
+        source.data.graphics->pixels[i] |= 0x01000000u;
+        lib_test_assert(kvm_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
+        source.data.graphics->pixels[i] = (lib_u32)i;
+    }
+    lib_test_assert(kvm_window_frame_validate(&source.frame) == LIB_STATUS_OK);
     source.data.graphics->pixels[0] = 0xff000000u;
     lib_test_assert(!kvm_window_frame_copy(&copy, &source.frame));
     lib_test_assert(copy.data.graphics->pixels[0] == 0);

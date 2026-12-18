@@ -31,7 +31,7 @@ static emulator_ui_state emulator_session_ui_state(emulator_session_machine_stat
 
 static void emulator_session_clear_result(emulator_session_command_result *result)
 {
-    if (result != LIB_NULL) *result = (emulator_session_command_result) { 0 };
+    *result = (emulator_session_command_result) { 0 };
 }
 
 static lib_bool emulator_session_deliver_machine_input(void *context,
@@ -45,7 +45,6 @@ static lib_bool emulator_session_dispatch_request(emulator_session *session,
     emulator_session_request request)
 {
     if (request == EMULATOR_SESSION_REQUEST_NONE) return LIB_TRUE;
-    if (session == LIB_NULL || session->machine == LIB_NULL) return LIB_FALSE;
     switch (request) {
     case EMULATOR_SESSION_REQUEST_START: return emulator_machine_start(session->machine);
     case EMULATOR_SESSION_REQUEST_RESUME: return emulator_machine_resume(session->machine);
@@ -98,7 +97,7 @@ static lib_bool emulator_session_append_pending_text(emulator_session *session, 
     lib_size used;
     lib_size available;
     lib_size length;
-    if (session == LIB_NULL || text == LIB_NULL || text[0] == '\0') return LIB_TRUE;
+    if (text == LIB_NULL || text[0] == '\0') return LIB_TRUE;
     used = lib_text_length(session->pending_monitor_text);
     available = sizeof(session->pending_monitor_text) - used;
     length = lib_text_length(text);
@@ -109,7 +108,7 @@ static lib_bool emulator_session_append_pending_text(emulator_session *session, 
 
 static const char *emulator_session_result_gap(const emulator_session_command_result *result)
 {
-    if (result == LIB_NULL || !result->arm_prompt || (result->text[0] == '\0' &&
+    if (!result->arm_prompt || (result->text[0] == '\0' &&
         (result->detail == LIB_NULL || result->detail[0] == '\0'))) return "";
     return "\r\n";
 }
@@ -118,7 +117,7 @@ static void emulator_session_note_prompt(emulator_session *session,
     const emulator_session_command_result *result)
 {
     const char *prompt;
-    if (session == LIB_NULL || result == LIB_NULL || !result->arm_prompt) return;
+    if (!result->arm_prompt) return;
     prompt = result->prompt[0] != '\0' ? result->prompt : EMULATOR_SESSION_MONITOR_PROMPT;
     (void)lib_c_snprintf(session->pending_prompt, sizeof(session->pending_prompt), "%s", prompt);
     session->prompt_due = LIB_TRUE;
@@ -126,7 +125,7 @@ static void emulator_session_note_prompt(emulator_session *session,
 
 static lib_bool emulator_session_arm_if_ready(emulator_session *session)
 {
-    if (session == LIB_NULL || !emulator_session_state_monitor_is_current(&session->state)) return LIB_TRUE;
+    if (!emulator_session_state_monitor_is_current(&session->state)) return LIB_TRUE;
     if (session->pending_monitor_text[0] != '\0') {
         if (session->pending_line) {
             lib_bool completed;
@@ -192,8 +191,6 @@ static lib_bool emulator_session_drive(emulator_session *session)
     lib_bool graphics;
     lib_u32 sequence;
     lib_bool available;
-    if (session == LIB_NULL || session->ui == LIB_NULL || session->machine == LIB_NULL)
-        return LIB_FALSE;
     emulator_ui_set_run_generation(session->ui,
         emulator_machine_run_generation(session->machine));
     available = emulator_machine_read_presentation(session->machine,
@@ -223,9 +220,7 @@ static lib_bool emulator_session_handle_kvm_input(emulator_session *session,
     const kvm_input_event *event)
 {
     emulator_session_command_result result;
-    emulator_session_machine_state state;
-    if (session == LIB_NULL || event == LIB_NULL) return LIB_FALSE;
-    state = session->state.monitor_actual;
+    emulator_session_machine_state state = session->state.monitor_actual;
     if (event->type == KVM_EVENT_WINDOW_CLOSE) {
         emulator_session_state_note_window_close(&session->state);
         if (state != EMULATOR_SESSION_MACHINE_RUNNING ||

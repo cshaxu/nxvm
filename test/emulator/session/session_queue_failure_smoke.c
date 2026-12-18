@@ -58,8 +58,6 @@ int main(void)
     emulator_session_event event;
     kvm_input_event key = { 0 };
     lib_u32 i, round;
-    lib_test_assert(!emulator_session_queue_initialize(LIB_NULL));
-    emulator_session_queue_dispose(LIB_NULL);
     for (i = 0u; i < 3u; ++i) {
         fail_mutex = i == 0u;
         fail_allocation = i == 1u;

@@ -7,7 +7,7 @@ static lib_bool kvm_win32_window_decoration(lib_win32_hwnd window, lib_i32 *widt
     lib_win32_rect outer;
     lib_win32_rect client;
 
-    if (window == LIB_NULL || width == LIB_NULL || height == LIB_NULL ||
+    if (window == LIB_NULL ||
         !lib_win32_get_window_rect(window, &outer) || !lib_win32_get_client_rect(window, &client))
         return LIB_FALSE;
     *width = (outer.right - outer.left) - (client.right - client.left);

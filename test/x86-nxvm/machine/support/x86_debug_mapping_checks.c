@@ -29,6 +29,80 @@ static lib_i32 vm_debug_wait_paused(const x86_nxvm_machine *machine,
         EMULATOR_MACHINE_PAUSED, 2000u);
 }
 
+static lib_bool check_linear_batches(x86_nxvm_machine *machine,
+    const emulator_machine_debug_lease *lease)
+{
+    x86_debug_response result;
+    x86_debug_request request = {
+        .operation = X86_DEBUG_FILL_LINEAR, .address = 0x600u,
+        .bytes = X86_DEBUG_TRANSFER_BYTES
+    };
+    for (lib_u32 i = 0; i < request.bytes; ++i) request.data[i] = (lib_u8)i;
+    if (!vm_debug_execute(machine, lease, &request, &result)) return LIB_FALSE;
+
+    /* Overlap in both directions. A forward-only copy would repeat byte zero. */
+    request.operation = X86_DEBUG_MOVE_LINEAR;
+    request.second_address = 0x601u;
+    if (!vm_debug_execute(machine, lease, &request, &result)) return LIB_FALSE;
+    request.address = 0x601u;
+    request.second_address = 0x600u;
+    if (!vm_debug_execute(machine, lease, &request, &result)) return LIB_FALSE;
+    request.operation = X86_DEBUG_DUMP_LINEAR;
+    request.address = 0x600u;
+    if (!vm_debug_execute(machine, lease, &request, &result) ||
+        result.bytes != request.bytes ||
+        lib_memory_compare(request.data, result.data, request.bytes)) return LIB_FALSE;
+
+    request.operation = X86_DEBUG_COMPARE_LINEAR;
+    request.second_address = 0x601u;
+    if (!vm_debug_execute(machine, lease, &request, &result)) return LIB_FALSE;
+    for (lib_u32 i = 0; i < request.bytes; ++i) {
+        lib_u32 next = i + 1u < request.bytes ? i + 1u : i;
+        if (result.data[2u * i] != i || result.data[2u * i + 1u] != next) return LIB_FALSE;
+    }
+
+    /* A two-byte pattern starts only in the last of 32 windows. */
+    request.operation = X86_DEBUG_WRITE_LINEAR;
+    request.address = 0x620u;
+    request.bytes = X86_DEBUG_BYTES;
+    lib_memory_set(request.data, 0, sizeof(request.data));
+    request.data[31] = 0x5au;
+    if (!vm_debug_execute(machine, lease, &request, &result)) return LIB_FALSE;
+    request.address = 0x640u;
+    request.bytes = 1u;
+    request.data[0] = 0xabu;
+    if (!vm_debug_execute(machine, lease, &request, &result)) return LIB_FALSE;
+    request.operation = X86_DEBUG_SEARCH_LINEAR;
+    request.address = 0x620u;
+    request.bytes = 2u;
+    request.windows = X86_DEBUG_SEARCH_WINDOWS;
+    request.data[0] = 0x5au;
+    request.data[1] = 0xabu;
+    return vm_debug_execute(machine, lease, &request, &result) && result.value == 0x80000000u;
+}
+
+static lib_bool check_batch_bounds(x86_nxvm_machine *machine,
+    const emulator_machine_debug_lease *lease)
+{
+    static const x86_debug_request invalid[] = {
+        {.operation = X86_DEBUG_SEARCH_LINEAR, .bytes = 1u},
+        {.operation = X86_DEBUG_SEARCH_LINEAR, .bytes = 1u, .windows = X86_DEBUG_SEARCH_WINDOWS + 1u},
+        {.operation = X86_DEBUG_SEARCH_LINEAR, .address = LIB_UINT32_MAX - 1u, .bytes = 2u, .windows = 2u},
+        {.operation = X86_DEBUG_FILL_LINEAR},
+        {.operation = X86_DEBUG_DUMP_LINEAR, .bytes = X86_DEBUG_TRANSFER_BYTES + 1u},
+        {.operation = X86_DEBUG_COMPARE_LINEAR, .address = LIB_UINT32_MAX, .bytes = 2u},
+        {.operation = X86_DEBUG_MOVE_LINEAR, .second_address = LIB_UINT32_MAX, .bytes = 2u}
+    };
+    for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        x86_debug_response response;
+        lib_size size = sizeof(response);
+        lib_status status = emulator_machine_debug_execute_with_lease(machine->executor,
+            lease, &invalid[i], sizeof(invalid[i]), &response, sizeof(response), &size);
+        if (status != LIB_STATUS_INVALID_ARGUMENT || size != 0u) return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
 lib_i32 test_x86_nxvm_check_x86_debug_mapping(test_x86_nxvm_session_factory *create)
 {
     x86_nxvm_machine *machine = LIB_NULL;
@@ -74,6 +148,7 @@ lib_i32 test_x86_nxvm_check_x86_debug_mapping(test_x86_nxvm_session_factory *cre
     machine->x86_core_machine = saved_core_machine;
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK)
         goto failed;
+    if (!check_linear_batches(machine, &lease) || !check_batch_bounds(machine, &lease)) goto failed;
     for (register_id = X86_CORE_CPU_DEBUG_EAX;
          register_id < X86_CORE_CPU_DEBUG_REGISTER_COUNT; ++register_id) {
         x86_debug_request read = {

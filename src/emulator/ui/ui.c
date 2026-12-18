@@ -27,8 +27,7 @@ struct emulator_ui {
 
 static lib_bool emulator_ui_emit(emulator_ui *ui, const emulator_ui_event *event)
 {
-    return ui != LIB_NULL && ui->options.event_sink != LIB_NULL &&
-        ui->options.event_sink(ui->options.event_context, event);
+    return ui->options.event_sink(ui->options.event_context, event);
 }
 
 static void emulator_ui_delivery_failed(void *opaque, lib_u64 source_identity,
@@ -37,7 +36,7 @@ static void emulator_ui_delivery_failed(void *opaque, lib_u64 source_identity,
     emulator_ui *ui = (emulator_ui *)opaque;
     emulator_ui_event event = { 0 };
     event.kind = EMULATOR_UI_EVENT_KVM_DELIVERY_FAILED;
-    event.run_generation = ui == LIB_NULL ? 0u : lib_atomic_u32_load_explicit(
+    event.run_generation = lib_atomic_u32_load_explicit(
         &ui->run_generation, LIB_MEMORY_ORDER_SEQ_CST);
     event.value.delivery_failure.source_identity = source_identity;
     event.value.delivery_failure.status = status;
@@ -47,9 +46,9 @@ static void emulator_ui_delivery_failed(void *opaque, lib_u64 source_identity,
 static lib_bool emulator_ui_input(void *opaque, const kvm_input_event *input)
 {
     emulator_ui_input_context *context = (emulator_ui_input_context *)opaque;
-    emulator_ui *ui = context == LIB_NULL ? LIB_NULL : context->ui;
+    emulator_ui *ui = context->ui;
     emulator_ui_event event = { 0 };
-    if (ui == LIB_NULL || input == LIB_NULL) return LIB_FALSE;
+    if (input == LIB_NULL) return LIB_FALSE;
     /* A graphical Window is the sole guest-mouse surface. The concurrent raw
        Console remains a keyboard/hotkey surface in Console display mode. */
     if (context->vm_console && input->type == KVM_EVENT_MOUSE &&
@@ -66,7 +65,7 @@ static void emulator_ui_monitor_receive(void *opaque, const lib_console_event *s
 {
     emulator_ui *ui = (emulator_ui *)opaque;
     emulator_ui_event event = { 0 };
-    if (ui == LIB_NULL || source == LIB_NULL) return;
+    if (source == LIB_NULL) return;
     if (source->kind == LIB_CONSOLE_EVENT_IO_FAILURE) {
         event.kind = EMULATOR_UI_EVENT_CONSOLE_FAILED;
         (void)emulator_ui_emit(ui, &event);
@@ -112,7 +111,6 @@ static lib_status emulator_ui_create_window(emulator_ui *ui, emulator_ui_state s
 {
     kvm_window_options options = { 0 };
     lib_status status;
-    if (ui == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (ui->window != LIB_NULL) return LIB_STATUS_OK;
     options.component.input_context = &ui->window_input;
     options.component.input_sink = emulator_ui_input;
@@ -133,7 +131,6 @@ static lib_status emulator_ui_create_console(emulator_ui *ui)
 {
     kvm_console_options options = { 0 };
     lib_status status;
-    if (ui == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (ui->console != LIB_NULL) return LIB_STATUS_OK;
     options.input_context = &ui->console_input;
     options.input_sink = emulator_ui_input;

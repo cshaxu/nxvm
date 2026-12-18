@@ -494,11 +494,13 @@ static kvm_window_frame_storage candidate, captured;
 static lib_bool candidate_ready;
 static kvm_console_character_map candidate_map;
 static kvm_console_text_frame *produced_console;
+static lib_u32 status_calls;
 static lib_status produce_status(void *context, kvm_console_text_frame *console)
 {
     lib_test_assert(context == active &&
         console == kvm_frame_exchange_writer(active->console_frames));
     lib_test_assert(kvm_console_frame_prepare(console, 80u,25u,80u) == LIB_STATUS_OK);
+    ++status_calls;
     console->base.cells[0].glyph_index = 'S';
     produced_console = console;
     return LIB_STATUS_OK;
@@ -539,7 +541,7 @@ static void check_publication(void)
     lib_test_assert(emulator_machine_create(&active, &driver) == LIB_STATUS_INVALID_ARGUMENT);
     driver.deliver_input = input;
     lib_test_assert(emulator_machine_create(&active, &driver) == LIB_STATUS_OK);
-    emulator_machine_set_console_status_source(active, produce_status, active);
+    emulator_machine_set_console_status_source(active, produce_status, active, LIB_TRUE);
     emulator_machine_begin_cold_run(active, LIB_FALSE);
     lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* Not ready. */
     lib_test_assert(emulator_machine_published_frame_sequence(active) == 0);
@@ -550,6 +552,7 @@ static void check_publication(void)
     lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* A, not consumed. */
     candidate.data.graphics->pixels[15] = 2;
     lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK); /* B retains A. */
+    lib_test_assert(status_calls == 1u);
     lib_test_assert(emulator_machine_copy_published_frame(active, &captured, emulator_machine_run_generation(active)));
     lib_test_assert(captured.frame.sequence == 3 && captured.data.graphics->pixels[0] == 1 &&
         captured.data.graphics->pixels[15] == 2);
@@ -660,9 +663,20 @@ static void check_publication(void)
     console = kvm_frame_exchange_take(active->console_frames, LIB_NULL);
     lib_test_assert(console == produced_console && console->base.cells[0].glyph_index == 'S');
     kvm_frame_exchange_finish(active->console_frames, LIB_TRUE);
-    candidate_ready = LIB_FALSE;
+    lib_test_assert(status_calls == 2u);
     lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
     lib_test_assert(kvm_frame_exchange_take(active->console_frames, LIB_NULL) == LIB_NULL);
+    kvm_frame_exchange_detach(active->console_frames);
+    lib_test_assert(kvm_frame_exchange_take(active->console_frames, LIB_NULL) == console);
+    kvm_frame_exchange_finish(active->console_frames, LIB_TRUE);
+    emulator_machine_begin_cold_run(active, LIB_FALSE);
+    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK && status_calls == 3u);
+    emulator_machine_set_console_status_source(active, produce_status, active, LIB_FALSE);
+    emulator_machine_begin_cold_run(active, LIB_FALSE);
+    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK && status_calls == 5u);
+    candidate_ready = LIB_FALSE;
+    lib_test_assert(emulator_machine_publish(active) == LIB_STATUS_OK && status_calls == 5u);
     lib_test_assert(emulator_machine_destroy(active) == LIB_STATUS_OK);
     kvm_window_frame_release(&candidate);
     kvm_window_frame_release(&captured);

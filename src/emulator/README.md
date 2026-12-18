@@ -50,6 +50,9 @@ Session uses one internal control state
 for completed facts and presentation actions; pure derivation stays separate.
 Session forwards TEXT through the same running-only input sink as MOUSE,
 without a held-key entry; character support belongs to the machine adapter.
+Machine produces the fixed Console explanation on the first graphics
+frame after text or run invalidation. Subsequent graphics publications
+retain that immutable Console frame for redraw and reattachment.
 UI submits the fixed graphical Console explanation only when entering that
 content kind or creating a fresh Console. Text still follows frame sequences;
 only successful submissions update these control-thread-local markers.

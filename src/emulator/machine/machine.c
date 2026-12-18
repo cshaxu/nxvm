@@ -10,6 +10,7 @@ struct emulator_machine {
     kvm_frame_exchange *console_frames;
     lib_status (*console_status_source)(void *context, kvm_console_text_frame *frame);
     void *console_status_context;
+    lib_bool fixed_console_status;
     base_sync_mutex *frame_lock;
     base_sync_mutex *request_lock;
     lib_u32 published_frame_sequence;
@@ -60,19 +61,18 @@ struct emulator_machine {
 static void emulator_machine_notify_state(emulator_machine *machine,
     emulator_machine_state completed)
 {
-    if (machine != LIB_NULL && machine->state_sink != LIB_NULL)
+    if (machine->state_sink != LIB_NULL)
         machine->state_sink(machine->state_context, completed,
             emulator_machine_run_generation(machine));
 }
 
 static void emulator_machine_debug_invalidate(emulator_machine *machine)
 {
-    if (machine != LIB_NULL) (void)lib_atomic_i32_fetch_add_explicit(&machine->debug_generation, 1, LIB_MEMORY_ORDER_SEQ_CST);
+    (void)lib_atomic_i32_fetch_add_explicit(&machine->debug_generation, 1, LIB_MEMORY_ORDER_SEQ_CST);
 }
 
 static void emulator_machine_invalidate_published_frame(emulator_machine *machine)
 {
-    if (machine == LIB_NULL) return;
     base_sync_mutex_lock(machine->frame_lock);
     kvm_frame_exchange_invalidate(machine->frames);
     kvm_frame_exchange_invalidate(machine->console_frames);
@@ -89,8 +89,6 @@ static lib_status emulator_machine_publish(emulator_machine *machine)
     lib_status status;
     lib_bool produced = LIB_FALSE;
     lib_u32 generation;
-    if (machine == LIB_NULL || machine->driver.copy_frame == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     storage = kvm_frame_exchange_writer(machine->frames);
     frame = &storage->frame;
     console = kvm_frame_exchange_writer(machine->console_frames);
@@ -98,11 +96,14 @@ static lib_status emulator_machine_publish(emulator_machine *machine)
     if (status != LIB_STATUS_OK || !produced) return status;
     status = kvm_window_frame_validate(frame);
     if (status != LIB_STATUS_OK) return status;
-    if (frame->graphics && machine->console_status_source != LIB_NULL) {
+    lib_bool publish_console = frame->graphics == LIB_NULL;
+    if (frame->graphics && machine->console_status_source &&
+        !(machine->fixed_console_status && machine->published_frame_graphics)) {
         status = machine->console_status_source(machine->console_status_context, console);
         if (status != LIB_STATUS_OK) return status;
+        publish_console = LIB_TRUE;
     }
-    if (!frame->graphics || machine->console_status_source != LIB_NULL) {
+    if (publish_console) {
         status = kvm_console_text_frame_validate(console);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -110,9 +111,9 @@ static lib_status emulator_machine_publish(emulator_machine *machine)
     frame->sequence = machine->published_frame_sequence + 1u;
     if (frame->sequence == 0u) frame->sequence = 1u;
     kvm_frame_exchange_publish(machine->frames);
-    if (!frame->graphics || machine->console_status_source != LIB_NULL)
+    if (publish_console)
         kvm_frame_exchange_publish(machine->console_frames);
-    else
+    else if (!machine->console_status_source)
         kvm_frame_exchange_invalidate(machine->console_frames);
     machine->published_frame_sequence = frame->sequence;
     generation = emulator_machine_run_generation(machine);
@@ -195,12 +196,11 @@ static lib_status emulator_machine_wait_request(emulator_machine *machine,
 
 static void emulator_machine_service_media(emulator_machine *machine)
 {
-    if (machine == LIB_NULL || !emulator_machine_take_request(machine, &machine->media_requested))
+    if (!emulator_machine_take_request(machine, &machine->media_requested))
         return;
-    machine->media_succeeded = machine->driver.set_removable_media != LIB_NULL &&
-        machine->driver.set_removable_media(machine->driver.context,
-            machine->media_path[0] == '\0' ? LIB_NULL : machine->media_path,
-            machine->media_mode);
+    machine->media_succeeded = machine->driver.set_removable_media(machine->driver.context,
+        machine->media_path[0] == '\0' ? LIB_NULL : machine->media_path,
+        machine->media_mode);
     emulator_machine_complete_request(machine, machine->media_event);
 }
 
@@ -233,7 +233,6 @@ static void emulator_machine_service_state_read(emulator_machine *machine)
 {
     lib_status status;
     lib_bool begin;
-    if (machine == LIB_NULL) return;
     base_sync_mutex_lock(machine->request_lock);
     if (lib_atomic_i32_load_explicit(&machine->terminate_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0 ||
         lib_atomic_i32_load_explicit(&machine->state_read_requested, LIB_MEMORY_ORDER_SEQ_CST) == 0) {
@@ -269,7 +268,7 @@ static void emulator_machine_service_state_read(emulator_machine *machine)
 
 static void emulator_machine_complete_state_read(emulator_machine *machine)
 {
-    if (machine == LIB_NULL || lib_atomic_i32_exchange_explicit(
+    if (lib_atomic_i32_exchange_explicit(
             &machine->state_read_requested, 0, LIB_MEMORY_ORDER_SEQ_CST) == 0)
         return;
     lib_atomic_i32_exchange_explicit(&machine->state_read_armed, 0,
@@ -478,7 +477,7 @@ static lib_bool emulator_machine_schedule_cold_run(emulator_machine *machine,
 static void emulator_machine_service_state_write(emulator_machine *machine)
 {
     lib_status status;
-    if (machine == LIB_NULL || !emulator_machine_take_request(machine, &machine->state_write_requested))
+    if (!emulator_machine_take_request(machine, &machine->state_write_requested))
         return;
     status = machine->driver.write_state == LIB_NULL ? LIB_STATUS_UNSUPPORTED :
         machine->driver.write_state(machine->driver.context, &machine->state_reader);
@@ -868,11 +867,12 @@ kvm_frame_exchange *emulator_machine_console_exchange(emulator_machine *machine)
 { return machine == LIB_NULL ? LIB_NULL : machine->console_frames; }
 
 void emulator_machine_set_console_status_source(emulator_machine *machine,
-    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context)
+    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed)
 {
     if (machine == LIB_NULL) return;
     machine->console_status_source = produce;
     machine->console_status_context = context;
+    machine->fixed_console_status = fixed;
 }
 
 lib_bool emulator_machine_read_presentation(emulator_machine *machine,

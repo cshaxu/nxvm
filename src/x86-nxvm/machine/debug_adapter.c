@@ -99,6 +99,58 @@ static lib_status x86_nxvm_machine_debug_capture_cpu(x86_nxvm_machine *machine,
     return LIB_STATUS_OK;
 }
 
+/* Each search start is an independent Core read, even for overlapping windows. */
+static lib_status debug_search_linear(x86_core_machine *core,
+    const x86_debug_request *request, x86_debug_response *result)
+{
+    lib_u8 sample[X86_DEBUG_BYTES];
+    if (!request->windows || request->windows > X86_DEBUG_SEARCH_WINDOWS ||
+        request->windows - 1u > LIB_UINT32_MAX - request->address - (request->bytes - 1u))
+        return LIB_STATUS_INVALID_ARGUMENT;
+
+    for (lib_u32 i = 0; i < request->windows; ++i) {
+        lib_status status = x86_core_machine_debug_read_linear(core,
+            request->address + i, sample, request->bytes);
+        if (status != LIB_STATUS_OK) return status;
+        if (!lib_memory_compare(sample, request->data, request->bytes))
+            result->value |= 1u << i;
+    }
+    return LIB_STATUS_OK;
+}
+
+/* Preserve byte ordering and the successful prefix on a bus fault. */
+static lib_status debug_transfer_linear(x86_core_machine *core,
+    const x86_debug_request *request, x86_debug_response *result)
+{
+    const lib_bool move = request->operation == X86_DEBUG_MOVE_LINEAR;
+    const lib_bool compare = request->operation == X86_DEBUG_COMPARE_LINEAR;
+    const lib_bool reverse = move && request->second_address > request->address;
+    const lib_u32 last = request->bytes - 1u;
+    if (request->bytes > X86_DEBUG_TRANSFER_BYTES ||
+        ((compare || move) && last > LIB_UINT32_MAX - request->second_address))
+        return LIB_STATUS_INVALID_ARGUMENT;
+
+    for (lib_u32 i = 0; i < request->bytes; ++i) {
+        const lib_u32 offset = reverse ? last - i : i;
+        lib_u8 *byte = &result->data[compare ? 2u * i : i];
+        lib_status status;
+        if (request->operation == X86_DEBUG_FILL_LINEAR) {
+            *byte = request->data[i];
+            status = x86_core_machine_debug_write_linear(core, request->address + i, byte, 1u);
+        } else {
+            status = x86_core_machine_debug_read_linear(core, request->address + offset, byte, 1u);
+            if (status != LIB_STATUS_OK) return status;
+            if (move)
+                status = x86_core_machine_debug_write_linear(core, request->second_address + offset, byte, 1u);
+            else if (compare)
+                status = x86_core_machine_debug_read_linear(core, request->second_address + i, byte + 1, 1u);
+        }
+        if (status != LIB_STATUS_OK) return status;
+    }
+    result->bytes = request->bytes;
+    return LIB_STATUS_OK;
+}
+
 static lib_status x86_nxvm_machine_debug_execute_request(x86_nxvm_machine *machine,
     const x86_debug_request *request, x86_debug_response *out_result)
 {
@@ -110,6 +162,21 @@ static lib_status x86_nxvm_machine_debug_execute_request(x86_nxvm_machine *machi
     if (machine == LIB_NULL || request == LIB_NULL || out_result == LIB_NULL ||
         request->bytes > X86_DEBUG_BYTES) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(out_result, 0, sizeof(*out_result));
+    switch (request->operation) {
+    case X86_DEBUG_SEARCH_LINEAR:
+    case X86_DEBUG_DUMP_LINEAR:
+    case X86_DEBUG_COMPARE_LINEAR:
+    case X86_DEBUG_MOVE_LINEAR:
+    case X86_DEBUG_FILL_LINEAR:
+        if (!request->bytes || request->bytes - 1u > LIB_UINT32_MAX - request->address)
+            return LIB_STATUS_INVALID_ARGUMENT;
+        status = request->operation == X86_DEBUG_SEARCH_LINEAR ?
+            debug_search_linear(machine->x86_core_machine, request, out_result) :
+            debug_transfer_linear(machine->x86_core_machine, request, out_result);
+        return x86_nxvm_machine_debug_status_from_type(status);
+    default:
+        break;
+    }
     if (request->operation == X86_DEBUG_READ_REGISTER || request->operation == X86_DEBUG_WRITE_REGISTER) {
         if (request->register_id >= X86_CORE_CPU_DEBUG_REGISTER_COUNT) return LIB_STATUS_INVALID_ARGUMENT;
         register_id = (x86_core_cpu_debug_register)request->register_id;

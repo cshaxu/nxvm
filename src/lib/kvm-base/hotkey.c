@@ -12,7 +12,6 @@ static const kvm_hotkey_registration *kvm_hotkey_registry_match(
     const kvm_hotkey_registry *registry, base_key key, lib_u8 modifiers)
 {
     lib_u32 index;
-    if (registry == LIB_NULL) return LIB_NULL;
     for (index = 0u; index < registry->count; ++index) {
         const kvm_hotkey_registration *entry = &registry->entries[index];
         if (entry->key == key && entry->modifiers == modifiers) return entry;
@@ -24,7 +23,6 @@ static lib_bool kvm_hotkey_registry_has_modifier(const kvm_hotkey_registry *regi
     lib_u8 modifier)
 {
     lib_u32 index;
-    if (registry == LIB_NULL || modifier == 0u) return LIB_FALSE;
     for (index = 0u; index < registry->count; ++index) {
         if ((registry->entries[index].modifiers & modifier) != 0u)
             return LIB_TRUE;

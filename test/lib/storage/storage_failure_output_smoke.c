@@ -10,6 +10,11 @@ int main(void)
 
     lib_test_assert(lib_storage_file_read_owned(LIB_NULL, 1u, &bytes, &byte_count) ==
         LIB_STATUS_INVALID_ARGUMENT && bytes == LIB_NULL);
+    bytes = (void *)1;
+    lib_test_assert(lib_storage_file_read_owned("unused", 1u, &bytes, LIB_NULL) ==
+        LIB_STATUS_INVALID_ARGUMENT && bytes == LIB_NULL);
+    lib_test_assert(lib_storage_file_read_owned("unused", 1u, LIB_NULL, &byte_count) ==
+        LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_writer_open(LIB_NULL,
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_INVALID_ARGUMENT &&
         writer == LIB_NULL);

@@ -28,7 +28,7 @@ static lib_bool x86_ibmpc_product_command_submit_extension(void *opaque,
 {
     x86_ibmpc_product_command_context *command = opaque;
 
-    return command != LIB_NULL && command->extensions.submit != LIB_NULL &&
+    return command->extensions.submit != LIB_NULL &&
         command->extensions.submit(command->extensions.context, command->machine,
             state, name, arguments, out);
 }
@@ -40,7 +40,6 @@ static lib_bool x86_ibmpc_product_command_submit_fixed(void *opaque,
 {
     x86_ibmpc_product_command_context *command = opaque;
 
-    if (command == LIB_NULL || out == LIB_NULL) return LIB_FALSE;
     if (fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE ||
         fixed_command == EMULATOR_PRODUCT_MONITOR_COMMAND_LOAD)
         return command->extensions.submit_snapshot != LIB_NULL &&

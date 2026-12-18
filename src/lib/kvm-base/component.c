@@ -27,7 +27,7 @@ static lib_status kvm_component_allocate_source_identity(lib_atomic_u64 *next,
 static void kvm_component_report_failure(kvm_component *component, lib_status status)
 {
     lib_i32 expected = LIB_STATUS_OK;
-    if (component != LIB_NULL && component->failure_sink != LIB_NULL &&
+    if (component->failure_sink != LIB_NULL &&
         status != LIB_STATUS_OK &&
         lib_atomic_i32_compare_exchange_strong_explicit(&component->failure,
             &expected, status, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE))
@@ -142,8 +142,7 @@ lib_status kvm_component_publish_frame(kvm_component *component, kvm_frame_excha
 lib_status kvm_component_request_stop(kvm_component *component)
 {
     kvm_component_control control = { .kind = KVM_COMPONENT_CONTROL_STOP };
-    return component == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        kvm_component_enqueue_control(component, &control);
+    return kvm_component_enqueue_control(component, &control);
 }
 
 lib_status kvm_component_destroy(kvm_component *component)

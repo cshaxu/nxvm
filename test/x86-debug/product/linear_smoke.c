@@ -4,10 +4,14 @@
 static lib_u8 memory[0x110000];
 static lib_u32 memory_base;
 static lib_u16 code_segment, data_segment;
-static lib_u32 reads, writes;
-static lib_bool short_response;
+static lib_u32 reads, writes, transfers;
+static lib_bool short_response, resume_after_batch;
 static lib_status acquire(emulator_machine *m, emulator_machine_debug_lease *lease)
-{ (void)m; *lease = (emulator_machine_debug_lease){0}; return LIB_STATUS_OK; }
+{
+    (void)m;
+    *lease = (emulator_machine_debug_lease){0};
+    return resume_after_batch && transfers ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
+}
 static void cancel(emulator_machine *m) { (void)m; }
 static lib_status execute_x86(emulator_machine *m, const emulator_machine_debug_lease *lease,
     const x86_debug_request *request, x86_debug_response *result)
@@ -19,6 +23,43 @@ static lib_status execute_x86(emulator_machine *m, const emulator_machine_debug_
         if (request->register_id == X86_DEBUG_DS) result->value = data_segment;
     } else if (request->operation == X86_DEBUG_GET_CODE_DEFAULT_SIZE) {
         result->value = 1u;
+    } else if (request->operation == X86_DEBUG_SEARCH_LINEAR) {
+        lib_u32 start = request->address - memory_base;
+        lib_test_assert(request->windows && request->windows <= X86_DEBUG_SEARCH_WINDOWS);
+        for (lib_u32 i = 0; i < request->windows; ++i) {
+            ++reads;
+            if (start + i + request->bytes > sizeof(memory)) return LIB_STATUS_INVALID_ARGUMENT;
+            if (!lib_memory_compare(memory + start + i, request->data, request->bytes))
+                result->value |= 1u << i;
+        }
+    } else if (request->operation >= X86_DEBUG_DUMP_LINEAR &&
+            request->operation <= X86_DEBUG_FILL_LINEAR) {
+        lib_u32 a = request->address - memory_base;
+        lib_u32 b = request->second_address - memory_base;
+        lib_u32 n = request->bytes;
+        ++transfers;
+        lib_test_assert(n && n <= X86_DEBUG_TRANSFER_BYTES && a <= sizeof(memory) - n);
+        if (request->operation == X86_DEBUG_DUMP_LINEAR) {
+            lib_memory_copy(result->data, memory + a, n);
+            reads += n;
+        } else if (request->operation == X86_DEBUG_FILL_LINEAR) {
+            lib_memory_copy(memory + a, request->data, n);
+            writes += n;
+        } else {
+            lib_test_assert(b <= sizeof(memory) - n);
+            if (request->operation == X86_DEBUG_MOVE_LINEAR) {
+                lib_memory_move(memory + b, memory + a, n);
+                reads += n;
+                writes += n;
+            } else {
+                for (lib_u32 i = 0; i < n; ++i) {
+                    result->data[2u*i] = memory[a+i];
+                    result->data[2u*i+1u] = memory[b+i];
+                }
+                reads += 2u*n;
+            }
+        }
+        result->bytes = request->bytes;
     } else if (request->operation == X86_DEBUG_READ_LINEAR ||
                request->operation == X86_DEBUG_WRITE_LINEAR ||
                request->operation == X86_DEBUG_READ_REAL ||
@@ -61,7 +102,7 @@ static x86_debug *debug;
 static x86_debug_result result;
 static const char *submit(const char *line)
 {
-    reads = writes = 0u;
+    reads = writes = transfers = 0u;
     lib_test_assert(x86_debug_submit_line(debug, line, &result) == LIB_STATUS_OK);
     return result.text;
 }
@@ -90,9 +131,34 @@ int main(void)
     lib_memory_copy(memory, "ABCDE", 5);
     submit("xm 1 0 4");
     lib_test_assert(lib_memory_compare(memory, "BCDEE", 5) == 0 && reads == 4 && writes == 4);
+    short_response = LIB_TRUE;
+    lib_test_assert(lib_text_compare(submit("xd 0 20"), "Debug machine access failed.") == 0);
+    lib_test_assert(transfers == 1 && reads == 16 && lib_text_compare(result.prompt, "-") == 0);
+    short_response = LIB_FALSE;
     submit("xm 0 0 4"); lib_test_assert(reads == 0 && writes == 0);
     submit("xm 0 10 0"); lib_test_assert(reads == 0 && writes == 0);
     submit("xm 0 10 4"); lib_test_assert(lib_memory_compare(memory, memory + 0x10, 4) == 0);
+
+    resume_after_batch = LIB_TRUE;
+    lib_test_assert(lib_text_find_substring(submit("xf 100 23 41"), "must be paused"));
+    lib_test_assert(transfers == 1 && writes == 16 && memory[0x10f] == 'A' && !memory[0x110]);
+    resume_after_batch = LIB_FALSE;
+    submit("xf 0 23 41 42 43");
+    lib_test_assert(transfers == 3 && writes == 35);
+    for (lib_u32 i = 0; i < 35; ++i) lib_test_assert(memory[i] == "ABC"[i % 3u]);
+    submit("xm 0 1 23");
+    lib_test_assert(transfers == 3 && reads == 35 && writes == 35);
+    for (lib_u32 i = 0; i < 35; ++i) lib_test_assert(memory[i+1] == "ABC"[i % 3u]);
+    submit("xm 1 0 23");
+    lib_test_assert(transfers == 3 && reads == 35 && writes == 35);
+    for (lib_u32 i = 0; i < 35; ++i) lib_test_assert(memory[i] == "ABC"[i % 3u]);
+    lib_memory_copy(memory + 0x40, memory, 35);
+    memory[0x50] = 'X';
+    lib_test_assert(lib_text_compare(submit("xc 0 40 23"), "L00000010  42  58  L00000050") == 0);
+    lib_test_assert(transfers == 3 && reads == 70);
+    submit("xd f 12");
+    lib_test_assert(transfers == 3 && reads == 18 && debug->dump_linear == 0x30);
+    lib_test_assert(lib_text_find_substring(result.text, "L00000020  43 "));
 
     lib_memory_set(memory, 0x90, sizeof(memory)); /* One-byte NOPs. */
     submit("xu 0 100"); lib_test_assert(reads == 256 && debug->unassemble_linear == 256);
@@ -122,6 +188,9 @@ int main(void)
         lib_test_assert(lib_text_find_substring(submit(invalid[i]), "^ Error") != LIB_NULL);
         lib_test_assert(reads == 0 && writes == 0);
     }
+    lib_memory_set(memory + sizeof(memory) - 2u, 0x41, 2u);
+    lib_test_assert(lib_text_compare(submit("xs 11fffe 5 41 41"),
+        "Debug machine access failed.") == 0 && reads == 2);
     memory_base = 0xfffff000u;
     lib_memory_set(memory, 0x90, sizeof(memory));
     submit("xu ffffffff 100");
@@ -150,6 +219,8 @@ int main(void)
         lib_test_assert(lib_text_find_substring(submit(partial[i]), "^ Error") != LIB_NULL);
         lib_test_assert(writes == 0 && memory[0] == 0 && memory[1] == 0);
     }
+    lib_test_assert(lib_text_compare(submit("  , "), "") == 0);
+    lib_test_assert(reads == 0 && writes == 0);
     const char *bad_ranges[] = { "m 20 10 30", "c 20 10 30", "s 20 10 41",
         "f 20 10 41", "d 20 10", "u 20 10", "f ffff l2 41",
         "d 1 l0", "u 0 l", "e :10 41", "e 1: 41", "e 1:2:3 41",

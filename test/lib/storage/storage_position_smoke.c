@@ -36,7 +36,5 @@ int main(void)
         lib_test_assert(count == (fail_at ? -99 : length));
         if (!fail_at) lib_test_assert(position == 23);
     }
-    lib_test_assert(lib_storage_file_byte_count(LIB_NULL, &count) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(lib_storage_file_byte_count(&file, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     return 0;
 }

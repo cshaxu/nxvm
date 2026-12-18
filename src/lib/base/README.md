@@ -38,3 +38,7 @@ physical identity or failure, allowing the consumer's existing TEXT fallback.
 Decoder reset discards an unfinished prefix; repeated characters are expanded
 by the consumer only after complete scalar decoding. Linux terminal keys may
 have no physical identity; no missing presenter is implemented by this decoder.
+
+`sha256_interface.h` accepts chunks of bytes. Finish consumes the stream
+and can discard a partial digest. Windows uses CNG via bcrypt. Linux
+uses a portable C implementation with no extra package dependency.

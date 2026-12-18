@@ -2,6 +2,7 @@
 #define LIB_STORAGE_MEDIUM_INTERFACE_H
 
 #include "lib/types/types_interface.h"
+#include "lib/base/sha256_interface.h"
 
 /* File paths use NUL-terminated UTF-8, including on POSIX (non-UTF-8 names are
  * unsupported). Malformed UTF-8 is INVALID_ARGUMENT. Medium bytes are binary. */
@@ -26,6 +27,14 @@ lib_status lib_storage_medium_create_zero_overlay(lib_size byte_count,
 /* Destroy one exclusive lease and clear its owner pointer. */
 /* Consumes *medium (sets NULL), even when final file close reports failure. */
 lib_status lib_storage_medium_destroy(lib_storage_medium **medium);
+
+/* Hash the backing bytes, excluding overlay changes. An optional visitor
+ * receives only differing 4 KiB pages in order, clipped to the medium end.
+ * Bytes are borrowed for the call. Do not mutate the medium from visit. */
+typedef lib_status (*lib_storage_changed_page)(void *context, lib_size offset,
+    const lib_u8 *bytes, lib_size count);
+lib_status lib_storage_medium_base_sha256(const lib_storage_medium *medium,
+    lib_u8 digest[BASE_SHA256_BYTES], lib_storage_changed_page visit, void *context);
 
 lib_size lib_storage_medium_byte_count(const lib_storage_medium *medium);
 lib_status lib_storage_medium_read_at(const lib_storage_medium *medium,

@@ -6,7 +6,6 @@
 lib_status lib_storage_file_close(lib_storage_file *file)
 {
     lib_i32 result;
-    if (file == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (file->stream == LIB_NULL) return LIB_STATUS_OK;
     result = lib_c_fclose(file->stream);
     file->stream = LIB_NULL;
@@ -21,8 +20,7 @@ lib_status lib_storage_file_read_exact(const lib_storage_file *file, void *bytes
 {
     lib_size transferred;
 
-    if (file == LIB_NULL || (bytes == LIB_NULL && byte_count != 0u))
-        return LIB_STATUS_INVALID_ARGUMENT;
+    if (bytes == LIB_NULL && byte_count != 0u) return LIB_STATUS_INVALID_ARGUMENT;
     transferred = lib_c_fread(bytes, 1u, byte_count, file->stream);
     return transferred == byte_count && !lib_c_ferror(file->stream) ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
@@ -47,19 +45,17 @@ lib_status lib_storage_file_write_exact(lib_storage_file *file,
 }
 
 lib_status lib_storage_file_flush(lib_storage_file *file)
-{ return file == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-    lib_c_fflush(file->stream) == 0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
+{ return lib_c_fflush(file->stream) == 0 ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR; }
 
 lib_status lib_storage_file_seek_absolute(const lib_storage_file *file,
     lib_i64 offset)
-{ return file == LIB_NULL || offset < 0 ? LIB_STATUS_INVALID_ARGUMENT :
+{ return offset < 0 ? LIB_STATUS_INVALID_ARGUMENT :
     storage_file_platform_seek(file, offset, LIB_SEEK_SET); }
 
 lib_status lib_storage_file_byte_count(lib_storage_file *file,
     lib_i64 *out_byte_count)
 {
     lib_i64 offset, length;
-    if (file == LIB_NULL || out_byte_count == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     offset = storage_file_platform_tell(file);
     if (offset < 0 || storage_file_platform_seek(file, 0, LIB_SEEK_END) != LIB_STATUS_OK)
         return LIB_STATUS_IO_ERROR;

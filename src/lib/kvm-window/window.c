@@ -51,7 +51,7 @@ lib_status kvm_window_create(kvm_window **out_window,
 
 lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *frames)
 {
-    if (window == LIB_NULL || frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return kvm_component_publish_frame(&window->base, frames);
 }
 

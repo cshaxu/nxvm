@@ -122,17 +122,20 @@ static inline lib_status kvm_window_frame_validate(const kvm_window_frame *frame
     lib_status status;
     if (frame == LIB_NULL || (frame->text == LIB_NULL) == (frame->graphics == LIB_NULL)) return LIB_STATUS_INVALID_ARGUMENT;
     if (frame->graphics != LIB_NULL) {
+        const kvm_window_graphics_frame *image = frame->graphics;
         lib_size bytes;
-        if (frame->graphics->pixels == LIB_NULL ||
-            kvm_frame_extent(frame->graphics->width, frame->graphics->height,
-                frame->graphics->stride, sizeof(lib_u32), &bytes) != LIB_STATUS_OK ||
-            frame->graphics->capacity < bytes / sizeof(lib_u32))
+        lib_u32 bits = 0;
+        if (image->pixels == LIB_NULL ||
+            kvm_frame_extent(image->width, image->height, image->stride,
+                sizeof(lib_u32), &bytes) != LIB_STATUS_OK ||
+            image->capacity < bytes / sizeof(lib_u32))
             return LIB_STATUS_INVALID_ARGUMENT;
-        for (lib_u32 row = 0u; row < frame->graphics->height; ++row)
-            for (lib_u32 column = 0u; column < frame->graphics->width; ++column)
-                if (frame->graphics->pixels[(lib_size)row * frame->graphics->stride + column] & 0xff000000u)
-                    return LIB_STATUS_INVALID_ARGUMENT;
-        return LIB_STATUS_OK;
+        for (lib_u32 row = 0; row < image->height; ++row) {
+            const lib_u32 *pixels = image->pixels + (lib_size)row * image->stride;
+            for (lib_u32 column = 0; column < image->width; ++column)
+                bits |= pixels[column];
+        }
+        return (bits & 0xff000000u) ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK;
     }
     status = kvm_text_frame_validate(&frame->text->base);
     if (status != LIB_STATUS_OK) return status;

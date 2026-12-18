@@ -44,10 +44,10 @@ lib_status emulator_ui_produce_console_status(void *context, kvm_console_text_fr
 { (void)context; (void)frame; return LIB_STATUS_OK; }
 
 void emulator_machine_set_console_status_source(emulator_machine *machine,
-    lib_status (*produce)(void *, kvm_console_text_frame *), void *context)
+    lib_status (*produce)(void *, kvm_console_text_frame *), void *context, lib_bool fixed)
 {
     lib_test_assert(machine == &fixture.emulator_machine);
-    lib_test_assert(produce == emulator_ui_produce_console_status && context == &fixture.ui);
+    lib_test_assert(fixed && produce == emulator_ui_produce_console_status && context == &fixture.ui);
 }
 static char opening[256];
 

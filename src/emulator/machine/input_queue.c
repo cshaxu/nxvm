@@ -2,14 +2,12 @@
 
 lib_status emulator_machine_input_queue_initialize(emulator_machine_input_queue *queue)
 {
-    if (queue == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *queue = (emulator_machine_input_queue) { 0 };
     return base_sync_mutex_create(&queue->lock);
 }
 
 void emulator_machine_input_queue_dispose(emulator_machine_input_queue *queue)
 {
-    if (queue == LIB_NULL) return;
     base_sync_mutex_destroy(queue->lock);
     queue->lock = LIB_NULL;
 }
@@ -26,7 +24,6 @@ lib_status emulator_machine_input_queue_push(emulator_machine_input_queue *queue
 {
     lib_size next;
     lib_status status;
-    if (queue == LIB_NULL || event == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     base_sync_mutex_lock(queue->lock);
     next = (queue->head + 1u) % EMULATOR_MACHINE_INPUT_QUEUE_CAPACITY;
     if (!queue->accepting)
@@ -46,7 +43,6 @@ lib_bool emulator_machine_input_queue_pop(emulator_machine_input_queue *queue,
     kvm_input_event *event)
 {
     lib_bool pending;
-    if (queue == LIB_NULL || event == LIB_NULL) return LIB_FALSE;
     base_sync_mutex_lock(queue->lock);
     pending = queue->tail != queue->head;
     if (pending) {
@@ -60,7 +56,6 @@ lib_bool emulator_machine_input_queue_pop(emulator_machine_input_queue *queue,
 lib_bool emulator_machine_input_queue_pending(emulator_machine_input_queue *queue)
 {
     lib_bool pending;
-    if (queue == LIB_NULL) return LIB_FALSE;
     base_sync_mutex_lock(queue->lock);
     pending = queue->tail != queue->head;
     base_sync_mutex_unlock(queue->lock);
@@ -69,7 +64,6 @@ lib_bool emulator_machine_input_queue_pending(emulator_machine_input_queue *queu
 
 void emulator_machine_input_queue_clear(emulator_machine_input_queue *queue)
 {
-    if (queue == LIB_NULL) return;
     base_sync_mutex_lock(queue->lock);
     queue->head = 0u;
     queue->tail = 0u;

@@ -3,7 +3,7 @@
 static lib_bool kvm_console_emit_normalized(void *context, const kvm_input_event *event)
 {
     kvm_console *console = context;
-    return console == LIB_NULL ? LIB_FALSE : kvm_component_emit(&console->base, event);
+    return kvm_component_emit(&console->base, event);
 }
 
 void kvm_console_receive_event(void *context,
@@ -55,20 +55,14 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     const kvm_console_text_frame *frame, const kvm_console_text_frame *previous)
 {
     lib_console_text_frame text_frame = { 0 };
-    const kvm_text_frame *text;
+    const kvm_text_frame *text = &frame->base;
     kvm_text_cursor_span spans[2];
     lib_u32 height;
     lib_size count;
     lib_u16 *characters;
     lib_u8 *foreground, *background, *underline;
-    lib_status status;
 
-    if (console == LIB_NULL || frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = kvm_console_text_frame_validate(frame);
-    if (status != LIB_STATUS_OK) return status;
-    text = &frame->base;
     count = (lib_size)text->text_columns * text->text_rows;
-    if (count > LIB_SIZE_MAX / (sizeof(lib_u16) + 3u)) return LIB_STATUS_INVALID_ARGUMENT;
     if (count != console->mapped_count) {
         void *mapped = lib_allocate(count * (sizeof(lib_u16) + 3u));
         if (mapped == LIB_NULL) return LIB_STATUS_NO_MEMORY;

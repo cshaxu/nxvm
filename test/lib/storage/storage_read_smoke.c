@@ -1,0 +1,75 @@
+#include "lib/types/test_interface.h"
+#include "lib/storage/file.h"
+
+static lib_size reads;
+static lib_status counted_read(const lib_storage_file *file, void *bytes, lib_size size)
+{
+    ++reads;
+    return lib_storage_file_read_exact(file, bytes, size);
+}
+
+#define lib_storage_file_read_exact counted_read
+#include "lib/storage/medium.c"
+
+static lib_status changed(void *context, lib_size offset, const lib_u8 *bytes, lib_size count)
+{
+    lib_size *pages = context;
+    lib_test_assert(offset == (2 + *pages) * 4096 && count == 4096);
+    lib_test_assert(bytes[*pages ? 0 : 4095] == 0xac);
+    ++*pages;
+    return LIB_STATUS_OK;
+}
+
+int main(void)
+{
+    enum { page = LIB_STORAGE_MEDIUM_PAGE_BYTES, length = 16 * page + 7 };
+    static lib_u8 expected[length], actual[length];
+    lib_storage_medium *medium;
+    for (lib_size i = 0; i < length; ++i) expected[i] = (lib_u8)(i / page + i);
+    lib_test_assert(lib_storage_medium_create_zero_overlay(length, &medium) == LIB_STATUS_OK);
+    medium->file.stream = lib_c_tmpfile();
+    lib_test_assert(medium->file.stream != LIB_NULL);
+    lib_test_assert(lib_c_fwrite(expected, 1, length, medium->file.stream) == length);
+
+    lib_test_assert(lib_storage_medium_read_at(medium, 0, actual, 16 * page) == LIB_STATUS_OK);
+    lib_test_assert(reads == 1 && !lib_memory_compare(actual, expected, 16 * page));
+
+    lib_memory_set(expected + 3 * page - 5, 0xac, 10);
+    lib_test_assert(lib_storage_medium_write_at(medium, 3 * page - 5,
+        expected + 3 * page - 5, 10) == LIB_STATUS_OK);
+    reads = 0;
+    lib_memory_set(actual, 0, length);
+    lib_test_assert(lib_storage_medium_read_at(medium, 11, actual + 11, length - 11) == LIB_STATUS_OK);
+    lib_test_assert(reads == 2 && !lib_memory_compare(actual + 11, expected + 11, length - 11));
+    lib_test_assert(actual[10] == 0);
+    lib_u8 digest[BASE_SHA256_BYTES], reference[BASE_SHA256_BYTES];
+    base_sha256 *hash;
+    reads = 0;
+    lib_size pages = 0;
+    lib_test_assert(lib_storage_medium_base_sha256(medium, digest, changed, &pages) == LIB_STATUS_OK);
+    lib_test_assert(reads == 2 && pages == 2);
+    for (lib_size i = 0; i < length; ++i) expected[i] = (lib_u8)(i / page + i);
+    lib_test_assert(base_sha256_create(&hash) == LIB_STATUS_OK);
+    lib_test_assert(base_sha256_update(hash, expected, length) == LIB_STATUS_OK);
+    lib_test_assert(base_sha256_finish(hash, reference) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(digest, reference, sizeof(digest)));
+    /* Partial edges keep their old bytes. Complete pages and the short
+       last page have no dependency on the old contents. */
+    reads = 0;
+    lib_test_assert(lib_storage_medium_write_at(medium, 6 * page - 1,
+        expected, page + 2) == LIB_STATUS_OK);
+    lib_test_assert(reads == 2);
+    lib_test_assert(lib_storage_medium_fill_at(medium, 9 * page - 1,
+        page + 2, 0x31) == LIB_STATUS_OK);
+    lib_test_assert(reads == 4);
+    lib_test_assert(lib_storage_medium_fill_at(medium, 16 * page, 7, 0x31) == LIB_STATUS_OK);
+    lib_test_assert(reads == 4);
+    lib_memory_copy(expected + 6 * page - 1, expected, page + 2);
+    lib_memory_set(expected + 9 * page - 1, 0x31, page + 2);
+    lib_memory_set(expected + 16 * page, 0x31, 7);
+    lib_memory_set(expected + 3 * page - 5, 0xac, 10);
+    lib_test_assert(lib_storage_medium_read_at(medium, 0, actual, length) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(actual, expected, length));
+    lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
+    return 0;
+}

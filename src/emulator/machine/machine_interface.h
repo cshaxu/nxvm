@@ -140,9 +140,11 @@ kvm_frame_exchange *emulator_machine_frame_exchange(emulator_machine *machine);
 kvm_frame_exchange *emulator_machine_console_exchange(emulator_machine *machine);
 /* Install before starting the executor. The optional graphics-mode Console
  * producer fills the same four-slot stream as the driver's text output.
- * Context must remain alive until Machine shutdown; callback performs no UI I/O. */
+ * A fixed notice is produced once per uninterrupted graphics run. Dynamic
+ * sources produce every graphics frame. Context lives until Machine shutdown.
+ * The callback performs no UI I/O. */
 void emulator_machine_set_console_status_source(emulator_machine *machine,
-    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context);
+    lib_status (*produce)(void *context, kvm_console_text_frame *frame), void *context, lib_bool fixed);
 /* Observe metadata only; both leaf exchanges retain their own payloads. */
 lib_bool emulator_machine_read_presentation(emulator_machine *machine,
     lib_u32 run_generation, lib_u32 *sequence, lib_bool *graphics);

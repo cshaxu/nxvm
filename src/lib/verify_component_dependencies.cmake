@@ -141,7 +141,7 @@ if(EXISTS "${LIBRARY_ROOT}/CMakeLists.txt")
                    (dependency STREQUAL "gdi32" AND owner STREQUAL "kvm-window") OR
                    (dependency STREQUAL "ole32" AND owner STREQUAL "audio-pcm") OR
                    (dependency STREQUAL "winmm" AND owner STREQUAL "audio-midi") OR
-                   (dependency STREQUAL "threads::threads" AND owner STREQUAL "base"))
+                   (dependency MATCHES "^(threads::threads|bcrypt)$" AND owner STREQUAL "base"))
                 continue()
             else()
                 message(FATAL_ERROR "Unadmitted link: ${owner} -> ${dependency}")

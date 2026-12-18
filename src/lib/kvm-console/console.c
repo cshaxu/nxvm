@@ -3,12 +3,8 @@
 static void kvm_console_component_dispose(kvm_component *base)
 {
     kvm_console *console = (kvm_console *)base;
-    if (console == LIB_NULL) return;
     kvm_component_mailboxes_destroy(&console->base.mailboxes);
-    if (console->logical_console != LIB_NULL) {
-        /* The worker (or failed start) already detached and drained its sink. */
-        lib_console_release(console->logical_console);
-    }
+    lib_console_release(console->logical_console);
     lib_release(console->mapped_cells);
     lib_release(console);
 }
@@ -47,7 +43,7 @@ lib_status kvm_console_create(kvm_console **out_console,
 
 lib_status kvm_console_publish_frame(kvm_console *console, kvm_frame_exchange *frames)
 {
-    if (console == LIB_NULL || frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (console == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return kvm_component_publish_frame(&console->base, frames);
 }
 

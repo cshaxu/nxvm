@@ -222,6 +222,21 @@ static lib_status audio_test_task_destroy(base_sync_task *task)
 #undef base_sync_wait_any
 #undef base_sync_task_create
 
+static void check_ring_wrap(void)
+{
+    const lib_i16 input[] = {1, 2, 3, 4, 5, 6};
+    lib_i16 ring[AUDIO_PCM_STREAM_QUEUE_CAPACITY * 2u] = {0};
+    for (lib_u32 channels = 1u; channels <= 2u; ++channels) {
+        lib_i16 output[7] = {0};
+        lib_u32 last = AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u;
+        audio_pcm_stream_copy(ring, last, input, 0u, 3u, channels);
+        lib_test_assert(ring[last * channels] == 1 && ring[0] == input[channels]);
+        audio_pcm_stream_copy(output, 0u, ring, last, 3u, channels);
+        lib_test_assert(!lib_memory_compare(output, input, 3u * channels * sizeof(*input)));
+        lib_test_assert(output[3u * channels] == 0);
+    }
+}
+
 static void control_completion_failure(void)
 {
     const lib_audio_pcm_stream_options options = {48000u, 2u};
@@ -292,6 +307,7 @@ int main(int argc, char **argv)
     lib_u32 accepted = 99u, queued = 99u, writable = 99u;
     unsigned before_destroy_enqueue_calls;
     (void)argv;
+    check_ring_wrap();
     if (argc > 1) {
         lifetime_fault = 1u;
         attach_status = LIB_STATUS_IO_ERROR;
@@ -328,6 +344,10 @@ int main(int argc, char **argv)
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 513u, &accepted) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET,
         &tail_delivered) == LIB_STATUS_OK);
+    base_sync_mutex_lock(stream->lock);
+    lib_test_assert(stream->count == 0u);
+    stream->head = AUDIO_PCM_STREAM_QUEUE_CAPACITY - 1u;
+    base_sync_mutex_unlock(stream->lock);
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 3u, &accepted) == LIB_STATUS_OK);
     lib_test_assert(accepted == 3u);
     /* No flush or second enqueue is allowed to cause this delivery. */
@@ -518,11 +538,13 @@ int main(int argc, char **argv)
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
     {
         const lib_u16 gains[2] = { 0u, 65535u };
+        lib_test_assert(lib_audio_pcm_stream_clear(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, LIB_NULL, 2u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 1u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_OK);
         lib_test_assert(observed_gain_channels == 2u && observed_gains[0] == 0u && observed_gains[1] == 65535u);
         lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_FALSE) == LIB_STATUS_OK);
+        lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_OK);
         gain_status = LIB_STATUS_IO_ERROR;
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_IO_ERROR);

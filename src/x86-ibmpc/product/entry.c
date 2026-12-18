@@ -24,8 +24,6 @@ static lib_status x86_ibmpc_product_configure_control(void *opaque,
     x86_ibmpc_product_run_context *context = opaque;
     lib_status status;
 
-    if (context == LIB_NULL || machine == LIB_NULL || out_options == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (context->definition->configure_extensions != LIB_NULL) {
         status = context->definition->configure_extensions(&context->machine,
             &context->extensions);
@@ -44,7 +42,6 @@ static lib_status x86_ibmpc_product_configure_ui(void *opaque,
     emulator_ui_options *out_options)
 {
     x86_ibmpc_product_run_context *context = opaque;
-    if (context == LIB_NULL || out_options == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (emulator_product_monitor_format_window_titles(context->definition->name,
             context->running_title, sizeof(context->running_title),
             context->paused_title, sizeof(context->paused_title)) != LIB_STATUS_OK ||

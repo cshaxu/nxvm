@@ -352,6 +352,13 @@ static void overlay_index(const char *path)
     reject_read = LIB_FALSE;
     lib_test_assert(lib_storage_medium_write_at(medium, 0u, source, 1u) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK && live_allocations == 0u);
+
+    lib_test_assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_OVERLAY, &medium) == LIB_STATUS_OK);
+    reject_read = LIB_TRUE;
+    lib_test_assert(medium->byte_count <= sizeof(source));
+    lib_test_assert(lib_storage_medium_write_at(medium, 0u, source, medium->byte_count) == LIB_STATUS_OK);
+    reject_read = LIB_FALSE;
+    lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK && live_allocations == 0u);
 }
 
 int main(void)
