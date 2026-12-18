@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T11 S3 P1 after d3333cab7. P2 expands scope under standing non-frozen Shared authorization. |
+| Identifier Mode | runos M1 T11 S3 accepted at P8. S4 pending. |
 | Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Prove a writable high-GPA display overlay, relocation, revocation and fallback. |
 | Non-goals | No external drivers, DMA, accelerated commands or takeover claim. |

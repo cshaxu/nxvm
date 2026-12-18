@@ -94,3 +94,38 @@ and manifests, all target receiver commits by owner and RunOS probe.
 Windows delivery selects all for mixed changes at d3333cab7 including
 MyNES via repository policy, not a claim of direct x86 execution.
 Shared frozen pin unchanged. No Linux.
+
+### S3 accepted
+
+Delivery baseline d3333cab7. P3 Shared 3700b77d8, P4 NXVM 9ce99b4d4,
+P5 MyNES d6dd347a4, P6 MyRaidenII 26d7f83e6, P7 RunOS 1dd19b1e4.
+The common move primitive now supports page-aligned CPU RAM overlays
+and removes disabled entries from the raw lookup floor. Public signatures
+unchanged. RunOS uses the notifying move only. Raw ROM still fixed.
+x86-core-base standalone movement covers the old and new backing and
+revocation. WHP runos.bar observed zero pixel exits, at least three
+control exits and two 4 MiB unmaps through move and disable.
+
+Initial PGO mismatch run-f22eb878-4717-4062-9018-06450ae525bb.
+Re-trained x64 and x86 with train_core_pgo.cmake, restored Release
+profile use, retained old directories. Build run-6c95e041-6d0d-46ef-a30e-7ce6622d0f13
+succeeded. Run run-2cd75931-8ee9-4e03-bd31-a254c5dc2938 stopped at
+component headers because the T10 generated bar_code.h was unknown.
+Replaced with tracked declaration and generated data translation unit.
+No checker exclusions. Full rerun run-62bec366-d1b7-449c-9daf-d435de229c5e
+2686.909 s passed 32 checks, 2514 unit and 186 integration occurrences,
+including standalone, both links, all profiles and 20 RunOS integrations.
+Verified 19 formal receivers and WHP preview by owner with remote readback.
+Frozen diff empty. 0.1.0016 SHA-256
+d245f756530ffafc440d448876b3db795e34b45a2805ca8926903a488f9e1f48.
+Overlay SP2 preparation 44.312 wall and 39.235 CPU seconds.
+
+Local build/t11s3 compare.cjs and confirm.cjs. Same guest RGB and
+CF9 cycle, 60 s process bound, 30 s paint. S2 had a timeout on pair
+2A and on confirmation warmup at the DOS prompt snapshot, cause
+unproven. S3 passed all eight launches. Confirmation five alternating
+measured pairs after attempted warmup, S2 vs S3 wall median [range]
+2719 [2594–2875] vs 2703 [2563–2735] ms and process CPU 1203.125
+[828.125–1312.5] vs 1171.875 [1109.375–1250] ms. Boot and reset dominate,
+incomplete original block precludes a speedup claim. Repeat end-to-end
+at T exit with driver and presentation. No Windows takeover yet.
