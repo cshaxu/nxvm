@@ -74,7 +74,7 @@ if(WIN32 AND REPOSITORY_ENABLE_HEADLESS_RUN_TESTS)
 endif()
 
 if(WIN32)
-    foreach(gate IN ITEMS coverage publication handoff)
+    foreach(gate IN ITEMS coverage publication handoff impact)
         add_test(NAME repository.${gate} COMMAND "${REPOSITORY_TEST_NODE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/${gate}.js")
         set_tests_properties(repository.${gate} PROPERTIES LABELS "checks;repository" TIMEOUT 90)

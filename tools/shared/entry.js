@@ -7,6 +7,7 @@ const { randomUUID } = require('node:crypto');
 const { git, head, branch, inputs, handoff } = require('./handoff.js');
 const { hash, verify, publish, rollback } = require('./publication.js');
 const { matrix } = require('./candidates.js');
+const { impact, protect } = require('./impact.js');
 const { execute } = require('./coverage.js');
 const [entry, action = 'full', ...rest] = process.argv.slice(2);
 const delivery = entry === 'delivery';
@@ -29,14 +30,20 @@ function check(state) {
     if (head() !== state.head || branch() !== state.ref || inputs(state.outputs) !== state.inputs)
         throw new Error('Git baseline or build inputs changed');
     verify(state.rows, state.phase !== 'build' && delivery);
+    protect(state);
     for (const [file, digest] of Object.entries(state.graph))
         if (hash(file) !== digest) throw new Error('Build graph changed: ' + file);
 }
 
 function graphFiles(root, rows) {
-    const files = [path.join(root, 'packages.txt'), path.join(root, 'final.txt')];
+    const files = [path.join(root, 'final.txt')];
     const trees = new Set(rows.map(row => row.tree));
-    for (const line of fs.readFileSync(files[0], 'utf8').trim().split(/\r?\n/)) trees.add(line.split('|')[1]);
+    if (rows.some(row => row.app !== 'runos')) {
+        const packages = path.join(root, 'packages.txt');
+        files.push(packages);
+        for (const line of fs.readFileSync(packages, 'utf8').trim().split(/\r?\n/))
+            trees.add(line.split('|')[1]);
+    }
     for (const tree of trees)
         for (const file of ['build.ninja', 'CMakeCache.txt', 'CTestTestfile.cmake'])
             files.push(path.join(tree, file));
@@ -44,12 +51,15 @@ function graphFiles(root, rows) {
 }
 
 function build(cmake, supervisor) {
-    const outputs = git('ls-files', '-z').split('\0').filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
-    const state = { phase: 'build', build: dir, outputs, head: head(), ref: branch(), inputs: inputs(outputs) };
+    const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery);
+    const { outputs, product } = scope;
+    const state = { phase: 'build', build: dir, ...scope, head: head(), ref: branch(), inputs: inputs(outputs) };
+    console.log('Affected products', product, 'base', scope.baseline);
+    receipt.impact = scope;
     if (!outputs.length) throw new Error('Missing receiver inventory');
     receipt.baseline = state.head;
     execute(dir, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake,
-        '-DPRODUCT=all', '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
+        '-DPRODUCT=' + product, '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
         '-DRECEIPT=' + dir.replaceAll('\\', '/'), '-P', 'cmake/BuildProducts.cmake']);
     state.rows = matrix(dir, delivery, outputs);
     state.graph = graphFiles(dir, state.rows);

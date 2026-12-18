@@ -22,6 +22,14 @@ an alias for small. Delivery defaults to full technical verification. Medium
 takes exact registered names. Select all RunOS integration names together.
 Get the names from the qualification selection or CTest JSON receipts.
 
+Delivery compares the index, working tree and new files with the accepted
+base. Set `NXVM_ACCEPTED_BASE` to its full commit ID for cumulative work.
+Use the default HEAD only for a new round on an accepted tip. Private
+app-runos changes, optionally with RunOS docs or assets, select the x64
+RunOS graph and receiver alone. Other receivers are checked for changes.
+Shared, mixed, unknown or empty differences use the complete matrix.
+Independent test and ordinary build defaults remain repository-wide.
+
 Set NXVM_CMAKE_BIN to the directory containing Kitware CMake and CTest 4.4.1
 if discovery fails. For raw CMD commands first call `tools\shared\cmake.cmd`.
 Use Ninja, ccache, x64 GCC and i686-w64-mingw32-gcc or set NXVM_I686_GCC.
