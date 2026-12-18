@@ -1,5 +1,26 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | M5 Td S201 governance after S200. |
+| Admission And Approval | Owner requested separate outward deployment policy for all Apps and Shared. |
+| Objective | Do not rebuild or requalify unchanged prerequisites. |
+| Non-goals | No implementation, release or import here. |
+| Reference Baseline | 59f081d33 after T601 S4. |
+| Candidate Proposal | [Scope](../../rules/EXECUTION.md#verification-scope). |
+| Files And ABI Surface | NXVM P1 and P3 status, Shared P2 execution rules. No ABI. |
+| Applicable Rules | Four guides, execution, ownership and hygiene. |
+| Verification | Check selection, prerequisites, timestamps, governance, links and LF. |
+| Expected Markers | Four guides pass and verified remote. |
+| Asset Needs | Coordinator reuses build/t601s4, under 128 MiB for 15 min. |
+| Reporting Requirements | Report rule and remaining script work. |
+| Stop Conditions | Overlapping edit or lost coverage. |
+| Exit Criteria | Explicit outward policy and correct receiver scope. |
+| Original Owner Request | No inner compilation or tests when modifying an outer component. |
+| Similar-Issue Sweep | Look at all layers, App links and global tools. |
+
 ## Status
 
 T601 remains open after [S4](../history/M5-T601-verification-throughput.md#s4-acceptance).
