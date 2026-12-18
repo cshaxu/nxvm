@@ -317,3 +317,36 @@ both thresholds. Repeat qualify alone on the same verified A/B releases,
 one warmup and five alternating pairs, 90 s per launch, stop on failure.
 Separate pause resume and key to VGA observation, and quit to Stopped
 and process exit if needed. Keep the same limits and report both blocks.
+
+### S4 observations
+
+Local build/t9s4, original Overlay cc0036107c38, received release
+4083cef4f58cea717b3767e05d63c41aaff779168f67f4514d17552e93d665cc.
+First run trace reached black 640x480, no visible progress for five
+minutes. Monitor pause and quit worked, 345.595 guest vs 345.603 host
+seconds. Preserve as unresolved. S3 control old reached preparation.
+On a fresh clone the same received executable reached logon and safe
+shutdown. retry frames 7–120 (menu to logon observation) 220.561 wall,
+217.563 process s, idle frames 124–134 3.594 CPU in 19.386 wall.
+Alt O, Alt S, Enter. Frames 146–188 through safe shutdown 81.465 wall,
+74.359 CPU. Final active 375.508 vs 375.494 guest seconds. Exit zero.
+Three instrumented boots (HLT comparison and VP sample) interleaved
+with two deployed boots matched the preparation raster at 44.704–45.169 s.
+No evidence to assign the black frame to the new pin or declare a fix.
+
+S3 A vs S22 B. One warmup and five measured alternating pairs per
+workload. 24/24 original launches. Graphics wall medians 2844/2844 ms,
+CPU 937.50/937.50. Key to observed text 101.49/114.48 ms, quit to exit
+37.87/48.54. P2 repeat 12/12, key 102.24/114.76 and quit 35.84/52.45.
+Diagnostic split-run 12/12 with additional timestamps: resume to VGA
+115.65/112.78, key 101.14/101.30, Stopped 16.34/17.45, remaining cleanup
+23.68/24.45. First differences not stable across blocks. The observer
+combines input and a 100 ms redirected frame gate. wait_for polls status
+with a 1 ms sleep. Isolate both in S5 before T acceptance. No optimization
+promoted in S4. See results.md, resume and stages logs under build/t9s4.
+
+App 17/17 in 15.22 s then 17/17 in 11.71 s after toolchain change.
+Default 4.3.3 rejected, selected paired CMake/CTest 4.4.1. The old
+inventory comparison stopped on tool path differences. Verified identical
+inventory after substituting only that executable. Rechecked both links,
+pin, 19 S22 hashes and preview, no binary change. No x86 RunOS product.

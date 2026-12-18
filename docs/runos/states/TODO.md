@@ -13,3 +13,5 @@
   deletion, host concurrency and crash recovery independently.
 
 - **AT refresh.** [T4](../history/M0-T4-pc-board.md) measured 14.8% median process CPU per logical processor at the interrupt monitor. Isolate PIT1 vs polling and other wake costs before changing port 61 or deadline handling.
+
+- **SP2 intermittent black screen.** [T9 S4](../history/M1-T9-execution.md#s4-observations) retained a black 640x480 boot with a responsive monitor. On recurrence correlate VP progress, disk, interrupts and video publication before assigning a cause.
