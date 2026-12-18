@@ -4,7 +4,7 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New runos M1 T10 S1 P1 after 5acf38393. P2 revises acceptance from b58e16d1e. |
+| Identifier Mode | runos M1 T10 S1 accepted at P4. S2 pending. |
 | Admission And Approval | Owner approved PCI before display and IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
 | Objective | Give bus zero one configuration owner with tested register access and reset. |
 | Non-goals | No guest driver, new exposed function, DMA advertisement, bridges to other buses or move of fixed ATA ports. |
