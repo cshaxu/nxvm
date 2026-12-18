@@ -212,8 +212,9 @@ and [guest budgets](../etc/evidence/t591-s4-ob300-dos-baseline.md).
 
 ## Verification throughput study
 
-Independent candidate after owner scheduling. No implementation identifier
-or validation substitution allocated.
+The owner promoted this [proposal](../proposals/m5-verification-throughput.md)
+to [T601 S1](../history/M5-T601-verification-throughput.md) before x87.
+Retain these study controls. No validation substitution is approved.
 The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10.
 Both passed all five. Inputs and cache state differ. Do not credit the
 difference to scheduling. Keep Shared production work and final delivery

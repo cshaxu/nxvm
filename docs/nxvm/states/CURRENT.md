@@ -1,6 +1,27 @@
 # NXVM M5 status
 
-No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New NXVM M5 T601 S1 after T600 S22 closure. |
+| Admission And Approval | Owner request on 2026-12-17 promotes the verification throughput candidate ahead of x87. No exceptions. RunOS T9 S4 paused at P1. |
+| Objective | Reduce Windows repository Large elapsed time in measured return order. Aim for repeatable warm runs under 600 s with full coverage. |
+| Non-goals | No Linux builds, guest changes, eight-tree edits, lowered gates, machine-wide tool changes, sibling writes or RunOS product development. |
+| Reference Baseline | f25839838. [S1 observations](../history/M5-T601-verification-throughput.md) distinguish the S22 shared rebuild from a matched warm baseline. |
+| Candidate Proposal | [Verification throughput](../proposals/m5-verification-throughput.md) defines clocks, ordered trials and proof. |
+| Files And ABI Surface | NXVM coordination. Shared Windows test/build orchestration and NXVM tools, CMake, presets and scheduling only. Consumers are six PC Apps, MyNES, MyRaidenII and RunOS. Preserve all public APIs, binary contracts and release identity. |
+| Applicable Rules | [Execution](../../rules/EXECUTION.md), [documentation](../../rules/DOCUMENT.md), [seven gates](../../rules/CODING.md#seven-review-gates), [architecture](../../rules/ARCHITECTURE.md). Apply each affected guide and its build and source policies before changing that surface. |
+| Verification | Freeze verbose plans and nested commands. Measure matched serial and candidate runs under [pilot controls](QUEUE.md#verification-throughput-study). Verify fail propagation, missing cases, stale inputs, collisions and fallback. Final Windows Large includes both Release widths, complete units, x64 integration, independent builds and applicable release checks. |
+| Expected Markers | Match the live inventory against 713/719 units, 65 default plus 6/5/3 profile integrations and 17 RunOS cases. Explain every delta. Zero failed or skipped final cases. Verify 19 receivers, three WHP guest checkpoints, RunOS, owner media, hashes and lifecycle evidence. |
+| Asset Needs | Existing approved local tools and media with isolated copies. Preserve stable caches and RunOS scratch. Reserve build/t601-s1 for owned evidence. Check space before cache experiments. |
+| Reporting Requirements | Per-stage and end-to-end wall and CPU, peak memory, matched inputs and coverage, failures and retries, artifact hashes, measured return and separate warm, incremental, rebuild and delivery results. |
+| Stop Conditions | Stop on drift, contention, missing proof, failed controls or budget exhaustion. Two hours per command maximum, inspect after 300 s idle, retain shorter case limits. Ambiguous comparisons keep serial scheduling. |
+| Exit Criteria | Reconcile the final diff, seven gates, paired proof, actual Large and publication obligations, clean handoff and remote commits. Record misses for owner disposition. No inferred speedup or closure on partial coverage. |
+| Original Owner Request | Admit one dedicated S, prioritize test performance improvements by return and aim to bring Large below ten minutes without lowering acceptance. |
+| Similar-Issue Sweep | Trace duplicate wrappers, CTest registrations, source gates, link dependencies, profile reconfiguration, stale caches, fixture writers and native resource conflicts across every consumer. |
+
+[Queue](QUEUE.md) lists the remaining candidates.
 
 | Task | Disposition |
 | --- | --- |
