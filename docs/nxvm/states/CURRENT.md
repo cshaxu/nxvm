@@ -1,5 +1,26 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S5 after S4 and Td S201. |
+| Admission And Approval | Owner requests exact SoftPC refresh, outward layering, component controls and App stamps. |
+| Objective | Import 48618762 unchanged, connect all consumers and make layer selection explicit. |
+| Non-goals | No Linux, firmware, guest changes, local frozen edits or lost coverage. |
+| Reference Baseline | fca49e9c9 and SoftPC main 48618762. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md). One coordinated Shared import plus selection tools, each product receiver, Windows evidence and closure. Retain scheduling and failure recovery follow-up. |
+| Files And ABI Surface | Shared eight trees, pin, x86-nxvm, CMake, tools and tests. NXVM six PCs, MyNES, MyRaidenII and runos callers and releases. Rebuild timestamp ABI together. |
+| Applicable Rules | Four guides, outward deployment, Large, seven gates, original tree verification. |
+| Verification | Component and App checks, warm rebuild traces, Windows full matrix, stamp refresh, exact upstream tree IDs. |
+| Expected Markers | No inner work on valid cache. Preserve all coverage and release checks. |
+| Asset Needs | Coordinator build/t601s5 plus S4 helpers until migrated. Reserve 12 GiB. Two hours per suite, 30 min stall, existing limits. |
+| Reporting Requirements | Report layer costs, identifiers, exceptions and performance misses. |
+| Stop Conditions | Drift, missing consumer, stale build or release, ownership conflict. |
+| Exit Criteria | All selected graphs, original imported bytes, fresh receivers and verified master. |
+| Original Owner Request | Separate compilation and tests, adopt SoftPC selection and pass time from Apps. |
+| Similar-Issue Sweep | Inspect both backends, profiles, whp links, package-only cases, and all build routes. |
+
 ## Status
 
 T601 remains open after [S4](../history/M5-T601-verification-throughput.md#s4-acceptance).
