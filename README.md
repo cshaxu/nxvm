@@ -55,11 +55,12 @@ boundaries.
 
 ## Build
 
-The supported development path is 64-bit MinGW-w64 GCC, CMake 3.23 or later,
+The supported Windows development path is 64-bit MinGW-w64 GCC, CMake and CTest 4.4.1,
 and Ninja on Windows. Ensure `gcc`, `ninja` and Node.js are available on `PATH`, then
 from the repository root run:
 
-```powershell
+```cmd
+call tools\shared\cmake.cmd || exit /b 1
 cmake --preset mingw-gcc-x64-release
 cmake --build --preset current-gcc
 ```

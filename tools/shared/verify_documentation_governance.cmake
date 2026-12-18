@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 if(NOT DEFINED REPOSITORY_ROOT OR NOT IS_DIRECTORY "${REPOSITORY_ROOT}")
     message(FATAL_ERROR "REPOSITORY_ROOT is required")
 endif()

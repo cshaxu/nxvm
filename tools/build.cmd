@@ -25,12 +25,8 @@ if errorlevel 10 exit /b 0
 if not errorlevel 1 goto finish
 for /f "tokens=%errorlevel%" %%A in ("nxvm my5160 my5170 mydeskpro386 mypc110 mynes myraidenii myob300 all") do set "build_app=%%A"
 :run
-where.exe cmake.exe >nul 2>&1
-if errorlevel 1 (
-    echo Missing required tool on PATH: cmake.exe
-    goto finish
-)
-cmake.exe "-DPRODUCT=%build_app%" -P "%~dp0..\cmake\BuildProducts.cmake"
+call "%~dp0shared\cmake.cmd" || goto finish
+"%NXVM_CMAKE_BIN%\cmake.exe" "-DPRODUCT=%build_app%" -P "%~dp0..\cmake\BuildProducts.cmake"
 set "build_result=%errorlevel%"
 if not "%build_result%"=="0" echo Build failed. Some products or architectures may not be updated.
 goto finish

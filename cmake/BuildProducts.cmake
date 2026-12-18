@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/WindowsToolchainVersion.cmake")
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 include("${CMAKE_CURRENT_LIST_DIR}/PublishProducts.cmake")
 set(products nxvm my5160 my5170 mydeskpro386 mypc110 mynes myraidenii myob300)

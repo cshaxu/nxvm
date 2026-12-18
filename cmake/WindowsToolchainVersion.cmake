@@ -1,0 +1,11 @@
+include_guard(GLOBAL)
+if(CMAKE_HOST_WIN32)
+    if(NOT CMAKE_VERSION STREQUAL "4.4.1")
+        message(FATAL_ERROR "Windows verification requires CMake 4.4.1, found ${CMAKE_VERSION}")
+    endif()
+    execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --version
+        RESULT_VARIABLE status OUTPUT_VARIABLE version TIMEOUT 15)
+    if(NOT status STREQUAL "0" OR NOT version MATCHES "^ctest version 4[.]4[.]1[\r\n]")
+        message(FATAL_ERROR "Windows verification requires CTest 4.4.1 next to CMake")
+    endif()
+endif()

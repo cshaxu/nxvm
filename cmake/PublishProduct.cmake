@@ -1,3 +1,4 @@
+include("${CMAKE_CURRENT_LIST_DIR}/WindowsToolchainVersion.cmake")
 if(NOT EXISTS "${INPUT}" OR IS_DIRECTORY "${INPUT}")
     message(FATAL_ERROR "Publication requires the built executable")
 endif()

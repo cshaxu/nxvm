@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 set(NXVM_HEADLESS_RUN_SHA256 "e3758a557a20fcfce2d7555f624ba76c4e233eaac059212235c875ce23d5d0d8")
 set(NXVM_HEADLESS_RUN_CACHE "${CMAKE_CURRENT_LIST_DIR}/../../build/.tools/headless-run/v2.0.0/headless-run.exe")
 function(nxvm_headless_run_path output)

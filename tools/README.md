@@ -7,6 +7,32 @@
 Product tools may consume their own product documentation and assets, but may
 not define a second implementation of shared Lib, Common, or x86 behavior.
 
+## Windows root verification
+
+From CMD run `tools\verify.cmd verification-run-1` with a new lowercase
+build subdirectory name. Use one writer and an idle desktop. Requires
+the two GCC toolchains below, Ninja, ccache, Node, approved local media
+and the [verified supervisor](shared/headless_run.cmake). The CMD entry
+requires matching CMake and CTest 4.4.1 on PATH. Set NXVM_CMAKE_BIN to
+select a specific 4.4.1 bin directory. For raw commands first run
+`call tools\shared\cmake.cmd` in the current CMD session. Use that pair
+for configure, build, test, script and publish commands. Reconfigure
+older trees before reuse. Presets declare the minimum and Windows
+configuration checks exact equality. The imported package trees keep
+their upstream policy baseline. When configuring them separately pass
+`"-DCMAKE_PROJECT_INCLUDE_BEFORE=%CD%/cmake/BuildEnvironment.cmake"`
+from the repository root, as the standalone verifier does.
+
+The [runner](nxvm/verify_windows.js) uses Node to join CTest plans, logs,
+JUnit names and SHA-256 receipts. Each default Release tree gets one
+combined Ninja build and its specialized gates. It runs the complete unit
+labels at eight jobs per width in sequence, then x64 integration serially.
+Inspect root.json and the [audit commands](nxvm/verification_audit.md).
+A missing summary or a nonzero exit means incomplete evidence. Preserve
+the failed directory for review. This command does not publish, execute
+other profile trees, or replace independent builds, RunOS, owner media
+and deployed product checks required by the selected task.
+
 ## Build and publish on Windows
 
 Double-click `build.cmd`, choose a product (or All), and wait for x86 and x64
@@ -25,7 +51,7 @@ never copied or overwritten. Publication also restores a missing EXE when the
 compiler has no work to do. A failure returns nonzero and stops the sequence;
 a preceding product/architecture may already have been published.
 
-Required on PATH: CMake 3.23+, Ninja, x64 `gcc`, and
+Windows builds require CMake and CTest 4.4.1, Ninja, x64 `gcc`, and
 `i686-w64-mingw32-gcc`. `NXVM_I686_GCC` may specify the x86 compiler's full path.
 ccache is optional. Existing PC BYOB inputs must be available in the sibling
 `nxvm-assets/profiles-nxvm` archive or the configured `NXVM_PROFILE_ASSETS_ROOT`.

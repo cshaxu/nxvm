@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 
 # Ninja supplies a Windows command line. Parse it using CMake's Windows
 # argument rules, then invoke GCC directly to bypass the compiler launcher.
