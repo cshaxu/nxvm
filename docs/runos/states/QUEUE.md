@@ -71,7 +71,7 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
 
-1. PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
+1. [T12 active](../history/M1-T12-ide.md) — PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).
 Keep the proposal for historical context.

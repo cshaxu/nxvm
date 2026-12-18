@@ -47,3 +47,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T10](M1-T10-pci.md) — PCI configuration, resources and transfer foundation.
 
 [M1 T11](M1-T11-display.md) — PCI linear display, SP2 takeover and damage.
+
+[M1 T12](M1-T12-ide.md) — PCI IDE and extended addressing.
