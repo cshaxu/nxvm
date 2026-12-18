@@ -15,3 +15,10 @@ Keep them and the single adjacent runos.ini local and ignored by Git.
 Use Overlay for ordinary startup. Keep Direct tests on private disposable
 copies under build. Keep scratch copies, backups and capacity fixtures
 out of assets and follow [round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).
+
+RunOS T12 S5 uses the installed disk directly in Overlay for the SP2
+login check. Keep fixed_disk0_mode=overlay when switching fixed_disk0
+between dos.vhd, setup.vhd and installed.vhd for manual trials. Changes
+vanish on exit. RUNOS_SP2_VHD may point to identical bytes elsewhere.
+The [installed digest](../../../history/M1-T12-ide.md#s5-p3-acceptance)
+is checked before and after execution. Do not use the retired T8 path.

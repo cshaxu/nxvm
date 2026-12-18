@@ -74,7 +74,7 @@ Allocate each number only at entry.
 1. [T12 active](../history/M1-T12-ide.md) — PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
 
 [Cached linking](../../nxvm/history/M5-T601-verification-throughput.md#s2-p8-acceptance)
-closed after S4. Cleanup accepted. S5 consolidates installed Overlay, S6 extended addressing, S7 combined acceptance.
+closed after S4. Cleanup accepted. S5 installed Overlay accepted. Retain S6 extended addressing and S7 combined acceptance.
 Retain T12 combined acceptance.
 
 The owner withdrew the [independent Setup repeat](../proposals/m1-install.md).

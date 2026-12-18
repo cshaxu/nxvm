@@ -220,3 +220,27 @@ S7 receives the complete original S6 review. Preserve historical results.
 Replace preparation with T11 login outside rows 250 through 339, pause
 and exit. The two local images differ in 428 blocks of 4096 bytes.
 Keep the old reference until the new installed baseline passes.
+
+### S5 P3 acceptance
+
+Owner approved the checkpoint change after the previous 640x480 test
+timed out on the driver-equipped disk. P2 bf8d87b8d uses installed.vhd
+dc76fd2f82efe94eb0aa2e1ff95e2f3f6ed25cb645eaa5ec5e861315b74f4231.
+The 800x600 BGRA reference from T11 S5 excluding rows 250 through 339
+has SHA-256 5d97b93dbcfba5ec6bec38c5cd71cd6bcd9ac45c9882d12ade7f4f76045c9b2a
+including width and height. Overlay login, pause, exit and both disk
+checks passed in 25.58 s. No sign-in or comparison to T8 boot duration.
+
+RunOS only from ff22eee36. Build run-0e00ac2d-0c59-475b-a592-81299d3fa6f3,
+publish run-fe7817d1-fa3c-447f-abb2-89871c8f09ae, test
+run-6e76ab9d-bb3a-4627-b091-8542aceb7a38. Seven unit and twenty
+integration passed. Commit argument quoting failed before mutation.
+Same reviewed tree committed and pushed. Frozen trees unchanged.
+SP2 work had four files, 843754 bytes and no disk. Removed all seven
+guest work directories (53 files, 319787024 bytes) and verified old
+t8s19/trial.vhd after acceptance (2111865344 bytes). Avoid another
+2111865344 bytes per SP2 run. Three ignored samples remain. Keep
+receipts, T11 reference, approved evidence and actual build caches.
+Owner backlog sweep removed 3763 spent files (507443521 bytes),
+including byte-matched source and firmware copies. Coordinator removes
+build/t12s5 after push. S6 and S7 retain original obligations.
