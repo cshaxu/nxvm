@@ -292,3 +292,44 @@ capture had an extra line of input. Private captures showed only the two
 DOS prompt phases, differing at x32–39, y14–15. The predeclared exact
 image comparison therefore did not pass. Do not enable this overlap.
 No change to WHP or native pixel checks. No Large speedup claimed.
+
+### P12 standalone discovery
+
+Direct 4.4.1 verbose discovery timed out after test 168 on x64.
+Moving cwd gave 37.359 s followed by 0.166–0.213 s in both modes.
+The first access to fresh executable copies reproduces this. No specific
+OS service identified. Plain file hashing took 0.291 s on x86 and still
+left 12.7 s in discovery. Avoid speculative reads and blind retries.
+
+After the independent x86-nxvm build run
+`node tools/nxvm/verify_standalone.js x64 new-directory` (also x86).
+Append `--serial` for one reader. Node joins interleaved CTest -N -V
+output from three separate Testing directories within one 60 s deadline.
+Each loads the real tree. Preserve raw headers per reader and check
+ordinal, command, directory, labels, name and total against live registration
+order and structure. Retain direct discovery for other packages.
+Tested invalid orders, duplicates, missing commands, count changes, added
+fixtures and output collision. Final x64 single and triple plans identical.
+
+Fresh copies of 215 x64 EXEs per trial, identical registrations and paths
+relative to each new root. Compare complete command blocks through count
+byte for byte after root normalization. Host busy CPU in ms.
+
+| Pair | Order | Single ms / CPU | Triple ms / CPU |
+| --- | --- | --- | --- |
+| Warmup | AB | timeout 60029 / 342257 | 37683 / 215170 |
+| 1 | AB | timeout 60027 / 223701 | 36452 / 159610 |
+| 2 | BA | timeout 60031 / 142697 | 37662 / 173172 |
+| 3 | AB | timeout 60047 / 196915 | 38825 / 222042 |
+
+Warm pilot A/B ms x64 166/244, 141/167, 144/190 and x86
+148/180, 156/175, 235/202. This trades a small warm cost for bounded
+cold completion on this host. No faster warm claim.
+
+[Full Windows receipts](../etc/evidence/t601-s1-p12.json) at 1710b5324
+plus P12. P9 scope with P11 isolation and live P12 collection.
+Continuous 1189.870 s, root 482.326 s, through profiles 617.900 s.
+Standalone x86/x64 plans matched in 256/254 ms. WHP 265.394 and native
+144.709 s. All gates passed without retry. No Linux, deployment, matched
+incremental or rebuild comparison. S1 open. Next test WHP overlap with
+headless software, width scheduling, profile ownership and duplicate work.

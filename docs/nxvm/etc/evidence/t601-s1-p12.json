@@ -1,0 +1,301 @@
+{
+  "units": "Seconds for root and steps. Outer wall and host busy CPU ms, min free bytes. HEAD excludes candidate changes.",
+  "root": {
+    "head": "1710b53246e92fa3ac9038f46d1b0b133cf1a99d",
+    "rootGatesOnly": false,
+    "serial": false,
+    "buildElapsed": 83.027,
+    "rootElapsed": 482.326,
+    "passed": true,
+    "elapsed": 617.9
+  },
+  "steps": {
+    "x86-build": {
+      "elapsed": 47.157,
+      "total": 0,
+      "hashes": {
+        "log": "69ae10e2e7a635dc31eb8c095c736ab8e5010eb85fbdd5609d18b7e002d3cfea"
+      }
+    },
+    "x64-build": {
+      "elapsed": 68.113,
+      "total": 0,
+      "hashes": {
+        "log": "010454563625b5461f9f0912292fa43e95b04274585c7db987b210764d330e9d"
+      }
+    },
+    "x86-unit": {
+      "elapsed": 114.576,
+      "total": 715,
+      "hashes": {
+        "log": "62ae4a34feb67437bb4b07626f206c0fa3256b12e6311b02d1e3dad877a67aef",
+        "xml": "d38e7168e1d20d5c34253bd3a1b94b698c0bcf2269d7b1ae0c4a1983cb3de356"
+      },
+      "plan": "52cacd93d73fa90120f9c3537555545cfb390f3d8cc46ab1e430335b225696cf"
+    },
+    "x64-unit": {
+      "elapsed": 103.234,
+      "total": 721,
+      "hashes": {
+        "log": "e6f64d1e3c86268720343f435db0554462892cb77d020d21b86cd07b9d4bb436",
+        "xml": "b5b92092ba266c1e7b3b5855e64491d044aef0709f158e19d2891b06a94392b9"
+      },
+      "plan": "39375f16d1be068a7147c83fe09a616f8904491e26a31ae9a2059cc2d2674653"
+    },
+    "x64-integration": {
+      "elapsed": 178.697,
+      "total": 65,
+      "hashes": {
+        "log": "09b400b752297dedb106274bbec1d6e862b61b43a36dee445a01323967708e90",
+        "xml": "1fa914971db21788d3fef00a4d8cff91d296148cb662a489d4c34f0f42b8f7bd"
+      },
+      "plan": "6089f68a59f41108ab6c0be8e98813917a29b2fdb8707d57a33de8953cda33dc"
+    },
+    "xt": {
+      "elapsed": 13.101,
+      "total": 3,
+      "hashes": {
+        "log": "cab080c9e7f4d452c59e7e0e9a11f87e1284845643ab7db617ae6d67ca1242a1",
+        "xml": "40419c44a6a90dee1ca70dc284559dd4e28b084bfbd9596b82598e830ad3719a"
+      },
+      "plan": "642eacab90894d123c94969c31c2081efa651e6508dde6e4d908f8f673f5956a"
+    },
+    "model": {
+      "elapsed": 52.184,
+      "total": 6,
+      "hashes": {
+        "log": "1a69d9573f3621ff42b31c8474e9646e99e20577452a45192324b98cdeb393d1",
+        "xml": "1e0cb996d79f12ef23b9622e0622810012d3afab6e51bc8a5aaa076a19641c6d"
+      },
+      "plan": "5a79a78871e8c7342a95d37f81ed889dd7717acb9ab7b6bddd83b3042bd6f7a9"
+    },
+    "at": {
+      "elapsed": 16.057,
+      "total": 5,
+      "hashes": {
+        "log": "c4784f82f6992c61ac3bceb8cc10b3b01357bd70831f3599ac94b9dc171f45a4",
+        "xml": "3ee8b432827cf4d244096664e4c4db9909a7dca4990d9a636880b0fc27e82885"
+      },
+      "plan": "394fb9c4d9930ed0dfff5987c4fd81d6279ce4b95ac24f062d56e26911433468"
+    },
+    "runos": {
+      "elapsed": 12.973,
+      "total": 17,
+      "hashes": {
+        "log": "351e2dd295d28facfff177b9689baf11fcdb7d57945bb2d8bd49004c89d94978",
+        "xml": "f97c098844288c4ed8426129389740aa0a3e5291eb39b90a3b6d41c425e3674a"
+      },
+      "plan": "94676aef72341da11d20e4b49a2cfb5b69bdfee2fa7408f65ab028907e985e14"
+    }
+  },
+  "plans": {
+    "ext-x64-emulator-list.log": "4311f3ec7f2b19ff8e5807240c8f57c94bdf05f2445995a29ed9180351bde0e4",
+    "ext-x64-lib-list.log": "39c8063dd080f6a016d0790fd21952d147aa34bd17b956fa727ed7ffd6412924",
+    "ext-x64-x86-debug-list.log": "72f0b47c230f379f54976defa3c13a8b06d49fa0166558764b1f6b16ed4ac070",
+    "ext-x64-x86-ibmpc-list.log": "d0613ab4fb993d24a807afe647dbe8c31fa576fce5158938d9be85d090a907ff",
+    "ext-x64-x86-nxvm-list.log": "af5f6fd87c7eb1930c091994506424d0d5086d954fb413f0e04be23375d10dee",
+    "ext-x86-emulator-list.log": "31b5865e14635899e91bddbaefda746160da61d93270ddb0038a181c0772a753",
+    "ext-x86-lib-list.log": "7dbfc8097b2bb8fe4fb0c83805c6c6921a36cdc495b8cdb6d5b179a826f041e7",
+    "ext-x86-x86-debug-list.log": "dc7b72855631142bfbbea1e6a838576ed887ae369d99f9bcef65673bafbc2243",
+    "ext-x86-x86-ibmpc-list.log": "08dffb9d146ebfc7549b3f3ddec29cf97f98bed397df6b83358524f883b34873",
+    "ext-x86-x86-nxvm-list.log": "c5e84b49d0dc7b0b11887ed9297e2ab9dabae31e6c5aadf2526ee5b4c5f95365"
+  },
+  "outer": {
+    "rows": [
+      {
+        "name": "audit",
+        "start": 619279,
+        "ms": 1296,
+        "status": 0,
+        "hash": "83cfd67c3239120d9aaf765b89dc7a1735214e2949627de71ece27ca0d985319"
+      },
+      {
+        "name": "x64-lib-config",
+        "start": 620617,
+        "ms": 1696,
+        "status": 0,
+        "hash": "cefe56b0ca9e691e58e1fa311f6de9909c80c7b9c422dc34892e57a0491d95e3"
+      },
+      {
+        "name": "x86-lib-config",
+        "start": 620587,
+        "ms": 1764,
+        "status": 0,
+        "hash": "436adaa45c3baa59f49f2ed2d83b41cb271e8028f92e85b6a76beb1cb31938ac"
+      },
+      {
+        "name": "x86-lib-build",
+        "start": 622352,
+        "ms": 447,
+        "status": 0,
+        "hash": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6"
+      },
+      {
+        "name": "x64-lib-build",
+        "start": 622314,
+        "ms": 3138,
+        "status": 0,
+        "hash": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6"
+      },
+      {
+        "name": "x86-emulator-config",
+        "start": 625433,
+        "ms": 3658,
+        "status": 0,
+        "hash": "034b92bb95a9135af87a293f6e24937b70dac1ef3da1884406fd7685361a627c"
+      },
+      {
+        "name": "x64-emulator-config",
+        "start": 629070,
+        "ms": 1133,
+        "status": 0,
+        "hash": "e8451093a0b40abedf9c7bb7bb3faf440613f5e6967432335a453641690af75c"
+      },
+      {
+        "name": "x86-emulator-build",
+        "start": 629092,
+        "ms": 2663,
+        "status": 0,
+        "hash": "389af93afeae386f7b881e77d17aeb3d314abb0c37cac93ccd297b184bdf7485"
+      },
+      {
+        "name": "x64-emulator-build",
+        "start": 630205,
+        "ms": 2470,
+        "status": 0,
+        "hash": "aa27b00c257db7f42c491d403ada2c695630582d96cadd66f50a691e4076d02a"
+      },
+      {
+        "name": "x86-x86-debug-config",
+        "start": 632654,
+        "ms": 1759,
+        "status": 0,
+        "hash": "c822a20c396b883ac796a93259d1c12f1541b18da61ebae003be70d4585c9b8e"
+      },
+      {
+        "name": "x64-x86-debug-config",
+        "start": 634393,
+        "ms": 1114,
+        "status": 0,
+        "hash": "f649b20ca1d5498b6effd55520b900dd6a12f810b03b499cd2e85bf52977d4ad"
+      },
+      {
+        "name": "x86-x86-debug-build",
+        "start": 634414,
+        "ms": 1443,
+        "status": 0,
+        "hash": "f8096975adeb75d60f46233ca9a7d946fd6ecb3f941690c31b003f1504cf28bb"
+      },
+      {
+        "name": "x64-x86-debug-build",
+        "start": 635507,
+        "ms": 1343,
+        "status": 0,
+        "hash": "d19284328c4fc9bc9809cef4db93a22656394944e29df9306561b144cd1cb021"
+      },
+      {
+        "name": "x86-x86-ibmpc-config",
+        "start": 636386,
+        "ms": 2067,
+        "status": 0,
+        "hash": "2a73dab58226f1877bfdc6cde2800b59dfc2d590fd151c5e342b582dd78cadc2"
+      },
+      {
+        "name": "x64-x86-ibmpc-config",
+        "start": 638434,
+        "ms": 1152,
+        "status": 0,
+        "hash": "c28360fa0ae2bffeada362abb96df76de02ed1ce21476f39b7824937d41e8938"
+      },
+      {
+        "name": "x86-x86-ibmpc-build",
+        "start": 638454,
+        "ms": 2522,
+        "status": 0,
+        "hash": "e79263c7f54e8ae879658da5f98184a7fea8a9ad7842f6e9e18d06af4857e586"
+      },
+      {
+        "name": "x64-x86-ibmpc-build",
+        "start": 639586,
+        "ms": 2405,
+        "status": 0,
+        "hash": "b06477c6add97882d1306577f1c21876b6b4e5aa5b0bfe45c07f04aea315a082"
+      },
+      {
+        "name": "x86-x86-nxvm-config",
+        "start": 641352,
+        "ms": 2395,
+        "status": 0,
+        "hash": "c7cd0d8268345a8056e3cdfdacbf736e4d77394820fa8e7febdb4c33b9466b2c"
+      },
+      {
+        "name": "x64-x86-nxvm-config",
+        "start": 642335,
+        "ms": 2333,
+        "status": 0,
+        "hash": "00e72e9ec5796b617b389c4261fa31101c7576bcaa9702ed92c72378bf08d62c"
+      },
+      {
+        "name": "x86-x86-nxvm-build",
+        "start": 643749,
+        "ms": 3519,
+        "status": 0,
+        "hash": "6695cc31c67bd43e5d7c000c4ea87cde71b5b9611dd062f7e2bbc87d2c816f98"
+      },
+      {
+        "name": "x64-x86-nxvm-build",
+        "start": 644668,
+        "ms": 3262,
+        "status": 0,
+        "hash": "6f9508bb5ad42e54533c7ea7bb5181368a143da9ef81b0457cced9d401d6b67a"
+      },
+      {
+        "name": "nes",
+        "start": 620645,
+        "ms": 109550,
+        "status": 0,
+        "hash": "07f9736e8e5ebfc39f1cb96b5421026e4f0216246a3b1a445905b8ecc13ecf34"
+      },
+      {
+        "name": "runos",
+        "start": 730197,
+        "ms": 29596,
+        "status": 0,
+        "hash": "af65d11b9c066084168a66e32afda27bbcaf07e2d766502d98c9cfc329deef52"
+      },
+      {
+        "name": "dos",
+        "start": 759796,
+        "ms": 18179,
+        "status": 0,
+        "hash": "2c64dabbe4a673b8b71f145e3920f0e1c62ef4acc5127c651dbf5c640ee12bb2"
+      },
+      {
+        "name": "whp",
+        "start": 777978,
+        "ms": 265394,
+        "status": 0,
+        "hash": "5d3240dd0fdbe9b57f721d97d911af0962a88002ae3a5d093e166d06d8244984"
+      },
+      {
+        "name": "native",
+        "start": 1043374,
+        "ms": 144709,
+        "status": 0,
+        "hash": "314b67dc008c9f4ba26f6396692de5d602847a03b82f5d0d1e0a6ec7e6a363ea"
+      },
+      {
+        "name": "audit-final",
+        "start": 1188086,
+        "ms": 1635,
+        "status": 0,
+        "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "head": "1710b53246e92fa3ac9038f46d1b0b133cf1a99d",
+    "passed": true,
+    "elapsed": 1189870,
+    "cpu": 7940361,
+    "min": 594255872
+  }
+}

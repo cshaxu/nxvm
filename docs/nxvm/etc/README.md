@@ -1,5 +1,7 @@
 # Supporting Documentation Index
 
+[T601 S1 P12 receipts](evidence/t601-s1-p12.json) cover [standalone discovery and the full Windows baseline](../history/M5-T601-verification-throughput.md#p12-standalone-discovery).
+
 [T601 S1 P11 observations](evidence/t601-s1-p11.json) compare [desktop isolation and scheduling](../history/M5-T601-verification-throughput.md#p11-private-desktop-and-scheduling-pilot).
 
 [T601 S1 P7–P9 receipts](evidence/t601-s1-p7-p9.json) cover the dual-width pilot, profile verification and [additional acceptance](../history/M5-T601-verification-throughput.md#p9-legacy-profiles-and-additional-acceptance).
