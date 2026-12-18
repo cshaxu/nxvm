@@ -1,26 +1,5 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | M5 Td S201 governance after S200. |
-| Admission And Approval | Owner requested separate outward deployment policy for all Apps and Shared. |
-| Objective | Do not rebuild or requalify unchanged prerequisites. |
-| Non-goals | No implementation, release or import here. |
-| Reference Baseline | 59f081d33 after T601 S4. |
-| Candidate Proposal | [Scope](../../rules/EXECUTION.md#verification-scope). |
-| Files And ABI Surface | NXVM P1 and P3 status, Shared P2 execution rules. No ABI. |
-| Applicable Rules | Four guides, execution, ownership and hygiene. |
-| Verification | Check selection, prerequisites, timestamps, governance, links and LF. |
-| Expected Markers | Four guides pass and verified remote. |
-| Asset Needs | Coordinator reuses build/t601s4, under 128 MiB for 15 min. |
-| Reporting Requirements | Report rule and remaining script work. |
-| Stop Conditions | Overlapping edit or lost coverage. |
-| Exit Criteria | Explicit outward policy and correct receiver scope. |
-| Original Owner Request | No inner compilation or tests when modifying an outer component. |
-| Similar-Issue Sweep | Look at all layers, App links and global tools. |
-
 ## Status
 
 T601 remains open after [S4](../history/M5-T601-verification-throughput.md#s4-acceptance).
@@ -51,6 +30,15 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T601 S4 | [Public and nine App layers](../history/M5-T601-verification-throughput.md#s4-acceptance), Windows 2736 passed. |
 | T601 S3 | [Test output hygiene](../history/M5-T601-verification-throughput.md#s3-p7-acceptance), Windows 2734 passed. |
 | T601 S2 | [Cached PC linking](../history/M5-T601-verification-throughput.md#s2-p8-acceptance) through 44275b82b. Ten-minute target open. |
+
+### M5 Td S201 governance
+
+After T601 S4 and S200, owner requested [outward deployment](../../rules/EXECUTION.md#outward-deployment).
+Reviewed 67bc29391 and 776a586c6 against the eight packages, nine Apps,
+private selections, invalidation, release stamp and upstream 48618762.
+Four governance checks, links, LF and diff passed. No numeric admission,
+ABI or product change. T601 owns implementation. Coordinator retains
+S4 helper scripts through the next delivery and cleans after exit.
 
 ### M5 Td S200 governance
 
