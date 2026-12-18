@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 set(cache "${root}/build/runos-firmware")
 set(pair "${cache}/usr/share/seabios")
