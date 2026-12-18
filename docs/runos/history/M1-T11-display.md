@@ -38,3 +38,12 @@ against the last accepted frame before claiming dirty coverage.
 S1 evidence only. Read-only review and governance, no new product inputs.
 T10 full RunOS results stand. Reverified preview hash
 b32e09591bc0b5a2b108092bc8419efd8442e3a09e499f3df56a155230b12437.
+
+## S2 device admission
+
+Split S2 before guest driver development. P1 admits the Board and
+scanout contract. P2 implements the device, tests and receiver. P3
+reviews deployment. S3 now owns the guest miniport and actual takeover,
+S4 direct mapping proof, S5 dirty frame and acceptance. Keep all original
+gates. Preserve routed VGA until an explicit mode request. No new Core
+interfaces. The display is a distinct function on bus zero.
