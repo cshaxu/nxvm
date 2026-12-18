@@ -17,35 +17,7 @@ function check(condition, message) {
     if (!condition) throw new Error(message);
 }
 
-// Limited to the project's CTest JUnit dialect. Ignore escaped program output.
-function readCases(xml, log) {
-    const text = xml.toString('utf8');
-    const header = text.match(/^\s*(?:<\?xml[^>]*>\s*)?<testsuite\s[^>]*>/)?.[0];
-    check(header && /<\/testsuite>\s*$/.test(text), 'incomplete CTest suite');
-    for (const field of ['failures', 'disabled', 'skipped']) {
-        check(header.split(/\s+/).includes(field + '="0"'), 'nonzero or missing ' + field);
-    }
-    const total = Number(header.match(/\btests="(\d+)"/)?.[1]);
-    check(total > 0 && !/<(?:failure|skipped|error)\b/.test(text), 'empty or failed suite');
-    // CTest 4.4 omits the zero-failure clause. Still require all names and JUnit counts.
-    const summaries = [...log.matchAll(/^100% tests passed(?:, 0 tests failed)? out of (\d+)\s*$/gm)];
-    check(summaries.length === 1 && Number(summaries[0][1]) === total, 'log count mismatch');
-    const times = new Map();
-    for (const [tag] of text.matchAll(/<testcase\s[^>]*>/g)) {
-        const name = tag.match(/\sname="([^"]+)"/)?.[1];
-        const seconds = Number(tag.match(/\stime="([\d.eE+-]+)"/)?.[1]);
-        check(name && !times.has(name) && /\sstatus="run"/.test(tag) &&
-            Number.isFinite(seconds) && seconds >= 0, 'duplicate or invalid case ' + name);
-        times.set(name, seconds);
-    }
-    check(times.size === total && text.split('</testcase>').length === total + 1,
-        'incomplete case list');
-    const passed = [...log.matchAll(/^\s*\d+\/\d+ Test\s+#\d+: (\S+)\s+\.*\s+Passed\s+[\d.]+ sec\s*$/gm)]
-        .map(match => match[1]);
-    check(passed.length === total && new Set(passed).size === total &&
-        passed.every(name => times.has(name)), 'log and XML case names disagree');
-    return times;
-}
+const { readCases } = require('../shared/coverage.js');
 
 function readStep(dir, name, prefix, { requireMarkers = false, includeXml = false } = {}) {
     const base = path.join(dir, prefix + name);

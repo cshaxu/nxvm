@@ -4,11 +4,9 @@
 // This runner covers the root gates. It never publishes or certifies owner media.
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync, spawnSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 const { Worker, isMainThread, workerData } = require('node:worker_threads');
-const { readCases, readStep } = require('./verification_audit.js');
-const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const { readStep } = require('./verification_audit.js');
 const read = file => fs.readFileSync(file, 'utf8');
 const seconds = start => Math.round(performance.now() - start) / 1000;
 const capture = (exe, args) => execFileSync(exe, args,
@@ -22,53 +20,7 @@ function inventory(log) {
     return names;
 }
 
-function reconcile(names, xml, log) {
-    const results = readCases(xml, log);
-    if (results.size !== names.length || names.some(n => !results.has(n)))
-        throw new Error('CTest selection changed during execution');
-    return [...results].sort((a, b) => b[1] - a[1])[0];
-}
-
-function execute(dir, name, args, testNames, timeout) {
-    const file = path.join(dir, name);
-    const start = performance.now();
-    const discovery = timeout !== undefined;
-    const fd = fs.openSync(file + '.log', 'wx');
-    let child;
-    try {
-        // CTest flushes thousands of small writes during verbose discovery.
-        // Bound the captured plan. Long builds and tests stream their progress.
-        child = spawnSync(args[0], args.slice(1), { windowsHide: true, timeout,
-            maxBuffer: 16 * 1024 * 1024, stdio: discovery ? 'pipe' : ['ignore', fd, fd] });
-        if (discovery) {
-            if (child.stdout) fs.writeFileSync(fd, child.stdout);
-            if (child.stderr) fs.writeFileSync(fd, child.stderr);
-        }
-    } finally {
-        fs.closeSync(fd);
-    }
-    const log = read(file + '.log');
-    const row = { name, args, elapsed: seconds(start), rc: child.status,
-        sha256: sha(fs.readFileSync(file + '.log')) };
-    try {
-        if (child.error) throw child.error;
-        if (child.status !== 0) throw new Error(name + ' exited ' + child.status);
-        if (testNames) {
-            const xml = fs.readFileSync(file + '.xml');
-            row.junit = sha(xml);
-            row.total = testNames.length;
-            row.bad = [];
-            row.slowest = reconcile(testNames, xml, log);
-        }
-        return log;
-    } catch (error) {
-        row.error = error.message;
-        throw error;
-    } finally {
-        fs.writeFileSync(file + '.json', JSON.stringify(row, null, 2));
-        console.log(name, row.elapsed, 's', row.error || 'OK');
-    }
-}
+const { reconcile, execute } = require('../shared/coverage.js');
 
 function suite(dir, supervisor, tree, name, selection, jobs, deadline) {
     const args = [require('../shared/cmake.js').ctest, '--test-dir', tree, ...selection];
