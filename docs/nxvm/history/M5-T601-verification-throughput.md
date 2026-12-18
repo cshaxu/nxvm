@@ -333,3 +333,26 @@ Standalone x86/x64 plans matched in 256/254 ms. WHP 265.394 and native
 144.709 s. All gates passed without retry. No Linux, deployment, matched
 incremental or rebuild comparison. S1 open. Next test WHP overlap with
 headless software, width scheduling, profile ownership and duplicate work.
+
+### P13 handoff
+
+Owner stopped the study to resume RunOS T9 S4 P2. Keep T601 S1 paused.
+The owner directs subsequent RunOS work to use Medium with integration
+limited to RunOS-related checks. No change to other products.
+
+The first pilot harness required a PASS line that the WHP console did
+not print. Retained the check and emitted PASS only after verifying the
+receipt, executable and log hashes, cycles, echo, two pauses and exit.
+Sequential vs overlapped WHP console and headless NROM elapsed ms were
+23549/19528 warmup, 23353/19925, 23505/19922 and 23347/19580.
+The expanded trial stopped at 138.026 s. MyNES completed 24 checks,
+NXVM and MyOB300 passed, MyPC110 fresh reached POST 102 (d92cec49)
+after 22.571 s. Lifecycle and input integrity passed, required desktop
+absent. Cycle not run. No attribution to concurrency. Discarded the
+candidate, retained P12 as last continuous pass. No retry.
+
+Of 1532 P12 CTest entries only repository.component-headers shared an
+identical command and working directory across widths. Kept both.
+Each width has four RUN_SERIAL units including isolated negative probes.
+The legacy floppy matrix also declares RUN_SERIAL. No dual unit or
+integration scheduling trial or additional Large after the stop request.

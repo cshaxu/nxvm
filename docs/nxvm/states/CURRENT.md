@@ -23,9 +23,9 @@
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
-T601 S1 remains open after P9. [Timing and failures](../history/M5-T601-verification-throughput.md#p9-legacy-profiles-and-additional-acceptance)
-record one complete Windows pass in 1292.065 s and an interrupted warm
-attempt. The 600 s objective remains unmet.
+T601 S1 paused at [P13 handoff](../history/M5-T601-verification-throughput.md#p13-handoff).
+P12 passed in 1189.870 s. The ten-minute objective remains unmet.
+Release the main tree to RunOS T9 S4 P2.
 
 | Task | Disposition |
 | --- | --- |
