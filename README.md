@@ -65,18 +65,19 @@ cmake --preset mingw-gcc-x64-release
 cmake --build --preset current-gcc
 ```
 
-The developer artifact remains in the configured build tree. Publication is
-explicit: `tools\build.cmd nxvm --no-pause` builds both widths and copies the
-verified EXEs to `assets/nxvm/`, preserving the owner INI. Use `all` instead of
-`nxvm` for all eight products. Run the documentation governance gate with:
+Use the [Windows entries](tools/README.md#windows-root-verification).
+`tools\build.cmd --no-pause` builds candidates, `tools\test.cmd` tests
+independently and `tools\delivery.cmd` publishes and verifies the complete
+matrix. Git review, commit and push require explicit actions.
 
-```powershell
+```cmd
+call tools\shared\cmake.cmd || exit /b 1
 cmake "-DREPOSITORY_ROOT=." -DPRODUCT=nxvm -P tools/shared/verify_documentation_governance.cmake
 ```
 
 The optional ccache presets use the stable repository-local cache at
-`build/.ccache`; plain presets work without ccache. The build menu enables it
-when available. See the [tool guide](tools/nxvm/README.md) for explicit verified
+`build/.ccache`. Plain presets work without ccache. The Windows entries use
+ccache. See the [tool guide](tools/nxvm/README.md) for explicit verified
 headless-run installation before running the bounded test aggregates.
 
 Visual Studio is not required for the supported development path. The legacy

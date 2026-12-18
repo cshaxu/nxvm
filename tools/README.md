@@ -1,72 +1,59 @@
-# Tool Layout
+# Windows root verification
 
-- `shared/` contains repository-wide governance and neutral maintenance tools.
-- `nxvm/` contains NXVM-only build, test, research, and release tooling.
-- `mynes/` contains MyNES-only build, test, and release tooling.
-
-Product tools may consume their own product documentation and assets, but may
-not define a second implementation of shared Lib, Common, or x86 behavior.
-
-## Windows root verification
-
-From CMD run `tools\verify.cmd verification-run-1` with a new lowercase
-build subdirectory name. Use one writer and an idle desktop. Requires
-the two GCC toolchains below, Ninja, ccache, Node, approved local media
-and the [verified supervisor](shared/headless_run.cmake). The CMD entry
-requires matching CMake and CTest 4.4.1 on PATH. Set NXVM_CMAKE_BIN to
-select a specific 4.4.1 bin directory. For raw commands first run
-`call tools\shared\cmake.cmd` in the current CMD session. Use that pair
-for configure, build, test, script and publish commands. Reconfigure
-older trees before reuse. Presets declare the minimum and Windows
-configuration checks exact equality. The imported package trees keep
-their upstream policy baseline. When configuring them separately pass
-`"-DCMAKE_PROJECT_INCLUDE_BEFORE=%CD%/cmake/BuildEnvironment.cmake"`
-from the repository root, as the standalone verifier does.
-
-The [runner](nxvm/verify_windows.js) uses Node to join CTest plans, logs,
-JUnit names and SHA-256 receipts. Each default Release tree gets one
-combined Ninja build and its specialized gates. It runs the complete unit
-labels at eight jobs per width in sequence, then x64 integration serially.
-Inspect root.json and the [audit commands](nxvm/verification_audit.md).
-A missing summary or a nonzero exit means incomplete evidence. Preserve
-the failed directory for review.
-
-The default builds x64 and x86 concurrently with four jobs each.
-Append `--profiles` to also build the three isolated legacy trees with
-two jobs each after root verification. The [profile runner](nxvm/verify_profiles.js)
-runs two Model 40 self-tests and serial Model 40, AT and XT integrations.
-Use `--serial` with either mode to build one tree at a time with eight jobs.
-Neither mode publishes or replaces independent builds, RunOS, owner media
-and deployed product checks required by the selected task.
-
-## Build and publish on Windows
-
-Double-click `build.cmd`, choose a product (or All), and wait for x86 and x64
-publication to finish. The window stays open with the result. To automate:
+Run from CMD in the repository. See the [entry boundaries](../docs/rules/ARCHITECTURE.md#windows-entry-ownership)
+and [delivery contract](../docs/rules/EXECUTION.md#verification-tiers).
+Use an idle desktop and one writer. The commands report their build/run-* ID.
 
 ```cmd
-tools\build.cmd nxvm --no-pause
+tools\build.cmd --no-pause
 tools\build.cmd mynes --no-pause
-tools\build.cmd all --no-pause
+tools\test.cmd small
+tools\test.cmd integration
+tools\test.cmd full
+tools\delivery.cmd small
+set "NXVM_SELECTION_REASON=Changes affect PC110 desktop startup"
+tools\delivery.cmd medium mypc110.integration/desktop
+tools\delivery.cmd full
 ```
 
-Products: `nxvm`, `my5160`, `my5170`, `mydeskpro386`, `mypc110`, `mynes`,
-`myraidenii`. Executables go to their existing `assets/<product>/` directory;
-versions come from the current product build declarations. INI and media are
-never copied or overwritten. Publication also restores a missing EXE when the
-compiler has no work to do. A failure returns nonzero and stops the sequence;
-a preceding product/architecture may already have been published.
+Build defaults to all. Select a name from [the graph](../cmake/BuildProducts.cmake).
+Omit --no-pause for interactive use. Test defaults to full and accepts unit as
+an alias for small. Delivery defaults to full technical verification. Medium
+takes exact registered names. Select all RunOS integration names together.
+Get the names from the qualification selection or CTest JSON receipts.
 
-Windows builds require CMake and CTest 4.4.1, Ninja, x64 `gcc`, and
-`i686-w64-mingw32-gcc`. `NXVM_I686_GCC` may specify the x86 compiler's full path.
-ccache is optional. Existing PC BYOB inputs must be available in the sibling
-`nxvm-assets/profiles-nxvm` archive or the configured `NXVM_PROFILE_ASSETS_ROOT`.
-No tools or firmware are downloaded. MyNES/MyRaidenII selection does not require
-PC firmware. Run only one build entry at a time: it reuses the same
-`build/.ninja/gcc-x86-release` and `gcc-x64-release` trees across products.
-The existing CMake cache policy fixes ccache under `build/.ccache`.
+Set NXVM_CMAKE_BIN to the directory containing Kitware CMake and CTest 4.4.1
+if discovery fails. For raw CMD commands first call `tools\shared\cmake.cmd`.
+Use Ninja, ccache, x64 GCC and i686-w64-mingw32-gcc or set NXVM_I686_GCC.
+Retain the approved profile archive and local assets. The standalone hook
+is `-DCMAKE_PROJECT_INCLUDE_BEFORE=%CD%/cmake/BuildEnvironment.cmake`.
+Testing needs Node, Git, NASM, WHP, native audio, desktop, owner ROMs and
+[verified headless-run](nxvm/README.md). Use RUNOS_SP2_VHD for the approved
+[T8 disk](../docs/runos/history/M1-T8-sp2.md) if outside assets/runos/installed.vhd.
+No guest assets are downloaded.
 
-The build/publication chain uses CMD, CMake, Ninja and compiler tools only;
-it does not invoke PowerShell. Independent test and governance commands are
-not run by this entry. Successful compilation/publication is not a claim that
-runtime or integration tests have run. All repository scripts remain LF.
+For staged delivery run the following commands with the ID printed by the
+previous step. Keep all graphs and receipts intact. Review the actual staged
+diff, use exact paths including both ends of renames, and repeat per owner.
+
+```cmd
+tools\delivery.cmd build
+tools\delivery.cmd publish BUILD_ID
+tools\delivery.cmd test PUBLISH_ID full
+git add -- EXACT_PATHS
+tools\delivery.cmd review TEST_ID EXACT_PATHS
+tools\delivery.cmd commit REVIEW_ID TREE "MESSAGE"
+tools\delivery.cmd push COMMIT_RUN_ID FULL_COMMIT
+```
+
+After interruption inspect the release journal and use
+`tools\delivery.cmd recover RUN_ID` for an unsettled transaction. Exclusive
+links need a common volume. Receivers can temporarily expose a partial set.
+Resolve conflicting external writes before retrying. Retain the original
+backups and all evidence until reconciliation.
+
+CMD selects the entry, CMake owns target assembly. The shared Node modules
+bind tools, inspect PE bytes, reconcile graph-specific plans and JUnit,
+journal publication, and bind Git review to a tree. Owner test drivers
+coordinate real input, screen and process evidence. Historical timing
+reports are diagnostic only. Follow [build hygiene](../docs/rules/EXECUTION.md#build-tree-hygiene).

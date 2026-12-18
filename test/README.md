@@ -1,5 +1,10 @@
 # Test ownership
 
+Run [the Windows test entry](../tools/README.md#windows-root-verification).
+Use [the registration rules](../docs/rules/CODING.md) and
+[delivery scopes](../docs/rules/EXECUTION.md#verification-tiers).
+Independent package instances retain their own graph identity.
+
 | Directory | Owner and purpose |
 | --- | --- |
 | [lib](lib/README.md) | Independently reusable Lib tests and fixtures. |
