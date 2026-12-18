@@ -474,3 +474,78 @@ the CMD rule was identified. Subsequent work used CMD, CMake and Node.
 Four documentation gates, RunOS governance, LF, indexed links and Git
 allocation checked. Close S21 and T600 again. Queue and TODO unchanged.
 Return the clean worktree to RunOS for its own next admission.
+
+## S22 SoftPC refresh
+
+On 2026-12-17 the owner requested a new corrective S after S21 and
+RunOS T9 S3 acceptance at 303367481. P1 3a2f33427 admitted exact import,
+receiving repairs and Windows Large. Accept P2 8eefd0db5 Shared,
+P3 3f4b45d45 PC and evidence, P4 a0337b4d1 MyNES, P5 439b344f1
+MyRaidenII and P6 36e6e64d7 RunOS as one buildable delivery. Each push
+matched remote master. The single writer reviewed the combined result
+again as coordinator. Retain S20 and S21 findings for unchanged paths.
+From the parent of 2367a7dda through P6 the cumulative src, test, tools,
+cmake and app-runos diff covers 1,132 files (+19,062/-14,956).
+See [S22 receipts](../etc/evidence/t600-s22.json) for plans, actuals,
+function scores, timing, failures and deployed identities.
+
+1. **Preconditions passed.** The receiving Machine checks byte counts,
+   window bounds and wrap at the request boundary. The paused Core owns
+   access, translation and faults. Preserve ordered reads, interleaved
+   pairs, descending moves to higher addresses and stop on first failure.
+   The mapping test covers both overlap directions, bit 31 and bad ranges.
+2. **Direction passed.** Replaced the S21 pin with SoftPC 05ced949.
+   All 312 blobs including eight manifests and all eight staged tree IDs
+   match. SoftPC 6c21b2c3 has identical trees. Base selects Windows
+   SHA-256 through Types. No sibling dependency or new backend access.
+   Reviewed callback, pixel, audio and storage consumers and other debug
+   providers. Header, dependency and specialized gates passed.
+3. **Redundancy passed.** S22 src +640/-565 and test +370/-45.
+   One batch path uses existing Core calls without shadow state. The
+   shared stream digest has fallible creation and completion. Converting
+   existing application-local one-shot hashes would change error handling
+   beyond this import. No additional digest implementation in the adapter.
+4. **Complexity passed.** Same lexical C count as S21, null marks absent
+   functions. Changed-body decisions fell 1,219 to 1,193, peak score 76
+   to 73. Dispatch 46 to 54 covers five opcodes, range and routing.
+   Search and transfer score 7 and 14. Mapping 58 to 60 invokes two new
+   checks (16 and 4). Other increases cover overlay spans, PCM state,
+   publication and callback contracts, register and batch semantics and
+   corresponding fault and order assertions. No local fork of the pin.
+5. **Failure review passed.** The initial focused link lacked the added
+   digest object. Regenerated all three CMake graphs and passed mapping,
+   both Release builds and ten standalone builds. Expected negative
+   registration diagnostics and serial LTO notes required no suppression.
+   The x64 boundary selftest timed out without diagnostic output at 60 s.
+   Alone on unchanged inputs it passed in 31.40 s at the original limit.
+   Cause unconfirmed. MyPC110 fresh boot first reached 00173/00163 but
+   missed the expected whole-frame CRC (7c4464e6, 235 s limit). Only
+   row zero columns 328 to 639 differed from the handoff prompt. One
+   identical-input repeat recognized both prompts and reached 68a22286.
+   Three further lifecycle checkpoints passed at frames 28, 52 and 74.
+   Retain this variability. No guest or probe workaround.
+6. **Measurement passed.** First integrated x64 Release workloads with
+   expanded assertions, one warmup then five serial samples each on CPU 2.
+   Keep all, require successful assertions within 30 s and the mapping OK
+   marker. Wall includes launcher. Median wall/CPU ms for mapping
+   230.95/31.25, linear 225.45/31.25, digest 209/31.25, clean and mixed
+   reads 210.54/15.625, frame copy 210.65/15.625. Audio ring wrap via
+   CMake 639.72/78.125 measures wrapper CPU only. Raw pairs include
+   warmup, timer quantization and tails. Sixteen clean pages require one
+   file read. The earlier suite lacks these operations or assertions.
+   No comparable speedup claim.
+7. **Coverage passed.** Matched verbose plans to unique XML and log cases.
+   Units 713 x86, 719 x64 including one recovered timeout. Digest and
+   storage read added on both, none removed. Integration 65 default and
+   6/5/3 Model 40, AT and XT plus both Model 40 selftests. RunOS 17.
+   No final failures or skips. Each standalone inventory maps 342 unit
+   and four integration names to root coverage without duplicate suites.
+   Checked 19 Windows receivers plus RunOS 0.1.0013, native DOS, graphics,
+   text, three WHP products, ten native probes and 24 owner ROM runs
+   with controller checks. Restored default profiles. Elapsed from main
+   build start through media 3,013 s including investigation and overlap.
+   No Linux builds, physical hardware or new elevated mount qualification.
+
+Removed only S22 scratch (679 files, 243,635,034 bytes). Retain stable
+caches and the pre-handoff stash. Close S22 and T600 again. Return to
+RunOS with the candidate order unchanged.

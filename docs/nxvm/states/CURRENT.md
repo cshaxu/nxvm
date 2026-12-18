@@ -1,27 +1,6 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Contract |
-| --- | --- |
-| Identifier Mode | Corrective NXVM M5 T600 S22 after S21. |
-| Admission And Approval | Owner 2026-12-17 requested closure of the active S, a new S, verbatim refresh, all receiving repairs and Large. RunOS T9 S3 handed over clean at 303367481. Replace the S21 freeze once. |
-| Objective | Restore current shared component parity and handle all five ordered linear operations via the paused Core interface. |
-| Non-goals | No guest changes, backend emulation of unavailable features, roadmap changes, SoftPC writes, Linux builds or version bump. |
-| Reference Baseline | S21 SoftPC 0ff23afa to 05ced949070637c52b8d02d5f2c9e76be4703412. Windows handoff 711/717 units, 65 default integration. |
-| Candidate Proposal | [Component quality](../history/M5-T600-component-quality-proposal.md) with owner-approved refresh as in S21. |
-| Files And ABI Surface | Shared eight trees, x86-nxvm adapter and tests, outer checks as required, NXVM, MyNES, MyRaidenII and runos receivers, frozen references and evidence. Single writer and coordinator review pass. |
-| Applicable Rules | Four product guides, their architecture, coding, queues and source policies, [execution](../../rules/EXECUTION.md), shared architecture, coding and documentation rules. |
-| Verification | Repository Large Windows Release x86 and x64, 713 and 719 units expected, 65 default integrations plus 6/5/3 by legacy profile, RunOS and WHP. Verify independent component builds. One result per equivalent test input. |
-| Expected Markers | Exact 312 blobs and eight trees, Windows headers and manifests, lease mapping and limits, zero failed or skipped final cases, deployed identity, SHA-256 and guest markers for 19 receivers plus RunOS. |
-| Asset Needs | Existing approved owner media, read-only sources and isolated copies. Main owns build/t600-s22, 8 GiB, 7200 s per lane, inspect after 300 s idle. Keep original CTest limits. |
-| Reporting Requirements | Record checks, failures, exclusions, hashes, actual remote commits and clean return. |
-| Stop Conditions | Stop acceptance on conflict, source drift, new external dependency, unresolved gate or push failure. Diagnose before bounded reruns, at most two identical-input repeat attempts for known intermittent frame capture. |
-| Exit Criteria | Accept actual scoped commits, audit final inputs, restore closure and notify RunOS. |
-| Original Owner Request | Close current S, admit a new S, import unchanged, adapt all receivers and complete Large. |
-| Similar-Issue Sweep | Trace all debug providers and callers, status callback signature, pixel format, digest dependency, storage, audio, tests, manifests and baseline references across products. |
-
-[Queue](QUEUE.md) lists the ordered product candidates.
+No active numeric task. [Queue](QUEUE.md) lists the ordered product candidates.
 
 | Task | Disposition |
 | --- | --- |
@@ -36,7 +15,7 @@
 | T597 | Closed through [S2](../history/M5-T597-memory-routing.md#s2-common-transaction-qualification). PC 0597 and [19 releases](../etc/evidence/t597-s2.md) verified. Shared routing and DMA preflight accepted. Preserve Soft timing, P57 and the [queued performance controls](QUEUE.md#pending-m5-product-work). |
 | T598 | [WHP exits and scheduling](../history/M5-T598-whp-io.md) closed through S2. PC 0598 [qualification](../etc/evidence/t598-s2.md) complete. Preserve scalar and idle limitations. |
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
-| T600 | [Component quality](../history/M5-T600-component-quality.md#s21-corrective-admission-and-t600-reacceptance) closed through S21. [Windows qualification](../etc/evidence/t600-s21.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 0ff23afa. Retain MyPC110 lifecycle variability. |
+| T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. Eight trees pinned to SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 
 ### Td S192 review

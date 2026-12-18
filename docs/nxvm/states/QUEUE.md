@@ -128,7 +128,7 @@ Completed [WHP I/O](../history/M5-T598-whp-io.md).
 
 Completed [linear display](../history/M5-T599-linear-display.md).
 
-Completed [component quality](../history/M5-T600-component-quality.md) through S20.
+Completed [component quality](../history/M5-T600-component-quality.md) through S22.
 
 1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
