@@ -53,11 +53,47 @@ static void check_unmapped(x86_core_machine *core, lib_u32 address)
     lib_test_assert(status != LIB_STATUS_OK || byte != 0x63u);
 }
 
+static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
+    x86_nxvm_board_pic_bus *master, x86_nxvm_board_pic_bus *slave)
+{
+    const x86_core_machine_memory_access write = X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
+    const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
+    lib_u32 source = 0x11223344u, copy = 0u;
+    lib_test_assert(!x86_nxvm_board_pic_scan_interrupt(master, slave));
+    lib_test_assert(runos_pci_transfer(bus, device, 0x1ffffeu, &source, 4u, write) == LIB_STATUS_OK);
+    lib_test_assert(runos_pci_transfer(bus, device, 0x1ffffeu, &copy, 4u, read) == LIB_STATUS_OK);
+    lib_test_assert(copy == source);
+    x86_nxvm_board_pic_irq_source_assert(device->interrupt);
+    lib_test_assert(x86_nxvm_board_pic_get_interrupt(master, slave) == 0x73u);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(device->interrupt));
+    x86_nxvm_board_pic_irq_source_deassert(device->interrupt);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(device->interrupt));
+
+    /* The tail of each crossing must fail before the first write. */
+    const lib_u32 blocked[] = {0x9fffeu, 0xff000u, RUNOS_MEMORY_BYTES - 2u,
+        0xe1000000u, 0xfffffffeu};
+    for (lib_size i = 0; i < sizeof(blocked) / sizeof(blocked[0]); ++i)
+        lib_test_assert(runos_pci_transfer(bus, device, blocked[i], &source, 4u, write)
+            == LIB_STATUS_UNSUPPORTED);
+    lib_u16 edge;
+    lib_test_assert(runos_pci_transfer(bus, device, 0x9fffeu, &edge, 2u, read) == LIB_STATUS_OK);
+    lib_test_assert(edge == 0u);
+    lib_test_assert(x86_core_machine_set_address_clear_mask(bus->core, 0x100000u) == LIB_STATUS_OK);
+    lib_test_assert(runos_pci_transfer(bus, device, 0x100000u, &source, 4u, write)
+        == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_core_machine_set_address_clear_mask(bus->core, 0u) == LIB_STATUS_OK);
+    /* Guest left the command register selected. Preserve both decodes. */
+    lib_test_assert(x86_core_machine_bus_write(bus->core, 0xcfcu, 3u) == LIB_STATUS_OK);
+    lib_test_assert(runos_pci_transfer(bus, device, 0x1000u, &copy, 4u, read)
+        == LIB_STATUS_INVALID_STATE);
+    x86_nxvm_board_pic_irq_source_assert(device->interrupt);
+}
+
 void runos_check_bar(x86_core_machine *core)
 {
     lib_u8 latch = 0, other = 0;
     runos_pci_function device = {
-        .identity = 0x00045255u,
+        .identity = 0x00045255u, .master_capable = LIB_TRUE, .wired_irq = 11u,
         .bars = {
             {.bytes = 4096u, .prefetch = LIB_TRUE, .owner = &latch},
             {.bytes = 16u, .io = LIB_TRUE, .owner = &latch, .ports = {read_io, write_io}},
@@ -73,6 +109,11 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(x86_core_machine_install_memory_device_routes(core, &memory, 1u,
         LIB_NULL, LIB_NULL, &latch) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_set_memory_device_range(core, &latch, 0, 0) == LIB_STATUS_OK);
+    x86_nxvm_board_pic_bus *master, *slave;
+    lib_test_assert(x86_nxvm_board_pic_initialize(&master, &slave, core,
+        X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&device.interrupt, master, slave,
+        device.wired_irq) == LIB_STATUS_OK);
     lib_test_assert(runos_pci_install(core, &bus) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
@@ -86,7 +127,10 @@ void runos_check_bar(x86_core_machine *core)
     lib_test_assert(marker == 1u && latch == 0x63u);
     lib_test_assert(!device.bars[2].enabled);
     check_unmapped(core, 0xe0000000u);
+    check_transfer(&bus, &device, master, slave);
     lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(device.interrupt));
+    x86_nxvm_board_pic_finalize(master, slave);
     check_unmapped(core, 0xe1000000u);
     lib_test_assert(!device.command && !device.bars[1].enabled);
 }

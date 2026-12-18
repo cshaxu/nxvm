@@ -51,7 +51,8 @@ if(TARGET runos)
     endfunction()
     runos_integration(service integration/machine/busy.c integration/machine/wake.c)
     runos_integration(control ../src/board/pci.c ../src/board/bar.c ../src/machine/driver.c ../src/machine/heartbeat.c)
-    target_link_libraries(runos-control-check PRIVATE emulator-machine)
+    target_link_libraries(runos-control-check PRIVATE emulator-machine x86-nxvm-board-base)
+    target_link_libraries(runos-service-check PRIVATE x86-nxvm-board-base)
 
     find_program(runos_nasm nasm REQUIRED)
     set(probe_dir "${CMAKE_CURRENT_SOURCE_DIR}/integration/firmware")
@@ -62,7 +63,7 @@ if(TARGET runos)
         COMMAND "${CMAKE_COMMAND}" "-DROM=bar.bin" "-DHEADER=${bar_header}" -DRAW=bar_code
             -P "${probe_dir}/pack.cmake"
         DEPENDS "${bar_source}" "${probe_dir}/pack.cmake" VERBATIM)
-    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../src/board/pci.c
+    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../src/board/pci.c ../src/board/transfer.c
         ../src/board/bar.c "${bar_header}")
     add_test(NAME runos.bar COMMAND runos-service-check bar)
     set_tests_properties(runos.bar PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)

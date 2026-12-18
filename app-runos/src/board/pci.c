@@ -18,7 +18,8 @@ lib_status runos_pci_reset(runos_pci_bus *bus)
         device->cache_line = 0u;
         /* Fixed primary compatibility channel, Interrupt Line is metadata. */
         device->command = index == 1u ? 1u : 0u;
-        device->line = index == 1u ? RUNOS_ATA_IRQ : 0u;
+        device->line = device->wired_irq;
+        if (device->interrupt) x86_nxvm_board_pic_irq_source_deassert(device->interrupt);
     }
     return LIB_STATUS_OK;
 }
@@ -41,14 +42,14 @@ static lib_u32 configuration(const runos_pci_function *device, lib_u32 offset)
     case 0x04u: return device->command;
     case 0x08u: return device->class_revision;
     case 0x0cu: return device->cache_line;
-    case 0x3cu: return device->line;
+    case 0x3cu: return device->line | (device->interrupt ? 0x100u : 0u);
     default: return 0u;
     }
 }
 
 static lib_status set_command(runos_pci_bus *bus, runos_pci_function *device, lib_u8 command)
 {
-    lib_u8 supported = 0u;
+    lib_u8 supported = device->master_capable ? 4u : 0u;
     for (lib_u32 i = 0; i < 6u; ++i) {
         runos_pci_bar *bar = &device->bars[i];
         if (!bar->bytes) continue;
@@ -76,7 +77,7 @@ static lib_status write_data(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
     if (lane) return LIB_STATUS_OK;
     if (offset == 0x04u && device != bus->slots[1]) return set_command(bus, device, (lib_u8)value);
     if (offset == 0x0cu) device->cache_line = (lib_u8)value;
-    if (offset == 0x3cu && device == bus->slots[1]) device->line = (lib_u8)value;
+    if (offset == 0x3cu && device->wired_irq) device->line = (lib_u8)value;
     return LIB_STATUS_OK;
 }
 
@@ -116,6 +117,7 @@ lib_status runos_pci_install(x86_core_machine *core, runos_pci_bus *bus)
     bus->core = core;
     bus->fixed[0].identity = 0x00015255u;
     bus->fixed[0].class_revision = 0x06000001u;
+    bus->fixed[1].wired_irq = RUNOS_ATA_IRQ;
     bus->fixed[1].identity = 0x00025255u;
     bus->fixed[1].class_revision = 0x01010001u;
     bus->fixed[2].identity = 0x00035255u;

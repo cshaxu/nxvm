@@ -39,7 +39,7 @@ flat:
     config 0x14, 0xc007
     check 0xc001
     config 4, 7
-    check 3
+    check 7
     mov byte [0xe0000000], 0x35
     mov dx, 0xc000
     in al, dx
@@ -73,11 +73,26 @@ flat:
     in al, dx
     cmp al, 0xff
     jne failed
-    config 4, 3
+    config 4, 7
     mov dx, 0xc100
     in al, dx
     cmp al, 0x63
     jne failed
+    ; Initialize the AT pair. Slave IRQ11 is vector 73h.
+    mov al, 0x11
+    out 0x20, al
+    out 0xa0, al
+    mov al, 8
+    out 0x21, al
+    mov al, 0x70
+    out 0xa1, al
+    mov al, 4
+    out 0x21, al
+    mov al, 2
+    out 0xa1, al
+    mov al, 1
+    out 0x21, al
+    out 0xa1, al
     mov byte [0x500], 1
 failed:
     hlt

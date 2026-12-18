@@ -3,6 +3,8 @@
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/port_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
+#include "x86-nxvm/board-base/pic_bus_interface.h"
 
 /* Type 0, 32-bit BARs. Each populated BAR has a power-of-two extent.
  * Memory owners install one disabled movable Core route before execution. */
@@ -23,6 +25,9 @@ typedef struct runos_pci_function {
     lib_u8 command;
     lib_u8 cache_line;
     lib_u8 line;
+    lib_u8 wired_irq;
+    lib_bool master_capable;
+    x86_nxvm_board_pic_irq_source *interrupt;
     runos_pci_bar bars[6];
 } runos_pci_function;
 
@@ -34,6 +39,11 @@ typedef struct runos_pci_bus {
     runos_pci_function fixed[3];
     runos_pci_function *slots[32];
 } runos_pci_bus;
+
+/* Executor boundary only. The endpoint owns the buffer and publishes
+ * completion and INTx only after the synchronous transfer has returned. */
+lib_status runos_pci_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
+    lib_u32 address, void *buffer, lib_size bytes, x86_core_machine_memory_access access);
 
 lib_status runos_pci_ports(runos_pci_bus *bus);
 lib_status runos_pci_move(runos_pci_bus *bus, runos_pci_bar *bar, lib_u32 value,
