@@ -4,20 +4,20 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S1 accepted at P3. S2 pending. |
-| Admission And Approval | Owner approved display after T10 and before IDE. Owner approved impact-based delivery at P2. Windows only, no frozen edits. |
-| Objective | Prove PCI IDE descriptor preflight and transfer on stopped guest RAM. |
-| Non-goals | No guest feature announcement, disk changes or Shared edits. |
-| Reference Baseline | T11 2906f53ae, SP2 S19, SoftPC 05ced949. |
+| Identifier Mode | runos M1 T12 S2 P1 after fa500b346. |
+| Admission And Approval | Owner authorized Shared outside the eight and IDE DMA. Only actual consumers, Windows only. |
+| Objective | Add opt-in ATA DMA command sequencing and a stopped Board operation. |
+| Non-goals | No RunOS DMA announcement, PCI BAR4 or LBA48 in this S. No changes to original PIO timings. |
+| Reference Baseline | T12 S1 fa500b346, T11 SP2 S19, SoftPC 05ced949. |
 | Candidate Proposal | [PCI IDE](../history/M1-T12-ide.md). |
-| Files And ABI Surface | RunOS Board, integration machine and private CMake. No ABI change. |
+| Files And ABI Surface | Shared x86-nxvm chips/hdc and board-base, matched tests and manifests. Affected Windows receivers by owner. No Core ABI edits. |
 | Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | Private Windows RunOS impact, cached build, preview, all units, links, governance and integrations, real guest verification, frozen and Git checks. |
-| Expected Markers | PRD gather and scatter, zero count, EOT and boundaries, preserved PIO and display. |
-| Asset Needs | Local build/t12s1, Overlay clones, 8 GiB, 120 s per boot. |
+| Verification | HDC protocol and board tests, independent components, full affected delivery, RunOS guest and formal receiver checks, PGO, frozen and Git. |
+| Expected Markers | IDENTIFY, transfer mode, deferred media transfer, IRQ, error and SRST, legacy PIO unchanged. |
+| Asset Needs | Local build/t12s2, existing provisioned Windows assets, Overlay clones, two hours per lane, 120 s per boot. |
 | Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |
 | Stop Conditions | Changed boot binding, unsupported capability advertised, lost IRQ, stale mapping or frozen drift. |
-| Exit Criteria | WHP descriptor transfer with byte checks, real preview and Git verification. |
+| Exit Criteria | Checked ATA DMA sequencing in shared fixtures, disabled by default. Publish affected products and RunOS manual preview. |
 | Original Owner Request | Complete PCI, then high performance display, then bus master IDE and LBA48. |
 | Similar-Issue Sweep | Check masked and device ranges, direction, table wrap, aliases and incomplete transfers. |
 

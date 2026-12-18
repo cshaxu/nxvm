@@ -55,3 +55,15 @@ Frozen eight unchanged at a73dfd127. RunOS only release SHA-256
 2ce0d082c59c9f4883680a97f8192b48e9990502dc678eb7ccb44363c42ecc82.
 Local build/t12s1/preview with SP2 linear Overlay, final-boot frame 14
 matched login after 25.069 s from first sample. No DMA throughput claim.
+
+## S2 admission
+
+P1 plan. Shared P for ATA task file, Board transfer boundary, tests
+and manifests. Separate receiver P per actual Windows owner. Close
+with verification evidence. Review size before crossing 10 Ps.
+Use the existing sector resolver and IRQ path. Only an opted-in ATA
+device can enter DMA wait. PCI direction and scatter remain outside
+the chip. No callback into a running Core. Hold no buffer after the
+synchronous operation. Reset cancels an unserviced request. No pending
+deadline while waiting on the bus master. See [ATA command set](https://read.seas.harvard.edu/cs161/2019/pdf/ata-atapi-8.pdf)
+for transfer mode selection and IDENTIFY word 63.
