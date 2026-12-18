@@ -1,5 +1,27 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S4 after S3. |
+| Admission And Approval | Owner requested no-App and nine layered App benchmarks on master at 32455a03e. |
+| Objective | Measure one public build and unit pass plus selected App builds, units and integrations. |
+| Non-goals | No publication, timing shortcuts, cross-run test credit or product changes. |
+| Reference Baseline | 32455a03e, S3 and RunOS T12 S6 Windows graphs. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md). P1 admission, P2 Shared runner and tests, P3 measured disposition. |
+| Files And ABI Surface | Shared benchmark tools, matching tests and usage. NXVM records. No ABI. |
+| Applicable Rules | Guide reading set, execution, ownership, hygiene and seven gates. |
+| Verification | Windows cached builds, exact CTest plans and outcomes, partition tests, compare with full inventory. Check P57 and remote. |
+| Expected Markers | Public 60 s, each App inclusive 120 s, nine separate 1080 s, combined 600 s and four lanes 180 to 240 s. Report misses. |
+| Asset Needs | Coordinator build/t601s4 and run evidence, 12 GiB of 298 GB free. Two hours per suite, existing case limits, 30 min stall, no automatic retry. Clean spent fixtures after exit. |
+| Reporting Requirements | Report timings, missing coverage and bottlenecks. |
+| Stop Conditions | Coverage mismatch, unsafe fixture sharing, changed deployed files or stale outputs. |
+| Exit Criteria | Runnable composed and individual entries and honest timing evidence. Formal delivery remains separate. |
+| Original Owner Request | Build and test shared components once and layer each App over that baseline. |
+| Similar-Issue Sweep | Review width, backend, legacy profiles, links, private desktops and common cases. |
+
+
 ## Status
 
 T601 remains open after [S3](../history/M5-T601-verification-throughput.md#s3-p7-acceptance).
