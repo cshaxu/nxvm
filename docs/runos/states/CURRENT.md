@@ -4,22 +4,22 @@
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | runos M1 T12 S4 closed through P8. T12 retained for LBA48 after handoff. |
-| Admission And Approval | Owner authorized Shared outside the eight and IDE DMA. Only actual consumers, Windows only. |
-| Objective | Qualify default transfer mode on the DMA-equipped profile and perform matched guest measurements. |
-| Non-goals | No impersonation, firmware replacements, edits to installed original or LBA48 claims. |
-| Reference Baseline | T12 S3 8b97f5293, SP2 linear Overlay and fixed DOS fixture, SoftPC 05ced949. |
-| Candidate Proposal | [PCI IDE](../history/M1-T12-ide.md). |
-| Files And ABI Surface | Shared x86-nxvm ATA reset and chip test, manifests. RunOS persistence checks. Full Windows receivers by owner. No Core ABI change. |
-| Applicable Rules | RunOS guide reading set, architecture, coding, source policy, execution and documentation. |
-| Verification | [S4 acceptance](../history/M1-T12-ide.md#p3-through-p8-acceptance). Windows 2734 passed. Frozen eight unchanged. |
-| Expected Markers | Observed OS commands and count, payload and cold reopen checks, relative wall/CPU and exit counts. |
-| Asset Needs | build/t12s4, 10 GiB, Overlay, 120 s per boot. Two hours per Windows lane. |
-| Reporting Requirements | Brief each S. Verify and publish the manual preview per S. T audit at exit. |
-| Stop Conditions | Changed boot binding, unsupported capability advertised, lost IRQ, stale mapping or frozen drift. |
-| Exit Criteria | Report actual driver behavior, retain blockers, publish verified preview. Separate shared capability fixes. |
-| Original Owner Request | Complete PCI, then high performance display, then bus master IDE and LBA48. |
-| Similar-Issue Sweep | Check masked and device ranges, direction, table wrap, aliases and incomplete transfers. |
+| Identifier Mode | RunOS M1 Td S1 governance after the M0 Td series. |
+| Admission And Approval | Owner requested three private VHD roles and withdrawal of the example file. |
+| Objective | One live INI with at most three local samples across assets. |
+| Non-goals | No media, credentials, runtime, firmware or ABI change. |
+| Reference Baseline | 3b1bfd0b7 following M5 Td S200. |
+| Candidate Proposal | [Media policy](../etc/operations/policy/source-policy.md). |
+| Files And ABI Surface | runos guide, policy, tracked example removal and status only. |
+| Applicable Rules | Source policy, build hygiene, documentation and owner boundaries. |
+| Verification | Check all assets, ignored samples and INI, no tracked disks, four governance checks. |
+| Expected Markers | Pure DOS, clean Setup source, installed OS. No obsolete reference. |
+| Asset Needs | Read-only inventory. Coordinator scratch build/t601s2 under 128 MiB through cleanup. |
+| Reporting Requirements | Report disposition and Git tip. |
+| Stop Conditions | Tracked media, local INI changes, conflicting samples. |
+| Exit Criteria | Only local user settings remain. Preserve T12. |
+| Original Owner Request | Use the existing INI as example and limit VHD tests under assets. |
+| Similar-Issue Sweep | Check instructions, tests, setup and installed usage. |
 
 | Task | Accepted result |
 | --- | --- |
