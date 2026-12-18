@@ -24,6 +24,10 @@ add_test(NAME runos.governance
 set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
 
 if(TARGET runos)
+    if(MINGW)
+        add_test(NAME runos.runvid COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_SOURCE_DIR}/guest/package.cmake")
+        set_tests_properties(runos.runvid PROPERTIES LABELS "runos;unit" TIMEOUT 60)
+    endif()
     add_executable(runos-resources-check board/resources.c)
     target_include_directories(runos-resources-check PRIVATE ../src)
     target_link_libraries(runos-resources-check PRIVATE x86-nxvm-board-at)
