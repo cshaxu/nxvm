@@ -133,3 +133,164 @@ warmup. Flag median regressions over 10% and 10 ms. Retain failures.
 For disputed results or range above 15% of median on a deciding metric
 add up to two pairs and withhold disputed claims if still inconclusive.
 No claim of general throughput from an idle or capture improvement.
+
+## S3 Implementation
+
+Shared changes are private. The HLT exit already supplies CS selector
+and base, RIP and RFLAGS. Save those four fields and halted status.
+Invalidate on processor creation and before real re-entry. A management
+return to a halted caller uses live registers. No change to halt service
+ticks, injection checks, cancellation, DMA, snapshots of a running
+processor or either public link. IRQ test observes EIP 6 then 17.
+The VGA mode used here has ega_field_dots zero by construction.
+The candidate therefore specializes full unblanked groups rather than
+building a blanking table. One expansion transposes four plane bytes
+into eight indices. Test all 256 byte patterns and mixed stencil colors.
+The diagnostic mux shares the expansion. Panned and partial groups
+and active EGA blanking retain per-dot selection. No guest memory cache.
+
+Local build/t9s3/trace uses the S2 recipe with a native register
+comparison on every hardware HLT. Frames 1, 17, 28, 118, 134 and 142
+show menu, GUI, preparation, logon, shutdown choice and shutdown.
+During seconds 70–200 of both trials the same animation was visible.
+S2/S3 capture 13.969/5.669 s for 7,469/7,480 produced frames (1.870/
+0.758 ms each, down 59.5%). Includes all capture calls. Machine time
+advanced 105.583/113.555 s in about 130 wall seconds. VGA exits
+4,021,135/4,294,938. More work in the same time, no reduction claimed
+in exits per store. Peak observed boot debt 41.591/26.193 s, paid
+down by logon idle. S3 seconds 245–260: 15.056 wall and Machine,
+3.406 CPU. Background IDE activity differed. Judge idle on releases.
+Frame 183 safe shutdown. Exit zero. All 57,662 observed HLT comparisons
+passed through the last sample. Final sample 381.758 active vs 381.746
+Machine. Keep the active graphics lag and keyboard tails open.
+
+### Release comparison
+
+Windows, Balanced, GCC 16.1.0 x64 Release, same host and fixed S19
+Overlay, identical firmware, no concurrent builds. A = 0.1.0012,
+B = 0.1.0013. Local nt.cjs, warm.log, pairs.log, repeat.log, retry.log,
+verify.cjs and metrics.csv. Sample about every two seconds. Warmups A/B
+227787/219834 ms to login excluded. Idle is CPU as a percent of one
+host core over ten sampling intervals after four additional intervals.
+All times below in ms. The first three A idle percentages exceeded the
+15% range-to-median criterion. Added BA and AB. Original p5B controller
+terminated with C000013A at frame 40 in preparation, before a login
+or exit command. No guest failure identified. Preserve this incomplete
+trial separately. Identical-input retry completed. Hash checked all
+15 VHD files including source, diagnostic, warmups and interrupted run.
+
+| Trial | Menu to prep wall / CPU | Prep to login wall / CPU | Total wall / CPU | Idle wall / CPU | Idle % |
+| --- | --- | --- | --- | --- | --- |
+| p1A | 49704 / 46641 | 189164 / 190312 | 238868 / 236953 | 20502 / 8766 | 42.76 |
+| p1B | 47146 / 43547 | 173066 / 176250 | 220212 / 219797 | 21136 / 4406 | 20.85 |
+| p2B | 47210 / 43297 | 175345 / 179313 | 222555 / 222610 | 21198 / 4234 | 19.97 |
+| p2A | 48804 / 45390 | 185403 / 189641 | 234207 / 235031 | 21121 / 7640 | 36.17 |
+| p3A | 48829 / 45203 | 183979 / 187453 | 232808 / 232656 | 21679 / 7813 | 36.04 |
+| p3B | 47751 / 43797 | 172665 / 175609 | 220416 / 219406 | 21256 / 4422 | 20.80 |
+| p4B | 47858 / 44173 | 172408 / 175468 | 220266 / 219641 | 20558 / 4296 | 20.90 |
+| p4A | 48335 / 44468 | 167215 / 169406 | 215550 / 213874 | 19519 / 6609 | 33.86 |
+| p5A | 49003 / 44313 | 73198 / 73375 | 122201 / 117688 | 19966 / 4501 | 22.54 |
+| p5retryB | 48576 / 44702 | 175286 / 176328 | 223862 / 221030 | 19487 / 4062 | 20.84 |
+
+Median total wall 232808/220416, process CPU 232656/219797.
+Median CPU occupancy 36.04/20.84%, down 42% in this series. Both idle
+medians and the first three pairs meet the target. Even the highest
+B occupancy is below the lowest A. Magnitude varies. Retain the
+unusually short 122201 ms p5A, both reversed wall comparisons, and
+the interruption. The 5.3% median wall reduction meets non-regression,
+but baseline spread precludes a stable boot speed claim. Boot timer
+variability needs separate tracing before attributing that difference.
+No general throughput claim.
+
+DOS pair.cjs and result.cjs, warmup plus five alternating pairs for
+each of qualify and graphics. All 24 completed. Median / min / max,
+times in ms except idlePercent and runningCPU (%) and host/guest (s).
+For five trials nearest-rank p95 is the maximum. No median regression
+above both limits. Keep both keyboard outliers. No DOS idle claim.
+
+| Metric | A | B | Median delta |
+| --- | --- | --- | --- |
+| prompt | 1800.43 / 1750.01 / 1961.17 | 1703.99 / 1691.09 / 1774.95 | -96.43 |
+| work | 204.85 / 204.12 / 206.61 | 204.80 / 202.61 / 206.58 | -0.06 |
+| pauseBusy | 16.29 / 15.90 / 32.06 | 16.29 / 15.89 / 17.21 | -0.00 |
+| resume | 15.33 / 14.96 / 15.56 | 15.16 / 14.03 / 15.84 | -0.17 |
+| key | 22.51 / 20.60 / 130.33 | 24.26 / 21.83 / 143.76 | 1.75 |
+| pauseMasked | 11.15 / 9.11 / 15.57 | 9.62 / 7.29 / 15.00 | -1.52 |
+| pauseIdle | 16.20 / 15.92 / 16.49 | 16.03 / 15.88 / 16.40 | -0.17 |
+| idlePercent | 19.96 / 16.65 / 28.86 | 13.83 / 0.07 / 23.08 | -6.13 |
+| reset | 47.80 / 47.32 / 47.99 | 47.55 / 46.33 / 48.10 | -0.25 |
+| reboot | 475.89 / 473.92 / 477.14 | 476.24 / 475.38 / 477.09 | 0.34 |
+| readback | 554.55 / 552.39 / 556.70 | 555.26 / 552.86 / 558.06 | 0.70 |
+| quit | 55.51 / 53.69 / 59.24 | 56.07 / 54.56 / 56.58 | 0.56 |
+| runningCPU | 97.90 / 94.70 / 100.70 | 98.20 / 97.60 / 100.60 | 0.30 |
+| host | 1.17 / 1.17 / 1.19 | 1.18 / 1.17 / 1.19 | 0.01 |
+| guest | 1.11 / 1.10 / 1.12 | 1.11 / 1.08 / 1.11 | 0.00 |
+| paint | 210.26 / 206.10 / 222.78 | 206.35 / 188.54 / 222.02 | -3.91 |
+| wall | 2937.00 / 2796.00 / 3047.00 | 2797.00 / 2641.00 / 2891.00 | -140.00 |
+| cpu | 1109.38 / 1062.50 / 1187.50 | 1046.88 / 1015.63 / 1187.50 | -62.50 |
+
+### Verification and delivery
+
+P1 195a4a32d. P2 Shared df87cfc43 changes only two implementations,
+their mirrored tests and four manifests. No private consumer imports,
+public header or settings changes. No timer or guest feature bypass.
+Independent NXVM 221 x86 and 221 x64, WHP 10 x64 (include the two
+focused cases once each on x64). Cached full builds, specialized
+gates, registered/pass inventories 711 x86 unit, 717 x64 unit, 65
+x64 integration. App Large both links and 17/17, DOS, graphics,
+native controls. P57 successor baseline f0b55ea33 eight trees unchanged.
+See local stand.cmake, gates.cmake, inventory.cjs, publish.cmd,
+audit.cjs, whp.cjs, seal.cjs and deliver.cjs under build/t9s3.
+
+P3 NXVM 5f20a081b, P4 MyNES 02411fc48, P5 MyRaidenII b59c0a9b7.
+Windows full publication with PE, backend, banner, revision and INI
+checks. WHP release probes passed first attempt: AT console and pause
+1344 ms, MyOB300 lifecycle 108392, MyPC110 fresh 48235 and lifecycle
+85568. P6 RunOS 97689359f preview 0.1.0013 SHA-256 b5456c1e67bec3332f18bed1f9132ae306ecf5c438cf8a3b0c1c2f579b1bc2f3.
+Double-click build/t9s3/preview/runos.exe for isolated SP2 Overlay.
+The tracked executable uses the owner's adjacent configuration.
+Each P pushed and verified against origin/master.
+
+| Receiver | Link | Revision | SHA-256 |
+| --- | --- | --- | --- |
+| assets/my5160/my5160_0_5_0600_x64.exe | software | 0.5.0600 | da71871530ff59fc9c5d09bb8a49cc8c5b795672deb562be843010b3ccfdd4c5 |
+| assets/my5170/my5170_0_5_0600_x64.exe | software | 0.5.0600 | 2e90174e526bff391aae228408df227ca8632c751a6d1c7777b0313a59057cc5 |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x64.exe | software | 0.5.0600 | 8cdf01567502d7f08e6de7d81c494cc5687a7dd7cb56c31a914649d105f24ff7 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | WHP | 0.5.0600 | 9cb813faf3e50baf93fbae99d2b52d7af2695a9f3a8299aceeb08aa33bac2cd1 |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | software | 0.5.0600 | a9ec886c3ee92d93090dcdfb2004de6213ec01226bfc05df46c1b8a09379758b |
+| assets/mypc110/mypc110_whp.exe | WHP | 0.5.0600 | c031aa67fdb28d3aecc60227423cdbcce38a3b1ec959d19d58b98d5cbd886c86 |
+| assets/mypc110/mypc110_x64.exe | software | 0.5.0600 | 81d880e9c4f8a393ee0fa5b66f95be569436e4965a630afd84ba072b4278bacf |
+| assets/myob300/myob300_0_5_0600_whp.exe | WHP | 0.5.0600 | 4ca4a6bf92daff295f189edd6a51c1144169835d17a767e51c8e6906543443a4 |
+| assets/myob300/myob300_0_5_0600_x64.exe | software | 0.5.0600 | 4fc574ad0946f12afda9e2cda650a1abbb1bec523c090ad3402c4b2fdb0c0780 |
+| assets/mynes/mynes_0_0_0044_x64.exe | software | 0.0.0044 | 0171588031cbd63573eb0eba22bef001e43600dc8f7b13a146d50bf09e6e6672 |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | software | 0.0.0007 | 7c43a40815eb9af0dcc7064f92e5506e71d3136df2235fd93adca324ee5cc452 |
+| assets/my5160/my5160_0_5_0600_x86.exe | software | 0.5.0600 | 8a5b4b97aef1deff7d62da2eb2067cfa0bbc6093bb2f6ec441488b118c52890c |
+| assets/my5170/my5170_0_5_0600_x86.exe | software | 0.5.0600 | e770de322d1b3241a8a1a4fc822e0d63c6c9b9416396dbd4247e1233ba46da43 |
+| assets/mydeskpro386/mydeskpro386_0_5_0600_x86.exe | software | 0.5.0600 | e7b3cb199588491cd729c9679e785ecc083a9d34962d97de55b4183bccb047f3 |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | software | 0.5.0600 | 09b60d1922eeac69091f3430e7e0ddb39a9de913837193aff21c37f4eb7d760b |
+| assets/mypc110/mypc110_x86.exe | software | 0.5.0600 | 735ab37aadf605bf5c1f79f68329c9c07c7e76781ade33614b62477c844f0747 |
+| assets/myob300/myob300_0_5_0600_x86.exe | software | 0.5.0600 | fced2a25b7a3b7c484145b26456273807edd264427eebd84e3599683570608e3 |
+| assets/mynes/mynes_0_0_0044_x86.exe | software | 0.0.0044 | 5c713b89142dc9ae5ff30c7f8dfa4aa287b001412d836b89959d35edba3cec28 |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | software | 0.0.0007 | 2efeab11b5e457859c22514f88ac870c53105e66886ca59aa61ebadf1bc316fe |
+
+## Hardware and remaining bottlenecks
+
+Admission stays with the [queue](../states/QUEUE.md). These are
+acceptance inputs, not new capabilities. No new T number here.
+
+| Candidate and sequence | Measured question and go/no-go |
+| --- | --- |
+| PCI resources and DMA foundation | First inventory fixed bus-zero identifiers and IDE boot binding. Then exercise BAR probe, alignment, decode gating, relocation and resource conflicts. Publish the mapping revision on the owner thread before VP re-entry. Verify reset, alias removal, IRQ assertion and acknowledgement and DMA boundaries across RAM, ROM, MMIO and unmapped regions. Block a changed boot device or stale translation. Repeat S19 startup and DOS. |
+| PCI IDE bus master | Keep the existing PIO path. Add PRD walking through checked guest physical access, direction, end marker, 64 KiB count and boundary rules. Serialize completion, status and IRQ on Machine. Quiesce or invalidate in-flight generations before reset, detach or destroy. Test transfer errors, byte identity, flush and cold persistence on disposable Direct and Overlay images. Verify actual driver selection and bus-master activity. Compare equal sectors, wall, CPU, port exits, stop and reset tails. Only 36,289 IDE exits in S2 animation. No prediction of boot speed from disk bandwidth. |
+| LBA48 separate from DMA | Preserve CHS and LBA28. Validate high then low task-file writes, count, IDENTIFY and flush, last LBA28 and first extended sector, last valid sector and overrun on owned scratch media. Check firmware, controller, guest driver and image limits independently. Do not claim that this SP2 image supports large disks. |
+| Driver-backed linear display | Highest measured exit leverage after the PCI prerequisite. First prove a distributable driver path and the point it takes over with the actual boot switches. Keep SeaVGABIOS, text and routed planar VGA. Map only an owned, aligned, linear BAR. Unmap and invalidate on relocation, mode change and reset. Compare CPU and DMA dirty coverage with a full frame, including stride, palette-only and cursor changes. Retain dirty state until the existing Emulator exchange accepts the frame. Verify full fallback and measure the same animation, paint, input, idle and shutdown before claiming any improvement. Report pre-driver and new-resolution work separately. |
+| Timers and power platform | Measure PIT1 output, refresh completion, port 61 observations, clock debt, IRQ0 delivery and HLT wake per installed HAL. Only consider a different refresh model in a new explicit machine profile. Keep existing historical machines intact. Separate APIC and ACPI discovery, HAL binding, reset, suspend and wake tests. Do not delete the service bound or amortize an unacknowledged interrupt. |
+
+If preparation still dominates after driver takeover, collect guest
+service checkpoints and timer progress alongside native exits on the
+same guest. Distinguish real service timeouts from redraw cost. No
+service disabling, guest clock edits or firmware-loop shortcuts.
+A bounded due-deadline operation could avoid the second Machine
+observation in runos_settle. Require a measured gain over the existing
+Board projection, equal public links, single-edge delivery, pending
+IRQ and cancellation tests before extending that API.
