@@ -148,3 +148,39 @@ selection. The complete serial integration replay passed 65/65 in
 191.712 seconds including service-resume in 8.30 seconds. This separate
 replay does not convert the failed root attempt into a clean timing.
 Keep the intermittent failure open for product investigation.
+
+### P7 INI observer links
+
+The owner approved link, width and supplemental scheduling work in that
+order. Compared Ninja executable inputs before and after at 00d8209ff.
+A trial splitting the production archive passed strict compilation but
+changed product links. Discarded it. Test-only interface targets now
+link the existing binding and Product archives by target file and declare
+the required machine, profile, firmware and execution dependencies.
+Only INI test/probe edges changed (30 of 713 x64 and 28 of 695 x86).
+The production graph, fresh Built on object, all eight trees and release
+inputs stay intact. No deployment. Searched vm-app, x86-nxvm-product,
+emulator-product and build.stamp across CMake and reviewed the generated
+Soft and WHP links. The linker still tracks both archives as file inputs.
+
+The transition run of `tools\verify.cmd t601-p7` took 736.000 seconds.
+x64 configure/build 12.252/177.045, x86 11.489/146.932. Strict 550/525,
+none deferred. x86 715 in 108.148, x64 721 in 101.016 and 65 integrations
+in 174.150 all passed including MyPC110. All three plans byte-identical
+to the last P6 attempt. No added or removed names against the last clean
+P6 suite. Unchanged builds relinked 23/14 executables instead of 49/38.
+All 16 build logs matched their hashes, strict, ownership, scalar and
+supervisor markers. The paired pilot ran the same two target lists after
+configuration. A used 8 jobs serially, B used 4 per tree concurrently.
+CPU is whole-host busy milliseconds. Free memory sampled every 750 ms.
+
+| Pair | Order | A ms | B ms | A/B CPU ms | A/B minimum free MB |
+| --- | --- | --- | --- | --- | --- |
+| Warmup | AB | 77490 | 58357 | 605702/532427 | 2662/3008 |
+| 1 | AB | 85094 | 52603 | 596493/466799 | 2595/2548 |
+| 2 | BA | 76633 | 49674 | 614031/413000 | 2388/2210 |
+| 3 | AB | 82919 | 63561 | 781941/797499 | 2487/2244 |
+
+Median 82.919 to 52.603 seconds. All three comparisons favor B.
+One writer per tree, shared ccache, unchanged flags, targets and limits.
+This comparison covers warm builds only. No Large or closure claim.

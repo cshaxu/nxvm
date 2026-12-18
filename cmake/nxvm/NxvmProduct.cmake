@@ -188,7 +188,12 @@ add_executable(pc-product-ini-identity-smoke
     test/setup/console_process.c)
 target_include_directories(pc-product-ini-identity-smoke PRIVATE
     "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(pc-product-ini-identity-smoke PRIVATE x86-nxvm-product)
+# INI probes extract only configuration and factory objects from the real
+# archives. The product entry and its per-build banner stay on product links.
+add_library(nxvm-test-ini INTERFACE)
+target_link_libraries(nxvm-test-ini INTERFACE
+    "$<TARGET_FILE:x86-nxvm-product>" x86-nxvm-machine storage base)
+target_link_libraries(pc-product-ini-identity-smoke PRIVATE nxvm-test-ini)
 target_compile_definitions(pc-product-ini-identity-smoke PRIVATE
     PC_TEST_INI_5160="my5160.ini"
     PC_TEST_INI_5170="my5170.ini"
@@ -652,10 +657,13 @@ target_link_libraries(session-ini-status-smoke PRIVATE integration-session-ini-s
 add_library(integration-session-ini-support STATIC
     test/x86-nxvm/setup/session_ini.c
 )
-target_link_libraries(integration-session-ini-support PUBLIC
-    nxvm-test-session
-    vm-app
-    nxvm-product-firmware)
+add_library(nxvm-test-binding INTERFACE)
+target_compile_definitions(nxvm-test-binding INTERFACE "$<TARGET_PROPERTY:vm-app,INTERFACE_COMPILE_DEFINITIONS>")
+target_include_directories(nxvm-test-binding INTERFACE "$<TARGET_PROPERTY:vm-app,INTERFACE_INCLUDE_DIRECTORIES>")
+target_link_libraries(nxvm-test-binding INTERFACE nxvm-test-session
+    "$<TARGET_FILE:vm-app>" nxvm-test-ini vm-profile-selected nxvm-product-firmware)
+nxvm_product_request(nxvm-test-binding)
+target_link_libraries(integration-session-ini-support PUBLIC nxvm-test-binding)
 target_include_directories(integration-session-ini-support PUBLIC
     "${CMAKE_SOURCE_DIR}"
 )
@@ -1358,7 +1366,7 @@ set(PROJECT_INTEGRATION_FDD_TARGETS
 function(nxvm_add_service_integration target source)
     add_executable(${target} ${source} test/x86-nxvm/setup/session_ini.c)
     target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}")
-    target_link_libraries(${target} PRIVATE nxvm-test-session vm-app nxvm-product-firmware)
+    target_link_libraries(${target} PRIVATE nxvm-test-binding)
     x86_core_select_machine(${target} x86-core-whp)
     set_property(TARGET ${target} PROPERTY X86_NXVM_EXECUTION_REQUEST vm-product-service)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
