@@ -25,6 +25,26 @@ The concrete component and composition map belongs to the selected product's
 - Product-visible behavior changes require owner approval and before/after
   evidence.
 
+## Windows entry ownership
+
+Repository composition owns three thin CMD entries. Shared facilities own
+tool binding, graph selection, receipts, cleanup and validation. Product
+adapters supply product requirements to composition. Neutral facilities
+never depend on a product. Products and components have no dependency on
+delivery tools or the test supervisor. Keep one matrix and one implementation
+of each build, classification, execution, reconciliation and publication path.
+
+- `tools/build.cmd` defaults to all production Release variants. Support
+  one product and unattended --no-pause. Require only relevant dependencies.
+  No tests, publication, Git operations, Node or process supervisor prerequisite.
+- `tools/test.cmd` builds candidates and all test support independently.
+  Default full runs both classes. Small and unit run all units, integration
+  runs all integrations. Every mode runs checks. Use build-tree candidates,
+  preserve the installed tree and never write Git state.
+- `tools/delivery.cmd` alone coordinates [delivery](EXECUTION.md#verification-tiers).
+  Build, publish and test stages share the same implementation as continuous
+  qualification. Review, commit and push require explicit separate actions.
+
 ## Source And Research Admission
 
 - Imported or derived source requires provenance, preserved copyright notices,

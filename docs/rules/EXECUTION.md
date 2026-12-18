@@ -486,13 +486,11 @@ tracking, verification, and provenance facts where needed. A later governed
 history-consolidation task may replace completed per-task documents with a
 milestone summary; Git history remains the detailed evidence source.
 
-**Test closure.** A focused selection is transient: it is named only by the
-active S packet, changes with that S, and is never a fixed manifest, source
-list or retained task evidence. Apply [Large verification](#verification-tiers)
-to the functional impact at every numbered S exit
-and the cumulative T impact at T exit. Include the complete owner-managed
-external-ROM/disk integration suite for the affected products at T exit. Standalone
-documentation work runs only its applicable governance checks.
+**Test closure.** [Verification tiers](#verification-tiers) govern delivery.
+Keep task filters transient and preserve selected names, rationale and outcomes
+in the run evidence. Apply full integration at numbered S and T exit unless
+the owner has explicitly scoped a particular exit. Standalone documentation
+runs its applicable governance checks.
 
 **Long-running build and test execution.** Run a complete build, unit suite,
 integration suite, or other command that can outlive an interactive command
@@ -611,8 +609,8 @@ revision corresponds to the numeric task identifier (`T258` is `0.5.0258`).
 Rebuild it for every subtask changing executable inputs. Receiving Apps
 keep their current version unless a version change is explicitly admitted.
 Identifiers are never reused or allocated out of queue order.
-Test/documentation-only changes need no new EXE when deployed inputs
-are current. Record that determination.
+Standalone documentation creates no EXE. For a five-step delivery,
+an unchanged destination still requires current candidate verification.
 
 Before S closure verify the expected file set, PE architecture, source
 commit, backend, identity/banner, product kind and SHA-256 per variant.
@@ -740,7 +738,7 @@ boundary becomes necessary.
   requirements. No routine benchmark, complexity report or seven-item
   checklist per P, helper or development round.
 - **S verifies functionality.** Demonstrate the stage outcome, correctness
-  and integration with Large over the affected scope. Record failures,
+  and integration with Large under the exit rules below. Record failures,
   fixes and residual obligations. Do not require a separate quality or
   performance audit. Timing needed to prove a feature such as a bounded
   stop, or to diagnose a concrete failure, remains part of that proof.
@@ -749,76 +747,72 @@ boundary becomes necessary.
   Combine final S and T checks on identical inputs. Revalidate affected
   evidence after any fixes. Preserve functional, release and milestone gates.
 
-Choose depth and scope independently for every round. Depth determines
-how much of each selected target to exercise. Scope determines which
-targets and consumers must be covered. Record both in the existing packet,
-including the baseline, evidence for exclusions, expected counts by lane,
-time budget and escalation triggers. Reconcile with the actual diff before
-acceptance. Git change targets identify ownership only. The six PC Apps
-are separate verification targets even though they share one commit prefix.
-
 ### Verification scope
 
-Trace changed source, headers, public contracts and ABI, build definitions,
-generated inputs, configuration, test fixtures and runtime behavior through
-the configured build and link graph, registrations and runtime consumers.
-Include indirect consumers and affected variants. Record the evidence for
-each boundary. Widen to all plausible consumers when uncertain and use the
-whole repository when no narrower boundary can be established.
-
-| Change | Required scope |
-| --- | --- |
-| One isolated App | That complete App at closure. Build prerequisites as needed. Omit unrelated Apps and independent suites of unchanged dependencies whose inputs and behavior are unaffected. |
-| Multiple Apps | Union of affected Apps, with common checks executed once per equivalent evidence set. |
-| Component or shared input | Changed owners, their independent checks and all affected direct and transitive consumers. Include their applicable App suites. |
-| Repository-wide build or test mechanism, unbounded impact or full repository release | Entire repository. |
-| Standalone documentation | All affected governance checks and review. Explain the runtime exclusions. |
-
-For example, a RunOS-only VHD change requires the complete RunOS x64
-build, units and integration at S exit. Its x86 lanes are unsupported.
-An isolated MyPC110 change covers that App's supported variants. For a
-WHP change trace actual WHP consumers including test targets. A Core Base
-change requires tracing both backends. Recheck scope if a version input,
-shared fixture or generated file also changes.
+Trace source, ABI, generated inputs, fixtures, configuration and execution
+through all direct and indirect consumers. Record impact by product, host,
+backend and machine profile, expected lanes, deadlines and exclusions.
+The six PC Apps remain separate verification targets. Record expected
+coverage and escalation triggers, then reconcile against the actual diff.
+Use this analysis for implementation checks, Medium selection and extra
+acceptance. Uncertain impact requires full integration. Preserve independent
+package, firmware, real guest, storage, ROM, native desktop, input, audio,
+MIDI and hardware requirements. Document unsupported combinations with
+configuration evidence. A missing prerequisite blocks that run.
 
 ### Verification depth
 
-Select the least costly sufficient tier within scope. Go directly to the
-required tier without running preceding tiers first.
+A five-step Windows delivery covers the complete supported repository.
+Only the integration selection varies. Local diagnostic subsets never count
+as a delivery. The [entry owners](ARCHITECTURE.md#windows-entry-ownership)
+and [test contract](CODING.md#windows-qualification) apply to every tier.
 
-| Windows lane | Small | Medium | Large within scope |
-| --- | --- | --- | --- |
-| x86 Release build | Changed targets | Affected targets and dependents | All required x86 targets |
-| x64 Release build | Changed targets | Affected targets and dependents | All required x64 targets including applicable WHP |
-| x86 unit | Direct cases | Affected module suites | Complete x86 unit suites |
-| x64 unit | Direct cases | Affected module and consumer suites | Complete x64 unit suites |
-| x64 integration | Shortest affected scenario | Affected scenarios and lifecycle paths | Complete x64 integration suites including required media and hardware checks |
+| Delivery | Integration selection |
+| --- | --- |
+| Small | None. |
+| Medium | Executor records the reason and exact registered integration names for the affected paths. Reject empty sets, duplicates, unknown or non-integration names. Include every applicable occurrence across trees. RunOS Medium includes all RunOS integration paths. |
+| Large (full, default) | Every supported integration, including owner-managed media and hardware checks. |
 
-Use Small for isolated edits, Medium for bounded interactions or hot
-paths and Large for shared contracts, broad changes or uncertain reach.
-Escalate when a failure escapes the planned coverage. Keep routine functional checks separate from benchmark campaigns.
+1. Build the complete cached Release graph for all products, widths,
+   backends, profiles, independent components, tests and helpers. Reuse
+   Ninja and repository ccache. One writer per tree, eight total slots.
+   Never touch sources or flush caches to force freshness. For timestamped
+   products prove two unchanged cached builds refresh the owning object,
+   reuse ordinary objects and advance the embedded identity. Record the
+   final candidate hash, revision, PE, backend, banner and timestamp.
+2. Publish the [entire receiver matrix](#required-release-variants)
+   and the independently versioned x64 RunOS preview. Preflight the whole
+   set, allowlisted paths and verified inputs before writing. Stage and
+   journal replacements with recoverable originals. Preserve other writers,
+   INIs, firmware, media and snapshots. Restore missing receivers. Report
+   completed and pending destinations, rollback and recovery limits.
+   Recheck installed SHA-256 and embedded identity against each candidate.
+   No rebuild between publication and tests.
+3. Run all units for all Apps and components, all mandatory checks and the
+   selected integrations. Match actual passes to the plan. Preserve partial
+   results, failures, retries and unresolved publication state. Any failure
+   blocks later stages. Standalone testing does not authorize publication.
+4. With explicit Git authorization, review the actual diff against the
+   task allowlist, including additions, deletions and both rename paths.
+   Check staged names and bytes, reject mixed ownership, recheck inputs and
+   receiver hashes, and commit only the reviewed tree with the expected
+   parent. Never stage the whole workspace. Verify the resulting tree.
+5. Check the actual remote baseline, push the exact commit to its intended
+   ref and read the full remote ID back. Repeat by owner for separate P
+   commits. Technical qualification alone cannot complete delivery.
 
-- **S closure** requires Large for the entire S impact across all P commits
-  on the final inputs. A focused subset within an affected App cannot close S.
-- **T closure** requires Large for the cumulative union of all S scopes,
-  reconciled against the task baseline and final graph. Include earlier
-  consumers even if absent from the last S diff. Preserve the complete
-  owner-managed integration requirement.
-- **Full repository release** requires repository-wide Large. Independently
-  satisfy [release obligations](#required-release-variants), including the
-  19-file Shared production check even for a narrower regression scope.
-  Artifact verification alone neither certifies suites nor adds unrelated
-  suites to a scoped change.
-- **Standalone Td** requires applicable governance checks and actual-change
-  review only. It does not create a performance or seven-gate audit.
+Use a fresh build/run-* directory per invocation. Record commands, tool
+versions, Git baseline, source and build input digests, product matrix,
+timings, stage outcomes, exits, candidate and receiver identities and
+test evidence. Staged continuation must revalidate successful predecessor
+receipts and current inputs. Changed reviewed content requires new review.
+Only identical final inputs can reuse coincident evidence. Follow
+[build hygiene](#build-tree-hygiene) after compact evidence transfer.
 
-Verify expected targets and registered cases against actual results per
-lane. Justify unsupported lanes from the product configuration. WHP is
-x64 only. Missing required builds, tests, media or hardware block acceptance.
-Preserve all additional packet and release checks. Combine coincident
-S, T and release obligations into one final run per equivalent evidence
-set under the [test plan](#test-ownership-and-execution). Keep focused
-filters transient. Retain scope decisions, counts, timings and outcomes.
+P checks may be focused. S closes with Large functional proof. Numeric T
+closure requires Large on the cumulative final candidate and the audit
+below. Standalone Td requires governance and actual-change review only.
+Existing owner-approved exceptions stay scoped to their recorded work.
 
 ### Task audit
 
@@ -830,6 +824,9 @@ planned and executed counts, failed or skipped cases, timing and remaining
 risk. A blanket pass, missing evidence or unresolved violation blocks
 closure. After a correction re-establish Large coverage on final inputs
 and update the audit. Self-review complements coordinator review.
+Explicitly address performance, cyclomatic complexity, component and file
+boundaries, simplification, internal and external dependencies, source/test
+correspondence and task execution efficiency in that same review.
 
 ## Test ownership and execution
 

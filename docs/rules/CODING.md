@@ -131,6 +131,29 @@ interfaces.
   contracts. Rename without changing values, array layouts, validation or
   default behavior; remove the obsolete name rather than adding a synonym.
 
+## Windows qualification
+
+Register every test once per tree with a stable owner name, exactly one
+execution class (unit, integration or checks), actual command, timeout,
+resource locks, supported product, width, backend and profile. Additional
+labels describe resources and owners. Classify by behavior. Check the live
+CTest plan against independent source, target, ownership and registration
+inventories. Compare each selected composite identity with actual passing
+JUnit or equivalent results. Reject missing commands, missing classes,
+empty requested coverage, duplicate, disabled, skipped or failed cases.
+Report static, build and runtime gates separately. Never disguise an
+integration as a unit or reduce coverage to improve timing.
+
+Bind Kitware CMake and CTest 4.4.1 from the same verified directory before
+configuration and propagate to scripts, nested builds, tests and publication.
+Validate pinned helpers by version and SHA-256. Preserve resource locks
+and guest isolation. No silent fallback, implicit downloads or swallowed
+failures. Record arguments, timings, outputs and exit status and propagate
+failure through every parent. Keep permanent positive and isolated negative
+tests for selection, dependencies, candidate freshness, publication recovery,
+protected files, registration drift, result identity and Git handoff.
+Use disposable receivers and local remotes under build for destructive cases.
+
 ## Test Boundaries
 
 - Tests prove an owned behavior or declared boundary. Test setup may exercise
