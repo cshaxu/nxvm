@@ -1,0 +1,231 @@
+{
+  "units": "ms, host busy ms and minimum free bytes, SHA256. times in window and NROM order. First AB is warmup.",
+  "interactive": [
+    {
+      "mode": "A",
+      "i": 0,
+      "times": [
+        7246,
+        19653
+      ],
+      "ms": 26900,
+      "cpu": 172017,
+      "min": 2300870656,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "B",
+      "i": 1,
+      "times": [
+        7154,
+        19605
+      ],
+      "ms": 19626,
+      "cpu": 250813,
+      "min": 2065805312,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "A",
+      "i": 2,
+      "times": [
+        7252,
+        20191
+      ],
+      "ms": 27444,
+      "cpu": 460173,
+      "min": 1858691072,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "e501fe6ad120653c0a3d99dbbae3a81817ba71f5085a07ba1ef345008ebbdad7"
+    },
+    {
+      "mode": "B",
+      "i": 3,
+      "times": [
+        7291,
+        20164
+      ],
+      "ms": 20191,
+      "cpu": 323829,
+      "min": 1878822912,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "B",
+      "i": 4,
+      "times": [
+        7374,
+        20162
+      ],
+      "ms": 20188,
+      "cpu": 288623,
+      "min": 1583407104,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+    },
+    {
+      "mode": "A",
+      "i": 5,
+      "times": [
+        7324,
+        20173
+      ],
+      "ms": 27497,
+      "cpu": 314420,
+      "min": 1747128320,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "A",
+      "i": 6,
+      "times": [
+        7235,
+        19676
+      ],
+      "ms": 26912,
+      "cpu": 284779,
+      "min": 1741582336,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "B",
+      "i": 7,
+      "times": [
+        7221,
+        19678
+      ],
+      "ms": 19700,
+      "cpu": 208110,
+      "min": 1751588864,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    }
+  ],
+  "private": [
+    {
+      "mode": "A",
+      "i": 0,
+      "times": [
+        7309,
+        19530
+      ],
+      "ms": 26841,
+      "cpu": 222615,
+      "min": 2373722112,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "B",
+      "i": 1,
+      "times": [
+        7248,
+        19544
+      ],
+      "ms": 19566,
+      "cpu": 115451,
+      "min": 2863894528,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+    },
+    {
+      "mode": "A",
+      "i": 2,
+      "times": [
+        7230,
+        19524
+      ],
+      "ms": 26755,
+      "cpu": 137813,
+      "min": 2932523008,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+    },
+    {
+      "mode": "B",
+      "i": 3,
+      "times": [
+        7305,
+        19467
+      ],
+      "ms": 19483,
+      "cpu": 104344,
+      "min": 2560180224,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "B",
+      "i": 4,
+      "times": [
+        7234,
+        19430
+      ],
+      "ms": 19449,
+      "cpu": 108868,
+      "min": 2570633216,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "A",
+      "i": 5,
+      "times": [
+        7268,
+        19473
+      ],
+      "ms": 26742,
+      "cpu": 86271,
+      "min": 2786439168,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "A",
+      "i": 6,
+      "times": [
+        7215,
+        19418
+      ],
+      "ms": 26635,
+      "cpu": 91559,
+      "min": 3724410880,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "59e0188c3d8fee61f0bd02569da22b314a03c27593f6df83092caa2bb157a2bc"
+    },
+    {
+      "mode": "B",
+      "i": 7,
+      "times": [
+        7231,
+        19457
+      ],
+      "ms": 19474,
+      "cpu": 82801,
+      "min": 2453409792,
+      "rom": "e5487af00a18208d28174db5a4a8f89cfd7e49c8dca13ea275025a2eb83517ac",
+      "exe": "de1f39824b3b39215aba7d3c818e6a4534ec96947dda8566a783514abe4bc616",
+      "image": "5047da64b18d077a09e0e74e266bb58e5bf8ed446aa0fdb69977197dfc64f6f4"
+    }
+  ]
+}

@@ -97,7 +97,7 @@ function build(dir, supervisor, width, jobs) {
     const targets = ['build-unit-tests', 'verify-current-specialized-gates',
         'myraidenii-selected-set-startup-probe', 'myraidenii-selected-set-product-console-smoke',
         'mynes-machine-owner-rom-probe', 'mynes-controller-input-probe', 'mynes-performance-probe'];
-    if (whp) targets.push('build-integration-tests', 'myob300-desktop-native');
+    if (whp) targets.push('build-integration-tests', 'myob300-desktop-native', 'nxvm-private-desktop');
     execute(dir, width + '-build', [supervisor, '--tray=false', '--timeout', '7200s', '--',
         require('../shared/cmake.js').cmake, '--build', tree, '--parallel', String(jobs), '--target', ...targets]);
     readStep(dir, width + '-build', '', { requireMarkers: true });

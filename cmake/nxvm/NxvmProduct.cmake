@@ -255,6 +255,14 @@ if(WIN32)
     target_include_directories(nxvm-deployed-boot-probe PRIVATE
         "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
     target_link_libraries(nxvm-deployed-boot-probe PRIVATE gdi32 user32)
+
+    # Keep the deployed console and window probes off the user's desktop.
+    add_executable(nxvm-private-desktop EXCLUDE_FROM_ALL
+        test/app-nxvm/diagnostic/product/private_desktop.c)
+    target_link_libraries(nxvm-private-desktop PRIVATE user32)
+    if(MINGW)
+        target_link_options(nxvm-private-desktop PRIVATE -municode)
+    endif()
 endif()
 add_executable(vm-app-session-smoke test/app-nxvm/unit/nxvm_machine_smoke.c)
 target_link_libraries(vm-app-session-smoke PRIVATE nxvm-test-session nxvm-machine)

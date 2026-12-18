@@ -257,3 +257,38 @@ memory dipped to 592 MB sampled at one second. Host CPU and memory samples
 do not establish process peaks or rule out paging. No matched Large series,
 incremental or cold rebuild series, deployment or Linux build. No product
 input changed. Publication and Git delivery are outside these clocks.
+
+### P11 private desktop and scheduling pilot
+
+Owner continued S1 after 8731f42ff. On resume some initial read-only
+queries used PowerShell in error. Switched to CMD and Node for the work
+that followed. No changes from those queries.
+
+The three legacy consoles spent 35.297, 16.922 and 56.141 s reaching real
+Setup prompts in P9. The WHP cycles wait for real desktop checkpoints.
+Keep these waits, Standard speed, CMOS transfer, prompt responses,
+pause counts, deadlines and exit checks. Isolate the remaining deployed
+PC console and Window probes from interactive input. The Win32 fixture
+is required for CreateDesktopW and STARTUPINFO.lpDesktop. Never switch
+the user's desktop. MyOB300 and MyPC110 already own private desktops.
+
+After the x64 build, invoke the verified supervisor with the existing
+probe limit and `-- nxvm-private-desktop.exe ABSOLUTE-PROBE-PATH ...`
+using absolute paths to both binaries. For the NXVM DOS console use
+100 s and for the three Window and three Setup probes use 202 s each.
+The probes write their own log files. The supervisor owns tree cleanup.
+The fixture preserves the command tail, working directory and exit code.
+Tested missing arguments, launch failure, spaces, quoted and empty arguments,
+Unicode, trailing slash, cwd and exit 37. The CMake build passed the real
+WHP console (1.141 s to DOS, both acknowledgements and normal exit) and
+x86/x64/WHP Window captures, pause and exit. Kept the deployed files intact.
+
+[Paired measurements](../etc/evidence/t601-s1-p11.json) compare sequential
+and overlapped x64 Window plus one headless MyNES NROM/controller run
+on each desktop. Private pilot used the same fixture source compiled with
+GCC C11 strict warnings. Warmup AB then AB BA AB. Median wall 26.742
+versus 19.474 s. ROM and product receipts matched. An interactive serial
+capture had an extra line of input. Private captures showed only the two
+DOS prompt phases, differing at x32–39, y14–15. The predeclared exact
+image comparison therefore did not pass. Do not enable this overlap.
+No change to WHP or native pixel checks. No Large speedup claimed.
