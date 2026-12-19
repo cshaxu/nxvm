@@ -1,29 +1,8 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M1 T13 S2 after S1 acceptance. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Pin R2 VGA vectors and a paged SDK replay baseline before continuation. |
-| Non-goals | No guest or ROM edits, product-specific Core decisions, frozen changes or timing shortcuts. |
-| Reference Baseline | T12 combined review and current S17 Windows preview. |
-| Candidate Proposal | [VGA access](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot) |
-| Files And ABI Surface | RunOS VGA evidence and scoped diagnostics. No public API change. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Review current tests, replay independent vectors and preserve original manual preview. |
-| Expected Markers | R2 access effects, pixel identity, exact bounds and held-out workloads. |
-| Asset Needs | Use build/t13s2 until stage delivery. Preserve original media and receipts. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Admit, deliver by ownership, record verification and hand off remaining T checks. |
-| Original Owner Request | Use existing evidence and complete VGA performance including continuous MMIO. |
-| Similar-Issue Sweep | Compare graphical, non-graphical and independent planar work. Inspect event boundaries. |
-
 ## Status
 
-M1 T13 active. [S1 observations](../history/M1-T13-vga.md#s1-acceptance) delivered. S2 next.
+M1 T13 active. [S2 observations](../history/M1-T13-vga.md#s2-acceptance) delivered. S3 next.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)

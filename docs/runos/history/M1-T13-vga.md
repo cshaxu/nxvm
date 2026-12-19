@@ -96,3 +96,35 @@ available for hand testing. Documentation checks only for Git delta.
 Removed 25 scratch targets (16152113 bytes). Keep the five PNGs,
 trace logs and diagnostic sources in build/t13s1 under RunOS ownership
 through T13 for the final comparison. No private disk copies.
+
+## S2 acceptance
+
+After f846557da, R2 diagnostic reference on current RunOS archives.
+Keep the existing DOS text, graphics.asm Chain-4 bands and VGA mode
+12h checks qualified in S17. No production or registration changes.
+Current PE32+ manual preview unchanged at the S1 hash.
+
+- Prior video.c vector generator, 131072 cases. Both read modes, all
+  four write modes, four logical ops, eight rotations, 16 plane masks,
+  16 bit masks, two set/reset inputs. Independently checked compare,
+  latches and destination planes at offsets 4095 and 4096. Added eight
+  mode-1 copies after reads of each plane, planar or chained. Seed 3Bh
+  plus 31 per plane. Check unchanged latches and changed dirty generation.
+- From page19.c, SDK only. Four planes, unrolled, loop and read/write
+  loop. Modes 0 and 2, interior lengths 0, 1, 38, with and without
+  masked edges. Origins 3000 or 4080 plus 4096 per plane. Initialize
+  byte i to (37i + floor(i/217)) modulo 256, CL to 29 + 13p.
+  Read each final byte through all four maps in the guest. Compare
+  each read and write to the model, all planes, latches and all
+  640x480 pixel indices. Repeat with flat and paged execution.
+- Initial model used callback GPA. Refined oracle checks order,
+  direction and independent offsets, XOR 4096 in paged form. All 72
+  passed. 3360 MMIO returns, 936 port returns and 3360 VGA operands
+  per addressing regime. QPC totals 84.803 ms flat and 97.786 ms
+  paged with diagnostics. Use only matched runs for gain. No whole
+  guest extrapolation. Hold out seed 91h, lengths 7 and 33 and origin
+  4093 before tuning. S3 must compare PTEs and registers with SDK.
+- No eligibility for untested modes, aliasing, faults or events.
+  Retain full drawing and independent throughput trials in S6. Removed
+  extracted sources and three binaries. Retain local diagnostic sources
+  and CSV in build/t13s2 through T13 under RunOS ownership.
