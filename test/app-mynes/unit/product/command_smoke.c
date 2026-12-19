@@ -108,6 +108,7 @@ int main(void)
     lib_test_assert(lib_text_length(result.text) >= 2u &&
         lib_memory_compare(result.text + lib_text_length(result.text) - 2u,
             "\r\n", 2u) == 0);
+    lib_test_assert(app_command_contains(result.text, "speed [standard|turbo]"));
     lib_test_assert(app_command_contains(result.text, "start          cold-reset"));
     lib_test_assert(app_command_contains(result.text, "debug          enter debugger"));
     lib_test_assert(app_command_contains(result.text, "save <file>    save a running or paused machine"));

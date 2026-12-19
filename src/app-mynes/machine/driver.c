@@ -51,6 +51,7 @@ static void machine_driver_capture_audio(machine_driver *driver)
 static void machine_driver_reset_pacing(machine_driver *driver)
 {
     core_observation observation = { 0 };
+    if (driver->turbo) return;
     driver->pacing_ready = base_clock_milliseconds(&driver->pacing_origin_ms) == LIB_STATUS_OK;
     if (driver->machine == LIB_NULL ||
         core_machine_observe(driver->machine, &observation) != LIB_STATUS_OK)
@@ -428,6 +429,19 @@ lib_bool machine_driver_reset(void *context)
     return core_machine_reset(driver->machine, CORE_RESET_POWER) == LIB_STATUS_OK;
 }
 
+lib_bool machine_driver_get_turbo(const void *context)
+{
+    const machine_driver *driver = context;
+    return driver->turbo;
+}
+
+void machine_driver_set_turbo(void *context, lib_bool enabled)
+{
+    machine_driver *driver = context;
+    driver->turbo = enabled;
+    driver->pacing_ready = LIB_FALSE;
+}
+
 lib_bool machine_driver_run(void *context)
 {
     machine_driver *driver = context;
@@ -445,8 +459,14 @@ lib_bool machine_driver_run(void *context)
     if (driver->machine == LIB_NULL) return LIB_FALSE;
     if (core_machine_run(driver->machine, 256u, 1024u, &result) != LIB_STATUS_OK)
         return LIB_FALSE;
-    machine_driver_drain_audio(driver);
-    machine_driver_pace(driver);
+    if (!driver->turbo) {
+        machine_driver_drain_audio(driver);
+        machine_driver_pace(driver);
+    } else if (driver->audio != LIB_NULL) {
+        /* Consume APU output without queuing accelerated sound for later playback. */
+        machine_driver_capture_audio(driver);
+        machine_driver_clear_staged_audio(driver);
+    }
     if (result.trap_valid || result.reason == CORE_MACHINE_STOP_BREAKPOINT)
         lib_atomic_i32_store_explicit(&driver->debug_stop_requested,
         1, LIB_MEMORY_ORDER_SEQ_CST);
@@ -473,6 +493,7 @@ void machine_driver_set_heartbeat(void *context, lib_bool enabled)
 {
     machine_driver *driver = context;
     if (driver == LIB_NULL) return;
+    if (driver->turbo) enabled = LIB_FALSE;
     if (driver->audio != LIB_NULL && (enabled != LIB_FALSE ||
         driver->audio_needs_clear != LIB_FALSE)) {
         if (lib_audio_pcm_stream_set_active(driver->audio, enabled) == LIB_STATUS_OK &&

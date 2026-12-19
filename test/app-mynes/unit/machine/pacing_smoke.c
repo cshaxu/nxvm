@@ -79,7 +79,16 @@ int main(void)
         lib_test_assert(driver->audio_staging_count == 0u);
         lib_test_assert(driver->audio_staging_read == 0u && driver->audio_staging_write == 0u);
     }
-    driver->pacing_ready = LIB_FALSE;
+    lib_test_assert(!machine_driver_get_turbo(driver));
+    machine_driver_set_turbo(driver, LIB_TRUE);
+    lib_test_assert(machine_driver_reset(driver));
+    machine_driver_set_heartbeat(driver, LIB_TRUE);
+    lib_test_assert(machine_driver_get_turbo(driver) && !driver->pacing_ready);
+    lib_test_assert(machine_driver_run(driver));
+    lib_test_assert(core_machine_observe(driver->machine, &observation) == LIB_STATUS_OK);
+    lib_test_assert(observation.cycles != 0u);
+    machine_driver_set_heartbeat(driver, LIB_FALSE);
+    machine_driver_set_turbo(driver, LIB_FALSE);
     driver->pacing_origin_cycles = LIB_UINT64_MAX;
     machine_driver_set_heartbeat(driver, LIB_TRUE);
     lib_test_assert(driver->pacing_ready);

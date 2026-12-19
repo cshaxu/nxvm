@@ -34,6 +34,7 @@ struct machine_driver {
     lib_u16 video_samples[CORE_MACHINE_VIDEO_SAMPLE_CAPACITY];
     lib_u64 pacing_origin_ms;
     lib_u64 pacing_origin_cycles;
+    lib_bool turbo;
     lib_bool pacing_ready;
     lib_bool text_output;
     lib_status state_read_status;

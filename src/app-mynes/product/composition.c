@@ -168,6 +168,9 @@ static lib_status app_composition_configure_control(void *opaque,
         return LIB_STATUS_IO_ERROR;
     app_command_initialize(&composition->command, machine,
                            composition->command.cartridge_present, composition->command.display);
+    composition->command.speed_context = composition->driver;
+    composition->command.get_turbo = machine_driver_get_turbo;
+    composition->command.set_turbo = machine_driver_set_turbo;
     composition->command.media_context = composition;
     composition->command.set_media = app_composition_set_media;
     *out_options = (emulator_session_options){

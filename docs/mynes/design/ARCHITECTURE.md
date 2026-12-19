@@ -220,9 +220,11 @@ debug rendezvous must not become competing mutation or completion authorities.
 
 Core executes finite hardware slices and reports consumed work, boundary and
 typed stop/fault reason. The driver services the existing executor callback/wake
-contract between slices so pause, input and shutdown are bounded. Future host
+contract between slices so pause, input and shutdown are bounded. Standard host
 pacing belongs to Machine integration on the existing executor,
-using Lib clocks; deterministic Core hardware never reads host time. Guest time
+using Lib clocks. Turbo skips the host wait and consumes enabled audio
+without playback. A new Standard heartbeat rebases the clock. Both modes
+use identical bounded Core work and stop checks. Deterministic Core hardware never reads host time. Guest time
 comes only from hardware rules and explicit inputs. An instruction-boundary cycle
 budget names its allowed final-instruction overshoot; cycle totals do not prove
 cycle accuracy. Emulator delegates heartbeat to its driver and needs no pacing extension.

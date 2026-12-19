@@ -50,6 +50,7 @@ static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
     lib_test_assert(machine_driver_set_media(driver, path, LIB_STORAGE_MEDIUM_READONLY));
     core_machine *machine = test_driver_core(driver);
     lib_test_assert(machine != LIB_NULL && test_core_mapper(machine) == mapper);
+    machine_driver_set_turbo(driver, LIB_TRUE);
     machine_driver_set_heartbeat(driver, LIB_TRUE);
     for (slice = 0u; slice < limit && !test_core_state(machine).trap_valid; ++slice)
         lib_test_assert(machine_driver_run(driver));

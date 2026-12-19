@@ -26,6 +26,7 @@ static lib_bool app_command_submit_extension(void *opaque,
 /* Emulator Product supplies fixed command rows and the outer help layout.
  * MyNES contributes content only; it never supplies headings or line endings. */
 static const emulator_product_help_row app_command_help_extension_rows[] = {
+    {"speed [standard|turbo]", "show speed or change it while stopped/paused"},
     {"rom insert <file>", "insert a read-only iNES cartridge while stopped/paused"},
     {"rom eject", "eject the cartridge while stopped/paused"}
 };
@@ -771,6 +772,27 @@ void app_command_reject_line(void *opaque, emulator_session_command_result *out_
     emulator_product_monitor_provider_reject_line(&context->monitor, out_result);
 }
 
+static lib_bool app_command_speed(app_command_context *context,
+    emulator_session_machine_state state, const emulator_product_monitor_arguments *arguments,
+    emulator_session_command_result *out_result)
+{
+    if (context->speed_context == LIB_NULL) return LIB_FALSE;
+    if (arguments->count != 0u) {
+        lib_bool turbo;
+        if (arguments->count != 1u) return LIB_FALSE;
+        turbo = app_command_equal(arguments->values[0], "turbo");
+        if (!turbo && !app_command_equal(arguments->values[0], "standard")) return LIB_FALSE;
+        if (state != EMULATOR_SESSION_MACHINE_STOPPED && state != EMULATOR_SESSION_MACHINE_PAUSED) {
+            app_command_result(out_result, "Cannot change speed while session is running.\n");
+            return LIB_TRUE;
+        }
+        context->set_turbo(context->speed_context, turbo);
+    }
+    app_command_result(out_result, context->get_turbo(context->speed_context) ?
+        "Speed: turbo\n" : "Speed: standard\n");
+    return LIB_TRUE;
+}
+
 static lib_bool app_command_submit_extension(void *opaque,
     emulator_session_machine_state state, const char *name,
     const emulator_product_monitor_arguments *arguments,
@@ -780,8 +802,10 @@ static lib_bool app_command_submit_extension(void *opaque,
     char media_path[APP_COMMAND_PATH_CAPACITY];
 
     app_command_result(out_result, LIB_NULL);
-    if (context == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL ||
-        !app_command_equal(name, "rom")) return LIB_FALSE;
+    if (context == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL) return LIB_FALSE;
+    if (app_command_equal(name, "speed"))
+        return app_command_speed(context, state, arguments, out_result);
+    if (!app_command_equal(name, "rom")) return LIB_FALSE;
     if (arguments->count != 0u && app_command_equal(arguments->values[0], "insert"))
     {
         if (arguments->count != 2u || !app_command_copy_path(arguments->values[1], media_path,

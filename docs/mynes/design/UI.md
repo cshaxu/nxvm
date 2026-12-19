@@ -30,6 +30,12 @@ does not reset, run or create a gameplay Window. Use `start` to begin execution.
 The [App/Core command contract](../etc/app-core-contract.md#app-commands-defaults-and-parsing)
 specifies the command grammar, ini syntax, defaults, limits and startup behavior.
 
+The Monitor command `speed` reports the current host pacing mode. Use
+`speed turbo` or `speed standard` when stopped or paused. Standard starts
+each process at normal speed with audio. Turbo runs without host throttling
+and silences host playback. Neither mode changes controller bindings, NES
+timing or snapshot contents. There is no INI speed setting.
+
 Cartridge commands are `rom insert <file_path>` and `rom eject`, following the
 removable-media model used for floppy insertion/ejection. Paths containing spaces
 are double-quoted. Emulator parses the bounded command line once and passes
@@ -50,7 +56,7 @@ WASD and J/K to one executor-slice controller pulse. Text has no release event,
 so it cannot express a held action; physical KVM key transitions remain the
 held-input route.
 Opposing directions default to neutral on that axis, recomputed when either
-key is released. Held keys are levels; OS key repeat is not turbo. Turbo and
+key is released. Held keys are levels; OS key repeat is not auto-fire. Controller auto-fire and
 additional players need separately admitted contracts.
 
 Game input comes only from the selected KVM surface. Typing a command never

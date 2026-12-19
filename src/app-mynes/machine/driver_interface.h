@@ -16,6 +16,9 @@ lib_status machine_driver_create(machine_driver **out_driver,
 lib_status machine_driver_make_driver(machine_driver *driver,
     emulator_machine_driver *out_emulator_driver);
 lib_status machine_driver_destroy(machine_driver *driver);
+/* Host policy only. Change while stopped or paused, before the next heartbeat. */
+lib_bool machine_driver_get_turbo(const void *context);
+void machine_driver_set_turbo(void *context, lib_bool enabled);
 void machine_driver_request_input_reset(machine_driver *driver);
 lib_bool machine_driver_has_cartridge(const machine_driver *driver);
 lib_status machine_driver_load_battery_ram(machine_driver *driver, const char *path);

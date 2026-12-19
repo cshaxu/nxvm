@@ -22,6 +22,9 @@ typedef struct app_command_context {
     lib_bool debug_active;
     lib_bool cartridge_present;
     app_command_snapshot_result pending_snapshot;
+    void *speed_context;
+    lib_bool (*get_turbo)(const void *context);
+    void (*set_turbo)(void *context, lib_bool enabled);
     void *media_context;
     lib_bool (*set_media)(void *context, const char *path);
 } app_command_context;

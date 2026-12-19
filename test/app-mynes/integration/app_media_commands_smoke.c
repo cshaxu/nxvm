@@ -39,6 +39,20 @@ int main(void)
     app_command_initialize(&command, machine, LIB_FALSE,
         EMULATOR_SESSION_DISPLAY_WINDOW);
 
+    command.speed_context = driver;
+    command.get_turbo = machine_driver_get_turbo;
+    command.set_turbo = machine_driver_set_turbo;
+    app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_STOPPED, "speed", &result);
+    lib_test_assert(lib_text_compare(result.text, "Speed: standard\r\n") == 0);
+    app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_STOPPED, "speed turbo", &result);
+    lib_test_assert(lib_text_compare(result.text, "Speed: turbo\r\n") == 0);
+    app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_RUNNING, "speed standard", &result);
+    lib_test_assert(lib_text_compare(result.text, "Cannot change speed while session is running.\r\n") == 0);
+    app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_RUNNING, "speed", &result);
+    lib_test_assert(lib_text_compare(result.text, "Speed: turbo\r\n") == 0);
+    app_command_submit_line(&command, EMULATOR_SESSION_MACHINE_PAUSED, "speed standard", &result);
+    lib_test_assert(!machine_driver_get_turbo(driver) && result.arm_prompt);
+
     /* Exercise the App's first public INIT to STOPPED notification. */
     {
         lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_STOPPED);
