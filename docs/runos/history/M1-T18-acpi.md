@@ -45,3 +45,33 @@ in 22 batches passed including SP2 28.017 s. Verified frozen trees,
 remote and deployed preview
 a54bdd7ee2687943951e0dd7968395b2620f09b8a44aa1f97eb5a6c44cddc779.
 No scratch binaries. Keep compact logs and delivery inputs for M1.
+
+## S3 acceptance
+
+689942a09 admitted optional ACPI. Firmware owns installation and
+relocation, Board owns fixed state, Machine uses the Emulator stop
+path for shutdown. No ROM or disk writes. Default stays PIC. See
+[ACPI hardware](https://uefi.org/specs/ACPI/6.5/04_ACPI_Hardware_Specification.html)
+and [system tables](https://uefi.org/specs/ACPI/6.5/05_ACPI_Software_Programming_Model.html)
+for fixed events, timer and table layout. One local APIC, one I/O
+APIC, PCI root, IMCR handoff and S5. No OS takeover claim.
+
+The old memory assertion failed at E801. An isolated serial capture
+established E801=3C00/06FF and usable E820 end 07FFF000. Separate
+exact assertions preserve the original map and prove the new reserved
+page. Two boots scan and checksum the root, FADT, MADT, DSDT and
+locate aligned FACS. DOS Overlay reached the date prompt in the new
+profile and paused and stopped. 5.926 guest vs 5.928 host seconds,
+97.5% single core during this boot and polling sample.
+
+RunOS only from 815d7f695. First build 57aa0185-a122-4ebf-9ab4-593938ae49c6
+failed at monitor link (25.840 s). Moved ACPI install behind firmware
+selection, monitor explicitly lacks that capability.
+Build 50bc4673-e77a-4e7c-9c1d-411c9252dc6b 31.691 s,
+publish 7a5e9f26-de09-46c6-904a-207b1ad621d6 10.661 s,
+test 91c25517-eb5c-49b2-b502-651802c8fd26 52.224 s.
+28 checks, 23 batches, all passed. Legacy 1.251 s, ACPI 0.885 s,
+SP2 27.380 s. Verified frozen trees and installed preview
+3ec783249e8ec1f205174ef4bee034050743a1571a7ef7146c091a3e42815b62.
+Remote verified 92168078d. Removed five temporary images, binaries
+and settings after exit. RunOS retains compact diagnostics until M1.

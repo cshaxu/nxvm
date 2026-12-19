@@ -1,29 +1,8 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M1 T18 S3 after S2 acceptance. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Expose coherent ACPI firmware and routing only on explicit selection. |
-| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
-| Reference Baseline | T17 b7f52c23d with native NMI wake qualification. |
-| Candidate Proposal | [ACPI](../proposals/m1-acpi.md) |
-| Files And ABI Surface | RunOS profile, config, session, board, firmware and tests. No shared ABI. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Check pointers, checksums, E820, APIC, reset and device resources across real firmware boots. Retain legacy coverage. |
-| Expected Markers | Validated root and child tables, AML resources, profile controls and shipping checks. |
-| Asset Needs | Local Overlay profiles. Remove own t18s3 binaries after exit. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
-| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
-| Similar-Issue Sweep | Check capability masks, interrupt priority, resets, pause, wake, cancellation and cleanup across consumers. |
-
 ## Status
 
-M1 T18 active. [S2 acceptance](../history/M1-T18-acpi.md#s2-acceptance) delivered. S3 next.
+M1 T18 active. [S3 acceptance](../history/M1-T18-acpi.md#s3-acceptance) delivered. S4 next.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)

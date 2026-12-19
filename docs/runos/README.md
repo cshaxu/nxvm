@@ -62,6 +62,18 @@ fixed_disk0=installed.vhd
 fixed_disk0_mode=overlay
 ```
 
+The default machine uses the legacy PIC. To test the single-processor
+ACPI profile, append a separate section to the same file.
+
+```ini
+[machine]
+acpi=on
+```
+
+Use `acpi=off` or omit the section for the original configuration.
+Keep the firmware profile used at installation for subsequent boots.
+The ACPI profile requires native local APIC support. No automatic fallback.
+
 - **overlay** opens the base read-only. Writes use private memory, survive
   guest resets and disappear on exit. There is no merge or sidecar file.
 - **direct** opens the file exclusively and writes guest sectors to the VHD.
