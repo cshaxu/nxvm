@@ -119,8 +119,9 @@ lib_status linear_copy(linear_surface *s, kvm_window_frame_storage *writer,
             if (start >= end) break;
             if (!full && !(bits & ((lib_u64)1u << bit))) continue;
             const lib_u32 limit = end - start < 4096u ? end : start + 4096u;
+            lib_u32 *target = out + start / bytes;
             for (lib_u32 k = start; k < limit; k += bytes)
-                out[k / bytes] = convert(s->pixels + k, bytes);
+                *target++ = convert(s->pixels + k, bytes);
             *converted += (limit - start) / bytes;
         }
     }

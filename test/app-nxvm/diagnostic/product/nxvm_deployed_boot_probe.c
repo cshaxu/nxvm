@@ -26,7 +26,7 @@ static BOOL CALLBACK boot_find_window(HWND window, LPARAM opaque)
     return TRUE;
 }
 
-static lib_bool boot_capture_window(HWND window, const char *path, lib_bool print_client)
+static lib_bool boot_capture_window(HWND window, const char *path, lib_bool print_client, lib_bool wait_for_paint)
 {
     RECT size;
     BITMAPINFO info = {0};
@@ -52,7 +52,18 @@ static lib_bool boot_capture_window(HWND window, const char *path, lib_bool prin
     if (!bitmap) goto done;
     previous = SelectObject(memory, bitmap);
     if (print_client) {
-        if (!PrintWindow(window, memory, PW_CLIENTONLY)) goto done;
+        const DWORD start = GetTickCount();
+        for (;;) {
+            if (!PrintWindow(window, memory, PW_CLIENTONLY) || !GdiFlush()) goto done;
+            if (!wait_for_paint) break;
+            const lib_u32 *rgb = pixels;
+            lib_size i = 1u;
+            const lib_size count = info.bmiHeader.biSizeImage / sizeof(*rgb);
+            while (i < count && ((rgb[i] ^ rgb[0]) & 0xffffffu) == 0u) ++i;
+            if (i < count) break;
+            if (GetTickCount() - start >= 6500u) goto done;
+            Sleep(30);
+        }
     } else if (!BitBlt(memory, 0, 0, size.right, size.bottom, source, 0, 0, SRCCOPY)) goto done;
     header.bfType = 0x4d42;
     header.bfOffBits = sizeof(header) + sizeof(info.bmiHeader);
@@ -235,8 +246,7 @@ static lib_bool qualify_guest(test_console_child *child, const char *mode, const
             Sleep(30);
         }
         if (!window.window) return LIB_FALSE;
-        Sleep(6500);
-        if (!boot_capture_window(window.window, image, LIB_TRUE)) return LIB_FALSE;
+        if (!boot_capture_window(window.window, image, LIB_TRUE, LIB_TRUE)) return LIB_FALSE;
     } else if (!lib_text_compare(mode, "setup")) {
         if (!expect_console(child, "To continue Setup, press ENTER.", 155000u, log)) return LIB_FALSE;
         Sleep(750);
@@ -244,7 +254,6 @@ static lib_bool qualify_guest(test_console_child *child, const char *mode, const
             !expect_console(child, "Setup has determined", 15000u, log)) return LIB_FALSE;
     } else {
         if (!expect_console(child, "A:\\>", 30000u, log)) return LIB_FALSE;
-        Sleep(1100);
         if (!boot_send_text(child->input, "x", 0u) ||
             !expect_console(child, "A:\\>x", 4000u, log)) return LIB_FALSE;
     }
@@ -413,10 +422,10 @@ lib_i32 main(lib_i32 argc, char **argv)
                 outer.right - outer.left, outer.bottom - outer.top,
                 GetSystemMetrics(SM_REMOTESESSION));
         fprintf(log, "WINDOW_CAPTURE=%d\n",
-            boot_capture_window(window.window, argv[5], LIB_FALSE));
+            boot_capture_window(window.window, argv[5], LIB_FALSE, LIB_FALSE));
         if (length > 0 && (lib_size)length < sizeof(printed))
             fprintf(log, "WINDOW_PRINT_CAPTURE=%d\n",
-                boot_capture_window(window.window, printed, LIB_TRUE));
+                boot_capture_window(window.window, printed, LIB_TRUE, LIB_FALSE));
     }
     if (started && code == STILL_ACTIVE) {
         if (!boot_request_pause(child.input, window.window) ||

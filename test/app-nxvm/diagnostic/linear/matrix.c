@@ -22,18 +22,30 @@ static void verify(const linear_surface *s, const kvm_window_frame *frame, lib_u
     lib_test_assert(frame && frame->sequence == sequence && frame->graphics);
     const kvm_window_graphics_frame *g = frame->graphics;
     lib_test_assert(g->width == s->width && g->height == s->height && g->stride == s->width);
-    for (lib_u32 i = 0u; i < s->width * s->height; ++i) {
-        const lib_u8 *p = s->pixels + i * (s->depth / 8u);
-        lib_u32 expected = 0u;
-        lib_memory_copy(&expected, p, s->depth / 8u);
-        if (s->depth == 8u) expected *= 65793u;
-        if (s->depth == 16u) {
-            const lib_u32 red = expected / 2048u;
-            const lib_u32 green = expected / 32u % 64u;
-            expected = red * 524288u + green * 1024u + expected % 32u * 8u;
+    /* Compare every pixel. Constant loads keep the independent arithmetic
+     * oracle free of a variable-size copy for each sample. */
+    const lib_u32 count = s->width * s->height;
+    lib_u32 mismatch = 0u;
+    if (s->depth == 8u) {
+        for (lib_u32 i = 0; i < count; ++i)
+            mismatch |= g->pixels[i] ^ (s->pixels[i] * 65793u);
+    } else if (s->depth == 16u) {
+        for (lib_u32 i = 0; i < count; ++i) {
+            lib_u16 value;
+            lib_memory_copy(&value, s->pixels + i * 2u, sizeof(value));
+            const lib_u32 red = value / 2048u;
+            const lib_u32 green = value / 32u % 64u;
+            mismatch |= g->pixels[i] ^ (red * 524288u + green * 1024u + value % 32u * 8u);
         }
-        lib_test_assert(g->pixels[i] == (expected & 0xffffffu));
+    } else {
+        lib_test_assert(s->depth == 32u);
+        for (lib_u32 i = 0; i < count; ++i) {
+            lib_u32 value;
+            lib_memory_copy(&value, s->pixels + i * 4u, sizeof(value));
+            mismatch |= g->pixels[i] ^ (value & 0xffffffu);
+        }
     }
+    lib_test_assert(mismatch == 0u);
 }
 
 static void draw(linear_surface *s, enum pattern pattern, lib_u32 step)

@@ -184,11 +184,10 @@ async function observe(args, executable, native, supervisor) {
         let original = (await client.request('status')).window;
         let bootStart = start, fresh = true;
         if (args.lifecycle) result.desktop_frames = [];
-        let bytes;
+        let bytes, crc;
         let previousCrc = null, nextFrame = 0, launchTime = null, hostSamples = null;
         while ((performance.now() - bootStart) / 1000 < args.seconds) {
-            const window = await client.request('status');
-            check(window.alive, 'Product exited during observation');
+            if (args['sample-rip']) check((await client.request('status')).alive, 'Product exited during observation');
             const elapsed = (performance.now() - start) / 1000;
             if (args['sample-rip'] && elapsed >= 3) {
                 const sample = await client.request('sample');
@@ -199,24 +198,24 @@ async function observe(args, executable, native, supervisor) {
             }
             if (elapsed < nextFrame) { await sleep(10); continue; }
             nextFrame = elapsed + 0.3;
-            check(window.window === original, 'Guest Window unexpectedly replaced');
             const frame = await client.request('capture');
+            check(frame.alive, 'Product exited during observation');
+            check(frame.window === original, 'Guest Window unexpectedly replaced during capture');
             if (frame.frame) {
-                check(frame.window === original, 'Guest Window unexpectedly replaced during capture');
                 if (!frame.unchanged) bytes = fs.readFileSync(framePath);
                 else result.unchanged_bytes += bytes.length;
                 ++result.captures;
                 const {width, height} = frame;
                 check(bytes.length === 8 + width * height * 4 && bytes.readUInt32LE() === width && bytes.readUInt32LE(4) === height, 'Invalid native capture data');
                 const pixels = bytes.subarray(8), region = args.pc110 ? pixels : pixels.subarray(80 * width * 4, Math.min(height, 440) * width * 4);
-                const crc = crc32(region).toString(16).padStart(8, '0');
+                if (!frame.unchanged) crc = crc32(region).toString(16).padStart(8, '0');
                 const identity = `${width}/${height}/${crc}`;
                 if (identity !== previousCrc) {
                     const counters = await client.request('counters');
                     let nonuniform = false;
                     for (let index = 4; index < pixels.length; index += 4) if (pixels[index] !== pixels[0]) { nonuniform = true; break; }
                     const row = {wall_ms:Math.round(performance.now() - start), cpu_ms:counters.cpu_ms - initial.cpu_ms,
-                        cycles:counters.cycles - initial.cycles, width, height, crc, title:window.title, nonuniform};
+                        cycles:counters.cycles - initial.cycles, width, height, crc, title:frame.title, nonuniform};
                     // A retained desktop cannot satisfy a second boot checkpoint.
                     if (nonuniform && crc !== args['complete-crc']) fresh = true;
                     rows.push(row);

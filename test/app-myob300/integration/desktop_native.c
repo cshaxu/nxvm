@@ -153,6 +153,15 @@ static BOOL command(desktop_probe *probe, const char *text)
     return TRUE;
 }
 
+/* The capture and status use the same desktop enumeration. */
+static void window_status(const desktop_probe *probe)
+{
+    lib_c_printf("{\"alive\":%s,\"window\":\"%llu\",\"title\":",
+        WaitForSingleObject(probe->child.hProcess, 0u) == WAIT_OBJECT_0 ? "false" : "true",
+        (unsigned long long)(lib_uptr)probe->window);
+    json_text(probe->title);
+}
+
 static BOOL capture(desktop_probe *probe)
 {
     RECT rectangle;
@@ -168,7 +177,8 @@ static BOOL capture(desktop_probe *probe)
 
     if (!find_window(probe) || !probe->window || !GetClientRect(probe->window, &rectangle)) return FALSE;
     if (rectangle.right <= 0 || rectangle.right > 2048 || rectangle.bottom <= 0 || rectangle.bottom > 1536) {
-        puts("{\"frame\":false}");
+        window_status(probe);
+        puts(",\"frame\":false}");
         return TRUE;
     }
     dimensions[0] = (DWORD)rectangle.right;
@@ -213,10 +223,11 @@ done:
     } else if (bitmap) DeleteObject(bitmap);
     if (dc) DeleteDC(dc);
     if (screen) ReleaseDC(probe->window, screen);
-    if (success)
-        lib_c_printf("{\"frame\":true,\"unchanged\":%s,\"width\":%lu,\"height\":%lu,\"window\":\"%llu\"}\n",
-            unchanged ? "true" : "false", (unsigned long)dimensions[0], (unsigned long)dimensions[1],
-            (unsigned long long)(lib_uptr)probe->window);
+    if (success) {
+        window_status(probe);
+        lib_c_printf(",\"frame\":true,\"unchanged\":%s,\"width\":%lu,\"height\":%lu}\n",
+            unchanged ? "true" : "false", (unsigned long)dimensions[0], (unsigned long)dimensions[1]);
+    }
     return success;
 }
 
@@ -346,10 +357,8 @@ int wmain(int argc, wchar_t **argv)
         if (lib_text_compare(request, "close") == 0) break;
         if (lib_text_compare(request, "status") == 0) {
             if (!find_window(&probe)) { success = FALSE; break; }
-            lib_c_printf("{\"alive\":%s,\"window\":\"%llu\",\"title\":",
-                WaitForSingleObject(probe.child.hProcess, 0u) == WAIT_OBJECT_0 ? "false" : "true",
-                (unsigned long long)(lib_uptr)probe.window);
-            json_text(probe.title); puts("}");
+            window_status(&probe);
+            puts("}");
         } else if (lib_text_compare(request, "console") == 0) {
             wchar_t text[16384];
             DWORD count = 0u;

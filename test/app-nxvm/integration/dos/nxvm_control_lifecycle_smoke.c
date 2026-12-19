@@ -16,8 +16,8 @@ static lib_bool wait_for_prompt(integration_ini_session *session, lib_bool echo)
             for (lib_size index = 0u; index + 4u < 80u * 25u; ++index) {
                 if (frame.characters[index] == 'A' && frame.characters[index + 1u] == ':' &&
                     frame.characters[index + 2u] == '\\' && frame.characters[index + 3u] == '>' &&
-                    (!echo || frame.characters[index + 4u] == 'x' ||
-                     frame.characters[index + 4u] == 'X'))
+                    (echo ? (frame.characters[index + 4u] == 'x' || frame.characters[index + 4u] == 'X') :
+                        (frame.characters[index + 4u] == 0u || frame.characters[index + 4u] == ' ')))
                     return LIB_TRUE;
             }
         }
@@ -96,7 +96,6 @@ int main(lib_i32 argc, char **argv)
         return 1;
     }
     puts("NXVM:DOS:A-PROMPT:ECHO:OK");
-    base_sync_sleep_milliseconds(5000u);
     if (integration_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK ||
         integration_ini_session_reset(&ini_session, 2000u) != LIB_STATUS_OK) {
         integration_ini_session_close(&ini_session);
@@ -117,7 +116,6 @@ int main(lib_i32 argc, char **argv)
         integration_ini_session_close(&ini_session);
         return 1;
     }
-    base_sync_sleep_milliseconds(5000u);
     if (!emulator_machine_stop(ini_session.emulator_machine) ||
         integration_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_STOPPED, 2000u) == 0 ||
