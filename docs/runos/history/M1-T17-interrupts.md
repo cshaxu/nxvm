@@ -85,3 +85,35 @@ files removed after exit. Keep compact sources and logs for M1 audit.
 
 Delivered and remote checked Shared 862b907df, NXVM 22222a0c2,
 MyRaidenII c5dbe34b1 and RunOS e66db5a1f. No S3 routing yet.
+
+## S3 acceptance
+
+Admitted 939b480e1. Opt-in local controller boards route resolved
+ISA levels to a 24-pin I/O APIC, IRQ0 on input 2. Masked reset,
+IMCR disconnect without PIC acknowledgement, edge latch and
+level Remote IRR through EOI. The source belongs to Board. Both
+implementations expose the same binding. Soft has no such capability.
+WHP consumes one request at VP entry and returns level EOI on the
+same thread. A failed submission faults without replay. Fixed and
+lowest priority encoding only. No SMP or firmware discovery claim.
+
+The first strict compile caught IMCR read using the write width
+instead of the tick. Corrected before delivery. One consumer object
+linked twice. Two actual WHP boots each observed SVR FF, version
+170011, masked reset 10000, edge 40, level C040, three interrupts,
+last masked 18040 and IMCR 1 then 0. Four focused tests 2.54 s.
+The shipping DOS and SP2 profiles still use the cascaded PIC.
+
+Scope from e66db5a1f. Four outer components and eight apps, both
+Windows widths and standalone graphs. No MyNES changes. Verified
+eight frozen trees and all 18 installed hashes including RunOS
+c2a6ed2b7f7d11e69fd4d9a3b6addb7b654809cd7cbd86f2922265d49dfeb0cf.
+
+- Build 42ebd807-cd0d-4bd6-9520-329be322031a 685.771 s.
+- Publish 13be16eb-b0c7-46ff-b846-7f87b1e1a30b 9.209 s.
+- Test 1519987a-415e-4572-958f-0a444c03dbfe 477.741 s.
+  Passed 160 batches, 2020 executed, 57 equivalent, SP2 27.575 s.
+
+Pushed and verified Shared e4d69d98a, NXVM 669efd6d5, MyRaidenII
+74e07d7f2 and RunOS 6c17353e8. Removed the temporary guest binary.
+Keep small build/t17s3 sources and logs for RunOS through M1 review.
