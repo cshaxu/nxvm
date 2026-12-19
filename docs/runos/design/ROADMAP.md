@@ -72,6 +72,9 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
 6. **ACPI and power.** Match tables and AML to the implemented devices.
    Check PM timer progression, SCI delivery and acknowledgement, idle
    wake, S5 shutdown and reset. Require real OS takeover evidence in XP.
+   Before XP, deliver the [three pre-XP packages](../proposals/m1-pre-xp.md)
+   covering bounded VGA execution, direct framebuffer performance and
+   real Windows 2000 ACPI takeover after NXVM delivery tooling.
 7. **Windows XP.** Record edition, architecture, service pack and drivers.
    Run [Setup in the guest](../proposals/shared-reuse.md#windows-setup)
    on a disposable single VHD. Verify HAL selection, APIC and ACPI use,

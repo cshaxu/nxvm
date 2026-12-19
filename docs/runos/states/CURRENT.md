@@ -9,7 +9,11 @@ Documentation only. No code, ABI, media or artifact change. P1 admission,
 P2 plan and review. Require four documentation gates, RunOS check,
 diff and remote verification. Stop on lost scope or conflicting ownership.
 
-## Active packet
+Closed after 3bd3fbdb1. Reviewed T13, T16, T18, retained media scope,
+[queue](QUEUE.md) and roadmap. Four documentation gates, RunOS check and
+diff required for delivery. No numeric admission or preview change.
+
+## Suspended packet
 
 | Field | Required record |
 | --- | --- |
@@ -62,7 +66,8 @@ boots. Preserve all three accepted samples. No test copy created yet.
 No implementation or release input changed. T18 S4 798c3db3e remains
 the verified manual preview. No additional build, test or release.
 RunOS retains the small admission message and coordinator script until
-S1 delivery. Resume here before S2. M1 performance and final acceptance
+S1 delivery. At the next RunOS boundary audit and transfer the unfinished XP scope
+per [queue](QUEUE.md) before any new numeric admission. M1 performance and final acceptance
 remain dependent on actual XP results.
 
 

@@ -1,5 +1,8 @@
 # Windows XP on one VHD
 
+Require all [pre-XP deliveries](m1-pre-xp.md) before staging. Recheck
+the T19 inventory against actual media at admission.
+
 1. Inventory authorized local media, record digest, edition, service pack
    and architecture. Verify boot and source volumes, available space and
    retention across restarts. Do not change existing accepted disks.
