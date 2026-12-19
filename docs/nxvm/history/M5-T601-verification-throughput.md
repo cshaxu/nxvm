@@ -1973,3 +1973,44 @@ Same lexical and AST approach as S12. JS file and enclosing rows include changes
 | tools/shared/schedule.js | schedule 1 callback 8 | 2 | 2 |
 | tools/shared/schedule.js | weight 1 | - | 2 |
 | test/tools/graph_cache.cmake | file | 1 | 2 |
+
+## S14 acceptance
+
+The owner approved one execution per cartridge and ABI with both output
+checks at the final PPU revision. The running driver owns the core. The
+existing conversion fixture borrows it for the text check without advancing
+time or destroying the owner. Production frame conversion is used twice.
+Each frame must be produced with the expected kind and dimensions (256 by
+240 or 80 by 25). Mapper, trap, audio shutdown, ROM hash, input latch
+and separate native lifecycle tests remain. No production or frozen change.
+
+Windows MyNES scope on 9fdead926 plus S14 admission. The isolated checkout
+avoided an unrelated RunOS qualification in the main checkout. Explicit
+accepted S13 base fe5a3182b. Two slots, cold build 481.904 s including
+463.976 s build work, publication 17.143 s, full test 114.988 s. All 88
+unit and 36 integration cases passed across 20 batches. No historical
+test substitution. The reviewed MyNES files alone transfer to master.
+Local verification and commit only per owner. No remote claim.
+
+| Evidence | Run |
+| --- | --- |
+| S13 reference | run-7f223d55-3c25-4bb4-9aa9-2cdb7763ca52 |
+| Build | run-172191d1-fe0e-479c-9abd-c570c5bfe43f |
+| Publish | run-43fbe2e5-20b9-4e9e-b550-084a82457ce4 |
+| Test | run-621db6cb-c66b-4fc4-adfc-c29d25b6d940 |
+| Review | run-79120a56-bb4a-4a75-b947-88f42e7b1be6 |
+
+| Cartridge case | S13 x64 s | S14 x64 s | S13 x86 s | S14 x86 s |
+| --- | ---: | ---: | ---: | ---: |
+| NROM | 20.103 | 10.930 | 21.648 | 11.168 |
+| MMC1 | 18.077 | 9.232 | 18.273 | 9.152 |
+| UXROM | 17.891 | 9.030 | 17.917 | 9.036 |
+| MMC3 | 17.964 | 9.007 | 17.831 | 8.992 |
+| MMC3_SMB3 | 17.982 | 9.055 | 17.928 | 9.075 |
+| MMC3_TMNT3 | 18.587 | 9.380 | 18.594 | 9.373 |
+
+CTest summed time fell from 222.794 to 113.431 s (49.1 percent).
+Supervised sums fell from 228.031 to 116.615 s. Neither sum is wall time.
+All 24 graphics and text observation lines match S13 verbatim. The 12
+owner runs each executed 20000 slices for 240000 instead of 480000
+slices in this probe. No broad speed claim for emulation or cold builds.
