@@ -33,16 +33,10 @@ if(REPOSITORY_BUILD_WHP)
         endif()
     endforeach()
 endif()
-if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
-    owner_media(nxvm window ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
-        nxvm-deployed-boot-probe nxvm-private-desktop 202)
-    if(REPOSITORY_BUILD_WHP)
-        foreach(mode IN ITEMS window dos)
-            owner_media(nxvm-whp ${mode} ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}-whp
-                nxvm-deployed-boot-probe nxvm-private-desktop 202)
-        endforeach()
+function(pc_profile_media)
+    if(NOT REPOSITORY_BUILD_NXVM OR NOT PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64")
+        return()
     endif()
-elseif(REPOSITORY_BUILD_NXVM AND PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64")
     owner_media(${NXVM_PRODUCT_ARTIFACT_NAME} setup ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
         nxvm-deployed-boot-probe nxvm-private-desktop 202)
     if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
@@ -54,4 +48,17 @@ elseif(REPOSITORY_BUILD_NXVM AND PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64")
             integration.vm-model40-frame-start-smoke integration.vm-ini-cmos-seed-smoke
             integration.session-ini-status-smoke PROPERTIES RUN_SERIAL TRUE)
     endif()
+endfunction()
+
+if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
+    owner_media(nxvm window ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
+        nxvm-deployed-boot-probe nxvm-private-desktop 202)
+    if(REPOSITORY_BUILD_WHP)
+        foreach(mode IN ITEMS window dos)
+            owner_media(nxvm-whp ${mode} ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}-whp
+                nxvm-deployed-boot-probe nxvm-private-desktop 202)
+        endforeach()
+    endif()
+else()
+    pc_profile_media()
 endif()

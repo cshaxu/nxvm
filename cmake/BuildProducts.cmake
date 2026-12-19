@@ -116,12 +116,11 @@ function(build_graph arch key)
         if(arch STREQUAL "x86")
             return()
         endif()
-        set(tree "${root}/build/.ninja/runos")
         set(pc OFF)
         set(preview ON)
         set(hardware ON)
     elseif(NOT key STREQUAL "default")
-        string(APPEND tree "-${key}")
+        set(pc ON)
     else()
         if(NOT "nxvm" IN_LIST apps)
             set(pc OFF)
@@ -134,10 +133,6 @@ function(build_graph arch key)
         list(APPEND targets candidate-${app})
     endforeach()
     set(qualification "")
-    set(profile_options)
-    if(pc)
-        set(profile_options "-DNXVM_PRODUCT_PROFILE=${${key}_profile}" "-DPROJECT_VERIFY_DEPENDENCY_DAG=${QUALIFY}")
-    endif()
     if(QUALIFY)
         set(qualification "${root}/build")
         set(only OFF)
@@ -149,12 +144,7 @@ function(build_graph arch key)
             include("${root}/cmake/QualificationTargets.cmake")
         endif()
     endif()
-    foreach(feature IN ITEMS mynes myraidenii myob300 mypc110)
-        set(${feature} OFF)
-        if(feature IN_LIST apps)
-            set(${feature} ON)
-        endif()
-    endforeach()
+
     if(LAYERS AND key STREQUAL "default")
         foreach(pkg IN LISTS packages)
             if(pkg IN_LIST LAYERS AND (hardware OR NOT pkg STREQUAL "x86-core-whp"))
@@ -165,37 +155,34 @@ function(build_graph arch key)
             endif()
         endforeach()
     endif()
-    message(STATUS "Configuring ${id}: ${apps}")
-    set(layer_csv "")
-    set(backend_options)
-    if(key STREQUAL "default")
-        string(REPLACE ";" "," layer_csv "${LAYERS}")
-        string(REPLACE ";" "," native_csv "${WHP_ONLY}")
-        string(REPLACE ";" "," soft_csv "${SOFT_ONLY}")
-        list(APPEND backend_options "-DREPOSITORY_NATIVE_ONLY:STRING=${native_csv}"
-            "-DREPOSITORY_SOFT_ONLY:STRING=${soft_csv}")
-    endif()
-    set(pool "")
-    if(PRODUCT STREQUAL "all" AND QUALIFY AND NOT LAYERS AND NOT PC_UNITS_ONLY)
-        set(pool "${root}/build/.ninja/gcc-${arch}-release")
-        if(key STREQUAL "default")
-            list(APPEND targets repository-producers)
-        endif()
-    endif()
     get_filename_component(graph "${tree}" NAME)
     set(ENV{NINJA_STATUS} "[%f/%t] @${graph} ")
-    configure_graph("${arch}" "${tree}" "${root}"
-        "-DREPOSITORY_OBJECT_POOL:PATH=${pool}"
-        "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
-        "-DREPOSITORY_BUILD_NXVM=${pc}" "-DREPOSITORY_COMMON_ONLY=${common}"
-        "-DREPOSITORY_OUTWARD:STRING=${layer_csv}"
-        "-DREPOSITORY_BUILD_MYOB300=${myob300}" "-DREPOSITORY_BUILD_MYPC110=${mypc110}"
-        "-DREPOSITORY_BUILD_MYNES=${mynes}" "-DREPOSITORY_BUILD_MYRAIDENII=${myraidenii}"
-        "-DREPOSITORY_BUILD_RUNOS=${preview}" "-DREPOSITORY_BUILD_WHP=${hardware}"
-        "-DREPOSITORY_ENABLE_HEADLESS_RUN_TESTS=${QUALIFY}"
-        "-DREPOSITORY_QUALIFICATION_DIR=${qualification}"
-        "-DREPOSITORY_TEST_CANDIDATES=${staging}" "-DREPOSITORY_PRODUCTS_ONLY=${only}"
-        ${backend_options} ${profile_options})
+    get_property(configured GLOBAL PROPERTY "configured-${arch}")
+    if(NOT configured)
+        set(native OFF)
+        if(arch STREQUAL "x64")
+            set(native ON)
+        endif()
+        string(REPLACE ";" "," native_csv "${WHP_ONLY}")
+        string(REPLACE ";" "," soft_csv "${SOFT_ONLY}")
+        configure_graph("${arch}" "${tree}" "${root}"
+            "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
+            "-DREPOSITORY_CANONICAL=ON" "-DREPOSITORY_COMMON_ONLY=OFF"
+            "-DREPOSITORY_BUILD_NXVM=ON" "-DREPOSITORY_BUILD_MYOB300=ON"
+            "-DREPOSITORY_BUILD_MYPC110=ON" "-DREPOSITORY_BUILD_MYNES=ON"
+            "-DREPOSITORY_BUILD_MYRAIDENII=ON" "-DREPOSITORY_BUILD_RUNOS=${native}"
+            "-DREPOSITORY_BUILD_WHP=${native}" "-DREPOSITORY_PRODUCTS_ONLY=${only}"
+            "-DREPOSITORY_ENABLE_HEADLESS_RUN_TESTS=${QUALIFY}"
+            "-DREPOSITORY_QUALIFICATION_DIR=${qualification}"
+            "-DREPOSITORY_TEST_CANDIDATES=${staging}"
+            "-DREPOSITORY_NATIVE_ONLY:STRING=${native_csv}"
+            "-DREPOSITORY_SOFT_ONLY:STRING=${soft_csv}"
+            "-DNXVM_PRODUCT_PROFILE=${default_profile}" "-DPROJECT_VERIFY_DEPENDENCY_DAG=${QUALIFY}")
+        set_property(GLOBAL PROPERTY "configured-${arch}" TRUE)
+    endif()
+    if(CONFIGURE_ONLY)
+        return()
+    endif()
     if(preview AND "runos" IN_LIST SOFT_ONLY)
         if(QUALIFY)
             execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --parallel ${jobs}
@@ -258,10 +245,12 @@ endfunction()
 
 foreach(arch IN LISTS widths)
     foreach(key IN ITEMS default xt at model runos)
-        build_graph("${arch}" "${key}")
+        if(NOT PACKAGE_ONLY)
+            build_graph("${arch}" "${key}")
+        endif()
     endforeach()
 endforeach()
-if(QUALIFY AND PRODUCT MATCHES "^(all|common)$")
+if(NOT CONFIGURE_ONLY AND (QUALIFY OR PACKAGE_ONLY) AND PRODUCT MATCHES "^(all|common)$")
     foreach(arch IN LISTS widths)
         foreach(pkg IN LISTS packages)
             if((LAYERS AND NOT pkg IN_LIST LAYERS) OR (COMPONENT AND NOT pkg STREQUAL COMPONENT) OR
@@ -272,8 +261,22 @@ if(QUALIFY AND PRODUCT MATCHES "^(all|common)$")
             set(ENV{NINJA_STATUS} "[%f/%t] @standalone-${arch}-test-${pkg} ")
             configure_graph("${arch}" "${tree}" "${root}/test/${pkg}"
                 "-DCMAKE_PROJECT_INCLUDE_BEFORE=${root}/cmake/BuildEnvironment.cmake")
-            execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --parallel ${jobs}
-                COMMAND_ERROR_IS_FATAL ANY)
+            # Check the isolated link graph on contract changes without
+            # building a second copy of the embedded corpus.
+            file(READ "${tree}/.configured.sha256" key_hash)
+            set(proof "${tree}/.package-graph.sha256")
+            set(accepted "")
+            if(EXISTS "${proof}")
+                file(READ "${proof}" accepted)
+            endif()
+            if(PACKAGE_ONLY OR NOT accepted STREQUAL key_hash)
+                execute_process(COMMAND "${ninja}" -C "${tree}" -t commands all
+                    OUTPUT_VARIABLE commands COMMAND_ERROR_IS_FATAL ANY)
+                if(NOT commands OR commands MATCHES "build/[.]ninja/gcc-x(64|86)-release")
+                    message(FATAL_ERROR "Invalid isolated graph: ${tree}")
+                endif()
+                file(WRITE "${proof}" "${key_hash}")
+            endif()
             file(APPEND "${RECEIPT}/packages.txt" "${arch}-${pkg}|${tree}\n")
         endforeach()
     endforeach()
