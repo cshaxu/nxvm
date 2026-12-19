@@ -96,3 +96,30 @@ before final timing acceptance. Retain the small S2 diagnostic source
 and receipts until S5. Coordinator removed own binary scratch.
 
 P2 27bab7270, P3 95c435f90 and P4 13dca4010 pushed and verified on master.
+
+## S3 acceptance
+
+P1 cb4d7c056. Diagnostic C linked a private Board deadline object over
+the B libraries. Only a disconnected, non-profile-owned primary counter 1
+was excluded from wake selection. Counter advancement, fractional conversion,
+PIT0/2, RTC, all device bindings and historical paths remained intact.
+No new production API or binary. Reuse B preview and S2 release proof.
+
+The 8254 fixture compared single ticks with intervals bounded by the next
+observed output or read. Modes 0–5, reloads 2–65, gate changes, reprogramming,
+reset and attaching then detaching OUT1 covered 635904 ticks, 61440 intervals
+and 61824 ordered callbacks. All three output levels, read-back status and
+both count bytes matched after each interval. This checks the chip and
+selection rule, not Board rebind or the full simultaneous DMA/NMI matrix.
+A production binding change must invalidate the projected deadline. Direct
+output replacement currently does not. Keep all bound outputs scheduled.
+
+Installed SP2 Overlay verified 800×600 at 15.641 s. Process CPU after
+match was 0.984375 s over 10.015 s (9.83% of a core vs B 19.84%).
+Seconds 17–23 contained 435 timeouts requesting 2498 ms but taking
+6235.251 ms, maximum 21.766 ms. One signal in the complete run.
+The single faster login does not clear the earlier active regression.
+Proceed to S4 then combined S5 gates before promotion. No historical
+or guest changes. Local build/t14s3 retains source, response and text
+evidence for S4–5 under RunOS ownership. Removed temporary executables,
+firmware copies and Overlay configuration after exit.

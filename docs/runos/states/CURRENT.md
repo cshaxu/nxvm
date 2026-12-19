@@ -1,29 +1,8 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M1 T14 S3 after S2 acceptance. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Evaluate PIT1 deadline eligibility with exact counter evolution. Retain B for release until active wait regression is resolved. |
-| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
-| Reference Baseline | T13 S6 release a5a42728 and archived timing study. |
-| Candidate Proposal | [Board timing](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency) |
-| Files And ABI Surface | RunOS evidence and private build diagnostics for x86-nxvm Board and PIT. No production ABI changes. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Compare exact counter state and event order, historical wiring, disconnected output and actual host waits using S2. |
-| Expected Markers | C eligibility decision and proof. Transfer to S4 and S5 for combined review before production promotion. |
-| Asset Needs | Local Overlay profiles. Remove own t14s3 binaries after exit. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
-| Original Owner Request | Continue after graphical boot through board timing and remaining M1 work. |
-| Similar-Issue Sweep | Trace every PIT channel, Port B, DMA, PIC, RTC, retrace, bus and wait user. |
-
 ## Status
 
-M1 T14 active. [S2 acceptance](../history/M1-T14-timing.md#s2-acceptance) delivered. S3 next.
+M1 T14 active. [S3 acceptance](../history/M1-T14-timing.md#s3-acceptance) delivered. S4 next.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
