@@ -63,7 +63,7 @@ foreach(source IN LISTS sources)
                    header STREQUAL "x86-core-base/cpu/control_interface.h")
                     continue()
                 endif()
-                if(NOT relative MATCHES "^x86-core-(soft/cpu/cpu_instructions|whp/store)[.]c$" OR
+                if(NOT relative MATCHES "^x86-core-(soft/cpu/cpu_instructions|whp/(scalar|store))[.]c$" OR
                    NOT header MATCHES "_interface[.]h$")
                     list(APPEND violations "src/${relative}|${header}")
                 endif()

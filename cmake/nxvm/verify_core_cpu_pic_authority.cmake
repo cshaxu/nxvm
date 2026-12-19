@@ -68,7 +68,7 @@ foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions
             continue()
         endif()
         if(cpu_file STREQUAL "cpu_instructions.c" AND
-           cpu_include MATCHES "[<\"]x86-core-base/cpu/(address|alu|control|data|shift|string|wide)_interface[.]h[>\"]$")
+           cpu_include MATCHES "[<\"]x86-core-base/cpu/(address|alu|control|data|decode|shift|string|wide)_interface[.]h[>\"]$")
             continue()
         endif()
         if(cpu_file STREQUAL "cpu_interface.h" AND
