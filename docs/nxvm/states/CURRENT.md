@@ -35,28 +35,11 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation M5 T604 S9 after S8 P6. Withdraw erroneous T605 S1 admission 04415055f. |
-| Admission And Approval | Owner explicitly reopened T604 for all common orchestration. Reserve T605 for App workloads. |
-| Objective | One owner delivery, bounded parallel work and phase evidence. |
-| Non-goals | App fixtures and guest speed belong to next T. No frozen or ABI changes. |
-| Reference Baseline | 9bc494352, T604 ec8cd436, SoftPC ee9f5c6f. |
-| Candidate Proposal | [Shared orchestration](../history/M5-T604-deduplication.md#s9-orchestration). |
-| Files And ABI Surface | Shared tools, orchestration tests, affected Windows releases and NXVM records. |
-| Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
-| Verification | One Windows Large after implementation, scope and slot regressions, governance and Git. |
-| Expected Markers | Dual ABI, coverage retained, 19 releases and preview. |
-| Asset Needs | Existing media, persistent caches, build/t604s9 under 100 MiB through delivery. Two hours, ten minutes idle. |
-| Reporting Requirements | Brief, timings, scope, failures and IDs. |
-| Stop Conditions | Lost coverage, unsafe publication or ownership conflict. |
-| Exit Criteria | One-command scoped path, measured overhead, retained workload queue and verified push. |
-| Original Owner Request | Follow SoftPC for orchestration. App test optimization next T. |
-| Similar-Issue Sweep | All nine Apps, eight packages, both widths and staged handoffs. |
+None.
 
 ## Status
 
-T604 reopened after [S8](../history/M5-T604-deduplication.md#s8-audit-and-closure). T604 S9 active. P2 Shared, P3-P6 product receivers, P7 audit.
+T604 reopened after [S8](../history/M5-T604-deduplication.md#s8-audit-and-closure). T604 open after [S9](../history/M5-T604-deduplication.md#s9-windows-evidence). Next candidate S10 for remaining shared overhead. T605 pending.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -82,7 +65,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
-| T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 reopened. |
+| T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 delivered. T remains open. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |

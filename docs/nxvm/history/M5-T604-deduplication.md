@@ -471,3 +471,85 @@ resource stalls and retry cost across both ABIs. Keep publication,
 frozen packages, App tests, timeouts and guest workload intact.
 One Windows Large after implementation. Use historical receipts only
 for comparisons. Separate wall time from aggregate process and case time.
+
+### S9 Windows evidence
+
+One fresh delivery.cmd full on 7e7c8a38f with Shared changes.
+Evidence d3215942-14e8-4ee5-8e24-bd637550f957. Publication
+1dcd8007-b455-4f0c-9f9f-3e2bf5a8e829. No warmup or control run.
+All 1640 (inventory, name, group) keys equal S8. Direct 1570,
+equivalent 70, historical passes 0. Both producer configurations,
+15 package checks and 34 inventory reads hit cache. No CTest
+rediscovery. workload.json audits 1081 sources, 17 entry compiles,
+22 distinct links including two RunOS check programs, no duplicate
+producer contracts. All 20 published digests match.
+
+| Wall seconds | S8 staged | S9 single command |
+| --- | ---: | ---: |
+| Through publication checkpoint | 74.746 | 63.040 |
+| Remaining tests and final binding | 285.188 | 251.289 |
+| Total excluding Git and cleanup | 359.934 | 314.332 |
+| Scheduled interval within tests | 237.418 | 205.727 |
+
+S9 preparation 5.545, build 50.716, candidate checks 1.813, preflight
+0.009, discovery 1.412, input verification 2.796, publication 0.445,
+checkpoint 0.304, tests 248.544 and final binding 2.745 seconds.
+Specialized gates inside tests took 22.486 and 13.714 seconds.
+S8 needed an extra RunOS timestamp proof. The total delta cannot
+be attributed solely to scheduling. Eight slots, not a four-slot
+measurement. Even at eight the 240 s challenge remains open.
+
+| Owner | Batches S8/S9 | Direct | Equivalent | S9 case seconds | S9 wrapper seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| lib | 17/17 | 148 | 12 | 59.03 | 4.43 |
+| emulator | 3/3 | 40 | 6 | 6.91 | 0.73 |
+| x86-debug | 3/3 | 18 | 6 | 5.38 | 0.68 |
+| x86-ibmpc | 3/3 | 14 | 6 | 2.24 | 0.64 |
+| x86-core-base | 2/2 | 30 | 4 | 2.14 | 0.43 |
+| x86-core-soft | 9/9 | 376 | 13 | 158.18 | 2.56 |
+| x86-core-whp | 2/2 | 12 | 0 | 7.56 | 0.43 |
+| x86-nxvm | 14/14 | 462 | 11 | 117.74 | 3.63 |
+| repository | 24/24 | 26 | 11 | 141.63 | 6.78 |
+| mynes | 20/20 | 124 | 0 | 67.40 | 4.13 |
+| myraidenii | 4/4 | 30 | 0 | 19.94 | 0.90 |
+| nxvm | 35/25 | 128 | 0 | 108.99 | 5.25 |
+| myob300 | 4/4 | 4 | 1 | 120.90 | 1.06 |
+| mypc110 | 23/15 | 41 | 0 | 340.73 | 3.93 |
+| my5160 | 6/6 | 8 | 0 | 53.33 | 1.22 |
+| my5170 | 8/8 | 18 | 0 | 47.01 | 1.69 |
+| mydeskpro386 | 9/9 | 63 | 0 | 131.94 | 1.97 |
+| runos | 23/14 | 28 | 0 | 77.64 | 3.55 |
+
+Batch elapsed 1540.327 to 1522.897 cumulative seconds. CTest wrapper
+gap (batch elapsed less CTest wall) 51.537 to 44.017. JUnit case sum
+1479.846 to 1468.682. Neither sum is a wall saving. Average active
+batches 6.49 to 7.40. S9 had sufficient runnable work to keep CTest
+at one slot per batch. Isolated owner grouping and spare-slot leasing
+were exercised by the scheduler regression only. No isolated App
+delivery timing is claimed. Repository checks increased. Cleanup
+contract 13.559 to 20.238 s includes a new 51-directory boundary
+case. Initial focused check caught CMD marker whitespace, corrected
+before qualification. No failed or resumed Large test.
+
+Seven-point review. Reuse publication, graph and recovery checks
+at boundaries. Keep receipt orchestration above owner selection.
+Share independence logic with partial recovery. Isolate checkpoint
+and directory scan logic from the scheduler. Keep phase names and
+documented retry IDs. Track cases separately from wrapper costs.
+Tool tests cover scope, owner ordering, bounded slots, cleanup
+and negative paths without modifying App fixtures. S8 registrations
+show only linked timing dependencies, retained in one lease.
+Desktop start 80.78 to 5.72 s. Firmware cross-width exclusion retained.
+SoftPC ac7526e3 eight trees unchanged. Shared 0d4c487a3, NXVM
+4691c165e, MyNES f2b1838be, MyRaidenII 2a13b9d09 and RunOS 6fc73dc6a
+pushed with verified remote. Git review, commit and push receipts
+are separate from qualification.
+
+Five handoffs add 21.050 s review, 27.698 s commit and 47.750 s push.
+Cleanup removed 522 files (453713720 bytes), all 80 targets absent.
+Coordinator keeps receipts and source audit for the next delivery,
+Ninja and ccache for incremental work. No guest disks retained here.
+S9 delivered. Keep T604 open for remaining shared costs including
+nine Ninja launches on two trees, serial specialized gates and repeated
+handoff scans. Retain separate ownership and verified push boundaries.
+T605 remains pending for App workloads only.
