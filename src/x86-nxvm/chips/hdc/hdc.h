@@ -48,7 +48,9 @@ typedef struct x86_hdc_data {
     lib_u8 pending_cylinder_low;
     lib_u8 pending_cylinder_high;
     lib_u8 pending_drive_head;
-    lib_u16 sectors_remaining;
+    lib_u32 sectors_remaining;
+    lib_bool extended;
+    lib_u8 high_features, high_count, lba_24, lba_32, lba_40;
     lib_u32 command_count;
     lib_u64 elapsed_ticks;
     lib_u64 next_service_tick;

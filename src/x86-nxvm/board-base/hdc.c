@@ -293,6 +293,7 @@ static lib_status x86_nxvm_board_hdc_initialize(x86_nxvm_board_hdc *hdc)
     if (board->protocol == X86_NXVM_BOARD_HDC_PROTOCOL_XEBEC_XT) {
         config.xebec_geometry = hdc_geometry(board->bus.xebec.expected_media_geometry);
     } else {
+        config.lba48_supported = board->bus.task_file.lba48_supported;
         config.ata_dma = board->bus.task_file.ata_dma;
         config.lba28_supported = board->bus.task_file.lba28_supported;
         config.ata_power_on_cylinder_low = board->bus.task_file.ata_power_on_cylinder_low;

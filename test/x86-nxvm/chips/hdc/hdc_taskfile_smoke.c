@@ -7,6 +7,7 @@ typedef struct fixture_media {
     lib_u8 sector[2][512];
     lib_u8 ecc[2][4];
     lib_bool ecc_present[2];
+    lib_u64 base;
     lib_u32 query_count;
     lib_u32 read_count;
     lib_u32 write_count;
@@ -34,7 +35,7 @@ static x86_hdc_record_result fixture_query(void *context, lib_u8 unit,
     out_info->geometry.heads = 1u;
     out_info->geometry.sectors_per_track = 2u;
     out_info->geometry.bytes_per_sector = 512u;
-    out_info->geometry.logical_sector_count = 2u;
+    out_info->geometry.logical_sector_count = media->base + 2u;
     return media->present ? X86_HDC_RECORD_OK : X86_HDC_RECORD_ABSENT;
 }
 
@@ -51,6 +52,7 @@ static x86_hdc_record_result fixture_read_record(void *context, lib_u8 unit,
         buffer->ecc_present = LIB_TRUE;
         return media->forced_read_result;
     }
+    sector -= media->base;
     if (unit != 0u || sector >= 2u) {
         return X86_HDC_RECORD_RANGE;
     }
@@ -73,6 +75,7 @@ static x86_hdc_record_result fixture_write_record(void *context, lib_u8 unit,
     if (media->forced_write_result != X86_HDC_RECORD_OK) {
         return media->forced_write_result;
     }
+    sector -= media->base;
     if (unit != 0u || sector >= 2u) {
         return X86_HDC_RECORD_RANGE;
     }
@@ -329,6 +332,63 @@ static lib_i32 fixture_dma(void)
     x86_hdc_destroy(hdc);
     return failed;
 }
+
+static void fixture_ext_task(x86_hdc *hdc, lib_u64 lba, lib_u16 count)
+{
+    fixture_write(hdc, X86_HDC_REGISTER_DRIVE_HEAD, 0xe0u);
+    for (lib_u32 byte = 2u; byte; --byte) {
+        const lib_u32 shift = (byte - 1u) * 24u;
+        fixture_write(hdc, X86_HDC_REGISTER_SECTOR_COUNT, count >> ((byte - 1u) * 8u));
+        fixture_write(hdc, X86_HDC_REGISTER_SECTOR_NUMBER, (lib_u8)(lba >> shift));
+        fixture_write(hdc, X86_HDC_REGISTER_CYLINDER_LOW, (lib_u8)(lba >> (shift + 8u)));
+        fixture_write(hdc, X86_HDC_REGISTER_CYLINDER_HIGH, (lib_u8)(lba >> (shift + 16u)));
+    }
+}
+
+static lib_i32 fixture_ext(void)
+{
+    const x86_hdc_config config = {.protocol = X86_HDC_PROTOCOL_ATA_PIO,
+        .command_ticks = 3u, .lba28_supported = LIB_TRUE, .lba48_supported = LIB_TRUE, .ata_dma = LIB_TRUE};
+    fixture_media media = {.present = LIB_TRUE, .base = ((lib_u64)0x1235u << 32u) - 1u};
+    const x86_hdc_connection connection = {.context = &media, .query = fixture_query,
+        .read = fixture_read_record, .write = fixture_write_record};
+    x86_hdc *hdc;
+    lib_u32 high, low;
+    lib_u8 staging[1024], data[1024] = {0};
+    lib_bool serviced;
+    lib_i32 failed = 0;
+    if (x86_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;
+    fixture_ext_task(hdc, media.base, 0x1234u);
+    fixture_write(hdc, X86_HDC_REGISTER_CONTROL, 0x80u);
+    fixture_read(hdc, X86_HDC_REGISTER_SECTOR_COUNT, &high);
+    fixture_write(hdc, X86_HDC_REGISTER_CONTROL, 0u);
+    fixture_read(hdc, X86_HDC_REGISTER_SECTOR_COUNT, &low);
+    failed |= high != 0x12u || low != 0x34u;
+    data[0] = 0xacu;
+    data[1023] = 0xbdu;
+    for (lib_u32 pass = 0u; pass < 2u; ++pass) {
+        fixture_ext_task(hdc, media.base, 2u);
+        fixture_command(hdc, pass ? 0x25u : 0x35u);
+        failed |= x86_hdc_service_ata_dma(hdc, staging, sizeof(staging),
+            fixture_transfer, data, &serviced) != LIB_STATUS_OK || !serviced;
+        failed |= !x86_hdc_irq_pending(hdc) || hdc_observe(hdc).sectors_remaining;
+        failed |= data[0] != 0xacu || data[1023] != 0xbdu;
+        lib_memory_set(data, 0, sizeof(data));
+    }
+    fixture_ext_task(hdc, media.base + 1u, 2u);
+    fixture_command(hdc, 0x34u);
+    failed |= hdc_observe(hdc).error != X86_HDC_ERROR_ID_NOT_FOUND || media.write_count != 2u;
+    fixture_ext_task(hdc, 0u, 0u);
+    fixture_command(hdc, 0x25u);
+    failed |= hdc_observe(hdc).sectors_remaining != 65536u;
+    fixture_write(hdc, X86_HDC_REGISTER_CONTROL, X86_HDC_DEVICE_CONTROL_SRST);
+    fixture_write(hdc, X86_HDC_REGISTER_CONTROL, 0x80u);
+    fixture_read(hdc, X86_HDC_REGISTER_SECTOR_COUNT, &high);
+    failed |= high || hdc_observe(hdc).sectors_remaining || x86_hdc_irq_pending(hdc);
+    x86_hdc_destroy(hdc);
+    return failed;
+}
+
 
 lib_i32 main(void)
 {
@@ -609,6 +669,7 @@ lib_i32 main(void)
         failed |= fixture_pio_interrupts(X86_HDC_PROTOCOL_COMPAQ_WD_40MB, (lib_bool)write);
     }
     failed |= fixture_dma();
+    failed |= fixture_ext();
     failed |= fixture_identify_capability(LIB_FALSE);
     failed |= fixture_identify_capability(LIB_TRUE);
     if (failed) lib_c_fprintf(lib_c_stderr,

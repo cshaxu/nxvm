@@ -105,6 +105,8 @@ typedef struct x86_hdc_config {
     /* Initial ATA cylinder latch values on hardware reset. SRST uses zero. */
     lib_u8 ata_power_on_cylinder_low, ata_power_on_cylinder_high;
     lib_bool ata_dma;
+    /* Opt in only for synchronous media with no volatile device write cache. */
+    lib_bool lba48_supported;
 } x86_hdc_config;
 
 /* Unit is the controller's drive selection, not a registry or file identity.
@@ -130,7 +132,8 @@ typedef struct x86_hdc_connection {
 typedef struct x86_hdc_observation {
     lib_u64 elapsed_ticks, next_service_tick;
     lib_u32 command_count, step_rate_ticks;
-    lib_u16 data_index, sectors_remaining, step_pulse_limit;
+    lib_u16 data_index, step_pulse_limit;
+    lib_u32 sectors_remaining;
     lib_u8 phase, status, error, last_command;
     lib_u8 sector_count, sector_number, cylinder_low, cylinder_high, drive_head;
     lib_u8 fixed_disk_register, step_rate_selector;

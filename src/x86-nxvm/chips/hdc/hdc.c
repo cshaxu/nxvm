@@ -228,12 +228,16 @@ static void x86_hdc_raise_irq(x86_hdc *hdc)
     x86_hdc_sync_irq(hdc);
 }
 
-static lib_u32 x86_hdc_lba(const x86_hdc *hdc)
+static lib_u64 x86_hdc_lba(const x86_hdc *hdc)
 {
     return (lib_u32)hdc->data.sector_number |
         ((lib_u32)hdc->data.cylinder_low << 8u) |
         ((lib_u32)hdc->data.cylinder_high << 16u) |
-        ((lib_u32)(hdc->data.drive_head & 0x0fu) << 24u);
+        (hdc->data.extended ?
+            ((lib_u64)hdc->data.lba_24 << 24u) |
+            ((lib_u64)hdc->data.lba_32 << 32u) |
+            ((lib_u64)hdc->data.lba_40 << 40u) :
+            (lib_u64)(hdc->data.drive_head & 0x0fu) << 24u);
 }
 
 static lib_u8 x86_hdc_selected_unit(const x86_hdc *hdc)
@@ -317,7 +321,7 @@ static lib_i32 x86_hdc_resolve_sector(x86_hdc *hdc,
     lib_u16 cylinder;
     lib_u8 head;
     lib_u8 sector;
-    lib_u32 lba;
+    lib_u64 lba;
     x86_hdc_geometry geometry;
 
     if (hdc == LIB_NULL || out_sector == LIB_NULL ||
@@ -473,9 +477,20 @@ static void x86_hdc_identify(x86_hdc *hdc)
         hdc->data.record.data[127] = hdc->data.multiword_dma;
     }
     lib_memory_copy(&hdc->data.record.data[98], &word, sizeof(word));
-    word = (lib_u16)x86_hdc_sector_capacity(&info);
+    lib_u64 sectors = x86_hdc_sector_capacity(&info);
+    if (hdc->config.lba48_supported) {
+        /* Words 83/86: LBA48 and both FLUSH commands. Words 83/87 valid. */
+        word = 0x7400u;
+        lib_memory_copy(&hdc->data.record.data[166], &word, sizeof(word));
+        word = 0x3400u;
+        lib_memory_copy(&hdc->data.record.data[172], &word, sizeof(word));
+        hdc->data.record.data[175] = 0x40u;
+        lib_memory_copy(&hdc->data.record.data[200], &sectors, sizeof(sectors));
+        if (sectors > 0x0fffffffu) sectors = 0x0fffffffu;
+    }
+    word = (lib_u16)sectors;
     lib_memory_copy(&hdc->data.record.data[120], &word, sizeof(word));
-    word = (lib_u16)(x86_hdc_sector_capacity(&info) >> 16u);
+    word = (lib_u16)(sectors >> 16u);
     lib_memory_copy(&hdc->data.record.data[122], &word, sizeof(word));
     hdc->data.phase = X86_HDC_PHASE_DATA_READ;
     hdc->data.sectors_remaining = 0u;
@@ -528,7 +543,7 @@ static lib_i32 x86_hdc_advance_lba(x86_hdc *hdc)
 {
     x86_hdc_medium info;
     x86_hdc_record_result media_result;
-    lib_u32 lba;
+    lib_u64 lba;
 
     if (hdc == LIB_NULL || !x86_hdc_media_info(hdc, &info, &media_result) ||
         !info.present) {
@@ -536,15 +551,21 @@ static lib_i32 x86_hdc_advance_lba(x86_hdc *hdc)
         return 0;
     }
     lba = x86_hdc_lba(hdc) + 1u;
-    if ((lib_u64)lba >= x86_hdc_sector_capacity(&info)) {
+    if (lba >= x86_hdc_sector_capacity(&info) ||
+        (!hdc->data.extended && lba >= 0x10000000u)) {
         x86_hdc_fail(hdc, X86_HDC_ERROR_ID_NOT_FOUND);
         return 0;
     }
     hdc->data.sector_number = (lib_u8)lba;
     hdc->data.cylinder_low = (lib_u8)(lba >> 8u);
     hdc->data.cylinder_high = (lib_u8)(lba >> 16u);
-    hdc->data.drive_head = (hdc->data.drive_head & 0xf0u) |
-        (lib_u8)(lba >> 24u);
+    if (hdc->data.extended) {
+        hdc->data.lba_24 = (lib_u8)(lba >> 24u);
+        hdc->data.lba_32 = (lib_u8)(lba >> 32u);
+        hdc->data.lba_40 = (lib_u8)(lba >> 40u);
+    } else {
+        hdc->data.drive_head = (hdc->data.drive_head & 0xf0u) | (lib_u8)(lba >> 24u);
+    }
     return 1;
 }
 
@@ -559,6 +580,7 @@ static void x86_hdc_complete_data_sector(x86_hdc *hdc)
     if (hdc == LIB_NULL || hdc->data.sectors_remaining == 0u) return;
     --hdc->data.sectors_remaining;
     --hdc->data.sector_count;
+    if (hdc->data.extended) hdc->data.high_count = (lib_u8)(hdc->data.sectors_remaining >> 8u);
 }
 
 static void x86_hdc_next_read_sector(x86_hdc *hdc)
@@ -631,12 +653,19 @@ static void x86_hdc_capture_command(x86_hdc *hdc,
     x86_hdc_schedule_service(hdc, hdc->config.command_ticks);
 }
 
+static lib_u32 x86_hdc_count(const x86_hdc *hdc)
+{
+    lib_u32 count = hdc->data.sector_count;
+    if (!hdc->data.extended) return count ? count : 256u;
+    count |= (lib_u32)hdc->data.high_count << 8u;
+    return count ? count : 65536u;
+}
+
 static void x86_hdc_begin_read(x86_hdc *hdc)
 {
     if (!x86_hdc_load_sector(hdc)) return;
     hdc->data.phase = X86_HDC_PHASE_DATA_READ;
-    hdc->data.sectors_remaining = hdc->data.sector_count == 0u ? 256u :
-        hdc->data.sector_count;
+    hdc->data.sectors_remaining = x86_hdc_count(hdc);
     hdc->data.data_index = 0u;
     hdc->data.status = X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC |
         X86_HDC_STATUS_DRQ | (hdc->data.status &
@@ -650,8 +679,7 @@ static void x86_hdc_begin_write(x86_hdc *hdc)
 
     if (!x86_hdc_resolve_sector(hdc, LIB_TRUE, &sector)) return;
     hdc->data.phase = X86_HDC_PHASE_DATA_WRITE;
-    hdc->data.sectors_remaining = hdc->data.sector_count == 0u ? 256u :
-        hdc->data.sector_count;
+    hdc->data.sectors_remaining = x86_hdc_count(hdc);
     hdc->data.data_index = 0u;
     hdc->data.record.ecc_present = LIB_FALSE;
     hdc->data.status = X86_HDC_STATUS_DRDY | X86_HDC_STATUS_DSC |
@@ -661,8 +689,7 @@ static void x86_hdc_begin_write(x86_hdc *hdc)
 
 static void x86_hdc_verify_sectors(x86_hdc *hdc)
 {
-    hdc->data.sectors_remaining = hdc->data.sector_count == 0u ? 256u :
-        hdc->data.sector_count;
+    hdc->data.sectors_remaining = x86_hdc_count(hdc);
     while (hdc->data.sectors_remaining != 0u) {
         if (!x86_hdc_load_sector(hdc)) return;
         x86_hdc_complete_data_sector(hdc);
@@ -769,7 +796,8 @@ lib_status x86_hdc_service_ata_dma(x86_hdc *hdc, lib_u8 *staging, lib_size capac
     *serviced = hdc->data.phase == X86_HDC_PHASE_ATA_DMA;
     if (!*serviced) return LIB_STATUS_OK;
 
-    const lib_bool read = hdc->data.last_command == X86_HDC_COMMAND_READ_DMA;
+    const lib_bool read = hdc->data.last_command == X86_HDC_COMMAND_READ_DMA ||
+        hdc->data.last_command == 0x25u;
     const lib_u32 bytes = (lib_u32)hdc->data.sectors_remaining * 512u;
     lib_status status = bytes <= capacity ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
     if (status == LIB_STATUS_OK && !read)
@@ -796,6 +824,43 @@ static void x86_hdc_transfer_mode(x86_hdc *hdc)
     x86_hdc_complete(hdc, LIB_TRUE);
 }
 
+/* EXT consumes the previous and current bytes of each task register.
+ * Reject invalid spans before the first write, including a 48-bit carry. */
+static void x86_hdc_extended_command(x86_hdc *hdc, lib_u8 command)
+{
+    x86_hdc_medium info;
+    x86_hdc_record_result result;
+    if (!x86_hdc_media_info(hdc, &info, &result) || !info.present) {
+        x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
+        return;
+    }
+    if (command == 0xe7u || command == 0xeau) {
+        /* Synchronous write-through. No cached sector awaits dispatch. */
+        x86_hdc_complete(hdc, LIB_TRUE);
+        return;
+    }
+    const lib_u64 start = x86_hdc_lba(hdc);
+    const lib_u64 capacity = x86_hdc_sector_capacity(&info);
+    const lib_u32 count = x86_hdc_count(hdc);
+    if (!x86_hdc_lba_mode(hdc) || start >= capacity ||
+        count > capacity - start || count > ((lib_u64)1u << 48u) - start) {
+        x86_hdc_fail(hdc, X86_HDC_ERROR_ID_NOT_FOUND);
+        return;
+    }
+    switch (command) {
+    case 0x24u: x86_hdc_begin_read(hdc); break;
+    case 0x34u: x86_hdc_begin_write(hdc); break;
+    case 0x42u: x86_hdc_verify_sectors(hdc); break;
+    default:
+        if (!hdc->config.ata_dma) {
+            x86_hdc_fail(hdc, X86_HDC_ERROR_ABORT);
+            return;
+        }
+        hdc->data.sectors_remaining = count;
+        hdc->data.phase = X86_HDC_PHASE_ATA_DMA;
+    }
+}
+
 static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
 {
     lib_u16 cylinder;
@@ -803,6 +868,14 @@ static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
     if (hdc == LIB_NULL) return;
     hdc->data.last_command = command;
     ++hdc->data.command_count;
+    hdc->data.extended = hdc->config.lba48_supported &&
+        (command == 0x24u || command == 0x25u || command == 0x34u ||
+            command == 0x35u || command == 0x42u);
+    if (hdc->data.extended || (hdc->config.lba48_supported &&
+            (command == 0xe7u || command == 0xeau))) {
+        x86_hdc_extended_command(hdc, command);
+        return;
+    }
     if (x86_hdc_is_ata_pio(hdc) && command == X86_HDC_COMMAND_EXECUTE_DIAGNOSTICS) {
         x86_hdc_medium info;
         x86_hdc_record_result result;
@@ -828,7 +901,7 @@ static void x86_hdc_execute_command(x86_hdc *hdc, lib_u8 command)
             return;
         }
         if (command == X86_HDC_COMMAND_READ_DMA || command == X86_HDC_COMMAND_WRITE_DMA) {
-            hdc->data.sectors_remaining = hdc->data.sector_count ? hdc->data.sector_count : 256u;
+            hdc->data.sectors_remaining = x86_hdc_count(hdc);
             hdc->data.phase = X86_HDC_PHASE_ATA_DMA;
             return;
         }
@@ -1487,16 +1560,17 @@ lib_status x86_hdc_read(x86_hdc *hdc, x86_hdc_register reg,
         }
         return LIB_STATUS_OK;
     }
+    const lib_bool hob = hdc->config.lba48_supported && (hdc->data.device_control & 0x80u);
     if (reg == X86_HDC_REGISTER_ERROR_FEATURES) {
-        *out_value = hdc->data.error;
+        *out_value = hob ? hdc->data.high_features : hdc->data.error;
     } else if (reg == X86_HDC_REGISTER_SECTOR_COUNT) {
-        *out_value = hdc->data.sector_count;
+        *out_value = hob ? hdc->data.high_count : hdc->data.sector_count;
     } else if (reg == X86_HDC_REGISTER_SECTOR_NUMBER) {
-        *out_value = hdc->data.sector_number;
+        *out_value = hob ? hdc->data.lba_24 : hdc->data.sector_number;
     } else if (reg == X86_HDC_REGISTER_CYLINDER_LOW) {
-        *out_value = hdc->data.cylinder_low;
+        *out_value = hob ? hdc->data.lba_32 : hdc->data.cylinder_low;
     } else if (reg == X86_HDC_REGISTER_CYLINDER_HIGH) {
-        *out_value = hdc->data.cylinder_high;
+        *out_value = hob ? hdc->data.lba_40 : hdc->data.cylinder_high;
     } else if (reg == X86_HDC_REGISTER_DRIVE_HEAD) {
         *out_value = hdc->data.drive_head;
     } else if (reg == X86_HDC_REGISTER_STATUS_COMMAND) {
@@ -1545,6 +1619,8 @@ lib_status x86_hdc_write(x86_hdc *hdc, x86_hdc_register reg,
         }
         return LIB_STATUS_OK;
     }
+    if (hdc->config.lba48_supported && reg != X86_HDC_REGISTER_CONTROL)
+        hdc->data.device_control &= 0x7fu;
     if (!x86_hdc_task_file_is_writable(hdc) &&
         (reg == X86_HDC_REGISTER_ERROR_FEATURES ||
             reg == X86_HDC_REGISTER_SECTOR_COUNT ||
@@ -1553,14 +1629,19 @@ lib_status x86_hdc_write(x86_hdc *hdc, x86_hdc_register reg,
             reg == X86_HDC_REGISTER_CYLINDER_HIGH ||
             reg == X86_HDC_REGISTER_DRIVE_HEAD)) return LIB_STATUS_OK;
     if (reg == X86_HDC_REGISTER_ERROR_FEATURES) {
+        if (hdc->config.lba48_supported) hdc->data.high_features = hdc->data.features;
         hdc->data.features = (lib_u8)value;
     } else if (reg == X86_HDC_REGISTER_SECTOR_COUNT) {
+        if (hdc->config.lba48_supported) hdc->data.high_count = hdc->data.sector_count;
         hdc->data.sector_count = (lib_u8)value;
     } else if (reg == X86_HDC_REGISTER_SECTOR_NUMBER) {
+        if (hdc->config.lba48_supported) hdc->data.lba_24 = hdc->data.sector_number;
         hdc->data.sector_number = (lib_u8)value;
     } else if (reg == X86_HDC_REGISTER_CYLINDER_LOW) {
+        if (hdc->config.lba48_supported) hdc->data.lba_32 = hdc->data.cylinder_low;
         hdc->data.cylinder_low = (lib_u8)value;
     } else if (reg == X86_HDC_REGISTER_CYLINDER_HIGH) {
+        if (hdc->config.lba48_supported) hdc->data.lba_40 = hdc->data.cylinder_high;
         hdc->data.cylinder_high = (lib_u8)value;
     } else if (reg == X86_HDC_REGISTER_DRIVE_HEAD) {
         hdc->data.drive_head = (lib_u8)value;
@@ -1676,6 +1757,8 @@ lib_status x86_hdc_create(const x86_hdc_config *config,
     if (out_hdc == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_hdc = LIB_NULL;
     if (config == LIB_NULL || connection == LIB_NULL ||
+        (config->lba48_supported && (!config->lba28_supported ||
+            config->protocol != X86_HDC_PROTOCOL_ATA_PIO)) ||
         (config->ata_dma && config->protocol != X86_HDC_PROTOCOL_ATA_PIO) ||
         (lib_u32)config->protocol > X86_HDC_PROTOCOL_XEBEC_XT)
         return LIB_STATUS_INVALID_ARGUMENT;
