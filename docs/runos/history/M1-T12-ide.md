@@ -333,3 +333,172 @@ Coordinator retires scratch after S8. No frozen change against 79366d73e.
 ## S8 combined review
 
 P1 admission after S7 P5 5c71e3141. Review S1 through S7 and reconcile active guidance, then close T12 by documentation only. No new T admission.
+
+## S8 acceptance
+
+P1 9ae7a5897. Review d733356b1 parent through 579ce6dcc by T12
+ownership, including S6f titles. Documentation only after S7. Verified
+the same preview against the delivered image. S14 intervened in MyNES
+only (ddb4977e6). Preserve that work and the uncommitted future plans.
+All 19 releases and one preview accounted for. No T13 admission.
+
+1. The device validates the full EXT span against capacity before writes.
+   The App validates guest PRDs and RAM permissions before copying.
+   VHD bounds also protect independent storage callers. These checks
+   address different inputs. Real media errors propagate to IRQ/status.
+2. App PCI function and RAM authorization feed Board service at a stopped
+   boundary. HDC owns registers, IRQ and record progression. Existing
+   callbacks reach App storage. No backend dispatch, private imports or
+   frozen edits. S6 changed layout and registration, not device behavior.
+3. Retain one sector path across CHS, LBA28, EXT and DMA. Replace the
+   28-bit file cap and 256-sector staging limit. A single 32 MiB static
+   staging area accommodates the largest EXT request per process.
+   Changed code files total 8581 to 9526 lines including tests and build
+   rules, excluding unchanged moves. Distinct probes cover port behavior,
+   guest RAM and host persistence.
+4. Decisions 814 to 1004 across touched functions and file rows below.
+   Highest 190 unchanged in the task-file test. Production dispatch
+   38 to 51 from extra command families, HOB read/write selection and
+   DMA capability gates. Isolate EXT range and count logic. Other growth
+   covers PRD walking, direction, reset, fault, completion and test cases.
+   Dispatch remains a maintenance concern. No new backend or profile fork.
+5. Review the command, descriptor snapshot, checked transfer, counted
+   completion and IRQ paths including reset and cancellation. The App
+   retains its 100 us PIO inter-sector delay. Build and link checks passed.
+   Serial LTRANS and non-locking cache warnings require separate writer
+   ownership. No change to the compiler or cache policy.
+6. S4 same-work medians with completion polling show DOS 886.59 to
+   167.44 ms and 4096 fewer data exits. SP2 first-frame to login
+   32735 to 15538 ms, process CPU 28953 to 10187 ms. Retain the S4
+   reset, control and persistence evidence and failed diagnostics above.
+   No new capacity speed claim, idle claim or SP2 large-disk guarantee.
+7. S7 verified matched HDC, App and storage tests in one selection.
+   Independent package contracts remain distinct. No test rerun for
+   documentation. The 16 published receivers retain the S7 hashes.
+   Keep receipts and caches. Coordinator cleared 57 spent entries
+   (319886190 bytes), rescanned zero, retires t12ext after push.
+
+T12 complete. Keep M1 open and stop before the next manual admission.
+
+### Cumulative decisions
+
+T12 technical commits only, R100 ignored. Before first and after last T12 touch per function, mapped through S6. Path totals sum scores minus one per function. JS uses AST decisions, C uses branches, case labels, loops, ternaries and short circuits. File rows include declarations. CMake reports function decisions. Assembly uses conditional branches and loops per file.
+
+| Path | Function | Before | After |
+| --- | --- | ---: | ---: |
+| src/app-runos/board/pci_interface.h | file | 1 | 1 |
+| src/app-runos/board/transfer.c | runos_pci_transfer | 11 | 2 |
+| src/app-runos/board/transfer.c | file | 1 | 1 |
+| src/app-runos/board/transfer.c | authorize | - | 10 |
+| src/app-runos/board/transfer.c | copy_ram | - | 2 |
+| src/app-runos/board/transfer.c | describe | - | 13 |
+| src/app-runos/board/transfer.c | runos_ide_transfer | - | 4 |
+| test/app-runos/integration/machine/bar.c | runos_check_bar | 4 | 4 |
+| test/app-runos/integration/machine/bar.c | file | 9 | 9 |
+| test/app-runos/integration/machine/bar.c | check_prd | - | 2 |
+| src/x86-nxvm/board-base/controller_interface.h | file | 1 | 1 |
+| src/x86-nxvm/board-base/hdc.c | x86_nxvm_board_hdc_initialize | 15 | 15 |
+| src/x86-nxvm/board-base/hdc.c | file | 1 | 1 |
+| src/x86-nxvm/board-base/hdc.c | x86_nxvm_board_hdc_service_ata_dma | - | 4 |
+| src/x86-nxvm/board-base/hdc_interface.h | file | 1 | 1 |
+| src/x86-nxvm/board-base/machine_board.c | file | 1 | 1 |
+| src/x86-nxvm/board-base/machine_board.c | x86_nxvm_board_service_ata_dma | - | 3 |
+| src/x86-nxvm/board-base/machine_board_interface.h | file | 1 | 1 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_identify | 9 | 12 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_execute_command | 38 | 51 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_create | 6 | 11 |
+| src/x86-nxvm/chips/hdc/hdc.c | file | 3 | 3 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_dma_media | - | 7 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_service_ata_dma | - | 14 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_transfer_mode | - | 8 |
+| src/x86-nxvm/chips/hdc/hdc.h | file | 1 | 1 |
+| src/x86-nxvm/chips/hdc/hdc_interface.h | file | 1 | 1 |
+| test/x86-nxvm/board-base/board_hdc_smoke.c | main | 95 | 102 |
+| test/x86-nxvm/board-base/board_hdc_smoke.c | file | 1 | 1 |
+| test/x86-nxvm/board-base/board_hdc_smoke.c | dma_sink | - | 3 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | main | 190 | 190 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | file | 1 | 1 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_transfer | - | 3 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_dma | - | 9 |
+| app-runos/CMakeLists.txt | file | 4 | 4 |
+| src/app-runos/board/ata.c | runos_ata_attach | 2 | 2 |
+| src/app-runos/board/ide.c | read_register | - | 3 |
+| src/app-runos/board/ide.c | set_command | - | 5 |
+| src/app-runos/board/ide.c | write_register | - | 6 |
+| src/app-runos/board/ide.c | runos_ide_attach | - | 1 |
+| src/app-runos/board/ide.c | runos_ide_reset | - | 1 |
+| src/app-runos/board/ide.c | transfer | - | 7 |
+| src/app-runos/board/ide.c | runos_ide_service | - | 5 |
+| src/app-runos/board/ide.c | file | - | 1 |
+| src/app-runos/board/ide_interface.h | file | - | 1 |
+| src/app-runos/board/pci.c | write_data | 11 | 12 |
+| src/app-runos/board/pci.c | runos_pci_install | 7 | 8 |
+| src/app-runos/machine/driver.c | reset | 3 | 3 |
+| src/app-runos/machine/driver.c | run | 14 | 15 |
+| src/app-runos/machine/driver_interface.h | file | 1 | 1 |
+| src/app-runos/machine/session.c | runos_speed | 8 | 8 |
+| src/app-runos/machine/session.c | runos_session | 14 | 14 |
+| src/app-runos/product/main.c | interactive | 2 | 2 |
+| src/app-runos/product/main.c | start | 21 | 21 |
+| test/app-runos/CMakeLists.txt | file | 18 | 19 |
+| test/app-runos/integration/firmware/translated.asm | file | 15 | 15 |
+| test/app-runos/integration/product/pci.asm | file | 5 | 13 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_reset_controller | 4 | 5 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_dma_identify | - | 4 |
+| test/app-runos/integration/product/pci.cjs | file 1 | 1 | 1 |
+| test/app-runos/integration/product/pci.cjs | file 1 callback 1 | 4 | 1 |
+| test/app-runos/integration/product/pci.cjs | file 1 callback 2 | 1 | - |
+| test/app-runos/integration/product/pci.cjs | scenario 1 | - | 4 |
+| test/app-runos/integration/product/pci.cjs | verify 1 | - | 4 |
+| test/app-runos/integration/product/native.c | prepared | 15 | - |
+| test/app-runos/integration/product/native.c | boot_sp2 | 11 | 11 |
+| test/app-runos/integration/product/native.c | wmain | 22 | 22 |
+| test/app-runos/integration/product/native.c | file | 5 | 5 |
+| test/app-runos/integration/product/native.c | login_visible | - | 18 |
+| test/app-runos/integration/product/windows.cjs | file 1 | 1 | 1 |
+| test/app-runos/integration/product/windows.cjs | main 1 | 11 | 7 |
+| test/app-runos/integration/product/windows.cjs | verifyDisk 1 | - | 2 |
+| CMakeLists.txt | file | 34 | 35 |
+| cmake/QualificationTargets.cmake | file | 9 | 9 |
+| test/tools/component_headers.js | file 1 | 5 | 5 |
+| test/tools/component_headers.js | owner 1 | 17 | 17 |
+| test/tools/component_headers.js | resolve 1 | 4 | 3 |
+| test/tools/component_headers.js | isTest 1 | 2 | 1 |
+| test/tools/component_headers.js | verify 1 | 29 | 27 |
+| test/tools/component_headers.js | check 1 | 17 | 17 |
+| test/tools/impact.js | file 1 | 2 | 3 |
+| tools/shared/candidates.js | file 1 | 1 | 1 |
+| tools/shared/candidates.js | identity 1 | 4 | 4 |
+| tools/shared/impact.js | file 1 | 1 | 1 |
+| tools/shared/impact.js | impact 1 | 10 | 10 |
+| tools/shared/impact.js | impact 1 callback 2 | 1 | 1 |
+| tools/shared/impact.js | impact 1 callback 3 | 1 | 2 |
+| src/app-runos/CMakeLists.txt | file | 4 | 3 |
+| test/app-runos/guest/package.cmake | file | 2 | 2 |
+| test/app-runos/integration/firmware/serial.c | file | 1 | 1 |
+| test/app-runos/integration/product/native.c | graphics_test | 23 | 28 |
+| tools/runos/check.cmake | file | 3 | 3 |
+| tools/runos/firmware.cmake | file | 9 | 9 |
+| tools/runos/runvid.cmake | file | 1 | 1 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_lba | 1 | 2 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_resolve_sector | 24 | 24 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_advance_lba | 5 | 8 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_complete_data_sector | 3 | 4 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_begin_read | 3 | 2 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_begin_write | 3 | 2 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_verify_sectors | 6 | 5 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_read | 21 | 27 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_write | 27 | 34 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_count | - | 4 |
+| src/x86-nxvm/chips/hdc/hdc.c | x86_hdc_extended_command | - | 13 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_query | 5 | 5 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_read_record | 7 | 7 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_write_record | 8 | 8 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_ext_task | - | 2 |
+| test/x86-nxvm/chips/hdc/hdc_taskfile_smoke.c | fixture_ext | - | 11 |
+| src/app-runos/storage/vhd.c | inspect_disk | 6 | 6 |
+| src/app-runos/storage/vhd.c | file | 1 | 1 |
+| test/app-runos/integration/firmware/extended.asm | file | - | 17 |
+| test/app-runos/integration/product/lease.cjs | file 1 | 2 | 2 |
+| test/app-runos/integration/product/lease.cjs | exercise 1 | 4 | 4 |
+| test/app-runos/integration/product/lease.cjs | extended 1 | - | 3 |

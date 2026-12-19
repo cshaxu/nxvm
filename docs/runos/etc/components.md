@@ -59,8 +59,8 @@ successful direct write. Measure host call counts before changing buffering.
 Never conflate that overlay with a persistent differencing disk.
 
 [HDC](../../../src/x86-nxvm/chips/hdc/hdc_interface.h) has an ATA PIO
-personality, LBA28 and 512-byte records. Retain its status, task file and
-IRQ state. PCI bus mastering needs descriptor validation and a bounded
+personality, LBA28, opt-in LBA48 and 512-byte records. Retain its status, task file and
+IRQ state. [PCI bus mastering](../history/M1-T12-ide.md) uses PRD validation and a bounded
 Machine memory transaction, separate from ISA 8237 arbitration. ATAPI needs
 packet phases, sense data and optical block sizes. Neither follows from
 existing ATA support. Do not add optical I/O to the first boot milestone.

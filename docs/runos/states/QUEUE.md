@@ -76,22 +76,11 @@ Each row is one candidate T. Brief each S before work and [publish a manual prev
 Use the [hardware acceptance plan](../history/M1-T9-execution.md#hardware-and-remaining-bottlenecks).
 Allocate each number only at entry.
 
-1. [T12 active](../history/M1-T12-ide.md) — PCI IDE bus mastering, then LBA48. Qualify throughput and capacity separately.
-
-[Cached linking](../../nxvm/history/M5-T601-verification-throughput.md#s2-p8-acceptance)
-closed after S4. Cleanup accepted. S5 installed Overlay accepted. Retain extended addressing and combined
-T12 acceptance in that order after the layout migration.
-
-### App layout migration
-
-[T12 S6](../history/M1-T12-ide.md#s6-acceptance) completed the
-[destination table](../design/CODING.md) migration. Pause implementation
-for the repository validation efficiency project, then resume S7 EXT
-and S8 combined review with all existing obligations.
+[T12 closed](../history/M1-T12-ide.md#s8-acceptance). DMA, LBA48 and the
+[App layout migration](../history/M1-T12-ide.md#s6-acceptance) are complete.
 
 ### M1 candidates after T12
 
-Continue T12 through LBA48 and combined acceptance.
 Stop at T12 closure. The owner must manually admit **each** subsequent
 T, including the final review. Approval of this order does not admit any
 of them. Allocate numbers only at entry and stop after each T.
