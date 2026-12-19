@@ -223,9 +223,7 @@ After S7 the owner requested further work. S8 through S11 completed the schedule
 
 [S16](../history/M5-T601-verification-throughput.md#s16-acceptance) and [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. SoftPC ac7526e3 is pinned.
 
-The owner queued [T601 S18](../proposals/m5-verification-throughput.md#s18-app-integration-time)
-after S17 delivery to reduce cumulative integration time below 100 seconds **per App** for
-MyPC110, NXVM, MyDeskPro386 and MyOB300. Keep MyNES S14 and S15 closed.
+[S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered with the four performance misses retained.
 
 [S19](../proposals/m5-verification-throughput.md#s19-evidence-and-closure) follows S18 by owner request. Decide further build work from existing receipts. Return to RunOS after closure, leaving x87 queued.
 

@@ -2218,3 +2218,54 @@ Retain the S16 failure and the four unresolved integration budgets.
 P2 to P6 verified against origin/master in order: 2ea796835, ac6267e09, 05634519c, 7464566af, f21a8c546.
 Preserve Windows receipts and diagnostics. Coordinator released 92 entries (387182404 bytes) of spent
 test fixtures and slots. Keep build/t601end scripts for S18/S19 only.
+
+## S18 acceptance
+
+P1 4df08559d. Windows only. Six affected PC products, 15 receivers.
+No shared production code change. Same upstream tree IDs. No RunOS,
+MyNES or MyRaidenII publication. Desktop status and capture share one
+window lookup. Reuse CRC only after complete pixel equality. Preserve
+title, liveness and identity. Linear verification compares all pixels
+without per-byte division. Wait for actual window paint inside the
+existing allowance. Require echo then a prompt without the stale X
+after reset. Keep resume, stop and restart.
+
+Build run-53a5391e-2871-4c62-a7f4-7ed4145ee7ee 145.458 s, publish
+run-06c390ac-bf22-479a-9965-b75cc2cdfbae 7.829 s and failed test
+run-d75af682-94c6-4bf1-9998-8d823b7aea88 96.790 s. Isolated x64
+control lifecycle reproduced the prompt timeout at 16.80 s. Delimiter
+offset 3 followed by glyph 0, not ASCII space. Accept both blank glyphs
+and require x or X for echo. Same timeouts. Binary change prevented
+continuation. Non-RunOS pending assets widened the next build
+run-d9dd3774-b633-4a7b-a6b4-b36ad0e10ebf to all (165.977 s). No
+publication or test of that build. Matched all 15 files to failed
+candidate and release hashes, restored only these outputs, kept the
+failed receipts. Recovery overhead before the corrected delivery
+416.054 s of gate work plus diagnosis and coordination.
+
+Corrected build run-de69c548-c37d-43e8-a884-0a1654309c19 134.666 s,
+publish run-1e6d0657-702b-48d9-9467-6764cb7ea2cb 13.800 s and test
+run-55053a19-c35a-40ca-85ae-56299c611e6c 267.526 s. Receipt interval
+430.093 s. 86 batches, 838.317 supervisor seconds, 263 executions,
+one equivalent, no historical reuse. No POST 102. No control runs.
+
+| Integration | Batches | S17 sum | S18 sum | S18 active union estimate |
+| --- | ---: | ---: | ---: | ---: |
+| NXVM | 31 | 156.381 | 102.097 | 65.867 |
+| MyDeskPro386 | 7 | 127.158 | 135.061 | 68.962 |
+| MyPC110 | 21 | 336.046 | 345.382 | 162.925 |
+| MyOB300 | 1 | 117.009 | 114.610 | 114.610 |
+
+All four miss 100 cumulative seconds. Carry each forward. NXVM control
+14.602/15.175 to 5.495/5.646. Window probes 7.43–7.79 to 1.289–1.973.
+Linear software and hardware 10.687/11.157 to 4.766/4.990. No attribution
+of unrelated service variation. Debug pause boundaries remain about 9 s
+each. DeskPro setup and independent cold floppy boot took 66.194 and
+59.390. PC110 desktop 153.961 to 153.127 plus separate ABI firmware
+handoffs. Portable savings are small and host variation is unresolved.
+Do not assume a speedup from two runs. Keep standard timing and all
+independent boot evidence. No additional retest for these targets.
+
+P2 09a58d73c verified on origin/master. Coordinator cleaned 43 entries
+(68533290 bytes) after process exit. Zero matching leftovers. Preserve
+receipts and caches. Retire build/t601end at S19.
