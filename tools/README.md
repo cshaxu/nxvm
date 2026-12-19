@@ -131,7 +131,9 @@ requested budget. Shared desktops, WHP, PC media and tree writers use exclusive 
 For unfiltered all-product qualification the two architectures share
 NXVM_JOBS and write independent trees and manifests. Both must finish
 before publication. Set NXVM_JOBS=1 to use one lane. Isolated cartridge
-probes share the test budget with other owners. Each input scan reports
+probes share the test budget with other owners. PC110 Soft firmware probes serialize across widths without taking a
+host desktop or WHP lease. Desktop and service checks keep both leases.
+Each input scan reports
 the path count and elapsed seconds. Its digest retains sorted byte order.
 This limits scheduled jobs, not children inside one compiler invocation.
 

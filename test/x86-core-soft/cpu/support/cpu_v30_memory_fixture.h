@@ -89,7 +89,20 @@ static void v30_memory_restart(v30_memory_fixture *fixture)
     };
     lib_memory_set(&fixture->record_count, 0,
         sizeof(*fixture) - lib_offsetof(v30_memory_fixture, record_count));
+    /* A static or cleared fixture starts cold. The core derives this table
+     * solely from the profile. Preserve its own result, never the dynamic
+     * instruction, timing or bus state of the preceding vector. */
+    x86_core_cpu_execution_context *execution = &fixture->bus.execution;
+    const lib_bool warm = execution->primary_opcode_traits_valid &&
+        execution->primary_opcode_profile == X86_CORE_CPU_PROFILE_V30;
+    lib_u8 traits[sizeof(execution->primary_opcode_traits)];
+    if (warm) lib_memory_copy(traits, execution->primary_opcode_traits, sizeof(traits));
     cpu_bus_prepare(&fixture->bus, X86_CORE_CPU_PROFILE_V30);
+    if (warm) {
+        lib_memory_copy(execution->primary_opcode_traits, traits, sizeof(traits));
+        execution->primary_opcode_profile = X86_CORE_CPU_PROFILE_V30;
+        execution->primary_opcode_traits_valid = LIB_TRUE;
+    }
     fixture->bus.execution.bus = &provider;
     fixture->bus.execution.bus_context = fixture;
     fixture->bus.cpu.data.cs.base = 0x80000u;

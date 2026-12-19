@@ -59,6 +59,8 @@ function equivalence({ name, command, properties }, target) {
 }
 
 function lane(target, name) {
+    if (target === 'mypc110' && /^mypc110\.integration\/real-firmware-(fdc-reset|resume-boot-handoff|cold-boot-handoff)$/.test(name))
+        return '-firmware';
     if (target === 'mynes' && name.startsWith('mynes.integration/')) return '-rom';
     if (target === 'nxvm' && name.startsWith('integration.vm-')) return '-media';
     return '';

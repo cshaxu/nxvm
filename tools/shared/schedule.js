@@ -16,6 +16,9 @@ function budget(request, slots) {
         // Private cartridge processes share no desktop or writable media.
         if (request.task.endsWith('-rom'))
             return { ...request, jobs: Math.min(slots, request.expected.length), locks };
+        // PC110 firmware uses private Soft sessions, serialized across widths.
+        if (request.task.endsWith('-firmware'))
+            return { ...request, jobs: 1, locks: [...locks, 'pc110-firmware'] };
         if (request.task.endsWith('-media'))
             return { ...request, jobs: Math.min(slots, 2), locks: [...locks, 'pc-media'] };
         if (['lib', 'myraidenii', 'mynes', 'myob300', 'mypc110', 'nxvm', 'runos'].includes(owner))
@@ -24,7 +27,7 @@ function budget(request, slots) {
             locks.push('whp');
         if (['my5160', 'my5170', 'mydeskpro386', 'nxvm'].includes(owner))
             locks.push('pc-media');
-        if (['nxvm', 'mynes'].includes(owner)) jobs = Math.min(slots, 2);
+        if (['nxvm', 'mynes', 'mydeskpro386'].includes(owner)) jobs = Math.min(slots, 2);
     }
     return { ...request, jobs, locks };
 }

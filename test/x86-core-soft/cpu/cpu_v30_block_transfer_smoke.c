@@ -58,13 +58,19 @@ static lib_status v30_block_write(void *opaque, lib_u32 address, const void *dat
     return v30_block_transfer(opaque, address, (void *)data, bytes, LIB_TRUE, LIB_TRUE);
 }
 
-static void v30_block_prepare(v30_block_fixture *fixture)
+static lib_u8 v30_block_pattern(lib_u32 address)
+{
+    return (lib_u8)(address ^ (address >> 8u) ^ (address >> 16u));
+}
+
+static void v30_block_restart_cpu(v30_block_fixture *fixture)
 {
     static const x86_core_cpu_bus_provider provider = {
         .read_memory = v30_block_read, .write_memory = v30_block_write,
         .interrupt_pending = cpu_bus_pending, .acknowledge_interrupt = cpu_bus_acknowledge
     };
-    lib_memory_set(fixture, 0, sizeof(*fixture));
+    lib_memory_set(&fixture->records, 0,
+        sizeof(*fixture) - lib_offsetof(v30_block_fixture, records));
     cpu_bus_prepare(&fixture->bus, X86_CORE_CPU_PROFILE_V30);
     fixture->bus.execution.bus = &provider;
     fixture->bus.execution.bus_context = fixture;
@@ -79,8 +85,13 @@ static void v30_block_prepare(v30_block_fixture *fixture)
     fixture->bus.cpu.data.eax = 0x12349876u;
     fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
         VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF;
+}
+
+static void v30_block_prepare(v30_block_fixture *fixture)
+{
+    v30_block_restart_cpu(fixture);
     for (lib_u32 item = 0u; item < sizeof(fixture->memory); ++item)
-        fixture->memory[item] = (lib_u8)(item ^ (item >> 8u) ^ (item >> 16u));
+        fixture->memory[item] = v30_block_pattern(item);
 }
 
 static void v30_block_expected(v30_block_fixture *fixture, t_cpu *cpu, lib_u8 opcode,
@@ -126,6 +137,26 @@ static lib_i32 v30_block_addresses(const v30_block_fixture *fixture, lib_u32 fir
     return fixture->invalid || cursor != fixture->count;
 }
 
+static void v30_block_restore(v30_block_fixture *fixture, lib_u32 address, lib_u8 size)
+{
+    for (lib_u8 byte = 0u; byte < size; ++byte) {
+        const lib_u32 index = address + byte;
+        fixture->memory[index] = v30_block_pattern(index);
+        fixture->expected[index] = fixture->memory[index];
+    }
+}
+
+/* Full RAM equality was checked after every step. Only the code and
+ * recorded bus writes can have changed the two images. */
+static void v30_block_restore_case(v30_block_fixture *fixture, lib_u8 size)
+{
+    v30_block_restore(fixture, 0x80100u, size);
+    for (lib_u32 i = 0u; i < fixture->count; ++i) {
+        const v30_block_record *record = &fixture->records[i];
+        if (record->write) v30_block_restore(fixture, record->address, record->bytes);
+    }
+}
+
 static lib_i32 v30_block_cases(void)
 {
     static const lib_u8 opcodes[] = {0xa4u,0xa5u,0xaau,0xabu,0xacu,0xadu};
@@ -142,6 +173,8 @@ static lib_i32 v30_block_cases(void)
     static const lib_u16 indices[] = {0u,1u,0xfffeu,0xffffu};
     static v30_block_fixture fixture;
     lib_u32 cases=0u;
+    v30_block_prepare(&fixture);
+    lib_memory_copy(fixture.expected, fixture.memory, sizeof(fixture.memory));
     for (lib_size form = 0u; form < sizeof(opcodes); ++form)
         for (lib_size pattern=0u; pattern<sizeof(prefixes)/sizeof(prefixes[0]); ++pattern)
             for (lib_u8 mode = 0u; mode < 16u; ++mode)
@@ -160,7 +193,7 @@ static lib_i32 v30_block_cases(void)
                             if (index<prefixes[pattern].bytes) code[size++]=prefixes[pattern].code[index];
                         }
                         code[size++] = opcodes[form];
-                        v30_block_prepare(&fixture);
+                        v30_block_restart_cpu(&fixture);
                         fixture.bus.cpu.data.si = indices[mode % 4u];
                         fixture.bus.cpu.data.di = indices[(mode + ((mode & 8u) ? 0u : 1u)) % 4u];
                         if (mode & 4u) fixture.bus.cpu.data.eflags |= VCPU_EFLAGS_DF;
@@ -168,7 +201,7 @@ static lib_i32 v30_block_cases(void)
                             ~(VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_OF);
                         if (repeat) fixture.bus.cpu.data.cx = iterations;
                         lib_memory_copy(fixture.memory + 0x80100u, code, size);
-                        lib_memory_copy(fixture.expected, fixture.memory, sizeof(fixture.memory));
+                        lib_memory_copy(fixture.expected + 0x80100u, code, size);
                         t_cpu expected = fixture.bus.cpu;
                         x86_core_cpu_instruction_lexeme lexeme;
                         const lib_bool preview=x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme);
@@ -204,6 +237,7 @@ static lib_i32 v30_block_cases(void)
                                 return 1;
                             }
                         }
+                        v30_block_restore_case(&fixture, size);
                         ++cases;
                     }
     lib_c_printf("V30:PREFIX-STRING:BLOCK:OK cases=%u\n",cases);

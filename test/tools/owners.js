@@ -50,6 +50,21 @@ async function check() {
         assert(row.locks.includes('pc-media'));
         assert.equal(row.locks.includes('desktop'), row.expected[0] === window);
     });
+    const firmware = 'mypc110.integration/real-firmware-resume-boot-handoff';
+    const desktop = 'mypc110.integration/desktop';
+    const pc = [firmware, desktop].map(name => [name, { name, command: [process.execPath],
+        properties: [{ name: 'LABELS', value: ['mypc110', 'integration'] }] }]);
+    const batches = partition(pc.map(([name]) => ({ id, name, group: 'integration' })),
+        new Map([[id, new Map(pc)]]));
+    assert.equal(batches.length, 2);
+    await schedule(batches, 4, async row => {
+        if (row.expected.includes(firmware)) {
+            assert.equal(row.jobs, 1);
+            assert.deepEqual(row.locks, ['tree:' + id, 'pc110-firmware']);
+        } else {
+            assert(row.locks.includes('desktop') && row.locks.includes('whp'));
+        }
+    });
     const [pass, fail] = requests;
     const start = (dir, source) => session(dir, source, 'published', requests, registrations, 4, []);
     const base = path.join(root, pass.task);
