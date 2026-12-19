@@ -6,10 +6,14 @@
 
 static void notify_transition(void *context, emulator_machine_state state, lib_u32 generation)
 {
-    (void)state;
+    runos_engine *engine = context;
+    if (state == EMULATOR_MACHINE_STOPPED && engine->power && engine->power->shutdown) {
+        lib_c_printf("ACPI S5 power off\n");
+        lib_c_fflush(lib_c_stdout);
+    }
     (void)generation;
     /* State is authoritative. A lost notification costs one timed wait. */
-    (void)base_sync_event_signal(context);
+    (void)base_sync_event_signal(engine->transition);
 }
 
 static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulator_machine_state wanted)
@@ -214,7 +218,7 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
     status = base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &engine.transition);
     if (status == LIB_STATUS_OK) status = emulator_machine_create(&host, &driver);
     if (status == LIB_STATUS_OK) {
-        emulator_machine_set_state_sink(host, notify_transition, engine.transition);
+        emulator_machine_set_state_sink(host, notify_transition, &engine);
         lib_c_printf("Commands (press Enter): prefix : for guest line (24 chars), blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
         engine.host = host;
         status = interact(host, &engine);

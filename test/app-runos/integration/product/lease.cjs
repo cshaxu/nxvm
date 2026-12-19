@@ -52,9 +52,29 @@ async function exercise() {
     await launch(100800, [], true)
     await translated()
     await extended()
+    await powerCycle()
     for (const file of [disk, ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
         fs.unlinkSync(file)
     fs.rmdirSync(dir)
+}
+
+async function powerCycle() {
+    // A fresh two-cylinder Overlay verifies real firmware reboot and S5.
+    const bytes = 2 * 16 * 63 * 512
+    const image = Buffer.concat([assemble('power'), Buffer.alloc(bytes - 512), footer(bytes)])
+    fs.writeFileSync(disk, image)
+    fs.writeFileSync(ini, '[media]\nfixed_disk0=test disk.vhd\nfixed_disk0_mode=overlay\n[machine]\nacpi=on\n')
+    const vm = spawn(exe, [], { windowsHide: true, timeout: 20000 })
+    const closed = once(vm, 'close')
+    vm.stderr.pipe(process.stderr)
+    const events = []
+    for await (const line of createInterface({ input: vm.stdout })) {
+        if (line.startsWith('PM ') || line.startsWith('ACPI ')) events.push(line)
+        if (line === 'ACPI S5 power off') vm.stdin.end()
+    }
+    assert.deepEqual(events, ['PM RESET', 'PM SCI', 'ACPI S5 power off'])
+    assert.equal((await closed)[0], 0)
+    assert.deepEqual(fs.readFileSync(disk), image)
 }
 
 function assemble(name) {
