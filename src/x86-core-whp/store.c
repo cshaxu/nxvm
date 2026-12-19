@@ -1,4 +1,5 @@
 #include "x86-core-whp/store.h"
+#include "x86-core-base/cpu/alu_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 
@@ -298,22 +299,13 @@ static lib_bool still_valid(const whp_store *store, x86_core_memory_map *map)
         !lib_memory_compare(store->loop, code, store->length);
 }
 
-/* DEC preserves CF. A zero result always returns to the VP. */
-static lib_u32 decrement_flags(lib_u32 flags, lib_u32 value)
-{
-    lib_u32 parity = value ^ (value >> 4u);
-    parity = (0x9669u >> (parity & 15u)) & 1u;
-    return (flags & ~0x8d4u) | (parity << 2u) |
-        ((value & 15u) == 15u ? 0x10u : 0u) | ((value >> 24u) & 0x80u) |
-        (value == 0x7fffffffu ? 0x800u : 0u);
-}
-
 /* Retire pointer arithmetic, DEC and taken JNZ. A proven stack store
  * precedes the device read. Device or VP failure is terminal, never replay. */
 static lib_bool advance_loop(whp_store *store, x86_core_memory_map *map)
 {
     WHV_REGISTER_VALUE *v = store->registers;
-    const lib_u32 count = v[store->counter].Reg32 - 1u;
+    const x86_alu_result step = x86_alu_step(v[store->counter].Reg32, 32u, LIB_TRUE);
+    const lib_u32 count = step.value;
     if (!count) return LIB_FALSE;
     if (store->kind == STORE_COPY || store->kind == STORE_RELOAD) {
         const lib_bool indexed = store->kind == STORE_COPY;
@@ -331,7 +323,7 @@ static lib_bool advance_loop(whp_store *store, x86_core_memory_map *map)
     if (store->kind == STORE_MASK || store->kind == STORE_SPILL)
         v[FLAGS].Reg32 &= ~1u; /* positive ADD proven not to cross a page */
     v[store->counter].Reg64 = count;
-    v[FLAGS].Reg64 = decrement_flags(v[FLAGS].Reg32, count);
+    v[FLAGS].Reg64 = (v[FLAGS].Reg32 & ~X86_ALU_STEP) | step.flags;
     return LIB_TRUE;
 }
 
@@ -352,11 +344,10 @@ static lib_bool advance_sequence(whp_store *store, x86_core_memory_map *map)
 static void apply_mask(whp_store *store)
 {
     WHV_REGISTER_VALUE *v = store->registers;
-    const lib_u32 result = v[store->value].Reg32 & v[store->mask].Reg32;
-    v[store->value].Reg64 = result;
-    /* AND clears CF/OF. AF is undefined, clear it as on the host. */
-    v[FLAGS].Reg64 = (v[FLAGS].Reg32 & ~0x8d5u) | (result ? 0u : 0x40u) |
-        (decrement_flags(0u, result) & 0x84u);
+    const x86_alu_result out = x86_alu_and(v[store->value].Reg32, v[store->mask].Reg32, 32u);
+    v[store->value].Reg64 = out.value;
+    /* AF is undefined. Keep the established VP choice of zero. */
+    v[FLAGS].Reg64 = (v[FLAGS].Reg32 & ~X86_ALU_ALL) | out.flags;
 }
 
 static lib_status transfer(whp_store *store, WHV_PARTITION_HANDLE partition,

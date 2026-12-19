@@ -1,4 +1,7 @@
 #include "lib/types/types_interface.h"
+#include "x86-core-base/cpu/alu_interface.h"
+#include "x86-core-base/cpu/shift_interface.h"
+#include "x86-core-base/cpu/wide_interface.h"
 #include "x86-core-soft/cpu/cpu_instructions.h"
 #include "x86-core-soft/cpu/cpu.h"
 #include "x86-core-soft/cpu/cpu_trace.h"
@@ -6083,168 +6086,34 @@ static void _e_ret_far(x86_core_cpu_execution_context *context, lib_u16 parambyt
 }
 
 /* arithmetic unit */
-/* kernel arithmetic flags */
-#define ADD_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF)
-#define OR_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define ADC_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF)
-#define SBB_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF)
-#define AND_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define SUB_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF)
-#define XOR_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define CMP_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF)
-#define INC_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_PF)
-#define DEC_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_PF)
-#define NEG_FLAG (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | \
-                  VCPU_EFLAGS_AF | VCPU_EFLAGS_PF)
-#define NOT_FLAG (0)
-#define TEST_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define SHL_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define SHR_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define SAL_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define SAR_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define AAM_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define AAD_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define DAA_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define DAS_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
+_Static_assert(VCPU_EFLAGS_CF == X86_ALU_CF && VCPU_EFLAGS_PF == X86_ALU_PF &&
+    VCPU_EFLAGS_AF == X86_ALU_AF && VCPU_EFLAGS_ZF == X86_ALU_ZF &&
+    VCPU_EFLAGS_SF == X86_ALU_SF && VCPU_EFLAGS_OF == X86_ALU_OF,
+    "ALU and CPU flag positions must agree");
 
-static void _kaf_calc_CF(x86_core_cpu_execution_context *context)
+static void _alu_flags(x86_core_cpu_execution_context *context, lib_u32 mask, lib_u32 flags)
 {
-    switch (instruction_state.data.type)
-    {
-    case ADC8:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, ((_GetEFLAGS_CF && instruction_state.data.opr2 == 0xffu) ? 1 : ((instruction_state.data.result < instruction_state.data.opr1) || (instruction_state.data.result < instruction_state.data.opr2))));
-        break;
-    case ADC16:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, ((_GetEFLAGS_CF && instruction_state.data.opr2 == 0xffffu) ? 1 : ((instruction_state.data.result < instruction_state.data.opr1) || (instruction_state.data.result < instruction_state.data.opr2))));
-        break;
-    case ADC32:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, ((_GetEFLAGS_CF && instruction_state.data.opr2 == LIB_UINT32_MAX) ? 1 : ((instruction_state.data.result < instruction_state.data.opr1) || (instruction_state.data.result < instruction_state.data.opr2))));
-        break;
-    case ADD8:
-    case ADD16:
-    case ADD32:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, (instruction_state.data.result < instruction_state.data.opr1) || (instruction_state.data.result < instruction_state.data.opr2));
-        break;
-    case SBB8:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, (instruction_state.data.opr1 < instruction_state.data.result) || (_GetEFLAGS_CF && (instruction_state.data.opr2 == 0xffu)));
-        break;
-    case SBB16:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, (instruction_state.data.opr1 < instruction_state.data.result) || (_GetEFLAGS_CF && (instruction_state.data.opr2 == 0xffffu)));
-        break;
-    case SBB32:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, (instruction_state.data.opr1 < instruction_state.data.result) || (_GetEFLAGS_CF && (instruction_state.data.opr2 == LIB_UINT32_MAX)));
-        break;
-    case SUB8:
-    case SUB16:
-    case SUB32:
-    case CMP8:
-    case CMP16:
-    case CMP32:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, instruction_state.data.opr1 < instruction_state.data.opr2);
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(instruction_state.data.type));
-        break;
-    }
+    cpu_state.data.eflags = (cpu_state.data.eflags & ~mask) | flags;
 }
-static void _kaf_calc_OF(x86_core_cpu_execution_context *context)
+
+static void _alu_szp(x86_core_cpu_execution_context *context)
 {
-    switch (instruction_state.data.type)
-    {
-    case ADC8:
-    case ADD8:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                      (X86_CPU_GET_MSB_8(instruction_state.data.opr1) == X86_CPU_GET_MSB_8(instruction_state.data.opr2)) && (X86_CPU_GET_MSB_8(instruction_state.data.opr1) != X86_CPU_GET_MSB_8(instruction_state.data.result)));
-        break;
-    case ADC16:
-    case ADD16:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                      (X86_CPU_GET_MSB_16(instruction_state.data.opr1) == X86_CPU_GET_MSB_16(instruction_state.data.opr2)) && (X86_CPU_GET_MSB_16(instruction_state.data.opr1) != X86_CPU_GET_MSB_16(instruction_state.data.result)));
-        break;
-    case ADC32:
-    case ADD32:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                      (X86_CPU_GET_MSB_32(instruction_state.data.opr1) == X86_CPU_GET_MSB_32(instruction_state.data.opr2)) && (X86_CPU_GET_MSB_32(instruction_state.data.opr1) != X86_CPU_GET_MSB_32(instruction_state.data.result)));
-        break;
-    case SBB8:
-    case SUB8:
-    case CMP8:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                      (X86_CPU_GET_MSB_8(instruction_state.data.opr1) != X86_CPU_GET_MSB_8(instruction_state.data.opr2)) && (X86_CPU_GET_MSB_8(instruction_state.data.opr2) == X86_CPU_GET_MSB_8(instruction_state.data.result)));
-        break;
-    case SBB16:
-    case SUB16:
-    case CMP16:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                      (X86_CPU_GET_MSB_16(instruction_state.data.opr1) != X86_CPU_GET_MSB_16(instruction_state.data.opr2)) && (X86_CPU_GET_MSB_16(instruction_state.data.opr2) == X86_CPU_GET_MSB_16(instruction_state.data.result)));
-        break;
-    case SBB32:
-    case SUB32:
-    case CMP32:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                      (X86_CPU_GET_MSB_32(instruction_state.data.opr1) != X86_CPU_GET_MSB_32(instruction_state.data.opr2)) && (X86_CPU_GET_MSB_32(instruction_state.data.opr2) == X86_CPU_GET_MSB_32(instruction_state.data.result)));
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(instruction_state.data.type));
-        break;
-    }
+    _alu_flags(context, X86_ALU_SZP, x86_alu_szp((lib_u32)instruction_state.data.result,
+        instruction_state.data.bit));
 }
-static void _kaf_calc_AF(x86_core_cpu_execution_context *context)
+
+static lib_u32 _compare_operands(x86_core_cpu_execution_context *context)
 {
-    X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_AF, ((instruction_state.data.opr1 ^ instruction_state.data.opr2) ^ instruction_state.data.result) & 0x10);
+    const lib_u8 bit = instruction_state.data.bit;
+    const lib_u32 mask = x86_alu_mask(bit);
+    const x86_alu_result out = x86_alu_arithmetic(
+        (lib_u32)instruction_state.data.opr1 & mask,
+        (lib_u32)instruction_state.data.opr2 & mask, 0u, bit, LIB_TRUE);
+    instruction_state.data.result = out.value;
+    return out.flags;
 }
-static void _kaf_calc_PF(x86_core_cpu_execution_context *context)
-{
-    lib_u8 res8 = X86_CPU_MASK_U8(instruction_state.data.result);
-    res8 ^= res8 >> 4u;
-    res8 ^= res8 >> 2u;
-    res8 ^= res8 >> 1u;
-    X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_PF, (res8 & 1u) == 0u);
-}
-static void _kaf_calc_ZF(x86_core_cpu_execution_context *context)
-{
-    X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_ZF, !instruction_state.data.result);
-}
-static void _kaf_calc_SF(x86_core_cpu_execution_context *context)
-{
-    switch (instruction_state.data.bit)
-    {
-    case 8:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_SF, X86_CPU_GET_MSB_8(instruction_state.data.result));
-        break;
-    case 16:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_SF, X86_CPU_GET_MSB_16(instruction_state.data.result));
-        break;
-    case 32:
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_SF, X86_CPU_GET_MSB_32(instruction_state.data.result));
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(instruction_state.data.bit));
-        break;
-    }
-}
-static void _kaf_set_flags(x86_core_cpu_execution_context *context, lib_u16 flags)
-{
-    if (flags & VCPU_EFLAGS_CF)
-        CPU_TRACE_CHECK_RETURN(_kaf_calc_CF(context));
-    if (flags & VCPU_EFLAGS_PF)
-        CPU_TRACE_CHECK_RETURN(_kaf_calc_PF(context));
-    if (flags & VCPU_EFLAGS_AF)
-        CPU_TRACE_CHECK_RETURN(_kaf_calc_AF(context));
-    if (flags & VCPU_EFLAGS_ZF)
-        CPU_TRACE_CHECK_RETURN(_kaf_calc_ZF(context));
-    if (flags & VCPU_EFLAGS_SF)
-        CPU_TRACE_CHECK_RETURN(_kaf_calc_SF(context));
-    if (flags & VCPU_EFLAGS_OF)
-        CPU_TRACE_CHECK_RETURN(_kaf_calc_OF(context));
-}
+
+
 static void _kas_move_index(x86_core_cpu_execution_context *context, lib_u8 byte, lib_u8 flagsi, lib_u8 flagdi)
 {
     if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX)
@@ -6289,583 +6158,252 @@ static void _kas_move_index(x86_core_cpu_execution_context *context, lib_u8 byte
     }
 }
 
-#define _kac_arith1(funflag, type8, expr8, type16, expr16, type32, expr32) \
-    do                                                                     \
-    {                                                                      \
-        switch (bit)                                                       \
-        {                                                                  \
-        case 8:                                                            \
-            instruction_state.data.bit = 8;                                \
-            instruction_state.data.type = (type8);                         \
-            instruction_state.data.opr1 = X86_CPU_MASK_U8(cdest);     \
-            instruction_state.data.result = X86_CPU_MASK_U8(expr8);   \
-            break;                                                         \
-        case 16:                                                           \
-            instruction_state.data.bit = 16;                               \
-            instruction_state.data.type = (type16);                        \
-            instruction_state.data.opr1 = X86_CPU_MASK_U16(cdest);    \
-            instruction_state.data.result = X86_CPU_MASK_U16(expr16); \
-            break;                                                         \
-        case 32:                                                           \
-            instruction_state.data.bit = 32;                               \
-            instruction_state.data.type = (type32);                        \
-            instruction_state.data.opr1 = X86_CPU_MASK_U32(cdest);    \
-            instruction_state.data.result = X86_CPU_MASK_U32(expr32); \
-            break;                                                         \
-        default:                                                           \
-            CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));                   \
-            break;                                                         \
-        }                                                                  \
-        CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, funflag));         \
-    } while (0)
-#define _kac_arith2(funflag, type8, expr8, type12, expr12, type16, expr16,            \
-                    type20, expr20, type32, expr32)                                   \
-    do                                                                                \
-    {                                                                                 \
-        switch (bit)                                                                  \
-        {                                                                             \
-        case 8:                                                                       \
-            instruction_state.data.bit = 8;                                           \
-            instruction_state.data.type = (type8);                                    \
-            instruction_state.data.opr1 = X86_CPU_MASK_U8(cdest);                \
-            instruction_state.data.opr2 = X86_CPU_MASK_U8(csrc);                 \
-            instruction_state.data.result = X86_CPU_MASK_U8(expr8);              \
-            break;                                                                    \
-        case 12:                                                                      \
-            instruction_state.data.bit = 16;                                          \
-            instruction_state.data.type = (type12);                                   \
-            instruction_state.data.opr1 = X86_CPU_MASK_U16(cdest);               \
-            instruction_state.data.opr2 = X86_CPU_MASK_U16((lib_i8)csrc); \
-            instruction_state.data.result = X86_CPU_MASK_U16(expr12);            \
-            break;                                                                    \
-        case 16:                                                                      \
-            instruction_state.data.bit = 16;                                          \
-            instruction_state.data.type = (type16);                                   \
-            instruction_state.data.opr1 = X86_CPU_MASK_U16(cdest);               \
-            instruction_state.data.opr2 = X86_CPU_MASK_U16(csrc);                \
-            instruction_state.data.result = X86_CPU_MASK_U16(expr16);            \
-            break;                                                                    \
-        case 20:                                                                      \
-            instruction_state.data.bit = 32;                                          \
-            instruction_state.data.type = (type20);                                   \
-            instruction_state.data.opr1 = X86_CPU_MASK_U32(cdest);               \
-            instruction_state.data.opr2 = X86_CPU_MASK_U32((lib_i8)csrc); \
-            instruction_state.data.result = X86_CPU_MASK_U32(expr20);            \
-            break;                                                                    \
-        case 32:                                                                      \
-            instruction_state.data.bit = 32;                                          \
-            instruction_state.data.type = (type32);                                   \
-            instruction_state.data.opr1 = X86_CPU_MASK_U32(cdest);               \
-            instruction_state.data.opr2 = X86_CPU_MASK_U32(csrc);                \
-            instruction_state.data.result = X86_CPU_MASK_U32(expr32);            \
-            break;                                                                    \
-        default:                                                                      \
-            CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));                              \
-            break;                                                                    \
-        }                                                                             \
-        CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, funflag));                    \
-    } while (0)
-static void _a_add(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
+/* 12 and 20 encode an immediate byte extended to a word or dword.
+ * Keep decoder tags and operand observations local to the CPU. */
+static lib_u8 _alu_operands(x86_core_cpu_execution_context *context, lib_u64 dest,
+    lib_u64 src, lib_u8 bit, t_cpuins_data_arithtype family)
 {
-    _kac_arith2(ADD_FLAG,
-                ADD8, (instruction_state.data.opr1 + instruction_state.data.opr2),
-                ADD16, (instruction_state.data.opr1 + instruction_state.data.opr2),
-                ADD16, (instruction_state.data.opr1 + instruction_state.data.opr2),
-                ADD32, (instruction_state.data.opr1 + instruction_state.data.opr2),
-                ADD32, (instruction_state.data.opr1 + instruction_state.data.opr2));
-}
-static void _a_adc(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(ADC_FLAG,
-                ADC8, (instruction_state.data.opr1 + instruction_state.data.opr2 + _GetEFLAGS_CF),
-                ADC16, (instruction_state.data.opr1 + instruction_state.data.opr2 + _GetEFLAGS_CF),
-                ADC16, (instruction_state.data.opr1 + instruction_state.data.opr2 + _GetEFLAGS_CF),
-                ADC32, (instruction_state.data.opr1 + instruction_state.data.opr2 + _GetEFLAGS_CF),
-                ADC32, (instruction_state.data.opr1 + instruction_state.data.opr2 + _GetEFLAGS_CF));
-}
-static void _a_and(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(AND_FLAG,
-                AND8, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                AND16, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                AND16, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                AND32, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                AND32, (instruction_state.data.opr1 & instruction_state.data.opr2));
-    _ClrEFLAGS_OF;
-    _ClrEFLAGS_CF;
-    instruction_state.data.udf |= VCPU_EFLAGS_AF;
-}
-static void _a_or(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(OR_FLAG,
-                OR8, (instruction_state.data.opr1 | instruction_state.data.opr2),
-                OR16, (instruction_state.data.opr1 | instruction_state.data.opr2),
-                OR16, (instruction_state.data.opr1 | instruction_state.data.opr2),
-                OR32, (instruction_state.data.opr1 | instruction_state.data.opr2),
-                OR32, (instruction_state.data.opr1 | instruction_state.data.opr2));
-    _ClrEFLAGS_OF;
-    _ClrEFLAGS_CF;
-    instruction_state.data.udf |= VCPU_EFLAGS_AF;
-}
-static void _a_sbb(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(SBB_FLAG,
-                SBB8, (instruction_state.data.opr1 - (instruction_state.data.opr2 + _GetEFLAGS_CF)),
-                SBB16, (instruction_state.data.opr1 - (instruction_state.data.opr2 + _GetEFLAGS_CF)),
-                SBB16, (instruction_state.data.opr1 - (instruction_state.data.opr2 + _GetEFLAGS_CF)),
-                SBB32, (instruction_state.data.opr1 - (instruction_state.data.opr2 + _GetEFLAGS_CF)),
-                SBB32, (instruction_state.data.opr1 - (instruction_state.data.opr2 + _GetEFLAGS_CF)));
-}
-static void _a_sub(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(SUB_FLAG,
-                SUB8, (instruction_state.data.opr1 - instruction_state.data.opr2),
-                SUB16, (instruction_state.data.opr1 - instruction_state.data.opr2),
-                SUB16, (instruction_state.data.opr1 - instruction_state.data.opr2),
-                SUB32, (instruction_state.data.opr1 - instruction_state.data.opr2),
-                SUB32, (instruction_state.data.opr1 - instruction_state.data.opr2));
-}
-static void _a_xor(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(XOR_FLAG,
-                XOR8, (instruction_state.data.opr1 ^ instruction_state.data.opr2),
-                XOR16, (instruction_state.data.opr1 ^ instruction_state.data.opr2),
-                XOR16, (instruction_state.data.opr1 ^ instruction_state.data.opr2),
-                XOR32, (instruction_state.data.opr1 ^ instruction_state.data.opr2),
-                XOR32, (instruction_state.data.opr1 ^ instruction_state.data.opr2));
-    _ClrEFLAGS_OF;
-    _ClrEFLAGS_CF;
-    instruction_state.data.udf |= VCPU_EFLAGS_AF;
-}
-static void _a_cmp(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(CMP_FLAG,
-                CMP8, ((lib_u8)instruction_state.data.opr1 - (lib_i8)instruction_state.data.opr2),
-                CMP16, ((lib_u16)instruction_state.data.opr1 - (lib_i8)instruction_state.data.opr2),
-                CMP16, ((lib_u16)instruction_state.data.opr1 - (lib_i16)instruction_state.data.opr2),
-                CMP32, ((lib_u32)instruction_state.data.opr1 - (lib_i8)instruction_state.data.opr2),
-                CMP32, ((lib_u32)instruction_state.data.opr1 - (lib_i32)instruction_state.data.opr2));
-}
-static void _a_test(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
-{
-    _kac_arith2(TEST_FLAG,
-                TEST8, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                TEST16, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                TEST16, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                TEST32, (instruction_state.data.opr1 & instruction_state.data.opr2),
-                TEST32, (instruction_state.data.opr1 & instruction_state.data.opr2));
-    _ClrEFLAGS_OF;
-    _ClrEFLAGS_CF;
-    instruction_state.data.udf |= VCPU_EFLAGS_AF;
-}
-static void _a_inc(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 bit)
-{
-    instruction_state.data.opr2 = 1;
-    _kac_arith1(INC_FLAG,
-                ADD8, (instruction_state.data.opr1 + instruction_state.data.opr2),
-                ADD16, (instruction_state.data.opr1 + instruction_state.data.opr2),
-                ADD32, (instruction_state.data.opr1 + instruction_state.data.opr2));
-}
-static void _a_dec(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 bit)
-{
-    instruction_state.data.opr2 = 1;
-    _kac_arith1(DEC_FLAG,
-                SUB8, (instruction_state.data.opr1 - instruction_state.data.opr2),
-                SUB16, (instruction_state.data.opr1 - instruction_state.data.opr2),
-                SUB32, (instruction_state.data.opr1 - instruction_state.data.opr2));
-}
-static void _a_not(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 bit)
-{
-    instruction_state.data.opr2 = 0;
-    _kac_arith1(NOT_FLAG,
-                ARITHTYPE_NULL, (~instruction_state.data.opr1),
-                ARITHTYPE_NULL, (~instruction_state.data.opr1),
-                ARITHTYPE_NULL, (~instruction_state.data.opr1));
-}
-static void _a_neg(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 bit)
-{
-    instruction_state.data.opr2 = cdest;
-    cdest = 0;
-    _kac_arith1(NEG_FLAG,
-                SUB8, (X86_CPU_MASK_U8(instruction_state.data.opr1) - X86_CPU_MASK_U8(instruction_state.data.opr2)),
-                SUB16, (X86_CPU_MASK_U16(instruction_state.data.opr1) - X86_CPU_MASK_U16(instruction_state.data.opr2)),
-                SUB32, (X86_CPU_MASK_U32(instruction_state.data.opr1) - X86_CPU_MASK_U32(instruction_state.data.opr2)));
-    X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, !!instruction_state.data.opr2);
-}
-static void _a_mul(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u8 bit)
-{
-    lib_u64 cdest;
-    switch (bit)
-    {
-    case 8:
-        instruction_state.data.bit = 8;
-        instruction_state.data.opr1 = cpu_state.data.al;
-        instruction_state.data.opr2 = X86_CPU_MASK_U8(csrc);
-        cdest = X86_CPU_MASK_U16(cpu_state.data.al * instruction_state.data.opr2);
-        _WriteGPR16(ax) = X86_CPU_MASK_U16(cdest);
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF, !!cpu_state.data.ah);
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, !!cpu_state.data.ah);
-        instruction_state.data.result = X86_CPU_MASK_U16(cdest);
-        break;
-    case 16:
-        instruction_state.data.bit = 16;
-        instruction_state.data.opr1 = cpu_state.data.ax;
-        instruction_state.data.opr2 = X86_CPU_MASK_U16(csrc);
-        cdest = X86_CPU_MASK_U32(cpu_state.data.ax * instruction_state.data.opr2);
-        _WriteGPR16(dx) = X86_CPU_MASK_U16(cdest >> 16);
-        _WriteGPR16(ax) = X86_CPU_MASK_U16(cdest);
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF, !!cpu_state.data.dx);
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, !!cpu_state.data.dx);
-        instruction_state.data.result = X86_CPU_MASK_U32(cdest);
-        break;
-    case 32:
-        instruction_state.data.bit = 32;
-        instruction_state.data.opr1 = cpu_state.data.eax;
-        instruction_state.data.opr2 = X86_CPU_MASK_U32(csrc);
-        cdest = X86_CPU_MASK_U64(cpu_state.data.eax * instruction_state.data.opr2);
-        _WriteGPR32(edx) = X86_CPU_MASK_U32(cdest >> 32);
-        _WriteGPR32(eax) = X86_CPU_MASK_U32(cdest);
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF, !!cpu_state.data.edx);
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, !!cpu_state.data.edx);
-        instruction_state.data.result = X86_CPU_MASK_U64(cdest);
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-        break;
+    if (bit == 12u || bit == 20u) {
+        src = (lib_u64)(lib_i8)src;
+        bit = bit == 12u ? 16u : 32u;
     }
-    instruction_state.data.udf |= (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF |
-                                   VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
-}
-static void _a_imul(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u8 bit)
-{
-    lib_i64 cdest;
-    switch (bit)
-    {
-    case 8:
-        instruction_state.data.bit = 8;
-        instruction_state.data.opr1 = cpu_state.data.al;
-        instruction_state.data.opr2 = X86_CPU_MASK_U8((lib_i8)csrc);
-        cdest = X86_CPU_MASK_U16((lib_i8)cpu_state.data.al * (lib_i8)instruction_state.data.opr2);
-        _WriteGPR16(ax) = X86_CPU_MASK_U16(cdest);
-        if ((lib_i16)cdest == (lib_i16)(lib_i8)cpu_state.data.al)
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        else
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        instruction_state.data.result = X86_CPU_MASK_U16(cdest);
-        break;
-    case 16:
-        instruction_state.data.bit = 16;
-        instruction_state.data.opr1 = cpu_state.data.ax;
-        instruction_state.data.opr2 = X86_CPU_MASK_U16((lib_i16)csrc);
-        cdest = X86_CPU_MASK_U32((lib_i16)cpu_state.data.ax * (lib_i16)instruction_state.data.opr2);
-        _WriteGPR16(ax) = X86_CPU_MASK_U16(cdest);
-        _WriteGPR16(dx) = X86_CPU_MASK_U16(cdest >> 16);
-        if ((lib_i32)cdest == (lib_i32)(lib_i16)cpu_state.data.ax)
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        else
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        instruction_state.data.result = X86_CPU_MASK_U32(cdest);
-        break;
-    case 32:
-        instruction_state.data.bit = 32;
-        instruction_state.data.opr1 = cpu_state.data.eax;
-        instruction_state.data.opr2 = X86_CPU_MASK_U32((lib_i32)csrc);
-        cdest = X86_CPU_MASK_U64((lib_i64)(lib_i32)cpu_state.data.eax *
-                                      (lib_i64)(lib_i32)instruction_state.data.opr2);
-        _WriteGPR32(eax) = X86_CPU_MASK_U32(cdest);
-        _WriteGPR32(edx) = X86_CPU_MASK_U32(cdest >> 32);
-        if ((lib_i64)cdest == (lib_i64)(lib_i32)cpu_state.data.eax)
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        else
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        instruction_state.data.result = X86_CPU_MASK_U64(cdest);
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-        break;
+    if (bit != 8u && bit != 16u && bit != 32u) {
+        _SetExcept_CE(bit);
+        return 0u;
     }
-    instruction_state.data.udf |= (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF |
-                                   VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
-}
-static void _a_div(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u8 bit)
-{
-    lib_u64 temp = 0x0000000000000000;
-    switch (bit)
-    {
-    case 8:
-        instruction_state.data.bit = 8;
-        instruction_state.data.opr1 = X86_CPU_MASK_U16(cpu_state.data.ax);
-        instruction_state.data.opr2 = X86_CPU_MASK_U8(csrc);
-        if (!instruction_state.data.opr2)
-        {
-            CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-        }
-        else
-        {
-            temp = X86_CPU_MASK_U16((lib_u16)instruction_state.data.opr1 / (lib_u8)instruction_state.data.opr2);
-            if (temp > 0xffu)
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else
-            {
-                _WriteGPR8(al) = X86_CPU_MASK_U8(temp);
-                _WriteGPR8(ah) = X86_CPU_MASK_U8((lib_u16)instruction_state.data.opr1 % (lib_u8)instruction_state.data.opr2);
-            }
-        }
-        instruction_state.data.result = cpu_state.data.ax;
-        break;
-    case 16:
-        instruction_state.data.bit = 16;
-        instruction_state.data.opr1 = X86_CPU_MASK_U32(((lib_u32)cpu_state.data.dx << 16) | cpu_state.data.ax);
-        instruction_state.data.opr2 = X86_CPU_MASK_U16(csrc);
-        if (!instruction_state.data.opr2)
-        {
-            CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-        }
-        else
-        {
-            temp = X86_CPU_MASK_U32((lib_u32)instruction_state.data.opr1 / (lib_u16)instruction_state.data.opr2);
-            if (temp > 0xffffu)
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else
-            {
-                _WriteGPR16(ax) = X86_CPU_MASK_U16(temp);
-                _WriteGPR16(dx) = X86_CPU_MASK_U16((lib_u32)instruction_state.data.opr1 % (lib_u16)instruction_state.data.opr2);
-            }
-        }
-        instruction_state.data.result = ((lib_u32)cpu_state.data.dx << 16) | cpu_state.data.ax;
-        break;
-    case 32:
-        instruction_state.data.bit = 32;
-        instruction_state.data.opr1 = X86_CPU_MASK_U64(((lib_u64)cpu_state.data.edx << 32) | cpu_state.data.eax);
-        instruction_state.data.opr2 = X86_CPU_MASK_U32(csrc);
-        if (!instruction_state.data.opr2)
-        {
-            CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-        }
-        else
-        {
-            temp = X86_CPU_MASK_U64((lib_u64)instruction_state.data.opr1 / (lib_u32)instruction_state.data.opr2);
-            if (temp > LIB_UINT32_MAX)
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else
-            {
-                _WriteGPR32(eax) = X86_CPU_MASK_U32(temp);
-                _WriteGPR32(edx) = X86_CPU_MASK_U32((lib_u64)instruction_state.data.opr1 % (lib_u32)instruction_state.data.opr2);
-            }
-        }
-        instruction_state.data.result = ((lib_u64)cpu_state.data.edx << 32) | cpu_state.data.eax;
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-        break;
-    }
-    instruction_state.data.udf |= (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_CF |
-                                   VCPU_EFLAGS_AF | VCPU_EFLAGS_PF | VCPU_EFLAGS_OF);
-}
-static void _a_idiv(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u8 bit)
-{
-    lib_i64 temp;
-    lib_i64 dividend;
-    lib_i64 divisor;
-    /* NEC's native quotient range excludes -128/-32768 (12-58--12-60). */
-    switch (bit)
-    {
-    case 8:
-        instruction_state.data.bit = 8;
-        instruction_state.data.opr1 = X86_CPU_MASK_U16((lib_i16)cpu_state.data.ax);
-        instruction_state.data.opr2 = X86_CPU_MASK_U8((lib_i8)csrc);
-        if (!instruction_state.data.opr2)
-        {
-            CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-        }
-        else
-        {
-            dividend = (lib_i16)cpu_state.data.ax;
-            divisor = (lib_i8)csrc;
-            temp = (lib_i32)dividend / (lib_i32)divisor;
-            if (temp > 0x7f || temp <
-                (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ? -0x7f : -0x80))
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else
-            {
-                _WriteGPR8(al) = X86_CPU_MASK_U8(temp);
-                _WriteGPR8(ah) = X86_CPU_MASK_U8((lib_i32)dividend % (lib_i32)divisor);
-            }
-        }
-        instruction_state.data.result = cpu_state.data.ax;
-        break;
-    case 16:
-        instruction_state.data.bit = 16;
-        instruction_state.data.opr1 = X86_CPU_MASK_U32((lib_i32)(((lib_u32)cpu_state.data.dx << 16) | cpu_state.data.ax));
-        instruction_state.data.opr2 = X86_CPU_MASK_U16((lib_i16)csrc);
-        if (!instruction_state.data.opr2)
-        {
-            CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-        }
-        else
-        {
-            dividend = (lib_i32)(((lib_u32)cpu_state.data.dx << 16) | cpu_state.data.ax);
-            divisor = (lib_i16)csrc;
-            if (dividend == ((lib_i32)-2147483647 - 1) && divisor == -1)
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else if ((temp = (lib_i32)dividend / (lib_i32)divisor) > 0x7fff || temp <
-                (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ? -0x7fff : -0x8000))
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else
-            {
-                _WriteGPR16(ax) = X86_CPU_MASK_U16(temp);
-                _WriteGPR16(dx) = X86_CPU_MASK_U16((lib_i32)dividend % (lib_i32)divisor);
-            }
-        }
-        instruction_state.data.result = ((lib_u32)cpu_state.data.dx << 16) | cpu_state.data.ax;
-        break;
-    case 32:
-        instruction_state.data.bit = 32;
-        instruction_state.data.opr1 = X86_CPU_MASK_U64((lib_i64)(((lib_u64)cpu_state.data.edx << 32) | cpu_state.data.eax));
-        instruction_state.data.opr2 = X86_CPU_MASK_U32((lib_i32)csrc);
-        if (!instruction_state.data.opr2)
-        {
-            CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-        }
-        else
-        {
-            dividend = (lib_i64)(((lib_u64)cpu_state.data.edx << 32) | cpu_state.data.eax);
-            divisor = (lib_i32)csrc;
-            if (dividend == ((lib_i64)-9223372036854775807LL - 1LL) && divisor == -1)
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else if ((temp = dividend / divisor) > 0x7fffffff || temp < -0x80000000LL)
-            {
-                CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
-            }
-            else
-            {
-                _WriteGPR32(eax) = X86_CPU_MASK_U32(temp);
-                _WriteGPR32(edx) = X86_CPU_MASK_U32(dividend % divisor);
-            }
-        }
-        instruction_state.data.result = ((lib_u64)cpu_state.data.edx << 32) | cpu_state.data.eax;
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-        break;
-    }
-    instruction_state.data.udf |= (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_CF |
-                                   VCPU_EFLAGS_AF | VCPU_EFLAGS_PF | VCPU_EFLAGS_OF);
+    const lib_u32 mask = x86_alu_mask(bit);
+    const lib_u32 a = (lib_u32)dest & mask;
+    const lib_u32 b = (lib_u32)src & mask;
+    instruction_state.data.bit = bit;
+    instruction_state.data.type = (t_cpuins_data_arithtype)(family + (bit >> 4u));
+    instruction_state.data.opr1 = a;
+    instruction_state.data.opr2 = b;
+    return bit;
 }
 
-static void _a_imul3(x86_core_cpu_execution_context *context, lib_u64 csrc1, lib_u64 csrc2, lib_u8 bit)
+static void _alu_commit(x86_core_cpu_execution_context *context, x86_alu_result out,
+    lib_u32 written)
 {
-    lib_i64 cdest;
-    switch (bit)
-    {
-    case 12:
-        instruction_state.data.bit = 16;
-        instruction_state.data.opr1 = (lib_i16)csrc1;
-        instruction_state.data.opr2 = (lib_i8)csrc2;
-        cdest = X86_CPU_MASK_U32((lib_i16)instruction_state.data.opr1 * (lib_i8)instruction_state.data.opr2);
-        instruction_state.data.result = X86_CPU_MASK_U16(cdest);
-        if (X86_CPU_MASK_U32(cdest) != X86_CPU_MASK_U32((lib_i16)instruction_state.data.result))
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        else
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        break;
-    case 16:
-        instruction_state.data.bit = 16;
-        instruction_state.data.opr1 = (lib_i16)csrc1;
-        instruction_state.data.opr2 = (lib_i16)csrc2;
-        cdest = X86_CPU_MASK_U32((lib_i16)instruction_state.data.opr1 * (lib_i16)instruction_state.data.opr2);
-        instruction_state.data.result = X86_CPU_MASK_U16(cdest);
-        if (X86_CPU_MASK_U32(cdest) != X86_CPU_MASK_U32((lib_i16)instruction_state.data.result))
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        else
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        break;
-    case 20:
-        instruction_state.data.bit = 32;
-        instruction_state.data.opr1 = (lib_i32)csrc1;
-        instruction_state.data.opr2 = (lib_i8)csrc2;
-        cdest = X86_CPU_MASK_U64((lib_i64)(lib_i32)instruction_state.data.opr1 *
-            (lib_i64)(lib_i8)instruction_state.data.opr2);
-        instruction_state.data.result = X86_CPU_MASK_U32(cdest);
-        if (X86_CPU_MASK_U64(cdest) != X86_CPU_MASK_U64((lib_i32)instruction_state.data.result))
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        else
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        break;
-    case 32:
-        instruction_state.data.bit = 32;
-        instruction_state.data.opr1 = (lib_i32)csrc1;
-        instruction_state.data.opr2 = (lib_i32)csrc2;
-        cdest = X86_CPU_MASK_U64((lib_i64)(lib_i32)instruction_state.data.opr1 *
-            (lib_i64)(lib_i32)instruction_state.data.opr2);
-        instruction_state.data.result = X86_CPU_MASK_U32(cdest);
-        if (X86_CPU_MASK_U64(cdest) != X86_CPU_MASK_U64((lib_i32)instruction_state.data.result))
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        else
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-        break;
+    instruction_state.data.result = out.value;
+    _alu_flags(context, written, out.flags);
+}
+
+static void _a_add(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, ADD8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_FALSE), X86_ALU_ALL);
+}
+
+static void _a_adc(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, ADC8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, _GetEFLAGS_CF, bit, LIB_FALSE), X86_ALU_ALL);
+}
+
+static void _a_sub(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, SUB8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_TRUE), X86_ALU_ALL);
+}
+
+static void _a_sbb(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, SBB8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, _GetEFLAGS_CF, bit, LIB_TRUE), X86_ALU_ALL);
+}
+
+static void _a_cmp(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, CMP8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_arithmetic((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, 0u, bit, LIB_TRUE), X86_ALU_ALL);
+}
+
+static void _a_and(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, AND8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_and((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    instruction_state.data.udf |= VCPU_EFLAGS_AF;
+}
+
+static void _a_test(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, TEST8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_and((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    instruction_state.data.udf |= VCPU_EFLAGS_AF;
+}
+
+static void _a_or(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, OR8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_or((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    instruction_state.data.udf |= VCPU_EFLAGS_AF;
+}
+
+static void _a_xor(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u64 src, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, src, bit, XOR8);
+    if (!bit) return;
+    _alu_commit(context, x86_alu_xor((lib_u32)instruction_state.data.opr1,
+        (lib_u32)instruction_state.data.opr2, bit), X86_ALU_LOGIC);
+    instruction_state.data.udf |= VCPU_EFLAGS_AF;
+}
+
+static void _a_inc(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, 1u, bit, ADD8);
+    if (bit) _alu_commit(context, x86_alu_step((lib_u32)instruction_state.data.opr1,
+        bit, LIB_FALSE), X86_ALU_STEP);
+}
+
+static void _a_dec(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
+{
+    bit = _alu_operands(context, dest, 1u, bit, SUB8);
+    if (bit) _alu_commit(context, x86_alu_step((lib_u32)instruction_state.data.opr1,
+        bit, LIB_TRUE), X86_ALU_STEP);
+}
+
+static void _a_not(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
+{
+    if (!_alu_operands(context, dest, 0u, bit, ARITHTYPE_NULL)) return;
+    instruction_state.data.type = ARITHTYPE_NULL;
+    instruction_state.data.result = x86_alu_not((lib_u32)instruction_state.data.opr1, bit);
+}
+
+static void _a_neg(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u8 bit)
+{
+    _a_sub(context, 0u, dest, bit);
+}
+
+static void _product_flags(x86_core_cpu_execution_context *context, lib_bool overflow)
+{
+    const lib_u32 mask = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF;
+    _alu_flags(context, mask, overflow ? mask : 0u);
+}
+
+static void _full_product(x86_core_cpu_execution_context *context,
+    lib_u64 src, lib_u8 bit, lib_bool is_signed)
+{
+    if (bit != 8u && bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
+    const lib_u32 mask = x86_alu_mask(bit);
+    const lib_u32 a = cpu_state.data.eax & mask;
+    const lib_u32 b = (lib_u32)src & mask;
+    instruction_state.data.bit = bit;
+    instruction_state.data.opr1 = a;
+    instruction_state.data.opr2 = b;
+    const x86_alu_product product = x86_alu_multiply(a, b, bit, is_signed);
+    if (bit == 8u) {
+        _WriteGPR16(ax) = (lib_u16)product.value;
+    } else if (bit == 16u) {
+        _WriteGPR16(dx) = (lib_u16)(product.value >> 16u);
+        _WriteGPR16(ax) = (lib_u16)product.value;
+    } else {
+        _WriteGPR32(edx) = (lib_u32)(product.value >> 32u);
+        _WriteGPR32(eax) = (lib_u32)product.value;
     }
-    instruction_state.data.udf |= (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF |
-                                   VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
+    _product_flags(context, product.overflow);
+    instruction_state.data.result = product.value;
+    instruction_state.data.udf |= X86_ALU_SZP | VCPU_EFLAGS_AF;
+}
+
+static void _a_mul(x86_core_cpu_execution_context *context, lib_u64 src, lib_u8 bit)
+{
+    _full_product(context, src, bit, LIB_FALSE);
+}
+
+static void _a_imul(x86_core_cpu_execution_context *context, lib_u64 src, lib_u8 bit)
+{
+    _full_product(context, src, bit, LIB_TRUE);
+}
+
+static void _divide_pair(x86_core_cpu_execution_context *context,
+    lib_u64 src, lib_u8 bit, lib_bool is_signed)
+{
+    lib_u64 dividend;
+    switch (bit) {
+    case 8: dividend = cpu_state.data.ax; break;
+    case 16: dividend = ((lib_u32)cpu_state.data.dx << 16u) | cpu_state.data.ax; break;
+    case 32: dividend = ((lib_u64)cpu_state.data.edx << 32u) | cpu_state.data.eax; break;
+    default: CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit)); return;
+    }
+    const lib_u32 divisor = (lib_u32)src & x86_alu_mask(bit);
+    instruction_state.data.bit = bit;
+    instruction_state.data.opr1 = dividend;
+    instruction_state.data.opr2 = divisor;
+    const x86_alu_division out = x86_alu_divide(dividend, divisor, bit, is_signed);
+    if (!out.valid || (is_signed && context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
+            bit != 32u && out.quotient == (1u << (bit - 1u)))) {
+        CPU_TRACE_CHECK_RETURN(_SetExcept_DE(0));
+    } else if (bit == 8u) {
+        _WriteGPR8(al) = (lib_u8)out.quotient;
+        _WriteGPR8(ah) = (lib_u8)out.remainder;
+    } else if (bit == 16u) {
+        _WriteGPR16(ax) = (lib_u16)out.quotient;
+        _WriteGPR16(dx) = (lib_u16)out.remainder;
+    } else {
+        _WriteGPR32(eax) = out.quotient;
+        _WriteGPR32(edx) = out.remainder;
+    }
+    instruction_state.data.result = ((lib_u64)out.remainder << bit) | out.quotient;
+    instruction_state.data.udf |= X86_ALU_ALL;
+}
+
+static void _a_div(x86_core_cpu_execution_context *context, lib_u64 src, lib_u8 bit)
+{
+    _divide_pair(context, src, bit, LIB_FALSE);
+}
+
+static void _a_idiv(x86_core_cpu_execution_context *context, lib_u64 src, lib_u8 bit)
+{
+    _divide_pair(context, src, bit, LIB_TRUE);
+}
+
+static void _short_product(x86_core_cpu_execution_context *context, lib_u8 bit)
+{
+    const lib_u32 mask = x86_alu_mask(bit);
+    const x86_alu_product product = x86_alu_multiply(
+        (lib_u32)instruction_state.data.opr1 & mask,
+        (lib_u32)instruction_state.data.opr2 & mask, bit, LIB_TRUE);
+    instruction_state.data.bit = bit;
+    instruction_state.data.result = product.value & mask;
+    _product_flags(context, product.overflow);
+}
+
+static void _a_imul3(x86_core_cpu_execution_context *context,
+    lib_u64 a, lib_u64 b, lib_u8 bit)
+{
+    const lib_bool narrow = bit == 12u || bit == 20u;
+    if (narrow) bit = bit == 12u ? 16u : 32u;
+    if (bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
+    instruction_state.data.opr1 = bit == 16u ? (lib_i16)a : (lib_i32)a;
+    instruction_state.data.opr2 = narrow ? (lib_i8)b : bit == 16u ? (lib_i16)b : (lib_i32)b;
+    _short_product(context, bit);
+    instruction_state.data.udf |= X86_ALU_SZP | VCPU_EFLAGS_AF;
+}
+
+static void _a_imul2(x86_core_cpu_execution_context *context,
+    lib_u64 a, lib_u64 b, lib_u8 bit)
+{
+    if (bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
+    _new_code_path_;
+    instruction_state.data.opr1 = (lib_u32)a & x86_alu_mask(bit);
+    instruction_state.data.opr2 = (lib_u32)b & x86_alu_mask(bit);
+    _short_product(context, bit);
 }
 
 static lib_u8 _a_shift_rotate_count(x86_core_cpu_execution_context *context,
@@ -6875,173 +6413,94 @@ static lib_u8 _a_shift_rotate_count(x86_core_cpu_execution_context *context,
         context->cpu_profile == X86_CORE_CPU_PROFILE_V30) ? csrc :
         (lib_u8)(csrc & 0x1fu);
 }
-static void _a_rotate(x86_core_cpu_execution_context *context, lib_u64 cdest,
-    lib_u8 csrc, lib_u8 bit, lib_bool right)
+static void _shift_commit(x86_core_cpu_execution_context *context,
+    x86_alu_result out, lib_u8 count, lib_u32 mask)
 {
-    lib_u8 count, rotation;
-    lib_u64 mask, result;
-    lib_bool carry;
+    instruction_state.data.result = out.value;
+    if (count == 1u) mask |= VCPU_EFLAGS_OF;
+    else instruction_state.data.udf |= VCPU_EFLAGS_OF;
+    _alu_flags(context, mask, out.flags & mask);
+}
 
+static void _a_rotate(x86_core_cpu_execution_context *context, lib_u64 cdest,
+    lib_u8 csrc, lib_u8 bit, lib_bool right, lib_bool extended)
+{
     if (bit != 8u && bit != 16u && bit != 32u) {
         _SetExcept_CE(bit);
         return;
     }
-    count = _a_shift_rotate_count(context, csrc);
-    mask = ((lib_u64)1u << bit) - 1u;
+    const lib_u8 count = extended && bit == 32u ? (lib_u8)(csrc & 31u) :
+        _a_shift_rotate_count(context, csrc);
+    const lib_u32 value = (lib_u32)cdest & x86_alu_mask(bit);
     instruction_state.data.bit = bit;
-    instruction_state.data.opr1 = cdest & mask;
+    instruction_state.data.opr1 = value;
     instruction_state.data.opr2 = count;
-    result = instruction_state.data.opr1;
-    if (count != 0u) {
-        rotation = (lib_u8)(count & (bit - 1u));
-        if (rotation != 0u) {
-            result = right ? ((result >> rotation) | (result << (bit - rotation))) & mask :
-                ((result << rotation) | (result >> (bit - rotation))) & mask;
-        }
-        carry = right ? ((result >> (bit - 1u)) & 1u) != 0u : (result & 1u) != 0u;
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, carry);
-        if (count == 1u) {
-            const lib_bool high = ((result >> (bit - 1u)) & 1u) != 0u;
-            const lib_bool other = right ? ((result >> (bit - 2u)) & 1u) != 0u : carry;
-            X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF, high ^ other);
-        } else instruction_state.data.udf |= VCPU_EFLAGS_OF;
+    if (!count) {
+        instruction_state.data.result = value;
+        return;
     }
-    instruction_state.data.result = result;
+    _shift_commit(context, x86_alu_rotate(value, bit, count, right, extended,
+        _GetEFLAGS_CF), count, X86_ALU_CF);
 }
 
 static void _a_rol(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_rotate(context, cdest, csrc, bit, LIB_FALSE);
+    _a_rotate(context, cdest, csrc, bit, LIB_FALSE, LIB_FALSE);
 }
 
 static void _a_ror(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_rotate(context, cdest, csrc, bit, LIB_TRUE);
-}
-static void _a_rotate_carry(x86_core_cpu_execution_context *context,
-    lib_u64 cdest, lib_u8 csrc, lib_u8 bit, lib_bool right)
-{
-    lib_u8 count, rotation;
-    lib_u32 value, mask;
-    lib_u64 ring, ring_mask;
-    lib_bool carry, overflow;
-
-    if (bit != 8u && bit != 16u && bit != 32u) {
-        _SetExcept_CE(bit);
-        return;
-    }
-    count = bit == 32u ? (lib_u8)(csrc & 0x1fu) :
-        _a_shift_rotate_count(context, csrc);
-    mask = bit == 32u ? LIB_UINT32_MAX : ((lib_u32)1u << bit) - 1u;
-    value = (lib_u32)cdest & mask;
-    carry = _GetEFLAGS_CF != 0u;
-    instruction_state.data.bit = bit;
-    instruction_state.data.opr1 = value;
-    instruction_state.data.opr2 = count;
-    if (count == 0u) {
-        instruction_state.data.result = value;
-        return;
-    }
-    if (count == 1u) {
-        if (right) {
-            overflow = (((value >> (bit - 1u)) & 1u) != 0u) != carry;
-            const lib_bool next_carry = (value & 1u) != 0u;
-            value = (value >> 1u) | ((lib_u32)carry << (bit - 1u));
-            carry = next_carry;
-        } else {
-            const lib_bool next_carry = ((value >> (bit - 1u)) & 1u) != 0u;
-            value = ((value << 1u) | (lib_u32)carry) & mask;
-            carry = next_carry;
-            overflow = (((value >> (bit - 1u)) & 1u) != 0u) != carry;
-        }
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, carry);
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF, overflow);
-        instruction_state.data.result = value;
-        return;
-    }
-    instruction_state.data.udf |= VCPU_EFLAGS_OF;
-    ring_mask = ((lib_u64)1u << (bit + 1u)) - 1u;
-    ring = value | ((lib_u64)carry << bit);
-    rotation = (lib_u8)(count % (bit + 1u));
-    if (rotation != 0u) {
-        ring = right ? ((ring >> rotation) | (ring << (bit + 1u - rotation))) & ring_mask :
-            ((ring << rotation) | (ring >> (bit + 1u - rotation))) & ring_mask;
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-            ((ring >> bit) & 1u) != 0u);
-    }
-    instruction_state.data.result = ring & mask;
+    _a_rotate(context, cdest, csrc, bit, LIB_TRUE, LIB_FALSE);
 }
 
 static void _a_rcl(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_rotate_carry(context, cdest, csrc, bit, LIB_FALSE);
+    _a_rotate(context, cdest, csrc, bit, LIB_FALSE, LIB_TRUE);
 }
 
 static void _a_rcr(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_rotate_carry(context, cdest, csrc, bit, LIB_TRUE);
+    _a_rotate(context, cdest, csrc, bit, LIB_TRUE, LIB_TRUE);
 }
-typedef enum { X86_CPU_SHIFT_LEFT, X86_CPU_SHIFT_RIGHT, X86_CPU_SHIFT_ARITHMETIC } x86_cpu_shift_kind;
 
 static void _a_shift(x86_core_cpu_execution_context *context, lib_u64 cdest,
-    lib_u8 csrc, lib_u8 bit, x86_cpu_shift_kind kind)
+    lib_u8 csrc, lib_u8 bit, x86_alu_direction kind)
 {
     const lib_u8 count = _a_shift_rotate_count(context, csrc);
-    lib_u64 mask, result;
-    lib_bool carry, sign;
 
     instruction_state.data.opr2 = count;
-    if (kind != X86_CPU_SHIFT_ARITHMETIC && count >= bit &&
+    if (kind != X86_ALU_ARITHMETIC && count >= bit &&
         context->cpu_profile != X86_CORE_CPU_PROFILE_V30)
         instruction_state.data.udf |= VCPU_EFLAGS_CF;
     if (bit != 8u && bit != 16u && bit != 32u) {
         _SetExcept_CE(bit);
         return;
     }
-    mask = ((lib_u64)1u << bit) - 1u;
+    const lib_u32 value = (lib_u32)cdest & x86_alu_mask(bit);
     instruction_state.data.bit = bit;
-    instruction_state.data.opr1 = cdest & mask;
-    result = instruction_state.data.opr1;
-    if (count != 0u) {
-        sign = (result & ((lib_u64)1u << (bit - 1u))) != 0u;
-        if (kind == X86_CPU_SHIFT_LEFT) {
-            carry = count <= bit ? ((result >> (bit - count)) & 1u) != 0u : LIB_FALSE;
-            result = count < bit ? (result << count) & mask : 0u;
-        } else {
-            carry = count <= bit ? ((result >> (count - 1u)) & 1u) != 0u :
-                kind == X86_CPU_SHIFT_ARITHMETIC && sign;
-            result = count < bit ? result >> count : 0u;
-            if (kind == X86_CPU_SHIFT_ARITHMETIC && sign)
-                result |= count < bit ? mask ^ (mask >> count) : mask;
-        }
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, carry);
-        if (count == 1u) {
-            const lib_bool overflow = kind == X86_CPU_SHIFT_LEFT ?
-                (((result >> (bit - 1u)) & 1u) != 0u) ^ carry :
-                kind == X86_CPU_SHIFT_RIGHT && sign;
-            X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF, overflow);
-        } else instruction_state.data.udf |= VCPU_EFLAGS_OF;
+    instruction_state.data.opr1 = value;
+    if (!count) {
+        instruction_state.data.result = value;
+        return;
     }
-    instruction_state.data.result = result;
-    if (count != 0u) {
-        CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, SHL_FLAG));
-        instruction_state.data.udf |= VCPU_EFLAGS_AF;
-    }
+    _shift_commit(context, x86_alu_shift(value, bit, count, kind),
+        count, X86_ALU_CF | X86_ALU_SZP);
+    instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
 
 static void _a_shl(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_shift(context, cdest, csrc, bit, X86_CPU_SHIFT_LEFT);
+    _a_shift(context, cdest, csrc, bit, X86_ALU_LEFT);
 }
 
 static void _a_shr(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_shift(context, cdest, csrc, bit, X86_CPU_SHIFT_RIGHT);
+    _a_shift(context, cdest, csrc, bit, X86_ALU_RIGHT);
 }
 
 static void _a_sar(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u8 csrc, lib_u8 bit)
 {
-    _a_shift(context, cdest, csrc, bit, X86_CPU_SHIFT_ARITHMETIC);
+    _a_shift(context, cdest, csrc, bit, X86_ALU_ARITHMETIC);
 }
 
 static void _p_ins(x86_core_cpu_execution_context *context, lib_u8 byte)
@@ -7259,6 +6718,7 @@ static void _m_lods(x86_core_cpu_execution_context *context, lib_u8 byte)
 }
 static void _a_cmps(x86_core_cpu_execution_context *context, lib_u8 bit)
 {
+    lib_u32 comparison = 0u;
     lib_u32 cesi, cedi;
     instruction_state.data.opr1 = 0;
     instruction_state.data.opr2 = 0;
@@ -7284,7 +6744,7 @@ static void _a_cmps(x86_core_cpu_execution_context *context, lib_u8 bit)
         instruction_state.data.type = CMP8;
         CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, cesi, X86_CPU_REFERENCE_OF(instruction_state.data.opr1), 1));
         CPU_TRACE_CHECK_RETURN(_s_read_es(context, cedi, X86_CPU_REFERENCE_OF(instruction_state.data.opr2), 1));
-        instruction_state.data.result = X86_CPU_MASK_U8(instruction_state.data.opr1 - instruction_state.data.opr2);
+        comparison = _compare_operands(context);
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 1, 1, 1));
         break;
     case 16:
@@ -7292,7 +6752,7 @@ static void _a_cmps(x86_core_cpu_execution_context *context, lib_u8 bit)
         instruction_state.data.type = CMP16;
         CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, cesi, X86_CPU_REFERENCE_OF(instruction_state.data.opr1), 2));
         CPU_TRACE_CHECK_RETURN(_s_read_es(context, cedi, X86_CPU_REFERENCE_OF(instruction_state.data.opr2), 2));
-        instruction_state.data.result = X86_CPU_MASK_U16(instruction_state.data.opr1 - instruction_state.data.opr2);
+        comparison = _compare_operands(context);
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 2, 1, 1));
         break;
     case 32:
@@ -7300,17 +6760,18 @@ static void _a_cmps(x86_core_cpu_execution_context *context, lib_u8 bit)
         instruction_state.data.type = CMP32;
         CPU_TRACE_CHECK_RETURN(_m_read_logical(context, instruction_state.data.roverds, cesi, X86_CPU_REFERENCE_OF(instruction_state.data.opr1), 4));
         CPU_TRACE_CHECK_RETURN(_s_read_es(context, cedi, X86_CPU_REFERENCE_OF(instruction_state.data.opr2), 4));
-        instruction_state.data.result = X86_CPU_MASK_U32(instruction_state.data.opr1 - instruction_state.data.opr2);
+        comparison = _compare_operands(context);
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 4, 1, 1));
         break;
     default:
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
         break;
     }
-    CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, CMP_FLAG));
+    CPU_TRACE_CHECK_RETURN(_alu_flags(context, X86_ALU_ALL, comparison));
 }
 static void _a_scas(x86_core_cpu_execution_context *context, lib_u8 bit)
 {
+    lib_u32 comparison = 0u;
     lib_u32 cedi;
     instruction_state.data.opr1 = 0;
     instruction_state.data.opr2 = 0;
@@ -7333,7 +6794,7 @@ static void _a_scas(x86_core_cpu_execution_context *context, lib_u8 bit)
         instruction_state.data.type = CMP8;
         CPU_TRACE_CHECK_RETURN(instruction_state.data.opr1 = cpu_state.data.al);
         CPU_TRACE_CHECK_RETURN(_s_read_es(context, cedi, X86_CPU_REFERENCE_OF(instruction_state.data.opr2), 1));
-        instruction_state.data.result = X86_CPU_MASK_U8(instruction_state.data.opr1 - instruction_state.data.opr2);
+        comparison = _compare_operands(context);
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 1, 0, 1));
         break;
     case 16:
@@ -7341,7 +6802,7 @@ static void _a_scas(x86_core_cpu_execution_context *context, lib_u8 bit)
         instruction_state.data.type = CMP16;
         CPU_TRACE_CHECK_RETURN(instruction_state.data.opr1 = cpu_state.data.ax);
         CPU_TRACE_CHECK_RETURN(_s_read_es(context, cedi, X86_CPU_REFERENCE_OF(instruction_state.data.opr2), 2));
-        instruction_state.data.result = X86_CPU_MASK_U16(instruction_state.data.opr1 - instruction_state.data.opr2);
+        comparison = _compare_operands(context);
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 2, 0, 1));
         break;
     case 32:
@@ -7349,14 +6810,14 @@ static void _a_scas(x86_core_cpu_execution_context *context, lib_u8 bit)
         instruction_state.data.type = CMP32;
         CPU_TRACE_CHECK_RETURN(instruction_state.data.opr1 = cpu_state.data.eax);
         CPU_TRACE_CHECK_RETURN(_s_read_es(context, cedi, X86_CPU_REFERENCE_OF(instruction_state.data.opr2), 4));
-        instruction_state.data.result = X86_CPU_MASK_U32(instruction_state.data.opr1 - instruction_state.data.opr2);
+        comparison = _compare_operands(context);
         CPU_TRACE_CHECK_RETURN(_kas_move_index(context, 4, 0, 1));
         break;
     default:
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
         break;
     }
-    CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, CMP_FLAG));
+    CPU_TRACE_CHECK_RETURN(_alu_flags(context, X86_ALU_ALL, comparison));
 }
 #define _adv CPU_TRACE_CHECK_RETURN(_kdf_skip(context, 1))
 
@@ -8823,7 +8284,7 @@ static void DAA(x86_core_cpu_execution_context *context)
         _ClrEFLAGS_CF;
     instruction_state.data.bit = 8;
     instruction_state.data.result = (lib_u32)cpu_state.data.al;
-    CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, DAA_FLAG));
+    CPU_TRACE_CHECK_RETURN(_alu_szp(context));
     instruction_state.data.udf |= VCPU_EFLAGS_OF;
     /* The AL destination still exists when neither decimal adjustment fires. */
     (void)_kma_gpr_destination(context, X86_CPU_REFERENCE_OF(cpu_state.data.al));
@@ -8954,7 +8415,7 @@ static void DAS(x86_core_cpu_execution_context *context)
         _ClrEFLAGS_CF;
     instruction_state.data.bit = 8;
     instruction_state.data.result = (lib_u32)cpu_state.data.al;
-    CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, DAS_FLAG));
+    CPU_TRACE_CHECK_RETURN(_alu_szp(context));
     instruction_state.data.udf |= VCPU_EFLAGS_OF;
     (void)_kma_gpr_destination(context, X86_CPU_REFERENCE_OF(cpu_state.data.al));
 }
@@ -12646,7 +12107,7 @@ static void AAM(x86_core_cpu_execution_context *context)
     _WriteGPR8(al) = cpu_state.data.al % base;
     instruction_state.data.bit = 0x08;
     instruction_state.data.result = X86_CPU_MASK_U8(cpu_state.data.al);
-    CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, AAM_FLAG));
+    CPU_TRACE_CHECK_RETURN(_alu_szp(context));
     instruction_state.data.udf |= (VCPU_EFLAGS_OF | VCPU_EFLAGS_AF | VCPU_EFLAGS_CF);
 }
 static void AAD(x86_core_cpu_execution_context *context)
@@ -12663,7 +12124,7 @@ static void AAD(x86_core_cpu_execution_context *context)
     _WriteGPR8(ah) = 0x00;
     instruction_state.data.bit = 0x08;
     instruction_state.data.result = X86_CPU_MASK_U8(cpu_state.data.al);
-    CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, AAD_FLAG));
+    CPU_TRACE_CHECK_RETURN(_alu_szp(context));
     instruction_state.data.udf |= (VCPU_EFLAGS_OF | VCPU_EFLAGS_AF | VCPU_EFLAGS_CF);
 }
 static void SALC(x86_core_cpu_execution_context *context)
@@ -13713,33 +13174,9 @@ static void _d_bit_rmimm(x86_core_cpu_execution_context *context, lib_u8 regbyte
             X86_CPU_MASK_U16(instruction_state.data.mrm.offset);
 }
 
-#define SHLD_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-#define SHRD_FLAG (VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)
-
-#define _kac_btcc                                                                                                                     \
-    do                                                                                                                                \
-    {                                                                                                                                 \
-        switch (bit)                                                                                                                  \
-        {                                                                                                                             \
-        case 16:                                                                                                                      \
-            instruction_state.data.opr1 = X86_CPU_MASK_U16(cdest);                                                               \
-            break;                                                                                                                    \
-        case 32:                                                                                                                      \
-            instruction_state.data.opr1 = X86_CPU_MASK_U32(cdest);                                                               \
-            break;                                                                                                                    \
-        default:                                                                                                                      \
-            CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));                                                                              \
-            break;                                                                                                                    \
-        }                                                                                                                             \
-        instruction_state.data.opr2 = bitoperand;                                                                                     \
-        instruction_state.data.result = instruction_state.data.opr1;                                                                  \
-        X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF, X86_CPU_BIT_IS_SET(instruction_state.data.opr1, instruction_state.data.opr2)); \
-    } while (0)
-
 static void _a_bscc(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u8 bit, lib_u8 forward)
 {
     lib_u32 value;
-    lib_u32 index = 0u;
     if (bit != 16u && bit != 32u)
         CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
     value = bit == 16u ? (lib_u32)X86_CPU_MASK_U16(csrc) : (lib_u32)csrc;
@@ -13748,227 +13185,73 @@ static void _a_bscc(x86_core_cpu_execution_context *context, lib_u64 csrc, lib_u
         _SetEFLAGS_ZF;
     } else {
         _ClrEFLAGS_ZF;
-        if (forward) value &= 0u - value;
-        if (value >> 16u) {
-            value >>= 16u;
-            index += 16u;
-        }
-        if (value >> 8u) {
-            value >>= 8u;
-            index += 8u;
-        }
-        if (value >> 4u) {
-            value >>= 4u;
-            index += 4u;
-        }
-        if (value >> 2u) {
-            value >>= 2u;
-            index += 2u;
-        }
-        instruction_state.data.result = index + (value >> 1u);
+        instruction_state.data.result = x86_alu_scan(value, forward);
     }
-}
-static void _a_bt(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u32 bitoperand, lib_u8 bit)
-{
-    _kac_btcc;
-}
-static void _a_btc(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u32 bitoperand, lib_u8 bit)
-{
-    _kac_btcc;
-    X86_CPU_BIT_MAKE(instruction_state.data.result, instruction_state.data.opr2, !_GetEFLAGS_CF);
-}
-static void _a_btr(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u32 bitoperand, lib_u8 bit)
-{
-    _kac_btcc;
-    X86_CPU_BIT_CLEAR(instruction_state.data.result, instruction_state.data.opr2);
-}
-static void _a_bts(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u32 bitoperand, lib_u8 bit)
-{
-    _kac_btcc;
-    X86_CPU_BIT_SET(instruction_state.data.result, instruction_state.data.opr2);
 }
 
-static void _a_imul2(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 bit)
+static void _alu_bit_operand(x86_core_cpu_execution_context *context, lib_u64 dest,
+    lib_u32 mask, lib_u8 bit, x86_alu_bit_action action)
 {
-    lib_u64 temp;
-    switch (bit)
-    {
-    case 16:
-        _new_code_path_;
-        instruction_state.data.bit = 16;
-        instruction_state.data.opr1 = X86_CPU_MASK_U16((lib_i16)cdest);
-        instruction_state.data.opr2 = X86_CPU_MASK_U16((lib_i16)csrc);
-        temp = X86_CPU_MASK_U32((lib_i16)instruction_state.data.opr1 * (lib_i16)instruction_state.data.opr2);
-        instruction_state.data.result = X86_CPU_MASK_U16(temp);
-        if (X86_CPU_MASK_U32(temp) != X86_CPU_MASK_U32((lib_i16)instruction_state.data.result))
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        else
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        break;
-    case 32:
-        _new_code_path_;
-        instruction_state.data.bit = 32;
-        instruction_state.data.opr1 = X86_CPU_MASK_U32((lib_i32)cdest);
-        instruction_state.data.opr2 = X86_CPU_MASK_U32((lib_i32)csrc);
-        temp = X86_CPU_MASK_U64((lib_i64)(lib_i32)instruction_state.data.opr1 *
-                                     (lib_i64)(lib_i32)instruction_state.data.opr2);
-        instruction_state.data.result = X86_CPU_MASK_U32(temp);
-        if (X86_CPU_MASK_U64(temp) != X86_CPU_MASK_U64((lib_i32)instruction_state.data.result))
-        {
-            _SetEFLAGS_CF;
-            _SetEFLAGS_OF;
-        }
-        else
-        {
-            _ClrEFLAGS_CF;
-            _ClrEFLAGS_OF;
-        }
-        break;
-    default:
-        CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-        break;
-    }
+    if (bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
+    const lib_u32 value = (lib_u32)dest & x86_alu_mask(bit);
+    instruction_state.data.opr1 = value;
+    instruction_state.data.opr2 = mask;
+    _alu_commit(context, x86_alu_bit(value, mask, action), X86_ALU_CF);
 }
-static void _a_shld(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 count, lib_u8 bit)
+
+static void _a_bt(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
 {
-    lib_u8 flagcf;
-    count &= 0x1f;
-    if (!count)
-    {
+    _alu_bit_operand(context, dest, mask, bit, X86_ALU_TEST_BIT);
+}
+
+static void _a_btc(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
+{
+    _alu_bit_operand(context, dest, mask, bit, X86_ALU_COMPLEMENT_BIT);
+}
+
+static void _a_btr(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
+{
+    _alu_bit_operand(context, dest, mask, bit, X86_ALU_RESET_BIT);
+}
+
+static void _a_bts(x86_core_cpu_execution_context *context, lib_u64 dest, lib_u32 mask, lib_u8 bit)
+{
+    _alu_bit_operand(context, dest, mask, bit, X86_ALU_SET_BIT);
+}
+
+static void _double_shift(x86_core_cpu_execution_context *context, lib_u64 dest,
+    lib_u64 src, lib_u8 count, lib_u8 bit, lib_bool right)
+{
+    count &= 31u;
+    if (!count) return;
+    if (bit != 16u && bit != 32u) CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
+    const lib_u32 a = (lib_u32)dest & x86_alu_mask(bit);
+    const lib_u32 b = (lib_u32)src & x86_alu_mask(bit);
+    instruction_state.data.bit = bit;
+    instruction_state.data.opr1 = a;
+    instruction_state.data.opr2 = b;
+    if (count >= bit) instruction_state.data.udf |= X86_ALU_ALL;
+    if (count > bit) {
+        instruction_state.data.result = a;
         return;
     }
-    if (count > bit)
-    {
-        instruction_state.data.bit = bit;
-        instruction_state.data.opr1 = bit == 16u ? X86_CPU_MASK_U16(cdest) : X86_CPU_MASK_U32(cdest);
-        instruction_state.data.opr2 = bit == 16u ? X86_CPU_MASK_U16(csrc) : X86_CPU_MASK_U32(csrc);
-        instruction_state.data.result = instruction_state.data.opr1;
-        /* bad parameters */
-        /* dest is undefined */
-        /* cf, of, sf, zf, af, pf are undefined */
-        instruction_state.data.udf |= (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF |
-                                       VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF);
-    }
-    else
-    {
-        switch (bit)
-        {
-        case 16:
-            instruction_state.data.bit = 16;
-            instruction_state.data.opr1 = X86_CPU_MASK_U16(cdest);
-            instruction_state.data.opr2 = X86_CPU_MASK_U16(csrc);
-            instruction_state.data.result = instruction_state.data.opr1;
-            flagcf = !!X86_CPU_GET_MSB_16(instruction_state.data.result);
-            X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (bit - count))));
-            instruction_state.data.result = X86_CPU_MASK_U16(
-                (instruction_state.data.opr1 << count) | (instruction_state.data.opr2 >> (bit - count)));
-            if (count == 1)
-                X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                              ((!!X86_CPU_GET_MSB_16(instruction_state.data.result)) ^ flagcf));
-            else
-                instruction_state.data.udf |= VCPU_EFLAGS_OF;
-            break;
-        case 32:
-            instruction_state.data.bit = 32;
-            instruction_state.data.opr1 = X86_CPU_MASK_U32(cdest);
-            instruction_state.data.opr2 = X86_CPU_MASK_U32(csrc);
-            instruction_state.data.result = instruction_state.data.opr1;
-            flagcf = !!X86_CPU_GET_MSB_32(instruction_state.data.result);
-            X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (bit - count))));
-            instruction_state.data.result = X86_CPU_MASK_U32(
-                (instruction_state.data.opr1 << count) | (instruction_state.data.opr2 >> (bit - count)));
-            if (count == 1)
-                X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                              ((!!X86_CPU_GET_MSB_32(instruction_state.data.result)) ^ flagcf));
-            else
-                instruction_state.data.udf |= VCPU_EFLAGS_OF;
-            break;
-        default:
-            CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-            break;
-        }
-        CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, SHLD_FLAG));
-        instruction_state.data.udf |= VCPU_EFLAGS_AF;
-        if (count == bit)
-            instruction_state.data.udf |= VCPU_EFLAGS_OF | VCPU_EFLAGS_SF |
-                VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF;
-    }
+    _shift_commit(context, x86_alu_double_shift(a, b, bit, count, right),
+        count, X86_ALU_CF | X86_ALU_SZP);
+    instruction_state.data.udf |= VCPU_EFLAGS_AF;
 }
-static void _a_shrd(x86_core_cpu_execution_context *context, lib_u64 cdest, lib_u64 csrc, lib_u8 count, lib_u8 bit)
+
+static void _a_shld(x86_core_cpu_execution_context *context, lib_u64 dest,
+    lib_u64 src, lib_u8 count, lib_u8 bit)
 {
-    lib_u8 flagcf;
-    count &= 0x1f;
-    if (!count)
-    {
-        return;
-    }
-    if (count > bit)
-    {
-        instruction_state.data.bit = bit;
-        instruction_state.data.opr1 = bit == 16u ? X86_CPU_MASK_U16(cdest) : X86_CPU_MASK_U32(cdest);
-        instruction_state.data.opr2 = bit == 16u ? X86_CPU_MASK_U16(csrc) : X86_CPU_MASK_U32(csrc);
-        instruction_state.data.result = instruction_state.data.opr1;
-        /* bad parameters */
-        /* dest is undefined */
-        /* cf, of, sf, zf, af, pf are undefined */
-        instruction_state.data.udf |= (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF |
-                                       VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF);
-    }
-    else
-    {
-        switch (bit)
-        {
-        case 16:
-            instruction_state.data.bit = 16;
-            instruction_state.data.opr1 = X86_CPU_MASK_U16(cdest);
-            instruction_state.data.opr2 = X86_CPU_MASK_U16(csrc);
-            instruction_state.data.result = instruction_state.data.opr1;
-            flagcf = !!X86_CPU_GET_MSB_16(instruction_state.data.result);
-            X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (count - 1))));
-            instruction_state.data.result = X86_CPU_MASK_U16(
-                (instruction_state.data.opr1 >> count) | (instruction_state.data.opr2 << (bit - count)));
-            if (count == 1)
-                X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                              ((!!X86_CPU_GET_MSB_16(instruction_state.data.result)) ^ flagcf));
-            else
-                instruction_state.data.udf |= VCPU_EFLAGS_OF;
-            break;
-        case 32:
-            instruction_state.data.bit = 32;
-            instruction_state.data.opr1 = X86_CPU_MASK_U32(cdest);
-            instruction_state.data.opr2 = X86_CPU_MASK_U32(csrc);
-            instruction_state.data.result = instruction_state.data.opr1;
-            flagcf = !!X86_CPU_GET_MSB_32(instruction_state.data.result);
-            X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_CF,
-                          X86_CPU_BIT_IS_SET(instruction_state.data.result, X86_CPU_MASK_U64(1ull << (count - 1))));
-            instruction_state.data.result = X86_CPU_MASK_U32(
-                (instruction_state.data.opr1 >> count) | (instruction_state.data.opr2 << (bit - count)));
-            if (count == 1)
-                X86_CPU_BIT_MAKE(cpu_state.data.eflags, VCPU_EFLAGS_OF,
-                              ((!!X86_CPU_GET_MSB_32(instruction_state.data.result)) ^ flagcf));
-            else
-                instruction_state.data.udf |= VCPU_EFLAGS_OF;
-            break;
-        default:
-            CPU_TRACE_CHECK_RETURN(_SetExcept_CE(bit));
-            break;
-        }
-        CPU_TRACE_CHECK_RETURN(_kaf_set_flags(context, SHRD_FLAG));
-        instruction_state.data.udf |= VCPU_EFLAGS_AF;
-        if (count == bit)
-            instruction_state.data.udf |= VCPU_EFLAGS_OF | VCPU_EFLAGS_SF |
-                VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF;
-    }
+    _double_shift(context, dest, src, count, bit, LIB_FALSE);
 }
+
+static void _a_shrd(x86_core_cpu_execution_context *context, lib_u64 dest,
+    lib_u64 src, lib_u8 count, lib_u8 bit)
+{
+    _double_shift(context, dest, src, count, bit, LIB_TRUE);
+}
+
 
 static void _m_setcc_rm(x86_core_cpu_execution_context *context, lib_u8 condition)
 {
