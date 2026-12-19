@@ -110,3 +110,7 @@ selection without startup configuration. Machine owns host pacing and
 silences host output in Turbo. Preserve APU, PPU, guest cycles, bounded
 slices and control checks. Compare both widths and six cartridges against
 S14 observations. Keep Standard pacing and native integration coverage.
+
+## S16 incremental builds
+
+T12 changed disk support and triggered 1501 C compilations and 941 EXE links. Default graphs include product and component tests. Inspect configuration, headers, archives and per-case executable costs independently. Separate unrelated device dependencies, select only required support, group compatible tests while preserving independent processes and compare standalone contracts before reuse. Retain registration, failure identity, strict checking and deployed coverage. Use T12 history for cost context and one real Windows delivery. Distinguish different inputs and report unproved savings.
