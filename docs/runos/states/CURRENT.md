@@ -1,29 +1,8 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M1 T14 S5 after S4 acceptance. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Qualify observable PIT deadlines and interruptible host waits together through active and idle workloads. |
-| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
-| Reference Baseline | T13 S6 release a5a42728 and archived timing study. |
-| Candidate Proposal | [Board timing](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency) |
-| Files And ABI Surface | Shared x86-nxvm PIT and Board, RunOS private wait, matching tests, affected releases by owner. Additive PIT query only. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Windows impact gate, differential and control lifecycle, historical refresh and Overlay boot, desktop and power checks. |
-| Expected Markers | Publish only on preserved observable behavior and explained active cost. Record seven gates and T15 handoff. |
-| Asset Needs | Local Overlay profiles. Remove own t14s5 binaries after exit. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
-| Original Owner Request | Continue after graphical boot through board timing and remaining M1 work. |
-| Similar-Issue Sweep | Trace every PIT channel, Port B, DMA, PIC, RTC, retrace, bus and wait user. |
-
 ## Status
 
-M1 T14 active. [S4 acceptance](../history/M1-T14-timing.md#s4-acceptance) delivered. S5 next.
+M1 [T14 closed](../history/M1-T14-timing.md#s5-acceptance). T15 next under continuous owner authorization.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)

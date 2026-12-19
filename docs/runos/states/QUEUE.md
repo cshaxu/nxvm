@@ -95,14 +95,15 @@ and [migration of earlier checks](../proposals/m1-vga-access.md#migration-of-ear
 
 [T13 closed](../history/M1-T13-vga.md#s6-acceptance). Keep short loads on SDK.
 
-1. [T14 board timing and host wake latency](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency) — refresh wiring, PIT1 eligibility, time debt and precise interruptible waits.
-2. [T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io) — short MMIO, routed strings, scalar and mixed ports, plane costs.
-3. [T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) — scrolling, capture, mapping decisions, frame publication and combined checks.
-4. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
-5. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
-6. Windows XP — complete in-guest installation, driver takeover and desktop.
-7. Windows 2000 and XP — paired performance trials and measured fixes.
-8. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+[T14 closed](../history/M1-T14-timing.md#s5-acceptance). Track residual idle and screen transitions in T16.
+
+1. [T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io) — short MMIO, routed strings, scalar and mixed ports, plane costs.
+2. [T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) — scrolling, capture, mapping decisions, frame publication and combined checks.
+3. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
+4. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
+5. Windows XP — complete in-guest installation, driver takeover and desktop.
+6. Windows 2000 and XP — paired performance trials and measured fixes.
+7. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.

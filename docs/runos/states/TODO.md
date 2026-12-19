@@ -7,6 +7,7 @@
   Repeat and release pairs passed. On recurrence compare guest pixels,
   accepted frame and native client before and after ordinary repaint.
   [S6](../history/M1-T12-ide.md#s6-acceptance) verifies requested repaint only.
+  [T14 S5](../history/M1-T14-timing.md#s5-acceptance) reproduced a stale upper right corner. Capture all three layers in T16.
   No attribution to the frozen Window without those observations.
 - **PIO and idle.** Use measured firmware and guest traces to decide whether
   to revisit service precision, scalar exit costs or PCI IDE DMA. Preserve
@@ -15,6 +16,6 @@
   fixed-image interoperability. Evaluate writable projection, long names,
   deletion, host concurrency and crash recovery independently.
 
-- **AT refresh.** [T4](../history/M0-T4-pc-board.md) measured 14.8% median process CPU per logical processor at the interrupt monitor. Isolate PIT1 vs polling and other wake costs before changing port 61 or deadline handling.
+- **AT refresh.** [T4](../history/M0-T4-pc-board.md) measured 14.8% median process CPU per logical processor at the interrupt monitor. See [T14](../history/M1-T14-timing.md#s5-acceptance) for the disconnected RunOS profile. Keep historical profiles unchanged.
 
 - **SP2 intermittent black screen.** [T9 S4](../history/M1-T9-execution.md#s4-observations) retained a black 640x480 boot with a responsive monitor. On recurrence correlate VP progress, disk, interrupts and video publication before assigning a cause.
