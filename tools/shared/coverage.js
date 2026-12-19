@@ -3,7 +3,7 @@
 // Use CTest metadata and the same JUnit proof for every Windows graph.
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => fs.readFileSync(file, 'utf8');
@@ -68,6 +68,32 @@ function execute(dir, name, args, testNames, timeout) {
     } finally {
         fs.closeSync(fd);
     }
+    return record(file, name, args, start, child, testNames);
+}
+
+// Each native supervisor already owns a deadline and its descendant tree.
+// Await closure without creating a Node worker for every CTest invocation.
+async function executeBatch(dir, name, args, testNames, env) {
+    const file = path.join(dir, name);
+    const start = performance.now();
+    const fd = fs.openSync(file + '.log', 'wx');
+    let result;
+    try {
+        result = await new Promise(resolve => {
+            const child = spawn(args[0], args.slice(1), {
+                windowsHide: true, env, stdio: ['ignore', fd, fd]
+            });
+            let error;
+            child.once('error', reason => { error = reason; });
+            child.once('close', status => resolve({ status, error }));
+        });
+    } finally {
+        fs.closeSync(fd);
+    }
+    return record(file, name, args, start, result, testNames);
+}
+
+function record(file, name, args, start, child, testNames) {
     const log = read(file + '.log');
     const row = { name, args, elapsed: seconds(start), rc: child.status,
         sha256: sha(fs.readFileSync(file + '.log')) };
@@ -131,4 +157,4 @@ function select(graphs, scope, requested) {
     return selected;
 }
 
-module.exports = { inventory, select, execute, readCases, reconcile };
+module.exports = { inventory, select, execute, executeBatch, readCases, reconcile };

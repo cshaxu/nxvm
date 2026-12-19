@@ -7,7 +7,7 @@ const { randomUUID } = require('node:crypto');
 const { git, head, branch, inputs, handoff } = require('./handoff.js');
 const { hash, verify, publish, rollback } = require('./publication.js');
 const { matrix } = require('./candidates.js');
-const { impact, protect } = require('./impact.js');
+const { impact, protect, preflight } = require('./impact.js');
 const { execute } = require('./coverage.js');
 const [entry, action = 'full', ...rest] = process.argv.slice(2);
 const delivery = entry === 'delivery';
@@ -85,6 +85,7 @@ async function build(cmake, supervisor, app, from) {
     const state = { phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: await inputs(outputs) };
     console.log('Affected owners', layers.length ? layers.join(',') : product, 'base', scope.baseline);
     receipt.impact = scope;
+    preflight(scope.changed);
     if (!outputs.length) throw new Error('Missing receiver inventory');
     receipt.baseline = state.head;
     assemble(cmake, supervisor, product, dir, undefined, layers);

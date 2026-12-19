@@ -15,56 +15,59 @@ const inputs = names.map(name => [name, { name, command: [process.execPath],
 const registrations = new Map([[id, new Map(inputs)]]);
 const requests = partition(names.map(name => ({ name, id, group: 'unit' })), registrations);
 
+function checkEquivalence() {
+    const source = 'x86-ibmpc.corpus';
+    const probe = 'x86-ibmpc.corpus-negative';
+    const selected = [];
+    const graphs = new Map(['x64-default', 'x86-default', 'x64-x86-ibmpc'].map(id => {
+        const cwd = root + '/' + id;
+        const properties = [{ name: 'LABELS', value: ['x86-ibmpc', 'unit'] },
+            { name: 'WORKING_DIRECTORY', value: cwd }];
+        const input = '-DCORPUS_ROOT=' + root + (id === 'x64-x86-ibmpc' ? '/package' : '/src');
+        selected.push({ id, group: 'unit', name: source }, { id, group: 'unit', name: probe });
+        return [id, new Map([
+            [source, { name: source, properties, command: ['cmake', input, '-P', root + '/verify.cmake'] }],
+            [probe, { name: probe, properties, command: ['cmake', input,
+                '-DPROBE_ROOT=' + cwd + '/corpus-negative', '-P', root + '/negative.cmake'] }]
+        ])];
+    }));
+    const plan = partition(selected, graphs);
+    assert.deepEqual(plan.map(t => t.id), ['x64-default', 'x64-x86-ibmpc']);
+    assert.deepEqual(plan[0].covers, selected.slice(2, 4));
+    assert.deepEqual(plan[1].expected, [source, probe]);
+}
+
 async function check() {
+    checkEquivalence();
     assert.deepEqual(requests.map(r => r.owner), names);
-    const active = new Set();
-    await schedule(requests, 4, async row => {
-        assert(!active.has(row.id));
-        active.add(row.id);
+    const { split } = require('../../tools/shared/schedule.js');
+    const tests = ['runos.guest-native', 'runos.guest-sp2', 'runos.rom', 'runos.control'];
+    const graph = 'x64-runos';
+    const plan = new Map([[graph, new Map(tests.map(name => [name, {
+        name, command: [process.execPath], properties: [{ name: 'LABELS', value: ['runos'] }]
+    }]))]]);
+    const work = split(partition(tests.map(name => ({ id: graph, name, group: 'integration' })), plan), plan);
+    assert.equal(work.length, 4);
+    let active = 0, peak = 0, desktops = 0;
+    await schedule(work, 4, async row => {
+        const desktop = row.expected[0].includes('guest-');
+        assert.equal(row.jobs, 1);
+        assert.deepEqual(row.locks, desktop ? ['desktop'] : []);
+        if (desktop) assert.equal(++desktops, 1);
+        peak = Math.max(peak, ++active);
         await new Promise(resolve => setImmediate(resolve));
-        active.delete(row.id);
+        --active;
+        if (desktop) --desktops;
     });
-    const carts = ['NROM', 'MMC1', 'UXROM', 'MMC3'].map(n => 'mynes.integration/' + n);
-    const graphs = new Map(['x64-default', 'x86-default'].map(tree => [tree,
-        new Map(carts.map(name => [name, { name, command: [process.execPath],
-            properties: [{ name: 'LABELS', value: ['mynes', 'integration'] }] }]))]));
-    const roms = partition([...graphs.keys()].flatMap(id =>
-        carts.map(name => ({ id, name, group: 'integration' }))), graphs);
-    let slots = 0;
-    await schedule(roms, 4, async row => {
-        assert.equal(row.jobs, 2);
-        assert.deepEqual(row.locks, ['tree:' + row.id]);
-        slots += row.jobs;
+    assert.equal(peak, 3);
+    const sameTree = split(requests, registrations);
+    const gated = { ...sameTree[0], group: 'checks', task: 'governance' };
+    await schedule([gated, ...sameTree], 4, async row => {
+        peak = Math.max(peak, ++active);
         await new Promise(resolve => setImmediate(resolve));
-        assert.equal(slots, 4);
+        --active;
     });
-    await schedule(roms.slice(0, 1), 4, async row => assert.equal(row.jobs, 4));
-    const media = 'integration.vm-control-lifecycle-smoke';
-    const window = 'nxvm.integration/window';
-    const cases = [media, window];
-    const plan = new Map([[id, new Map(cases.map(name => [name, { name, command: [process.execPath],
-        properties: [{ name: 'LABELS', value: ['nxvm', 'integration'] }] }]))]]);
-    const lanes = partition(cases.map(name => ({ id, name, group: 'integration' })), plan);
-    await schedule(lanes, 4, async row => {
-        assert.deepEqual(row.expected, [row.expected[0]]);
-        assert(row.locks.includes('pc-media'));
-        assert.equal(row.locks.includes('desktop'), row.expected[0] === window);
-    });
-    const firmware = 'mypc110.integration/real-firmware-resume-boot-handoff';
-    const desktop = 'mypc110.integration/desktop';
-    const pc = [firmware, desktop].map(name => [name, { name, command: [process.execPath],
-        properties: [{ name: 'LABELS', value: ['mypc110', 'integration'] }] }]);
-    const batches = partition(pc.map(([name]) => ({ id, name, group: 'integration' })),
-        new Map([[id, new Map(pc)]]));
-    assert.equal(batches.length, 2);
-    await schedule(batches, 4, async row => {
-        if (row.expected.includes(firmware)) {
-            assert.equal(row.jobs, 1);
-            assert.deepEqual(row.locks, ['tree:' + id, 'pc110-firmware']);
-        } else {
-            assert(row.locks.includes('desktop') && row.locks.includes('whp'));
-        }
-    });
+    assert.equal(peak, 4);
     const [pass, fail] = requests;
     const start = (dir, source) => session(dir, source, 'published', requests, registrations, 4, []);
     const base = path.join(root, pass.task);

@@ -34,10 +34,29 @@ function impact(base, delivery, from) {
     return { baseline: baseProof.baseline, baseProof, changed, product, layers, outputs, preserved };
 }
 
+// Reject stale changed entries before assembling receivers. The full
+// package verifier remains responsible for order and directory coverage.
+function preflight(changed) {
+    const roots = new Map();
+    for (const file of changed) {
+        const match = file.match(/^((?:src|test)\/[^/]+)\/(.+)$/);
+        if (!match) continue;
+        const [, root, name] = match;
+        const manifest = root + '/MANIFEST.sha256';
+        if (!fs.existsSync(manifest) || name === 'MANIFEST.sha256') continue;
+        if (!roots.has(root)) {
+            const lines = fs.readFileSync(manifest, 'utf8').trimEnd().split(/\r?\n/).slice(1);
+            roots.set(root, new Map(lines.map(line => [line.slice(66), line.slice(0, 64)])));
+        }
+        const actual = fs.existsSync(file) ? hash(file).toUpperCase() : undefined;
+        if (roots.get(root).get(name) !== actual) throw Error('Update ' + manifest + ' for ' + name);
+    }
+}
+
 function protect(state) {
     for (const [file, before] of Object.entries(state.preserved))
         if ((fs.existsSync(file) ? hash(file) : null) !== before)
             throw new Error('Unrelated release changed: ' + file);
 }
 
-module.exports = { impact, protect };
+module.exports = { impact, protect, preflight };

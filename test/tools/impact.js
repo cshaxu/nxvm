@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { git, head } = require('../../tools/shared/handoff.js');
-const { impact, protect } = require('../../tools/shared/impact.js');
+const { impact, protect, preflight } = require('../../tools/shared/impact.js');
 const root = fs.mkdtempSync(path.resolve(__dirname, '../../build/impact-'));
 const previous = process.cwd();
 try {
@@ -75,6 +75,13 @@ try {
     fs.appendFileSync(proof, ' ');
     assert.equal(selectBase().reliable, false);
     assert.equal(selectBase(base).baseline, base);
+    const file = 'src/lib/check.c';
+    write(file, 'fixture');
+    const digest = require('../../tools/shared/publication.js').hash(file).toUpperCase();
+    write('src/lib/MANIFEST.sha256', '# sha256-manifest-v1\n' + digest + '  check.c\n');
+    preflight([file]);
+    write(file, 'edited');
+    assert.throws(() => preflight([file]), /MANIFEST/);
 } finally {
     process.chdir(previous);
     fs.rmSync(root, { recursive: true });

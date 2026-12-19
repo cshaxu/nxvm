@@ -37,7 +37,28 @@ const checks = new Set(['lib.types-layout', 'lib.test-boundaries',
     ...['line-endings', 'component-headers', 'decoder-80186-ledger',
     'decoder-protected-ledger', 'myob300-desktop-data', 'build-cleanup', 'coverage',
     'publication', 'handoff', 'impact', 'application', 'owners'].map(n => 'repository.' + n)]);
+// Source-only scripts consume absolute roots. Preserve every argument and
+// property except the CTest working directory and these private scratch roots.
+const sources = new Set([
+    'lib.linux-build-contract', 'lib.component-dag', 'lib.kvm-naming',
+    'emulator.test-boundaries', 'x86-debug.test-boundaries', 'x86-ibmpc.test-boundaries',
+    'emulator.corpus', 'x86-debug.corpus', 'x86-ibmpc.corpus', 'x86-nxvm.corpus', 'x86-core-soft.corpus',
+    'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
+    'x86-nxvm.test-ownership', 'x86-nxvm.app-test-support-boundary',
+    'x86-core-soft.cpu/address-span-boundary', 'x86-core-soft.cpu/decode-admission-boundary',
+    'x86-core-soft.cpu/host-arithmetic-boundary', 'x86-core-soft.cpu/stack-frame-boundary',
+    'x86-core-soft.machine/chip-boundary'
+]);
+const workDirs = new Map([
+    ['x86-nxvm.cpu-bus-boundary-negative', 'cpu-bus-boundary-negative'],
+    ['unit.fdc-boundary-negative', 'fdc-boundary-negative'],
+    ['x86-nxvm.test-route-partition-negative', 'route-partition-probe'],
+    ['x86-nxvm.dependency-dag-negative', 'dependency-dag-negative']
+]);
 const probeDirs = new Map([
+    ['x86-ibmpc.corpus-negative', 'corpus-negative'],
+    ['x86-core-soft.cpu/host-arithmetic-verifier-negative', 'host-arithmetic-negative'],
+    ['x86-core-soft.cpu/stack-frame-verifier-negative', 'stack-frame-negative'],
     ['emulator.verifier-negative', 'verifier-probe'],
     ['x86-debug.corpus-negative', 'corpus-negative'],
     ['x86-nxvm.verifier-negative', 'verifier-probe'],
@@ -51,7 +72,8 @@ function equivalence({ name, command, properties }, target) {
         if (!command.includes('-P')) return;
         if (target === 'lib' && probes.has(name)) work = '-DTEST_WORK_DIR=' + cwd;
         else if (probeDirs.has(name)) work = '-DPROBE_ROOT=' + cwd + '/' + probeDirs.get(name);
-        else if (name !== target + '.test-types-boundary') return;
+        else if (workDirs.has(name)) work = '-DWORK=' + cwd + '/' + workDirs.get(name);
+        else if (!sources.has(name) && name !== target + '.test-types-boundary') return;
         if (work && !command.includes(work)) return;
     }
     return JSON.stringify([target, name, command.filter(arg => arg !== work),

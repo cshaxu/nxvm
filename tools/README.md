@@ -127,12 +127,12 @@ A matching CTest name in two different builds does not prove equivalence.
 `NXVM_JOBS` accepts 1 through 8. Tests default to four slots, build and
 delivery to eight. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
-requested budget. Shared desktops, WHP, PC media and tree writers use exclusive leases.
+requested budget. The scheduler leases shared writable profiles and native devices per case. Private CTest roots isolate writers.
 For unfiltered all-product qualification the two architectures share
 NXVM_JOBS and write independent trees and manifests. Both must finish
 before publication. Set NXVM_JOBS=1 to use one lane. Isolated cartridge
 probes share the test budget with other owners. PC110 Soft firmware probes serialize across widths without taking a
-host desktop or WHP lease. Desktop and service checks keep both leases.
+host desktop or WHP lease. Desktop probes serialize actual host input. Service checks need no global WHP lock.
 Each input scan reports
 the path count and elapsed seconds. Its digest retains sorted byte order.
 This limits scheduled jobs, not children inside one compiler invocation.
@@ -178,7 +178,7 @@ and record missing objects or changed flags before interpreting timing.
 
 Each CTest batch has one owner, graph, ABI and group. See owners.json
 for the exact partition and verifier purposes. The graph ID identifies
-the binary tree only. To continue a failed staged test, use the same
+the binary tree only. Each invocation writes its own CTest state under the run. Checks and integrations have one case per slot. Independent units use up to 48 cases per invocation, keeping CTest dependencies together. Shared native desktop, MIDI, firmware and writable fixtures constrain scheduling. Virtualization alone does not. The build checks changed manifest entries before assembly. To continue a failed staged test, use the same
 published run and the failed test run, for example
 
 ```cmd

@@ -4,7 +4,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { Worker, workerData, isMainThread } = require('node:worker_threads');
-const { execute, inventory, select } = require('./coverage.js');
+const { execute, executeBatch, inventory, select } = require('./coverage.js');
+const { schedule, split } = require('./schedule.js');
 const { partition } = require('./owners.js');
 const { hash } = require('./publication.js');
 
@@ -58,9 +59,8 @@ async function pool(queue, slots) {
 }
 
 if (!isMainThread && require.main === module) {
-    const { dir, id, tree, ctest, expected } = workerData;
-    if (expected) batch(workerData);
-    else discoverTree(dir, id, tree, ctest);
+    const { dir, id, tree, ctest } = workerData;
+    discoverTree(dir, id, tree, ctest);
 }
 
 
@@ -173,19 +173,35 @@ async function validate(dir, state, scope) {
             if (group === 'integration' && !scope.names.includes(name))
                 throw new Error('RunOS medium also requires ' + name);
     }
-    return { chosen, trees, registrations, requests: partition(chosen, registrations) };
+    return { chosen, trees, registrations, requests: split(partition(chosen, registrations), registrations) };
 }
 
-function batch({ dir, supervisor, id, tree, group, jobs, ctest, expected, task }) {
-    process.env.NXVM_TEST_OUTPUT = dir;
+function privateRoot(dir, task, tree) {
+    // Let CTest create Testing/ in a private root. subdirs retains the
+    // original graph's generated commands, properties and working directories.
+    const root = path.join(dir, task + '.ctest');
+    const graph = path.resolve(tree).replaceAll('\\', '/');
+    fs.mkdirSync(root);
+    fs.writeFileSync(path.join(root, 'CTestTestfile.cmake'), 'subdirs([[' + graph + ']])\n');
+    return root;
+}
+
+function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task }, registrations) {
+    const root = privateRoot(dir, task, tree);
+    const env = { ...process.env, NXVM_TEST_OUTPUT: dir };
+    if (expected.includes('repository.automation')) {
+        env.NXVM_AUTOMATION_COMMANDS = path.join(dir, id + '-automation.txt');
+        const commands = [...registrations.values()].flatMap(test => test.command);
+        fs.writeFileSync(env.NXVM_AUTOMATION_COMMANDS, [path.resolve(tree).replaceAll('\\', '/'), ...commands].join('\n'), { flag: 'wx' });
+    }
     const file = path.join(dir, task + '.txt');
     fs.writeFileSync(file, expected.join('\n') + '\n');
     const desktop = expected.filter(name => name.endsWith('/desktop')).length;
     const deadline = (id.endsWith('runos') ? 1200 : id.endsWith('model') ? 330 : 300)
         + desktop * 1620 + expected.filter(name => name.startsWith('mynes.integration/')).length * 600;
-    execute(dir, task, [supervisor, '--tray=false', '--timeout', deadline + 's', '--', ctest, '--test-dir', tree, '--tests-from-file', file,
+    return executeBatch(dir, task, [supervisor, '--tray=false', '--timeout', deadline + 's', '--', ctest, '--test-dir', root, '--tests-from-file', file,
         '--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
-        '--output-junit', path.join(dir, task + '.xml')], expected);
+        '--output-junit', path.join(dir, task + '.xml')], expected, env);
 }
 
 async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 8, app, layers = [], recovery) {
@@ -211,19 +227,16 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     const session = recovery && require('./recovery.js').session(dir, recovery.source,
         recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath]);
     try {
-        for (const group of ['checks', 'tests']) {
-            const work = requests.filter(r => (r.group === 'checks') === (group === 'checks') && (!session || session.needs(r)));
-            const { schedule } = require('./schedule.js');
-            await schedule(work, group === 'checks' ? 1 : jobs, async request => {
-                const { tree } = trees.get(request.id);
-                await pool([{ ...request, dir, supervisor, tree, ctest }], 1);
-                session?.done(request);
-            });
-        }
+        const work = session ? requests.filter(r => session.needs(r)) : requests;
+        await schedule(work, jobs, async request => {
+            const { tree } = trees.get(request.id);
+            await batch({ ...request, dir, supervisor, tree, ctest }, registrations.get(request.id));
+            session?.done(request);
+        });
     } finally {
         session?.save();
     }
     return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length };
 }
 
-module.exports = { prove, validate };
+module.exports = { prove, validate, privateRoot };

@@ -1,71 +1,94 @@
 'use strict';
 
-// One CTest writer per tree. Desktop probes share the native desktop,
-// input and audio even across widths. Long hardware probes reserve WHP.
-// Within a tree CTest enforces DEPENDS, RUN_SERIAL and RESOURCE_LOCK.
-function budget(request, slots) {
-    const { owner, group, id } = request;
-    const locks = ['tree:' + id];
-    let jobs = 1;
-    if (group === 'unit') {
-        if (['lib', 'emulator'].includes(owner)) locks.push('desktop');
-        if (['x86-core-whp', 'runos'].includes(owner)) locks.push('whp');
-        if (owner !== 'x86-core-soft' && (id.endsWith('-default') || id.endsWith('-common')))
-            jobs = Math.min(slots, 2);
-    } else if (group === 'integration') {
-        // Private cartridge processes share no desktop or writable media.
-        if (request.task.endsWith('-rom'))
-            return { ...request, jobs: Math.min(slots, request.expected.length), locks };
-        // PC110 firmware uses private Soft sessions, serialized across widths.
-        if (request.task.endsWith('-firmware'))
-            return { ...request, jobs: 1, locks: [...locks, 'pc110-firmware'] };
-        if (request.task.endsWith('-media'))
-            return { ...request, jobs: Math.min(slots, 2), locks: [...locks, 'pc-media'] };
-        if (['lib', 'myraidenii', 'mynes', 'myob300', 'mypc110', 'nxvm', 'runos'].includes(owner))
-            locks.push('desktop');
-        if (['x86-core-whp', 'x86-nxvm', 'nxvm', 'myob300', 'mypc110', 'runos'].includes(owner))
-            locks.push('whp');
-        if (['my5160', 'my5170', 'mydeskpro386', 'nxvm'].includes(owner))
-            locks.push('pc-media');
-        if (['nxvm', 'mynes', 'mydeskpro386'].includes(owner)) jobs = Math.min(slots, 2);
-    }
-    return { ...request, jobs, locks };
+const { outward } = require('./layers.js');
+
+// CTest owns ordering within a suite. Keep consumers and producers of
+// generated timing results in the same invocation.
+function resources(row, test) {
+    const name = test.name;
+    const locks = new Set();
+    for (const key of test.properties.find(p => p.name === 'RESOURCE_LOCK')?.value || [])
+        locks.add(key === 'native_desktop' ? 'desktop' : key);
+    if (/\/(desktop|window)$|native-(window|console)-smoke|^runos\.guest-(graphics|linear|native|sp2)$|vm-runner-display-cadence/.test(name))
+        locks.add('desktop');
+    if (row.owner === 'lib' && /kvm-window|console/.test(name)) locks.add('desktop');
+    if (row.owner === 'lib' && /audio|midi/.test(name)) locks.add('native_midi');
+    if (name.includes('/real-firmware-')) locks.add('pc110-firmware');
+    if (name.includes('dstn-cmos') || name.endsWith('/service-resume')) locks.add('pc110-cmos');
+    if (name.startsWith('mynes.integration.')) locks.add(row.id + ':nes-work');
+    if (name.includes('vm-ini-cmos-seed') || /session-ini-status|pc-product-ini-identity|model40-console-ini/.test(name))
+        locks.add(row.id + ':ini');
+    // Private owner sessions use their own desktop and overlay. Only
+    // registrations sharing a writable profile need a profile lease.
+    if (name.includes('nxvm-linear-')) locks.add('linear-display');
+    // RunOS pipe probes and service machines have private process state.
+    if (row.owner === 'runos') return [...locks].sort();
+    if (row.owner === 'my5160' || row.owner === 'my5170') locks.add(row.owner + ':profile');
+    if (test.properties.some(p => p.name === 'RUN_SERIAL' && p.value) && !locks.size)
+        locks.add(row.id + ':' + row.owner + ':serial');
+    return [...locks].sort();
+}
+
+function split(requests, registrations) {
+    return requests.flatMap(row => {
+        const tests = registrations.get(row.id);
+        const linked = new Set();
+        for (const name of row.expected) {
+            const dep = tests.get(name).properties.find(p => p.name === 'DEPENDS');
+            if (dep) for (const member of [name, ...dep.value]) linked.add(member);
+        }
+        const lanes = new Map();
+        for (const name of row.expected) {
+            const test = tests.get(name);
+            const locks = resources(row, test);
+            const key = linked.has(name) ? 'dependent' :
+                row.group === 'unit' ? 'unit:' + locks.join(',') : name;
+            if (!lanes.has(key)) lanes.set(key, []);
+            lanes.get(key).push(name);
+        }
+        const parts = [];
+        for (const [key, names] of lanes) {
+            const size = key === 'dependent' ? names.length : 48;
+            for (let i = 0; i < names.length; i += size) {
+                const expected = names.slice(i, i + size);
+                const locks = [...new Set(expected.flatMap(n => resources(row, tests.get(n))))];
+                const covers = row.covers.filter(c => expected.includes(c.name));
+                const purposes = Object.fromEntries(expected.map(n => [n, row.purposes[n]]));
+                const task = row.task + '-' + parts.length;
+                parts.push({ ...row, expected, covers, purposes, locks, task });
+            }
+        }
+        return parts;
+    });
+}
+
+// Prioritize long native probes as soon as their supplying units finish.
+// A slot returns after each case or bounded suite, including on failure.
+function priority(row) {
+    if (row.group === 'checks') return 4;
+    if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'x86-nxvm' ? 2 : 1;
+    const name = row.expected[0];
+    return /\/desktop|\/setup|real-firmware|boot-matrix|guest-sp2/.test(name) ? 6 : 3;
 }
 
 async function schedule(requests, slots, execute) {
-    // Start the critical path of the independent package graphs early.
-    const priority = r => {
-        if (r.group === 'unit') return Number(r.owner === 'x86-core-soft');
-        if (r.group !== 'integration') return 0;
-        if (r.task.endsWith('-rom')) return 2;
-        return Number(r.owner === 'mypc110' || r.owner === 'myob300');
-    };
-    // Share slots across active ROM trees. A single tree can use the full budget.
-    const carts = requests.filter(row => row.task.endsWith('-rom')).length;
-    const queue = requests.map(row => budget(row, row.task.endsWith('-rom') ?
-        Math.ceil(slots / carts) : slots)).sort((a, b) => priority(b) - priority(a));
-    // A receiver waits for its own and its supplying components' units.
-    // Independent Apps need not wait for unrelated package graphs.
-    const { outward } = require('./layers.js');
+    const queue = [...requests].sort((a, b) => priority(b) - priority(a));
     const units = new Map(queue.filter(r => r.group === 'unit').map(r =>
         [r.task, r.owner === 'repository' ? null : outward([r.owner])]));
     const ready = r => r.group !== 'integration' ||
         [...units.values()].every(owners => owners && !owners.includes(r.owner));
     const running = new Map();
     const locks = new Set();
-    let available = slots;
     let failure;
     while (queue.length || running.size) {
-        const index = queue.findIndex(r => r.jobs <= available && ready(r) && r.locks.every(k => !locks.has(k)));
-        if (!failure && index >= 0) {
+        const index = queue.findIndex(r => r.locks.every(k => !locks.has(k)) && ready(r));
+        if (!failure && running.size < slots && index >= 0) {
             const [row] = queue.splice(index, 1);
-            available -= row.jobs;
             for (const key of row.locks) locks.add(key);
-            const done = Promise.resolve().then(() => execute(row)).catch(error => {
+            const done = Promise.resolve().then(() => execute({ ...row, jobs: 1 })).catch(error => {
                 failure ??= error;
             }).then(() => {
                 units.delete(row.task);
-                available += row.jobs;
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);
             });
@@ -76,4 +99,4 @@ async function schedule(requests, slots, execute) {
     if (failure) throw failure;
 }
 
-module.exports = { budget, schedule };
+module.exports = { split, schedule };
