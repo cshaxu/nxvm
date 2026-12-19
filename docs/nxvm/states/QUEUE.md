@@ -132,7 +132,7 @@ Completed [component quality](../history/M5-T600-component-quality.md) through S
 
 [T602](../history/M5-T602-variant-delivery.md) delivered variant selection, stamp commissioning and recovery.
 
-Admitted [T603](../history/M5-T603-owner-local-registration.md) for [Owner-local build and test registration](../proposals/m5-owner-local-registration.md).
+Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) for [Owner-local build and test registration](../proposals/m5-owner-local-registration.md).
 
 1. [Build and test architecture issues: eliminate duplicate compilation and test execution](../proposals/m5-build-test-deduplication.md)
 2. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)

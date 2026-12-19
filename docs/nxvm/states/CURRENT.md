@@ -23,30 +23,9 @@ P2 delivers planning only. Four documentation gates, RunOS check,
 links, whitespace and remote verification required. No ABI, product,
 release or numeric admission change.
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M5 T603 S2 after edd364cd0. |
-| Admission And Approval | Owner approves continuous delivery through closure and one combined Windows acceptance after code completion. |
-| Objective | Complete all open [registration rows](../history/M5-T603-owner-local-registration.md#convergence-ledger) including discovery, composition, coverage and recovery. |
-| Non-goals | No separate control, compiler deduplication, guest changes or frozen edits. |
-| Reference Baseline | S1 Windows inventory, current sources, pinned trees and T602 contracts. |
-| Candidate Proposal | [Registration](../proposals/m5-owner-local-registration.md). |
-| Files And ABI Surface | Shared root, CMake, tools, tests, NXVM PC registration and checks, product releases and NXVM records. No public ABI change. |
-| Applicable Rules | Guides, Execution, Documentation, Contributing, architecture, layout and seven quality gates. |
-| Verification | Owner mapping, partial plans, proof integrity, recovery and one full Windows delivery, four documentation gates and remote. |
-| Expected Markers | Complete owner lists without mixed discovery, 19 products and preview, all required cases accounted. |
-| Asset Needs | Existing Windows graphs, assets and caches. Coordinator removes build/t603 scratch after delivery. Two hours, ten minutes idle, preserve receipts. |
-| Reporting Requirements | Brief, progress, evidence, failures and final delivery. |
-| Stop Conditions | Missing coverage, unexplained failures, scope, frozen or ownership conflict. |
-| Exit Criteria | S1 rows reconciled, failure and invalidation proof, release and seven gates reviewed, master confirmed. |
-| Original Owner Request | Finish T603 continuously without control runs after one implementation pass. |
-| Similar-Issue Sweep | All Windows contexts, provider variants, App-only, common, full and recovery paths. |
-
 ## Status
 
-T602 closed. [T603 S1](../history/M5-T603-owner-local-registration.md#source-review) closed. S2 active.
+T603 closed. No successor admitted.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -71,6 +50,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
+| T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
