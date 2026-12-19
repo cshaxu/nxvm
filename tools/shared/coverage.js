@@ -155,7 +155,7 @@ function inventory(json, applies = () => true, unitsOnly = false) {
     return plan;
 }
 
-function select(graphs, scope, requested) {
+function select(graphs, scope, requested, runos = false) {
     const names = new Set(requested);
     check(['small', 'medium', 'integration', 'full'].includes(scope), 'Invalid scope');
     check(names.size === requested.length && (scope === 'medium') === Boolean(names.size),
@@ -165,6 +165,7 @@ function select(graphs, scope, requested) {
     for (const [id, plan] of graphs) {
         for (const [name, group] of plan) {
             if (group === 'integration') {
+                if (runos && (id !== 'x64-runos' || !name.startsWith('runos.'))) continue;
                 if (scope === 'small' || (scope === 'medium' && !names.has(name))) continue;
                 missing.delete(name);
             } else if (group === 'unit' && scope === 'integration') continue;

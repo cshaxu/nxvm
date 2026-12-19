@@ -16,6 +16,16 @@ tools\delivery.cmd medium mypc110.integration/desktop
 tools\delivery.cmd full
 ```
 
+During a numeric RunOS task keep the active packet under the exact
+heading **## Active packet** in RunOS Current. The Windows entries read
+that heading before selection. Use tools\delivery.cmd full or the staged
+build, publish and test full commands without setting an environment flag
+or naming integrations. Medium without names selects the same RunOS gate.
+The full task scope retains all affected units, checks and releases.
+Only runos.* integrations from x64-runos execute, including on resume.
+Small selects none. A runos-depth receipt cannot establish unrestricted
+full coverage. Other tasks retain the defaults below.
+
 Build defaults to all. Select a name from [the graph](../cmake/BuildProducts.cmake).
 Omit --no-pause for interactive use. Test defaults to full and accepts unit as
 an alias for small. Delivery defaults to full technical verification. Medium

@@ -14,6 +14,12 @@ const recordPath = (ref = branch()) => path.join(ledger, createHash('sha256')
 const read = file => JSON.parse(fs.readFileSync(file));
 const empty = reason => ({ reason, baseline: null, reliable: false });
 
+// Task ownership is independent of changed paths and the release owners.
+function runosTask() {
+    const file = 'docs/runos/states/CURRENT.md';
+    return fs.existsSync(file) && /^## Active packet[ \t]*\r?$/m.test(fs.readFileSync(file, 'utf8'));
+}
+
 function selectBase(explicit, verifierKey) {
     if (explicit) return { baseline: explicit, reliable: true, explicit: true, reason: 'explicit task baseline' };
     try {
@@ -22,12 +28,14 @@ function selectBase(explicit, verifierKey) {
         if (!fs.existsSync(file)) return empty('no verified delivery for this checkout and branch');
         const index = read(file);
         if (index.version !== 1) return empty('unknown receipt version');
+        const runos = runosTask();
         for (const record of index.records) {
             if (!/^[a-f0-9]{40}$/.test(record.head) || !fs.existsSync(record.file)) continue;
             const proof = read(record.file);
             if (hash(record.file) !== record.digest || proof.rc !== 0 || proof.action !== 'push' ||
                 proof.entry !== 'delivery' || proof.state.phase !== 'tested' ||
-                proof.state.acceptance?.depth !== 'full' || proof.state.head !== record.head ||
+                !(proof.state.acceptance?.depth === 'full' || (runos && proof.state.acceptance?.depth === 'runos')) ||
+                proof.state.head !== record.head ||
                 proof.state.pushed !== record.head || proof.state.ref !== ref) continue;
             if (verifierKey && proof.state.acceptance.results?.verifiers?.key !== verifierKey) continue;
             if (git('merge-base', record.head, 'HEAD') !== record.head) continue;
@@ -46,7 +54,7 @@ function selectBase(explicit, verifierKey) {
 function recordPush(file, receipt) {
     const state = receipt.state;
     if (receipt.rc !== 0 || receipt.action !== 'push' || state?.phase !== 'tested' ||
-        state.acceptance?.depth !== 'full' || state.pushed !== head()) return;
+        !['full', 'runos'].includes(state.acceptance?.depth) || state.pushed !== head()) return;
     // Several Ps can share this qualification. Do not move past uncommitted
     // product changes, including deleted, staged and untracked inputs.
     const outstanding = git('status', '--porcelain=v1', '--no-renames', '--untracked-files=all', '-z')
@@ -93,4 +101,4 @@ function pendingOutputs(baseline, outputs) {
     }
 }
 
-module.exports = { selectBase, recordPush, recordPublication, pendingOutputs };
+module.exports = { runosTask, selectBase, recordPush, recordPublication, pendingOutputs };

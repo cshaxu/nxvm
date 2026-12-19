@@ -70,6 +70,17 @@ try {
     recordPush(proof, { ...receipt, rc: 1 });
     recordPush(proof, { ...receipt, state: { ...state, acceptance: { depth: 'small' } } });
     assert(!selectBase().reliable);
+    const limited = { ...receipt, state: { ...state, acceptance: { ...state.acceptance, depth: 'runos' } } };
+    write(proof, JSON.stringify(limited));
+    recordPush(proof, limited);
+    assert(!selectBase().reliable);
+    fs.mkdirSync('docs/runos/states', { recursive: true });
+    write('docs/runos/states/CURRENT.md', '## Active packet\n');
+    assert.equal(selectBase().baseline, base);
+    write('docs/runos/states/CURRENT.md', '## Status\n');
+    assert(!selectBase().reliable);
+    fs.unlinkSync('docs/runos/states/CURRENT.md');
+    write(proof, JSON.stringify(receipt));
     recordPush(proof, receipt);
     assert.equal(selectBase().baseline, base);
     assert.equal(selectBase(undefined, 'new').reliable, false);

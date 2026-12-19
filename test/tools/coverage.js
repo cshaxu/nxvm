@@ -14,6 +14,17 @@ const partial = JSON.stringify({ kind: 'ctestInfo', version: { major: 1 },
 assert.throws(() => inventory(partial), /Unavailable test/);
 assert.equal(inventory(partial, undefined, true).get(real.name), 'integration');
 const plan = parse(unit, real, gate);
+const mixed = new Map([
+    ['x64-default', new Map([...plan, ['runos.shadow', 'integration']])],
+    ['x64-runos', new Map([['runos.first', 'integration'], ['runos.second', 'integration'],
+        ['other.desktop', 'integration']])]
+]);
+assert.deepEqual(select(mixed, 'full', [], true).map(x => x.name),
+    [unit.name, gate.name, 'runos.first', 'runos.second']);
+assert.deepEqual(select(mixed, 'small', [], true).map(x => x.name), [unit.name, gate.name]);
+assert.throws(() => select(mixed, 'medium', [real.name], true), /Unknown integration/);
+assert(select(mixed, 'full', []).some(x => x.name === real.name));
+
 const graphs = new Map(['x86', 'x64', 'x64-at'].map(id => [id, plan]));
 for (const [scope, groups] of Object.entries({
     small: ['unit', 'checks'], medium: ['unit', 'integration', 'checks'],
