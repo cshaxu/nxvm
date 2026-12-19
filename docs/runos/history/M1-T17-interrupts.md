@@ -39,3 +39,49 @@ and legacy waits for existing profiles. Qualify mask, priority, reset,
 timer pause behavior and legacy delivery before advertising anything.
 S1 changed no production files. Retain source and logs through M1
 integration. Cleared nine executables and binary payloads after exit.
+
+## S2 acceptance
+
+P1 95db8cfa5. Explicit single local xAPIC capability in the common
+contract, admission on WHP with native support, HOST_SERVICE and
+32-bit reset only. Soft does not offer this capability. Legacy
+clients do not request it. No historical CPU, FPU or timing change.
+Partition time suspends between Machine budgets to prevent running
+the APIC timer across a caller pause. Keep VP budgets, control
+cancellation and NMI delivery. S3 owns external routing and EOI.
+No firmware or APIC product boot claim here.
+
+- S1 proved VP wake. Separate suspend trace programmed count
+  10000000. The diagnostic final printf has four conversions but
+  three arguments. Discard the malformed line as proof. Check the
+  corrected pause trace separately.
+- Added guest test with flat PM interrupt gate 40h. Wait for IRR2
+  at TPR 40h, lower threshold, verify one handler and ISR before
+  and after EOI. Mask LVT timer, wait to zero, verify no IRR.
+  Both resets start at SVR FF. First local invocation selected no
+  tests due to the wrong CTest separator, failed closed. Executor
+  then passed, Machine failed at 16B with FEE000F0 routed as memory.
+  Reset had discarded the option. Preserving it across context
+  reconstruction fixed the exact assertion. Both standalone and
+  aggregate integration passed in formal delivery.
+
+Windows scope based on 16ff9e99e. Both widths, affected eight apps,
+four outer components, independent checks and linked consumers.
+No MyNES publication. All eight frozen tree hashes and 18 installed
+hashes checked. 15 NXVM family, two MyRaidenII and RunOS preview
+7164ab805777e75b9e2bb98eee02ff298b233a2ad76b6b2958de7819aff844d4.
+
+- Build ba58aefb-b669-4a22-809f-a38ffb5fcf2b 1523.312 s.
+- Publish 2ad34bbb-58cf-4177-acaf-d4e7aadc7cbe 10.580 s.
+- Test 146e4c4b-4f66-43ad-9a7e-de0ead79799c 654.713 s.
+  All 160 batches passed, 2020 executed and 57 equivalent.
+  Includes SP2 25.506 s. Default x64 discovery 176.972 s.
+
+Corrected paused.c after strict format check also caught DWORD types.
+paused.log records 9996240 before suspension and 9956720 on resume
+after 120 ms with one ISR and remaining zero after wake. The reads
+include boundary overhead. No exact clock rate inferred. Six temporary
+files removed after exit. Keep compact sources and logs for M1 audit.
+
+Delivered and remote checked Shared 862b907df, NXVM 22222a0c2,
+MyRaidenII c5dbe34b1 and RunOS e66db5a1f. No S3 routing yet.
