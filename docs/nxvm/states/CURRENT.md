@@ -35,11 +35,28 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M5 T605 S1 after T604 S8 P6. |
+| Admission And Approval | Owner requests latest SoftPC approach and orchestration first. |
+| Objective | One owner delivery, bounded parallel work and phase evidence. |
+| Non-goals | App fixtures and guest speed belong to next T. No frozen or ABI changes. |
+| Reference Baseline | 9bc494352, T604 ec8cd436, SoftPC ee9f5c6f. |
+| Candidate Proposal | [Owner delivery](../proposals/m5-app-acceptance-performance.md). |
+| Files And ABI Surface | Shared tools, orchestration tests, affected Windows releases and NXVM records. |
+| Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
+| Verification | One Windows Large after implementation, scope and slot regressions, governance and Git. |
+| Expected Markers | Dual ABI, coverage retained, 19 releases and preview. |
+| Asset Needs | Existing media, persistent caches, build/t605 under 100 MiB through delivery. Two hours, ten minutes idle. |
+| Reporting Requirements | Brief, timings, scope, failures and IDs. |
+| Stop Conditions | Lost coverage, unsafe publication or ownership conflict. |
+| Exit Criteria | One-command scoped path, measured overhead, retained workload queue and verified push. |
+| Original Owner Request | Follow SoftPC for orchestration. App test optimization next T. |
+| Similar-Issue Sweep | All nine Apps, eight packages, both widths and staged handoffs. |
 
 ## Status
 
-T604 closed after [S8](../history/M5-T604-deduplication.md#s8-audit-and-closure). No successor admitted.
+T604 closed after [S8](../history/M5-T604-deduplication.md#s8-audit-and-closure). T605 S1 active. P2 Shared, P3-P6 product receivers, P7 audit.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 

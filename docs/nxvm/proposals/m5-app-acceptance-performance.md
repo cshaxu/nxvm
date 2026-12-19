@@ -1,5 +1,14 @@
 # App build and acceptance performance
 
+## Orchestration first
+
+T605 S1 owns the delivery engine only. Bind all rows of the T604
+[ledger](../history/M5-T604-deduplication.md#ledger) to ec8cd436.
+Use the existing two graphs, owner inventories and publication matrix.
+Measure orchestration in one Shared qualification. Individual App test
+tuning, nine isolated measurements and remaining budgets below belong
+to the next separate T at owner direction. No control runs.
+
 ## Scope and dependencies
 
 Follow [owner-local registration](m5-owner-local-registration.md) and

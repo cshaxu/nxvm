@@ -136,6 +136,8 @@ Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-an
 
 Completed [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-closure) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
 
+T605 S1 active for Shared orchestration only. Next T owns individual test workloads.
+
 1. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
 2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
