@@ -34,9 +34,9 @@ endif()
 
 # Both links must consume one object built only from the selected App entry.
 foreach(required IN ITEMS
-        [=[add_library(vm-product-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")]=]
-        [=[ibmpc_add_product(${target} "$<TARGET_OBJECTS:vm-product-entry>"]=]
-        [=[ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:vm-product-entry>"]=])
+        [=[add_library(${pc_prefix}vm-product-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")]=]
+        [=[ibmpc_add_product(${target} "$<TARGET_OBJECTS:${pc_prefix}vm-product-entry>"]=]
+        [=[ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:${pc_prefix}vm-product-entry>"]=])
     string(FIND "${project_cmake}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Product entry ownership is missing: ${required}")

@@ -30,19 +30,22 @@ include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_my5170_boundary.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_mydeskpro386_boundary.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_nxvm_app_boundary.cmake")
 
-get_filename_component(nxvm_product_directory "${NXVM_PRODUCT_ENTRY}" DIRECTORY)
-# An App entry may live in its root after flattening, or in its product
-# subdirectory while that App retains internal components.  The App root is
-# the directory that owns its CMakeLists.txt in either layout.
-if(EXISTS "${nxvm_product_directory}/CMakeLists.txt")
-    set(nxvm_app_directory "${nxvm_product_directory}")
-else()
-    get_filename_component(nxvm_app_directory "${nxvm_product_directory}" DIRECTORY)
-endif()
-get_filename_component(nxvm_generated_product "${nxvm_app_directory}" NAME)
+function(pc_product_firmware)
+    get_filename_component(nxvm_product_directory "${NXVM_PRODUCT_ENTRY}" DIRECTORY)
+    # An App entry may live in its root after flattening, or in its product
+    # subdirectory while that App retains internal components.  The App root is
+    # the directory that owns its CMakeLists.txt in either layout.
+    if(EXISTS "${nxvm_product_directory}/CMakeLists.txt")
+        set(nxvm_app_directory "${nxvm_product_directory}")
+    else()
+        get_filename_component(nxvm_app_directory "${nxvm_product_directory}" DIRECTORY)
+    endif()
+    get_filename_component(nxvm_generated_product "${nxvm_app_directory}" NAME)
 
-# Only products and external integration link this target; unit fixtures do not.
-ibmpc_embed_firmware(nxvm-product-firmware
-    "${CMAKE_BINARY_DIR}/generated/${nxvm_generated_product}/product/firmware.c"
-    "${NXVM_PROFILE_BIOS_0}" "${NXVM_PROFILE_BIOS_1}" "${NXVM_PROFILE_VIDEO}"
-    "${NXVM_PROFILE_CMOS}" "${NXVM_PROFILE_FONT}")
+    # Only products and external integration link this target; unit fixtures do not.
+    ibmpc_embed_firmware(${pc_prefix}nxvm-product-firmware
+        "${CMAKE_BINARY_DIR}/generated/${nxvm_generated_product}/product/firmware.c"
+        "${NXVM_PROFILE_BIOS_0}" "${NXVM_PROFILE_BIOS_1}" "${NXVM_PROFILE_VIDEO}"
+        "${NXVM_PROFILE_CMOS}" "${NXVM_PROFILE_FONT}")
+endfunction()
+pc_product_firmware()

@@ -156,11 +156,11 @@ add_executable(vm-model40-hdc-smoke
 target_link_libraries(vm-model40-hdc-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-console-ini-smoke
     test/app-mydeskpro386/integration/product/vm_model40_console_ini_smoke.c
-    "$<IF:$<STREQUAL:${NXVM_PRODUCT_MACHINE_KEY},model40>,$<TARGET_OBJECTS:pc-fixture-console>,${CMAKE_SOURCE_DIR}/test/setup/console_process.c>")
+    $<TARGET_OBJECTS:pc-fixture-console>)
 
 add_executable(pc-product-ini-identity-smoke
     test/x86-nxvm/integration/product_ini_identity_smoke.c
-    test/setup/console_process.c)
+    $<TARGET_OBJECTS:pc-fixture-console>)
 target_include_directories(pc-product-ini-identity-smoke PRIVATE
     "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
 # INI probes extract only configuration and factory objects from the real
@@ -226,7 +226,7 @@ if(WIN32)
     # process survival must not become a passing CTest boot assertion.
     add_executable(nxvm-deployed-boot-probe
         test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c
-        test/setup/console_process.c)
+        $<TARGET_OBJECTS:pc-fixture-console>)
     target_include_directories(nxvm-deployed-boot-probe PRIVATE
         "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
     target_link_libraries(nxvm-deployed-boot-probe PRIVATE gdi32 user32)
@@ -268,11 +268,10 @@ target_link_libraries(my5160-dma-deadline-smoke PRIVATE my5160-machine)
 foreach(target IN ITEMS
     nxvm-default-dma-deadline-smoke
     my5170-dma-deadline-smoke
-    my5160-dma-deadline-smoke)
+    my5160-dma-deadline-smoke
+    mydeskpro386-dma-deadline-smoke)
     target_sources(${target} PRIVATE $<TARGET_OBJECTS:pc-fixture-support>)
 endforeach()
-target_sources(mydeskpro386-dma-deadline-smoke PRIVATE
-    test/x86-nxvm/board-base/support/composition_fixture.c)
 add_executable(nxvm-default-pc-at-plan-smoke
     test/app-nxvm/unit/machine_plan_smoke.c)
 target_link_libraries(nxvm-default-pc-at-plan-smoke PRIVATE nxvm-machine)
@@ -289,9 +288,6 @@ target_sources(vm-xt-5160-268-profile-smoke PRIVATE
     $<TARGET_OBJECTS:pc-fixture-support>
     $<TARGET_OBJECTS:pc-fixture-controller>)
 target_link_libraries(vm-xt-5160-268-profile-smoke PRIVATE my5160-machine)
-
-
-
 
 add_library(model40-d4-prefetch-scheduler-test OBJECT src/x86-core-soft/machine/machine_scheduler.c)
 target_link_libraries(model40-d4-prefetch-scheduler-test PRIVATE x86-core-machine-observable)
@@ -316,25 +312,16 @@ target_link_libraries(core-machine-d4-refresh-hold-smoke PRIVATE mydeskpro386-d4
 add_executable(model40-d4-refresh-deadline-smoke
     test/app-mydeskpro386/unit/d4_refresh_deadline_smoke.c
     test/app-mydeskpro386/unit/d4_refresh_fixture.c
-    $<TARGET_OBJECTS:pc-fixture-d4>)
+    $<TARGET_OBJECTS:pc-fixture-composition>)
 target_link_libraries(model40-d4-refresh-deadline-smoke PRIVATE mydeskpro386-d4)
 
 add_executable(model40-d4-port-assembly-smoke
     test/app-mydeskpro386/unit/d4_port_b_assembly_smoke.c
     test/x86-nxvm/board-base/composition/port_assembly_fixture.c
     test/x86-nxvm/board-base/port_assembly_board_fixture.c
-    test/x86-nxvm/board-base/board_binding_fixture.c
+    $<TARGET_OBJECTS:pc-fixture-binding>
     test/x86-nxvm/board-at/support/parity_registration_fixture.c)
 target_link_libraries(model40-d4-port-assembly-smoke PRIVATE mydeskpro386-d4)
-
-
-
-
-
-
-
-
-
 
 if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
     target_compile_options(x86-core-soft-machine-string-io-timing-smoke PRIVATE
@@ -573,36 +560,35 @@ add_executable(vm-host-cancellation-smoke
 target_link_libraries(vm-host-cancellation-smoke PRIVATE
     nxvm-test-session nxvm-machine)
 
+function(pc_product_binding)
+    add_library(${pc_prefix}vm-app STATIC ${NXVM_PRODUCT_BINDING})
+    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(${pc_prefix}vm-app PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    target_compile_definitions(${pc_prefix}vm-app PUBLIC
+        VM_PRODUCT_BINDING_HEADER="${NXVM_PRODUCT_BINDING_HEADER}")
+    target_include_directories(${pc_prefix}vm-app PUBLIC
+        "${CMAKE_SOURCE_DIR}/src"
+        "${CMAKE_BINARY_DIR}/generated"
+    )
+    target_link_libraries(${pc_prefix}vm-app PUBLIC
+        x86-ibmpc-product
+        x86-nxvm-product
+        emulator-session
+        emulator-ui
+        x86-debug-product
+        x86-debug-xasm32
+        ${pc_prefix}vm-profile-selected
+        storage
+        base)
 
-
-
-add_library(vm-app STATIC ${NXVM_PRODUCT_BINDING})
-if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(vm-app PRIVATE -Wall -Wextra -Wpedantic -Werror)
-endif()
-target_compile_definitions(vm-app PUBLIC
-    VM_PRODUCT_BINDING_HEADER="${NXVM_PRODUCT_BINDING_HEADER}")
-target_include_directories(vm-app PUBLIC
-    "${CMAKE_SOURCE_DIR}/src"
-    "${CMAKE_BINARY_DIR}/generated"
-)
-target_link_libraries(vm-app PUBLIC
-    x86-ibmpc-product
-    x86-nxvm-product
-    emulator-session
-    emulator-ui
-    x86-debug-product
-    x86-debug-xasm32
-    vm-profile-selected
-    storage
-    base)
-
-nxvm_product_request(vm-app)
-
+    nxvm_product_request(${pc_prefix}vm-app)
+endfunction()
+pc_product_binding()
 
 add_executable(core-machine-d4-platform-smoke
     test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c
-    $<TARGET_OBJECTS:pc-fixture-d4>
+    $<TARGET_OBJECTS:pc-fixture-composition>
 )
 target_link_libraries(core-machine-d4-platform-smoke PRIVATE mydeskpro386-d4)
 add_executable(core-machine-d4-memory-transaction-smoke
@@ -612,27 +598,33 @@ add_executable(vm-kbc-aux-guest-smoke
     test/app-nxvm/unit/nxvm_kbc_aux_guest_smoke.c
 )
 target_link_libraries(vm-kbc-aux-guest-smoke PRIVATE nxvm-test-session nxvm-machine)
-add_executable(session-ini-status-smoke
-    test/x86-nxvm/integration/session_ini_status_smoke.c)
-target_link_libraries(session-ini-status-smoke PRIVATE integration-session-ini-support)
-add_library(integration-session-ini-support STATIC
-    test/x86-nxvm/setup/session_ini.c
-)
-add_library(nxvm-test-binding INTERFACE)
-target_compile_definitions(nxvm-test-binding INTERFACE "$<TARGET_PROPERTY:vm-app,INTERFACE_COMPILE_DEFINITIONS>")
-target_include_directories(nxvm-test-binding INTERFACE "$<TARGET_PROPERTY:vm-app,INTERFACE_INCLUDE_DIRECTORIES>")
-target_link_libraries(nxvm-test-binding INTERFACE nxvm-test-session
-    "$<TARGET_FILE:vm-app>" nxvm-test-ini vm-profile-selected nxvm-product-firmware)
-nxvm_product_request(nxvm-test-binding)
-target_link_libraries(integration-session-ini-support PUBLIC nxvm-test-binding)
-target_include_directories(integration-session-ini-support PUBLIC
-    "${CMAKE_SOURCE_DIR}"
-)
+test_fixture_object(pc-ini-status test/x86-nxvm/integration/session_ini_status_smoke.c nxvm-test-session)
+test_fixture_object(pc-floppy-matrix test/x86-nxvm/integration/dos/pc_profile_floppy_boot_matrix.c nxvm-test-session)
+target_include_directories(pc-ini-status PRIVATE "${CMAKE_SOURCE_DIR}")
+target_include_directories(pc-floppy-matrix PRIVATE "${CMAKE_SOURCE_DIR}")
+function(pc_session_binding)
+    add_executable(${pc_prefix}session-ini-status-smoke $<TARGET_OBJECTS:pc-ini-status>)
+    target_link_libraries(${pc_prefix}session-ini-status-smoke PRIVATE ${pc_prefix}integration-session-ini-support)
+    add_library(${pc_prefix}integration-session-ini-support STATIC
+        test/x86-nxvm/setup/session_ini.c
+    )
+    add_library(${pc_prefix}nxvm-test-binding INTERFACE)
+    target_compile_definitions(${pc_prefix}nxvm-test-binding INTERFACE "$<TARGET_PROPERTY:${pc_prefix}vm-app,INTERFACE_COMPILE_DEFINITIONS>")
+    target_include_directories(${pc_prefix}nxvm-test-binding INTERFACE "$<TARGET_PROPERTY:${pc_prefix}vm-app,INTERFACE_INCLUDE_DIRECTORIES>")
+    target_link_libraries(${pc_prefix}nxvm-test-binding INTERFACE nxvm-test-session
+        "$<TARGET_FILE:${pc_prefix}vm-app>" nxvm-test-ini ${pc_prefix}vm-profile-selected ${pc_prefix}nxvm-product-firmware)
+    nxvm_product_request(${pc_prefix}nxvm-test-binding)
+    target_link_libraries(${pc_prefix}integration-session-ini-support PUBLIC ${pc_prefix}nxvm-test-binding)
+    target_include_directories(${pc_prefix}integration-session-ini-support PUBLIC
+        "${CMAKE_SOURCE_DIR}"
+    )
+endfunction()
+pc_session_binding()
 
 # INI observers use the same binding and firmware as the selected product.
 function(nxvm_add_ini_observer target)
     add_executable(${target} ${ARGN})
-    target_link_libraries(${target} PRIVATE integration-session-ini-support)
+    target_link_libraries(${target} PRIVATE ${pc_prefix}integration-session-ini-support)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
@@ -641,13 +633,13 @@ endfunction()
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
     nxvm_add_ini_observer(vm-hdc-hdd-boot-smoke
         test/app-nxvm/integration/hdd/nxvm_hdc_hdd_boot_smoke.c
-        $<TARGET_OBJECTS:pc-fixture-hdd>)
+        $<TARGET_OBJECTS:pc-fixture-controller>)
     nxvm_add_ini_observer(vm-timer-firmware-smoke
         test/app-nxvm/integration/dos/nxvm_timer_firmware_smoke.c)
     nxvm_add_ini_observer(vm-app-default-profile-smoke
         test/app-nxvm/integration/dos/nxvm_default_profile_smoke.c)
     nxvm_add_ini_observer(vm-control-lifecycle-smoke
-        test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c)
+        $<TARGET_OBJECTS:pc-control>)
     nxvm_add_ini_observer(vm-mouse-driver-dos-smoke
         test/app-nxvm/integration/dos/nxvm_mouse_driver_dos_smoke.c)
     nxvm_add_ini_observer(vm-fdc-read-track-dos-smoke
@@ -658,14 +650,14 @@ if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
         test/app-nxvm/integration/windows/nxvm_windows31_checkpoint.c)
     nxvm_add_ini_observer(vm-windows31-setup-probe
         test/app-nxvm/diagnostic/windows/nxvm_windows31_setup_probe.c
-        $<TARGET_OBJECTS:pc-fixture-hdd>)
+        $<TARGET_OBJECTS:pc-fixture-controller>)
     nxvm_add_ini_observer(vm-windows31-int13-trace-probe
         test/app-nxvm/diagnostic/windows/nxvm_windows31_int13_trace_probe.c)
     nxvm_add_ini_observer(vm-dos-fdisk-probe
         test/app-nxvm/diagnostic/dos/nxvm_dos_fdisk_probe.c)
     nxvm_add_ini_observer(vm-windows31-hdd-admission-probe
         test/app-nxvm/diagnostic/windows/nxvm_windows31_hdd_admission_probe.c
-        $<TARGET_OBJECTS:pc-fixture-hdd>)
+        $<TARGET_OBJECTS:pc-fixture-controller>)
     nxvm_add_ini_observer(vm-cga-640-system-smoke
         test/app-nxvm/integration/dos/nxvm_cga_640_system_smoke.c)
     nxvm_add_ini_observer(vm-no-media-video-port-smoke
@@ -693,38 +685,44 @@ if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
     nxvm_add_ini_observer(vm-full-pc-session-smoke
         test/app-nxvm/integration/dos/nxvm_full_pc_session_smoke.c)
     nxvm_add_ini_observer(vm-int13-pio-smoke
-        test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c)
-elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
-    nxvm_add_ini_observer(vm-model40-byob-retirement-capture
-        test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c
-        $<TARGET_OBJECTS:pc-fixture-profile>
-        test/x86-nxvm/board-base/support/cmos_fixture.c)
-    target_link_libraries(vm-model40-byob-retirement-capture PRIVATE mydeskpro386-machine)
-    nxvm_add_ini_observer(vm-model40-frame-start-smoke
-        test/app-mydeskpro386/integration/model40_frame_start_smoke.c)
-    nxvm_add_ini_observer(vm-model40-byob-dos-boot-probe
-        test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c
-        $<TARGET_OBJECTS:pc-fixture-profile>
-        test/x86-nxvm/board-base/support/boot_fixture.c
-        test/x86-nxvm/chips/video/support/register_fixture.c
-        test/x86-nxvm/board-base/support/controller_fixture.c
-        test/x86-nxvm/board-base/support/composition_fixture.c
-        test/x86-nxvm/board-at/support/boot_fixture.c
-        test/x86-nxvm/board-xt/support/boot_fixture.c)
-    target_link_libraries(vm-model40-byob-dos-boot-probe PRIVATE mydeskpro386-machine)
+        $<TARGET_OBJECTS:pc-int13>)
 endif()
-if(NXVM_PRODUCT_MACHINE_KEY MATCHES "^(at|model40)$")
-    nxvm_add_ini_observer(vm-ini-cmos-seed-smoke
-        test/app-${NXVM_PRODUCT_ARTIFACT_NAME}/integration/ini_cmos_seed_smoke.c
-        $<TARGET_OBJECTS:pc-fixture-profile>)
-endif()
+function(pc_model_observers)
+    if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
+        nxvm_add_ini_observer(vm-model40-byob-retirement-capture
+            test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c
+            $<TARGET_OBJECTS:pc-fixture-composition>
+            $<TARGET_OBJECTS:pc-fixture-cmos>)
+        target_link_libraries(vm-model40-byob-retirement-capture PRIVATE mydeskpro386-machine)
+        nxvm_add_ini_observer(vm-model40-frame-start-smoke
+            test/app-mydeskpro386/integration/model40_frame_start_smoke.c)
+        nxvm_add_ini_observer(vm-model40-byob-dos-boot-probe
+            test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c
+            $<TARGET_OBJECTS:pc-fixture-composition>
+            test/x86-nxvm/board-base/support/boot_fixture.c
+            test/x86-nxvm/chips/video/support/register_fixture.c
+            $<TARGET_OBJECTS:pc-fixture-controller>
+            $<TARGET_OBJECTS:pc-fixture-support>
+            test/x86-nxvm/board-at/support/boot_fixture.c
+            test/x86-nxvm/board-xt/support/boot_fixture.c)
+        target_link_libraries(vm-model40-byob-dos-boot-probe PRIVATE mydeskpro386-machine)
+    endif()
+    if(NXVM_PRODUCT_MACHINE_KEY MATCHES "^(at|model40)$")
+        nxvm_add_ini_observer(${pc_prefix}vm-ini-cmos-seed-smoke
+            test/app-${NXVM_PRODUCT_ARTIFACT_NAME}/integration/ini_cmos_seed_smoke.c
+            $<TARGET_OBJECTS:pc-fixture-composition>)
+    endif()
+endfunction()
+pc_model_observers()
 
-add_executable(vm-profile-floppy-boot-matrix
-    test/x86-nxvm/integration/dos/pc_profile_floppy_boot_matrix.c
-    test/x86-nxvm/board-base/support/controller_fixture.c
-)
-target_link_libraries(vm-profile-floppy-boot-matrix PRIVATE nxvm-test-session
-    integration-session-ini-support)
+function(pc_boot_matrix)
+    add_executable(${pc_prefix}vm-profile-floppy-boot-matrix
+        $<TARGET_OBJECTS:pc-floppy-matrix> $<TARGET_OBJECTS:pc-fixture-controller>)
+    target_link_libraries(${pc_prefix}vm-profile-floppy-boot-matrix PRIVATE nxvm-test-session
+        ${pc_prefix}integration-session-ini-support)
+endfunction()
+pc_boot_matrix()
+
 add_executable(vm-ega-controller-system-smoke
     test/app-nxvm/unit/nxvm_ega_controller_system_smoke.c
 )
@@ -1327,9 +1325,9 @@ set(PROJECT_INTEGRATION_FDD_TARGETS
     vm-unified-debug-backend-smoke
     vm-control-lifecycle-smoke)
 function(nxvm_add_service_integration target source)
-    add_executable(${target} ${source} $<TARGET_OBJECTS:pc-fixture-service>)
+    add_executable(${target} ${source})
     target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}")
-    target_link_libraries(${target} PRIVATE nxvm-test-binding)
+    target_link_libraries(${target} PRIVATE integration-session-ini-support)
     x86_core_select_machine(${target} x86-core-whp)
     set_property(TARGET ${target} PROPERTY X86_NXVM_EXECUTION_REQUEST vm-product-service)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
@@ -1339,7 +1337,7 @@ endfunction()
 
 if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
     nxvm_add_service_integration(vm-service-lifecycle-smoke
-        test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c)
+        $<TARGET_OBJECTS:pc-control>)
     list(APPEND PROJECT_INTEGRATION_FDD_TARGETS vm-service-lifecycle-smoke)
 endif()
 set(PROJECT_INTEGRATION_FDD_HDD_TARGETS
@@ -1349,7 +1347,7 @@ set(PROJECT_INTEGRATION_FDD_HDD_TARGETS
 list(APPEND PROJECT_INTEGRATION_FDD_HDD_TARGETS vm-int13-pio-smoke)
 if(TARGET vm-service-lifecycle-smoke)
     nxvm_add_service_integration(vm-service-int13-pio-smoke
-        test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c)
+        $<TARGET_OBJECTS:pc-int13>)
     list(APPEND PROJECT_INTEGRATION_FDD_HDD_TARGETS vm-service-int13-pio-smoke)
 endif()
 set(PROJECT_INTEGRATION_DOS_FDD_HDD_TARGETS vm-ata-pio-dos-smoke)
@@ -1485,10 +1483,18 @@ if(TARGET vm-windows31-hdd-admission-probe)
         VERBATIM)
 endif()
 
+test_fixture_object(pc-control test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c vm-control-lifecycle-smoke)
+test_fixture_object(pc-int13 test/app-nxvm/integration/hdd/nxvm_int13_pio_smoke.c vm-int13-pio-smoke)
+
 function(project_test_app_label target out_label)
     get_target_property(project_test_sources ${target} SOURCES)
     get_target_property(project_test_source_dir ${target} SOURCE_DIR)
     set(project_test_labels)
+    # A probe may link a shared main object without compiling a local C file.
+    if(project_test_sources MATCHES "^[$]<TARGET_OBJECTS:([^>]+)>$")
+        get_target_property(project_test_source_dir ${CMAKE_MATCH_1} SOURCE_DIR)
+        get_target_property(project_test_sources ${CMAKE_MATCH_1} SOURCES)
+    endif()
 
     foreach(project_test_source IN LISTS project_test_sources)
         if(IS_ABSOLUTE "${project_test_source}")
@@ -1524,30 +1530,34 @@ function(project_test_app_label target out_label)
 endfunction()
 
 function(project_add_test target route)
+    set(case_target "${target}")
+    if(target MATCHES "^(session-ini-status-smoke|vm-ini-cmos-seed-smoke)$")
+        set(target "${pc_prefix}${target}")
+    endif()
     if(NOT TARGET ${target})
         message(FATAL_ERROR "Current smoke target is missing: ${target}")
     endif()
     get_property(project_unit_test_registered_targets GLOBAL
         PROPERTY PROJECT_UNIT_TEST_REGISTERED_TARGETS)
-    list(FIND project_unit_test_registered_targets "${target}"
+    list(FIND project_unit_test_registered_targets "${pc_prefix}${case_target}"
         project_unit_test_registered_index)
     if(NOT project_unit_test_registered_index EQUAL -1)
         message(FATAL_ERROR "Current smoke target is registered twice: ${target}")
     endif()
     set_property(GLOBAL APPEND PROPERTY
-        PROJECT_UNIT_TEST_REGISTERED_TARGETS "${target}")
+        PROJECT_UNIT_TEST_REGISTERED_TARGETS "${pc_prefix}${case_target}")
     project_test_app_label(${target} project_test_app_label)
     if(route STREQUAL "integration")
         set(receiver "${NXVM_PRODUCT_ARTIFACT_NAME}")
     else()
         string(REGEX REPLACE "^app-" "" receiver "${project_test_app_label}")
     endif()
-    owner_test("${receiver}" "${route}.${target}" "$<TARGET_FILE:${target}>" ${ARGN})
+    owner_test("${receiver}" "${route}.${case_target}" "$<TARGET_FILE:${target}>" ${ARGN})
     set(project_test_labels "${route}")
     if(NOT project_test_app_label STREQUAL "")
         list(APPEND project_test_labels "${project_test_app_label}")
     endif()
-    owner_properties("${route}.${target}" PROPERTIES
+    owner_properties("${route}.${case_target}" PROPERTIES
         LABELS "${project_test_labels}"
         TIMEOUT 30)
 endfunction()
@@ -1581,7 +1591,7 @@ function(project_add_ini_boot_case session_file)
         "${project_ini_boot_test_suffix}")
     set(project_ini_boot_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/${project_ini_boot_test}")
     file(MAKE_DIRECTORY "${project_ini_boot_workspace}")
-    owner_test(${NXVM_PRODUCT_ARTIFACT_NAME} "${project_ini_boot_test}" "$<TARGET_FILE:vm-profile-floppy-boot-matrix>"
+    owner_test(${NXVM_PRODUCT_ARTIFACT_NAME} "${project_ini_boot_test}" "$<TARGET_FILE:${pc_prefix}vm-profile-floppy-boot-matrix>"
             "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}" "${project_ini_boot_session_path}"
             ${project_ini_boot_arguments})
     owner_properties("${project_ini_boot_test}" PROPERTIES
@@ -1594,7 +1604,7 @@ endfunction()
 
 function(project_add_ini_integration_test target session_file)
     set(project_ini_boot_test "integration.${target}")
-    set(project_ini_boot_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/${project_ini_boot_test}")
+    set(project_ini_boot_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/${pc_prefix}${project_ini_boot_test}")
 
     set(project_ini_boot_session_path "${NXVM_PRODUCT_INI_NAME}")
     if(NOT EXISTS
@@ -1622,11 +1632,14 @@ get_directory_property(shared_core_board_test_targets
     DEFINITION X86_NXVM_BOARD_TEST_TARGETS)
 list(APPEND shared_core_test_targets
     ${shared_core_x86_test_targets} ${shared_core_board_test_targets} ${shared_cpu_test_targets})
-add_custom_target(build-${NXVM_PRODUCT_ARTIFACT_NAME}-units)
+foreach(app IN ITEMS nxvm my5160 my5170 mydeskpro386)
+    add_custom_target(build-${app}-units)
+endforeach()
 foreach(target IN LISTS PROJECT_UNIT_TEST_TARGETS)
     project_test_app_label(${target} unit_owner)
-    if(unit_owner STREQUAL "app-${NXVM_PRODUCT_ARTIFACT_NAME}")
-        add_dependencies(build-${NXVM_PRODUCT_ARTIFACT_NAME}-units ${target})
+    string(REGEX REPLACE "^app-" "" product "${unit_owner}")
+    if(TARGET build-${product}-units)
+        add_dependencies(build-${product}-units ${target})
     endif()
     # Canonical component cases already own these executables. Do not also
     # register a product unit.* alias for the identical command.
@@ -1713,7 +1726,6 @@ project_add_ini_integration_test(session-ini-status-smoke
     default-pc-at-80386-1440k-hdd.ini)
 endif()
 
-
 # CMake builds the current source artifact only.  Each current product is
 # deployed once beneath its fixed App root; historical artifacts are never
 # regenerated from newer source under their former task/version names.
@@ -1726,19 +1738,19 @@ function(add_current_vm_artifact target version)
     endif()
     set(directory "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}")
     set(PROJECT_CURRENT_VM_RUNTIME_PATH "${directory}/${task_artifact_filename}" PARENT_SCOPE)
-    add_library(vm-product-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")
-    target_link_libraries(vm-product-entry PRIVATE vm-app)
-    target_compile_definitions(vm-product-entry PRIVATE
+    add_library(${pc_prefix}vm-product-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")
+    target_link_libraries(${pc_prefix}vm-product-entry PRIVATE ${pc_prefix}vm-app)
+    target_compile_definitions(${pc_prefix}vm-product-entry PRIVATE
         APP_PRODUCT_INI_NAME="${NXVM_PRODUCT_INI_NAME}")
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
-        target_compile_options(vm-product-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_compile_options(${pc_prefix}vm-product-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
-    ibmpc_add_product(${target} "$<TARGET_OBJECTS:vm-product-entry>"
-        "${PROJECT_ARTIFACT_ARCHITECTURE}" vm-app nxvm-product-firmware)
+    ibmpc_add_product(${target} "$<TARGET_OBJECTS:${pc_prefix}vm-product-entry>"
+        "${PROJECT_ARTIFACT_ARCHITECTURE}" ${pc_prefix}vm-app ${pc_prefix}nxvm-product-firmware)
     x86_core_select_machine(${target} x86-core-machine)
     if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
-        ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:vm-product-entry>"
-            x64 vm-app nxvm-product-firmware)
+        ibmpc_add_product(${target}-whp "$<TARGET_OBJECTS:${pc_prefix}vm-product-entry>"
+            x64 ${pc_prefix}vm-app ${pc_prefix}nxvm-product-firmware)
         nxvm_select_service(${target}-whp vm-product-service src/app-nxvm/host_service.c)
     endif()
 endfunction()
@@ -1746,12 +1758,15 @@ endfunction()
 string(REPLACE "." "-" pc_product_target_version "${NXVM_PC_PRODUCT_VERSION}")
 set(PROJECT_CURRENT_VM_ARTIFACT_TARGET "vm-${pc_product_target_version}")
 add_current_vm_artifact("${PROJECT_CURRENT_VM_ARTIFACT_TARGET}" "${NXVM_PC_PRODUCT_VERSION}")
-add_dependencies(pc-product-ini-identity-smoke ${PROJECT_CURRENT_VM_ARTIFACT_TARGET})
-file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test/pc-product-ini-identity")
-project_add_test(pc-product-ini-identity-smoke integration "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
-        "${NXVM_PRODUCT_INI_NAME}" "${CMAKE_BINARY_DIR}/test/pc-product-ini-identity")
-owner_properties(integration.pc-product-ini-identity-smoke PROPERTIES
-    LABELS "x86-nxvm;integration" TIMEOUT 45 RUN_SERIAL TRUE)
+
+function(pc_identity_case)
+    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test/${pc_prefix}pc-product-ini-identity")
+    project_add_test(pc-product-ini-identity-smoke integration "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
+            "${NXVM_PRODUCT_INI_NAME}" "${CMAKE_BINARY_DIR}/test/${pc_prefix}pc-product-ini-identity")
+    owner_properties(integration.pc-product-ini-identity-smoke PROPERTIES
+        LABELS "x86-nxvm;integration" TIMEOUT 45 RUN_SERIAL TRUE)
+endfunction()
+pc_identity_case()
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_selected_composition.cmake")
 
 function(project_add_console_integration_test target)
@@ -1831,10 +1846,13 @@ if(REPOSITORY_BUILD_WHP)
 endif()
 if(REPOSITORY_BUILD_WHP AND MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     set(linear_dir test/app-nxvm/diagnostic/linear)
+    add_library(nxvm-linear-objects OBJECT ${linear_dir}/main.c ${linear_dir}/surface.c
+        ${linear_dir}/matrix.c ${linear_dir}/window.c)
+    target_compile_options(nxvm-linear-objects PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
+    target_link_libraries(nxvm-linear-objects PRIVATE emulator-machine x86-core-machine-api)
     foreach(binding IN ITEMS software hardware)
         set(probe nxvm-linear-${binding})
-        add_executable(${probe} ${linear_dir}/main.c ${linear_dir}/surface.c
-            ${linear_dir}/matrix.c ${linear_dir}/window.c ${linear_dir}/${binding}.c)
+        add_executable(${probe} $<TARGET_OBJECTS:nxvm-linear-objects> ${linear_dir}/${binding}.c)
         target_compile_options(${probe} PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
         target_link_libraries(${probe} PRIVATE emulator-machine gdi32 user32)
         if(binding STREQUAL "hardware")
@@ -1951,7 +1969,6 @@ add_custom_target(verify-legacy-profile-metadata
     COMMENT "Verifying 8086/80186 profile metadata and LOCK ownership"
     VERBATIM)
 
-
 if(TARGET run-integration-tests)
     add_dependencies(run-integration-tests ${PROJECT_CURRENT_VM_ARTIFACT_TARGET})
 endif()
@@ -2056,8 +2073,6 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         COMMENT "Verifying M5 RAM cold-reconfiguration closure"
         VERBATIM)
 
-
-
     include("${CMAKE_SOURCE_DIR}/tools/nxvm/verification_static.cmake")
 
     add_custom_target(verify-debugger-boundary
@@ -2065,7 +2080,6 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_debugger_boundary.cmake"
         COMMENT "Verifying Core debugger interpreter ownership"
         VERBATIM)
-
 
     add_custom_target(verify-collaborator-plan-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
@@ -2093,15 +2107,11 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         COMMENT "Verifying debugger capability closure"
         VERBATIM)
 
-
-
-
     add_custom_target(verify-fdc-state-machine-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_fdc_state_machine_boundary.cmake"
         COMMENT "Verifying VM FDC/FDD state-machine ownership boundary"
         VERBATIM)
-
 
     add_custom_target(verify-console-adapter-closure
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
@@ -2114,7 +2124,6 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
             -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_core_vm_pcat_ownership.cmake"
         COMMENT "Verifying Core/VM PC/AT ownership closure"
         VERBATIM)
-
 
     add_custom_target(verify-rom-ega-int10-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
@@ -2171,8 +2180,6 @@ if(PROJECT_VERIFY_DEPENDENCY_DAG)
         VERBATIM)
     list(APPEND PROJECT_CURRENT_SPECIALIZED_VERIFIER_TARGETS
         verify-vm-machine-owner)
-
-
 
     add_custom_target(verify-fpu-boundary
         COMMAND "${CMAKE_COMMAND}" -DPROJECT_SOURCE_DIR:PATH=${CMAKE_SOURCE_DIR}
@@ -2774,18 +2781,3 @@ test_fixture_object(pc-fixture-video
 test_fixture_object(pc-fixture-board-video
     test/x86-nxvm/board-base/support/video_topology_fixture.c
     vm-ibm-5170-model-339-cga-topology-smoke)
-test_fixture_object(pc-fixture-console
-    test/setup/console_process.c
-    my5170-console-lifecycle-smoke)
-test_fixture_object(pc-fixture-d4
-    test/x86-nxvm/board-base/composition/composition_fixture.c
-    model40-d4-refresh-deadline-smoke)
-test_fixture_object(pc-fixture-hdd
-    test/x86-nxvm/board-base/support/controller_fixture.c
-    vm-hdc-hdd-boot-smoke)
-test_fixture_object(pc-fixture-service
-    test/x86-nxvm/setup/session_ini.c
-    vm-service-lifecycle-smoke)
-test_fixture_object(pc-fixture-profile
-    test/x86-nxvm/board-base/composition/composition_fixture.c
-    vm-ini-cmos-seed-smoke)

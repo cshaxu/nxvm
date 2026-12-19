@@ -13,9 +13,33 @@ read_owner_tests("${PROJECT_UNIT_TEST_CTEST_FILE}" ctest_lines)
 get_filename_component(test_build_root "${PROJECT_UNIT_TEST_CTEST_FILE}" DIRECTORY)
 file(STRINGS "${test_build_root}/test/x86-nxvm/CTestTestfile.cmake" core_ctest_lines)
 file(STRINGS "${test_build_root}/test/x86-core-soft/CTestTestfile.cmake" cpu_ctest_lines)
-list(APPEND ctest_lines ${core_ctest_lines} ${cpu_ctest_lines})
+list(APPEND ctest_lines owner:components ${core_ctest_lines} ${cpu_ctest_lines})
 set(registered)
+if(EXISTS "${test_build_root}/registrations.txt")
+    file(STRINGS "${test_build_root}/CMakeCache.txt" canonical REGEX "^REPOSITORY_CANONICAL:.*=ON$")
+    file(STRINGS "${test_build_root}/CMakeCache.txt" width REGEX "^PROJECT_ARTIFACT_ARCHITECTURE:.*=x64$")
+    file(STRINGS "${test_build_root}/CMakeCache.txt" qualification REGEX "^REPOSITORY_QUALIFICATION_DIR:.*=.+$")
+endif()
+if(canonical AND width AND qualification)
+    foreach(app IN ITEMS my5160 my5170 mydeskpro386)
+        list(APPEND auxiliary "${app}/pc-product-ini-identity-smoke" "${app}/session-ini-status-smoke")
+    endforeach()
+    list(APPEND auxiliary
+        my5160/vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini
+        my5170/vm-profile-floppy-boot-matrix.ibm-5170-model-339-1200k.ini
+        my5170/my5170-console-lifecycle-smoke my5170/vm-ini-cmos-seed-smoke
+        mydeskpro386/vm-profile-floppy-boot-matrix.compaq-deskpro-386-model-40-1200k.ini
+        mydeskpro386/vm-model40-console-ini-smoke mydeskpro386/vm-model40-frame-start-smoke
+        mydeskpro386/vm-ini-cmos-seed-smoke)
+endif()
 foreach(line IN LISTS ctest_lines)
+    if(line MATCHES "^owner:")
+        set(prefix "")
+        if(canonical AND line MATCHES "^owner:owners/(my5160|my5170|mydeskpro386)$")
+            set(prefix "${CMAKE_MATCH_1}/")
+        endif()
+        continue()
+    endif()
     # CMake 4.4 quotes names. Normalize just the name before checking
     # both direct targets and the CPU-specific decoder inventory runner.
     if(line MATCHES "^add_test\\(\"([^\"]+)\" (.*)$")
@@ -45,7 +69,11 @@ foreach(line IN LISTS ctest_lines)
             list(APPEND registered "${target}")
         endif()
     elseif(line MATCHES "^add_test\\(\\[=\\[(unit|integration)\\.([^]]+)\\]=\\]")
-        list(APPEND registered "${CMAKE_MATCH_2}")
+        if(CMAKE_MATCH_1 STREQUAL "integration")
+            list(APPEND registered "${prefix}${CMAKE_MATCH_2}")
+        else()
+            list(APPEND registered "${CMAKE_MATCH_2}")
+        endif()
     elseif(line MATCHES "^add_test\\(\\[=\\[(x86-core-soft|x86-nxvm)\\.[^]]+\\]=\\] \"([^\"]+)\"")
         # Component-owned registrations retain their component-relative names.
         # Match the real executable target rather than inventing a second name.
