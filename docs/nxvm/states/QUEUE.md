@@ -219,7 +219,7 @@ closed after RunOS T12 S4. Retain the full study target. The [cleanup phase](../
 
 The [S6 handoff](../history/M5-T601-verification-throughput.md#s6-acceptance)
 assigns recovery, scheduling and equivalence to [S7](../proposals/m5-verification-throughput.md#final-s7-scope).
-The owner declined T closure after S7. Continue with S8 for residual costs.
+The owner declined T closure after S7. [S8](../history/M5-T601-verification-throughput.md#s8-acceptance) delivered the follow-up. T601 remains open for the residual CPU and desktop costs.
 The owner cancelled the scheduling pilot and benchmark reruns.
 Use historical observations and the single coordinated S7 Windows Large
 acceptance for [T601 closure](../proposals/m5-verification-throughput.md#pilot-and-acceptance).

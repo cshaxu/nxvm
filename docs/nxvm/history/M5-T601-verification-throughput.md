@@ -945,3 +945,83 @@ standalone App acceptance timings.
 Verified automatic base after P6: b3d1a52e0621dec95edf3fd90e846f5469e9a5a7. Push steps P2 to P6 in seconds (including input and remote checks): 14.24, 16.039, 11.674, 11.453, 12.091. P3 initially stopped before push on changed planning documents. Saved those bytes, restored the tested input, verified and pushed the same commit, then restored the approved drafts for governance. No repeated technical suite.
 
 T601 closes on this coordinated acceptance under the revised proposal. No separate S8 or S9. Further opportunities include shortening the desktop critical path without changing guest work and reducing graph writer contention. No new task admitted.
+
+## S8 acceptance
+
+The owner declined T closure after S7. S8 is a continuation using S7 as
+history, with three contributors, one coordinated Windows qualification
+and no control or warmup. P1 admission, P2 Shared, P3 NXVM receivers,
+P4 MyNES, P5 MyRaidenII, P6 RunOS preview and P7 evidence. No ABI change.
+
+- Build run-f72835bc-97d4-47e9-a887-d24b266c5264 159.627 s. Two lanes of two
+  slots took 147.585 and 125.678 s concurrently. Driver 147.793 s.
+  The changed CMake inputs invalidated all 24 graph and stamp keys.
+  34 entry compilations, 42 EXE links including commissioning. S6 with
+  the same action counts took 317.676 s. S7 with warm proofs took
+  132.955 s. These different cache states cannot prove a warm speedup.
+- Publish run-02898908-58ef-4076-bf79-13432a662677 8.360 s for 19 plus preview,
+  down from 15.490 s. Seven technical input scans of 5697 paths cost
+  3.419, 3.735, 2.977, 3.076, 2.854, 2.956 and 4.654 s. Fixed work
+  includes path enumeration and byte hashing across the checkout even
+  when few targets change. No single-App run or standalone time claim.
+- Test run-180c3f76-52da-42ae-beb1-b1c6c65c959e 1133.040 s. 77 single-owner
+  batches, 2678 executions plus 60 audited mappings. All 2738 planned
+  registrations match S7 selection hash exactly. Full scope, specialized
+  gates and original media and WHP checks passed. No failed batch.
+  Receipt interval 1312.956 s including gaps, versus 1270.987 s in S7.
+  Both 600 s and 180–240 s targets missed.
+
+### Review
+
+1. Verification self-tests exercise the verifier on known inputs.
+   They are useful tests of tooling, not runtime defensive branches.
+   SoftPC 48618762 also filters units by owner. Private App work should
+   exclude unchanged component units. Retain applicable repository checks.
+2. Delivery owns the shared budget. CMake locks each width. Both lanes
+   must exit successfully before merging evidence. LTO caches have
+   separate roots per tree and target. No changes in frozen trees.
+3. Three further lib checks each cover four registrations. Their source
+   inputs match and only disposable work paths may differ. No new
+   equivalence for compiled or product tests.
+4. Cartridge and PC media resources are classified at partition time.
+   The scheduler retains one writer per graph, shared media leases,
+   desktop isolation and existing timeouts.
+5. Input reads use bounded concurrency, keeping sorted path, length and
+   byte order. Receipts identify timings, plans and commands. Use
+   NXVM_JOBS=1 for serial operation when necessary.
+6. MyNES cartridges x64 110.320 to 56.369 s and x86 110.549 to
+   56.398 s. Integration span 661.04 to 657.06 s, so cartridge savings
+   overlapped other work. Soft CPU longest batch 205.44 to 216.81 s,
+   PC110 integrations 323.42 to 341.38 s. Total test time rose 23.68 s.
+   Keep the observed local gains without claiming a repository speedup.
+7. Tests live alongside existing tooling checks. No benchmark reruns.
+   Removed 88 disposable items (387017219 bytes), second scan zero.
+   NXVM retains receipts through T601 review. Unrelated RunOS drafts
+   remain with their author.
+
+Seconds below use S7 definitions with both stamp passes in build counts.
+Shared preparation and generation are included in stage totals only.
+Occupied is estimated from the union of receipt intervals per owner.
+
+| Owner | Executed | Covered by probe | Compile | Link | Publish | Unit | Of which verifier cases | Integration | Checks | Occupied |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| emulator | 86 | 6 | — | — | — | 19.943 | 11.925 | — | — | 19.943 |
+| lib | 299 | 21 | — | — | — | 92.836 | 75.572 | 32.696 | — | 125.532 |
+| my5160 | 8 | 0 | 4.909 | 8.240 | 0.035 | 0.716 | — | 55.304 | — | 56.020 |
+| my5170 | 18 | 0 | 4.627 | 8.245 | 0.032 | 1.079 | — | 50.604 | — | 51.683 |
+| mydeskpro386 | 63 | 0 | 4.517 | 9.256 | 0.033 | 2.379 | — | 149.348 | — | 151.727 |
+| mynes | 124 | 0 | 4.579 | 4.079 | 0.023 | 55.159 | — | 118.587 | — | 173.746 |
+| myob300 | 4 | 1 | 5.691 | 11.167 | 0.054 | 0.942 | — | 120.337 | 0.496 | 121.775 |
+| mypc110 | 41 | 0 | 7.938 | 11.854 | 0.073 | 1.679 | — | 341.380 | — | 343.059 |
+| myraidenii | 30 | 0 | 4.834 | 8.539 | 0.026 | 6.684 | — | 8.822 | — | 15.506 |
+| nxvm | 128 | 0 | 8.440 | 10.677 | 0.059 | 10.181 | — | 110.379 | — | 120.560 |
+| repository | 26 | 11 | — | — | — | 4.600 | — | — | 76.061 | 80.661 |
+| runos | 27 | 0 | 8.282 | 2.601 | 0.014 | 2.929 | — | 71.814 | 0.866 | 75.609 |
+| x86-core-base | 44 | 0 | — | — | — | 5.399 | — | — | — | 5.399 |
+| x86-core-soft | 771 | 6 | — | — | — | 632.808 | 10.694 | — | — | 216.810 |
+| x86-core-whp | 21 | 0 | — | — | — | 1.510 | — | 20.205 | — | 21.715 |
+| x86-debug | 42 | 6 | — | — | — | 18.718 | 10.536 | — | — | 18.718 |
+| x86-ibmpc | 37 | 3 | — | — | — | 18.019 | 14.704 | — | — | 18.019 |
+| x86-nxvm | 909 | 6 | — | — | — | 126.746 | 38.570 | 0.415 | — | 119.871 |
+
+Verified automatic base after P6: afb80e24840a65d885c46d9afe47533d74acfd32. Push steps P2 to P6 in seconds (including input and remote checks): 12.223, 13.599, 9.435, 9.691, 8.618.
