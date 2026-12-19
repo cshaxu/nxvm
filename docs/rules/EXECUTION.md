@@ -856,10 +856,17 @@ and [test contract](CODING.md#windows-qualification) apply to every tier.
 1. Build the complete cached Release graph for affected products, widths,
    backends, profiles, independent components, tests and helpers. Reuse
    Ninja and repository ccache. One writer per tree, eight total slots.
-   Never touch sources or flush caches to force freshness. For timestamped
-   products prove two unchanged cached builds refresh the owning object,
-   reuse ordinary objects and advance the embedded identity. Record the
-   final candidate hash, revision, PE, backend, banner and timestamp.
+   Never touch sources or flush caches to force freshness. Each release
+   requires a fresh App entry object, a timestamp within that build,
+   and recorded candidate hash, revision, PE, backend and banner.
+   Prove that two unchanged cached builds refresh the owning object,
+   reuse ordinary objects and advance the embedded identity when
+   commissioning a timestamp path, after a change to that mechanism,
+   its entry source, target wiring, toolchain or configuration, or if
+   the matching proof is missing. Retain both hashes and times with the
+   mechanism inputs and link the proof when reusing it. An unchanged
+   verified mechanism needs one fresh link per selected variant.
+   No prior executable substitutes for a new release.
 2. Publish [every required variant](#required-release-variants) of each
    affected product, including RunOS when selected. Preflight the whole
    set, allowlisted paths and verified inputs before writing. Stage and
