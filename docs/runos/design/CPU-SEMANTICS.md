@@ -285,3 +285,32 @@ value vectors, consumer equivalence including side effects, historical
 timing, generated code and a matched workload. Reject an extra branch
 or copy without measured benefit. The S4 exit count did not change.
 Sharing more expressions alone does not reduce VM exits.
+
+## S6 delivered groups
+
+The owner superseded the S5 decision hold for Data, Address, Control
+and String only. S6 consolidated the four groups before one RunOS
+delivery. Earlier audit descriptions refer to the code at that time.
+
+- Data covers signed and unsigned fields, high sign, byte reversal
+  and SAHF, LAHF and SALC values. Wide multiply shares the conversion.
+  Native register aliases already preserve lanes. Keep them and the
+  486SX destination observer local.
+- Address computes offsets, scaled indices, stack wrap, bit-string
+  location and legacy page geometry. WHP and Soft use the same page
+  calculations. Validation, A/D, translation, faults, access order
+  and writes remain local.
+- Control evaluates the 16 x86 predicates, relative targets and LOOP
+  family including zero-count branches. Execution and timing now use
+  one definition with distinct current and saved inputs. Target checks
+  precede count commit. WHP's existing proven DEC branch stays bounded.
+- String shares DF index math, remaining count and repeat predicates.
+  Memory and port strings use direct transfers with one retirement rule.
+  Check transfer completion before decrement. NEC carry predicates
+  remain in Soft. No new instruction support or VP grants.
+
+All are inline value functions in x86-core-base/cpu. Only control
+is also directly admitted for Soft cpu_timing_model.c. S5 C and
+L through Q remain outside the migration. No timing tables, decoder,
+new execution mode or Machine ABI changes.
+See [S6 delivery](../history/M1-T20-vga-execution.md#s6-acceptance).

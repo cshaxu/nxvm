@@ -417,3 +417,69 @@ Unchanged preview SHA256
 4c88021485268887d0306039ce6da7000dfe6bd30c94effc96bfd7e7ab26fb9b.
 Four documentation gates, RunOS check, diff and remote verification.
 S5 delivered. T20 stays open for owner decisions.
+
+## S6 acceptance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T20 S6 after S5. |
+| Admission And Approval | Owner approves Data, Address, Control and String only, as whole groups through T20 closure. |
+| Objective | Owner consolidates Data, Address, Control, String and final review in S6. Complete code before one RunOS Large pass. |
+| Non-goals | No decimal, NEC, 8080, x87, SX, descriptors, new VP forms, decoder or timing changes. |
+| Reference Baseline | 80ecc1618 and [S5](../history/M1-T20-vga-execution.md#s5-computation-review). |
+| Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
+| Files And ABI Surface | Base CPU, Soft, applicable WHP sites, tests, boundaries, manifests and affected releases. Stable Machine ABI. |
+| Applicable Rules | RunOS guide, queue, roadmap, source policy, Execution, Contributing, Document, Architecture, Coding and performance plan. |
+| Verification | Owner narrows delivery to RunOS only. Direct value tests and Soft consumer checks, full RunOS build, publication, units and integration, preview hash, eight pins and remote. No other App release or acceptance claim. |
+| Expected Markers | Independent vectors, retained instruction and timing tests, single formula owner. |
+| Asset Needs | Coordinator clears temporary scripts under build/t20s6 after exit. Keep receipts and build caches. Overlay only. |
+| Reporting Requirements | Report coverage, performance, limitations and commits. |
+| Stop Conditions | Semantic drift, unapproved domain, frozen changes, missing checks or foreign integration. |
+| Exit Criteria | All four groups together with RunOS evidence. |
+| Original Owner Request | Complete four approved groups and close T20. |
+| Similar-Issue Sweep | Immediate, operand and register sizes, partial writes, flag preservation and faults. |
+
+P1 admission, P2 updated scope, Shared migration and tests, receiver deliveries, evidence.
+
+Owner consolidated the remaining implementation and closure in S6.
+No S7 through S10 allocated. [Design](../design/CPU-SEMANTICS.md#s6-delivered-groups).
+
+### Scope and evidence
+
+The superseded Data-only build a8150b62 spent 1200.322 s building.
+Its input check rejected the changed admission baseline. No publication
+or test from that run. Its profiles predate the combined code. Retrain
+before the next profiled PC release. The first scoped compile detected
+a remaining page macro in the 486SX dirty update. Corrected before
+publication. Keep both failures separately.
+
+Owner-directed Windows RunOS Large only. Used BuildProducts with
+PRODUCT=runos and the repository matrix, publication and qualification
+modules in build/t20s6/runos. No global acceptance or unrelated release.
+app-result.json and app.log show 71.004 s through final input and
+binary verification including 25.887 s build, published at 37.793 s.
+28 passed including all 21 RunOS integrations. SP2 25.556 s is a test
+duration, not boot time. Separate direct.xml from the same graph
+records 5 Base, 24 Soft and 1 WHP passes in 11.32 s of CTest time.
+No other App integration or Linux build. No claim of exhaustive model
+equivalence, final x86 host verification or CPU speedup. Preview SHA256
+5fea1d42442f99d80f82619ac87e1007e786c9ea64d73d991004a27d46c24ee1.
+
+### Seven gates
+
+No redundant guards or backend branches. Base owns calculations and
+retains one-way dependencies. Removed local formulas and duplicated
+string loops. Explicit width and effect ordering. S4 lexical method
+on 91 production regions: 934 to 866 decisions, peak 297 to 291 in
+the 486 timing function. Cost evidence above. Matching tests include
+byte pairs, negative offsets, predicates, direction and wrap, plus
+real model timing, paging, V30, strings and WHP Store. CPU/PIC and
+DAG checks, eight tree pins, preview digest and owner remotes verified.
+Cleaner removed 60 files (321531904 bytes). Keep compact receipts and
+logs with RunOS through evidence retirement. T20 closed.
+
+- 1db27ff65 runos M1 T20 S6 P1: Admit complete Data migration and bound the four approved groups
+- 280cc85a3 runos M1 T20 S6 P2: Combine all four groups before one owner-scoped RunOS delivery
+- 9d65aa5d8 Shared M1 T20 S6 P3: Share Data Address Control and String calculations without transferring effects
+- 94d0a3126 NXVM M1 T20 S6 P4: Allow only the shared condition header for the Soft timing consumer
+- 322f91328 runos M1 T20 S6 P5: Publish the scoped x64 preview with shared CPU computations
