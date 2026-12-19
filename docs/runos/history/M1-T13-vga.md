@@ -276,3 +276,124 @@ read path excluded and hand operation-level tracing to T15.
   independent benefit and remaining guest lifecycle checks.
 
 P2 8c8d14429, P3 144687b3e and P4 c6301f86e pushed and checked against master.
+
+## S6 acceptance
+
+### Release observations and regression
+
+S5 preview on a private desktop, GUI and installed Overlay with
+identical menu handling. From launch in ms, measured outside RunOS.
+The first capture is the first window after CAF. Poll every 200 ms
+plus capture cost. The client span includes pause, quit and readback.
+
+| Order | First | 800x600 | Login | First to login | Client | CPU us |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GUI | 2719 | 25438 | 26907 | 24188 | 27016 | 25390625 |
+| Installed | 2094 | 15219 | 16532 | 14438 | 16641 | 11687500 |
+| Installed | 1906 | 14672 | 15734 | 13828 | 15859 | 11359375 |
+| GUI | 1953 | 24531 | 25828 | 23875 | 25938 | 25812500 |
+
+Paired medians 24.032 and 14.133 s. The extra 9.899 s misses 5 s.
+Both GUI passes drew the logo, moved the band at rows 416 to 425 and
+advanced progress down to row 444. In a separate lifecycle session
+the guest authenticated, drew Getting Started, accepted Alt+F4 and
+Ctrl+Esc, opened Shut Down, saved settings and restarted to NTLDR in
+the same process. GUI boot returned to the exact login. Options and
+Shut Down reached the complete safe power-off message. The window
+changed from 800x600 to 640x480 at sample 23, complete paint at 30.
+Delta 4.133 s with about 0.52 s resolution, missing 3 s. Host paused
+and exited normally. DOS 6.22 Overlay started WINNT and displayed
+the source path prompt before any confirmation. No guest media edits.
+
+Replayed SDK and production store helper against four independent
+drawing forms. 160 pairs matched in access sequence, planes, latches,
+640x480 pixel indices, seven observed registers and VGA PTEs. Include
+the S3 withheld seed, page edge, count and mask cases. The additional
+indexed form copies (29i + seed + 13) modulo 256 from RAM. In paged
+mode 1744 operations needed 616 MMIO exits. The indexed span including
+port work fell from 54.458 to 29.735 ms. But ordinary paged stores and
+read-modify-write rose from 147.189 to 177.318 ms. They requested VP
+state even when the available bytes contradicted a continuation.
+
+P2 a07abf0a1 expanded scope. A four-byte or longer exit window can
+disprove the next two increments. It cannot grant a transfer. Short
+windows take the original proof. No decode based on OS or address.
+The remaining checks still re-read mapped instructions. Focused replay
+of 60 paged pairs retained exact results. Times include diagnostic work.
+
+| Form | Operations | Extra proof attempts | MMIO returns | SDK ms | Revised ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scalar loop | 1744 | 0 | 1744 | 60.031 | 63.200 |
+| Read-modify-write | 3008 | 0 | 3008 | 95.222 | 93.032 |
+| Indexed | 1744 | 136 | 616 | 60.350 | 30.758 |
+
+Miss cost combined 155.253 versus 156.232 ms. No speedup claimed.
+The indexed gain is 1.96x in this fixture, below 5x and not an
+identical S1 whole-system trace. No guest speed inferred from QPC.
+
+### Final pin
+
+S6 P3 through P5. Build run-89ad13eb-f2df-4cea-a6c9-03842080f4e0
+87.839 s including 72.689 s build. Reused all 12 configurations.
+Publish run-4ea9c059-4e32-4f46-8b9b-e0f5361f01d2 in 10.637 s.
+Test run-2a7f8902-9916-497b-9330-78772604deb7 in 343.537 s. Same S5
+scope from c6301f86e. 1208 executions, 18 equivalent, 135 batches
+and all 20 RunOS integrations passed. All 16 installed hashes verified.
+The other four formal receivers remain unchanged. Eight frozen tree
+hashes match ac7526e3. Preview SHA-256
+a5a42728181f6f9f71a9739e0ce2d1214d9c12ec175a9b5c6920f11cd58c5f98.
+
+| Order | First | 800x600 | Login | First to login | Client | CPU us |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GUI | 2781 | 22578 | 24063 | 21282 | 24156 | 22546875 |
+| Installed | 1797 | 14078 | 15563 | 13766 | 15672 | 10890625 |
+| Installed | 1765 | 14312 | 15594 | 13829 | 15687 | 10859375 |
+| GUI | 1828 | 20828 | 22109 | 20281 | 22234 | 21281250 |
+
+Both animations moved. First capture to login 20.782 versus
+13.798 s. Launch to login 23.086 versus 15.579 s. The paired overhead
+6.984 s remains above the 5 s challenge. Only two pairs, no sustained
+throughput or scheduler claim.
+
+Separate final-pin authentication, desktop, Start, shutdown and
+pause/exit passed. First 640x480 sample 8 to final 15 took 4.100 s.
+A transient green frame appears at handoff on both versions. The
+complete BGRA frame matched S5 byte for byte. T16 should attribute
+the transition at the device, capture and paint boundaries. Setup
+and in-process OS restart evidence above belongs to S5. The final
+pin also passed the registered native reset and DOS graphics gates.
+Outer snapshots cannot establish exact VP residency, mapping costs
+or clock debt. Use the isolated S1 to S5 traces for their own scopes
+only. No paired SDK release throughput claim.
+
+### Seven gates and ownership
+
+1. Reject only unsupported architectural states before device effects.
+   No retries after commit or extra verification in ordinary reads.
+2. Machine retains arbitration and timing. WHP owns pending proof, the
+   video component owns latches. No App or Board selects a backend.
+3. One continuation record per VP. No shared mutable grants, copied
+   VGA model, duplicated production dispatcher or public extension.
+4. Bound the control path to one write and 15 successors. Separate
+   instruction checks, paging, stale evidence and register commit.
+5. Rechecked CF preservation, DEC parity, direction, low-byte widths,
+   distinct operands, PSE boundaries, pending events and re-entry.
+6. Keep the delivery and performance tables separate. Short reads,
+   unbounded batching and averaged-out deadlines are not accepted.
+7. Executor fixture in the matching test tree exercises live writes
+   and invalidation. Independent and aggregate contracts use actual
+   receipts. Do not repeat Windows delivery for documentation.
+
+Board refresh, deadline debt and wait precision transfer to T14.
+Short forms and the unresolved c7 checksum transfer to T15. Paint and
+scroll workload remain T16. Preserve separate CPU, UI and release
+measurements. The original Machine error was not reproduced. Collect
+first-failure context as specified in S1 if it recurs.
+
+Coordinator removed temporary executables, firmware copies, INIs
+and raw frames after exit. Retain small local PNGs, logs, probes
+and receipts under build/t13s1 through t13s6 for T14 through T16
+comparisons. Revisit at the M1 review. Original media, caches and
+side-session archives unchanged.
+
+P3 d818dfe99, P4 017106cfb, P5 e89a6e984 pushed and verified against master.

@@ -1,29 +1,8 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M1 T13 S6 after S5 acceptance. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Verify the bounded WHP release across VGA, linear boot and guest lifecycle. Complete the T13 review if all gates pass. |
-| Non-goals | No guest or ROM edits, product-specific Core decisions, frozen changes or timing shortcuts. |
-| Reference Baseline | T13 S5 P5 8fb66eb8c, delivered preview c6301f86e. |
-| Candidate Proposal | [VGA access](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot) |
-| Files And ABI Surface | RunOS, Shared x86-core-whp and tests. No ABI change. Include x86-nxvm and selected NXVM, MyOB300, MyPC110, My5160, My5170 and MyDeskPro386 receivers. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for mixed scope. |
-| Verification | Pair the two Overlay profiles. Check animation, login, authenticated desktop, power-off, reset, independent workloads, delivery and regression evidence. |
-| Expected Markers | R11 review, seven gates, release pin and T14 timing handoff. |
-| Asset Needs | Use build/t13s6 until stage delivery. Preserve original media and receipts. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Admit, deliver by ownership, record verification and hand off remaining T checks. |
-| Original Owner Request | Use existing evidence and complete VGA performance including continuous MMIO. |
-| Similar-Issue Sweep | Compare graphical, non-graphical and independent planar work. Inspect event boundaries. S6 observed 56.182 to 73.049 ms for a paged scalar loop and 91.007 to 104.269 ms for read-modify-write. Exclude unsupported successors before register and translation work. Compare against actual indexed copies, truncated windows, ordinary misses and changed code. Keep full proof before effects. |
-
 ## Status
 
-M1 T13 active. [S5 observations](../history/M1-T13-vga.md#s5-acceptance) delivered. S6 next.
+M1 [T13 closed](../history/M1-T13-vga.md#s6-acceptance). T14 next under continuous owner authorization.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
