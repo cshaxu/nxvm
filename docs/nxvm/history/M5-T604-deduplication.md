@@ -459,3 +459,15 @@ c3d7030f4 MyRaidenII M5 T604 S6 P2: Consume the shared console fixture
 262cb652e MyRaidenII M5 T604 S8 P4: Publish both variants after shared qualification
 a4aae57b9 runos M5 T604 S8 P5: Publish preview after shared qualification
 ```
+
+## S9 orchestration
+
+Owner reopened T604 after S8. Supersede 04415055f without rewriting
+history. T605 has no technical delivery and remains pending. Bind the
+eight packages and nine Apps in the ledger to S8 ec8cd436. Review
+SoftPC ee9f5c6f for single command qualification, CTest selection and
+batch cleanup. Minimize shared discovery, tool launches, input scans,
+resource stalls and retry cost across both ABIs. Keep publication,
+frozen packages, App tests, timeouts and guest workload intact.
+One Windows Large after implementation. Use historical receipts only
+for comparisons. Separate wall time from aggregate process and case time.

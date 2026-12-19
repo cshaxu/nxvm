@@ -134,11 +134,11 @@ Completed [component quality](../history/M5-T600-component-quality.md) through S
 
 Completed [T603](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) for [Owner-local build and test registration](../proposals/m5-owner-local-registration.md).
 
-Completed [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-closure) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
+Delivered [T604 through S8](../history/M5-T604-deduplication.md#s8-audit-and-closure) for [build and test deduplication](../proposals/m5-build-test-deduplication.md).
 
-T605 S1 active for Shared orchestration only. Next T owns individual test workloads.
+T604 S9 reopened for Shared orchestration. Admission 04415055f withdrawn. T605 reserved for App workloads, pending.
 
-1. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
+1. [App unit and integration workloads](../proposals/m5-app-acceptance-performance.md)
 2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
 Plan stages from evidence at admission. Track context, owner, evidence
