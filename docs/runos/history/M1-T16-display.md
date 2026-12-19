@@ -126,3 +126,67 @@ on unknown change, alias removal, A20, management, watch and parity,
 CPU and DMA writes, generation, register transitions and reset.
 No such path shipped. Keep PCI linear RAM separate. Same S2 binary
 and tests. Documentation gates only, no new runtime files.
+
+## S4 acceptance
+
+P1 2942ec9dd. R11 closes the [joint matrix](M1-T13-vga.md).
+S2 shipped the only T16 production change. No pin or EXE drift.
+All runs below used private desktops, direct file references with
+Overlay and the same official c9d6760afca7 preview except the named
+trace. One client redraw at first matching linear extent, no forced
+login. Time in seconds from process launch. Scan every 200 ms.
+Idle is process CPU as a percentage of one logical CPU over 10 s.
+
+| Trial | Text | Logo | Linear | Login | Text to login | Idle |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Installed skip | 2.078 | — | 14.828 | 16.734 | 14.656 | 10.78% |
+| Original GUI | 2.079 | 7.500 | 38.875 | 41.016 | 38.937 | 6.72% |
+| Load check skip | 1.844 | — | 14.140 | 15.219 | 13.375 | 11.23% |
+| Load check GUI | 1.828 | 6.781 | 22.750 | 23.797 | 21.969 | 8.44% |
+
+First GUI 17 distinct logo samples, only 40 filled blue columns at
+23.750 s. Adjacent signed-in trial under sampled 97.3 and 90.5%
+total host activity reached linear at 36.891 and exact login at
+38.907. Did not measure host load in the initial pair. Retain it.
+One focused same-build check including host counters averaged
+17.50 and 15.44% across 24 logical CPUs. No sustained 41 s slowdown,
+but no causal attribution or improvement claim. Including both
+pairs, median GUI from text 30.453, paired extra 16.438 (24.281 and
+8.594). Both miss 30 and 5, idle misses 2%. Load-check GUI alone
+21.969 versus T14 21.765 and 21.125. Follow up under controlled
+load in Windows performance. Do not blend with the diagnostic S2 run.
+
+- GUI logon, desktop, Restart through Windows, NTLDR, animation,
+  second logon, desktop and shutdown in one process. Safe image
+  ec4e9d3a8f27d7ca498b9a0f81d603f17f57d605df3b32d1ee8914e2d68b9a88
+  matched T14. First 640 client sample to final 3.585 s at 500 ms
+  resolution, above 3 s. Setup Overlay reached MS-DOS 6.22 with
+  SMARTDrive and the original I386 source prompt. No reinstall.
+- Separate installed trace at pixel 0,0. Planar index 2 resolved
+  to RGB 008200 then 386da6 1204 ms later. Converted pixels and
+  GDI destination agreed including COLORREF ordering. Green is
+  already in VGA output. Archived shutdown 3C9 counts increased
+  through seconds 62–65. Different runs cannot identify individual
+  guest writes. Do not conceal intermediate frames.
+- R1–6 and R9–10 retain isolated VP and device measurements and
+  fault coverage in T13–15. T13 store helper 60.350 to 30.758 ms
+  missed 5x. T14 disconnected refresh and wait changes retain
+  historical behavior. T15 kept SDK fallbacks. R7 skip excludes
+  active changes and direct linear use. No R8 grant. No interaction
+  or stale indexed frame observed. Reuse original isolated trials
+  and S2 counts, no fresh feature-off builds by owner direction.
+- S2 release checks include DOS graphics, CF9, controls, SP2 pause
+  and exit, Soft link and native sessions. No changed historical
+  consumer since T14 shared acceptance. Interrupts must retain
+  bounded wake, reset and independent PIC coverage. Windows
+  performance owns BAR read traffic, scroll, idle and GUI follow-up.
+
+Seven gates reviewed. No speculative checks on borrowed inputs.
+RunOS consumes Board and exchange contracts in one direction.
+One converter, no duplicate renderer. Isolated slot and generation
+predicates keep reset and invalidation explicit. Unit assertions
+pair with scanout and native integration covers actual presentation.
+Separate event costs above from release elapsed time. No shared
+ABI, timing, frozen file or product matrix change. Removed 134 raw
+or executable files after exit. RunOS retains small probe sources,
+PNG checkpoints and logs under build/t16s4 for M1 audit.

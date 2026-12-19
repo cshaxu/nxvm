@@ -118,11 +118,11 @@ admits each T separately.
 
 ### Per-task evidence
 
-1. **[T13 bounded MMIO and graphical boot](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot).** Run the [VGA trials](#vga-access-trials).
+1. **[T13 bounded MMIO and graphical boot](../history/M1-T16-display-proposal.md#t13-bounded-mmio-and-graphical-boot).** Run the [VGA trials](#vga-access-trials).
    Target at least 80% fewer memory exits and 3× matched interval
    throughput as intermediate milestones. Retain the 5×/10× correct
    operand challenges. Verify event ordering and restart independently.
-2. **[T14 board timing and host wake latency](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency).** Use [A/B/C definitions](../etc/m1-vga-access.md#method-and-scope) on accepted MMIO, keep SDK controls
+2. **[T14 board timing and host wake latency](../history/M1-T16-display-proposal.md#t14-board-timing-and-host-wake-latency).** Use [A/B/C definitions](../etc/m1-vga-access.md#method-and-scope) on accepted MMIO, keep SDK controls
    and measure D only for residual backlog. Require zero synthetic
    refresh grants on the selected profile. Challenge fewer than 1000
    advances/s at idle, below 5% CPU as an intermediate milestone and
@@ -130,11 +130,11 @@ admits each T separately.
    separately. Require no sustained debt growth or unexplained active
    regression. Report wake requests, actual blocking, overshoot, IRQ
    latency and control tails under load and during idle.
-3. **[T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io).** Count useful work, misses, exits, translations and
+3. **[T15 short accesses and device I/O](../history/M1-T16-display-proposal.md#t15-short-accesses-and-device-io).** Count useful work, misses, exits, translations and
    device time by access family. Include short regressions, mixed I/O,
    strings and scrolling. Require exact partial completion and a matched
    benefit for each promoted path.
-4. **[T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads).** Separate guest drawing, conversion, publication and
+4. **[T16 display and interactive workloads](../history/M1-T16-display-proposal.md#t16-display-and-interactive-workloads).** Separate guest drawing, conversion, publication and
    host paint. Pair clean, sparse, dense, movement and text workloads.
    Report CPU, frame and input tails, lost updates and mapping costs.
    Recheck the four changes together before interrupt hardware and
@@ -173,7 +173,7 @@ admits each T separately.
 
 ### VGA access trials
 
-Use the [VGA proposal](../proposals/m1-vga-access.md) and the shared
+Use the [VGA proposal](../history/M1-T16-display-proposal.md) and the shared
 protocol below. Pair stock logo and /NOGUIBOOT on the same installed
 profile. Keep boot menu delay fixed. Measure first captured frame to
 matched login and launch to login separately. Record logo appearance,

@@ -7,7 +7,7 @@
   Repeat and release pairs passed. On recurrence compare guest pixels,
   accepted frame and native client before and after ordinary repaint.
   [S6](../history/M1-T12-ide.md#s6-acceptance) verifies requested repaint only.
-  [T14 S5](../history/M1-T14-timing.md#s5-acceptance) reproduced a stale upper right corner. Capture all three layers in T16.
+  [T14 S5](../history/M1-T14-timing.md#s5-acceptance) reproduced a stale upper right corner. [T16 S2](../history/M1-T16-display.md#s2-acceptance) captured all three without recurrence. Retain on recurrence.
   No attribution to the frozen Window without those observations.
 - **PIO and idle.** Use measured firmware and guest traces to decide whether
   to revisit service precision, scalar exit costs or PCI IDE DMA. Preserve

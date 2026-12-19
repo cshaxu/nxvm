@@ -54,16 +54,16 @@ at each exit, including legacy timer cost, idle CPU and device scheduling.
 The first four labels indicate planned order. The [ABCD trials](../etc/m1-vga-access.md#abcd-priority-study)
 separate graphical progress from idle cost. Recheck the legacy profile at each exit.
 
-1. **[T13 bounded MMIO and graphical boot](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot).** Locate startup stalls and Machine errors. Prove
+1. **[T13 bounded MMIO and graphical boot](../history/M1-T16-display-proposal.md#t13-bounded-mmio-and-graphical-boot).** Locate startup stalls and Machine errors. Prove
    ordered, restartable WHP completion and translation reuse on real
    and held-out workloads. Verify animation, linear takeover, desktop
    and safe shutdown. Preserve DOS, Setup VGA and linear display.
-2. **[T14 board timing and host wake latency](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency).** Separate Port B from refresh transactions.
+2. **[T14 board timing and host wake latency](../history/M1-T16-display-proposal.md#t14-board-timing-and-host-wake-latency).** Separate Port B from refresh transactions.
    Reduce unobserved deadlines and time debt while bounding wake
    latency. Protect historical profiles and active performance.
-3. **[T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io).** Measure short accesses, strings, ports and device
+3. **[T15 short accesses and device I/O](../history/M1-T16-display-proposal.md#t15-short-accesses-and-device-io).** Measure short accesses, strings, ports and device
    costs against the accepted paths. Promote only proven subsets.
-4. **[T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads).** Attribute scrolling, conversion, presentation and
+4. **[T16 display and interactive workloads](../history/M1-T16-display-proposal.md#t16-display-and-interactive-workloads).** Attribute scrolling, conversion, presentation and
    idle costs. Verify dirty state, latches, remapping and complete frames.
    Repeat joint ablation before interrupt hardware changes.
 5. **Interrupts and timers.** Verify local APIC, I/O APIC, PIC handoff,

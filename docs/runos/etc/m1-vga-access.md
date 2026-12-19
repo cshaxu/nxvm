@@ -1,6 +1,6 @@
 # M1 VGA access pre-admission evidence
 
-[Candidate and experiment ownership](../proposals/m1-vga-access.md).
+[Candidate and experiment ownership](../history/M1-T16-display-proposal.md).
 Read-only analysis against NXVM 91f1faa84. These are historical diagnostics
 from distinct runs and a local image inspection. They establish hypotheses
 for S1 and S2. No current-build speedup, guest completion or IRQ diagnosis
@@ -8,7 +8,7 @@ is claimed. Keep private binaries, disk images and captures outside Git.
 
 ## Three independent observations
 
-1. The [0.1.0017 pause series](../proposals/m1-vga-access.md#starting-evidence)
+1. The [0.1.0017 pause series](../history/M1-T16-display-proposal.md#starting-evidence)
    sampled a post-store location 31 times in 41 pauses. The time at manual
    exit is a censored observation. Check the current loaded module and
    switch selection in each new run.
@@ -932,7 +932,7 @@ depend on these bundles or ship their contents.
 
 ## ABCD priority study
 
-The [candidate sequence](../proposals/m1-vga-access.md#candidate-sequence)
+The [candidate sequence](../history/M1-T16-display-proposal.md#candidate-sequence)
 uses the following diagnostic evidence. Keep the older labels above as
 historical experiment identifiers. The new schedule supersedes earlier
 planning notes. No candidate is admitted by this record.

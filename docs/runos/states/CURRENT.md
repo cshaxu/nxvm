@@ -1,29 +1,8 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M1 T16 S4 after S3 acceptance. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Audit combined display paths, measured effects and outstanding constraints before interrupt work. |
-| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
-| Reference Baseline | T14 S5 c3fac1388 and pinned short-access archives. |
-| Candidate Proposal | [Display and interaction](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) |
-| Files And ABI Surface | S2 shipping preview, private Overlay checkpoints, history and queue. No ABI changes. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Reconcile prior isolated changes and current exact Windows and DOS observations, setup VGA, power and release evidence. |
-| Expected Markers | R11 checkpoints at valid boundaries, seven quality gates and handoff. |
-| Asset Needs | Local Overlay profiles. Remove own t16s4 binaries after exit. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
-| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
-| Similar-Issue Sweep | Check frame invalidation, native repaint, display handoff, mapping, input and publication across consumers. |
-
 ## Status
 
-M1 T16 active. [S3 acceptance](../history/M1-T16-display.md#s3-acceptance) delivered. S4 next.
+M1 [T16 closed](../history/M1-T16-display.md#s4-acceptance). Interrupts and timers next under continuous owner authorization.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -33,7 +12,7 @@ preview or ABI. Four documentation gates and RunOS checks.
 M1 Td S4 closed after P1 2df270fc2. Audited the seven side-session
 drafts against T12 S8, the [queue](QUEUE.md#m1-candidates-after-t12)
 and shared governance. Restored the missing T12 task row. The four
-[performance candidates](../proposals/m1-vga-access.md#candidate-sequence)
+[performance candidates](../history/M1-T16-display-proposal.md#candidate-sequence)
 precede the original five. Labels are provisional. Manual admission applied at that time. No implementation, ABI, guest media or preview change.
 
 Checked all 22 [diagnostic rows](../etc/m1-vga-access.md#abcd-priority-study),

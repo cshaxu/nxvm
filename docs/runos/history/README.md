@@ -51,3 +51,9 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T12](M1-T12-ide.md) — PCI IDE and extended addressing.
 
 [M1 T13](M1-T13-vga.md) — graphical startup and bounded MMIO.
+
+[M1 T14](M1-T14-timing.md) — board timing and idle waits.
+
+[M1 T15](M1-T15-device-access.md) — short device transactions.
+
+[M1 T16](M1-T16-display.md) — display and interaction.

@@ -4,7 +4,7 @@
 
 S1 P1 39ec34624 after [T12](M1-T12-ide.md#s8-acceptance) and Td S5
 77a5bc1fe. Owner authorized sequential M1 execution after T601. Use the
-[VGA proposal](../proposals/m1-vga-access.md#candidate-sequence) and
+[VGA proposal](../history/M1-T16-display-proposal.md#candidate-sequence) and
 [unchanged trial boundaries](../design/PERFORMANCE.md#vga-access-trials).
 Windows x64, WHP, Standard PC SP2 OEM, one fixed disk in Overlay.
 Preserve default SDK execution and the public Machine contract. No
