@@ -47,7 +47,8 @@ lib_status runos_pc_create(x86_core_machine **out, x86_nxvm_board_state **board,
         .dma = {
             .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
             .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
-            .cascade_channel = RUNOS_DMA_CASCADE
+            .cascade_channel = RUNOS_DMA_CASCADE,
+            .refresh_disconnected = LIB_TRUE
         },
         .rtc_cmos_present = LIB_TRUE,
         .rtc_cmos = {
