@@ -24,6 +24,7 @@ static lib_status release_host(void *context)
 static lib_status interactive(runos_engine *engine, emulator_machine_driver driver)
 {
     const emulator_product_definition product = {
+        .build_timestamp = __DATE__ " " __TIME__,
         .banner = "RunOS 0.1.0017 | WHP x64 | Ctrl+Alt+P pauses",
         .machine = {.machine = engine, .driver = driver, .bind = bind_host, .destroy = release_host},
         .context = engine,
