@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M1 T16 S1 after T15 S4. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Attribute scrolling and idle costs, isolate client repaint from guest and published content. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T14 S5 c3fac1388 and pinned short-access archives. |
+| Candidate Proposal | [Display and interaction](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) |
+| Files And ABI Surface | Private RunOS profiling under build and documentation only. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Inspect VGA and linear paths. Correlate real guest scroll, CPU, capture, publication and paint. Reuse T14 timing samples. |
+| Expected Markers | R7 workload attribution and gating evidence for retained frame trials. |
+| Asset Needs | Local Overlay profiles. Remove own t16s1 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
+| Similar-Issue Sweep | Check frame invalidation, native repaint, display handoff, mapping, input and publication across consumers. |
+
 ## Status
 
 M1 [T15 closed](../history/M1-T15-device-access.md#s4-acceptance). T16 next under continuous owner authorization.
