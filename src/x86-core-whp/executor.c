@@ -46,6 +46,7 @@ struct x86_core_executor {
     lib_u8 input_width;
     lib_status timer_status;
     lib_bool window_requested;
+    lib_bool local_apic;
     lib_bool nmi;
     void *owner;
     x86_core_port_bus ports;
@@ -522,6 +523,7 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
 
     status = whp_management_setup(&executor->management, executor->partition, plan->smi);
     if (status != LIB_STATUS_OK) return status;
+    executor->local_apic = plan->local_apic;
     if (plan->local_apic) {
         const WHV_X64_LOCAL_APIC_EMULATION_MODE mode = WHvX64LocalApicEmulationModeXApic;
         if (FAILED(WHvSetPartitionProperty(executor->partition,
@@ -672,6 +674,13 @@ static lib_status whp_interrupt(x86_core_executor *executor)
     if (values[1].PendingInterruption.InterruptionPending) return LIB_STATUS_OK;
     if (executor->nmi && !values[2].InterruptState.NmiMasked) {
         executor->nmi = LIB_FALSE;
+        if (executor->local_apic) {
+            /* Native HLT needs a controller request. NMI has no programmable vector. */
+            const WHV_INTERRUPT_CONTROL nmi = {.Type = WHvX64InterruptTypeNmi};
+            executor->store.remaining = 0u;
+            return FAILED(WHvRequestInterrupt(executor->partition, &nmi, sizeof(nmi))) ?
+                LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+        }
         return whp_inject(executor, 2u, LIB_TRUE);
     }
     if (!irq) return LIB_STATUS_OK;
