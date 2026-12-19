@@ -165,3 +165,37 @@ S4 must match first exposed position and exception frames. Coordinator
 removed both binaries. Retain CSV and local harness through T13 comparison.
 No release input changes. Manual preview at the S1 digest. Windows and
 RunOS document gates for the evidence-only change.
+
+## S4 acceptance
+
+R4 diagnostic boundary after 3fead71fc. Current WHP and video archive.
+39 direct pairs and 35 synchronized worker pairs based on the verified
+prior fault and signal cases. Added prefix comparisons of nine registers,
+planes and latches before injection. Compare final registers, frame on
+guest stack, planes and page accessed/dirty bits. Both IRQ and NMI
+stop at 19 on both paths. Cuts 1, 7, 11, 16, 19, 31, 49, including
+mask and source changes, code edits and trap flag. Retain page protection,
+missing source, DR7 and crossing cases. No real-time claim from a
+worker that rendezvoused at a known count.
+
+The old probe returned failure before writing back a successful prefix.
+Injected rejection before each of 51 individual writes in a diagnostic
+variant. Commit the prefix to the rejected instruction, stop, compare
+with SDK at that instruction, then explicitly resume on a new entry.
+51 pairs matched RIP 104h, EDI C0FF5h plus committed count, prefix state,
+final state and exactly 51 completed transfers. Only known zero-effect
+rejection permits this experimental restart. Real device errors and
+failed register commit are terminal, never replay an ambiguous effect.
+
+Machine service_slice checks reset, refresh, HOLD and STOP GRANT.
+service_once submits NMI and supplies the next deadline budget. Executor
+refreshes mappings and interrupts before VP entry. Completion precedes
+time publication. A continuation hidden inside the callback cannot
+assume there is time left or that cancellation of a VP call stops host
+code. S5 must preserve per-operand ownership and check real due time,
+stop, interrupt, mapping and bus changes before advancing. Keep SDK
+where proof is absent. Real completion and stop tests remain mandatory
+for promotion. T14 owns timing policy. No time coalescing authorized
+by this result. No changes to production inputs, manual preview at S1
+digest. Removed three EXEs. Keep source and CSV in build/t13s4 through
+T13 under RunOS ownership. Documentation gates cover evidence only.
