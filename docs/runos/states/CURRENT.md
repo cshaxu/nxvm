@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue M1 T16 S2 after S1 acceptance. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Trace R7 sparse, dense and unchanged output through native resize and frame delivery. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T14 S5 c3fac1388 and pinned short-access archives. |
+| Candidate Proposal | [Display and interaction](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) |
+| Files And ABI Surface | RunOS display, frame tests and private desktop diagnostic evidence. No ABI change planned. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Review retained scanout costs and exercise Windows Overlay client repaint against actual pixel delivery. |
+| Expected Markers | Distinguish guest pixels, published content and presented window. Require exact checkpoints. |
+| Asset Needs | Local Overlay profiles. Remove own t16s2 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
+| Similar-Issue Sweep | Check frame invalidation, native repaint, display handoff, mapping, input and publication across consumers. |
+
 ## Status
 
 M1 T16 active. [S1 acceptance](../history/M1-T16-display.md#s1-acceptance) delivered. S2 next.
