@@ -1,7 +1,5 @@
 'use strict';
 
-const path = require('node:path');
-const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
 const packages = ['lib', 'emulator', 'x86-debug', 'x86-ibmpc',
     'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm'];
@@ -98,34 +96,15 @@ function lane(target, name) {
     return '';
 }
 
-// Package-local native units use disposable per-case working directories.
-// Never normalize PE content, graph-specific arguments or lifecycle tests.
-function nativeKey({ name, command, properties }, target, id, group, digests) {
-    if (group !== 'unit' || !packages.includes(target) || !name.startsWith(target + '.') ||
-        /\.(integration|links|storage)\//.test(name)) return;
-    const [exe, arg] = command;
-    const file = path.basename(exe);
-    if (!file.startsWith(target + '-test-') && !file.startsWith(target + '-suite-')) return;
-    if (command.length !== 1 && !(command.length === 2 && arg === name)) return;
-    if (properties.some(p => !['WORKING_DIRECTORY', 'LABELS', 'TIMEOUT'].includes(p.name))) return;
-    const dir = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
-    const work = dir && path.relative(path.dirname(exe), dir).replaceAll('\\', '/');
-    if (!work?.startsWith('test/' + target + '-test-') || work.split('/').length !== 2) return;
-    if (!digests.has(exe)) digests.set(exe, hash(exe));
-    return JSON.stringify([target, name, id.split('-')[0], file, digests.get(exe), arg, work,
-        properties.filter(p => p.name !== 'WORKING_DIRECTORY')]);
-}
-
 function partition(chosen, registrations) {
     const requests = new Map();
     const proofs = new Map();
-    const digests = new Map();
     for (const { id, group, name } of chosen) {
         const test = registrations.get(id).get(name);
         const { properties } = test;
         const labels = properties.find(p => p.name === 'LABELS').value;
         const target = owner(id, name, labels);
-        const key = equivalence(test, target) ?? nativeKey(test, target, id, group, digests);
+        const key = equivalence(test, target);
         if (key && proofs.has(key)) {
             proofs.get(key).covers.push({ id, name, group });
             continue;

@@ -34,8 +34,7 @@ function graphs(dir, rows, component, layers) {
         else if (id.endsWith('-default')) result.set(id, { tree, required: ['unit', 'integration', 'checks'] });
         else if (id.endsWith('-runos')) result.set(id, { tree, required: ['unit', 'integration', 'checks'],
             applies: name => name.startsWith('runos.') || name.includes('.links/runos') });
-        else if (id.startsWith('x64-')) result.set(id, { tree, required: ['integration'],
-            applies: name => name.startsWith('integration.') || name.endsWith('.integration/setup') });
+        else result.set(id, { tree, required: id.startsWith('x64-') ? ['unit', 'integration'] : ['unit'] });
     }
     const softCheck = path.join(dir, 'soft-check.txt');
     if (fs.existsSync(softCheck)) result.set('x64-runos', {
@@ -61,12 +60,6 @@ function graphs(dir, rows, component, layers) {
                     owns(layer, id.slice(0, 3), name, labels));
             };
         }
-    }
-    if (!fs.existsSync(path.join(dir, 'packages.txt')) && layers.length) return result;
-    if (result.size === 1 && result.has('x64-runos')) return result;
-    for (const line of fs.readFileSync(path.join(dir, 'packages.txt'), 'utf8').trim().split(/\r?\n/)) {
-        const [id, tree] = line.split('|');
-        result.set(id, { tree, required: [], standalone: true });
     }
     return result;
 }
@@ -136,18 +129,16 @@ function receivers(id, app, component, layers, rows) {
     if (profiles[profile]) return [profiles[profile]];
     const available = packages.filter(p => arch === 'x64' || p !== 'x86-core-whp');
     if (profile === 'common') return [...available, 'repository'];
-    if (!layers.length) return [...available, 'repository', ...[...apps].filter(a => a !== 'runos')];
+    if (!layers.length) return [...available, 'repository', ...[...apps].filter(a => !Object.values(profiles).includes(a))];
     const variants = rows.filter(row => row.id === id);
     const selected = layers.filter(layer => available.includes(layer) ||
-        variants.some(v => v.app === layer) ||
-        (['my5160', 'my5170', 'mydeskpro386'].includes(layer) && variants.some(v => v.app === 'nxvm')));
+        variants.some(v => v.app === layer));
     if (arch === 'x64' && layers.includes('x86-core-whp'))
         selected.push('x86-nxvm', 'x86-core-soft');
     return [...new Set(selected)];
 }
 
 function ownerTrees(id, graph, targets, layers = []) {
-    if (graph.standalone) return [[id, { ...graph, root: graph.tree, id, receiver: id.slice(4) }]];
     const entries = fs.readFileSync(path.join(graph.tree, 'registrations.txt'), 'utf8')
         .trim().split(/\r?\n/).map(line => line.split('|'));
     const result = [];
@@ -218,7 +209,6 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
             continue;
         }
         for (const width of layer === 'x86-core-whp' ? ['x64'] : ['x64', 'x86']) {
-            if (!plans.has(width + '-' + layer)) throw Error('Missing standalone ' + width + '-' + layer);
             if (!plans.has(width + (common ? '-common.' : '-default.') + layer))
                 throw Error('Missing embedded ' + width + '-' + layer);
         }

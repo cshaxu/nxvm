@@ -15,6 +15,13 @@ endfunction()
 execute_process(COMMAND git -c core.quotePath=false ls-files --cached --others --exclude-standard
     WORKING_DIRECTORY "${REPOSITORY_ROOT}" OUTPUT_VARIABLE paths COMMAND_ERROR_IS_FATAL ANY)
 string(REPLACE "\n" ";" paths "${paths}")
+# Include the working tree delta before the owner stages it for review.
+execute_process(COMMAND git -c core.quotePath=false ls-files --deleted
+    WORKING_DIRECTORY "${REPOSITORY_ROOT}" OUTPUT_VARIABLE removed COMMAND_ERROR_IS_FATAL ANY)
+string(REPLACE "\n" ";" removed "${removed}")
+if(removed)
+    list(REMOVE_ITEM paths ${removed})
+endif()
 foreach(path IN LISTS paths)
     string(TOLOWER "${path}" name)
     if(name MATCHES "${script}")

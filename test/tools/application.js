@@ -40,7 +40,10 @@ assert.deepEqual(receivers(row.id, 'mypc110'), ['mypc110']);
 assert.deepEqual(receivers('x64-common', undefined, 'lib'), ['lib']);
 assert.deepEqual(receivers('x64-xt', undefined, undefined, [], []), ['my5160']);
 assert(!receivers('x86-default', undefined, undefined, [], []).includes('x86-core-whp'));
-assert.equal(new Set(receivers(row.id, undefined, undefined, [], [])).size, 17);
+const canonical = ['default', 'xt', 'at', 'model', 'runos'].flatMap(key =>
+    receivers('x64-' + key, undefined, undefined, [], []));
+assert.equal(canonical.length, 18);
+assert.equal(new Set(canonical).size, canonical.length);
 const native = receivers(row.id, undefined, undefined, whp, [{ ...row, app: 'nxvm', whp: true }]);
 assert(native.includes('x86-nxvm') && native.includes('x86-core-whp'));
 assert(!native.includes('myraidenii') && !native.includes('lib'));

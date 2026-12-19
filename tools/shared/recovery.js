@@ -95,6 +95,7 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
     const ledger = { publication, system, tasks: {} };
     const prior = source && JSON.parse(fs.readFileSync(path.join(source, 'progress.json')));
     if (prior && prior.publication !== publication) throw Error('Different release for continuation');
+    if (prior && prior.system !== system) throw Error('Continuation environment, tools or job count changed');
     const cache = new Map();
     const once = (file, load) => {
         if (!cache.has(file)) cache.set(file, load());

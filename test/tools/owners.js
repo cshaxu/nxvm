@@ -39,7 +39,7 @@ function checkEquivalence() {
 
 function checkNative() {
     const name = 'lib.types/example';
-    const ids = ['x64-default.lib', 'x64-lib', 'x86-lib'];
+    const ids = ['x64-default.lib', 'x86-default.lib'];
     const selected = ids.map(id => ({ id, group: 'unit', name }));
     const graphs = new Map(ids.map(id => {
         const dir = path.join(root, id);
@@ -51,16 +51,7 @@ function checkNative() {
         return [id, new Map([[name, { name, command: [exe], properties }]])];
     }));
     const plan = () => partition(selected, graphs);
-    assert.deepEqual(plan().map(row => row.covers), [[selected[1]], []]);
-    const other = graphs.get(ids[1]).get(name);
-    other.command.push('different');
-    assert.equal(plan().length, 3);
-    other.command.pop();
-    other.properties.push({ name: 'ENVIRONMENT', value: ['MODE=other'] });
-    assert.equal(plan().length, 3);
-    other.properties.pop();
-    fs.appendFileSync(other.command[0], 'changed');
-    assert.equal(plan().length, 3);
+    assert.deepEqual(plan().map(row => row.covers), [[], []]);
 }
 
 async function check() {
@@ -140,7 +131,7 @@ async function check() {
     const next = resume();
     assert(!next.needs(pass) && next.needs(fail));
     process.env.NXVM_FIXTURE_MODE = 'changed';
-    assert(resume().needs(pass));
+    assert.throws(resume, /Continuation environment/);
     delete process.env.NXVM_FIXTURE_MODE;
     inputs[0][1].command.push('changed');
     assert(resume().needs(pass));
