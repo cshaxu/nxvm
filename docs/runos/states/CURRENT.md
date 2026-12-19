@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M1 T15 S1 after T14 S5. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Resolve evidence for short loads and stores, especially the divergent c7 window. Keep unproven forms on the SDK. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T14 S5 c3fac1388 and pinned short-access archives. |
+| Candidate Proposal | [Short accesses](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io) |
+| Files And ABI Surface | RunOS evidence and private WHP replay diagnostics. No production change without a demonstrated safe subset. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Recover trace boundaries and compare matched operations, register and translation guards, exact operand state and common miss cost. |
+| Expected Markers | Disposition R5 short access candidates, retain genuine failures, establish R6 input and unchanged release proof. |
+| Asset Needs | Local Overlay profiles. Remove own t15s1 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
+| Similar-Issue Sweep | Cover scalar, indexed and string operands, paging, restart, misses, exit barriers and display effects. |
+
 ## Status
 
 M1 [T14 closed](../history/M1-T14-timing.md#s5-acceptance). T15 next under continuous owner authorization.
