@@ -92,3 +92,37 @@ workloads. First capture excluded. All 16 sampled 640x480 frames
 differed. Login verified after delayed redraw. No boot speed claim.
 Removed 44 binary and raw files after exit. RunOS retains compact
 probe sources, logs and PNGs in build/t16s2 through T16 audit.
+
+## S3 acceptance
+
+P1 6b2631b91. R8 negative, no new grant or mapping API.
+Rehashed vga-research.zip against the [study](../etc/m1-vga-access.md)
+(e91a5a2e prefix). Read access.txt, dirty.txt, mixed.csv, map.c and
+local.c. Write-only 2/6/a/e returned 80070057. Read-only trapped
+writes. Read/write lost read order even with dirty tracking. The
+38-byte interior fixture reduced 168 memory exits to 16 with following
+plane and no intervening read. With a read and mode 1, even matching
+readback left four destination bytes wrong (176 exits routed versus
+20 with the invalid strategy). Fewer exits do not establish correctness.
+
+Generic video.c loads all four latches before selecting the read
+plane. Chain-4 uses address bits 1:0 for plane and shifts the offset.
+Plane-major backing and sequencer masks prevent treating that as
+ordinary packed memory. Planar stores also depend on the selected
+latches. See [historical counterexamples](../../nxvm/etc/evidence/t596-s3.md).
+Neither can be granted even transiently under these permissions.
+
+Recomputed last-seven medians from map.csv and local.csv at 128,
+256 and 1024 MiB. Whole revision through halt took 908.1, 1848.4,
+5571.4 us. Isolated two-page joins took 25.1, 25.4, 26.4 us and
+splits 22.9, 22.3, 24.2 us excluding subsequent register setup and
+VP work. These boundaries differ. Stable revisions already return
+early in executor.c. Changed ones revoke store continuation and
+walk regions including the private management window. Retain that
+fallback. No demonstrated frequent legal remap consumer.
+
+Any new local path must cover rollback before reentry, full fallback
+on unknown change, alias removal, A20, management, watch and parity,
+CPU and DMA writes, generation, register transitions and reset.
+No such path shipped. Keep PCI linear RAM separate. Same S2 binary
+and tests. Documentation gates only, no new runtime files.
