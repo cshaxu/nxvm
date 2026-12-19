@@ -1,34 +1,17 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Governance M1 Td S5 after Td S4 and NXVM T601 S19 6ddc09b4d. |
-| Admission And Approval | Owner approved continuous M1 delivery after T601. |
-| Objective | Reconcile the prior manual stop with sequential admission. |
-| Non-goals | No T13 admission, runtime edits, media, releases or new trials. |
-| Reference Baseline | T12 combined acceptance and existing five M1 candidates. |
-| Candidate Proposal | [Queue](QUEUE.md#m1-candidates-after-t12) and staged planning review. |
-| Files And ABI Surface | Current, Queue, Roadmap and VGA proposal only. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Four documentation gates, RunOS check, references and Git diff. |
-| Expected Markers | Sequential admission, retained exits and unchanged scope. |
-| Asset Needs | Retire build/rtd5 after push. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | P1 packet, P2 reviewed documents and closure. Preserve unrelated work. |
-| Original Owner Request | Switch to T13 then admit T14 and successors autonomously. |
-| Similar-Issue Sweep | Check diagnostic versus release claims, stale references and manual gates. |
-
 ## Status
+
+M1 Td S5 closed after c2e36158c. The owner superseded the manual
+stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
+order after the preceding exit. No change to acceptance, product,
+preview or ABI. Four documentation gates and RunOS checks.
 
 M1 Td S4 closed after P1 2df270fc2. Audited the seven side-session
 drafts against T12 S8, the [queue](QUEUE.md#m1-candidates-after-t12)
 and shared governance. Restored the missing T12 task row. The four
 [performance candidates](../proposals/m1-vga-access.md#candidate-sequence)
-precede the original five. Labels are provisional. Each needs manual
-admission. No implementation, ABI, guest media or preview change.
+precede the original five. Labels are provisional. Manual admission applied at that time. No implementation, ABI, guest media or preview change.
 
 Checked all 22 [diagnostic rows](../etc/m1-vga-access.md#abcd-priority-study),
 recomputed A through D post-linear CPU means from the table and
@@ -39,7 +22,7 @@ divergence and wake regression blockers. Four documentation gates,
 RunOS structure, local links, frozen tree, staged scope and whitespace
 checks. Coordinator retires build/rtd4 after remote verification.
 
-M1 T12 closed. Paused for manual admission. M1 remains open.
+M1 T12 closed. M1 remains open.
 See [combined review](../history/M1-T12-ide.md#s8-acceptance).
 
 M1 Td S3 closed. After P1 a7c5232a6 reviewed the five files in

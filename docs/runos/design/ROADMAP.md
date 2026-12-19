@@ -46,7 +46,7 @@ before queueing later work and allocate identifiers at admission.
 
 ### M1 after T12
 
-Each proposal below needs separate manual owner admission. [T12 closure](../history/M1-T12-ide.md#s8-acceptance)
+Proceed in order under continuous M1 authorization. [T12 closure](../history/M1-T12-ide.md#s8-acceptance)
 does not close M1. Retain the frozen eight and shared Machine contract.
 Apply the [per-task performance checks](PERFORMANCE.md#m1-performance-acceptance-after-t12)
 at each exit, including legacy timer cost, idle CPU and device scheduling.

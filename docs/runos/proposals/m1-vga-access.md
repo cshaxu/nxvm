@@ -159,7 +159,7 @@ places bounded MMIO before timing changes. Hold the existing board
 policy fixed for the first task. The next task owns refresh policy,
 PIT projection and wake latency together. Rebaseline on each accepted
 predecessor and also preserve the original controls for interaction tests.
-T13–T16 are planning labels only. Each needs manual owner admission
+T13–T16 are planning labels only. Admit each under the M1 authorization
 after its predecessor closes. Allocate actual identifiers at entry.
 No APIC, ACPI, XP qualification or general timer replacement here.
 

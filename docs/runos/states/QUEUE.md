@@ -81,9 +81,9 @@ Allocate each number only at entry.
 
 ### M1 candidates after T12
 
-Stop at T12 closure. The owner must manually admit **each** subsequent
-T, including the final review. Approval of this order does not admit any
-of them. Allocate numbers only at entry and stop after each T.
+After T601 the owner authorized continuous M1 execution starting with T13.
+Admit one T at a time after the preceding exit. Allocate numbers at entry.
+Keep independent briefs, checks and closure for each T and S.
 
 Follow the [nine candidates and exit checks](../design/ROADMAP.md#m1-after-t12)
 in dependency order.
