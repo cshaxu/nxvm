@@ -1,8 +1,29 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T12 S8 after S7 P5 5c71e3141. |
+| Admission And Approval | Owner renewed T12 first after repository work. Shared non-frozen components approved. |
+| Objective | Review cumulative T12 DMA, capacity, preview and evidence. Close and pause. |
+| Non-goals | No SP2 large-disk promise, frozen edits, Linux, T13 or graphics changes. |
+| Reference Baseline | T11 c5c948f10, S4, S6 and S7 P4 579ce6dcc. |
+| Candidate Proposal | [Combined review](../history/M1-T12-ide.md#s8-combined-review). |
+| Files And ABI Surface | RunOS documentation only. Preserve separate roadmap drafts. No ABI changes. |
+| Applicable Rules | RunOS task reading set, shared ownership, execution, source, coding and documentation rules. |
+| Verification | Seven gates, binary identity and S7 technical receipts, documentation gates, frozen and remote checks. |
+| Expected Markers | No runtime delta from P4. Scope and outstanding limits explicit. |
+| Asset Needs | No new disks. Remove coordinator build/t12ext after remote proof. |
+| Reporting Requirements | Report scope, tests, manual preview, disposition and remote. |
+| Stop Conditions | Missing tests, stale active paths, wrong scope, media drift, unexplained output. |
+| Exit Criteria | Complete delivered graph, checked artifacts, docs and cleanup. |
+| Original Owner Request | Complete T12 before T13. |
+| Similar-Issue Sweep | Check task file, mode, geometry, sector arithmetic, PRDs, reset and backends. |
+
 ## Status
 
-T12 S7 closed. S8 combined review next.
+T12 S7 closed. S8 combined review active.
 
 M1 Td S3 closed. After P1 a7c5232a6 reviewed the five files in
 c09643fa and the approved performance supplement against S6, DMA,

@@ -329,3 +329,7 @@ A5A5 and 5A5A. Passed. NTFS sparse fixture payload 128 GiB + 1024 B.
 This tests a native guest port driver, not Windows SP2 large-disk support.
 Keep the three local assets, their Overlay policy and persistent caches.
 Coordinator retires scratch after S8. No frozen change against 79366d73e.
+
+## S8 combined review
+
+P1 admission after S7 P5 5c71e3141. Review S1 through S7 and reconcile active guidance, then close T12 by documentation only. No new T admission.
