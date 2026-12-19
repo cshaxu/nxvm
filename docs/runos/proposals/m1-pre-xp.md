@@ -1,6 +1,6 @@
 # Three implementation packages before XP
 
-Start after [variant delivery](../../nxvm/proposals/m5-variant-delivery.md).
+Start after [variant delivery](../../nxvm/history/M5-T602-variant-delivery.md).
 Each heading is one T. Each numbered item is a candidate S, replanned
 from its predecessor. Open a coverage ledger before implementation.
 Record code, shipped preview, real guest checkpoints, timings, failures,

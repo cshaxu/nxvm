@@ -105,7 +105,7 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 
 [T18 closed](../history/M1-T18-acpi.md#s4-acceptance).
 
-The [NXVM tooling prerequisite](../../nxvm/proposals/m5-variant-delivery.md)
+The [NXVM tooling prerequisite](../../nxvm/history/M5-T602-variant-delivery.md)
 comes first. [T19 inventory](../history/M1-T19-inventory.md) closed.
 Item 4 owns all outstanding XP requirements.
 
