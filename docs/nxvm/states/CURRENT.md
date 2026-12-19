@@ -1,5 +1,26 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | M5 Td S202 governance after S201. |
+| Admission And Approval | Owner requests eliminating redundant two-pass production links. |
+| Objective | Keep refresh proof at mechanism change and release freshness on each deployment. |
+| Non-goals | No code or numeric task. |
+| Reference Baseline | T601 S5 and S201. |
+| Candidate Proposal | [Execution](../../rules/EXECUTION.md#verification-depth). |
+| Files And ABI Surface | NXVM P1/P3 status and Shared P2 rules. |
+| Applicable Rules | Four guides, links, LF, separate ownership. |
+| Verification | Review warm link evidence and loss of proof. |
+| Expected Markers | No stale candidate or weakened checks. |
+| Asset Needs | Coordinator reuses build/t601s5 under 128 MiB for 15 minutes. |
+| Reporting Requirements | Report mechanism change triggers. |
+| Stop Conditions | Coverage loss or overlapping owner. |
+| Exit Criteria | Conditional refresh control and exact timestamp checks. |
+| Original Owner Request | Resolve repeated formal build costs. |
+| Similar-Issue Sweep | All product profiles, ABIs, source and toolchain invalidation. |
+
 ## Status
 
 T601 remains open after [S5](../history/M5-T601-verification-throughput.md#s5-acceptance).
