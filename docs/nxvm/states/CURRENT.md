@@ -37,6 +37,13 @@ T601 closed. T602 S1 active.
 | Original Owner Request | Close RunOS T19 first, admit NXVM T602 for final build and test governance. |
 | Similar-Issue Sweep | Both backends, shared and mixed roots, nondefault Apps, explicit layer selection and unreliable base. |
 
+Coordinator refinement after WHP graph replay. Candidate declarations
+are also the timestamp mechanism inputs and failed publication rows.
+Qualify the one receiver identity end to end in S1, including per-output
+proof and interrupted publication recovery, with a single repository
+acceptance. Include PC110 and RunOS test bindings under their owners.
+No reduction to the three proposal gates.
+
 P1 admission, Shared selection and regression coverage, affected publication
 by owner, NXVM evidence and review. Allocate actual P numbers at delivery.
 

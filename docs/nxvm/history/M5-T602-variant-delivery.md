@@ -25,3 +25,17 @@ Per output stamp proof must survive sibling selection changes and fail
 on relevant input changes. Publication must handle changed assets,
 interruption, repeated failure, resume and owned cleanup. Both pending.
 Keep the [proposal](../proposals/m5-variant-delivery.md) as exit contract.
+
+## Integrated receiver proof
+
+Run 7b4322cb-1ab0-49c8-a085-4a812e5f50a5 passed WHP outward unit
+selection in 58.154 s including 37.639 s build. Four products,
+three PC entries plus RunOS. No x86 compilation. Independent WHP
+and Board object links retained. No publication in this development run.
+The Soft RunOS binary is a capability and link probe, never a receiver.
+
+The same candidate file defines build outputs, proof membership and
+the publication transaction. Splitting those changes would commission
+the obsolete graph identity and publish twice. Complete all three
+proposal gates in this S before a single production acceptance.
+Include fault injection, retries and changed-input rejection.
