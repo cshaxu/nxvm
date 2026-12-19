@@ -106,7 +106,7 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 
 The [NXVM tooling prerequisite](../../nxvm/history/M5-T602-variant-delivery.md)
 closed. [T19 inventory](../history/M1-T19-inventory.md) closed.
-[T20 bounded VGA execution](../history/M1-T20-vga-execution.md) awaits [design review](../design/CPU-SEMANTICS.md) after S3.
+[T20 bounded VGA execution](../history/M1-T20-vga-execution.md) continues with [complete ALU](../design/CPU-SEMANTICS.md) in S4.
 Item 3 owns all outstanding XP requirements.
 
 1. [Direct framebuffer performance](../proposals/m1-pre-xp.md#direct-framebuffer-performance).

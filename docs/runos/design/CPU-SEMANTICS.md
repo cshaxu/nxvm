@@ -2,13 +2,12 @@
 
 RunOS M1 T20 S3 design for review at 6aef38d9d.
 [Decision record](../history/M1-T20-vga-execution.md#s3-reuse-review).
-No implementation admission. All locations below are repository relative.
+Owner approved S4 after S3. All locations below are repository relative.
 
 ## Decision
 
 Extract the common integer value operations into the existing Base
-package under src/x86-core-base/cpu. Start with DEC32 and AND32 and
-their shared result flags. One C11 source of truth, two real users.
+package under src/x86-core-base/cpu. Cover all supported widths, arithmetic, logic, conditions, shifts, rotations, bit operations, products and quotients together. One C11 source of truth, two real users.
 Keep the authoritative CPU state and all effects in each executor.
 A function may take operands and produce bits. It may not fetch data,
 interpret a guest pointer, retire an instruction, raise an exception,
@@ -75,7 +74,7 @@ Soft locations refer to src/x86-core-soft/cpu/cpu_instructions.c.
 | src/x86-core-whp/store.c 302-359 | decrement_flags is called only on a nonzero count. apply_mask borrows its sign and parity calculation and clears AF. | Replace both calculations. Keep the loop termination test, register synchronization and undefined-bit choice outside Base. |
 | src/x86-core-whp/executor.c 819-854 | Mapping refresh and interrupt service precede continuation. Machine receives one transfer at a time. | No hoisting of memory or event checks across turns. No change to deadline, reset, cancellation or DMA. |
 
-## Proposed value contract
+## S3 illustrative contract
 
 Illustrative declarations, not a committed ABI.
 
@@ -122,10 +121,7 @@ Never generalize WHP's nonzero-only shortcut to Soft.
    _kaf_set_flags or leave the old 32-bit expression active. Prefer
    typed code over extending macro argument lists. Share leaf flag
    calculations with remaining callers where they are identical.
-   If factoring the generic macros forces a second width switch or
-   duplicates substantial staging, first land just the common flag
-   primitives in both backends and defer the full operation until
-   the existing owner can be simplified. No unused API in either case.
+   No partial family at exit.
 2. In WHP replace decrement_flags and the arithmetic portion of
    apply_mask, not their handoff rules. Preserve the zero-count
    hardware exit. INC preserves CF. The bounded positive ADD currently
@@ -137,8 +133,7 @@ Never generalize WHP's nonzero-only shortcut to Soft.
 3. MOV is primarily addressing and effects. JNZ here uses a proven
    nonzero count. No standalone MOV, JNZ, generic opcode dispatcher,
    vtable or decoder for these two clients. No new CPU model or
-   capability. Consider ADD/SUB, ADC/SBB with explicit carry, 8/16
-   widths and bit operations only on a demonstrated second use.
+   capability. Implement all applicable widths including explicit carry, borrow and count inputs.
    Keep exception priority, stack, MMU, prefetch, timing, interrupt
    state, REP, device transactions and x87 outside this contract.
 4. If later traces justify common decode, assess a separate bounded
@@ -147,9 +142,9 @@ Never generalize WHP's nonzero-only shortcut to Soft.
    legality. WHP owns proof against translated bytes. Establish
    equivalence and a profitable workload first. No decoder now.
 
-## Candidate delivery after approval
+## S4 delivery
 
-One cohesive Shared implementation S under separate admission. P order
+Single delivery for shared flags, scalar operations, shifts and bits, multiply and divide and backend migration. Keep widths explicit. Results include values and flag effects or explicit range status. Model count normalization, undefined flags, faults and retirement remain local. Cover all retained profiles and real consumers before closure. P order
 is provisional. Preserve separate owner deliveries even if that exceeds
 the usual P budget. No re-opening S1 or S2.
 
