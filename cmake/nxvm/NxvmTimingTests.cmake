@@ -93,8 +93,8 @@ foreach(target IN ITEMS
     machine-80186-timing-manifest-runner
     machine-80286-timing-manifest-runner
     machine-80386-timing-manifest-runner)
-    add_test(NAME "unit.${target}" COMMAND ${target})
-    set_tests_properties("unit.${target}" PROPERTIES
+    owner_test(x86-nxvm "unit.${target}" ${target})
+    owner_properties("unit.${target}" PROPERTIES
         LABELS "unit;x86-nxvm" TIMEOUT 30
         WORKING_DIRECTORY "${X86_NXVM_TEST_REPOSITORY_ROOT}")
 endforeach()
@@ -102,23 +102,20 @@ endforeach()
 
 set(results_verifier "${X86_NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/verify_cpu_timing_results.js")
 set(results_directory "${CMAKE_BINARY_DIR}/generated/test-results")
-add_test(NAME unit.core-machine-8086-timing-results
-    COMMAND "${PROJECT_NODE_EXECUTABLE}" "${results_verifier}" 8086
+owner_test(x86-nxvm unit.core-machine-8086-timing-results "${PROJECT_NODE_EXECUTABLE}" "${results_verifier}" 8086
         "${X86_NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8086-timing-results.json")
-set_tests_properties(unit.core-machine-8086-timing-results PROPERTIES
+owner_properties(unit.core-machine-8086-timing-results PROPERTIES
     DEPENDS "unit.machine-8086-timing-manifest-runner" LABELS "unit;x86-nxvm" TIMEOUT 30)
-add_test(NAME unit.core-machine-8088-timing-results
-    COMMAND "${PROJECT_NODE_EXECUTABLE}" "${results_verifier}" 8088
+owner_test(x86-nxvm unit.core-machine-8088-timing-results "${PROJECT_NODE_EXECUTABLE}" "${results_verifier}" 8088
         "${X86_NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8088-timing-results.json"
         "${results_directory}/8086-timing-results.json")
-set_tests_properties(unit.core-machine-8088-timing-results PROPERTIES
+owner_properties(unit.core-machine-8088-timing-results PROPERTIES
     DEPENDS "unit.machine-8086-timing-manifest-runner;unit.machine-8088-timing-manifest-runner"
     LABELS "unit;x86-nxvm" TIMEOUT 30)
-add_test(NAME unit.core-machine-8086-decoder-ledger
-    COMMAND "${PROJECT_NODE_EXECUTABLE}"
+owner_test(x86-nxvm unit.core-machine-8086-decoder-ledger "${PROJECT_NODE_EXECUTABLE}"
         "${X86_NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/verify_8086_decoder_ledger.js"
         "${X86_NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8086-timing-results.json")
-set_tests_properties(unit.core-machine-8086-decoder-ledger PROPERTIES
+owner_properties(unit.core-machine-8086-decoder-ledger PROPERTIES
     DEPENDS "unit.machine-8086-timing-manifest-runner" LABELS "unit;x86-nxvm" TIMEOUT 30)
 
 

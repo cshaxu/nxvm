@@ -1535,13 +1535,18 @@ function(project_add_test target route)
     endif()
     set_property(GLOBAL APPEND PROPERTY
         PROJECT_UNIT_TEST_REGISTERED_TARGETS "${target}")
-    add_test(NAME "${route}.${target}" COMMAND "$<TARGET_FILE:${target}>" ${ARGN})
     project_test_app_label(${target} project_test_app_label)
+    if(route STREQUAL "integration")
+        set(receiver "${NXVM_PRODUCT_ARTIFACT_NAME}")
+    else()
+        string(REGEX REPLACE "^app-" "" receiver "${project_test_app_label}")
+    endif()
+    owner_test("${receiver}" "${route}.${target}" "$<TARGET_FILE:${target}>" ${ARGN})
     set(project_test_labels "${route}")
     if(NOT project_test_app_label STREQUAL "")
         list(APPEND project_test_labels "${project_test_app_label}")
     endif()
-    set_tests_properties("${route}.${target}" PROPERTIES
+    owner_properties("${route}.${target}" PROPERTIES
         LABELS "${project_test_labels}"
         TIMEOUT 30)
 endfunction()
@@ -1575,11 +1580,10 @@ function(project_add_ini_boot_case session_file)
         "${project_ini_boot_test_suffix}")
     set(project_ini_boot_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/${project_ini_boot_test}")
     file(MAKE_DIRECTORY "${project_ini_boot_workspace}")
-    add_test(NAME "${project_ini_boot_test}"
-        COMMAND "$<TARGET_FILE:vm-profile-floppy-boot-matrix>"
+    owner_test(${NXVM_PRODUCT_ARTIFACT_NAME} "${project_ini_boot_test}" "$<TARGET_FILE:vm-profile-floppy-boot-matrix>"
             "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}" "${project_ini_boot_session_path}"
             ${project_ini_boot_arguments})
-    set_tests_properties("${project_ini_boot_test}" PROPERTIES
+    owner_properties("${project_ini_boot_test}" PROPERTIES
         LABELS "integration;x86-nxvm"
         SKIP_RETURN_CODE 77
         TIMEOUT ${project_ini_boot_timeout}
@@ -1600,7 +1604,7 @@ function(project_add_ini_integration_test target session_file)
     file(MAKE_DIRECTORY "${project_ini_boot_workspace}")
     project_add_test(${target} integration "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}"
         "${project_ini_boot_session_path}" ${ARGN})
-    set_tests_properties("${project_ini_boot_test}" PROPERTIES
+    owner_properties("${project_ini_boot_test}" PROPERTIES
         SKIP_RETURN_CODE 77
         WORKING_DIRECTORY "${project_ini_boot_workspace}")
 endfunction()
@@ -1638,19 +1642,17 @@ foreach(target IN LISTS PROJECT_UNIT_TEST_TARGETS)
     endif()
 endforeach()
 
-add_test(NAME unit.nxvm-firmware-embedding
-    COMMAND "${CMAKE_COMMAND}"
+owner_test(nxvm unit.nxvm-firmware-embedding "${CMAKE_COMMAND}"
         "-DWORK=${CMAKE_BINARY_DIR}/test/nxvm-firmware-embedding"
         "-DEMBED_SCRIPT=${CMAKE_SOURCE_DIR}/src/x86-nxvm/product/embed_firmware.cmake"
         -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/unit/firmware/firmware_embedding.cmake")
-set_tests_properties(unit.nxvm-firmware-embedding PROPERTIES LABELS "unit;app-nxvm")
-add_test(NAME unit.nxvm-firmware-build
-    COMMAND "${CMAKE_COMMAND}"
+owner_properties(unit.nxvm-firmware-embedding PROPERTIES LABELS "unit;app-nxvm")
+owner_test(nxvm unit.nxvm-firmware-build "${CMAKE_COMMAND}"
         "-DBUILDER=$<TARGET_FILE:nxvm-firmware-build>"
         "-DSOURCE=${CMAKE_SOURCE_DIR}/src/app-nxvm/firmware"
         "-DWORK=${CMAKE_BINARY_DIR}/test/nxvm-firmware-build"
         -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/unit/firmware/firmware_build.cmake")
-set_tests_properties(unit.nxvm-firmware-build PROPERTIES LABELS "unit;app-nxvm" TIMEOUT 30)
+owner_properties(unit.nxvm-firmware-build PROPERTIES LABELS "unit;app-nxvm" TIMEOUT 30)
 # Fixed-write unit smokes need an owned build-tree directory so CTest jobs
 # cannot contribute fixture state to another smoke.
 foreach(target IN ITEMS
@@ -1658,7 +1660,7 @@ foreach(target IN ITEMS
     set(project_console_smoke_workspace
         "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
     file(MAKE_DIRECTORY "${project_console_smoke_workspace}")
-    set_tests_properties("unit.${target}" PROPERTIES
+    owner_properties("unit.${target}" PROPERTIES
         WORKING_DIRECTORY "${project_console_smoke_workspace}")
 endforeach()
 
@@ -1668,9 +1670,9 @@ foreach(target IN LISTS PROJECT_INTEGRATION_FDD_TARGETS)
 endforeach()
 # Three boot checkpoints plus two deliberate running intervals exceed the
 # generic single-boot timeout even when each checkpoint stays within budget.
-set_tests_properties(integration.vm-control-lifecycle-smoke PROPERTIES TIMEOUT 60)
+owner_properties(integration.vm-control-lifecycle-smoke PROPERTIES TIMEOUT 60)
 if(TARGET vm-service-lifecycle-smoke)
-    set_tests_properties(integration.vm-service-lifecycle-smoke PROPERTIES TIMEOUT 60)
+    owner_properties(integration.vm-service-lifecycle-smoke PROPERTIES TIMEOUT 60)
 endif()
 foreach(target IN LISTS PROJECT_LEGACY_M1_FDD_SMOKE_TARGETS)
     if(target STREQUAL "vm-dos-prompt-smoke" OR
@@ -1747,7 +1749,7 @@ add_dependencies(pc-product-ini-identity-smoke ${PROJECT_CURRENT_VM_ARTIFACT_TAR
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test/pc-product-ini-identity")
 project_add_test(pc-product-ini-identity-smoke integration "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
         "${NXVM_PRODUCT_INI_NAME}" "${CMAKE_BINARY_DIR}/test/pc-product-ini-identity")
-set_tests_properties(integration.pc-product-ini-identity-smoke PROPERTIES
+owner_properties(integration.pc-product-ini-identity-smoke PROPERTIES
     LABELS "x86-nxvm;integration" TIMEOUT 45 RUN_SERIAL TRUE)
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_selected_composition.cmake")
 
@@ -1774,7 +1776,7 @@ function(project_add_console_integration_test target)
     endif()
     file(MAKE_DIRECTORY "${project_console_workspace}")
     project_add_test(${target} integration "${project_console_runtime_directory}" "${runtime}")
-    set_tests_properties("integration.${target}" PROPERTIES
+    owner_properties("integration.${target}" PROPERTIES
         SKIP_RETURN_CODE 77
         WORKING_DIRECTORY "${project_console_workspace}")
 endfunction()
@@ -1790,10 +1792,10 @@ foreach(project_ini_boot_session IN ITEMS ${NXVM_PRODUCT_PROFILE}.ini)
 endforeach()
 endif()
 if(NXVM_PRODUCT_PROFILE STREQUAL "default-pc-at-80386-1440k-hdd")
-    set_tests_properties("integration.vm-windows31-checkpoint" PROPERTIES
+    owner_properties("integration.vm-windows31-checkpoint" PROPERTIES
         TIMEOUT 130)
 endif()
-set_tests_properties("unit.vm-runner-display-cadence-smoke" PROPERTIES
+owner_properties("unit.vm-runner-display-cadence-smoke" PROPERTIES
     RUN_SERIAL TRUE)
 
 get_property(project_unit_test_registered_targets GLOBAL
@@ -1846,7 +1848,7 @@ if(REPOSITORY_BUILD_WHP AND MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
         list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS ${probe})
         list(APPEND diagnostic_display_tests ${probe})
         project_add_test(${probe} integration)
-        set_tests_properties(integration.${probe} PROPERTIES
+        owner_properties(integration.${probe} PROPERTIES
             RUN_SERIAL TRUE TIMEOUT 60)
     endforeach()
 endif()
