@@ -1080,3 +1080,40 @@ Hygiene: qualified processes exited. Removed 141 private test files (706804939 b
 | x86-nxvm | 909 | 6 | — | — | — | 454.240 | 33.006 | 1.074 | — | 272.061 |
 
 Verified automatic base after P6: 16cf72edd8ac360be5bb34a4284600b8d1152a79. Push steps P2 to P6 in seconds (including input and remote checks): 9.657, 11.378, 7.574, 7.535, 7.52.
+
+## S10 acceptance
+
+Owner requested resource scheduling instead of more fixture tuning. Listing delivered command reuse, cost isolated writers and asynchronous launch, verifier audited script equivalence. Main integrated, corrected the service lock after review and owns the receipts. Listing independently reviewed cross-writer risks. No frozen tree, guest behavior, timeout or ABI change.
+
+- Earlier build run-dee5ca15-8859-4fe3-8a59-74cac10ae46d 209.960 s, publish run-6232fd4f-7035-47d8-b4e7-973f8d3585e3 8.618 s and test run-e18de8f1-276f-415d-b83b-7a4edd3974ad 93.531 s. Owner concurrency assertion caught an unnecessary RunOS service exclusion. Removed the lock after tracing independent machines and pipes. Confirmed the original assertion and isolated root and nested CTest working directories before the corrected delivery. First build through accepted test including recovery 1068.76 s.
+- Full S9 selection preserved, no benchmark series. Both automation gates consumed decoded command snapshots, 2.007 and 2.351 s. Same-graph checks overlapped units. S9 to S10 successful unit interval union 446.671 to 234.84 s and integration 591.591 to 360.91 s. Private CTest invocations allow overlapping writers. S10 still guarded independent native desktops. Long desktop tail and per-invocation cleanup move to S11.
+- All 19 formal receivers plus RunOS preview. 24 warm configurations, 17 entry objects and 22 links in the corrected build. 409 private targets removed (389811170 bytes), disposable synthetic graph removed. Preserve failure and delivery receipts, cache, RunOS drafts and main-owned build/t601fin until S11 close. Technical commits P3 through P7 pushed and remote checked. Accepted head cc776ce6a033a5371d052e0855e114aeefede2e4.
+
+Build, publication and final test seconds by receipt
+
+- run-48caab7d-1008-4fe3-88ab-f6503b8769ad 47.938 s
+- run-9e7f67df-7bf8-47e9-a857-7303dd9fe70f 7.349 s
+- run-64d791dd-7508-49a7-a44c-64aeb7853fa8 644.508 s
+
+Build start to test finish 707.94 s. 303 scheduling units, 2604 executions and 134 equivalences. Selection 99989aba81d1fad8f6ab01384db9075a49599317365b877358bc766550120a97. Selected work accumulated 2225.45 s over 591.27 s of occupied intervals. Per-owner columns sum elapsed seconds by phase and merge overlapping intervals for occupied time. Other gates and publication are outside these intervals.
+
+|Owner|Executed|Equivalent|Checks|Unit|Integration|Occupied|
+|---|---:|---:|---:|---:|---:|---:|
+| emulator | 80 | 12 | 0 | 38.78 | 0 | 38.78 |
+| lib | 290 | 30 | 0 | 148.99 | 33.49 | 120.62 |
+| my5160 | 8 | 0 | 0 | 0.78 | 56.34 | 57.12 |
+| my5170 | 18 | 0 | 0 | 1.27 | 53.78 | 55.06 |
+| mydeskpro386 | 63 | 0 | 0 | 3.9 | 151.62 | 104.64 |
+| mynes | 124 | 0 | 0 | 67.04 | 236.94 | 170.15 |
+| myob300 | 4 | 1 | 0.46 | 0.92 | 115.06 | 116.43 |
+| mypc110 | 41 | 0 | 0 | 2.38 | 348.18 | 196.57 |
+| myraidenii | 30 | 0 | 0 | 13 | 8.13 | 21.13 |
+| nxvm | 128 | 0 | 0 | 18.03 | 177.02 | 133.49 |
+| repository | 26 | 11 | 95.62 | 4.53 | 0 | 35.43 |
+| runos | 27 | 0 | 1.03 | 3.29 | 74.49 | 57.02 |
+| x86-core-base | 38 | 6 | 0 | 5.07 | 0 | 5.07 |
+| x86-core-soft | 744 | 33 | 0 | 352.5 | 0 | 150.4 |
+| x86-core-whp | 21 | 0 | 0 | 1.75 | 21.81 | 18.35 |
+| x86-debug | 36 | 12 | 0 | 20.52 | 0 | 20.52 |
+| x86-ibmpc | 28 | 12 | 0 | 10.72 | 0 | 10.72 |
+| x86-nxvm | 898 | 17 | 0 | 157.62 | 0.38 | 73.03 |

@@ -219,7 +219,7 @@ closed after RunOS T12 S4. Retain the full study target. The [cleanup phase](../
 
 The [S6 handoff](../history/M5-T601-verification-throughput.md#s6-acceptance)
 assigns recovery, scheduling and equivalence to [S7](../proposals/m5-verification-throughput.md#final-s7-scope).
-The owner declined T closure after S7. [S8](../history/M5-T601-verification-throughput.md#s8-acceptance) delivered the follow-up. [S9](../history/M5-T601-verification-throughput.md#s9-acceptance) delivered PC110, Soft CPU and DeskPro fixture changes. T601 remains open. S10 active. Isolate CTest writers, schedule by real resources across checks and tests, reuse inventory and surface manifest failures early. S11 handles recovery and T closure.
+The owner declined T closure after S7. [S8](../history/M5-T601-verification-throughput.md#s8-acceptance) delivered the follow-up. [S9](../history/M5-T601-verification-throughput.md#s9-acceptance) delivered PC110, Soft CPU and DeskPro fixture changes. T601 remains open. [S10](../history/M5-T601-verification-throughput.md#s10-acceptance) completed resource scheduling.
 The owner cancelled the scheduling pilot and benchmark reruns.
 Use historical observations and the single coordinated Windows Large per admitted stage
 acceptance for [T601 closure](../proposals/m5-verification-throughput.md#pilot-and-acceptance).
