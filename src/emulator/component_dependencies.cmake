@@ -1,0 +1,13 @@
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_diagnostic.cmake")
+set(components machine session ui product)
+set(edges_machine base kvm-base kvm-window kvm-console storage types)
+set(edges_session machine ui base console kvm-base types)
+set(edges_ui console console-broker kvm-base kvm-window kvm-console types)
+set(edges_product machine session ui base types)
+set(lib_components types base console-broker storage console kvm-base kvm-window kvm-console)
+
+function(check_edge owner dependency)
+    if(NOT dependency STREQUAL owner AND NOT dependency IN_LIST edges_${owner})
+        shared_reject("Forbidden Emulator edge: ${owner} -> ${dependency}")
+    endif()
+endfunction()

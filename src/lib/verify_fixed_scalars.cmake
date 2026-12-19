@@ -1,3 +1,5 @@
+include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
+
 function(shared_c_tokens out source)
     # Match literals and comments together so a quoted // cannot hide code.
     string(REGEX REPLACE "\"([^\"\\\\]|\\\\.)*\"|'([^'\\\\]|\\\\.)*'|//[^\n]*|/\\*([^*]|\\*+[^*/])*\\*+/"
@@ -11,7 +13,7 @@ function(check_fixed_scalars path source)
     if(source MATCHES "${raw}")
         shared_c_tokens(tokens "${source}")
         if(tokens MATCHES "${raw}")
-            message(FATAL_ERROR "Raw scalar ${CMAKE_MATCH_2} outside lib/types/scalar.h in ${path}")
+            shared_reject("Raw scalar ${CMAKE_MATCH_2} outside lib/types/scalar.h in ${path}")
         endif()
     endif()
 endfunction()

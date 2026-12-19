@@ -1,0 +1,11 @@
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_diagnostic.cmake")
+set(components product xasm32)
+
+set(edges_xasm32 lib/types)
+set(edges_product emulator/machine x86-debug/xasm32 lib/storage lib/types)
+
+function(check_edge owner dependency)
+    if(NOT dependency STREQUAL "x86-debug/${owner}" AND NOT dependency IN_LIST edges_${owner})
+        shared_reject("Forbidden x86-debug edge: ${owner} -> ${dependency}")
+    endif()
+endfunction()

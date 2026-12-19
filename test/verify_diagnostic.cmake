@@ -1,0 +1,21 @@
+# A nested scanner can return to another check. Match the first failure,
+# exactly as a standalone verifier would have stopped.
+function(shared_capture_diagnostic reason)
+    get_property(recorded GLOBAL PROPERTY shared_diagnostic SET)
+    if(NOT recorded)
+        set_property(GLOBAL PROPERTY shared_diagnostic "${reason}")
+    endif()
+endfunction()
+
+function(shared_verify shared_expected command)
+    set_property(GLOBAL PROPERTY shared_diagnostic)
+    cmake_language(CALL ${command} ${ARGN})
+    get_property(actual GLOBAL PROPERTY shared_diagnostic)
+    if(shared_expected STREQUAL "")
+        if(NOT "${actual}" STREQUAL "")
+            message(FATAL_ERROR "Unexpected rejection by ${command} ${ARGN}: ${actual}")
+        endif()
+    elseif(NOT "${actual}" MATCHES "${shared_expected}")
+        message(FATAL_ERROR "Expected [${shared_expected}] from ${command} ${ARGN}, got: ${actual}")
+    endif()
+endfunction()
