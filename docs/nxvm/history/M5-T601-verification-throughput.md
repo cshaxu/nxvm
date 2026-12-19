@@ -1025,3 +1025,58 @@ Occupied is estimated from the union of receipt intervals per owner.
 | x86-nxvm | 909 | 6 | — | — | — | 126.746 | 38.570 | 0.415 | — | 119.871 |
 
 Verified automatic base after P6: afb80e24840a65d885c46d9afe47533d74acfd32. Push steps P2 to P6 in seconds (including input and remote checks): 12.223, 13.599, 9.435, 9.691, 8.618.
+
+## S9 acceptance
+
+S9 targets three qualification costs. Historical S8 receipts are the only reference. No control suite, discarded samples, altered guest timing or timeout increases. Three contributors worked in parallel. No runtime source, public ABI or pinned tree changed.
+
+- Soft fixtures reuse only Core-produced same-profile opcode traits. Each vector resets dynamic state. Block transfer restores touched data and instruction bytes while retaining full 1 MiB comparisons. x64 aggregate block transfer, software entry and emulation changed from 12.57/22.81/29.38 s to 2.27/7.19/6.10 s.
+- The shared OB300/PC110 desktop probe reuses PNG encoding of identical frames, writes each requested capture and accounts for processing within polling cadence. Both PC110 Soft firmware groups keep their shared firmware exclusion without reserving desktop or WHP.
+- DeskPro limits concurrent work to the overlay matrix and private desktop setup. Other probes keep serialization and the outer media lock.
+- S8 and S9 selections match across graph-qualified test names and mapped cases (SHA256 3f03ce6ec69ade011b7c65987bc6530c4dd86cf2a581c91d44de05b60430c03d). 79 batches instead of 77. No skipped failures.
+
+### S9 recovery
+
+- run-bfd70ba7-f583-4d6f-9bb7-a492bd92fcde, run-86ee88db-d886-4c62-8dda-aef75525f1f3, run-5b48db10-6d70-4f20-81f3-0319b30f6c3a: 214.356/7.676/119.101 s. Repository owner fixture lacked command metadata. Corrected the fixture and checked ownership.
+- run-fc51d3fe-217f-484f-9cf8-f47c7dc84307, run-3bc0f970-1ebd-4f69-a30b-07f3b5c8c89f, run-b7eb70dc-a1ab-4d78-b47c-d9d62480180a: 52.940/8.277/174.379 s. Automation check exceeded 60 s. CTest enumeration alone completed in 164.026 s, with items 401-500 taking 63.25 s. Trigger unresolved. Same publication resumed in run-e842c41b-814d-4e99-a288-50945166fa01 (345.600 s). Automation passed within its original limit. All four Soft graphs reported the same stale test manifest. Updated both hashes and verified the manifest.
+- Changed inputs required new receipts. The final x64 standalone x86-nxvm batch reported 122.08 s case sum versus 229.82 s CTest wall. Timing variability and non-case overhead remain open.
+- Final build run-86e53562-3c4d-4d6b-ab40-ade9fe36b2e2 39.696 s (24 configurations reused, 17 C objects and 22 executable links), publish run-cd1f0775-a3fb-463f-b464-5d0e8f83db31 6.842 s, test run-92039be9-c64d-4cc8-8af4-885d66c47d17 1093.225 s. RunOS guest-sp2 timed out after detecting the boot menu without a confirmed 800x600 login. Overlay hashes held. run-d87bfe60-1ccb-4f04-a4f5-71949246e8b8 184.981 s reused 70 validated batches, passed SP2 in 22.04 s under original limits, and finished the remaining work. First failure cause unconfirmed. All 2738 covered, including 60 proven mappings. No unverified success.
+
+### S9 observations
+
+Windows Large including all 19 formal receivers and RunOS. Build to passing test wall including SP2 recovery 1353.369 s vs 1312.956 s in S8. From first build including all corrections, diagnostics and gaps 2662.621 s. No overall speedup demonstrated. The four-process target remains unmet. Do not infer isolated App or guest speed from shared acceptance.
+
+| Qualification wall seconds | S8 | S9 |
+| --- | ---: | ---: |
+| Soft four batches, union | 216.810 | 107.550 |
+| PC110 integration, union | 341.380 | 235.611 |
+| DeskPro integration | 149.348 | 83.491 |
+
+PC110 integration accumulated 337.011 s. The desktop case changed from 148.44 to 140.94 s. Firmware overlapped the other ABI. DeskPro setup and matrix started together and took 74.09 and 65.71 s. Selected passing integration intervals occupied 591.591 s across a span of 738.860 s. Individual savings overlap and cannot be added.
+
+Seconds below use actual original receipts for reused batches. Compile and link count the latest Ninja receiver entry and executable edges. Publish uses per-target timing. Unit, integration and checks sum successful batch durations. Occupied merges overlapping batch intervals per owner. Blank costs are unassigned. Shared configuration, specialized gates and recovery overhead remain in overall time.
+
+Hygiene: qualified processes exited. Removed 141 private test files (706804939 bytes), rescan zero. Keep delivery evidence including failures for T601 review, persistent Ninja caches for incremental builds and pre-existing RunOS planning drafts for their owner. S9 scratch retired after P7. Frozen trees unchanged against ec9b0b7fd. No extra benchmark or T closure.
+
+| Owner | Executed | Covered by probe | Compile | Link | Publish | Unit | Of which verifier cases | Integration | Checks | Occupied |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| emulator | 86 | 6 | — | — | — | 27.380 | 13.760 | — | — | 27.380 |
+| lib | 299 | 21 | — | — | — | 91.958 | 62.970 | 31.956 | — | 123.914 |
+| my5160 | 8 | 0 | 1.986 | 3.157 | 0.027 | 1.151 | — | 55.658 | — | 56.809 |
+| my5170 | 18 | 0 | 1.870 | 3.388 | 0.026 | 2.638 | — | 49.697 | — | 52.335 |
+| mydeskpro386 | 63 | 0 | 1.849 | 3.187 | 0.026 | 20.564 | — | 83.491 | — | 104.055 |
+| mynes | 124 | 0 | 2.279 | 1.339 | 0.014 | 55.540 | — | 119.336 | — | 113.335 |
+| myob300 | 4 | 1 | 3.055 | 4.182 | 0.037 | 1.591 | — | 108.859 | 0.511 | 110.961 |
+| mypc110 | 41 | 0 | 3.717 | 6.149 | 0.058 | 6.077 | — | 337.011 | — | 241.688 |
+| myraidenii | 30 | 0 | 2.356 | 2.896 | 0.019 | 9.298 | — | 7.661 | — | 16.959 |
+| nxvm | 128 | 0 | 3.666 | 6.537 | 0.041 | 43.084 | — | 111.106 | — | 154.190 |
+| repository | 26 | 11 | — | — | — | 3.674 | — | — | 75.381 | 79.055 |
+| runos | 27 | 0 | 3.897 | 1.101 | 0.012 | 4.079 | — | 60.049 | 0.519 | 64.647 |
+| x86-core-base | 44 | 0 | — | — | — | 9.812 | — | — | — | 9.812 |
+| x86-core-soft | 771 | 6 | — | — | — | 360.827 | 8.868 | — | — | 107.550 |
+| x86-core-whp | 21 | 0 | — | — | — | 2.901 | — | 23.116 | — | 26.017 |
+| x86-debug | 42 | 6 | — | — | — | 21.116 | 9.982 | — | — | 21.116 |
+| x86-ibmpc | 37 | 3 | — | — | — | 16.368 | 12.903 | — | — | 16.368 |
+| x86-nxvm | 909 | 6 | — | — | — | 454.240 | 33.006 | 1.074 | — | 272.061 |
+
+Verified automatic base after P6: 16cf72edd8ac360be5bb34a4284600b8d1152a79. Push steps P2 to P6 in seconds (including input and remote checks): 9.657, 11.378, 7.574, 7.535, 7.52.
