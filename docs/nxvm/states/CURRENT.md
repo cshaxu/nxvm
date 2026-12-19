@@ -1,26 +1,5 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | M5 Td S202 governance after S201. |
-| Admission And Approval | Owner requests eliminating redundant two-pass production links. |
-| Objective | Keep refresh proof at mechanism change and release freshness on each deployment. |
-| Non-goals | No code or numeric task. |
-| Reference Baseline | T601 S5 and S201. |
-| Candidate Proposal | [Execution](../../rules/EXECUTION.md#verification-depth). |
-| Files And ABI Surface | NXVM P1/P3 status and Shared P2 rules. |
-| Applicable Rules | Four guides, links, LF, separate ownership. |
-| Verification | Review warm link evidence and loss of proof. |
-| Expected Markers | No stale candidate or weakened checks. |
-| Asset Needs | Coordinator reuses build/t601s5 under 128 MiB for 15 minutes. |
-| Reporting Requirements | Report mechanism change triggers. |
-| Stop Conditions | Coverage loss or overlapping owner. |
-| Exit Criteria | Conditional refresh control and exact timestamp checks. |
-| Original Owner Request | Resolve repeated formal build costs. |
-| Similar-Issue Sweep | All product profiles, ABIs, source and toolchain invalidation. |
-
 ## Status
 
 T601 remains open after [S5](../history/M5-T601-verification-throughput.md#s5-acceptance).
@@ -52,6 +31,15 @@ observation and broader impact analysis for follow-up. RunOS T12 retains its own
 | T601 S4 | [Public and nine App layers](../history/M5-T601-verification-throughput.md#s4-acceptance), Windows 2736 passed. |
 | T601 S3 | [Test output hygiene](../history/M5-T601-verification-throughput.md#s3-p7-acceptance), Windows 2734 passed. |
 | T601 S2 | [Cached PC linking](../history/M5-T601-verification-throughput.md#s2-p8-acceptance) through 44275b82b. Ten-minute target open. |
+
+### M5 Td S202 governance
+
+After S201 and T601 S5, owner requested removal of routine double
+linking. Reviewed 04e3d2915 and e5c7fbd0c against all stamped variants
+and [verification depth](../../rules/EXECUTION.md#verification-depth).
+Keep refresh proof per identity and validate each fresh candidate.
+Four governance gates, links, LF and diff passed. No code, matrix or
+numeric allocation change. S5 helpers retained through S6 admission.
 
 ### M5 Td S201 governance
 
