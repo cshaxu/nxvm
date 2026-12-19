@@ -37,6 +37,7 @@ file(READ "${machine_source}" machine_board_text)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_interface.h" neutral_contract)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/board-base/machine_board_interface.h" board_contract)
 foreach(forbidden IN ITEMS "machine_board_interface.h" "controller_interface.h"
+    "plan_topology_interface.h" "fdc_config_interface.h" "hdc_config_interface.h"
     "display_interface.h" "pic_bus_interface.h" "fdc_observation_interface.h"
     "x86_nxvm_board_config" "x86_nxvm_board_clock_plan" "x86_nxvm_board_plan_topology"
     "x86_nxvm_board_keyboard_topology" "x86_nxvm_board_display_config")

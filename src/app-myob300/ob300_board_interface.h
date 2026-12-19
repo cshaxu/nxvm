@@ -2,6 +2,7 @@
 #define MYOB300_BOARD_INTERFACE_H
 
 #include "app-myob300/ob300_card_image.h"
+#include "x86-nxvm/board-base/plan_topology_interface.h"
 #include "lib/kvm-base/event_interface.h"
 #include "x86-nxvm/board-base/machine_board_interface.h"
 

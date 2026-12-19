@@ -1,4 +1,5 @@
 #include "../support/d4_platform_interface.h"
+#include "x86-nxvm/board-base/plan_topology_interface.h"
 #include "app-mydeskpro386/d4_platform.h"
 #include "lib/types/types_interface.h"
 #include "lib/types/file_interface.h"
