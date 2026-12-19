@@ -1,8 +1,29 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T601 S19 after eb89d5d21. |
+| Admission And Approval | Owner approved continuous delivery through S19 then switch back to RunOS. |
+| Objective | Decide further build work from prior receipts and complete the T review. |
+| Non-goals | No repeated benchmarks, frozen edits, successor admission or new production changes. |
+| Reference Baseline | Previous accepted T601 delivery eb89d5d21 and S16 receipts. |
+| Candidate Proposal | [S19](../proposals/m5-verification-throughput.md#s19-evidence-and-closure) |
+| Files And ABI Surface | NXVM planning, history and status only. No ABI impact. |
+| Applicable Rules | Execution lifecycle and verification tiers, shared architecture, coding, documentation, NXVM design, manifests and synchronized trees. |
+| Verification | Existing S8 through S18 evidence, seven quality checks, documentation gates and verified remote. |
+| Expected Markers | Actual effects, coverage, timings, failures and next action. |
+| Asset Needs | Coordinator build/t601end through S19. Preserve local media, logs and caches. Allow 6 GiB. |
+| Reporting Requirements | Report actions versus tests and artifacts, elapsed and cumulative costs, exclusions, failure and remote IDs. |
+| Stop Conditions | Concurrent writer, altered guest behavior, missing coverage, unintended publication or unresolved delivery failure. |
+| Exit Criteria | P1 packet, scoped Shared and consumer Ps, then NXVM closure and evidence. |
+| Original Owner Request | Finish T601 through S19 then switch products. |
+| Similar-Issue Sweep | Review dependency scope, changed workloads, timing, integration coverage and evidence quality. |
+
 ## Status
 
-S18 delivered. S19 queued.
+S19 active.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
