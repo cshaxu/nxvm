@@ -114,3 +114,75 @@ S14 observations. Keep Standard pacing and native integration coverage.
 ## S16 incremental builds
 
 T12 changed disk support and triggered 1501 C compilations and 941 EXE links. Default graphs include product and component tests. Inspect configuration, headers, archives and per-case executable costs independently. Separate unrelated device dependencies, select only required support, group compatible tests while preserving independent processes and compare standalone contracts before reuse. Retain registration, failure identity, strict checking and deployed coverage. Use T12 history for cost context and one real Windows delivery. Distinguish different inputs and report unproved savings.
+
+## S17 SoftPC verifier synchronization
+
+The owner queued this corrective step after S16 delivery. At admission
+confirm T601 remains the latest numeric task and open its own packet.
+Preserve S16 evidence. No product behavior, ABI or guest media changes.
+
+1. NXVM records the accepted S16 base and checks the eight tree IDs
+   against [the pin](../../../tools/nxvm/shared_baseline.json) and
+   SoftPC 4861876239bf0b67414d08430801ae4f95270afd. Stop on drift.
+2. Shared imports src and test for lib, emulator, x86-debug and x86-ibmpc
+   byte for byte from SoftPC ac7526e368b64cca326df4df96b13a76a6d57551.
+   Include manifests and update the pin. Compare every tree ID, mode,
+   file and manifest. Never repair an imported file locally.
+3. Include upstream test/verify_diagnostic.cmake unchanged alongside
+   the import. All four test trees require this external helper. Adapt
+   outer registration and boundary checks only where needed. Preserve
+   NXVM-specific Core, Board and App dependencies, independent package
+   entry points, first-error diagnostics and real CLI rejection.
+4. Qualify once on Windows across affected layers, both supported ABIs,
+   standalone and aggregate builds, units, integrations, checks, 19
+   releases and the RunOS preview. Verify changed probes execute fresh,
+   including negative cases. Confirm helper changes invalidate proofs.
+   Compare process launches, cumulative and elapsed verifier costs with
+   existing receipts. No repeated control runs or Linux build.
+5. Deliver changed receivers by owner in separate commits. NXVM records
+   tree and pin proof, coverage, timing, failures, cleanup and remote
+   verification. Block on missing cases, stale proof or mismatched inputs.
+
+## S18 App integration time
+
+The owner queued S18 to follow S17 delivery. Open a separate T601 packet at
+admission. Preserve S16 and S17 evidence and the accepted SoftPC pin.
+MyNES completed its optimization in S14 and S15 and stays out of scope.
+
+Each of the four Apps below must finish below 100 seconds of cumulative integration time.
+Sum elapsed seconds for all required integration batches of that App
+across the accepted Windows matrix, including supervision. Report the
+union of active intervals separately. Overlap between batches cannot
+satisfy the cumulative target. Exclude unit tests, build and publication.
+Use the recorded owner field, not substring matching (x86-nxvm and
+app-nxvm have separate owners). Count each accepted batch once, even
+when carried forward during recovery. Disclose failed attempts, retries
+and end-to-end cost separately. Preserve all four results on any miss.
+Use S17 receipts to identify any baseline shift before implementation.
+
+| App | [S13](../history/M5-T601-verification-throughput.md#s13-acceptance) seconds | S16 seconds | First paths to inspect |
+| --- | ---: | ---: | --- |
+| MyPC110 | 389.94 | 343.921 | Desktop, resume and cold firmware handoff, FDC reset |
+| NXVM | 172.43 | 178.698 | Control and service lifecycle, window, linear hardware |
+| MyDeskPro386 | 171.42 | 134.596 | Setup and Model 40 floppy boot matrix |
+| MyOB300 | 130.14 | 115.767 | Desktop and shared portable media preparation |
+
+S16 uses run-fb45f6e2-4614-40cc-979a-af5600bcbbdd. Its accepted
+MyPC110 desktop batch took 160.532 s. The earlier failed POST 102
+attempt is separate. Do not treat an intermittent failure as a speedup
+or remove a lifecycle to meet the target.
+
+Candidate commits follow actual ownership. NXVM opens the packet, Shared
+owns any proven common harness savings, NXVM owns App fixtures and affected
+receivers, and NXVM records acceptance. Inspect the two portable desktop
+paths together. Remove redundant setup, polling or post-success waits only
+where the original observation remains independently verifiable.
+
+Use existing receipts for the baseline. Run one coordinated Windows
+acceptance for the affected scope with fresh integration results for all
+four Apps. Retain real cold boots, resets, resume, guest and host interaction,
+device timing, timeouts, media isolation, per-case identity and failure
+evidence. Keep frozen trees unchanged. Record coverage, failures, elapsed
+sums, occupied time and remaining hotspots per App. Report any miss against
+its own target and carry the outstanding work forward without averaging
+across Apps or weakening the checks.
