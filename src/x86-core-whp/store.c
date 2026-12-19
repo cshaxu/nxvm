@@ -1,5 +1,6 @@
 #include "x86-core-whp/store.h"
 #include "x86-core-base/cpu/alu_interface.h"
+#include "x86-core-base/cpu/address_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 
@@ -7,7 +8,7 @@
  * A native MOV store seeds at most 63 owner-controlled continuations.
  * Each additional transfer returns to Machine before the next iteration. */
 enum {
-    STORE_LIMIT = 63, PAGE_MASK = 4095, PAGE_SHIFT = 12,
+    STORE_LIMIT = 63, PAGE_MASK = 4095,
     IP = 8, FLAGS, DS, SS, DEBUG, PENDING, INTERRUPT, CR0, CR3, CR4,
     PAGE_ACCESSED_PRESENT = 0x21, PAGE_LARGE = 0x80, PAGE_DIRTY = 0x40,
     FLAG_TRACE_RESUME_VM = 0x30100
@@ -25,7 +26,7 @@ static const lib_u8 *plain(x86_core_memory_map *map, lib_u32 address)
 {
     const x86_core_region page = x86_core_memory_map_page(map, address & ~4095u);
     if (!page.backing || page.parity_map) return LIB_NULL;
-    return (const lib_u8 *)lib_uptr_to_pointer(page.backing) + (address & PAGE_MASK);
+    return (const lib_u8 *)lib_uptr_to_pointer(page.backing) + x86_address_offset(address);
 }
 
 static lib_u32 word(const lib_u8 *entry)
@@ -42,7 +43,7 @@ static lib_bool prove(whp_translation *page, WHV_PARTITION_HANDLE partition,
 {
     WHV_TRANSLATE_GVA_RESULT result;
     WHV_GUEST_PHYSICAL_ADDRESS physical;
-    page->directory = plain(map, (root & ~4095u) + (address >> 22u) * 4u);
+    page->directory = plain(map, x86_address_directory(root, address));
     if (!page->directory) return LIB_FALSE;
     page->directory_value = word(page->directory);
     if ((page->directory_value & PAGE_ACCESSED_PRESENT) != PAGE_ACCESSED_PRESENT)
@@ -55,8 +56,7 @@ static lib_bool prove(whp_translation *page, WHV_PARTITION_HANDLE partition,
         page->table = page->directory;
         offset = 0x003fffffu;
     } else {
-        const lib_u32 base = page->directory_value & ~4095u;
-        page->table = plain(map, base + ((address >> PAGE_SHIFT) & 1023u) * 4u);
+        page->table = plain(map, x86_address_table(page->directory_value, address));
         if (!page->table) return LIB_FALSE;
     }
     page->table_value = word(page->table);
@@ -66,7 +66,7 @@ static lib_bool prove(whp_translation *page, WHV_PARTITION_HANDLE partition,
         return LIB_FALSE;
     if (FAILED(WHvTranslateGva(partition, 0u, address, access, &result, &physical)) ||
         result.ResultCode != WHvTranslateGvaResultSuccess ||
-        physical != ((page->table_value & ~offset) | (address & offset)))
+        physical != x86_address_physical(page->table_value, address, offset))
         return LIB_FALSE;
     page->physical = (lib_u32)physical;
     return LIB_TRUE;
@@ -102,7 +102,7 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
         vp->ExecutionState.InterruptionPending || (vp->Cs.Attributes & 0x7fffu) != 0x409bu ||
         vp->Cs.Base || vp->Cs.Limit != LIB_UINT32_MAX ||
         (vp->Rflags & FLAG_TRACE_RESUME_VM)) return;
-    if ((vp->Rip & PAGE_MASK) > 4090u) return;
+    if (x86_address_offset(vp->Rip) > 4090u) return;
     store->width = width;
     lib_memory_copy(store->loop, bytes, width);
     store->instruction = (lib_u32)vp->Rip;
@@ -202,7 +202,7 @@ static lib_bool byte_loop(whp_store *store, const lib_u8 *op, lib_u32 offset)
  * entire sequence in one proven code page, including backward targets. */
 static lib_bool decode(whp_store *store, const lib_u8 *op)
 {
-    const lib_u32 offset = store->instruction & PAGE_MASK;
+    const lib_u32 offset = x86_address_offset(store->instruction);
     if (lib_memory_compare(op, store->loop, store->width)) return LIB_FALSE;
     store->dest = op[1] & 7u;
     store->value = (op[1] >> 3u) & 3u;
@@ -223,7 +223,7 @@ static lib_bool decode(whp_store *store, const lib_u8 *op)
         store->counter = op[4] & 7u;
         store->code.physical -= 4u;
     } else if (!byte_loop(store, op, offset)) return LIB_FALSE;
-    op -= offset - (store->code.physical & PAGE_MASK);
+    op -= offset - x86_address_offset(store->code.physical);
     lib_memory_copy(store->loop, op, store->length);
     return LIB_TRUE;
 }
@@ -239,7 +239,8 @@ static lib_bool separate(const whp_translation *page, lib_uptr start)
 static lib_bool prove_spill(whp_store *s, WHV_PARTITION_HANDLE partition,
     x86_core_memory_map *map, lib_u32 root)
 {
-    const lib_u32 address = s->registers[5].Reg32 + (lib_u32)(lib_i32)(lib_i8)s->loop[2];
+    const lib_u32 address = x86_address_add(s->registers[5].Reg32,
+            (lib_u32)x86_data_signed(s->loop[2], 8u), 32u);
     if ((address & 3u) || !prove(&s->source, partition, map, root, address,
             WHvTranslateGvaFlagValidateWrite)) return LIB_FALSE;
     const x86_core_region page = x86_core_memory_map_page(map, s->source.physical & ~4095u);
@@ -247,7 +248,7 @@ static lib_bool prove_spill(whp_store *s, WHV_PARTITION_HANDLE partition,
         lib_pointer_to_uptr(plain(map, s->code.physical)) - page.backing < 4096u ||
         !separate(&s->source, page.backing) || !separate(&s->target, page.backing) ||
         !separate(&s->code, page.backing)) return LIB_FALSE;
-    s->spill = lib_uptr_to_pointer(page.backing + (address & PAGE_MASK));
+    s->spill = lib_uptr_to_pointer(page.backing + x86_address_offset(address));
     return LIB_TRUE;
 }
 
@@ -282,12 +283,13 @@ static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
             WHvTranslateGvaFlagValidateRead) && read.physical == store->destination;
     }
     if (store->kind == STORE_RELOAD) {
-        const lib_u32 slot = v[5].Reg32 + (lib_u32)(lib_i32)(lib_i8)store->loop[2];
+        const lib_u32 slot = x86_address_add(v[5].Reg32,
+            (lib_u32)x86_data_signed(store->loop[2], 8u), 32u);
         return prove(&store->source, partition, map, root, slot, WHvTranslateGvaFlagValidateRead);
     }
     if (store->kind != STORE_COPY) return LIB_TRUE;
-    const lib_u32 source = v[5].Reg32 + v[store->index].Reg32 +
-        (lib_u32)(lib_i32)(lib_i8)store->loop[3];
+    const lib_u32 source = x86_address_indexed(v[5].Reg32,
+        v[store->index].Reg32, 0u, (lib_u32)x86_data_signed(store->loop[3], 8u));
     return prove(&store->source, partition, map, root, source, WHvTranslateGvaFlagValidateRead);
 }
 
@@ -310,14 +312,14 @@ static lib_bool advance_loop(whp_store *store, x86_core_memory_map *map)
     if (store->kind == STORE_COPY || store->kind == STORE_RELOAD) {
         const lib_bool indexed = store->kind == STORE_COPY;
         const lib_u32 source = store->source.physical + (indexed ? 1u : 0u);
-        if (indexed && !(source & PAGE_MASK)) return LIB_FALSE;
+        if (indexed && !x86_address_offset(source)) return LIB_FALSE;
         const lib_u8 *byte = plain(map, source);
         if (!byte) return LIB_FALSE;
         store->source.physical = source;
-        if (indexed) v[store->index].Reg64 = v[store->index].Reg32 + 1u;
+        if (indexed) v[store->index].Reg64 = x86_address_add(v[store->index].Reg32, 1u, 32u);
         v[store->value].Reg8 = *byte;
     }
-    v[store->dest].Reg64 = v[store->dest].Reg32 + store->stride;
+    v[store->dest].Reg64 = x86_address_add(v[store->dest].Reg32, store->stride, 32u);
     if (store->kind == STORE_SPILL)
         lib_memory_copy(store->spill, &v[store->dest].Reg32, sizeof(lib_u32));
     if (store->kind == STORE_MASK || store->kind == STORE_SPILL)
@@ -330,7 +332,7 @@ static lib_bool advance_loop(whp_store *store, x86_core_memory_map *map)
 /* Adjacent MOV [base+disp8],low-byte. No wrap from +127 to -128. */
 static lib_bool advance_sequence(whp_store *store, x86_core_memory_map *map)
 {
-    if ((store->code.physical & PAGE_MASK) > 4090u || store->loop[2] == 127u)
+    if (x86_address_offset(store->code.physical) > 4090u || store->loop[2] == 127u)
         return LIB_FALSE;
     const lib_u8 *next = plain(map, store->code.physical + 3u);
     if (!next || next[0] != 0x88u || next[1] != store->loop[1] ||
@@ -355,7 +357,7 @@ static lib_status transfer(whp_store *store, WHV_PARTITION_HANDLE partition,
 {
     WHV_REGISTER_VALUE *v = store->registers;
     if (!store->pending_write) {
-        if ((store->target.physical & PAGE_MASK) + store->stride > PAGE_MASK)
+        if (x86_address_offset(store->target.physical) + store->stride > PAGE_MASK)
             return LIB_STATUS_OK;
         store->target.physical += store->stride;
         if (store->kind == STORE_SEQUENCE ? !advance_sequence(store, map) :

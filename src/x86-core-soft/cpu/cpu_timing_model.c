@@ -1,3 +1,4 @@
+#include "x86-core-base/cpu/control_interface.h"
 #include "lib/types/types_interface.h"
 
 #include "x86-core-soft/cpu/cpu_instructions.h"
@@ -2711,53 +2712,24 @@ static lib_i32 x86_core_cpu_control_stack_selector_is_task_gate(x86_core_cpu_exe
     return (access & 0x0fu) == VCPU_DESC_SYS_TYPE_TASKGATE;
 }
 
-static lib_i32 x86_core_cpu_control_stack_condition_taken(lib_u32 eflags,
-    lib_u8 condition, lib_i32 *out_taken)
-{
-    lib_bool value;
-
-    if (out_taken == LIB_NULL) return 0;
-    /* Adjacent x86 condition codes are logical inverses. */
-    switch ((condition >> 1u) & 7u) {
-    case 0u: value = (eflags & VCPU_EFLAGS_OF) != 0u; break;
-    case 1u: value = (eflags & VCPU_EFLAGS_CF) != 0u; break;
-    case 2u: value = (eflags & VCPU_EFLAGS_ZF) != 0u; break;
-    case 3u: value = (eflags & (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF)) != 0u; break;
-    case 4u: value = (eflags & VCPU_EFLAGS_SF) != 0u; break;
-    case 5u: value = (eflags & VCPU_EFLAGS_PF) != 0u; break;
-    case 6u: value = ((eflags & VCPU_EFLAGS_SF) != 0u) != ((eflags & VCPU_EFLAGS_OF) != 0u); break;
-    default: value = (eflags & VCPU_EFLAGS_ZF) != 0u ||
-        ((eflags & VCPU_EFLAGS_SF) != 0u) != ((eflags & VCPU_EFLAGS_OF) != 0u); break;
-    }
-    *out_taken = value ^ (condition & 1u);
-    return 1;
-}
-
 static lib_i32 x86_core_cpu_control_stack_short_branch_taken(
     const t_cpuins_data *data, const x86_core_cpu_execution_context *context,
     lib_u32 prefixes, lib_i32 *out_taken)
 {
     lib_u8 opcode;
-    lib_u32 count;
 
     if (data == LIB_NULL || context == LIB_NULL || out_taken == LIB_NULL ||
         (context->cpu_profile != X86_CORE_CPU_PROFILE_V30 && prefixes >= data->oplen)) return 0;
     opcode = context->cpu_profile == X86_CORE_CPU_PROFILE_V30 ?
         data->nec_opcode : data->opcodes[prefixes];
     if (opcode >= 0x70u && opcode <= 0x7fu) {
-        return x86_core_cpu_control_stack_condition_taken(data->oldcpu.data.eflags,
-            opcode, out_taken);
-    }
-    const lib_bool address32 = data->oldcpu.data.cs.seg.exec.defsize != data->prefix_addrsize;
-    count = address32 ? data->oldcpu.data.ecx : data->oldcpu.data.cx;
-    if (opcode == 0xe3u) {
-        *out_taken = count == 0u;
+        *out_taken = x86_control_condition(data->oldcpu.data.eflags, opcode);
         return 1;
     }
-    if (opcode < 0xe0u || opcode > 0xe2u) return 0;
-    count = address32 ? count - 1u : (lib_u16)(count - 1u);
-    *out_taken = count != 0u && (opcode == 0xe2u ||
-        (opcode == 0xe1u) == ((data->oldcpu.data.eflags & VCPU_EFLAGS_ZF) != 0u));
+    if (opcode < 0xe0u || opcode > 0xe3u) return 0;
+    const lib_bool address32 = data->oldcpu.data.cs.seg.exec.defsize != data->prefix_addrsize;
+    *out_taken = x86_control_loop(data->oldcpu.data.ecx, address32 ? 32u : 16u,
+        data->oldcpu.data.eflags, opcode).taken;
     return 1;
 }
 
@@ -2779,8 +2751,7 @@ lib_bool x86_core_cpu_timing_branch_taken(
         if (!x86_core_cpu_control_stack_short_branch_taken(data, context, opcode_index, &taken))
             return LIB_FALSE;
     } else if (opcode == 0x0fu && next >= 0x80u && next <= 0x8fu) {
-        if (!x86_core_cpu_control_stack_condition_taken(data->oldcpu.data.eflags, next, &taken))
-            return LIB_FALSE;
+        taken = x86_control_condition(data->oldcpu.data.eflags, next);
     } else if (opcode == 0xe9u || opcode == 0xeau || opcode == 0xebu ||
         (opcode == 0xffu && extension >= 2u && extension <= 5u)) taken = LIB_TRUE;
     else return LIB_FALSE;
@@ -3513,8 +3484,7 @@ lib_i32 x86_core_cpu_80386_secondary_source_instruction_cost(
         lib_i32 taken;
 
         context->timing_result.form_id = X86_CORE_CPU_SOURCE_TIMING_JCC;
-        if (!x86_core_cpu_control_stack_condition_taken(data->oldcpu.data.eflags,
-                secondary, &taken)) return 0;
+        taken = x86_control_condition(data->oldcpu.data.eflags, secondary);
         if (!taken) {
             *out_ticks = X86_CORE_CPU_80386_JCC_NOT_TAKEN_TICKS;
             return 1;
@@ -5020,8 +4990,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
     } else if (opcode >= 0x70u && opcode <= 0x7fu) {
         lib_i32 taken;
 
-        if (!x86_core_cpu_control_stack_condition_taken(data->oldcpu.data.eflags,
-                opcode, &taken)) return LIB_FALSE;
+        taken = x86_control_condition(data->oldcpu.data.eflags, opcode);
         ticks = taken ? 3u : 1u;
     } else switch (opcode) {
     case 0x06u: case 0x0eu: case 0x16u: case 0x1eu:
@@ -5175,17 +5144,10 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
     case 0xe0u: case 0xe1u: case 0xe2u: case 0xe3u: {
         const lib_bool address32 = data->oldcpu.data.cs.seg.exec.defsize !=
             data->prefix_addrsize;
-        lib_u32 count = address32 ? data->oldcpu.data.ecx : data->oldcpu.data.cx;
-        const lib_bool zero = (data->oldcpu.data.eflags & VCPU_EFLAGS_ZF) != 0u;
-        lib_bool taken;
-
-        if (opcode == 0xe3u) ticks = count == 0u ? 8u : 5u;
-        else {
-            count = address32 ? count - 1u : (lib_u16)(count - 1u);
-            taken = count != 0u && (opcode == 0xe2u ||
-                (opcode == 0xe1u ? zero : !zero));
-            ticks = taken ? (opcode == 0xe2u ? 7u : 9u) : 6u;
-        }
+        const lib_bool taken = x86_control_loop(data->oldcpu.data.ecx,
+            address32 ? 32u : 16u, data->oldcpu.data.eflags, opcode).taken;
+        if (opcode == 0xe3u) ticks = taken ? 8u : 5u;
+        else ticks = taken ? (opcode == 0xe2u ? 7u : 9u) : 6u;
         break;
     }
     case 0xe4u: case 0xe5u: case 0xe6u: case 0xe7u:
@@ -5246,8 +5208,7 @@ lib_bool x86_core_cpu_80486_nominal_instruction_cost(
         else if (secondary >= 0x80u && secondary <= 0x9fu) {
             lib_i32 taken;
 
-            if (!x86_core_cpu_control_stack_condition_taken(data->oldcpu.data.eflags,
-                    secondary, &taken)) return LIB_FALSE;
+            taken = x86_control_condition(data->oldcpu.data.eflags, secondary);
             ticks = secondary < 0x90u ? (taken ? 3u : 1u) :
                 memory ? (taken ? 3u : 4u) : (taken ? 4u : 3u);
         }

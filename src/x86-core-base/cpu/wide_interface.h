@@ -1,7 +1,7 @@
 #ifndef X86_CORE_BASE_CPU_WIDE_INTERFACE_H
 #define X86_CORE_BASE_CPU_WIDE_INTERFACE_H
 
-#include "x86-core-base/cpu/alu_interface.h"
+#include "x86-core-base/cpu/data_interface.h"
 
 typedef struct x86_alu_product {
     lib_u64 value;
@@ -14,18 +14,11 @@ typedef struct x86_alu_division {
     lib_bool valid;
 } x86_alu_division;
 
-/* Inputs are raw guest bits. Convert in a wider signed type. */
-static inline lib_i64 x86_alu_signed(lib_u32 value, lib_u8 bits)
-{
-    const lib_u32 sign = 1u << (bits - 1u);
-    return (lib_i64)(value ^ sign) - sign;
-}
-
 static inline x86_alu_product x86_alu_multiply(lib_u32 a, lib_u32 b,
     lib_u8 bits, lib_bool is_signed)
 {
     if (is_signed) {
-        const lib_i64 product = x86_alu_signed(a, bits) * x86_alu_signed(b, bits);
+        const lib_i64 product = x86_data_signed(a, bits) * x86_data_signed(b, bits);
         const lib_i64 limit = (lib_i64)1 << (bits - 1u);
         const lib_u64 mask = ~(lib_u64)0 >> (64u - 2u * bits);
         return (x86_alu_product){(lib_u64)product & mask, product < -limit || product >= limit};

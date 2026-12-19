@@ -347,14 +347,7 @@ static inline lib_bool x86_core_cpu_cr4_value_valid(
 
 #define _MakePageFaultErrorCode(p, wr, us) ((p) | ((wr) << 1) | ((us) << 2))
 
-#define VCPU_LINEAR_DIR    0xffc00000
-#define VCPU_LINEAR_PAGE   0x003ff000
-#define VCPU_LINEAR_OFFSET 0x00000fff
-#define _GetLinear_Dir(linear)    (((linear) & VCPU_LINEAR_DIR)    >> 22)
-#define _GetLinear_Page(linear)   (((linear) & VCPU_LINEAR_PAGE)   >> 12)
-#define _GetLinear_Offset(linear) (((linear) & VCPU_LINEAR_OFFSET) >>  0)
 
-#define VCPU_PGENTRY_BASE  0xfffff000 /* base address of page entry */
 #define VCPU_PGENTRY_D     0x00000040 /* dirty */
 #define VCPU_PGENTRY_A     0x00000020 /* accessed */
 #define VCPU_PGENTRY_US    0x00000004 /* user/supervisor */
@@ -365,7 +358,6 @@ static inline lib_bool x86_core_cpu_cr4_value_valid(
 #define _GetPageEntry_US(pge)     (X86_CPU_BIT_IS_SET((pge), VCPU_PGENTRY_US))
 #define _GetPageEntry_A(pge)      (X86_CPU_BIT_IS_SET((pge), VCPU_PGENTRY_A))
 #define _GetPageEntry_D(pge)      (X86_CPU_BIT_IS_SET((pge), VCPU_PGENTRY_D))
-#define _GetPageEntry_Base(pge)   ((pge) & VCPU_PGENTRY_BASE)
 #define _SetPageEntry_A(pge)      (X86_CPU_BIT_SET((pge), VCPU_PGENTRY_A))
 #define _SetPageEntry_D(pge)      (X86_CPU_BIT_SET((pge), VCPU_PGENTRY_D))
 #define _IsPageEntryPresent(pge)  _GetPageEntry_P(pge)
@@ -537,7 +529,6 @@ static inline lib_bool x86_core_cpu_cr4_value_valid(
 #define VCPU_CR3_BASE   0xfffff000
 #define VCPU_CR3_PWT    0x00000008u
 #define VCPU_CR3_PCD    0x00000010u
-#define _GetCR3_Base    (cpu_state.data.cr3 & VCPU_CR3_BASE)
 
 #define _IsPaging (_GetCR0_PE && _GetCR0_PG)
 #define _IsProtected (_GetCR0_PE && !_GetEFLAGS_VM)
