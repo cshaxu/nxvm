@@ -23,30 +23,9 @@ P2 delivers planning only. Four documentation gates, RunOS check,
 links, whitespace and remote verification required. No ABI, product,
 release or numeric admission change.
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New M5 T604 S1 after T603 S2 P7 269f875db. |
-| Admission And Approval | Owner approved continuous delivery and one combined Windows acceptance after code completion. No control runs. |
-| Objective | Inventory equivalent actions, implement shared producers and execution proofs, reconcile the [ledger](../history/M5-T604-deduplication.md#ledger). |
-| Non-goals | No guest changes, frozen changes, weakened package or ABI checks, App budget tuning or RunOS admission. |
-| Reference Baseline | T603 S2 Windows receipt fb114f28, Ninja and CTest evidence at 269f875db. |
-| Candidate Proposal | [Build and test deduplication](../proposals/m5-build-test-deduplication.md). |
-| Files And ABI Surface | Outer CMake, Shared tools and tests, affected PC and App test support, releases and NXVM records. No ABI change. |
-| Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
-| Verification | Inspect producers, dependency and failure cases, one combined Windows Large, coverage and release reconciliation, governance and remote checks. |
-| Expected Markers | One producer per proven input class, one invocation per proven obligation, explicit exceptions, 19 releases and preview. |
-| Asset Needs | Existing Windows graphs and media, coordinator scratch build/t604 under 100 MiB removed after delivery. Two hours, ten minutes idle. |
-| Reporting Requirements | Brief, measured progress, failures, audit and Git IDs. |
-| Stop Conditions | Unproven coverage, broken package boundaries, lost independent checks or unrelated changes. |
-| Exit Criteria | Ledger reconciled with measured actions, seven gates and remote verified. |
-| Original Owner Request | Eliminate duplicate compilation and tests, finish T604 continuously, no separate benchmark. |
-| Similar-Issue Sweep | Eight packages, nine Apps, repository, PC profiles, both widths and nested verification. |
-
 ## Status
 
-T603 closed. T604 S1 active.
+T604 closed. No successor admitted.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -72,6 +51,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
+| T604 | [Build and test deduplication](../history/M5-T604-deduplication.md#s1-acceptance-and-t-closure) closed after S1 P6 c7189666b. |
 | T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
 | T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
