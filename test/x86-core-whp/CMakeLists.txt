@@ -12,6 +12,10 @@ shared_register_test(x86-core-whp integration/executor x86-core-whp base)
 shared_register_test(x86-core-whp integration/machine x86-core-whp base)
 shared_register_test(x86-core-whp integration/management x86-core-whp base)
 if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    shared_register_test(x86-core-whp store x86-core-whp base)
+    target_link_options(x86-core-whp-test-store PRIVATE
+        LINKER:--wrap=WHvGetVirtualProcessorRegisters LINKER:--wrap=WHvSetVirtualProcessorRegisters
+        LINKER:--wrap=WHvTranslateGva)
     shared_register_test(x86-core-whp integration/deadline x86-core-whp base)
     target_link_options(x86-core-whp-test-integration-deadline PRIVATE
         LINKER:--wrap=__imp_QueryPerformanceCounter LINKER:--wrap=__imp_QueryPerformanceFrequency

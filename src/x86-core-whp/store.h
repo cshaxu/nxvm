@@ -18,7 +18,13 @@ typedef struct whp_store {
     lib_u32 remaining;
     lib_u32 instruction;
     lib_u32 destination;
-    lib_u8 loop[11];
+    enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD } kind;
+    lib_bool pending_write;
+    lib_u8 width, length;
+    lib_u8 dest, value, index, counter, input;
+    lib_u8 stride, mask;
+    lib_u8 *spill;
+    lib_u8 loop[18];
     whp_translation code, source, target;
     WHV_REGISTER_VALUE registers[18];
 } whp_store;

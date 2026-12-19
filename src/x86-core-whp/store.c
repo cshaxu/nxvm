@@ -3,10 +3,10 @@
 #include "x86-core-base/machine/memory_map_interface.h"
 
 /* One VP, protected 32-bit flat segments, ordinary two-level paging.
- * A native MOV store seeds at most fifteen owner-controlled continuations.
+ * A native MOV store seeds at most 63 owner-controlled continuations.
  * Each additional transfer returns to Machine before the next iteration. */
 enum {
-    STORE_LIMIT = 15, PAGE_MASK = 4095, PAGE_SHIFT = 12,
+    STORE_LIMIT = 63, PAGE_MASK = 4095, PAGE_SHIFT = 12,
     IP = 8, FLAGS, DS, SS, DEBUG, PENDING, INTERRUPT, CR0, CR3, CR4,
     PAGE_ACCESSED_PRESENT = 0x21, PAGE_LARGE = 0x80, PAGE_DIRTY = 0x40,
     FLAG_TRACE_RESUME_VM = 0x30100
@@ -86,20 +86,24 @@ void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event)
         memory->AccessInfo.AccessType != WHvMemoryAccessWrite ||
         !memory->AccessInfo.GpaUnmapped || memory->Gpa > LIB_UINT32_MAX ||
         memory->InstructionByteCount < 2u || memory->InstructionBytes[0] != 0x88u ||
-        (memory->InstructionBytes[1] & 0xe0u) != 0u) return;
-    /* A partial exit window can rule out the two register increments.
-     * It cannot authorize an access. Re-read the translated code later. */
+        (memory->InstructionBytes[1] & 0xa0u) != 0u) return;
     const lib_u8 *bytes = memory->InstructionBytes;
-    if (memory->InstructionByteCount >= 4u &&
-        (bytes[2] != 0x40u + (bytes[1] & 7u) || (bytes[3] & 0xf8u) != 0x40u))
-        return;
+    const lib_u8 dest = bytes[1] & 7u;
+    if (dest == 4u || dest == 5u) return;
+    const lib_u8 width = (bytes[1] & 0x40u) ? 3u : 2u;
+    if (memory->InstructionByteCount < width) return;
+    /* Reject unrelated stores cheaply. Only translated bytes authorize work. */
+    if (memory->InstructionByteCount > width &&
+        !(width == 2u && bytes[2] == 0x83u) &&
+        bytes[width] != (width == 3u ? 0x88u : 0x40u + dest)) return;
     /* WHP exposes the effective byte limit independently of granularity. */
     if (vp->ExecutionState.Cpl || vp->ExecutionState.InterruptShadow ||
         vp->ExecutionState.InterruptionPending || (vp->Cs.Attributes & 0x7fffu) != 0x409bu ||
         vp->Cs.Base || vp->Cs.Limit != LIB_UINT32_MAX ||
         (vp->Rflags & FLAG_TRACE_RESUME_VM)) return;
-    /* Require the whole loop in the code page of the retired store. */
-    if ((vp->Rip & PAGE_MASK) < 4u || (vp->Rip & PAGE_MASK) > 4089u) return;
+    if ((vp->Rip & PAGE_MASK) > 4090u) return;
+    store->width = width;
+    lib_memory_copy(store->loop, bytes, width);
     store->instruction = (lib_u32)vp->Rip;
     store->destination = (lib_u32)memory->Gpa;
     store->remaining = STORE_LIMIT;
@@ -134,30 +138,155 @@ static lib_bool copy_loop(const lib_u8 *op)
     return LIB_TRUE;
 }
 
-static lib_bool begin_copy(whp_store *store, WHV_PARTITION_HANDLE partition,
+/* MOV low,[base]; AND reg,mask; MOV [base],low; ADD base,stride;
+ * DEC count; optional save before JNZ and reload on the taken edge. */
+static lib_bool masked_loop(whp_store *s, const lib_u8 *op, lib_u32 offset)
+{
+    if (offset < 4u || offset > 4088u || op[-4] != 0x8au || op[-3] != op[1] ||
+        op[-2] != 0x23u || (op[-1] & 0xf8u) != 0xc0u + 8u * s->value ||
+        op[3] != 0xc0u + s->dest || !op[4] || op[4] > 127u ||
+        (op[5] & 0xf8u) != 0x48u) return LIB_FALSE;
+    s->mask = op[-1] & 7u;
+    s->counter = op[5] & 7u;
+    if (s->counter == s->dest || s->counter == s->value || s->counter == 4u ||
+        s->value == s->dest || s->mask == s->dest || s->mask == s->counter ||
+        s->mask == s->value) return LIB_FALSE;
+    if (op[6] == 0x75u && op[7] == 0xf4u) {
+        s->length = 12u;
+        s->kind = STORE_MASK;
+    } else {
+        if (offset < 7u || offset > 4085u || s->counter == 5u ||
+            op[6] != 0x89u || op[7] != 0x45u + 8u * s->dest ||
+            op[9] != 0x75u || op[10] != 0xeeu ||
+            op[-7] != 0x8bu || op[-6] != op[7] || op[-5] != op[8]) return LIB_FALSE;
+        s->length = 18u;
+        s->kind = STORE_SPILL;
+    }
+    s->stride = op[4];
+    s->input = s->value;
+    const lib_u32 prefix = s->length == 12u ? 4u : 7u;
+    s->code.physical -= prefix;
+    lib_memory_copy(s->loop, op - prefix, s->length);
+    return LIB_TRUE;
+}
+
+static lib_bool byte_loop(whp_store *store, const lib_u8 *op, lib_u32 offset)
+{
+    if ((op[3] & 0xf8u) != 0x48u || op[4] != 0x75u) return LIB_FALSE;
+    store->counter = op[3] & 7u;
+    if (store->counter == store->dest || store->counter == store->value ||
+        store->dest == store->value || store->counter == 4u) return LIB_FALSE;
+    if (op[5] == 0xfau) {
+        store->kind = STORE_FILL;
+        store->length = 6u;
+    } else if (op[5] == 0xf7u && offset >= 3u && op[-3] == 0x8au &&
+        op[-2] == 0x45u + store->value * 8u && store->counter != 5u) {
+        store->kind = STORE_RELOAD;
+        store->length = 9u;
+        store->code.physical -= 3u;
+    } else {
+        if (offset < 2u || op[5] != 0xf8u || op[-2] != 0x8au ||
+            (op[-1] & 0xe7u) != store->dest) return LIB_FALSE;
+        store->input = op[-1] >> 3u;
+        if (store->input == store->dest || store->input == store->counter)
+            return LIB_FALSE;
+        store->kind = STORE_LATCH;
+        store->length = 8u;
+        store->code.physical -= 2u;
+    }
+    return LIB_TRUE;
+}
+
+/* All branches return to a byte load or the retired store. Keep the
+ * entire sequence in one proven code page, including backward targets. */
+static lib_bool decode(whp_store *store, const lib_u8 *op)
+{
+    const lib_u32 offset = store->instruction & PAGE_MASK;
+    if (lib_memory_compare(op, store->loop, store->width)) return LIB_FALSE;
+    store->dest = op[1] & 7u;
+    store->value = (op[1] >> 3u) & 3u;
+    store->pending_write = LIB_FALSE;
+    store->stride = 1u;
+    store->source.directory = LIB_NULL;
+    if (store->width == 2u && op[2] == 0x83u) return masked_loop(store, op, offset);
+    if (store->width == 3u) {
+        store->kind = STORE_SEQUENCE;
+        store->length = 3u;
+        return LIB_TRUE;
+    }
+    if (op[2] != 0x40u + store->dest) return LIB_FALSE;
+    if (offset >= 4u && offset <= 4089u && copy_loop(op - 4)) {
+        store->kind = STORE_COPY;
+        store->length = 11u;
+        store->index = op[3] & 7u;
+        store->counter = op[4] & 7u;
+        store->code.physical -= 4u;
+    } else if (!byte_loop(store, op, offset)) return LIB_FALSE;
+    op -= offset - (store->code.physical & PAGE_MASK);
+    lib_memory_copy(store->loop, op, store->length);
+    return LIB_TRUE;
+}
+
+/* A spilled pointer must be an ordinary aligned writable DWORD. Reject
+ * aliases of instruction bytes and any translation used by this run. */
+static lib_bool separate(const whp_translation *page, lib_uptr start)
+{
+    return lib_pointer_to_uptr(page->directory) - start >= 4096u &&
+        lib_pointer_to_uptr(page->table) - start >= 4096u;
+}
+
+static lib_bool prove_spill(whp_store *s, WHV_PARTITION_HANDLE partition,
+    x86_core_memory_map *map, lib_u32 root)
+{
+    const lib_u32 address = s->registers[5].Reg32 + (lib_u32)(lib_i32)(lib_i8)s->loop[2];
+    if ((address & 3u) || !prove(&s->source, partition, map, root, address,
+            WHvTranslateGvaFlagValidateWrite)) return LIB_FALSE;
+    const x86_core_region page = x86_core_memory_map_page(map, s->source.physical & ~4095u);
+    if (!page.backing || !page.writable || page.parity_map ||
+        lib_pointer_to_uptr(plain(map, s->code.physical)) - page.backing < 4096u ||
+        !separate(&s->source, page.backing) || !separate(&s->target, page.backing) ||
+        !separate(&s->code, page.backing)) return LIB_FALSE;
+    s->spill = lib_uptr_to_pointer(page.backing + (address & PAGE_MASK));
+    return LIB_TRUE;
+}
+
+static lib_bool begin_store(whp_store *store, WHV_PARTITION_HANDLE partition,
     x86_core_memory_map *map)
 {
     WHV_REGISTER_VALUE *v = store->registers;
     if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, names, CR4 + 1u, v)))
         return LIB_FALSE;
     if (!(v[CR0].Reg32 & 0x80000000u) || (v[CR4].Reg32 & 0x20u) ||
-        v[IP].Reg64 != store->instruction + 2u || (v[FLAGS].Reg32 & FLAG_TRACE_RESUME_VM) ||
+        v[IP].Reg64 != store->instruction + store->width || (v[FLAGS].Reg32 & FLAG_TRACE_RESUME_VM) ||
         (v[DEBUG].Reg32 & 255u) || v[PENDING].PendingInterruption.InterruptionPending ||
         v[INTERRUPT].InterruptState.InterruptShadow ||
         !data_segment(&v[DS].Segment, LIB_FALSE) || !data_segment(&v[SS].Segment, LIB_TRUE))
         return LIB_FALSE;
     const lib_u32 root = v[CR3].Reg32;
-    if (!prove(&store->code, partition, map, root, store->instruction - 4u,
+    if (!prove(&store->code, partition, map, root, store->instruction,
             WHvTranslateGvaFlagValidateExecute)) return LIB_FALSE;
     const lib_u8 *code = plain(map, store->code.physical);
-    if (!code || !copy_loop(code)) return LIB_FALSE;
-    lib_memory_copy(store->loop, code, sizeof(store->loop));
-    const lib_u32 address = v[code[5] & 7u].Reg32;
+    if (!code || !decode(store, code)) return LIB_FALSE;
+    lib_u32 address = v[store->dest].Reg32;
+    if (store->kind == STORE_SEQUENCE)
+        address += (lib_u32)(lib_i32)(lib_i8)code[2];
     if (!prove(&store->target, partition, map, root, address,
             WHvTranslateGvaFlagValidateWrite) || store->target.physical != store->destination)
         return LIB_FALSE;
-    const lib_u32 source = v[5].Reg32 + v[(code[2] >> 3u) & 7u].Reg32 +
-        (lib_u32)(lib_i32)(lib_i8)code[3];
+    if (store->kind == STORE_SPILL && !prove_spill(store, partition, map, root))
+        return LIB_FALSE;
+    if (store->kind == STORE_LATCH || store->kind == STORE_MASK || store->kind == STORE_SPILL) {
+        whp_translation read;
+        return prove(&read, partition, map, root, address,
+            WHvTranslateGvaFlagValidateRead) && read.physical == store->destination;
+    }
+    if (store->kind == STORE_RELOAD) {
+        const lib_u32 slot = v[5].Reg32 + (lib_u32)(lib_i32)(lib_i8)store->loop[2];
+        return prove(&store->source, partition, map, root, slot, WHvTranslateGvaFlagValidateRead);
+    }
+    if (store->kind != STORE_COPY) return LIB_TRUE;
+    const lib_u32 source = v[5].Reg32 + v[store->index].Reg32 +
+        (lib_u32)(lib_i32)(lib_i8)store->loop[3];
     return prove(&store->source, partition, map, root, source, WHvTranslateGvaFlagValidateRead);
 }
 
@@ -165,7 +294,8 @@ static lib_bool still_valid(const whp_store *store, x86_core_memory_map *map)
 {
     const lib_u8 *code = plain(map, store->code.physical);
     return code && unchanged(&store->code) && unchanged(&store->target) &&
-        unchanged(&store->source) && !lib_memory_compare(store->loop, code, sizeof(store->loop));
+        (!store->source.directory || unchanged(&store->source)) &&
+        !lib_memory_compare(store->loop, code, store->length);
 }
 
 /* DEC preserves CF. A zero result always returns to the VP. */
@@ -178,34 +308,85 @@ static lib_u32 decrement_flags(lib_u32 flags, lib_u32 value)
         (value == 0x7fffffffu ? 0x800u : 0u);
 }
 
-static lib_status copy_byte(whp_store *store, WHV_PARTITION_HANDLE partition,
+/* Retire pointer arithmetic, DEC and taken JNZ. A proven stack store
+ * precedes the device read. Device or VP failure is terminal, never replay. */
+static lib_bool advance_loop(whp_store *store, x86_core_memory_map *map)
+{
+    WHV_REGISTER_VALUE *v = store->registers;
+    const lib_u32 count = v[store->counter].Reg32 - 1u;
+    if (!count) return LIB_FALSE;
+    if (store->kind == STORE_COPY || store->kind == STORE_RELOAD) {
+        const lib_bool indexed = store->kind == STORE_COPY;
+        const lib_u32 source = store->source.physical + (indexed ? 1u : 0u);
+        if (indexed && !(source & PAGE_MASK)) return LIB_FALSE;
+        const lib_u8 *byte = plain(map, source);
+        if (!byte) return LIB_FALSE;
+        store->source.physical = source;
+        if (indexed) v[store->index].Reg64 = v[store->index].Reg32 + 1u;
+        v[store->value].Reg8 = *byte;
+    }
+    v[store->dest].Reg64 = v[store->dest].Reg32 + store->stride;
+    if (store->kind == STORE_SPILL)
+        lib_memory_copy(store->spill, &v[store->dest].Reg32, sizeof(lib_u32));
+    if (store->kind == STORE_MASK || store->kind == STORE_SPILL)
+        v[FLAGS].Reg32 &= ~1u; /* positive ADD proven not to cross a page */
+    v[store->counter].Reg64 = count;
+    v[FLAGS].Reg64 = decrement_flags(v[FLAGS].Reg32, count);
+    return LIB_TRUE;
+}
+
+/* Adjacent MOV [base+disp8],low-byte. No wrap from +127 to -128. */
+static lib_bool advance_sequence(whp_store *store, x86_core_memory_map *map)
+{
+    if ((store->code.physical & PAGE_MASK) > 4090u || store->loop[2] == 127u)
+        return LIB_FALSE;
+    const lib_u8 *next = plain(map, store->code.physical + 3u);
+    if (!next || next[0] != 0x88u || next[1] != store->loop[1] ||
+        next[2] != (lib_u8)(store->loop[2] + 1u)) return LIB_FALSE;
+    store->loop[2] = next[2];
+    store->code.physical += 3u;
+    store->registers[IP].Reg64 += 3u;
+    return LIB_TRUE;
+}
+
+static void apply_mask(whp_store *store)
+{
+    WHV_REGISTER_VALUE *v = store->registers;
+    const lib_u32 result = v[store->value].Reg32 & v[store->mask].Reg32;
+    v[store->value].Reg64 = result;
+    /* AND clears CF/OF. AF is undefined, clear it as on the host. */
+    v[FLAGS].Reg64 = (v[FLAGS].Reg32 & ~0x8d5u) | (result ? 0u : 0x40u) |
+        (decrement_flags(0u, result) & 0x84u);
+}
+
+static lib_status transfer(whp_store *store, WHV_PARTITION_HANDLE partition,
     x86_core_memory_map *map, const x86_core_devices *devices, void *owner, lib_bool *completed)
 {
-    const lib_u8 *op = store->loop;
     WHV_REGISTER_VALUE *v = store->registers;
-    const lib_u8 index = op[7] & 7u, dest = op[6] & 7u, counter = op[8] & 7u;
-    const lib_u32 count = v[counter].Reg32 - 1u;
-    const lib_u32 source = store->source.physical + 1u;
-    const lib_u32 target = store->target.physical + 1u;
-    if (!count || !(source & PAGE_MASK) || !(target & PAGE_MASK)) return LIB_STATUS_OK;
-    const lib_u8 *byte = plain(map, source);
-    if (!byte) return LIB_STATUS_OK;
-    const lib_u8 value = *byte;
-    lib_u8 data = value;
-    lib_status status = devices->memory(owner, target, 1u, LIB_TRUE, &data);
-    if (status != LIB_STATUS_OK) return status;
+    if (!store->pending_write) {
+        if ((store->target.physical & PAGE_MASK) + store->stride > PAGE_MASK)
+            return LIB_STATUS_OK;
+        store->target.physical += store->stride;
+        if (store->kind == STORE_SEQUENCE ? !advance_sequence(store, map) :
+            !advance_loop(store, map)) return LIB_STATUS_OK;
+    }
 
-    /* No fallback after the device has accepted a byte. RIP is unchanged
-     * because both endpoints are just past the same MOV. */
-    v[index].Reg64 = v[index].Reg32 + 1u;
-    v[dest].Reg64 = v[dest].Reg32 + 1u;
-    v[counter].Reg64 = count;
-    v[(op[1] >> 3u) & 3u].Reg8 = value;
-    v[FLAGS].Reg64 = decrement_flags(v[FLAGS].Reg32, count);
+    /* A latch read and its store are separate Machine turns. On interruption
+     * the VP resumes at the store, with the actual read already committed. */
+    const lib_bool masked = store->kind == STORE_MASK || store->kind == STORE_SPILL;
+    const lib_bool paired = masked || store->kind == STORE_LATCH;
+    const lib_bool read = paired && !store->pending_write;
+    if (masked && store->pending_write) apply_mask(store);
+    lib_u8 data = read ? 0u : v[store->value].Reg8;
+    lib_status status = devices->memory(owner, store->target.physical, 1u, !read, &data);
+    if (status != LIB_STATUS_OK) return status;
+    if (read) v[store->input].Reg8 = data;
+    if (paired) {
+        store->pending_write = read;
+        v[IP].Reg64 = read ? store->instruction - (masked ? 2u : 0u) : store->instruction + 2u;
+    }
     if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, names, FLAGS + 1u, v)))
         return LIB_STATUS_IO_ERROR;
-    store->source.physical = source;
-    store->target.physical = target;
     *completed = LIB_TRUE;
     return LIB_STATUS_OK;
 }
@@ -215,9 +396,9 @@ lib_status whp_store_next(whp_store *store, WHV_PARTITION_HANDLE partition,
 {
     const lib_u32 available = store->remaining;
     store->remaining = 0u;
-    if (available == STORE_LIMIT ? !begin_copy(store, partition, map) : !still_valid(store, map))
+    if (available == STORE_LIMIT ? !begin_store(store, partition, map) : !still_valid(store, map))
         return LIB_STATUS_OK;
-    lib_status status = copy_byte(store, partition, map, devices, owner, completed);
+    lib_status status = transfer(store, partition, map, devices, owner, completed);
     if (*completed) store->remaining = available - 1u;
     return status;
 }
