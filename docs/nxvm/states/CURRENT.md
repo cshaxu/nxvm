@@ -1,5 +1,28 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S11 following S10 at 41fc3edf6. |
+| Admission And Approval | Owner approved S10 through S11 by direct instruction 2026-12-19, scheduler first, parallel contributors and one acceptance. |
+| Objective | Prioritize independent private desktops and isolate only actual shared state. Bound CTest scratch. Resume proven cases after local failures and verified test-only edits. Complete the T audit. |
+| Non-goals | No cancelled pilot, extra controls, changed guest timing, frozen edits, Linux or reduced coverage. |
+| Reference Baseline | S10 receipts, historical observations only. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) residual work, distinct from the consolidated former pilot. |
+| Files And ABI Surface | Shared tooling and tests, Shared orchestration, matching Windows receivers. No ABI change. |
+| Applicable Rules | Four guides, execution and coding rules, architecture, original synchronization and quality gates. |
+| Verification | One coordinated Windows Large for the impact closure, original assertions and deadlines, verify remote. |
+| Expected Markers | Account for original cases, observed elapsed times, remaining costs. |
+| Asset Needs | Existing owner inputs only. |
+| Reporting Requirements | Disclose incomplete or slower results. |
+| Stop Conditions | Failed gate, lost scope or unsafe concurrency. |
+| Exit Criteria | Receipts, reviewed release changes, verified pushes and cleanup. |
+| Original Owner Request | Use only existing history. Do not rerun a benchmark suite. |
+| Similar-Issue Sweep | Inspect both widths, standalone and aggregate graphs, desktop and private media. |
+
+Main owns schedule, leaf identity, task records, release and Git. Cost owns independent unit proof in coverage and recovery with its tests. Listing owns qualification and test/tools/coverage.js for slot roots after coordinating the proof interface. Verifier reviews outside both paths and supplies the T audit. Read-only historical receipts. Private scratch build/t601fin owned by main until closure. No helper product runs. Join before the single coordinated acceptance, enforce original limits and clean after child exit.
+
 ## Status
 
 T601 remains open after [S10](../history/M5-T601-verification-throughput.md#s10-acceptance).
