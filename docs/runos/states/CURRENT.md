@@ -23,7 +23,39 @@
 
 ## Status
 
-M1 [T18 closed](../history/M1-T18-acpi.md#s4-acceptance). XP installation next under continuous owner authorization.
+M1 T19 S1 active after [T18](../history/M1-T18-acpi.md#s4-acceptance). Waiting for owner media.
+
+### S1 media prerequisite
+
+6530bbd76 admitted this packet. Source qualification is **blocked**.
+The local owner media inventory under O:/assets found only SP2POEM_EN
+as Windows NT installation ISO. No XP setup tree, WIN51 tag or XP
+image identified. Require owner Windows XP x86 ISO or complete original
+installation directory. Record digest, edition, SP, boot prerequisites,
+driver scope and license decisions on receipt. No host installer.
+
+Read only: all three local samples are fixed VHD. The setup FAT16
+partition starts at LBA 63 and spans 4124673 sectors with 32 KiB
+clusters. Both FAT copies agree. 48019 free clusters provide
+1573486592 bytes. IO.SYS, MSDOS.SYS, COMMAND.COM, HIMEM.SYS and
+SMARTDRV.EXE are present. AUTOEXEC starts SmartDrive and points to
+EWIN2K. The installed sample contains WINNT, NTLDR and RUNVID.
+Neither substitutes for the XP source.
+
+Plan one private fixed VHD outside assets with an active bootable
+FAT16 source volume and separate free space for the XP partition.
+Size the source, temporary files and destination from the actual media.
+Test DOS source access, staging space, NT boot files, drive letters and
+source survival after each reboot. Never format the source partition.
+Use durable writes only on that disposable disk for independent cold
+boots. Preserve all three accepted samples. No test copy created yet.
+
+No implementation or release input changed. T18 S4 798c3db3e remains
+the verified manual preview. No additional build, test or release.
+RunOS retains the small admission message and coordinator script until
+S1 delivery. Resume here before S2. M1 performance and final acceptance
+remain dependent on actual XP results.
+
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
