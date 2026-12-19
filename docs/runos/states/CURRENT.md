@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M1 T13 S1 after T12 S8 4ed8afb62 and Td S5 77a5bc1fe. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | T13 qualify graphical boot, linear takeover and shutdown. S1 establish SDK baselines and failure boundaries. |
+| Non-goals | No acceleration, time policy change, guest patch or media write in S1. |
+| Reference Baseline | T12 combined review and current S17 Windows preview. |
+| Candidate Proposal | [VGA access](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot) |
+| Files And ABI Surface | RunOS diagnostics, tests and evidence. No production ABI change. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Check current release and Overlay hashes, review earlier traces, capture progress and errors. Scope Windows delivery by actual inputs. |
+| Expected Markers | R1, independent progress signals, failure evidence and exclusions. |
+| Asset Needs | Keep installed and graphical VHD read-only under Overlay. Coordinator build/t13s1 until closure. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | P1 admission, scoped diagnostic evidence and S1 handoff. T closure requires R2 through R5 and R11. |
+| Original Owner Request | Use existing evidence and complete VGA performance including continuous MMIO. |
+| Similar-Issue Sweep | Compare graphical, non-graphical and independent planar work. Inspect event boundaries. |
+
 ## Status
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
