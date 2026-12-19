@@ -46,27 +46,42 @@ before queueing later work and allocate identifiers at admission.
 
 ### M1 after T12
 
-Each proposal below needs separate manual owner admission. T12 closure
+Each proposal below needs separate manual owner admission. [T12 closure](../history/M1-T12-ide.md#s8-acceptance)
 does not close M1. Retain the frozen eight and shared Machine contract.
 Apply the [per-task performance checks](PERFORMANCE.md#m1-performance-acceptance-after-t12)
 at each exit, including legacy timer cost, idle CPU and device scheduling.
 
-1. **Interrupts and timers.** Verify local APIC, I/O APIC, PIC handoff,
+The first four labels indicate planned order. The [ABCD trials](../etc/m1-vga-access.md#abcd-priority-study)
+separate graphical progress from idle cost. Recheck the legacy profile at each exit.
+
+1. **[T13 bounded MMIO and graphical boot](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot).** Locate startup stalls and Machine errors. Prove
+   ordered, restartable WHP completion and translation reuse on real
+   and held-out workloads. Verify animation, linear takeover, desktop
+   and safe shutdown. Preserve DOS, Setup VGA and linear display.
+2. **[T14 board timing and host wake latency](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency).** Separate Port B from refresh transactions.
+   Reduce unobserved deadlines and time debt while bounding wake
+   latency. Protect historical profiles and active performance.
+3. **[T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io).** Measure short accesses, strings, ports and device
+   costs against the accepted paths. Promote only proven subsets.
+4. **[T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads).** Attribute scrolling, conversion, presentation and
+   idle costs. Verify dirty state, latches, remapping and complete frames.
+   Repeat joint ablation before interrupt hardware changes.
+5. **Interrupts and timers.** Verify local APIC, I/O APIC, PIC handoff,
    IRQ routing, masking, EOI and timer delivery across idle and reset.
    Preserve the DOS and Windows 2000 Standard PC paths.
-2. **ACPI and power.** Match tables and AML to the implemented devices.
+6. **ACPI and power.** Match tables and AML to the implemented devices.
    Check PM timer progression, SCI delivery and acknowledgement, idle
    wake, S5 shutdown and reset. Require real OS takeover evidence in XP.
-3. **Windows XP.** Record edition, architecture, service pack and drivers.
+7. **Windows XP.** Record edition, architecture, service pack and drivers.
    Run [Setup in the guest](../proposals/shared-reuse.md#windows-setup)
    on a disposable single VHD. Verify HAL selection, APIC and ACPI use,
    IDE DMA, LBA48, linear display, keyboard, mouse, desktop applications,
    persistence, shutdown, restart and an independent cold boot. Record
    actual driver activity and limits separately from controller tests.
-4. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
+8. **Windows 2000 and XP performance.** Use [matched trials](PERFORMANCE.md#qualification-gates)
    per guest for CPU, RAM, storage, display, idle and interaction.
    Isolate bottlenecks, remeasure fixes and publish remaining limits.
-5. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
+9. **M1 acceptance.** Recheck DOS and both Windows profiles, stability,
    timekeeping, controls, disk integrity and recovery. Reconcile evidence
    and all seven review gates, verify the manual preview and document gaps.
    Block closure on missing required guest checks or unexplained regressions.

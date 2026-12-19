@@ -110,7 +110,7 @@ inconclusive comparison cannot establish acceptance.
 
 ## M1 performance acceptance after T12
 
-Apply the following checks to the five [M1 candidates](ROADMAP.md#m1-after-t12)
+Apply the following checks to the nine [M1 candidates](ROADMAP.md#m1-after-t12)
 in queue order. Reuse valid functional measurements at each T exit. Establish
 a baseline on the first working path and compare each subsequent hardware
 change before moving on. Keep the cumulative audit at T closure. The owner
@@ -118,7 +118,28 @@ admits each T separately.
 
 ### Per-task evidence
 
-1. **Interrupts and timers.** Profile the retained PIC path first. Separate
+1. **[T13 bounded MMIO and graphical boot](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot).** Run the [VGA trials](#vga-access-trials).
+   Target at least 80% fewer memory exits and 3× matched interval
+   throughput as intermediate milestones. Retain the 5×/10× correct
+   operand challenges. Verify event ordering and restart independently.
+2. **[T14 board timing and host wake latency](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency).** Use [A/B/C definitions](../etc/m1-vga-access.md#method-and-scope) on accepted MMIO, keep SDK controls
+   and measure D only for residual backlog. Require zero synthetic
+   refresh grants on the selected profile. Challenge fewer than 1000
+   advances/s at idle, below 5% CPU as an intermediate milestone and
+   below 1% as stretch. Keep the M1 2% target. Compare login and desktop
+   separately. Require no sustained debt growth or unexplained active
+   regression. Report wake requests, actual blocking, overshoot, IRQ
+   latency and control tails under load and during idle.
+3. **[T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io).** Count useful work, misses, exits, translations and
+   device time by access family. Include short regressions, mixed I/O,
+   strings and scrolling. Require exact partial completion and a matched
+   benefit for each promoted path.
+4. **[T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads).** Separate guest drawing, conversion, publication and
+   host paint. Pair clean, sparse, dense, movement and text workloads.
+   Report CPU, frame and input tails, lost updates and mapping costs.
+   Recheck the four changes together before interrupt hardware and
+   repeat the legacy checks after later hardware changes.
+5. **Interrupts and timers.** Profile the retained PIC path first. Separate
    PIT channel 0 and IRQ0, PIT channel 1 and DRAM refresh, port 61h reads,
    RTC, APIC timer and device deadlines. Count internal events, VP entries,
    exits by reason, HLT wakeups, delivered and acknowledged interrupts per
@@ -126,29 +147,53 @@ admits each T separately.
    arm/cancel/drain and VP service. Compare idle and busy operation under
    the same HAL where possible. Verify masking, EOI, IRQ ordering, NMI,
    drift, input and reset tails. Record legacy and APIC results separately.
-2. **ACPI and power.** Trace HLT to the actual wake source. Measure blocked
+6. **ACPI and power.** Trace HLT to the actual wake source. Measure blocked
    time, unnecessary wakes, SCI and PM timer traffic, host CPU and control
    latency before and after power changes. Test idle, sustained load,
    masked HLT, pause/resume, reset and S5. Confirm bounded wake and no
    spin, stale callback or double accounting after cancellation. Carry
    XP-specific HAL verification forward explicitly until XP runs.
-3. **XP installation and desktop.** Verify Setup, cold boot, HAL, ACPI,
+7. **XP installation and desktop.** Verify Setup, cold boot, HAL, ACPI,
    interrupt routing, real DMA and display driver takeover first. Record
    first usable desktop, steady idle, input, sustained I/O and shutdown
    baselines. Rerun the existing Windows 2000 controls. Separate elapsed
    time in guest services from VP, device and host waits. Keep unlike
    HALs, driver sets and guest workloads in separate series.
-4. **Windows 2000 and XP optimization.** Rank measured costs per guest.
+8. **Windows 2000 and XP optimization.** Rank measured costs per guest.
    Include register synchronization and GPA checks, port/MMIO exits,
    VHD transfers, copies and flushes, dirty detection, frame exchange
    and paint. Change one cause at a time. Retain a change only after
    matched release trials show useful gains and pass correctness and
    regression gates. Record failed candidates and unresolved costs.
-5. **M1 acceptance.** Reconcile the complete scorecard on the delivered
+9. **M1 acceptance.** Reconcile the complete scorecard on the delivered
    profiles with DOS, Windows 2000 and XP controls. Recheck stability,
    clock drift, suspend or scheduling gaps, resets, shutdown and disk
    persistence. Report before/after results, known limits and remaining
    work with the seven-gate review.
+
+### VGA access trials
+
+Use the [VGA proposal](../proposals/m1-vga-access.md) and the shared
+protocol below. Pair stock logo and /NOGUIBOOT on the same installed
+profile. Keep boot menu delay fixed. Measure first captured frame to
+matched login and launch to login separately. Record logo appearance,
+animation progress, linear takeover, desktop, device reset and final
+safe power-off paint. Timeouts are incomplete runs. Keep diagnostic
+sampling out of release comparisons.
+
+| Challenge | Target | Stretch |
+| --- | ---: | ---: |
+| Median graphical boot, first captured frame to matched login | ≤30 s | ≤15 s |
+| Median paired overhead, graphical minus /NOGUIBOOT on that interval | ≤5 s | ≤2 s |
+| Correct VGA MMIO operands/s vs T13 S1 on identical work | ≥5× | ≥10× |
+| Display handoff to complete final power-off frame | ≤3 s | ≤1 s |
+
+Require correct visible animation and final pixels. Record CPU, wall,
+VP service, MMIO and port exit counts, register and translation calls,
+device time, mapping churn, IRQ progress, guest clock debt and paint.
+Report each phase separately. Compare the same operand trace and
+verified final state. Report whole-guest gains only from release trials.
+Keep the M1 boot scorecard below on its original profile.
 
 ### Timing and scheduling constraints
 

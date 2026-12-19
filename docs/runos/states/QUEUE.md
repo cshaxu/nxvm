@@ -85,16 +85,23 @@ Stop at T12 closure. The owner must manually admit **each** subsequent
 T, including the final review. Approval of this order does not admit any
 of them. Allocate numbers only at entry and stop after each T.
 
-Follow the [five proposals and exit checks](../design/ROADMAP.md#m1-after-t12)
+Follow the [nine candidates and exit checks](../design/ROADMAP.md#m1-after-t12)
 in dependency order.
 Each candidate includes its [performance acceptance and challenge targets](../design/PERFORMANCE.md#m1-performance-acceptance-after-t12).
 Capture the relevant baseline and deltas in its own T before handoff.
 
-1. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
-2. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
-3. Windows XP — complete in-guest installation, driver takeover and desktop.
-4. Windows 2000 and XP — paired performance trials and measured fixes.
-5. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+The first four labels are provisional. See the [22 diagnostic runs](../etc/m1-vga-access.md#abcd-priority-study)
+and [migration of earlier checks](../proposals/m1-vga-access.md#migration-of-earlier-checks).
+
+1. [T13 bounded MMIO and graphical boot](../proposals/m1-vga-access.md#t13-bounded-mmio-and-graphical-boot) — Machine error diagnosis, bounded continuation, address proofs, animation, linear takeover and final shutdown.
+2. [T14 board timing and host wake latency](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency) — refresh wiring, PIT1 eligibility, time debt and precise interruptible waits.
+3. [T15 short accesses and device I/O](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io) — short MMIO, routed strings, scalar and mixed ports, plane costs.
+4. [T16 display and interactive workloads](../proposals/m1-vga-access.md#t16-display-and-interactive-workloads) — scrolling, capture, mapping decisions, frame publication and combined checks.
+5. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
+6. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
+7. Windows XP — complete in-guest installation, driver takeover and desktop.
+8. Windows 2000 and XP — paired performance trials and measured fixes.
+9. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.
