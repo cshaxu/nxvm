@@ -103,10 +103,11 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 
 [T17 closed](../history/M1-T17-interrupts.md#s4-acceptance). Firmware discovery and power next.
 
-1. [T18 ACPI and power](../proposals/m1-acpi.md) — firmware tables, AML, PM timer, SCI, S5 and reset.
-2. Windows XP — complete in-guest installation, driver takeover and desktop.
-3. Windows 2000 and XP — paired performance trials and measured fixes.
-4. M1 acceptance — cross-guest stability, regressions, audit and delivery.
+[T18 closed](../history/M1-T18-acpi.md#s4-acceptance). XP Setup and OS takeover next.
+
+1. Windows XP — complete in-guest installation, driver takeover and desktop.
+2. Windows 2000 and XP — paired performance trials and measured fixes.
+3. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 
 Keep Vista and Windows 7 in M2, early NT in M3 and host integration in M4.
 These milestones remain roadmap work.

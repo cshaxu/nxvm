@@ -75,3 +75,37 @@ SP2 27.380 s. Verified frozen trees and installed preview
 3ec783249e8ec1f205174ef4bee034050743a1571a7ef7146c091a3e42815b62.
 Remote verified 92168078d. Removed five temporary images, binaries
 and settings after exit. RunOS retains compact diagnostics until M1.
+
+## S4 acceptance
+
+1d689285e admitted end-to-end qualification. A private boot sector
+writes a marker in sector two through BIOS, issues CF9, sees the
+Overlay marker on the next boot and enters protected mode. It selects
+IMCR and level IRQ9, sleeps until PM bit 23 toggles, checks status
+and Remote IRR, clears W1C and verifies EOI. It strobes S5. Only a
+host STOPPED notification with the shutdown latch ends the check.
+The image must remain byte identical. No user disk, ROM, key or
+firmware modification. The local trace saw two BIOS starts, PM RESET,
+PM SCI then ACPI S5 power off. Second guest 2.360 s vs host 2.367 s,
+5.9% single core over boot and sleep. Not a desktop idle sample.
+
+Windows RunOS only from 92168078d.
+Build 1bda1f22-4e76-4a88-8d24-de5e1d654ea6 18.683 s,
+publish 21227ef3-a498-45b5-a710-1863e023d1f1 8.149 s,
+test 981e8f05-902a-47d1-ba2b-1dc86c7b2dc6 45.351 s.
+All 28 checks in 23 batches passed. Lease with power 7.246 s,
+ACPI 0.655 s, legacy memory 0.743 s and SP2 25.344 s.
+Verified frozen trees and deployed preview
+2f473923e541198c5ec82853ad605acf40661c4a13100e677088605bedb3db59.
+
+Seven-point review. Controller state stays on the machine thread,
+firmware owns the table loader, existing Board callbacks own timing
+and IRQs. No new shared or frozen dependency, guest bypass or extra
+worker. Small helpers separate event, register and relocation work.
+Service exercises boundary states, firmware validates placement and
+the product tests real wake, shutdown and storage. Original legacy
+checks retained. Costs recorded above. Removed six local temporary
+files after exit. RunOS keeps compact logs through M1 review.
+Remote verified 4d3b1d46b. T18 closes at the device boundary.
+XP must still validate AML interpretation, HAL selection and OS
+power transitions. No sleep state beyond S5 advertised.

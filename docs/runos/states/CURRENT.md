@@ -1,29 +1,8 @@
 # RunOS status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue M1 T18 S4 after S3 acceptance. |
-| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
-| Objective | Qualify actual firmware reset, SCI wake, S5 and legacy release before handing OS takeover to XP. |
-| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
-| Reference Baseline | T17 b7f52c23d with native NMI wake qualification. |
-| Candidate Proposal | [ACPI](../proposals/m1-acpi.md) |
-| Files And ABI Surface | RunOS integration fixture and necessary private power lifecycle fixes. No shared ABI planned. |
-| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
-| Verification | Boot through SeaBIOS on private test media. Require CF9, timer and level SCI, wake, W1C, EOI and guest shutdown. Verify legacy coverage. |
-| Expected Markers | Independent guest progress, stopped machine and no reset loop, measured costs and seven-point review. |
-| Asset Needs | Local Overlay profiles. Remove own t18s4 binaries after exit. |
-| Reporting Requirements | Record findings, edits, scope and remote. |
-| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
-| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
-| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
-| Similar-Issue Sweep | Check capability masks, interrupt priority, resets, pause, wake, cancellation and cleanup across consumers. |
-
 ## Status
 
-M1 T18 active. [S3 acceptance](../history/M1-T18-acpi.md#s3-acceptance) delivered. S4 next.
+M1 [T18 closed](../history/M1-T18-acpi.md#s4-acceptance). XP installation next under continuous owner authorization.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)

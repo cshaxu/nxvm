@@ -59,3 +59,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T16](M1-T16-display.md) — display and interaction.
 
 [M1 T17](M1-T17-interrupts.md) — interrupt delivery and [proposal](M1-T17-interrupts-proposal.md).
+
+[M1 T18](M1-T18-acpi.md) — ACPI, power and [proposal](M1-T18-acpi-proposal.md).
