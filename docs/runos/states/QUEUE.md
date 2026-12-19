@@ -101,7 +101,7 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 
 [T16 closed](../history/M1-T16-display.md#s4-acceptance). Carry the measured display costs into Windows performance.
 
-1. Interrupts and timers — local APIC, I/O APIC, PIC handoff and timer paths.
+1. [T17 interrupts and timers](../proposals/m1-interrupts.md) — local APIC, I/O APIC, PIC handoff and timer paths.
 2. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
 3. Windows XP — complete in-guest installation, driver takeover and desktop.
 4. Windows 2000 and XP — paired performance trials and measured fixes.

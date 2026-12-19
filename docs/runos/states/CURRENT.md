@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M1 T17 S1 after T16 d01595566. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Audit legacy IRQ delivery and qualify the native local APIC option. |
+| Non-goals | No firmware or guest changes or APIC advertisement in S1. |
+| Reference Baseline | T16 d01595566. |
+| Candidate Proposal | [Interrupts](../proposals/m1-interrupts.md) |
+| Files And ABI Surface | RunOS evidence and private probes. No ABI change. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Read Board, Core and firmware paths. Measure Windows WHP capability and verify masks, reset constraints and idle ownership. |
+| Expected Markers | Real host observations and a qualified path or explicit limitations. |
+| Asset Needs | Coordinator scratch build/t17s1 only. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Deliver inventory, probe evidence and S2 boundaries. |
+| Original Owner Request | Continue M1 after T13 in queue order. |
+| Similar-Issue Sweep | Review PIC, NMI, idle, reset and pending delivery. |
+
 ## Status
 
 M1 [T16 closed](../history/M1-T16-display.md#s4-acceptance). Interrupts and timers next under continuous owner authorization.
