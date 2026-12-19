@@ -294,3 +294,38 @@ review wait for the repository validation efficiency work.
 ## S7 extended addressing
 
 S6 migration titles did not deliver EXT. After T601, qualify the opted-in Shared controller and RunOS receiver with real task-file sequencing, capacity, overflow, reset and persistence evidence. Deliver P1 packet, Shared and each affected product separately, then S7 evidence. Retain S8 final audit. Preserve the roadmap drafts and leave T13 inactive.
+
+## S7 acceptance
+
+P1 9fdead926, Shared P2 8e60fc536, NXVM P3 0f8c814c9 and runos P4 579ce6dcc.
+Scope from verified fe5a3182b. Apply the [T12 exception](../states/QUEUE.md)
+to the packet's planned Large depth. Windows affected builds and units,
+Medium selection of all RunOS integrations only. No other App integration
+claim. Exclude MyNES, MyRaidenII and unchanged lower layers.
+
+- Build run-cf48d3d9-df4d-41d8-b921-d9b2f31ab8b5 took 1171.319 s,
+  including 1158.223 s build. 1501 compile actions and 941 executable
+  links including tests. Ninja dependency records show all 554 x64 PC
+  compile actions included changed HDC or Board headers. RunOS had
+  35 such actions plus two compilations of changed vhd.c.
+- Publish run-cfc98715-da2d-443f-afc7-a46606b2583b took 8.407 s.
+  Fifteen PC receivers and preview 0.1.0018. Binary comparison matched
+  886b25d9ec9c12e369479232f7096f54f9ccb5c0fc29d2f3d7c4797ad5af941e.
+- Test run-cea3b5b8-6bb3-46a1-99aa-2d82a692cb71 took 318.416 s.
+  Discovery x64-default took 154.85 s. All 60 batches passed,
+  1086 unit, 3 checks, 20 RunOS integrations including installed
+  SP2 Overlay login and pause/exit (26.27 s test) and lease (4.19 s).
+  1091 executed and 18 covered by equivalence. Preserve the receipts.
+
+[ATA register order](https://documents.westerndigital.com/content/dam/doc-library/en_us/assets/public/western-digital/product/internal-drives/eol/cinemastar-series/product-manual-cinemastar-5k500.pdf#page=82)
+uses high bytes first. Both ABIs tested HOB, DMA EXT write and read
+across 0x1234ffffffff, invalid span before write, 65536 count and SRST.
+The guest boot sector checked EDD capacity, reads at 0x0fffffff and
+0x10000000, IDENTIFY, WRITE EXT, FLUSH EXT and READ EXT at 0x10000001.
+Direct host reads confirmed the last sector, boot, sector one, extent
+and footer. Supplemental edge.asm used the same published EXE with
+24h reads at both boundary addresses before the final write and checked
+A5A5 and 5A5A. Passed. NTFS sparse fixture payload 128 GiB + 1024 B.
+This tests a native guest port driver, not Windows SP2 large-disk support.
+Keep the three local assets, their Overlay policy and persistent caches.
+Coordinator retires scratch after S8. No frozen change against 79366d73e.
