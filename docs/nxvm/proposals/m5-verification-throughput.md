@@ -94,3 +94,11 @@ Block closure on any failed gate, lost scope, invalid substitution or
 unexplained output change. Verify published hashes, actual remote tips,
 the final automatic base and cleanup. Once these checks pass, close T601
 against the same evidence without a second repository run for archival.
+
+## S14 cartridge output
+
+The owner approved a corrective follow-up after S13. Keep six ROMs and both
+Windows ABIs. Each probe runs 20000 slices once and checks graphics and text
+from the same stopped execution point through the production frame converter.
+Keep separate native and lifecycle tests. Compare real counts and elapsed
+times to S13 without another control run. Only MyNES receives binaries.
