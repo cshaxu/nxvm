@@ -148,6 +148,9 @@ async function observe(args, executable, native, supervisor) {
     const framePath = path.join(args.work, 'native-frame.bin');
     const client = new NativeProbe(supervisor, native, executable, framePath,
         args.seconds * (args.lifecycle ? 3 : 1));
+    // Only reuse PNG encoding. Every observation still reads all native pixels
+    // and evaluates the guest checkpoint, counters and window identity.
+    const encoded = new Map();
     const rows = [], result = {endpoint:'observation_limit'};
     const wait = async (predicate, label) => {
         const deadline = performance.now() + 10000;
@@ -183,7 +186,8 @@ async function observe(args, executable, native, supervisor) {
         if (args.lifecycle) result.desktop_frames = [];
         let previousCrc = null, nextFrame = 0, launchTime = null, hostSamples = null;
         while ((performance.now() - bootStart) / 1000 < args.seconds) {
-            check((await client.request('status')).alive, 'Product exited during observation');
+            const window = await client.request('status');
+            check(window.alive, 'Product exited during observation');
             const elapsed = (performance.now() - start) / 1000;
             if (args['sample-rip'] && elapsed >= 3) {
                 const sample = await client.request('sample');
@@ -194,7 +198,6 @@ async function observe(args, executable, native, supervisor) {
             }
             if (elapsed < nextFrame) { await sleep(10); continue; }
             nextFrame = elapsed + 0.3;
-            const window = await client.request('status');
             check(window.window === original, 'Guest Window unexpectedly replaced');
             const frame = await client.request('capture');
             if (frame.frame) {
@@ -213,7 +216,15 @@ async function observe(args, executable, native, supervisor) {
                     // A retained desktop cannot satisfy a second boot checkpoint.
                     if (nonuniform && crc !== args['complete-crc']) fresh = true;
                     rows.push(row);
-                    fs.writeFileSync(path.join(args.work, `frame-${String(rows.length).padStart(4, '0')}.png`), png(width, height, pixels));
+                    const file = path.join(args.work, `frame-${String(rows.length).padStart(4, '0')}.png`);
+                    // OB300's checkpoint CRC excludes the margins. Compare the
+                    // entire capture (including dimensions) before reuse.
+                    const key = createHash('sha256').update(bytes).digest('hex');
+                    if (encoded.has(key)) fs.copyFileSync(encoded.get(key), file);
+                    else {
+                        fs.writeFileSync(file, png(width, height, pixels));
+                        encoded.set(key, file);
+                    }
                     console.log(JSON.stringify(row)); previousCrc = identity;
                 }
                 if (args.pc110 && args.fresh && crc === ['76f61bdb', 'fe711aac'][result.enterFrames.length]) {
@@ -252,7 +263,8 @@ async function observe(args, executable, native, supervisor) {
                 }
                 if (launchTime != null && performance.now() - launchTime >= 30000) { result.endpoint = 'post_launch_observation_limit'; break; }
             }
-            await sleep(args['sample-rip'] ? 10 : 300);
+            // Include capture and encoding time in the 300 ms sample period.
+            await sleep(args['sample-rip'] ? 10 : nextFrame * 1000 - (performance.now() - start));
         }
         if (hostSamples) result.host_samples = hostSamples;
         if (args['power-key'] && result.endpoint === 'requested_pixel_checkpoint') {
