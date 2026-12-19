@@ -34,7 +34,7 @@ receipt separation. Four product checks, RunOS governance and diff passed.
 | Identifier Mode | Continuation M1 T20 S4 after S3. |
 | Admission And Approval | Owner at 71f46ebce approves integer ALU math only, excluding all other instruction migration, through T20 closure. |
 | Objective | Migrate complete ALU math families together, retain historical models and timing. |
-| Non-goals | No unrelated guest integrations, persistent CPU, device timing change, XP, LFB policy or public ABI change. |
+| Non-goals | Applies across T20 S4 through S9 and any successor split or consolidation. ALU mathematics only. No other instruction transfer, including conditions, and no new WHP execution forms. Any extension needs separate owner approval. No unrelated guest integrations, persistent CPU, device timing change, XP, LFB policy or public ABI change. |
 | Reference Baseline | 71f46ebce and T13 production measurements. |
 | Candidate Proposal | [VGA execution](../design/CPU-SEMANTICS.md) |
 | Files And ABI Surface | Shared Base CPU, Soft, WHP, matching tests and DAG. All affected NXVM, MyNES, MyRaidenII and RunOS releases. Stable Machine ABI. |

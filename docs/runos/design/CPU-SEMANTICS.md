@@ -6,6 +6,8 @@ Owner approved S4 after S3. All locations below are repository relative.
 
 ## Owner boundary
 
+Applies across T20 S4 through S9 and any successor split or consolidation. ALU mathematics only. No other instruction transfer, including conditions, and no new WHP execution forms. Any extension needs separate owner approval.
+
 Only integer ALU mathematics is approved. No condition evaluation, MOV, string instruction, decimal adjustment, control flow, address calculation, decoding, floating point or device implementation migration. Existing consumers may call shared arithmetic for their existing flag or subtraction calculation only. Separate owner decision before any other instruction family.
 
 ## Decision

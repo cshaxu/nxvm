@@ -250,3 +250,7 @@ No defect inferred in the current hardware handback.
 Design only. No changed functions, new timing result, release or guest
 execution. Rechecked eight pins and unchanged developer preview SHA256
 357fb9899868b7d1ff49168a35f67c84dd526e80e91615d8428d5efdbdd0ac5a. Four documentation checks, RunOS check and diff review.
+
+## T20 owner limit
+
+Applies across T20 S4 through S9 and any successor split or consolidation. ALU mathematics only. No other instruction transfer, including conditions, and no new WHP execution forms. Any extension needs separate owner approval.
