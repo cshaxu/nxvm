@@ -385,3 +385,35 @@ After task exit the repository cleaner removed 193 temporary files
 (443826108 bytes). Keep receipts, compact logs, CSV, login PNG and
 active build caches for follow-up by RunOS until evidence retirement.
 T20 closed. Direct framebuffer performance stays queued.
+
+## S5 computation review
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T20 S5. S4 P9 closed its work but retained the T20 S4 row. No successor. |
+| Admission And Approval | Owner reopens T20 for an inventory after ALU delivery. No migration authorization. |
+| Objective | Identify remaining value computations, existing users, effects and approval units. |
+| Non-goals | No implementation, other instruction migration, new WHP forms, performance claims or next T. |
+| Reference Baseline | 5c4f117d4 and [S4](../history/M1-T20-vga-execution.md#s4-acceptance). |
+| Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
+| Files And ABI Surface | RunOS states, design and history only. No ABI or artifact change. |
+| Applicable Rules | RunOS guide, queue, roadmap, source policy, Execution, Contributing, Document, Architecture and Coding. |
+| Verification | Trace Base, Soft and WHP consumers. Four documentation gates, RunOS check, preview hash, eight pins, diff and remote. |
+| Expected Markers | Distinguish current overlap from conditional reuse and local policy. |
+| Asset Needs | Preview read only. Coordinator clears build/t20s5 scripts below 1 MiB after exit. |
+| Reporting Requirements | Present ranked families, risks and validation before separate decisions. |
+| Stop Conditions | Scope expansion, changed binary or frozen files. |
+| Exit Criteria | Audited inventory delivered to owner for separate decisions. |
+| Original Owner Request | Reopen T20 and list all other computation cores suitable for Base. |
+| Similar-Issue Sweep | Integer, flags, addressing, control, strings, model extensions, protection and FPU. |
+
+P1 admission, P2 design handoff. No implementation in S5.
+
+P1 81bddffad. P2 [inventory](../design/CPU-SEMANTICS.md#s5-post-alu-inventory).
+Reviewed actual Soft, WHP, Base and FPU owners. No new functions,
+effect transfers, source changes, guest runs or performance claims.
+Verified the eight pins and all 20 installed hashes against S4.
+Unchanged preview SHA256
+4c88021485268887d0306039ce6da7000dfe6bd30c94effc96bfd7e7ab26fb9b.
+Four documentation gates, RunOS check, diff and remote verification.
+S5 delivered. T20 stays open for owner decisions.

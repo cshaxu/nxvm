@@ -217,3 +217,71 @@ AND math at existing handoff points. No new execution forms, condition
 evaluation, decoder or Machine surface. These limits bind the entire
 T20 continuation. Other instruction families require separate owner
 approval. See [acceptance](../history/M1-T20-vga-execution.md#s4-acceptance).
+
+## S5 post-ALU inventory
+
+Design review at 5c4f117d4. Each row below is a separate owner
+decision. None is approved for implementation. S4 delivered integer
+ALU math. Its approval does not cover a decoder, a new VP execution
+form or another instruction family. The table enumerates reusable
+computations in the current corpus, not unimplemented ISA extensions.
+
+### Cross-backend opportunities
+
+Production paths below are relative to src. Soft refers to
+x86-core-soft/cpu/cpu_instructions.c, Store to x86-core-whp/store.c.
+Use Base CPU for arithmetic on architectural values. Reuse an existing
+format owner where one exists. Require two concrete consumers with the
+same semantics and a measurable benefit or a demonstrated consistency
+risk. Replace the old expressions together. Keep constant operands
+visible to the compiler. Do not create an API for every expression.
+
+| Decision | Pure part and evidence | Boundary and acceptance |
+| --- | --- | --- |
+| A. Effective offsets | Soft _d_modrm_ea and XLAT. Store prove_spill and begin_store repeat signed displacement and indexed offset arithmetic. Combine already selected base, index, scale and displacement modulo address size. | First practical candidate. Keep ModRM/SIB fetch, default segment, register choice, segment checks, LEA writeback, VGA eligibility and page proof local. Test disp8 extremes, missing terms, 16/32 wrap, SIB scales and both sides of a page. |
+| B. Legacy page geometry | Soft cpu.h _GetLinear_Dir and companion fields, Store prove. Compute only non-PAE directory and table entry offsets and 4 KiB frame/offset composition. | Keep CR3 legality, PSE support, A/D, access rights, TLB, faults, WHvTranslateGva and invalidation local. Test first and last entries, neighboring pages, changed mappings. Never equate hardware proof with a Soft walk. |
+| C. SX image fields | Soft _smm_save_segment and _smm_restore_segment and x86-core-whp/sx.c both encode attributes, base and limit at offsets 0, -4 and -8. | Extend existing x86-core-base/sx_image_interface.h only for identical fields. This is format reuse outside CPU math. Preserve VP-only bits, table registers, Soft descriptor representation, SMI transfer order and restart. Test byte equality, hidden bits and interrupted transfer. |
+
+### Candidates requiring a real second caller
+
+| Decision | Pure calculation | Why conditional and what to prove |
+| --- | --- | --- |
+| D. Value conversion | MOVSX, MOVZX, CBW/CWDE, CWD/CDQ, immediate extension and BSWAP. Reuse existing x86_alu_signed where its input contract fits. | Store uses native narrow registers, not general MOV emulation. Test sign edges, high halves and upper-bit preservation. Avoid wrappers for casts. |
+| E. Register slices | Extract or merge AL/AH/AX/EAX value lanes for MOV, XCHG and wider transformations. | Soft _WriteGPR tracks 486SX writes. Store transfer writes Reg8 directly. Only share if actual bit manipulation replaces duplicate code. Test aliases and untouched lanes. |
+| F. Conditions | Evaluate the 16 x86 predicates on OF, CF, ZF, SF, PF. | Soft X86_CORE_CPU_CONDITIONS already covers short and near Jcc and SETcc. Store advance_loop tests count directly. Require a second genuine condition user. Test all 512 combinations and inspect constant folding. |
+| G. Relative control | Relative target truncation and LOOP variants, JCXZ/JECXZ predicates with independent counter and IP sizes. | Soft _e_jcc and _e_loopcc, Store only known IP positions. Separate wrap from CS limits, prefetch, fault and taken timing. Test counter zero, wrap and mixed sizes. |
+| H. String progression | DF-selected SI/DI deltas, count and REPE/REPNE continuation for MOVS, STOS, LODS, CMPS, SCAS, INS and OUTS. | Soft _kas_move_index and string retirement. Store stride is a proven loop, not REP. Test both directions, zero count, address wrap, fault between operands and interrupt after each committed element. |
+| I. Bit-string addressing | Soft _d_bit_rmimm and BT/BTS/BTR/BTC forms. Split signed memory bit index into element displacement and in-word position. | ALU bit operations already shared. Keep immediate and register semantics distinct. Test negative indices, word edges, wrap and fault order. |
+| J. Stack offsets | SP/ESP adjustment and frame offsets for PUSH/POP, CALL/RET, ENTER/LEAVE. | No general stack engine in Store. A spill is not PUSH. Exercise mixed operand/stack sizes, pre/post update, alias and failed access. |
+| K. Status images | LAHF/SAHF packing, SALC carry expansion and defined arithmetic flag selection. | Single-bit changes rarely justify a helper. Keep PUSHF/POPF, IRET privilege and VM86 rules local. Exhaust masks and preserved flags. |
+
+### Soft-only inventory
+
+Keep the following under the present owner. Reconsider each separately
+only with new consumers and separate approval. These calculations have
+no current WHP acceleration requirement.
+
+| Decision | Candidate | Local constraints |
+| --- | --- | --- |
+| L. Decimal adjustment | DAA/DAS, AAA/AAS, AAM/AAD value and flag equations. | Check every AL, AF/CF, AX carries, arbitrary bases and zero-base fault. Preserve undefined bits and model writes. |
+| M. Range and selection | BOUND signed limits, ARPL RPL adjustment and equality choice in CMPXCHG. | Test equality, signed endpoints, unchanged destination and failed writes. XADD and CMPXCHG already consume ALU math. No shared atomic or lock path. |
+| N. Descriptor fields | Selector splitting, descriptor bit packing, base and expanded limit extraction, LAR/LSL fields. | Keep gate legality, privilege, accessed/busy writes, table access and fault priority local. Check expand-down and granularity edges. |
+| O. NEC extensions | NEC_BIT_NIBBLE, NEC_BIT_FIELD and NEC_PACKED_BCD digit and field math. | Test odd lengths, invalid digits, spans and aliases. No generic x86 rule for unspecified NEC results. |
+| P. 8080 emulation | NEC_EMULATION flag conversion, nibble carry, pair arithmetic and predicates. | x86_core_cpu_emulation_condition already serves execution and cpu_timing.c. Distinct flag encoding. Preserve V30 mode and cycle rules. |
+| Q. x87 | x86-core-soft/fpu/fpu.c m32 conversion, significand operations and rounding where implemented. | Separate numerical domain. Keep stack, precision, status, exceptional values and timing in FPU. A future second numerical user requires its own design. |
+
+### Exclusions and delivery rule
+
+No common interpreter, state mirror, decoder or general dispatch.
+ModRM/SIB and prefix field extraction would be a separate decode review.
+Neither executor should fetch bytes for the other. Do not move MOV or
+branch execution, timing, prefetch, debug traps, interrupt delivery,
+I/O, DMA, exception arbitration, model identity, control registers,
+management transitions or page walks. No generic function for trivial
+assignment, a single mask, NOP or exchanges without a calculation.
+
+For each approved unit require an actual second caller, independent
+value vectors, consumer equivalence including side effects, historical
+timing, generated code and a matched workload. Reject an extra branch
+or copy without measured benefit. The S4 exit count did not change.
+Sharing more expressions alone does not reduce VM exits.
