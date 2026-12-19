@@ -254,3 +254,134 @@ execution. Rechecked eight pins and unchanged developer preview SHA256
 ## T20 owner limit
 
 Applies across T20 S4 through S9 and any successor split or consolidation. ALU mathematics only. No other instruction transfer, including conditions, and no new WHP execution forms. Any extension needs separate owner approval.
+
+## S4 acceptance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T20 S4 after S3. |
+| Admission And Approval | Owner at 71f46ebce approves integer ALU math only, excluding all other instruction migration, through T20 closure. |
+| Objective | Migrate complete ALU math families together, retain historical models and timing. |
+| Non-goals | Applies across T20 S4 through S9 and any successor split or consolidation. ALU mathematics only. No other instruction transfer, including conditions, and no new WHP execution forms. Any extension needs separate owner approval. No unrelated guest integrations, persistent CPU, device timing change, XP, LFB policy or public ABI change. |
+| Reference Baseline | 71f46ebce and T13 production measurements. |
+| Candidate Proposal | [VGA execution](../design/CPU-SEMANTICS.md) |
+| Files And ABI Surface | Shared Base CPU, Soft, WHP, matching tests and DAG. All affected NXVM, MyNES, MyRaidenII and RunOS releases. Stable Machine ABI. |
+| Applicable Rules | RunOS guide, Execution integration boundary and tiers, Documentation, Contributing, Architecture, Coding, seven gates, source policy and performance plan. |
+| Verification | Windows affected units and checks, only RunOS integrations, verify receiver identities, link parity and eight trees. Use no manual integration list. |
+| Expected Markers | Correct trace, state, pixels, invalidation and SP2. Compare T13 exits and wall time. |
+| Asset Needs | Coordinator build/t20s4 up to 256 MiB plus delivery receipts, 45 min, 5 min idle. Inspect space, clear temporary files after exit. Overlay only. |
+| Reporting Requirements | Report test scope, evidence, clocks, hashes and actual origin/master. |
+| Stop Conditions | Foreign integration, incomplete units, stale proof, changed frozen input, unsupported correctness or source. |
+| Exit Criteria | Close the [ledger](../history/M1-T20-vga-execution.md) after scoped acceptance and seven gates. |
+| Original Owner Request | Complete all integer families without duplicate implementations. |
+| Similar-Issue Sweep | Indexed, fill, latch and adjacent stores, interrupt and mapping boundaries. |
+
+Planned P2 implementation moved to P4 after two scope clarifications.
+
+### S4 implementation and acceptance
+
+[Delivered contract](../design/CPU-SEMANTICS.md#delivered-contract).
+Consolidated S4 through S9 under the owner's ALU-only restriction.
+P1 078fe55f1, P2 4b5f840ab, P3 2c5ccf815. Original design approved
+with family-wide completion, no further instruction approval.
+
+Fresh x64 and x86 Core profile training for changed Soft control flow.
+First build a23fbab0 and publication 12773d89 took 1111.759 and 7.654 s.
+Multiple LTO links took over 30 s each. Test 94d7c18c stopped in
+x64-checks after 34.098 s. CPU/PIC ownership had its own include list.
+Narrowed the additional allowance to the instruction file and three
+math headers. The standalone negative command initially lacked WORK.
+With a private directory all 8 bus, 5 observation and 4 board controls
+passed. This checker is outside the allowed receipt repair set.
+Kept failure evidence. No additional training or control runs.
+
+Windows receipts under build/run- with these prefixes:
+
+| Stage | Prefix | Seconds | Result |
+| --- | --- | ---: | --- |
+| Build | f0c8bb45 | 48.460 | All 24 configurations reused, 22 executable links |
+| Publish | 7019ad72 | 7.700 | Verified 19 releases and RunOS preview by hash |
+| Full scoped test | 7306a528 | 325.422 | 142 batches, 2445 executed and 134 equivalent, 2579 total |
+
+537 direct strict rows, no deferred row. Both ABIs, aggregate and
+standalone Core, link contract, model, FPU, timing, fault, Machine,
+WHP and RunOS checks. All 21 RunOS integrations, 166 other integrations
+excluded. No historical verifier passes claimed. Checked all eight
+trees against tools/nxvm/shared_baseline.json. Released preview SHA256
+4c88021485268887d0306039ce6da7000dfe6bd30c94effc96bfd7e7ab26fb9b.
+
+### Matched observations
+
+160 production-library WHP cases including unpaged controls. Paged
+sums below, 20 cases per form. All operand order, register, page and
+display checks retained. Matched S2 historical measurements only.
+
+| Form | Operands | Grants | Exits | S2 ms | S4 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Adjacent displacement | 1744 | 72 | 568 | 24.414 | 20.161 |
+| Scalar | 1744 | 88 | 568 | 22.434 | 21.405 |
+| Read and write | 3008 | 104 | 672 | 26.427 | 24.484 |
+| Indexed | 1744 | 88 | 568 | 22.866 | 19.378 |
+
+All 39 cut cases matched historical observations. IRQ and NMI at 19
+both saw 19 transfers. Actual installed SP2 Overlay at 800x600 login
+in 14.297 s. Idle 0.750 CPU s in 10 s. Neither a fivefold improvement
+nor the 2 percent idle challenge is established. No new grants.
+
+CTest default Soft matched names against S1 3d3833c5. x64 195 cases
+79.458 to 138.301 cumulative seconds, x86 183 cases 84.905 to 94.081.
+On x64 legacy ALU 0.758 to 0.729 and V30 ALU 2.201 to 2.089.
+Lifecycle, contract and transaction smoke each changed from roughly
+0.05 to 1.2 s. This is an observed increase across unrelated processes.
+Concurrent test durations include startup and contention. They cannot
+establish an isolated Soft instruction rate or exclude regression.
+No production CPU throughput gain claimed.
+
+### Seven-gate review
+
+- One value contract. No defensive CPU, alternate interpreter, new
+  validation on the VM fast path or Machine ABI change. No model
+  fallback. Invalid quotients and a zero divisor still require a real
+  fault decision by Soft, including the V30 negative limit.
+- The Base CPU headers depend on Lib Types and one another only.
+  DAG and corpus checks constrain production includes. No board,
+  App, Machine or FPU access to CPU internals. No frozen tree edit.
+- Removed the old Soft arithmetic flag pipeline and WHP decrement
+  formula. Kept mask selection, undefined-bit policy, model-specific
+  effective counts, traces and writeback local. CMPS and SCAS only
+  consume subtraction. Decimal callers only consume SZP. No other
+  instruction family transferred.
+- Lexical branch review against 2c5ccf815 across 96 changed regions
+  (including CMake scripts and tests). Total decisions 297 to 267.
+  Peak including governance 37 to 39 in the CPU/PIC script after a
+  file and header allow rule. In 90 C regions decisions fell from
+  218 to 177 and peak score from 32 to 12. The shift helper in
+  Soft went from 21 to 8. The new division adapter scores 11.
+  These are source indicators, not dynamic edge counts.
+- Fixed-width inputs and explicit results keep state effects visible.
+  The 486SX register timing helper ORs destination masks. Both halves
+  of a wide product are still marked. GCC -O3 constant 32-bit DEC and
+  AND leaves for both Windows ABIs had no calls, jumps, hidden result
+  pointer or local spills. x86 saved EBX. This is leaf inspection only.
+- Use actual measurements below. Arithmetic reuse earns no additional
+  guest instructions, MMIO grants or assumed speedup.
+- Paired Base cpu/alu test uses independent byte range, carry,
+  parity and repeated-shift oracles. All 262144 byte arithmetic inputs
+  and both logic and wide boundary checks ran. A separate direct
+  check of S3 upper patterns passed 5120 DEC and 5120 AND, including
+  the four zero results. Existing model and device tests remain with
+  their owners. No repeated baseline, synthetic CPU state or extra
+  App integration.
+
+### Technical deliveries
+
+- 68b7a1495 Shared M1 T20 S4 P4: Centralize integer ALU math and migrate Soft and WHP arithmetic
+- 63f7916e9 NXVM M1 T20 S4 P5: Enforce CPU dependencies and publish affected PC receivers
+- 792c9d740 MyNES M1 T20 S4 P6: Publish MyNES with shared ALU math
+- fe3423a34 MyRaidenII M1 T20 S4 P7: Publish MyRaidenII with shared ALU math
+- 373c3968d runos M1 T20 S4 P8: Publish runos with shared ALU math
+
+After task exit the repository cleaner removed 193 temporary files
+(443826108 bytes). Keep receipts, compact logs, CSV, login PNG and
+active build caches for follow-up by RunOS until evidence retirement.
+T20 closed. Direct framebuffer performance stays queued.

@@ -194,3 +194,26 @@ the usual P budget. No re-opening S1 or S2.
   semantic mismatch, new reverse edge or unexplained slowdown. Do not
   promise fewer exits from factoring arithmetic. Reuse historical
   results only for identical work, no independent warmup or old build.
+
+## Delivered contract
+
+S4 combines all proposed ALU steps in one migration. S3 file offsets
+and candidate signatures above describe the pre-migration audit.
+Within src/x86-core-base/cpu, alu_interface.h owns the width mask,
+SZP, arithmetic with carry or borrow, steps and logic. shift_interface.h
+owns effective-count shifts, rotates, double shifts, scans and selected
+bit math. wide_interface.h owns signed and unsigned multiply and
+divide. Inputs are narrowed raw bits. A value and defined flag bits
+travel together in x86_alu_result. The caller selects the affected
+mask and handles undefined bits. Products carry overflow. Division
+reports validity before the caller commits either result.
+
+Only Soft cpu_instructions.c and WHP store.c consume these headers
+outside Base in production. Soft keeps operand tags, model count
+rules, exceptions, trace and retirement. Existing string comparisons
+consume subtraction math and decimal adjustments consume SZP only.
+Neither instruction family moved. WHP uses the same 32-bit DEC and
+AND math at existing handoff points. No new execution forms, condition
+evaluation, decoder or Machine surface. These limits bind the entire
+T20 continuation. Other instruction families require separate owner
+approval. See [acceptance](../history/M1-T20-vga-execution.md#s4-acceptance).
