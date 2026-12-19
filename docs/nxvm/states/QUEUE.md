@@ -225,7 +225,7 @@ After S7 the owner requested further work. S8 through S11 completed the schedule
 
 [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered with the four performance misses retained.
 
-[S19](../proposals/m5-verification-throughput.md#s19-evidence-and-closure) follows S18 by owner request. Decide further build work from existing receipts. Return to RunOS after closure, leaving x87 queued.
+[S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed T601. Keep x87 queued while RunOS resumes.
 
 The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10
 of the earlier study. Both passed all five. Inputs and cache state differ.

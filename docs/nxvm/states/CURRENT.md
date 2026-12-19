@@ -1,29 +1,8 @@
 # NXVM M5 status
 
-## Active packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective M5 T601 S19 after eb89d5d21. |
-| Admission And Approval | Owner approved continuous delivery through S19 then switch back to RunOS. |
-| Objective | Decide further build work from prior receipts and complete the T review. |
-| Non-goals | No repeated benchmarks, frozen edits, successor admission or new production changes. |
-| Reference Baseline | Previous accepted T601 delivery eb89d5d21 and S16 receipts. |
-| Candidate Proposal | [S19](../proposals/m5-verification-throughput.md#s19-evidence-and-closure) |
-| Files And ABI Surface | NXVM planning, history and status only. No ABI impact. |
-| Applicable Rules | Execution lifecycle and verification tiers, shared architecture, coding, documentation, NXVM design, manifests and synchronized trees. |
-| Verification | Existing S8 through S18 evidence, seven quality checks, documentation gates and verified remote. |
-| Expected Markers | Actual effects, coverage, timings, failures and next action. |
-| Asset Needs | Coordinator build/t601end through S19. Preserve local media, logs and caches. Allow 6 GiB. |
-| Reporting Requirements | Report actions versus tests and artifacts, elapsed and cumulative costs, exclusions, failure and remote IDs. |
-| Stop Conditions | Concurrent writer, altered guest behavior, missing coverage, unintended publication or unresolved delivery failure. |
-| Exit Criteria | P1 packet, scoped Shared and consumer Ps, then NXVM closure and evidence. |
-| Original Owner Request | Finish T601 through S19 then switch products. |
-| Similar-Issue Sweep | Review dependency scope, changed workloads, timing, integration coverage and evidence quality. |
-
 ## Status
 
-S19 active.
+T601 closed. No successor admitted.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
@@ -47,7 +26,8 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T599 | [Linear display qualification](../history/M5-T599-linear-display.md) closed through S1. [Diagnostic prototype](../etc/evidence/t599-s1.md) accepted. Keep PC 0598. |
 | T600 | [Component quality](../history/M5-T600-component-quality.md#s22-softpc-refresh) closed through S22. [Windows qualification](../etc/evidence/t600-s22.json) covers 19 releases and RunOS. That acceptance used SoftPC 05ced949. Retain MyPC110 lifecycle variability. |
 | M5 Td S192 | Owner extended the [seven gates](../../rules/CODING.md#seven-review-gates) and [verification tiers](../../rules/EXECUTION.md#verification-tiers) to every App and Shared work after 267593e6f. Reviewed S191 allocation, four guides, nine Apps, RunOS Td S6–S7 and the former unit-only S minimum. P1 Shared rules, P2 RunOS references, P3 NXVM closure. No numeric T, artifact or matrix change. |
-| T601 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 queued. |
+| T601 | [S19](../history/M5-T601-verification-throughput.md#s19-evidence-and-closure) closed. Return to RunOS. |
+| T601 S18 | [S18](../history/M5-T601-verification-throughput.md#s18-acceptance) delivered. S19 followed. |
 | T601 S17 | [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. S18 followed. |
 | T601 S16 | [S16](../history/M5-T601-verification-throughput.md#s16-acceptance) passed with PC110 recovery. [S17](../proposals/m5-verification-throughput.md#s17-softpc-verifier-synchronization) precedes [S18](../proposals/m5-verification-throughput.md#s18-app-integration-time). |
 | T601 S13 | [S13](../history/M5-T601-verification-throughput.md#s13-acceptance) accepted. |

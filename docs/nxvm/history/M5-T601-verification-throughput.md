@@ -2269,3 +2269,150 @@ independent boot evidence. No additional retest for these targets.
 P2 09a58d73c verified on origin/master. Coordinator cleaned 43 entries
 (68533290 bytes) after process exit. Zero matching leftovers. Preserve
 receipts and caches. Retire build/t601end at S19.
+
+## S19 evidence and closure
+
+Owner requested a build decision from existing runs. Preserve S1–S16
+acceptance, including the S16 POST 102 failure and later successful
+recovery. No control runs. No historical pass counted as fresh.
+
+| Stage | Scope and measured time in seconds |
+| --- | --- |
+| S8 | 1312.956 receipt interval |
+| S9 | 1353.369 including recovery |
+| S10 | 707.94 full, 2225.45 cumulative |
+| S11 | 740.41 full |
+| S12 | 891.34 full, 2410.78 cumulative |
+| S13 | 905.62 full, 2279.41 cumulative |
+| S14 | MyNES only, cold build 481.904, publish 17.143, test 114.988 |
+| S15 | MyNES only, 147.289 build through test |
+| S16 | Warm 57.020 build and 8.671 publish, failed test 727.551, final continuation 50.885, see intermediate failure above |
+| S17 | 825.356 full receipt interval, 812.153 stage sum, 1672.784 cumulative |
+| S18 | Six PC consumers only, see S18 including failed attempts |
+
+### Full Windows workload
+
+Use S17 for comparable coverage. Build gate 133.255 including 121.962
+driver time, 24 graphs with 74.8 configure and 39.4 generate cumulative.
+17 C compiles, 22 EXE links. Shared graph receipts do not isolate
+preparation, compile or link seconds by owner. Do not divide mixed graph
+wall time or infer separate durations from compacted Ninja logs.
+Publish 8.433 including common work. Stage and install below are per
+receiver timings summed within owner. Test 670.465 including discovery
+(x64-default alone 187.698). Group columns use supervisor seconds.
+Active is the approximate union using completion file times and batch
+durations. Concurrent rows overlap. Zero means no own charge in that group.
+
+| Owner | EXEs | Stage and install | Checks | Unit | Integration | Work | Active |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| emulator | 0 | 0.000 | 0 | 10.923 | 0 | 10.923 | 10.923 |
+| lib | 0 | 0.000 | 0 | 53.845 | 34.587 | 88.432 | 70.653 |
+| my5160 | 2 | 0.035 | 0 | 0.683 | 52.631 | 53.314 | 53.314 |
+| my5170 | 2 | 0.048 | 0 | 0.985 | 51.209 | 52.194 | 52.194 |
+| mydeskpro386 | 2 | 0.040 | 0 | 3.103 | 127.158 | 130.261 | 81.510 |
+| mynes | 2 | 0.025 | 0 | 14.532 | 48.405 | 62.937 | 62.937 |
+| myob300 | 3 | 0.054 | 0.475 | 0.724 | 117.009 | 118.208 | 118.208 |
+| mypc110 | 3 | 0.098 | 0 | 1.962 | 336.046 | 338.008 | 179.245 |
+| myraidenii | 2 | 0.028 | 0 | 10.709 | 7.926 | 18.635 | 18.635 |
+| nxvm | 3 | 0.062 | 0 | 15.596 | 156.381 | 171.977 | 81.914 |
+| repository | 0 | 0.000 | 93.485 | 6.101 | 0 | 99.586 | 31.187 |
+| runos | 1 | 0.011 | 0.798 | 3.111 | 74.751 | 78.660 | 44.736 |
+| x86-core-base | 0 | 0.000 | 0 | 4.322 | 0 | 4.322 | 4.322 |
+| x86-core-soft | 0 | 0.000 | 0 | 280.169 | 0 | 280.169 | 117.122 |
+| x86-core-whp | 0 | 0.000 | 0 | 1.872 | 16.033 | 17.905 | 17.905 |
+| x86-debug | 0 | 0.000 | 0 | 8.176 | 0 | 8.176 | 7.263 |
+| x86-ibmpc | 0 | 0.000 | 0 | 4.901 | 0 | 4.901 | 4.386 |
+| x86-nxvm | 0 | 0.000 | 0 | 133.806 | 0.370 | 134.176 | 63.394 |
+
+Approximate active span 423.89 s, four occupied slots for 412.98 s,
+3.95 average slots. Partial occupancy includes the tail of long cases.
+Sub-millisecond timestamp differences can make adjacent intervals
+overlap. Only dispatch records govern the four-slot limit. With ideal
+packing, 1672.784 / 4 = 418.196 seconds even before discovery, build
+and publication. Work fell 24.8 percent since S10, still above 1200 and
+720–840. The 180–240 s parallel goal and 600 s serial goal remain open.
+No fresh isolated one-file, common-only or per-App timing claims.
+
+### Decision on further builds
+
+S16's launcher transition (4307 compiler and 1636 link actions, failed)
+is cold. S16's accepted warm build reused all 24 configurations. S17
+needed registration changes, 15 graphs had no subsequent Ninja work.
+S18 modified no listed configure inputs. The actual default product
+set shrank from five to three. Both widths kept identical product
+declarations and wiring for the common three. Products and commands in
+the graph stamp differed, triggering nine initial binaries. No initial
+binaries in S17. The six profile graphs each received the same outward
+list even though only default consumes build-outward. Profile stamp
+inputs remained stable. Reconfiguration cannot all be charged to
+test source changes. Evidence supports scoping outward selection to
+default and proving stamp pairs per unchanged recipe, subject to
+toolchain, wiring, output, ordering and freshness verification. Do not
+ignore changed arguments in GraphCache or copy stamp proofs by name.
+
+Recovery also needs a receipt-aware way to identify unmodified pending
+outputs from failed publication tests. Treat unknown asset changes
+conservatively. No production cache edits at this evidence gate. These
+opportunities need a future scoped delivery covering both directions
+of selection, cold and changed toolchain cases, tampered publications,
+and all consumers. No measured savings credited in advance. The current
+RunOS-only graph does not use the PC default or profiles.
+
+### Extension quality review
+
+Use the earlier T reviews through S16. Delta from 1380a628b covers
+the exact upstream import, outer verification and PC test edits.
+No new production API, device, CPU timing or dependency. Frozen content
+matches ac7526e3 byte for byte. No second validator. Check real diagnostics
+once per caller, retain negative semantics and isolate disposable setup.
+PC probes remain test-only. Keep the window identity and liveness checks
+on capture. Compare every pixel before reusing CRC. Retain all guest
+transitions and both blank glyph encodings. No parallel boot path.
+Growth in capture decisions comes from polling for actual paint, in
+observation from handling unchanged full frames, in matrix verification
+from format dispatch and in prompt matching from excluding stale echo.
+The existing long observation loop remains a maintenance cost. Avoid
+duplicating the fixture for each guest. Report complexity for outer
+files below, synchronized files governed upstream. No new test aliases
+or production test hooks. Preserve all 19 Windows releases and the x64
+RunOS preview. Keep diagnostic versus actual gates distinct. No Linux.
+
+### S17 and S18 changed functions
+
+Same lexical and AST approach as S11. JS file and enclosing rows include changes in their callbacks but count their own decisions only.
+
+| Path | Function | Before | After |
+| --- | --- | ---: | ---: |
+| test/app-myob300/integration/desktop_native.c | capture | 35 | 35 |
+| test/app-myob300/integration/desktop_native.c | wmain | 37 | 36 |
+| test/app-myob300/integration/desktop_native.c | file | 17 | 17 |
+| test/app-myob300/integration/desktop_native.c | window_status | - | 2 |
+| test/app-myob300/integration/desktop_probe.js | file 1 | 2 | 2 |
+| test/app-myob300/integration/desktop_probe.js | observe 1 | 47 | 49 |
+| test/app-nxvm/diagnostic/linear/matrix.c | verify | 8 | 10 |
+| test/app-nxvm/diagnostic/linear/surface.c | linear_copy | 18 | 18 |
+| test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c | boot_capture_window | 17 | 24 |
+| test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c | qualify_guest | 27 | 27 |
+| test/app-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c | main | 72 | 72 |
+| test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c | wait_for_prompt | 11 | 12 |
+| test/app-nxvm/integration/dos/nxvm_control_lifecycle_smoke.c | main | 24 | 24 |
+| test/register.cmake | shared_check_test_links | 10 | 10 |
+| test/register.cmake | shared_verify_test_registration | 5 | 5 |
+| test/register.cmake | file | 1 | 1 |
+| test/registration_selftest.cmake | file | 14 | 6 |
+| test/registration_selftest.cmake | probe | - | 1 |
+| test/test_boundaries_selftest.cmake | check | 4 | 1 |
+| test/test_boundaries_selftest.cmake | file | 6 | 4 |
+| test/tools/handoff.js | file 1 | 1 | 1 |
+| test/tools/handoff.js | exercise 1 | 1 | 1 |
+| test/types_boundary_selftest.cmake | check_source | 5 | 2 |
+| test/types_boundary_selftest.cmake | file | 6 | 6 |
+| test/verify_diagnostic.cmake | file | 1 | 1 |
+| test/verify_diagnostic.cmake | shared_capture_diagnostic | - | 2 |
+| test/verify_diagnostic.cmake | shared_verify | - | 4 |
+| test/verify_test_boundaries.cmake | file | 43 | 42 |
+| test/verify_types_boundary.cmake | file | 9 | 9 |
+
+P1 994bbc918. P2 closes T601. Release coordinator scratch after push
+(preview 1116440 bytes before final command). Keep all referenced
+receipts, failed diagnostics, Ninja trees and ccache. Return to RunOS.
