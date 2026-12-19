@@ -18,10 +18,9 @@ with all RunOS integrations and required real guest checks.
   builds, tests and receivers untouched.
 2. Shared or mixed changes add affected packages' independent checks and
   every direct and indirect consumer's builds, release variants, units,
-  applicable integrations and mandatory gates. The RunOS exception does
-  not narrow another consumer's acceptance. Expand before delivery when
-  the actual diff grows. Apply the full matrix for unknown impact,
-  missing baseline, repository-wide inputs or an explicit full gate.
+  and mandatory gates. Apply the [integration boundary](../../rules/EXECUTION.md#runos-integration-boundary)
+  even when unknown impact, missing baseline or Shared tools expand
+  build and unit coverage. Only RunOS integrations may execute.
 3. Documentation alone requires governance and actual-change review.
   Preserve failure evidence, attributed commits, push and remote checks.
 
