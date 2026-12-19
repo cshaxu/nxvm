@@ -6481,30 +6481,6 @@ static lib_bool _e_compare_repeat_continues(x86_core_cpu_execution_context *cont
     }
 }
 
-static lib_u8 _kdf_has_modrm(
-    lib_u8 opcode, lib_u8 extended, x86_core_cpu_profile profile)
-{
-    if (!extended && _kdf_is_nec_escape(profile, opcode)) return LIB_TRUE;
-    if (extended) {
-        return opcode <= 0x03u ||
-            (opcode >= 0x10u && opcode <= 0x13u) ||
-            (opcode >= 0x20u && opcode <= 0x24u) || opcode == 0x26u ||
-            (opcode >= 0x90u && opcode <= 0x9fu) || opcode == 0xa3u ||
-            (opcode >= 0xa4u && opcode <= 0xa5u) || opcode == 0xabu ||
-            (opcode >= 0xacu && opcode <= 0xadu) || opcode == 0xafu ||
-            (opcode >= 0xb0u && opcode <= 0xbfu) ||
-            opcode == 0xc0u || opcode == 0xc1u;
-    }
-    /* The first four encodings in each primary ALU group carry ModR/M. */
-    return (opcode < 0x40u && (opcode & 7u) < 4u) || opcode == 0x62u ||
-        opcode == 0x63u || opcode == 0x69u || opcode == 0x6bu ||
-        (opcode >= 0x80u && opcode <= 0x8fu) || opcode == 0xc0u ||
-        opcode == 0xc1u || (opcode >= 0xc4u && opcode <= 0xc7u) ||
-        (opcode >= 0xd0u && opcode <= 0xd3u) ||
-        (opcode >= 0xd8u && opcode <= 0xdfu) || opcode == 0xf6u ||
-        opcode == 0xf7u || opcode == 0xfeu || opcode == 0xffu;
-}
-
 static lib_u8 _kdf_modrm_form_valid(
     lib_u8 opcode, lib_u8 extended, lib_u8 modrm,
     lib_u8 cpu_80386_cr_mov_ignores_mod, x86_core_cpu_profile profile)
@@ -6539,36 +6515,6 @@ static lib_u8 _kdf_modrm_form_valid(
         return reg <= 6u;
     return LIB_TRUE;
 }
-static lib_u8 x86_core_cpu_instruction_lexeme_immediate_bytes(
-    lib_u8 opcode, lib_u8 extended, lib_u8 modrm,
-    lib_u8 operand_bytes, lib_u8 address_bytes)
-{
-    if (extended) {
-        if (opcode >= 0x80u && opcode <= 0x8fu) return operand_bytes;
-        if (opcode == 0xa4u || opcode == 0xacu) return 1u;
-        if (opcode == 0xbau) return 1u;
-        return 0u;
-    }
-    if ((opcode & 0xc7u) == 0x04u || opcode == 0x6au || opcode == 0x6bu ||
-        (opcode >= 0x70u && opcode <= 0x7fu) || opcode == 0x80u ||
-        opcode == 0x82u || opcode == 0x83u || opcode == 0xa8u ||
-        (opcode >= 0xb0u && opcode <= 0xb7u) || opcode == 0xc0u || opcode == 0xc6u ||
-        opcode == 0xc1u || opcode == 0xcdu || opcode == 0xd4u ||
-        opcode == 0xd5u || (opcode >= 0xe0u && opcode <= 0xe3u) ||
-        (opcode >= 0xe4u && opcode <= 0xe7u) || opcode == 0xebu ||
-        (opcode == 0xf6u && ((modrm >> 3u) & 7u) <= 1u)) return 1u;
-    if ((opcode & 0xc7u) == 0x05u || opcode == 0x68u || opcode == 0x69u ||
-        opcode == 0x81u || opcode == 0xa9u ||
-        (opcode >= 0xb8u && opcode <= 0xbfu) || opcode == 0xc7u ||
-        opcode == 0xe8u || opcode == 0xe9u ||
-        (opcode == 0xf7u && ((modrm >> 3u) & 7u) <= 1u)) return operand_bytes;
-    if (opcode >= 0xa0u && opcode <= 0xa3u) return address_bytes;
-    if (opcode == 0x9au || opcode == 0xeau) return operand_bytes + 2u;
-    if (opcode == 0xc2u || opcode == 0xcau) return 2u;
-    if (opcode == 0xc8u) return 3u;
-    return 0u;
-}
-
 typedef enum x86_core_cpu_nec_format {
     X86_CPU_NEC_FORMAT_UNSUPPORTED,
     X86_CPU_NEC_FORMAT_MODRM,
@@ -6601,111 +6547,48 @@ static lib_u8 x86_core_cpu_instruction_lexeme_scan_with_options(
     lib_u8 cpu_80386_cr_mov_ignores_mod,
     x86_core_cpu_instruction_lexeme *out_lexeme)
 {
-    lib_u8 index = 0u;
-    lib_u8 components = 0u;
-    lib_u8 opcode;
-    lib_u8 modrm = 0u;
-    lib_u8 operand_bytes;
-    lib_u8 address_bytes;
-    lib_u8 displacement = 0u;
-    lib_u8 immediate;
-    lib_u8 extended = LIB_FALSE;
-    lib_bool nec = LIB_FALSE;
-    lib_bool carry_repeat = LIB_FALSE;
-    x86_core_cpu_nec_format nec_format = X86_CPU_NEC_FORMAT_UNSUPPORTED;
-    lib_u8 lock_prefix = LIB_FALSE;
-    lib_u8 operand_size_prefix = LIB_FALSE;
-    lib_u8 address_size_prefix = LIB_FALSE;
-    x86_core_cpu_instruction_metadata metadata;
-
     if (out_lexeme == LIB_NULL) return LIB_FALSE;
-    *out_lexeme = (x86_core_cpu_instruction_lexeme) { 0u, 0u, LIB_FALSE };
-    if (bytes == LIB_NULL || available_bytes == 0u ||
-        !cpu_profile_allows_minimum(profile, X86_CORE_CPU_PROFILE_8086) ||
+    *out_lexeme = (x86_core_cpu_instruction_lexeme){0};
+    if (!bytes || !cpu_profile_allows_minimum(profile, X86_CORE_CPU_PROFILE_8086) ||
         (profile == X86_CORE_CPU_PROFILE_V30 && code_32)) return LIB_FALSE;
-    while (index < available_bytes && index < 15u &&
-        x86_core_cpu_instruction_is_prefix(bytes[index], profile)) {
-        if (bytes[index] == 0xf0u) lock_prefix = LIB_TRUE;
-        else if (bytes[index] == 0x66u) operand_size_prefix = LIB_TRUE;
-        else if (bytes[index] == 0x67u) address_size_prefix = LIB_TRUE;
-        if (profile == X86_CORE_CPU_PROFILE_V30) {
-            if (bytes[index] == 0x64u || bytes[index] == 0x65u) carry_repeat = LIB_TRUE;
-            else if (bytes[index] == 0xf2u || bytes[index] == 0xf3u) carry_repeat = LIB_FALSE;
-        }
-        ++index;
-        ++components;
-    }
-    if (index < available_bytes && !cpu_profile_has_32bit_architecture(profile) &&
-        (bytes[index] == 0x64u || bytes[index] == 0x65u ||
-         bytes[index] == 0x66u || bytes[index] == 0x67u) &&
-        !_kdf_is_nec_escape(profile, bytes[index])) return LIB_FALSE;
-    if (index >= available_bytes || index >= 15u) return LIB_FALSE;
-    opcode = bytes[index++];
-    if (carry_repeat && !_kdf_is_comparison_string(opcode))
+    x86_decode_instruction d;
+    const lib_bool modern = cpu_profile_has_32bit_architecture(profile);
+    const lib_bool v30 = profile == X86_CORE_CPU_PROFILE_V30;
+    if (!x86_decode_head(&d, bytes, available_bytes, code_32, modern, v30,
+            !x86_core_cpu_profile_has_8086_semantics(profile))) return LIB_FALSE;
+    const lib_u8 opcode = d.opcode;
+    const lib_bool nec = d.extended && v30;
+    const lib_bool escape = !d.extended && _kdf_is_nec_escape(profile, opcode);
+    if (!modern && !d.extended && (opcode & 0xfcu) == 0x64u && !escape) return LIB_FALSE;
+    if (d.extended && !nec && profile != X86_CORE_CPU_PROFILE_80286 &&
+        !cpu_profile_has_386_semantics(profile) && profile != X86_CORE_CPU_PROFILE_80486SX)
         return LIB_FALSE;
-    ++components;
-    operand_bytes = code_32 ? 4u : 2u;
-    address_bytes = code_32 ? 4u : 2u;
-    if (operand_size_prefix) operand_bytes = code_32 ? 2u : 4u;
-    if (address_size_prefix) address_bytes = code_32 ? 2u : 4u;
-    if (opcode == 0x0fu && !x86_core_cpu_profile_has_8086_semantics(profile)) {
-        nec = profile == X86_CORE_CPU_PROFILE_V30;
-        if (!nec && profile != X86_CORE_CPU_PROFILE_80286 &&
-            !cpu_profile_has_386_semantics(profile) &&
-            profile != X86_CORE_CPU_PROFILE_80486SX) return LIB_FALSE;
-        if (index >= available_bytes || index >= 15u) return LIB_FALSE;
-        opcode = bytes[index++];
-        if (nec) nec_format = x86_core_cpu_nec_instruction_format(opcode);
-        ++components;
-        extended = LIB_TRUE;
-    }
-    if (nec ? nec_format != X86_CPU_NEC_FORMAT_UNSUPPORTED &&
-        nec_format != X86_CPU_NEC_FORMAT_IMPLICIT &&
-        nec_format != X86_CPU_NEC_FORMAT_VECTOR :
-        _kdf_has_modrm(opcode, extended, profile)) {
-        x86_decode_operand operand;
-        const lib_bool register_only = extended && cpu_80386_cr_mov_ignores_mod &&
-            (opcode == 0x20u || opcode == 0x22u);
-        const lib_u32 limit = available_bytes < 15u ? available_bytes : 15u;
-        if (index >= limit || !x86_decode_operand_header(bytes + index, limit - index,
-                address_bytes, register_only, &operand)) return LIB_FALSE;
-        modrm = operand.modrm;
-        index += operand.length;
-        components += operand.length;
-        displacement = operand.ea.displacement;
-    }
-    if (!nec && !_kdf_modrm_form_valid(opcode, extended, modrm,
-        cpu_80386_cr_mov_ignores_mod, profile))
+    if ((d.repeat & 0xfeu) == 0x64u && (d.extended || !_kdf_is_comparison_string(opcode)))
         return LIB_FALSE;
-    const x86_core_cpu_instruction_space space = nec ?
-        X86_CORE_CPU_INSTRUCTION_NEC_0F : extended ?
-        X86_CORE_CPU_INSTRUCTION_0F : X86_CORE_CPU_INSTRUCTION_PRIMARY;
-    metadata = x86_core_cpu_instruction_metadata_get(space, opcode, modrm);
-    if (extended && opcode >= 0xc8u && opcode <= 0xcfu && operand_bytes != 4u)
+    const x86_core_cpu_nec_format format = nec ? x86_core_cpu_nec_instruction_format(opcode) :
+        X86_CPU_NEC_FORMAT_UNSUPPORTED;
+    const lib_bool mod = escape || (format != X86_CPU_NEC_FORMAT_UNSUPPORTED &&
+        format != X86_CPU_NEC_FORMAT_IMPLICIT && format != X86_CPU_NEC_FORMAT_VECTOR);
+    const lib_bool literal = format == X86_CPU_NEC_FORMAT_MODRM_IMMEDIATE ||
+        format == X86_CPU_NEC_FORMAT_REGISTER_IMMEDIATE || format == X86_CPU_NEC_FORMAT_VECTOR;
+    const lib_bool register_only = d.extended && cpu_80386_cr_mov_ignores_mod &&
+        (opcode == 0x20u || opcode == 0x22u);
+    if (!x86_decode_body(&d, bytes, available_bytes, register_only, nec || escape, mod, literal))
         return LIB_FALSE;
-    if (((extended || !_kdf_is_nec_escape(profile, opcode)) &&
-        !_kdf_profile_allows_instruction(profile, space, opcode, metadata)) || lock_prefix) {
+    const lib_u8 modrm = d.operand.modrm;
+    if (!nec && !_kdf_modrm_form_valid(opcode, d.extended, modrm,
+            cpu_80386_cr_mov_ignores_mod, profile)) return LIB_FALSE;
+    const x86_core_cpu_instruction_space space = nec ? X86_CORE_CPU_INSTRUCTION_NEC_0F :
+        d.extended ? X86_CORE_CPU_INSTRUCTION_0F : X86_CORE_CPU_INSTRUCTION_PRIMARY;
+    const x86_core_cpu_instruction_metadata metadata =
+        x86_core_cpu_instruction_metadata_get(space, opcode, modrm);
+    if (d.extended && opcode >= 0xc8u && opcode <= 0xcfu && d.wide != 4u) return LIB_FALSE;
+    if ((!escape && !_kdf_profile_allows_instruction(profile, space, opcode, metadata)) || d.locked)
         return LIB_FALSE;
-    }
-    immediate = nec ? (nec_format == X86_CPU_NEC_FORMAT_MODRM_IMMEDIATE ||
-        nec_format == X86_CPU_NEC_FORMAT_REGISTER_IMMEDIATE ||
-        nec_format == X86_CPU_NEC_FORMAT_VECTOR ? 1u : 0u) :
-        x86_core_cpu_instruction_lexeme_immediate_bytes(opcode,
-            extended, modrm, operand_bytes, address_bytes);
-    if ((lib_u32)index + displacement + immediate > available_bytes ||
-        (lib_u32)index + displacement + immediate > 15u) return LIB_FALSE;
-    if (!extended && !nec && (opcode == 0xd4u || opcode == 0xd5u) &&
-        !_kdf_conversion_literal_valid(profile,bytes[index])) return LIB_FALSE;
-    if (displacement != 0u) {
-        index = (lib_u8)(index + displacement);
-        ++components;
-    }
-    if (immediate != 0u) {
-        index = (lib_u8)(index + immediate);
-        ++components;
-    }
-    out_lexeme->byte_count = index;
-    out_lexeme->component_count = components;
+    if (!d.extended && (opcode == 0xd4u || opcode == 0xd5u) &&
+        !_kdf_conversion_literal_valid(profile, bytes[d.immediate_at])) return LIB_FALSE;
+    out_lexeme->byte_count = d.length;
+    out_lexeme->component_count = d.components;
     out_lexeme->available = LIB_TRUE;
     return LIB_TRUE;
 }
@@ -15435,7 +15318,7 @@ static void ExecIns(x86_core_cpu_execution_context *context)
                 break;
             }
             if (context->cpu_profile == X86_CORE_CPU_PROFILE_V30 &&
-                _kdf_has_modrm(opcode, LIB_FALSE, context->cpu_profile)) {
+                (_kdf_is_nec_escape(context->cpu_profile, opcode) || x86_decode_modrm_present(opcode, LIB_FALSE))) {
                 lib_u8 modrm;
                 _s_read_cs(context,
                     cpu_state.data.eip + 1u, X86_CPU_REFERENCE_OF(modrm), 1);

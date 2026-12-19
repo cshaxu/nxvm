@@ -17,7 +17,8 @@ typedef struct whp_translation {
 
 typedef struct whp_store {
     lib_u32 remaining;
-    lib_u32 instruction;
+    lib_u32 instruction, code_base;
+    lib_bool real;
     lib_u32 destination;
     enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD, STORE_SCALAR } kind;
     lib_bool pending_write, port;
@@ -27,7 +28,7 @@ typedef struct whp_store {
     lib_u8 stride, mask;
     lib_u8 *spill;
     lib_u8 loop[18];
-    whp_translation code, source, target;
+    whp_translation code, source, target, scratch;
     WHV_REGISTER_VALUE registers[19];
 } whp_store;
 

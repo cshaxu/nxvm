@@ -1,6 +1,6 @@
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/memory_map_interface.h"
-#include "x86-core-whp/store.h"
+#include "x86-core-whp/scalar.h"
 #include <winerror.h>
 
 /* The first MOV has retired. Only the host calls are substituted. */
@@ -165,6 +165,153 @@ static void scalar(whp_store *store, x86_core_memory_map *map, lib_u8 *ram)
     store->bus = LIB_NULL;
 }
 
+static void calculations(void)
+{
+    /* One decoded instruction per row. Each input is independent. */
+    static const struct {
+        lib_u8 code[5], length;
+        lib_u32 eax, ecx, edx, flags, result, high, mask, expected;
+    } cases[] = {
+        {{0xf7,0xd0},2, 1,0,0,2, 0xfffffffeu,0,0,0},
+        {{0xf7,0xe1},2, 0xffffffffu,2,0,2, 0xfffffffeu,1,0x801,0x801},
+        {{0xf7,0xf1},2, 9,2,0,2, 4,1,0,0},
+        {{0xf7,0xf9},2, 0xfffffff7u,2,0xffffffffu,2, 0xfffffffcu,0xffffffffu,0,0},
+        {{0x0f,0xc8},2, 0x11223344,0,0,2, 0x44332211,0,0,0},
+        {{0x99},1, 0x80000000u,0,0,2, 0x80000000u,0xffffffffu,0,0},
+        {{0x9e},1, 0x9100,0,0,2, 0x9100,0,0xd5,0x91},
+        {{0x9f},1, 0,0,0,0x93, 0x9300,0,0,0},
+        {{0xd6},1, 0,0,0,3, 255,0,0,0},
+        {{0xd1,0xc0},2, 0x80000000u,0,0,2, 1,0,0x801,0x801},
+        {{0x0f,0xa4,0xc8,4},4, 1,0xf0000000u,0,2, 31,0,1,0},
+        {{0x0f,0xbc,0xc1},3, 5,32,0,2, 5,0,64,0},
+        {{0x0f,0xbd,0xc1},3, 0,0x84,0,2, 7,0,64,0},
+        {{0x0f,0xab,0xc8},3, 0,33,0,2, 2,0,1,0},
+        {{0x0f,0xbb,0xc8},3, 8,3,0,2, 0,0,1,1}
+    };
+    for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        WHV_REGISTER_VALUE v[19] = {0};
+        whp_operand op = {0};
+        v[CR0].Reg32 = 1u;
+        v[0].Reg32 = cases[i].eax;
+        v[1].Reg32 = cases[i].ecx;
+        v[2].Reg32 = cases[i].edx;
+        v[FLAGS].Reg32 = cases[i].flags;
+        lib_test_assert(whp_scalar_step(v, cases[i].code, cases[i].length, &op));
+        lib_test_assert(!op.bytes && v[IP].Reg32 == cases[i].length);
+        lib_test_assert(v[0].Reg32 == cases[i].result && v[2].Reg32 == cases[i].high);
+        lib_test_assert((v[FLAGS].Reg32 & cases[i].mask) == cases[i].expected);
+    }
+}
+
+static lib_u8 sample;
+static lib_status record(void *owner, lib_u32 gpa, lib_u8 bytes, lib_bool write, lib_u8 *data)
+{
+    (void)owner;
+    lib_test_assert(bytes == 1u && gpa == address);
+    if (write) sample = *data;
+    else *data = sample;
+    ++transfers;
+    return LIB_STATUS_OK;
+}
+
+static lib_bool resume(whp_store *s, x86_core_memory_map *map)
+{
+    const x86_core_devices bus = {.memory = record};
+    lib_bool hit = LIB_FALSE;
+    lib_test_assert(whp_store_next(s, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
+    return hit;
+}
+
+static void cursor(whp_store *s, x86_core_memory_map *map, lib_u32 *ram)
+{
+    /* INC [cursor], MOV ECX,[cursor], MOV AL,[attribute], MOV [ECX],AL */
+    static const lib_u8 code[] = {
+        0xff,0x05,0,0x40,0,0, 0x8b,0x0d,0,0x40,0,0, 0xa0,4,0x40,0,0, 0x88,1
+    };
+    lib_u8 *ip = (lib_u8 *)ram + 0x109u;
+    lib_memory_copy(ip, code, sizeof(code));
+    lib_u32 *slot = ram + 0x4000u / 4u;
+    seed(s);
+    slot[0] = address++;
+    slot[1] = 73u;
+    lib_test_assert(resume(s, map) && sample == 73u && transfers == 1u);
+    lib_test_assert(slot[0] == address && registers[1].Reg32 == address);
+    seed(s);
+    slot[0] = address;
+    ip[8] = 1u;
+    lib_test_assert(!resume(s, map) && !transfers && slot[0] == address);
+    ip[8] = 0u;
+    seed(s);
+    ip[12] = 0xf4u;
+    lib_test_assert(!resume(s, map) && !transfers && slot[0] == address);
+    seed(s);
+    *ip = 0xf7u;
+    ip[1] = 0xf1u;
+    registers[1].Reg64 = 0u;
+    lib_test_assert(!resume(s, map) && !transfers && registers[IP].Reg32 == 0x109u);
+    seed(s);
+    *ip = 0xf3u;
+    ip[1] = 0xaeu;
+    registers[7].Reg32 = address;
+    registers[0].Reg32 = sample;
+    registers[1].Reg32 = 2u;
+    lib_test_assert(resume(s, map) && transfers == 1u && registers[IP].Reg32 == 0x109u);
+    ++address;
+    ++sample;
+    lib_test_assert(resume(s, map) && transfers == 2u && registers[IP].Reg32 == 0x10bu);
+    lib_test_assert(!(registers[FLAGS].Reg32 & 64u));
+}
+
+static void segmented(x86_core_memory_map *map, lib_u8 *ram)
+{
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    whp_store store = {0};
+    event.ExitReason = WHvRunVpExitReasonMemoryAccess;
+    event.VpContext.Cs.Attributes = 0x9bu;
+    event.VpContext.Cs.Limit = 65535u;
+    event.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessWrite;
+    event.MemoryAccess.AccessInfo.GpaUnmapped = 1u;
+    event.MemoryAccess.Gpa = address = 0xa0000u;
+    event.MemoryAccess.InstructionByteCount = 2u;
+    event.MemoryAccess.InstructionBytes[0] = 0xf3u;
+    event.MemoryAccess.InstructionBytes[1] = 0xa4u;
+    lib_memory_set(registers, 0, sizeof(registers));
+    registers[DS].Segment.Attributes = 0x93u;
+    registers[DS].Segment.Limit = 65535u;
+    registers[SS] = registers[ES] = registers[DS];
+    registers[ES].Segment.Selector = 0xa000u;
+    registers[ES].Segment.Base = address;
+    registers[6].Reg32 = 0x4000u;
+    registers[1].Reg32 = 0xaaaa0001u;
+    ram[0x4000u] = 31u;
+    ram[0] = 0xf3u;
+    ram[1] = 0xa4u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(resume(&store, map) && sample == 31u);
+    lib_test_assert(registers[IP].Reg32 == 2u && registers[1].Reg32 == 0xaaaa0000u);
+    ram[2] = 0x26u;
+    ram[3] = 0x88u;
+    ram[4] = 0x07u;
+    registers[0].Reg8 = 77u;
+    event.VpContext.Rip = 2u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(resume(&store, map) && sample == 77u);
+    /* DEC [BP-4], ADD [pointer],2, MOV ES:[BX],AL */
+    static const lib_u8 pair[] = {0xff,0x4e,0xfc,0x83,0x06,0x20,0x40,0x02,0x26,0x88,0x07};
+    registers[5].Reg32 = 0x4014u;
+    registers[0].Reg32 = 0x391cu;
+    ram[0x4010u] = 5u;
+    lib_memory_copy(ram + 5u, pair, sizeof(pair));
+    event.VpContext.Rip = 5u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(resume(&store, map) && sample == 0x1cu);
+    lib_test_assert(ram[0x4010u] == 4u && ram[0x4020u] == 2u);
+    registers[IP].Reg32 = 5u;
+    ram[10u] = 0x11u;
+    whp_store_observe(&store, &event);
+    lib_test_assert(!resume(&store, map) && ram[0x4010u] == 4u);
+}
+
 int main(void)
 {
     static const lib_u8 code[] = {
@@ -217,6 +364,9 @@ int main(void)
     }
     general = LIB_TRUE;
     scalar(&store, map, (lib_u8 *)ram);
+    calculations();
+    cursor(&store, map, ram);
+    segmented(map, (lib_u8 *)ram);
     x86_core_memory_map_destroy(map);
     return 0;
 }

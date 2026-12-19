@@ -9,6 +9,7 @@
 extern "C" {
 #endif
 #include "lib/types/types_interface.h"
+#include "x86-core-base/cpu/decode_interface.h"
 
 
 #define X86_CORE_CPU_INSTRUCTION_MEMORY_ACCESS_CAPACITY 512u
@@ -401,13 +402,8 @@ void x86_core_cpu_execution_invalidate_tlb(
     x86_core_cpu_execution_context *context);
 static inline lib_bool x86_core_cpu_instruction_is_prefix(lib_u8 opcode, x86_core_cpu_profile profile)
 {
-    /* The four segment overrides differ only in bits 3 and 4. */
-    if ((opcode & 0xe7u) == 0x26u || opcode == 0xf0u ||
-        (opcode & 0xfeu) == 0xf2u) return LIB_TRUE;
-    /* 64/65 are also NEC prefixes; 66/67 require a 32-bit CPU. */
-    if ((opcode & 0xfcu) != 0x64u) return LIB_FALSE;
-    return cpu_profile_has_32bit_architecture(profile) ||
-        (profile == X86_CORE_CPU_PROFILE_V30 && (opcode & 0xfeu) == 0x64u);
+    return x86_decode_prefix(opcode, cpu_profile_has_32bit_architecture(profile),
+        profile == X86_CORE_CPU_PROFILE_V30);
 }
 lib_u32 x86_core_cpu_instruction_prefix_count(
     const x86_core_cpu_execution_context *context, const t_cpuins_data *data);
