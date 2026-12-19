@@ -12,26 +12,16 @@ diff and remote verification. Stop on lost scope or conflicting ownership.
 Closed after bd998f319 with [queue](QUEUE.md) and delivery proposal reviewed.
 Four guides, RunOS governance and diff checked. No numeric admission.
 
-## Active packet
+## M5 Td S204 governance
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Governance M5 Td S204 following S203 P2 105f662f4. |
-| Admission And Approval | Owner at d99672633 authorizes review and delivery of the pending NXVM queue and three proposals before T603. No exception. |
-| Objective | Reconcile ordering, evidence, registration, duplicate work and App cost boundaries. |
-| Non-goals | No numeric admission, shared policy change, build, release or guest change. |
-| Reference Baseline | T602 S1 P11 and T601 S19, existing Windows receipts. |
-| Candidate Proposal | [Pending M5 product work](QUEUE.md#pending-m5-product-work) and the three draft tooling proposals. |
-| Files And ABI Surface | NXVM Current, Queue and three m5 tooling proposals only. No ABI. |
-| Applicable Rules | NXVM guide, Roadmap, Execution, Documentation, Contributing and seven gates as applicable to documents. |
-| Verification | Four product documentation gates, RunOS check, review of changed links, evidence, git diff and remote. |
-| Expected Markers | Ordered unnumbered candidates, x87 retained, no mixed discovery or duplicate accounting. |
-| Asset Needs | Coordinator build/nxm5td204 scripts under 1 MiB, remove after delivery. Ten minutes, two idle. |
-| Reporting Requirements | Queue changes, checks and master IDs. |
-| Stop Conditions | Conflicting ownership, lost scope or unsupported evidence. |
-| Exit Criteria | Reviewed plan and clean handoff, remote confirmed. |
-| Original Owner Request | Audit and push pending NXVM queue documents under Td before registration work. |
-| Similar-Issue Sweep | Compare budgets, obsolete warmups, release and integration scope across all three proposals. |
+Closed after P1 70eafa642 at owner direction. Reviewed the
+[queue](QUEUE.md#pending-m5-product-work) and three proposals against
+d99672633, T601, T602 and Windows receipts. Discovery counts differ
+from executions. Keep deduplication and App budgets separate, retain
+x87 and apply tooling evidence rules without extra control runs.
+P2 delivers planning only. Four documentation gates, RunOS check,
+links, whitespace and remote verification required. No ABI, product,
+release or numeric admission change.
 
 ## Status
 

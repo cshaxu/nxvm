@@ -130,19 +130,29 @@ Completed [linear display](../history/M5-T599-linear-display.md).
 
 Completed [component quality](../history/M5-T600-component-quality.md) through S22.
 
-[T602](../history/M5-T602-variant-delivery.md) delivered variant selection, stamp commissioning and recovery. RunOS pre-XP work follows.
+[T602](../history/M5-T602-variant-delivery.md) delivered variant selection, stamp commissioning and recovery.
 
-1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
+1. [Owner-local build and test registration](../proposals/m5-owner-local-registration.md)
+2. [Build and test architecture issues: eliminate duplicate compilation and test execution](../proposals/m5-build-test-deduplication.md)
+3. [App build and acceptance performance](../proposals/m5-app-acceptance-performance.md)
+4. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
-Plan S
-batches from evidence at admission. Keep a coverage ledger per proposal
-with context, owner, evidence and disposition for every row. Resolve
-blockers before claiming coverage. Preserve P57, Soft timing, Machine
-API parity and build-time backend selection. Compare matched work on
-one host serially with warmup, alternating repeats and all failures.
-Separate diagnostic and release results. Require the full
-[execution gates](../../rules/EXECUTION.md) for production changes,
+Plan stages from evidence at admission. Track context, owner, evidence
+and disposition for each obligation. Resolve blockers before claiming
+coverage. Preserve the pinned eight trees, Soft timing, Machine API
+parity and build-time backend selection.
+
+For tooling, use existing receipts and normal Windows acceptance without
+warmups, control runs or archival reruns. Separate registration counts
+from execution counts, cumulative work from elapsed time and functional
+passes from budget compliance. Account for 19 releases and the RunOS
+preview according to [actual impact](../../rules/EXECUTION.md#outward-deployment).
+RunOS-hosted work runs only RunOS integrations.
+
+For production CPU work retain the [execution gates](../../rules/EXECUTION.md),
 including three Standard WHP comparisons and the 19-file matrix.
+Compare matched work on one host serially with warmup, alternating
+repeats and all failures. Separate diagnostic and release results.
 The independent x87 candidate remains eligible regardless of default
 FPU installation. RunOS integration stays outside the NXVM queue.
 
