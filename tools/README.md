@@ -128,6 +128,11 @@ A matching CTest name in two different builds does not prove equivalence.
 delivery to eight. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
 requested budget. Shared desktops, WHP, PC media and tree writers use exclusive leases.
+For unfiltered all-product qualification the two architectures share
+NXVM_JOBS and write independent trees and manifests. Both must finish
+before publication. Set NXVM_JOBS=1 to use one lane. Isolated cartridge
+probes share the test budget with other owners. Each input scan reports
+the path count and elapsed seconds. Its digest retains sorted byte order.
 This limits scheduled jobs, not children inside one compiler invocation.
 
 Keep the run ID. Read receipt.json for total time and status, selection.json

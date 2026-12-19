@@ -21,21 +21,22 @@ function owner(id, name, labels) {
 
 function purpose(group, name) {
     if (group === 'checks') return 'check';
-    if (/-(selftest|negative)$/.test(name)) return 'verifier';
+    if (name === 'lib.test-registration' || /-(selftest|negative)$/.test(name)) return 'verifier';
     return group;
 }
 
 
 // These scripts construct disposable probes. They do not consume ABI,
 // binaries or preset state. No normalization for product or compiled tests.
-const probes = new Set(['lib.types-layout-selftest', 'lib.test-boundaries-selftest',
+const probes = new Set(['lib.test-registration', 'lib.types-layout-selftest', 'lib.test-boundaries-selftest',
     'lib.test-types-boundary-selftest']);
 
 // The following source checks read absolute inputs. Their only graph-local
 // state is a disposable verifier sandbox. Never fold executable tests.
-const checks = new Set(['line-endings', 'component-headers', 'decoder-80186-ledger',
+const checks = new Set(['lib.types-layout', 'lib.test-boundaries',
+    ...['line-endings', 'component-headers', 'decoder-80186-ledger',
     'decoder-protected-ledger', 'myob300-desktop-data', 'build-cleanup', 'coverage',
-    'publication', 'handoff', 'impact', 'application', 'owners'].map(n => 'repository.' + n));
+    'publication', 'handoff', 'impact', 'application', 'owners'].map(n => 'repository.' + n)]);
 const probeDirs = new Map([
     ['emulator.verifier-negative', 'verifier-probe'],
     ['x86-debug.corpus-negative', 'corpus-negative'],
@@ -57,6 +58,12 @@ function equivalence({ name, command, properties }, target) {
         properties.filter(p => p.name !== 'WORKING_DIRECTORY')]);
 }
 
+function lane(target, name) {
+    if (target === 'mynes' && name.startsWith('mynes.integration/')) return '-rom';
+    if (target === 'nxvm' && name.startsWith('integration.vm-')) return '-media';
+    return '';
+}
+
 function partition(chosen, registrations) {
     const requests = new Map();
     const proofs = new Map();
@@ -70,8 +77,7 @@ function partition(chosen, registrations) {
             proofs.get(key).covers.push({ id, name, group });
             continue;
         }
-        const cart = target === 'mynes' && name.startsWith('mynes.integration/');
-        const task = id + '-' + target + '-' + group + (cart ? '-rom' : '');
+        const task = id + '-' + target + '-' + group + lane(target, name);
         if (!requests.has(task)) requests.set(task, { id, group, task, owner: target, expected: [], covers: [], purposes: {} });
         const request = requests.get(task);
         if (key) proofs.set(key, request);

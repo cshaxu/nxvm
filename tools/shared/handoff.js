@@ -14,15 +14,32 @@ const head = () => git('rev-parse', 'HEAD');
 const branch = () => git('symbolic-ref', 'HEAD');
 const remote = ref => git('ls-remote', '--exit-code', 'origin', ref).split(/\s/)[0];
 
-function inputs(outputs) {
-    const files = git('ls-files', '--cached', '--others', '--exclude-standard', '-z');
-    const digest = createHash('sha256');
-    const skip = new Set(outputs.map(name => name.replaceAll('\\', '/')));
-    for (const file of [...new Set(files.split('\0').filter(Boolean))].sort()) {
-        if (skip.has(file) || !fs.existsSync(file)) continue;
-        const content = fs.readFileSync(file);
-        digest.update(file + '\0' + content.length + '\0').update(content);
+async function readInput(file) {
+    try {
+        return await fs.promises.readFile(file);
+    } catch (error) {
+        // Git still lists a tracked deletion until the index is updated.
+        if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
     }
+}
+
+async function inputs(outputs) {
+    const start = performance.now();
+    const files = git('ls-files', '--cached', '--others', '--exclude-standard', '-z');
+    const skip = new Set(outputs.map(name => name.replaceAll('\\', '/')));
+    const names = [...new Set(files.split('\0'))].filter(f => f && !skip.has(f)).sort();
+    const digest = createHash('sha256');
+    // Bound simultaneous opens. Keep the original byte order across job counts.
+    const jobs = Number(process.env.NXVM_JOBS || 4);
+    for (let i = 0; i < names.length; i += jobs) {
+        const batch = names.slice(i, i + jobs);
+        const contents = await Promise.all(batch.map(readInput));
+        for (const [index, content] of contents.entries()) {
+            if (content === undefined) continue;
+            digest.update(batch[index] + '\0' + content.length + '\0').update(content);
+        }
+    }
+    console.log('Input scan', names.length, 'paths', ((performance.now() - start) / 1000).toFixed(3), 's');
     return digest.digest('hex');
 }
 
@@ -36,9 +53,9 @@ function reviewed(files) {
     return git('write-tree');
 }
 
-function handoff(state, action, args) {
+async function handoff(state, action, args) {
     const { head: parent, ref, rows, outputs, review, pending } = state;
-    if (head() !== parent || branch() !== ref || inputs(outputs) !== state.inputs)
+    if (head() !== parent || branch() !== ref || await inputs(outputs) !== state.inputs)
         throw new Error('Checkout or inputs changed');
     verify(rows, true);
     if (action === 'push') {

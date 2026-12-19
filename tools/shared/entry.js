@@ -26,8 +26,8 @@ function prior(id, phases) {
     return previous.state;
 }
 
-function check(state) {
-    if (head() !== state.head || branch() !== state.ref || inputs(state.outputs) !== state.inputs)
+async function check(state) {
+    if (head() !== state.head || branch() !== state.ref || await inputs(state.outputs) !== state.inputs)
         throw new Error('Git baseline or build inputs changed');
     verify(state.rows, state.phase !== 'build' && delivery);
     checkGraph(state);
@@ -55,9 +55,12 @@ function graphFiles(root, rows) {
 }
 
 function assemble(cmake, supervisor, product, output = dir, component, layers = []) {
-    execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake,
+    const parallel = product === 'all' && !layers.length && Number(process.env.NXVM_JOBS || 8) > 1;
+    const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
+        [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
+    execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', ...driver,
         '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
-        '-DRECEIPT=' + output.replaceAll('\\', '/'), '-P', 'cmake/BuildProducts.cmake']);
+        '-P', 'cmake/BuildProducts.cmake']);
 }
 
 async function common(dir, cmake, supervisor, scope, component) {
@@ -71,7 +74,7 @@ async function common(dir, cmake, supervisor, scope, component) {
     return q.prove(dir, supervisor, plan, receipt.jobs);
 }
 
-function build(cmake, supervisor, app, from) {
+async function build(cmake, supervisor, app, from) {
     const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from);
     if (app) {
         scope.product = app;
@@ -79,7 +82,7 @@ function build(cmake, supervisor, app, from) {
     }
     const { outputs, product, layers } = scope;
     if (layers.length === 1) app = product;
-    const state = { phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: inputs(outputs) };
+    const state = { phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: await inputs(outputs) };
     console.log('Affected owners', layers.length ? layers.join(',') : product, 'base', scope.baseline);
     receipt.impact = scope;
     if (!outputs.length) throw new Error('Missing receiver inventory');
@@ -93,7 +96,7 @@ function build(cmake, supervisor, app, from) {
         execute(dir, row.app + '-links', [cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
     }
-    if (delivery) check(state);
+    if (delivery) await check(state);
     return state;
 }
 
@@ -193,23 +196,23 @@ async function main() {
     const scope = staged && action !== 'test' ? null : scopeOf(app || from || staged ? args : [action, ...rest]);
     receipt.scope = scope;
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
-        build(cmake, supervisor, app, from ? id : undefined);
+        await build(cmake, supervisor, app, from ? id : undefined);
     if (action === 'build') return state;
-    if (staged) check(state);
+    if (staged) await check(state);
     const qualification = require('./qualification.js');
     const plan = scope && await qualification.validate(dir, state, scope);
-    if (scope) check(state);
+    if (scope) await check(state);
     if (delivery && action !== 'test') {
         const transaction = path.join(dir, 'release');
         publish(transaction, state.rows);
         state.phase = 'publish';
-        check(state);
+        await check(state);
         if (action === 'publish') return state;
     }
     state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers, recovery);
     state.acceptance = { depth: scope.name, test: path.basename(dir), results: state.results };
     state.phase = 'tested';
-    check(state);
+    await check(state);
     return state;
 }
 

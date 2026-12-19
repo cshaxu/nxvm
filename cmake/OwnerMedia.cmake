@@ -8,7 +8,11 @@ function(owner_media app mode target probe helper deadline)
         "${REPOSITORY_QUALIFICATION_DIR}/${PROJECT_ARTIFACT_ARCHITECTURE}-${work}"
         "$<TARGET_FILE:${target}>" "$<TARGET_FILE:${probe}>" "$<TARGET_FILE:${helper}>")
     set_tests_properties("${name}" PROPERTIES LABELS "${app};integration"
-        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT "${deadline}" RUN_SERIAL TRUE)
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT "${deadline}")
+    # Each cartridge reads its own ROM and uses an isolated workspace.
+    if(NOT app STREQUAL "mynes")
+        set_tests_properties("${name}" PROPERTIES RUN_SERIAL TRUE)
+    endif()
 endfunction()
 
 if(REPOSITORY_BUILD_MYNES)

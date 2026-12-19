@@ -13,8 +13,11 @@ function budget(request, slots) {
         if (owner !== 'x86-core-soft' && (id.endsWith('-default') || id.endsWith('-common')))
             jobs = Math.min(slots, 2);
     } else if (group === 'integration') {
+        // Private cartridge processes share no desktop or writable media.
         if (request.task.endsWith('-rom'))
-            return { ...request, jobs: 1, locks };
+            return { ...request, jobs: Math.min(slots, request.expected.length), locks };
+        if (request.task.endsWith('-media'))
+            return { ...request, jobs: Math.min(slots, 2), locks: [...locks, 'pc-media'] };
         if (['lib', 'myraidenii', 'mynes', 'myob300', 'mypc110', 'nxvm', 'runos'].includes(owner))
             locks.push('desktop');
         if (['x86-core-whp', 'x86-nxvm', 'nxvm', 'myob300', 'mypc110', 'runos'].includes(owner))
@@ -34,7 +37,10 @@ async function schedule(requests, slots, execute) {
         if (r.task.endsWith('-rom')) return 2;
         return Number(r.owner === 'mypc110' || r.owner === 'myob300');
     };
-    const queue = requests.map(row => budget(row, slots)).sort((a, b) => priority(b) - priority(a));
+    // Share slots across active ROM trees. A single tree can use the full budget.
+    const carts = requests.filter(row => row.task.endsWith('-rom')).length;
+    const queue = requests.map(row => budget(row, row.task.endsWith('-rom') ?
+        Math.ceil(slots / carts) : slots)).sort((a, b) => priority(b) - priority(a));
     // A receiver waits for its own and its supplying components' units.
     // Independent Apps need not wait for unrelated package graphs.
     const { outward } = require('./layers.js');
