@@ -37,11 +37,11 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continue M5 T604 S4 after S2 0b23d3136 and S3 57a03ef30. |
+| Identifier Mode | Continuation M5 T604 S5 after S4 P6 92eb1da1c and Td S205. |
 | Admission And Approval | Owner rejected premature closure and approved S2-S4 continuous delivery and one combined Windows acceptance after code completion. No control runs. |
-| Objective | Share eligible objects across graphs and narrow Board linkage, reconcile the [ledger](../history/M5-T604-deduplication.md#ledger). |
+| Objective | Unify graph and owner obligations under Td S205, reconcile the [ledger](../history/M5-T604-deduplication.md#ledger). |
 | Non-goals | No guest changes, frozen changes, weakened package or ABI checks, App budget tuning or RunOS admission. |
-| Reference Baseline | T604 S1 Windows receipt 95b0620d at c78650a24. |
+| Reference Baseline | T604 S4 receipt 0eacdb0a and first attempt a06c6dea at 92eb1da1c. |
 | Candidate Proposal | [Build and test deduplication](../proposals/m5-build-test-deduplication.md). |
 | Files And ABI Surface | Outer CMake, Shared tools and tests, affected PC and App test support, releases and NXVM records. No ABI change. |
 | Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
@@ -56,7 +56,7 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Status
 
-T604 S4 open after P5 8c5c483da. See the [owner ledger](../history/M5-T604-deduplication.md#source-and-test-ledger) and [exceptions](../history/M5-T604-deduplication.md#review-and-open-exceptions). No successor admitted.
+T604 S5 active after corrective S4 P6. See the [owner ledger](../history/M5-T604-deduplication.md#source-and-test-ledger) and [exceptions](../history/M5-T604-deduplication.md#review-and-open-exceptions). No successor admitted.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 

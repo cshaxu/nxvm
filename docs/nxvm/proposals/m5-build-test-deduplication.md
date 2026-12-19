@@ -54,3 +54,7 @@ S3 owns shared test fixtures, CPU tests and verifier work. S4 reconciles
 all S1 ledger rows, incremental invalidation and the 20 outputs. Owner
 requires one combined acceptance after implementation. Preserve S1 and
 all independent build requirements. App budgets remain separate.
+
+## Canonical qualification
+
+Owner approved S5 canonical ABI and standalone packaging contract, S6 all App bindings, S7 single owner inventories and recovery, S8 one combined Windows acceptance after code completion. Compare against S4 by registration, command purpose, ABI and release. Retain actual distinctions, report every repeated action and audit source and test identities per component. No separate benchmark. Follow [Td S205](../../rules/EXECUTION.md#canonical-qualification).
