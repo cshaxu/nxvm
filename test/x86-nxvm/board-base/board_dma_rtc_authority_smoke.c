@@ -24,6 +24,17 @@ static lib_bool x86_nxvm_test_profile_no_refresh(void *context, lib_u8 *address)
     return LIB_FALSE;
 }
 
+static lib_i32 drive_refresh_edge(x86_nxvm_board_state *board)
+{
+    lib_i32 failed;
+    x86_pit_set_gate(board->shared_pit, 1u, LIB_TRUE);
+    failed = x86_pit_write_register(board->shared_pit, 3u, 0x74u) != LIB_STATUS_OK ||
+        x86_pit_write_register(board->shared_pit, 1u, 32u) != LIB_STATUS_OK ||
+        x86_pit_write_register(board->shared_pit, 1u, 0u) != LIB_STATUS_OK;
+    x86_pit_advance(board->shared_pit, 33u);
+    return failed;
+}
+
 static lib_i32 x86_nxvm_test_refresh_profile_handoff(void)
 {
     const x86_nxvm_board_planar_parity_config parity = {
@@ -55,11 +66,7 @@ static lib_i32 x86_nxvm_test_refresh_profile_handoff(void)
         failed = 1;
         goto done;
     }
-    x86_pit_set_gate(board->shared_pit, 1u, LIB_TRUE);
-    failed = x86_pit_write_register(board->shared_pit, 3u, 0x74u) != LIB_STATUS_OK ||
-        x86_pit_write_register(board->shared_pit, 1u, 32u) != LIB_STATUS_OK ||
-        x86_pit_write_register(board->shared_pit, 1u, 0u) != LIB_STATUS_OK;
-    x86_pit_advance(board->shared_pit, 33u);
+    failed = drive_refresh_edge(board);
     failed = failed || !board->refresh_hold_pending ||
         x86_nxvm_board_bind_profile(board, &binding) != LIB_STATUS_INVALID_ARGUMENT ||
         !board->refresh_hold_pending;
@@ -101,6 +108,48 @@ static lib_u8 x86_nxvm_test_dma_rtc_cmos_read(x86_core_machine *machine,
 {
     test_pic_port_write(machine, 0x0070u, index);
     return (lib_u8)test_pic_port_read(machine, 0x0071u);
+}
+
+static lib_i32 test_disconnected_refresh(void)
+{
+    const x86_nxvm_board_planar_parity_config port_b = {.port = 0x61u};
+    const x86_nxvm_board_dma_wiring wiring = {
+        .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND,
+        .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
+        .cascade_channel = X86_NXVM_BOARD_DMA_CASCADE_CHANNEL,
+        .refresh_disconnected = LIB_TRUE
+    };
+    x86_nxvm_board_dma_request_binding request = {0};
+    x86_nxvm_board_config config = {0};
+    x86_core_machine *machine = LIB_NULL;
+    x86_nxvm_board_state *board = LIB_NULL;
+    lib_i32 failed = x86_nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK ||
+        x86_nxvm_board_configure_planar_parity(board, &port_b) != LIB_STATUS_OK ||
+        x86_nxvm_board_configure_dma(board, &wiring, &request) != LIB_STATUS_OK ||
+        drive_refresh_edge(board) || board->refresh_hold_pending ||
+        test_x86_nxvm_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+            0x000ffff0u, 16u) != LIB_STATUS_OK ||
+        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
+
+    for (lib_u32 pass = 0u; pass < 2u && !failed; ++pass) {
+        lib_u32 value, seen = 0u;
+        if (x86_core_machine_reset(machine) != LIB_STATUS_OK) {
+            failed = 1;
+            break;
+        }
+        for (lib_u32 tick = 0u; tick < 40u; ++tick) {
+            x86_pit_advance(board->shared_pit, 1u);
+            if (x86_core_machine_bus_read(machine, 0x61u, &value) != LIB_STATUS_OK) {
+                failed = 1;
+                break;
+            }
+            seen |= 1u << ((value >> 4u) & 1u);
+        }
+        failed |= seen != 3u || board->refresh_hold_pending ||
+            x86_nxvm_board_dma_has_pending_request(board->shared_dma);
+    }
+    x86_core_machine_destroy(machine);
+    return failed;
 }
 
 static lib_i32 x86_nxvm_test_at_refresh_leaves_dma0_available(void)
@@ -406,6 +455,7 @@ int main(void)
 
     failed |= x86_nxvm_test_at_refresh_leaves_dma0_available();
     failed |= x86_nxvm_test_refresh_profile_handoff();
+    failed |= test_disconnected_refresh();
     failed |= x86_nxvm_test_dma_refresh_follows_pit_channel_1();
     failed |= x86_nxvm_test_dma_wiring_matches_constructed_controllers();
     for (lib_size index = 0u; index < sizeof(rtc_source_rates) / sizeof(rtc_source_rates[0]); ++index) {

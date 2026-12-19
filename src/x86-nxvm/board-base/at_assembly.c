@@ -45,8 +45,9 @@ lib_status x86_nxvm_board_at_topology_materialize(const x86_nxvm_board_at_port_l
     result.rtc_cmos.data_port = last[4]->port;
     result.rtc_cmos.irq = rtc->irq;
     result.rtc_cmos_present = LIB_TRUE;
-    result.dma = (x86_nxvm_board_dma_wiring) {fdc->dma_channel,
-        X86_NXVM_BOARD_DMA_CONTROLLER_COUNT, X86_NXVM_BOARD_DMA_CASCADE_CHANNEL};
+    result.dma = (x86_nxvm_board_dma_wiring) {
+        .fdc_channel = fdc->dma_channel, .controller_count = X86_NXVM_BOARD_DMA_CONTROLLER_COUNT,
+        .cascade_channel = X86_NXVM_BOARD_DMA_CASCADE_CHANNEL};
     result.dma_present = LIB_TRUE;
     *topology = result;
     return LIB_STATUS_OK;

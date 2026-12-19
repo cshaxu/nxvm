@@ -965,10 +965,16 @@ void x86_nxvm_board_set_xt_ppi_speaker(x86_nxvm_board_state *board,
         (timer_gate ? 0x01u : 0u) | (data_enabled ? 0x02u : 0u));
 }
 
+static lib_bool board_refresh_connected(const x86_nxvm_board_state *board,
+    const x86_nxvm_board_dma_wiring *wiring)
+{
+    return !wiring->refresh_disconnected && !board->profile_binding.owns_refresh_output;
+}
+
 void x86_nxvm_board_after_pit_reset(x86_nxvm_board_state *board)
 {
     if (board == LIB_NULL) return;
-    if (board->dma_configured && !board->profile_binding.owns_refresh_output) {
+    if (board->dma_configured && board_refresh_connected(board, &board->dma_wiring)) {
         x86_pit_set_output(board->shared_pit, 1u,
             x86_nxvm_board_refresh_pit_output, board);
     }
@@ -1099,7 +1105,7 @@ lib_status x86_nxvm_board_configure_dma(x86_nxvm_board_state *board,
             &board->fdc_dma_request);
         if (status != LIB_STATUS_OK) return status;
     }
-    if (!board->profile_binding.owns_refresh_output) {
+    if (board_refresh_connected(board, wiring)) {
         if (board->planar_parity == LIB_NULL) {
             status = x86_nxvm_board_dma_bind_channel(board->shared_dma, 0u,
                 &x86_nxvm_board_dma_refresh_provider, board, &board->refresh_dma_request);

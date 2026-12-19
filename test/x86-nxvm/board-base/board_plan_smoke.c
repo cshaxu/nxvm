@@ -333,7 +333,8 @@ static lib_i32 plan_selects_single_controller_xt_board(void)
 
     topology.dma_present = LIB_TRUE;
     topology.dma = (x86_nxvm_board_dma_wiring) {
-        X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND, 1u, 0u};
+        .fdc_channel = X86_NXVM_BOARD_DMA_FDC_CHANNEL_UNBOUND, .controller_count = 1u,
+        .cascade_channel = 0u};
     failed |= x86_nxvm_board_plan_create(&configuration, &plan) != LIB_STATUS_OK;
     failed |= !failed && x86_nxvm_board_plan_set_topology(plan, &topology) !=
         LIB_STATUS_OK;

@@ -257,6 +257,9 @@ typedef struct x86_nxvm_board_dma_wiring {
     lib_u8 fdc_channel;
     lib_u8 controller_count;
     lib_u8 cascade_channel;
+    /* Leave OUT1 readable but disconnected from the memory bus.
+     * Zero retains AT HOLD or channel-zero DMA according to wiring. */
+    lib_u8 refresh_disconnected;
 } x86_nxvm_board_dma_wiring;
 
 typedef struct x86_nxvm_board_plan_topology x86_nxvm_board_plan_topology;
