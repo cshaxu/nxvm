@@ -84,8 +84,8 @@ static lib_status transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_
 
 lib_bool runos_ide_service(runos_ide *ide, x86_nxvm_board_state *board)
 {
-    /* One executor per process, at most 256 sectors per ATA28 command. */
-    static lib_u8 staging[256u * 512u];
+    /* One executor per process, zero EXT count requests 65536 sectors. */
+    static lib_u8 staging[65536u * 512u];
     if (!(ide->status & IDE_ACTIVE) && !ide->cancel) return LIB_FALSE;
     lib_bool serviced = LIB_FALSE;
     const lib_status status = x86_nxvm_board_service_ata_dma(board, staging,

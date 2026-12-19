@@ -1,6 +1,7 @@
 #include "vhd_interface.h"
 
-#define LBA28_SECTORS (1u << 28)
+/* Fixed VHD and the App sector index remain bounded independently of ATA48. */
+#define VHD_MAX_SECTORS LIB_UINT32_MAX
 #define CHECKSUM_OFFSET 64u
 
 static lib_u32 read_be32(const lib_u8 *p)
@@ -43,7 +44,7 @@ static lib_status inspect_disk(runos_vhd *disk)
         return LIB_STATUS_INVALID_ARGUMENT;
     const lib_size payload = bytes - sizeof(footer);
     const lib_size sectors = payload / RUNOS_VHD_SECTOR_BYTES;
-    if (sectors > LBA28_SECTORS) return LIB_STATUS_LIMIT_EXCEEDED;
+    if (sectors > VHD_MAX_SECTORS) return LIB_STATUS_LIMIT_EXCEEDED;
 
     lib_status status = lib_storage_medium_read_at(disk->medium, payload, footer, sizeof(footer));
     if (status != LIB_STATUS_OK) return status;

@@ -51,6 +51,7 @@ async function exercise() {
     fs.writeFileSync(disk, Buffer.concat([payload, end]))
     await launch(100800, [], true)
     await translated()
+    await extended()
     for (const file of [disk, ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
         fs.unlinkSync(file)
     fs.rmdirSync(dir)
@@ -112,6 +113,40 @@ async function translated() {
     assert.equal(fs.readSync(check, block, 0, 512, sectors * 512), 512)
     assert.deepEqual(block, end)
     fs.closeSync(check)
+}
+
+async function extended() {
+    const sectors = 0x10000002
+    const end = footer(payload.length)
+    for (const offset of [40, 48]) end.writeBigUInt64BE(BigInt(sectors) * 512n, offset)
+    end.writeUInt16BE(65535, 56)
+    end[59] = 255
+    checksum(end)
+    const boot = assemble('extended')
+    fs.writeFileSync(disk, boot)
+    const sparse = spawnSync('fsutil.exe', ['sparse', 'setflag', disk], options)
+    assert.equal(sparse.status, 0, String(sparse.stdout))
+    const fd = fs.openSync(disk, 'r+')
+    try {
+        fs.writeSync(fd, Buffer.alloc(512, 0xa5), 0, 512, 0xfffffff * 512)
+        fs.writeSync(fd, Buffer.alloc(512, 0x5a), 0, 512, 0x10000000 * 512)
+        fs.writeSync(fd, end, 0, 512, sectors * 512)
+    } finally {
+        fs.closeSync(fd)
+    }
+    await launch(sectors, ['EXT'])
+    const check = fs.openSync(disk, 'r')
+    try {
+        assert.equal(fs.fstatSync(check).size, (sectors + 1) * 512)
+        const block = Buffer.alloc(512)
+        for (const [lba, expected] of [[0, boot], [1, Buffer.alloc(512)],
+            [sectors - 1, Buffer.alloc(512, 0xcc)], [sectors, end]]) {
+            assert.equal(fs.readSync(check, block, 0, 512, lba * 512), 512)
+            assert.deepEqual(block, expected)
+        }
+    } finally {
+        fs.closeSync(check)
+    }
 }
 
 exercise().catch(error => {

@@ -46,7 +46,8 @@ lib_status runos_ata_attach(x86_nxvm_board_plan *plan, x86_nxvm_board_media_regi
         /* Allow 100 us between PIO sectors. Immediate completion caused
          * SP2 Setup to exhaust the system volume with empty logs. */
         .service.next_sector_ticks = RUNOS_TICKS_PER_SECOND / 10000u,
-        .bus.task_file = {X86_NXVM_BOARD_HDC_PRIMARY_PORTS, .lba28_supported = LIB_TRUE, .ata_dma = LIB_TRUE}
+        .bus.task_file = {X86_NXVM_BOARD_HDC_PRIMARY_PORTS, .lba28_supported = LIB_TRUE, .ata_dma = LIB_TRUE,
+            .lba48_supported = LIB_TRUE}
     };
     lib_status status = x86_nxvm_board_plan_bind_media_registry(plan, registry);
     if (status != LIB_STATUS_OK) return status;
