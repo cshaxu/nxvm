@@ -90,7 +90,7 @@ add_executable(vm-model40-composition-smoke
 target_link_libraries(vm-model40-composition-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-cmos-seed-smoke
     test/app-mydeskpro386/unit/vm_model40_cmos_seed_smoke.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-composition>)
 target_link_libraries(vm-model40-cmos-seed-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-machine-contract-smoke
     test/app-mydeskpro386/unit/vm_model40_machine_contract_smoke.c)
@@ -98,16 +98,16 @@ target_link_libraries(vm-model40-machine-contract-smoke PRIVATE nxvm-test-sessio
 add_executable(vm-model40-cecg-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_smoke.c)
 target_link_libraries(vm-model40-cecg-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-target_sources(vm-model40-cecg-smoke PRIVATE test/x86-nxvm/support/video_topology_fixture.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
+target_sources(vm-model40-cecg-smoke PRIVATE $<TARGET_OBJECTS:pc-fixture-video>
+    $<TARGET_OBJECTS:pc-fixture-composition>)
 add_executable(vm-model40-cecg-feature-environment-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_feature_environment_smoke.c)
 target_link_libraries(vm-model40-cecg-feature-environment-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-cecg-cpu-video-gate-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_cpu_video_gate_smoke.c)
 target_link_libraries(vm-model40-cecg-cpu-video-gate-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
-target_sources(vm-model40-cecg-cpu-video-gate-smoke PRIVATE test/x86-nxvm/support/video_topology_fixture.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
+target_sources(vm-model40-cecg-cpu-video-gate-smoke PRIVATE $<TARGET_OBJECTS:pc-fixture-video>
+    $<TARGET_OBJECTS:pc-fixture-composition>)
 add_executable(vm-model40-cecg-io-base-smoke
     test/app-mydeskpro386/unit/vm_model40_cecg_io_base_smoke.c)
 target_link_libraries(vm-model40-cecg-io-base-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
@@ -128,16 +128,16 @@ add_executable(vm-model40-d4-map-smoke
 target_link_libraries(vm-model40-d4-map-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-d4-parity-smoke
     test/app-mydeskpro386/unit/vm_model40_d4_parity_smoke.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-composition>)
 target_link_libraries(vm-model40-d4-parity-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-fdc-smoke
     test/app-mydeskpro386/unit/vm_model40_fdc_smoke.c
-    test/x86-nxvm/board-base/support/controller_fixture.c
-    test/x86-nxvm/board-base/support/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-controller>
+    $<TARGET_OBJECTS:pc-fixture-support>)
 target_link_libraries(vm-model40-fdc-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-d4-a20-reset-smoke
     test/app-mydeskpro386/unit/vm_model40_d4_a20_reset_smoke.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-composition>)
 target_link_libraries(vm-model40-d4-a20-reset-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-dma-smoke
     test/app-mydeskpro386/unit/vm_model40_dma_smoke.c)
@@ -156,7 +156,7 @@ add_executable(vm-model40-hdc-smoke
 target_link_libraries(vm-model40-hdc-smoke PRIVATE nxvm-test-session mydeskpro386-machine)
 add_executable(vm-model40-console-ini-smoke
     test/app-mydeskpro386/integration/product/vm_model40_console_ini_smoke.c
-    test/setup/console_process.c)
+    "$<IF:$<STREQUAL:${NXVM_PRODUCT_MACHINE_KEY},model40>,$<TARGET_OBJECTS:pc-fixture-console>,${CMAKE_SOURCE_DIR}/test/setup/console_process.c>")
 
 add_executable(pc-product-ini-identity-smoke
     test/x86-nxvm/integration/product_ini_identity_smoke.c
@@ -184,24 +184,24 @@ target_link_libraries(vm-model40-console-ini-smoke PRIVATE types)
 add_executable(my5170-clock-contract-smoke
     test/app-my5170/unit/machine_clock_contract_smoke.c)
 target_sources(my5170-clock-contract-smoke PRIVATE
-    test/x86-nxvm/board-base/support/composition_fixture.c
-    test/x86-nxvm/board-base/support/kbc_state_fixture.c
-    test/x86-nxvm/board-at/support/state_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-support>
+    $<TARGET_OBJECTS:pc-fixture-kbc>
+    $<TARGET_OBJECTS:pc-fixture-at-state>)
 target_link_libraries(my5170-clock-contract-smoke PRIVATE nxvm-test-session my5170-machine)
 add_executable(vm-ibm-5170-model-339-cga-topology-smoke
     test/app-my5170/unit/machine_video_topology_smoke.c)
 target_link_libraries(vm-ibm-5170-model-339-cga-topology-smoke PRIVATE nxvm-test-session my5170-machine)
 target_sources(vm-ibm-5170-model-339-cga-topology-smoke PRIVATE
-    test/x86-nxvm/board-base/composition/composition_fixture.c
-    test/x86-nxvm/support/video_topology_fixture.c
-    test/x86-nxvm/board-base/support/video_topology_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-composition>
+    $<TARGET_OBJECTS:pc-fixture-video>
+    $<TARGET_OBJECTS:pc-fixture-board-video>)
 add_executable(vm-default-ega-topology-smoke
     test/app-nxvm/unit/nxvm_ega_topology_smoke.c)
 target_link_libraries(vm-default-ega-topology-smoke PRIVATE nxvm-test-session nxvm-machine)
 target_sources(vm-default-ega-topology-smoke PRIVATE
-    test/x86-nxvm/board-base/composition/composition_fixture.c
-    test/x86-nxvm/support/video_topology_fixture.c
-    test/x86-nxvm/board-base/support/video_topology_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-composition>
+    $<TARGET_OBJECTS:pc-fixture-video>
+    $<TARGET_OBJECTS:pc-fixture-board-video>)
 add_executable(vm-ibm-5170-model-339-firmware-fdc-topology-smoke
     test/app-my5170/unit/machine_firmware_fdc_topology_smoke.c)
 target_link_libraries(vm-ibm-5170-model-339-firmware-fdc-topology-smoke PRIVATE nxvm-test-session my5170-machine)
@@ -216,7 +216,7 @@ add_executable(vm-default-pc-at-rom-materialization-smoke
 target_link_libraries(vm-default-pc-at-rom-materialization-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(my5170-console-lifecycle-smoke
     test/app-my5170/integration/my5170_console_lifecycle_smoke.c
-    test/setup/console_process.c)
+    $<TARGET_OBJECTS:pc-fixture-console>)
 target_include_directories(my5170-console-lifecycle-smoke PRIVATE
     "${CMAKE_SOURCE_DIR}")
 target_link_libraries(my5170-console-lifecycle-smoke PRIVATE
@@ -244,7 +244,7 @@ target_link_libraries(vm-app-session-smoke PRIVATE nxvm-test-session nxvm-machin
 add_executable(vm-machine-initialization-atomicity-smoke
     test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c)
 target_sources(vm-machine-initialization-atomicity-smoke PRIVATE
-    test/x86-nxvm/board-base/support/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-support>)
 target_link_libraries(vm-machine-initialization-atomicity-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-machine-media-lifecycle-smoke
     test/app-nxvm/unit/nxvm_machine_media_lifecycle_smoke.c)
@@ -268,10 +268,11 @@ target_link_libraries(my5160-dma-deadline-smoke PRIVATE my5160-machine)
 foreach(target IN ITEMS
     nxvm-default-dma-deadline-smoke
     my5170-dma-deadline-smoke
-    mydeskpro386-dma-deadline-smoke
     my5160-dma-deadline-smoke)
-    target_sources(${target} PRIVATE test/x86-nxvm/board-base/support/composition_fixture.c)
+    target_sources(${target} PRIVATE $<TARGET_OBJECTS:pc-fixture-support>)
 endforeach()
+target_sources(mydeskpro386-dma-deadline-smoke PRIVATE
+    test/x86-nxvm/board-base/support/composition_fixture.c)
 add_executable(nxvm-default-pc-at-plan-smoke
     test/app-nxvm/unit/machine_plan_smoke.c)
 target_link_libraries(nxvm-default-pc-at-plan-smoke PRIVATE nxvm-machine)
@@ -285,8 +286,8 @@ target_link_libraries(mydeskpro386-plan-smoke PRIVATE mydeskpro386-machine)
 add_executable(vm-xt-5160-268-profile-smoke
     test/app-my5160/unit/machine_smoke.c)
 target_sources(vm-xt-5160-268-profile-smoke PRIVATE
-    test/x86-nxvm/board-base/support/composition_fixture.c
-    test/x86-nxvm/board-base/support/controller_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-support>
+    $<TARGET_OBJECTS:pc-fixture-controller>)
 target_link_libraries(vm-xt-5160-268-profile-smoke PRIVATE my5160-machine)
 
 
@@ -315,7 +316,7 @@ target_link_libraries(core-machine-d4-refresh-hold-smoke PRIVATE mydeskpro386-d4
 add_executable(model40-d4-refresh-deadline-smoke
     test/app-mydeskpro386/unit/d4_refresh_deadline_smoke.c
     test/app-mydeskpro386/unit/d4_refresh_fixture.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-d4>)
 target_link_libraries(model40-d4-refresh-deadline-smoke PRIVATE mydeskpro386-d4)
 
 add_executable(model40-d4-port-assembly-smoke
@@ -601,7 +602,7 @@ nxvm_product_request(vm-app)
 
 add_executable(core-machine-d4-platform-smoke
     test/app-mydeskpro386/unit/mydeskpro386_d4_platform_smoke.c
-    test/x86-nxvm/board-base/composition/composition_fixture.c
+    $<TARGET_OBJECTS:pc-fixture-d4>
 )
 target_link_libraries(core-machine-d4-platform-smoke PRIVATE mydeskpro386-d4)
 add_executable(core-machine-d4-memory-transaction-smoke
@@ -640,7 +641,7 @@ endfunction()
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
     nxvm_add_ini_observer(vm-hdc-hdd-boot-smoke
         test/app-nxvm/integration/hdd/nxvm_hdc_hdd_boot_smoke.c
-        test/x86-nxvm/board-base/support/controller_fixture.c)
+        $<TARGET_OBJECTS:pc-fixture-hdd>)
     nxvm_add_ini_observer(vm-timer-firmware-smoke
         test/app-nxvm/integration/dos/nxvm_timer_firmware_smoke.c)
     nxvm_add_ini_observer(vm-app-default-profile-smoke
@@ -657,14 +658,14 @@ if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
         test/app-nxvm/integration/windows/nxvm_windows31_checkpoint.c)
     nxvm_add_ini_observer(vm-windows31-setup-probe
         test/app-nxvm/diagnostic/windows/nxvm_windows31_setup_probe.c
-        test/x86-nxvm/board-base/support/controller_fixture.c)
+        $<TARGET_OBJECTS:pc-fixture-hdd>)
     nxvm_add_ini_observer(vm-windows31-int13-trace-probe
         test/app-nxvm/diagnostic/windows/nxvm_windows31_int13_trace_probe.c)
     nxvm_add_ini_observer(vm-dos-fdisk-probe
         test/app-nxvm/diagnostic/dos/nxvm_dos_fdisk_probe.c)
     nxvm_add_ini_observer(vm-windows31-hdd-admission-probe
         test/app-nxvm/diagnostic/windows/nxvm_windows31_hdd_admission_probe.c
-        test/x86-nxvm/board-base/support/controller_fixture.c)
+        $<TARGET_OBJECTS:pc-fixture-hdd>)
     nxvm_add_ini_observer(vm-cga-640-system-smoke
         test/app-nxvm/integration/dos/nxvm_cga_640_system_smoke.c)
     nxvm_add_ini_observer(vm-no-media-video-port-smoke
@@ -696,14 +697,14 @@ if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
 elseif(NXVM_PRODUCT_MACHINE_KEY STREQUAL "model40")
     nxvm_add_ini_observer(vm-model40-byob-retirement-capture
         test/app-mydeskpro386/diagnostic/model40/vm_model40_retirement_capture.c
-        test/x86-nxvm/board-base/composition/composition_fixture.c
+        $<TARGET_OBJECTS:pc-fixture-profile>
         test/x86-nxvm/board-base/support/cmos_fixture.c)
     target_link_libraries(vm-model40-byob-retirement-capture PRIVATE mydeskpro386-machine)
     nxvm_add_ini_observer(vm-model40-frame-start-smoke
         test/app-mydeskpro386/integration/model40_frame_start_smoke.c)
     nxvm_add_ini_observer(vm-model40-byob-dos-boot-probe
         test/app-mydeskpro386/diagnostic/model40/model40_byob_dos_boot_probe.c
-        test/x86-nxvm/board-base/composition/composition_fixture.c
+        $<TARGET_OBJECTS:pc-fixture-profile>
         test/x86-nxvm/board-base/support/boot_fixture.c
         test/x86-nxvm/chips/video/support/register_fixture.c
         test/x86-nxvm/board-base/support/controller_fixture.c
@@ -715,7 +716,7 @@ endif()
 if(NXVM_PRODUCT_MACHINE_KEY MATCHES "^(at|model40)$")
     nxvm_add_ini_observer(vm-ini-cmos-seed-smoke
         test/app-${NXVM_PRODUCT_ARTIFACT_NAME}/integration/ini_cmos_seed_smoke.c
-        test/x86-nxvm/board-base/composition/composition_fixture.c)
+        $<TARGET_OBJECTS:pc-fixture-profile>)
 endif()
 
 add_executable(vm-profile-floppy-boot-matrix
@@ -746,49 +747,49 @@ add_executable(vm-cga-graphics-system-smoke
 target_link_libraries(vm-cga-graphics-system-smoke PRIVATE nxvm-test-session nxvm-machine)
 
 add_executable(vm-cmos-rtc-port-smoke test/app-nxvm/unit/nxvm_cmos_rtc_port_smoke.c)
-target_sources(vm-cmos-rtc-port-smoke PRIVATE test/x86-nxvm/board-base/support/cmos_fixture.c)
+target_sources(vm-cmos-rtc-port-smoke PRIVATE $<TARGET_OBJECTS:pc-fixture-cmos>)
 target_sources(vm-default-pc-at-apply-smoke PRIVATE
-    test/x86-nxvm/board-base/support/composition_fixture.c
-    test/x86-nxvm/board-base/support/cmos_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-support>
+    $<TARGET_OBJECTS:pc-fixture-cmos>)
 foreach(_pcat_composition_target IN ITEMS vm-pcat-topology-smoke
         vm-pcat-composition-smoke vm-ibm-5170-model-339-composition-smoke)
     target_sources(${_pcat_composition_target} PRIVATE
-        test/x86-nxvm/board-base/composition/composition_fixture.c
-        test/x86-nxvm/board-base/support/composition_fixture.c
-        test/x86-nxvm/board-base/support/kbc_state_fixture.c
-        test/x86-nxvm/board-at/support/state_fixture.c)
+        $<TARGET_OBJECTS:pc-fixture-composition>
+        $<TARGET_OBJECTS:pc-fixture-support>
+        $<TARGET_OBJECTS:pc-fixture-kbc>
+        $<TARGET_OBJECTS:pc-fixture-at-state>)
 endforeach()
 target_link_libraries(vm-cmos-rtc-port-smoke PRIVATE nxvm-test-session nxvm-machine)
 target_sources(vm-model40-fdd-smoke PRIVATE
-    test/x86-nxvm/board-base/support/controller_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-controller>)
 target_sources(vm-model40-hdc-smoke PRIVATE
-    test/x86-nxvm/board-base/support/controller_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-controller>)
 target_sources(vm-model40-dma-smoke PRIVATE
-    test/x86-nxvm/board-base/board_binding_fixture.c
-    test/x86-nxvm/board-base/support/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-binding>
+    $<TARGET_OBJECTS:pc-fixture-support>)
 target_sources(vm-model40-d4-compatibility-smoke PRIVATE
-    test/x86-nxvm/board-base/support/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-support>)
 target_sources(vm-model40-byob-smoke PRIVATE
-    test/x86-nxvm/board-base/support/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-support>)
 foreach(_model40_composition_target IN ITEMS vm-model40-composition-smoke
         vm-model40-machine-contract-smoke)
     target_sources(${_model40_composition_target} PRIVATE
-        test/x86-nxvm/board-base/support/composition_fixture.c
-        test/x86-nxvm/board-base/support/cmos_fixture.c
-        test/x86-nxvm/board-base/support/kbc_state_fixture.c
-        test/x86-nxvm/board-at/support/state_fixture.c)
+        $<TARGET_OBJECTS:pc-fixture-support>
+        $<TARGET_OBJECTS:pc-fixture-cmos>
+        $<TARGET_OBJECTS:pc-fixture-kbc>
+        $<TARGET_OBJECTS:pc-fixture-at-state>)
 endforeach()
 target_sources(vm-model40-machine-contract-smoke PRIVATE
-    test/x86-nxvm/board-base/composition/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-composition>)
 target_sources(vm-model40-composition-smoke PRIVATE
-    test/x86-nxvm/board-base/board_binding_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-binding>)
 target_sources(vm-ibm-5170-model-339-composition-smoke PRIVATE
-    test/x86-nxvm/board-base/board_binding_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-binding>)
 target_sources(vm-model40-machine-contract-smoke PRIVATE
-    test/x86-nxvm/board-base/support/controller_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-controller>)
 target_sources(vm-ibm-5170-model-339-firmware-fdc-topology-smoke PRIVATE
-    test/x86-nxvm/board-base/composition/composition_fixture.c
-    test/x86-nxvm/board-base/support/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-composition>
+    $<TARGET_OBJECTS:pc-fixture-support>)
 add_executable(vm-pcat-ownership-smoke test/app-nxvm/unit/nxvm_pcat_ownership_smoke.c)
 target_link_libraries(vm-pcat-ownership-smoke PRIVATE nxvm-test-session nxvm-machine)
 add_executable(vm-fdc-authority-smoke test/app-nxvm/unit/nxvm_fdc_authority_smoke.c)
@@ -801,7 +802,7 @@ target_link_libraries(vm-fdc-read-track-smoke PRIVATE nxvm-test-session nxvm-mac
 foreach(_controller_composition_target IN ITEMS vm-fdc-authority-smoke
         vm-fdc-port-smoke vm-fdc-read-track-smoke vm-hdc-port-smoke)
     target_sources(${_controller_composition_target} PRIVATE
-        test/x86-nxvm/board-base/support/controller_fixture.c)
+        $<TARGET_OBJECTS:pc-fixture-controller>)
 endforeach()
 add_executable(vm-runner-display-cadence-smoke
     test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c
@@ -829,7 +830,7 @@ add_custom_target(core-machine-lifecycle-ownership-closure
         -P ${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_core_lifecycle_ownership.cmake)
 add_executable(vm-two-session-isolation-smoke
     test/app-nxvm/unit/nxvm_two_session_isolation_smoke.c
-    test/x86-nxvm/board-base/support/composition_fixture.c)
+    $<TARGET_OBJECTS:pc-fixture-support>)
 target_link_libraries(vm-two-session-isolation-smoke PRIVATE
     nxvm-test-session nxvm-machine)
 add_executable(vm-x86-debug-mapping-smoke
@@ -1326,7 +1327,7 @@ set(PROJECT_INTEGRATION_FDD_TARGETS
     vm-unified-debug-backend-smoke
     vm-control-lifecycle-smoke)
 function(nxvm_add_service_integration target source)
-    add_executable(${target} ${source} test/x86-nxvm/setup/session_ini.c)
+    add_executable(${target} ${source} $<TARGET_OBJECTS:pc-fixture-service>)
     target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}")
     target_link_libraries(${target} PRIVATE nxvm-test-binding)
     x86_core_select_machine(${target} x86-core-whp)
@@ -2745,3 +2746,46 @@ endif()
 add_dependencies(verify-current-specialized-gates
     verify-deferred-direct-ownership
     verify-deferred-direct-ownership-selftest)
+
+test_fixture_object(pc-fixture-composition
+    test/x86-nxvm/board-base/composition/composition_fixture.c
+    vm-pcat-topology-smoke)
+test_fixture_object(pc-fixture-support
+    test/x86-nxvm/board-base/support/composition_fixture.c
+    vm-pcat-topology-smoke)
+test_fixture_object(pc-fixture-kbc
+    test/x86-nxvm/board-base/support/kbc_state_fixture.c
+    vm-pcat-topology-smoke)
+test_fixture_object(pc-fixture-at-state
+    test/x86-nxvm/board-at/support/state_fixture.c
+    vm-pcat-topology-smoke)
+test_fixture_object(pc-fixture-binding
+    test/x86-nxvm/board-base/board_binding_fixture.c
+    vm-ibm-5170-model-339-composition-smoke)
+test_fixture_object(pc-fixture-cmos
+    test/x86-nxvm/board-base/support/cmos_fixture.c
+    vm-model40-composition-smoke)
+test_fixture_object(pc-fixture-controller
+    test/x86-nxvm/board-base/support/controller_fixture.c
+    vm-model40-machine-contract-smoke)
+test_fixture_object(pc-fixture-video
+    test/x86-nxvm/support/video_topology_fixture.c
+    vm-model40-cecg-smoke)
+test_fixture_object(pc-fixture-board-video
+    test/x86-nxvm/board-base/support/video_topology_fixture.c
+    vm-ibm-5170-model-339-cga-topology-smoke)
+test_fixture_object(pc-fixture-console
+    test/setup/console_process.c
+    my5170-console-lifecycle-smoke)
+test_fixture_object(pc-fixture-d4
+    test/x86-nxvm/board-base/composition/composition_fixture.c
+    model40-d4-refresh-deadline-smoke)
+test_fixture_object(pc-fixture-hdd
+    test/x86-nxvm/board-base/support/controller_fixture.c
+    vm-hdc-hdd-boot-smoke)
+test_fixture_object(pc-fixture-service
+    test/x86-nxvm/setup/session_ini.c
+    vm-service-lifecycle-smoke)
+test_fixture_object(pc-fixture-profile
+    test/x86-nxvm/board-base/composition/composition_fixture.c
+    vm-ini-cmos-seed-smoke)

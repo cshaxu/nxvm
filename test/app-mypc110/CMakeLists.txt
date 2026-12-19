@@ -176,7 +176,12 @@ endif()
 
 if(WIN32 AND TARGET mypc110)
     add_executable(mypc110-cmos-product-smoke
-        integration/cmos_product_smoke.c "${CMAKE_SOURCE_DIR}/test/setup/console_process.c")
+        integration/cmos_product_smoke.c)
+    if(TARGET pc-fixture-console)
+        target_sources(mypc110-cmos-product-smoke PRIVATE $<TARGET_OBJECTS:pc-fixture-console>)
+    else()
+        target_sources(mypc110-cmos-product-smoke PRIVATE "${CMAKE_SOURCE_DIR}/test/setup/console_process.c")
+    endif()
     target_include_directories(mypc110-cmos-product-smoke PRIVATE "${CMAKE_SOURCE_DIR}")
     target_link_libraries(mypc110-cmos-product-smoke PRIVATE storage)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
