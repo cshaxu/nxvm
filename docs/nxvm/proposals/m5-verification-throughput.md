@@ -2,7 +2,11 @@
 
 ## Disposition
 
-The owner continued after S7 through [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Private CTest outputs replace graph-wide exclusion. Independent guest partitions and private desktops can overlap. Explicit device, fixture and input conflicts remain exclusive. Final S11 evidence closes T601. The admission plans below are historical.
+The owner continued after S7 through [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Private CTest outputs replace graph-wide exclusion. Independent guest partitions and private desktops can overlap. Explicit device, fixture and input conflicts remain exclusive. S11 closed the original plan. The owner approved further in-scope correction before any successor. The admission plans below are historical.
+
+## S12 corrective delivery
+
+One objective, reduce redundant Windows qualification work. Combine the proposed fixture, tool and final review passes to avoid duplicate full deliveries. P1 admits. Shared tools and component fixtures, NXVM tests and affected individual App targets ship separately with their reviewed receivers. Finish with NXVM evidence and closure. Cost handles non-frozen CPU and board tests, listing App tests, verifier repeated recovery and partial tests. Each reads S11 evidence and applicable rules, returns paths and risks before integration and leaves acceptance and Git to the coordinator. Reassign stalled work only after join. Coordinator reviews each diff and owns remaining tools and unified Windows Large. Preserve historical runs, failures, frozen trees and native checkpoints. Distinguish fresh, historical and targeted evidence. Compare summed elapsed against 2225.45, 1200 and 720 to 840 seconds without control runs. Missing coverage blocks, missed challenges require disclosure.
 
 ## S8 continuation
 

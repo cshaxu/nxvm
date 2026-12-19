@@ -1,8 +1,29 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S12 following S11 at 111cbb121. |
+| Admission And Approval | Owner approved in-scope follow-up after 111cbb121, no intervening task, parallel contributors and one acceptance. |
+| Objective | Remove redundant qualification work across fixtures, tools and recovery. |
+| Non-goals | No cancelled pilot, extra controls, changed guest timing, frozen edits, Linux or reduced coverage. |
+| Reference Baseline | S11 receipts, historical observations only. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) residual work, distinct from the consolidated former pilot. |
+| Files And ABI Surface | Non-frozen component and App tests, Shared orchestration, matching Windows receivers. No ABI change. |
+| Applicable Rules | Four guides, execution and coding rules, architecture, original synchronization and quality gates. |
+| Verification | One coordinated Windows Large for the impact closure, original assertions and deadlines, verify remote. |
+| Expected Markers | Account for original cases, observed elapsed times, remaining costs. |
+| Asset Needs | Existing owner inputs only. |
+| Reporting Requirements | Disclose incomplete or slower results. |
+| Stop Conditions | Failed gate, lost scope or unsafe concurrency. |
+| Exit Criteria | Receipts, reviewed release changes, verified pushes and cleanup. |
+| Original Owner Request | Use only existing history. Do not rerun a benchmark suite. |
+| Similar-Issue Sweep | Inspect both widths, standalone and aggregate graphs, desktop and private media. |
+
 ## Status
 
-T601 closed at [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Windows Large and delivery verified. No active S.
+T601 S12 active after accepted S11. No successor admitted.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
