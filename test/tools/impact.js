@@ -70,6 +70,7 @@ try {
     recordPush(proof, { ...receipt, rc: 1 });
     recordPush(proof, { ...receipt, state: { ...state, acceptance: { depth: 'small' } } });
     assert(!selectBase().reliable);
+    assert.throws(() => impact(undefined, true, undefined, 'runos'), /Cannot isolate/);
     const limited = { ...receipt, state: { ...state, acceptance: { ...state.acceptance, depth: 'runos' } } };
     write(proof, JSON.stringify(limited));
     recordPush(proof, limited);
@@ -89,7 +90,10 @@ try {
     recordPush(proof, receipt);
     assert.deepEqual(selectBase(undefined, 'exact'), results.verifiers);
     assert.equal(selectBase(undefined, 'changed').reliable, false);
+    assert.deepEqual(impact(undefined, true, undefined, 'runos').outputs, [products[0]]);
+    assert.throws(() => impact(undefined, true, undefined, 'lib'), /Cannot isolate/);
     write('src/app-runos/probe.c', 'new');
+    assert.throws(() => impact(undefined, true, undefined, 'nxvm'), /Cannot isolate/);
     const scoped = impact(undefined, true);
     assert.deepEqual(scoped.outputs, ['assets/runos/runos.exe']);
     assert.deepEqual(scoped.changed, ['src/app-runos/probe.c']);

@@ -119,4 +119,12 @@ function partition(chosen, registrations) {
     return [...requests.values()];
 }
 
-module.exports = { partition, owner, purpose, mutations, packages, profiles };
+function independent(row, tests) {
+    // Multi-case integrations are short probes or linked fixtures. The
+    // property and lease checks below exclude linked and shared work.
+    return (row.group === 'unit' || row.group === 'integration') && row.expected.length > 1 && !row.locks?.length &&
+        row.expected.every(name => !tests.get(name).properties.some(p =>
+            /^(DEPENDS|FIXTURES_|RESOURCE_|PROCESSORS|RUN_SERIAL)/.test(p.name)));
+}
+
+module.exports = { independent, partition, owner, purpose, mutations, packages, profiles };

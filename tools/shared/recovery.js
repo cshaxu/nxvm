@@ -1,5 +1,7 @@
 'use strict';
 
+const { independent } = require('./owners.js');
+
 // Recovery is scoped to a single staged publication. Never trust a failed
 // suite as a pass. Reconcile completed leaf receipts with the current plan.
 const fs = require('node:fs');
@@ -76,14 +78,6 @@ function recoverCases(source, row, old, readTask) {
         retry = next;
     }
     if (sources.length) return { sources, passed: row.expected.filter(n => !retry.includes(n)), retry };
-}
-
-function independent(row, tests) {
-    // Multi-case integrations are short probes or linked fixtures. The
-    // property and lease checks below exclude linked and shared work.
-    return (row.group === 'unit' || row.group === 'integration') && row.expected.length > 1 && !row.locks?.length &&
-        row.expected.every(name => !tests.get(name).properties.some(p =>
-            /^(DEPENDS|FIXTURES_|RESOURCE_|RUN_SERIAL)/.test(p.name)));
 }
 
 function session(dir, source, publication, requests, registrations, jobs, tools, leaves = {}) {

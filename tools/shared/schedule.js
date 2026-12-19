@@ -1,7 +1,6 @@
 'use strict';
 
-const { mutations } = require('./owners.js');
-const { outward } = require('./layers.js');
+const { independent, mutations } = require('./owners.js');
 
 // CTest owns ordering within a suite. Keep consumers and producers of
 // generated timing results in the same invocation.
@@ -43,6 +42,9 @@ function laneKey(row, name, locks) {
         if (mutations.has(name)) return name;
         return 'unit:' + locks.join(',');
     }
+    if (row.group === 'integration' && !locks.length &&
+        /^(runos\.(service|bar|memory|acpi|machine|soft|rom|cleanup\.)|mypc110\.integration\/(dstn-firmware|service-admission|product-composition|artifact-)|integration\.vm-(timer-firmware|dos-|fdc-read-track))/.test(name))
+        return 'short';
     if (row.group === 'integration' && !locks.includes('desktop') &&
         (/^mynes\.integration\./.test(name) || /^x86-core-whp\.integration\//.test(name) ||
         /^integration\.vm-(debug-pause|unified-debug|cga-|no-media-video|ega-|rom-ega|mouse-driver|hdc-hdd|app-default|full-pc|int13-|service-int13-|ata-pio)/.test(name)))
@@ -50,7 +52,7 @@ function laneKey(row, name, locks) {
     return name;
 }
 
-function split(requests, registrations) {
+function split(requests, registrations, isolated = false) {
     return requests.flatMap(row => {
         const tests = registrations.get(row.id);
         const linked = new Set();
@@ -62,8 +64,11 @@ function split(requests, registrations) {
         for (const name of row.expected) {
             const test = tests.get(name);
             const locks = resources(row, test);
-            const key = linked.has(name) ? 'dependent' :
-                laneKey(row, name, locks);
+            // A single App can delegate its independent integrations to
+            // one CTest queue. Shared qualification needs smaller leases.
+            const together = isolated && row.group === 'integration' && !locks.length &&
+                !test.properties.some(p => /^(FIXTURES_|RESOURCE_|PROCESSORS|RUN_SERIAL)/.test(p.name));
+            const key = linked.has(name) ? 'dependent' : together ? 'independent' : laneKey(row, name, locks);
             if (!lanes.has(key)) lanes.set(key, []);
             lanes.get(key).push(name);
         }
@@ -76,7 +81,9 @@ function split(requests, registrations) {
                 const covers = row.covers.filter(c => expected.includes(c.name));
                 const purposes = Object.fromEntries(expected.map(n => [n, row.purposes[n]]));
                 const task = row.task + '-' + parts.length;
-                parts.push({ ...row, expected, covers, purposes, locks, task });
+                const part = { ...row, expected, covers, purposes, locks, task };
+                if (independent(part, tests)) part.capacity = expected.length;
+                parts.push(part);
             }
         }
         return parts;
@@ -89,6 +96,7 @@ function priority(row) {
     if (row.locks.includes('cmake-mutations')) return 6;
     if (row.owner === 'repository' && row.group === 'unit') return 5;
     if (row.group === 'checks') return 4;
+    if (row.group === 'unit' && ['mypc110', 'myob300'].includes(row.owner)) return 5;
     if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'x86-nxvm' ? 2 : 1;
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;
@@ -98,10 +106,12 @@ function priority(row) {
 
 async function schedule(requests, slots, execute) {
     const queue = [...requests].sort((a, b) => priority(b) - priority(a));
-    const units = new Map(queue.filter(r => r.group === 'unit').map(r =>
-        [r.task, r.owner === 'repository' ? null : outward([r.owner])]));
+    // Build propagation does not imply test data flow. Keep the owner's
+    // own unit gate and repository prerequisites. CTest handles linked
+    // producers in a single lease, including CPU timing reports.
+    const units = new Set(queue.filter(r => r.group === 'unit'));
     const ready = r => r.group !== 'integration' ||
-        [...units.values()].every(owners => owners && !owners.includes(r.owner));
+        ![...units].some(u => u.owner === 'repository' || u.owner === r.owner);
     const running = new Map();
     const locks = new Set();
     // The slot isolation regression deliberately launches two children.
@@ -113,13 +123,17 @@ async function schedule(requests, slots, execute) {
         if (!failure && running.size < slots && index >= 0) {
             const [row] = queue.splice(index, 1);
             for (const key of row.locks) locks.add(key);
-            const reserved = free.splice(-weight(row));
+            // Share spare slots across runnable queues. The supervisor
+            // retains the complete lease until CTest exits.
+            const peers = row.capacity ? queue.filter(r => ready(r) && r.locks.every(k => !locks.has(k))).length : 0;
+            const jobs = Math.min(row.capacity || 1, Math.ceil(free.length / (1 + peers)));
+            const reserved = free.splice(-Math.max(jobs, weight(row)));
             const slot = reserved[0];
-            const done = Promise.resolve().then(() => execute({ ...row, jobs: 1, slot })).catch(error => {
+            const done = Promise.resolve().then(() => execute({ ...row, jobs, slot })).catch(error => {
                 failure ??= error;
             }).then(() => {
                 free.push(...reserved);
-                units.delete(row.task);
+                units.delete(row);
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);
             });

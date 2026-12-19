@@ -66,6 +66,20 @@ async function check() {
     }]))]]);
     const work = split(partition(tests.map(name => ({ id: graph, name, group: 'integration' })), plan), plan);
     assert.equal(work.length, 4);
+    const isolated = split(partition(tests.map(name => ({ id: graph, name, group: 'integration' })), plan), plan, true);
+    assert.deepEqual(isolated.map(r => r.expected), [tests]);
+    await schedule(isolated, 3, row => assert.equal(row.jobs, 3));
+    const pair = [isolated[0], { ...isolated[0], task: 'other-width' }];
+    await schedule(pair, 4, row => assert.equal(row.jobs, 2));
+    const gate = { ...work[0], group: 'unit', task: 'app-unit' };
+    const component = { ...gate, owner: 'x86-core-soft', task: 'component' };
+    const events = [];
+    await schedule([gate, component, work[0]], 2, async row => {
+        if (row.task === component.task)
+            await new Promise(resolve => setImmediate(resolve));
+        events.push(row.task);
+    });
+    assert.deepEqual(events, [gate.task, work[0].task, component.task]);
     const probes = ['x86-core-whp.integration/executor', 'x86-core-whp.integration/machine'];
     const rows = [{ id, expected: probes, group: 'integration', covers: [], purposes: {}, task: 'whp' }];
     const cases = new Map(probes.map(name => [name, { name, properties: [] }]));

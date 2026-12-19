@@ -14,6 +14,7 @@ tools\delivery.cmd small
 set "NXVM_SELECTION_REASON=Changes affect PC110 desktop startup"
 tools\delivery.cmd medium mypc110.integration/desktop
 tools\delivery.cmd full
+tools\delivery.cmd app mynes
 ```
 
 During a numeric RunOS task keep the active packet under the exact
@@ -65,6 +66,16 @@ Testing needs Node, Git, NASM, WHP, native audio, desktop, owner ROMs and
 [verified headless-run](nxvm/README.md). Use RUNOS_SP2_VHD for the approved
 [installed disk](../docs/runos/history/M1-T12-ide.md#s5-p3-acceptance) if outside assets/runos/installed.vhd.
 No guest assets are downloaded.
+
+For a complete single App use delivery.cmd app NAME. A trusted baseline
+and an isolated impact set are required. Only the selected App is built,
+published and tested. RunOS packets retain their integration boundary.
+If other work needs qualification use delivery.cmd full. The full and
+App commands print a publication ID before testing. For test failure
+after progress.json exists, use the staged test continuation below with
+that publication ID and the failed Evidence ID. Receipt phases are
+disjoint wall seconds. The tests phase includes gates and scheduling.
+Do not sum concurrent case times as elapsed time.
 
 For staged delivery run the following commands with the ID printed by the
 previous step. Keep all graphs and receipts intact. Review the actual staged
@@ -148,7 +159,7 @@ the executing case and each covered registration.
 delivery to eight. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
 requested budget. The scheduler leases shared writable profiles and native devices per case. Each occupied slot owns one private CTest root until its child exits. Per-task outputs remain distinct.
-For unfiltered all-product qualification the two architectures share
+For dual-width delivery the two architectures share
 NXVM_JOBS and write independent trees and manifests. Both must finish
 before publication. Set NXVM_JOBS=1 to use one lane. Isolated cartridge
 probes share the test budget with other owners. PC110 Soft firmware probes serialize across widths without taking a
@@ -198,7 +209,12 @@ and record missing objects or changed flags before interpreting timing.
 
 Each CTest batch has one owner, graph, ABI and group. See owners.json
 for the exact partition and verifier purposes. The graph ID identifies
-the binary tree only. Each invocation writes its own CTest state under the run. Checks and integrations have one case per slot. Independent units use up to 48 cases per invocation, keeping CTest dependencies together. Shared native desktop, MIDI, firmware and writable fixtures constrain scheduling. Virtualization alone does not. The build checks changed manifest entries before assembly. To continue a failed staged test, use the same
+the binary tree only. Each invocation writes its own CTest state under the run. Group compatible probes and independent units in queues of up to 48.
+Isolated App delivery pools independent integrations per owner lane.
+CTest uses spare slots within the total budget. Retain linked timing
+producers together and serialize leased fixtures. App integrations wait
+for repository units and their own units. The build consumer graph
+selects coverage without serializing unrelated test processes. Shared native desktop, MIDI, firmware and writable fixtures constrain scheduling. Virtualization alone does not. The build checks changed manifest entries before assembly. To continue a failed staged test, use the same
 published run and the failed test run, for example
 
 ```cmd

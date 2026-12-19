@@ -6,7 +6,6 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const read = file => fs.readFileSync(file, 'utf8');
 const seconds = start => Math.round(performance.now() - start) / 1000;
 
 function check(condition, message) {
@@ -108,9 +107,10 @@ async function executeBatch(dir, name, args, testNames, env) {
 }
 
 function record(file, name, args, start, child, testNames) {
-    const log = read(file + '.log');
+    const bytes = fs.readFileSync(file + '.log');
+    const log = bytes.toString('utf8');
     const row = { name, args, elapsed: seconds(start), rc: child.status,
-        sha256: sha(fs.readFileSync(file + '.log')) };
+        sha256: sha(bytes) };
     try {
         if (child.error) throw child.error;
         if (testNames && child.status === 8 && fs.existsSync(file + '.xml')) {

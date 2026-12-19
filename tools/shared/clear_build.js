@@ -41,22 +41,38 @@ function argumentsFrom(args) {
     return { targets, reviewed, apply, requireClean, testOutput };
 }
 
-function checkLink(file, item, checked) {
-    if (item.isSymbolicLink()) reject(`Refusing link/junction: ${file}`);
-    const directory = path.dirname(file);
-    if (process.platform !== 'win32' || checked.has(directory)) return;
-    // CWD carries the directory without putting user paths into CMD source.
-    const result = spawnSync('cmd.exe', ['/d', '/c', 'dir /a:l /b'], { cwd: directory, encoding: 'buffer', windowsHide: true });
-    if (result.error || ![0, 1].includes(result.status)) reject(`Cannot inspect reparse points in ${directory}`);
-    const listed = result.status === 0 ? result.stdout.toString('latin1').split(/\r?\n/).filter(Boolean).length : 0;
-    checked.add(directory);
-    if (!listed) return;
-    // Reject an unclassified reparse point in the same directory because
-    // opening it to classify the tag could traverse an external target.
-    const ordinary = fs.readdirSync(directory, { withFileTypes: true })
-        .filter(entry => entry.isSymbolicLink()).length;
-    if (listed !== ordinary) reject(`Refusing link/junction: ${file}`);
+// List only non-reparse entries. Paths are delayed environment values,
+// never CMD source. Validate each sibling level before descending.
+function checkDirectories(dirs, checked) {
+    if (process.platform !== 'win32') return;
+    const pending = dirs.filter(d => !checked.has(d));
+    for (let i = 0; i < pending.length; i += 48) {
+        const batch = pending.slice(i, i + 48);
+        const env = { ...process.env };
+        const script = batch.map((dir, n) => {
+            env['NXVM_DIR_' + n] = dir;
+            return 'dir /b /a:-l "!NXVM_DIR_' + n + '!\\*" 2>nul & echo :';
+        }).join('& ');
+        const result = spawnSync('cmd.exe', ['/d', '/u', '/v:on', '/c', script],
+            { env, windowsVerbatimArguments: true, windowsHide: true, encoding: 'utf16le' });
+        if (result.error || result.status !== 0) reject('Cannot inspect Windows directories');
+        const lists = result.stdout.split(/^:\r?\n/m);
+        if (lists.pop() !== '' || lists.length !== batch.length) reject('Incomplete directory scan');
+        batch.forEach((dir, index) => {
+            const plain = new Set(lists[index].split(/\r?\n/));
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true }))
+                if (!entry.isSymbolicLink() && !plain.has(entry.name))
+                    reject('Refusing link/junction: ' + path.join(dir, entry.name));
+            checked.add(dir);
+        });
+    }
 }
+
+function checkLink(file, item, checked) {
+    if (item.isSymbolicLink()) reject('Refusing link/junction: ' + file);
+    checkDirectories([path.dirname(file)], checked);
+}
+
 // Legacy test leftovers only. Never authorize a tree or an arbitrary
 // build output by digest. Every selected file also needs byte review.
 function runtimeFile(name) {
@@ -78,7 +94,11 @@ function inspect(file, reviewed, checked, runtime = false) {
     if (item.isDirectory()) {
         let bytes = 0;
         let files = 0;
-        for (const name of fs.readdirSync(file)) {
+        const entries = fs.readdirSync(file, { withFileTypes: true });
+        if (entries.length) checkDirectories([file], checked);
+        checkDirectories(entries.filter(e => e.isDirectory() && !e.isSymbolicLink())
+            .map(e => path.join(file, e.name)), checked);
+        for (const { name } of entries) {
             const child = inspect(path.join(file, name), reviewed, checked);
             bytes += child.bytes;
             files += child.files;
@@ -114,7 +134,9 @@ function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
         const runtime = testOutput && parts[0] === '.ninja' && runtimeFile(parts.join('/'));
         if (persistent.has(lower(parts[0])) && !runtime) reject(`Refusing persistent cache: ${target}`);
         const file = path.join(build, ...parts);
-        for (let ancestor = path.dirname(file); ancestor !== build; ancestor = path.dirname(ancestor)) {
+        let ancestor = build;
+        for (const part of parts.slice(0, -1)) {
+            ancestor = path.join(ancestor, part);
             checkLink(ancestor, fs.lstatSync(ancestor), checked);
         }
         const key = lower(file);

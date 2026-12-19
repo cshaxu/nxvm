@@ -20,7 +20,7 @@ function receivers(changed, all, delivery, reliable, from) {
     return { product, ...scope, outputs };
 }
 
-function impact(base, delivery, from) {
+function impact(base, delivery, from, requested) {
     const baseProof = require('./baseline.js').selectBase(base);
     const baseline = baseProof.baseline || head();
     console.log('Scope baseline:', baseProof.reason);
@@ -47,6 +47,14 @@ function impact(base, delivery, from) {
             console.log('Pending output proof missing or changed. Checking full repository.');
             scope = receivers([], all, true, false);
         }
+    }
+    if (requested) {
+        const { apps } = require('./layers.js');
+        const privateChange = scope.product === requested && scope.layers.length === 1;
+        if (!apps.has(requested) || !baseProof.reliable ||
+            (!privateChange && changed.some(file => !file.startsWith('docs/'))))
+            throw Error('Cannot isolate ' + requested + '. Use delivery.cmd full. ' + baseProof.reason);
+        if (!privateChange) scope = receivers([], all, true, true, requested);
     }
     const { layers, outputs } = scope;
     if (delivery && layers.length) {

@@ -73,6 +73,13 @@ try {
     run([name, ...reviewed], 'link/junction');
     run([`${name}/junction/lib`], 'link/junction');
     fs.unlinkSync(link);
+    const siblings = Array.from({ length: 51 }, (_, n) => path.join(scratch, 'dir & !var! ' + n));
+    for (const dir of siblings) fs.mkdirSync(dir);
+    try {
+        assert.equal(run([name, ...reviewed])[0].Files, 2);
+    } finally {
+        for (const dir of siblings) fs.rmdirSync(dir);
+    }
     const results = run([`${name}/ordinary.txt`, `${name}/fixture.img`, '--apply', '--tasks-exited', ...reviewed]);
     assert.equal(results.length, 2);
     assert.ok(results.every(result => result.Deleted));

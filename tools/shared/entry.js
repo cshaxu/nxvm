@@ -19,6 +19,30 @@ const receipt = { entry, action, rest, started, rc: 1 };
 const read = file => JSON.parse(fs.readFileSync(file));
 const save = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2), { flag: 'wx' });
 
+let last = started;
+receipt.phases = {};
+function mark(key) {
+    const now = Date.now();
+    receipt.phases[key] = (now - last) / 1000;
+    last = now;
+}
+
+// A one-command Large delivery has the same retry boundary as staged
+// publication. The snapshot precedes any mutable test state.
+function checkpoint(state) {
+    const publication = 'run-' + randomUUID();
+    const root = path.resolve('build', publication);
+    fs.mkdirSync(root);
+    const file = path.join(root, 'receipt.json');
+    const record = { ...receipt, action: 'publish', rest: [path.basename(dir)],
+        rc: 0, state, seconds: (Date.now() - started) / 1000 };
+    save(file, record);
+    receipt.publication = publication;
+    console.log('Publication', publication);
+    require('./baseline.js').recordPublication(file, record);
+    return { publication, leaves: state.binding.leaves, probes: state.binding.probes };
+}
+
 function prior(id, phases) {
     if (!/^run-[a-f0-9-]{36}$/.test(id)) throw new Error('Expected run ID');
     const previous = read(path.resolve('build', id, 'receipt.json'));
@@ -85,7 +109,7 @@ function graphFiles(root, rows) {
 
 function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false, variants = {}) {
     const { whpOnly = [], softOnly = [] } = variants;
-    const parallel = !whpOnly.length && product === 'all' && (!layers.length || layers.includes('nxvm')) && Number(process.env.NXVM_JOBS || 8) > 1;
+    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all') && Number(process.env.NXVM_JOBS || 8) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', ...driver,
@@ -106,8 +130,8 @@ async function common(dir, cmake, supervisor, scope, component) {
 }
 
 async function build(cmake, supervisor, app, from, selection) {
-    const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from);
-    if (app) {
+    const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from, delivery && app);
+    if (app && !delivery) {
         scope.product = app;
         scope.outputs = scope.outputs.filter(f => f.startsWith('assets/' + app + '/'));
     }
@@ -123,7 +147,9 @@ async function build(cmake, supervisor, app, from, selection) {
     state.pcUnitsOnly = product === 'all' && layers.includes('nxvm') &&
         (selection?.name === 'small' || (selection?.name === 'medium' &&
             selection.names.every(n => n.startsWith('runos.'))));
+    mark('prepare');
     assemble(cmake, supervisor, product, dir, undefined, layers, state.pcUnitsOnly, scope);
+    mark('build');
     state.rows = matrix(dir, delivery, outputs);
     state.graph = graphFiles(dir, state.rows);
     for (const row of state.rows.filter(row => row.whp)) {
@@ -132,7 +158,8 @@ async function build(cmake, supervisor, app, from, selection) {
         execute(dir, row.app + '-links', [cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
     }
-    if (delivery) await check(state);
+    mark('candidates');
+    if (action === 'build') await check(state);
     return state;
 }
 
@@ -204,9 +231,9 @@ async function main() {
     }
     if (!delivery && action === 'common')
         return common(dir, cmake, supervisor, scopeOf(rest.length ? rest : ['unit']));
-    const app = !delivery && ['app', 'stack'].includes(action) ? id : undefined;
-    if (['app', 'stack'].includes(action) && (!app || args.length > 1))
-        throw Error('Expected test.cmd app NAME or test.cmd stack NAME');
+    const app = action === 'app' || (!delivery && action === 'stack') ? id : undefined;
+    if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1) || (runos && delivery && app !== 'runos')))
+        throw Error('Expected an eligible App name and supported scope');
     if (action === 'stack') {
         if (!git('ls-files', '--', 'assets/' + app).split('\n').some(file => file.endsWith('.exe')))
             throw Error('Unknown App: ' + app);
@@ -232,7 +259,8 @@ async function main() {
             if (!/^run-[a-f0-9-]{36}$/.test(failed)) throw Error('Expected failed test ID');
             recovery.source = path.resolve('build', failed);
             const old = read(path.join(recovery.source, 'receipt.json'));
-            if (old.entry !== 'delivery' || old.action !== 'test' || old.rc !== 1 || old.rest[0] !== id)
+            const publication = old.action === 'test' ? old.rest[0] : old.publication;
+            if (old.entry !== 'delivery' || old.rc !== 1 || publication !== id)
                 throw Error('Expected failed tests of the same publication');
         }
     }
@@ -247,16 +275,27 @@ async function main() {
         throw Error('Build omitted PC integrations. Build the requested support before testing.');
     if (staged) await check(state, scope?.name === 'full' ? recovery : undefined);
     const qualification = require('./qualification.js');
+    mark('preflight');
     const plan = scope && await qualification.validate(dir, state, scope);
-    if (scope) await check(state);
+    if (scope) mark('discovery');
+    if (scope && !staged) {
+        await check(state);
+        mark('verified');
+    }
     if (delivery && action !== 'test') {
         const transaction = path.join(dir, 'release');
         publish(transaction, state.rows);
         state.phase = 'publish';
-        await check(state);
-        if (action === 'publish') return state;
+        mark('publication');
+        if (action === 'publish') {
+            await check(state);
+            return state;
+        }
     }
+    if (!staged && delivery && scope.name === 'full') recovery = checkpoint(state);
+    if (recovery) mark('checkpoint');
     state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers, recovery);
+    mark('tests');
     state.acceptance = { depth: runos && scope.name === 'full' ? 'runos' : scope.name, test: path.basename(dir), results: state.results };
     state.phase = 'tested';
     await check(state);
@@ -278,6 +317,8 @@ async function start() {
         console.error(error);
         process.exitCode = 1;
     } finally {
+        mark(receipt.rc ? 'failed' : 'finish');
+        console.log('Phase seconds', receipt.phases);
         receipt.seconds = (Date.now() - started) / 1000;
         const file = path.join(dir, 'receipt.json');
         save(file, receipt);

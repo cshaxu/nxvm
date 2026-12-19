@@ -245,7 +245,7 @@ async function validate(dir, state, scope) {
             if (group === 'integration' && !scope.names.includes(name))
                 throw new Error('RunOS medium also requires ' + name);
     }
-    return { chosen, trees, registrations, requests: split(partition(chosen, registrations), registrations) };
+    return { chosen, trees, registrations, requests: split(partition(chosen, registrations), registrations, !!state.app) };
 }
 
 function privateRoot(dir, slot, tree) {
