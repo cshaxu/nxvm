@@ -31,7 +31,7 @@ contract. T604 S4 pauses after 92eb1da1c. P1 admission, Shared P2
 execution rules, NXVM P3 record and S5 admission. Review actual diff,
 four documentation guides, RunOS governance, whitespace and remote.
 Keep independent package verification on contract changes, all product
-and test obligations and the frozen boundary. No code in Td.
+and test obligations and the frozen boundary. No code in Td. Closed after Shared e5ee5b5d5, four guides and RunOS gates passed. S5 follows by separate admission.
 
 ## Active packet
 
