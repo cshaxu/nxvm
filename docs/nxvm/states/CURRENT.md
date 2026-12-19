@@ -1,5 +1,26 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S6 after S5 and Td S202. |
+| Admission And Approval | Owner requests elimination of mixed batches, single failure replay and reduced build cost. No extra control runs. |
+| Objective | Make ownership the scheduling and recovery unit. Cache matching build inputs and avoid repeated links. |
+| Non-goals | No product behavior, reduced coverage, Linux or frozen edits. |
+| Reference Baseline | S5 staged Large, existing timings only. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) and S5 follow-up, coordinated Windows delivery for shared scheduler, App releases and evidence. |
+| Files And ABI Surface | Shared tools and CMake, test/tooling. All Windows receivers by target. No ABI. |
+| Applicable Rules | S201 and S202, four guides, Large, one writer and seven review gates. |
+| Verification | Replay actual inventories offline, negative ownership and invalidation tests, existing Large with resource budget, per-owner evidence and cleanup. |
+| Expected Markers | Independent receipts for all owners. No default mixed execution or silent lost cases. |
+| Asset Needs | Coordinator build/t601s6, 12 GiB, two hours per suite, 30 min stall. One diagnosed retry. |
+| Reporting Requirements | Report owner and stage timing, misses and blocked cases. |
+| Stop Conditions | Lost coverage, unsafe reuse or unstaged dependencies. |
+| Exit Criteria | Verified ownership, failure boundary and pushed delivery. |
+| Original Owner Request | Stop mixing App and package acceptance. No dedicated control runs. |
+| Similar-Issue Sweep | Trace all nine Apps and eight components, standalone contracts, Git handoff and release inputs. |
+
 ## Status
 
 T601 remains open after [S5](../history/M5-T601-verification-throughput.md#s5-acceptance).
