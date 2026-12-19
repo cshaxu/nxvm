@@ -14,37 +14,51 @@ function check(condition, message) {
 }
 
 // Limited to the project's CTest JUnit dialect. Ignore escaped program output.
-function readCases(xml, log) {
+function readCases(xml, log, failed) {
     const text = xml.toString('utf8');
     const header = text.match(/^\s*(?:<\?xml[^>]*>\s*)?<testsuite\s[^>]*>/)?.[0];
     check(header && /<\/testsuite>\s*$/.test(text), 'incomplete CTest suite');
-    for (const field of ['failures', 'disabled', 'skipped']) {
+    for (const field of ['disabled', 'skipped'])
         check(header.split(/\s+/).includes(field + '="0"'), 'nonzero or missing ' + field);
-    }
     const total = Number(header.match(/\btests="(\d+)"/)?.[1]);
-    check(total > 0 && !/<(?:failure|skipped|error)\b/.test(text), 'empty or failed suite');
-    // CTest 4.4 omits the zero-failure clause. Still require all names and JUnit counts.
-    const summaries = [...log.matchAll(/^100% tests passed(?:, 0 tests failed)? out of (\d+)\s*$/gm)];
-    check(summaries.length === 1 && Number(summaries[0][1]) === total, 'log count mismatch');
+    const count = Number(header.match(/\bfailures="(\d+)"/)?.[1]);
+    if (!failed) check(count === 0, 'nonzero or missing failures');
+    check(total > 0 && (!failed || count > 0 && count < total) &&
+        !/<(?:skipped|error)\b/.test(text) && [...text.matchAll(/<failure\b/g)].length === count,
+        'empty or failed suite');
+    // CTest 4.4 omits the zero-failure clause on success.
+    const summaries = [...log.matchAll(/^(\d+)% tests passed(?:, (\d+) tests failed)? out of (\d+)\s*$/gm)];
+    check(summaries.length === 1 && Number(summaries[0][3]) === total &&
+        Number(summaries[0][2] || 0) === count && (failed || summaries[0][1] === '100'), 'log count mismatch');
     const times = new Map();
-    for (const [tag] of text.matchAll(/<testcase\s[^>]*>/g)) {
+    for (const [, tag, body] of text.matchAll(/(<testcase\s[^>]*>)([\s\S]*?)<\/testcase>/g)) {
         const name = tag.match(/\sname="([^"]+)"/)?.[1];
         const seconds = Number(tag.match(/\stime="([\d.eE+-]+)"/)?.[1]);
-        check(name && !times.has(name) && /\sstatus="run"/.test(tag) &&
-            Number.isFinite(seconds) && seconds >= 0, 'duplicate or invalid case ' + name);
+        const bad = /\sstatus="fail"/.test(tag);
+        check(name && !times.has(name) && Number.isFinite(seconds) && seconds >= 0,
+            'duplicate or invalid case ' + name);
+        if (bad) {
+            check(failed && body.includes('<failure message="Failed"/>'), 'unrecoverable failure');
+            failed.add(name);
+        } else check(/\sstatus="run"/.test(tag) && !/<failure\b/.test(body), 'not a pass');
         times.set(name, seconds);
     }
     check(times.size === total && text.split('</testcase>').length === total + 1,
         'incomplete case list');
     const passed = [...log.matchAll(/^\s*\d+\/\d+ Test\s+#\d+: (\S+)\s+\.*\s+Passed\s+[\d.]+ sec\s*$/gm)]
         .map(match => match[1]);
-    check(passed.length === total && new Set(passed).size === total &&
-        passed.every(name => times.has(name)), 'log and XML case names disagree');
+    check(passed.length === total - count && new Set(passed).size === passed.length &&
+        passed.every(name => times.has(name) && !failed?.has(name)), 'log and XML case names disagree');
+    if (failed) {
+        const errors = [...log.matchAll(/^\s*\d+\/\d+ Test\s+#\d+: (\S+)\s+\.*\s*\*\*\*Failed\s+[\d.]+ sec\s*$/gm)];
+        check(failed.size === count && errors.length === count && new Set(errors.map(m => m[1])).size === count &&
+            errors.every(m => failed.has(m[1])), 'failed names disagree');
+    }
     return times;
 }
 
-function reconcile(names, xml, log) {
-    const results = readCases(xml, log);
+function reconcile(names, xml, log, failed) {
+    const results = readCases(xml, log, failed);
     if (results.size !== names.length || names.some(n => !results.has(n)))
         throw new Error('CTest selection changed during execution');
     return [...results].sort((a, b) => b[1] - a[1])[0];
@@ -99,6 +113,10 @@ function record(file, name, args, start, child, testNames) {
         sha256: sha(fs.readFileSync(file + '.log')) };
     try {
         if (child.error) throw child.error;
+        if (testNames && child.status === 8 && fs.existsSync(file + '.xml')) {
+            row.junit = sha(fs.readFileSync(file + '.xml'));
+            row.selection = sha(fs.readFileSync(file + '.txt'));
+        }
         if (child.status !== 0) throw new Error(name + ' exited ' + child.status);
         if (testNames) {
             const xml = fs.readFileSync(file + '.xml');

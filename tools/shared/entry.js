@@ -26,8 +26,28 @@ function prior(id, phases) {
     return previous.state;
 }
 
-async function check(state) {
-    if (head() !== state.head || branch() !== state.ref || await inputs(state.outputs) !== state.inputs)
+// On explicit continuation of a full repository release, distinguish
+// the exact test tree from the inputs that produced the binaries.
+async function bindTests(state, recovery) {
+    const current = {};
+    const exact = await inputs(state.outputs, current);
+    if (state.inputs !== exact) {
+        const prior = state.binding;
+        if (!recovery.source || !prior || state.layers.length || prior.fixed !== current.fixed ||
+            Object.keys(prior.leaves).join('\n') !== Object.keys(current.leaves).join('\n'))
+            throw Error('Build inputs or coverage changed. Start a new build.');
+        const changed = Object.keys(current.leaves).filter(f => current.leaves[f] !== prior.leaves[f]);
+        console.log('Revalidating changed test inputs', changed);
+        state.revalidated = { source: recovery.source, changed, original: state.inputs };
+        state.inputs = exact;
+        state.binding = current;
+    }
+    recovery.leaves = current.leaves;
+}
+
+async function check(state, recovery) {
+    if (recovery) await bindTests(state, recovery);
+    if (head() !== state.head || branch() !== state.ref || (!recovery && await inputs(state.outputs) !== state.inputs))
         throw new Error('Git baseline or build inputs changed');
     verify(state.rows, state.phase !== 'build' && delivery);
     checkGraph(state);
@@ -82,7 +102,8 @@ async function build(cmake, supervisor, app, from) {
     }
     const { outputs, product, layers } = scope;
     if (layers.length === 1) app = product;
-    const state = { phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: await inputs(outputs) };
+    const binding = {};
+    const state = { binding, phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: await inputs(outputs, binding) };
     console.log('Affected owners', layers.length ? layers.join(',') : product, 'base', scope.baseline);
     receipt.impact = scope;
     preflight(scope.changed);
@@ -199,7 +220,7 @@ async function main() {
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
         await build(cmake, supervisor, app, from ? id : undefined);
     if (action === 'build') return state;
-    if (staged) await check(state);
+    if (staged) await check(state, scope?.name === 'full' ? recovery : undefined);
     const qualification = require('./qualification.js');
     const plan = scope && await qualification.validate(dir, state, scope);
     if (scope) await check(state);

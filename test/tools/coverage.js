@@ -36,23 +36,31 @@ const { cmake, ctest } = require('../../tools/shared/cmake.js');
 async function isolatedWriters() {
     const dir = fs.mkdtempSync(path.resolve(__dirname, '../../build/ctest-'));
     const graph = path.join(dir, 'graph');
+    const other = path.join(dir, 'other');
     const leaf = path.join(graph, 'nested');
     try {
         fs.mkdirSync(leaf, { recursive: true });
-        for (const [name, cwd] of [['top', graph], ['child', leaf]]) {
+        fs.mkdirSync(other);
+        for (const [name, cwd] of [['top', graph], ['child', leaf], ['other', other]]) {
             fs.writeFileSync(path.join(cwd, name), name);
             fs.writeFileSync(path.join(cwd, 'CTestTestfile.cmake'),
                 'add_test(' + name + ' [[' + cmake.replaceAll('\\', '/') + ']] -E cat ' + name + ')\n' +
                 (cwd === graph ? 'subdirs("nested")\n' : ''));
         }
-        const results = await Promise.allSettled(['top', 'child'].map(async name => {
-            const root = privateRoot(dir, name, graph);
+        async function run(name, slot, tree) {
+            const root = privateRoot(dir, slot, tree);
             await executeBatch(dir, name, [ctest, '--test-dir', root, '-R', '^' + name + '$',
                 '--no-tests=error', '--output-junit', path.join(dir, name + '.xml')], [name], process.env);
             assert(fs.existsSync(path.join(root, 'Testing', 'Temporary', 'LastTest.log')));
-        }));
+            return root;
+        }
+        const results = await Promise.allSettled([run('top', 0, graph), run('child', 1, graph)]);
         for (const result of results) if (result.status === 'rejected') throw result.reason;
-        assert(!fs.existsSync(path.join(graph, 'Testing')));
+        assert.notEqual(results[0].value, results[1].value);
+        const original = fs.readFileSync(path.join(dir, 'top.xml'));
+        assert.equal(await run('other', 0, other), results[0].value);
+        assert.deepEqual(fs.readFileSync(path.join(dir, 'top.xml')), original);
+        for (const tree of [graph, other]) assert(!fs.existsSync(path.join(tree, 'Testing')));
     } finally {
         fs.rmSync(dir, { recursive: true });
     }

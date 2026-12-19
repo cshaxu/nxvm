@@ -176,18 +176,19 @@ async function validate(dir, state, scope) {
     return { chosen, trees, registrations, requests: split(partition(chosen, registrations), registrations) };
 }
 
-function privateRoot(dir, task, tree) {
+function privateRoot(dir, slot, tree) {
     // Let CTest create Testing/ in a private root. subdirs retains the
     // original graph's generated commands, properties and working directories.
-    const root = path.join(dir, task + '.ctest');
+    // The scheduler leases this slot until the supervisor has closed.
+    const root = path.join(dir, 'slot-' + slot + '.ctest');
     const graph = path.resolve(tree).replaceAll('\\', '/');
-    fs.mkdirSync(root);
+    fs.mkdirSync(root, { recursive: true });
     fs.writeFileSync(path.join(root, 'CTestTestfile.cmake'), 'subdirs([[' + graph + ']])\n');
     return root;
 }
 
-function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task }, registrations) {
-    const root = privateRoot(dir, task, tree);
+function batch({ dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations) {
+    const root = privateRoot(dir, slot, tree);
     const env = { ...process.env, NXVM_TEST_OUTPUT: dir };
     if (expected.includes('repository.automation')) {
         env.NXVM_AUTOMATION_COMMANDS = path.join(dir, id + '-automation.txt');
@@ -225,12 +226,18 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             run(probe, 300, [path.join(trees.get('x64-model').tree, probe + '.exe'), '--self-test']);
     }
     const session = recovery && require('./recovery.js').session(dir, recovery.source,
-        recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath]);
+        recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
     try {
         const work = session ? requests.filter(r => session.needs(r)) : requests;
         await schedule(work, jobs, async request => {
             const { tree } = trees.get(request.id);
-            await batch({ ...request, dir, supervisor, tree, ctest }, registrations.get(request.id));
+            const row = session ? session.retry(request) : request;
+            try {
+                await batch({ ...row, dir, supervisor, tree, ctest }, registrations.get(request.id));
+            } catch (error) {
+                session?.failed(request);
+                throw error;
+            }
             session?.done(request);
         });
     } finally {

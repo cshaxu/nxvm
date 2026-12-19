@@ -23,31 +23,54 @@ function stream(file) {
     }
 }
 
-function media(owner) {
+function media(owner, once) {
     const folders = { mynes: 'roms-mynes', myraidenii: 'media-myraidenii' };
     const root = path.resolve('../nxvm-assets', folders[owner] || 'media-nxvm');
     const files = fs.existsSync(root) ? fs.readdirSync(root, { recursive: true })
         .map(name => path.join(root, name)).filter(file => fs.statSync(file).isFile()) : [];
     if (owner === 'runos') files.push('assets/runos/dos.vhd',
         process.env.RUNOS_SP2_VHD || 'assets/runos/installed.vhd');
-    return digest(files.sort().map(f => [f, fs.existsSync(f) ? stream(f) : null]));
+    return digest(files.sort().map(f => [f, fs.existsSync(f) ? once(f, () => stream(f)) : null]));
 }
 
-function completed(source, row, key) {
+function proof(source, row, receipt, failed) {
     const base = path.join(source, row.task);
     try {
         const record = JSON.parse(fs.readFileSync(base + '.json'));
-        if (record.rc !== 0 || record.error || record.name !== row.task ||
-            record.sha256 !== hash(base + '.log') || record.junit !== hash(base + '.xml') ||
-            hash(base + '.json') !== key.receipt) return false;
-        reconcile(row.expected, fs.readFileSync(base + '.xml'), fs.readFileSync(base + '.log', 'utf8'));
+        if (record.name !== row.task || hash(base + '.json') !== receipt ||
+            record.sha256 !== hash(base + '.log') || record.junit !== hash(base + '.xml')) return false;
+        if (failed) {
+            if (record.rc !== 8 || record.selection !== hash(base + '.txt') ||
+                fs.readFileSync(base + '.txt', 'utf8') !== row.expected.join('\n') + '\n') return false;
+        } else if (record.rc !== 0 || record.error) return false;
+        reconcile(row.expected, fs.readFileSync(base + '.xml'), fs.readFileSync(base + '.log', 'utf8'), failed);
         return true;
     } catch {
         return false;
     }
 }
 
-function session(dir, source, publication, requests, registrations, jobs, tools) {
+function completed(source, row, key) {
+    return proof(source, row, key.receipt);
+}
+
+// Only a complete, independent failed unit shard may supply partial proof.
+// The retry emits its own real JUnit. Never promote either to a full receipt.
+function recoverCases(source, row, receipt) {
+    const failed = new Set();
+    if (!proof(source, row, receipt, failed)) return;
+    return { source: path.basename(source), receipt,
+        passed: row.expected.filter(name => !failed.has(name)),
+        retry: row.expected.filter(name => failed.has(name)) };
+}
+
+function independent(row, tests) {
+    return row.group === 'unit' && row.expected.length > 1 && !row.locks?.length &&
+        row.expected.every(name => !tests.get(name).properties.some(p =>
+            /^(DEPENDS|FIXTURES_|RESOURCE_|RUN_SERIAL)/.test(p.name)));
+}
+
+function session(dir, source, publication, requests, registrations, jobs, tools, leaves = {}) {
     // The launcher changes its invocation ID for every command. Do not
     // expose it to workers or let it invalidate independent invocations.
     delete process.env.CODEX_TOOL_CALL_ID;
@@ -69,15 +92,20 @@ function session(dir, source, publication, requests, registrations, jobs, tools)
                 if (path.isAbsolute(f) && /\.(exe|dll|sys|rom|ini|cmos|img|bin)$/i.test(f) && fs.existsSync(f))
                     binaries.add(f);
         }
-        const extra = row.group === 'integration' ? once(row.owner, () => media(row.owner)) : '';
-        return digest([row, tests, extra, [...binaries].map(f => [f, once(f, () => stream(f))])]);
+        const extra = row.group === 'integration' ? once(row.owner, () => media(row.owner, once)) : '';
+        const audit = row.expected.includes('repository.automation') ? [...registrations.get(row.id)] : null;
+        const scripts = require('./handoff.js').testInputs(row, leaves);
+        const files = [...binaries].map(f => [f, once(f, () => stream(f))]);
+        return digest([row, tests, extra, scripts, files, audit]);
     }
     for (const row of requests) {
         const input = identity(row);
         const old = prior?.tasks[row.task];
         const current = ledger.tasks[row.task] = { input };
-        if (old?.receipt && prior.system === system && old.input === input &&
-            completed(source, row, old)) {
+        if (!old || prior.system !== system || old.input !== input) continue;
+        if (old.failed && independent(row, registrations.get(row.id)))
+            current.partial = recoverCases(source, row, old.failed);
+        if (old.receipt && completed(source, row, old)) {
             current.from = path.basename(source);
             for (const suffix of ['.json', '.xml', '.txt', '.log'])
                 fs.copyFileSync(path.join(source, row.task + suffix), path.join(dir, row.task + suffix),
@@ -87,7 +115,25 @@ function session(dir, source, publication, requests, registrations, jobs, tools)
     }
     return {
         needs: row => !ledger.tasks[row.task].from,
-        done: row => { ledger.tasks[row.task].receipt = hash(path.join(dir, row.task + '.json')); },
+        retry(row) {
+            const partial = ledger.tasks[row.task].partial;
+            return partial ? { ...row, expected: partial.retry } : row;
+        },
+        failed(row) {
+            const key = ledger.tasks[row.task];
+            const file = path.join(dir, row.task + '.json');
+            if (!key.partial && independent(row, registrations.get(row.id)) && fs.existsSync(file))
+                key.failed = hash(file);
+        },
+        done(row) {
+            const key = ledger.tasks[row.task];
+            const receipt = hash(path.join(dir, row.task + '.json'));
+            if (key.partial) {
+                if (!proof(dir, { ...row, expected: key.partial.retry }, receipt))
+                    throw Error('Incomplete retry: ' + row.task);
+                key.partial.retryReceipt = receipt;
+            } else key.receipt = receipt;
+        },
         save: () => fs.writeFileSync(path.join(dir, 'progress.json'), JSON.stringify(ledger))
     };
 }

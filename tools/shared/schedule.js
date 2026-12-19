@@ -9,8 +9,10 @@ function resources(row, test) {
     const locks = new Set();
     for (const key of test.properties.find(p => p.name === 'RESOURCE_LOCK')?.value || [])
         locks.add(key === 'native_desktop' ? 'desktop' : key);
-    if (/\/(desktop|window)$|native-(window|console)-smoke|^runos\.guest-(graphics|linear|native|sp2)$|vm-runner-display-cadence/.test(name))
-        locks.add('desktop');
+    // The portable probes, NXVM private desktop helper and RunOS
+    // use distinct CreateDesktop names. Only shared native UI needs a lease.
+    if (/native-(window|console)-smoke|vm-runner-display-cadence/.test(name) ||
+        name === 'myraidenii.integration/window') locks.add('desktop');
     if (row.owner === 'lib' && /kvm-window|console/.test(name)) locks.add('desktop');
     if (row.owner === 'lib' && /audio|midi/.test(name)) locks.add('native_midi');
     if (name.includes('/real-firmware-')) locks.add('pc110-firmware');
@@ -22,7 +24,7 @@ function resources(row, test) {
     // registrations sharing a writable profile need a profile lease.
     if (name.includes('nxvm-linear-')) locks.add('linear-display');
     // RunOS pipe probes and service machines have private process state.
-    if (row.owner === 'runos') return [...locks].sort();
+    if (row.owner === 'runos' || name.endsWith('/desktop') || name.endsWith('/window')) return [...locks].sort();
     if (row.owner === 'my5160' || row.owner === 'my5170') locks.add(row.owner + ':profile');
     if (test.properties.some(p => p.name === 'RUN_SERIAL' && p.value) && !locks.size)
         locks.add(row.id + ':' + row.owner + ':serial');
@@ -65,10 +67,13 @@ function split(requests, registrations) {
 // Prioritize long native probes as soon as their supplying units finish.
 // A slot returns after each case or bounded suite, including on failure.
 function priority(row) {
+    if (row.owner === 'repository' && row.group === 'unit') return 5;
     if (row.group === 'checks') return 4;
     if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'x86-nxvm' ? 2 : 1;
     const name = row.expected[0];
-    return /\/desktop|\/setup|real-firmware|boot-matrix|guest-sp2/.test(name) ? 6 : 3;
+    if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;
+    if (/\/setup|boot-matrix|guest-sp2|mynes\.integration\//.test(name)) return 6;
+    return row.locks.includes('desktop') ? 5 : 3;
 }
 
 async function schedule(requests, slots, execute) {
@@ -79,15 +84,18 @@ async function schedule(requests, slots, execute) {
         [...units.values()].every(owners => owners && !owners.includes(r.owner));
     const running = new Map();
     const locks = new Set();
+    const free = Array.from({ length: slots }, (_, slot) => slot);
     let failure;
     while (queue.length || running.size) {
         const index = queue.findIndex(r => r.locks.every(k => !locks.has(k)) && ready(r));
         if (!failure && running.size < slots && index >= 0) {
             const [row] = queue.splice(index, 1);
             for (const key of row.locks) locks.add(key);
-            const done = Promise.resolve().then(() => execute({ ...row, jobs: 1 })).catch(error => {
+            const slot = free.pop();
+            const done = Promise.resolve().then(() => execute({ ...row, jobs: 1, slot })).catch(error => {
                 failure ??= error;
             }).then(() => {
+                free.push(slot);
                 units.delete(row.task);
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);

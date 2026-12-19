@@ -23,12 +23,31 @@ async function readInput(file) {
     }
 }
 
-async function inputs(outputs) {
+// Only these runtime test inputs have audited consumers. A rename,
+// new file, or anything outside this list still changes the build key.
+const leaf = /^test\/(?:tools\/(?:(?:owners|coverage|partial|impact|application|handoff|publication)\.js|verify_automation\.cmake)|(?:x86-core-(?:base|soft|whp)|x86-nxvm)\/MANIFEST\.sha256)$/;
+
+function testInputs(row, leaves) {
+    if (row.owner === 'repository' || row.group === 'checks') {
+        const gate = row.expected[0].match(/^repository\.(coverage|impact|handoff|publication|owners|application)$/);
+        if (!gate) return leaves;
+        const names = ['test/tools/' + gate[1] + '.js'];
+        if (gate[1] === 'owners') names.push('test/tools/partial.js');
+        return Object.fromEntries(names.map(f => [f, leaves[f]]));
+    }
+    if (row.group !== 'unit') return {};
+    const manifest = 'test/' + row.owner + '/MANIFEST.sha256';
+    return leaves[manifest] ? { [manifest]: leaves[manifest] } : {};
+}
+
+async function inputs(outputs, binding) {
     const start = performance.now();
     const files = git('ls-files', '--cached', '--others', '--exclude-standard', '-z');
     const skip = new Set(outputs.map(name => name.replaceAll('\\', '/')));
     const names = [...new Set(files.split('\0'))].filter(f => f && !skip.has(f)).sort();
     const digest = createHash('sha256');
+    const fixed = binding && createHash('sha256');
+    if (binding) binding.leaves = {};
     // Bound simultaneous opens. Keep the original byte order across job counts.
     const jobs = Number(process.env.NXVM_JOBS || 4);
     for (let i = 0; i < names.length; i += jobs) {
@@ -36,10 +55,17 @@ async function inputs(outputs) {
         const contents = await Promise.all(batch.map(readInput));
         for (const [index, content] of contents.entries()) {
             if (content === undefined) continue;
-            digest.update(batch[index] + '\0' + content.length + '\0').update(content);
+            const name = batch[index];
+            const prefix = name + '\0' + content.length + '\0';
+            digest.update(prefix).update(content);
+            if (fixed) {
+                if (leaf.test(name)) binding.leaves[name] = createHash('sha256').update(content).digest('hex');
+                else fixed.update(prefix).update(content);
+            }
         }
     }
     console.log('Input scan', names.length, 'paths', ((performance.now() - start) / 1000).toFixed(3), 's');
+    if (fixed) binding.fixed = fixed.digest('hex');
     return digest.digest('hex');
 }
 
@@ -84,4 +110,4 @@ async function handoff(state, action, args) {
     return { ...state, review: null, pending: parent, head: commit };
 }
 
-module.exports = { git, head, branch, inputs, handoff };
+module.exports = { git, head, branch, inputs, handoff, testInputs };

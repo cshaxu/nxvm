@@ -4,6 +4,8 @@ file(GLOB_RECURSE scripts LIST_DIRECTORIES FALSE
     "${root}/cmake/*.cmake" "${root}/src/*.cmake" "${root}/test/*.cmake"
     "${root}/src/CMakeLists.txt" "${root}/test/CMakeLists.txt"
     "${root}/src/*.in" "${root}/test/*.in" "${root}/src/*version*.h")
+# CTest reads this script at execution time. Its registration stays in the key.
+list(REMOVE_ITEM scripts "${root}/test/tools/verify_automation.cmake")
 set(identity "${CMAKE_VERSION}|${CMAKE_COMMAND}|${ninja}|${ccache}|$ENV{PATH}|$ENV{CFLAGS}|$ENV{LDFLAGS}|$ENV{CMAKE_TOOLCHAIN_FILE}")
 foreach(file IN ITEMS "${root}/CMakeLists.txt" "${CMAKE_COMMAND}" "${ninja}" "${ccache}" ${scripts})
     file(SHA256 "${file}" digest)

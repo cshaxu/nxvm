@@ -127,12 +127,12 @@ A matching CTest name in two different builds does not prove equivalence.
 `NXVM_JOBS` accepts 1 through 8. Tests default to four slots, build and
 delivery to eight. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
-requested budget. The scheduler leases shared writable profiles and native devices per case. Private CTest roots isolate writers.
+requested budget. The scheduler leases shared writable profiles and native devices per case. Each occupied slot owns one private CTest root until its child exits. Per-task outputs remain distinct.
 For unfiltered all-product qualification the two architectures share
 NXVM_JOBS and write independent trees and manifests. Both must finish
 before publication. Set NXVM_JOBS=1 to use one lane. Isolated cartridge
 probes share the test budget with other owners. PC110 Soft firmware probes serialize across widths without taking a
-host desktop or WHP lease. Desktop probes serialize actual host input. Service checks need no global WHP lock.
+host desktop or WHP lease. Only actual host desktop input is serialized. Independent CreateDesktop sessions may overlap. Service checks need no global WHP lock.
 Each input scan reports
 the path count and elapsed seconds. Its digest retains sorted byte order.
 This limits scheduled jobs, not children inside one compiler invocation.
@@ -189,7 +189,16 @@ The command rechecks the predecessor and specialized gates. progress.json
 records the input and result digest per task. Reuse requires matching
 environment, graph, tools, arguments, binary and integration media plus
 an intact zero-exit JUnit and matching log. Failed or unproven batches
-run again. No automatic retry. A changed publication starts new evidence.
+run again. A complete failed unit suite with independent cases can supply
+one generation of individual passes if original selection, log and JUnit agree.
+The retry records a separate JUnit and progress.json maps both sources.
+Timeouts, dependencies and incomplete evidence invalidate the suite.
+
+For an explicit full continuation of the same repository publication, only
+existing runtime checks listed in handoff.js and non-frozen test manifests
+may change. Recheck affected proofs, global source checks, tooling gates,
+graph, binary and input identities. Other changes require a new build.
+No automatic retry. A changed publication starts new evidence.
 Keep the original failed run. Use staged delivery for recoverability.
 
 Discovery binds cached CTest metadata to the tool and generated tree.

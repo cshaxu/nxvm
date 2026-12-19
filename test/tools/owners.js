@@ -48,18 +48,25 @@ async function check() {
     }]))]]);
     const work = split(partition(tests.map(name => ({ id: graph, name, group: 'integration' })), plan), plan);
     assert.equal(work.length, 4);
-    let active = 0, peak = 0, desktops = 0;
+    const occupied = new Set();
+    let active = 0, peak = 0;
     await schedule(work, 4, async row => {
-        const desktop = row.expected[0].includes('guest-');
         assert.equal(row.jobs, 1);
-        assert.deepEqual(row.locks, desktop ? ['desktop'] : []);
-        if (desktop) assert.equal(++desktops, 1);
+        assert.deepEqual(row.locks, []);
+        assert(!occupied.has(row.slot));
+        occupied.add(row.slot);
         peak = Math.max(peak, ++active);
         await new Promise(resolve => setImmediate(resolve));
         --active;
-        if (desktop) --desktops;
+        occupied.delete(row.slot);
     });
-    assert.equal(peak, 3);
+    assert.equal(peak, 4);
+    peak = 0;
+    await schedule(work.map(t => ({ ...t, locks: ['desktop'] })), 4, async () => {
+        assert.equal(++active, 1);
+        await new Promise(resolve => setImmediate(resolve));
+        --active;
+    });
     const sameTree = split(requests, registrations);
     const gated = { ...sameTree[0], group: 'checks', task: 'governance' };
     await schedule([gated, ...sameTree], 4, async row => {
@@ -95,4 +102,5 @@ async function check() {
     assert(resume().needs(pass));
 }
 
+require('./partial.js');
 check().finally(() => fs.rmSync(root, { recursive: true }));
