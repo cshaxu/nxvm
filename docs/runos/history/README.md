@@ -49,3 +49,5 @@ documentation scope does not change or requalify the T5 executable.
 [M1 T11](M1-T11-display.md) — PCI linear display, SP2 takeover and damage.
 
 [M1 T12](M1-T12-ide.md) — PCI IDE and extended addressing.
+
+[M1 T13](M1-T13-vga.md) — graphical startup and bounded MMIO.

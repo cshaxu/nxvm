@@ -1,0 +1,85 @@
+# M1 T13 bounded MMIO and graphical boot
+
+## Admission
+
+S1 P1 39ec34624 after [T12](M1-T12-ide.md#s8-acceptance) and Td S5
+77a5bc1fe. Owner authorized sequential M1 execution after T601. Use the
+[VGA proposal](../proposals/m1-vga-access.md#candidate-sequence) and
+[unchanged trial boundaries](../design/PERFORMANCE.md#vga-access-trials).
+Windows x64, WHP, Standard PC SP2 OEM, one fixed disk in Overlay.
+Preserve default SDK execution and the public Machine contract. No
+timing override. No instructions or programs selected by site.
+
+## Decision ledger
+
+| Row | Owner and receiving step | Starting evidence and exit |
+| --- | --- | --- |
+| R1 | RunOS S1 | SDK observations below. Retain first-failure context, animation and independent kernel evidence. Recheck final transitions in S6. |
+| R2 | RunOS and x86-nxvm S2 | [Independent vectors](../etc/m1-vga-access.md#independent-vga-workloads). Prove effects including latches, dirty state and pixels. |
+| R3 | WHP S3 | Single and bounded replay. Historical 280507 to 38079 returns covers only matched subrange. Divergence unresolved. |
+| R4 | WHP S4, Board T14 | Preserve first event, partial commit and restart. Store 19 displaced to 48 blocks adoption. T14 owns timing and wake costs. |
+| R5 | WHP S5, short access T15 S1 | Prove translation, ordering and fallback. Verify identical Machine consumer. |
+| R6 | T15 S2 WHP | Routed strings and exact restart. No REP acceleration in T13. |
+| R7 | T16 display | Recheck scroll and capture. Do not infer linear speed from VGA. |
+| R8 | T16 mapping | Plain direct mapping loses latch effects. Keep routed path. |
+| R9 | T15 S3 WHP | Scalar ports and mixed barriers. No discarded device reads. |
+| R10 | T15 S4 x86-nxvm | Device-side plane cost after execution changes. |
+| R11 | RunOS S6 then each T exit | Paired boot, independent workload, serial delivery, seven checks, login and safe shutdown. |
+
+## S1 SDK observations
+
+Current 0.1.0018 Windows preview from T601 S17. SHA-256 before testing.
+
+| Input | SHA-256 |
+| --- | --- |
+| runos.exe | 598fc75f02d1e8cbcf03dde1ca609889e78eed47f6f96749635fd6112c9221b2 |
+| bios.bin | 4ee65f3d02c5e37c3c358618334de65c5b161fac6504aaacd39675eb4ecb80ca |
+| vgabios-isavga.bin | 812a1ba3b1f5867089d90da22cff3253926cfe915f7c7cf58e267969cb512e47 |
+| Graphical | aae11f11d3c4116235515349d13f7fd3970b04412c193cf0e985cfbff6f6dafe |
+| Installed | dc76fd2f82efe94eb0aa2e1ff95e2f3f6ed25cb645eaa5ec5e861315b74f4231 |
+
+Post-run digests match. Exact byte comparison differs only at offsets
+295676–295677 (BOOT.INI directory size 218 vs 323) and 717734078–717734210
+(menu content). Same WINNT path and timeout. Graphical defaults to
+/fastdetect and has a second skip-logo entry. Installed defaults to
+/fastdetect /NOGUIBOOT. Verified all five [prior packages](../etc/m1-vga-access.md)
+against the recorded hashes. No experimental code in the preview.
+
+### Separate observations
+
+- Console, release. Boot selection at 4.5 s. VGA 12h at 10.735 s.
+  Pauses at 12, 25 and 45 s sampled 0008:F7410B5B then twice F741118F.
+  Stop at 55 s again F741118F. Active 53.893 s, guest 48.380 s, CPU
+  96.8% of one core, no IDE DMA yet. Requested quit returned zero.
+- Private desktop, release. Native harness in diagnostic capture mode.
+  Text 720x400, then four 640x480 frames from about 20 to 65 s after
+  mode-switch request. Consecutive pixel deltas 1264, 1530 and 1232,
+  all confined to rows 416 through 425. No confirmed login. Pause and
+  quit succeeded. 67.688 s wall, 68.656 s process CPU. No claim about
+  guest shutdown from host quit.
+- Independent observer. Linked the same current objects with wrappers
+  around VP run, register submission and RunOS settlement. Both Overlay
+  runs sent Enter at 4.5 s, paused and resumed at 35 s, requested quit
+  at 38 s and exited zero. Counters start at first VP return. No SDK
+  replacement. At 37 s graphical had 726811 VGA exits (668276 writes),
+  2507 successful pending-interruption submissions and no linear mode.
+  Between 18 and 22 s, 109156 VGA returns including 103948 writes and
+  354 interrupt submissions. Sampled F741118D inside that span. The
+  installed path first sampled linear at 17 s with 13581 VGA returns.
+  It halted at 80069582 on request with 32804352 DMA bytes read and
+  487424 written. Graphical stopped with both counts zero. No VP call
+  failure observed. Submissions do not prove guest ISR completion.
+
+### PIC and first failure
+
+A separate diagnostic observed the primary PIC EOI port (20h commands
+20h or 60h–67h), the next VGA return and writes to ATA command port
+1F7h. From 18.016 to 37.016 s, vector 30h submissions rose 651 to
+2324, EOI 795 to 2468 and VGA-after-EOI 670 to 2343. The sampled EOI
+instruction was 80069A68. ATA command writes stayed at 2720. This is
+evidence of guest interrupt service and recurring drawing, not proof
+of loader progress, exact ISR pairing or IRET. Forced host halt is
+not the explanation for that interval. No Machine error reproduced
+during these bounded samples. Retain the report. If it recurs preserve
+the first driver operation and status, VP reason, CS:EIP, GPA or port,
+time and last frame before retry. Do not infer that shutdown is fixed.
