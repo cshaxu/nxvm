@@ -199,3 +199,80 @@ for promotion. T14 owns timing policy. No time coalescing authorized
 by this result. No changes to production inputs, manual preview at S1
 digest. Removed three EXEs. Keep source and CSV in build/t13s4 through
 T13 under RunOS ownership. Documentation gates cover evidence only.
+
+## S5 acceptance
+
+R5, Windows only. At 10 MHz QPC the first 800000 VGA exits were
+offered 5685669 us total. VP return before SDK already took 110362730
+ticks. Just 39 of 799999 retained budget after SDK. A same-service
+batch cannot solve this without overrunning PIT deadlines. Of 737967
+writes 735301 were byte MOV candidates. The next exit at the same site
+occurred 650492 times among 656711 adjacent cases. Neither GvaValid nor
+an exit length of two established the operand. The dry predictor saw
+292360 candidates in 299999 observations, 290451 matching successors
+and 1909 barriers. These are diagnostics, not eligibility rules.
+
+### Bounded transfer
+
+Keep one transfer per Machine call. After a real SDK store, accept a
+protected flat indexed byte load, direct byte store, two increments,
+decrement and taken short branch only with distinct register roles,
+stable instruction bytes and no pending delivery, single step, active
+breakpoints or management configuration. No ABI or Soft change.
+Machine still owns each device access, time publication, stop and IRQ.
+No module, address, palette or guest identity participates.
+
+For non-PAE pages with established accessed and write dirty bits, ask
+WHP separately for execute, write and read translation. Match the first
+write GPA and page entries. Recheck paging entries and code each time.
+Read fresh plain source memory. Stop on changed revision, interrupt,
+page end, count exhaustion or after 15 extra transfers. All unsupported
+forms return to hardware before effects. Failed device or register
+completion invalidates execution without replay. No load shortcut.
+
+### Evidence and exclusions
+
+The exploratory translation cache reached SP2 at 40.375 s client wall.
+An over-restricted candidate timed out at 122.344 s. A flat CS with
+effective limit FFFFFFFF had attributes 409B. Validate the effective
+limit independently of G. Earlier data-segment trials also showed valid
+DS 23 and SS 10. After normalization a snapshot had 96448 continuations
+and 150000 directory refusals. Added 4 MiB PSE proof while retaining
+4 KiB cuts. Candidate GUI Overlay, 640x480 splash through the pinned
+800x600 login, pause and exit, 27.203 s wall and 26.203125 CPU seconds.
+Do not equate this single candidate with final release or desktop time.
+
+Independent executor test with different registers and a nonidentity
+mapping checked 32 ordered bytes, a data change, self-modified source
+displacement and the final pointer. Diagnostic count 29 continuations,
+VP at writes 1, 8 and 24. The scratch build initially defined NDEBUG
+and failed strict compilation. Rebuilt with assertions enabled.
+Replay of joint-research.zip, filtered complete runs with end in
+(190000,740000), reproduced the reference hash for c1, c3 and s7.
+The first c7 difference at index 10828 is address 688709, length 10,
+checksum 7553647162128087443 versus 4263163191743461347. The aggregate
+cannot name a first byte or prove causation. Keep the differing short
+read path excluded and hand operation-level tracing to T15.
+
+### Windows delivery
+
+- Baseline 09a58d73c, the accepted S18 delivery. Shared WHP scope via
+  x86-nxvm selected six historical PCs and RunOS, excluding MyNES and
+  MyRaidenII. The owner graph also selects Soft-only receivers through
+  that edge. It still overstates the technical dependency. Keep this
+  release-set cost visible. No manual exclusions or unrelated changes.
+- Build run-67497730-2c44-40e6-bcee-f5ac003092b6 in 161.058 s including
+  147.806 s build. Publish run-281207d6-a577-437d-99ee-0dd4694715fb in
+  11.041 s. Test run-6f2471cc-a3c8-46e1-a600-63a9b29fa641 in 320.319 s.
+  135 batches, 1208 scheduled tests and 18 equivalent credits. All passed,
+  including both WHP executor suites, the same Board and Machine object
+  links, MyOB300 and MyPC110 desktops and all 20 RunOS integrations.
+  SP2 CTest 25.24 s uses installed Overlay, not the GUI timed pair.
+- Checked all 16 installed hashes and eight exact ac7526e3 trees.
+  PE32+ WHP 0.1.0018 preview with WinHvPlatform and WinHvEmulation,
+  SHA-256 ffde5279643547ddf2a1df031d0b11dc6c5978dd78474ac2c59da502e8cd816d.
+  Coordinator removes S5 binary scratch after process exit. Retain small
+  source, logs and PNG evidence through T13. S6 owns release pairs,
+  independent benefit and remaining guest lifecycle checks.
+
+P2 8c8d14429, P3 144687b3e and P4 c6301f86e pushed and checked against master.
