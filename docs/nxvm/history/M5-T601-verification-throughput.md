@@ -2014,3 +2014,37 @@ Supervised sums fell from 228.031 to 116.615 s. Neither sum is wall time.
 All 24 graphics and text observation lines match S13 verbatim. The 12
 owner runs each executed 20000 slices for 240000 instead of 480000
 slices in this probe. No broad speed claim for emulation or cold builds.
+
+## S15 acceptance
+
+Owner approved MyNES Monitor speed on master without INI changes. P1
+4da39b97e admitted the packet. P2 1a80c4d45 implements Standard at launch
+and speed query or selection through the existing extension provider.
+Only stopped or paused sessions may change speed. Machine owns the flag,
+Standard clock rebase and muted Turbo audio consumption. No Core, Emulator,
+frozen path, snapshot schema, scheduling or guest timing change.
+
+MyNES Windows full at baseline 4ed8afb62, four slots. Build run-87650a26-cc04-4ebd-b70d-6aca2c6b199a
+99.792 s, publish run-fef0df55-ebc3-4775-b39b-007acd5e5c15 7.954 s, test
+run-f25a8768-c70b-40bc-8725-b0a2ad327a29 39.543 s. Reviewed tree
+8fb2ead0d61f4d404e38459b8b1b9fa8276d35a4 in run-3ec923f6-fa71-41d0-acde-6a59092adc92.
+All 88 unit and 36 integration cases passed including Standard pacing, Turbo
+reset and resume, command output and both Windows releases. Local path-only
+commits per owner, no push. No separate manual listening test.
+
+| ROM | x64 seconds | x86 seconds |
+| --- | ---: | ---: |
+| NROM | 4.807 | 4.899 |
+| MMC1 | 2.919 | 2.619 |
+| UXROM | 2.544 | 2.333 |
+| MMC3 | 2.372 | 2.362 |
+| MMC3_SMB3 | 2.999 | 2.930 |
+| MMC3_TMNT3 | 3.580 | 3.454 |
+
+All 24 output records matched S14 exactly across 12 runs of 20000 slices.
+Summed CTest time 113.431 to 37.817 s (66.7 percent less), supervised
+116.615 to 40.742 s. S14 used two slots, so overall wall time is not
+an isolated Turbo measurement. Build through test took 147.289 s, over
+the two minute goal. No extra control run. Removed four CTest slot trees
+and twelve cartridge scratch directories after review. Kept logs, receipts,
+Ninja and compiler caches.
