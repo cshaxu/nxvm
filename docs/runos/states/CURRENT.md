@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue M1 T14 S2 after S1 acceptance. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Separate refresh wiring from PIT and speaker observation. RunOS selects B without changing PIT deadlines. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T13 S6 release a5a42728 and archived timing study. |
+| Candidate Proposal | [Board timing](../proposals/m1-vga-access.md#t14-board-timing-and-host-wake-latency) |
+| Files And ABI Surface | Shared x86-nxvm Board wiring, matching tests, RunOS board composition, NXVM, My5160, My5170, MyDeskPro386, MyOB300 and MyPC110 receivers. Preserve Core ABI. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Check default refresh, DMA, rebind, cold and reset, Port B and guest operation. Account for waits before C. |
+| Expected Markers | B wiring and Windows preview, affected verification, timing observation and handoff. |
+| Asset Needs | Local Overlay profiles. Remove own t14s2 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after graphical boot through board timing and remaining M1 work. |
+| Similar-Issue Sweep | Trace every PIT channel, Port B, DMA, PIC, RTC, retrace, bus and wait user. |
+
 ## Status
 
 M1 T14 active. [S1 acceptance](../history/M1-T14-timing.md#s1-acceptance) delivered. S2 next.
