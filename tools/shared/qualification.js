@@ -211,8 +211,8 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     const session = recovery && require('./recovery.js').session(dir, recovery.source,
         recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath]);
     try {
-        for (const group of ['checks', 'unit', 'integration']) {
-            const work = requests.filter(r => r.group === group && (!session || session.needs(r)));
+        for (const group of ['checks', 'tests']) {
+            const work = requests.filter(r => (r.group === 'checks') === (group === 'checks') && (!session || session.needs(r)));
             const { schedule } = require('./schedule.js');
             await schedule(work, group === 'checks' ? 1 : jobs, async request => {
                 const { tree } = trees.get(request.id);

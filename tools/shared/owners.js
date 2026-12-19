@@ -31,13 +31,29 @@ function purpose(group, name) {
 const probes = new Set(['lib.types-layout-selftest', 'lib.test-boundaries-selftest',
     'lib.test-types-boundary-selftest']);
 
-function equivalence(test, target) {
-    const { name, command, properties } = test;
-    if (target !== 'lib' || !probes.has(name) || !command.includes('-P')) return;
-    const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY').value;
-    const work = '-DTEST_WORK_DIR=' + cwd;
-    if (!command.includes(work)) return;
-    return JSON.stringify([name, command.filter(arg => arg !== work),
+// The following source checks read absolute inputs. Their only graph-local
+// state is a disposable verifier sandbox. Never fold executable tests.
+const checks = new Set(['line-endings', 'component-headers', 'decoder-80186-ledger',
+    'decoder-protected-ledger', 'myob300-desktop-data', 'build-cleanup', 'coverage',
+    'publication', 'handoff', 'impact', 'application', 'owners'].map(n => 'repository.' + n));
+const probeDirs = new Map([
+    ['emulator.verifier-negative', 'verifier-probe'],
+    ['x86-debug.corpus-negative', 'corpus-negative'],
+    ['x86-nxvm.verifier-negative', 'verifier-probe'],
+    ['x86-core-soft.verifier-negative', 'verifier-probe']
+]);
+
+function equivalence({ name, command, properties }, target) {
+    const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
+    let work;
+    if (!checks.has(name)) {
+        if (!command.includes('-P')) return;
+        if (target === 'lib' && probes.has(name)) work = '-DTEST_WORK_DIR=' + cwd;
+        else if (probeDirs.has(name)) work = '-DPROBE_ROOT=' + cwd + '/' + probeDirs.get(name);
+        else if (name !== target + '.test-types-boundary') return;
+        if (work && !command.includes(work)) return;
+    }
+    return JSON.stringify([target, name, command.filter(arg => arg !== work),
         properties.filter(p => p.name !== 'WORKING_DIRECTORY')]);
 }
 
@@ -54,7 +70,8 @@ function partition(chosen, registrations) {
             proofs.get(key).covers.push({ id, name, group });
             continue;
         }
-        const task = id + '-' + target + '-' + group;
+        const cart = target === 'mynes' && name.startsWith('mynes.integration/');
+        const task = id + '-' + target + '-' + group + (cart ? '-rom' : '');
         if (!requests.has(task)) requests.set(task, { id, group, task, owner: target, expected: [], covers: [], purposes: {} });
         const request = requests.get(task);
         if (key) proofs.set(key, request);

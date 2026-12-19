@@ -30,6 +30,10 @@ function check(state) {
     if (head() !== state.head || branch() !== state.ref || inputs(state.outputs) !== state.inputs)
         throw new Error('Git baseline or build inputs changed');
     verify(state.rows, state.phase !== 'build' && delivery);
+    checkGraph(state);
+}
+
+function checkGraph(state) {
     protect(state);
     for (const [file, digest] of Object.entries(state.graph))
         if (hash(file) !== digest) throw new Error('Build graph changed: ' + file);
@@ -146,7 +150,8 @@ async function main() {
     if (delivery && action === 'recover' && !args.length) return recover(id);
     if (delivery && ['review', 'commit', 'push'].includes(action)) {
         const state = prior(id, ['tested']);
-        check(state);
+        // handoff verifies checkout, inputs and published hashes once.
+        checkGraph(state);
         return handoff(state, action, args);
     }
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
@@ -193,7 +198,7 @@ async function main() {
     if (staged) check(state);
     const qualification = require('./qualification.js');
     const plan = scope && await qualification.validate(dir, state, scope);
-    check(state);
+    if (scope) check(state);
     if (delivery && action !== 'test') {
         const transaction = path.join(dir, 'release');
         publish(transaction, state.rows);
@@ -202,6 +207,7 @@ async function main() {
         if (action === 'publish') return state;
     }
     state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers, recovery);
+    state.acceptance = { depth: scope.name, test: path.basename(dir), results: state.results };
     state.phase = 'tested';
     check(state);
     return state;
@@ -223,7 +229,11 @@ async function start() {
         process.exitCode = 1;
     } finally {
         receipt.seconds = (Date.now() - started) / 1000;
-        save(path.join(dir, 'receipt.json'), receipt);
+        const file = path.join(dir, 'receipt.json');
+        save(file, receipt);
+        if (receipt.rc === 0 && delivery && action === 'push')
+            try { require('./baseline.js').recordPush(file, receipt); }
+            catch (error) { console.warn('Baseline unavailable:', error.message); }
         const release = path.join(dir, 'release');
         if (owned && (!fs.existsSync(path.join(release, 'journal.json')) ||
             ['complete', 'rolled-back'].some(file => fs.existsSync(path.join(release, file)))))

@@ -10,9 +10,11 @@ function budget(request, slots) {
     if (group === 'unit') {
         if (['lib', 'emulator'].includes(owner)) locks.push('desktop');
         if (['x86-core-whp', 'runos'].includes(owner)) locks.push('whp');
-        if (id.endsWith('-default') || id.endsWith('-common'))
+        if (owner !== 'x86-core-soft' && (id.endsWith('-default') || id.endsWith('-common')))
             jobs = Math.min(slots, 2);
     } else if (group === 'integration') {
+        if (request.task.endsWith('-rom'))
+            return { ...request, jobs: 1, locks };
         if (['lib', 'myraidenii', 'mynes', 'myob300', 'mypc110', 'nxvm', 'runos'].includes(owner))
             locks.push('desktop');
         if (['x86-core-whp', 'x86-nxvm', 'nxvm', 'myob300', 'mypc110', 'runos'].includes(owner))
@@ -25,13 +27,27 @@ function budget(request, slots) {
 }
 
 async function schedule(requests, slots, execute) {
-    const queue = requests.map(row => budget(row, slots));
+    // Start the critical path of the independent package graphs early.
+    const priority = r => {
+        if (r.group === 'unit') return Number(r.owner === 'x86-core-soft');
+        if (r.group !== 'integration') return 0;
+        if (r.task.endsWith('-rom')) return 2;
+        return Number(r.owner === 'mypc110' || r.owner === 'myob300');
+    };
+    const queue = requests.map(row => budget(row, slots)).sort((a, b) => priority(b) - priority(a));
+    // A receiver waits for its own and its supplying components' units.
+    // Independent Apps need not wait for unrelated package graphs.
+    const { outward } = require('./layers.js');
+    const units = new Map(queue.filter(r => r.group === 'unit').map(r =>
+        [r.task, r.owner === 'repository' ? null : outward([r.owner])]));
+    const ready = r => r.group !== 'integration' ||
+        [...units.values()].every(owners => owners && !owners.includes(r.owner));
     const running = new Map();
     const locks = new Set();
     let available = slots;
     let failure;
     while (queue.length || running.size) {
-        const index = queue.findIndex(r => r.jobs <= available && r.locks.every(k => !locks.has(k)));
+        const index = queue.findIndex(r => r.jobs <= available && ready(r) && r.locks.every(k => !locks.has(k)));
         if (!failure && index >= 0) {
             const [row] = queue.splice(index, 1);
             available -= row.jobs;
@@ -39,6 +55,7 @@ async function schedule(requests, slots, execute) {
             const done = Promise.resolve().then(() => execute(row)).catch(error => {
                 failure ??= error;
             }).then(() => {
+                units.delete(row.task);
                 available += row.jobs;
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);

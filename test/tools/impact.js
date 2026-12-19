@@ -27,6 +27,24 @@ try {
     git('add', '--', 'tools/nxvm/shared_baseline.json');
     git('commit', '-m', 'fixture');
     const base = head();
+    git('remote', 'add', 'origin', '.');
+    fs.appendFileSync('.git/info/exclude', '\n/build/\n');
+    const { selectBase, recordPush } = require('../../tools/shared/baseline.js');
+    const proof = path.resolve('build/run-verified/receipt.json');
+    fs.mkdirSync(path.dirname(proof), { recursive: true });
+    const selection = path.resolve('build/run-verified/selection.json');
+    write(selection, '[1]');
+    const results = { total: 1, selection: require('../../tools/shared/publication.js').hash(selection) };
+    const state = { phase: 'tested', head: base, pushed: base, ref: 'refs/heads/fixture',
+        layers: [], acceptance: { depth: 'full', results, test: 'run-verified' } };
+    const receipt = { entry: 'delivery', action: 'push', rc: 0, state };
+    assert.equal(impact(undefined, true).baseline, null);
+    write(proof, JSON.stringify(receipt));
+    recordPush(proof, { ...receipt, rc: 1 });
+    recordPush(proof, { ...receipt, state: { ...state, acceptance: { depth: 'small' } } });
+    assert(!selectBase().reliable);
+    recordPush(proof, receipt);
+    assert.equal(selectBase().baseline, base);
     assert.equal(impact(base, true).product, 'all');
     for (const dir of ['test/app-runos', 'cmake/runos', 'tools/runos']) {
         fs.mkdirSync(dir, { recursive: true });
@@ -36,7 +54,7 @@ try {
         fs.unlinkSync(file);
     }
     write('src/app-runos/probe.c', 'new');
-    const scoped = impact(base, true);
+    const scoped = impact(undefined, true);
     assert.deepEqual(scoped.outputs, ['assets/runos/runos.exe']);
     assert.equal(impact(base, false).product, 'all');
     protect(scoped);
@@ -46,8 +64,17 @@ try {
     git('add', '--', 'src/app-runos/probe.c');
     git('commit', '-m', 'private');
     assert.equal(impact(base, true).product, 'runos');
+    assert.equal(impact(undefined, true).product, 'runos');
+    write('src/app-runos/main.c', 'second edit');
+    const pending = impact(undefined, true);
+    assert.deepEqual(pending.changed, ['src/app-runos/main.c', 'src/app-runos/probe.c']);
+    assert.equal(pending.baseline, base);
     git('mv', 'src/lib/common.c', 'src/app-runos/common.c');
     assert.equal(impact(base, true).product, 'all');
+    assert.equal(impact(undefined, true).product, 'all');
+    fs.appendFileSync(proof, ' ');
+    assert.equal(selectBase().reliable, false);
+    assert.equal(selectBase(base).baseline, base);
 } finally {
     process.chdir(previous);
     fs.rmSync(root, { recursive: true });

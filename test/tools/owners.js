@@ -27,6 +27,7 @@ async function check() {
     const [pass, fail] = requests;
     const start = (dir, source) => session(dir, source, 'published', requests, registrations, 4, []);
     const base = path.join(root, pass.task);
+    process.env.CODEX_TOOL_CALL_ID = 'first';
     const first = start(root);
     fs.writeFileSync(base + '.txt', 'nxvm\n');
     fs.writeFileSync(base + '.log', '1/1 Test #1: nxvm ... Passed 0.1 sec\n100% tests passed out of 1\n');
@@ -37,8 +38,12 @@ async function check() {
     first.done(pass);
     first.save();
     const resume = () => start(fs.mkdtempSync(path.join(root, 'next-')), root);
+    process.env.CODEX_TOOL_CALL_ID = 'new';
     const next = resume();
     assert(!next.needs(pass) && next.needs(fail));
+    process.env.NXVM_FIXTURE_MODE = 'changed';
+    assert(resume().needs(pass));
+    delete process.env.NXVM_FIXTURE_MODE;
     inputs[0][1].command.push('changed');
     assert(resume().needs(pass));
     inputs[0][1].command.pop();

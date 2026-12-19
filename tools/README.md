@@ -23,8 +23,14 @@ takes exact registered names. Select all RunOS integration names together.
 Get the names from the qualification selection or CTest JSON receipts.
 
 Delivery compares the index, working tree and new files with the accepted
-base. Set `NXVM_ACCEPTED_BASE` to its full commit ID for cumulative work.
-Set the full accepted base for scoped delivery. Missing base, unknown
+base. The default comes from a local successful full-depth delivery with a
+verified final push, scoped to this checkout, branch and origin. The index
+in build/.tools/accepted links the push receipt, exact selection and test
+run. Inspect baseProof in the impact record. A failed, unpushed or partial
+handoff does not advance the base. A history rewrite requires a verified
+ancestor. Set NXVM_ACCEPTED_BASE to an explicit accepted full commit ID
+only to override the default, for example for cumulative T review.
+Missing base, unknown
 inputs, global tool changes or an empty selection require the whole matrix.
 Private App sources select their own deployment. The four profile PCs
 share firmware and fixture wiring. A shared desktop probe also selects
@@ -154,7 +160,7 @@ An integration-only selection requires runnable cases. --from follows
 [consumer edges](shared/layers.js) including test links, never a list
 suffix. Standalone packages and aggregate test contracts are distinct.
 For private changes do not select stack or common. For mixed changes
-use delivery with NXVM_ACCEPTED_BASE. Compare the requested owners
+use delivery and inspect the automatic baseline. Compare the requested owners
 against the affected products, selection and build log before handoff.
 
 On a warm repeat the App entry supplies the fresh timestamp. Check the

@@ -48,6 +48,9 @@ function completed(source, row, key) {
 }
 
 function session(dir, source, publication, requests, registrations, jobs, tools) {
+    // The launcher changes its invocation ID for every command. Do not
+    // expose it to workers or let it invalidate independent invocations.
+    delete process.env.CODEX_TOOL_CALL_ID;
     const system = digest([os.hostname(), os.release(), os.arch(), process.version, jobs,
         Object.entries(process.env).sort(), tools.map(file => [file, hash(file)])]);
     const ledger = { publication, system, tasks: {} };

@@ -1,6 +1,6 @@
 'use strict';
 
-// The accepted base is supplied by the task, never inferred from HEAD~1.
+// HEAD only inventories pending edits when no receipt exists. This forces full coverage.
 // Use --no-renames so moves across an ownership boundary expand the scope.
 const { git, head } = require('./handoff.js');
 const { hash } = require('./publication.js');
@@ -9,7 +9,9 @@ const split = value => value.split('\0').filter(Boolean);
 
 function impact(base, delivery, from) {
     const all = split(git('ls-files', '-z')).filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
-    const baseline = base || head();
+    const baseProof = require('./baseline.js').selectBase(base);
+    const baseline = baseProof.baseline || head();
+    console.log('Scope baseline:', baseProof.reason);
     if (!/^[a-f0-9]{40}$/.test(baseline)) throw new Error('Expected full accepted base ID');
     git('merge-base', '--is-ancestor', baseline, 'HEAD');
     const changed = [...new Set([
@@ -18,7 +20,7 @@ function impact(base, delivery, from) {
         ...split(git('ls-files', '--others', '--exclude-standard', '-z'))
     ])].sort();
     const { affected, outward } = require('./layers.js');
-    const layers = from ? outward([from]) : delivery && base ? affected(changed) : [];
+    const layers = from ? outward([from]) : delivery && baseProof.reliable ? affected(changed) : [];
     const product = layers.length === 1 ? layers[0] : 'all';
     if (delivery && layers.length) {
         const frozen = JSON.parse(fs.readFileSync('tools/nxvm/shared_baseline.json'));
@@ -29,7 +31,7 @@ function impact(base, delivery, from) {
     const outputs = all.filter(f => !layers.length || layers.includes(f.split('/')[1]));
     const excluded = all.filter(f => !outputs.includes(f));
     const preserved = Object.fromEntries(excluded.map(f => [f, fs.existsSync(f) ? hash(f) : null]));
-    return { baseline, changed, product, layers, outputs, preserved };
+    return { baseline: baseProof.baseline, baseProof, changed, product, layers, outputs, preserved };
 }
 
 function protect(state) {

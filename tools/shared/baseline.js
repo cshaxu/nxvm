@@ -1,0 +1,66 @@
+'use strict';
+
+// Commit ancestry proves reachability only. A completed staged Large test
+// and a verified push are both required before advancing the local record.
+const fs = require('node:fs');
+const path = require('node:path');
+const { git, head, branch } = require('./handoff.js');
+const { hash } = require('./publication.js');
+const { createHash } = require('node:crypto');
+const ledger = 'build/.tools/accepted';
+const recordPath = () => path.join(ledger, createHash('sha256')
+    .update(JSON.stringify([fs.realpathSync('.'), branch(), git('remote', 'get-url', 'origin')]))
+    .digest('hex') + '.json');
+const read = file => JSON.parse(fs.readFileSync(file));
+const empty = reason => ({ reason, baseline: null, reliable: false });
+
+function selectBase(explicit) {
+    if (explicit) return { baseline: explicit, reliable: true, explicit: true, reason: 'explicit task baseline' };
+    try {
+        const file = recordPath();
+        if (!fs.existsSync(file)) return empty('no verified delivery for this checkout and branch');
+        const index = read(file);
+        if (index.version !== 1) return empty('unknown receipt version');
+        for (const record of index.records) {
+            if (!/^[a-f0-9]{40}$/.test(record.head) || !fs.existsSync(record.file)) continue;
+            if (git('merge-base', record.head, head()) !== record.head) continue;
+            const proof = read(record.file);
+            if (hash(record.file) !== record.digest || proof.rc !== 0 || proof.action !== 'push' ||
+                proof.entry !== 'delivery' || proof.state.phase !== 'tested' ||
+                proof.state.acceptance?.depth !== 'full' || proof.state.head !== record.head ||
+                proof.state.pushed !== record.head || proof.state.ref !== branch()) continue;
+            const { test, results } = proof.state.acceptance;
+            const selection = path.resolve('build', test, 'selection.json');
+            if (!results?.total || !fs.existsSync(selection) || hash(selection) !== results.selection) continue;
+            return { baseline: record.head, reliable: true, reason: 'verified ' + record.file };
+        }
+        return empty('no accepted ancestor after history or receipt change');
+    } catch {
+        return empty('missing or unreadable acceptance history');
+    }
+}
+
+function recordPush(file, receipt) {
+    const state = receipt.state;
+    if (receipt.rc !== 0 || receipt.action !== 'push' || state?.phase !== 'tested' ||
+        state.pushed !== head() || !state.acceptance || state.acceptance.depth !== 'full') return;
+    // Several Ps can share this qualification. Do not move past uncommitted
+    // product changes, including deleted, staged and untracked inputs.
+    const outstanding = git('status', '--porcelain=v1', '--no-renames', '--untracked-files=all', '-z')
+        .split('\0').filter(Boolean).map(s => s.slice(3));
+    if (outstanding.some(f => !f.startsWith('docs/'))) return;
+    if (state.layers.length && (!state.baseProof.reliable || state.baseProof.explicit &&
+        selectBase().baseline !== state.baseline)) return;
+    const key = recordPath();
+    fs.mkdirSync(ledger, { recursive: true });
+    let previous;
+    try { previous = read(key); } catch { /* Replace unavailable cache with this complete proof. */ }
+    if (previous?.version !== 1 || !Array.isArray(previous.records)) previous = { records: [] };
+    const current = { head: state.pushed, file, digest: hash(file),
+        baseline: state.baseline, coverage: state.acceptance, layers: state.layers };
+    const data = { version: 1, records: [current, ...previous.records].slice(0, 32) };
+    fs.writeFileSync(key + '.tmp', JSON.stringify(data), { flush: true });
+    fs.renameSync(key + '.tmp', key);
+    console.log('Accepted baseline', current.head);
+}
+module.exports = { selectBase, recordPush };
