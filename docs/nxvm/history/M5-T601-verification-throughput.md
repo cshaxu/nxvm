@@ -2170,3 +2170,51 @@ covers the S16 delta from f6e6c3e8e. Keep the intermittent PC110 POST
    the original cases. CTest retains separate results and processes.
    Standalone contracts, both supported ABIs, real media and lifecycle
    assertions remain required.
+
+## S17 acceptance
+
+P1 d976ad5b0 followed S16 at 1380a628b. Verified the prior tree IDs
+against SoftPC 4861876239bf0b67414d08430801ae4f95270afd and the pin.
+Imported exactly the same eight src and test paths from SoftPC
+ac7526e368b64cca326df4df96b13a76a6d57551 under the existing project
+authorization and license. Included test/verify_diagnostic.cmake
+unchanged. Verified every changed blob and the eight resulting Git
+tree IDs, covering all file names, modes and manifests. No local edits
+in the eight trees. No guest code, production C source or ABI change.
+
+Adapted the outer CMake probes, preserving the extra Core/Board edges,
+host sources, fixture ownership, direct and indirect link rejection.
+Disposable cases use the upstream first-error collector. Registration
+uses three child configurations instead of eight. Type layout retains
+one CLI check instead of a child at each of at least 37 direct calls,
+before loop expansion. These launch counts follow script control flow,
+not machine-wide process telemetry. Verified helper changes invalidate
+both probe and fixed proofs. No verifier history reused.
+
+| JUnit seconds | S16 | S17 |
+| --- | ---: | ---: |
+| lib registration | 4.394 | 3.398 |
+| lib test boundaries | 20.592 | 1.520 |
+| lib types layout | 61.302 | 8.453 |
+| lib test types boundary | 11.931 | 1.196 |
+| emulator negative | 21.885 | 3.823 |
+| x86-debug negative | 10.308 | 2.377 |
+| x86-ibmpc negative | 5.576 | 0.748 |
+| Sum | 135.988 | 21.516 |
+
+Windows build run-d0ac7f69-2974-4e1a-b1e3-08276c44f3ae took 133.255 s
+including checks. Publication run-0903d700-af71-4b25-9cc7-ce1e55b6bbaf
+took 8.433 s. The 24 Ninja graphs all consume test/register.cmake.
+Discovery of x64-default took 187.698 s. Keep this cost distinct from
+verifier savings.
+
+Test run-56f38fef-4f42-4ce6-acb3-1c5fe9ee7525 took 670.465 s.
+2738 covered, 2604 executed and 134 equivalent. All 250 batches
+passed once. Cumulative supervisor time 1672.784 s over about 424 s.
+S18 fresh cumulative seconds by owner were MyPC110 336.046, NXVM
+156.381, MyDeskPro386 127.158 and MyOB300 117.009. No POST 102 this run.
+Retain the S16 failure and the four unresolved integration budgets.
+
+P2 to P6 verified against origin/master in order: 2ea796835, ac6267e09, 05634519c, 7464566af, f21a8c546.
+Preserve Windows receipts and diagnostics. Coordinator released 92 entries (387182404 bytes) of spent
+test fixtures and slots. Keep build/t601end scripts for S18/S19 only.

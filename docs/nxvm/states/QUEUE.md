@@ -221,10 +221,7 @@ The [S6 handoff](../history/M5-T601-verification-throughput.md#s6-acceptance)
 assigns recovery, scheduling and equivalence to [S7](../proposals/m5-verification-throughput.md#final-s7-scope).
 After S7 the owner requested further work. S8 through S11 completed the scheduler, fixture and recovery follow-up. T601 closed with [S11](../history/M5-T601-verification-throughput.md#s11-acceptance) using the final coordinated acceptance. S12 and [S13](../history/M5-T601-verification-throughput.md#s13-acceptance) delivered the subsequent owner requests. [MyNES S14](../history/M5-T601-verification-throughput.md#s14-acceptance) delivered. [S15](../history/M5-T601-verification-throughput.md#s15-acceptance) was pushed through f6e6c3e8e. The separate scheduling pilot and benchmark reruns remain cancelled.
 
-After [S16 incremental builds](../proposals/m5-verification-throughput.md#s16-incremental-builds),
-the owner queued [T601 S17](../proposals/m5-verification-throughput.md#s17-softpc-verifier-synchronization)
-for verbatim SoftPC ac7526e3 eight-tree synchronization and outer
-verifier adaptation. Keep S16 independent and admit S17 only after delivery.
+[S16](../history/M5-T601-verification-throughput.md#s16-acceptance) and [S17](../history/M5-T601-verification-throughput.md#s17-acceptance) delivered. SoftPC ac7526e3 is pinned.
 
 The owner queued [T601 S18](../proposals/m5-verification-throughput.md#s18-app-integration-time)
 after S17 delivery to reduce cumulative integration time below 100 seconds **per App** for
