@@ -103,7 +103,7 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 
 [T17 closed](../history/M1-T17-interrupts.md#s4-acceptance). Firmware discovery and power next.
 
-1. ACPI and power — firmware tables, AML, PM timer, SCI, S5 and reset.
+1. [T18 ACPI and power](../proposals/m1-acpi.md) — firmware tables, AML, PM timer, SCI, S5 and reset.
 2. Windows XP — complete in-guest installation, driver takeover and desktop.
 3. Windows 2000 and XP — paired performance trials and measured fixes.
 4. M1 acceptance — cross-guest stability, regressions, audit and delivery.
