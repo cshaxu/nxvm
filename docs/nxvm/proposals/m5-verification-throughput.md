@@ -4,6 +4,8 @@
 
 The owner continued after S7 through [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Private CTest outputs replace graph-wide exclusion. Independent guest partitions and private desktops can overlap. Explicit device, fixture and input conflicts remain exclusive. S11 closed the original plan. The owner approved further in-scope correction before any successor. The admission plans below are historical.
 
+The corrective extension closed with [S13](../history/M5-T601-verification-throughput.md#s13-acceptance). The scope records below document admission and the retained measurement limits.
+
 ## S13 input scope
 
 The S12 runtime verifier edit invalidated all 24 configurations and nine timestamp proofs. The owner requested a distinct corrective phase. P1 admission. Shared P2 records actual per-tree inputs, isolates the release refresh proof, limits nested work and improves verifier selection and Git scope checks. Deliver per product with verified release receipts and close using this one full Windows run. Compare to S12 without a warmup. A new proof schema has a first commissioning cost. Show invalidation separately from measured wall time.

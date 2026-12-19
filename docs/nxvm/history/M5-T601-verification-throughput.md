@@ -1816,3 +1816,160 @@ Same lexical and AST approach as S11. JS file and enclosing rows include changes
 | tools/shared/schedule.js | laneKey 1 | - | 9 |
 | test/x86-core-soft/cpu/support/cpu_v30_ram.h | file | 1 | 1 |
 | test/x86-core-soft/cpu/support/cpu_v30_ram.h | v30_ram_differs | - | 2 |
+
+## S13 acceptance
+
+Build, publication and final test seconds by receipt
+
+- run-80ea6fd8-eba9-49f9-b6ea-6fe5581eab02 197.475 s
+- run-bff17321-28ec-41ef-b46c-a5a8b849298d 10.415 s
+- run-7f223d55-3c25-4bb4-9aa9-2cdb7763ca52 684.026 s
+
+Build start to test finish 905.62 s. 250 scheduling units, 2604 executions and 134 equivalences. Selection 99989aba81d1fad8f6ab01384db9075a49599317365b877358bc766550120a97. Selected work accumulated 2279.41 s over 577.51 s of occupied intervals. Per-owner columns sum elapsed seconds by phase and merge overlapping intervals for occupied time. Other gates and publication are outside these intervals.
+
+
+Occupancy seconds at zero through four slots 0, 8.11, 0.65, 4.98, 563.76. CTest sum 2218.88 s. Compile and link are summed Ninja log task seconds for this build. Shared graph preparation, configuration, release and post-build gates lack per-owner clocks. Occupied is the union of owner test intervals only.
+
+|Owner|Executed|Equivalent|Compile|Link|Checks|Unit|Integration|Occupied|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| emulator | 80 | 12 | 0 | 0 | 0 | 31.92 | 0 | 31.92 |
+| lib | 290 | 30 | 0 | 0 | 0 | 173.17 | 38.52 | 159.54 |
+| my5160 | 8 | 0 | 6.84 | 10.35 | 0 | 0.76 | 56.87 | 57.63 |
+| my5170 | 18 | 0 | 5.65 | 9.9 | 0 | 1.22 | 56.15 | 57.38 |
+| mydeskpro386 | 63 | 0 | 7.62 | 12.23 | 0 | 3.85 | 171.42 | 102.18 |
+| mynes | 124 | 0 | 9.57 | 4.83 | 0 | 16.49 | 243.42 | 218.45 |
+| myob300 | 4 | 1 | 10.59 | 12.22 | 0.74 | 0.95 | 130.14 | 131.83 |
+| mypc110 | 41 | 0 | 11.71 | 14.44 | 0 | 2.37 | 389.94 | 215.83 |
+| myraidenii | 30 | 0 | 8.45 | 8.72 | 0 | 12.39 | 9.05 | 21.44 |
+| nxvm | 128 | 0 | 11.89 | 15.34 | 0 | 19.1 | 172.43 | 90.74 |
+| repository | 26 | 11 | 0 | 0 | 139.87 | 7.08 | 0 | 54.04 |
+| runos | 27 | 0 | 11.19 | 7.15 | 1.59 | 2.91 | 86.48 | 54.3 |
+| x86-core-base | 38 | 6 | 0 | 0 | 0 | 6.04 | 0 | 6.04 |
+| x86-core-soft | 744 | 33 | 0 | 0 | 0 | 308.82 | 0 | 135.98 |
+| x86-core-whp | 21 | 0 | 0 | 0 | 0 | 1.9 | 20.79 | 22.69 |
+| x86-debug | 36 | 12 | 0 | 0 | 0 | 19.43 | 0 | 19.43 |
+| x86-ibmpc | 28 | 12 | 0 | 0 | 0 | 10.68 | 0 | 10.68 |
+| x86-nxvm | 898 | 17 | 0 | 0 | 0 | 142.48 | 0.43 | 77.93 |
+
+### Cumulative case seconds
+
+JUnit durations summed over separately executed graphs and ABIs for each name. No historical replay.
+
+| Case | S10 | S11 | S12 | S13 |
+| --- | ---: | ---: | ---: | ---: |
+| mypc110.integration/desktop | 145.8 | 154.73 | 146.98 | 166.92 |
+| myob300.integration/desktop | 114.79 | 127.68 | 121.89 | 129.87 |
+| mydeskpro386.integration/setup | 73.96 | 74.96 | 74.53 | 82.52 |
+| mypc110.integration/real-firmware-resume-boot-handoff | 74.84 | 76.36 | 75.37 | 77.73 |
+| integration.vm-profile-floppy-boot-matrix.compaq-deskpro-386-model-40-1200k.ini | 67.5 | 67.2 | 66.63 | 77.61 |
+| lib.types-layout-selftest | 62.98 | 75.53 | 109.53 | 77.4 |
+| mypc110.integration/real-firmware-cold-boot-handoff | 64.11 | 63.53 | 63.91 | 73.2 |
+| mynes.integration/NROM | 40.1 | 40.81 | 40.98 | 41.75 |
+| mynes.integration/MMC3_TMNT3 | 37.11 | 37.23 | 37.13 | 37.18 |
+| my5160.integration/setup | 36.83 | 37.04 | 36.8 | 36.85 |
+| mynes.integration/MMC1 | 36.09 | 36.49 | 36.44 | 36.35 |
+| mynes.integration/MMC3_SMB3 | 35.81 | 35.98 | 35.86 | 35.91 |
+| mynes.integration/UXROM | 35.67 | 35.9 | 35.79 | 35.81 |
+| mynes.integration/MMC3 | 35.62 | 35.85 | 35.76 | 35.79 |
+| x86-core-soft.cpu/cpu_v30_stack | 46.55 | 47 | 25.08 | 23.73 |
+| x86-core-soft.cpu/cpu_v30_block_transfer | 31.54 | 31.52 | 16.73 | 16.12 |
+| x86-nxvm.verifier-negative | 18.3 | 20.32 | 6.52 | 7.02 |
+| mynes.core.alu-exhaustive-smoke | 54.13 | 55.7 | 4.18 | 3.23 |
+| repository.impact | 20.61 | 22 | 42.33 | 16.8 |
+| emulator.verifier-negative | 30.29 | 32.24 | 53.91 | 23.48 |
+| runos.guest-sp2 | 24.94 | 27.67 | 25.69 | 32.34 |
+
+### S13 review and final task disposition
+
+S11 originally closed the study. The owner requested a follow-up, then specifically identified configuration, stamp, negative suite and concurrency costs during S12. No extra benchmark, preheat or comparison build. One coordinated Windows Large for each corrective delivery. No Linux targets. Seven RunOS planning paths are unrelated.
+
+1. Boundary correctness. Cost used the native Ninja RERUN_CMAKE edge rather than an exclusion list. The sidecar binds actual files, generated graph, arguments, toolchain and configuration environment. A missing sidecar commissions the graph. Generated glob verification catches additions before release selection. Explicit CMake dependencies cover configure-time opcode source inspection. The small x64 graph in repository.build-environment confirms a cache hit on a runtime script change and invalidation on arguments, includes, deleted dependency and added glob member. No invented cache hit for the full build.
+2. Ownership. Listing separated stamp evidence from graph identity using selected targets, entry contents, touch, compile and link recipes, Release wiring, tools and publisher. The proof unit is a selected graph. A change to one product mechanism in a combined graph can still commission the other selected entries there. Every delivery still links each selected variant. The 24 manifests exclude the S12 negative script, ALU test, V30 stack test and owners.js. MyNES product and OB300 CMakeLists appear in two each, lib in 24. Scope controls which graphs are visited. A runtime script edit no longer forces CMake, but it can still select affected releases.
+3. Redundancy. Verifier moved path combinations to the production receiver selector. Three Git impact calls instead of twelve retain real ancestry, pending files and staged cross-owner moves. One query checks pinned tree objects. Main integrated mutation isolation, verifier history, regression coverage and the release audit. Frozen source checks do not inherit historical passes from negative probes. A fresh run executes all six negative suites once each. All six share the pinned input and harness key. Matching scope requires the verified ancestor, command, environment, identities and intact output. A changed verifier harness conservatively invalidates this key.
+4. Complexity. See incremental appendix. Graph selection falls from 39 to 37 decisions, accepted proof selection rises from 26 to 28, resources from 25 to 27. CMake generated metadata and supervised CTest remain authoritative. The stamp parser depends on the pinned Release Ninja format. Missing expected wiring fails commissioning. No alternative runner.
+5. Readability and analysis. The preparation, stamp and verification contracts are recorded in tools/README.md. Link phases include all observed EXE links. Runtime script-only changes and the pinned graph tests are separate from cache commissioning. A single-object build fixture now requests one slot, the isolation regression reserves two slots when available. Two high-process-count mutations do not overlap. Their CMake command loops run sequential child processes, not nested compiler pools. No claim of measured host disk contention.
+6. Performance. Build preparation and postchecks 12.794 s outside 184.681 s build process. 24 new manifests, 89.2 s configuration and 57.3 s generation summed across lanes. 34 entry compiles and 42 EXE links including commissioning. No subsequent warm or serial control. Test time outside occupied intervals 106.516 s includes 60.820 s strict gates and input scans, discovery and evidence work. CTest versus supervised overhead 60.53 accumulated seconds. Average 3.947 lanes, 98.67% occupancy, four busy 97.62% of occupied time. Reservations and tail leave 30.63 slot seconds unused, not a measurement of host CPU. Slot rounding and timestamp granularity apply.
+7. Scope. All 2738 names reconciled once against the selection, 2394 unit, 24 governance and 186 integration executions plus 134 equivalences. No historical test reuse or failed attempts in S12 or S13. 16 inventory hits in S13 are discovery metadata only. New proof formats required an initial and final Release for all nine product graphs. All 19 formal and one preview passed including dual-width unit, independent packages, inherited PGO, manifest, strict gates and real x64 guest coverage.
+
+### Historical limits
+
+| S | Build through test s | Work s | Executed plus mapped | Notes |
+| --- | ---: | ---: | --- | --- |
+| S8 | 1312.956 | 2159.64 | 2678 + 60 | Older batch schedule |
+| S9 | 1353.369 | 2197.72 | 2678 + 60 | Includes recovery. 70 accepted batches inherited, 184.981 s continuation |
+| S10 | 707.940 | 2225.45 | 2604 + 134 | Final chain |
+| S11 | 740.410 | 2377.25 | 2604 + 134 | Final chain. Including earlier failure 1292.063 s |
+| S12 | 891.340 | 2410.78 | 2604 + 134 | Runtime script invalidated every graph |
+| S13 | 905.620 | 2279.41 | 2604 + 134 | New graph and proof formats commissioned |
+
+Work sums successful supervised batches, including waits, not CPU or measured serial time. S8 and S9 used different grouping and internal concurrency. S13 saved 131.37 s vs S12 but remained 53.96 s above S10. Integration alone cost 1375.63 s. At the observed durations four lanes need at least 569.85 s for all selected work before other phases. No claim of reaching 1200 or 720 to 840 s work, 10 minutes serial or 3 to 4 minutes parallel. A cold commissioning run cannot establish daily warm times. No isolated App, common-only, documentation-only or incremental full measurement in this correction. Focused impact took 8.71 s, not an App qualification. Historical verifier eligibility covers at most 163.32 s here before overlap. Further reductions require faster real guest execution, especially PC110 firmware and desktop, actual ROM pacing and upstream mutation process costs. No change to guest checkpoints, no upstream edits. Do not infer standalone times from the shared table.
+
+Technical pushes cb5d60f77, 94b51e09b, c68aebbc3, 575f5e9ba and fe5a3182b verified on origin/master. Automatic accepted base fe5a3182b. Readback against the verified acceptance and captured system identity matched six of six original proofs, five after changing one registration identity and zero for an obsolete key. This targeted check is not an incremental wall measurement. Removed 92 transient entries (387128574 bytes) with no further matches and the 17-file isolated CMake fixture. Coordinator scratch retained only until this history push. Keep Ninja, ccache, proof, failure and receipt records.
+
+### S13 changed functions
+
+Same lexical and AST approach as S12. JS file and enclosing rows include changes in their callbacks but count their own decisions only.
+
+| Path | Function | Before | After |
+| --- | --- | ---: | ---: |
+| cmake/BuildProducts.cmake | build_graph | 39 | 37 |
+| cmake/GraphCache.cmake | graph_key | 3 | 6 |
+| cmake/GraphCache.cmake | configure_graph | 3 | 4 |
+| cmake/GraphCache.cmake | file | 4 | 4 |
+| cmake/GraphCache.cmake | record_graph_inputs | - | 5 |
+| cmake/nxvm/NxvmProduct.cmake | project_verify_undefined_opcode_dispositions | 15 | 15 |
+| cmake/nxvm/NxvmProduct.cmake | project_verify_undefined_opcode_unit_test_inventory | 6 | 6 |
+| test/tools/build_environment.cmake | file | 20 | 21 |
+| test/tools/impact.js | file 1 | 3 | 4 |
+| test/tools/owners.js | file 1 | 1 | 1 |
+| test/tools/owners.js | check 1 | 2 | 3 |
+| test/tools/owners.js | check 1 callback 6 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 6 callback 1 | 1 | - |
+| test/tools/owners.js | check 1 callback 7 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 8 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 9 | 1 | 1 |
+| test/tools/owners.js | check 1 callback 9 callback 1 | 1 | - |
+| test/tools/owners.js | check 1 callback 10 | - | 1 |
+| test/tools/owners.js | check 1 callback 10 callback 1 | - | 1 |
+| test/tools/owners.js | check 1 callback 11 | - | 1 |
+| test/tools/owners.js | check 1 callback 11 callback 1 | - | 1 |
+| test/tools/owners.js | check 1 callback 12 | - | 2 |
+| test/tools/owners.js | check 1 callback 12 callback 1 | - | 1 |
+| tools/shared/baseline.js | file 1 | 1 | 1 |
+| tools/shared/baseline.js | recordPath 1 | 1 | 1 |
+| tools/shared/baseline.js | selectBase 1 | 26 | 28 |
+| tools/shared/baseline.js | recordPush 1 | 17 | 17 |
+| tools/shared/candidates.js | file 1 | 1 | 2 |
+| tools/shared/candidates.js | refresh 1 | 17 | 17 |
+| tools/shared/candidates.js | stampMechanism 1 | - | 1 |
+| tools/shared/candidates.js | stampMechanism 1 callback 1 | - | 4 |
+| tools/shared/candidates.js | stampMechanism 1 callback 1 callback 1 | - | 1 |
+| tools/shared/candidates.js | stampMechanism 1 callback 1 callback 2 | - | 2 |
+| tools/shared/candidates.js | stampMechanism 1 callback 1 callback 3 | - | 5 |
+| tools/shared/handoff.js | file 1 | 1 | 1 |
+| tools/shared/handoff.js | inputs 1 | 13 | 13 |
+| tools/shared/impact.js | file 1 | 1 | 1 |
+| tools/shared/impact.js | impact 1 | 12 | 9 |
+| tools/shared/impact.js | impact 1 callback 1 | 1 | 1 |
+| tools/shared/impact.js | impact 1 callback 2 | 2 | 1 |
+| tools/shared/impact.js | impact 1 callback 3 | 1 | 1 |
+| tools/shared/impact.js | impact 1 callback 4 | 2 | 1 |
+| tools/shared/impact.js | receivers 1 | - | 5 |
+| tools/shared/impact.js | receivers 1 callback 1 | - | 2 |
+| tools/shared/impact.js | impact 1 callback 5 | - | 1 |
+| tools/shared/impact.js | impact 1 callback 6 | - | 1 |
+| tools/shared/impact.js | impact 1 callback 7 | - | 1 |
+| tools/shared/impact.js | impact 1 callback 8 | - | 2 |
+| tools/shared/owners.js | file 1 | 1 | 1 |
+| tools/shared/qualification.js | file 1 | 3 | 3 |
+| tools/shared/qualification.js | verifierProofs 1 | 11 | 11 |
+| tools/shared/qualification.js | verifierProofs 1 callback 1 | 3 | 2 |
+| tools/shared/schedule.js | file 1 | 1 | 1 |
+| tools/shared/schedule.js | resources 1 | 25 | 27 |
+| tools/shared/schedule.js | laneKey 1 | 9 | 8 |
+| tools/shared/schedule.js | priority 1 | 11 | 12 |
+| tools/shared/schedule.js | schedule 1 | 9 | 9 |
+| tools/shared/schedule.js | schedule 1 callback 5 | 2 | 3 |
+| tools/shared/schedule.js | schedule 1 callback 8 | 2 | 2 |
+| tools/shared/schedule.js | weight 1 | - | 2 |
+| test/tools/graph_cache.cmake | file | 1 | 2 |

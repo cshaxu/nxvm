@@ -219,7 +219,7 @@ closed after RunOS T12 S4. Retain the full study target. The [cleanup phase](../
 
 The [S6 handoff](../history/M5-T601-verification-throughput.md#s6-acceptance)
 assigns recovery, scheduling and equivalence to [S7](../proposals/m5-verification-throughput.md#final-s7-scope).
-After S7 the owner requested further work. S8 through S11 completed the scheduler, fixture and recovery follow-up. T601 closed with [S11](../history/M5-T601-verification-throughput.md#s11-acceptance) using the final coordinated acceptance. S12 corrective delivery accepted. T601 remains open. S13 active. Bind configuration, timestamp and mutation proofs to the inputs they consume. The owner approved S13 to address graph invalidation, timestamp identity and verifier costs. The separate scheduling pilot and benchmark reruns remain cancelled.
+After S7 the owner requested further work. S8 through S11 completed the scheduler, fixture and recovery follow-up. T601 closed with [S11](../history/M5-T601-verification-throughput.md#s11-acceptance) using the final coordinated acceptance. S12 and [S13](../history/M5-T601-verification-throughput.md#s13-acceptance) delivered the subsequent owner requests. T601 closed. The separate scheduling pilot and benchmark reruns remain cancelled.
 
 The five serial cached gates took 1850.01 s in S8 and 1547.57 s in S10
 of the earlier study. Both passed all five. Inputs and cache state differ.
