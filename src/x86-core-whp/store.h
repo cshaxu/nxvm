@@ -11,22 +11,24 @@ typedef struct whp_translation {
     const lib_u8 *table;
     lib_u32 directory_value;
     lib_u32 table_value;
-    lib_u32 physical;
+    lib_u32 physical, linear;
+    lib_bool write;
 } whp_translation;
 
 typedef struct whp_store {
     lib_u32 remaining;
     lib_u32 instruction;
     lib_u32 destination;
-    enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD } kind;
-    lib_bool pending_write;
+    enum { STORE_COPY, STORE_FILL, STORE_LATCH, STORE_SEQUENCE, STORE_MASK, STORE_SPILL, STORE_RELOAD, STORE_SCALAR } kind;
+    lib_bool pending_write, port;
+    const x86_core_port_bus *bus;
     lib_u8 width, length;
     lib_u8 dest, value, index, counter, input;
     lib_u8 stride, mask;
     lib_u8 *spill;
     lib_u8 loop[18];
     whp_translation code, source, target;
-    WHV_REGISTER_VALUE registers[18];
+    WHV_REGISTER_VALUE registers[19];
 } whp_store;
 
 void whp_store_observe(whp_store *store, const WHV_RUN_VP_EXIT_CONTEXT *event);

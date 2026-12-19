@@ -552,6 +552,7 @@ static lib_status whp_setup(x86_core_executor *executor, const x86_core_plan *pl
     executor->ip = plan->ip;
     executor->owner = plan->owner;
     executor->ports = plan->ports;
+    if (!plan->observe_input_repeats && plan->ports.transfer) executor->store.bus = &executor->ports;
     return x86_core_executor_reset(executor);
 }
 

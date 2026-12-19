@@ -16,7 +16,7 @@ foreach(path IN LISTS sources)
             message(FATAL_ERROR "Chip/CPU/FPU cannot depend on Machine: ${path}")
         endif()
         if((path STREQUAL "cpu/cpu_timing_model.c" AND header STREQUAL "x86-core-base/cpu/control_interface.h") OR
-           (path STREQUAL "cpu/cpu_instructions.c" AND header MATCHES "^x86-core-base/cpu/(address|alu|control|data|shift|string|wide)_interface[.]h$") OR
+           (path STREQUAL "cpu/cpu_instructions.c" AND header MATCHES "^x86-core-base/cpu/(address|alu|control|data|decode|shift|string|wide)_interface[.]h$") OR
            (path STREQUAL "machine/machine.h" AND header STREQUAL "x86-core-base/machine/runtime_interface.h") OR
            (path STREQUAL "cpu/cpu_interface.h" AND header STREQUAL "x86-core-base/port_interface.h") OR
            (path MATCHES "^(cpu/cpu|fpu/fpu)_interface[.]h$" AND header STREQUAL "x86-core-base/processor_interface.h") OR

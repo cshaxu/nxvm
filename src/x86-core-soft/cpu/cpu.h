@@ -328,18 +328,6 @@ static inline lib_bool x86_core_cpu_cr4_value_valid(
 #define _ClrEFLAGS_RF    (X86_CPU_BIT_CLEAR(cpu_state.data.eflags, VCPU_EFLAGS_RF))
 #define _ClrEFLAGS_VM    (X86_CPU_BIT_CLEAR(cpu_state.data.eflags, VCPU_EFLAGS_VM))
 
-#define VCPU_ModRM_MOD 0xc0
-#define VCPU_ModRM_REG 0x38
-#define VCPU_ModRM_RM  0x07
-#define VCPU_SIB_SS    0xc0
-#define VCPU_SIB_Index 0x38
-#define VCPU_SIB_Base  0x07
-#define _GetModRM_MOD(cmodrm) (((cmodrm) & VCPU_ModRM_MOD) >> 6)
-#define _GetModRM_REG(cmodrm) (((cmodrm) & VCPU_ModRM_REG) >> 3)
-#define _GetModRM_RM(cmodrm)  (((cmodrm) & VCPU_ModRM_RM)  >> 0)
-#define _GetSIB_SS(csib)      (((csib) & VCPU_SIB_SS)      >> 6)
-#define _GetSIB_Index(csib)   (((csib) & VCPU_SIB_Index)   >> 3)
-#define _GetSIB_Base(csib)    (((csib) & VCPU_SIB_Base)    >> 0)
 
 #define _GetCR0_PE (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_PE))
 #define _GetCR0_PG (X86_CPU_BIT_IS_SET(cpu_state.data.cr0, VCPU_CR0_PG))

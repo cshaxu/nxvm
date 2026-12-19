@@ -1,5 +1,6 @@
 #include "lib/types/types_interface.h"
 #include "x86-core-base/cpu/address_interface.h"
+#include "x86-core-base/cpu/decode_interface.h"
 #include "x86-core-base/cpu/control_interface.h"
 #include "x86-core-base/cpu/string_interface.h"
 #include "x86-core-base/cpu/alu_interface.h"
@@ -2751,9 +2752,7 @@ static void _kdf_modrm_register(x86_core_cpu_execution_context *context,
 
 static void _kdf_modrm_with_mod_quirk(x86_core_cpu_execution_context *context, lib_u8 regbyte, lib_u8 rmbyte, lib_u8 ignore_mod)
 {
-    lib_i8 disp8;
-    lib_u32 disp32;
-    lib_u32 sibindex = 0u;
+    lib_u32 displacement = 0u;
     lib_u8 modrm = 0u;
     lib_u8 sib = 0u;
     CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(modrm), 1));
@@ -2767,354 +2766,38 @@ static void _kdf_modrm_with_mod_quirk(x86_core_cpu_execution_context *context, l
     /* The normal architecture requires MOD=11 for MOV CR. Selected original
      * 80386 silicon instead takes only the r/m register bits: no effective
      * address, SIB, displacement, or memory operation is decoded. */
-    if (!ignore_mod && _GetModRM_MOD(modrm) != 3u)
-    {
-        switch (_GetAddressSize)
-    {
-    case 2: {
-        const lib_u8 mod = _GetModRM_MOD(modrm);
-        const lib_u8 rm = _GetModRM_RM(modrm);
-        lib_u16 displacement = 0u;
-        lib_u16 base = 0u;
-        t_cpu_data_sreg *segment = instruction_state.data.roverds;
-
-        if (mod == 1u) {
-            CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(disp8), 1u));
-            displacement = X86_CPU_MASK_U16(disp8);
-        } else if (mod == 2u || rm == 6u) {
-            CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(displacement), 2u));
+    if (!ignore_mod && x86_decode_mod(modrm) != 3u) {
+        const lib_u8 width = _GetAddressSize;
+        if (x86_decode_sib(modrm, width)) {
+            CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(sib), 1u));
         }
-        if (rm < 4u) {
-            const lib_bool stack_base = (rm & 2u) != 0u;
-            const lib_u16 index = (rm & 1u) ? cpu_state.data.di : cpu_state.data.si;
-
-            base = x86_address_add(stack_base ? cpu_state.data.bp : cpu_state.data.bx, index, 16u);
-            if (stack_base) segment = instruction_state.data.roverss;
-        } else if (rm == 4u) {
-            base = cpu_state.data.si;
-        } else if (rm == 5u) {
-            base = cpu_state.data.di;
-        } else if (rm == 7u) {
-            base = cpu_state.data.bx;
-        } else if (mod != 0u) {
-            base = cpu_state.data.bp;
-            segment = instruction_state.data.roverss;
+        const x86_decode_ea ea = x86_decode_address(modrm, sib, width);
+        if (ea.displacement) {
+            CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(displacement), ea.displacement));
         }
-        instruction_state.data.mrm.offset = x86_address_add(base, displacement, 16u);
-        instruction_state.data.mrm.rsreg = segment;
-        break;
+        const lib_u32 base = ea.base == X86_DECODE_NONE ? 0u :
+            *(const lib_u32 *)_kdf_gpr(&cpu_state.data, ea.base, 4u);
+        const lib_u32 index = ea.index == X86_DECODE_NONE ? 0u :
+            *(const lib_u32 *)_kdf_gpr(&cpu_state.data, ea.index, 4u);
+        instruction_state.data.mrm.offset = x86_decode_offset(ea, base, index, displacement, width);
+        instruction_state.data.mrm.rsreg = ea.base == 4u || ea.base == 5u ?
+            instruction_state.data.roverss : instruction_state.data.roverds;
+        if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX) {
+            instruction_state.data.timing_ea_indexed = ea.index != X86_DECODE_NONE;
+            instruction_state.data.timing_ea_displacement = ea.displacement != 0u;
+            instruction_state.data.timing_ea_base_mask = ea.base == X86_DECODE_NONE ?
+                0u : (lib_u8)(1u << ea.base);
+        }
     }
-    case 4:
-        if (_GetModRM_MOD(modrm) != 3 && _GetModRM_RM(modrm) == 4)
-        {
-            CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(sib), 1));
-            switch (_GetSIB_Index(sib))
-            {
-            case 0:
-                sibindex = cpu_state.data.eax;
-                break;
-            case 1:
-                sibindex = cpu_state.data.ecx;
-                break;
-            case 2:
-                sibindex = cpu_state.data.edx;
-                break;
-            case 3:
-                sibindex = cpu_state.data.ebx;
-                break;
-            case 4:
-                sibindex = 0x00000000;
-                break;
-            case 5:
-                sibindex = cpu_state.data.ebp;
-                break;
-            case 6:
-                sibindex = cpu_state.data.esi;
-                break;
-            case 7:
-                sibindex = cpu_state.data.edi;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-        }
-        switch (_GetModRM_MOD(modrm))
-        {
-        case 0:
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                instruction_state.data.mrm.offset = cpu_state.data.eax;
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 1:
-                instruction_state.data.mrm.offset = cpu_state.data.ecx;
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 2:
-                instruction_state.data.mrm.offset = cpu_state.data.edx;
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 3:
-                instruction_state.data.mrm.offset = cpu_state.data.ebx;
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 4:
-                switch (_GetSIB_Base(sib))
-                {
-                case 0:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.eax, sibindex, _GetSIB_SS(sib), 0u);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 1:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ecx, sibindex, _GetSIB_SS(sib), 0u);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 2:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.edx, sibindex, _GetSIB_SS(sib), 0u);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 3:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ebx, sibindex, _GetSIB_SS(sib), 0u);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 4:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.esp, sibindex, _GetSIB_SS(sib), 0u);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverss;
-                    break;
-                case 5:
-                    CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(disp32), 4));
-                    instruction_state.data.mrm.offset = x86_address_indexed(0u, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 6:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.esi, sibindex, _GetSIB_SS(sib), 0u);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 7:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.edi, sibindex, _GetSIB_SS(sib), 0u);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                default:
-                    CPU_TRACE_IMPOSSIBLE_RETURN;
-                    break;
-                }
-                break;
-            case 5:
-                CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(disp32), 4));
-                instruction_state.data.mrm.offset = disp32;
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 6:
-                instruction_state.data.mrm.offset = cpu_state.data.esi;
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 7:
-                instruction_state.data.mrm.offset = cpu_state.data.edi;
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 1:
-            CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(disp8), 1));
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.eax, disp8, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 1:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.ecx, disp8, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 2:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.edx, disp8, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 3:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.ebx, disp8, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 4:
-                switch (_GetSIB_Base(sib))
-                {
-                case 0:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.eax, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 1:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ecx, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 2:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.edx, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 3:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ebx, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 4:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.esp, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverss;
-                    break;
-                case 5:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ebp, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverss;
-                    break;
-                case 6:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.esi, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 7:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.edi, sibindex, _GetSIB_SS(sib), disp8);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                default:
-                    CPU_TRACE_IMPOSSIBLE_RETURN;
-                    break;
-                }
-                break;
-            case 5:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.ebp, disp8, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverss;
-                break;
-            case 6:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.esi, disp8, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 7:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.edi, disp8, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        case 2:
-            CPU_TRACE_CHECK_RETURN(_kdf_code(context, X86_CPU_REFERENCE_OF(disp32), 4));
-            switch (_GetModRM_RM(modrm))
-            {
-            case 0:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.eax, disp32, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 1:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.ecx, disp32, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 2:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.edx, disp32, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 3:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.ebx, disp32, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 4:
-                switch (_GetSIB_Base(sib))
-                {
-                case 0:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.eax, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 1:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ecx, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 2:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.edx, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 3:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ebx, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 4:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.esp, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverss;
-                    break;
-                case 5:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.ebp, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverss;
-                    break;
-                case 6:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.esi, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                case 7:
-                    instruction_state.data.mrm.offset = x86_address_indexed(cpu_state.data.edi, sibindex, _GetSIB_SS(sib), disp32);
-                    instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                    break;
-                default:
-                    CPU_TRACE_IMPOSSIBLE_RETURN;
-                    break;
-                }
-                break;
-            case 5:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.ebp, disp32, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverss;
-                break;
-            case 6:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.esi, disp32, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            case 7:
-                instruction_state.data.mrm.offset = x86_address_add(cpu_state.data.edi, disp32, 32u);
-                instruction_state.data.mrm.rsreg = instruction_state.data.roverds;
-                break;
-            default:
-                CPU_TRACE_IMPOSSIBLE_RETURN;
-                break;
-            }
-            break;
-        default:
-            CPU_TRACE_IMPOSSIBLE_RETURN;
-            break;
-        }
-        break;
-    default:
-        CPU_TRACE_IMPOSSIBLE_RETURN;
-        break;
-    }
-    }
-    if (context->cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
-        _GetModRM_MOD(modrm) != 3u && !ignore_mod) {
-        const lib_u8 mod = _GetModRM_MOD(modrm);
-        const lib_u8 rm = _GetModRM_RM(modrm);
-        lib_u8 base;
-        lib_bool has_base = LIB_TRUE;
-
-        if (_GetAddressSize == 4u) {
-            base = rm == 4u ? _GetSIB_Base(sib) : rm;
-            has_base = mod != 0u || base != 5u;
-            instruction_state.data.timing_ea_indexed =
-                rm == 4u && _GetSIB_Index(sib) != 4u;
-            instruction_state.data.timing_ea_displacement = mod != 0u || !has_base;
-        } else {
-            base = rm < 2u || rm == 7u ? 3u :
-                rm < 4u || rm == 6u ? 5u : rm == 4u ? 6u : 7u;
-            has_base = mod != 0u || rm != 6u;
-            instruction_state.data.timing_ea_indexed = rm < 4u;
-            instruction_state.data.timing_ea_displacement = mod != 0u || rm == 6u;
-        }
-        instruction_state.data.timing_ea_base_mask = has_base ?
-            (lib_u8)(1u << base) : 0u;
-    }
-    if (ignore_mod || _GetModRM_MOD(modrm) == 3u) {
+    if (ignore_mod || x86_decode_mod(modrm) == 3u) {
         instruction_state.data.flagMem = LIB_FALSE;
-        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, _GetModRM_RM(modrm), rmbyte,
+        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, x86_decode_rm(modrm), rmbyte,
             &instruction_state.data.rrm, &instruction_state.data.crm));
     }
     if (regbyte == 0u) {
-        instruction_state.data.cr = _GetModRM_REG(modrm);
+        instruction_state.data.cr = x86_decode_reg(modrm);
     } else {
-        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, _GetModRM_REG(modrm), regbyte,
+        CPU_TRACE_CHECK_RETURN(_kdf_modrm_register(context, x86_decode_reg(modrm), regbyte,
             &instruction_state.data.rr, &instruction_state.data.cr));
     }
 }
@@ -3215,7 +2898,7 @@ static void _d_modrm_table_memory(x86_core_cpu_execution_context *context,
     lib_u8 modrm)
 {
     /* Reject a register form before the six-byte memory operand is decoded. */
-    if (_GetModRM_MOD(modrm) == 3)
+    if (x86_decode_mod(modrm) == 3)
         CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
     CPU_TRACE_CHECK_RETURN(_d_modrm_ea(context, 0, 6));
 }
@@ -6980,35 +6663,16 @@ static lib_u8 x86_core_cpu_instruction_lexeme_scan_with_options(
         nec_format != X86_CPU_NEC_FORMAT_IMPLICIT &&
         nec_format != X86_CPU_NEC_FORMAT_VECTOR :
         _kdf_has_modrm(opcode, extended, profile)) {
-        lib_u8 mod;
-        lib_u8 rm;
-
-        if (index >= available_bytes || index >= 15u) return LIB_FALSE;
-        modrm = bytes[index++];
-        ++components;
-        mod = modrm >> 6u;
-        rm = modrm & 7u;
-        if (mod != 3u && !(extended && cpu_80386_cr_mov_ignores_mod &&
-            (opcode == 0x20u || opcode == 0x22u))) {
-            if (address_bytes == 4u) {
-                if (rm == 4u) {
-                    lib_u8 sib;
-
-                    if (index >= available_bytes || index >= 15u) return LIB_FALSE;
-                    sib = bytes[index++];
-                    ++components;
-                    if (mod == 0u && (sib & 7u) == 5u) displacement = 4u;
-                } else if (mod == 0u && rm == 5u) {
-                    displacement = 4u;
-                }
-                if (mod == 1u) displacement = 1u;
-                if (mod == 2u) displacement = 4u;
-            } else {
-                if (mod == 0u && rm == 6u) displacement = 2u;
-                if (mod == 1u) displacement = 1u;
-                if (mod == 2u) displacement = 2u;
-            }
-        }
+        x86_decode_operand operand;
+        const lib_bool register_only = extended && cpu_80386_cr_mov_ignores_mod &&
+            (opcode == 0x20u || opcode == 0x22u);
+        const lib_u32 limit = available_bytes < 15u ? available_bytes : 15u;
+        if (index >= limit || !x86_decode_operand_header(bytes + index, limit - index,
+                address_bytes, register_only, &operand)) return LIB_FALSE;
+        modrm = operand.modrm;
+        index += operand.length;
+        components += operand.length;
+        displacement = operand.ea.displacement;
     }
     if (!nec && !_kdf_modrm_form_valid(opcode, extended, modrm,
         cpu_80386_cr_mov_ignores_mod, profile))
@@ -9539,7 +9203,7 @@ static void BOUND_R16_M16_16(x86_core_cpu_execution_context *context)
         _adv;
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip,
             X86_CPU_REFERENCE_OF(modrm), 1));
-        if (_GetModRM_MOD(modrm) == 3)
+        if (x86_decode_mod(modrm) == 3)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         CPU_TRACE_CHECK_RETURN(_d_modrm(context, _GetOperandSize, _GetOperandSize * 2));
         switch (_GetOperandSize)
@@ -10210,7 +9874,7 @@ static void INS_8F(x86_core_cpu_execution_context *context)
             X86_CPU_REFERENCE_OF(modrm), 1));
         if (instruction_state.data.flagLock)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        switch (_GetModRM_REG(modrm))
+        switch (x86_decode_reg(modrm))
         {
         case 0: /* POP_RM32 */
             CPU_TRACE_CHECK_RETURN(_kec_pop(context,
@@ -10240,7 +9904,7 @@ static void INS_8F(x86_core_cpu_execution_context *context)
             X86_CPU_REFERENCE_OF(modrm), 1));
         if (instruction_state.data.flagLock)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
-        switch (_GetModRM_REG(modrm))
+        switch (x86_decode_reg(modrm))
         {
         case 0: /* POP_RM16 */
             CPU_TRACE_CHECK_RETURN(_kec_pop(context,
@@ -12208,7 +11872,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0xfe:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip,
                 X86_CPU_REFERENCE_OF(modrm), 1));
-            if (_GetModRM_REG(modrm) <= 1u)
+            if (x86_decode_reg(modrm) <= 1u)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
                 CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -12217,7 +11881,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0x81:
         case 0x83:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip, X86_CPU_REFERENCE_OF(modrm), 1));
-            if (_GetModRM_REG(modrm) != 7)
+            if (x86_decode_reg(modrm) != 7)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
             {
@@ -12240,7 +11904,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
             case 0xba:
                 CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip + 1u,
                     X86_CPU_REFERENCE_OF(modrm), 1));
-                if (_GetModRM_REG(modrm) >= 5u)
+                if (x86_decode_reg(modrm) >= 5u)
                     instruction_state.data.flagLock = LIB_TRUE;
                 else
                     CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -12254,7 +11918,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0xf7:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip,
                 X86_CPU_REFERENCE_OF(modrm), 1));
-            if (_GetModRM_REG(modrm) == 2u || _GetModRM_REG(modrm) == 3u)
+            if (x86_decode_reg(modrm) == 2u || x86_decode_reg(modrm) == 3u)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
                 CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -12262,7 +11926,7 @@ static void PREFIX_LOCK(x86_core_cpu_execution_context *context)
         case 0xff:
             CPU_TRACE_CHECK_RETURN(_s_read_cs(context, ceip,
                 X86_CPU_REFERENCE_OF(modrm), 1));
-            if (_GetModRM_REG(modrm) <= 1u)
+            if (x86_decode_reg(modrm) <= 1u)
                 instruction_state.data.flagLock = LIB_TRUE;
             else
                 CPU_TRACE_CHECK_RETURN(_SetExcept_UD(0));
@@ -12596,7 +12260,7 @@ static void INS_FF(x86_core_cpu_execution_context *context)
     {
         _adv;
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-        switch (_GetModRM_REG(modrm))
+        switch (x86_decode_reg(modrm))
         {
         case 0: /* INC_RM32 */
             CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, _GetOperandSize));
@@ -12675,7 +12339,7 @@ static void INS_FF(x86_core_cpu_execution_context *context)
     {
         _adv;
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-        switch (_GetModRM_REG(modrm))
+        switch (x86_decode_reg(modrm))
         {
         case 0: /* INC_RM16 */
             CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 2));
@@ -13009,7 +12673,7 @@ static void INS_0F_00(x86_core_cpu_execution_context *context)
     if (_IsProtected)
     {
         CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-        switch (_GetModRM_REG(modrm))
+        switch (x86_decode_reg(modrm))
         {
         case 0: /* SLDT_RM16 */
             CPU_TRACE_CHECK_RETURN(_d_modrm(context, 0, 2));
@@ -13114,7 +12778,7 @@ static void INS_0F_01(x86_core_cpu_execution_context *context)
     lib_u32 base;
     _adv;
     CPU_TRACE_CHECK_RETURN(_s_read_cs(context, cpu_state.data.eip, X86_CPU_REFERENCE_OF(modrm), 1));
-    switch (_GetModRM_REG(modrm))
+    switch (x86_decode_reg(modrm))
     {
     case 0: /* SGDT_M32_16 */
         CPU_TRACE_CHECK_RETURN(_d_modrm_table_memory(context, modrm));
@@ -13183,7 +12847,7 @@ static void INS_0F_01(x86_core_cpu_execution_context *context)
         break;
     case 7: /* INVLPG_M */
         if (context->cpu_profile != X86_CORE_CPU_PROFILE_80486SX ||
-            _GetModRM_MOD(modrm) == 3u)
+            x86_decode_mod(modrm) == 3u)
             CPU_TRACE_CHECK_RETURN(UndefinedOpcode(context));
         if (_GetCPL)
             CPU_TRACE_CHECK_RETURN(_SetExcept_GP(0));
