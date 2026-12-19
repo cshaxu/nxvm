@@ -27,9 +27,32 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T20 S2 after S1. |
+| Admission And Approval | Owner at d0580feaf directs RunOS integration isolation, bounded software execution and continuous T20 delivery. Only integration exception is Td S7. |
+| Objective | Retire proven byte loops and adjacent stores with one ordered device operand per Machine return. |
+| Non-goals | No unrelated guest integrations, persistent CPU, device timing change, XP, LFB policy or public ABI change. |
+| Reference Baseline | abc796e7b and T13 production measurements. |
+| Candidate Proposal | [VGA execution](../proposals/m1-vga-execution.md) |
+| Files And ABI Surface | Shared private WHP store and unit fixture. Three NXVM WHP receivers and RunOS preview. ABI unchanged. |
+| Applicable Rules | RunOS guide, Execution integration boundary and tiers, Documentation, Contributing, Architecture, Coding, seven gates, source policy and performance plan. |
+| Verification | Windows affected units and checks, only RunOS integrations, verify receiver identities, link parity and eight trees. Use no manual integration list. |
+| Expected Markers | Correct trace, state, pixels, invalidation and SP2. Compare T13 exits and wall time. |
+| Asset Needs | Coordinator build/t20s2 up to 256 MiB plus delivery receipts, 45 min, 5 min idle. Inspect space, clear temporary files after exit. Overlay only. |
+| Reporting Requirements | Report test scope, evidence, clocks, hashes and actual origin/master. |
+| Stop Conditions | Foreign integration, incomplete units, stale proof, changed frozen input, unsupported correctness or source. |
+| Exit Criteria | Close the [ledger](../history/M1-T20-vga-execution.md) after scoped acceptance and seven gates. |
+| Original Owner Request | Automate RunOS-only integration and finish bounded VGA execution. |
+| Similar-Issue Sweep | Indexed, fill, latch and adjacent stores, interrupt and mapping boundaries. |
+
+P1 admission, P2 Shared code and tests, P3 NXVM receivers, P4 preview, P5 close.
+
 ## Status
 
-T20 open after S1. Next S2 P1.
+T20 S2 active.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -71,6 +94,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 
 | Task | Accepted result |
 | --- | --- |
+| T20 S2 | [Ordered MMIO](../history/M1-T20-vga-execution.md) active. |
 | T20 S1 | [Delivery selection and VGA ledger](../history/M1-T20-vga-execution.md) closed. |
 | T19 | [Inventory closed](../history/M1-T19-inventory.md). All XP qualification transferred. |
 | T6 | [Writable DOS boot](../history/M1-T6-dos-boot.md), closed ebcf79ba2. |
