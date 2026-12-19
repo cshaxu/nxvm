@@ -21,6 +21,8 @@
 | Original Owner Request | Use only existing history. Do not rerun a benchmark suite. |
 | Similar-Issue Sweep | Inspect both widths, standalone and aggregate graphs, desktop and private media. |
 
+Main owns scheduling, changed-input preflight, integration and all Git operations. Helpers read the S9 receipts and current tools only. Listing owns verify_automation.cmake. Cost owns qualification, coverage and the coverage test with private build/t601s10/cost-probe. Verifier owns equivalence and its owners test until handoff to main for scheduling tests. No other helper writes or product runs. Join before coordinated acceptance.
+
 ## Status
 
 T601 remains open after [S9](../history/M5-T601-verification-throughput.md#s9-acceptance).
