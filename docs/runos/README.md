@@ -49,7 +49,7 @@ cmake -P tools/runos/firmware.cmake
 ```
 
 The helper stages verified, unchanged [Debian SeaBIOS](https://packages.debian.org/trixie/all/seabios/download)
-files beside the preview and default build. Never commit or substitute ROMs.
+files beside the preview. The RunOS build stages the pair in its own output directory. Never commit or substitute ROMs.
 See [firmware provenance](history/M0-T5-firmware-and-vga.md).
 
 Edit or create runos.ini beside the executable. An empty
@@ -107,15 +107,13 @@ in the interactive console.
 From the repository root on Windows x64 with MinGW GCC, NASM and Node.js for the interaction test, run
 
 ```cmd
-cmake -S . -B build/.ninja/runos -G Ninja -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_BUILD_RUNOS=ON -DREPOSITORY_BUILD_WHP=ON -DREPOSITORY_BUILD_NXVM=OFF -DREPOSITORY_BUILD_MYNES=OFF -DREPOSITORY_BUILD_MYRAIDENII=OFF
-cmake --build build/.ninja/runos --target runos runos-scanout-check runos-soft-check runos-cleanup-check runos-service-check runos-control-check runos-probe-check runos-resources-check runos-monitor-check runos-memory-check runos-vhd-check runos-native-check runos-mount-check
-ctest --test-dir build/.ninja/runos -R runos --no-tests=error --output-on-failure
+tools\test.cmd app runos
 ```
 
 For the documentation check alone use
 `cmake -P tools/runos/check.cmake`. No compiler or guest media is needed.
 
-For T2 qualification only, run build/.ninja/runos/test/app-runos/runos-control-check.exe --qualify in isolation. Routine tests use one functional pair.
+For T2 qualification only, run build/.ninja/gcc-x64-release/test/app-runos/runos-control-check.exe --qualify in isolation. Routine tests use one functional pair.
 
 ### Owner-media checks
 
