@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue M1 T15 S3 after S2 acceptance. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Verify scalar and mixed I/O eligibility against actual port sequences. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T14 S5 c3fac1388 and pinned short-access archives. |
+| Candidate Proposal | [Short accesses](../proposals/m1-vga-access.md#t15-short-accesses-and-device-io) |
+| Files And ABI Surface | Private executor fixture and archived traces. No transfer or completion ABI change. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | IN/OUT widths and register preservation, indexed word order, MMIO barriers, rejected operands and retained string behavior. |
+| Expected Markers | Disposition R9 scalar and joint paths with real coverage and product gain. |
+| Asset Needs | Local Overlay profiles. Remove own t15s3 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
+| Similar-Issue Sweep | Cover scalar, indexed and string operands, paging, restart, misses, exit barriers and display effects. |
+
 ## Status
 
 M1 T15 active. [S2 acceptance](../history/M1-T15-device-access.md#s2-acceptance) delivered. S3 next.
