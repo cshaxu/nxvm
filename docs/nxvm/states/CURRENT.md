@@ -1,8 +1,29 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T601 S18 after ea34bebf6. |
+| Admission And Approval | Owner approved continuous delivery through S19 then switch back to RunOS. |
+| Objective | Reduce four PC integration costs, below 100 cumulative supervised seconds per App. |
+| Non-goals | No omitted cold starts or resets, speed override, production timing change, frozen edits or Linux. |
+| Reference Baseline | Previous accepted T601 delivery ea34bebf6 and S16 receipts. |
+| Candidate Proposal | [S18](../proposals/m5-verification-throughput.md#s18-app-integration-time) |
+| Files And ABI Surface | PC App tests, fixtures and affected Windows receivers. No ABI change. |
+| Applicable Rules | Execution lifecycle and verification tiers, shared architecture, coding, documentation, NXVM design, manifests and synchronized trees. |
+| Verification | One affected Windows delivery. Fresh four-App integrations, timing sums and occupied intervals. Preserve all checkpoints and record misses. |
+| Expected Markers | Actual effects, coverage, timings, failures and next action. |
+| Asset Needs | Coordinator build/t601end through S19. Preserve local media, logs and caches. Allow 6 GiB. |
+| Reporting Requirements | Report actions versus tests and artifacts, elapsed and cumulative costs, exclusions, failure and remote IDs. |
+| Stop Conditions | Concurrent writer, altered guest behavior, missing coverage, unintended publication or unresolved delivery failure. |
+| Exit Criteria | P1 packet, scoped Shared and consumer Ps, then NXVM closure and evidence. |
+| Original Owner Request | Finish T601 through S19 then switch products. |
+| Similar-Issue Sweep | Review dependency scope, changed workloads, timing, integration coverage and evidence quality. |
+
 ## Status
 
-S17 delivered. S18 and S19 queued.
+S18 active.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
