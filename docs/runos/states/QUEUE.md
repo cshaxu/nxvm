@@ -105,7 +105,7 @@ and [migration of earlier checks](../history/M1-T16-display-proposal.md#migratio
 
 [T18 closed](../history/M1-T18-acpi.md#s4-acceptance). XP Setup and OS takeover next.
 
-1. Windows XP — complete in-guest installation, driver takeover and desktop.
+1. [T19 Windows XP](../proposals/m1-xp.md) — complete in-guest installation, driver takeover and desktop.
 2. Windows 2000 and XP — paired performance trials and measured fixes.
 3. M1 acceptance — cross-guest stability, regressions, audit and delivery.
 

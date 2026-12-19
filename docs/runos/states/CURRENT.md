@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M1 T19 S1 after T18 S4 798c3db3e. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Qualify local Windows XP x86 media and plan single disk in-guest Setup. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T18 798c3db3e with ACPI and power qualification. |
+| Candidate Proposal | [Windows XP](../proposals/m1-xp.md) |
+| Files And ABI Surface | RunOS proposal, inventory and private media diagnostics. No ABI change. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Verify local media identity and source retention, disk layout and available capacity. Do not execute host Setup. |
+| Expected Markers | Owner XP source and digest, launch method, persistent test disk plan and checkpoints. |
+| Asset Needs | Authorized XP x86 source required before staging. Remove own t19s1 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
+| Similar-Issue Sweep | Check capability masks, interrupt priority, resets, pause, wake, cancellation and cleanup across consumers. |
+
 ## Status
 
 M1 [T18 closed](../history/M1-T18-acpi.md#s4-acceptance). XP installation next under continuous owner authorization.
