@@ -52,3 +52,11 @@ Classify the missing entry. The inventory has one runtime consumer,
 verify_session_readiness.cmake. Prove that edits invalidate checks,
 not compiled objects. Old fixed input proof cannot be retrofitted.
 Rebuild with commissioned stamps and retain original receipts.
+
+## PIC boundary failure
+
+05114bc9 build 49.486 s, 24 configuration hits, 17 entry compilations,
+22 links and 20 commissioned stamp hits. 81f6bed0 published in 11.298 s.
+d19ee44d stopped after 22.477 s before batches. The original PIC gate
+caught both T17 users of pic_bus.h outside pic_bus.c. Repair ownership
+without exempting either file. Production inputs invalidate binaries.

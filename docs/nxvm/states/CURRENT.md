@@ -47,6 +47,11 @@ No reduction to the three proposal gates.
 S1 delivery supplement to c3bbcf088. Shared owns the delivery tools, common CMake and regression fixtures. NXVM owns PC110 helper wiring and 15 PC outputs. MyNES and MyRaidenII each own two published variants. runos owns the Soft capability test and x64 preview. Each owner uses the same tested tree and an independent review, commit, push and remote check. Verify all affected units, integrations, governance, deployed identities and eight trees. No emulator or ABI edit.
 NXVM additionally owns the ACPI state inventory. Shared owns evidence classification.
 
+Shared also owns the nonfrozen x86-nxvm Board private PIC dependency
+repair and manifest after d19ee44d. Preserve public interfaces,
+registration order, failure cleanup and the verifier. Check the original
+gate and complete the same Windows matrix for all five targets.
+
 P1 admission, Shared selection and regression coverage, affected publication
 by owner, NXVM evidence and review. Allocate actual P numbers at delivery.
 
