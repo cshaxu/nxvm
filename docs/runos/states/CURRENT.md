@@ -27,9 +27,32 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T20 S5. S4 P9 closed its work but retained the T20 S4 row. No successor. |
+| Admission And Approval | Owner reopens T20 for an inventory after ALU delivery. No migration authorization. |
+| Objective | Identify remaining value computations, existing users, effects and approval units. |
+| Non-goals | No implementation, other instruction migration, new WHP forms, performance claims or next T. |
+| Reference Baseline | 5c4f117d4 and [S4](../history/M1-T20-vga-execution.md#s4-acceptance). |
+| Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
+| Files And ABI Surface | RunOS states, design and history only. No ABI or artifact change. |
+| Applicable Rules | RunOS guide, queue, roadmap, source policy, Execution, Contributing, Document, Architecture and Coding. |
+| Verification | Trace Base, Soft and WHP consumers. Four documentation gates, RunOS check, preview hash, eight pins, diff and remote. |
+| Expected Markers | Distinguish current overlap from conditional reuse and local policy. |
+| Asset Needs | Preview read only. Coordinator clears build/t20s5 scripts below 1 MiB after exit. |
+| Reporting Requirements | Present ranked families, risks and validation before separate decisions. |
+| Stop Conditions | Scope expansion, changed binary or frozen files. |
+| Exit Criteria | Audited inventory delivered to owner for separate decisions. |
+| Original Owner Request | Reopen T20 and list all other computation cores suitable for Base. |
+| Similar-Issue Sweep | Integer, flags, addressing, control, strings, model extensions, protection and FPU. |
+
+P1 admission, P2 design handoff. No implementation in S5.
+
 ## Status
 
-T20 closed after S4. Direct framebuffer performance remains queued.
+T20 S5 active after S4. Direct framebuffer performance remains queued.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
