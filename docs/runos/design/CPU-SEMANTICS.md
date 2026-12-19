@@ -1,0 +1,195 @@
+# Shared CPU value operations
+
+RunOS M1 T20 S3 design for review at 6aef38d9d.
+[Decision record](../history/M1-T20-vga-execution.md#s3-reuse-review).
+No implementation admission. All locations below are repository relative.
+
+## Decision
+
+Extract the common integer value operations into the existing Base
+package under src/x86-core-base/cpu. Start with DEC32 and AND32 and
+their shared result flags. One C11 source of truth, two real users.
+Keep the authoritative CPU state and all effects in each executor.
+A function may take operands and produce bits. It may not fetch data,
+interpret a guest pointer, retire an instruction, raise an exception,
+mutate CPU state, or choose a model.
+
+A complete instruction includes effects. For example MOV read, AND,
+MOV write has two separately observable device operations. Only the
+middle calculation is pure. After the read the VP must be resumable at
+AND with the actual byte. A pending interrupt can end the grant there.
+After an accepted write no fallback may replay it. Pure arithmetic
+does not authorize crossing either boundary.
+
+## Dependency and source audit
+
+- src/x86-core-base/CMakeLists.txt builds Base against types. The same
+  source list feeds the untrained variant when WHP and PGO coexist.
+  X86_CORE_RUNTIME_SOURCES is for stateful Machine compilation in
+  each backend. Keep CPU value code out of that list.
+- src/x86-core-soft/CMakeLists.txt links the CPU to Base, types and
+  privately to Soft FPU. src/x86-core-whp/CMakeLists.txt selects Base
+  or Base-untrained and privately links the Windows hypervisor APIs.
+  Neither backend needs a new library target, alternate Machine, shared
+  register layout, host callback or runtime selection branch.
+- Initial candidate is a narrow static inline contract in
+  src/x86-core-base/cpu/alu_interface.h using Lib Types only. This
+  follows the small value-operation precedent in Base Machine headers.
+  No umbrella include, platform types, global state, CPU handle or new
+  exported symbols. Keep constant folding visible in non-LTO builds.
+  Inspect emitted code before claiming zero call or result-copy cost.
+  If substantial shared cold functions become necessary, use cpu/alu.c
+  in Base once, with the same contract and training split. Never build
+  parallel inline and external algorithms.
+- src/x86-core-soft/verify_corpus.cmake lines 18-25 currently reject
+  this include. Admit exactly cpu/cpu_instructions.c to this interface.
+  Keep other Soft owners out. The repository DAG checker in
+  cmake/nxvm/verify_dependency_dag.cmake classifies Base subdirectories
+  except machine as Base root and skips general App to component edges.
+  Give Base CPU explicit ownership before the root match. Permit only
+  Lib Types below it and only Soft CPU and WHP above it. Check this
+  restriction before the App exemption, including indirect exposure
+  through public headers. Exercise wrong-direction, App, Machine,
+  private header and FPU edges as negatives. No broad Base wildcard.
+- test/x86-core-soft/cpu/verify_host_arithmetic.cmake reads the Soft
+  instruction file alone. Keep that guard and its negative tests.
+  Cover moved arithmetic at the new owner with strict C11 builds and
+  independent oracles. Extend relevant source checks for the new file
+  where applicable, no copied verifier. Update changed src/test package
+  manifests and register cpu/alu in test/x86-core-base/CMakeLists.txt.
+  Confirm actual registered target names, standalone builds and impact
+  propagation. No edits to any of the eight frozen trees.
+
+## Call paths and semantic hazards
+
+Soft locations refer to src/x86-core-soft/cpu/cpu_instructions.c.
+
+| Point | Observed behavior | Boundary |
+| --- | --- | --- |
+| 9416-9429, 6469, 6292-6319 | DEC dispatch picks operand width. _a_dec stages source one, _kac_arith1 masks operands, records type and result, then calls _kaf_set_flags. GPR writeback is separate. | Keep staging, width legality, partial registers, trace and writeback in Soft. |
+| 6321-6366, 6386-6396 | Binary tags 12 and 20 mean a sign-extended byte for 16 and 32 bits. AND clears OF/CF and adds AF to udf. | Normalize before arithmetic. No 12- or 20-bit ALU. Never erase unrelated undefined markers. |
+| 6110-6247 | Carry or borrow may need incoming CF. PF uses only the low byte. AF uses operand/result XOR. SF depends on actual width. | Pure calculations accept explicit values. Do not mutate CF before reading carry-in. |
+| 7027, 7310, 7359, 8826, 8957, 12649, 12666, 13898, 13965 | Shift, string compare and decimal operations also use the flag machinery. | Do not replace the generic setter globally. Audit remaining callers before deletion. |
+| 16058-16165 | V30 emulation DCR inverts AF. 8080 AND derives AF from operand bit 3 and _nec_commit_flags applies its own mask. | Keep these effects in Soft. V30 conditions are not a general x86 condition decoder. |
+| 6248 onward and 7494-7814 | Index movement records 486 timing information. Lexeme scanning depends on profile, prefixes, NEC formats and 386 options. | Preserve timing and model checks. Lexeme scan is not a ready-to-use neutral decoder. |
+| src/x86-core-whp/store.c 302-359 | decrement_flags is called only on a nonzero count. apply_mask borrows its sign and parity calculation and clears AF. | Replace both calculations. Keep the loop termination test, register synchronization and undefined-bit choice outside Base. |
+| src/x86-core-whp/executor.c 819-854 | Mapping refresh and interrupt service precede continuation. Machine receives one transfer at a time. | No hoisting of memory or event checks across turns. No change to deadline, reset, cancellation or DMA. |
+
+## Proposed value contract
+
+Illustrative declarations, not a committed ABI.
+
+```c
+typedef struct x86_core_alu_result32 {
+    lib_u32 value;
+    lib_u32 flags;
+} x86_core_alu_result32;
+
+static inline x86_core_alu_result32 x86_core_alu_dec32(lib_u32 operand);
+static inline x86_core_alu_result32 x86_core_alu_and32(lib_u32 lhs, lib_u32 rhs);
+```
+
+Inputs are already evaluated unsigned 32-bit values. Total functions,
+no error branch, no CPU pointer and no hidden EFLAGS input. Value is
+modulo 2^32. Flags contain **only defined outputs**, all other bits
+zero. Contract masks are named constants per operation, not fields
+copied per call. Use Base-owned architectural bit positions, with
+compile-time agreement against the affected Soft definitions. No
+second mutable flags register. Share the low-byte parity and 32-bit
+sign/zero calculation once. Use unsigned shifts and unsigned arithmetic.
+Do not assume signed overflow or arithmetic right shift.
+
+| Operation | Defined mask | Undefined | Backend merge |
+| --- | --- | --- | --- |
+| DEC32 | 0x8D4 OF SF ZF AF PF | none | Preserve CF and every bit outside the mask. OF on input 0x80000000. AF on low-nibble borrow. |
+| AND32 | 0x8C5 OF SF ZF PF CF | AF 0x10 | CF and OF defined zero. Soft records AF undefined, preserving stored value until its policy acts. WHP clears AF as today. |
+
+Merge defined bits as (old & ~defined) OR flags. Apply undefined
+policy separately. A function that returns only a final EFLAGS value
+would hide this distinction. For a zero AND result both receive 0x44
+in flags. With old AF set Soft keeps that bit and marks it undefined,
+while WHP clears it. DEC32(1) yields zero and 0x44. With incoming
+CF set, merged arithmetic bits are 0x45. DEC32(0) yields 0xffffffff
+and 0x94. DEC32(0x80000000) yields 0x7fffffff and 0x814.
+Never generalize WHP's nonzero-only shortcut to Soft.
+
+### Migration rules
+
+1. Keep Soft's single width decision. Replace the selected 32-bit
+   operation inside its existing path, including AND with sign-extended
+   immediate. Preserve type, bit, opr1, opr2, result, udf, fault and
+   writeback order. Do not dispatch twice, recompute flags through
+   _kaf_set_flags or leave the old 32-bit expression active. Prefer
+   typed code over extending macro argument lists. Share leaf flag
+   calculations with remaining callers where they are identical.
+   If factoring the generic macros forces a second width switch or
+   duplicates substantial staging, first land just the common flag
+   primitives in both backends and defer the full operation until
+   the existing owner can be simplified. No unused API in either case.
+2. In WHP replace decrement_flags and the arithmetic portion of
+   apply_mask, not their handoff rules. Preserve the zero-count
+   hardware exit. INC preserves CF. The bounded positive ADD currently
+   cannot wrap within the proven page and sets carry to zero before
+   DEC. Do not compute overwritten flags just to call a shared helper.
+   Preserve transient read data, stack writes, RIP, low-byte merge and
+   translation checks. A changed page or code snapshot discards the
+   grant before effects. Keep a failed post-effect commit terminal.
+3. MOV is primarily addressing and effects. JNZ here uses a proven
+   nonzero count. No standalone MOV, JNZ, generic opcode dispatcher,
+   vtable or decoder for these two clients. No new CPU model or
+   capability. Consider ADD/SUB, ADC/SBB with explicit carry, 8/16
+   widths and bit operations only on a demonstrated second use.
+   Keep exception priority, stack, MMU, prefetch, timing, interrupt
+   state, REP, device transactions and x87 outside this contract.
+4. If later traces justify common decode, assess a separate bounded
+   byte reader for shared fields only. Preserve short-input versus
+   unsupported outcomes without speculative fetch. Soft owns model
+   legality. WHP owns proof against translated bytes. Establish
+   equivalence and a profitable workload first. No decoder now.
+
+## Candidate delivery after approval
+
+One cohesive Shared implementation S under separate admission. P order
+is provisional. Preserve separate owner deliveries even if that exceeds
+the usual P budget. No re-opening S1 or S2.
+
+| Step | Change and owner | Required evidence |
+| --- | --- | --- |
+| Admission | RunOS scope and actual affected products | Record baseline, forms, all impacted packages and tool changes. No unrelated integrations. |
+| Shared contract and consumers | Base unit, Soft and WHP call sites, include and checker changes, manifests | Both consumers land with the common definition. No duplicate path. Pure tests below and existing owner tests. |
+| Receiver deliveries | Separate commits by actual product owner | Verify emitted variants, exact hashes, same consumer object link parity and runnable RunOS preview. |
+| Exit | RunOS evidence and seven-gate review | Record graph selection, coverage, complexity, timing, failures, release and remote. Stop on regressions. |
+
+### Verification matrix
+
+- Base unit test/x86-core-base/cpu/alu_smoke.c. Independent low-byte
+  parity oracle, all byte pairs for AND with upper-bit partitions,
+  zero, signed boundaries, carry preservation at the consumer, nibble
+  transitions and unrelated flags. Check mask exclusions explicitly.
+  Test value operations without a Machine or Windows. Do not reuse
+  production formulas as expected values or duplicate complete guests.
+- Soft existing cpu_legacy_alu, cpu_direct_flags, cpu_eflags_local,
+  cpu_v30_alu and cpu_v30_flags plus relevant 386/486, timing and
+  exception coverage. Preserve existing vectors. Add only missing
+  real instruction cases for sign-extended immediates, partial register
+  writes, incoming CF, undefined AF, 8080 adjustments, memory failure
+  and retirement. Keep all accepted model and x87 behavior.
+- WHP store unit and RunOS guest. Verify count one, changed flags,
+  cut between read and AND, spill and reload, stale code and page,
+  post-effect failure and handoff. Reuse the T20 evidence method for
+  ordered bus and pixels, faults, IRQ/NMI at operand 19 and actual
+  SP2 overlay login. No other App integrations during RunOS tasks.
+- Use automated affected scope. Assume broad propagation for Base and
+  repository checker edits until proven narrower. Preserve standalone
+  and aggregate contracts, Windows x86/x64 where supported, WHP x64,
+  strict warnings, PGO and untrained variants, pin checks and all
+  required release owners. No blanket unverified receipt reuse.
+- Before merging, count changed functions and helpers with the S2
+  decision method. Report path total and peak, not just local scores.
+  Inspect x86 and x64 generated code for an extra width switch, call,
+  hidden struct return, spills or duplicate flag work. Compare matched
+  S2 clocks and exits (indexed 22.866 ms for 1744 operands, 568 exits),
+  Soft throughput and timing, and actual boot separately. Reject any
+  semantic mismatch, new reverse edge or unexplained slowdown. Do not
+  promise fewer exits from factoring arithmetic. Reuse historical
+  results only for identical work, no independent warmup or old build.

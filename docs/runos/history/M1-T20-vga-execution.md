@@ -211,3 +211,42 @@ ccache, receipts and original media. Delivery verified on origin/master.
 - ac4b359bc Shared M1 T20 S2 P2: Retire bounded byte transfers and preserve per-operand VP handoff
 - 333a2d080 NXVM M1 T20 S2 P3: Publish NXVM WHP with bounded byte execution
 - 42b91602f runos M1 T20 S2 P4: Publish runos WHP with bounded byte execution
+
+## S3 reuse review
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M1 T20 S3 after 6aef38d9d. No successor or intervening admission. |
+| Admission And Approval | Owner requests T20 reopened to correct the incomplete Soft reuse analysis in S2. |
+| Objective | Audit pure CPU semantics for Base with Soft and WHP consumers and give a reviewable migration design. |
+| Non-goals | No implementation, new backend, binary change, performance claim or next T. |
+| Reference Baseline | 6aef38d9d and [S2](../history/M1-T20-vga-execution.md). |
+| Candidate Proposal | [Bounded execution](../history/M1-T20-vga-execution-proposal.md) item 2. |
+| Files And ABI Surface | RunOS states, design and history only. Model Base, Soft, WHP and all consumers without changing ABI. |
+| Applicable Rules | RunOS guide and plans, shared Architecture, Coding, Execution, Document, Contributing and source policy. |
+| Verification | Check actual call sites, dependency graph, compiler and test ownership, four documentation checks, RunOS check, preview SHA-256, frozen trees, diff and remote. |
+| Expected Markers | Explicit extraction and exclusion decisions, flag and timing fidelity, design review handoff. |
+| Asset Needs | Existing preview read only. Coordinator clears build/t20s3 scripts under 1 MiB after exit. |
+| Reporting Requirements | Report alternatives, design, risks, evidence and proposed steps before implementation. |
+| Stop Conditions | New dependency, changed runtime input, missing evidence or drift outside T20. |
+| Exit Criteria | Audited plan submitted to owner. Reconfirm unchanged artifact. |
+| Original Owner Request | Investigate a context-free instruction library in x86-core-base/cpu serving both backends. |
+| Similar-Issue Sweep | Decode, flag readers, model differences, bus and retirement, existing helper ownership. |
+
+P1 admission, P2 design and evidence. Implementation awaits review.
+
+P1 a7cf6b8d0. [Proposed design](../design/CPU-SEMANTICS.md).
+Correct S2's missing leaf-level analysis. No implementation approval
+assumed. T20 awaits owner review.
+
+Read-only formula check, not production test coverage. Pair low bytes
+0 through 255 with upper parts 0, 100h, 7FFFFF00h, 80000000h and
+FFFFFF00h. DEC incoming flags 2, 3, 202h, 8D7h. AND masks zero, FFh,
+80000000h and FFFFFFFFh. Of 10240 comparisons, all 5116 in-domain
+DEC and 5120 AND defined-result flag comparisons matched. The four
+DEC zero cases outside the WHP shortcut need ZF in a general API.
+No defect inferred in the current hardware handback.
+
+Design only. No changed functions, new timing result, release or guest
+execution. Rechecked eight pins and unchanged developer preview SHA256
+357fb9899868b7d1ff49168a35f67c84dd526e80e91615d8428d5efdbdd0ac5a. Four documentation checks, RunOS check and diff review.
