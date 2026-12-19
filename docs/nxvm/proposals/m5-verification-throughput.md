@@ -4,6 +4,12 @@
 
 The owner continued after S7 through [S11](../history/M5-T601-verification-throughput.md#s11-acceptance). Private CTest outputs replace graph-wide exclusion. Independent guest partitions and private desktops can overlap. Explicit device, fixture and input conflicts remain exclusive. S11 closed the original plan. The owner approved further in-scope correction before any successor. The admission plans below are historical.
 
+## S13 input scope
+
+The S12 runtime verifier edit invalidated all 24 configurations and nine timestamp proofs. The owner requested a distinct corrective phase. P1 admission. Shared P2 records actual per-tree inputs, isolates the release refresh proof, limits nested work and improves verifier selection and Git scope checks. Deliver per product with verified release receipts and close using this one full Windows run. Compare to S12 without a warmup. A new proof schema has a first commissioning cost. Show invalidation separately from measured wall time.
+
+Cost owns GraphCache, tracked opcode reads and build environment fixture. Listing owns BuildProducts and candidate recipe evidence. Verifier owns impact, baseline and its Git fixture. Each reads S12 evidence and applicable rules and returns changed paths and risks for coordinator review. No parallel releases or Git. Main owns scheduler, proof selection, joins, tests and delivery. No change to guest behavior, timeout or negative coverage. Incomplete scope or stale proof blocks.
+
 ## S12 corrective delivery
 
 One objective, reduce redundant Windows qualification work. Combine the proposed fixture, tool and final review passes to avoid duplicate full deliveries. P1 admits. Shared tools and component fixtures, NXVM tests and affected individual App targets ship separately with their reviewed receivers. Finish with NXVM evidence and closure. Cost handles non-frozen CPU and board tests, listing App tests, verifier repeated recovery and partial tests. Each reads S11 evidence and applicable rules, returns paths and risks before integration and leaves acceptance and Git to the coordinator. Reassign stalled work only after join. Coordinator reviews each diff and owns remaining tools and unified Windows Large. Preserve historical runs, failures, frozen trees and native checkpoints. Distinguish fresh, historical and targeted evidence. Compare summed elapsed against 2225.45, 1200 and 720 to 840 seconds without control runs. Missing coverage blocks, missed challenges require disclosure.

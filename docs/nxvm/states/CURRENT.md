@@ -1,8 +1,29 @@
 # NXVM M5 status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T601 S13 following S12 at 3e4a096df. |
+| Admission And Approval | Owner approved S13 during S12 to correct invalidation and verifier costs, parallel contributors and one acceptance. |
+| Objective | Bind configuration, timestamp and mutation proofs to the inputs they consume. |
+| Non-goals | No cancelled pilot, extra controls, changed guest timing, frozen edits, Linux or reduced coverage. |
+| Reference Baseline | S12 receipts, historical observations only. |
+| Candidate Proposal | [Study](../proposals/m5-verification-throughput.md) residual work, distinct from the consolidated former pilot. |
+| Files And ABI Surface | Shared tooling and tests, Shared orchestration, matching Windows receivers. No ABI change. |
+| Applicable Rules | Four guides, execution and coding rules, architecture, original synchronization and quality gates. |
+| Verification | One coordinated Windows Large for the impact closure, original assertions and deadlines, verify remote. |
+| Expected Markers | Account for original cases, observed elapsed times, remaining costs. |
+| Asset Needs | Existing owner inputs only. |
+| Reporting Requirements | Disclose incomplete or slower results. |
+| Stop Conditions | Failed gate, lost scope or unsafe concurrency. |
+| Exit Criteria | Receipts, reviewed release changes, verified pushes and cleanup. |
+| Original Owner Request | Use only existing history. Do not rerun a benchmark suite. |
+| Similar-Issue Sweep | Inspect both widths, standalone and aggregate graphs, desktop and private media. |
+
 ## Status
 
-T601 remains open after [S12](../history/M5-T601-verification-throughput.md#s12-acceptance). S13 authorized.
+T601 remains open after [S12](../history/M5-T601-verification-throughput.md#s12-acceptance). S13 active.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
