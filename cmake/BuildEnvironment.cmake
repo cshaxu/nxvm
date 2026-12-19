@@ -1,4 +1,5 @@
 include_guard(GLOBAL)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include("${CMAKE_CURRENT_LIST_DIR}/WindowsToolchainVersion.cmake")
 
 # Repository policy is injected by its root or its standalone build tool,

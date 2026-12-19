@@ -307,7 +307,7 @@ set_tests_properties(unit.x86-nxvm-board-pit-irq0-smoke PROPERTIES LABELS "unit;
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-pit-irq0-smoke)
 
 add_executable(x86-nxvm-board-dma-channel-smoke ${X86_NXVM_TEST_ROOT}/board-base/board_dma_channel_smoke.c)
-target_link_libraries(x86-nxvm-board-dma-channel-smoke PRIVATE x86-nxvm-board-base x86-core-machine)
+target_link_libraries(x86-nxvm-board-dma-channel-smoke PRIVATE x86-nxvm-board-support x86-core-machine)
 add_test(NAME unit.x86-nxvm-board-dma-channel-smoke COMMAND x86-nxvm-board-dma-channel-smoke)
 set_tests_properties(unit.x86-nxvm-board-dma-channel-smoke PROPERTIES LABELS "unit;x86-nxvm" TIMEOUT 30)
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-dma-channel-smoke)
@@ -358,7 +358,7 @@ set_tests_properties(unit.x86-nxvm-board-board-timing-qualification-smoke
 list(APPEND X86_NXVM_BOARD_TEST_TARGETS x86-nxvm-board-board-timing-qualification-smoke)
 
 # PC-composition cases formerly registered by the inner x86 suite.
-shared_register_test(x86-nxvm board-base/composition/dma_route_rollback x86-core-machine x86-nxvm-board-base)
+shared_register_test(x86-nxvm board-base/composition/dma_route_rollback x86-core-machine x86-nxvm-board-support)
 foreach(core_case IN ITEMS
     "x86-nxvm-board-input-display-smoke|board-base/machine_input_display_smoke.c|x86-nxvm-board-base-observable"
     "x86-nxvm-board-controller-authority-smoke|board-base/board_controller_authority_smoke.c|x86-nxvm-board-base"

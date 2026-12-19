@@ -175,7 +175,17 @@ function(build_graph arch key)
         list(APPEND backend_options "-DREPOSITORY_NATIVE_ONLY:STRING=${native_csv}"
             "-DREPOSITORY_SOFT_ONLY:STRING=${soft_csv}")
     endif()
+    set(pool "")
+    if(PRODUCT STREQUAL "all" AND QUALIFY AND NOT LAYERS AND NOT PC_UNITS_ONLY)
+        set(pool "${root}/build/.ninja/gcc-${arch}-release")
+        if(key STREQUAL "default")
+            list(APPEND targets repository-producers)
+        endif()
+    endif()
+    get_filename_component(graph "${tree}" NAME)
+    set(ENV{NINJA_STATUS} "[%f/%t] @${graph} ")
     configure_graph("${arch}" "${tree}" "${root}"
+        "-DREPOSITORY_OBJECT_POOL:PATH=${pool}"
         "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
         "-DREPOSITORY_BUILD_NXVM=${pc}" "-DREPOSITORY_COMMON_ONLY=${common}"
         "-DREPOSITORY_OUTWARD:STRING=${layer_csv}"
@@ -259,6 +269,7 @@ if(QUALIFY AND PRODUCT MATCHES "^(all|common)$")
                 continue()
             endif()
             set(tree "${root}/build/.ninja/standalone-${arch}-test-${pkg}")
+            set(ENV{NINJA_STATUS} "[%f/%t] @standalone-${arch}-test-${pkg} ")
             configure_graph("${arch}" "${tree}" "${root}/test/${pkg}"
                 "-DCMAKE_PROJECT_INCLUDE_BEFORE=${root}/cmake/BuildEnvironment.cmake")
             execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --parallel ${jobs}

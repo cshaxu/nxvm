@@ -282,3 +282,4 @@ endif()
 
 register_owners()
 index_registrations()
+include(cmake/SharedObjects.cmake)
