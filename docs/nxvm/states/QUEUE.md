@@ -130,7 +130,7 @@ Completed [linear display](../history/M5-T599-linear-display.md).
 
 Completed [component quality](../history/M5-T600-component-quality.md) through S22.
 
-[T602 S1](../history/M5-T602-variant-delivery.md) admitted for [variant-aware delivery](../proposals/m5-variant-delivery.md) before the RunOS pre-XP work.
+[T602](../history/M5-T602-variant-delivery.md) delivered variant selection, stamp commissioning and recovery. RunOS pre-XP work follows.
 
 1. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
