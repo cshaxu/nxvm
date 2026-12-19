@@ -27,3 +27,21 @@ Preview c6aab289728074e2e04436f006f8804f7a69b6dd4c37126cffdc49a6c132345a
 matched T17 S4. No tracked build inputs changed. Reused that shipping
 evidence. Removed both copied ROMs and probe executable after exit.
 RunOS retains compact sources and logs through M1 review.
+
+## S2 acceptance
+
+e2958c2f7 admitted the fixed hardware path. 815d7f695 delivered
+the profile factory and matching service test. Existing Board owns
+IRQ9 and advances PM on the guest clock. ACPI-only SCI_EN, 24-bit
+3579545 Hz timer, transitions at 2343484438 and 4686968875 ns,
+masked status, W1C alongside power button, level withdrawal, S5
+type 5 latch and reset checked. Focused service 0.40 s. Profile
+selection, real shutdown handling and firmware remain for S3/S4.
+
+RunOS only from 44007f1b6. Windows build 923ddb74-9e09-4174-8040-21a19ce3fde4
+40.173 s, publish 5a51ff71-10a3-48b8-8c17-05937115f007 9.579 s,
+test b30a66e6-9bc6-486f-a16d-0ef6626b75c6 50.617 s. All 27 checks
+in 22 batches passed including SP2 28.017 s. Verified frozen trees,
+remote and deployed preview
+a54bdd7ee2687943951e0dd7968395b2620f09b8a44aa1f97eb5a6c44cddc779.
+No scratch binaries. Keep compact logs and delivery inputs for M1.
