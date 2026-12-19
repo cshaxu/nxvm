@@ -9,29 +9,17 @@
 static kvm_console_text_frame console_frame;
 static lib_bool frame_produced;
 
-static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
+static void check_output(machine_driver *driver, lib_u8 mapper, lib_bool text_output, lib_u32 slice)
 {
-    machine_driver *driver = LIB_NULL;
-    const char *limit_text = getenv("MYNES_OWNER_SLICES");
-    lib_u32 limit = 20000u;
-    lib_u32 slice;
     static kvm_window_frame_storage frame;
-
-    if (limit_text != LIB_NULL && limit_text[0] != '\0') {
-        unsigned long value = strtoul(limit_text, LIB_NULL, 10);
-        lib_test_assert(value != 0u && value <= LIB_UINT32_MAX);
-        limit = (lib_u32)value;
-    }
-    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) {
-        .text_output = text_output }) == LIB_STATUS_OK);
-    lib_test_assert(machine_driver_set_media(driver, path, LIB_STORAGE_MEDIUM_READONLY));
     const core_machine *machine = test_driver_core(driver);
-    lib_test_assert(machine != LIB_NULL && test_core_mapper(machine) == mapper);
-    machine_driver_set_heartbeat(driver, LIB_TRUE);
-    for (slice = 0u; slice < limit && !test_core_state(machine).trap_valid; ++slice)
-        lib_test_assert(machine_driver_run(driver));
+
     lib_test_assert(machine_driver_copy_frame(driver, &frame, &console_frame, &frame_produced) == LIB_STATUS_OK);
     lib_test_assert(frame_produced && (frame.frame.graphics != LIB_NULL) == !text_output);
+    if (text_output)
+        lib_test_assert(frame.data.text->base.text_columns == 80u && frame.data.text->base.text_rows == 25u);
+    else
+        lib_test_assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u);
     const core_observation state = test_core_state(machine);
     const test_core_counters counters = test_core_read_counters(machine);
     lib_c_printf("mapper=%u frame=%s slices=%u instructions=%llu frames=%u pcm=%u queued=%u dropped=%llu trap=%d reason=%u pc=%04x address=%04x opcode=%02x\n", mapper,
@@ -44,6 +32,34 @@ static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
         state.pc, state.trap_address,
         state.trap_opcode);
     lib_test_assert(!state.trap_valid);
+}
+
+static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
+{
+    machine_driver *driver = LIB_NULL;
+    const char *limit_text = getenv("MYNES_OWNER_SLICES");
+    lib_u32 limit = 20000u;
+    lib_u32 slice;
+
+    if (limit_text != LIB_NULL && limit_text[0] != '\0') {
+        unsigned long value = strtoul(limit_text, LIB_NULL, 10);
+        lib_test_assert(value != 0u && value <= LIB_UINT32_MAX);
+        limit = (lib_u32)value;
+    }
+    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(machine_driver_set_media(driver, path, LIB_STORAGE_MEDIUM_READONLY));
+    core_machine *machine = test_driver_core(driver);
+    lib_test_assert(machine != LIB_NULL && test_core_mapper(machine) == mapper);
+    machine_driver_set_heartbeat(driver, LIB_TRUE);
+    for (slice = 0u; slice < limit && !test_core_state(machine).trap_valid; ++slice)
+        lib_test_assert(machine_driver_run(driver));
+    check_output(driver, mapper, LIB_FALSE, slice);
+    if (text_output) {
+        /* Borrow the same PPU revision. Only the running driver owns the machine. */
+        machine_driver *text = test_conversion_create(machine, LIB_TRUE);
+        check_output(text, mapper, LIB_TRUE, slice);
+        lib_release(text);
+    }
     machine_driver_set_heartbeat(driver, LIB_FALSE);
     lib_test_assert(test_driver_audio_queued(driver) == 0u);
     lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
@@ -86,8 +102,7 @@ int main(void)
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
         const char *path = getenv(cases[index].variable);
         if (path == LIB_NULL || path[0] == '\0') continue;
-        probe(path, cases[index].mapper, LIB_FALSE);
-        if (text) probe(path, cases[index].mapper, LIB_TRUE);
+        probe(path, cases[index].mapper, text);
         ran = LIB_TRUE;
     }
     if (!ran) lib_c_fprintf(lib_c_stderr, "Supply a MYNES_OWNER_*_ROM path.\n");
