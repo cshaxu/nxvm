@@ -13,7 +13,9 @@ static void capture(kvm_frame_exchange *frames, lib_bool expected)
     lib_test_assert(kvm_window_frame_validate(&writer->frame) == LIB_STATUS_OK);
     for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
         lib_test_assert(writer->frame.graphics->pixels[i] == (pixels[i] & 0xffffffu));
+    lib_test_assert(!runos_frame_current(frames, writer));
     kvm_frame_exchange_publish(frames);
+    lib_test_assert(runos_frame_current(frames, writer));
 }
 
 int main(void)
@@ -36,7 +38,11 @@ int main(void)
     lib_test_assert(held->frame.graphics->pixels[0] == 0u);
     kvm_frame_exchange_finish(frames, LIB_TRUE);
     capture(frames, LIB_FALSE);
+    const kvm_window_frame_storage *latest = kvm_frame_exchange_take(frames, LIB_NULL);
+    lib_test_assert(latest && runos_frame_current(frames, latest));
+    kvm_frame_exchange_finish(frames, LIB_TRUE);
     kvm_frame_exchange_invalidate(frames);
+    lib_test_assert(!runos_frame_current(frames, latest));
     capture(frames, LIB_TRUE);
     for (lib_size i = 0; i < RUNOS_DISPLAY_WIDTH * RUNOS_DISPLAY_HEIGHT; ++i)
         pixels[i] = 0xffffffu;

@@ -47,3 +47,17 @@ lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *w
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
+
+/* A writer only becomes authoritative after Emulator publishes that slot.
+ * Invalidation removes it from the exchange even if the VGA is unchanged. */
+static void match_indexed(void *context, const void *latest)
+{
+    const void **candidate = context;
+    if (*candidate != latest) *candidate = LIB_NULL;
+}
+
+lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer)
+{
+    const void *candidate = writer;
+    return kvm_frame_exchange_observe_latest(frames, match_indexed, &candidate) && candidate;
+}

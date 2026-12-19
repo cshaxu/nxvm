@@ -32,6 +32,27 @@ static void mode3_pixels(x86_video_snapshot *screen)
     }
 }
 
+static lib_bool indexed_current(runos_engine *engine, lib_bool window)
+{
+    x86_video_snapshot_observation observation;
+    return engine->indexed_window == window &&
+        x86_nxvm_board_observe_display_snapshot(engine->board, LIB_TRUE,
+            engine->indexed_generation, &observation) == LIB_STATUS_OK &&
+        !observation.capture_required &&
+        runos_frame_current(emulator_machine_frame_exchange(engine->host), engine->indexed_frame);
+}
+
+static void remember_indexed(runos_engine *engine, const kvm_window_frame_storage *writer,
+    lib_bool view)
+{
+    x86_video_snapshot_observation observation;
+    if (x86_nxvm_board_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
+            &observation) != LIB_STATUS_OK || !observation.generation_reliable) return;
+    engine->indexed_frame = writer;
+    engine->indexed_generation = observation.generation;
+    engine->indexed_window = view;
+}
+
 /* The executor owns the snapshot. Native presentation includes cursor changes. */
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     kvm_console_text_frame *console, lib_bool *produced)
@@ -42,22 +63,29 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     if (engine->clock.target_ticks < engine->clock.next_video) return LIB_STATUS_OK;
     engine->clock.next_video = engine->clock.target_ticks + 16666667u;
     if (engine->host && runos_display_active(&engine->display)) {
+        engine->indexed_frame = LIB_NULL;
         lib_status status = runos_scanout(emulator_machine_frame_exchange(engine->host),
             window, engine->display.pixels, produced);
         if (status == LIB_STATUS_OK) engine->linear_presented = LIB_TRUE;
         return status;
     }
+    const lib_bool view = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
+    const lib_bool refresh = engine->indexed_frame != LIB_NULL;
+    if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
+    engine->indexed_frame = LIB_NULL;
     lib_status status = x86_nxvm_board_capture_display_snapshot(engine->board, &snapshot);
     if (status != LIB_STATUS_OK) return status;
     const lib_bool pixels = engine->host && snapshot.kind == X86_VIDEO_KIND_TEXT &&
-        snapshot.columns == 80u && snapshot.rows == 25u &&
-        lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
-    if (!engine->linear_presented && pixels == engine->window_presented && !snapshot.buffer_changed && !(engine->host && snapshot.cursor_changed))
+        snapshot.columns == 80u && snapshot.rows == 25u && view;
+    if (!refresh && !engine->linear_presented && pixels == engine->window_presented && !snapshot.buffer_changed && !(engine->host && snapshot.cursor_changed))
         return LIB_STATUS_OK;
     if (!engine->host && snapshot.kind != X86_VIDEO_KIND_TEXT) return LIB_STATUS_OK;
     if (pixels) mode3_pixels(&snapshot);
     status = x86_nxvm_machine_frame_from_display(&snapshot, 0u, window, console);
     if (status == LIB_STATUS_OK) {
+        if (engine->host && (snapshot.kind == X86_VIDEO_KIND_VGA_PLANAR16 ||
+                snapshot.kind == X86_VIDEO_KIND_VGA_320X200X256))
+            remember_indexed(engine, window, view);
         engine->window_presented = pixels;
         engine->linear_presented = LIB_FALSE;
     }

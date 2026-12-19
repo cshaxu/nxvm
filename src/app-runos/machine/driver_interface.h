@@ -46,6 +46,9 @@ typedef struct runos_engine {
     runos_ide ide;
     runos_display display;
     lib_bool linear_presented;
+    const kvm_window_frame_storage *indexed_frame;
+    lib_u64 indexed_generation;
+    lib_bool indexed_window;
     lib_bool halted;
     runos_heartbeat clock;
 } runos_engine;
@@ -59,6 +62,7 @@ void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled);
 lib_status runos_settle(runos_engine *engine);
 emulator_machine_driver runos_driver(runos_engine *engine);
 
+lib_bool runos_frame_current(kvm_frame_exchange *frames, const kvm_window_frame_storage *writer);
 lib_status runos_scanout(kvm_frame_exchange *frames, kvm_window_frame_storage *writer,
     const lib_u32 *pixels, lib_bool *produced);
 lib_status runos_capture(void *context, kvm_window_frame_storage *window,

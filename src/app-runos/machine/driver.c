@@ -69,6 +69,7 @@ static lib_bool reset(void *context)
 {
     runos_engine *engine = context;
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
+    engine->indexed_frame = LIB_NULL;
     engine->clock = (runos_heartbeat){0};
     engine->display.mode = 0u;
     runos_ide_reset(&engine->ide);
@@ -130,6 +131,7 @@ static lib_bool run(void *context)
             engine->display.mode = 0u;
             runos_ide_reset(&engine->ide);
             if (runos_pci_reset(&engine->pci) != LIB_STATUS_OK) return LIB_FALSE;
+            engine->indexed_frame = LIB_NULL;
             engine->clock = (runos_heartbeat){0};
             runos_heartbeat_set(&engine->clock, LIB_TRUE);
             return engine->clock.status == LIB_STATUS_OK;
