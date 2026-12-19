@@ -35,11 +35,28 @@ and test obligations and the frozen boundary. No code in Td. Closed after Shared
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M5 T604 S10 after S9 P7. |
+| Admission And Approval | Owner explicitly reopened T604 for all common orchestration. Reserve T605 for App workloads. |
+| Objective | Consolidate per-ABI producer invocations, specialized checks, Git handoffs and cleanup for the full S9 ledger. |
+| Non-goals | App fixtures and guest speed belong to next T. No frozen or ABI changes. |
+| Reference Baseline | 7d1425068, T604 d3215942, SoftPC ee9f5c6f. |
+| Candidate Proposal | [Shared orchestration](../history/M5-T604-deduplication.md#s9-orchestration). |
+| Files And ABI Surface | Outer CMake, Shared tools, orchestration tests, affected Windows releases and NXVM records. |
+| Applicable Rules | Guides, Execution, Contributing, Documentation, architecture, layout and seven quality gates. |
+| Verification | One Windows Large after implementation, scope and slot regressions, governance and Git. |
+| Expected Markers | Dual ABI, coverage retained, 19 releases and preview. |
+| Asset Needs | Existing media, persistent caches, build/t604s10 under 100 MiB through delivery. Two hours, ten minutes idle. |
+| Reporting Requirements | Brief, timings, scope, failures and IDs. |
+| Stop Conditions | Lost coverage, unsafe publication or ownership conflict. |
+| Exit Criteria | Measured disposition for all S9 follow-ups, retained workload queue and verified push. |
+| Original Owner Request | Finish T604 continuously with one coordinated acceptance and no controls. |
+| Similar-Issue Sweep | All nine Apps, eight packages, both widths and staged handoffs. |
 
 ## Status
 
-T604 reopened after [S8](../history/M5-T604-deduplication.md#s8-audit-and-closure). T604 open after [S9](../history/M5-T604-deduplication.md#s9-windows-evidence). Next candidate S10 for remaining shared overhead. T605 pending.
+T604 reopened after [S8](../history/M5-T604-deduplication.md#s8-audit-and-closure). T604 open after [S9](../history/M5-T604-deduplication.md#s9-windows-evidence). S10 active. P2 Shared, P3-P6 release owners, P7 audit and closure. T605 pending.
 
 [Queue](QUEUE.md) lists the remaining candidates.
 
