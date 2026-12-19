@@ -483,3 +483,118 @@ logs with RunOS through evidence retirement. T20 closed.
 - 9d65aa5d8 Shared M1 T20 S6 P3: Share Data Address Control and String calculations without transferring effects
 - 94d0a3126 NXVM M1 T20 S6 P4: Allow only the shared condition header for the Soft timing consumer
 - 322f91328 runos M1 T20 S6 P5: Publish the scoped x64 preview with shared CPU computations
+
+## S7 acceptance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M1 T20 S7 after S6 at 048046ebb. No successor. |
+| Admission And Approval | Owner reopens the missing general execution path. One combined implementation and RunOS Large after code complete. |
+| Objective | Shared bounded decode, WHP scalar, string and port continuation using Base math, real exits and SP2 measurements. |
+| Non-goals | No full software CPU, new Machine ABI, speculative device access, historical timing or frozen edits. |
+| Reference Baseline | [S6](../history/M1-T20-vga-execution.md#s6-acceptance), S2/S4 traces and S6 preview. |
+| Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
+| Files And ABI Surface | Base CPU, Soft decode, WHP executor, matching tests, manifests, dependency gates and RunOS preview. |
+| Applicable Rules | RunOS guide, plans, source policy, Execution, Contributing, Document, Architecture, Coding and performance. |
+| Verification | Direct tests, one RunOS Windows Large, live WHP trace, SP2 overlay, pins, digest, remote. |
+| Expected Markers | Bounded execution, ordered effects, hardware handback, unchanged checkpoints and honest measurements. |
+| Asset Needs | Coordinator clears build/t20s7 probes and frames after exit. Keep logs and compact data. No disk copies. |
+| Reporting Requirements | Coverage, limits, exits, boot, costs, failures and commits. |
+| Stop Conditions | Replay, late interrupt, lost state, missing proof, unrelated publication. |
+| Exit Criteria | Combined scoped release, seven gates, real evidence and reviewed handoff. |
+| Original Owner Request | Complete shared decode and bounded WHP execution before unified RunOS delivery. |
+| Similar-Issue Sweep | Faults, cancellation, code and translation invalidation, control, page and register edges. |
+
+P1 admission, Shared group, dependency gates as needed, preview, evidence.
+
+S7 supersedes the S6 stop on shared decoding under fresh owner
+approval. See [design](../design/CPU-SEMANTICS.md#s7-bounded-instruction-execution).
+
+### Verification and correction
+
+Windows x64 RunOS Large once after code complete. Local receipt under
+build/t20s7/runos via the repository build, qualification and publication
+modules, PRODUCT=runos. 64.916 s including 16.471 s build, 28 passes
+including all 21 integrations. First candidate passed functionally but
+lost wall time. It attempted 2112 continuations for 2112 paged memory
+exits. SP2 recorded only six continued port transfers and the general
+read path displaced the faster specialized masked loops.
+
+Admit appropriate exit shapes before fetching VP state. Split read and
+write translation reuse. Incremental correction in delta took 48.241 s,
+7.707 s build. WHP link and all 21 integrations on the changed binary
+passed. The Soft link binary also relinked, so softlink.xml supersedes
+that entry in unaffected.json. Only governance, runvid, resources,
+scanout and VHD unit retained from the first pass. No other App
+integration, publication, Linux build or global acceptance.
+
+Direct tests in the same graph cover Base 6, Soft 24, WHP 1. First
+30/31, corrected contradictory byte expectation 92 to 94. A quoted
+CTest selector selected nothing and failed. Single exact store rerun
+passed, including after the filter correction. XML and initial logs
+retained. The mixed guest oracle initially assumed fixed CF from copy.
+Corrected it to the last shifted bit before comparing all registers.
+39 fault records match the historical checkpoints. IRQ and NMI at 19
+both observed 19. Both 160-row matrices check ordered bytes, paging
+effects, latch, planes, pixels and registers.
+
+### Hardware measurements
+
+Actual WHP memory exits only. Port exits separate. Same paged portion
+of the old matrix with 8240 accesses and 2080 port exits.
+
+| Version | Memory exits | Grants attempted | Total ms |
+| --- | ---: | ---: | ---: |
+| S4 historical | 2376 | 352 | 85.427 |
+| S7 first | 2112 | 2112 | 111.931 |
+| S7 final | 2376 | 688 | 96.447 |
+
+The final general path preserves the old 71.2% reduction in exits per
+operand with 12.9% higher observed wall time than S4. The new mixed
+indexed RAM load, XOR immediate, SHL, VGA store and loop had 720
+operands, 120 memory exits and 120 port exits in six paged samples.
+83.3% of accesses avoided an exit. First 14.512 ms, final 4.616 ms.
+The six nonpaged samples retained 720 exits. No timing claim against
+an unmeasured older version of that guest.
+
+Uninstrumented installed.vhd Overlay SP2 800x600 login. S4 historical
+14.297 s and 7.50% of a core idle. S7 first 16.625 s and 9.20%.
+Final 14.687 s, 0.96875 CPU s in 10 s idle (9.69%). The final integrated
+guest-sp2 test took 23.416 s including harness overhead. No demonstrated
+Win2K speedup or fivefold VGA wall gain. The single samples do not
+establish statistical significance. No retiming or repeated baseline.
+
+Diagnostic only, from boot through login sampling and shutdown.
+317487 VP returns, 8748 memory exits, 8739 in VGA. Mask 1957,
+spill 2333, general scalar **zero**, port zero. Historic S2 installed
+VGA 8732. First S7 had 9583 VGA exits, 28 mask, 36 spill, 3382
+general memory and 6 general port commits. Restored specialization
+wins for this guest. Do not claim mixed-guest gains here. Two MOV
+then RAM INC sites account for 5420 exits, segment override word
+stores for 2000 and REP MOVSB for 512. Carry to Windows performance.
+Arbitrary RAM writes, stack effects and other execution modes need
+their own validation. Avoid forcing a worse general path for hits.
+
+### Seven gates and delivery
+
+No consumer dispatch or duplicate CPU. Base computes without effects.
+Soft loses duplicate addressing cases. Guards enforce actual page,
+mode and retirement boundaries. Lexical S4 method across 60 changed
+regions including tests and gates, decisions 511 to 633, maximum
+97 to 79. New top scalar step 29. Complexity increased for execution
+coverage. Keep bounded decode, access and commit separate. Matching
+unit and integration ownership and measured costs above. Scope does
+not certify all host ABIs or other products. Rebuild profiles before
+future profiled releases. All eight pinned trees unchanged.
+Preview SHA256 15ceba56a55c13f5d35efaf3817fe5d1700aa8150ccde3afb3bfd0788f63dedf.
+
+P1 19f76c383 admission, P2 72ba05947 Shared, P3 f191512dc NXVM
+gates, P4 2212864bc RunOS preview. Ordinary master pushes verified.
+Coordinator removed temporary disks, probes, frame dumps and release
+staging after owned processes exited, 151 files and 666609930 bytes.
+Exception at audit time, delta/release/0.old (704114 bytes, first
+candidate) returned EPERM twice. RunOS PID 28600 present outside
+this verification. Do not interrupt. Coordinator to retry that single
+journal-verified file after manual session exits at next maintenance.
+Keep compact logs, trace, CSV, XML, login PNG and receipts through
+M1 review. Preserve Ninja and ccache.

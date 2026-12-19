@@ -314,3 +314,38 @@ is also directly admitted for Soft cpu_timing_model.c. S5 C and
 L through Q remain outside the migration. No timing tables, decoder,
 new execution mode or Machine ABI changes.
 See [S6 delivery](../history/M1-T20-vga-execution.md#s6-acceptance).
+
+## S7 bounded instruction execution
+
+Separate owner approval extends S6 to shared decode and the WHP
+continuation only. No migration of decimal, NEC, 8080, system or FPU
+instructions. The CPU image, fetch, exception and timing paths stay local.
+
+- Base cpu/decode_interface.h decodes register fields, addressing headers,
+  SIB, base/index/scale, displacement size and effective offset. Soft
+  preview and WHP consume bounded headers. Soft execution fetches each
+  component through the original CS path and reuses address decoding,
+  including the 486SX timing inputs. The 386 register-only quirk stays
+  with the caller. No shared opcode policy or global context.
+- WHP store.c treats native exit bytes as hints. Restrict entry to a
+  protected flat 32-bit supervisor VP with proven ordinary paging,
+  established access bits, no active debug or interrupt barrier and
+  a stable memory map. Give specialized byte loops priority. Admit
+  port strings with REP and adjacent DX transfers only where repeated
+  input timing observation is disabled. Do not speculate on port reads.
+- scalar.c interprets live bytes within a single proven code page using
+  Base Data, Address, ALU, Shift, Control and String. It handles scalar
+  MOV, LEA, register integer operations, shifts by one, INC/DEC, short
+  branches, LOOP, selected MOVS/STOS/LODS, DX I/O and INS/OUTS.
+  This is a bounded subset. Other modes, memory arithmetic, segment
+  overrides and unproven effects return to the VP.
+- Up to 16 instructions per attempt, at most one device operand and
+  63 additional transfers per native grant. Tentative GPRs and plain
+  RAM reads can be discarded until the first effect. No RAM destination
+  except a proven INS buffer or the existing specialized stack spill.
+  Re-read code and data, check saved walks, retain separate read/write
+  translations, commit RIP, count, indices and flags at each transfer.
+  End port ownership once even on terminal writeback failure.
+  Machine regains control between transfers for arbitration.
+
+See [S7 delivery](../history/M1-T20-vga-execution.md#s7-acceptance).
