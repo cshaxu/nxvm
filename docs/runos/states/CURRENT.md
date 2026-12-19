@@ -27,9 +27,32 @@ belongs to the first technical delivery.
 Closed after 9c7c8d697. Reviewed affected builds, integration selection and
 receipt separation. Four product checks, RunOS governance and diff passed.
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation M1 T20 S6 after S5. |
+| Admission And Approval | Owner approves Data, Address, Control and String only, as whole groups through T20 closure. |
+| Objective | Deliver Data value conversion, register fields, byte swap and status packing. Follow with Address, Control, String and final audit. |
+| Non-goals | No decimal, NEC, 8080, x87, SX, descriptors, new VP forms, decoder or timing changes. |
+| Reference Baseline | 80ecc1618 and [S5](../history/M1-T20-vga-execution.md#s5-computation-review). |
+| Candidate Proposal | [CPU reuse](../design/CPU-SEMANTICS.md). |
+| Files And ABI Surface | Base CPU, Soft, applicable WHP sites, tests, boundaries, manifests and affected releases. Stable Machine ABI. |
+| Applicable Rules | RunOS guide, queue, roadmap, source policy, Execution, Contributing, Document, Architecture, Coding and performance plan. |
+| Verification | Windows affected checks, both ABIs, RunOS integration only, preview hash, eight pins and remote. |
+| Expected Markers | Independent vectors, retained instruction and timing tests, single formula owner. |
+| Asset Needs | Coordinator clears temporary scripts under build/t20s6 after exit. Keep receipts and build caches. Overlay only. |
+| Reporting Requirements | Report coverage, performance, limitations and commits. |
+| Stop Conditions | Semantic drift, unapproved domain, frozen changes, missing checks or foreign integration. |
+| Exit Criteria | Whole group with Windows delivery and evidence. |
+| Original Owner Request | Complete four approved groups and close T20. |
+| Similar-Issue Sweep | Immediate, operand and register sizes, partial writes, flag preservation and faults. |
+
+P1 admission, Shared migration and tests, receiver deliveries, evidence.
+
 ## Status
 
-T20 S5 delivered for owner review. Direct framebuffer performance remains queued.
+T20 S6 active. Direct framebuffer performance remains queued.
 
 M1 Td S5 closed after c2e36158c. The owner superseded the manual
 stop after NXVM T601. Admit one M1 task at a time in [queue](QUEUE.md)
@@ -71,7 +94,7 @@ T12 S4 accepted at 82ac2bf69. S5 completed installed Overlay. S6 closed. S7 deli
 
 | Task | Accepted result |
 | --- | --- |
-| T20 S5 | [Post-ALU inventory](../design/CPU-SEMANTICS.md#s5-post-alu-inventory) awaiting separate decisions. |
+| T20 S5 | [Post-ALU inventory](../design/CPU-SEMANTICS.md#s5-post-alu-inventory) four groups approved. |
 | T20 S4 | [Complete ALU](../design/CPU-SEMANTICS.md) closed. |
 | T20 S3 | [Reuse review](../history/M1-T20-vga-execution.md#s3-reuse-review) delivered for decision. |
 | T20 S2 | [Ordered MMIO](../history/M1-T20-vga-execution.md) closed after S2. |
