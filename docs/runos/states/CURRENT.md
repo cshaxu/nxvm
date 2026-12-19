@@ -1,5 +1,26 @@
 # RunOS status
 
+## Active packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue M1 T17 S4 after S3 acceptance. |
+| Admission And Approval | Owner directed continuous M1 execution starting with bounded VGA access. |
+| Objective | Verify combined interrupt ordering, control response and clock progression before firmware discovery. |
+| Non-goals | No frozen edits, guest patch, deadline suppression or historical timing change. |
+| Reference Baseline | T16 d01595566 and T17 S1 ca25eadf5. |
+| Candidate Proposal | [Interrupts](../proposals/m1-interrupts.md) |
+| Files And ABI Surface | Local Windows diagnostic on released Board and WHP libraries, RunOS history and queue. No new ABI planned. |
+| Applicable Rules | RunOS guide, Execution, Documentation, Contributing and seven gates for documentation scope. |
+| Verification | Measure pending PIT and NMI, idle and busy budgets, reset and stop. Match S3 shipping hashes and check frozen trees. |
+| Expected Markers | Observed IRQ vector order, elapsed clocks and control results, unchanged PIC guest and preview evidence. |
+| Asset Needs | Local Overlay profiles. Remove own t17s4 binaries after exit. |
+| Reporting Requirements | Record findings, edits, scope and remote. |
+| Stop Conditions | Conflicting ownership, missing acceptance or invalid evidence. |
+| Exit Criteria | Verify affected scope, record Windows evidence, audit, deliver and check master. |
+| Original Owner Request | Continue after board timing through device access and remaining M1 work. |
+| Similar-Issue Sweep | Check capability masks, interrupt priority, resets, pause, wake, cancellation and cleanup across consumers. |
+
 ## Status
 
 M1 T17 active. [S3 acceptance](../history/M1-T17-interrupts.md#s3-acceptance) delivered. S4 next.
