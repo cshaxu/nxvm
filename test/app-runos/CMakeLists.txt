@@ -75,7 +75,8 @@ if(TARGET runos)
         COMMAND "${CMAKE_COMMAND}" "-DROM=bar.bin" "-DPAYLOAD=${bar_payload}"
             -P "${probe_dir}/pack.cmake"
         DEPENDS "${bar_source}" "${probe_dir}/pack.cmake" VERBATIM)
-    target_sources(runos-service-check PRIVATE integration/machine/bar.c ../../src/app-runos/board/pci.c ../../src/app-runos/board/transfer.c ../../src/app-runos/board/display.c
+    target_sources(runos-service-check PRIVATE integration/machine/power.c ../../src/app-runos/board/power.c
+        integration/machine/bar.c ../../src/app-runos/board/pci.c ../../src/app-runos/board/transfer.c ../../src/app-runos/board/display.c
         ../../src/app-runos/board/bar.c "${bar_payload}")
     add_test(NAME runos.bar COMMAND runos-service-check bar)
     set_tests_properties(runos.bar PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)

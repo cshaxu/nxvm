@@ -1,0 +1,142 @@
+#include "power_interface.h"
+#include "resources_interface.h"
+
+#define PM_HZ 3579545u
+#define PM_HALF (1u << 23)
+#define TIMER 1u
+#define POWER_BUTTON 0x100u
+#define EVENTS (POWER_BUTTON | TIMER)
+
+static lib_u64 timer_count(lib_u64 now)
+{
+    return now / RUNOS_TICKS_PER_SECOND * PM_HZ +
+        now % RUNOS_TICKS_PER_SECOND * PM_HZ / RUNOS_TICKS_PER_SECOND;
+}
+
+/* ACPI's 24-bit timer latches TMR_STS on either transition of bit 23.
+ * Round deadlines up from the absolute count to avoid fractional drift. */
+static lib_u64 next_toggle(lib_u64 now)
+{
+    const lib_u64 target = (timer_count(now) | (PM_HALF - 1u)) + 1u;
+    return target / PM_HZ * RUNOS_TICKS_PER_SECOND +
+        (target % PM_HZ * RUNOS_TICKS_PER_SECOND + PM_HZ - 1u) / PM_HZ;
+}
+
+static void update_line(runos_power *power)
+{
+    if (power->status & power->enabled)
+        x86_nxvm_board_pic_irq_source_assert(power->sci);
+    else
+        x86_nxvm_board_pic_irq_source_deassert(power->sci);
+}
+
+void runos_power_button(runos_power *power)
+{
+    power->status |= POWER_BUTTON;
+    update_line(power);
+}
+
+static void advance(void *owner, lib_u64 ticks, lib_u64 now)
+{
+    runos_power *power = owner;
+    (void)ticks;
+    if (now < power->rollover) return;
+    power->rollover = next_toggle(now);
+    power->status |= TIMER;
+    update_line(power);
+}
+
+static lib_bool deadline(void *owner, lib_u64 now, lib_u64 *due)
+{
+    const runos_power *power = owner;
+    (void)now;
+    if (!(power->enabled & TIMER) || (power->status & TIMER)) return LIB_FALSE;
+    *due = power->rollover;
+    return LIB_TRUE;
+}
+
+static lib_status read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
+{
+    const runos_power *power = owner;
+    const lib_u32 index = port - RUNOS_PM_BASE;
+    if (index >= 8u) {
+        *out = (lib_u32)(timer_count(tick) & 0xffffffu) >> (8u * (index - 8u));
+        return LIB_STATUS_OK;
+    }
+    const lib_u32 events = power->status | ((lib_u32)power->enabled << 16);
+    *out = index < 4u ? events >> (8u * index) : (lib_u32)power->control >> (8u * (index - 4u));
+    return LIB_STATUS_OK;
+}
+
+static lib_status write_port(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    runos_power *power = owner;
+    const lib_u32 index = port - RUNOS_PM_BASE;
+    if (index >= 6u) return LIB_STATUS_OK;
+    const lib_u32 shift = 8u * (index & 3u);
+    const lib_u32 mask = (LIB_UINT32_MAX >> (8u * (4u - bytes))) << shift;
+    value = (value << shift) & mask;
+    if (index < 4u) {
+        power->status &= ~(lib_u16)value;
+        power->enabled = (lib_u16)((power->enabled & ~(mask >> 16)) |
+            ((value >> 16) & EVENTS));
+        update_line(power);
+        return LIB_STATUS_OK;
+    }
+    /* ACPI-only. SCI_EN is fixed high. SLP_EN is a write-only strobe. */
+    power->control = (lib_u16)((power->control & ~mask) | (value & 0x1c00u) | 1u);
+    if ((value & 0x2000u) && (power->control >> 10) == RUNOS_S5_TYPE)
+        power->shutdown = LIB_TRUE;
+    return LIB_STATUS_OK;
+}
+
+static void reset(void *owner, x86_nxvm_board_reset_phase phase)
+{
+    runos_power *power = owner;
+    if (phase != X86_NXVM_BOARD_RESET_BEFORE_DEVICES) return;
+    power->status = power->enabled = 0u;
+    power->control = 1u;
+    power->rollover = next_toggle(0);
+    power->shutdown = LIB_FALSE;
+    update_line(power);
+}
+
+static void finalize(void *owner)
+{
+    runos_power *power = owner;
+    x86_nxvm_board_pic_irq_source_deassert(power->sci);
+    x86_core_machine_remove_port_routes(power->core, power);
+}
+
+/* The Board requires refresh callbacks even with refresh disconnected. */
+static lib_bool no_refresh(void *owner, lib_u8 *address)
+{
+    (void)owner;
+    (void)address;
+    return LIB_FALSE;
+}
+
+static void unused_line(void *owner)
+{
+    (void)owner;
+}
+
+lib_status runos_power_bind(const x86_nxvm_board_profile_services *services,
+    void *context, x86_nxvm_board_profile_binding *binding)
+{
+    static const x86_core_machine_port_provider ports = {read_port, write_port};
+    runos_power *power = context;
+    power->core = services->core;
+    lib_status status = x86_nxvm_board_pic_irq_source_bind(&power->sci,
+        services->pic_master, services->pic_slave, RUNOS_SCI_IRQ);
+    if (status != LIB_STATUS_OK) return status;
+    status = x86_core_machine_install_port_provider(power->core,
+        RUNOS_PM_BASE, RUNOS_PM_BASE + 11u, &ports, power);
+    if (status != LIB_STATUS_OK) return status;
+    *binding = (x86_nxvm_board_profile_binding){
+        .context = power, .reset = reset, .finalize = finalize,
+        .refresh_nmi = unused_line, .refresh_request = no_refresh,
+        .refresh_complete = unused_line, .advance = advance, .next_deadline = deadline
+    };
+    return LIB_STATUS_OK;
+}

@@ -1,0 +1,43 @@
+#include "board/power_interface.h"
+#include "lib/types/test_interface.h"
+
+void runos_check_power(x86_core_machine *core)
+{
+    x86_nxvm_board_profile_services services = {.core = core};
+    lib_test_assert(x86_nxvm_board_pic_initialize(&services.pic_master,
+        &services.pic_slave, core, X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
+    runos_power power = {0};
+    x86_nxvm_board_profile_binding device = {0};
+    lib_test_assert(runos_power_bind(&services, &power, &device) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    device.reset(&power, X86_NXVM_BOARD_RESET_BEFORE_DEVICES);
+    lib_u64 due;
+    lib_u32 value;
+    lib_test_assert(!device.next_deadline(&power, 0u, &due));
+    lib_test_assert(x86_core_machine_bus_write(core, 0xb002u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(device.next_deadline(&power, 0u, &due) && due == 2343484438u);
+    device.advance(&power, due - 1u, due - 1u);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(power.sci));
+    device.advance(&power, 1u, due);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(power.sci));
+    lib_test_assert(!device.next_deadline(&power, due, &due));
+    runos_power_button(&power);
+    lib_test_assert(x86_core_machine_bus_write(core, 0xb000u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(power.sci));
+    lib_test_assert(x86_core_machine_bus_read(core, 0xb001u, &value) == LIB_STATUS_OK &&
+        (value & 255u) == 1u);
+    lib_test_assert(x86_core_machine_bus_write(core, 0xb003u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(power.sci));
+    lib_test_assert(device.next_deadline(&power, due, &due) && due == 4686968875ull);
+    device.advance(&power, 2343484437ull, due);
+    lib_test_assert(x86_core_machine_bus_write(core, 0xb001u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_nxvm_board_pic_irq_source_is_asserted(power.sci));
+    lib_test_assert(x86_core_machine_bus_write(core, 0xb005u, 0x34u) == LIB_STATUS_OK);
+    lib_test_assert(power.shutdown && power.control == 0x1401u);
+    device.reset(&power, X86_NXVM_BOARD_RESET_BEFORE_DEVICES);
+    lib_test_assert(!power.shutdown && power.control == 1u && !power.enabled && !power.status);
+    lib_test_assert(!x86_nxvm_board_pic_irq_source_is_asserted(power.sci));
+    device.finalize(&power);
+    x86_nxvm_board_pic_finalize(services.pic_master, services.pic_slave);
+}

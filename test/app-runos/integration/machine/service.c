@@ -2,6 +2,7 @@
 #include "board/profile_interface.h"
 #include "machine/probe_interface.h"
 
+void runos_check_power(x86_core_machine *machine);
 void runos_check_bar(x86_core_machine *machine);
 void runos_check_busy(x86_core_machine *machine);
 void runos_check_wake(x86_core_machine *machine);
@@ -24,6 +25,7 @@ int main(int argc, char **argv)
         check_service(runos_check_bar);
         return 0;
     }
+    check_service(runos_check_power);
     check_service(runos_check_wake);
     check_service(runos_check_busy);
     return 0;
